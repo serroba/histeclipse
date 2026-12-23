@@ -17,6 +17,7 @@ import { join } from 'node:path';
 
 import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
+import { CropYieldsSchema } from './data/cropYields';
 import { HeatPopulationSchema } from './data/heatPopulation';
 import { HeatExposureSchema } from './data/heatExposure';
 import { RainDeficitsSchema } from './data/rainDeficits';
@@ -1219,6 +1220,14 @@ const CONTRACTS: readonly Contract[] = [
       'Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.',
     schema: AmocProjectionsSchema,
     files: ['amoc-projections.json'],
+  },
+  {
+    id: 'crop-yields',
+    title: 'Crop yields by location',
+    description:
+      'Dry yield per hectare over 20 growing seasons for rainfed and fully irrigated crops, under historical conditions and two climate pathways.',
+    schema: CropYieldsSchema,
+    files: ['crop-yields/index.json'],
   },
   {
     id: 'heat-population',
