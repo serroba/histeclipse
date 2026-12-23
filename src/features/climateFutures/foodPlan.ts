@@ -4,7 +4,7 @@ import { element } from '../../ui/dom';
 import type { PlaceView } from './readings';
 
 const periods = [2020, 2040, 2060, 2080];
-type View = Pick<PlaceView, 'point' | 'scenario' | 'year' | 'crops'>;
+type View = Pick<PlaceView, 'point' | 'scenario' | 'year' | 'crops' | 'fisheries'>;
 
 interface Content {
   title: string;

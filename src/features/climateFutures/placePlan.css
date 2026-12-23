@@ -67,3 +67,9 @@
 .food-plan td strong {
   font-size: 13px;
 }
+.marine-fisheries th:first-child {
+  width: 33%;
+}
+.marine-fisheries td {
+  overflow-wrap: anywhere;
+}

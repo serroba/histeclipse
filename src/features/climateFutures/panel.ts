@@ -1,3 +1,4 @@
+import type { FishSource } from './fishPlan';
 import type { CropSource } from './cropSource';
 import { coasts } from './coasts';
 import type { ElevationGrid } from '../../data/landSea';
@@ -36,6 +37,7 @@ export interface ClimateView {
   readonly shelf?: ElevationGrid | null;
   readonly coastFailed?: boolean;
   readonly regions?: Regions;
+  readonly fisheries?: FishSource;
   readonly crops?: CropSource;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
