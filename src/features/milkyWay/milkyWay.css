@@ -341,11 +341,22 @@
   .globe-panels[data-position='half']:has(
       :where(.galaxy-panel:not([hidden])) .galaxy-toggle[aria-expanded='false']
     ):not(:has(:where(.globe-panels-list > :not(.galaxy-panel, [hidden])))) {
-    height: 110px;
+    height: 168px;
   }
 
-  :where(.globe-panels[data-position='half']) .galaxy-toggle[aria-expanded='false'] ~ * {
+  :where(.globe-panels[data-position='half']) .galaxy-toggle[aria-expanded='false'] ~ :is(svg, p) {
     display: none;
+  }
+
+  :where(.globe-panels[data-position='half'])
+    .galaxy-toggle[aria-expanded='false']
+    ~ :is(.galaxy-winds, .galaxy-beyond) {
+    display: inline-block;
+    vertical-align: middle;
+    width: 50%;
+    min-height: 52px;
+    margin-top: 4px;
+    padding: 4px;
   }
 
   .globe-panels[data-position='full'] .galaxy-toggle {
@@ -359,14 +370,5 @@
   .galaxy-visit[data-destination='sun'] {
     left: 12px;
     transform: none;
-  }
-
-  .galaxy-panel.at-sun:has(:where(.galaxy-toggle[aria-expanded='false'])):not(.is-folded) {
-    width: fit-content;
-    padding-right: 34px;
-  }
-
-  .galaxy-panel.at-sun:has(:where(.galaxy-toggle[aria-expanded='false'])) .galaxy-pick {
-    display: none;
   }
 }

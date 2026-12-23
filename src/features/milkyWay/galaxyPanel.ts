@@ -227,7 +227,6 @@ export function galaxyPanel(
         if (view === null) return;
         if (view.reveal === true || visiting !== view.visiting) toggle.expand(view.reveal === true);
         visiting = view.visiting;
-        root.classList.toggle('at-sun', visiting === 'sun');
         const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;
         if (key === shownFor) return;
         shownFor = key;
