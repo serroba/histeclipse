@@ -792,6 +792,12 @@
     "url": "https://doi.org/10.1038/s41559-018-0644-x",
     "licence": "author manuscript under the publisher’s terms; cited only"
   },
+  "beznerKerr2022": {
+    "name": "IPCC AR6 · Food and other ecosystem products",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.007",
+    "licence": "© IPCC (citation only)"
+  },
   "beznosov2019": {
     "name": "Beznosov et al. 2019",
     "kind": "paper",
@@ -3972,6 +3978,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.2307/2666186",
     "licence": "none printed; digitised by the Biodiversity Heritage Library with the rights holder’s permission; cited only"
+  },
+  "jaegermeyr2021": {
+    "name": "Jägermeyr et al. 2021 (crop model experiments)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s43016-021-00400-y",
+    "licence": "Nature Food (citation only)"
+  },
+  "jaegermeyr2023": {
+    "name": "ISIMIP3b · Crop yields",
+    "kind": "dataset",
+    "url": "https://doi.org/10.48364/ISIMIP.723340",
+    "licence": "CC0 1.0"
   },
   "jaffey1971": {
     "name": "Jaffey et al. 1971",
