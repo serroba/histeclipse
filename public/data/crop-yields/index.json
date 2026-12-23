@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sources": ["jaegermeyr2023"],
-  "credit": "Jägermeyr et al., ISIMIP3b Simulation Data from the Agriculture Sector v1.0. ISIMIP Repository. Files dated 20230830.",
+  "credit": "Jägermeyr and colleagues. ISIMIP3b Simulation Data from the Agriculture Sector (v1.0). ISIMIP Repository, 2023-08-30.",
   "licence": "CC0 1.0",
   "accessed": "2026-12-23",
   "source": "https://doi.org/10.48364/ISIMIP.723340",
