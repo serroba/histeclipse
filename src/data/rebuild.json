@@ -888,6 +888,7 @@
   },
   "kept": {
     "public/data/amoc-projections.json": "by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`",
+    "public/data/heat-population": "by the site, with `python3 heat_population.py` in the archive. See the [population rebuild](climate-health.md#rebuild-the-population-tiles).",
     "public/data/heat-exposure": "by the site, with `data-pipeline/.venv/bin/python scripts/heat_exposure.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/rain-deficits": "by the site, with `data-pipeline/.venv/bin/python scripts/atlas_deficits.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/rain-extremes": "by the site, with `data-pipeline/.venv/bin/python scripts/rain_extremes.py` from the repository root after `uv sync --locked` in `data-pipeline`",

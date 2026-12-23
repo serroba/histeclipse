@@ -45,3 +45,21 @@ findings when the selected year falls inside that future window. No individual
 SSP on the timeline maps directly to this comparison. The IPCC Atlas identifies
 a related region at the pin. Its boundaries do not define where the change occurs.
 Neither a shorter season nor a gap in coverage establishes that a place is safe.
+
+## Rebuild the population tiles
+
+In the archive on muse, keep the three `total-population` NetCDF inputs in
+`raw/` beside a copy of `scripts/heat_population.py` and its SHA-512 list.
+Use the [ISIMIP3b files](https://doi.org/10.48364/ISIMIP.261553) dated 20260807,
+30 arcminutes, annual 2015–2100. The three directories in the table above are
+under `ISIMIP3b/InputData/socioeconomic/pop/`. Run `python3 heat_population.py`
+with h5py in the archive. Copy only `tiles/` into `public/data/heat-population/`.
+Test the arithmetic with `data-pipeline/.venv/bin/python -m pytest scripts/test_heat_population.py`.
+
+For each pathway, compare its 2020 population held fixed with the average
+population of the selected heat period. Sum the reported half-degree cells
+around each whole-degree sample, excluding masked cells. An entirely masked
+area stays unavailable. Round once to the nearest person after averaging.
+The product of mean population and median heat days approximates annual
+exposure. It cannot capture how heat and population vary together within
+the period. The population covers a 1° area, which can cross borders.

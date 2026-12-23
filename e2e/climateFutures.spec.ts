@@ -385,7 +385,7 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   const requests: string[] = [];
   page.on('request', (r) => {
     const path = new URL(r.url()).pathname;
-    if (path.includes('/heat-exposure/')) requests.push(path);
+    if (path.includes('/heat-exposure/') || path.includes('/heat-population/')) requests.push(path);
   });
   await page.goto(
     './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
@@ -407,16 +407,24 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await expect(values('Heatwaves')).toHaveText(['2.2', '6.1', '6.6']);
   await expect(values('Days per wave')).toHaveText(['2.5', '5.3', '6.4']);
   const health = heat.locator('.heat-health');
+  expect(requests).toHaveLength(2);
   await health.locator('summary').click();
-  await expect(health.locator('strong')).toHaveText(['165,000', '178,900']);
-  await health.getByLabel('Example population').selectOption('10000');
-  await expect(health.locator('strong')).toHaveText(['1,650,000', '1,789,000']);
+  await expect(health.locator('.population-count').first()).toHaveText('Unavailable');
+  await expect(health.locator('strong').last()).toHaveText('2.88B person-days');
+  const group = health.getByLabel('Population assumption');
+  await group.selectOption('fixed');
+  await expect(health.locator('.population-count').last()).toHaveText('14.8M residents');
+  await expect(health.locator('strong').last()).toHaveText('2.64B person-days');
+  await group.selectOption('1000');
+  await expect(health.locator('strong')).toHaveText(['165K person-days', '179K person-days']);
+  await group.selectOption('10000');
+  await expect(health.locator('strong')).toHaveText(['1.65M person-days', '1.79M person-days']);
   const year = panel.getByRole('slider', { name: 'Scenario year' });
   await year.fill('2100');
   await expect(table).toBeHidden();
   await expect(health).toBeHidden();
   await heat.getByRole('button', { name: 'Show 2080–2099' }).click();
-  await expect(health.getByLabel('Example population')).toHaveValue('10000');
+  await expect(group).toHaveValue('10000');
   await expect(year).toHaveValue('2090');
   await expect(values('Days per wave').last()).toHaveText('23.6');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
@@ -425,6 +433,8 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   expect(requests).toEqual([
     '/data/heat-exposure/index.json',
     '/data/heat-exposure/tiles/5-13.bin',
+    '/data/heat-population/index.json',
+    '/data/heat-population/tiles/3-9.bin',
   ]);
 });
 
