@@ -1,0 +1,26 @@
+# Comparing impacts at one pin
+
+Open [a pin in Bangladesh](https://histeclipse.limits.world/?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5) and expand **What the impact estimates assume**.
+The year selects a period. Each panel identifies its own sample or region.
+A matching pathway does not guarantee data at a pin. Keep missing cells distinct from zero.
+
+## Which estimates can be compared?
+
+For 2020–2039, 2040–2059, 2060–2079 and 2080–2099, compare changes against
+1995–2014 where supplied. The population comparison instead holds heat fixed and
+changes the population. No 20-year window covers 2100.
+
+| Impact and source notes              | Pathways                                                                   | Interpretation and limits                                                                                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Heat exposure](climate-health.md)   | All five for example groups. SSP1-2.6, SSP3-7.0 and SSP5-8.5 for residents | 1° around the heat sample. Compare each path’s 2020 count with its period mean. Everyone is present every day. Repeated exposure counts repeatedly. Age, work, housing and cooling affect vulnerability.              |
+| [Crop yield](climate-crops.md)       | SSP1-2.6, SSP5-8.5                                                         | 0.5° cell. One model pairing, changing CO₂ and fixed 2015 management. Each water regime has its own reference. Full irrigation requires enough water. No planted-area estimate, new varieties or calendar adaptation. |
+| [Marine catch](climate-fisheries.md) | SSP1-2.6, SSP5-8.5                                                         | 1° marine cell. Two climate drivers share one fisheries model. Historical effort varies and future effort stays at 2015 levels. Catch includes discards. Quotas and fleet adaptation could change landings.           |
+
+[Malaria and dengue](<https://doi.org/10.1016/S2542-5196(21)00132-7>) use separate
+regional evidence for 2070–2099 against 1970–1999 across six scenario combinations.
+The pin selects an example region where available. Changing the pathway cannot
+turn these ranges into local cases. Prevention, care and exposure matter.
+
+Use the [IPCC assessment of vulnerability and adaptation](https://www.ipcc.ch/report/ar6/wg2/)
+to interpret these comparisons. The estimates use different models, units and spatial
+supports. They cannot be added together into a risk score for a household or farm.

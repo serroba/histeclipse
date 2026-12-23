@@ -1,3 +1,4 @@
+import { impactGuide } from './impactGuide';
 import { fishPlan } from './fishPlan';
 import { cropPlan } from './cropPlan';
 import { diseaseSeasons } from './diseaseSeasons';
@@ -102,6 +103,13 @@ interface LocationOutlook {
   update(view: PlaceView, other: PlaceView | null): void;
 }
 
+function forestPanels(fire: HTMLDetailsElement) {
+  const ground = permafrost();
+  const forest = boreal();
+  forest.append(borealFire(fire, ground));
+  return { forest, ground };
+}
+
 export function placePlan(
   select: (variable: WarmingVariable) => void,
   clear: () => void,
@@ -112,11 +120,10 @@ export function placePlan(
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
   const fire = firePanel(jump);
-  const ground = permafrost();
-  const forest = boreal();
-  forest.append(borealFire(fire.root, ground));
+  const { forest, ground } = forestPanels(fire.root);
   const comparisons = [
     regionalPlan(jump),
+    impactGuide(),
     heatExposure(jump),
     diseaseSeasons(jump),
     cropPlan(jump, compareFoodPaths),
