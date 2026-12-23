@@ -1052,9 +1052,11 @@ test('biodiversity separates the pin from worldwide species risk @mobile', async
   const panel = page.locator('.biodiversity');
   await panel.locator('summary').first().click();
   await expect(panel).toContainText('much of Australia');
+  await expect(panel).toContainText('Central Australia · Atlas region');
+  await expect(panel.getByText('IPCC chapter 2')).toHaveAttribute('href', /chapter-2\/$/);
   await expect(panel).toContainText('Worldwide · 9%');
   await expect(panel).toContainText('Worldwide · 13%');
-  await expect(panel).not.toContainText('Warming —');
+  await expect(panel).not.toContainText('Air temperature —');
   await expect(panel).not.toContainText('Rainfall —');
   await page.getByRole('slider', { name: 'Scenario year' }).fill('2020');
   await expect(panel).toContainText('Before the first');

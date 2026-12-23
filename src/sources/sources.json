@@ -635,6 +635,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/507302"
   },
+  "bednarFriedl2022": {
+    "name": "IPCC AR6 · Europe",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.015",
+    "licence": "© IPCC (citation only)"
+  },
   "bekaert2020": {
     "name": "Bekaert et al. 2020",
     "kind": "paper",
@@ -1453,6 +1459,12 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/titan_cassini_sar_hisar_global_mosaic_351m",
     "licence": "NASA/JPL-Caltech/ASI/USGS; no use constraints, cite its authors"
+  },
+  "castellanos2022": {
+    "name": "IPCC AR6 · Central and South America",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.014",
+    "licence": "© IPCC (citation only)"
   },
   "castilloVisa2022": {
     "name": "Castillo-Visa et al. 2022",
@@ -3655,6 +3667,12 @@
     "url": "https://doi.org/10.5194/sd-33-129-2024",
     "licence": "CC BY 4.0"
   },
+  "hicke2022": {
+    "name": "IPCC AR6 · North America",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.016",
+    "licence": "© IPCC (citation only)"
+  },
   "hickson1992": {
     "name": "Hickson et al. 1992, compact groups of galaxies",
     "kind": "paper",
@@ -4720,6 +4738,12 @@
     "name": "Lavigne et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1307520110"
+  },
+  "lawrence2022": {
+    "name": "IPCC AR6 · Australasia",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.013",
+    "licence": "© IPCC (citation only)"
   },
   "leHeron2021": {
     "name": "Le Heron et al. 2021",
@@ -5814,6 +5838,12 @@
     "kind": "catalogue",
     "url": "https://collections.museumsvictoria.com.au/specimens/2086969",
     "licence": "CC0 (catalogue data); photograph © Martin Kundrat, CC BY 4.0"
+  },
+  "mycoo2022": {
+    "name": "IPCC AR6 · Small Islands",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.017",
+    "licence": "© IPCC (citation only)"
   },
   "myhrvold2024": {
     "name": "Myhrvold et al. 2024",
@@ -7819,6 +7849,12 @@
     "kind": "paper",
     "url": "https://ui.adsabs.harvard.edu/abs/1930BHarO.874....9S"
   },
+  "shaw2022": {
+    "name": "IPCC AR6 · Asia",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.012",
+    "licence": "© IPCC (citation only)"
+  },
   "shcal20": {
     "name": "SHCal20",
     "kind": "dataset",
@@ -8543,6 +8579,12 @@
     "name": "Treu et al. 2016, SN Refsdal’s predictions",
     "kind": "paper",
     "url": "https://doi.org/10.3847/0004-637X/817/1/60"
+  },
+  "trisos2022": {
+    "name": "IPCC AR6 · Africa",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.011",
+    "licence": "© IPCC (citation only)"
   },
   "tully2014Laniakea": {
     "name": "Tully et al. 2014, Laniakea",
