@@ -1,3 +1,4 @@
+import type { FishSource } from './fishPlan';
 import type { CropSource } from './cropSource';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
@@ -26,6 +27,7 @@ export interface LocalFields {
 
 export interface PlaceView {
   readonly regions?: Regions;
+  readonly fisheries?: FishSource;
   readonly crops?: CropSource;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;

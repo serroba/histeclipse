@@ -1,3 +1,4 @@
+import { fishPlan } from './fishPlan';
 import { cropPlan } from './cropPlan';
 import { diseaseSeasons } from './diseaseSeasons';
 import { coralOcean } from './coralOcean';
@@ -119,6 +120,7 @@ export function placePlan(
     heatExposure(jump),
     diseaseSeasons(jump),
     cropPlan(jump, compareFoodPaths),
+    fishPlan(jump, compareFoodPaths),
     rainfallPanel(jump),
     droughtPanel(jump),
     inlandPlan(jump),
