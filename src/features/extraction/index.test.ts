@@ -16,9 +16,9 @@ function mounted() {
 }
 
 describe('extraction’s front, loaded with the site (#2076)', () => {
-  it('needs nothing, and is shown again as the layers, the view or deep time change', () => {
+  it('needs nothing, and is shown again as the layers, the view, deep time or the path picked change', () => {
     expect(extractionFeature.needs).toEqual([]);
-    expect(extractionFeature.watches(on)).toEqual([on.layers, on.mode, on.ma]);
+    expect(extractionFeature.watches(on)).toEqual([on.layers, on.mode, on.ma, on.climate.scenario]);
   });
 
   it('loads its body only with its layer on, on the globe, out of deep time', async () => {

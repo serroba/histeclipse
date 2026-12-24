@@ -238,6 +238,40 @@ test('the industrial era runs on past today, along a path the reader picks (#217
   expect(problems).toEqual([]);
 });
 
+test('past today the halo follows the path picked on the bar, and names it with the year’s figure (#2189)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const chip = page.locator('.active-chip[data-layer="extraction"]').first();
+  await test.step('Given a link to 2050 with Extraction on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
+    await globeRendered(page);
+  });
+  await test.step('Then the halo’s figure is the Intermediate path’s for 2050, said to be a scenario, and the lights are said to be held', async () => {
+    await expect(now).toHaveText(
+      /^2050 · Intermediate path\n[\d.]+ Gt of CO₂ a year\na scenario, not a forecast$/,
+    );
+    await expect(now).toHaveClass(/is-ahead/);
+    await expect(chip).toContainText('lights as in 2025');
+  });
+  await test.step('When they pick the Very high path, Then the halo names that one, with a larger figure', async () => {
+    const before = Number.parseFloat((await now.textContent())?.split('\n')[1] ?? '');
+    await showYearControls(page);
+    await page.getByTestId('history-path').selectOption({ label: 'Very high path' });
+    await expect(now).toHaveText(/^2050 · Very high path\n/);
+    const after = Number.parseFloat((await now.textContent())?.split('\n')[1] ?? '');
+    expect(after).toBeGreaterThan(before);
+  });
+  await test.step('When they go back to 2000, Then the figure is the record’s again, with no path named', async () => {
+    await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2000');
+    await expect(now).toHaveText(/^2000: [\d.]+ Gt of CO₂ a year\n\d+% of all emitted to 2025$/);
+    await expect(now).not.toHaveClass(/is-ahead/);
+    await expect(chip).not.toContainText('lights as in');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('playing, the chapter rides over the thumb with how long it lasted; at rest, round marks show', async ({
   page,
 }) => {

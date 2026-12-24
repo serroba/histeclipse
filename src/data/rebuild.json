@@ -542,6 +542,19 @@
       "writes": ["public/data/extraction/fossil-co2.json"],
       "fetches": ["naciscdn.org", "zenodo.org"]
     },
+    "histeclipse-pipeline great-acceleration": {
+      "what": "write the Great Acceleration's curves, rebuilt from open sources to 2025 ([Steffen and colleagues 2015](doi:10.1177/2053019614564785); CMIP7, NOAA GML, UN DESA, Maddison Project, World Bank, FAO)",
+      "writes": ["public/data/great-acceleration.json"],
+      "fetches": [
+        "api.worldbank.org",
+        "bulks-faostat.fao.org",
+        "dataverse.nl",
+        "esgf-node.ornl.gov",
+        "gml.noaa.gov",
+        "population.un.org",
+        "www.fao.org"
+      ]
+    },
     "histeclipse-pipeline co2-archive": {
       "what": "write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0)",
       "writes": ["public/data/air-co2-archive.json"],

@@ -146,9 +146,6 @@ def total(stars: list[Placed]) -> float:
 
 ACCESSED = "2026-12-24"
 
-#: The Gaia data release, as its credit names it.
-GAIA = cited("Gaia Collaboration, Vallenari et al. 2023", "gaiaDr3")
-
 CHANGES = (
     "The thirteen O stars of NGC 6611 as [Evans et al. 2005](evans2005Flames) type them in their "
     "Table 11, each with the position of its Gaia DR3 source, which lies within 1 arcsecond of "
@@ -167,9 +164,10 @@ def stars_json(table: Path) -> tuple[str, list[Placed]]:
         version=1,
         sources=["evans2005Flames", "martins2005", "gaiaDr3"],
         credit=(
-            f"Spectral types: {cited('Evans et al. 2005', 'evans2005Flames')}. Ionising outputs: "
-            f"{cited('Martins, Schaerer & Hillier 2005', 'martins2005')}. Positions: "
-            f"ESA/Gaia/DPAC, Gaia DR3 ({GAIA})."
+            f"Spectral types: {cited('Evans et al. 2005', 'evans2005Flames')}. "
+            f"Ionising outputs: {cited('Martins, Schaerer & Hillier 2005', 'martins2005')}. "
+            "Positions: ESA/Gaia/DPAC, Gaia DR3 "
+            f"({cited('Gaia Collaboration, Vallenari et al. 2023', 'gaiaDr3')})."
         ),
         licence=(
             "CC BY-NC 3.0 IGO (Gaia DR3 positions); none stated (spectral types and ionising "

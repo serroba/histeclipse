@@ -6,6 +6,7 @@
  * With the paths ahead (#2178), the circle holds the years to 2100, and each path runs on from
  * 2015 as a line, on the record's own scale; a path below zero runs inside the circle.
  * Lengths are in Earth radii; angles in radians from the reader's right, anticlockwise.
+ * What it names is in `haloMarks.ts`.
  *
  * Pure.
  */
@@ -14,14 +15,13 @@ import {
   FUELS,
   halfwayYear,
   heldYear,
-  nowWords,
   valueAt,
   worldByFuel,
   worldTotals,
   type Extraction,
   type Fuel,
 } from './model';
-import { pathEnd, type PathAhead } from './paths';
+import { pathEnd, pathFollowed, type PathAhead, type YearAhead } from './paths';
 import type { ScenarioId } from '../../data/warmingTypes';
 
 /** Each fuel's colour, red, green and blue from 0 to 1: the lights' tint and the halo's band. */
@@ -30,13 +30,6 @@ export const FUEL_TINT: Readonly<Record<Fuel, readonly [number, number, number]>
   oil: [1, 0.76, 0.3],
   gas: [0.45, 0.72, 1],
   rest: [0.88, 0.88, 0.85],
-};
-
-const FUEL_NAMES: Readonly<Record<Fuel, string>> = {
-  coal: 'Coal',
-  oil: 'Oil',
-  gas: 'Gas',
-  rest: 'Cement, flaring',
 };
 
 /**
@@ -262,6 +255,10 @@ export function haloLines(extraction: Extraction, frame: HaloFrame, year: number
 
 /** Half a path's width, Earth radii. */
 const PATH_HALF_WIDTH = 0.006;
+/** How many times wider the picked path is, as far as the year followed along it (#2189). */
+const FOLLOWED_WIDER = 2.5;
+/** How much of its colour a path keeps where it is not the one followed. */
+const NOT_FOLLOWED = 0.5;
 /** A path is dashed: this many years drawn of every `DASH_EVERY`. */
 const DASH_DRAWN = 3;
 const DASH_EVERY = 5;
@@ -270,11 +267,20 @@ const DASH_EVERY = 5;
  * Each path from its first year to its last as a dashed ribbon in its colour, on the record's
  * scale: below zero, inside the circle. Dashed, and never filled to the circle as the record's
  * bands are, so a projection does not read as a measurement.
+ *
+ * Past today (#2189) the path picked is the bright one, and wider, as far as the year followed;
+ * the rest of it and the other paths stay, fainter, so the spread is still in view.
  */
-export function haloPaths(paths: readonly PathAhead[], frame: HaloFrame): Triangles {
+export function haloPaths(
+  paths: readonly PathAhead[],
+  frame: HaloFrame,
+  ahead: YearAhead | null = null,
+): Triangles {
   const positions: number[] = [];
   const colours: number[] = [];
+  const followed = pathFollowed(paths, ahead);
   for (const path of paths) {
+    const reached = followed?.path === path ? followed.year - path.first : -1;
     const at = (i: number): [number, number, number] =>
       polar(BASE + valueAt(path.values, i) * frame.scale, angleOf(frame, path.first + i));
     for (let i = 0; i + 1 < path.values.length; i += 1) {
@@ -282,9 +288,12 @@ export function haloPaths(paths: readonly PathAhead[], frame: HaloFrame): Triang
       const [x0, y0] = at(i);
       const [x1, y1] = at(i + 1);
       const length = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const bright = i < reached;
+      const half = PATH_HALF_WIDTH * (bright ? FOLLOWED_WIDER : 1);
+      const keeps = followed === null || bright ? 1 : NOT_FOLLOWED;
       // Across the way it runs, half a width to each side.
-      const dx = (-(y1 - y0) / length) * PATH_HALF_WIDTH;
-      const dy = ((x1 - x0) / length) * PATH_HALF_WIDTH;
+      const dx = (-(y1 - y0) / length) * half;
+      const dy = ((x1 - x0) / length) * half;
       positions.push(
         ...[x0 - dx, y0 - dy, 0],
         ...[x1 - dx, y1 - dy, 0],
@@ -293,104 +302,10 @@ export function haloPaths(paths: readonly PathAhead[], frame: HaloFrame): Triang
         ...[x1 + dx, y1 + dy, 0],
         ...[x0 + dx, y0 + dy, 0],
       );
-      for (let corner = 0; corner < 6; corner += 1) colours.push(...PATH_TINT[path.id]);
+      const [red, green, blue] = PATH_TINT[path.id];
+      for (let corner = 0; corner < 6; corner += 1)
+        colours.push(red * keeps, green * keeps, blue * keeps);
     }
   }
   return { positions, colours };
-}
-
-/** A name on the halo, where it goes in the halo's plane. */
-export interface HaloMark {
-  readonly text: string;
-  readonly at: readonly [number, number, number];
-  readonly kind: string;
-  /** A path's name is in its line's colour. */
-  readonly colour?: string;
-  /** May stand a line or two off its place, to stay clear of a name before it. */
-  readonly shifts?: boolean;
-}
-
-/** Years marked round the circle. */
-const TICKS = [1750, 1800, 1850, 1900, 1950, 2000, 2050, 2100];
-
-/** A colour from 0 to 1 as CSS reads it. */
-function css([red, green, blue]: readonly [number, number, number]): string {
-  const part = (value: number): string => String(Math.round(value * 255));
-  return `rgb(${part(red)} ${part(green)} ${part(blue)})`;
-}
-
-/** How many years' turn past the end the last year is marked, clear of the paths' names. */
-const END_TICK_ASIDE = 8;
-
-/**
- * Each path named at its end, in its line's colour, the highest first: two that end together,
- * as the two lowest do, stand a line apart.
- */
-function pathMarks(paths: readonly PathAhead[], frame: HaloFrame): readonly HaloMark[] {
-  return paths.toReversed().map((path) => ({
-    text: path.name,
-    at: polar(BASE + (path.values.at(-1) ?? 0) * frame.scale, angleOf(frame, pathEnd(path))),
-    kind: 'is-path',
-    colour: css(PATH_TINT[path.id]),
-    shifts: true,
-  }));
-}
-
-/**
- * What the halo names at `year`, the most wanted first: the year's CO₂ and the share by then at
- * the band's tip, each fuel in its band, the halfway year once it has come, the paths ahead, and
- * the years.
- */
-export function haloMarks(
-  extraction: Extraction,
-  frame: HaloFrame,
-  year: number,
-  paths: readonly PathAhead[] = [],
-): readonly HaloMark[] {
-  const held = heldYear(extraction, year);
-  const byFuel = worldByFuel(extraction);
-  const totals = worldTotals(extraction);
-  const { scale } = frame;
-  const i = held - extraction.first;
-  const now = angleOf(frame, held);
-  const marks: HaloMark[] = [
-    {
-      text: nowWords(extraction, held),
-      at: polar(BASE + valueAt(totals, i) * scale + 0.05, now),
-      kind: 'is-now',
-    },
-  ];
-  // Each fuel named in the middle of its band, a little before the year shown.
-  const back = Math.max(0, i - 6);
-  const named = angleOf(frame, extraction.first + back);
-  let low = BASE;
-  for (const fuel of FUELS) {
-    const high = low + valueAt(byFuel[fuel], back) * scale;
-    if (high - low > 0.05)
-      marks.push({ text: FUEL_NAMES[fuel], at: polar((low + high) / 2, named), kind: 'is-fuel' });
-    low = high;
-  }
-  const half = halfwayYear(extraction);
-  if (held >= half) {
-    const angle = angleOf(frame, half);
-    const top = BASE + valueAt(totals, half - extraction.first) * scale + 0.05;
-    marks.push({
-      text: `Half of it all since ${String(half)}`,
-      at: polar(Math.max(top, BASE + frame.recordReach * 0.6), angle),
-      kind: 'is-half',
-    });
-  }
-  marks.push(...pathMarks(paths, frame));
-  for (const tick of TICKS) {
-    if (tick < frame.first || tick > frame.last) continue;
-    // The last year stands where the paths' names do: a little past the end, and free to shift.
-    const crowded = tick === frame.last && paths.length > 0;
-    marks.push({
-      text: String(tick),
-      at: polar(BASE - 0.06, angleOf(frame, crowded ? tick + END_TICK_ASIDE : tick)),
-      kind: 'is-tick',
-      ...(crowded ? { shifts: true } : {}),
-    });
-  }
-  return marks;
 }

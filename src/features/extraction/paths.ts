@@ -64,10 +64,60 @@ export function pathEnd(path: PathAhead): number {
   return path.first + path.values.length - 1;
 }
 
+/**
+ * A year past today, and the path the reader picked to follow there (#2189): the halo grows
+ * along that path to the year. At or before today there is none, and the record stands alone.
+ */
+export interface YearAhead {
+  readonly year: number;
+  readonly picked: ScenarioId;
+}
+
+/** The path picked, and the year followed along it, held within the path's own years. */
+export function pathFollowed(
+  paths: readonly PathAhead[],
+  ahead: YearAhead | null,
+): { readonly path: PathAhead; readonly year: number } | null {
+  const path = ahead === null ? undefined : paths.find(({ id }) => id === ahead.picked);
+  if (ahead === null || path === undefined) return null;
+  return { path, year: Math.min(pathEnd(path), Math.max(path.first, Math.round(ahead.year))) };
+}
+
+/** A path's CO₂ in a year, Mt: its nearest year's where the year is outside it. */
+function pathValue(path: PathAhead, year: number): number {
+  const i = Math.min(path.values.length - 1, Math.max(0, year - path.first));
+  return path.values[i] ?? 0;
+}
+
 /** Mt CO₂ in Gt, to one decimal place, with a true minus sign. */
 function gt(mt: number): string {
   const text = Math.abs(mt / 1000).toFixed(1);
   return mt < 0 && text !== '0.0' ? `−${text}` : text;
+}
+
+/**
+ * What the halo says at a year past today (#2189): the picked path's CO₂ that year, never
+ * without the path's name, and that it is no forecast. Three short lines: the halo's names have
+ * little room beside the zoom rail, and less on a phone.
+ */
+export function pathNowWords(path: PathAhead, year: number): string {
+  return `${String(year)} · ${path.name} path\n${gt(pathValue(path, year))} Gt of CO₂ a year\na scenario, not a forecast`;
+}
+
+/**
+ * What the layer's chip says past today (#2189): the lights are no projection. The paths give
+ * the world's CO₂, not each country's, so the lights stay as the record's last year has them.
+ */
+export function lightsHeld(last: number): { readonly short: string; readonly full: string } {
+  return {
+    short: `lights as in ${String(last)}`,
+    full: `After today the lights stay as they were in ${String(last)}, the record’s last year: the paths give the world’s CO₂, not each country’s. The halo follows the path picked on the years bar.`,
+  };
+}
+
+/** The same for those who do not see the halo. */
+export function pathNowSaid(path: PathAhead, year: number): string {
+  return `In ${String(year)} the ${path.name} path gives ${gt(pathValue(path, year))} Gt of fossil CO₂ a year: a scenario, not a forecast.`;
 }
 
 /** The paths in words, for those who do not see the halo. */
