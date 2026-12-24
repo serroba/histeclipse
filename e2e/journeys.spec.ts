@@ -393,11 +393,16 @@ test('links made before one time bar still open what they showed', async ({ page
 });
 
 async function zoomStop(page: Page, label: string, touch: boolean): Promise<void> {
-  const stop = page
-    .getByRole('group', { name: 'Zoom', exact: true })
-    .getByRole('button', { name: label });
-  if (touch) await stop.tap();
-  else await stop.click();
+  const rail = page.getByRole('group', { name: 'Zoom', exact: true });
+  const stop = rail.getByRole('button', { name: label });
+  if (touch) {
+    // The names may have faded while looking around. Scroll over the rail to
+    // reveal them without moving the camera away from the object in view.
+    await rail.getByRole('slider', { name: 'Distance' }).hover();
+    await page.mouse.wheel(0, 60);
+    await expect(stop).toHaveCSS('opacity', '1');
+    await stop.tap();
+  } else await stop.click();
 }
 
 test('zooming out from Sagittarius A* reaches the observable universe @mobile', async ({
