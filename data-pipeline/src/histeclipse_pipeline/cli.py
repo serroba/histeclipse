@@ -63,6 +63,7 @@ from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
 from histeclipse_pipeline.grasslands import fetch_grasslands
+from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
@@ -886,6 +887,12 @@ def extraction(args: Arguments) -> int:  # pragma: no cover - needs network acce
     """Write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)."""
     countries, mines = fetch_extraction(args.out)
     return _say(f"wrote {countries} countries and {mines} mines to {args.out}")
+
+
+def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the Great Acceleration's curves, each rebuilt from open sources (#2073)."""
+    count = fetch_great_acceleration(args.out, Path(".cache/great-acceleration"))
+    return _say(f"wrote {count} curves to {args.out}")
 
 
 def co2_archive(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1729,6 +1736,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "extraction": (
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
+        "output file",
+    ),
+    "great-acceleration": (
+        great_acceleration,
+        "write the Great Acceleration's curves, rebuilt from open sources to 2025",
         "output file",
     ),
     "co2-archive": (
