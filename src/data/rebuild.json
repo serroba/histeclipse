@@ -597,9 +597,9 @@
       "fetches": ["dataverse.harvard.edu", "doi.org"]
     },
     "histeclipse-pipeline genomes": {
-      "what": "write dated ancient genomes by 2° cell (Allen Ancient DNA Resource)",
+      "what": "write dated ancient genomes by 2° cell and place (Allen Ancient DNA Resource), their papers named from Crossref",
       "writes": ["public/data/genomes", "public/data/humans"],
-      "fetches": ["dataverse.harvard.edu", "doi.org"]
+      "fetches": ["api.crossref.org", "dataverse.harvard.edu", "doi.org"]
     },
     "histeclipse-pipeline dispersal": {
       "what": "write a dispersal model's arrival times ([Timmermann & Friedrich 2016](doi:10.1038/nature19365), CC BY-NC)",

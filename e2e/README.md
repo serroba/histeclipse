@@ -109,7 +109,7 @@ The reference journeys of #724 (`navigation.spec.ts`; human origins is a journey
 | `layers.spec.ts`      | The Layers panel: what the globe overlays, and when each layer has data                                                         |
 | `sheet.spec.ts`       | The deep-time bar as a sheet: folding and swiping its details                                                                   |
 | `humans.spec.ts`      | Humans in the ice ages: dated finds, and competing claims side by side                                                          |
-| `genomes.spec.ts`     | Ancient genomes: AADR genomes counted by region around the year shown                                                           |
+| `genomes.spec.ts`     | Ancient genomes: AADR genomes counted by region; a region's places, and a place's people                                        |
 | `history.spec.ts`     | Travelling through the Holocene: playing the years, states coming and going                                                     |
 | `ice.spec.ts`         | Ice sheets in the ice ages: [Batchelor et al.](https://doi.org/10.17605/OSF.IO/7JEN3)'s outlines and their range                |
 | `fullview.spec.ts`    | Full view: clearing the panels, and deep time's strip                                                                           |

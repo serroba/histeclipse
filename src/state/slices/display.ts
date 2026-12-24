@@ -53,6 +53,8 @@
  * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
  *   Humans, Caves, Impacts, Fossils, Ancient genomes) show only the records that method dated.
  *   Absent shows them all.
+ * - `people` is the region of Ancient genomes gone in to (#2209), by its south-west corner in
+ *   whole degrees, such as `48,14`: its places are marked one by one. Absent counts every region.
  */
 
 import { galacticName } from '../../astro/milkyWay';
@@ -166,6 +168,8 @@ export interface DisplayState {
   readonly stand: MoonStand;
   /** The dating method whose records alone are shown (#1485); null for all of them. */
   readonly dated: MethodId | null;
+  /** The region whose places Ancient genomes marks one by one (#2209); null counts them all. */
+  readonly genomeRegion: string | null;
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
   /** HIP number, optionally followed by the planet's catalogue name. */
@@ -229,6 +233,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   explore: null,
   stand: 'orbit',
   dated: null,
+  genomeRegion: null,
   constellation: null,
   exo: null,
   cosmos: null,
@@ -297,6 +302,20 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return method;
     },
     format: (method) => method,
+  },
+  genomeRegion: {
+    key: 'people',
+    parse: (raw) => {
+      const [south, west] = raw.split(',').map(Number);
+      if (
+        !/^-?\d{1,2},-?\d{1,3}$/.test(raw) ||
+        Math.abs(south ?? 91) > 90 ||
+        Math.abs(west ?? 181) > 180
+      )
+        throw new Error('expected a region’s south-west corner, such as 48,14');
+      return raw;
+    },
+    format: (region) => region,
   },
   constellation: {
     key: 'constellation',

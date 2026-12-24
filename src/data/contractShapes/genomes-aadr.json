@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 1,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -75,11 +75,23 @@
             },
             "doi": {
               "type": "string"
+            },
+            "cite": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
             "name",
-            "doi"
+            "doi",
+            "cite"
           ],
           "additionalProperties": false
         }
@@ -96,6 +108,29 @@
               "type": "null"
             }
           ]
+        }
+      },
+      "places": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          ],
+          "minItems": 3
         }
       },
       "genomes": {
@@ -122,9 +157,13 @@
             {
               "type": "integer",
               "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
             }
           ],
-          "minItems": 5
+          "minItems": 6
         }
       }
     },
@@ -139,6 +178,7 @@
       "groups",
       "papers",
       "datings",
+      "places",
       "genomes"
     ],
     "additionalProperties": false

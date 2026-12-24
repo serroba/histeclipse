@@ -6,8 +6,10 @@ Ancient DNA Resource (AADR): a curated compendium of ancient human genomes*, Sci
 CC0 1.0. Only its annotation file is read, never the genotypes.
 
 Kept: ancient individuals (a date before 1950) whose assessment passes, each once. Each is
-given by a 2° cell, not its site, and its date; with the lab's group label (the lab's name for
-a sample set, not a people) and the paper that published it. Present-day individuals are left
+given by a 2° cell and, within it, its place (#2209), and its date; with the lab's group label
+(the lab's name for a sample set, not a people) and the paper that published it. A place is a
+name at an approximate position, to 0.1° (about 10 km): many are burial grounds, and this tells
+them apart without pointing to a grave. Present-day individuals are left
 out. What a card lists of each person (`aadr_people`) goes in files of its own, read only when a
 card opens.
 
@@ -23,8 +25,10 @@ import json
 import math
 import urllib.request
 from dataclasses import dataclass
+from statistics import median
 from typing import TYPE_CHECKING
 
+from histeclipse_pipeline.aadr_papers import fetch_cites
 from histeclipse_pipeline.aadr_people import CHUNK, Person, people_files, person_of, person_row
 from histeclipse_pipeline.sky import Json, verified
 
@@ -42,6 +46,10 @@ CREDIT = (
 )
 #: Cells are this many degrees on a side: a region, not a site.
 CELL = 2
+#: Places are given to this many decimals of a degree: about 10 km, never the site itself.
+PLACE_DECIMALS = 1
+#: Where the papers' authors, years and journals are asked for, by DOI.
+CROSSREF = "https://api.crossref.org/works/"
 #: Dates are kept to the decade.
 DATE_STEP = 10
 
@@ -152,7 +160,21 @@ def in_order(genomes: list[Genome]) -> list[Genome]:
     return sorted(genomes, key=lambda genome: (genome.cell, genome.bp))
 
 
-def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
+def places_of(genomes: list[Genome]) -> dict[tuple[tuple[int, int], str], tuple[float, float]]:
+    """Give each named place in each cell its approximate position: the middle of its people's."""
+    points: dict[tuple[tuple[int, int], str], list[tuple[float, float]]] = {}
+    for genome in genomes:
+        points.setdefault((genome.cell, genome.person.place), []).append(genome.point)
+    return {
+        key: (
+            round(median(latitude for latitude, _ in at), PLACE_DECIMALS),
+            round(median(longitude for _, longitude in at), PLACE_DECIMALS),
+        )
+        for key, at in sorted(points.items())
+    }
+
+
+def genomes_file(genomes: list[Genome], cites: dict[str, str]) -> dict[str, Json]:
     """Build the site's file: tables of cells, labels, papers and datings, then a row each."""
     cells = sorted({genome.cell for genome in genomes})
     groups = sorted({genome.group for genome in genomes})
@@ -166,6 +188,8 @@ def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
     group_index = {group: index for index, group in enumerate(groups)}
     paper_index = {paper: index for index, paper in enumerate(papers)}
     dating_index = {dating: index for index, dating in enumerate(datings)}
+    places = places_of(genomes)
+    place_index = {key: index for index, key in enumerate(places)}
     ordered = in_order(genomes)
     return {
         "schemaVersion": 1,
@@ -175,8 +199,8 @@ def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
         "licence": "CC0 1.0",
         "accessed": "2026-11-21",
         "changes": (
-            "Ancient individuals that pass its assessment, counted by 2° cell; the day given "
-            "as accessed is the day this file was last written"
+            "Ancient individuals that pass its assessment, counted by 2° cell, their places "
+            "rounded to 0.1°; the day given as accessed is the day this file was last written"
         ),
         "version": VERSION,
         "cellDegrees": CELL,
@@ -184,9 +208,11 @@ def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
         "peopleChunk": CHUNK,
         "cells": [[latitude, longitude] for latitude, longitude in cells],
         "groups": list(groups),
-        "papers": [{"name": name, "doi": doi} for name, doi in papers],
+        "papers": [{"name": name, "doi": doi, "cite": cites.get(doi)} for name, doi in papers],
         "datings": list(datings),
-        # Each: cell, years before 1950, lab label, paper, how it was dated.
+        # Each: name, latitude, longitude (approximate, to 0.1°).
+        "places": [[name, *at] for (_, name), at in places.items()],
+        # Each: cell, years before 1950, lab label, paper, how it was dated, place.
         "genomes": [
             [
                 cell_index[genome.cell],
@@ -194,6 +220,7 @@ def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
                 group_index[genome.group],
                 paper_index[genome.publication, genome.doi],
                 dating_index[genome.person.dated_by],
+                place_index[genome.cell, genome.person.place],
             ]
             for genome in ordered
         ],
@@ -245,8 +272,9 @@ def fetch_genomes(path: Path) -> int:  # pragma: no cover - needs network access
         raise TypeError(msg)
     text = verified(body, ANNO_SHA256, f"AADR {VERSION} annotation").decode("utf-8", "replace")
     genomes = parse_anno(text)
+    cites = fetch_cites(CROSSREF, {genome.doi for genome in genomes})
     path.parent.mkdir(parents=True, exist_ok=True)
-    _ = path.write_text(json.dumps(genomes_file(genomes), separators=(",", ":")) + "\n")
+    _ = path.write_text(json.dumps(genomes_file(genomes, cites), separators=(",", ":")) + "\n")
     folder = path.parent / "people"
     folder.mkdir(exist_ok=True)
     people = [genome.person for genome in in_order(genomes)]

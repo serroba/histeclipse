@@ -6,6 +6,11 @@ export type SheetPosition = (typeof positions)[number];
 type Heights = Record<SheetPosition, number>;
 const phone = '(max-width: 760px), (max-height: 500px) and (max-width: 1024px)';
 
+/** Whether cards open as a sheet over the globe's lower half, as on phones, not beside it. */
+export function cardsAreSheets(): boolean {
+  return window.matchMedia(phone).matches;
+}
+
 /** Switch only at a breakpoint. Rotating a phone keeps its position and scroll offset. */
 export function responsiveSheet(mount: (mobile: boolean) => () => void): void {
   const media = window.matchMedia(phone);

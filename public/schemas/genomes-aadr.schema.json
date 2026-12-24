@@ -87,11 +87,24 @@
           },
           "doi": {
             "type": "string"
+          },
+          "cite": {
+            "description": "First author, year and journal, from Crossref; null where it has no record (#2210).",
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "name",
-          "doi"
+          "doi",
+          "cite"
         ],
         "additionalProperties": false
       }
@@ -111,8 +124,35 @@
         ]
       }
     },
+    "places": {
+      "description": "Where people were found: approximate, to 0.1° (about 10 km), never the site itself (#2209).",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "title": "name"
+          },
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "latitude"
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "title": "longitude"
+          }
+        ],
+        "minItems": 3
+      }
+    },
     "genomes": {
-      "description": "Each: cell, years before 1950, lab label, paper, dating (indexes into the tables).",
+      "description": "Each: cell, years before 1950, lab label, paper, dating, place (indexes into the tables).",
       "type": "array",
       "items": {
         "type": "array",
@@ -141,9 +181,14 @@
             "type": "integer",
             "minimum": 0,
             "title": "dating"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "place"
           }
         ],
-        "minItems": 5
+        "minItems": 6
       }
     }
   },
@@ -158,6 +203,7 @@
     "groups",
     "papers",
     "datings",
+    "places",
     "genomes"
   ],
   "additionalProperties": false

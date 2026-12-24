@@ -26,3 +26,94 @@
 .empire-label.genome-cell[hidden] {
   display: none;
 }
+
+/* A place in the region gone in to (#2209): brighter than the counts about it. */
+.empire-label.genome-cell.is-place {
+  background: rgb(150 105 245 / 0.95);
+  border-color: #fff;
+}
+
+.empire-label.genome-place-name {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 0.9),
+    0 1px 2px rgb(0 0 0 / 0.9);
+}
+
+/* The cards (#2210, #2211). */
+.genome-lead {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.genome-places,
+.genome-people {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.genome-places li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.genome-places span,
+.genome-people small {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.genome-places span {
+  flex: none;
+}
+
+.genome-places button,
+.genome-people button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: rgb(150 180 255);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.genome-places button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.genome-people button {
+  min-height: 32px;
+}
+
+.genome-people li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--panel-border);
+}
+
+.genome-people p {
+  margin: 0;
+}
+
+.genome-more {
+  margin: 8px 0;
+}
+
+.genome-more summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--accent);
+  cursor: pointer;
+}

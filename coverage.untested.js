@@ -35,7 +35,6 @@ export const UNTESTED = [
   'src/features/empires/empireLayer.ts',
   'src/features/famous/famousPanel.ts',
   'src/features/famous/index.ts',
-  'src/features/genomes/genomeLayer.ts',
   'src/features/humans/arrivalGrid.ts',
   'src/features/iceAges/iceOutlineLayer.ts',
   'src/features/impacts/impactLayer.ts',

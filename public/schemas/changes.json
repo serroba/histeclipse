@@ -828,6 +828,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Six of the Great Acceleration's curves on each of the five emissions paths, 2015 to 2100: population, GDP, city dwellers, methane, nitrous oxide and ocean acidification, a line naming the paths that share it, with a range where the source gives one (#2184)."
+    },
+    {
+      "contract": "genomes-aadr",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains places, each a name at an approximate position to 0.1°, which a new last column of each genome points to; and each paper gains cite, its first author, year and journal from Crossref, or null (#2209, #2210)."
     }
   ]
 }

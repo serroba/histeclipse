@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from histeclipse_pipeline.aadr import Genome, cell_of, genomes_file, parse_anno, passes
+from histeclipse_pipeline.aadr import Genome, cell_of, genomes_file, parse_anno, passes, places_of
 from histeclipse_pipeline.aadr_people import Person
 from tests.contracts import breaches
 
@@ -101,13 +101,31 @@ def test_the_site_file_indexes_cells_labels_and_papers() -> None:
         Genome((50, 86), (51.0, 87.0), 4880, "B", "P2", "10.2/b", NOBODY),
         Genome((10, 20), (11.0, 21.0), 3000, "A", "P1", "10.1/a", DIRECT),
     ]
-    data = genomes_file(genomes)
+    data = genomes_file(genomes, {"10.2/b": "A study in a journal"})
     assert breaches("genomes-aadr", data) == []
     assert data["cells"] == [[10, 20], [50, 86]]
     assert data["groups"] == ["A", "B"]
-    assert data["papers"] == [{"name": "P1", "doi": "10.1/a"}, {"name": "P2", "doi": "10.2/b"}]
+    assert data["papers"] == [
+        {"name": "P1", "doi": "10.1/a", "cite": None},
+        {"name": "P2", "doi": "10.2/b", "cite": "A study in a journal"},
+    ]
     # How each was dated (#1485): the unstated first.
     assert data["datings"] == [None, "radiocarbon on the remains"]
-    assert data["genomes"] == [[0, 3000, 0, 0, 1], [1, 4880, 1, 1, 0]]
+    assert data["places"] == [["Somewhere", 11.0, 21.0], ["Somewhere", 51.0, 87.0]]
+    assert data["genomes"] == [[0, 3000, 0, 0, 1, 0], [1, 4880, 1, 1, 0, 1]]
     assert data["cellDegrees"] == 2
     assert data["peopleChunk"] == 1000
+
+
+def test_places_are_named_once_a_cell_and_never_closer_than_a_tenth_of_a_degree() -> None:
+    here = replace(NOBODY, place="A cave")
+    there = replace(NOBODY, place="A mound")
+    genomes = [
+        Genome((50, 86), (50.55, 86.59), 4880, "B", "P", "10.2/b", here),
+        Genome((50, 86), (50.57, 86.63), 4880, "B", "P", "10.2/b", here),
+        Genome((50, 86), (51.94, 87.06), 4880, "B", "P", "10.2/b", there),
+    ]
+    assert places_of(genomes) == {
+        ((50, 86), "A cave"): (50.6, 86.6),
+        ((50, 86), "A mound"): (51.9, 87.1),
+    }
