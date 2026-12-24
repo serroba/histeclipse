@@ -46,6 +46,14 @@ describe('the Great Acceleration file', () => {
     expect(fails(flow({ ...fish.flow, share: fish.flow.share.toReversed() }))).toBe(true);
   });
 
+  it('takes people, cities and farmland back to 1750 with HYDE', () => {
+    for (const id of ['population', 'urban', 'land']) {
+      const curve = parsed.curves.find((each) => each.id === id);
+      expect([id, curve?.first, curve?.parts[0]?.sources[0]]).toEqual([id, 1750, 'hyde35']);
+      expect(curve?.note).toContain('HYDE 3.5');
+    }
+  });
+
   it('says how each curve worked out here was made', () => {
     const derived = parsed.curves.filter((curve) =>
       curve.parts.some((part) => part.how === 'derived'),
@@ -54,6 +62,7 @@ describe('the Great Acceleration file', () => {
       'acidification',
       'dams',
       'forest',
+      'land',
       'nitrogen',
     ]);
     const dams = data.curves.find((curve) => curve.id === 'dams');

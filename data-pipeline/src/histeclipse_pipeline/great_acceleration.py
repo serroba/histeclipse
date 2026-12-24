@@ -27,6 +27,11 @@ The sources, each pinned by its SHA-256 and kept in the pipeline's cache:
 - Foreign direct investment, water use and telephones: the World Bank's World Development
   Indicators (CC BY 4.0), from the IMF, FAO's AQUASTAT and the ITU. A year the world's row lacks
   is summed from the countries that report it.
+- Population, city dwellers and farmland before the UN's and FAO's records: HYDE 3.5
+  (doi:10.24416/UU01-F45D44, CC BY 4.0), its tables by country, every ten years to 1950. Its
+  site keeps scripts out with a check, so the pins are for the archive's copies, fetched in a
+  browser. Its readme gives people in thousands; the tables hold people. ``popd_c.txt`` beside
+  them is people per square kilometre, not a count.
 - Fertiliser, paper and farmland: FAOSTAT (CC BY 4.0).
 - Marine catch and shrimp farming: FAO FishStat (CC BY 4.0).
 - Primary energy: the US Energy Information Administration's International Energy Statistics
@@ -99,6 +104,11 @@ MADDISON_URL = "https://dataverse.nl/api/access/datafile/421302"
 WDI_URL = "https://api.worldbank.org/v2/en/indicator/{code}?downloadformat=csv"
 FAOSTAT_URL = "https://bulks-faostat.fao.org/production/{name}_E_All_Data_(Normalized).zip"
 FISHSTAT_URL = "https://www.fao.org/fishery/static/Data/{name}_2026.1.0.zip"
+#: HYDE 3.5's baseline tables, by country.
+HYDE_URL = (
+    "https://geo.public.data.uu.nl/vault-hyde/hyde35_c9_apr2025%5B1749214444%5D/original/"
+    "gbc2025_7apr_base/txt/"
+)
 EIA_URL = "https://www.eia.gov/opendata/bulk/INTL.zip"
 GDW_URL = "https://ndownloader.figshare.com/files/47913754"
 RIVR2O_URL = "https://zenodo.org/records/14889524/files/{name}?download=1"
@@ -191,6 +201,23 @@ PINS: dict[str, tuple[str, str]] = {
         EIA_URL,
         "cad34382f994e332b1d9ee49c0a64c014ddf794ed43b9ff78260e7267095595a",
     ),
+    #: HYDE's site checks that a person is asking, so these too come from the archive's copies.
+    "hyde/popc_c.txt": (
+        HYDE_URL + "popc_c.txt",
+        "9f53a55ea8ba9966153fe7e5a0ddebf80c8b010fe3c56450b7a2bf86c12a02b6",
+    ),
+    "hyde/urbc_c.txt": (
+        HYDE_URL + "urbc_c.txt",
+        "bee8b704a7a4dc624f895a9f657f34b1056572939e8e35673a6ddbdeb37318c3",
+    ),
+    "hyde/cropland_c.txt": (
+        HYDE_URL + "cropland_c.txt",
+        "d3ddee4c611af206f5324243c6676c2c9648306970e8c7e108d3cf5d418099bb",
+    ),
+    "hyde/grazing_c.txt": (
+        HYDE_URL + "grazing_c.txt",
+        "0db579bb89e1361877aa95672c7f950bb0ef35c818cd0dcd16084c9cf0487049",
+    ),
     "gdw/GDW_v1_0_shp.zip": (
         GDW_URL,
         "2fe0b367ed3fcfb299160cd9652b16a8a19338951026ee2ac91edfebf1f3b7ae",
@@ -270,7 +297,8 @@ WAYS: dict[str, str] = {
 CREDIT = (
     "CMIP7 greenhouse-gas concentrations, CR-CMIP-1-0-0 (Zenodo, doi:10.5281/zenodo.14892947), "
     "and NOAA GML's global annual means; UN DESA Population Division, World Population "
-    "Prospects 2024 and World Urbanization Prospects 2025; the Maddison Project Database 2023 "
+    "Prospects 2024 and World Urbanization Prospects 2025; HYDE 3.5, Utrecht University "
+    "(doi:10.24416/UU01-F45D44); the Maddison Project Database 2023 "
     "(doi:10.34894/INZBF2); the U.S. Energy Information Administration, International Energy "
     "Statistics (March 2026); the World Bank's World Development Indicators, from the IMF, FAO "
     "AQUASTAT and the ITU; FAO, FAOSTAT, FishStat and the Global Forest Resources Assessment "
@@ -279,8 +307,8 @@ CREDIT = (
     "(doi:10.25921/9ker-bc48) and OceanSODA-ETHZ v2025 (doi:10.25921/m5wx-ja34)"
 )
 LICENCE = (
-    "CC BY 4.0 (CMIP7, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O); CC BY 3.0 "
-    "IGO (UN DESA); public domain (US EIA); none stated for NOAA GML's means and NOAA NCEI's "
+    "CC BY 4.0 (CMIP7, HYDE, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O); CC BY "
+    "3.0 IGO (UN DESA); public domain (US EIA); none stated for NOAA GML's means and NOAA NCEI's "
     "two ocean acidification sets, which are given freely and ask to be cited"
 )
 SOURCES = [
@@ -289,6 +317,7 @@ SOURCES = [
     "noaaGmlGlobal",
     "unWpp2024",
     "unWup2025",
+    "hyde35",
     "maddison2023",
     "eiaInternational",
     "worldBankWdi",
@@ -563,6 +592,27 @@ def read_shrimp(data: bytes) -> Series:
                 and row["ENVIRONMENT.ALPHA_2_CODE"] in ENVIRONMENTS
             ),
         )
+
+
+def read_hyde(table: str) -> Series:
+    """Read the world's total from one of HYDE's tables by country, in the table's own unit.
+
+    The total must be the countries' sum: in a table of densities, such as ``popd_c.txt``, the
+    row called Total is not one.
+    """
+    head, *rows = (line.split() for line in table.splitlines() if line.strip())
+    years = [int(year) for year in head[1:]]
+    by_name = {name: [float(cell) for cell in cells] for name, *cells in rows}
+    if "Total" not in by_name:
+        msg = "HYDE: no row of totals"
+        raise ValueError(msg)
+    total = by_name.pop("Total")
+    summed_up = [math.fsum(column) for column in zip(*by_name.values(), strict=True)]
+    for year, value, countries in zip(years, total, summed_up, strict=True):
+        if not math.isclose(value, countries, rel_tol=1e-6):
+            msg = f"HYDE: the total for {year} is not its countries' sum"
+            raise ValueError(msg)
+    return dict(zip(years, total, strict=True))
 
 
 #: EIA's "Total energy consumption, World, Annual", in terajoules.
@@ -928,6 +978,9 @@ class Sources:
     gases: dict[str, tuple[Series, Series]]
     population: Series
     urban: Series
+    hyde_population: Series
+    hyde_urban: Series
+    hyde_farmland: Series
     gdp: Series
     growth: Indicator
     investment: Indicator
@@ -960,12 +1013,21 @@ def read_sources(files: Mapping[str, bytes]) -> Sources:
     }
     population = read_wpp(files["wpp/WPP2024_TotalPopulationBySex.csv.gz"])
     forest, forest_countries = read_fra(files["fra/fra-2025-WO.zip"], TROPICAL_PRIMARY)
+    hyde = {
+        name: read_hyde(files[f"hyde/{name}_c.txt"].decode())
+        for name in ("popc", "urbc", "cropland", "grazing")
+    }
     return Sources(
         gases=gases,
         population=population,
         urban=read_wup(
             files["wup/WUP2025-F14-National-Definitions_Pop_by_category.xlsx"], population
         ),
+        hyde_population=_millions(hyde["popc"]),
+        hyde_urban=_millions(hyde["urbc"]),
+        hyde_farmland={
+            year: cropland + hyde["grazing"][year] for year, cropland in hyde["cropland"].items()
+        },
         gdp=read_maddison(files["maddison/mpd2023_web.xlsx"]),
         growth=read_wdi(files["wdi/NY.GDP.MKTP.KD.ZG.zip"]),
         investment=read_wdi(files["wdi/BX.KLT.DINV.CD.WD.zip"]),
@@ -1058,6 +1120,66 @@ def wdi_curve(
     total = {year: sum(series[year] for series in made) * scale for year in years}
     ways = dict.fromkeys(filled_in, "summed")
     return curve(names, total, ("worldBankWdi",), ways), filled_in
+
+
+def _above(value: float, against: float) -> str:
+    """Say how far ``value`` is from ``against``: "2.4% above", or "0.3% below"."""
+    percent = 100 * (value / against - 1)
+    return f"{abs(percent):.1f}% {'above' if percent >= 0 else 'below'}"
+
+
+def people_curve(names: Names, hyde: Series, un: Series, un_source: str) -> Curve:
+    """Make a count of people: HYDE's decades, then the UN's years from its first."""
+    start = min(un)
+    early = {year: value for year, value in hyde.items() if FIRST <= year < start}
+    joined, _, evenly = filled({**early, **un}, {})
+    values = kept(joined)
+    made: dict[int, tuple[tuple[str, ...], str]] = {}
+    for year in values:
+        if year >= start:
+            made[year] = ((un_source,), "projected" if year > WPP_ESTIMATES_TO else "reported")
+        elif year in evenly:
+            made[year] = (("hyde35", un_source) if year > max(early) else ("hyde35",), "between")
+        else:
+            made[year] = (("hyde35",), "reported")
+    note = (
+        f"To {max(early)}, HYDE 3.5's estimates, a historical reconstruction, filled "
+        f"evenly between the years it gives and on to {start}, where the UN's begin. HYDE's own "
+        f"figure for {start} is {_above(hyde[start], un[start])} the UN's."
+    )
+    return Curve(names.id, names.group, names.name, names.unit, values, runs(made), note=note)
+
+
+def land_curve(hyde: Series, share: Series) -> Curve:
+    """Make domesticated land: FAO's share of the land, carried back along HYDE's area.
+
+    HYDE's area is smaller than FAO's where the two meet, so its years are scaled to meet
+    FAO's first: a plain join would show land taken in that one year that never was.
+    """
+    start = min(share)
+    early = {
+        year: share[start] * area / hyde[start]
+        for year, area in hyde.items()
+        if FIRST <= year < start
+    }
+    joined, _, evenly = filled({**early, **share}, {})
+    values = kept(joined)
+    both = ("hyde35", "faostat")
+    made = {
+        year: (("faostat",), "reported")
+        if year >= start
+        else (both, "between" if year in evenly else "derived")
+        for year in values
+    }
+    note = (
+        f"Cropland and grazing land. From {start}, FAO's. Before, FAO's {start} share carried back "
+        "by how HYDE 3.5's area of the two changed, a historical reconstruction, "
+        "filled evenly between the years it gives. HYDE counts less grazing land than FAO; its "
+        "own area is not used, only its change."
+    )
+    return Curve(
+        "land", "earth-system", "Domesticated land", "% of land area", values, runs(made), note=note
+    )
 
 
 ENERGY_NOTE = (
@@ -1200,9 +1322,6 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
     """Make every curve rebuilt here, in Steffen's order; and notes on where sources meet."""
     gas = {name: gas_curve(name, *pair) for name, pair in sources.gases.items()}
     acidity, acidity_offset = acidification_curve(sources.ocean, sources.ocean_years)
-    people_ways = dict.fromkeys(
-        (year for year in sources.population if year > WPP_ESTIMATES_TO), "projected"
-    )
     human, earth = "socio-economic", "earth-system"
     investment, investment_summed = wdi_curve(
         Names(
@@ -1224,19 +1343,19 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
         TELEPHONES_FROM,
     )
     made = [
-        curve(
+        people_curve(
             Names("population", human, "Population", "million people"),
+            sources.hyde_population,
             sources.population,
-            ("unWpp2024",),
-            people_ways,
+            "unWpp2024",
         ),
         gdp_curve(sources),
         investment,
-        curve(
+        people_curve(
             Names("urban", human, "Urban population", "million people"),
+            sources.hyde_urban,
             sources.urban,
-            ("unWup2025",),
-            people_ways,
+            "unWup2025",
         ),
         energy_curve(sources.energy),
         curve(
@@ -1274,11 +1393,7 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
         ),
         nitrogen_curve(sources.nitrogen, sources.nitrogen_before),
         forest_curve(sources.forest, sources.forest_countries),
-        curve(
-            Names("land", earth, "Domesticated land", "% of land area"),
-            sources.farmland,
-            ("faostat",),
-        ),
+        land_curve(sources.hyde_farmland, sources.farmland),
     ]
     notes = [gas[name][1] for name in ("co2", "n2o", "ch4")]
     notes.append(f"{acidity_offset:+.2f} nmol/kg")
@@ -1339,7 +1454,9 @@ def great_acceleration_file(made: list[Curve], notes: list[str]) -> dict[str, Js
             "rounded to four significant figures, each run of years with its sources and how it",
             "was made (ways). The gases are CMIP7's means to 2022, carried on after by NOAA GML's",
             f"yearly changes; in 2022 NOAA's means differ from CMIP7's by {', '.join(notes[:3])}.",
-            f"Population and city dwellers are projections after {WPP_ESTIMATES_TO}.",
+            f"Population and city dwellers are projections after {WPP_ESTIMATES_TO}; before the",
+            "UN's first year they are HYDE's, and domesticated land before FAO's first is FAO's",
+            "share carried back by HYDE's change.",
             "Real GDP is Maddison's at its own years, filled between and carried past 2022 by the",
             "World Bank's yearly world growth, and evenly before 1961. Telephones add fixed and",
             f"mobile subscriptions from {TELEPHONES_FROM}{summed_notes}. Marine catch is FAO's",
