@@ -8,7 +8,7 @@
 
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { SCENARIO_LABELS, type ScenarioId, type WarmingLevel } from '../../data/warmingTypes';
-import { milestones } from './milestones';
+import { milestones } from '../../data/warmingCrossings';
 
 /** A level a path passes: the year the bar reaches it, and the 20 years AR6 gives for it. */
 interface Passing {

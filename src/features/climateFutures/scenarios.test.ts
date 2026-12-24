@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import json from '../../../public/data/warming-levels/index.json';
 import { loadWarmingLevels } from '../../data/warmingLevels';
 import { SCENARIOS, WARMING_LEVELS } from '../../data/warmingTypes';
-import { latestLevel, milestones } from './milestones';
+import { latestLevel, milestones } from '../../data/warmingCrossings';
 import { scenariosAt } from './scenarios';
 
 const load = () =>

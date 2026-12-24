@@ -6,7 +6,7 @@ import { WARMING_LEVELS } from '../../data/warmingTypes';
 import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { emissionsChart } from './emissionsChart';
-import { latestLevel, milestones } from './milestones';
+import { latestLevel, milestones } from '../../data/warmingCrossings';
 import { choices } from './choices';
 import './timeline.css';
 

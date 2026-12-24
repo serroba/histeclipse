@@ -599,6 +599,10 @@ date, the path and the bar stay in view beside the panel.
 - **Up to today** the globe shows the measured warming, and the panel offers the way on.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
   to no year.
+- **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
+  warm it is now, and 1.5 to 4°C ahead. A tap on one shows its map at the place in view. Browser
+  Back returns to the year left. Behind us, a level is dated by the year since which every year
+  has been above it. Ahead, by when the path picked passes it as a 20-year average.
 - **Back** closes the panel and leaves the place, the date and the bar as they are.
 
 Links from before the change carried the panel's year in `climate=`. They still open at that year.

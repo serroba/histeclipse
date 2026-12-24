@@ -28,6 +28,7 @@ import { travelBrings, windowing } from './windowing';
 import { yearOfMa } from '../../data/iceSheets';
 import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../../time/present';
 import { createPeriodBands } from '../../ui/periodBands';
+import { levelAhead, measuredYear } from './warmingMarks';
 import { yearTicks } from './yearTicks';
 
 /** What the years ask of the rest of the page. */
@@ -44,6 +45,8 @@ export interface YearsContext extends PartContext {
   holoceneText(): string | null;
   /** Zoomed out of the Holocene into deep time (#1074): show where it landed. */
   land(target: ZoomTarget): void;
+  /** What is changed next is a step the browser's Back undoes. */
+  step(): void;
 }
 
 export interface YearsPart {
@@ -104,7 +107,20 @@ export function mountYears(context: YearsContext): YearsPart {
       retryInNotice: true,
     });
   // Carbon dioxide (#1445) and global temperature under the slider, with their layers on.
-  const strips = recordStrips(context, once, goToYear);
+  // A warming level tapped (#2183) is a step: Back returns to the year and the map left.
+  const step = (to: (state: ViewState) => ViewState): void => {
+    stopHistory();
+    context.step();
+    store.set(to);
+  };
+  const strips = recordStrips(context, once, goToYear, {
+    onMeasured: (year) => {
+      step((state) => measuredYear(state, year));
+    },
+    onLevel: (level, year) => {
+      step((state) => levelAhead(state, level, year));
+    },
+  });
   const radiocarbonStrip = createRadiocarbonStrip(
     context.why('radiocarbon', 'Carbon-14 in the air'),
     (curve, name) => {
@@ -151,7 +167,7 @@ export function mountYears(context: YearsContext): YearsPart {
       },
     },
     historyBands.root,
-    element('div', {}, strips.temperature, radiocarbonStrip.root, strips.co2),
+    element('div', {}, strips.temperature, strips.levels, radiocarbonStrip.root, strips.co2),
     context.why('industrial', 'The industrial era’s phases'),
   );
   const radiocarbonLoad = once('the radiocarbon curves', () =>

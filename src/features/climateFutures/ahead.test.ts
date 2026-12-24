@@ -4,7 +4,7 @@ import raw from '../../../public/data/warming-levels/index.json';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { SCENARIOS } from '../../data/warmingTypes';
 import { aheadAt, aheadText, aheadTiming, aheadTitle } from './ahead';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingCrossings';
 
 const index = raw as unknown as WarmingLevels;
 

@@ -17,7 +17,7 @@ import { atYearAhead } from '../../state/yearsAhead';
 import { LAST_YEAR } from '../../time/present';
 import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingCrossings';
 import { aheadAt, type Ahead } from './ahead';
 import { yearsGlobe } from './yearsGlobe';
 import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
