@@ -126,8 +126,8 @@ export function createZoomStops(
             height,
           )
         : [];
-    // Too short a track for the names apart even so, or none at all: the names fade, still
-    // there for a screen reader (on a touch screen they are labels, not targets); the buttons stay.
+    // When the names still won't fit, keep them available to screen readers without
+    // letting invisible buttons intercept taps on the scene.
     const crowded = height < LABEL_GAP * named.length;
     track.toggleAttribute('data-crowded', crowded);
     const anchors: Anchor[] = [];

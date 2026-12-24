@@ -197,14 +197,6 @@
   cursor: pointer;
 }
 
-/* On touch screens the names are a guide, not targets: a tap on one goes to what lies under
-   it (a planet's marker, say), and the track beside it takes the reader there. */
-@media (pointer: coarse) {
-  .zoom-stop {
-    pointer-events: none;
-  }
-}
-
 /* A track too short for its stops' names apart (#979, #980): they fade, still there to be read
    out, the buttons around them keeping their room. */
 .zoom-track[data-crowded] .zoom-stop {
