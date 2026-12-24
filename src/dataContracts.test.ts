@@ -1423,7 +1423,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'ssp-pathways',
     title: 'The SSP pathways',
     description:
-      'For CO₂ emissions, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).',
+      'For CO₂ emissions, their fossil and industrial part, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).',
     schema: SspPathwaysSchema,
     files: ['ssp-pathways/index.json'],
   },

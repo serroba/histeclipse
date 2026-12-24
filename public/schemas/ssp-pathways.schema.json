@@ -1,11 +1,11 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "The SSP pathways",
-  "description": "For CO₂ emissions, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).",
+  "description": "For CO₂ emissions, their fossil and industrial part, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).",
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
@@ -53,6 +53,7 @@
           "id": {
             "enum": [
               "co2Emissions",
+              "co2Fossil",
               "co2",
               "forcing",
               "forcingRcmip"
@@ -110,6 +111,24 @@
       "type": "object",
       "properties": {
         "co2Emissions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer",
+                "title": "year"
+              },
+              {
+                "type": "number",
+                "title": "value"
+              }
+            ],
+            "minItems": 2
+          }
+        },
+        "co2Fossil": {
+          "description": "The fossil and industrial part of `co2Emissions`: land use left out (#2177).",
           "type": "array",
           "items": {
             "type": "array",
@@ -188,6 +207,7 @@
       },
       "required": [
         "co2Emissions",
+        "co2Fossil",
         "co2",
         "forcing",
         "forcingRcmip"
@@ -213,6 +233,24 @@
             "minLength": 1
           },
           "co2Emissions": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "title": "year"
+                },
+                {
+                  "type": "number",
+                  "title": "value"
+                }
+              ],
+              "minItems": 2
+            }
+          },
+          "co2Fossil": {
+            "description": "The fossil and industrial part of `co2Emissions`: land use left out (#2177).",
             "type": "array",
             "items": {
               "type": "array",
@@ -294,6 +332,7 @@
           "name",
           "model",
           "co2Emissions",
+          "co2Fossil",
           "co2",
           "forcing",
           "forcingRcmip"

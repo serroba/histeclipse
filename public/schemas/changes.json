@@ -793,6 +793,13 @@
       "version": 1,
       "kind": "additive",
       "what": "First FishMIP marine catch index for comparing two climate drivers under fixed fishing effort (#2059)."
+    },
+    {
+      "contract": "ssp-pathways",
+      "date": "2026-12-24",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The history and each scenario also give co2Fossil, the fossil and industrial part of CO₂ emissions, and variables may name it (#2177)."
     }
   ]
 }

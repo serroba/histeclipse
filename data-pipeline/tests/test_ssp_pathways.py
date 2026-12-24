@@ -4,6 +4,7 @@ import pytest
 
 from histeclipse_pipeline.ssp_pathways import (
     AR6_SHA256,
+    FOSSIL_VARIABLE,
     PERCENTILES,
     SCENARIOS,
     Inputs,
@@ -31,6 +32,8 @@ RCMIP_TEXT = (
     "IMAGE,ssp119,World,Emissions|CO2,Mt CO2/yr,CMIP6,x,9.5,35000,39000,,-1500.4\n"
     "IMAGE,ssp119,World|R5.2ASIA,Emissions|CO2,Mt CO2/yr,CMIP6,x,1,2,3,4,5\n"
     "IMAGE,ssp119,World,Emissions|CH4,Mt CH4/yr,CMIP6,x,1,2,3,4,5\n"
+    "IMAGE,ssp119,World,Emissions|CO2|MAGICC Fossil and Industrial,Mt CO2/yr,CMIP6,x,"
+    "0.5,31000,35000,,-1200\n"
 )
 
 AR6_TEXT = "year,co2,total\n1750,0.0,0.3\n2014,2.0,2.5\n2015,2.1,2.6\n"
@@ -41,6 +44,13 @@ def test_reads_global_rows_of_one_variable_skipping_empty_years() -> None:
     assert rows == {
         "historical": Row("unspecified", {1750: 9.5, 2014: 35000.0}),
         "ssp119": Row("IMAGE", {1750: 9.5, 2014: 35000.0, 2015: 39000.0, 2100: -1500.4}),
+    }
+
+
+def test_reads_the_fossil_part_apart_from_the_total() -> None:
+    rows = rcmip_rows(RCMIP_TEXT, FOSSIL_VARIABLE)
+    assert rows == {
+        "ssp119": Row("IMAGE", {1750: 0.5, 2014: 31000.0, 2015: 35000.0, 2100: -1200.0})
     }
 
 
@@ -94,6 +104,7 @@ def _inputs() -> Inputs:
             ar6[each.id, percentile] = _yearly(shift, at)
     return Inputs(
         emissions=_rows(9000.0),
+        fossil=_rows(8000.0),
         concentrations=_rows(280.0),
         rcmip_forcing=_rows(0.2),
         ar6=ar6,
@@ -102,7 +113,7 @@ def _inputs() -> Inputs:
 
 def test_builds_history_and_a_fan_of_scenarios_with_their_credits() -> None:
     body = pathways(_inputs())
-    assert (body["schemaVersion"], body["licence"], body["historyEnd"]) == (1, "CC BY 4.0", 2014)
+    assert (body["schemaVersion"], body["licence"], body["historyEnd"]) == (2, "CC BY 4.0", 2014)
     assert (
         "Gidden et al. 2019 (Geoscientific Model Development 12, 1443, "
         "doi:10.5194/gmd-12-1443-2019)"
@@ -111,6 +122,7 @@ def test_builds_history_and_a_fan_of_scenarios_with_their_credits() -> None:
     history = body["history"]
     assert isinstance(history, dict)
     assert history["co2Emissions"] == [[1750, 9.0], [2014, 18.0]]
+    assert history["co2Fossil"] == [[1750, 8.0], [2014, 16.0]]
     assert history["co2"] == [[1750, 280.0], [2014, 560.0]]
     forcing = history["forcing"]
     assert isinstance(forcing, list)
@@ -132,6 +144,7 @@ def test_builds_history_and_a_fan_of_scenarios_with_their_credits() -> None:
     assert isinstance(last, dict)
     assert (last["id"], last["model"]) == ("ssp585", "model-ssp585")
     assert last["co2Emissions"] == [[2015, 9.0], [2020, 9.0], [2100, 0.0]]
+    assert last["co2Fossil"] == [[2015, 8.0], [2020, 8.0], [2100, 0.0]]
     assert last["forcingRcmip"] == [[2015, 4.2], [2020, 4.2], [2100, 4.0]]
     scenario_forcing = last["forcing"]
     assert isinstance(scenario_forcing, list)
@@ -154,10 +167,11 @@ def test_writes_the_index_and_counts_its_points(tmp_path: Path) -> None:
     assert isinstance(variables, list)
     assert [each["id"] for each in variables if isinstance(each, dict)] == [
         "co2Emissions",
+        "co2Fossil",
         "co2",
         "forcing",
         "forcingRcmip",
     ]
-    # History: 2 + 2 + 265 + 2; each scenario: 3 + 3 + 86 + 3.
-    assert count == 271 + 5 * 95
+    # History: 2 + 2 + 2 + 265 + 2; each scenario: 3 + 3 + 3 + 86 + 3.
+    assert count == 273 + 5 * 98
     assert count_points({"history": {}, "scenarios": "none"}) == 0

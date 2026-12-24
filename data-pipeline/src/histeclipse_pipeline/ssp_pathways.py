@@ -1,4 +1,4 @@
-"""The SSP pathways to 2100: CO2 emissions, CO2 concentration and radiative forcing (#525).
+"""The SSP pathways to 2100: CO2 emissions, CO2 concentration and radiative forcing (#525, #2177).
 
 The five scenarios the IPCC's AR6 leads with (SSP1-1.9, SSP1-2.6, SSP2-4.5, SSP3-7.0 and
 SSP5-8.5), each with the history it continues, so a chart can run the observed past into a fan
@@ -10,6 +10,9 @@ of futures. Three variables, from three CC BY 4.0 data records:
   CMIP6 harmonised marker scenarios (Gidden et al. 2019, from the SSP database of Riahi et al.
   2017), given for 2015, 2020 and every ten years to 2100; its concentrations are the CMIP6
   ones (Meinshausen et al. 2020), annual. History is RCMIP's own ``historical`` rows, to 2014.
+  The fossil and industrial part of the emissions is given beside the total (#2177), from the
+  same file's ``MAGICC Fossil and Industrial`` rows: what a record of fossil CO2 alone, such as
+  the Global Carbon Project's, can be continued with.
   The same files are on Zenodo as v5.1.0 under CC BY-SA 4.0; the v4.0.0 record, with
   byte-identical data files, is CC BY 4.0, and is the one used.
 - Effective radiative forcing (W/m², from 1750), two estimates side by side, since they differ:
@@ -96,6 +99,7 @@ SCENARIOS = (
 PERCENTILES = ("best_estimate", "5th_percentile", "95th_percentile")
 
 EMISSIONS_VARIABLE = "Emissions|CO2"
+FOSSIL_VARIABLE = "Emissions|CO2|MAGICC Fossil and Industrial"
 CONCENTRATION_VARIABLE = "Atmospheric Concentrations|CO2"
 FORCING_VARIABLE = "Effective Radiative Forcing"
 
@@ -253,6 +257,7 @@ class Inputs:
     """What the files hold, read: RCMIP rows by scenario, AR6 totals by scenario and percentile."""
 
     emissions: dict[str, Row]
+    fossil: dict[str, Row]
     concentrations: dict[str, Row]
     rcmip_forcing: dict[str, Row]
     ar6: dict[tuple[str, str], Yearly]
@@ -275,10 +280,12 @@ def pathways(inputs: Inputs) -> dict[str, Json]:
     history_low = same_history(ar6_low, "AR6 5th percentile")
     history_high = same_history(ar6_high, "AR6 95th percentile")
     emissions = _row(inputs.emissions, "historical", "RCMIP emissions").values
+    fossil = _row(inputs.fossil, "historical", "RCMIP fossil emissions").values
     concentration = _row(inputs.concentrations, "historical", "RCMIP concentrations").values
     rcmip_forcing = _row(inputs.rcmip_forcing, "historical", "RCMIP forcing").values
     history: dict[str, Json] = {
         "co2Emissions": _json(points(emissions, FIRST_YEAR, HISTORY_END, MEGA_PER_GIGA)),
+        "co2Fossil": _json(points(fossil, FIRST_YEAR, HISTORY_END, MEGA_PER_GIGA)),
         "co2": _json(points(concentration, FIRST_YEAR, HISTORY_END)),
         "forcing": _json(ranged(history_best, history_low, history_high, FIRST_YEAR, HISTORY_END)),
         "forcingRcmip": _json(points(rcmip_forcing, FIRST_YEAR, HISTORY_END)),
@@ -292,6 +299,14 @@ def pathways(inputs: Inputs) -> dict[str, Json]:
                 "name": each.name,
                 "model": row.model,
                 "co2Emissions": _json(points(row.values, start, LAST_YEAR, MEGA_PER_GIGA)),
+                "co2Fossil": _json(
+                    points(
+                        _row(inputs.fossil, each.id, "RCMIP fossil emissions").values,
+                        start,
+                        LAST_YEAR,
+                        MEGA_PER_GIGA,
+                    )
+                ),
                 "co2": _json(
                     points(
                         _row(inputs.concentrations, each.id, "RCMIP concentrations").values,
@@ -312,16 +327,16 @@ def pathways(inputs: Inputs) -> dict[str, Json]:
             }
         )
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["rcmip", "ar6AnnexIII"],
         "credit": f"{RCMIP_CREDIT}; {EMISSIONS_ORIGIN}; {CONCENTRATION_ORIGIN}; {AR6_CREDIT}",
         "source": AR6_SOURCE,
         "licence": LICENCE,
-        "accessed": "2026-11-12",
+        "accessed": "2026-12-24",
         "changes": (
-            "Each scenario's CO2 emissions, CO2 concentration and forcing as lists of points, "
-            "with the history each continues; the day given as accessed is the day this file "
-            "was last written"
+            "Each scenario's CO2 emissions, their fossil and industrial part, CO2 concentration "
+            "and forcing as lists of points, with the history each continues; the day given as "
+            "accessed is the day this file was last written"
         ),
         "historyEnd": HISTORY_END,
         "variables": _VARIABLES,
@@ -343,6 +358,20 @@ _VARIABLES: list[Json] = [
         "note": (
             "Fossil and industrial plus land use. Scenarios give 2015, 2020 and every ten years "
             "to 2100."
+        ),
+        "credit": EMISSIONS_CREDIT,
+        "source": RCMIP_SOURCE,
+        "licence": LICENCE,
+    },
+    {
+        "id": "co2Fossil",
+        "name": "Fossil CO₂ emissions",
+        "unit": "Gt CO₂/yr",
+        "baseline": "absolute",
+        "note": (
+            "Fossil fuels and industry only, without land use: the part of CO₂ emissions that "
+            "continues a record of fossil CO₂. Scenarios give 2015, 2020 and every ten years to "
+            "2100."
         ),
         "credit": EMISSIONS_CREDIT,
         "source": RCMIP_SOURCE,
@@ -424,8 +453,10 @@ def fetch_pathways(folder: Path) -> int:  # pragma: no cover - needs network acc
         for percentile in PERCENTILES:
             source = Download(ar6_url(each, percentile), AR6_SHA256[each.id, percentile])
             ar6[each.id, percentile] = ar6_total(_download(source, f"AR6 {each.name}"))
+    emissions = _download(RCMIP_EMISSIONS, "RCMIP emissions")
     inputs = Inputs(
-        emissions=rcmip_rows(_download(RCMIP_EMISSIONS, "RCMIP emissions"), EMISSIONS_VARIABLE),
+        emissions=rcmip_rows(emissions, EMISSIONS_VARIABLE),
+        fossil=rcmip_rows(emissions, FOSSIL_VARIABLE),
         concentrations=rcmip_rows(
             _download(RCMIP_CONCENTRATIONS, "RCMIP concentrations"), CONCENTRATION_VARIABLE
         ),

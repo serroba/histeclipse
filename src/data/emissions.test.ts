@@ -67,6 +67,12 @@ describe('emissions and concentrations along each path', () => {
     await expect(load(paths)).rejects.toThrow('annual CO₂');
     first.co2Emissions.splice(3, 1);
     await expect(load(paths)).rejects.toThrow('every decade');
+    const fossil = await load();
+    fossil.scenarios[4]?.co2Fossil.splice(3, 1);
+    await expect(load(fossil)).rejects.toThrow('their fossil part every decade');
+    const past = await load();
+    past.history.co2Fossil.pop();
+    await expect(load(past)).rejects.toThrow('history through 2014');
   });
 
   it('checks the join to history, annual estimates and the order of the bounds', async () => {
