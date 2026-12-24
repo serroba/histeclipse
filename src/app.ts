@@ -94,6 +94,7 @@ import {
   listenForInput,
   openOverRegion,
 } from './features/shell';
+import { autoHideZoomLabels } from './ui/zoomLabels';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
 import { createWaysLegend } from './ui/waysLegend';
@@ -229,6 +230,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const asking = createAsking({ store, zoomRail, root });
   const waysLegend = createWaysLegend(whySheet.mark('ways', 'Ways of life'));
   const globeContainer = element('div', { class: 'globe', 'data-testid': 'globe' });
+  const zoomLabels = autoHideZoomLabels(zoomRail.root, globeContainer);
   const globe = createGlobe(globeContainer, {
     camera: store.get().camera,
     textureUrl: `${base}textures/earth-blue-marble-2048.webp`,
@@ -647,6 +649,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       name: 'zoomRail',
       draw: (state) => {
         zoomRail.render(railView(state, globe.tileLimits !== null));
+        zoomLabels(state.camera.distance);
       },
     },
     { name: 'sources', draw: sources.show },
