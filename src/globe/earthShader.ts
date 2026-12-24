@@ -292,8 +292,10 @@ const EARTH_BODY = /* glsl */ `
     vec4 painted = texture2D(overlayMap, vUv);
     // Keep the climate scale independent of snow and desert colours in the satellite image.
     // A soft falloff at the limb gives the globe depth, the same for all warming levels.
+    // Where the map has no colour, as where the measured record has too few readings (#2181), the
+    // ground shows.
     if (climateProjectionActive > 0.5) {
-      return painted.rgb * mix(0.66, 1.0, smoothstep(0.2, 0.85, facing));
+      return mix(color, painted.rgb * mix(0.66, 1.0, smoothstep(0.2, 0.85, facing)), painted.a);
     }
     vec3 tinted = mix(color, painted.rgb * (0.45 + 0.55 * daylight), painted.a * 0.85);
     return mix(color, tinted, empiresActive);
