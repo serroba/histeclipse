@@ -1721,6 +1721,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/508162"
   },
+  "cmip7Ghg": {
+    "name": "CMIP7 greenhouse-gas concentrations (CR-CMIP-1-0-0)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.14892947",
+    "licence": "CC BY 4.0"
+  },
   "co2pip": {
     "name": "Paleo-CO₂ Data Archive",
     "kind": "dataset",
@@ -2688,6 +2694,12 @@
     "url": "https://doi.org/10.1093/emph/eoae017",
     "licence": "CC BY 4.0"
   },
+  "faostat": {
+    "name": "FAOSTAT · fertilisers by nutrient, forestry production, land use",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data",
+    "licence": "CC BY 4.0"
+  },
   "farhat2025": {
     "name": "Farhat et al. 2025",
     "kind": "paper",
@@ -2773,6 +2785,12 @@
     "name": "Fischer 2016 · Core temperatures",
     "kind": "paper",
     "url": "https://doi.org/10.1002/9781118992487.ch1"
+  },
+  "fishstat": {
+    "name": "FAO FishStat · global capture and aquaculture production",
+    "kind": "dataset",
+    "url": "https://www.fao.org/fishery/en/statistics/software/fishstatj",
+    "licence": "CC BY 4.0"
   },
   "fixsen2009Cmb": {
     "name": "Fixsen 2009",
@@ -5187,6 +5205,12 @@
     "url": "https://doi.org/10.1186/s13358-025-00348-7",
     "licence": "CC BY 4.0"
   },
+  "maddison2023": {
+    "name": "Maddison Project Database 2023",
+    "kind": "dataset",
+    "url": "https://doi.org/10.34894/INZBF2",
+    "licence": "CC BY 4.0; all original papers to be cited when shown in a graph"
+  },
   "magellanVenus": {
     "name": "Magellan map of Venus",
     "kind": "imagery",
@@ -6271,6 +6295,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.25921/vvaa-wq11",
     "licence": "No licence stated; NOAA NCEI asks to be cited"
+  },
+  "noaaGmlGlobal": {
+    "name": "Global annual means of CO₂, methane and nitrous oxide, NOAA GML",
+    "kind": "dataset",
+    "url": "https://gml.noaa.gov/ccgg/trends/",
+    "licence": "None stated; NOAA GML gives the data freely and asks for credit"
   },
   "noaaLsa": {
     "name": "NOAA Laboratory for Satellite Altimetry",
@@ -8613,6 +8643,18 @@
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
   },
+  "unWpp2024": {
+    "name": "UN World Population Prospects 2024",
+    "kind": "dataset",
+    "url": "https://population.un.org/wpp/",
+    "licence": "CC BY 3.0 IGO"
+  },
+  "unWup2025": {
+    "name": "UN World Urbanization Prospects 2025",
+    "kind": "dataset",
+    "url": "https://population.un.org/wup/",
+    "licence": "CC BY 3.0 IGO"
+  },
   "uno2016": {
     "name": "Uno et al. 2016",
     "kind": "paper",
@@ -9104,6 +9146,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.57966/b54h-7s87",
     "licence": "CC BY 4.0 catalogue, CC BY-SA 4.0 model files and derived tiles"
+  },
+  "worldBankWdi": {
+    "name": "World Bank · World Development Indicators",
+    "kind": "dataset",
+    "url": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+    "licence": "CC BY 4.0"
   },
   "woudt2008Norma": {
     "name": "Woudt et al. 2008, the Norma Cluster",

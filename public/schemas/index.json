@@ -453,6 +453,14 @@
       ]
     },
     {
+      "id": "great-acceleration",
+      "title": "The Great Acceleration’s 24 curves, rebuilt from open sources",
+      "schema": "great-acceleration.schema.json",
+      "files": [
+        "great-acceleration.json"
+      ]
+    },
+    {
       "id": "gw150914",
       "title": "GW150914 as LIGO measured it",
       "schema": "gw150914.schema.json",

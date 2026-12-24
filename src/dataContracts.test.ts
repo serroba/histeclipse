@@ -156,6 +156,7 @@ import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
+import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
@@ -1567,6 +1568,14 @@ const CONTRACTS: readonly Contract[] = [
       'The world’s CO₂ from coal, oil, gas, cement, flaring and the others each year, Mt CO₂; each country’s from coal, oil, gas and the rest from its first year, at its label point; and the mines that reported production, with their most in a year.',
     schema: ExtractionSchema,
     files: ['extraction/fossil-co2.json'],
+  },
+  {
+    id: 'great-acceleration',
+    title: 'The Great Acceleration’s 24 curves, rebuilt from open sources',
+    description:
+      'Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made; served by another of the site’s files; or not rebuilt yet, with why.',
+    schema: GreatAccelerationSchema,
+    files: ['great-acceleration.json'],
   },
 ];
 
