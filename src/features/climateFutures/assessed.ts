@@ -5,7 +5,7 @@ import { warmingChart } from './warmingChart';
  * The three columns are separate 20-year means, including a gap after 2060.
  */
 import type { ScenarioId } from '../../data/warmingTypes';
-import type { ClimateSelection } from '../../state/slices/climate';
+import type { ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import './assessed.css';
 
@@ -95,7 +95,7 @@ function period(index: Period, jump: (year: number) => void) {
   });
   return {
     root,
-    update({ scenario, compare }: ClimateSelection, current: Period | undefined) {
+    update({ scenario, compare }: ClimateShown, current: Period | undefined) {
       root.setAttribute('aria-current', current === index ? 'time' : 'false');
       a.update(scenario, index);
       b.update(compare, index);
@@ -106,7 +106,7 @@ function period(index: Period, jump: (year: number) => void) {
 /** Use the table for 2100 and as a fallback when the figure data are unavailable. */
 export function assessedWarming(jump: (year: number) => void): {
   root: HTMLElement;
-  update: (selection: ClimateSelection, data?: WarmingSeries | null) => void;
+  update: (selection: ClimateShown, data?: WarmingSeries | null) => void;
 } {
   const a = value();
   const b = value();
@@ -131,7 +131,7 @@ export function assessedWarming(jump: (year: number) => void): {
     element(
       'p',
       { class: 'climate-fine' },
-      'Select a period to move the timeline. Each estimate is a 20-year global average above 1850–1900. Local maps use the highest milestone reached. ',
+      'Select a period to move the bar to it. Each estimate is a 20-year global average above 1850–1900. Local maps use the highest milestone reached. ',
       element(
         'a',
         {

@@ -1,7 +1,7 @@
 # Comparing impacts at one pin
 
 Open [a pin in Bangladesh](https://histeclipse.limits.world/?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5) and expand **What the impact estimates assume**.
-The year selects a period. Each panel identifies its own sample or region.
+The year is the one on the time bar, which is the only clock: drag it, play it, or use a button in the panel that moves it. It selects a period. The evidence is grouped by subject, and each group is shut until it is opened. Each panel identifies its own sample or region.
 A matching pathway does not guarantee data at a pin. Keep missing cells distinct from zero.
 
 ## Which estimates can be compared?

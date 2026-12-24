@@ -206,11 +206,7 @@
 
 /* A short date and toolbar leave the map in view while reading a chart. */
 @media (max-width: 760px), (max-height: 500px) and (max-width: 1024px) {
-  :where(
-      [id='app']:has(.bottom[data-deep='on'], .globe-panels-list > :not([hidden])):not(
-          :has(.climate-panel:not([hidden]))
-        )
-    )
+  :where([id='app']:has(.bottom[data-deep='on'], .globe-panels-list > :not([hidden])))
     .hud:where(:not(:has(.dinosaur-journey[data-active]))) {
     & .hud-fold {
       display: flex;

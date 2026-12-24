@@ -9,35 +9,66 @@ import { oneOf, type Param } from '../slice';
 
 const PAGES = ['map', 'when', 'timeline', 'coasts', 'amoc'] as const;
 
-/** A single global warming level, the field on the globe and whether to hatch its weak signals. */
+/**
+ * What Climate futures shows, and the path the years past today follow. Its year is the bar's
+ * (#2182): none is kept here.
+ */
 export interface ClimateSelection {
+  /** The level compared on the Levels page, at no year of its own. */
   readonly level: WarmingLevel;
   readonly variable: WarmingVariable;
   readonly agreement: boolean;
   readonly page: (typeof PAGES)[number];
   readonly scenario: ScenarioId;
   readonly compare: ScenarioId | null;
-  readonly year: number;
 }
 
 export const DEFAULT_CLIMATE: ClimateSelection = {
   level: 2,
   variable: 'temperature',
   agreement: true,
-  page: 'map',
+  page: 'timeline',
   scenario: 'SSP2-4.5',
   compare: null,
-  year: 2050,
 };
+
+/** A link that names a level and no page is from before pages: the map of that level. */
+const PAGE_UNNAMED = 'map';
+
+/** The years the panel's own clock had, until it followed the bar (#2182). */
+const OLD_CLOCK = { first: 2020, last: 2100, start: 2050 } as const;
+
+function oldYear(raw: string): number {
+  const year = Number(raw);
+  if (!Number.isInteger(year) || year < OLD_CLOCK.first || year > OLD_CLOCK.last)
+    throw new Error('expected a scenario year from 2020 to 2100');
+  return year;
+}
+
+/**
+ * The year of the panel's own clock in a link from before it followed the bar (#2182), which
+ * the bar opens at; null for a link written since, whose year is the bar's. Since, the place
+ * the year had is kept empty: an old link on the timeline that names none was at 2050.
+ */
+export function oldClimateYear(raw: string): number | null {
+  const parts = raw.split(':');
+  const [, , , page, , time] = parts;
+  if (time !== undefined && time !== '') {
+    try {
+      return oldYear(time);
+    } catch {
+      return null;
+    }
+  }
+  return page === 'timeline' && time === undefined ? OLD_CLOCK.start : null;
+}
 
 /** Example link setting: climate=3:precipitation:plain. The place is the globe's usual loc. */
 export const CLIMATE_PARAM: Param<ClimateSelection> = {
   key: 'climate',
   parse(raw) {
     const [degrees, variable, pattern, page, scenario, time, other, extra] = raw.split(':');
-    const year = Number(time ?? DEFAULT_CLIMATE.year);
-    if (!Number.isInteger(year) || year < 2020 || year > 2100)
-      throw new Error('expected a scenario year from 2020 to 2100');
+    if (time !== undefined && time !== '') oldYear(time);
     const level = WARMING_LEVELS.find((value) => String(value) === degrees);
     if (
       level === undefined ||
@@ -54,31 +85,25 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
     if (primary === compare) throw new Error('choose two different emissions scenarios');
     return {
       level,
-      year,
       variable,
       agreement: pattern === 'agreement',
-      page: oneOf(page ?? DEFAULT_CLIMATE.page, PAGES, 'climate view'),
+      page: oneOf(page ?? PAGE_UNNAMED, PAGES, 'climate view'),
       scenario: primary,
       compare,
     };
   },
-  format({ level, variable, agreement, page, scenario, year, compare }) {
-    const time = compare
-      ? ':' + String(year) + ':' + compare
-      : year === DEFAULT_CLIMATE.year
-        ? ''
-        : ':' + String(year);
-    const path =
-      page === 'map' && scenario === DEFAULT_CLIMATE.scenario && !time
-        ? ''
-        : `:${page}:${scenario}`;
+  format({ level, variable, agreement, page, scenario, compare }) {
     if (
       level === DEFAULT_CLIMATE.level &&
       variable === DEFAULT_CLIMATE.variable &&
       agreement &&
-      !path
+      page === DEFAULT_CLIMATE.page &&
+      scenario === DEFAULT_CLIMATE.scenario &&
+      compare === null
     )
       return null;
-    return `${String(level)}:${variable}:${agreement ? 'agreement' : 'plain'}${path}${time}`;
+    const field = `${String(level)}:${variable}:${agreement ? 'agreement' : 'plain'}`;
+    // The empty place is the old clock's year: the year is in `t`, as for everything else.
+    return `${field}:${page}:${scenario}:${compare === null ? '' : ':' + compare}`;
   },
 };

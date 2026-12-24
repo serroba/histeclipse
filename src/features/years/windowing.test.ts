@@ -157,6 +157,9 @@ describe('the Years bar’s window (#749)', () => {
     expect(travelBrings(new Set())).toEqual(['empires', 'ways']);
     expect(travelBrings(new Set(['empires'] as const))).toEqual(['ways']);
     expect(travelBrings(new Set(['enso'] as const))).toEqual([]);
+    // Their fills would hide a map that colours the whole globe (#2182).
+    expect(travelBrings(new Set(['temperature'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['futures'] as const))).toEqual([]);
     expect(travelBrings(new Set(['rocks', 'warming'] as const))).toEqual([]);
   });
 });

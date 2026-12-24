@@ -10,6 +10,8 @@ import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
 import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, withLayer } from '../state/viewState';
 import { formatMa } from '../time/format';
+import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../time/present';
+import { backFromAhead, FIRST_AHEAD } from '../state/yearsAhead';
 import { THEMES, TOPICS, type Topic } from './topics';
 
 export interface Subject {
@@ -80,6 +82,9 @@ export function subjectQuery(layer: Layer, current: string): string {
     names.delete('');
     names.delete('futures');
     names.add(layer);
+    // A record that ends before the year shown, as when following on from Climate futures.
+    const last = CHOICES.get(layer)?.covers?.years?.[1];
+    if (last !== undefined && last <= PRESENT_YEAR) backFromAhead(params);
     params.set('layers', [...names].join(','));
   }
   const target = arrival(layer, spanOf(params));
@@ -94,12 +99,20 @@ export function subjectQuery(layer: Layer, current: string): string {
 }
 
 function prepareProjection(params: URLSearchParams): void {
-  // Keep the reader's Earth orientation, place and date. Return from other bodies or a
+  // Keep the reader's Earth orientation and place. Return from other bodies or a
   // distant view to a distance where the map can be read.
   const camera = params.get('cam')?.split(',');
   if (params.has('focus') || params.has('craft') || params.has('site')) params.delete('cam');
   else if (camera !== undefined && Number(camera[2]) > 6)
     params.set('cam', [...camera.slice(0, 2), '4.5'].join(','));
+  // The panel's year is the bar's (#2182): from the past, on to the years ahead, the same day.
+  const moment = params.get('t');
+  if (params.has('ma')) params.delete('t');
+  else if (moment !== null && !isAhead(Number.parseInt(moment, 10))) {
+    params.set('t', moment.replace(/^[+-]?\d+/, String(FIRST_AHEAD)).replace('-02-29', '-02-28'));
+    params.delete('cal');
+    params.set('yw', '1750,' + String(LAST_YEAR));
+  }
   for (const key of [
     'mode',
     'focus',

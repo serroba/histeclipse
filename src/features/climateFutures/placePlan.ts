@@ -21,14 +21,15 @@ import { coordinates } from './coordinates';
 import { regionalPlan } from './regional';
 import { sampleWarming } from '../../data/warmingLevels';
 import { comparisonTable } from './compare';
-/** The values beside the year slider follow the same discrete maps as the globe. */
+/** The values follow the same discrete maps as the globe, at the bar's year. */
 import { element } from '../../ui/dom';
-import type { WarmingVariable } from '../../data/warmingTypes';
+import type { ScenarioId, WarmingVariable } from '../../data/warmingTypes';
 import { mapReading, type PlaceView } from './readings';
 import { atlanticOutlook } from './atlanticOutlook';
 import { heatOutlook } from './heatOutlook';
 import { seaHorizon } from './seaHorizon';
 import { seaOutlook } from './seaOutlook';
+import { planGroup, type PlanPart } from './planGroup';
 import './placePlan.css';
 
 /** Approximate north–south and east–west spans of the nearest-node sampling area. */
@@ -99,6 +100,15 @@ function placeHeading(clear: () => void) {
   };
 }
 
+/** The view at the place on the path picked, and on the one beside it, if any. */
+type Pair = readonly [view: PlaceView, other: PlaceView | null];
+
+/** A part told of the other path only by its name. */
+interface Alone {
+  readonly root: HTMLElement;
+  update(view: PlaceView, other: ScenarioId | null): void;
+}
+
 interface LocationOutlook {
   root: HTMLElement;
   update(view: PlaceView, other: PlaceView | null): void;
@@ -111,6 +121,52 @@ function forestPanels(fire: HTMLDetailsElement) {
   return { forest, ground };
 }
 
+/** The evidence by subject, each group shut until it is opened. */
+function evidence(jump: (year: number) => void, compareFoodPaths: () => void) {
+  const fire = firePanel(jump);
+  const { forest, ground } = forestPanels(fire.root);
+  const alone = (part: Alone): PlanPart<Pair> => ({
+    root: part.root,
+    update: (view, other) => {
+      part.update(view, other?.scenario ?? null);
+    },
+  });
+  return [
+    planGroup<Pair>('Heat and health', [
+      alone(heatExposure(jump)),
+      alone(diseaseSeasons(jump)),
+      alone(impactGuide()),
+    ]),
+    planGroup<Pair>('Seasons, rain and fire', [
+      alone(regionalPlan(jump)),
+      alone(rainfallPanel(jump)),
+      alone(droughtPanel(jump)),
+      alone(fire),
+    ]),
+    planGroup<Pair>('Rivers, water and storms', [
+      alone(inlandPlan(jump)),
+      alone(riverEvidence(jump)),
+      alone(gaugePlan(jump)),
+      stormPlan(jump),
+    ]),
+    planGroup<Pair>('Food', [
+      alone(cropPlan(jump, compareFoodPaths)),
+      alone(fishPlan(jump, compareFoodPaths)),
+    ]),
+    planGroup<Pair>('Oceans, ice and later sea levels', [
+      alone(oceanPlan(jump)),
+      alone(coralOcean(jump)),
+      seaHorizon(),
+    ]),
+    planGroup<Pair>('Forests, frozen ground and wildlife', [
+      alone(amazon(jump)),
+      { root: forest },
+      { root: ground },
+      biodiversity(),
+    ]),
+  ];
+}
+
 export function placePlan(
   select: (variable: WarmingVariable) => void,
   clear: () => void,
@@ -120,28 +176,7 @@ export function placePlan(
 ): LocationOutlook {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
-  const fire = firePanel(jump);
-  const { forest, ground } = forestPanels(fire.root);
-  const comparisons = [
-    regionalPlan(jump),
-    impactGuide(),
-    heatExposure(jump),
-    diseaseSeasons(jump),
-    cropPlan(jump, compareFoodPaths),
-    fishPlan(jump, compareFoodPaths),
-    rainfallPanel(jump),
-    droughtPanel(jump),
-    inlandPlan(jump),
-    riverEvidence(jump),
-    gaugePlan(jump),
-    oceanPlan(jump),
-    fire,
-    amazon(jump),
-    coralOcean(jump),
-  ];
-  const outlooks = [biodiversity(), stormPlan(jump)];
   const sea = seaOutlook(jump);
-  const horizon = seaHorizon();
   const heading = placeHeading(clear);
   const temp = field('temperature', select);
   const rain = field('precipitation', select);
@@ -155,27 +190,22 @@ export function placePlan(
     sea.root,
     amoc.root,
   );
+  const groups = evidence(jump, compareFoodPaths);
   const root = element(
     'section',
     { class: 'place-plan', 'aria-label': 'Location outlook' },
     heading.root,
     note,
-    ...comparisons.map((panel) => panel.root),
-    forest,
-    ground,
-    ...outlooks.map((panel) => panel.root),
     single,
     compare.root,
-    horizon.root,
+    ...groups.map((group) => group.root),
   );
   return {
     root,
     update(view, other) {
       heading.update(view);
       note.textContent = annualMap(view);
-      for (const panel of comparisons) panel.update(view, other?.scenario ?? null);
-      for (const panel of outlooks) panel.update(view, other);
-      horizon.update(view, other);
+      for (const group of groups) group.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;
       if (other) {

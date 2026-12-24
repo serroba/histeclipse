@@ -15,24 +15,6 @@
   width: 100%;
   padding-inline: 6px;
 }
-.climate-play {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 42px;
-  gap: 7px;
-  align-items: center;
-  margin-block: 6px;
-}
-.climate-play input {
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-.climate-play strong {
-  font-size: 16px;
-  color: var(--accent);
-}
 .climate-crossings {
   margin-block: 5px;
 }
@@ -76,7 +58,7 @@
   background: #0a1020;
 }
 
-/* On phones the sheet list scrolls. Let the year and scenario stick to that scrollport. */
+/* On phones the sheet list scrolls. Let the scenario stick to that scrollport. */
 .globe-panels[data-position] .climate-panel[data-page='timeline'] {
   overflow: visible;
 }

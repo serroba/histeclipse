@@ -7,6 +7,7 @@ import { MOON_NAMES } from '../globe/moonLook';
 import { PLANET_NAMES } from '../globe/planetLook';
 import { astronomicalYear, formatYear } from '../time/year';
 import type { Anchor } from './passages';
+import { backFromAhead } from '../state/yearsAhead';
 
 const BODY_NAMES: Readonly<Record<string, string>> = {
   earth: 'Earth',
@@ -76,11 +77,13 @@ const PLACED = [
 export function anchorQuery(anchor: Anchor, current: string): string {
   const params = new URLSearchParams(current);
   const anchored = new URLSearchParams(anchor.view);
-  // A historical destination must bring back its clock, even when the reader came from
-  // a warming-level map. A link to Climate futures adds it back below.
+  // A destination in the past must not open in the years ahead because the reader came from
+  // Climate futures (#2182): without a moment of its own it opens today. A link to Climate
+  // futures adds the layer back below, and opens in the years ahead again.
   const currentLayers = params.get('layers')?.split(',');
   if (currentLayers?.includes('futures') === true) {
     params.set('layers', currentLayers.filter((layer) => layer !== 'futures').join(','));
+    backFromAhead(params);
   }
   for (const key of PLACED) params.delete(key);
   // A moment of the anchor's own replaces the reader's, and its calendar with it, and the bar's

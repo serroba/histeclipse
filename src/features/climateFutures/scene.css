@@ -1,9 +1,8 @@
-/* A warming level has no calendar date. Keep the clock in place for the return to history,
-   with the map's controls taking its space in the meantime. */
+/* The panel is the evidence for the date and the bar, which stay in view (#2182). The ways of
+   looking from elsewhere step aside: there is no projection to see from the Moon. */
 :where(:has(> .globe .climate-panel:not([hidden])))
   > .hud
-  :is(.hud-when, .hud-detail, .view-switch.viewpoints:not([hidden]), .explore-context),
-:where(:has(> .globe .climate-panel:not([hidden]))) > .bottom .holocene-bar {
+  :is(.view-switch.viewpoints:not([hidden]), .explore-context) {
   display: none;
 }
 
@@ -33,18 +32,6 @@
 
 @media (max-width: 600px) {
   :where(:has(> .globe .climate-panel:not([hidden]))) .zoom-stop {
-    display: none;
-  }
-
-  :where(:has(> .globe .climate-panel:not([hidden]))) > .hud .hud-actions {
-    display: none;
-  }
-
-  :where(:has(> .globe .climate-panel:not([hidden]))) > .hud {
-    min-height: 48px;
-  }
-
-  :where(:has(> .globe .climate-panel:not([hidden]))) > .hud :is(.hud-more, .hud-fold) {
     display: none;
   }
 }

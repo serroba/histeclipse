@@ -586,3 +586,23 @@ from there. The orbital offset belongs to this open system and resets on reload.
 
 The test in `e2e/exoplanets.spec.ts` uses HD 10180 c and intercepts the publication
 URL locally to check the tab handoff independently of the external archive.
+
+## 20. From the past into the years ahead (#2176, #2182)
+
+One bar runs from 1750 to 2100, with today as the hinge. **Climate futures** has no clock of its
+own. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
+date, the path and the bar stay in view beside the panel.
+
+- **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
+  the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
+  heat and health to emissions, open on demand. A button that names a year moves the bar to it.
+- **Up to today** the globe shows the measured warming, and the panel offers the way on.
+- **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
+  to no year.
+- **Back** closes the panel and leaves the place, the date and the bar as they are.
+
+Links from before the change carried the panel's year in `climate=`. They still open at that year.
+Links written since keep that place empty and use `t`, as every other view does.
+
+`e2e/climateFutures.spec.ts` follows the journey on desktop and mobile: open a place, play from
+2000 to 2100, read the evidence and come back.

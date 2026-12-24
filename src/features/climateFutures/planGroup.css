@@ -1,0 +1,30 @@
+/* The panel's subjects (#2182): each a row to open, its evidence inside. */
+.plan-group {
+  border-top: 1px solid var(--panel-border);
+}
+
+.plan-group > summary {
+  padding-block: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan-group[open] > summary {
+  color: var(--accent);
+}
+
+/* In a measured year: what the globe shows, and the way on to the years ahead. */
+.climate-past {
+  padding-block: 4px 8px;
+}
+
+.climate-past[hidden] {
+  display: none;
+}
+
+.climate-past button {
+  margin-top: 6px;
+  padding-inline: 10px;
+}

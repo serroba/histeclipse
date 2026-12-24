@@ -7,7 +7,7 @@ import { SCENARIOS, type ScenarioId } from './warmingTypes';
 export type Pathways = v.InferOutput<typeof SspPathwaysSchema>;
 
 /** The charts share a historical segment and branch into scenarios in 2015. */
-export const HISTORY_START = 1990;
+export const HISTORY_START = 1750;
 function covers(
   points: readonly (readonly number[])[],
   first: number,

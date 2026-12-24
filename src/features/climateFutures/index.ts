@@ -1,4 +1,4 @@
-/** Climate projections use the modern globe but have their own warming-level control. */
+/** Climate futures (#2182): the evidence for the place, at the bar's year on the path picked. */
 import { atPlanetScale, type ViewState } from '../../state/viewState';
 import { isAhead, PRESENT_YEAR } from '../../time/present';
 import { lazyFeature } from '../lazyFeature';
@@ -19,18 +19,23 @@ export function showingFutures(state: ViewState): boolean {
   );
 }
 
+/** Whether Climate futures has the globe: its panel open, on a year past today (#2182). */
+export function projecting(state: ViewState, present = PRESENT_YEAR): boolean {
+  return showingFutures(state) && isAhead(state.time.date.year, present);
+}
+
 /**
- * Whether Temperature colours the globe over the years (#2181): from the first measured map, at
- * the bar's year. Climate futures' own panel keeps the globe while it shows.
+ * Whether the globe shows temperature by the bar's year (#2181): from the first measured map,
+ * with Temperature on, or with Climate futures in a measured year, where it has no path to show.
  */
 export function temperatureYears(state: ViewState): boolean {
   return (
-    state.layers.has('temperature') &&
+    (state.layers.has('temperature') || showingFutures(state)) &&
     state.mode === 'globe' &&
     state.ma === null &&
     state.focus === 'earth' &&
     state.time.date.year >= RECORD_FROM &&
-    !showingFutures(state)
+    !projecting(state)
   );
 }
 
