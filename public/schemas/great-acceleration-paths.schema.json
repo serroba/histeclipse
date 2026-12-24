@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The Great Acceleration’s curves on each path to 2100",
+  "description": "Six of the Great Acceleration’s curves on each of the five emissions paths the IPCC leads with, 2015 to 2100, in the units of the measured curves they carry on: population, GDP and city dwellers from the SSPs, methane, nitrous oxide and ocean acidification from CMIP6 and the IPCC. Projections, not measurements.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "Registry ids (`src/sources/sources.json`) of the sources it comes from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "curves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The measured curve it carries on, in `great-acceleration.json`.",
+            "enum": [
+              "population",
+              "gdp",
+              "urban",
+              "ch4",
+              "n2o",
+              "acidification"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "description": "The measured curve's own unit.",
+            "type": "string",
+            "minLength": 1
+          },
+          "first": {
+            "type": "integer",
+            "minimum": 2015,
+            "maximum": 2100
+          },
+          "last": {
+            "type": "integer",
+            "minimum": 2015,
+            "maximum": 2100
+          },
+          "step": {
+            "description": "Years between values.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "sources": {
+            "description": "Registry ids (`src/sources/sources.json`) of the sources it comes from.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "note": {
+            "description": "How it was worked out and how it meets the measured curve.",
+            "type": "string",
+            "minLength": 1
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paths": {
+                  "description": "The paths this line stands for, by scenario.",
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "SSP1-1.9",
+                      "SSP1-2.6",
+                      "SSP2-4.5",
+                      "SSP3-7.0",
+                      "SSP5-8.5"
+                    ],
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "low": {
+                  "description": "The ends of the source's range, where it gives one.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "high": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "paths",
+                "values"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "unit",
+          "first",
+          "last",
+          "step",
+          "sources",
+          "note",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "curves"
+  ],
+  "additionalProperties": false
+}

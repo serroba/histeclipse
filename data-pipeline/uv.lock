@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-13T10:24:27.773378Z"
+exclude-newer = "2026-12-17T10:46:14.387864Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -388,6 +388,7 @@ dependencies = [
     { name = "rdflib" },
     { name = "skyfield" },
     { name = "tokenizers" },
+    { name = "xlrd" },
 ]
 
 [package.dev-dependencies]
@@ -401,6 +402,7 @@ dev = [
     { name = "ruff" },
     { name = "types-jsonschema" },
     { name = "types-openpyxl" },
+    { name = "types-xlrd" },
 ]
 
 [package.metadata]
@@ -415,6 +417,7 @@ requires-dist = [
     { name = "rdflib", specifier = ">=7" },
     { name = "skyfield", specifier = ">=1.55" },
     { name = "tokenizers", specifier = ">=0.23.3" },
+    { name = "xlrd", specifier = ">=2.0.1" },
 ]
 
 [package.metadata.requires-dev]
@@ -428,6 +431,7 @@ dev = [
     { name = "ruff", specifier = ">=0.17.2" },
     { name = "types-jsonschema", specifier = ">=4.26.0.20261006" },
     { name = "types-openpyxl", specifier = ">=3.1.5.20261017" },
+    { name = "types-xlrd", specifier = ">=2.0.0.20261216" },
 ]
 
 [[package]]
@@ -1245,10 +1249,28 @@ wheels = [
 ]
 
 [[package]]
+name = "types-xlrd"
+version = "2.0.0.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/45/695dfde1630144b896b95247a0e18d963c39e261dd92b9e68e6e80398f20/types_xlrd-2.0.0.20261216.tar.gz", hash = "sha256:e6cc758ce137fc106682d45a46e8245ff150469005006e8b9605eb4cbfc1b6e5", size = 14341, upload-time = "2026-12-16T12:56:45.965Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3e/f1/3d00b24e7e3c1c52e41fa1f4d4969d779b2cf24f431fa525141a91b235a9/types_xlrd-2.0.0.20261216-py3-none-any.whl", hash = "sha256:2421f8af0cae1b020269f26432c757565af7e6488624477e6d978c4b3c39ccbd", size = 16980, upload-time = "2026-12-16T12:56:45.26Z" },
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "xlrd"
+version = "2.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/07/5a/377161c2d3538d1990d7af382c79f3b2372e880b65de21b01b1a2b78691e/xlrd-2.0.2.tar.gz", hash = "sha256:08b5e25de58f21ce71dc7db3b3b8106c1fa776f3024c54e45b45b374e89234c9", size = 100167, upload-time = "2025-06-14T08:46:39.039Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/62/c8d562e7766786ba6587d09c5a8ba9f718ed3fa8af7f4553e8f91c36f302/xlrd-2.0.2-py2.py3-none-any.whl", hash = "sha256:ea762c3d29f4cca48d82df517b6d89fbce4db3107f9d78713e48cd321d5c9aa9", size = 96555, upload-time = "2025-06-14T08:46:37.766Z" },
 ]
