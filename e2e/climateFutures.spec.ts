@@ -1119,7 +1119,7 @@ test('past today Temperature colours the globe by the bar’s year and path, and
   });
   await test.step('When, ahead again, they ask for the sources, Then the projections’ are shown', async () => {
     await year.fill('2070');
-    await key.getByRole('button', { name: 'IPCC sources and method' }).click();
+    await key.getByRole('button', { name: 'IPCC sources' }).click();
     await expect(page.getByRole('dialog', { name: 'Climate futures' })).toContainText('20 years');
   });
   expect(problems).toEqual([]);
