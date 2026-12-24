@@ -4,7 +4,8 @@
  * human activity and 12 of the Earth system; the file accounts for each once: rebuilt from an open
  * source as a value for every year from its first to its last, served by another of the site's
  * files, or not rebuilt yet, with why. Each curve's years come in parts that say which sources
- * gave them and how (`ways`): reported, projected, filled, summed or carried on.
+ * gave them and how (`ways`): reported, projected, filled, summed, carried on, or worked out here
+ * from a source's records or grid (`derived`), which the curve's `note` then explains.
  */
 
 import * as v from 'valibot';
@@ -58,7 +59,7 @@ const PartSchema = v.strictObject({
   last: year,
   /** Registry ids (`src/sources/sources.json`) of the sources these years come from. */
   sources: v.pipe(v.array(text), v.minLength(1)),
-  how: v.picklist(['reported', 'projected', 'summed', 'between', 'growth', 'shifted']),
+  how: v.picklist(['reported', 'projected', 'summed', 'between', 'growth', 'shifted', 'derived']),
 });
 
 /** For a flow (a yearly amount), each year's running share of its total, and when half was. */
@@ -77,6 +78,8 @@ const CurveSchema = v.pipe(
     values: v.array(v.pipe(v.number(), v.finite())),
     parts: v.pipe(v.array(PartSchema), v.minLength(1)),
     flow: v.optional(FlowSchema),
+    /** How the curve was worked out and what it leaves out, where a reader needs to know. */
+    note: v.optional(text),
   }),
   v.check(
     (curve) => curve.values.length === curve.last - curve.first + 1,
@@ -101,12 +104,16 @@ const CurveSchema = v.pipe(
         curve.flow.share.every((share, i) => i === 0 || share >= (curve.flow?.share[i - 1] ?? 0))),
     "a flow's share rises to 100 over the curve's years, and half is reached within them",
   ),
+  v.check(
+    (curve) => curve.note !== undefined || curve.parts.every((part) => part.how !== 'derived'),
+    'a curve worked out here says how in its note',
+  ),
 );
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const GreatAccelerationSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
+    schemaVersion: v.literal(2),
     ...HEADER,
     first: v.literal(FIRST),
     last: v.literal(LAST),
@@ -118,6 +125,7 @@ export const GreatAccelerationSchema = v.pipe(
       between: text,
       growth: text,
       shifted: text,
+      derived: text,
     }),
     curves: v.array(CurveSchema),
     /** Curves another of the site's files serves: its path under `public/data`. */

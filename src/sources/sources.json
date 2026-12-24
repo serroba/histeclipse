@@ -2891,6 +2891,12 @@
     "url": "https://doi.org/10.1017/9781009157896.011",
     "licence": "© IPCC"
   },
+  "fra2025": {
+    "name": "Global Forest Resources Assessment 2025, FAO",
+    "kind": "dataset",
+    "url": "https://fra-data.fao.org/",
+    "licence": "CC BY 4.0"
+  },
   "francis1991": {
     "name": "Francis 1991",
     "kind": "paper",
@@ -3196,6 +3202,12 @@
     "name": "Global Carbon Budget 2026",
     "kind": "dataset",
     "url": "https://doi.org/10.18160/GCP-2026",
+    "licence": "CC BY 4.0"
+  },
+  "globalDamWatch": {
+    "name": "Global Dam Watch database v1.0",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.25988293",
     "licence": "CC BY 4.0"
   },
   "gobaiO2": {
@@ -4142,6 +4154,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/srep26232",
     "licence": "CC BY 4.0"
+  },
+  "jiangOceanAcidification": {
+    "name": "Global surface ocean acidification indicators from 1750 to 2100 (NCEI Accession 0259391)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.25921/9ker-bc48",
+    "licence": "None stated; NOAA NCEI gives the data freely and asks for it to be cited"
   },
   "joachimski2009": {
     "name": "Joachimski et al. 2009",
@@ -6434,6 +6452,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1815725116"
   },
+  "oceanSodaEthz": {
+    "name": "OceanSODA-ETHZ v2025 (NCEI Accession 0220059)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.25921/m5wx-ja34",
+    "licence": "None stated; NOAA NCEI gives the data freely and asks for it to be cited"
+  },
   "oconnor2013": {
     "name": "O’Connor et al. 2013",
     "kind": "paper",
@@ -7418,6 +7442,12 @@
     "name": "Ritchie et al. 2026 (warming from tipping elements)",
     "kind": "paper",
     "url": "https://doi.org/10.1088/1748-9326/ae3cad",
+    "licence": "CC BY 4.0"
+  },
+  "rivr2o": {
+    "name": "RivR2O: biogeochemical river inputs for global ocean models",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.14889524",
     "licence": "CC BY 4.0"
   },
   "rmgHerschel": {

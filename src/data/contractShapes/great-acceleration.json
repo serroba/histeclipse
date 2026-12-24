@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 1,
+  "version": 2,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -60,6 +60,10 @@
           "shifted": {
             "type": "string",
             "minLength": 1
+          },
+          "derived": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -68,7 +72,8 @@
           "summed",
           "between",
           "growth",
-          "shifted"
+          "shifted",
+          "derived"
         ],
         "additionalProperties": false
       },
@@ -167,7 +172,8 @@
                       "summed",
                       "between",
                       "growth",
-                      "shifted"
+                      "shifted",
+                      "derived"
                     ],
                     "type": "string"
                   }
@@ -204,6 +210,10 @@
                 "share"
               ],
               "additionalProperties": false
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [

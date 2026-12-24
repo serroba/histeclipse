@@ -45,4 +45,20 @@ describe('the Great Acceleration file', () => {
     expect(fails(flow({ ...fish.flow, halfBy: 1900 }))).toBe(true);
     expect(fails(flow({ ...fish.flow, share: fish.flow.share.toReversed() }))).toBe(true);
   });
+
+  it('says how each curve worked out here was made', () => {
+    const derived = parsed.curves.filter((curve) =>
+      curve.parts.some((part) => part.how === 'derived'),
+    );
+    expect(derived.map((curve) => curve.id).toSorted()).toEqual([
+      'acidification',
+      'dams',
+      'forest',
+      'nitrogen',
+    ]);
+    const dams = data.curves.find((curve) => curve.id === 'dams');
+    if (!dams) throw new Error('no dams');
+    const others = data.curves.filter((curve) => curve !== dams);
+    expect(fails({ ...data, curves: [...others, { ...dams, note: undefined }] })).toBe(true);
+  });
 });

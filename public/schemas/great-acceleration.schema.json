@@ -1,11 +1,11 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "The Great Acceleration’s 24 curves, rebuilt from open sources",
-  "description": "Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made; served by another of the site’s files; or not rebuilt yet, with why.",
+  "description": "Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made, and a note where a curve was worked out here from a source’s records or grid; served by another of the site’s files; or not rebuilt yet, with why.",
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "sources": {
       "description": "Registry ids (`src/sources/sources.json`) of the sources these years come from.",
@@ -69,6 +69,10 @@
         "shifted": {
           "type": "string",
           "minLength": 1
+        },
+        "derived": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -77,7 +81,8 @@
         "summed",
         "between",
         "growth",
-        "shifted"
+        "shifted",
+        "derived"
       ],
       "additionalProperties": false
     },
@@ -178,7 +183,8 @@
                     "summed",
                     "between",
                     "growth",
-                    "shifted"
+                    "shifted",
+                    "derived"
                   ],
                   "type": "string"
                 }
@@ -215,6 +221,11 @@
               "share"
             ],
             "additionalProperties": false
+          },
+          "note": {
+            "description": "How the curve was worked out and what it leaves out, where a reader needs to know.",
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -281,6 +292,7 @@
             "pattern": "^[a-z0-9-]+(?:\\/[a-z0-9-]+)*\\.json$"
           },
           "note": {
+            "description": "How the curve was worked out and what it leaves out, where a reader needs to know.",
             "type": "string",
             "minLength": 1
           }
