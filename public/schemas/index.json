@@ -461,6 +461,14 @@
       ]
     },
     {
+      "id": "great-acceleration-paths",
+      "title": "The Great Acceleration’s curves on each path to 2100",
+      "schema": "great-acceleration-paths.schema.json",
+      "files": [
+        "great-acceleration-paths.json"
+      ]
+    },
+    {
       "id": "gw150914",
       "title": "GW150914 as LIGO measured it",
       "schema": "gw150914.schema.json",
