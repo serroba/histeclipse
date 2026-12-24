@@ -814,6 +814,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The thirteen O stars of NGC 6611 with their spectral types, Gaia DR3 sources and positions, hydrogen-ionising photons a second, and places on Webb's picture of the Pillars of Creation."
+    },
+    {
+      "contract": "great-acceleration",
+      "date": "2026-12-24",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Runs of years may be derived, worked out here from a source’s records or grid, and a curve may carry a note saying how; large dams, ocean acidification, nitrogen to the coast and tropical forest loss are rebuilt, so 18 curves are and 4 are not yet (#2073)."
     }
   ]
 }

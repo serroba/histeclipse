@@ -13,6 +13,7 @@ import pytest
 from openpyxl import Workbook
 
 from histeclipse_pipeline.great_acceleration import (
+    DAMS_NOTE,
     ELSEWHERE,
     MISSING,
     PINS,
@@ -20,19 +21,29 @@ from histeclipse_pipeline.great_acceleration import (
     Names,
     _number,  # pyright: ignore[reportPrivateUsage]
     _years,  # pyright: ignore[reportPrivateUsage]
+    acidification_curve,
     build,
     carried,
     curve,
     filled,
     flow_of,
+    forest_curve,
     gas_curve,
     great_acceleration_file,
     kept,
+    nitrogen_curve,
+    ocean_means,
     read_capture,
     read_cmip7,
+    read_dams,
     read_faostat,
+    read_fra,
+    read_jiang,
     read_maddison,
     read_noaa,
+    read_oceansoda,
+    read_rivr2o,
+    read_rivr2o_before,
     read_shrimp,
     read_wdi,
     read_wpp,
@@ -244,6 +255,84 @@ def aquaculture_zip(rows: list[str]) -> bytes:
     return out.getvalue()
 
 
+def dams_zip(rows: list[tuple[str, str, str]]) -> bytes:
+    """A Global Dam Watch download: its barriers' table, each (YEAR_DAM, DAM_HGT_M, REM_YEAR)."""
+    lines = ["GDW_ID,DAM_NAME,YEAR_DAM,DAM_HGT_M,REM_YEAR"]
+    lines += [
+        f"{index},Dam {index},{built},{height},{removed}"
+        for index, (built, height, removed) in enumerate(rows)
+    ]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("GDW_v1_0_shp/GDW_barriers_v1_0.txt", "\n".join(lines) + "\n")
+        archive.writestr("GDW_v1_0_shp/GDW_reservoirs_v1_0.dbf", b"")
+    return buffer.getvalue()
+
+
+def rivr2o_grid(total: float) -> bytes:
+    """One of RivR2O's grids: ``total`` Tg of nitrogen in two cells, its fill in a third."""
+    half = total * 1e6 / 2
+    buffer = io.BytesIO()
+    with h5py.File(buffer, "w") as made:
+        nitrogen = made.create_dataset("DIN", data=np.array([[half, half, -999.0]]))
+        nitrogen.attrs["_FillValue"] = np.array([-999.0])
+        _ = made.create_dataset("DIC", data=np.array([[1.0, 1.0, 1.0]]))
+    return buffer.getvalue()
+
+
+def rivr2o_zip(flows: dict[int, float]) -> bytes:
+    """RivR2O's yearly grids, with its backup folder of the same years in other units."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for year, total in flows.items():
+            archive.writestr(f"r2o/rivr2o_riverinputs_{year}.nc", rivr2o_grid(total))
+            archive.writestr(f"r2o/backup/rivr2o_riverinputs_{year}.nc", rivr2o_grid(total * 1000))
+        archive.writestr("__MACOSX/r2o/._.DS_Store", b"")
+    return buffer.getvalue()
+
+
+def jiang_file(decades: dict[int, float]) -> bytes:
+    """Jiang and colleagues' hydrogen ions by decade: a row of sea at 0° and 60°, and land."""
+    grids = np.array([[[value, 2 * value], [np.nan, np.nan]] for value in decades.values()])
+    buffer = io.BytesIO()
+    with h5py.File(buffer, "w") as made:
+        _ = made.create_dataset("hydrogen", data=grids)
+        _ = made.create_dataset("latitude", data=np.array([[0.0, 60.0], [30.0, 30.0]]))
+        _ = made.create_dataset("time", data=np.array(list(decades), dtype=np.float64))
+    return buffer.getvalue()
+
+
+def oceansoda_file(months: list[float], start: str = "days since 1982-01-01") -> bytes:
+    """OceanSODA's monthly pH on a grid of one row of sea and a row of land, from January 1982."""
+    grids = np.array([[[ph, ph], [np.nan, np.nan]] for ph in months], dtype=np.float32)
+    buffer = io.BytesIO()
+    with h5py.File(buffer, "w") as made:
+        _ = made.create_dataset("ph_total", data=grids)
+        _ = made.create_dataset("lat", data=np.array([0.5, 1.5]))
+        days = made.create_dataset(
+            "time", data=np.arange(len(months), dtype=np.float64) * 30.5 + 15
+        )
+        days.attrs["units"] = start
+    return buffer.getvalue()
+
+
+FRA_HEAD = (
+    "regions,subregions,iso3,iso2,m49,name,Desk study,year,1a_forestArea,1b_primaryForestTropical"
+)
+
+
+def fra_zip(rows: list[tuple[str, int, str]]) -> bytes:
+    """FRA's bulk download: its table of the reporting years, and a folder of the same by field."""
+    lines = [FRA_HEAD] + [
+        f'"Asia","",{iso},"","","",No,{year},1,"{value}"' for iso, year, value in rows
+    ]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("FRA_Years_variables/1a_forestArea_2026-12-24.csv", "nothing,here\n")
+        archive.writestr("FRA_Years_2026-12-24.csv", "\ufeff" + "\n".join(lines) + "\n")
+    return buffer.getvalue()
+
+
 def test_rounds_to_four_significant_figures_and_reads_cells() -> None:
     assert significant(123456.0) == 123500.0
     assert significant(0.0013254) == 0.001325
@@ -352,6 +441,130 @@ def test_counts_fish_caught_at_sea_and_shrimps_farmed() -> None:
         ]
     )
     assert read_shrimp(farmed) == {2022: 10.0}
+
+
+def test_counts_large_dams_standing_from_their_building_year_to_their_removal() -> None:
+    dams = read_dams(
+        dams_zip(
+            [
+                ("1700", "20", "-99"),
+                ("1900", "15", "1950"),
+                ("1950", "40", "-99"),
+                ("1960", "14.9", "-99"),
+                ("-99", "100", "-99"),
+                ("1970", "-99", "-99"),
+            ]
+        )
+    )
+    assert (min(dams), max(dams)) == (1750, 1950)
+    assert dams[1750] == 0.001
+    assert dams[1900] == 0.002
+    assert dams[1949] == 0.002
+    assert dams[1950] == 0.002
+
+
+def test_a_dam_database_without_its_table_or_a_dated_large_dam_fails() -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("readme.txt", "")
+    with pytest.raises(ValueError, match="no table of barriers"):
+        _ = read_dams(buffer.getvalue())
+    with pytest.raises(ValueError, match="no large dam"):
+        _ = read_dams(dams_zip([("1900", "10", "-99")]))
+
+
+def test_sums_rivers_nitrogen_from_the_top_grids_not_the_backup() -> None:
+    assert read_rivr2o(rivr2o_zip({1901: 19.5, 1902: 20.5})) == {1901: 19.5, 1902: 20.5}
+    assert read_rivr2o_before(rivr2o_grid(20.0)) == 20.0
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("r2o/backup/rivr2o_riverinputs_1901.nc", rivr2o_grid(1.0))
+    with pytest.raises(ValueError, match="no yearly grids"):
+        _ = read_rivr2o(buffer.getvalue())
+
+
+def test_averages_the_sea_by_area_over_the_cells_it_always_covers() -> None:
+    grids = np.array([[[1.0, 3.0], [5.0, np.nan]], [[2.0, 4.0], [6.0, 7.0]]])
+    means = ocean_means(grids, np.array([0.0, 60.0]))
+    assert means == pytest.approx([(1.0 + 3.0 + 5.0 * 0.5) / 2.5, (2.0 + 4.0 + 6.0 * 0.5) / 2.5])
+    weighted = ocean_means(np.array([[[1.0, 2.0]]]), np.array([[0.0, 60.0]]))
+    assert weighted == pytest.approx([(1.0 + 2.0 * 0.5) / 1.5])
+    with pytest.raises(ValueError, match="no cell"):
+        _ = ocean_means(np.array([[[np.nan]]]), np.array([0.0]))
+
+
+def test_reads_jiangs_decades_and_oceansodas_years_as_hydrogen_ions() -> None:
+    decades = read_jiang(jiang_file({1750: 6.0, 1850: 6.5}))
+    assert decades == pytest.approx(
+        {1750: (6.0 + 12.0 * 0.5) / 1.5, 1850: (6.5 + 13.0 * 0.5) / 1.5}
+    )
+    years = read_oceansoda(oceansoda_file([8.0] * 12 + [7.0] * 12))
+    assert years == pytest.approx({1982: 10.0, 1983: 100.0})
+    with pytest.raises(ValueError, match="time in"):
+        _ = read_oceansoda(oceansoda_file([8.0], "months since 1982-01-01"))
+
+
+def test_leaves_out_oceansodas_empty_first_month_and_the_year_it_leaves_short() -> None:
+    years = read_oceansoda(oceansoda_file([math.nan] + [8.0] * 11 + [7.0] * 12))
+    assert years == pytest.approx({1983: 100.0})
+
+
+def test_sums_fra_over_the_countries_that_report_every_year() -> None:
+    rows = [
+        ("AAA", 1990, "100.0"),
+        ("AAA", 2000, "90.0"),
+        ("BBB", 1990, "50.0"),
+        ("BBB", 2000, "40.0"),
+        ("CCC", 1990, "30.0"),
+        ("CCC", 2000, ""),
+        ("DDD", 1990, "0"),
+        ("DDD", 2000, "0"),
+    ]
+    assert read_fra(fra_zip(rows), "1b_primaryForestTropical") == ({1990: 150.0, 2000: 130.0}, 2)
+    with pytest.raises(ValueError, match="no country"):
+        _ = read_fra(fra_zip([("CCC", 1990, "1"), ("CCC", 2000, "")]), "1b_primaryForestTropical")
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("FRA_Years_variables/1a_forestArea_2026-12-24.csv", "")
+    with pytest.raises(ValueError, match="no table"):
+        _ = read_fra(buffer.getvalue(), "1b_primaryForestTropical")
+
+
+def test_ocean_acidity_joins_jiangs_decades_to_oceansodas_years_without_a_step() -> None:
+    made, offset = acidification_curve(
+        {1750: 6.0, 1980: 7.0, 1990: 8.0, 2000: 9.0}, {1989: 7.5, 1990: 7.8, 1991: 8.1}
+    )
+    assert offset == pytest.approx(0.2)
+    assert (min(made.values), max(made.values)) == (1750, 1991)
+    assert made.values[1991] == pytest.approx(8.3)
+    assert [(part.first, part.how) for part in made.parts] == [
+        (1750, "derived"),
+        (1751, "between"),
+        (1980, "derived"),
+        (1981, "between"),
+        (1990, "derived"),
+        (1991, "shifted"),
+    ]
+    assert "+0.20 nmol/kg" in made.note
+
+
+def test_tropical_forest_loss_is_the_share_of_1990s_area_lost_since() -> None:
+    made = forest_curve({1990: 100.0, 2000: 81.0, 2010: 72.9}, 160)
+    assert made.values[1990] == 0.0
+    assert made.values[2000] == pytest.approx(19.0)
+    assert made.values[2010] == pytest.approx(27.1)
+    assert [(part.first, part.how) for part in made.parts][:3] == [
+        (1990, "derived"),
+        (1991, "between"),
+        (2000, "derived"),
+    ]
+    assert "160 countries" in made.note
+
+
+def test_nitrogen_names_the_flow_before_industry() -> None:
+    made = nitrogen_curve({1901: 19.8, 1902: 20.1}, 20.01)
+    assert made.values == {1901: 19.8, 1902: 20.1}
+    assert "20.0 million tonnes" in made.note
 
 
 def test_carries_a_later_source_on_from_where_the_earlier_ends() -> None:
@@ -501,6 +714,16 @@ def _sources() -> dict[str, bytes]:
     files["fishstat/Aquaculture_2026.1.0.zip"] = aquaculture_zip(
         [f"4,SHR,27,MA,Q_tlw,{year},{year - 2021}e6,A" for year in (2022, 2023)]
     )
+    files["gdw/GDW_v1_0_shp.zip"] = dams_zip([("1700", "20", "-99"), ("2020", "30", "-99")])
+    files["rivr2o/r2o_river_inputs_1901_2024.zip"] = rivr2o_zip({2023: 30.0, 2024: 30.5})
+    files["rivr2o/rivr2o_riverinputs_preindustrial.nc"] = rivr2o_grid(20.0)
+    files["jiang/H_median_historical.nc"] = jiang_file({1750: 6.0, 1980: 7.0, 1990: 8.0})
+    files["oceansoda/OceanSODA_ETHZ-v2025.OCADS.01-1982-2024.nc"] = oceansoda_file(
+        [8.1] * 12 * 9 + [8.0] * 12
+    )
+    files["fra/fra-2025-WO.zip"] = fra_zip(
+        [("AAA", 1990, "100"), ("AAA", 2000, "90"), ("BBB", 1990, "50"), ("BBB", 2000, "")]
+    )
     return files
 
 
@@ -518,9 +741,9 @@ def test_builds_the_file_accounting_for_each_of_the_24_curves_once(tmp_path: Pat
     files = _sources()
     assert set(files) == set(PINS)
     path = tmp_path / "data" / "great-acceleration.json"
-    assert build(files, path) == 14
+    assert build(files, path) == 18
     written = _object(read_json(path))
-    assert written["schemaVersion"] == 1
+    assert written["schemaVersion"] == 2
     assert written["first"] == 1750
     assert written["last"] == 2025
     curves = [_object(each) for each in _list(written["curves"])]
@@ -571,10 +794,22 @@ def test_builds_the_file_accounting_for_each_of_the_24_curves_once(tmp_path: Pat
     assert "[Steffen and colleagues 2015](steffen2015)" in changes
     assert "carbon dioxide -0.50 ppm" in changes
     assert "telephones summed from countries in 1977" in changes
+    assert by_id["dams"]["note"] == DAMS_NOTE
+    assert (by_id["dams"]["first"], by_id["dams"]["last"]) == (1750, 2020)
+    assert (by_id["nitrogen"]["first"], by_id["nitrogen"]["last"]) == (2023, 2024)
+    assert (by_id["acidification"]["first"], by_id["acidification"]["last"]) == (1750, 1991)
+    assert _list(by_id["forest"]["values"])[-1] == 10.0
+    assert "note" not in by_id["co2"]
+    assert [each for each in ids if each in {"dams", "nitrogen", "acidification", "forest"}] == [
+        "dams",
+        "acidification",
+        "nitrogen",
+        "forest",
+    ]
 
 
 def test_the_header_leaves_out_sums_where_none_were_needed() -> None:
-    written = great_acceleration_file([], ["a", "b", "c"])
+    written = great_acceleration_file([], ["a", "b", "c", "d"])
     changes = cast("str", written["changes"])
     assert "from 1975. Marine" in changes
     assert written["elsewhere"] == ELSEWHERE

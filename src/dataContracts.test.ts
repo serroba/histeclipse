@@ -1574,7 +1574,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'great-acceleration',
     title: 'The Great Acceleration’s 24 curves, rebuilt from open sources',
     description:
-      'Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made; served by another of the site’s files; or not rebuilt yet, with why.',
+      'Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made, and a note where a curve was worked out here from a source’s records or grid; served by another of the site’s files; or not rebuilt yet, with why.',
     schema: GreatAccelerationSchema,
     files: ['great-acceleration.json'],
   },

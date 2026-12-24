@@ -29,6 +29,18 @@ The sources, each pinned by its SHA-256 and kept in the pipeline's cache:
   is summed from the countries that report it.
 - Fertiliser, paper and farmland: FAOSTAT (CC BY 4.0).
 - Marine catch and shrimp farming: FAO FishStat (CC BY 4.0).
+- Large dams: Global Dam Watch v1.0 (doi:10.6084/m9.figshare.25988293, CC BY 4.0), counting
+  the dams 15 m or taller that have a building year: a lower bound.
+- Nitrogen to the coast: RivR2O (doi:10.5281/zenodo.14889524, CC BY 4.0), its rivers' dissolved
+  inorganic nitrogen summed over its grid. The zip also holds a ``backup`` folder of the same
+  years in other units; only the grids at its top are read.
+- Ocean acidification: the surface ocean's hydrogen ions, averaged over its area, from NOAA
+  NCEI's global surface ocean acidification indicators (Jiang and colleagues, by decade to
+  2010) and OceanSODA-ETHZ v2025 (monthly from 1982). Neither states a licence; both are given
+  freely and ask to be cited.
+- Tropical forest: FAO's Global Forest Resources Assessment 2025 (CC BY 4.0), primary forest in
+  its tropical climatic domain, by country. FRA names the files inside its download after the
+  day it was made, so the pin holds only for the archive's copy.
 
 Values are rounded to four significant figures, far finer than any of them is known.
 """
@@ -37,6 +49,8 @@ import csv
 import gzip
 import io
 import json
+import math
+import re
 import zipfile
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -47,6 +61,7 @@ import h5py
 import numpy as np
 from openpyxl import load_workbook
 
+from histeclipse_pipeline.arrays import FloatArray, as_floats, as_ints
 from histeclipse_pipeline.enso_composites import cached
 from histeclipse_pipeline.header import cited, header
 from histeclipse_pipeline.water_cycle import text
@@ -81,6 +96,13 @@ MADDISON_URL = "https://dataverse.nl/api/access/datafile/421302"
 WDI_URL = "https://api.worldbank.org/v2/en/indicator/{code}?downloadformat=csv"
 FAOSTAT_URL = "https://bulks-faostat.fao.org/production/{name}_E_All_Data_(Normalized).zip"
 FISHSTAT_URL = "https://www.fao.org/fishery/static/Data/{name}_2026.1.0.zip"
+GDW_URL = "https://ndownloader.figshare.com/files/47913754"
+RIVR2O_URL = "https://zenodo.org/records/14889524/files/{name}?download=1"
+NCEI_URL = "https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/{path}"
+FRA_URL = (
+    "https://fra-data.fao.org/api/file/bulk-download"
+    "?assessmentName=fra&cycleName=2025&countryIso=WO"
+)
 
 #: Each file the curves are made from: where it is kept in the cache, its address and SHA-256.
 PINS: dict[str, tuple[str, str]] = {
@@ -160,6 +182,32 @@ PINS: dict[str, tuple[str, str]] = {
         FISHSTAT_URL.format(name="Aquaculture"),
         "143cc510e6132a87aabf6f387833b9e2808e0377efb58207972483b486276271",
     ),
+    "gdw/GDW_v1_0_shp.zip": (
+        GDW_URL,
+        "2fe0b367ed3fcfb299160cd9652b16a8a19338951026ee2ac91edfebf1f3b7ae",
+    ),
+    "rivr2o/r2o_river_inputs_1901_2024.zip": (
+        RIVR2O_URL.format(name="r2o_river_inputs_1901_2024.zip"),
+        "2f06190a4e45cfe58e5cb41956c78e480efd76ec5c64d2e1b9dae78860db6779",
+    ),
+    "rivr2o/rivr2o_riverinputs_preindustrial.nc": (
+        RIVR2O_URL.format(name="rivr2o_riverinputs_preindustrial.nc"),
+        "4c9e9c98cf6f54a298aa30d62ba5e225b67885a0329d8beb1148142942a7abca",
+    ),
+    "jiang/H_median_historical.nc": (
+        NCEI_URL.format(path="0259391/nc/median/H_median_historical.nc"),
+        "c6043989a2551aa814c36802438448a70b18ce7ee6f55654893a17d32ce5af49",
+    ),
+    "oceansoda/OceanSODA_ETHZ-v2025.OCADS.01-1982-2024.nc": (
+        NCEI_URL.format(path="0220059/OceanSODA_ETHZ-v2025.OCADS.01-1982-2024.nc"),
+        "2dbba395da13386c2c59eb6259b3777dd6de002a214e6a36330d662a0f341455",
+    ),
+    #: FRA names the files inside after the day of the download, so a new download never matches
+    #: this pin: rebuild from the archive's copy.
+    "fra/fra-2025-WO.zip": (
+        FRA_URL,
+        "530ddd881bb5256275040d98335f9eccc0e7909af3307e94e3317ca3247717c3",
+    ),
 }
 
 #: The last year World Population Prospects 2024 gives as an estimate; later years are projected.
@@ -204,6 +252,10 @@ WAYS: dict[str, str] = {
         "by the difference between the two in that year so the curve carries on without a step"
     ),
     "growth": "filled or carried on here by the World Bank's yearly world growth in real GDP",
+    "derived": (
+        "worked out here from the source's own records or grid, counted, summed or averaged as "
+        "the curve's note says, not a world value the source gives"
+    ),
 }
 
 CREDIT = (
@@ -211,11 +263,15 @@ CREDIT = (
     "and NOAA GML's global annual means; UN DESA Population Division, World Population "
     "Prospects 2024 and World Urbanization Prospects 2025; the Maddison Project Database 2023 "
     "(doi:10.34894/INZBF2); the World Bank's World Development Indicators, from the IMF, FAO "
-    "AQUASTAT and the ITU; FAO, FAOSTAT and FishStat"
+    "AQUASTAT and the ITU; FAO, FAOSTAT, FishStat and the Global Forest Resources Assessment "
+    "2025; Global Dam Watch v1.0 (doi:10.6084/m9.figshare.25988293); RivR2O "
+    "(doi:10.5281/zenodo.14889524); NOAA NCEI, the global surface ocean acidification indicators "
+    "(doi:10.25921/9ker-bc48) and OceanSODA-ETHZ v2025 (doi:10.25921/m5wx-ja34)"
 )
 LICENCE = (
-    "CC BY 4.0 (CMIP7, Maddison Project, World Bank, FAO); CC BY 3.0 IGO (UN DESA); none "
-    "stated for NOAA GML's means, which it gives freely and asks to be credited"
+    "CC BY 4.0 (CMIP7, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O); CC BY 3.0 "
+    "IGO (UN DESA); none stated for NOAA GML's means and NOAA NCEI's two ocean acidification "
+    "sets, which are given freely and ask to be cited"
 )
 SOURCES = [
     "steffen2015",
@@ -227,6 +283,11 @@ SOURCES = [
     "worldBankWdi",
     "faostat",
     "fishstat",
+    "globalDamWatch",
+    "rivr2o",
+    "jiangOceanAcidification",
+    "oceanSodaEthz",
+    "fra2025",
 ]
 
 #: The curves the site already serves in another file.
@@ -265,16 +326,6 @@ MISSING: list[Json] = [
         ),
     },
     {
-        "id": "dams",
-        "group": "socio-economic",
-        "name": "Large dams",
-        "why": (
-            "Global Dam Watch (CC BY 4.0) gives a building year for 15,230 of its 41,145 "
-            "barriers, so a yearly count from it would be a lower bound; the full register, "
-            "ICOLD's, is sold. Planned with the dams on the globe."
-        ),
-    },
-    {
         "id": "transport",
         "group": "socio-economic",
         "name": "Transportation",
@@ -287,34 +338,6 @@ MISSING: list[Json] = [
         "why": (
             "UN Tourism does not allow its figures to be passed on, and the World Bank's open "
             "copy of its arrivals stops in 2019."
-        ),
-    },
-    {
-        "id": "acidification",
-        "group": "earth-system",
-        "name": "Ocean acidification",
-        "why": (
-            "The long reconstruction gives the surface ocean's acidity by decade from a model; a "
-            "yearly measured series has to be worked out from a 1.1 GB file whose terms are not "
-            "yet checked. Planned."
-        ),
-    },
-    {
-        "id": "nitrogen",
-        "group": "earth-system",
-        "name": "Nitrogen to the coastal zone",
-        "why": (
-            "RivR2O (CC BY 4.0) models the nitrogen rivers carry to the sea each year from 1901 "
-            "to 2024, on a grid that has to be summed. Planned."
-        ),
-    },
-    {
-        "id": "forest",
-        "group": "earth-system",
-        "name": "Tropical forest loss",
-        "why": (
-            "No open yearly series exists. One has to be made from FAO's forest area by country "
-            "from 1990, or from the LUH3 land states, whose terms add share-alike. Planned."
         ),
     },
     {
@@ -540,6 +563,165 @@ def read_shrimp(data: bytes) -> Series:
         )
 
 
+#: ICOLD's large dam: 15 m or more from its lowest foundation to its crest.
+LARGE_DAM_M = 15.0
+#: RivR2O's nitrogen: dissolved inorganic nitrogen, in 10^6 g (tonnes) a year from each cell.
+NITROGEN = "DIN"
+#: The value RivR2O's grids hold where there is no river mouth.
+RIVR2O_FILL = -999.0
+#: The year Jiang and colleagues' decades hand over to OceanSODA's yearly changes.
+OCEAN_JOIN = 1990
+#: The months a year's mean needs, so that no season counts for more than another.
+MONTHS = 12
+#: FRA's primary forest in its tropical climatic domain, thousand hectares, by country.
+TROPICAL_PRIMARY = "1b_primaryForestTropical"
+
+
+def read_dams(data: bytes) -> Series:
+    """Count Global Dam Watch's large dams standing at the end of each year, in thousands.
+
+    A dam counts from the year it was built until the year it was removed, if it was. Only dams
+    with both a building year and a height of 15 m or more, ICOLD's large dams, are counted, so
+    the count is a lower bound.
+    """
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        name = next(
+            (entry for entry in archive.namelist() if entry.endswith("_barriers_v1_0.txt")), None
+        )
+        if name is None:
+            msg = "Global Dam Watch: no table of barriers"
+            raise ValueError(msg)
+        rows = list(csv.DictReader(io.TextIOWrapper(archive.open(name), encoding="utf-8")))
+    spans: list[tuple[int, float]] = []
+    for row in rows:
+        built = _number(row.get("YEAR_DAM"))
+        height = _number(row.get("DAM_HGT_M"))
+        removed = _number(row.get("REM_YEAR"))
+        if built is None or built <= 0 or height is None or height < LARGE_DAM_M:
+            continue
+        spans.append((int(built), removed if removed is not None and removed > 0 else math.inf))
+    if not spans:
+        msg = "Global Dam Watch: no large dam with a building year"
+        raise ValueError(msg)
+    last = max(built for built, _ in spans)
+    return {
+        year: sum(built <= year < removed for built, removed in spans) / 1000
+        for year in range(FIRST, last + 1)
+    }
+
+
+def _grid_total(data: bytes, variable: str) -> float:
+    """Sum the cells of one of RivR2O's grids, leaving out its fill."""
+    with h5py.File(io.BytesIO(data), "r") as opened:
+        cells = np.asarray(opened[variable][()], dtype=np.float64)
+    return sum(as_floats(cells[np.isfinite(cells) & (cells != RIVR2O_FILL)]))
+
+
+def read_rivr2o(data: bytes) -> Series:
+    """Read RivR2O's yearly nitrogen carried by rivers to the sea, in Tg a year, by year."""
+    flows: Series = {}
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        for entry in archive.namelist():
+            found = re.fullmatch(r"[^/]+/rivr2o_riverinputs_(\d{4})\.nc", entry)
+            if found:
+                flows[int(found.group(1))] = _grid_total(archive.read(entry), NITROGEN) / 1e6
+    if not flows:
+        msg = "RivR2O: no yearly grids"
+        raise ValueError(msg)
+    return flows
+
+
+def read_rivr2o_before(data: bytes) -> float:
+    """Read RivR2O's pre-industrial nitrogen carried by rivers to the sea, in Tg a year."""
+    return _grid_total(data, NITROGEN) / 1e6
+
+
+def ocean_means(grids: FloatArray, latitude: FloatArray) -> list[float]:
+    """Give each grid's mean over the sea, weighted by area.
+
+    Only the cells with a value in every grid count, so the mean is over the same sea each time.
+    ``latitude`` is each row's, or each cell's, in degrees.
+    """
+    sea = np.asarray(np.isfinite(grids).all(axis=0), dtype=np.bool_)
+    if not bool(sea.any()):
+        msg = "no cell has a value in every grid"
+        raise ValueError(msg)
+    rows = latitude if latitude.ndim == sea.ndim else latitude[:, None]
+    weights = np.asarray(
+        np.broadcast_to(np.cos(np.radians(rows)), sea.shape)[sea], dtype=np.float64
+    )
+    total = sum(as_floats(weights))
+    cells = np.asarray(grids[:, sea], dtype=np.float64)
+    return [value / total for value in as_floats(np.asarray(cells @ weights, dtype=np.float64))]
+
+
+def read_jiang(data: bytes) -> Series:
+    """Read Jiang and colleagues' surface ocean's hydrogen ions (nmol/kg), its mean by decade."""
+    with h5py.File(io.BytesIO(data), "r") as opened:
+        ions = np.asarray(opened["hydrogen"][()], dtype=np.float64)
+        latitude = np.asarray(opened["latitude"][()], dtype=np.float64)
+        years: list[float] = np.asarray(opened["time"][()], dtype=np.float64).tolist()  # pyright: ignore[reportAny]
+    return {int(year): mean for year, mean in zip(years, ocean_means(ions, latitude), strict=True)}
+
+
+def read_oceansoda(data: bytes) -> Series:
+    """Read OceanSODA-ETHZ's surface ocean's hydrogen ions (nmol/kg), its mean by year.
+
+    Each month's pH becomes hydrogen ions (10^-pH mol/kg) cell by cell and is averaged over the
+    sea by area; each year's months are then averaged. The file's first month, January 1982, is
+    empty. A year short of a month would lean towards the seasons it has, so it is left out.
+    """
+    with h5py.File(io.BytesIO(data), "r") as opened:
+        units = text(opened["time"].attrs["units"], "OceanSODA time units")
+        days: list[float] = np.asarray(opened["time"][()], dtype=np.float64).tolist()  # pyright: ignore[reportAny]
+        acidity = np.asarray(opened["ph_total"][()], dtype=np.float64)
+        latitude = np.asarray(opened["lat"][()], dtype=np.float64)
+    found = re.fullmatch(r"days since (\d{4})-(\d{2})-(\d{2}).*", units)
+    if found is None:
+        msg = f"OceanSODA: time in {units!r}, not days since a date"
+        raise ValueError(msg)
+    start = date(int(found[1]), int(found[2]), int(found[3]))
+    given = as_ints(np.flatnonzero(np.isfinite(acidity).any(axis=(1, 2))))
+    months = ocean_means(np.asarray(10 ** (9 - acidity[given]), dtype=np.float64), latitude)
+    by_year: dict[int, list[float]] = {}
+    for index, mean in zip(given, months, strict=True):
+        by_year.setdefault((start + timedelta(days=days[index])).year, []).append(mean)
+    return {year: sum(means) / MONTHS for year, means in by_year.items() if len(means) == MONTHS}
+
+
+def read_fra(data: bytes, field: str) -> tuple[Series, int]:
+    """Sum FRA's ``field`` over the countries that give it in all its years; and how many have any.
+
+    A country that reports only some years would make a step in the sum, so it is left out. Many
+    countries report zero in every year; they are not counted.
+    """
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        name = next(
+            (
+                entry
+                for entry in archive.namelist()
+                if entry.startswith("FRA_Years_") and entry.endswith(".csv") and "/" not in entry
+            ),
+            None,
+        )
+        if name is None:
+            msg = "FRA: no table of its reporting years"
+            raise ValueError(msg)
+        rows = list(csv.DictReader(io.TextIOWrapper(archive.open(name), encoding="utf-8-sig")))
+    years = {int(row["year"]) for row in rows}
+    countries: dict[str, Series] = {}
+    for row in rows:
+        value = _number(row.get(field))
+        if value is not None:
+            countries.setdefault(row["iso3"], {})[int(row["year"])] = value
+    full = [values for values in countries.values() if set(values) == years]
+    if not full:
+        msg = f"FRA: no country gives {field} in every year"
+        raise ValueError(msg)
+    having = sum(any(value > 0 for value in values.values()) for values in full)
+    return {year: sum(values[year] for values in full) for year in sorted(years)}, having
+
+
 def spliced(first: Series, then: Series) -> tuple[Series, float]:
     """``first``'s years, carried on by ``then``'s changes from the last of them; and the offset.
 
@@ -654,6 +836,8 @@ class Curve:
     values: Series
     parts: tuple[Part, ...]
     flow: bool = False
+    #: What a reader must know to read it rightly: how it was worked out, what it leaves out.
+    note: str = ""
 
 
 def runs(made: Mapping[int, tuple[tuple[str, ...], str]]) -> tuple[Part, ...]:
@@ -724,6 +908,13 @@ class Sources:
     farmland: Series
     catch: Series
     shrimp: Series
+    dams: Series
+    nitrogen: Series
+    nitrogen_before: float
+    ocean: Series
+    ocean_years: Series
+    forest: Series
+    forest_countries: int
 
 
 def read_sources(files: Mapping[str, bytes]) -> Sources:
@@ -736,6 +927,7 @@ def read_sources(files: Mapping[str, bytes]) -> Sources:
         for gas in ("co2", "ch4", "n2o")
     }
     population = read_wpp(files["wpp/WPP2024_TotalPopulationBySex.csv.gz"])
+    forest, forest_countries = read_fra(files["fra/fra-2025-WO.zip"], TROPICAL_PRIMARY)
     return Sources(
         gases=gases,
         population=population,
@@ -765,6 +957,13 @@ def read_sources(files: Mapping[str, bytes]) -> Sources:
         ),
         catch=read_capture(files["fishstat/Capture_2026.1.0.zip"]),
         shrimp=read_shrimp(files["fishstat/Aquaculture_2026.1.0.zip"]),
+        dams=read_dams(files["gdw/GDW_v1_0_shp.zip"]),
+        nitrogen=read_rivr2o(files["rivr2o/r2o_river_inputs_1901_2024.zip"]),
+        nitrogen_before=read_rivr2o_before(files["rivr2o/rivr2o_riverinputs_preindustrial.nc"]),
+        ocean=read_jiang(files["jiang/H_median_historical.nc"]),
+        ocean_years=read_oceansoda(files["oceansoda/OceanSODA_ETHZ-v2025.OCADS.01-1982-2024.nc"]),
+        forest=forest,
+        forest_countries=forest_countries,
     )
 
 
@@ -828,6 +1027,114 @@ def wdi_curve(
     return curve(names, total, ("worldBankWdi",), ways), filled_in
 
 
+DAMS_NOTE = (
+    "Counted here from Global Dam Watch's barriers that have both a building year and a height "
+    "of 15 m or more, ICOLD's large dams, each from the year it was built to the year it was "
+    "removed. Many have no height or no year, so the count is a lower bound: ICOLD's own "
+    "register, which is sold, held 31,635 large dams by 2010. Dams join the database late, so "
+    "its last years are thinner still."
+)
+
+
+def dams_curve(dams: Series) -> Curve:
+    """Make large dams: Global Dam Watch's dated large dams standing each year, counted here."""
+    values = kept(dams)
+    made = dict.fromkeys(values, (("globalDamWatch",), "derived"))
+    return Curve(
+        "dams",
+        "socio-economic",
+        "Large dams",
+        "thousand dams 15 m or taller, standing",
+        values,
+        runs(made),
+        note=DAMS_NOTE,
+    )
+
+
+def nitrogen_curve(flows: Series, before: float) -> Curve:
+    """Make nitrogen to the coast: RivR2O's rivers' nitrogen, summed here over its grid."""
+    values = kept(flows)
+    made = dict.fromkeys(values, (("rivr2o",), "derived"))
+    note = (
+        "Summed here over RivR2O's grid: the dissolved inorganic nitrogen rivers carry to the "
+        "sea, the mean of three models. RivR2O puts the flow before industry at "
+        f"{before:.1f} million tonnes a year. Steffen's curve, from a 2002 model, showed only "
+        "the nitrogen people add, and counted sewage and nitrogen from the air as well."
+    )
+    return Curve(
+        "nitrogen",
+        "earth-system",
+        "Nitrogen to the coastal zone",
+        "million tonnes of nitrogen a year, dissolved inorganic, carried by rivers",
+        values,
+        runs(made),
+        note=note,
+    )
+
+
+def acidification_curve(decades: Series, years: Series) -> tuple[Curve, float]:
+    """Make ocean acidity: Jiang's decades to 1990, then OceanSODA's yearly means; and the step.
+
+    OceanSODA's means are moved by how far they sat from Jiang's in 1990, so the curve carries
+    on without a step.
+    """
+    early, _, evenly = filled(
+        {year: value for year, value in decades.items() if year <= OCEAN_JOIN}, {}
+    )
+    joined, offset = spliced(early, years)
+    values = kept(joined)
+    made: dict[int, tuple[tuple[str, ...], str]] = {}
+    for year in values:
+        if year > OCEAN_JOIN:
+            made[year] = (("jiangOceanAcidification", "oceanSodaEthz"), "shifted")
+        else:
+            made[year] = (("jiangOceanAcidification",), "between" if year in evenly else "derived")
+    note = (
+        "The surface ocean's hydrogen ions, averaged here over its area. To 1990, Jiang and "
+        "colleagues' decades, the median of 14 Earth system models corrected to measurements, "
+        "filled evenly between; after, OceanSODA's yearly means, worked out from measurements by "
+        f"machine learning, moved by {offset:+.2f} nmol/kg to meet them. More hydrogen ions is "
+        "more acid: the sea's pH falls as they rise."
+    )
+    return (
+        Curve(
+            "acidification",
+            "earth-system",
+            "Ocean acidification",
+            "nmol of hydrogen ions per kg of surface sea water",
+            values,
+            runs(made),
+            note=note,
+        ),
+        offset,
+    )
+
+
+def forest_curve(area: Series, countries: int) -> Curve:
+    """Make tropical forest loss: the share of FAO's 1990 tropical primary forest lost since."""
+    yearly, _, evenly = filled(area, {})
+    start = yearly[min(yearly)]
+    values = kept({year: 100 * (1 - value / start) for year, value in yearly.items()})
+    made = {year: (("fra2025",), "between" if year in evenly else "derived") for year in values}
+    note = (
+        "Primary forest in FAO's tropical climatic domain, summed here over the "
+        f"{countries} countries that have any and report it for each of FRA 2025's years, and "
+        "the share of its 1990 area lost since, filled evenly between those years; FAO's records "
+        "start in 1990. Some countries with large tropical forests, Colombia, Bolivia, Venezuela "
+        "and Gabon among them, give FAO no figure and are left out. Steffen's curve counted all "
+        "tropical forest and woody savanna lost since 1700."
+    )
+    return Curve(
+        "forest",
+        "earth-system",
+        "Tropical forest loss",
+        "% of 1990's tropical primary forest lost since",
+        values,
+        runs(made),
+        note=note,
+    )
+
+
 def _millions(series: Series) -> Series:
     return {year: value / 1e6 for year, value in series.items()}
 
@@ -835,6 +1142,7 @@ def _millions(series: Series) -> Series:
 def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
     """Make every curve rebuilt here, in Steffen's order; and notes on where sources meet."""
     gas = {name: gas_curve(name, *pair) for name, pair in sources.gases.items()}
+    acidity, acidity_offset = acidification_curve(sources.ocean, sources.ocean_years)
     people_ways = dict.fromkeys(
         (year for year in sources.population if year > WPP_ESTIMATES_TO), "projected"
     )
@@ -881,6 +1189,7 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
             ("faostat",),
             flow=True,
         ),
+        dams_curve(sources.dams),
         water,
         curve(
             Names("paper", human, "Paper production", "million tonnes a year"),
@@ -892,6 +1201,7 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
         gas["co2"][0],
         gas["n2o"][0],
         gas["ch4"][0],
+        acidity,
         curve(
             Names("fish", earth, "Marine fish capture", "million tonnes a year, live weight"),
             _millions(sources.catch),
@@ -904,6 +1214,8 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
             ("fishstat",),
             flow=True,
         ),
+        nitrogen_curve(sources.nitrogen, sources.nitrogen_before),
+        forest_curve(sources.forest, sources.forest_countries),
         curve(
             Names("land", earth, "Domesticated land", "% of land area"),
             sources.farmland,
@@ -911,6 +1223,7 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
         ),
     ]
     notes = [gas[name][1] for name in ("co2", "n2o", "ch4")]
+    notes.append(f"{acidity_offset:+.2f} nmol/kg")
     for label, years in (("investment", investment_summed), ("telephones", phones_summed)):
         if years:
             notes.append(f"{label} summed from countries in {_years(years)}")
@@ -953,12 +1266,14 @@ def curve_json(made: Curve) -> dict[str, Json]:
     if made.flow:
         half, shares = flow_of(values)
         out["flow"] = {"halfBy": first + half, "share": list(shares)}
+    if made.note:
+        out["note"] = made.note
     return out
 
 
 def great_acceleration_file(made: list[Curve], notes: list[str]) -> dict[str, Json]:
     """Make the file: its header, the ways a year can be made, and the curves."""
-    summed_notes = "".join(f"; {note}" for note in notes[3:])
+    summed_notes = "".join(f"; {note}" for note in notes[4:])
     changes = " ".join(
         [
             "Each curve rebuilt from an open source, after",
@@ -973,14 +1288,20 @@ def great_acceleration_file(made: list[Curve], notes: list[str]) -> dict[str, Js
             "fishes caught in marine areas, without crustaceans or molluscs; shrimp farming, its",
             "shrimps and prawns in fresh, brackish and sea water; fertiliser, the nitrogen (N),",
             "phosphate (P2O5) and potash (K2O) used in farming, whose FAOSTAT method changes in",
-            "2002. For flows, each year's running share of the curve's own total, and the year",
-            "half of it was reached. The IGBP's 2014 workbook is kept in the archive to check",
-            "against, not served.",
+            "2002. Large dams are counted from Global Dam Watch's dated dams 15 m or taller;",
+            "nitrogen to the coast is summed over RivR2O's grid; ocean acidity is the sea's mean",
+            f"hydrogen ions, Jiang and colleagues' decades to {OCEAN_JOIN}, then OceanSODA's",
+            f"yearly means, moved by {notes[3]} to meet them; tropical forest loss is the share of",
+            "the 1990 tropical primary forest lost since, in the countries that report it to FAO.",
+            "Each says more in its note. For",
+            "flows, each year's running share of the curve's own total, and the year half of it",
+            "was reached. The IGBP's 2014 workbook is kept in the archive to check against, not",
+            "served.",
         ]
     )
     return {
         **header(
-            version=1,
+            version=2,
             sources=SOURCES,
             credit=CREDIT,
             licence=LICENCE,
