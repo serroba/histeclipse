@@ -1,0 +1,78 @@
+/* The key to Temperature on the globe over the years (#2181), in the column beside the globe (ui/globePanels).
+   Its scale and hatching are the Climate futures panel's own (panel.css). */
+.climate-ahead {
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.92);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  /* On a short screen it scrolls from its heading, which says what the map is. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.climate-ahead[hidden],
+.climate-ahead [hidden] {
+  display: none;
+}
+
+.climate-ahead p {
+  margin: 0 0 4px;
+}
+
+.climate-ahead .climate-sources {
+  min-height: 24px;
+  font-size: 11px;
+}
+
+.climate-ahead-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.climate-ahead-legend {
+  margin-bottom: 6px;
+}
+
+.climate-ahead-legend .climate-key {
+  margin: 6px 0 0;
+}
+
+.climate-ahead-fine {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+/* Its stops are measuredLayer.ts's, −4 to 10 °C. */
+.is-measured .climate-ramp {
+  background: linear-gradient(
+    to right,
+    #74add1,
+    #abd9e9 21.4%,
+    #fff7de 28.6%,
+    #fee090 35.7%,
+    #fdae61 42.9%,
+    #d73027 57.1%,
+    #a50026
+  );
+}
+
+/* On a phone the globe keeps its room: the level, the key and the sources stay. */
+@media (max-width: 600px) {
+  /* Before the first level the words are all there is: when the maps begin. */
+  .climate-ahead:not([data-level='none']) .climate-ahead-said,
+  .climate-ahead-timing {
+    display: none;
+  }
+}
+
+/* Alone in a phone's sheet, the key takes only the room it needs, not half the screen: the map
+   it explains stays in view. With another layer's panel the sheet keeps its usual stops. */
+.globe-panels[data-position='half']:has(.climate-ahead:not([hidden])):where(
+    :not(:has(.globe-panels-list > :not(.climate-ahead, [hidden])))
+  ) {
+  height: auto;
+}

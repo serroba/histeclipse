@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it, vi } from 'vitest';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { astronomicalYear } from '../../time/year';
 import { borrowedOf, globeAt } from '../boundaries/holoceneGlobe';
 import type { Capability, FeatureContext } from '../feature';
 
@@ -72,6 +73,31 @@ describe('the temperature maps as a feature', () => {
       on.focus,
       on.boundaries,
     ]);
+  });
+
+  it('over the years past today, its chip says the globe is past the record (#2181)', () => {
+    const { context } = fakeContext();
+    const shown = temperatureFeature.mount(context, context);
+    const year = (at: number): ViewState => ({
+      ...on,
+      ma: null,
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(at) } },
+    });
+    shown.show?.(year(2099), 0);
+    expect(shown.brief?.()).toMatchObject({
+      short: 'past the record',
+      full: expect.stringContaining('Past today nothing is measured') as unknown,
+    });
+    // A measured year, deep time, the sky, or the layer off: nothing to say.
+    for (const state of [
+      year(2000),
+      { ...year(2099), ma: 0 },
+      { ...year(2099), mode: 'sky' as const },
+      { ...year(2099), layers: off.layers },
+    ]) {
+      shown.show?.(state, 0);
+      expect(shown.brief?.()).toBeNull();
+    }
   });
 
   it('says it is off, and colours nothing, while its layer is off', () => {

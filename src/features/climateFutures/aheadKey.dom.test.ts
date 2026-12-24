@@ -1,0 +1,82 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from 'vitest';
+
+import raw from '../../../public/data/warming-levels/index.json';
+import type { WarmingLevels } from '../../data/warmingLevels';
+import type { LayerHost } from '../../globe/layerHost';
+import { aheadAt } from './ahead';
+import { aheadKey, keyWords } from './aheadKey';
+
+const index = raw as unknown as WarmingLevels;
+
+describe('the projected map’s key past today (#2181)', () => {
+  it('names the level, shows the map’s own scale and hatching, and opens the sources', () => {
+    const container = document.createElement('div');
+    const sources = vi.fn();
+    const key = aheadKey(sources)({ container } as unknown as LayerHost);
+    const root = container.querySelector<HTMLElement>('.climate-ahead');
+    expect(root?.hidden).toBe(true);
+    expect(root?.getAttribute('aria-label')).toBe('Temperature on the globe');
+
+    key.update({ measured: null, ahead: aheadAt(index, 'SSP5-8.5', 2090), year: 2090 });
+    expect(root?.hidden).toBe(false);
+    expect(root?.dataset['level']).toBe('4');
+    expect(root?.querySelector('.climate-ahead-title')?.textContent).toBe(
+      'Projected at 4°C of global warming',
+    );
+    expect(root?.querySelector('.climate-ahead-said')?.textContent).toContain(
+      'the Very high path has passed by 2090',
+    );
+    expect(root?.querySelector('.climate-ahead-timing')?.textContent).toContain(
+      'Passed around 2085',
+    );
+    const [record, legend] = root?.querySelectorAll<HTMLElement>('.climate-ahead-legend') ?? [];
+    expect(record?.hidden).toBe(true);
+    expect(legend?.hidden).toBe(false);
+    expect(legend?.querySelector('.climate-scale.is-temperature')).not.toBeNull();
+    expect(
+      [...(legend?.querySelectorAll('.climate-key span') ?? [])].map((each) => each.textContent),
+    ).toEqual(['Agree', 'Weak signal', 'Disagree']);
+
+    root?.querySelector<HTMLButtonElement>('.climate-sources')?.click();
+    expect(sources).toHaveBeenLastCalledWith('futures');
+
+    // A measured map: its years, its own scale without hatching, and its own sources.
+    key.update({ measured: { from: 1996, to: 2000 }, ahead: null, year: 2000 });
+    expect(root?.dataset['level']).toBe('measured');
+    expect(root?.querySelector('.climate-ahead-title')?.textContent).toBe('Measured, 1996–2000');
+    expect([record?.hidden, legend?.hidden]).toEqual([false, true]);
+    root?.querySelector<HTMLButtonElement>('.climate-sources')?.click();
+    expect(sources).toHaveBeenLastCalledWith('temperature');
+  });
+
+  it('before the path’s first level, says when the maps begin, with no scale to read', () => {
+    const container = document.createElement('div');
+    const key = aheadKey(vi.fn())({ container } as unknown as LayerHost);
+    const root = container.querySelector<HTMLElement>('.climate-ahead');
+    key.update({ measured: null, ahead: aheadAt(index, 'SSP1-1.9', 2030), year: 2030 });
+    expect(root?.dataset['level']).toBe('none');
+    expect(root?.querySelector('.climate-ahead-title')?.textContent).toBe('No projected map yet');
+    expect(root?.querySelector('.climate-ahead-said')?.textContent).toContain(
+      'on the Very low path, around 2035',
+    );
+    expect(root?.querySelectorAll('.climate-ahead-legend:not([hidden])')).toHaveLength(0);
+    expect(root?.querySelector('.climate-ahead-timing')?.textContent).toBe('');
+
+    key.update(null);
+    expect(root?.hidden).toBe(true);
+  });
+
+  it('says a measured map is the latest, or is held until the path’s first level', () => {
+    const measured = { from: 2020, to: 2024 };
+    expect(keyWords({ measured, ahead: null, year: 2024 }).timing).toBe('');
+    expect(keyWords({ measured, ahead: null, year: 2026 }).timing).toBe(
+      'The latest five years on this map.',
+    );
+    const held = keyWords({ measured, ahead: aheadAt(index, 'SSP1-1.9', 2030), year: 2030 });
+    expect(held.title).toBe('Measured, 2020–2024');
+    expect(held.said).toContain('around 2035');
+    expect(held.said).toContain('Until then the globe keeps the latest years measured.');
+    expect(keyWords({ measured: null, ahead: null, year: 2030 }).title).toBe('');
+  });
+});
