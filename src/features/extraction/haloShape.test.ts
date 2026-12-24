@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PATH_TINT } from '../../data/warmingTypes';
 import { haloMarks } from './haloMarks';
 import {
   angleOf,
@@ -12,7 +13,6 @@ import {
   LEAST_REACH,
   LEAST_RECORD_REACH,
   MOST_REACH,
-  PATH_TINT,
   polar,
   reachToFit,
 } from './haloShape';

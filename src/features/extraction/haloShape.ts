@@ -22,7 +22,7 @@ import {
   type Fuel,
 } from './model';
 import { pathEnd, pathFollowed, type PathAhead, type YearAhead } from './paths';
-import type { ScenarioId } from '../../data/warmingTypes';
+import { PATH_TINT } from '../../data/warmingTypes';
 
 /** Each fuel's colour, red, green and blue from 0 to 1: the lights' tint and the halo's band. */
 export const FUEL_TINT: Readonly<Record<Fuel, readonly [number, number, number]>> = {
@@ -30,18 +30,6 @@ export const FUEL_TINT: Readonly<Record<Fuel, readonly [number, number, number]>
   oil: [1, 0.76, 0.3],
   gas: [0.45, 0.72, 1],
   rest: [0.88, 0.88, 0.85],
-};
-
-/**
- * Each path's colour, red, green and blue from 0 to 1: cool for the low paths, warm for the high,
- * and none a fuel's.
- */
-export const PATH_TINT: Readonly<Record<ScenarioId, readonly [number, number, number]>> = {
-  'SSP1-1.9': [0.43, 0.91, 0.78],
-  'SSP1-2.6': [0.76, 0.9, 0.52],
-  'SSP2-4.5': [1, 0.9, 0.55],
-  'SSP3-7.0': [1, 0.64, 0.36],
-  'SSP5-8.5': [1, 0.38, 0.55],
 };
 
 /** The circle the halo stands on, just clear of the Earth. */

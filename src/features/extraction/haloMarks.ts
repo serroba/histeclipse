@@ -7,7 +7,8 @@
  * Pure.
  */
 
-import { angleOf, BASE, PATH_TINT, polar, type HaloFrame } from './haloShape';
+import { pathColour } from '../../data/warmingTypes';
+import { angleOf, BASE, polar, type HaloFrame } from './haloShape';
 import {
   FUELS,
   halfwayYear,
@@ -42,12 +43,6 @@ export interface HaloMark {
 /** Years marked round the circle. */
 const TICKS = [1750, 1800, 1850, 1900, 1950, 2000, 2050, 2100];
 
-/** A colour from 0 to 1 as CSS reads it. */
-function css([red, green, blue]: readonly [number, number, number]): string {
-  const part = (value: number): string => String(Math.round(value * 255));
-  return `rgb(${part(red)} ${part(green)} ${part(blue)})`;
-}
-
 /** How many years' turn past the end the last year is marked, clear of the paths' names. */
 const END_TICK_ASIDE = 8;
 
@@ -60,7 +55,7 @@ function pathMarks(paths: readonly PathAhead[], frame: HaloFrame): readonly Halo
     text: path.name,
     at: polar(BASE + (path.values.at(-1) ?? 0) * frame.scale, angleOf(frame, pathEnd(path))),
     kind: 'is-path',
-    colour: css(PATH_TINT[path.id]),
+    colour: pathColour(path.id),
     shifts: true,
   }));
 }
@@ -101,7 +96,7 @@ export function haloMarks(
             angleOf(frame, followed.year),
           ),
           kind: 'is-now is-ahead',
-          colour: css(PATH_TINT[followed.path.id]),
+          colour: pathColour(followed.path.id),
         },
   ];
   // Each fuel named in the middle of its band, a little before the year shown.

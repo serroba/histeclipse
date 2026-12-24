@@ -146,6 +146,9 @@ export function mountYears(context: YearsContext): YearsPart {
           },
         }));
       },
+      onCompare(compare) {
+        store.set((state) => ({ ...state, climate: { ...state.climate, compare } }));
+      },
     },
     historyBands.root,
     element('div', {}, strips.temperature, radiocarbonStrip.root, strips.co2),
@@ -308,6 +311,8 @@ export function mountYears(context: YearsContext): YearsPart {
       earth: earth !== null && ahead ? EARTH_AHEAD : earth,
       brought: travelling ? tripNote : null,
       path: ahead ? state.climate.scenario : null,
+      compare: state.climate.compare,
+      comparable: state.layers.has('temperature') || state.layers.has('air'),
     });
   }
 
