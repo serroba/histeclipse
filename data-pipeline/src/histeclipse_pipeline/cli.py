@@ -101,6 +101,9 @@ from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
 from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.nearby_stars import fetch_nearby_stars
 from histeclipse_pipeline.nebula_budget import REPOSITORY, budget
+from histeclipse_pipeline.nebula_ngc6611 import SOURCE as NGC6611_SOURCE
+from histeclipse_pipeline.nebula_ngc6611 import stars_json as ngc6611_json
+from histeclipse_pipeline.nebula_ngc6611 import total as ngc6611_total
 from histeclipse_pipeline.nebula_pillars import SOURCE as PILLARS_SOURCE
 from histeclipse_pipeline.nebula_pillars import write_pillars
 from histeclipse_pipeline.nebula_stars import CATALOGUE as STARS_CATALOGUE
@@ -1305,6 +1308,15 @@ def nebula_stars(args: Arguments) -> int:  # pragma: no cover - needs the NAS or
     return _say(f"wrote the stars of the nebula fields ({placed}) to {args.out}")
 
 
+def nebula_ngc6611(args: Arguments) -> int:  # pragma: no cover - needs the NAS or the network
+    """List NGC 6611's O stars, their ionising light and their places on Webb's Pillars."""
+    text, stars = ngc6611_json(fetch(NGC6611_SOURCE, args.kernels.parent / "nebulae"))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    _ = args.out.write_text(text)
+    output = ngc6611_total(stars)
+    return _say(f"wrote {len(stars)} O stars of NGC 6611, log Q0 {output:.2f}, to {args.out}")
+
+
 def nebula_sizes(_: Arguments) -> int:
     """Report the nebulae's data in the site per nebula; fail above the feature's budget."""
     found = budget(REPOSITORY)
@@ -2037,6 +2049,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         nebula_stars,
         "place 2MASS stars on the nebulae's release images",
         "output JSON file (src/features/nebulae/sources.json)",
+    ),
+    "nebula-ngc6611": (
+        nebula_ngc6611,
+        "list NGC 6611's O stars with their ionising light, placed on Webb's Pillars",
+        "output JSON file (public/data/nebulae/ngc6611-stars.json)",
     ),
     "nebula-sizes": (
         nebula_sizes,

@@ -1,5 +1,7 @@
 import { hh47, sn1987a } from './outflows';
+import { loadClusterLight } from './cluster';
 import { anchor, position, reference } from './fieldStars';
+import { lightSource } from './light';
 import type { Nebula } from './catalogue';
 
 type Triple = [number, number, number];
@@ -8,6 +10,8 @@ export interface Cloud {
   rgb: Float32Array;
   sizes: Float32Array;
   landmarks: { name: string; detail: string; at: Triple }[];
+  /** Where the ultraviolet that lights the gas comes from, in the model's units. */
+  light: Triple;
 }
 
 const amber: Triple = [1, 0.47, 0.16],
@@ -119,7 +123,7 @@ function pillars({ add, scatter, random, landmarks }: Field, packed: string) {
 
 // Align the sculpture with Webb's diagonal view. Keep the same rigid
 // transform for every point and landmark so relative distances are preserved.
-function alignPillars({ xyz, landmarks }: Cloud) {
+function alignPillars({ xyz, landmarks }: Pick<Cloud, 'xyz' | 'landmarks'>) {
   const c = Math.cos(0.665),
     s = Math.sin(0.665);
   function rotate(x: number, y: number): [number, number] {
@@ -244,11 +248,22 @@ const budget = {
   hh47: 162000,
   sn1987a: 178000,
 };
-export async function volume(id: Nebula['id']): Promise<Cloud> {
+/**
+ * The nebula's model and where its light comes from. The Pillars' comes from their cluster's
+ * stars, fetched with the model (`cluster`), so it fails as the model does when they can't load.
+ */
+export async function volume(
+  id: Nebula['id'],
+  cluster: () => Promise<Triple> = loadClusterLight,
+): Promise<Cloud> {
   const field = particles(budget[id]);
-  if (id === 'pillars') pillars(field, (await import('./pillars.b64?raw')).default);
-  else ({ carina, lagoon, hh47, sn1987a })[id](field);
+  if (id !== 'pillars') {
+    ({ carina, lagoon, hh47, sn1987a })[id](field);
+    return { ...field.finish(), light: lightSource(id) };
+  }
+  const [model, light] = await Promise.all([import('./pillars.b64?raw'), cluster()]);
+  pillars(field, model.default);
   const result = field.finish();
-  if (id === 'pillars') alignPillars(result);
-  return result;
+  alignPillars(result);
+  return { ...result, light };
 }

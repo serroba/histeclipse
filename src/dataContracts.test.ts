@@ -157,6 +157,7 @@ import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
+import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
@@ -1576,6 +1577,14 @@ const CONTRACTS: readonly Contract[] = [
       'Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made; served by another of the site’s files; or not rebuilt yet, with why.',
     schema: GreatAccelerationSchema,
     files: ['great-acceleration.json'],
+  },
+  {
+    id: 'nebula-ngc6611-stars',
+    title: 'The O stars of NGC 6611 that light the Pillars of Creation',
+    description:
+      'The thirteen O stars of NGC 6611: each one’s spectral type, its Gaia DR3 source and position, its hydrogen-ionising photons a second for its type, and its place on Webb’s 2022 picture of the Pillars, as fractions of the picture across from its left edge and up from its bottom edge.',
+    schema: ClusterSchema,
+    files: ['nebulae/ngc6611-stars.json'],
   },
 ];
 

@@ -807,6 +807,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The Great Acceleration’s 24 curves, each once: 14 rebuilt as yearly world values to 2022–2025 with the sources and way of each run of years, 2 served by other files, 8 not rebuilt yet with why (#2073)."
+    },
+    {
+      "contract": "nebula-ngc6611-stars",
+      "date": "2026-12-24",
+      "version": 1,
+      "kind": "additive",
+      "what": "The thirteen O stars of NGC 6611 with their spectral types, Gaia DR3 sources and positions, hydrogen-ionising photons a second, and places on Webb's picture of the Pillars of Creation."
     }
   ]
 }

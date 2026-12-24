@@ -1,4 +1,5 @@
 import { stellarFilms } from './films';
+import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
@@ -88,6 +89,7 @@ function information(item: Nebula, name: string, detail: string) {
         {},
         'Turned away from the front, the gas is lit by a simple physical model rather than the picture. Ultraviolet from the hot stars ionises the gas it reaches and is used up in a thin skin. Ionised gas glows in its spectral lines, brightest where it is densest. The ionisation front glows where the starlight runs out, and dust behind it stays dark. Dust also dims and reddens the light that passes through it. Each kind of light takes the colour its filter has in the telescope picture. This is an illustration, not a simulation of the radiation: the densities come from the model and fine structure close up is drawn from turbulence, not observed. Nothing moves, because changes on this scale take from decades at SN 1987A to tens of thousands of years at the Pillars.',
       ),
+      ...('measured' in item ? [citedParagraph(item.measured)] : []),
       element(
         'p',
         {},

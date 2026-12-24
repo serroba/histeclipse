@@ -24,6 +24,8 @@ Turned away from the front, the gas is a volume, marched through a 3D grid of de
 
 The gas between each point and the stars is summed once, when the field opens, not at every step of the march. Nothing moves, because changes at these scales take from decades (SN 1987A) to tens of thousands of years (the Pillars). This is an illustration, not a radiative-transfer simulation: the densities come from the model, and the fine structure close up is drawn from turbulence. Replacing these guesses with measurements is tracked in #1926.
 
+Where the Pillars' light comes from is measured (#1927). The ultraviolet comes from the 13 O stars of NGC 6611 in Table 11 of [Evans et al. 2005](https://doi.org/10.1051/0004-6361:20042446), each at its Gaia DR3 position, each giving the ionising photons of its type on the observational scale of [Martins et al. 2005](https://doi.org/10.1051/0004-6361:20042386). Together they give log Q0 = 49.95 photons a second; [McLeod et al. 2016](https://doi.org/10.1093/mnras/stw1864) find 49.87 from the same stars. One point stands in for them (`src/features/nebulae/cluster.ts`). It lies towards each star in proportion to its light at the Pillars, its photons over its distance squared across the sky, as that study weighs them, and as far away as one star with all their photons would stand to give the Pillars as much light. That puts it 39° up from straight right on the picture, where the earlier guess was 52°, and about 3.9 pc away across the sky. Two of the stars, W401 and W367, appear on the picture itself and are left out: nothing measures how far in front of or behind the Pillars they stand, and at their small distances on the sky a guess would outweigh the rest of the cluster. The light weakens as 1/r² across the Pillars, at the strength the view was tuned to at their centre. The stars' depth is modelled. They sit halfway between the tips of 1A and 1B in the sculpture, because [McLeod et al. 2015](https://doi.org/10.1093/mnras/stv680), with the velocities of [Pound 1998](https://doi.org/10.1086/311131), place the upper part of pillar 1 behind the O stars and its lower part and pillars 2 and 3 in front.
+
 On a slower GPU, while frames come slowly, the view is drawn at fewer pixels and scaled up: the gas most, the rest down to one pixel per CSS pixel. It sharpens again after a run of quick frames.
 
 ## Sources and how they are filtered
@@ -36,6 +38,7 @@ The raw files behind these views never enter git, and only what the filters writ
 | `hubble-timelapses`   | hh47.mp4, sn1987a.mp4 and their pages                                      | NASA media guidelines                                 |
 | `stsci-pillars-model` | pillars-full.stl and its page                                              | NASA media guidelines; STScI asks for credit          |
 | `2mass-psc`           | carina-2mass.csv, pillars-2mass.csv, lagoon-2mass.csv (queries below)      | none stated; the 2MASS acknowledgement                |
+| `gaia-dr3-ngc6611`    | ngc6611-o-stars.csv (a query of the ESA Gaia archive by source id)         | CC BY-NC 3.0 IGO; credit ESA/Gaia/DPAC                |
 
 The NAS, muse, keeps the full copy in `~/histeclipse-cache/nebulae/<source>/`, with the manifest beside the files as `MANIFEST.json` and a `RESTORE.txt` above them. A checkout keeps a cache it may delete, `data-pipeline/.cache/nebulae/<source>/`. From `data-pipeline/`:
 
@@ -43,6 +46,7 @@ The NAS, muse, keeps the full copy in `~/histeclipse-cache/nebulae/<source>/`, w
 uv run histeclipse-pipeline nebula-fetch
 uv run histeclipse-pipeline nebula-pillars --out ../src/features/nebulae/pillars.b64
 uv run histeclipse-pipeline nebula-stars --out ../src/features/nebulae/sources.json
+uv run histeclipse-pipeline nebula-ngc6611 --out ../public/data/nebulae/ngc6611-stars.json
 uv run histeclipse-pipeline nebula-sizes
 ```
 
@@ -51,6 +55,8 @@ A file the cache lacks, or holds with the wrong checksum, comes back from the NA
 If the NAS copy is lost, `nebula-fetch` downloads every file whose URL is exact, sends them back to the NAS, and names the pages and queries it could not restore. Those must be fetched by hand and pinned again. IRSA returns the same 2MASS rows, though not always in the same order.
 
 `nebula-pillars` reads the [full STL](<https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2024/STScI-01HZ7N38N8CXJGNQCCJMPSET2P.tif/jcr:content/renditions/Full%20Model%20(All%20Four%20Pillars%20and%20Base).stl>). It removes the print base, samples 192,000 points by triangle area with a fixed seed and packs three 9-bit coordinates and 5 bits of lighting per sample into `src/features/nebulae/pillars.b64`. The viewer downloads this asset only when the Pillars are opened. Carina and the Lagoon generate their gas locally. The fine folds and star halos illustrate structure at high zoom. They add no new observational measurements. `nebula-stars` is described under [Infrared point sources](#infrared-point-sources).
+
+`nebula-ngc6611` reads the Gaia DR3 rows of NGC 6611's 13 O stars and checks that each lies within 1 arcsecond of its position in Table 11 of [Evans et al. 2005](https://doi.org/10.1051/0004-6361:20042446). It reads each star's log Q0 from Tables 4 and 5 of [Martins et al. 2005](https://doi.org/10.1051/0004-6361:20042386), taking O6-7 as O6.5, O9.7 as O9.5 and class II as III, and leaving companions out. It places each star on Webb's picture with the fit `nebula-stars` uses for the Pillars. It writes `public/data/nebulae/ngc6611-stars.json` (4 KB, contract `nebula-ngc6611-stars`), which the viewer fetches only when the Pillars open. If that file cannot load, the Pillars fall back to the telescope picture, as when their model fails.
 
 `nebula-sizes` reports the nebulae's data in the site, per nebula, and fails once the total passes 100 MB. Anything larger, such as tile pyramids, belongs in the independent releases (#1901). New filtered data goes in `public/data/nebulae/`, with a contract and a provenance header ([data contracts](data-contracts.md)). The two older files above are bundled with the code and described on this page instead.
 

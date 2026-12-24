@@ -6,11 +6,12 @@ import {
   Points,
   ShaderMaterial,
   Texture,
+  Vector3,
 } from 'three';
 import { sky, turbulence } from './sky';
 import type { Cloud } from './cloud';
 import type { Nebula } from './catalogue';
-import { lightSource, shade } from './light';
+import { shade } from './light';
 import { gasVolume, grid, gridTexture, looks, type Grid } from './volume';
 
 import { fieldStars, frames } from './fieldStars';
@@ -156,7 +157,7 @@ function surroundings(id: Nebula['id']) {
   return { xyz, rgb, sizes };
 }
 
-function geometry({ xyz, rgb, sizes }: Omit<Cloud, 'landmarks'>) {
+function geometry({ xyz, rgb, sizes }: Pick<Cloud, 'xyz' | 'rgb' | 'sizes'>) {
   const data = new BufferGeometry();
   data.setAttribute('position', new BufferAttribute(xyz, 3));
   data.setAttribute('colour', new BufferAttribute(rgb, 3));
@@ -190,7 +191,7 @@ function gasGrid(cloud: Cloud, id: Nebula['id']): Grid {
   const known = grids.get(key);
   if (known) return known;
   const box = grid(cloud.xyz, cloud.rgb, size, looks[id].solid);
-  if (id !== 'hh47') shade(box, id);
+  if (id !== 'hh47') shade(box, cloud.light);
   grids.set(key, box);
   return box;
 }
@@ -217,7 +218,7 @@ export function particles(cloud: Cloud, id: Nebula['id'], photo: HTMLImageElemen
   const volume = gasVolume(id, box, {
     noiseMap: uniforms.noiseMap,
     cut,
-    source: { value: lightSource(id) },
+    source: { value: new Vector3(...cloud.light) },
     gas: { value: gasMap },
     steps: { value: 96 },
   });

@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "evans2005Flames",
+    "martins2005",
+    "gaiaDr3"
+  ],
+  "credit": "Spectral types: [Evans et al. 2005](evans2005Flames). Ionising outputs: [Martins, Schaerer & Hillier 2005](martins2005). Positions: ESA/Gaia/DPAC, Gaia DR3 ([Gaia Collaboration, Vallenari et al. 2023](gaiaDr3)).",
+  "licence": "CC BY-NC 3.0 IGO (Gaia DR3 positions); none stated (spectral types and ionising outputs, read from the papers)",
+  "accessed": "2026-12-24",
+  "changes": "The thirteen O stars of NGC 6611 as [Evans et al. 2005](evans2005Flames) type them in their Table 11, each with the position of its Gaia DR3 source, which lies within 1 arcsecond of theirs. `logQ` is the hydrogen-ionising photons a second of a star of its type and class on the observational scale of [Martins et al. 2005](martins2005), read at `row`: O6-7 as O6.5, O9.7 as O9.5, class II as III, companions left out. `u` and `v` place each star on Webb's 2022 picture of the Pillars by this site's fit to the picture's stars, across from its left edge and up from its bottom edge; a star beyond the picture falls outside 0 to 1.",
+  "units": {
+    "ra": "degrees, ICRS at epoch 2016.0",
+    "dec": "degrees, ICRS at epoch 2016.0",
+    "logQ": "log10 of hydrogen-ionising photons a second",
+    "u": "fraction of the picture's width",
+    "v": "fraction of the picture's height"
+  },
+  "stars": [
+    {
+      "name": "W205",
+      "type": "O4 V((f+))",
+      "row": "O4 V",
+      "gaia": "4146599132529067520",
+      "ra": 274.651761,
+      "dec": -13.800676,
+      "logQ": 49.44,
+      "u": 1.6173,
+      "v": 0.8923
+    },
+    {
+      "name": "W197",
+      "type": "O6-7 V((f))+B0:",
+      "row": "O6.5 V",
+      "gaia": "4146599166888812032",
+      "ra": 274.650175,
+      "dec": -13.793465,
+      "logQ": 48.88,
+      "u": 1.6438,
+      "v": 0.951
+    },
+    {
+      "name": "W401",
+      "type": "O8.5 V",
+      "row": "O8.5 V",
+      "gaia": "4146599682284818176",
+      "ra": 274.734125,
+      "dec": -13.808644,
+      "logQ": 48.27,
+      "u": 0.4742,
+      "v": 0.8563
+    },
+    {
+      "name": "HD 168504",
+      "type": "O8 III",
+      "row": "O8 III",
+      "gaia": "4152407474508172160",
+      "ra": 275.142071,
+      "dec": -13.954375,
+      "logQ": 48.88,
+      "u": -5.2552,
+      "v": -0.1953
+    },
+    {
+      "name": "W367",
+      "type": "O9.7 IIIp",
+      "row": "O9.5 III",
+      "gaia": "4146599476126383872",
+      "ra": 274.71948,
+      "dec": -13.828517,
+      "logQ": 48.42,
+      "u": 0.6639,
+      "v": 0.6878
+    },
+    {
+      "name": "W246",
+      "type": "O7 II(f)",
+      "row": "O7 III",
+      "gaia": "4146612494169472256",
+      "ra": 274.667061,
+      "dec": -13.755172,
+      "logQ": 49.13,
+      "u": 1.4349,
+      "v": 1.2717
+    },
+    {
+      "name": "W314",
+      "type": "O9 V",
+      "row": "O9 V",
+      "gaia": "4146600781797073920",
+      "ra": 274.691045,
+      "dec": -13.77526,
+      "logQ": 48.06,
+      "u": 1.0907,
+      "v": 1.1152
+    },
+    {
+      "name": "W175",
+      "type": "O5 V((f+))+late-O",
+      "row": "O5 V",
+      "gaia": "4146612670266023040",
+      "ra": 274.636377,
+      "dec": -13.753306,
+      "logQ": 49.22,
+      "u": 1.8601,
+      "v": 1.2761
+    },
+    {
+      "name": "W280",
+      "type": "O9.5 Vn",
+      "row": "O9.5 V",
+      "gaia": "4146600678717290624",
+      "ra": 274.678235,
+      "dec": -13.780832,
+      "logQ": 47.88,
+      "u": 1.2642,
+      "v": 1.0648
+    },
+    {
+      "name": "W166",
+      "type": "O9 V",
+      "row": "O9 V",
+      "gaia": "4146599029451913984",
+      "ra": 274.634261,
+      "dec": -13.813357,
+      "logQ": 48.06,
+      "u": 1.851,
+      "v": 0.7819
+    },
+    {
+      "name": "W161",
+      "type": "O8.5 V",
+      "row": "O8.5 V",
+      "gaia": "4146613632338722432",
+      "ra": 274.628987,
+      "dec": -13.718956,
+      "logQ": 48.27,
+      "u": 1.9841,
+      "v": 1.5557
+    },
+    {
+      "name": "W584",
+      "type": "O9 V",
+      "row": "O9 V",
+      "gaia": "4146617819936287488",
+      "ra": 274.598501,
+      "dec": -13.607789,
+      "logQ": 48.06,
+      "u": 2.4762,
+      "v": 2.4582
+    },
+    {
+      "name": "W222",
+      "type": "O7 V((f))",
+      "row": "O7 V",
+      "gaia": "4146612872133107584",
+      "ra": 274.656245,
+      "dec": -13.727623,
+      "logQ": 48.75,
+      "u": 1.6019,
+      "v": 1.4942
+    }
+  ]
+}

@@ -10,6 +10,8 @@ import pytest
 
 from histeclipse_pipeline import nebula_store
 from histeclipse_pipeline.nebula_budget import REPOSITORY
+from histeclipse_pipeline.nebula_ngc6611 import SOURCE as NGC6611_SOURCE
+from histeclipse_pipeline.nebula_ngc6611 import TABLE as NGC6611_TABLE
 from histeclipse_pipeline.nebula_pillars import MODEL
 from histeclipse_pipeline.nebula_pillars import SOURCE as PILLARS_SOURCE
 from histeclipse_pipeline.nebula_stars import CATALOGUE, FIELDS, IMAGES
@@ -126,14 +128,22 @@ def filed(tmp_path: Path, made: dict[str, Json]) -> tuple[Source, Path]:
 
 def test_the_manifests_in_git_cover_what_the_filters_read() -> None:
     found = {each.id: each for each in sources()}
-    assert set(found) == {"2mass-psc", "hubble-timelapses", "nasa-images", "stsci-pillars-model"}
+    assert set(found) == {
+        "2mass-psc",
+        "gaia-dr3-ngc6611",
+        "hubble-timelapses",
+        "nasa-images",
+        "stsci-pillars-model",
+    }
     assert found[PILLARS_SOURCE].raw(MODEL).exact
     for field in FIELDS:
         assert found[IMAGES].raw(field.image).exact
         assert not found[CATALOGUE].raw(f"{field.id}-2mass.csv").exact
-    # Every file the NAS held under raw/ before the store, and nothing else.
+    # A query's answer can change: only the NAS keeps the copy the site was built from.
+    assert not found[NGC6611_SOURCE].raw(NGC6611_TABLE).exact
+    # Every file the NAS held under raw/ before the store, the Gaia query since, and no other.
     names = sorted(raw.name for each in found.values() for raw in each.files)
-    assert len(names) == len(set(names)) == 19
+    assert len(names) == len(set(names)) == 20
 
 
 def test_a_manifest_reads_whole(tmp_path: Path) -> None:

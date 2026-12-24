@@ -1,0 +1,18 @@
+{
+  "source": "gaia-dr3-ngc6611",
+  "title": "Gaia DR3: the 13 O stars of NGC 6611 that light the Pillars of Creation, from ESA's Gaia archive",
+  "page": "https://www.cosmos.esa.int/web/gaia/dr3",
+  "credit": "ESA/Gaia/DPAC ([Gaia Collaboration, Vallenari et al. 2023](doi:10.1051/0004-6361/202243940)). The stars are the O stars of NGC 6611 in Table 11 of [Evans et al. 2005](doi:10.1051/0004-6361:20042446), each picked by its position and found within 1 arcsec of it",
+  "licence": "CC BY-NC 3.0 IGO",
+  "pin": "Gaia Data Release 3: doi:10.1051/0004-6361/202243940",
+  "files": [
+    {
+      "name": "ngc6611-o-stars.csv",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+source_id%2Cra%2Cdec%2Cparallax%2Cparallax_error%2Cruwe%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%284146599132529067520%2C4146599166888812032%2C4146599682284818176%2C4152407474508172160%2C4146599476126383872%2C4146612494169472256%2C4146600781797073920%2C4146612670266023040%2C4146600678717290624%2C4146599029451913984%2C4146613632338722432%2C4146617819936287488%2C4146612872133107584%29+ORDER+BY+source_id",
+      "sha256": "d4e48124cc0fda08d393ae97720ec70b2d727240b216a037c956681ddfdb8c19",
+      "size": 1475,
+      "accessed": "2026-12-24",
+      "exact": false
+    }
+  ]
+}
