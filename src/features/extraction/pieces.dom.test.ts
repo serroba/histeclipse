@@ -122,6 +122,16 @@ describe('names floating at places in the scene (#2076)', () => {
     ]);
   });
 
+  it('moves a name down first where the names run from the top of a stack to its foot (#2186)', () => {
+    const { globe, names, shown } = named();
+    const at = new Vector3(0, 1.5, 0);
+    names.set(['High', 'Low', 'Lowest'].map((text) => ({ text, at, shifts: 'down' as const })));
+    globe.frame();
+    const tops = shown().map((name) => Number(/, (-?[\d.]+)px\)/.exec(name.style.transform)?.[1]));
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    expect(new Set(tops).size).toBe(3);
+  });
+
   it('clears its names, and stops placing them once let go', () => {
     const { globe, names, shown } = named();
     names.set([{ text: 'Front', at: new Vector3(0, 0, 1.2) }]);

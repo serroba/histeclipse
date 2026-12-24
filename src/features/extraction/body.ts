@@ -9,7 +9,7 @@
 
 import { loadPathways } from '../../data/emissions';
 import { loadOnce, reportAll } from '../../state/loadOnce';
-import type { ViewState } from '../../state/viewState';
+import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import { getJson } from '../../util/fetchJson';
 import type { FeatureContext, FeatureInstance } from '../feature';
@@ -24,12 +24,13 @@ import {
   pathsSaid,
   type PathAhead,
 } from './paths';
+import { standBack } from './standBack';
 import './extraction.css';
 
 /** No paths: not yet loaded, or failed. */
 const NO_PATHS: readonly PathAhead[] = [];
 
-export function mountExtraction(context: FeatureContext): FeatureInstance {
+export function mountExtraction(context: FeatureContext<'camera'>): FeatureInstance {
   const data = loadOnce<Extraction>({
     fetch: () =>
       getJson(
@@ -50,6 +51,15 @@ export function mountExtraction(context: FeatureContext): FeatureInstance {
   });
   const lights = context.globe.addLayer(lightsLayer);
   const halo = context.globe.addLayer(haloLayer);
+  const back = standBack((distance) => {
+    context.camera.zoomTo(distance);
+  });
+  const stand = {
+    from: DEFAULT_CAMERA.distance,
+    tell: (times: number) => {
+      back.wants(times);
+    },
+  };
   let on = false;
   let said: string | null = null;
   // Past today, beside the chip's name: the lights are the record's last year's (#2189).
@@ -58,6 +68,8 @@ export function mountExtraction(context: FeatureContext): FeatureInstance {
   return {
     show(state: ViewState) {
       on = state.layers.has('extraction') && state.mode === 'globe' && state.ma === null;
+      if (on) back.at(state.camera.distance);
+      else back.off(state.camera.distance);
       if (on) {
         data.want();
         ahead.want();
@@ -84,7 +96,7 @@ export function mountExtraction(context: FeatureContext): FeatureInstance {
       const followed = pathFollowed(paths, follows);
       brief = follows === null ? null : lightsHeld(extraction.last);
       lights.update({ extraction, year });
-      halo.update(settled ? { extraction, year, paths, ahead: follows } : null);
+      halo.update(settled ? { extraction, year, paths, ahead: follows, stand } : null);
       said = [
         saidWords(extraction, year),
         followed === null ? '' : pathNowSaid(followed.path, followed.year),

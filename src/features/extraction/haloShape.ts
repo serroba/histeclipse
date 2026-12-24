@@ -37,6 +37,8 @@ export const BASE = 1.12;
 /** The most and least the year with the most CO₂ reaches beyond the circle. */
 export const MOST_REACH = 0.9;
 export const LEAST_REACH = 0.3;
+/** The least the record's own most reaches on a wide screen with the paths ahead. */
+export const LEAST_RECORD_REACH = 0.2;
 /** The gap left round the circle between the last year and the first. */
 const GAP = Math.PI / 3;
 
@@ -95,76 +97,6 @@ export function angleOf(frame: HaloFrame, year: number): number {
 /** A point at `radius` and `angle` in the halo's plane. */
 export function polar(radius: number, angle: number): [number, number, number] {
   return [radius * Math.cos(angle), radius * Math.sin(angle), 0];
-}
-
-/** The screen the halo is fitted to, in pixels, and how many make an Earth radius there. */
-export interface Screen {
-  readonly width: number;
-  readonly height: number;
-  readonly perRadius: number;
-}
-
-/** The least the record's own most reaches on a wide screen with the paths ahead. */
-export const LEAST_RECORD_REACH = 0.2;
-
-/** What the halo has to fit on the screen, whatever its reach. */
-export interface HaloProfile {
-  /** Where each year's most stands, and what share of the most of all it is. */
-  readonly points: readonly (readonly [angle: number, share: number])[];
-  /** How many times the record's most the most of all is: 1 with no paths. */
-  readonly times: number;
-}
-
-/** A year that reaches less than this share of the most does not decide the fit. */
-const SMALL_SHARE = 0.05;
-
-/** The profile of the record and the paths ahead, on a wide or a tall screen. */
-export function haloProfile(
-  extraction: Extraction,
-  paths: readonly PathAhead[],
-  tall: boolean,
-): HaloProfile {
-  const frame = haloFrame(extraction, paths, tall, 1);
-  const totals = worldTotals(extraction);
-  const points: (readonly [number, number])[] = [];
-  for (let year = frame.first; year <= frame.last; year += 1) {
-    const most = paths.reduce(
-      (top, path) => Math.max(top, path.values[year - path.first] ?? 0),
-      valueAt(totals, year - extraction.first),
-    );
-    const share = most * frame.scale;
-    if (share >= SMALL_SHARE) points.push([angleOf(frame, year), share]);
-  }
-  return { points, times: 1 / frame.recordReach };
-}
-
-/**
- * How far the most of all may reach beyond the circle for every year to stay on the screen where
- * it stands: on a wide screen clear of the zoom buttons to the right and, above them, of the
- * names of the scales; on a tall one clear of the years bar underneath. The record's own most
- * reaches no further than `MOST_REACH`, and on a wide screen no less than `LEAST_RECORD_REACH`:
- * where the Earth fills the screen the highest paths run off to the side, and the measured years
- * stay readable. On a tall one the paths end over the years bar, so they are kept whole.
- */
-export function reachToFit(screen: Screen, profile: HaloProfile): number {
-  const tall = screen.height > screen.width;
-  const per = Math.max(screen.perRadius, 1);
-  const right = (screen.width / 2 - (tall ? 12 : 80)) / per;
-  const upperRight = (screen.width / 2 - (tall ? 12 : 190)) / per;
-  const left = (screen.width / 2 - 12) / per;
-  const up = (screen.height / 2 - 24) / per;
-  const down = (screen.height / 2 - (tall ? 226 : 24)) / per;
-  let reach = MOST_REACH * profile.times;
-  for (const [angle, share] of profile.points) {
-    const across = Math.cos(angle);
-    const along = Math.sin(angle);
-    const room = Math.min(
-      across > 0 ? (along > 0 ? upperRight : right) / across : left / Math.max(-across, 1e-9),
-      along > 0 ? up / along : down / Math.max(-along, 1e-9),
-    );
-    reach = Math.min(reach, Math.max(0, room - BASE) / share);
-  }
-  return Math.max(LEAST_REACH, tall ? 0 : LEAST_RECORD_REACH * profile.times, reach);
 }
 
 /** Triangles, three corners of three numbers each, and a colour for each corner. */

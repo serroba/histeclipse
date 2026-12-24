@@ -16,9 +16,11 @@ function mounted() {
 }
 
 describe('extraction’s front, loaded with the site (#2076)', () => {
-  it('needs nothing, and is shown again as the layers, the view, deep time or the path picked change', () => {
-    expect(extractionFeature.needs).toEqual([]);
-    expect(extractionFeature.watches(on)).toEqual([on.layers, on.mode, on.ma, on.climate.scenario]);
+  it('needs the camera alone, and is shown again as the layers, the view, deep time, the path picked or, while on, the zoom change', () => {
+    expect(extractionFeature.needs).toEqual(['camera']);
+    const watched = [on.layers, on.mode, on.ma, on.climate.scenario];
+    expect(extractionFeature.watches(on)).toEqual([...watched, on.camera.distance]);
+    expect(extractionFeature.watches(off)).toEqual([off.layers, ...watched.slice(1)]);
   });
 
   it('loads its body only with its layer on, on the globe, out of deep time', async () => {

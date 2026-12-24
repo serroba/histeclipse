@@ -22,7 +22,7 @@ import {
   Vector3,
 } from 'three';
 
-import type { LayerCore, LayerFactory } from '../../globe/layerHost';
+import type { LayerFactory } from '../../globe/layerHost';
 import type { Extraction } from './model';
 import { haloMarks, type HaloMark } from './haloMarks';
 import {
@@ -30,15 +30,12 @@ import {
   haloFrame,
   haloLines,
   haloPaths,
-  haloProfile,
   MOST_REACH,
-  reachToFit,
-  type HaloProfile,
   type Triangles,
-  type Screen,
 } from './haloShape';
+import { haloRoom } from './haloRoom';
 import type { PathAhead, YearAhead } from './paths';
-import { earthAnchor, floatingNames, type EarthAnchor, type FloatingName } from './pieces';
+import { earthAnchor, floatingNames, type FloatingName } from './pieces';
 
 export interface HaloInput {
   readonly extraction: Extraction;
@@ -47,6 +44,11 @@ export interface HaloInput {
   readonly paths: readonly PathAhead[];
   /** Past today (#2189): the year, and the path picked to follow there. Else null. */
   readonly ahead: YearAhead | null;
+  /**
+   * Told at each frame how many times further than `from`, in Earth radii, the camera has to stand
+   * for the halo to fit between the panels (#2186): 1 where it does from there.
+   */
+  readonly stand?: { readonly from: number; readonly tell: (times: number) => void };
 }
 
 /** The halo's parts, in one group that faces the reader. */
@@ -104,32 +106,6 @@ function fill(mesh: Mesh, { positions, colours }: Triangles): void {
   reshape(mesh, positions, colours);
 }
 
-/** The screen as the halo sees it: its size, and how many pixels an Earth radius is across. */
-function screenOf(host: LayerCore, anchor: EarthAnchor, centre: Vector3): Screen {
-  const width = host.container.clientWidth;
-  const height = host.container.clientHeight;
-  const distance = host.camera.position.distanceTo(anchor.centre(centre));
-  const halfView = Math.tan((host.camera.fov * Math.PI) / 360);
-  const perRadius = (anchor.radius() / Math.max(distance * halfView, 1e-9)) * (height / 2);
-  return { width, height, perRadius };
-}
-
-/** What has to fit on the screen, worked out again only when the record, paths or turn change. */
-function profileKeeper(): (input: HaloInput, tall: boolean) => HaloProfile {
-  let kept: { readonly of: HaloInput; readonly tall: boolean; readonly is: HaloProfile } | null =
-    null;
-  return (input, tall) => {
-    if (
-      kept?.of.extraction !== input.extraction ||
-      kept.of.paths !== input.paths ||
-      kept.tall !== tall
-    ) {
-      kept = { of: input, tall, is: haloProfile(input.extraction, input.paths, tall) };
-    }
-    return kept.is;
-  };
-}
-
 /** A mark with its place in the halo's own space and in the scene. */
 type Placed = HaloMark & { readonly local: Vector3; readonly world: Vector3 };
 
@@ -146,7 +122,8 @@ function nameOf({ text, world, kind, colour, shifts }: Placed, tall: boolean): F
     at: world,
     kind,
     ...(colour === undefined ? {} : { colour }),
-    ...(shifts === undefined ? {} : { shifts }),
+    // On a wide screen the paths end one under another, the highest named first.
+    ...(shifts === undefined ? {} : { shifts: kind === 'is-path' && !tall ? 'down' : shifts }),
     ...(kind.includes('is-ahead') && !tall ? { aside: CLEAR_OF_SCALES } : {}),
   };
 }
@@ -161,7 +138,7 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
   let reach = MOST_REACH;
   let drawn = '';
   let pathsDrawn = '';
-  const profileOf = profileKeeper();
+  const roomFor = haloRoom(host, anchor);
   let marks: Placed[] = [];
 
   // Face the reader, fit the room, and carry the names, before the names are placed.
@@ -174,12 +151,9 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     anchor.centre(group.position);
     group.quaternion.copy(host.camera.quaternion);
     group.scale.setScalar(anchor.radius());
-    const screen = screenOf(host, anchor, centre);
-    const onTall = screen.height > screen.width;
-    const fits = reachToFit(screen, profileOf(now, onTall));
-    if (Math.abs(fits - reach) > 0.02 || tall !== onTall) {
-      reach = fits;
-      tall = onTall;
+    const room = roomFor(now, centre);
+    if (room !== null && (Math.abs(room.reach - reach) > 0.02 || tall !== room.tall)) {
+      ({ reach, tall } = room);
       draw(now);
     }
     group.updateMatrixWorld();
