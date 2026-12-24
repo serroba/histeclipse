@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { BAND_SYMBOLS, bandsFor, bandsMeaning, crumbsFor, CHART, INDUSTRIAL_PHASES } from './chart';
+import { LAST_YEAR, PRESENT_YEAR } from '../time/present';
+import {
+  BAND_SYMBOLS,
+  bandsFor,
+  bandsMeaning,
+  crumbsFor,
+  CHART,
+  INDUSTRIAL_PHASES,
+  TODAY_MA,
+  YEARS_AHEAD,
+} from './chart';
 
 describe('the chronostratigraphic chart', () => {
   it('holds the chart’s units with their colours', () => {
@@ -50,7 +60,8 @@ describe('what the bands are, on a tap (#1571)', () => {
 
 describe('the industrial era’s phases (#1440)', () => {
   const ma = (year: number): number => (1950 - year) / 1e6;
-  const NOW = ma(2026);
+  const NOW = ma(PRESENT_YEAR);
+  const SINCE = PRESENT_YEAR - 1750;
 
   it('Given 1750 to today, Then its three phases, the last running to today, with the gaps between', () => {
     const bands = bandsFor(ma(1750), undefined, NOW);
@@ -60,16 +71,50 @@ describe('the industrial era’s phases (#1440)', () => {
       'Great Acceleration',
     ]);
     const [first, second, great] = bands;
-    // 1760 is 10 of the 276 years in; 1840 to 1870 left between; 1950 to 2026 the last.
-    expect(first?.left).toBeCloseTo(10 / 276);
-    expect(first?.width).toBeCloseTo(80 / 276);
-    expect(second?.left).toBeCloseTo(120 / 276);
-    expect(great?.left).toBeCloseTo(200 / 276);
+    // 1760 is 10 years in (of 276 in 2026); 1840 to 1870 left between; 1950 to today the last.
+    expect(first?.left).toBeCloseTo(10 / SINCE);
+    expect(first?.width).toBeCloseTo(80 / SINCE);
+    expect(second?.left).toBeCloseTo(120 / SINCE);
+    expect(great?.left).toBeCloseTo(200 / SINCE);
     expect((great?.left ?? 0) + (great?.width ?? 0)).toBeCloseTo(1);
     expect(INDUSTRIAL_PHASES.every((unit) => unit.baseUncertain)).toBe(true);
     // Each with a short name for a narrow bar, as the periods have their symbols.
-    expect(INDUSTRIAL_PHASES.map(({ name }) => BAND_SYMBOLS[name])).toEqual(['1st', '2nd', 'GA']);
+    expect(INDUSTRIAL_PHASES.map(({ name }) => BAND_SYMBOLS[name])).toEqual([
+      '1st',
+      '2nd',
+      'GA',
+      'Paths',
+    ]);
     expect(BAND_SYMBOLS['Cretaceous']).toBe('K');
+  });
+
+  it('Given 1750 to 2100 (#2179), Then the Great Acceleration ends today and the years ahead follow, apart', () => {
+    const whole = LAST_YEAR - 1750;
+    const bands = bandsFor(ma(1750), undefined, ma(LAST_YEAR));
+    expect(bands.map((band) => band.unit.name)).toEqual([
+      'First Industrial Revolution',
+      'Second Industrial Revolution',
+      'Great Acceleration',
+      'Paths to 2100',
+    ]);
+    const [, , great, ahead] = bands;
+    // The phase that runs to the present stops there; the paths start the year after, to the end.
+    expect((great?.left ?? 0) + (great?.width ?? 0)).toBeCloseTo((PRESENT_YEAR - 1750) / whole);
+    expect(ahead?.unit).toBe(YEARS_AHEAD);
+    expect(ahead?.left).toBeCloseTo((PRESENT_YEAR + 1 - 1750) / whole);
+    expect((ahead?.left ?? 0) + (ahead?.width ?? 0)).toBeCloseTo(1);
+    expect(TODAY_MA).toBeCloseTo(ma(PRESENT_YEAR));
+    // A bar that stops before today has no years ahead on it.
+    expect(bandsFor(ma(1900), undefined, ma(2000)).map((band) => band.unit.name)).toEqual([
+      'Second Industrial Revolution',
+      'Great Acceleration',
+    ]);
+    // On the Holocene's whole bar the age that runs to the present stops today too.
+    const meghalayan = bandsFor(ma(-9699), undefined, ma(LAST_YEAR)).at(-1);
+    expect(meghalayan?.unit.name).toBe('Meghalayan');
+    expect((meghalayan?.left ?? 0) + (meghalayan?.width ?? 0)).toBeCloseTo(
+      (PRESENT_YEAR + 9699) / (LAST_YEAR + 9699),
+    );
   });
 
   it('Given a part of the era, Then the phases in it; from before 1750, the Holocene’s last age', () => {

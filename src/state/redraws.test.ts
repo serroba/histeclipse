@@ -9,6 +9,7 @@ import {
   FOCUS,
   FOUND_THE_WAY_IN,
   HISTORY,
+  PATH,
   LAYERS_PANEL,
   LOCATION,
   momentChanged,
@@ -171,6 +172,15 @@ describe('what each part of the page redraws on', () => {
     expect(redraws(HISTORY, { ...base, time: year }, base)).toBe(true);
     expect(redraws(EARTH_LAYERS, { ...base, time: hour }, base)).toBe(false);
     expect(redraws(HISTORY, { ...base, time: hour }, base)).toBe(false);
+  });
+
+  it('Given another path picked (#2179), Then the history track and the date line’s path redraw; another warming level does not', () => {
+    const path = { ...base, climate: { ...base.climate, scenario: 'SSP1-2.6' as const } };
+    const level = { ...base, climate: { ...base.climate, level: 3 as const } };
+    expect(redraws(HISTORY, path, base)).toBe(true);
+    expect(redraws(PATH, path, base)).toBe(true);
+    expect(redraws(HISTORY, level, base)).toBe(false);
+    expect(redraws(PATH, level, base)).toBe(false);
   });
 });
 

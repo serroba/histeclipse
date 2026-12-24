@@ -22,7 +22,7 @@ import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
 import { astronomicalYear } from '../time/year';
-import { PRESENT_YEAR } from '../time/present';
+import { LAST_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
 import {
   PLANET_LIGHTS,
@@ -49,7 +49,7 @@ import {
 
 const NOW = new Date(Date.UTC(2026, 9, 31, 18, 45, 30));
 /** Where a plain visit opens the Years bar (#1440). */
-const INDUSTRIAL = { first: 1750, last: PRESENT_YEAR };
+const INDUSTRIAL = { first: 1750, last: LAST_YEAR };
 
 const BABYLON_ECLIPSE =
   'v=1&mode=globe&t=-0620-04-22T07:20Z&cal=julian&loc=32.5422,44.4209' +
@@ -578,7 +578,7 @@ describe('parseViewState', () => {
   it('Given a plain visit (#1440), Then the Years bar opens on the industrial era; a link with a moment keeps its own', () => {
     const plain = parseViewState('layers=enso', NOW).state;
     expect(plain.yearsWindow).toEqual(INDUSTRIAL);
-    expect(serializeViewState(plain)).toContain(`&yw=1750,${String(PRESENT_YEAR)}`);
+    expect(serializeViewState(plain)).toContain(`&yw=1750,${String(LAST_YEAR)}`);
     // Written out, it reads back the same, and the Holocene stays whole once a moment is named.
     expect(parseViewState(serializeViewState(plain), NOW).state.yearsWindow).toEqual(INDUSTRIAL);
     for (const named of ['t=-0584-05-28T12:00Z', 'ma=66', 'sel=solar:2024-04-08', 'yw=1854,2026']) {

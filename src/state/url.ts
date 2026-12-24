@@ -28,7 +28,7 @@
 import { calendarDate, calendarDateOf, julianDay, type Calendar } from '../time/julianDay';
 import { formatLinkDate, formatMoment } from '../time/moment';
 import { astronomicalYear } from '../time/year';
-import { PRESENT_YEAR } from '../time/present';
+import { LAST_YEAR } from '../time/present';
 import { errorMessage } from '../util/errors';
 import { oneOf, readSlice, writeSlice } from './slice';
 import { DEEP_PARAMS } from './slices/deep';
@@ -133,7 +133,7 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   }
   // A plain visit opens on the industrial era, the scale its own moment reads best on (#1440).
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
-    state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
+    state = { ...state, yearsWindow: presetWindow('industrial', LAST_YEAR) };
   }
   // Older links could keep the black hole selected all the way to the horizon.
   if ((state.centre !== null || state.galactic !== null) && wholeGalaxy(state.camera.distance))

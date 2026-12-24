@@ -80,7 +80,7 @@ describe('the Years bar’s window (#749)', () => {
     const bar = windowing(
       store,
       () => WHOLE,
-      () => 6,
+      () => ({ year: 2026, month: 6 }),
     );
     const { speeds, speed } = bar.speeds(store.get(), 'fast');
     expect(speeds.map(({ label }) => label)).toEqual(['2 months/s', '1 yr/s', '10 yr/s']);
@@ -98,7 +98,7 @@ describe('the Years bar’s window (#749)', () => {
     const bar = windowing(
       createStore(start(2026)),
       () => WHOLE,
-      () => 6,
+      () => ({ year: 2026, month: 6 }),
     );
     const head = yearPlayhead();
     const may = (year: number, month: number): ViewState => {
@@ -141,7 +141,7 @@ describe('the Years bar’s window (#749)', () => {
     const bar = windowing(
       createStore(start(2000)),
       () => WHOLE,
-      () => 6,
+      () => ({ year: 2026, month: 6 }),
     );
     const state = { ...start(1000), yearsWindow: { first: 1000, last: 1100 } };
     // A hundred years fast: 5 yr/s, so a quarter-second moves a year on.
@@ -158,6 +158,57 @@ describe('the Years bar’s window (#749)', () => {
     expect(travelBrings(new Set(['empires'] as const))).toEqual(['ways']);
     expect(travelBrings(new Set(['enso'] as const))).toEqual([]);
     expect(travelBrings(new Set(['rocks', 'warming'] as const))).toEqual([]);
+  });
+});
+
+describe('a bar that runs on past today (#2179)', () => {
+  const TO_2100 = { first: -9699, last: 2100 };
+  const june = (): { year: number; month: number } => ({ year: 2026, month: 6 });
+  const era = { first: 1750, last: 2100 };
+
+  it('Given a window that holds today, When picked from a year outside it, Then today, not its end', () => {
+    const store = createStore(start(1500));
+    const bar = windowing(store, () => TO_2100, june);
+    bar.set(era);
+    expect(store.get().yearsWindow).toEqual(era);
+    expect(store.get().time.date.year).toBe(2026);
+    // All of it ahead: its first year. All of it behind: its last, as ever.
+    bar.set({ first: 2050, last: 2100 });
+    expect(store.get().time.date.year).toBe(2050);
+    bar.set({ first: 1800, last: 1900 });
+    expect(store.get().time.date.year).toBe(1900);
+  });
+
+  it('Given today, When Play is pressed, Then from the window’s start; from any other year, on from there', () => {
+    const at = (year: number, month: number): ViewState => {
+      const base = start(year);
+      return {
+        ...base,
+        yearsWindow: era,
+        time: { ...base.time, date: { ...base.time.date, month } },
+      };
+    };
+    const bar = windowing(createStore(at(2026, 6)), () => TO_2100, june);
+    expect(bar.start(at(2026, 6))?.date).toMatchObject({ year: 1750, month: 1 });
+    expect(bar.start(at(2000, 6))).toBeNull();
+    // Past today it plays on to 2100, and at 2100's end starts again.
+    expect(bar.start(at(2027, 6))).toBeNull();
+    expect(bar.start(at(2026, 7))).toBeNull();
+    expect(bar.start(at(2100, 12))?.date.year).toBe(1750);
+    // A window that starts today has no years behind to tell first.
+    expect(bar.start({ ...at(2026, 6), yearsWindow: { first: 2026, last: 2100 } })).toBeNull();
+  });
+
+  it('Given play through today, Then it does not stop there: only at the window’s last December', () => {
+    const state: ViewState = { ...start(2026), yearsWindow: era };
+    const bar = windowing(createStore(state), () => TO_2100, june);
+    // 350 years at medium: years a second, so today is passed within a step.
+    const through = bar.step(state, 'fast', 1, yearPlayhead());
+    expect(through.done).toBe(false);
+    expect(through.time?.date.year).toBeGreaterThan(2026);
+    const end = bar.step({ ...state, time: start(2099).time }, 'fast', 1, yearPlayhead());
+    expect(end).toMatchObject({ done: true });
+    expect(end.time?.date.year).toBe(2100);
   });
 });
 

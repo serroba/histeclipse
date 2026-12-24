@@ -97,7 +97,17 @@ export const LAYERS_PANEL: Watch = (s) => [
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
-export const HISTORY: Watch = (s) => [s.time.date.year, s.layers, s.location, s.yearsWindow];
+export const HISTORY: Watch = (s) => [
+  s.time.date.year,
+  s.layers,
+  s.location,
+  s.yearsWindow,
+  // The path picked for the years past today (#2179), wherever it was picked.
+  s.climate.scenario,
+];
+
+/** The path the years past today follow (#2179), as the date line names it. */
+export const PATH: Watch = (s) => [s.climate.scenario];
 
 /** The eclipse picked, drawn in full. */
 export const SELECTION: Watch = (s) => [s.selection, s.layers, s.location, s.seenIn];

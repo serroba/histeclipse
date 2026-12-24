@@ -186,6 +186,13 @@
   cursor: pointer;
 }
 
+/* The years ahead (#2179): hatched, as what is not measured is, and edged with dashes. */
+.period-band.is-ahead {
+  border-left: 1px dashed rgb(0 0 0 / 0.55);
+  background-image: repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.14) 0 2px, transparent 2px 7px);
+  font-style: italic;
+}
+
 .period-band[aria-current='true'] {
   outline: 2px solid var(--ink);
   outline-offset: -2px;

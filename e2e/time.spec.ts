@@ -13,6 +13,7 @@ import {
   globeRendered,
   expect,
   pickSpan,
+  showYearControls,
   test,
   spanPreset,
 } from './support';
@@ -180,7 +181,7 @@ test('each time bar names its two ends, reads the moment under the pointer, and 
   });
 });
 
-test('the years’ bar runs from 9700 BCE to this year, and marks the age shown even after 1950', async ({
+test('the years’ bar runs from 9700 BCE to 2100, and marks the age shown even after 1950', async ({
   page,
 }) => {
   const bar = page.getByRole('group', { name: 'Holocene' });
@@ -188,15 +189,53 @@ test('the years’ bar runs from 9700 BCE to this year, and marks the age shown 
     await page.goto('./?t=2000-06-01T12:00');
     await globeRendered(page);
   });
-  await test.step('Then its ends are 9700 BCE and this year, and the Meghalayan is the age shown', async () => {
+  await test.step('Then its ends are 9700 BCE and 2100, the paths’ last year (#2179), and the Meghalayan is the age shown', async () => {
     await expect(bar.getByTestId('scale-start')).toHaveText('9700 BCE');
-    await expect(bar.getByTestId('scale-end')).toHaveText(/^20\d\d$/);
-    await expect(bar.getByTestId('scale-end')).toHaveAttribute('title', /^20\d\d CE$/);
+    await expect(bar.getByTestId('scale-end')).toHaveText('2100');
+    await expect(bar.getByTestId('scale-end')).toHaveAttribute('title', '2100 CE');
     await expect(bar.getByRole('button', { name: /^Meghalayan, / })).toHaveAttribute(
       'aria-current',
       'true',
     );
   });
+});
+
+test('the industrial era runs on past today, along a path the reader picks (#2179)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const bar = page.getByRole('group', { name: 'Holocene' });
+  const date = page.locator('.hud-date');
+  const detail = page.locator('.hud-detail');
+  await test.step('Given a link to 2050, on the industrial era’s bar', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=');
+    await globeRendered(page);
+  });
+  await test.step('Then the date says projected and names the path, and the years ahead are drawn apart from the phases', async () => {
+    await expect(date).toHaveText('1 June 2050 CE · projected');
+    await expect(detail).toContainText('Intermediate path');
+    const ahead = bar.getByRole('button', { name: /^Paths to 2100, / });
+    await expect(ahead).toHaveAttribute('aria-current', 'true');
+    await expect(ahead).toHaveClass(/is-ahead/);
+    // The phase that runs to the present stops there, not at the bar's end.
+    await expect(
+      bar.getByRole('button', { name: 'Great Acceleration, 1950 CE to today' }),
+    ).not.toHaveAttribute('aria-current', 'true');
+  });
+  await test.step('When they pick the Low path beside the speed, Then the date names it and the link keeps it', async () => {
+    await showYearControls(page);
+    await page.getByTestId('history-path').selectOption({ label: 'Low path' });
+    await expect(detail).toContainText('Low path');
+    await expect(page).toHaveURL(/climate=[^&]*SSP1-2\.6/);
+  });
+  await test.step('When they go back to 2000, Then the date is the record’s, and the phases’ note is back in the picker’s place', async () => {
+    await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2000');
+    await expect(date).toHaveText('1 June 2000 CE');
+    await expect(detail).not.toContainText('path');
+    await expect(page.getByTestId('history-path')).toBeHidden();
+    await expect(page.getByTestId('history-era')).toBeVisible();
+  });
+  expect(problems).toEqual([]);
 });
 
 test('playing, the chapter rides over the thumb with how long it lasted; at rest, round marks show', async ({

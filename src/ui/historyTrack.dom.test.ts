@@ -17,6 +17,7 @@ const VIEW = {
   blank: null,
   earth: null,
   brought: null,
+  path: null,
 };
 
 function setUp() {
@@ -27,6 +28,7 @@ function setUp() {
     onEndTravel: vi.fn(),
     onZoom: vi.fn(),
     onPan: vi.fn(),
+    onPath: vi.fn(),
   };
   const track = createHistoryTrack(
     handlers,
@@ -116,6 +118,37 @@ describe('the Holocene’s track', () => {
     expect(handlers.onYear).toHaveBeenCalledWith(1950);
   });
 
+  it('Given a year past today (#2179), Then the path is picked beside the speed, in the place of the phases’ note', () => {
+    const why = document.createElement('button');
+    const handlers = { ...setUp().handlers };
+    const track = createHistoryTrack(handlers, document.createElement('div'), undefined, why);
+    document.body.replaceChildren(track.root, track.extras);
+    const path = track.extras.querySelector<HTMLSelectElement>('[data-testid="history-path"]');
+    const era = track.extras.querySelector<HTMLElement>('[data-testid="history-era"]');
+    if (path === null) throw new Error('no path picker');
+    // Up to today: the phases' note, and no path to pick.
+    track.render({ ...VIEW, first: 1750, last: 2100 });
+    expect([path.hidden, era?.hidden]).toEqual([true, false]);
+    // Past today: the five paths, the one the years follow picked.
+    track.render({ ...VIEW, first: 1750, last: 2100, year: 2050, path: 'SSP2-4.5' });
+    expect([path.hidden, era?.hidden]).toEqual([false, true]);
+    expect([...path.options].map((option) => option.textContent)).toEqual([
+      'Very low path',
+      'Low path',
+      'Intermediate path',
+      'High path',
+      'Very high path',
+    ]);
+    expect(path.value).toBe('SSP2-4.5');
+    path.value = 'SSP1-2.6';
+    path.dispatchEvent(new Event('change'));
+    expect(handlers.onPath).toHaveBeenCalledWith('SSP1-2.6');
+    // A value the picker does not offer asks for nothing.
+    path.value = '';
+    path.dispatchEvent(new Event('change'));
+    expect(handlers.onPath).toHaveBeenCalledOnce();
+  });
+
   it('Given the zoom (#1074), When − is pressed, Then it asks for more time; with no room to zoom in, + is off', () => {
     const { track, handlers } = setUp();
     track.render({ ...VIEW, zoom: { in: false, out: true } });
@@ -135,6 +168,7 @@ describe('the Holocene’s track', () => {
         onEndTravel: vi.fn(),
         onZoom: vi.fn(),
         onPan: vi.fn(),
+        onPath: vi.fn(),
       },
       document.createElement('div'),
       undefined,
@@ -161,6 +195,7 @@ describe('the Holocene’s track', () => {
         onEndTravel: vi.fn(),
         onZoom: vi.fn(),
         onPan: vi.fn(),
+        onPath: vi.fn(),
       },
       document.createElement('div'),
     );

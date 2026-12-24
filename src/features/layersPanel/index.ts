@@ -7,7 +7,7 @@
 import { layerWhy } from '../../state/whysOnScreen';
 import type { DeepScale, Layer, ViewState } from '../../state/viewState';
 import { atPlanetScale, awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
-import { PRESENT_YEAR } from '../../time/present';
+import { LAST_YEAR } from '../../time/present';
 import {
   absentSteps,
   activeLayers,
@@ -147,7 +147,7 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
         layers: state.layers,
         borders: state.borders,
         year: state.time.date.year,
-        present: PRESENT_YEAR,
+        present: LAST_YEAR,
         span: state.ma === null ? 'years' : state.deepScale,
         visible,
         said: present(context.said()),

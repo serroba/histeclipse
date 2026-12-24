@@ -72,14 +72,15 @@ test('playing from today goes back to the Holocene’s start, and says so (#982)
   const problems = collectProblems(page);
   const bar = page.getByRole('group', { name: track });
   const note = bar.getByTestId('history-changes');
-  await test.step('Given today, the end of the years shown', async () => {
+  await test.step('Given today, where the record of the years shown ends', async () => {
     await page.goto(`./?t=${new Date().toISOString().slice(0, 16)}Z`);
     await globeRendered(page);
   });
   await test.step('When they travel, Then it goes back thousands of years, and says from where to where', async () => {
     await bar.getByRole('button', { name: 'Travel through the years' }).click();
     await expect(page).toHaveURL(/[?&]t=-9\d{3}-/);
-    await expect(note).toHaveText(/^From \d{4} BCE to today$/);
+    // The bar runs on past today along the paths (#2179), so the telling does too.
+    await expect(note).toHaveText(/^From \d{4} BCE to 2100 CE$/);
   });
   await test.step('When they stop and play on from there, Then it no longer says it went back', async () => {
     await bar.getByRole('button', { name: 'Stop travelling' }).click();

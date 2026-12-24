@@ -9,6 +9,7 @@ import { activeLayers, spanShown } from '../../state/activeLayers';
 import { yearsPreset } from '../../state/timeAxis';
 import type { Span, ViewState } from '../../state/viewState';
 import { formatDate, formatMa } from '../../time/format';
+import { LAST_YEAR } from '../../time/present';
 import { parseTimeEntry, type TimeEntry } from '../../time/timeEntry';
 import { element } from '../../ui/dom';
 
@@ -21,12 +22,13 @@ const RANGES: Readonly<Record<Span, string>> = {
 };
 
 /** The industrial era, as the dialog says it, when the years bar shows it (#1615). */
-const INDUSTRIAL = 'the industrial era, from 1750 to today';
+const INDUSTRIAL = 'the industrial era, from 1750 to today and on along the paths to 2100';
 
 /** The range shown, in words. */
-function rangeWords(state: ViewState, present: number): string {
+function rangeWords(state: ViewState): string {
   const span = spanShown(state);
-  if (span === 'years' && yearsPreset(state.yearsWindow, present) === 'industrial')
+  // The era's bar runs on past today, to the last year the paths give (#2179).
+  if (span === 'years' && yearsPreset(state.yearsWindow, LAST_YEAR) === 'industrial')
     return INDUSTRIAL;
   return RANGES[span];
 }
@@ -71,7 +73,7 @@ function form(onEntry: (entry: TimeEntry) => void, present: number, close: () =>
   );
   root.addEventListener('submit', (event) => {
     event.preventDefault();
-    const read = parseTimeEntry(input.value, present);
+    const read = parseTimeEntry(input.value, present, LAST_YEAR);
     error.hidden = read.ok;
     if (!read.ok) {
       error.textContent = read.message;
@@ -156,7 +158,7 @@ export function createTimeDialog(onEntry: (entry: TimeEntry) => void, present: n
     },
     render(state) {
       const date = state.ma === null ? formatDate(state.time) : formatMa(state.ma);
-      showing.textContent = `Showing ${date}, in ${rangeWords(state, present)}.`;
+      showing.textContent = `Showing ${date}, in ${rangeWords(state)}.`;
       const missing = activeLayers(state).flatMap((layer) =>
         layer.why === null ? [] : [`${layer.label}: ${layer.why}. ${layer.reach}`],
       );

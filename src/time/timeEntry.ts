@@ -39,28 +39,44 @@ function age(amount: number, unit: number): TimeEntryResult {
   return { ok: true, entry: { kind: 'ma', ma } };
 }
 
-function year(amount: number, era: 'bce' | 'ce', present: number): TimeEntryResult {
+/** This year, and the last year that can be gone to: later than today where paths run on. */
+interface Reach {
+  readonly present: number;
+  readonly last: number;
+}
+
+function year(amount: number, era: 'bce' | 'ce', { present, last }: Reach): TimeEntryResult {
   if (!Number.isInteger(amount) || amount < 1)
     return fail('A year is a whole number, from 1 on: 1 BCE, 1 CE.');
   const astronomical = era === 'bce' ? 1 - amount : amount;
-  if (astronomical > present) return fail(`That is in the future: today is ${String(present)}.`);
+  if (astronomical > last) {
+    return fail(
+      last > present
+        ? `The years ahead stop at ${String(last)}, the last year the paths give.`
+        : `That is in the future: today is ${String(present)}.`,
+    );
+  }
   return { ok: true, entry: { kind: 'year', year: astronomical } };
 }
 
 /** A number and what follows it: a year with its era, or an age with its unit. */
-function numbered(typed: string, present: number): TimeEntryResult {
+function numbered(typed: string, reach: Reach): TimeEntryResult {
   const match = /^(\d[\d,]*(?:\.\d+)?)\s*(.*)$/.exec(typed);
   if (match === null) return fail(HELP);
   const amount = Number((match[1] ?? '').replaceAll(',', ''));
   const unit = match[2] ?? '';
-  if (unit === '') return year(amount, 'ce', present);
+  if (unit === '') return year(amount, 'ce', reach);
   for (const [pattern, scale] of AGE_UNITS) if (pattern.test(unit)) return age(amount, scale);
-  for (const [pattern, era] of ERAS) if (pattern.test(unit)) return year(amount, era, present);
+  for (const [pattern, era] of ERAS) if (pattern.test(unit)) return year(amount, era, reach);
   return fail(HELP);
 }
 
-/** Read what the reader typed; `present` is this year. */
-export function parseTimeEntry(text: string, present: number): TimeEntryResult {
+/**
+ * Read what the reader typed; `present` is this year, and `last` the last year that can be gone
+ * to (#2179): 2100 where the bar runs on along the paths, else this year.
+ */
+export function parseTimeEntry(text: string, present: number, last = present): TimeEntryResult {
+  const reach = { present, last };
   const typed = text.trim().toLowerCase().replace(/\s+/g, ' ');
   if (typed === '') return fail('Type a year or an age.');
   if (typed === 'today' || typed === 'now')
@@ -68,6 +84,6 @@ export function parseTimeEntry(text: string, present: number): TimeEntryResult {
   if (/^-\d/.test(typed)) return fail('Say which era: write 44 BCE rather than −44.');
   // "AD 33": the era before the number.
   const before = /^(ad|a\.d\.|ce)\s*(\d[\d,]*)$/.exec(typed);
-  if (before !== null) return year(Number((before[2] ?? '').replaceAll(',', '')), 'ce', present);
-  return numbered(typed, present);
+  if (before !== null) return year(Number((before[2] ?? '').replaceAll(',', '')), 'ce', reach);
+  return numbered(typed, reach);
 }

@@ -55,7 +55,11 @@ export interface Windowing {
   /** The speeds for the years shown (#915), and the one at the level picked, or, none picked,
    * at the years' own default (#984). */
   speeds(state: ViewState, level: SpeedLevel | null): { speeds: PlaySpeed[]; speed: PlaySpeed };
-  /** Where playing starts: the window's start if the moment is at its end or outside it. */
+  /**
+   * Where playing starts: the window's start if the moment is at its end, outside it, or at
+   * today with years before it shown (#2179): Play from today tells how we got here, then goes
+   * on along the paths; from any other year it carries on from there.
+   */
   start(state: ViewState): Moment | null;
   /**
    * One frame of play, `seconds` long, at the level picked: the moment to show next (null if
@@ -67,6 +71,12 @@ export interface Windowing {
     seconds: number,
     head: YearPlayhead,
   ): { readonly time: Moment | null; readonly done: boolean };
+}
+
+/** Today, as far as the bar tells it: the year, and its month (1–12). */
+interface Today {
+  readonly year: number;
+  readonly month: number;
 }
 
 /** Months since January of year 0. */
@@ -112,8 +122,14 @@ function slidBy(window: YearsWindow, share: number, whole: YearsWindow): YearsWi
 export function windowing(
   store: Pick<Store<ViewState>, 'get' | 'set'>,
   whole: () => YearsWindow,
-  /** Today's month (1–12): playing to the present stops there. */
-  thisMonth: () => number = () => new Date().getUTCMonth() + 1,
+  /**
+   * Today's year and month (1–12): playing to this year stops at this month, and a year left
+   * outside a window comes back to today where the window holds it.
+   */
+  today: () => Today = () => {
+    const now = new Date();
+    return { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 };
+  },
 ): Windowing {
   let before: ReadonlySet<Layer> | null = null;
   let owed = 0;
@@ -125,16 +141,18 @@ export function windowing(
     store.set((state) => {
       const year = state.time.date.year;
       const inside = year >= range.first && year <= range.last;
-      const to = nearer && year < range.first ? range.first : range.last;
+      // Today where the window holds it: a window that runs on to 2100 opens on now, not on
+      // the paths' end (#2179).
+      const now = Math.min(range.last, Math.max(range.first, today().year));
+      const to = !nearer ? now : year < range.first ? range.first : range.last;
       const time = inside ? state.time : moveToYear(state.time, astronomicalYear(to));
       return { ...state, yearsWindow: held, time };
     });
   }
   /** The last month the window plays to: today's if it ends in the present. */
   function lastMonth(window: YearsWindow): number {
-    return window.last === whole().last
-      ? monthIndex(window.last, thisMonth())
-      : monthIndex(window.last, 12);
+    const { year, month } = today();
+    return monthIndex(window.last, window.last === year ? month : 12);
   }
   const speedOf = (state: ViewState, level: SpeedLevel | null): PlaySpeed => {
     const years = shown(state).last - shown(state).first;
@@ -157,7 +175,9 @@ export function windowing(
       const window = shown(state);
       const { year, month } = state.time.date;
       const at = monthIndex(year, month);
-      if (at < lastMonth(window) && year >= window.first) return null;
+      const now = today();
+      const atToday = at === monthIndex(now.year, now.month) && window.first < now.year;
+      if (at < lastMonth(window) && year >= window.first && !atToday) return null;
       return moveToMonth(state.time, astronomicalYear(window.first), 1);
     },
     step(state, level, seconds, head) {
