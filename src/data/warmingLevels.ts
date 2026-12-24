@@ -66,7 +66,10 @@ export interface WarmingSample {
 }
 
 /** R holds the change, G the zero reference on the same scale. `at` is an RGBA byte offset. */
-export function warmingValueAt(map: WarmingMap, at: number): number {
+export function warmingValueAt(
+  map: Pick<WarmingMap, 'pixels' | 'low' | 'high'>,
+  at: number,
+): number {
   const difference = valueAt(map.pixels, at) - valueAt(map.pixels, at + 1);
   return (difference * (map.high - map.low)) / 255;
 }

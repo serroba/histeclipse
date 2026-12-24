@@ -23,6 +23,8 @@ const TEMPERATURE: readonly Stop[] = [
   [4, 215, 48, 39],
   [10, 165, 0, 38],
 ];
+/** The measured record's (#2181): the same above zero, and blue where it was colder. */
+export const MEASURED: readonly Stop[] = [[-4, 116, 173, 209], [-1, 171, 217, 233], ...TEMPERATURE];
 const RAINFALL: readonly Stop[] = [
   [-40, 140, 81, 10],
   [-20, 216, 163, 81],
@@ -31,17 +33,24 @@ const RAINFALL: readonly Stop[] = [
   [40, 1, 102, 94],
 ];
 
-/** Colour the same nodes as the point readout, once before scaling to the overlay. */
-function colours(map: WarmingMap): HTMLCanvasElement | null {
+/**
+ * Colour the same nodes as the point readout, once before scaling to the overlay. `value` gives
+ * a node's change by its RGBA byte offset; null leaves the node clear.
+ */
+export function raster(
+  map: Pick<WarmingMap, 'columns' | 'rows'>,
+  scale: readonly Stop[],
+  valueOf: (at: number) => number | null,
+): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas');
   canvas.width = map.columns;
   canvas.height = map.rows;
   const context = canvas.getContext('2d');
   if (context === null) return null;
   const image = context.createImageData(map.columns, map.rows);
-  const scale = map.variable === 'temperature' ? TEMPERATURE : RAINFALL;
   for (let at = 0; at < image.data.length; at += 4) {
-    const value = warmingValueAt(map, at);
+    const value = valueOf(at);
+    if (value === null) continue;
     let end = 1;
     while (end < scale.length - 1 && value > elementAt(scale, end)[0]) end++;
     const [a, r, g, b] = elementAt(scale, end - 1);
@@ -94,15 +103,16 @@ function hatch(context: CanvasRenderingContext2D, map: WarmingMap, reverse: bool
 }
 
 function painter({ map, agreement, countries }: ClimateProjection) {
-  const raster = colours(map);
-  if (raster === null) return null;
+  const scale = map.variable === 'temperature' ? TEMPERATURE : RAINFALL;
+  const image = raster(map, scale, (at) => warmingValueAt(map, at));
+  if (image === null) return null;
   return (canvas: HTMLCanvasElement) => {
     const context = canvas.getContext('2d');
     if (context === null) return;
     context.save();
     // Node centres at ±180°, ±90° coincide with the map edges. The outer half pixels clip.
     context.scale(canvas.width / (map.columns - 1), canvas.height / (map.rows - 1));
-    context.drawImage(raster, -0.5, -0.5);
+    context.drawImage(image, -0.5, -0.5);
     if (agreement) {
       hatch(context, map, false);
       hatch(context, map, true);

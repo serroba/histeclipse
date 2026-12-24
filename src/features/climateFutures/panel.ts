@@ -82,7 +82,8 @@ function heading(close: () => void): HTMLElement {
   return element('header', {}, element('h2', {}, 'Climate futures'), exit);
 }
 
-function scale(variable: WarmingVariable): HTMLElement {
+/** A field's colour scale, as the globe paints it: the panel's, and the key's past today. */
+export function scale(variable: WarmingVariable): HTMLElement {
   const temperature = variable === 'temperature';
   const ticks = temperature
     ? ['0°C', '+2', '+4', '+6', '+8', '≥10']
@@ -95,7 +96,7 @@ function scale(variable: WarmingVariable): HTMLElement {
   );
 }
 
-function agreementKey(): HTMLElement {
+export function agreementKey(): HTMLElement {
   return element(
     'div',
     { class: 'climate-key' },

@@ -1,4 +1,11 @@
-import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeCentre,
+  globeRendered,
+  showYearControls,
+  test,
+} from './support';
 
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
@@ -1063,4 +1070,57 @@ test('biodiversity separates the pin from worldwide species risk @mobile', async
   await expect(panel).not.toContainText('13%');
   await expect(page.locator('.plan-place')).toContainText('Pinned');
   expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
+test('past today Temperature colours the globe by the bar’s year and path, and names the level (#2181) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const key = page.getByRole('region', { name: 'Temperature on the globe' });
+  const chip = page.locator('.active-chip[data-layer="temperature"]').first();
+  const year = page.getByRole('slider', { name: 'Year in the industrial era' });
+  const kept = /loc=48\.8500,2\.3500&cam=30\.0000,10\.0000,4\.50/;
+  await test.step('Given Temperature on in 2000, a place pinned, on the industrial era’s bar', async () => {
+    await page.goto(
+      './?t=2000-06-01T12:00Z&yw=1750,2100&layers=temperature&loc=48.85,2.35&cam=30,10,4.5',
+    );
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-measured-warming', '1996-2000');
+    await expect(key).toContainText('Measured, 1996–2000');
+    await expect(key.locator('.climate-key')).toBeHidden();
+  });
+  await test.step('When they go on to 2070, Then the globe is the 2°C map with its hatching, named in its key, on the chip and in the date', async () => {
+    await year.fill('2070');
+    await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:2:agreement');
+    await expect(globe).toHaveAttribute('data-measured-warming', 'off');
+    await expect(key).toContainText('Projected at 2°C of global warming');
+    await expect(key.locator('.climate-key')).toHaveText('AgreeWeak signalDisagree');
+    await expect(page.locator('.hud-date')).toHaveText('1 June 2070 CE · projected');
+    await expect(chip).toContainText('past the record');
+  });
+  await test.step('And the bar, the place and the camera are as they were', async () => {
+    await expect(page.locator('.holocene-bar')).toBeVisible();
+    await expect(page).toHaveURL(kept);
+  });
+  await test.step('When they pick the Very high path, Then the map is the 3°C one that path has passed by 2070', async () => {
+    await showYearControls(page);
+    await page.getByTestId('history-path').selectOption({ label: 'Very high path' });
+    await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:3:agreement');
+    await expect(key).toContainText('Projected at 3°C of global warming');
+  });
+  await test.step('When they go back to 2000, Then the measured map is back, and nothing of the projection stays', async () => {
+    await year.fill('2000');
+    await expect(globe).toHaveAttribute('data-climate-projection', 'off');
+    await expect(globe).toHaveAttribute('data-measured-warming', '1996-2000');
+    await expect(key).toContainText('Measured, 1996–2000');
+    await expect(chip).not.toContainText('past the record');
+    await expect(page).toHaveURL(kept);
+  });
+  await test.step('When, ahead again, they ask for the sources, Then the projections’ are shown', async () => {
+    await year.fill('2070');
+    await key.getByRole('button', { name: 'IPCC sources' }).click();
+    await expect(page.getByRole('dialog', { name: 'Climate futures' })).toContainText('20 years');
+  });
+  expect(problems).toEqual([]);
 });

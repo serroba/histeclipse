@@ -3,13 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import index from '../../../public/data/warming-levels/index.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { WarmingMap } from '../../data/warmingLevels';
+import { PRESENT_YEAR } from '../../time/present';
+import { astronomicalYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
-import { climateFuturesFeature, showingFutures } from '.';
+import { climateFuturesFeature, showingFutures, temperatureAhead } from '.';
 import { mountFutures } from './body';
 import { climateLayer } from './climateLayer';
-import { loadWarmingMaps } from './warmingImages';
+import { measuredLayer } from './measuredLayer';
+import { loadWarmingMaps, readGrid } from './warmingImages';
+import warming from '../../../public/data/warming/index.json';
 
-vi.mock('./warmingImages', () => ({ loadWarmingMaps: vi.fn() }));
+vi.mock('./warmingImages', () => ({ loadWarmingMaps: vi.fn(), readGrid: vi.fn() }));
 vi.mock('../../data/namedPeriods', () => ({
   loadNamedPeriods: () => Promise.resolve({}),
   countryRings: () => [],
@@ -41,22 +45,31 @@ beforeEach(() => {
 function fixture() {
   const layer = vi.fn();
   const panel = vi.fn();
+  const key = vi.fn();
   const light = vi.fn();
   const refresh = vi.fn();
-  const fetchJson = vi.fn(() => Promise.resolve(new Response(JSON.stringify(index))));
+  const measured = vi.fn();
+  const fetchJson = vi.fn((url: string) =>
+    Promise.resolve(new Response(JSON.stringify(url.includes('/warming/') ? warming : index))),
+  );
+  const others = [panel, key];
   const context = {
     base: '/',
     notify: vi.fn(),
     refresh,
     fetchJson,
     globe: {
-      addLayer: (factory: unknown) => ({ update: factory === climateLayer ? layer : panel }),
+      // The map, then the panel, then the key past today, as the body adds them.
+      addLayer: (factory: unknown) => ({
+        update:
+          factory === climateLayer ? layer : factory === measuredLayer ? measured : others.shift(),
+      }),
     },
     evenLight: { setEvenLight: light },
   } as unknown as FeatureContext<'evenLight'>;
   const feature = mountFutures(context);
   const draw = (state: ViewState) => feature.show?.(state, 2451545);
-  return { feature, draw, layer, panel, light, refresh, fetchJson };
+  return { feature, draw, layer, measured, panel, key, light, refresh, fetchJson };
 }
 
 describe('Climate futures on the modern Earth', () => {
@@ -164,4 +177,148 @@ it('requests only sea levels and terrain on a direct Coasts link and clears a fa
   expect(loadWarmingMaps).not.toHaveBeenCalled();
   draw(off);
   expect(feature.load?.()).toBeNull();
+});
+
+describe('past today with Temperature on, by the bar’s year and path (#2181)', () => {
+  const year = (at: number, layer: 'temperature' | 'futures' = 'temperature'): ViewState => ({
+    ...off,
+    layers: withLayer(off.layers, layer, true),
+    time: { ...off.time, date: { ...off.time.date, year: astronomicalYear(at) } },
+    location: on.location,
+  });
+  const levels = [1.5, 2, 3, 4].map((level) => ({ ...temperature, level }) as WarmingMap);
+
+  it('has the globe only past today, over the years, while the panel is shut', () => {
+    expect(temperatureAhead(year(2060), 2026)).toBe(true);
+    expect(temperatureAhead(year(2026), 2026)).toBe(false);
+    expect(temperatureAhead({ ...year(2060), ma: 0 }, 2026)).toBe(false);
+    expect(temperatureAhead({ ...year(2060), mode: 'sky' }, 2026)).toBe(false);
+    expect(temperatureAhead({ ...year(2060), layers: new Set() }, 2026)).toBe(false);
+    const both = { ...year(2060), layers: new Set(['temperature', 'futures'] as const) };
+    expect(showingFutures(both)).toBe(true);
+    expect(temperatureAhead(both, 2026)).toBe(false);
+  });
+
+  it('is wanted and watches the path picked, which is no change of moment', () => {
+    const ahead = year(2099);
+    expect(climateFuturesFeature.watches(ahead)).toEqual([ahead.climate.scenario]);
+    const other = { ...ahead, climate: { ...ahead.climate, scenario: 'SSP5-8.5' as const } };
+    expect(climateFuturesFeature.watches(other)).toEqual(['SSP5-8.5']);
+  });
+
+  it('colours the globe at the level the path has passed, hatched, with its key', async () => {
+    const { feature, draw, layer, panel, key, light, refresh } = fixture();
+    vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
+    // No agreement asked for in the panel: past today the hatching shows all the same.
+    const ahead = { ...year(2099), climate: { ...off.climate, agreement: false } };
+    draw(ahead);
+    expect(feature.load?.()).toEqual({ state: 'loading' });
+    // The levels and the outlines first, then the maps the levels name.
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    draw(ahead);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(3);
+    });
+    draw(ahead);
+    expect(feature.load?.()).toBeNull();
+    expect(loadWarmingMaps).toHaveBeenCalledExactlyOnceWith('/', expect.anything(), 'temperature');
+    expect(layer).toHaveBeenLastCalledWith({ map: levels[1], agreement: true, countries: [] });
+    expect(key).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        measured: null,
+        ahead: expect.objectContaining({ scenario: 'SSP2-4.5', next: null }) as unknown,
+      }),
+    );
+    expect(panel).toHaveBeenLastCalledWith(null);
+    expect(light).toHaveBeenLastCalledWith(true, 'futures');
+    expect(feature.here?.(ahead)).toMatchObject({
+      text: expect.stringContaining('At 2°C of global warming') as unknown,
+    });
+
+    // Another path, the same year: a higher level's map.
+    draw({ ...ahead, climate: { ...ahead.climate, scenario: 'SSP5-8.5' } });
+    expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[3] }));
+  });
+
+  it('to today shows the five years’ mean that hold the year, then holds the latest until a level is passed', async () => {
+    const { feature, draw, layer, measured, key, light } = fixture();
+    const read = vi.fn((file: string) =>
+      Promise.resolve(
+        new Uint8ClampedArray([Number(file.slice(0, 4)) === 2000 ? 110 : 125, 85, 0, 255]),
+      ),
+    );
+    vi.mocked(readGrid).mockReturnValue(read);
+    vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
+    const shows = (from: number, to: number) =>
+      expect.objectContaining({ map: expect.objectContaining({ from, to }) as unknown }) as unknown;
+    const drawn = async (state: ViewState, from: number, to: number) => {
+      await vi.waitFor(() => {
+        draw(state);
+        expect(measured).toHaveBeenLastCalledWith(shows(from, to));
+      });
+    };
+    await drawn(year(1998), 1996, 2000);
+    expect(loadWarmingMaps).not.toHaveBeenCalled();
+    expect(layer).toHaveBeenLastCalledWith(null);
+    expect(light).toHaveBeenLastCalledWith(true, 'futures');
+    expect(key).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        measured: expect.objectContaining({ from: 1996 }) as unknown,
+        ahead: null,
+      }),
+    );
+    expect(feature.here?.(year(1998))).toMatchObject({
+      text: 'Measured over 1996–2000, the temperature here was +1.0°C against 1850–1900.',
+      why: 'temperature',
+    });
+    // That map, and the next ahead of play: no others.
+    expect(read.mock.calls.map(([file]) => file)).toEqual(['2000.png', '2005.png']);
+
+    // Past today, before the Intermediate path's 1.5°C (2031): the latest measured, with its note.
+    const waiting = year(PRESENT_YEAR + 1);
+    if (PRESENT_YEAR + 1 < 2031) {
+      await drawn(waiting, 2020, 2024);
+      await vi.waitFor(() => {
+        draw(waiting);
+        expect(key).toHaveBeenLastCalledWith(
+          expect.objectContaining({ ahead: expect.objectContaining({ passed: null }) as unknown }),
+        );
+      });
+    }
+    // Once a level is passed the projection has the globe alone.
+    await vi.waitFor(() => {
+      draw(year(2099));
+      expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[1] }));
+    });
+    expect(measured).toHaveBeenLastCalledWith(null);
+
+    // Before the record, nothing.
+    draw(year(1800));
+    expect(measured).toHaveBeenLastCalledWith(null);
+    expect(key).toHaveBeenLastCalledWith(null);
+    expect(light).toHaveBeenLastCalledWith(false, 'futures');
+    expect(feature.load?.()).toBeNull();
+  });
+
+  it('leaves the globe to the panel while Climate futures shows', async () => {
+    const { draw, layer, key, refresh } = fixture();
+    vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
+    const both = { ...year(2099), layers: new Set(['temperature', 'futures'] as const) };
+    draw(both);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    draw(both);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(3);
+    });
+    draw(both);
+    // The panel's own level, 2°C, not the bar's year and path.
+    expect(layer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ map: levels[1], agreement: true }),
+    );
+    expect(key).toHaveBeenLastCalledWith(null);
+  });
 });
