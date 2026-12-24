@@ -17,9 +17,6 @@ export interface PlacedStop {
   readonly at: number;
 }
 
-/** A label's height on the track, px: no two are nearer than this. */
-const LABEL_GAP = 28;
-
 /**
  * Tops (px, nearest first, in order) spread so that no two are nearer than `gap`, within
  * `height`: pushed down where crowded, then back up from the bottom where that ran over.
@@ -85,6 +82,21 @@ function trackScale(points: Anchor[]) {
   };
 }
 
+interface StopButton {
+  readonly stop: PlacedStop;
+  readonly button: HTMLButtonElement;
+}
+
+function labelTops(named: StopButton[], height: number, gap: number, first: number): number[] {
+  // Until the track is measured, each label sits at its share of the track.
+  if (height === 0) return [];
+  return spreadTops(
+    named.map(({ stop }) => Math.max(first, stop.at * height)),
+    gap,
+    height,
+  );
+}
+
 export interface ZoomStops {
   readonly scale: ReturnType<typeof trackScale>;
   /** Draw these stops, for the body in focus. */
@@ -98,15 +110,20 @@ export function createZoomStops(
   onZoom: (distance: number) => void,
   onLayout?: () => void,
 ): ZoomStops {
+  const touch = window.matchMedia('(pointer: coarse)');
   const compact = window.matchMedia('(max-width: 600px) and (pointer: coarse)');
   let scale = trackScale([]);
-  let shown: { readonly stop: PlacedStop; readonly button: HTMLButtonElement }[] = [];
+  let shown: StopButton[] = [];
   /** Lay the labels out for the track's height: spread where they would overlap. */
   function layOut(): void {
     const height = track.clientHeight;
     // Keep thinning the most crowded places first on short screens. Keep both ends and
     // the current stop, so the track still says where we are and how far we can go.
-    const room = Math.floor(height / LABEL_GAP);
+    // Touch targets extend beside + and −. Leave 16px at the top so the first
+    // 44px button clears Inside Earth, which ends 6px above the track.
+    const gap = touch.matches ? 44 : 28;
+    const first = touch.matches ? 16 : 0;
+    const room = touch.matches ? 1 + Math.floor((height - first) / gap) : Math.floor(height / gap);
     const named = [...shown];
     while (room >= 3 && named.length > room) {
       const left = mostCrowded(
@@ -117,18 +134,10 @@ export function createZoomStops(
       named.splice(left, 1);
     }
     for (const entry of shown) entry.button.hidden = !named.includes(entry);
-    // Unmeasured (not yet laid out), each at its share of the track.
-    const tops =
-      height > 0
-        ? spreadTops(
-            named.map(({ stop }) => stop.at * height),
-            LABEL_GAP,
-            height,
-          )
-        : [];
-    // Too short a track for the names apart even so, or none at all: the names fade, still
-    // there for a screen reader (on a touch screen they are labels, not targets); the buttons stay.
-    const crowded = height < LABEL_GAP * named.length;
+    const tops = labelTops(named, height, gap, first);
+    // When the names still won't fit, keep them available to screen readers without
+    // letting invisible buttons intercept taps on the scene.
+    const crowded = room < named.length;
     track.toggleAttribute('data-crowded', crowded);
     const anchors: Anchor[] = [];
     for (const [k, { stop, button }] of named.entries()) {
@@ -143,6 +152,7 @@ export function createZoomStops(
     scale = trackScale(anchors);
     onLayout?.();
   }
+  touch.addEventListener('change', layOut);
   compact.addEventListener('change', layOut);
   new ResizeObserver(layOut).observe(track);
   return {

@@ -5,7 +5,7 @@
 import type { Page } from '@playwright/test';
 import { collectProblems, expect, globeRendered, test } from './support';
 
-/** Fly to a stop on the zoom rail: on a touch screen its names are labels, the keys reach them. */
+/** Fly to a stop on the zoom rail with the keyboard. */
 async function goTo(page: Page, title: string): Promise<void> {
   await page
     .getByRole('group', { name: 'Zoom' })

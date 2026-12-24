@@ -392,20 +392,12 @@ test('links made before one time bar still open what they showed', async ({ page
   expect(problems).toEqual([]);
 });
 
-// On phones the labels let taps through to the scene. Tap the track beside the label.
 async function zoomStop(page: Page, label: string, touch: boolean): Promise<void> {
   const stop = page
     .getByRole('group', { name: 'Zoom', exact: true })
     .getByRole('button', { name: label });
-  if (touch) {
-    await expect(page.locator('.zoom-track')).not.toHaveAttribute('data-crowded');
-    const name = await stop.boundingBox();
-    const track = await page.getByRole('slider', { name: 'Distance' }).boundingBox();
-    if (name === null || track === null) throw new Error('no rail');
-    await page.touchscreen.tap(track.x + track.width / 2, name.y + name.height / 2);
-  } else {
-    await stop.click();
-  }
+  if (touch) await stop.tap();
+  else await stop.click();
 }
 
 test('zooming out from Sagittarius A* reaches the observable universe @mobile', async ({
@@ -480,7 +472,7 @@ test('a rail at the side shows how far out the view is, and that the planets are
     ).toBeVisible();
     await expect(page.getByTestId('zoom-readout')).toHaveText('29,000 km');
   });
-  await test.step('When they tap Planets (on a touch screen, the track beside its name)', async () => {
+  await test.step('When they tap the Planets label', async () => {
     await zoomStop(
       page,
       'Zoom to The inner planets, around the Sun',

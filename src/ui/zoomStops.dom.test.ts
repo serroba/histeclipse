@@ -64,6 +64,27 @@ describe('the zoom rail’s stops', () => {
     expect(tops).toEqual(['10px', '90px', '172px', '200px']);
   });
 
+  it('leaves 44px between touch targets and space above the first for Inside Earth', () => {
+    const media = window.matchMedia('(pointer: coarse)');
+    const match = vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+    const touch = vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
+    try {
+      const track = document.createElement('div');
+      Object.defineProperty(track, 'clientHeight', { value: 148 });
+      createZoomStops(track, vi.fn()).place(STOPS);
+      const buttons = track.querySelectorAll<HTMLButtonElement>('.zoom-stop:not([hidden])');
+      expect([...buttons].map((button) => button.style.top)).toEqual([
+        '16px',
+        '60px',
+        '104px',
+        '148px',
+      ]);
+    } finally {
+      touch.mockRestore();
+      match.mockRestore();
+    }
+  });
+
   it('maps taps and the thumb through the visible labels in order, even after thinning', () => {
     const track = document.createElement('div');
     Object.defineProperty(track, 'clientHeight', { value: 150 });
