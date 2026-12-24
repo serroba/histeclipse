@@ -1,47 +1,24 @@
 /**
  * Ancient genomes (AADR) on the feature contract (#380): their file loads the first time the
  * layer is on; in historical time, the regions with genomes dated near the year, each a count to
- * tap for its card.
+ * tap for its places and the people found there (#2210).
  */
 
 import {
   cellRows,
-  genomeCellCard,
   genomesNear,
   genomesNote,
   loadAncientGenomes,
   type AncientGenomes,
 } from '../../data/ancientGenomes';
-import type { Person } from '../../data/genomePeople';
 import { loadOnce } from '../../state/loadOnce';
-import { yearsAgo } from '../../sources/timeLadder';
-import { withDating, type Dating } from '../../ui/datingSteps';
 import type { MethodId } from '../../sources/datingMethods';
-import type { MarkerCardContent } from '../../ui/markerCard';
-import { calibrateFor } from '../calibrate';
 import { everyAgain, showOnly } from '../datedOnly';
-import { feature, travelPace, type FeatureContext } from '../feature';
-import { genomeDating } from './dating';
+import { feature, travelPace } from '../feature';
 import { keepDated, onlyGenomesText } from './datedOnly';
-import { measuredSteps } from './measured';
 import { genomeLayer } from './genomeLayer';
-import { peopleLoader } from './people';
+import { regionOpener } from './openRegion';
 import './genomes.css';
-
-/** How a region's people were dated, the curve for its hemisphere, and their own measurements. */
-function cardDating(
-  context: FeatureContext<'radiocarbon' | 'datingCard'>,
-  people: readonly Person[],
-  south: boolean,
-): Omit<Dating, 'only'> {
-  return {
-    ...genomeDating(people),
-    calibrate: calibrateFor(context, south),
-    measured: measuredSteps(people, (sample) => {
-      calibrateFor(context, south, sample)();
-    }),
-  };
-}
 
 export const genomesFeature = feature({
   id: 'genomes',
@@ -68,9 +45,7 @@ export const genomesFeature = feature({
     const pace = travelPace(() => {
       context.refresh();
     });
-    const peopleFor = peopleLoader(context.base, context.fetchJson);
-    // Only the last region tapped opens, when its people have come.
-    let picked = 0;
+    const opener = regionOpener(context, only);
 
     return {
       show(state) {
@@ -106,28 +81,13 @@ export const genomesFeature = feature({
       pick(cell) {
         const data = genomesLoad.value();
         if (data === null) return;
-        const at = year;
-        const keep = keepDated(data, dated);
-        const rows = cellRows(data, Number(cell), at, keep);
+        const rows = cellRows(data, Number(cell), year, keepDated(data, dated));
         if (rows.length === 0) return;
-        picked += 1;
-        const ticket = picked;
-        void peopleFor(data, rows).then((personAt) => {
-          const card = genomeCellCard(data, Number(cell), at, personAt, keep);
-          if (ticket !== picked || card === null) return;
-          const people = rows.map(personAt).filter((person): person is Person => !!person);
-          const south = (data.cells[Number(cell)]?.[0] ?? 0) < 0;
-          const show = (content: MarkerCardContent): void => {
-            context.cards.show(content);
-          };
-          show(
-            withDating(
-              card,
-              { ...cardDating(context, people, south), only, now: () => yearsAgo(at) },
-              show,
-            ),
-          );
-        });
+        const south = (data.cells[Number(cell)]?.[0] ?? 0) < 0;
+        opener.open(data, { rows, south, year });
+      },
+      unpick() {
+        opener.cancel();
       },
       said: () => said,
       // Every genome again, from the Layers panel, while one method's alone show.

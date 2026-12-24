@@ -10,7 +10,6 @@ import * as v from 'valibot';
 import { astronomicalYear, toHistoricalYear } from '../time/year';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
-import { peopleFacts, type Person, type PersonAt } from './genomePeople';
 import { HEADER_ADDED } from './header';
 import { column } from '../util/column';
 
@@ -60,9 +59,6 @@ export interface GenomeCell {
   readonly latitude: number;
   readonly longitude: number;
   readonly count: number;
-  /** The lab labels most often given there, with their counts, most first (at most three). */
-  readonly labels: readonly (readonly [string, number])[];
-  readonly papers: number;
 }
 
 export interface GenomesNear {
@@ -87,40 +83,19 @@ export function genomesNear(
   const from = year - GENOME_WINDOW;
   const to = year + GENOME_WINDOW;
   // Years before 1950, the AADR's count, as a calendar year: 1950 − BP (no year zero aside).
-  const byCell = new Map<
-    number,
-    { count: number; labels: Map<number, number>; papers: Set<number> }
-  >();
+  const byCell = new Map<number, number>();
   let total = 0;
-  for (const [cell, bp, group, paper, dating] of data.genomes) {
+  for (const [cell, bp, , , dating] of data.genomes) {
     const when = 1950 - bp;
     if (when < from || when > to || !keep(dating)) continue;
     total += 1;
-    let entry = byCell.get(cell);
-    if (entry === undefined) {
-      entry = { count: 0, labels: new Map(), papers: new Set() };
-      byCell.set(cell, entry);
-    }
-    entry.count += 1;
-    entry.labels.set(group, (entry.labels.get(group) ?? 0) + 1);
-    entry.papers.add(paper);
+    byCell.set(cell, (byCell.get(cell) ?? 0) + 1);
   }
   const half = data.cellDegrees / 2;
   const cells = [...byCell.entries()]
-    .map(([cell, entry]): GenomeCell => {
+    .map(([cell, count]): GenomeCell => {
       const [south, west] = elementAt(data.cells, cell);
-      const labels = [...entry.labels.entries()]
-        .sort((a, b) => b[1] - a[1] || a[0] - b[0])
-        .slice(0, 3)
-        .map(([group, count]) => [elementAt(data.groups, group), count] as const);
-      return {
-        cell,
-        latitude: south + half,
-        longitude: west + half,
-        count: entry.count,
-        labels,
-        papers: entry.papers.size,
-      };
+      return { cell, latitude: south + half, longitude: west + half, count };
     })
     .sort((a, b) => b.count - a.count);
   return { cells, total, from, to };
@@ -141,9 +116,6 @@ export function genomesNote(near: GenomesNear): string {
   return `${near.total.toLocaleString('en')} genomes dated ${yearSpanText(near.from, near.to)}, in ${String(regions)} regions: where genomes have been sequenced, not how many people lived. Labels are the lab’s, not peoples.`;
 }
 
-/** How many to list on a card, of labels and of papers, before saying how many more. */
-const LISTED = 8;
-
 /** The rows of the genomes file in a region near the year shown (astronomical). */
 export function cellRows(
   data: AncientGenomes,
@@ -162,85 +134,4 @@ export function cellRows(
 /** The files of people a region's card needs, by number (`people/{n}.json`). */
 export function peopleFilesFor(data: AncientGenomes, rows: readonly number[]): readonly number[] {
   return [...new Set(rows.map((row) => Math.floor(row / data.peopleChunk)))];
-}
-
-/**
- * A region's card: its genomes near the year shown, by lab label and by paper, each paper
- * linked where it has a DOI; with each person, where their file is loaded (#1059). A region,
- * never a site; labels are the lab's, not peoples.
- */
-export function genomeCellCard(
-  data: AncientGenomes,
-  cell: number,
-  year: number,
-  personAt: PersonAt = () => undefined,
-  keep: KeepDating = EVERY,
-): {
-  readonly title: string;
-  readonly facts: readonly (readonly [string, string])[];
-  readonly links: readonly { readonly label: string; readonly href: string }[];
-  readonly note: string;
-} | null {
-  const labels = new Map<number, number>();
-  const papers = new Map<number, number>();
-  const rows = cellRows(data, cell, year, keep);
-  const count = rows.length;
-  let oldest = Infinity;
-  let youngest = -Infinity;
-  for (const row of rows) {
-    const [, bp, group, paper] = elementAt(data.genomes, row);
-    const when = 1950 - bp;
-    oldest = Math.min(oldest, when);
-    youngest = Math.max(youngest, when);
-    labels.set(group, (labels.get(group) ?? 0) + 1);
-    papers.set(paper, (papers.get(paper) ?? 0) + 1);
-  }
-  if (count === 0) return null;
-  const [south, west] = elementAt(data.cells, cell);
-  const size = data.cellDegrees;
-  const degrees = (value: number, positive: string, negative: string) =>
-    `${String(Math.abs(value))}°${value < 0 ? negative : positive}`;
-  const most = <T>(counts: Map<T, number>) => [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  const listed = (entries: readonly string[], all: number) =>
-    entries.join(', ') + (all > entries.length ? `, and ${String(all - entries.length)} more` : '');
-  const sortedPapers = most(papers);
-  // Oldest first: the file's rows run from the youngest.
-  const people = rows
-    .map(personAt)
-    .filter((person): person is Person => person !== undefined)
-    .reverse();
-  const known = people.length > 0 ? peopleFacts(people) : { facts: [], links: [] };
-  return {
-    title: `Ancient genomes, ${degrees(south, 'N', 'S')}–${degrees(south + size, 'N', 'S')}, ${degrees(west, 'E', 'W')}–${degrees(west + size, 'E', 'W')}`,
-    facts: [
-      ['Genomes', count.toLocaleString('en')],
-      ['Dated', yearSpanText(oldest, youngest)],
-      [
-        'Lab labels',
-        listed(
-          most(labels)
-            .slice(0, LISTED)
-            .map(([group, n]) => `${elementAt(data.groups, group)} ×${String(n)}`),
-          labels.size,
-        ),
-      ],
-      [
-        'Published in',
-        listed(
-          sortedPapers.slice(0, LISTED).map(([paper]) => elementAt(data.papers, paper).name),
-          papers.size,
-        ),
-      ],
-      ...known.facts,
-    ],
-    links: [
-      ...sortedPapers.slice(0, LISTED).flatMap(([paper]) => {
-        const { name, doi } = elementAt(data.papers, paper);
-        return doi.startsWith('https://') ? [{ label: name, href: doi }] : [];
-      }),
-      ...known.links,
-      { label: 'Allen Ancient DNA Resource', href: data.source },
-    ],
-    note: `Within ${String(GENOME_WINDOW)} years of the year shown, in a ${String(size)}° square: where genomes have been sequenced, not how many people lived. Labels are the lab’s, not peoples.`,
-  };
 }

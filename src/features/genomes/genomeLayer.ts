@@ -42,14 +42,14 @@ export const genomeLayer: LayerFactory<readonly GenomeCell[] | null> = (host) =>
           if (!few) element.textContent = String(cell.count);
           element.setAttribute(
             'aria-label',
-            `${String(cell.count)} ${cell.count === 1 ? 'genome' : 'genomes'}: details`,
+            `${String(cell.count)} ${cell.count === 1 ? 'person' : 'people'} whose DNA has been read: see who`,
           );
           element.dataset['pick'] = `genome:${String(cell.cell)}`;
           // Bigger for more genomes, gently: a square root, from 18 to 44 pixels.
           const size = few ? 10 : Math.round(Math.min(44, 18 + 4 * Math.sqrt(cell.count)));
           element.style.width = `${String(size)}px`;
           element.style.height = `${String(size)}px`;
-          element.title = `${String(cell.count)} genomes; lab labels: ${cell.labels.map(([label, count]) => `${label} ×${String(count)}`).join(', ')}`;
+          element.title = element.getAttribute('aria-label') ?? '';
           return { element, point: cell };
         }) ?? null,
       );

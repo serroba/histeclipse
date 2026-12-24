@@ -1,7 +1,10 @@
 /**
  * Feature: Ancient genomes. Dated ancient DNA from the Allen Ancient DNA Resource (Reich lab),
- * counted by region around the year shown; the lab's labels are given as its labels.
+ * counted by region around the year shown; a region opens into its places, and a place into the
+ * people found there, the lab's labels given as its labels.
  */
+
+import type { Page } from '@playwright/test';
 
 import { collectProblems, expect, globeRendered, openLayers, openSources, test } from './support';
 
@@ -35,28 +38,60 @@ test('ancient genomes are counted by region around the year shown, with the sour
   expect(problems).toEqual([]);
 });
 
-test('a region of genomes opens its card: labels, papers and the source @acceptance', async ({
+/** Go in to the region with the most people, and to its first place where it has several. */
+async function openAPlace(page: Page): Promise<void> {
+  const card = page.getByTestId('marker-card');
+  await page.locator('.genome-cell:visible').first().click();
+  await expect(card).toBeVisible();
+  // A region of one place opens that place's people at once.
+  await expect(card.locator('.genome-places, .genome-people').first()).toBeVisible();
+  const places = card.locator('.genome-places button');
+  if ((await places.count()) > 0) await places.first().click();
+  await expect(card.locator('.genome-people').first()).toBeVisible();
+}
+
+test('Given a region’s count, When tapped, Then its places are listed, and one of them tells of its people in plain words, with a way back (#2210) @acceptance @mobile', async ({
   page,
 }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
-  await test.step('Given 2500 BCE in Europe, with Ancient genomes on', async () => {
-    await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
+  await test.step('Given central Europe about 1000 CE, with Ancient genomes on', async () => {
+    await page.goto('./?t=1000-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
     await expect(page.getByTestId('globe')).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
   });
-  await test.step('When they tap the region with the most genomes', async () => {
+  await test.step('When they tap a count, Then its places are listed', async () => {
     await page.locator('.genome-cell:visible').first().click();
+    await expect(card.getByRole('heading', { name: /^\d+ places in / })).toBeVisible();
   });
-  await test.step('Then its card lists the lab’s labels and the papers, with the source', async () => {
-    await expect(card).toBeVisible();
-    await expect(card.getByRole('heading', { name: /^Ancient genomes, \d+°[NS]/ })).toBeVisible();
-    await expect(card).toContainText('Lab labels');
-    await expect(card).toContainText('Published in');
-    await expect(card).toContainText('not how many people lived');
+  await test.step('When they choose a place, Then they meet its people, the lab’s terms folded', async () => {
+    await card.locator('.genome-places button').first().click();
+    await expect(card.locator('.genome-lead')).toContainText(/whose DNA has been read/);
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+    await expect(card.getByText('Lab labels')).toBeHidden();
+    await card.getByText('For researchers').click();
+    await expect(card.getByText('Lab labels')).toBeVisible();
     await expect(card.getByRole('link', { name: 'Allen Ancient DNA Resource' })).toBeVisible();
   });
-  await test.step('When they ask how its people were dated by radiocarbon (#1485)', async () => {
+  await test.step('When they step back, Then the places are listed again', async () => {
+    await card.getByRole('button', { name: /^← \d+ places in / }).click();
+    await expect(card.locator('.genome-places')).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('a place’s card says how its people were dated, and carries an age across the curve (#1485) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given a place’s people in 2500 BCE', async () => {
+    await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
+    await globeRendered(page);
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
+    await openAPlace(page);
+  });
+  await test.step('When they ask how its people were dated by radiocarbon', async () => {
     await card.getByRole('button', { name: 'How was this dated? Radiocarbon' }).click();
   });
   await test.step('Then the method’s card says how many, in the AADR’s words, and can carry an age across the curve', async () => {
@@ -69,17 +104,17 @@ test('a region of genomes opens its card: labels, papers and the source @accepta
   expect(problems).toEqual([]);
 });
 
-test('showing only what radiocarbon dated, from a region’s card, counts only those genomes (#1485) @acceptance', async ({
+test('showing only what radiocarbon dated, from a place’s card, counts only those genomes (#1485) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   const globe = page.getByTestId('globe');
-  await test.step('Given a region’s method card in 2500 BCE, radiocarbon', async () => {
+  await test.step('Given a place’s method card in 2500 BCE, radiocarbon', async () => {
     await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
-    await page.locator('.genome-cell:visible').first().click();
+    await openAPlace(page);
     await card.getByRole('button', { name: 'How was this dated? Radiocarbon' }).click();
   });
   await test.step('When they show only what it dated', async () => {
@@ -98,17 +133,17 @@ test('showing only what radiocarbon dated, from a region’s card, counts only t
   expect(problems).toEqual([]);
 });
 
-test('a person’s own radiocarbon measurement, from a region’s card, is carried across the curve (#1655) @acceptance', async ({
+test('a person’s own radiocarbon measurement, from a place’s card, is carried across the curve (#1655) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   const globe = page.getByTestId('globe');
-  await test.step('Given a region’s radiocarbon card in 2500 BCE', async () => {
+  await test.step('Given a place’s radiocarbon card in 2500 BCE', async () => {
     await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
-    await page.locator('.genome-cell:visible').first().click();
+    await openAPlace(page);
     await card.getByRole('button', { name: 'How was this dated? Radiocarbon' }).click();
   });
   await test.step('When they carry one person’s age across the curve', async () => {

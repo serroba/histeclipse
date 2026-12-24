@@ -293,6 +293,19 @@ function continuesReader(
   );
 }
 
+/**
+ * Focus for the card about to show in place of this one. A step taken within a card replaces the
+ * button that took it, which would drop the reader's place to the page: it moves to the title.
+ */
+function placeKeeper(dialog: HTMLDialogElement, body: HTMLElement, title: HTMLElement) {
+  const within = dialog.open && body.contains(document.activeElement);
+  return (continuing: boolean): void => {
+    if (!continuing && !within) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  };
+}
+
 export function createMarkerCard(): MarkerCard {
   const { dialog, title, body, viewer, header, close } = cardShell();
   const models = modelSlot(dialog);
@@ -316,6 +329,7 @@ export function createMarkerCard(): MarkerCard {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
       const continuing = continuesReader(dialog, body, guide);
+      const keepPlace = placeKeeper(dialog, body, title);
       reader(fossilAge, another && !continuing, Boolean(related?.length));
       title.textContent = text;
       body.replaceChildren(
@@ -345,10 +359,7 @@ export function createMarkerCard(): MarkerCard {
         dialog.scrollTop = 0;
         body.scrollTop = 0;
       }
-      if (continuing && another) {
-        title.tabIndex = -1;
-        title.focus({ preventScroll: true });
-      }
+      if (another) keepPlace(continuing);
       models.draw();
     },
   };
