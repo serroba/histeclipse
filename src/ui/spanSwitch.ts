@@ -25,7 +25,7 @@ const PRESET_LABELS: Readonly<Record<Preset, string>> = {
 const PRESETS: readonly (readonly [Preset, string])[] = [
   [
     'industrial',
-    'The industrial era, 1750 to today: measured warming, El Niño, the oceans, the ozone layer',
+    'The industrial era, 1750 to today, and the paths on to 2100: measured warming, El Niño, the oceans, the ozone layer',
   ],
   ['years', 'The Holocene, the last 11,700 years, year by year: dates, states and eclipses'],
   ['ice', 'The last 2.6 million years: ice sheets, sea level, the first people'],

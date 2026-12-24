@@ -17,6 +17,7 @@ import {
   FOCUS,
   FOUND_THE_WAY_IN,
   HISTORY,
+  PATH,
   LAYERS_PANEL,
   placePin,
   momentChanged,
@@ -662,6 +663,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'cycle', draw: cycle.render },
     { name: 'launches', draw: launches.render },
     { name: 'years', when: on(HISTORY), draw: years.show },
+    { name: 'path', when: onChange(PATH), draw: moment.showPath },
     placePin(globe),
     {
       name: 'viewpoint',

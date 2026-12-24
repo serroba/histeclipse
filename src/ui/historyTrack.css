@@ -41,6 +41,28 @@
   display: none;
 }
 
+/* The path the years past today follow (#2179): beside the speed, drawn as the speed is. */
+.history-path {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.history-path option {
+  background: #10162a;
+}
+
+.history-path[hidden] {
+  display: none;
+}
+
 .history-notes {
   display: flex;
   flex-wrap: wrap;

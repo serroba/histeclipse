@@ -14,7 +14,7 @@ import {
   type Territory,
 } from '../../data/empires';
 import { cliopatriaYear } from '../../state/layerCatalog';
-import { PRESENT_YEAR } from '../../time/present';
+import { LAST_YEAR } from '../../time/present';
 import type { Fetch } from '../../util/fetchJson';
 
 export interface BorderFiles {
@@ -53,7 +53,7 @@ export function createBorderFiles(base: string, fetchJson: Fetch): BorderFiles {
       index = asked;
     }
     return index.then((loaded) => {
-      const century = centuryFor(loaded, cliopatriaYear(year, PRESENT_YEAR));
+      const century = centuryFor(loaded, cliopatriaYear(year, LAST_YEAR));
       if (century === null) return null;
       return centuryFile(centuries, century, () =>
         loadEmpireCentury(`${base}data/empires/${String(century)}.json`, fetchJson),
@@ -66,7 +66,7 @@ export function createBorderFiles(base: string, fetchJson: Fetch): BorderFiles {
   return {
     centuryFor: fileFor,
     async territoryOf(name, shown) {
-      const year = cliopatriaYear(shown, PRESENT_YEAR);
+      const year = cliopatriaYear(shown, LAST_YEAR);
       const file = await fileFor(year);
       if (file === null) return null;
       const polities = file.polities.filter(

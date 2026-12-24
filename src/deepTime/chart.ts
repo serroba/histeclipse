@@ -9,6 +9,7 @@ import * as v from 'valibot';
 
 import chartJson from '../../public/data/ics-chart.json' with { type: 'json' };
 import { HEADER_ADDED } from '../data/header.ts';
+import { LAST_YEAR, PRESENT_YEAR } from '../time/present.ts';
 
 const Ma = v.pipe(v.number(), v.minValue(0));
 
@@ -59,12 +60,26 @@ const maOfYear = (year: number): number => (1950 - year) / 1e6;
  * whose): the first Industrial Revolution in Britain, about 1760–1840 (Crafts 2011, reviewing
  * Allen and Mokyr); the second, 1870–1914 (Mokyr); the Great Acceleration from 1950 (Steffen et
  * al. 2015). A top of 0 runs to the present, as the Meghalayan's does.
+ *
+ * Then the years ahead (#2179), from next year to 2100: not a phase anyone has named, but the
+ * part of the bar where the emissions scenarios run on as paths, drawn apart from the phases.
  */
+export const YEARS_AHEAD: ChartUnit = phase(
+  'Paths to 2100',
+  PRESENT_YEAR + 1,
+  LAST_YEAR,
+  '#D9DEE8',
+);
+
 export const INDUSTRIAL_PHASES: readonly ChartUnit[] = [
   phase('First Industrial Revolution', 1760, 1840, '#E9E2D8'),
   phase('Second Industrial Revolution', 1870, 1914, '#DED4C7'),
   phase('Great Acceleration', 1950, null, '#F2D9CB'),
+  YEARS_AHEAD,
 ];
+
+/** Today on the bars, Ma before 1950: negative, the years' bar running on past 1950. */
+export const TODAY_MA = maOfYear(PRESENT_YEAR);
 
 /** A phase from year `from` to `to` (null: to the present), approximate. */
 function phase(name: string, from: number, to: number | null, colour: string): ChartUnit {
@@ -136,8 +151,9 @@ export function bandsFor(oldest: number, chart: Chart = CHART, youngest = 0): re
     .filter((unit) => unit.top < oldest && unit.base > youngest)
     .map((unit) => {
       const base = Math.min(unit.base, oldest);
-      // A unit with a top of 0 runs to the present, past 1950 where the years' bar goes on.
-      const top = unit.top === 0 ? youngest : Math.max(unit.top, youngest);
+      // A unit with a top of 0 runs to the present: past 1950 where the years' bar goes on, and
+      // no further than today where the bar runs on to 2100 (#2179).
+      const top = unit.top === 0 ? Math.max(youngest, TODAY_MA) : Math.max(unit.top, youngest);
       return { unit, left: (oldest - base) / length, width: (base - top) / length };
     })
     .sort((a, b) => a.left - b.left);
@@ -187,4 +203,5 @@ export const BAND_SYMBOLS: Readonly<Record<string, string>> = {
   'First Industrial Revolution': '1st',
   'Second Industrial Revolution': '2nd',
   'Great Acceleration': 'GA',
+  'Paths to 2100': 'Paths',
 };

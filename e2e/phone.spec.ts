@@ -83,6 +83,26 @@ for (const { name, width, height, room } of [
       await bar.getByRole('button', { name: 'Stop travelling' }).click();
       await settled();
     });
+    await test.step('When they go on from 2000 to 2050 (#2179), Then the date says projected; back at 2000, it is the record’s again', async () => {
+      const year = page.getByRole('slider', { name: 'Year in the industrial era' });
+      const date = page.locator('.hud-date');
+      await year.fill('2000');
+      await expect(date).toHaveText(/ 2000 CE$/);
+      await year.fill('2050');
+      await expect(date).toHaveText(/ 2050 CE · projected$/);
+      await expect(bar.getByRole('button', { name: /^Paths to 2100, / })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+      await settled();
+      await year.fill('2000');
+      await expect(date).toHaveText(/ 2000 CE$/);
+      await expect(bar.getByRole('button', { name: /^Great Acceleration, / })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+      await settled();
+    });
     await test.step('When they open the eclipse of Thales from Explore, Then it lands with its slider', async () => {
       await page.getByRole('button', { name: 'Explore' }).click();
       await page

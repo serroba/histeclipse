@@ -4,6 +4,7 @@ import {
   blankText,
   changesText,
   earthText,
+  STATES_AHEAD,
   STATES_HINT,
   STATES_WAIT,
   trackNote,
@@ -65,6 +66,10 @@ describe('trackNote: the line under the track', () => {
     expect(
       trackNote({ ...quiet, travelling: true, from: { first: 1854, last: 2000, present: 2026 } }),
     ).toBe('From 1854 CE to 2000 CE');
+    // A bar that runs on past today names its end: the paths' last year (#2179).
+    expect(
+      trackNote({ ...quiet, travelling: true, from: { first: 1750, last: 2100, present: 2026 } }),
+    ).toBe('From 1750 CE to 2100 CE');
   });
 
   it('Given states have changed, Then what changed, rather than where Play began', () => {
@@ -73,6 +78,15 @@ describe('trackNote: the line under the track', () => {
       said,
     );
     expect(trackNote({ ...quiet, empires: true, said })).toBe(said);
+  });
+
+  it('Given a year past today (#2179), Then the borders are said to be today’s, carried on', () => {
+    const said = 'By 2011 CE: new South Sudan';
+    expect(trackNote({ ...quiet, empires: true, said, travelling: true, ahead: true })).toBe(
+      STATES_AHEAD,
+    );
+    // With the states off there are no borders to speak of.
+    expect(trackNote({ ...quiet, travelling: true, ahead: true })).toBe('');
   });
 
   it('Given no jump, Then what to expect while travelling, or nothing', () => {

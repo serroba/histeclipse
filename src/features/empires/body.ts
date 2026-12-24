@@ -6,7 +6,7 @@
  */
 
 import { standingKey } from './paintKey';
-import { PRESENT_YEAR } from '../../time/present';
+import { LAST_YEAR } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { empiresLayer, type StateChange } from './empireLayer';
 import { type BorderSource, type ViewState } from '../../state/viewState';
@@ -118,7 +118,7 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
       source === 'ohm'
         ? Promise.resolve([])
         : empireCenturyFor(year).then((file) => {
-            const at = cliopatriaYear(year, PRESENT_YEAR);
+            const at = cliopatriaYear(year, LAST_YEAR);
             paints.cliopatria = standingKey(file, file?.polities ?? [], at);
             return file === null ? [] : territoriesIn(file, at);
           });
@@ -179,7 +179,7 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
     here(state) {
       if (state.location === null || state.ma !== null || !state.layers.has('empires')) return null;
       const year = state.time.date.year;
-      const shownYear = cliopatriaYear(year, PRESENT_YEAR);
+      const shownYear = cliopatriaYear(year, LAST_YEAR);
       return statesFacts({
         place: state.location,
         yearText: words(year),
