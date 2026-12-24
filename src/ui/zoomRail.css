@@ -362,11 +362,16 @@
   }
 }
 
-/* Fade the names and their backing together. The slider stays in place and
-   keyboard focus keeps the destinations visible. */
-[data-labels-idle]:not(:has(.zoom-stop:focus-visible, .zoom-parts :active)) {
+/* Fade the names, the stops' and the layers', and their backing together. The slider and the
+   icons stay in place. Keyboard focus keeps the names visible, and so does the tour, which
+   rings them and speaks of them. */
+[data-labels-idle]:not(
+  :has(.zoom-stop:focus-visible, .rail-icons :focus-visible, :active),
+  .tour:not([hidden]) ~ *
+) {
   & .zoom-stop,
-  & .zoom-track::before {
+  & .zoom-track::before,
+  & .rail-icons :where(button[data-name])::before {
     opacity: 0;
     pointer-events: none;
 
@@ -378,11 +383,12 @@
   }
 }
 
-/* On a wide screen with a mouse, each icon's name written beside it: a newcomer cannot guess
-   what a bare icon does, and there is room to the globe's right to say. The column keeps the
-   names inside its own box so they scroll with the icons. Leave the empty space beside the
-   names transparent to clicks on the globe. Only the icon stack and its labels take input. */
-@media (min-width: 1200px) and (pointer: fine) {
+/* Each icon's name written beside it, on a wide screen with a mouse and on a phone: a newcomer
+   cannot guess what a bare icon does. On a phone the names come and go with the zoom's. The
+   column keeps the names inside its own box so they scroll with the icons. Leave the empty space
+   beside the names transparent to clicks on the globe. Only the icon stack and its labels take
+   input. */
+@media ((min-width: 1200px) and (pointer: fine)) or ((max-width: 600px) and (pointer: coarse)) {
   .zoom-rail .rail-icons {
     padding-left: 180px;
     pointer-events: none;
@@ -412,6 +418,21 @@
 
   .zoom-rail .rail-icons button[data-name]:is(:hover, [aria-pressed='true'])::before {
     color: var(--ink);
+  }
+}
+
+/* On a phone each name has the backing of the zoom's stops, clear of the globe's own labels. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .zoom-rail .rail-icons button[data-name]::before {
+    padding: 0 8px;
+    border-radius: 14px;
+    background: rgb(10 16 32);
+    line-height: 28px;
+    text-shadow: none;
+  }
+
+  .zoom-rail .rail-icons button[data-name][aria-pressed='true']::before {
+    background: rgb(28 38 62);
   }
 }
 
