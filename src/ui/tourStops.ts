@@ -92,7 +92,8 @@ export const TOUR_STOPS: readonly TourStop[] = [
     text:
       'Each icon here adds something to the view: spacecraft, eclipses, volcanoes, empires, ' +
       'warming, ocean currents and more. Tap one to switch it on, and again to switch it off. ' +
-      'On a wide screen each is named beside it; Layers, at the top, lists them all by name. ' +
+      'On a wide screen each is named beside it, and on a phone while you move or zoom; Layers, ' +
+      'at the top, lists them all by name. ' +
       'The clicking arrow, Why ' +
       'here?, tells you what is at any spot you tap on the globe, and where that ' +
       'information comes from.',

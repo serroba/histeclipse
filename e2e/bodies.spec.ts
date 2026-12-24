@@ -489,6 +489,37 @@ test('phone zoom labels fade away and return for scrolling and tapping @mobile',
   await expect(earth).toHaveCSS('opacity', '0');
 });
 
+test('phone layer names fade away and return with the zoom’s @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone');
+  await page.goto('./?t=2026-11-20T09:43Z');
+  await globeRendered(page);
+  const volcanoes = page
+    .getByRole('group', { name: 'Layers here' })
+    .getByRole('button', { name: /^Volcanic eruptions/ });
+  await volcanoes.scrollIntoViewIfNeeded();
+  const name = () =>
+    volcanoes.evaluate((el) => {
+      const { content, opacity, pointerEvents } = getComputedStyle(el, '::before');
+      return { content, opacity, pointerEvents };
+    });
+  const faded = { content: '"Volcanic eruptions"', opacity: '0', pointerEvents: 'none' };
+  await expect.poll(name).toEqual(faded);
+  await expect(volcanoes).toBeVisible();
+  // A swipe over the globe brings the names back, then they fade again.
+  await page.mouse.move(160, 350);
+  await page.mouse.wheel(0, 80);
+  await expect.poll(name).toEqual({ ...faded, opacity: '1', pointerEvents: 'auto' });
+  await expect.poll(name).toEqual(faded);
+  // So does a tap on an icon, which still turns its layer on.
+  await volcanoes.tap();
+  await expect(volcanoes).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(name).toMatchObject({ opacity: '1' });
+  await expect.poll(name).toEqual(faded);
+});
+
 test('on a short phone the zoom rail’s stops keep their names apart (#980) @mobile', async ({
   page,
 }, info) => {

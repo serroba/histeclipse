@@ -1,4 +1,4 @@
-/** On a phone, give the scene back the space beside the slider between gestures. */
+/** On a phone, give the scene back the space beside the slider and the layers between gestures. */
 export function autoHideZoomLabels(
   rail: HTMLElement,
   globe: HTMLElement,
