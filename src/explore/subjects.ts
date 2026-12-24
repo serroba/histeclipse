@@ -10,6 +10,7 @@ import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
 import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, withLayer } from '../state/viewState';
 import { formatMa } from '../time/format';
+import { isAhead } from '../time/present';
 import { THEMES, TOPICS, type Topic } from './topics';
 
 export interface Subject {
@@ -94,12 +95,16 @@ export function subjectQuery(layer: Layer, current: string): string {
 }
 
 function prepareProjection(params: URLSearchParams): void {
-  // Keep the reader's Earth orientation, place and date. Return from other bodies or a
+  // Keep the reader's Earth orientation and place. Return from other bodies or a
   // distant view to a distance where the map can be read.
   const camera = params.get('cam')?.split(',');
   if (params.has('focus') || params.has('craft') || params.has('site')) params.delete('cam');
   else if (camera !== undefined && Number(camera[2]) > 6)
     params.set('cam', [...camera.slice(0, 2), '4.5'].join(','));
+  // The panel's year is the bar's (#2182): from the past, or a day no link names, to the years
+  // ahead, which a link that names no moment opens in.
+  if (params.has('ma') || !isAhead(Number.parseInt(params.get('t') ?? '0', 10)))
+    for (const key of ['t', 'cal', 'yw']) params.delete(key);
   for (const key of [
     'mode',
     'focus',

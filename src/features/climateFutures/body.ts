@@ -13,7 +13,9 @@ import { loadWarmingSeries } from '../../data/warmingSeries';
 import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
-import type { ClimateSelection } from '../../state/slices/climate';
+import { atYearAhead } from '../../state/yearsAhead';
+import { LAST_YEAR } from '../../time/present';
+import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { latestLevel } from './milestones';
 import { aheadAt, type Ahead } from './ahead';
@@ -33,7 +35,7 @@ import { loadSeaLevels } from './seaLevel';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
 import { loadWarmingMaps } from './warmingImages';
-import { showingFutures, temperatureAhead, temperatureYears } from '.';
+import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
 
 type Context = FeatureContext<'evenLight'>;
@@ -41,8 +43,12 @@ type Context = FeatureContext<'evenLight'>;
 function controls(context: Context) {
   return context.globe.addLayer(
     climatePanel(
-      (patch) => {
-        context.change((state) => ({ ...state, climate: { ...state.climate, ...patch } }));
+      ({ year, ...patch }) => {
+        context.change((state) => {
+          const next = { ...state, climate: { ...state.climate, ...patch } };
+          // The bar is the only clock (#2182).
+          return year === undefined ? next : atYearAhead(next, year);
+        });
       },
       () => {
         context.change((state) => layerTurned(state, 'futures', false));
@@ -135,11 +141,16 @@ function records(context: Context) {
   };
 }
 
-function displayedLevel(index: WarmingLevels | null, selection: ClimateSelection) {
+function displayedLevel(index: WarmingLevels | null, selection: ClimateShown) {
   if (selection.page === 'coasts' || selection.page === 'amoc' || !index) return null;
   return selection.page === 'timeline'
     ? latestLevel(index, selection.scenario, selection.year)
     : selection.level;
+}
+
+/** What the panel shows, at the bar's year, which past the paths' end is their last. */
+function shownAt(state: ViewState): ClimateShown {
+  return { ...state.climate, year: Math.min(LAST_YEAR, state.time.date.year) };
 }
 
 /** Past today with Temperature on (#2181): where the bar's path stands in the bar's year. */
@@ -183,7 +194,7 @@ function requestShown(
   drawn: WarmingVariable | null,
   planning: boolean,
 ) {
-  if (showingFutures(state) && state.climate.page === 'coasts') {
+  if (projecting(state) && state.climate.page === 'coasts') {
     loads.shelf.want();
     loads.sea.want();
   } else if (drawn !== null) requestFields(loads, drawn, planning);
@@ -264,8 +275,9 @@ export function mountFutures(context: Context): FeatureInstance {
   let shores = false;
   return {
     show(state) {
-      const { climate: selection, location, camera } = state;
-      active = showingFutures(state) ? selection.variable : null;
+      const { location, camera } = state;
+      const selection = shownAt(state);
+      active = projecting(state) ? selection.variable : null;
       const following = temperatureAhead(state);
       drawn = following ? 'temperature' : active;
       playingView = active !== null && selection.page === 'timeline';
@@ -290,7 +302,9 @@ export function mountFutures(context: Context): FeatureInstance {
       );
       panel.update(
         active === null
-          ? null
+          ? showingFutures(state)
+            ? { past: selection.year }
+            : null
           : {
               selection,
               index,

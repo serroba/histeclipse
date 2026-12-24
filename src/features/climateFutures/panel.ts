@@ -13,9 +13,9 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Pathways } from '../../data/emissions';
 import { latestLevel } from './milestones';
 import { coordinates } from './coordinates';
-import { gridSize, placePlan } from './placePlan';
+import { forecasts, pastNotice } from './forecasts';
+import { gridSize } from './placePlan';
 import type { LocalFields } from './readings';
-import { timeline } from './timeline';
 import type { GeoPoint } from '../../core/geo';
 import {
   formatWarming,
@@ -25,11 +25,10 @@ import {
 } from '../../data/warmingLevels';
 import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { LayerFactory } from '../../globe/layerHost';
-import type { ClimateSelection } from '../../state/slices/climate';
+import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
-import { timing } from './timing';
 import './panel.css';
 
 export interface ClimateView {
@@ -45,7 +44,7 @@ export interface ClimateView {
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;
   readonly deficits?: DeficitSource;
-  readonly selection: ClimateSelection;
+  readonly selection: ClimateShown;
   readonly warming?: WarmingSeries | null;
   readonly pathways: Pathways | null;
   readonly emissionsFailed: boolean;
@@ -55,8 +54,6 @@ export interface ClimateView {
   readonly data: readonly WarmingMap[] | null;
   readonly failed: boolean;
 }
-
-type Change = (patch: Partial<ClimateSelection>) => void;
 
 const VARIABLES = [
   ['temperature', 'Temperature'],
@@ -136,7 +133,7 @@ function comparison(change: Change, clearPlace: () => void) {
   const root = element(
     'div',
     { class: 'climate-comparison' },
-    element('p', {}, 'Global warming level above 1850–1900'),
+    element('p', {}, 'The world this much warmer than 1850–1900, whenever that is'),
     element(
       'div',
       { class: 'climate-row', role: 'group', 'aria-label': 'Global warming level' },
@@ -201,13 +198,14 @@ function comparison(change: Change, clearPlace: () => void) {
 function pages(change: Change) {
   let current: ClimateView | null = null;
   const labels = {
-    map: 'Map',
+    // Named by the bar's year once that is known.
+    timeline: 'Year',
+    map: 'Levels',
     when: 'When?',
-    timeline: 'Timeline',
     coasts: 'Coasts',
     amoc: 'AMOC',
   };
-  const items = (['map', 'when', 'timeline', 'coasts', 'amoc'] as const).map((page) => ({
+  const items = (['timeline', 'map', 'when', 'coasts', 'amoc'] as const).map((page) => ({
     page,
     pick: button(labels[page], () => {
       // Carry the displayed milestone into the local readout or the other scenarios.
@@ -230,7 +228,10 @@ function pages(change: Change) {
     update(view: ClimateView) {
       current = view;
       const { page } = view.selection;
-      for (const item of items) item.pick.setAttribute('aria-pressed', String(item.page === page));
+      for (const item of items) {
+        item.pick.setAttribute('aria-pressed', String(item.page === page));
+        if (item.page === 'timeline') item.pick.textContent = `In ${String(view.selection.year)}`;
+      }
     },
   };
 }
@@ -251,7 +252,7 @@ function mapFields(change: Change) {
   return {
     variablesRow,
     legends: variables.map(({ legend }) => legend),
-    update(selection: ClimateSelection) {
+    update(selection: ClimateShown) {
       variablesRow.hidden = selection.page !== 'map';
       for (const { variable, pick, legend } of variables) {
         const active = selection.variable === variable;
@@ -261,75 +262,15 @@ function mapFields(change: Change) {
     },
   };
 }
-function forecasts(change: Change, clearPlace: () => void) {
-  let current: ClimateSelection | null = null;
-  const place = placePlan(
-    (variable) => {
-      change({ variable });
-    },
-    clearPlace,
-    (year) => {
-      clock.stop();
-      change({ year });
-    },
-    () => {
-      if (current?.compare) change({ scenario: current.compare, compare: current.scenario });
-    },
-    () => {
-      clock.stop();
-      change({ scenario: 'SSP1-2.6', compare: 'SSP5-8.5' });
-    },
-  );
-  const clock = timeline(change, place.root);
-  const paths = timing((scenario) => {
-    if (current?.compare === scenario) change({ scenario, compare: current.scenario });
-    else change({ scenario });
-  });
-  const missing = element('p');
-  return {
-    nodes: [clock.root, paths.root, missing],
-    stop: clock.stop,
-    update(view: ClimateView) {
-      const { selection, index } = view;
-      current = selection;
-      const { page, scenario, level, compare, year } = selection;
-      paths.root.hidden = page !== 'when' || !index;
-      clock.root.hidden = page !== 'timeline' || !index;
-      if (clock.root.hidden) clock.stop();
-      missing.hidden = !!index || (page !== 'timeline' && page !== 'when');
-      if (!index) {
-        missing.textContent = view.failed
-          ? 'Could not load the crossing periods.'
-          : 'Loading crossing periods…';
-        return;
-      }
-      if (page === 'when') paths.update(index, level, scenario);
-      if (page === 'timeline') {
-        const first = {
-          ...view,
-          year: selection.year,
-          scenario,
-          level: latestLevel(index, scenario, selection.year),
-          variable: selection.variable,
-        };
-        place.update(
-          first,
-          compare
-            ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
-            : null,
-        );
-        clock.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
-      }
-    },
-  };
-}
+/** What the panel is given: a year ahead to show the evidence of, or one behind us. */
+export type PanelView = ClimateView | { readonly past: number };
 
 export function climatePanel(
   change: Change,
   close: () => void,
   clearPlace: () => void,
   showSources: () => void,
-): LayerFactory<ClimateView | null> {
+): LayerFactory<PanelView | null> {
   return (host) => {
     const fields = mapFields(change);
     const compare = comparison(change, clearPlace);
@@ -340,13 +281,13 @@ export function climatePanel(
     const key = agreementKey();
     const nav = pages(change);
     const amoc = amocOutlook();
-    const coast = coasts(host);
+    const coast = coasts(host, change);
+    const past = pastNotice(change);
     const projections = forecasts(change, clearPlace);
     const options = agreementControls(agreement, showSources);
-    const root = element(
-      'section',
-      { class: 'climate-panel', 'aria-label': 'Climate futures', hidden: '' },
-      heading(close),
+    const evidence = element(
+      'div',
+      { class: 'climate-ahead-years' },
       nav.root,
       fields.variablesRow,
       compare.root,
@@ -357,32 +298,42 @@ export function climatePanel(
       coast.root,
       key,
     );
+    const root = element(
+      'section',
+      { class: 'climate-panel', 'aria-label': 'Climate futures', hidden: '' },
+      heading(close),
+      past.root,
+      evidence,
+    );
     joinGlobePanels(host.container, root, 0);
+
+    function show(view: ClimateView): void {
+      const { page } = view.selection;
+      nav.update(view);
+      if (root.dataset['page'] !== page) root.scrollTop = 0;
+      root.dataset['page'] = page;
+      amoc.root.hidden = page !== 'amoc';
+      options.hidden = page === 'coasts' || page === 'amoc' || page === 'timeline';
+      compare.root.hidden = options.hidden;
+      fields.update(view.selection);
+      projections.update(view);
+      compare.update(view);
+      agreement.checked = view.selection.agreement;
+      key.hidden = !agreement.checked || page !== 'map';
+    }
     return {
-      update(view) {
+      update(given) {
+        const view = given === null || 'past' in given ? null : given;
         amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
-        root.hidden = view === null;
-        if (view === null) {
-          projections.stop();
-          return;
-        }
-        const { page } = view.selection;
-        nav.update(view);
-        if (root.dataset['page'] !== page) root.scrollTop = 0;
-        root.dataset['page'] = page;
-        amoc.root.hidden = page !== 'amoc';
-        options.hidden = page === 'coasts' || page === 'amoc' || page === 'timeline';
-        compare.root.hidden = options.hidden;
-        fields.update(view.selection);
-        projections.update(view);
-        compare.update(view);
-        agreement.checked = view.selection.agreement;
-        key.hidden = !agreement.checked || page !== 'map';
+        past.update(given !== null && 'past' in given ? given.past : null);
+        root.hidden = given === null;
+        evidence.hidden = view === null;
+        if (view === null) delete root.dataset['page'];
+        else show(view);
       },
       dispose() {
         coast.update(null);
-        projections.stop();
         root.remove();
       },
     };

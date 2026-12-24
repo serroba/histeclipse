@@ -1,6 +1,6 @@
 /** Keep the scale fixed across all pairs, including the highest 95th percentile (6.22°C). */
 import type { WarmingPoint, WarmingSeries } from '../../data/warmingSeries';
-import type { ClimateSelection } from '../../state/slices/climate';
+import type { ClimateShown } from './shown';
 import { svg } from '../../ui/storyTreeDrawing';
 import { element } from '../../ui/dom';
 
@@ -71,7 +71,7 @@ function path(color: string, dashed: boolean) {
 
 export function warmingChart(): {
   root: HTMLElement;
-  update(data: WarmingSeries | null, selection: ClimateSelection): void;
+  update(data: WarmingSeries | null, selection: ClimateShown): void;
 } {
   const a = path('var(--accent)', false);
   const b = path('#81dbec', true);
@@ -112,7 +112,7 @@ export function warmingChart(): {
   );
   return {
     root,
-    update(data: WarmingSeries | null, { scenario, compare, year }: ClimateSelection) {
+    update(data: WarmingSeries | null, { scenario, compare, year }: ClimateShown) {
       root.hidden = !data;
       if (!data) return;
       const key = scenario + ' solid' + (compare ? ' · ' + compare + ' dashed' : '');

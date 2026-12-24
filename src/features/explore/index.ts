@@ -171,11 +171,11 @@ function entries(context: ExploreContext) {
     {
       id: 'climate-futures',
       topics: ['climate'],
-      action: 'Compare warming levels',
+      action: 'Go to the years ahead',
       label: 'Climate futures',
       description:
-        'See how temperature and rainfall change where you live as the world warms. Compare four warming levels from the IPCC.',
-      questions: ['What difference does half a degree make?', 'Where do the models disagree?'],
+        'Go on past today on the time bar and see what each emissions path means where you live, from heat and rain to food and coasts. Play on to 2100, or compare two paths.',
+      questions: ['What could 2050 be like where I live?', 'Where do the models disagree?'],
       open: () => {
         context.opener.query((current) =>
           storyless(

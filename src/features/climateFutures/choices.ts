@@ -1,10 +1,8 @@
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { SCENARIOS, type ScenarioId } from '../../data/warmingTypes';
-import type { ClimateSelection } from '../../state/slices/climate';
+import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { scenariosAt } from './scenarios';
-
-type Change = (patch: Partial<ClimateSelection>) => void;
 
 function picker(name: string, choose: (id: ScenarioId) => void) {
   const root = element('select', { 'aria-label': name });
@@ -33,7 +31,7 @@ function picker(name: string, choose: (id: ScenarioId) => void) {
 
 export function choices(change: Change): {
   root: HTMLElement;
-  update(index: WarmingLevels, selection: ClimateSelection): void;
+  update(index: WarmingLevels, selection: ClimateShown): void;
 } {
   const primary = picker('Emissions scenario', (scenario) => {
     change({ scenario });

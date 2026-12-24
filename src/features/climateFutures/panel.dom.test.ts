@@ -6,8 +6,11 @@ import levels from '../../../public/data/warming-levels/index.json';
 import type { WarmingLevels, WarmingMap } from '../../data/warmingLevels';
 import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { HistoryPainter, LayerHost } from '../../globe/layerHost';
-import { DEFAULT_CLIMATE } from '../../state/slices/climate';
+import { DEFAULT_CLIMATE as CLIMATE } from '../../state/slices/climate';
+import type { ClimateShown } from './shown';
 import { climatePanel, type ClimateView } from './panel';
+
+const DEFAULT_CLIMATE: ClimateShown = { ...CLIMATE, year: 2050 };
 
 const point = { latitude: -24.2, longitude: 134.1 };
 

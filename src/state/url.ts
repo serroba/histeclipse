@@ -62,6 +62,8 @@ import {
   type Viewpoint,
   type ViewState,
 } from './viewState';
+import { oldClimateYear } from './slices/climate';
+import { atYearAhead, inYearsAhead } from './yearsAhead';
 
 const URL_VERSION = 1;
 
@@ -130,6 +132,13 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (site !== null) state = { ...state, on: { kind: 'site', id: site } };
   if (calendar !== null && !params.has('t')) {
     warnings.push('Ignored cal: it only applies together with t');
+  }
+  // Climate futures had a clock of its own until #2182: a link from then opens the bar at its
+  // year, and one that names no moment opens in the years ahead.
+  if (state.layers.has('futures') && state.ma === null) {
+    const old = oldClimateYear(params.getAll('climate').at(-1) ?? '');
+    if (old !== null) state = atYearAhead(state, old);
+    else if (!params.has('t')) state = inYearsAhead(state);
   }
   // A plain visit opens on the industrial era, the scale its own moment reads best on (#1440).
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {

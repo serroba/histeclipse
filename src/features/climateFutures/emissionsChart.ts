@@ -49,7 +49,7 @@ function axes(variable: Variable, y: Scale): SVGGElement {
       svg('text', { x: '27', y: y(tick), dy: '4', 'text-anchor': 'end' }, String(tick)),
     );
   }
-  for (const year of [HISTORY_START, 2015, 2050, 2100]) {
+  for (const year of [HISTORY_START, 1850, 1950, 2050, 2100]) {
     group.append(svg('text', { x: x(year), y: '81', 'text-anchor': 'middle' }, String(year)));
   }
   return group;
@@ -130,7 +130,7 @@ export function emissionsChart(variable: Variable): Chart {
       dot.setAttribute('cy', y(variable === 'co2Emissions' ? point.annual : point[variable]));
       root.setAttribute(
         'aria-label',
-        `${title} from 1990 to 2014 and five scenarios through 2100. ${id} in ${String(year)}, ${reading(variable, point)}.`,
+        `${title} from ${String(HISTORY_START)} to 2014 and five scenarios through 2100. ${id} in ${String(year)}, ${reading(variable, point)}.`,
       );
     },
   };
