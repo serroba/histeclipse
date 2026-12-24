@@ -332,3 +332,14 @@ it('keeps expanded evidence through a related question and offers a way out duri
   expect(document.activeElement).toBe(shown.dialog.querySelector('h2'));
   shown.dialog.remove();
 });
+
+it('Given a button within a card, When it shows another card, Then focus goes to its title, not the page (#2209)', () => {
+  const shown = createMarkerCard();
+  document.body.append(shown.dialog);
+  const go = document.createElement('button');
+  shown.show({ ...card, guide: [go] });
+  go.focus();
+  shown.show({ ...card, title: 'A place' });
+  expect(document.activeElement).toBe(shown.dialog.querySelector('h2'));
+  shown.dialog.remove();
+});

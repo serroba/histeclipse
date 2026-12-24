@@ -1,4 +1,6 @@
+// @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,6 +17,21 @@ const on: ViewState = { ...off, layers: withLayer(off.layers, 'genomes', true) }
 /** The Bronze Age: many genomes sequenced. */
 const bronzeAge: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(-2499)) };
 const JD = 2451545;
+
+/** The whole of what a card says in its own part, in the page. */
+function read(card: MarkerCardContent | undefined): HTMLElement {
+  const body = document.createElement('div');
+  body.append(...(card?.guide ?? []));
+  return body;
+}
+
+/** From a region's card to its first place's, or the card itself where it has one place. */
+function toPlace(cards: readonly MarkerCardContent[]): MarkerCardContent {
+  read(cards.at(-1)).querySelector<HTMLButtonElement>('.genome-places button')?.click();
+  const card = cards.at(-1);
+  if (card === undefined) throw new Error('no card');
+  return card;
+}
 
 /** A context that records what the feature asks of the app (#380): no globe, no page. */
 function fakeContext(
@@ -40,7 +57,7 @@ function fakeContext(
       const people = /people\/(\d+)\.json$/.exec(url)?.[1];
       if (people === undefined) return Promise.resolve(new Response(JSON.stringify(genomes)));
       if (options.noPeople === true) return Promise.reject(new Error('offline'));
-      const file = new URL(`../../../public/data/genomes/people/${people}.json`, import.meta.url);
+      const file = join('public/data/genomes/people', `${people}.json`);
       return Promise.resolve(new Response(readFileSync(file, 'utf8')));
     },
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
@@ -111,16 +128,28 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    expect(cards[0]?.facts.map(([label]) => label)).toContain('Genetic sex');
+    // Its places to choose from, each its people; and the way back.
+    const region = cards[0];
+    expect(region?.title).toMatch(/^\d+ places in /);
+    const place = toPlace(cards);
+    expect(cards).toHaveLength(2);
+    expect(read(place).textContent).toMatch(/whose DNA has been read/);
+    read(place).querySelector<HTMLButtonElement>('.genome-back')?.click();
+    expect(cards.at(-1)).toBe(region);
     // Tapped twice at once, only the last opens; again later, from the files kept.
     const second = cells[1];
     if (second === undefined) throw new Error('no second cell');
     shown.pick?.(String(first.cell));
     shown.pick?.(String(second.cell));
     await vi.waitFor(() => {
-      expect(cards).toHaveLength(2);
+      expect(cards).toHaveLength(4);
     });
-    expect(cards[1]?.title).not.toBe(cards[0]?.title);
+    expect(cards[3]?.title).not.toBe(region?.title);
+    // Another marker picked meanwhile: the card still loading does not open.
+    shown.pick?.(String(first.cell));
+    shown.unpick?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(cards).toHaveLength(4);
     // A region with nothing near the year opens nothing.
     shown.pick?.('99999');
   });
@@ -141,7 +170,7 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    const steps = cards[0]?.related ?? [];
+    const steps = toPlace(cards).related ?? [];
     expect(steps.map((step) => step.label)).toContain('How was this dated? Radiocarbon');
     expect(steps.every((step) => step.explain.endsWith('people here'))).toBe(true);
     steps.find((step) => step.label.endsWith('Radiocarbon'))?.run();
@@ -171,7 +200,9 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    cards[0]?.related?.find((step) => step.label.endsWith('Radiocarbon'))?.run();
+    toPlace(cards)
+      .related?.find((step) => step.label.endsWith('Radiocarbon'))
+      ?.run();
     const only = cards.at(-1)?.related?.find((step) => step.label.startsWith('Show only'));
     expect(only?.label).toBe('Show only what Radiocarbon dated');
     only?.run();
@@ -184,11 +215,12 @@ describe('the ancient genomes as a feature', () => {
     expect(total(dated)).toBeLessThan(total(every));
     expect(shown.said?.()).toMatch(/ Only the genomes dated by Radiocarbon: [\d,]+ in all\.$/);
     // A region's card then holds only the people radiocarbon dated.
+    const opened = cards.length;
     shown.pick?.(String(dated[0]?.cell));
     await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toMatch(/^Ancient genomes/);
+      expect(cards.length).toBeGreaterThan(opened);
     });
-    const steps = cards.at(-1)?.related ?? [];
+    const steps = toPlace(cards).related ?? [];
     expect(steps.map((step) => step.label)).not.toContain(
       'How was this dated? Archaeological context',
     );
@@ -212,7 +244,8 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    expect(cards[0]?.facts.map(([label]) => label)).not.toContain('Genetic sex');
+    expect(read(cards[0]).textContent).toContain('could not be loaded');
+    expect(cards[0]?.links.at(-1)?.label).toBe('Allen Ancient DNA Resource');
   });
 
   it('opens no card before the genomes load', () => {
