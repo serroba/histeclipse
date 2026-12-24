@@ -460,6 +460,35 @@ test('Back from Earth to the Moon lands where the link put the camera (#581)', a
   expect(problems).toEqual([]);
 });
 
+test('phone zoom labels fade away and return for scrolling and tapping @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone');
+  await page.route('**/histeclipse-universe/**', (route) => route.abort());
+  await page.goto('./?cam=-33.9,151.2,2.6e20');
+  await globeRendered(page);
+  const rail = page.getByRole('group', { name: 'Zoom', exact: true });
+  const earth = rail.getByRole('button', { name: 'Zoom to The whole Earth' });
+  const slider = rail.getByRole('slider', { name: 'Distance' });
+  const backing = () =>
+    rail.locator('.zoom-track').evaluate((el) => getComputedStyle(el, '::before').opacity);
+  await expect(earth).toHaveCSS('opacity', '0');
+  await expect(earth).toHaveCSS('pointer-events', 'none');
+  await expect.poll(backing).toBe('0');
+  await expect(slider).toBeVisible();
+  await page.mouse.move(160, 350);
+  await page.mouse.wheel(0, 80);
+  await expect(earth).toHaveCSS('opacity', '1');
+  await expect.poll(backing).toBe('1');
+  await earth.tap();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-distance', '3.00');
+  await expect(earth).toHaveCSS('opacity', '0');
+  await slider.tap();
+  await expect(earth).toHaveCSS('opacity', '1');
+  await expect(earth).toHaveCSS('opacity', '0');
+});
+
 test('on a short phone the zoom rail’s stops keep their names apart (#980) @mobile', async ({
   page,
 }, info) => {
