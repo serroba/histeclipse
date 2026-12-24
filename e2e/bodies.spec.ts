@@ -425,12 +425,22 @@ test('a link can centre on Pluto, Charon going round it, or on Charon (#1329)', 
   await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=20,0,2');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-moon-map', 'pluto', { timeout: 30_000 });
-  // With the Sun in view, Pluto's path round it, named among the planets: some 420 AU out, in
-  // the Sun's radii (the camera reached no farther before it could go out to the Galaxy).
-  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,90000');
+  // With the Sun in view, Pluto is named among the planets: some 420 AU out, in the Sun's radii
+  // (the camera reached no farther before it could go out to the Galaxy). Its path round the Sun
+  // is drawn with the planets' orbits, and only with them.
+  const pluto = page.locator('.space-markers').getByText('Pluto');
+  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,90000&layers=orbits');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-dwarf-paths', '1', { timeout: 30_000 });
-  await expect(page.locator('.space-markers').getByText('Pluto')).toBeVisible();
+  await expect(pluto).toBeVisible();
+  // The same from the Sun and from far beyond Earth, the layer never having been on: Pluto's
+  // name says its orbit is in, so a path would be drawn by now if one were going to be.
+  for (const from of ['focus=sun&cam=60,0,90000', 'cam=-33.9,151.2,2000000']) {
+    await page.goto(`./?t=2015-07-14T11:50&${from}&layers=`);
+    await globeRendered(page);
+    await expect(pluto).toBeVisible({ timeout: 30_000 });
+    await expect(globe).toHaveAttribute('data-dwarf-paths', '0');
+  }
   // From Pluto, Charon is named and its path drawn; a tap on the name goes there.
   await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=0,0,100');
   await globeRendered(page);

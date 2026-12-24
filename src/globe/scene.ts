@@ -323,10 +323,9 @@ export function createGlobe(
     return isMoonBody(body) ? moonSystems : isDwarfPlanet(body) ? dwarfs : null;
   }
 
-  /** The moons' paths about the planet in view (or the moon's); Pluto's with the Sun in view. */
+  /** The moons' paths about the planet in view (or the moon's); how many are drawn, for tests. */
   function showMoonPaths(): void {
     moonSystems.showPaths(moonsInView(rig.focus));
-    dwarfs.showPaths(rig.focus === 'sun' || container.dataset['orbits'] !== 'off');
     container.dataset['moonPaths'] = String(moonSystems.pathsShown());
     container.dataset['dwarfPaths'] = String(dwarfs.pathsShown());
   }
@@ -423,8 +422,9 @@ export function createGlobe(
     },
     setOrbits(paths) {
       orbitLoops.set(paths);
-      // The moons' orbits go with the planets' (#335).
+      // The moons' orbits go with the planets' (#335), and so does Pluto's (#1329).
       moonSystems.showAllPaths(paths !== null);
+      dwarfs.showPaths(paths !== null);
       container.dataset['orbits'] = paths === null ? 'off' : String(ORBITING.length);
       stage.invalidate();
     },
