@@ -2419,6 +2419,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/ac6674"
   },
+  "eiaInternational": {
+    "name": "International Energy Statistics, U.S. Energy Information Administration",
+    "kind": "dataset",
+    "url": "https://www.eia.gov/international/data/",
+    "licence": "Public domain (US government work); EIA asks for an acknowledgement with the date"
+  },
   "einasto2011Sgw": {
     "name": "Einasto et al. 2011, the Sloan Great Wall",
     "kind": "paper",
