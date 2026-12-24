@@ -13,6 +13,13 @@
   height: 22px;
   border-radius: 3px;
   background: rgb(255 255 255 / 0.04);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* The paths reach far above the record (#2180): room for it to keep its shape under them. */
+.co2-plot.has-paths {
+  height: 34px;
 }
 
 .co2-line {
@@ -24,8 +31,26 @@
 
 .co2-line polyline {
   fill: none;
-  stroke: #f0a868;
   stroke-width: 1.5;
+}
+
+.co2-line .co2-record {
+  stroke: #f0a868;
+}
+
+/* The emissions paths past today (#2180), each in its colour: the one picked strong, the one
+   compared with it dashed, the rest thin. */
+.co2-line .co2-path.is-other {
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.co2-line .co2-path.is-compare {
+  stroke-dasharray: 5 3;
+}
+
+.co2-line .co2-path.is-picked {
+  stroke-width: 2;
 }
 
 .co2-line .co2-level {
@@ -43,6 +68,19 @@
 }
 
 .co2-join[hidden] {
+  display: none;
+}
+
+.co2-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.co2-cursor[hidden] {
   display: none;
 }
 

@@ -2,19 +2,26 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import json from '../../../public/data/holocene-temperature.json';
+import warmingJson from '../../../public/data/warming-series.json';
 import type { HoloceneTemperature } from '../../data/holoceneTemperature';
+import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Layer } from '../../state/viewState';
 import {
   celsiusText,
   createTemperatureStrip,
   stripRange,
   temperatureAt,
+  temperaturePathText,
   temperatureShown,
   temperatureText,
   temperatureView,
 } from './temperatureStrip';
 
 const data = json as unknown as HoloceneTemperature;
+const series = new Map(
+  warmingJson.scenarios.map(({ name, points }) => [name, points]),
+) as unknown as WarmingSeries;
+const noPaths = { want: vi.fn(), value: (): WarmingSeries | null => null };
 
 describe('global temperature under the years’ slider', () => {
   it('Given a year, Then it is said from the newest record that has it', () => {
@@ -61,14 +68,108 @@ describe('global temperature under the years’ slider', () => {
   it('Given the layer off, deep time, or the records loading, Then no strip', () => {
     const records = { want: vi.fn(), value: (): HoloceneTemperature | null => null };
     const time = { date: { year: 1900 } } as never;
-    const years = { first: 1750, last: 2026 };
-    const on = { layers: new Set<Layer>(['temperature']), mode: 'globe' as const, ma: null, time };
-    expect(temperatureShown({ ...on, layers: new Set<Layer>() }, records, years)).toBeNull();
-    expect(temperatureShown({ ...on, ma: 0.1 }, records, years)).toBeNull();
+    const climate = { scenario: 'SSP2-4.5', compare: null } as never;
+    // Years that stop before the paths begin ask for the records alone.
+    const years = { first: 1750, last: 2010 };
+    const on = {
+      layers: new Set<Layer>(['temperature']),
+      mode: 'globe' as const,
+      ma: null,
+      time,
+      climate,
+    };
+    expect(
+      temperatureShown({ ...on, layers: new Set<Layer>() }, records, years, noPaths),
+    ).toBeNull();
+    expect(temperatureShown({ ...on, ma: 0.1 }, records, years, noPaths)).toBeNull();
     expect(records.want).not.toHaveBeenCalled();
-    expect(temperatureShown(on, records, years)).toBeNull();
+    expect(temperatureShown(on, records, years, noPaths)).toBeNull();
     expect(records.want).toHaveBeenCalled();
-    expect(temperatureShown(on, { ...records, value: () => data }, years)?.year).toBe(1900);
+    const loaded = { ...records, value: () => data };
+    expect(temperatureShown(on, loaded, years, noPaths)?.year).toBe(1900);
+    expect(noPaths.want).not.toHaveBeenCalled();
+  });
+
+  it('Given years that reach the paths, Then their warming is asked for, and joins once loaded (#2180)', () => {
+    const records = { want: vi.fn(), value: () => data };
+    let loaded: WarmingSeries | null = null;
+    const warming = { want: vi.fn(), value: () => loaded };
+    const on = {
+      layers: new Set<Layer>(['temperature']),
+      mode: 'globe' as const,
+      ma: null,
+      time: { date: { year: 2070 } } as never,
+      climate: { scenario: 'SSP2-4.5', compare: 'SSP5-8.5' } as never,
+    };
+    const years = { first: 1750, last: 2100 };
+    // Until the paths load the records stand alone, and say the last year measured.
+    const before = temperatureShown(on, records, years, warming);
+    expect(warming.want).toHaveBeenCalledOnce();
+    expect(before?.paths).toBeNull();
+    expect(before?.text).toMatch(/\(measured, HadCRUT5\)$/);
+    loaded = series;
+    const view = temperatureShown(on, records, years, warming);
+    expect(view?.paths?.lines.map(({ id, role }) => `${id} ${role}`).slice(-2)).toEqual([
+      'SSP5-8.5 compare',
+      'SSP2-4.5 picked',
+    ]);
+    expect(view?.text).toBe(
+      'Global temperature in 2070 CE, Intermediate path: +2.4 °C (very likely 1.9–3.0) · Very high path: +3.3 °C (2.5–4.1) · projected 20-year means',
+    );
+  });
+
+  it('Given a year past today, Then the caption names the path, its range, and that it is a projected 20-year mean; up to today it is the record’s (#2180)', () => {
+    const ahead = { series, picks: { picked: 'SSP2-4.5', compare: null } } as const;
+    expect(temperaturePathText(ahead, 2050)).toBe(
+      'Global temperature in 2050 CE, Intermediate path: +2.0 °C (very likely 1.6–2.4) · projected 20-year mean',
+    );
+    // The paths' last 20-year mean is 2099's: 2100 says so.
+    expect(temperaturePathText(ahead, 2100)).toMatch(/^Global temperature in 2099 CE, /);
+    expect(temperaturePathText({ ...ahead, series: new Map() }, 2050)).toBeNull();
+    expect(temperatureView(data, 1750, 2100, 2050, ahead).text).toMatch(/projected 20-year mean$/);
+    expect(temperatureView(data, 1750, 2100, 2000, ahead).text).toMatch(/\(measured, HadCRUT5\)$/);
+  });
+
+  it('Given the paths, Then the scale holds every path’s range, and they are drawn under the records with the picked one’s range shaded (#2180)', () => {
+    const picks = { picked: 'SSP1-2.6', compare: 'SSP3-7.0' } as const;
+    const view = temperatureView(data, 1750, 2100, 2050, { series, picks });
+    // The Very high path's 95th percentile is the top, whichever path is picked.
+    expect(stripRange(view).high).toBeGreaterThan(5.5);
+    expect(view.paths?.range).toHaveLength(85);
+    const strip = createTemperatureStrip(vi.fn());
+    strip.render(view);
+    const drawn = [...strip.root.querySelectorAll('polygon, polyline')];
+    expect(drawn.map((part) => part.getAttribute('class'))).toEqual([
+      'temperature-range',
+      'temperature-path is-other',
+      'temperature-path is-other',
+      'temperature-path is-other',
+      'temperature-path is-compare',
+      'temperature-path is-picked',
+      'temperature-line is-lgmr',
+      'temperature-line is-pages2k',
+      'temperature-line is-hadcrut5',
+    ]);
+    expect(drawn[0]?.getAttribute('fill')).toBe('rgb(194 230 133)');
+    expect(drawn[0]?.getAttribute('points')?.split(' ')).toHaveLength(170);
+    expect(drawn[5]?.getAttribute('data-path')).toBe('SSP1-2.6');
+    expect(drawn[5]?.getAttribute('stroke')).toBe('rgb(194 230 133)');
+    // The scale's upper mark is the highest line, a path's.
+    expect(strip.root.querySelector('.temperature-tick.is-high')?.textContent).toMatch(
+      /^\+4\.\d °C$/,
+    );
+    // Another path picked draws them again; the same again does not.
+    const same = strip.root.querySelector('polyline');
+    strip.render({ ...view, year: 2060 });
+    expect(strip.root.querySelector('polyline')).toBe(same);
+    strip.render(
+      temperatureView(data, 1750, 2100, 2050, {
+        series,
+        picks: { picked: 'SSP5-8.5', compare: null },
+      }),
+    );
+    expect(strip.root.querySelector('.is-picked')?.getAttribute('data-path')).toBe('SSP5-8.5');
+    expect(strip.root.querySelector('.is-compare')).toBeNull();
   });
 
   it('Given a view, Then the strip draws the lines, the level and the cursor; dragged, it says the year', () => {

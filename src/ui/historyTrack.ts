@@ -15,10 +15,11 @@ import { term } from './terms';
 import { createTimeZoom } from './timeZoom';
 import { presetWindow } from '../state/timeAxis';
 import { createTransport } from './transport';
-import { SCENARIO_LABELS, SCENARIOS, type ScenarioId } from '../data/warmingTypes';
+import type { ScenarioId } from '../data/warmingTypes';
+import { createPathPickers, type PathsView } from './pathPickers';
 import './historyTrack.css';
 
-interface HistoryView {
+interface HistoryView extends PathsView {
   /** Astronomical years: the one shown, and the track's ends. */
   readonly year: number;
   readonly first: number;
@@ -39,8 +40,6 @@ interface HistoryView {
   readonly earth: string | null;
   /** The layers the trip turned on, and how to keep them off (#983); null when none. */
   readonly brought: string | null;
-  /** The emissions path the years past today follow (#2179); null up to today. */
-  readonly path: ScenarioId | null;
 }
 
 export interface HistoryTrack {
@@ -163,6 +162,8 @@ export function createHistoryTrack(
     onPan: (share: number) => void;
     /** The path picked for the years past today (#2179). */
     onPath: (path: ScenarioId) => void;
+    /** A second path to compare with it on the strips (#2180), or none. */
+    onCompare: (path: ScenarioId | null) => void;
   },
   /** The ages along the slider, as deep time draws its periods. */
   bands: HTMLElement,
@@ -234,24 +235,18 @@ export function createHistoryTrack(
     ...(phasesWhy === undefined ? [] : [phasesWhy]),
   );
   // Past today the years follow a path (#2179): picked here, in the place of the phases' note,
-  // which is about the years behind.
-  const path = element(
-    'select',
-    {
-      class: 'history-path',
-      'aria-label': 'Emissions path for the years after today',
-      'data-testid': 'history-path',
-      hidden: '',
-    },
-    ...SCENARIOS.map((id) => element('option', { value: id }, `${SCENARIO_LABELS[id]} path`)),
-  );
-  path.addEventListener('change', () => {
-    const picked = SCENARIOS.find((id) => id === path.value);
-    if (picked !== undefined) handlers.onPath(picked);
-  });
+  // which is about the years behind; and a second to compare with it on the strips (#2180).
+  const paths = createPathPickers(handlers);
   const notes = element('div', { class: 'history-notes' }, changes, about, travel);
   const zoom = createTimeZoom(handlers.onZoom);
-  const extras = element('span', { class: 'history-extras' }, speed, era, path);
+  const extras = element(
+    'span',
+    { class: 'history-extras' },
+    speed,
+    era,
+    paths.path,
+    paths.compare,
+  );
   const lane = element(
     'div',
     { class: 'history-lane' },
@@ -302,8 +297,7 @@ export function createHistoryTrack(
       about.hidden = view.blank === null && view.earth === null && view.brought === null;
       const industrial = view.first >= presetWindow('industrial', 0).first;
       era.hidden = phasesWhy === undefined || !industrial || view.path !== null;
-      path.hidden = view.path === null;
-      if (view.path !== null) path.value = view.path;
+      paths.render(view);
       // Named for the years it shows (#1615): from 1750 it is the industrial era's.
       slider.setAttribute(
         'aria-label',

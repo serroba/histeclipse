@@ -5,7 +5,8 @@
  * corridor shaded where the years reach before industry, and the year shown marked. Scaled to the
  * years shown and the line's own range, so the industrial era's rise fills it. Dragged along, it
  * takes the years there, as the slider does. Its caption says the year's temperature, and which
- * record says it.
+ * record says it. Past today it carries on as the emissions paths (#2180), each a 20-year mean:
+ * the picked one with its very likely range shaded, and the caption names the path.
  */
 
 import {
@@ -15,10 +16,24 @@ import {
   type HoloceneTemperature,
   type SeriesId,
 } from '../../data/holoceneTemperature';
+import type { WarmingSeries } from '../../data/warmingSeries';
+import { pathColour } from '../../data/warmingTypes';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
+import { isAhead } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
+import { dragYears } from './stripDrag';
+import {
+  pathName,
+  pathPoints,
+  pathRow,
+  PATHS_FROM,
+  pathsSaid,
+  temperaturePaths,
+  type PathsPicked,
+  type StripPaths,
+} from './stripPaths';
 import './temperatureStrip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -45,8 +60,16 @@ export interface TemperatureStripView {
   readonly year: number;
   /** The Holocene corridor, °C, where the years shown reach before industry; else null. */
   readonly corridor: { readonly low: number; readonly high: number } | null;
+  /** The emissions paths' warming, where the years shown reach them and they have loaded. */
+  readonly paths: StripPaths | null;
   /** What the caption says of the year shown. */
   readonly text: string;
+}
+
+/** The paths' warming, and which the reader follows and compares. */
+export interface WarmingAhead {
+  readonly series: WarmingSeries;
+  readonly picks: PathsPicked;
 }
 
 /** `celsius` as the caption and the axis say it: signed, to a tenth. */
@@ -95,12 +118,37 @@ export function temperatureText(data: HoloceneTemperature, year: number): string
   return `Global temperature in ${when}: ${celsiusText(at.celsius)} against 1850–1900 (${at.record})`;
 }
 
-/** What the strip shows of `data` for the years `first` to `last`, at `year`. */
+/**
+ * What the caption says of a `year` past today: each path spoken of with its 20-year mean and
+ * very likely range, named and said to be projected. Null where the paths give nothing.
+ */
+export function temperaturePathText({ series, picks }: WarmingAhead, year: number): string | null {
+  const said = pathsSaid(picks).flatMap((id, index) => {
+    const [at, mean, low, high] = pathRow(series.get(id) ?? [], year) ?? [];
+    if (at === undefined || mean === undefined || low === undefined || high === undefined) {
+      return [];
+    }
+    const range = `${index === 0 ? 'very likely ' : ''}${low.toFixed(1)}–${high.toFixed(1)}`;
+    return [{ at, text: `${pathName(id)}: ${celsiusText(mean)} (${range})` }];
+  });
+  const [first] = said;
+  if (first === undefined) return null;
+  const when = formatYear(astronomicalYear(first.at));
+  const paths = said.map(({ text }) => text).join(' · ');
+  // Short enough for a phone: the 1850–1900 level is named on the strip itself.
+  return `Global temperature in ${when}, ${paths} · projected 20-year mean${said.length > 1 ? 's' : ''}`;
+}
+
+/**
+ * What the strip shows of `data` for the years `first` to `last`, at `year`; with the paths'
+ * warming, how it carries on past today.
+ */
 export function temperatureView(
   data: HoloceneTemperature,
   first: number,
   last: number,
   year: number,
+  ahead: WarmingAhead | null = null,
 ): TemperatureStripView {
   const lines = GLOBAL.flatMap(({ id }) => {
     const series = data.series.find((each) => each.id === id);
@@ -120,31 +168,52 @@ export function temperatureView(
     last,
     year,
     corridor: first < INDUSTRY && last > CORRIDOR_FROM ? corridorOf(data) : null,
-    text: temperatureText(data, year),
+    paths: ahead && temperaturePaths(ahead.series, first, last, ahead.picks),
+    text:
+      (ahead !== null && isAhead(year) ? temperaturePathText(ahead, year) : null) ??
+      temperatureText(data, year),
   };
 }
 
 /**
  * What the strip shows for the view: with Temperature on, on Earth's globe in the years, the
- * records asked for and, once loaded, their view of the years shown; else nothing.
+ * records asked for and, once loaded, their view of the years shown; else nothing. The paths'
+ * warming is asked for where the years shown reach the paths, and joins once it has loaded.
  */
 export function temperatureShown(
-  state: Pick<ViewState, 'layers' | 'mode' | 'ma' | 'time'>,
+  state: Pick<ViewState, 'layers' | 'mode' | 'ma' | 'time' | 'climate'>,
   records: Pick<LoadOnce<HoloceneTemperature>, 'want' | 'value'>,
   shown: { readonly first: number; readonly last: number },
+  warming: Pick<LoadOnce<WarmingSeries>, 'want' | 'value'>,
 ): TemperatureStripView | null {
   if (!state.layers.has('temperature') || state.mode !== 'globe' || state.ma !== null) return null;
   records.want();
+  if (shown.last > PATHS_FROM) warming.want();
   const loaded = records.value();
-  return loaded && temperatureView(loaded, shown.first, shown.last, state.time.date.year);
+  const series = shown.last > PATHS_FROM ? warming.value() : null;
+  const { scenario: picked, compare } = state.climate;
+  return (
+    loaded &&
+    temperatureView(
+      loaded,
+      shown.first,
+      shown.last,
+      state.time.date.year,
+      series && { series, picks: { picked, compare } },
+    )
+  );
 }
 
-/** The strip's scale: its lowest and highest °C, with 0 (1850–1900) and the corridor in it. */
+/**
+ * The strip's scale: its lowest and highest °C, with 0 (1850–1900), the corridor and every path's
+ * range in it, so the scale stays put whichever path is picked.
+ */
 export function stripRange(view: TemperatureStripView): { low: number; high: number } {
   const values = view.lines.flatMap(({ points }) => points.map(([, c]) => c));
   const corridor = view.corridor === null ? [] : [view.corridor.low, view.corridor.high];
-  const low = Math.min(0, ...values, ...corridor);
-  const high = Math.max(0, ...values, ...corridor);
+  const paths = view.paths === null ? [] : [view.paths.low, view.paths.high];
+  const low = Math.min(0, ...values, ...corridor, ...paths);
+  const high = Math.max(0, ...values, ...corridor, ...paths);
   const pad = Math.max(0.1, (high - low) * 0.08);
   return { low: low - pad, high: high + pad };
 }
@@ -169,7 +238,35 @@ function svgNode(tag: string, attributes: Readonly<Record<string, string>>): SVG
   return node;
 }
 
-/** The strip's lines, the 1850–1900 level and the corridor, in its 1000 × 100 box. */
+/** The paths under the records: the picked path's range, then each path's line in its colour. */
+function pathParts(paths: StripPaths, scale: ReturnType<typeof scales>): SVGElement[] {
+  const { lines, range } = pathPoints(paths, scale);
+  const picked = lines.find(({ role }) => role === 'picked');
+  return [
+    ...(range === '' || picked === undefined
+      ? []
+      : [
+          svgNode('polygon', {
+            class: 'temperature-range',
+            points: range,
+            fill: pathColour(picked.id),
+          }),
+        ]),
+    ...lines.map(({ id, role, drawn }) =>
+      svgNode('polyline', {
+        class: `temperature-path is-${role}`,
+        'data-path': id,
+        points: drawn,
+        stroke: pathColour(id),
+      }),
+    ),
+  ];
+}
+
+/**
+ * The strip's lines, the 1850–1900 level and the corridor, in its 1000 × 100 box. The paths go
+ * under the records, so the years measured since 2015 are drawn over them.
+ */
 function stripParts(view: TemperatureStripView): SVGElement[] {
   const { x, y } = scales(view);
   const parts: SVGElement[] = [];
@@ -195,6 +292,7 @@ function stripParts(view: TemperatureStripView): SVGElement[] {
       y2: y(0).toFixed(1),
     }),
   );
+  if (view.paths !== null) parts.push(...pathParts(view.paths, { x, y }));
   for (const { id, points } of view.lines) {
     parts.push(
       svgNode('polyline', {
@@ -239,24 +337,7 @@ export function createTemperatureStrip(
   );
   let shown: TemperatureStripView | null = null;
   let drawn = '';
-  /** The year under the pointer, within the years shown. */
-  const yearAt = (clientX: number): number | null => {
-    const box = plot.getBoundingClientRect();
-    if (shown === null || box.width === 0) return null;
-    const share = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
-    return Math.round(shown.first + share * (shown.last - shown.first));
-  };
-  const move = (event: PointerEvent): void => {
-    const year = yearAt(event.clientX);
-    if (year !== null) onYear(year);
-  };
-  plot.addEventListener('pointerdown', (event) => {
-    plot.setPointerCapture(event.pointerId);
-    move(event);
-  });
-  plot.addEventListener('pointermove', (event) => {
-    if (plot.hasPointerCapture(event.pointerId)) move(event);
-  });
+  dragYears(plot, () => shown, onYear);
   return {
     root,
     render(view) {
@@ -268,14 +349,18 @@ export function createTemperatureStrip(
       const at = (view.year - view.first) / (view.last - view.first || 1);
       cursor.hidden = at < 0 || at > 1;
       cursor.style.left = `${String(at * 100)}%`;
-      const key = `${String(view.first)}:${String(view.last)}:${String(view.corridor !== null)}`;
+      const key = `${String(view.first)}:${String(view.last)}:${String(view.corridor !== null)}:${view.paths?.key ?? ''}`;
       if (key === drawn) return;
       drawn = key;
       svg.replaceChildren(...stripParts(view));
       const { low, high: top } = stripRange(view);
       const share = (celsius: number): string =>
         `${String(((top - celsius) / (top - low)) * 100)}%`;
-      const highest = Math.max(...view.lines.flatMap(({ points }) => points.map(([, c]) => c)));
+      // The highest any line reaches, the paths' included: the scale's upper mark.
+      const highest = Math.max(
+        ...view.lines.flatMap(({ points }) => points.map(([, c]) => c)),
+        ...(view.paths?.lines ?? []).flatMap(({ points }) => points.map(([, c]) => c)),
+      );
       high.textContent = celsiusText(highest);
       high.style.top = share(highest);
       zero.style.top = share(0);

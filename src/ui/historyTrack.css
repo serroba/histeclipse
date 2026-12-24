@@ -41,6 +41,12 @@
   display: none;
 }
 
+/* With the paths' two lists beside the speed (#2180) the row can be wider than the bar in a
+   mid-size window: it then wraps inside the bar, in place of running off its edge. */
+.holocene-bar .year-controls {
+  max-width: 100%;
+}
+
 /* The path the years past today follow (#2179): beside the speed, drawn as the speed is. */
 .history-path {
   flex: 0 1 auto;

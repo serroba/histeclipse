@@ -272,6 +272,58 @@ test('past today the halo follows the path picked on the bar, and names it with 
   expect(problems).toEqual([]);
 });
 
+test('past today the temperature and CO₂ strips carry on as the paths, with a second one to compare (#2180)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const temperature = page.getByTestId('temperature-label');
+  const co2 = page.getByTestId('co2-label');
+  const strip = page.getByTestId('temperature-strip');
+  await test.step('Given a link to 2050 with Temperature and Air on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=temperature,air');
+    await globeRendered(page);
+  });
+  await test.step('Then each strip draws the five paths, and its caption names the Intermediate path and says it is projected', async () => {
+    await expect(temperature).toHaveText(
+      /^Global temperature in 2050 CE, Intermediate path: \+\d\.\d °C \(very likely \d\.\d–\d\.\d\) · projected 20-year mean$/,
+    );
+    await expect(co2).toHaveText(
+      /^CO₂ in 2050 CE, Intermediate path: \d+ ppm, \d+% of 1750 · projected$/,
+    );
+    await expect(strip.locator('.temperature-path')).toHaveCount(5);
+    await expect(strip.locator('.temperature-range')).toHaveCount(1);
+    await expect(strip.locator('.temperature-path.is-picked')).toHaveAttribute(
+      'data-path',
+      'SSP2-4.5',
+    );
+    await expect(page.getByTestId('co2-strip').locator('.co2-path')).toHaveCount(5);
+  });
+  await test.step('When they compare with the Very high path, Then both strips draw it beside the first and say its figure too', async () => {
+    await showYearControls(page);
+    await page.getByTestId('history-compare').selectOption({ label: 'vs Very high' });
+    await expect(strip.locator('.temperature-path.is-compare')).toHaveAttribute(
+      'data-path',
+      'SSP5-8.5',
+    );
+    await expect(temperature).toHaveText(
+      / · Very high path: \+\d\.\d °C \(\d\.\d–\d\.\d\) · projected 20-year means$/,
+    );
+    await expect(co2).toHaveText(/ · Very high path: \d+ ppm, \d+% · projected$/);
+    await expect(page).toHaveURL(/climate=[^&]*SSP5-8\.5/);
+  });
+  await test.step('When they go back to 2000, Then the captions are the records’ again, and there is no second path to pick', async () => {
+    await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2000');
+    await expect(temperature).toHaveText(
+      /^Global temperature in 2000 CE: .*\(measured, HadCRUT5\)$/,
+    );
+    await expect(co2).toHaveText(/^CO₂: \d+ ppm, Mauna Loa’s 2000 mean/);
+    await expect(page.getByTestId('history-compare')).toBeHidden();
+    // The paths stay drawn past today, for the reader to go on to.
+    await expect(strip.locator('.temperature-path')).toHaveCount(5);
+  });
+  expect(problems).toEqual([]);
+});
+
 test('playing, the chapter rides over the thumb with how long it lasted; at rest, round marks show', async ({
   page,
 }) => {
