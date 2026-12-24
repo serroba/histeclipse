@@ -23,25 +23,25 @@ describe('the halo round the Earth (#2076)', () => {
     const globe = testHost();
     const layer = haloLayer(globe.host);
     expect(halo(globe)?.visible).toBe(false);
-    layer.update({ extraction, year: 1752, paths: [] });
+    layer.update({ extraction, year: 1752, paths: [], ahead: null });
     globe.frame();
     expect(halo(globe)?.visible).toBe(true);
     expect(corners(halo(globe))).toBe(2 * 4 * 6);
     expect(halo(globe)?.quaternion.equals(globe.camera.quaternion)).toBe(true);
     const names = [...globe.container.querySelectorAll('span')].map((name) => name.textContent);
     expect(names[0]).toBe('1752: 0.0 Gt of CO₂ a year\n40% of all emitted to 1754');
-    layer.update({ extraction, year: 1754, paths: [] });
+    layer.update({ extraction, year: 1754, paths: [], ahead: null });
     expect(corners(halo(globe))).toBe(4 * 4 * 6);
     // The same year again draws nothing new.
     const spans = [...globe.container.querySelectorAll('span')];
-    layer.update({ extraction, year: 1754, paths: [] });
+    layer.update({ extraction, year: 1754, paths: [], ahead: null });
     expect([...globe.container.querySelectorAll('span')]).toEqual(spans);
   });
 
   it('draws again when the reader turns, and fits a tall screen with its flare at the bottom', () => {
     const globe = testHost(375, 812);
     const layer = haloLayer(globe.host);
-    layer.update({ extraction, year: 1754, paths: [] });
+    layer.update({ extraction, year: 1754, paths: [], ahead: null });
     const drawn = globe.requestRender.mock.calls.length;
     globe.frame();
     expect(globe.requestRender.mock.calls.length).toBeGreaterThan(drawn);
@@ -57,13 +57,13 @@ describe('the halo round the Earth (#2076)', () => {
   it('carries on along the paths ahead as dashes under the measured years, named in their colours', () => {
     const globe = testHost();
     const layer = haloLayer(globe.host);
-    layer.update({ extraction, year: 1754, paths: [] });
+    layer.update({ extraction, year: 1754, paths: [], ahead: null });
     const dashes = () =>
       (
         halo(globe)?.getObjectByName('extraction-halo-paths') as Mesh | undefined
       )?.geometry.getAttribute('position');
     expect(dashes()?.count).toBe(0);
-    layer.update({ extraction, year: 1754, paths });
+    layer.update({ extraction, year: 1754, paths, ahead: null });
     globe.frame();
     // Two paths, three dashes each, two triangles a dash.
     expect(dashes()?.count).toBe(2 * 3 * 6);
@@ -73,20 +73,60 @@ describe('the halo round the Earth (#2076)', () => {
     expect(named.map((name) => name.style.color)).toEqual(['rgb(255 97 140)', 'rgb(110 232 199)']);
     // Another year moves the bands, not the paths: their corners are kept as they are.
     const kept = dashes();
-    layer.update({ extraction, year: 1752, paths });
+    layer.update({ extraction, year: 1752, paths, ahead: null });
     expect(dashes()).toBe(kept);
     expect(corners(halo(globe))).toBe(2 * 4 * 6);
     // Off and on again, they are drawn again.
     layer.update(null);
-    layer.update({ extraction, year: 1752, paths });
+    layer.update({ extraction, year: 1752, paths, ahead: null });
     expect(dashes()).not.toBe(kept);
     expect(dashes()?.count).toBe(2 * 3 * 6);
+  });
+
+  it('past today, draws the paths again as the year and the path picked change, and names the path (#2189)', () => {
+    const globe = testHost();
+    const layer = haloLayer(globe.host);
+    const dashes = () =>
+      (
+        halo(globe)?.getObjectByName('extraction-halo-paths') as Mesh | undefined
+      )?.geometry.getAttribute('position');
+    const now = () => globe.container.querySelector<HTMLElement>('.is-now');
+    layer.update({ extraction, year: 1754, paths, ahead: null });
+    globe.frame();
+    const record = dashes();
+    expect(now()?.textContent).toBe('1754: 0.0 Gt of CO₂ a year\n100% of all emitted to 1754');
+    layer.update({ extraction, year: 1754, paths, ahead: { year: 1756, picked: 'SSP5-8.5' } });
+    globe.frame();
+    const at1756 = dashes();
+    expect(at1756).not.toBe(record);
+    expect(at1756?.count).toBe(record?.count);
+    expect(now()?.textContent).toBe(
+      '1756 · Very high path\n0.1 Gt of CO₂ a year\na scenario, not a forecast',
+    );
+    expect(now()?.classList.contains('is-ahead')).toBe(true);
+    // In the path's colour: it is that path's figure, not the record's.
+    expect(now()?.style.color).toBe('rgb(255 97 140)');
+    // The same year and path: nothing is drawn again.
+    layer.update({ extraction, year: 1754, paths, ahead: { year: 1756, picked: 'SSP5-8.5' } });
+    expect(dashes()).toBe(at1756);
+    // Another year, then another path: drawn again each time.
+    layer.update({ extraction, year: 1754, paths, ahead: { year: 1757, picked: 'SSP5-8.5' } });
+    const at1757 = dashes();
+    expect(at1757).not.toBe(at1756);
+    layer.update({ extraction, year: 1754, paths, ahead: { year: 1757, picked: 'SSP1-1.9' } });
+    expect(dashes()).not.toBe(at1757);
+    expect(now()?.textContent).toBe(
+      '1757 · Very low path\n0.0 Gt of CO₂ a year\na scenario, not a forecast',
+    );
+    // Back at today, the record's own figure returns.
+    layer.update({ extraction, year: 1754, paths, ahead: null });
+    expect(now()?.textContent).toBe('1754: 0.0 Gt of CO₂ a year\n100% of all emitted to 1754');
   });
 
   it('hides when off, draws nothing more until on again, and lets go of its parts', () => {
     const globe = testHost();
     const layer = haloLayer(globe.host);
-    layer.update({ extraction, year: 1754, paths: [] });
+    layer.update({ extraction, year: 1754, paths: [], ahead: null });
     layer.update(null);
     globe.frame();
     expect(halo(globe)?.visible).toBe(false);

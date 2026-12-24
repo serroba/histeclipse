@@ -9,7 +9,8 @@ import { lazyFeature } from '../lazyFeature';
 export const extractionFeature = lazyFeature({
   id: 'extraction',
   needs: [],
-  watches: (state) => [state.layers, state.mode, state.ma],
+  // The path picked is no change of moment: the halo is shown again when another is (#2189).
+  watches: (state) => [state.layers, state.mode, state.ma, state.climate.scenario],
   wanted: (state) => state.layers.has('extraction') && state.mode === 'globe' && state.ma === null,
   body: () => import('./body').then(({ mountExtraction }) => mountExtraction),
 });

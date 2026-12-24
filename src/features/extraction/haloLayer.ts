@@ -3,9 +3,10 @@
  * Earth that always faces the reader (`haloShape.ts`). Drawn to the year shown, the rest a faint
  * line; fitted, each frame, to the room the screen leaves, so the Great Acceleration stays in view
  * as the reader zooms. Past the record, the five paths to 2100 run on as dashed lines (#2178),
- * under the measured years, so a projection never reads as a measurement.
+ * under the measured years, so a projection never reads as a measurement. Past today the path
+ * the reader picked is the bright one, as far as the year shown (#2189).
  *
- * Three.js glue; its shape is worked out in `haloShape.ts`.
+ * Three.js glue; its shape is worked out in `haloShape.ts`, its names in `haloMarks.ts`.
  */
 
 import {
@@ -23,21 +24,20 @@ import {
 
 import type { LayerCore, LayerFactory } from '../../globe/layerHost';
 import type { Extraction } from './model';
+import { haloMarks, type HaloMark } from './haloMarks';
 import {
   haloBands,
   haloFrame,
   haloLines,
-  haloMarks,
   haloPaths,
   haloProfile,
   MOST_REACH,
   reachToFit,
-  type HaloMark,
   type HaloProfile,
   type Triangles,
   type Screen,
 } from './haloShape';
-import type { PathAhead } from './paths';
+import type { PathAhead, YearAhead } from './paths';
 import { earthAnchor, floatingNames, type EarthAnchor, type FloatingName } from './pieces';
 
 export interface HaloInput {
@@ -45,6 +45,8 @@ export interface HaloInput {
   readonly year: number;
   /** The paths ahead, once loaded; none until then. */
   readonly paths: readonly PathAhead[];
+  /** Past today (#2189): the year, and the path picked to follow there. Else null. */
+  readonly ahead: YearAhead | null;
 }
 
 /** The halo's parts, in one group that faces the reader. */
@@ -131,14 +133,21 @@ function profileKeeper(): (input: HaloInput, tall: boolean) => HaloProfile {
 /** A mark with its place in the halo's own space and in the scene. */
 type Placed = HaloMark & { readonly local: Vector3; readonly world: Vector3 };
 
+/**
+ * How far from a wide screen's right edge the followed path's figure ends at most, pixels: clear
+ * of the names of the scales beside the zoom rail, which a high path's later years stand under.
+ */
+const CLEAR_OF_SCALES = 190;
+
 /** A mark as a name floating at its place in the scene. */
-function nameOf({ text, world, kind, colour, shifts }: Placed): FloatingName {
+function nameOf({ text, world, kind, colour, shifts }: Placed, tall: boolean): FloatingName {
   return {
     text,
     at: world,
     kind,
     ...(colour === undefined ? {} : { colour }),
     ...(shifts === undefined ? {} : { shifts }),
+    ...(kind.includes('is-ahead') && !tall ? { aside: CLEAR_OF_SCALES } : {}),
   };
 }
 
@@ -182,8 +191,10 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     radius: anchor.radius(),
   }));
 
-  function draw({ extraction, year, paths }: HaloInput): void {
-    const laid = `${String(paths.length)} ${String(tall)} ${reach.toFixed(2)}`;
+  function draw({ extraction, year, paths, ahead: follows }: HaloInput): void {
+    const followed = follows === null ? '' : `${String(follows.year)} ${follows.picked}`;
+    // The paths move only with the frame, and past today with the year and path followed.
+    const laid = `${String(paths.length)} ${String(tall)} ${reach.toFixed(2)} ${followed}`;
     const key = `${String(year)} ${laid}`;
     if (key === drawn) return;
     drawn = key;
@@ -193,16 +204,15 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     reshape(parts.circle, circle);
     reshape(parts.ahead, ahead);
     reshape(parts.halfway, halfway);
-    // The paths do not move with the year shown: drawn again only when the frame changes.
     if (laid !== pathsDrawn) {
       pathsDrawn = laid;
-      fill(parts.paths, haloPaths(paths, frame));
+      fill(parts.paths, haloPaths(paths, frame, follows));
     }
-    marks = haloMarks(extraction, frame, year, paths).map((mark) => {
+    marks = haloMarks(extraction, frame, year, paths, follows).map((mark) => {
       const local = new Vector3(...mark.at);
       return { ...mark, local, world: local.clone().applyMatrix4(parts.group.matrixWorld) };
     });
-    names.set(marks.map(nameOf));
+    names.set(marks.map((mark) => nameOf(mark, tall)));
     host.requestRender();
   }
 

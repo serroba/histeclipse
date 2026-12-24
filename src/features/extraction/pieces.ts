@@ -51,6 +51,8 @@ export interface FloatingName {
   readonly colour?: string;
   /** May stand a few lines above or below its place, where it would cover another name. */
   readonly shifts?: boolean;
+  /** How far from the screen's right edge it ends at most, pixels, where the buttons' room is too little. */
+  readonly aside?: number;
 }
 
 /** Where a name that may shift is tried, in its own heights from its place: nearest first. */
@@ -127,7 +129,7 @@ export function floatingNames(
     if (screen.z > 1 || behindEarth(host.camera.position, each.name.at, earth())) return null;
     const x = ((screen.x + 1) / 2) * width;
     return [
-      Math.max(4, Math.min(x, width - measured(each).width - EDGE)),
+      Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE))),
       ((1 - screen.y) / 2) * height,
     ];
   }

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { astronomicalYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
 import { testExtraction } from './testExtraction';
@@ -80,6 +81,41 @@ describe('extraction, the feature’s body (#2076)', () => {
     );
     shown.show?.({ ...on, mode: 'sky' }, 0);
     expect(fake.drawn.halo.at(-1)).toBeNull();
+  });
+
+  it('past today, has the halo follow the path picked on the bar to the year shown (#2189)', async () => {
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    shown.show?.(on, 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(2);
+    });
+    // At a year of the record nothing is followed.
+    shown.show?.(on, 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ ahead: null });
+    expect(shown.said?.()).not.toMatch(/a scenario, not a forecast/);
+    expect(shown.brief?.()).toBeNull();
+    // In 2100 the record is held at its last year, and the halo follows the path in the link.
+    const time = { ...on.time, date: { ...on.time.date, year: astronomicalYear(2100) } };
+    const ahead: ViewState = { ...on, time };
+    shown.show?.(ahead, 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({
+      year: 1754,
+      ahead: { year: 2100, picked: 'SSP2-4.5' },
+    });
+    expect(shown.said?.()).toContain(
+      'In 2100 the Intermediate path gives 14.5 Gt of fossil CO₂ a year: a scenario, not a forecast.',
+    );
+    // The lights are no projection: the chip says they are the record's last year's.
+    expect(shown.brief?.()).toMatchObject({ short: 'lights as in 1754' });
+    expect(shown.brief?.()?.full).toMatch(/^After today the lights stay as they were in 1754/);
+    // Another path picked on the bar: the halo follows that one.
+    shown.show?.({ ...ahead, climate: { ...ahead.climate, scenario: 'SSP5-8.5' } }, 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ ahead: { year: 2100, picked: 'SSP5-8.5' } });
+    expect(shown.said?.()).toContain('In 2100 the Very high path gives 127.8 Gt');
+    // Off, the chip says nothing.
+    shown.show?.({ ...ahead, mode: 'sky' }, 0);
+    expect(shown.brief?.()).toBeNull();
   });
 
   it('holds the halo until the paths have come, so it is laid out once', async () => {

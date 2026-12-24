@@ -83,6 +83,14 @@ describe('names floating at places in the scene (#2076)', () => {
     expect(coal?.hidden).toBe(false);
   });
 
+  it('ends a name further from the right edge where it asks for more room than the buttons’ (#2189)', () => {
+    const { globe, names, shown } = named();
+    names.set([{ text: 'A long name at the edge', at: new Vector3(2.5, -1.5, 0), aside: 190 }]);
+    globe.frame();
+    // 184 pixels wide, ending 190 from the right edge in place of 72.
+    expect(shown()[0]?.style.transform).toMatch(/^translate\(26\.0px, /);
+  });
+
   it('moves a name that may shift a line or more aside, in its line’s colour, and hides it with no room', () => {
     const { globe, names, shown } = named();
     const at = new Vector3(0, 1.5, 0);
