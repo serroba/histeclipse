@@ -2,6 +2,7 @@
 
 import gzip
 import io
+import json
 import math
 import zipfile
 from datetime import date
@@ -15,6 +16,7 @@ from openpyxl import Workbook
 from histeclipse_pipeline.great_acceleration import (
     DAMS_NOTE,
     ELSEWHERE,
+    ENERGY_NOTE,
     MISSING,
     PINS,
     Indicator,
@@ -36,6 +38,7 @@ from histeclipse_pipeline.great_acceleration import (
     read_capture,
     read_cmip7,
     read_dams,
+    read_eia,
     read_faostat,
     read_fra,
     read_jiang,
@@ -255,6 +258,20 @@ def aquaculture_zip(rows: list[str]) -> bytes:
     return out.getvalue()
 
 
+def eia_zip(values: list[tuple[str, object]], units: str = "terajoules") -> bytes:
+    """EIA's bulk download: a record a line, one series among others and a category naming it."""
+    world = "INTL.44-2-WORL-TJ.A"
+    records: list[dict[str, object]] = [
+        {"category_id": "1", "name": "Energy", "childseries": [world]},
+        {"series_id": "INTL.44-2-WORL-QBTU.A", "units": "quadrillion Btu", "data": [["1980", 1]]},
+        {"series_id": world, "units": units, "data": values},
+    ]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("INTL.txt", "\n".join(json.dumps(record) for record in records))
+    return buffer.getvalue()
+
+
 def dams_zip(rows: list[tuple[str, str, str]]) -> bytes:
     """A Global Dam Watch download: its barriers' table, each (YEAR_DAM, DAM_HGT_M, REM_YEAR)."""
     lines = ["GDW_ID,DAM_NAME,YEAR_DAM,DAM_HGT_M,REM_YEAR"]
@@ -441,6 +458,20 @@ def test_counts_fish_caught_at_sea_and_shrimps_farmed() -> None:
         ]
     )
     assert read_shrimp(farmed) == {2022: 10.0}
+
+
+def test_reads_eias_world_energy_by_its_own_record_in_exajoules() -> None:
+    assert read_eia(eia_zip([("1981", 3e8), ("1980", 2.5e8), ("1979", "--")])) == {
+        1981: 300.0,
+        1980: 250.0,
+    }
+    with pytest.raises(ValueError, match="in quadrillion Btu, not terajoules"):
+        _ = read_eia(eia_zip([], "quadrillion Btu"))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("INTL.txt", '{"category_id": "1", "childseries": ["INTL.44-2-WORL-TJ.A"]}')
+    with pytest.raises(ValueError, match="no series"):
+        _ = read_eia(buffer.getvalue())
 
 
 def test_counts_large_dams_standing_from_their_building_year_to_their_removal() -> None:
@@ -714,6 +745,7 @@ def _sources() -> dict[str, bytes]:
     files["fishstat/Aquaculture_2026.1.0.zip"] = aquaculture_zip(
         [f"4,SHR,27,MA,Q_tlw,{year},{year - 2021}e6,A" for year in (2022, 2023)]
     )
+    files["eia/INTL.zip"] = eia_zip([("2023", 1e8), ("2022", 3e8)])
     files["gdw/GDW_v1_0_shp.zip"] = dams_zip([("1700", "20", "-99"), ("2020", "30", "-99")])
     files["rivr2o/r2o_river_inputs_1901_2024.zip"] = rivr2o_zip({2023: 30.0, 2024: 30.5})
     files["rivr2o/rivr2o_riverinputs_preindustrial.nc"] = rivr2o_grid(20.0)
@@ -741,7 +773,7 @@ def test_builds_the_file_accounting_for_each_of_the_24_curves_once(tmp_path: Pat
     files = _sources()
     assert set(files) == set(PINS)
     path = tmp_path / "data" / "great-acceleration.json"
-    assert build(files, path) == 18
+    assert build(files, path) == 19
     written = _object(read_json(path))
     assert written["schemaVersion"] == 2
     assert written["first"] == 1750
@@ -794,6 +826,10 @@ def test_builds_the_file_accounting_for_each_of_the_24_curves_once(tmp_path: Pat
     assert "[Steffen and colleagues 2015](steffen2015)" in changes
     assert "carbon dioxide -0.50 ppm" in changes
     assert "telephones summed from countries in 1977" in changes
+    assert by_id["energy"]["values"] == [300.0, 100.0]
+    assert by_id["energy"]["flow"] == {"halfBy": 2022, "share": [75.0, 100.0]}
+    assert by_id["energy"]["note"] == ENERGY_NOTE
+    assert ids.index("energy") == ids.index("urban") + 1
     assert by_id["dams"]["note"] == DAMS_NOTE
     assert (by_id["dams"]["first"], by_id["dams"]["last"]) == (1750, 2020)
     assert (by_id["nitrogen"]["first"], by_id["nitrogen"]["last"]) == (2023, 2024)

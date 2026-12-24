@@ -29,6 +29,9 @@ The sources, each pinned by its SHA-256 and kept in the pipeline's cache:
   is summed from the countries that report it.
 - Fertiliser, paper and farmland: FAOSTAT (CC BY 4.0).
 - Marine catch and shrimp farming: FAO FishStat (CC BY 4.0).
+- Primary energy: the US Energy Information Administration's International Energy Statistics
+  (public domain), its world total from 1980. EIA refuses scripted downloads and updates the
+  file in place, so the pin holds only for the archive's copy, fetched in a browser.
 - Large dams: Global Dam Watch v1.0 (doi:10.6084/m9.figshare.25988293, CC BY 4.0), counting
   the dams 15 m or taller that have a building year: a lower bound.
 - Nitrogen to the coast: RivR2O (doi:10.5281/zenodo.14889524, CC BY 4.0), its rivers' dissolved
@@ -55,7 +58,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import date, timedelta
 from itertools import accumulate, pairwise
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import h5py
 import numpy as np
@@ -96,6 +99,7 @@ MADDISON_URL = "https://dataverse.nl/api/access/datafile/421302"
 WDI_URL = "https://api.worldbank.org/v2/en/indicator/{code}?downloadformat=csv"
 FAOSTAT_URL = "https://bulks-faostat.fao.org/production/{name}_E_All_Data_(Normalized).zip"
 FISHSTAT_URL = "https://www.fao.org/fishery/static/Data/{name}_2026.1.0.zip"
+EIA_URL = "https://www.eia.gov/opendata/bulk/INTL.zip"
 GDW_URL = "https://ndownloader.figshare.com/files/47913754"
 RIVR2O_URL = "https://zenodo.org/records/14889524/files/{name}?download=1"
 NCEI_URL = "https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/{path}"
@@ -182,6 +186,11 @@ PINS: dict[str, tuple[str, str]] = {
         FISHSTAT_URL.format(name="Aquaculture"),
         "143cc510e6132a87aabf6f387833b9e2808e0377efb58207972483b486276271",
     ),
+    #: EIA answers scripts with 403, and updates this file in place: use the archive's copy.
+    "eia/INTL.zip": (
+        EIA_URL,
+        "cad34382f994e332b1d9ee49c0a64c014ddf794ed43b9ff78260e7267095595a",
+    ),
     "gdw/GDW_v1_0_shp.zip": (
         GDW_URL,
         "2fe0b367ed3fcfb299160cd9652b16a8a19338951026ee2ac91edfebf1f3b7ae",
@@ -262,7 +271,8 @@ CREDIT = (
     "CMIP7 greenhouse-gas concentrations, CR-CMIP-1-0-0 (Zenodo, doi:10.5281/zenodo.14892947), "
     "and NOAA GML's global annual means; UN DESA Population Division, World Population "
     "Prospects 2024 and World Urbanization Prospects 2025; the Maddison Project Database 2023 "
-    "(doi:10.34894/INZBF2); the World Bank's World Development Indicators, from the IMF, FAO "
+    "(doi:10.34894/INZBF2); the U.S. Energy Information Administration, International Energy "
+    "Statistics (March 2026); the World Bank's World Development Indicators, from the IMF, FAO "
     "AQUASTAT and the ITU; FAO, FAOSTAT, FishStat and the Global Forest Resources Assessment "
     "2025; Global Dam Watch v1.0 (doi:10.6084/m9.figshare.25988293); RivR2O "
     "(doi:10.5281/zenodo.14889524); NOAA NCEI, the global surface ocean acidification indicators "
@@ -270,8 +280,8 @@ CREDIT = (
 )
 LICENCE = (
     "CC BY 4.0 (CMIP7, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O); CC BY 3.0 "
-    "IGO (UN DESA); none stated for NOAA GML's means and NOAA NCEI's two ocean acidification "
-    "sets, which are given freely and ask to be cited"
+    "IGO (UN DESA); public domain (US EIA); none stated for NOAA GML's means and NOAA NCEI's "
+    "two ocean acidification sets, which are given freely and ask to be cited"
 )
 SOURCES = [
     "steffen2015",
@@ -280,6 +290,7 @@ SOURCES = [
     "unWpp2024",
     "unWup2025",
     "maddison2023",
+    "eiaInternational",
     "worldBankWdi",
     "faostat",
     "fishstat",
@@ -316,15 +327,6 @@ ELSEWHERE: list[Json] = [
 
 #: The curves not rebuilt yet, and why.
 MISSING: list[Json] = [
-    {
-        "id": "energy",
-        "group": "socio-economic",
-        "name": "Primary energy use",
-        "why": (
-            "The open yearly world series is the US EIA's, from 1980, and its site refuses "
-            "scripted downloads; it waits for a copy fetched by hand."
-        ),
-    },
     {
         "id": "transport",
         "group": "socio-economic",
@@ -561,6 +563,35 @@ def read_shrimp(data: bytes) -> Series:
                 and row["ENVIRONMENT.ALPHA_2_CODE"] in ENVIRONMENTS
             ),
         )
+
+
+#: EIA's "Total energy consumption, World, Annual", in terajoules.
+EIA_WORLD = "INTL.44-2-WORL-TJ.A"
+
+
+def read_eia(data: bytes) -> Series:
+    """Read EIA's world primary energy use, in exajoules a year, by year.
+
+    The download holds one JSON record a line. A category's record names the series under it but
+    holds no values, so the record is found by its own id.
+    """
+    with zipfile.ZipFile(io.BytesIO(data)) as archive, archive.open("INTL.txt") as lines:
+        for line in lines:
+            if EIA_WORLD.encode() not in line:
+                continue
+            record = cast("dict[str, object]", json.loads(line))
+            if record.get("series_id") != EIA_WORLD:
+                continue
+            if record["units"] != "terajoules":
+                msg = f"EIA: {EIA_WORLD} in {record['units']}, not terajoules"
+                raise ValueError(msg)
+            given = {
+                int(year): _number(value)
+                for year, value in cast("list[tuple[str, object]]", record["data"])
+            }
+            return {year: value / 1e6 for year, value in given.items() if value is not None}
+    msg = f"EIA: no series {EIA_WORLD}"
+    raise ValueError(msg)
 
 
 #: ICOLD's large dam: 15 m or more from its lowest foundation to its crest.
@@ -908,6 +939,7 @@ class Sources:
     farmland: Series
     catch: Series
     shrimp: Series
+    energy: Series
     dams: Series
     nitrogen: Series
     nitrogen_before: float
@@ -957,6 +989,7 @@ def read_sources(files: Mapping[str, bytes]) -> Sources:
         ),
         catch=read_capture(files["fishstat/Capture_2026.1.0.zip"]),
         shrimp=read_shrimp(files["fishstat/Aquaculture_2026.1.0.zip"]),
+        energy=read_eia(files["eia/INTL.zip"]),
         dams=read_dams(files["gdw/GDW_v1_0_shp.zip"]),
         nitrogen=read_rivr2o(files["rivr2o/r2o_river_inputs_1901_2024.zip"]),
         nitrogen_before=read_rivr2o_before(files["rivr2o/rivr2o_riverinputs_preindustrial.nc"]),
@@ -1025,6 +1058,30 @@ def wdi_curve(
     total = {year: sum(series[year] for series in made) * scale for year in years}
     ways = dict.fromkeys(filled_in, "summed")
     return curve(names, total, ("worldBankWdi",), ways), filled_in
+
+
+ENERGY_NOTE = (
+    "The US Energy Information Administration's world total, its own estimate from government and "
+    "commercial sources. By its figures it counts water, wind and sun as the electricity they "
+    "make, and leaves out most of the wood and dung burned in homes. Steffen's curve counted the "
+    "wood and dung, and stands 5 to 9% higher from 1980 to 2008."
+)
+
+
+def energy_curve(energy: Series) -> Curve:
+    """Make primary energy use: EIA's own world total, from 1980."""
+    values = kept(energy)
+    made = dict.fromkeys(values, (("eiaInternational",), "reported"))
+    return Curve(
+        "energy",
+        "socio-economic",
+        "Primary energy use",
+        "exajoules a year",
+        values,
+        runs(made),
+        flow=True,
+        note=ENERGY_NOTE,
+    )
 
 
 DAMS_NOTE = (
@@ -1181,6 +1238,7 @@ def curves(sources: Sources) -> tuple[list[Curve], list[str]]:
             ("unWup2025",),
             people_ways,
         ),
+        energy_curve(sources.energy),
         curve(
             Names(
                 "fertiliser", human, "Fertiliser consumption", "million tonnes of nutrients a year"
@@ -1288,7 +1346,9 @@ def great_acceleration_file(made: list[Curve], notes: list[str]) -> dict[str, Js
             "fishes caught in marine areas, without crustaceans or molluscs; shrimp farming, its",
             "shrimps and prawns in fresh, brackish and sea water; fertiliser, the nitrogen (N),",
             "phosphate (P2O5) and potash (K2O) used in farming, whose FAOSTAT method changes in",
-            "2002. Large dams are counted from Global Dam Watch's dated dams 15 m or taller;",
+            "2002. Primary energy is the US Energy Information Administration's world total from",
+            "1980, without most of the wood and dung burned in homes. Large dams are counted",
+            "from Global Dam Watch's dated dams 15 m or taller;",
             "nitrogen to the coast is summed over RivR2O's grid; ocean acidity is the sea's mean",
             f"hydrogen ions, Jiang and colleagues' decades to {OCEAN_JOIN}, then OceanSODA's",
             f"yearly means, moved by {notes[3]} to meet them; tropical forest loss is the share of",
