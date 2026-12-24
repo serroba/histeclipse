@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import {
   collectProblems,
   expect,
@@ -6,6 +8,18 @@ import {
   showYearControls,
   test,
 } from './support';
+
+/** The one clock (#2182): the years' bar, on the industrial era, which runs to 2100. */
+const barYear = (page: Page) => page.getByRole('slider', { name: 'Year in the industrial era' });
+
+/** Open every subject of the evidence, which starts shut (#2182). */
+async function openEvidence(page: Page): Promise<void> {
+  const groups = page.locator('.plan-group');
+  await expect(groups.first()).toBeVisible();
+  for (const group of await groups.all()) {
+    if ((await group.getAttribute('open')) === null) await group.locator('> summary').click();
+  }
+}
 
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
@@ -22,8 +36,14 @@ test('compare IPCC warming levels at a place and share the rainfall map @accepta
   const explore = page.getByRole('dialog', { name: 'Explore' });
   await explore.getByRole('tab', { name: 'Climate' }).click();
   await explore.locator('[data-destination="climate-futures"]').click();
+  await displayed('temperature:1.5:agreement');
+  // It goes on to the years ahead, with the date and the bar in view (#2182).
+  await expect(page.locator('.hud-date')).toHaveText('1 October 2050 CE · projected');
+  await expect(page.locator('.holocene-bar')).toBeVisible();
+  await panel.getByRole('button', { name: 'Levels', exact: true }).click();
+  await displayed('temperature:1.5:agreement');
+  await panel.getByRole('button', { name: '2°C', exact: true }).click();
   await displayed('temperature:2:agreement');
-  await expect(page.locator('.holocene-bar')).toBeHidden();
   await expect(panel).toContainText('24°S 134°E');
   await expect(panel.locator('.climate-values span')).toHaveText([
     '+1.8°C',
@@ -56,7 +76,7 @@ test('compare IPCC warming levels at a place and share the rainfall map @accepta
   await displayed('off');
   await expect(panel).toBeHidden();
   await expect(page.locator('.holocene-bar')).toBeVisible();
-  await expect(page.locator('.hud-date')).toHaveText('1 October 2016 CE');
+  await expect(page.locator('.hud-date')).toHaveText('1 October 2050 CE · projected');
   expect(problems).toEqual([]);
 });
 
@@ -81,7 +101,9 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   const pick = async (name: string) => {
     await panel.getByRole('button', { name, exact: true }).click();
   };
+  // It asks of the level the year shown has passed; here of the next.
   await pick('When?');
+  await pick('2°C');
   await expect(panel.locator('.timing-path')).toHaveCount(5);
   await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2043–2062');
   await pick('Low emissions');
@@ -97,7 +119,7 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await expect(panel.getByRole('button', { name: 'Temperature' })).toBeHidden();
   await expect(panel.getByRole('table')).toContainText('39%');
   await expect(panel.getByRole('link', { name: /Potsdam/ })).toBeVisible();
-  await pick('Map');
+  await pick('Levels');
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'temperature:4:agreement',
@@ -106,22 +128,22 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
 
 test('play an emissions path and share a milestone @mobile', async ({ page }) => {
   await page.goto(
-    './?layers=futures&cam=30,5,4&climate=2:precipitation:agreement:timeline:SSP2-4.5:2020',
+    './?layers=futures&cam=30,5,4&climate=2:precipitation:agreement:timeline:SSP2-4.5:2029',
   );
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  const slider = panel.getByRole('slider', { name: 'Scenario year' });
-  await expect(slider).toHaveValue('2020');
-  expect((await slider.boundingBox())?.width).toBeGreaterThan(120);
+  const slider = barYear(page);
+  await expect(slider).toHaveValue('2029');
+  await openEvidence(page);
   await expect(panel.getByRole('group', { name: 'Climate variable' })).toBeHidden();
   await expect(panel.getByRole('button', { name: /Rainfall/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await expect(panel).toContainText('No crossing of 1.5°C');
-  await panel.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(slider).not.toHaveValue('2020');
-  await panel.getByRole('button', { name: 'Pause' }).click();
-  await panel.getByRole('combobox').selectOption('SSP5-8.5');
+  // The bar plays it: the panel has no Play and no slider of its own.
+  await expect(panel.getByRole('slider')).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
+  await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP5-8.5');
   await panel.getByRole('button', { name: /4°C.*2075/ }).click();
   await expect(slider).toHaveValue('2085');
   await expect(page.getByTestId('globe')).toHaveAttribute(
@@ -131,18 +153,18 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   await expect(panel.locator('.emissions-chart')).toHaveAttribute('aria-label', /SSP5-8.5 in 2085/);
   await panel.locator('.forcing-chart').scrollIntoViewIfNeeded();
   await expect(slider).toBeInViewport();
-  await expect(panel.getByRole('combobox')).toBeInViewport();
+  await expect(panel.getByRole('combobox', { name: 'Emissions scenario' })).toBeInViewport();
   await expect(panel.locator('.concentration-chart')).toHaveAccessibleName(/931 ppm/);
   await expect(panel.locator('.forcing-chart')).toHaveAccessibleName(
     /SSP5-8.5 in 2085, 8\.70 W\/m²/,
   );
   await expect(panel.locator('.climate-emissions')).toContainText('7.51–9.88 W/m²');
   await expect(panel.locator('.climate-emissions')).toContainText('8.48 W/m²');
-  await expect(page).toHaveURL(/timeline:SSP5-8.5:2085/);
+  await expect(page).toHaveURL(/t=2085-.*timeline:SSP5-8.5:/);
   await page.reload();
   await expect(slider).toHaveValue('2085');
-  await expect(panel.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  await panel.getByRole('combobox').selectOption('SSP1-1.9');
+  await openEvidence(page);
+  await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'precipitation:1.5:agreement',
@@ -151,7 +173,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     /SSP1-1.9 in 2085, 2\.52 W\/m²/,
   );
   await expect(panel.locator('.climate-crossings button:disabled')).toHaveCount(3);
-  await panel.getByRole('button', { name: 'Map', exact: true }).click();
+  await panel.getByRole('button', { name: 'Levels', exact: true }).click();
   await expect(panel.getByRole('button', { name: '1.5°C', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -184,7 +206,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
   await expect(plan.locator('.annual-map')).toContainText('Annual rainfall at 1.5°C');
-  await expect(page).toHaveURL(/loc=.*timeline:SSP1-1.9:2085/);
+  await expect(page).toHaveURL(/t=2085-.*loc=.*timeline:SSP1-1.9:/);
   await page.reload();
   await expect(plan).toContainText('Pinned');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
@@ -206,7 +228,7 @@ test('compare a coastal pin with the global curve and exclude inland padding @mo
   const late = panel.getByRole('button', { name: /2100.*53 cm/ });
   await expect(late).toContainText('74 km away');
   await late.click();
-  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2100');
+  await expect(barYear(page)).toHaveValue('2100');
   await expect(panel.locator('.sea-outlook')).toContainText('56 cm');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−6.8 Sv');
   await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
@@ -231,11 +253,12 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   );
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const table = panel.getByRole('table', { name: 'Scenario comparison' });
-  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  const year = barYear(page);
   const row = (name: string) =>
     table.getByRole('row').filter({ hasText: name }).locator('td strong');
   await panel.getByRole('button', { name: 'Compare', exact: true }).click();
   const assessed = panel.locator('.assessed-warming');
+  await openEvidence(page);
   await expect(assessed.locator('summary strong')).toHaveText(['+2.7°C', '+4.4°C']);
   await expect(row('Global milestone')).toHaveText(['2°C', '4°C']);
   await expect(row('Nearby sea')).toHaveText(['53 cm', '80 cm']);
@@ -253,8 +276,9 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
     'data-climate-projection',
     'temperature:4:agreement',
   );
-  await expect(page).toHaveURL(/timeline:SSP5-8.5:2100:SSP2-4.5/);
+  await expect(page).toHaveURL(/t=2100-.*timeline:SSP5-8.5::SSP2-4.5/);
   await page.reload();
+  await openEvidence(page);
   await expect(assessed.locator('summary strong')).toHaveText(['+4.4°C', '+2.7°C']);
   await expect(row('Nearby sea')).toHaveText(['80 cm', '53 cm']);
   await expect(panel).toContainText('Pinned');
@@ -269,13 +293,11 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await panel.getByRole('button', { name: '2050', exact: true }).click();
   await expect(year).toHaveValue('2050');
   await expect(row('Global milestone')).toHaveText(['2°C', '1.5°C']);
-  await panel.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(year).not.toHaveValue('2050');
-  await panel.getByRole('button', { name: 'Pause' }).click();
+  await year.fill('2053');
   await expect(row('Nearby sea')).toHaveText(['—', '—']);
   await panel.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(table).toBeHidden();
-  await expect(panel.getByRole('combobox')).toHaveValue('SSP5-8.5');
+  await expect(panel.getByRole('combobox', { name: 'Emissions scenario' })).toHaveValue('SSP5-8.5');
 });
 
 test('explore later sea levels without moving other projections past 2100 @mobile', async ({
@@ -291,6 +313,7 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const later = panel.locator('.sea-horizon');
   const grid = later.locator('.horizon-grid');
+  await openEvidence(page);
   await expect(later.locator(':scope > summary')).toBeVisible();
   expect(requests).toHaveLength(0);
   await later.locator(':scope > summary').click();
@@ -299,14 +322,10 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   await expect(grid).toContainText('92 cm (61 to 135)');
   await expect(grid).toContainText('139 cm (96 to 198)');
   expect(requests).toHaveLength(3);
-  const slider = panel.getByRole('slider', { name: 'Sea level year' });
-  await slider.fill('2126');
-  await expect(grid).toContainText('≈ 75 cm');
-  await expect(grid).toContainText('≈ 106 cm');
-  await expect(grid).not.toContainText('km away');
-  await expect(panel.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2050');
-  await slider.fill('2150');
   await expect(grid).toContainText('74 km away');
+  // It is given as it is in 2150: no year to pick, and the bar stays where it is (#2182).
+  await expect(later.getByRole('slider')).toHaveCount(0);
+  await expect(barYear(page)).toHaveValue('2050');
   expect(requests).toHaveLength(3);
 });
 
@@ -317,11 +336,12 @@ test('follow 20-year warming through the gap between fixed periods @mobile', asy
   });
   await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  const timeline = panel.getByRole('button', { name: 'Timeline', exact: true });
+  const timeline = panel.getByRole('button', { name: /^In \d{4}$/ });
   await expect(timeline).toBeVisible();
   expect(requests).toHaveLength(0);
   await timeline.click();
-  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  await openEvidence(page);
+  const year = barYear(page);
   await year.fill('2070');
   const summary = panel.locator('.assessed-warming summary');
   await expect(summary).toContainText('+2.35°C');
@@ -348,6 +368,7 @@ test('compare seasonal changes for a coastal pin without reloading its region @m
   await page.goto(
     './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const region = panel.locator('.regional-plan');
   const toggle = region.locator('summary').first();
@@ -372,7 +393,7 @@ test('compare seasonal changes for a coastal pin without reloading its region @m
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
   await expect(region).toContainText('Unavailable');
   await expect(region).toContainText('−6.3 mm');
-  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  const year = barYear(page);
   await year.fill('2070');
   await expect(region).toContainText('outside the three windows');
   await region.getByRole('button', { name: '2081–2100' }).click();
@@ -397,6 +418,7 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await page.goto(
     './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const heat = panel.locator('.heat-exposure');
   const toggle = heat.locator('summary').first();
@@ -426,7 +448,7 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await expect(health.locator('strong')).toHaveText(['165K person-days', '179K person-days']);
   await group.selectOption('10000');
   await expect(health.locator('strong')).toHaveText(['1.65M person-days', '1.79M person-days']);
-  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  const year = barYear(page);
   await year.fill('2100');
   await expect(table).toBeHidden();
   await expect(health).toBeHidden();
@@ -436,7 +458,7 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await expect(values('Days per wave').last()).toHaveText('23.6');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
   await expect(table).toContainText('SSP1-1.9');
-  await expect(page).toHaveURL(/loc=23.*timeline:SSP2-4.5:2090:SSP1-1.9/);
+  await expect(page).toHaveURL(/t=2090-.*loc=23.*timeline:SSP2-4.5::SSP1-1.9/);
   expect(requests).toEqual([
     '/data/heat-exposure/index.json',
     '/data/heat-exposure/tiles/5-13.bin',
@@ -451,6 +473,7 @@ test('keep the region and historical rainfall deficits while changing years and 
   await page.goto(
     './?layers=futures&cam=-33.87,151.21,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const drought = panel.locator('.rain-deficits');
   const toggle = drought.locator('summary').first();
@@ -459,20 +482,21 @@ test('keep the region and historical rainfall deficits while changing years and 
   const rate = table.getByRole('row').filter({ hasText: 'Events per decade' });
   await expect(drought).toContainText('Eastern Australia · 2040–2059');
   await expect(rate.locator('strong')).toHaveText(['4.5', '6.5', '6.5']);
-  await panel.getByRole('slider', { name: 'Scenario year' }).fill('2090');
+  await barYear(page).fill('2090');
   await expect(rate.locator('strong').last()).toHaveText('7.5');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
   await expect(table.locator('[aria-label="Unavailable"]')).toHaveCount(3);
   await expect(drought).toContainText('Eastern Australia · 2080–2099');
   await toggle.click();
   await expect(table).toBeHidden();
-  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2090:SSP1-1.9/);
+  await expect(page).toHaveURL(/t=2090-.*loc=-33.*timeline:SSP2-4.5::SSP1-1.9/);
 });
 
 test('compare intense rain and long dry spells on one timeline @mobile', async ({ page }) => {
   await page.goto(
     './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const rain = panel.locator('.rain-extremes');
   await rain.locator('summary').first().click();
@@ -482,7 +506,7 @@ test('compare intense rain and long dry spells on one timeline @mobile', async (
   await expect(values('Wettest 5 days')).toHaveText(['173.7', '185.3', '192.5']);
   await expect(values('Days ≥20 mm')).toHaveText(['21.6', '23.1', '23.5']);
   await expect(values('Longest dry spell')).toHaveText(['47.0', '49.9', '47.5']);
-  await panel.getByRole('slider', { name: 'Scenario year' }).fill('2090');
+  await barYear(page).fill('2090');
   await expect(values('Wettest day').last()).toHaveText('74.3');
   await expect(values('Longest dry spell').last()).toHaveText('48.7');
   await rain.locator('summary').last().click();
@@ -500,6 +524,7 @@ test('explore fire weather without changing the pin or the IPCC assessment perio
   await page.goto(
     './?layers=futures&cam=-33.87,151.21,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const fire = panel.locator('.fire-weather');
   const summary = fire.locator('summary').first();
@@ -510,7 +535,7 @@ test('explore fire weather without changing the pin or the IPCC assessment perio
   await expect(fire).toContainText('33.75°S 151.25°E · 2040–2059');
   const values = fire.locator('td strong');
   await expect(values).toHaveText(['23.0', '28.4', '25.5', '4.6', '7.3', '8.5']);
-  await panel.getByRole('slider', { name: 'Scenario year' }).fill('2090');
+  await barYear(page).fill('2090');
   await expect(values.last()).toHaveText('12.8');
   await expect(fire).toContainText('mid-century');
   await summary.click();
@@ -518,7 +543,7 @@ test('explore fire weather without changing the pin or the IPCC assessment perio
   await expect(panel.locator('.rain-deficits')).toContainText(
     'Hydrological drought · low confidence',
   );
-  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2090:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2090-.*loc=-33.*timeline:SSP2-4.5::SSP5-8.5/);
   expect(requests).toEqual(['/data/fire-weather/index.json', '/data/fire-weather/tiles/4-11.bin']);
 });
 
@@ -533,6 +558,7 @@ test('distinguish Caribbean storms from basin totals and global warming mileston
   await page.goto(
     './?layers=futures&cam=18,-66,4&loc=18,-66&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const storms = panel.locator('.storm-plan');
   const toggle = storms.locator('summary').first();
@@ -545,14 +571,14 @@ test('distinguish Caribbean storms from basin totals and global warming mileston
   const world = storms.locator('.global-cyclones');
   await world.locator('summary').click();
   await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 1.5°C', 'SSP5-8.5 · 2°C']);
-  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  const year = barYear(page);
   await year.fill('2070');
   await expect(world).toContainText('No 3°C estimate');
   await year.fill('2090');
   await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 2°C', 'SSP5-8.5 · 4°C']);
   await storms.getByRole('button', { name: 'Show 2050' }).click();
   await expect(year).toHaveValue('2050');
-  await expect(page).toHaveURL(/loc=18.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2050-.*loc=18.*timeline:SSP2-4.5::SSP5-8.5/);
   await toggle.click();
   await expect(world).toBeHidden();
   expect(files).toEqual(['/data/climate-regions/index.json']);
@@ -566,6 +592,7 @@ test('connect coastal storms with nearby sea levels and keep inland gaps explici
   const storms = panel.locator('.storm-plan');
   const coast = storms.locator('.storm-flood');
   await page.goto(view + '&cam=-34,151,4&loc=-33.87,151.21');
+  await openEvidence(page);
   await storms.locator('summary').first().click();
   await expect(storms).toContainText('Eastern Australia');
   await expect(storms).toContainText('Low confidence in the direction');
@@ -580,8 +607,9 @@ test('connect coastal storms with nearby sea levels and keep inland gaps explici
   await expect(worldwide).toContainText('land elevation datum');
   await expect(coast).toContainText('34°S 152°E · 74 km away');
   await expect(coast).toContainText('No nearby map for this pathway');
-  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP1-1.9/);
+  await expect(page).toHaveURL(/t=2100-.*loc=-33.*timeline:SSP2-4.5::SSP1-1.9/);
   await page.goto(view.replace('2045', '2050') + '&cam=-24,134,4&loc=-24,134');
+  await openEvidence(page);
   await storms.locator('summary').first().click();
   await expect(storms).toContainText('Central Australia');
   await expect(storms).toContainText('Regional cyclone projection unavailable');
@@ -599,6 +627,7 @@ test('follow regional flood studies without switching the pinned scenarios @mobi
   await page.goto(
     './?layers=futures&cam=48,2,4&loc=48,2&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const river = page.locator('.river-evidence');
   await river.locator('summary').click();
   await expect(river).toContainText('West & Central Europe');
@@ -606,17 +635,18 @@ test('follow regional flood studies without switching the pinned scenarios @mobi
   await expect(river).toContainText('+10% in 2041–2060');
   await river.getByRole('button', { name: '2081–2100' }).click();
   await expect(river).toContainText('+18% in 2081–2100');
-  await expect(page).toHaveURL(/loc=48\.0000,2\.0000.*timeline:SSP2-4\.5:2090:SSP5-8\.5/);
+  await expect(page).toHaveURL(/t=2090-.*loc=48\.0000,2\.0000.*timeline:SSP2-4\.5::SSP5-8\.5/);
   await river.getByRole('button', { name: '2041–2060' }).click();
   await expect(river).toContainText('+10% in 2041–2060');
   await river.locator('summary').click();
-  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2050');
+  await expect(barYear(page)).toHaveValue('2050');
 });
 
 test('explore Mediterranean seasonal water supply at one inland pin @mobile', async ({ page }) => {
   await page.goto(
     './?layers=futures&cam=40,-4,4&loc=40,-4&climate=2:temperature:agreement:timeline:SSP3-7.0:2050:SSP1-2.6',
   );
+  await openEvidence(page);
   const region = page.locator('.regional-plan');
   await region.locator('summary').first().click();
   const water = region.locator('.water-supply');
@@ -631,7 +661,7 @@ test('explore Mediterranean seasonal water supply at one inland pin @mobile', as
   await region.getByRole('button', { name: '2041–2060' }).click();
   await expect(water).not.toContainText('40–60%');
   await expect(season).toHaveValue('Dec–Feb');
-  await expect(page).toHaveURL(/loc=40\.0000,-4\.0000.*timeline:SSP3-7\.0:2050:SSP1-2\.6/);
+  await expect(page).toHaveURL(/t=2050-.*loc=40\.0000,-4\.0000.*timeline:SSP3-7\.0::SSP1-2\.6/);
 });
 
 test('keep the gauge distinct from the ocean grid at Sydney and clear estimates inland @mobile', async ({
@@ -643,6 +673,7 @@ test('keep the gauge distinct from the ocean grid at Sydney and clear estimates 
     if (r.url().includes('/coast-gauges/')) calls.push(r.url());
   });
   await page.goto(view + '&cam=-34,151,4&loc=-33.87,151.21');
+  await openEvidence(page);
   const panel = page.locator('.gauge-plan');
   await expect(panel).toBeVisible();
   expect(calls).toHaveLength(0);
@@ -653,9 +684,10 @@ test('keep the gauge distinct from the ocean grid at Sydney and clear estimates 
   await expect(panel).toContainText('Pathway unavailable');
   await panel.getByRole('button', { name: '2100' }).click();
   await expect(panel).toContainText('47.2 per year');
-  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP3-7.0/);
+  await expect(page).toHaveURL(/t=2100-.*loc=-33.*timeline:SSP2-4.5::SSP3-7.0/);
   expect(calls).toHaveLength(1);
   await page.goto(view + '&cam=-24,134,4&loc=-24,134');
+  await openEvidence(page);
   await panel.locator('summary').click();
   await expect(panel).toContainText('No tide gauge within 50 km');
   await expect(panel).not.toContainText('Fort Denison');
@@ -670,6 +702,7 @@ test('compare Niger basin water and annual peaks without refetching the tile @mo
   });
   const view = './?layers=futures&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP3-7.0';
   await page.goto(view + '&cam=13,2,4&loc=13.51,2.12');
+  await openEvidence(page);
   const water = page.locator('.inland-plan');
   await expect(water).toBeVisible();
   expect(requests).toHaveLength(0);
@@ -685,9 +718,10 @@ test('compare Niger basin water and annual peaks without refetching the tile @mo
   await expect(water).toContainText('Jun–Aug · 2061–2080');
   await water.getByRole('button', { name: '2090' }).click();
   await expect(water).toContainText('Annual river peaks · 2081–2100');
-  await expect(page).toHaveURL(/loc=13\.5100,2\.1200.*timeline:SSP1-2\.6:2090:SSP3-7\.0/);
+  await expect(page).toHaveURL(/t=2090-.*loc=13\.5100,2\.1200.*timeline:SSP1-2\.6::SSP3-7\.0/);
   expect(requests).toHaveLength(2);
   await page.goto(view + '&cam=0,-154,4&loc=0,-154');
+  await openEvidence(page);
   await water.locator('summary').first().click();
   await expect(water).toContainText('No land sample here');
   await expect(water.locator('table')).toHaveCount(0);
@@ -703,30 +737,36 @@ test('trace the projected coastline and return to the pinned timeline @mobile', 
   await page.goto(
     './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2100:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const view = panel.getByRole('region', { name: 'Projected coastlines' });
   await expect(panel.getByRole('button', { name: 'Coasts', exact: true })).toBeVisible();
   expect(files).toHaveLength(0);
   await panel.getByRole('button', { name: 'Coasts', exact: true }).click();
+  await expect(view).toContainText('2100 · Intermediate path');
   await expect(view).toContainText('Turquoise · 2100');
   await expect(view).toContainText('Global median 56 cm');
   await expect(view).toContainText('34°S 152°E · 74 km away');
   await expect(view).toContainText('53 cm · likely 41 to 76 cm');
-  await view.getByRole('button', { name: '2150' }).click();
-  await view.getByRole('combobox').selectOption('stress');
-  await expect(view).toContainText('+4.83 m');
-  await expect(view).toContainText('Regional stress test 488 cm');
+  // The coast follows the bar (#2182), here to 2050 and back.
+  await barYear(page).fill('2050');
+  await expect(view).toContainText('Turquoise · 2050');
+  await view.getByRole('button', { name: '2100' }).click();
+  await expect(barYear(page)).toHaveValue('2100');
+  await view.getByLabel('Test a high-impact loss of ice').check();
+  await expect(view).toContainText('+1.61 m');
+  await view.getByLabel('Test a high-impact loss of ice').uncheck();
   await view.getByLabel('Use regional changes').check();
-  await expect(view).toContainText('Turquoise · 2150');
-  await view.getByRole('combobox').selectOption('SSP3-7.0');
-  await expect(view).toContainText('Regional map unavailable');
-  await expect(view).not.toContainText('488 cm');
+  await expect(view).toContainText('Turquoise · 2100 vs 1995–2014 · Regional');
+  await barYear(page).fill('2075');
+  await expect(view).toContainText('Regional maps cover 2050 and 2100');
   await expect(view).toContainText('No outline available');
+  await barYear(page).fill('2100');
   await view.getByLabel('Show reference coast').check();
   await expect(view).toContainText('White · Reference coast');
-  await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
   await expect(view).toBeHidden();
-  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2100-.*loc=-33.*timeline:SSP2-4.5::SSP5-8.5/);
   expect(files).toHaveLength(1);
 });
 
@@ -740,6 +780,7 @@ test('compare Arctic ice and global surface pH without extending the series @mob
   await page.goto(
     './?layers=futures&cam=82,20,4&loc=82,20&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.locator('.ocean-plan');
   await expect(panel).toBeVisible();
   expect(urls).toHaveLength(0);
@@ -750,7 +791,7 @@ test('compare Arctic ice and global surface pH without extending the series @mob
     '1.206',
     '7.931',
   ]);
-  await page.getByRole('slider', { name: 'Scenario year' }).fill('2100');
+  await barYear(page).fill('2100');
   await expect(panel).toContainText('unavailable in 2100');
   await panel.getByRole('button', { name: 'See 2099' }).click();
   await expect(panel.locator('.regional-grid strong')).toHaveText([
@@ -759,7 +800,7 @@ test('compare Arctic ice and global surface pH without extending the series @mob
     '0.246',
     '7.659',
   ]);
-  await expect(page).toHaveURL(/loc=82.*timeline:SSP2-4.5:2099:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2099-.*loc=82.*timeline:SSP2-4.5::SSP5-8.5/);
   expect(urls).toHaveLength(1);
 });
 
@@ -769,6 +810,7 @@ test('keep snow and glacier studies distinct from the pinned scenarios @mobile',
   await page.goto(
     './?layers=futures&cam=48,9,4&loc=48,9&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.locator('.ocean-plan');
   await panel.locator('summary').first().click();
   const land = panel.locator('.frozen-land');
@@ -779,7 +821,7 @@ test('keep snow and glacier studies distinct from the pinned scenarios @mobile',
   await expect(land).toContainText('RCP8.5');
   await expect(land).toContainText('69 ± 20%');
   await expect(panel).toContainText('3–34 cm');
-  await expect(page).toHaveURL(/loc=48.*timeline:SSP1-2.6:2100:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2100-.*loc=48.*timeline:SSP1-2.6::SSP5-8.5/);
   await land.getByRole('button', { name: 'Snow · 2031–2050' }).click();
   await expect(land).not.toContainText('69 ± 20%');
   await expect(panel).not.toContainText('3–34 cm');
@@ -789,6 +831,7 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   await page.goto(
     './?layers=futures&cam=13,2,4&loc=13,2&climate=2:temperature:agreement:timeline:SSP2-4.5:2070:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await panel.getByRole('button', { name: 'AMOC', exact: true }).click();
   const effects = panel.getByRole('region', { name: 'Regional AMOC effects' });
@@ -806,9 +849,9 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   await expect(ice.getByText(/Up to 7 m/)).toBeVisible();
   await ice.getByRole('button', { name: 'West Antarctica' }).click();
   await expect(ice.getByText(/About 3 m/)).toBeVisible();
-  await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
   await expect(effects).toBeHidden();
-  await expect(page).toHaveURL(/loc=13.*timeline:SSP2-4.5:2070:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2070-.*loc=13.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
 test('compare millennial sea levels without moving the selected coast or year @mobile', async ({
@@ -818,7 +861,6 @@ test('compare millennial sea levels without moving the selected coast or year @m
     './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:coasts:SSP2-4.5:2050:SSP5-8.5',
   );
   const coast = page.locator('.coast-map');
-  await coast.getByRole('button', { name: '2150' }).click();
   const long = coast.locator('.ice-commitment');
   await long.locator('summary').click();
   await expect(long).toContainText('2–6 m');
@@ -826,15 +868,16 @@ test('compare millennial sea levels without moving the selected coast or year @m
   await long.getByRole('button', { name: 'West Antarctica' }).click();
   await expect(long.getByText(/About 3 m/)).toBeVisible();
   await expect(long).toContainText('8–13 m');
-  await expect(coast).toContainText('Turquoise · 2150');
-  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
-  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await expect(coast).toContainText('Turquoise · 2050');
+  await page.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await expect(page).toHaveURL(/t=2050-.*loc=-33.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
 test('explore thaw processes without moving the pin or timeline @mobile', async ({ page }) => {
   await page.goto(
     './?layers=futures&cam=65,-148,4&loc=65,-148&climate=2:temperature:agreement:timeline:SSP1-2.6:2070:SSP5-8.5',
   );
+  await openEvidence(page);
   const ice = page.locator('.permafrost');
   await ice.locator('summary').click();
   await expect(ice.getByText(/years to decades/)).toBeVisible();
@@ -843,10 +886,10 @@ test('explore thaw processes without moving the pin or timeline @mobile', async 
   await ice.getByRole('button', { name: '2300' }).click();
   await expect(ice.getByRole('table')).toHaveAccessibleName('Extra global warming in 2300 (°C)');
   await expect(ice.getByText('0.16–0.39')).toBeVisible();
-  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2070');
+  await expect(barYear(page)).toHaveValue('2070');
   await ice.locator('summary').click();
   await expect(ice.getByText(/months to years/)).toBeHidden();
-  await expect(page).toHaveURL(/loc=65.*timeline:SSP1-2.6:2070:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2070-.*loc=65.*timeline:SSP1-2.6::SSP5-8.5/);
 });
 
 test('compare Amazon feedbacks and return to the same pinned timeline @mobile', async ({
@@ -855,6 +898,7 @@ test('compare Amazon feedbacks and return to the same pinned timeline @mobile', 
   await page.goto(
     './?layers=futures&cam=-3,-60,4&loc=-3,-60&climate=2:temperature:agreement:timeline:SSP2-4.5:2070:SSP5-8.5',
   );
+  await openEvidence(page);
   const forest = page.locator('.amazon');
   await forest.locator('summary').click();
   await expect(forest.getByText('up to 0.2°C')).toBeVisible();
@@ -864,8 +908,8 @@ test('compare Amazon feedbacks and return to the same pinned timeline @mobile', 
   await expect(forest.getByText(/10–47%/)).toBeVisible();
   await forest.getByRole('button', { name: '2090–2099' }).click();
   await expect(forest.getByText('4.9°C', { exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/loc=-3.*timeline:SSP2-4.5:2090:SSP5-8.5/);
-  await page.getByRole('slider', { name: 'Scenario year' }).fill('2070');
+  await expect(page).toHaveURL(/t=2090-.*loc=-3.*timeline:SSP2-4.5::SSP5-8.5/);
+  await barYear(page).fill('2070');
   await expect(forest.getByText('4.9°C', { exact: true })).toBeHidden();
   await expect(forest.getByRole('button', { name: 'Regional rainfall' })).toHaveAttribute(
     'aria-pressed',
@@ -873,13 +917,14 @@ test('compare Amazon feedbacks and return to the same pinned timeline @mobile', 
   );
   await forest.locator('summary').click();
   await expect(forest.getByText(/fell 8–11%/)).toBeHidden();
-  await expect(page).toHaveURL(/loc=-3.*timeline:SSP2-4.5:2070:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2070-.*loc=-3.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
 test('compare boreal edges and keep the pinned scenario year @mobile', async ({ page }) => {
   await page.goto(
     './?layers=futures&cam=65,-148,4&loc=65,-148&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const forest = page.locator('.boreal');
   await forest.locator('summary').click();
   await expect(forest.getByText(/1.4–5°C/)).toBeVisible();
@@ -903,13 +948,14 @@ test('compare boreal edges and keep the pinned scenario year @mobile', async ({ 
   );
   await forest.locator('summary').click();
   await expect(forest.getByText(/1.5–7.2°C/)).toBeHidden();
-  await expect(page).toHaveURL(/loc=65.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2050-.*loc=65.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
 test('compare coral loss without moving the pin or timeline @mobile', async ({ page }) => {
   await page.goto(
     './?layers=futures&cam=-18,147,4&loc=-18,147&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const reef = page.locator('.coral');
   await reef.locator('summary').first().click();
   await expect(reef.getByText('70–90% further decline')).toBeVisible();
@@ -917,7 +963,7 @@ test('compare coral loss without moving the pin or timeline @mobile', async ({ p
   await expect(reef.getByText('More than 99% further decline')).toBeVisible();
   await reef.getByText('How certain are the percentages?').click();
   await expect(reef.getByText('Corrected reef label')).toBeVisible();
-  await expect(page).toHaveURL(/loc=-18.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2050-.*loc=-18.*timeline:SSP2-4.5::SSP5-8.5/);
   await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
   await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
   await reef.getByRole('button', { name: 'Compare warming in 2081–2100' }).click();
@@ -928,7 +974,7 @@ test('compare coral loss without moving the pin or timeline @mobile', async ({ p
     '+2.89 (2.01–4.07)',
   ]);
   await expect(reef.getByText('More than 99% further decline')).toBeVisible();
-  await expect(page).toHaveURL(/loc=-18.*timeline:SSP2-4.5:2090:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2090-.*loc=-18.*timeline:SSP2-4.5::SSP5-8.5/);
   await reef.getByRole('button', { name: 'Back to 2050' }).click();
   await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
   await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
@@ -938,6 +984,7 @@ test('read regional disease seasons and return to the pinned year @mobile', asyn
   await page.goto(
     './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.locator('.disease-seasons');
   await panel.locator('summary').click();
   await panel.getByRole('button', { name: 'See 2070–2099' }).click();
@@ -945,7 +992,7 @@ test('read regional disease seasons and return to the pinned year @mobile', asyn
   await expect(panel).toContainText('Dengue · Shorter');
   await panel.getByRole('button', { name: 'Back to 2050' }).click();
   await expect(panel).not.toContainText('Indian subcontinent');
-  await expect(page).toHaveURL(/loc=23.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await expect(page).toHaveURL(/t=2050-.*loc=23.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
 test('compare crop yields at a pin across growing seasons on demand @mobile', async ({ page }) => {
@@ -957,6 +1004,7 @@ test('compare crop yields at a pin across growing seasons on demand @mobile', as
   await page.goto(
     './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.locator('.crop-yields');
   const toggle = panel.locator('summary').first();
   await expect(toggle).toBeVisible();
@@ -984,7 +1032,7 @@ test('compare crop yields at a pin across growing seasons on demand @mobile', as
     '3.76',
     '3.97',
   ]);
-  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2090');
+  await expect(barYear(page)).toHaveValue('2090');
   await panel.getByText('Land use, irrigation and adaptation', { exact: true }).click();
   await expect(panel.getByText(/Management stays at 2015/)).toBeVisible();
   expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
@@ -1000,6 +1048,7 @@ test('compare marine catches on the same timeline and reuse one tile @mobile', a
   await page.goto(
     './?layers=futures&cam=54.5,2.5,4&loc=54.5,2.5&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.locator('.marine-fisheries');
   const toggle = panel.locator('summary').first();
   await expect(toggle).toBeVisible();
@@ -1016,7 +1065,7 @@ test('compare marine catches on the same timeline and reuse one tile @mobile', a
     'Both fall',
   ]);
   await panel.getByRole('button', { name: '2090' }).click();
-  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2090');
+  await expect(barYear(page)).toHaveValue('2090');
   await expect(panel).toContainText('2080–2099');
   await expect(table.locator('td')).toHaveText([
     '-49.7%',
@@ -1038,13 +1087,14 @@ test('impact assumptions follow selected years and distinguish matching paths @m
   await page.goto(
     './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP3-7.0:2050:SSP5-8.5',
   );
+  await openEvidence(page);
   const guide = page.locator('.impact-guide');
   await guide.locator('summary').click();
   await expect(guide).toContainText('2040–2059');
   await expect(guide).toContainText('Heat with population · SSP3-7.0 and SSP5-8.5');
   await expect(guide).toContainText('Crops and catch · SSP5-8.5');
   await expect(guide).toContainText('Regional examples');
-  await page.getByRole('slider', { name: 'Scenario year' }).fill('2100');
+  await barYear(page).fill('2100');
   await expect(guide).toContainText('Choose a year');
   await expect(guide.getByText(/Heat with population/)).toBeHidden();
   expect(await guide.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
@@ -1056,6 +1106,7 @@ test('biodiversity separates the pin from worldwide species risk @mobile', async
   await page.goto(
     './?layers=futures&cam=-25,135,4&loc=-25,135&climate=2:temperature:agreement:timeline:SSP1-2.6:2100:SSP5-8.5',
   );
+  await openEvidence(page);
   const panel = page.locator('.biodiversity');
   await panel.locator('summary').first().click();
   await expect(panel).toContainText('much of Australia');
@@ -1065,7 +1116,7 @@ test('biodiversity separates the pin from worldwide species risk @mobile', async
   await expect(panel).toContainText('Worldwide · 13%');
   await expect(panel).not.toContainText('Air temperature —');
   await expect(panel).not.toContainText('Rainfall —');
-  await page.getByRole('slider', { name: 'Scenario year' }).fill('2020');
+  await barYear(page).fill('2029');
   await expect(panel).toContainText('Before the first');
   await expect(panel).not.toContainText('13%');
   await expect(page.locator('.plan-place')).toContainText('Pinned');
@@ -1121,6 +1172,57 @@ test('past today Temperature colours the globe by the bar’s year and path, and
     await year.fill('2070');
     await key.getByRole('button', { name: 'IPCC sources' }).click();
     await expect(page.getByRole('dialog', { name: 'Climate futures' })).toContainText('20 years');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('open a place, play from 2000 to 2100, read the evidence and come back (#2182) @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const date = page.locator('.hud-date');
+  await test.step('Given Climate futures at Sydney in 2000, a measured year', async () => {
+    await page.goto(
+      './?t=2000-06-01T12:00Z&yw=1750,2100&layers=futures&loc=-33.87,151.21&cam=-34,151,4.5',
+    );
+    await globeRendered(page);
+    await expect(panel).toContainText('2000 CE is behind us');
+    await expect(globe).toHaveAttribute('data-measured-warming', '1996-2000');
+  });
+  await test.step('When the bar plays, Then the measured map gives way to the projected one, with no borders brought over it', async () => {
+    const play = page
+      .locator('.holocene-bar')
+      .getByRole('button', { name: 'Travel through the years' });
+    await play.click();
+    await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:1.5:agreement', {
+      timeout: 60_000,
+    });
+    await expect(globe).toHaveAttribute('data-measured-warming', 'off');
+    await expect(date).toContainText('projected');
+    await expect(page.locator('.active-chip[data-layer="empires"]')).toHaveCount(0);
+    await page.locator('.holocene-bar').getByRole('button', { name: 'Stop travelling' }).click();
+  });
+  await test.step('Then the panel is the evidence for that year, short until a subject is opened', async () => {
+    const year = Number.parseInt(/\d{4}/.exec((await date.textContent()) ?? '')?.[0] ?? '', 10);
+    await expect(panel.getByRole('button', { name: `In ${String(year)}` })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(panel.locator('.plan-group[open]')).toHaveCount(0);
+    await panel.locator('.plan-group > summary').getByText('Heat and health').click();
+    await expect(panel.locator('.heat-exposure').first()).toBeVisible();
+  });
+  await test.step('When they close it, Then the place, the date and the bar are as they were', async () => {
+    const at = await date.textContent();
+    await panel.getByRole('button', { name: 'Close climate futures' }).click();
+    await expect(panel).toBeHidden();
+    await expect(globe).toHaveAttribute('data-climate-projection', 'off');
+    await expect(date).toHaveText(at ?? '');
+    await expect(page.locator('.holocene-bar')).toBeVisible();
+    await expect(page).toHaveURL(/loc=-33\.8700,151\.2100/);
   });
   expect(problems).toEqual([]);
 });

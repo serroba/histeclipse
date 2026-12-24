@@ -3,7 +3,7 @@
  * measured year takes the bar on to 2050, on the industrial era's bar, which runs to 2100.
  */
 
-import { isAhead, LAST_YEAR } from '../time/present';
+import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../time/present';
 import { astronomicalYear } from '../time/year';
 import { moveToYear } from '../time/yearInput';
 import { presetWindow } from './timeAxis';
@@ -28,4 +28,13 @@ export function atYearAhead(state: ViewState, year = FIRST_AHEAD): ViewState {
 /** The view as it is in the years ahead, or moved to them from the past or from deep time. */
 export function inYearsAhead(state: ViewState): ViewState {
   return state.ma === null && isAhead(state.time.date.year) ? state : atYearAhead(state);
+}
+
+/**
+ * A link's moment dropped where it lies past `last`, so that it opens today: a destination that
+ * has nothing in the years ahead, followed from Climate futures.
+ */
+export function backFromAhead(params: URLSearchParams, last = PRESENT_YEAR): void {
+  if (Number.parseInt(params.get('t') ?? '', 10) > last)
+    for (const key of ['t', 'cal', 'yw']) params.delete(key);
 }

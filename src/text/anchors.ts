@@ -7,6 +7,7 @@ import { MOON_NAMES } from '../globe/moonLook';
 import { PLANET_NAMES } from '../globe/planetLook';
 import { astronomicalYear, formatYear } from '../time/year';
 import type { Anchor } from './passages';
+import { backFromAhead } from '../state/yearsAhead';
 
 const BODY_NAMES: Readonly<Record<string, string>> = {
   earth: 'Earth',
@@ -82,7 +83,7 @@ export function anchorQuery(anchor: Anchor, current: string): string {
   const currentLayers = params.get('layers')?.split(',');
   if (currentLayers?.includes('futures') === true) {
     params.set('layers', currentLayers.filter((layer) => layer !== 'futures').join(','));
-    for (const key of ['t', 'cal', 'yw']) params.delete(key);
+    backFromAhead(params);
   }
   for (const key of PLACED) params.delete(key);
   // A moment of the anchor's own replaces the reader's, and its calendar with it, and the bar's

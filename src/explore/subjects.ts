@@ -10,7 +10,8 @@ import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
 import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, withLayer } from '../state/viewState';
 import { formatMa } from '../time/format';
-import { isAhead } from '../time/present';
+import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../time/present';
+import { backFromAhead, FIRST_AHEAD } from '../state/yearsAhead';
 import { THEMES, TOPICS, type Topic } from './topics';
 
 export interface Subject {
@@ -81,6 +82,9 @@ export function subjectQuery(layer: Layer, current: string): string {
     names.delete('');
     names.delete('futures');
     names.add(layer);
+    // A record that ends before the year shown, as when following on from Climate futures.
+    const last = CHOICES.get(layer)?.covers?.years?.[1];
+    if (last !== undefined && last <= PRESENT_YEAR) backFromAhead(params);
     params.set('layers', [...names].join(','));
   }
   const target = arrival(layer, spanOf(params));
@@ -101,10 +105,14 @@ function prepareProjection(params: URLSearchParams): void {
   if (params.has('focus') || params.has('craft') || params.has('site')) params.delete('cam');
   else if (camera !== undefined && Number(camera[2]) > 6)
     params.set('cam', [...camera.slice(0, 2), '4.5'].join(','));
-  // The panel's year is the bar's (#2182): from the past, or a day no link names, to the years
-  // ahead, which a link that names no moment opens in.
-  if (params.has('ma') || !isAhead(Number.parseInt(params.get('t') ?? '0', 10)))
-    for (const key of ['t', 'cal', 'yw']) params.delete(key);
+  // The panel's year is the bar's (#2182): from the past, on to the years ahead, the same day.
+  const moment = params.get('t');
+  if (params.has('ma')) params.delete('t');
+  else if (moment !== null && !isAhead(Number.parseInt(moment, 10))) {
+    params.set('t', moment.replace(/^[+-]?\d+/, String(FIRST_AHEAD)).replace('-02-29', '-02-28'));
+    params.delete('cal');
+    params.set('yw', '1750,' + String(LAST_YEAR));
+  }
   for (const key of [
     'mode',
     'focus',

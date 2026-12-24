@@ -196,7 +196,7 @@ it('compares coastal medians only at the selected snapshot and retains a global 
   expect(text()).toContain('Unavailable');
 });
 
-it('loads the three later maps on first use and keeps the global slider separate', async () => {
+it('loads the three maps of 2150 on first use', async () => {
   const { urls } = images();
   const sea = await load();
   const view = {
@@ -228,19 +228,8 @@ it('loads the three later maps on first use and keeps the global slider separate
   horizon.update(view, { ...view, scenario: 'SSP1-1.9' });
   expect(grid()).toContain('No regional map');
   expect(grid()).toContain('58 cm');
-  const slider = root.querySelector('input');
-  if (!slider) throw new Error('Missing sea slider');
-  slider.value = '2126';
-  slider.dispatchEvent(new Event('input'));
-  expect(grid()).toContain('≈ 75 cm');
-  expect(grid()).toContain('2100 or 2150 only');
-  expect(grid()).not.toContain('km away');
-  slider.value = '2100';
-  slider.dispatchEvent(new Event('input'));
-  expect(grid()).toContain('56 cm');
-  expect(grid()).toContain('74 km away');
-  slider.value = '2150';
-  slider.dispatchEvent(new Event('input'));
+  // No year of its own to pick (#2182): it is given as it is in 2150.
+  expect(root.querySelector('input')).toBeNull();
   horizon.update({ ...view, point: { latitude: -24, longitude: 134 } }, null);
   expect(grid()).toContain('No point within 125 km');
   expect(urls).toHaveLength(9);

@@ -10,7 +10,7 @@ import { DEFAULT_CLIMATE as CLIMATE } from '../../state/slices/climate';
 import type { ClimateShown } from './shown';
 import { climatePanel, type ClimateView } from './panel';
 
-const DEFAULT_CLIMATE: ClimateShown = { ...CLIMATE, year: 2050 };
+const DEFAULT_CLIMATE: ClimateShown = { ...CLIMATE, page: 'map', year: 2050 };
 
 const point = { latitude: -24.2, longitude: 134.1 };
 
@@ -74,7 +74,47 @@ function setup() {
   return { panel, close, clear, change, sources, find, button, values };
 }
 
+/** Open the subject a part of the evidence is in, as the reader does (#2182). */
+function openGroup(part: HTMLElement | null): void {
+  const group = part?.closest<HTMLDetailsElement>('.plan-group');
+  if (!group) throw new Error('Not in a group');
+  group.open = true;
+  group.dispatchEvent(new Event('toggle'));
+}
+
 describe('Climate futures panel', () => {
+  it('has no clock: in a measured year it says so and offers the years ahead (#2182)', () => {
+    const { panel, find, button, change } = setup();
+    panel.update({ past: 2000 });
+    expect(find('.climate-panel')?.hidden).toBe(false);
+    expect(find('.climate-ahead-years')?.hidden).toBe(true);
+    expect(find('.climate-past')?.textContent).toContain('2000 CE is behind us');
+    button('Go to 2050')?.click();
+    expect(change).toHaveBeenCalledExactlyOnceWith({ year: 2050 });
+    const index = levels as unknown as WarmingLevels;
+    panel.update({ ...initial, index, selection: { ...DEFAULT_CLIMATE, page: 'timeline' } });
+    expect(find('.climate-past')?.hidden).toBe(true);
+    expect(find('.climate-ahead-years')?.hidden).toBe(false);
+    expect(find('.climate-panel input[type=range]')).toBeNull();
+    expect(button('Play')).toBeUndefined();
+  });
+
+  it('starts short: the evidence is shut by subject, and catches up when opened (#2182)', () => {
+    const { panel, find } = setup();
+    const index = levels as unknown as WarmingLevels;
+    const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
+    panel.update({ ...initial, index, selection });
+    const groups = [...(find('.climate-panel')?.querySelectorAll('.plan-group') ?? [])];
+    expect(groups).toHaveLength(7);
+    expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
+    const crossed = () => find('.climate-milestone')?.textContent;
+    expect(crossed()).toBe('');
+    openGroup(find('.climate-milestone'));
+    expect(crossed()).toContain('1.5°C');
+    panel.update({ ...initial, index, selection: { ...selection, year: 2060 } });
+    expect(crossed()).toContain('2°C');
+  });
+
   it('carries the latest crossing back to the map and keeps the selected level before the first', () => {
     const { panel, find, button, change } = setup();
     const index = levels as unknown as WarmingLevels;
@@ -86,7 +126,7 @@ describe('Climate futures panel', () => {
     };
     panel.update({ ...initial, index, selection });
     expect(find('.climate-timeline')?.hidden).toBe(false);
-    button('Map')?.click();
+    button('Levels')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 4 });
     panel.update({ ...initial, index, selection: { ...selection, year: 2020 } });
     button('When?')?.click();
@@ -96,7 +136,7 @@ describe('Climate futures panel', () => {
     panel.update({ ...initial, index, selection: { ...selection, page: 'amoc' } });
     expect(find('.amoc-outlook')?.hidden).toBe(false);
     expect(find('.climate-options')?.hidden).toBe(true);
-    button('Timeline')?.click();
+    button('In 2085')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
     panel.update(null);
   });
@@ -109,6 +149,7 @@ describe('Climate futures panel', () => {
       picked: true,
     };
     panel.update(view);
+    openGroup(find('.regional-plan'));
     const details = find('.regional-plan');
     if (!(details instanceof HTMLDetailsElement)) throw new Error('Missing regional controls');
     expect(details.hidden).toBe(true);
@@ -331,7 +372,7 @@ it('isolates the coast controls and keeps a global estimate when the terrain fai
   panel.update(initial);
   button('Coasts')?.click();
   expect(change).toHaveBeenCalledWith({ page: 'coasts' });
-  const selection = { ...DEFAULT_CLIMATE, page: 'coasts' as const, year: 2090 };
+  const selection = { ...DEFAULT_CLIMATE, page: 'coasts' as const, year: 2100 };
   panel.update({ ...initial, selection });
   const root = find('.coast-map');
   expect(root?.textContent).toContain('Loading sea level');
@@ -344,11 +385,19 @@ it('isolates the coast controls and keeps a global estimate when the terrain fai
   panel.update({ ...initial, selection, fields, coastFailed: true });
   expect(root?.textContent).toContain('Terrain unavailable');
   expect(root?.textContent).toContain('Global median 56 cm');
-  const scenario = root?.querySelector('select');
-  if (!scenario) throw new Error('Missing coast scenario');
-  scenario.value = 'stress';
-  scenario.dispatchEvent(new Event('change'));
+  expect(root?.textContent).toContain('2100 · Intermediate path');
+  expect(root?.querySelector('select')).toBeNull();
+  const stress = root?.querySelector('input');
+  if (!stress) throw new Error('Missing stress test');
+  stress.checked = true;
+  stress.dispatchEvent(new Event('change'));
   expect(root?.textContent).toContain('1.61 m');
+  // The storyline is given for each tenth year; the bar may be at any.
+  panel.update({ ...initial, selection: { ...selection, year: 2093 }, fields, coastFailed: true });
+  expect(root?.textContent).toContain('every tenth year only');
+  expect(root?.textContent).toContain('Regional maps cover 2050 and 2100');
+  button('2050')?.click();
+  expect(change).toHaveBeenLastCalledWith({ year: 2050 });
   panel.update(initial);
   expect(root?.hidden).toBe(true);
 });
@@ -397,9 +446,11 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     panel.update({ ...view, shelf, point: { latitude: 0, longitude: 0 } });
     expect(show).toHaveBeenCalledOnce();
     expect(ctx.strokeStyle).toBe('#58fff1');
-    container.querySelectorAll<HTMLButtonElement>('.coast-map button')[2]?.click();
+    // The bar moved: the coast of that year is drawn (#2182).
+    const later = { ...view, shelf, selection: { ...selection, year: 2100 } };
+    panel.update(later);
     expect(show).toHaveBeenCalledTimes(2);
-    const [regional, control] = container.querySelectorAll<HTMLInputElement>('.coast-map input');
+    const [, regional, control] = container.querySelectorAll<HTMLInputElement>('.coast-map input');
     if (!regional) throw new Error('Missing regional control');
     regional.checked = true;
     regional.dispatchEvent(new Event('change'));

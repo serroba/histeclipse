@@ -20,10 +20,13 @@ vi.mock('../../data/namedPeriods', () => ({
 }));
 
 const off = defaultViewState(new Date('2016-10-01T12:00:00Z'));
+/** Climate futures in a year ahead, where it has a path to show (#2182). */
 const on: ViewState = {
   ...off,
   layers: withLayer(off.layers, 'futures', true),
   location: { latitude: 90, longitude: -180 },
+  time: { ...off.time, date: { ...off.time.date, year: astronomicalYear(2060) } },
+  climate: { ...off.climate, page: 'map' },
 };
 const rain: ViewState = { ...on, climate: { ...on.climate, variable: 'precipitation' } };
 const temperature: WarmingMap = {
@@ -305,7 +308,7 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
   it('leaves the globe to the panel while Climate futures shows', async () => {
     const { draw, layer, key, refresh } = fixture();
     vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
-    const both = { ...year(2099), layers: new Set(['temperature', 'futures'] as const) };
+    const both: ViewState = { ...year(2099, 'futures'), climate: on.climate };
     draw(both);
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalledTimes(2);
@@ -315,10 +318,43 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
       expect(refresh).toHaveBeenCalledTimes(3);
     });
     draw(both);
-    // The panel's own level, 2°C, not the bar's year and path.
+    // The level picked on the Levels page, 2°C, with the panel's key and not the bar's.
     expect(layer).toHaveBeenLastCalledWith(
       expect.objectContaining({ map: levels[1], agreement: true }),
     );
     expect(key).toHaveBeenLastCalledWith(null);
+  });
+
+  it('keeps the bar’s year: a choice of year moves it, and the globe and evidence follow (#2182)', async () => {
+    const { draw, layer, panel, measured, key } = fixture();
+    vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
+    vi.mocked(readGrid).mockReturnValue(() =>
+      Promise.resolve(new Uint8ClampedArray([110, 85, 0, 255])),
+    );
+    const at = (shown: number): ViewState => year(shown, 'futures');
+    const selection = () =>
+      (panel.mock.lastCall?.[0] as { selection?: { year: number } } | undefined)?.selection?.year;
+    await vi.waitFor(() => {
+      draw(at(2045));
+      expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[0] }));
+    });
+    expect(selection()).toBe(2045);
+    draw(at(2070));
+    expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[1] }));
+    expect(selection()).toBe(2070);
+    // Past the paths' end, their last year.
+    draw(at(2400));
+    expect(selection()).toBe(2100);
+
+    // In a measured year the panel says so, and the globe has the measured map and its key.
+    await vi.waitFor(() => {
+      draw(at(2000));
+      expect(measured).toHaveBeenLastCalledWith(
+        expect.objectContaining({ map: expect.objectContaining({ to: 2000 }) as unknown }),
+      );
+    });
+    expect(layer).toHaveBeenLastCalledWith(null);
+    expect(panel).toHaveBeenLastCalledWith({ past: 2000 });
+    expect(key).toHaveBeenLastCalledWith(expect.objectContaining({ ahead: null, year: 2000 }));
   });
 });

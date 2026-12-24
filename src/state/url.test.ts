@@ -202,10 +202,9 @@ describe('parseViewState', () => {
         level: 2,
         variable: 'temperature',
         agreement: true,
-        page: 'map',
+        page: 'timeline',
         scenario: 'SSP2-4.5',
         compare: null,
-        year: 2050,
       },
       figures: 'famous',
       years: 'western',
@@ -709,6 +708,32 @@ describe('parseViewState', () => {
     expect(warnings[0]).toContain('Ignored climate');
   });
 
+  it('opens the bar at the year of a link from when Climate futures had its own clock (#2182)', () => {
+    const open = (climate: string, rest = '&t=2016-10-01T12:00Z') =>
+      parseViewState(`layers=futures&climate=${climate}${rest}`, NOW).state;
+    const old = open('2:temperature:agreement:timeline:SSP5-8.5:2085:SSP1-2.6');
+    expect(old.time.date).toMatchObject({ year: 2085, month: 10, day: 1 });
+    expect(old.yearsWindow).toEqual({ first: 1750, last: 2100 });
+    expect(old.climate).toMatchObject({ scenario: 'SSP5-8.5', compare: 'SSP1-2.6' });
+    // It left out 2050, where its clock stood at first.
+    expect(open('2:temperature:agreement:timeline:SSP2-4.5').time.date.year).toBe(2050);
+    // Written since, the year is the bar's, and is kept through another link.
+    const at = { ...old, time: { ...old.time, date: date(2000, 10, 1, 'gregorian') } };
+    const link = serializeViewState(at);
+    expect(link).toContain('climate=2:temperature:agreement:timeline:SSP5-8.5::SSP1-2.6');
+    expect(parseViewState(link, NOW).state.time.date.year).toBe(2000);
+    // A level's map has no year; without a moment of its own the link opens in the years ahead.
+    expect(open('4:precipitation:plain').climate.page).toBe('map');
+    expect(open('4:precipitation:plain').time.date.year).toBe(2016);
+    expect(open('4:precipitation:plain', '').time.date.year).toBe(2050);
+    // Without the layer, the path alone is read.
+    const off = parseViewState(
+      't=2016-10-01T12:00Z&climate=2:temperature:agreement:timeline:SSP5-8.5:2085',
+      NOW,
+    );
+    expect(off.state.time.date.year).toBe(2016);
+  });
+
   it('reads an empty layer list as no layers', () => {
     expect(parseViewState('layers=', NOW).state.layers).toEqual(new Set());
   });
@@ -898,7 +923,6 @@ describe('serializeViewState', () => {
       variable: fc.constantFrom('temperature' as const, 'precipitation' as const),
       agreement: fc.boolean(),
       page: fc.constantFrom('map' as const, 'when' as const, 'amoc' as const, 'timeline' as const),
-      year: fc.integer({ min: 2020, max: 2100 }),
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),

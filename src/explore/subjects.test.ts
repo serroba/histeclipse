@@ -32,14 +32,21 @@ describe('all subjects', () => {
     expect(state.camera.target).toEqual({ latitude: -70, longitude: 40 });
   });
 
-  it('keeps a selected place and historical date but clears incompatible globe colours', () => {
+  it('keeps a selected place, clears incompatible globe colours and goes on to the years ahead (#2182)', () => {
     const from = 't=2016-10-01T12:00Z&cam=-24,134,4&loc=-23,135&layers=ozone,empires,orbits';
     const query = subjectQuery('futures', from);
     const state = at(query);
     expect(state.layers).toEqual(new Set(['orbits', 'futures']));
     expect(state.location).toEqual(at(from).location);
     expect(state.camera).toEqual(at(from).camera);
-    expect(state.time).toEqual(at(from).time);
+    expect(state.time.date).toMatchObject({ year: 2050, month: 10, day: 1 });
+    expect(at(subjectQuery('futures', 't=2016-02-29T12:00Z')).time.date.year).toBe(2050);
+    expect(state.yearsWindow).toEqual({ first: 1750, last: 2100 });
+    // A year ahead already on the bar is kept; a record that ends before it opens today.
+    const ahead = at(subjectQuery('futures', from.replace('2016', '2080')));
+    expect(ahead.time.date.year).toBe(2080);
+    const warming = at(subjectQuery('warming', 't=2080-10-01T12:00Z&layers=futures'));
+    expect(warming.time.date.year).toBeLessThan(2050);
     expect(at(subjectQuery('warming', query)).layers).toEqual(new Set(['orbits', 'warming']));
   });
 
