@@ -1,11 +1,35 @@
 /**
  * A small fossil carbon record for the extraction tests (#2076): five years, two countries and
- * two mines, numbers easy to add up by hand.
+ * two mines, numbers easy to add up by hand. And two paths that carry it on (#2178).
  *
  * Pure.
  */
 
 import type { Extraction } from './model';
+import type { PathAhead } from './paths';
+
+/**
+ * Two paths from 1753 to 1758, over the record's last two years: one falls below zero, one
+ * climbs to 80 Mt, twice the record's most.
+ */
+export function testPaths(): readonly PathAhead[] {
+  return [
+    {
+      id: 'SSP1-1.9',
+      name: 'Very low',
+      first: 1753,
+      values: [20, 30, 10, 0, -10, -20],
+      belowZeroBy: 1757,
+    },
+    {
+      id: 'SSP5-8.5',
+      name: 'Very high',
+      first: 1753,
+      values: [20, 40, 50, 60, 70, 80],
+      belowZeroBy: null,
+    },
+  ];
+}
 
 /** 1750 to 1754: the world's CO₂ 10, 10, 20, 20, 40 Mt (coal, then oil and gas from 1753). */
 export function testExtraction(): Extraction {

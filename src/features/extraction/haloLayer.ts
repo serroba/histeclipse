@@ -2,7 +2,8 @@
  * The halo (#2076): the world's fossil CO₂ each year, by fuel, flaring out from a circle round the
  * Earth that always faces the reader (`haloShape.ts`). Drawn to the year shown, the rest a faint
  * line; fitted, each frame, to the room the screen leaves, so the Great Acceleration stays in view
- * as the reader zooms.
+ * as the reader zooms. Past the record, the five paths to 2100 run on as dashed lines (#2178),
+ * under the measured years, so a projection never reads as a measurement.
  *
  * Three.js glue; its shape is worked out in `haloShape.ts`.
  */
@@ -24,19 +25,26 @@ import type { LayerCore, LayerFactory } from '../../globe/layerHost';
 import type { Extraction } from './model';
 import {
   haloBands,
+  haloFrame,
   haloLines,
   haloMarks,
-  haloTurn,
+  haloPaths,
+  haloProfile,
   MOST_REACH,
   reachToFit,
   type HaloMark,
+  type HaloProfile,
+  type Triangles,
   type Screen,
 } from './haloShape';
-import { earthAnchor, floatingNames, type EarthAnchor } from './pieces';
+import type { PathAhead } from './paths';
+import { earthAnchor, floatingNames, type EarthAnchor, type FloatingName } from './pieces';
 
 export interface HaloInput {
   readonly extraction: Extraction;
   readonly year: number;
+  /** The paths ahead, once loaded; none until then. */
+  readonly paths: readonly PathAhead[];
 }
 
 /** The halo's parts, in one group that faces the reader. */
@@ -60,8 +68,20 @@ function haloParts() {
     new BufferGeometry(),
     new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }),
   );
-  group.add(bands, circle, ahead, halfway);
-  return { group, bands, circle, ahead, halfway };
+  // The paths are drawn first: the measured years cover them.
+  const paths = new Mesh(
+    new BufferGeometry(),
+    new MeshBasicMaterial({
+      vertexColors: true,
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.95,
+    }),
+  );
+  paths.name = 'extraction-halo-paths';
+  paths.renderOrder = -1;
+  group.add(bands, circle, ahead, halfway, paths);
+  return { group, bands, circle, ahead, halfway, paths };
 }
 
 /** Give an object new corners (and colours), letting the old ones go. */
@@ -77,6 +97,11 @@ function reshape(
   object.geometry = geometry;
 }
 
+/** Give a mesh new triangles, each corner in its colour. */
+function fill(mesh: Mesh, { positions, colours }: Triangles): void {
+  reshape(mesh, positions, colours);
+}
+
 /** The screen as the halo sees it: its size, and how many pixels an Earth radius is across. */
 function screenOf(host: LayerCore, anchor: EarthAnchor, centre: Vector3): Screen {
   const width = host.container.clientWidth;
@@ -85,6 +110,36 @@ function screenOf(host: LayerCore, anchor: EarthAnchor, centre: Vector3): Screen
   const halfView = Math.tan((host.camera.fov * Math.PI) / 360);
   const perRadius = (anchor.radius() / Math.max(distance * halfView, 1e-9)) * (height / 2);
   return { width, height, perRadius };
+}
+
+/** What has to fit on the screen, worked out again only when the record, paths or turn change. */
+function profileKeeper(): (input: HaloInput, tall: boolean) => HaloProfile {
+  let kept: { readonly of: HaloInput; readonly tall: boolean; readonly is: HaloProfile } | null =
+    null;
+  return (input, tall) => {
+    if (
+      kept?.of.extraction !== input.extraction ||
+      kept.of.paths !== input.paths ||
+      kept.tall !== tall
+    ) {
+      kept = { of: input, tall, is: haloProfile(input.extraction, input.paths, tall) };
+    }
+    return kept.is;
+  };
+}
+
+/** A mark with its place in the halo's own space and in the scene. */
+type Placed = HaloMark & { readonly local: Vector3; readonly world: Vector3 };
+
+/** A mark as a name floating at its place in the scene. */
+function nameOf({ text, world, kind, colour, shifts }: Placed): FloatingName {
+  return {
+    text,
+    at: world,
+    kind,
+    ...(colour === undefined ? {} : { colour }),
+    ...(shifts === undefined ? {} : { shifts }),
+  };
 }
 
 export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
@@ -96,7 +151,9 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
   let tall = false;
   let reach = MOST_REACH;
   let drawn = '';
-  let marks: (HaloMark & { readonly local: Vector3; readonly world: Vector3 })[] = [];
+  let pathsDrawn = '';
+  const profileOf = profileKeeper();
+  let marks: Placed[] = [];
 
   // Face the reader, fit the room, and carry the names, before the names are placed.
   host.afterRender(() => {
@@ -109,10 +166,11 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     group.quaternion.copy(host.camera.quaternion);
     group.scale.setScalar(anchor.radius());
     const screen = screenOf(host, anchor, centre);
-    const fits = reachToFit(screen);
-    if (Math.abs(fits - reach) > 0.02 || tall !== screen.height > screen.width) {
+    const onTall = screen.height > screen.width;
+    const fits = reachToFit(screen, profileOf(now, onTall));
+    if (Math.abs(fits - reach) > 0.02 || tall !== onTall) {
       reach = fits;
-      tall = screen.height > screen.width;
+      tall = onTall;
       draw(now);
     }
     group.updateMatrixWorld();
@@ -124,22 +182,27 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     radius: anchor.radius(),
   }));
 
-  function draw({ extraction, year }: HaloInput): void {
-    const key = `${String(year)} ${String(tall)} ${reach.toFixed(2)}`;
+  function draw({ extraction, year, paths }: HaloInput): void {
+    const laid = `${String(paths.length)} ${String(tall)} ${reach.toFixed(2)}`;
+    const key = `${String(year)} ${laid}`;
     if (key === drawn) return;
     drawn = key;
-    const turn = haloTurn(tall);
-    const bands = haloBands(extraction, turn, year, reach);
-    reshape(parts.bands, bands.positions, bands.colours);
-    const lines = haloLines(extraction, turn, year, reach);
-    reshape(parts.circle, lines.circle);
-    reshape(parts.ahead, lines.ahead);
-    reshape(parts.halfway, lines.halfway);
-    marks = haloMarks(extraction, turn, year, reach).map((mark) => {
+    const frame = haloFrame(extraction, paths, tall, reach);
+    fill(parts.bands, haloBands(extraction, frame, year));
+    const { circle, ahead, halfway } = haloLines(extraction, frame, year);
+    reshape(parts.circle, circle);
+    reshape(parts.ahead, ahead);
+    reshape(parts.halfway, halfway);
+    // The paths do not move with the year shown: drawn again only when the frame changes.
+    if (laid !== pathsDrawn) {
+      pathsDrawn = laid;
+      fill(parts.paths, haloPaths(paths, frame));
+    }
+    marks = haloMarks(extraction, frame, year, paths).map((mark) => {
       const local = new Vector3(...mark.at);
       return { ...mark, local, world: local.clone().applyMatrix4(parts.group.matrixWorld) };
     });
-    names.set(marks.map(({ text, world, kind }) => ({ text, at: world, kind })));
+    names.set(marks.map(nameOf));
     host.requestRender();
   }
 
@@ -149,6 +212,7 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
       parts.group.visible = input !== null;
       if (input === null) {
         drawn = '';
+        pathsDrawn = '';
         marks = [];
         names.set([]);
         host.requestRender();

@@ -7,3 +7,12 @@ export type WarmingVariable = 'temperature' | 'precipitation';
 /** The five illustrative emissions scenarios in AR6 Working Group I. */
 export const SCENARIOS = ['SSP1-1.9', 'SSP1-2.6', 'SSP2-4.5', 'SSP3-7.0', 'SSP5-8.5'] as const;
 export type ScenarioId = (typeof SCENARIOS)[number];
+
+/** Each scenario by the emissions it follows, as AR6 names them (WGI Box SPM.1). */
+export const SCENARIO_LABELS: Readonly<Record<ScenarioId, string>> = {
+  'SSP1-1.9': 'Very low',
+  'SSP1-2.6': 'Low',
+  'SSP2-4.5': 'Intermediate',
+  'SSP3-7.0': 'High',
+  'SSP5-8.5': 'Very high',
+};
