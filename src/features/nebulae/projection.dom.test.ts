@@ -2,15 +2,21 @@
 import { BufferAttribute, BufferGeometry, Points } from 'three';
 import { frames } from './fieldStars';
 import { expect, it, vi } from 'vitest';
+import * as v from 'valibot';
+import served from '../../../public/data/nebulae/ngc6611-stars.json';
 import { volume } from './cloud';
+import { ClusterSchema, clusterLight } from './cluster';
 import { particles } from './projection';
+
+/** The Pillars' light from the site's copy of the cluster's stars. */
+const cluster = () => Promise.resolve(clusterLight(v.parse(ClusterSchema, served).stars));
 
 it.each(['carina', 'lagoon', 'pillars'] as const)(
   'uses the loaded %s field and a three-dimensional dust volume',
   async (id) => {
     const photo = document.createElement('img');
     vi.spyOn(photo, 'naturalWidth', 'get').mockReturnValue(1200);
-    const model = particles(await volume(id), id, photo);
+    const model = particles(await volume(id, cluster), id, photo);
     const draw = vi.fn();
     expect(model.dust.visible).toBe(false);
     expect(model.atmosphere.visible).toBe(false);
@@ -52,7 +58,7 @@ it.each([
 ] as const)(
   'registers the %s infrared field to the telescope view',
   async (id, count, name, u, v) => {
-    const cloud = await volume(id);
+    const cloud = await volume(id, cluster);
     const model = particles(cloud, id, document.createElement('img'));
     const stars = model.atmosphere.children[0];
     if (!(stars instanceof Points)) throw new Error('Missing catalogue layer');
@@ -85,7 +91,7 @@ it.each([
   ['carina', 'J10372707'],
   ['lagoon', 'J18034510'],
 ] as const)('tracks the second named %s catalogue source through the model', async (id, name) => {
-  const cloud = await volume(id);
+  const cloud = await volume(id, cluster);
   const model = particles(cloud, id, document.createElement('img'));
   const stars = model.atmosphere.children[0];
   if (!(stars instanceof Points)) throw new Error('Missing catalogue layer');

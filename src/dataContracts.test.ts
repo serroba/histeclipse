@@ -156,6 +156,7 @@ import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
+import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
@@ -1567,6 +1568,14 @@ const CONTRACTS: readonly Contract[] = [
       'The world’s CO₂ from coal, oil, gas, cement, flaring and the others each year, Mt CO₂; each country’s from coal, oil, gas and the rest from its first year, at its label point; and the mines that reported production, with their most in a year.',
     schema: ExtractionSchema,
     files: ['extraction/fossil-co2.json'],
+  },
+  {
+    id: 'nebula-ngc6611-stars',
+    title: 'The O stars of NGC 6611 that light the Pillars of Creation',
+    description:
+      'The thirteen O stars of NGC 6611: each one’s spectral type, its Gaia DR3 source and position, its hydrogen-ionising photons a second for its type, and its place on Webb’s 2022 picture of the Pillars, as fractions of the picture across from its left edge and up from its bottom edge.',
+    schema: ClusterSchema,
+    files: ['nebulae/ngc6611-stars.json'],
   },
 ];
 

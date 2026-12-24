@@ -2587,6 +2587,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.2475/ajs.300.5.347"
   },
+  "evans2005Flames": {
+    "summary": "The VLT-FLAMES survey's spectra of the massive stars in three young Galactic clusters, NGC 6611 among them, with the spectral type of each; their Table 11 lists NGC 6611's thirteen O stars.",
+    "name": "Evans et al. 2005, the VLT-FLAMES survey in NGC 6611",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20042446"
+  },
   "evans2009": {
     "name": "Evans 2009",
     "kind": "paper",
@@ -2961,6 +2967,14 @@
     "kind": "paper",
     "url": "https://doi.org/10.5852/cr-palevol2021v20a5",
     "licence": "© MNHN and Académie des sciences, as printed in the PDF; cited only"
+  },
+  "gaiaDr3": {
+    "summary": "ESA's Gaia mission's third data release: positions, parallaxes and brightnesses for about 1.8 billion sources.",
+    "name": "Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.1051/0004-6361/202243940",
+    "licence": "CC BY-NC 3.0 IGO (the Gaia data); the release paper is CC BY 4.0",
+    "nonCommercial": true
   },
   "gaiaDr4": {
     "name": "Gaia Collaboration, Sozzetti et al. (2026), Gaia Data Release 4, The Exoplanet Candidate Catalogue",
@@ -5304,6 +5318,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1080/02724634.2013.818546",
     "licence": "© 2013 Society of Vertebrate Paleontology, as printed; cited only"
+  },
+  "martins2005": {
+    "summary": "A calibration of the temperature, size, mass and ionising photons of Galactic O stars by spectral type and luminosity class, from models that include line blanketing.",
+    "name": "Martins, Schaerer & Hillier 2005, O-star parameters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20042386"
   },
   "marty2012": {
     "name": "Marty 2012",

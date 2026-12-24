@@ -101,15 +101,24 @@ def tangent_plane(image: bytes, ra: Floats, dec: Floats) -> tuple[Floats, Floats
     return uv[0], uv[1]
 
 
+def webb(ra: Floats, dec: Floats) -> tuple[Floats, Floats]:
+    """Where each direction falls on Webb's Pillars release, by the similarity fit to its stars.
+
+    Across from the left edge and up from the bottom edge, as fractions of the picture: the frame
+    the views' ``position`` reads. Directions beyond the picture land outside 0 to 1.
+    """
+    squeeze: Floats = np.cos(np.radians(np.array([PILLARS_CENTRE[1]])))
+    arcsec: npt.NDArray[np.complex128] = (
+        (ra - PILLARS_CENTRE[0]) * squeeze + 1j * (dec - PILLARS_CENTRE[1])
+    ) * 3600
+    p: npt.NDArray[np.complex128] = PILLARS_FIT[0] * arcsec + PILLARS_FIT[1]
+    return (p.real + 0.5) / PILLARS_SIZE[0], 1 - (p.imag + 0.5) / PILLARS_SIZE[1]
+
+
 def project(field: Field, image: bytes, ra: Floats, dec: Floats) -> tuple[Floats, Floats]:
     """Where each direction falls in the field's image, 0 to 1 from its top-left corner."""
     if field.id == "pillars":
-        squeeze: Floats = np.cos(np.radians(np.array([PILLARS_CENTRE[1]])))
-        arcsec: npt.NDArray[np.complex128] = (
-            (ra - PILLARS_CENTRE[0]) * squeeze + 1j * (dec - PILLARS_CENTRE[1])
-        ) * 3600
-        p: npt.NDArray[np.complex128] = PILLARS_FIT[0] * arcsec + PILLARS_FIT[1]
-        return (p.real + 0.5) / PILLARS_SIZE[0], 1 - (p.imag + 0.5) / PILLARS_SIZE[1]
+        return webb(ra, dec)
     u, v = tangent_plane(image, ra, dec)
     return (u, v + LAGOON_SHIFT) if field.id == "lagoon" else (u, v)
 

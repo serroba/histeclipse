@@ -733,6 +733,14 @@
       ]
     },
     {
+      "id": "nebula-ngc6611-stars",
+      "title": "The O stars of NGC 6611 that light the Pillars of Creation",
+      "schema": "nebula-ngc6611-stars.schema.json",
+      "files": [
+        "nebulae/ngc6611-stars.json"
+      ]
+    },
+    {
       "id": "ocean-currents",
       "title": "The ocean’s currents each month since 1940",
       "schema": "ocean-currents.schema.json",

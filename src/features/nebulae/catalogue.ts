@@ -35,6 +35,8 @@ export const nebulae = [
     },
     model:
       'Sampled from the STScI sculpture by Leah Hustak and Ralf Crawford. The print base is omitted. The sculpture interprets the depth and relative placement of the four pillars.',
+    measured:
+      'Where the light comes from is measured. The ultraviolet comes from the 13 hottest stars of NGC 6611, placed on the sky by Gaia DR3. [Evans et al. 2005](evans2005Flames) give each star’s type and [Martins et al. 2005](martins2005) how much ultraviolet a star of that type gives. One point stands in for them, set by how much light each star sends the Pillars. It leaves out the two stars that appear on the picture itself, since nothing measures how far they are from the Pillars. How deep the stars lie is modelled: between the two parts of the tall left pillar, since [McLeod et al. 2015](doi:10.1093/mnras/stv680) found its upper part behind the stars and the other pillars in front.',
     name: 'Pillars of Creation',
     telescope: 'Webb',
     band: 'Near infrared',

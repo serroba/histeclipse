@@ -71,6 +71,11 @@
       "writes": ["data-pipeline/.cache/nebulae"],
       "fetches": ["assets.science.nasa.gov"]
     },
+    "histeclipse-pipeline nebula-ngc6611": {
+      "what": "list NGC 6611's thirteen O stars with their ionising light, each placed on Webb's Pillars picture from its Gaia DR3 position, fetched through the nebula store",
+      "writes": ["public/data/nebulae/ngc6611-stars.json"],
+      "fetches": ["assets.science.nasa.gov"]
+    },
     "histeclipse-pipeline nebula-pillars": {
       "what": "sample the Pillars of Creation's points from STScI's print model, fetched through the nebula store",
       "writes": ["src/features/nebulae/pillars.b64"],
