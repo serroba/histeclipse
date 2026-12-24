@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { haloMarks } from './haloMarks';
 import {
   angleOf,
   BASE,
   haloBands,
   haloFrame,
   haloLines,
-  haloMarks,
   haloPaths,
   haloProfile,
   LEAST_REACH,
@@ -180,6 +180,58 @@ describe('the halo carried on along the paths ahead (#2178)', () => {
     expect(radial(high?.at[0], high?.at[1]).radius).toBeCloseTo(BASE + 0.8);
     expect(radial(low?.at[0], low?.at[1]).radius).toBeCloseTo(BASE - 0.2);
     expect(radial(high?.at[0], high?.at[1]).angle).toBeCloseTo(Math.PI / 6);
+  });
+
+  it('past today, follows the path picked to the year: bright and wider that far, the rest fainter (#2189)', () => {
+    const plain = haloPaths(paths, ahead(1));
+    const followed = haloPaths(paths, ahead(1), { year: 1755, picked: 'SSP5-8.5' });
+    // The same dashes, where they were: only their width and colour say which is followed.
+    expect(followed.positions).toHaveLength(plain.positions.length);
+    const half = followed.positions.length / 2;
+    const width = (positions: readonly number[], start: number) => {
+      const [x0 = 0, y0 = 0] = positions.slice(start, start + 2);
+      const [x1 = 0, y1 = 0] = positions.slice(start + 15, start + 17);
+      return Math.hypot(x1 - x0, y1 - y0);
+    };
+    // The path picked, 1753 to 1755: its first two dashes wider, at full colour.
+    expect(width(followed.positions, half)).toBeCloseTo(0.012 * 2.5);
+    expect(width(followed.positions, half + 18)).toBeCloseTo(0.012 * 2.5);
+    expect(followed.colours.slice(half, half + 3)).toEqual([...PATH_TINT['SSP5-8.5']]);
+    // After the year followed it is a path like the others: as wide as before, and fainter.
+    expect(width(followed.positions, half + 36)).toBeCloseTo(0.012);
+    expect(followed.colours.slice(-3)).toEqual(PATH_TINT['SSP5-8.5'].map((part) => part * 0.5));
+    // The other path stays whole, fainter.
+    expect(width(followed.positions, 0)).toBeCloseTo(0.012);
+    expect(followed.colours.slice(0, 3)).toEqual(PATH_TINT['SSP1-1.9'].map((part) => part * 0.5));
+    // A year past the path's end follows it whole; one before its start, none of it.
+    const whole = haloPaths(paths, ahead(1), { year: 2100, picked: 'SSP5-8.5' });
+    expect(width(whole.positions, half + 36)).toBeCloseTo(0.012 * 2.5);
+    const none = haloPaths(paths, ahead(1), { year: 1700, picked: 'SSP5-8.5' });
+    expect(width(none.positions, half)).toBeCloseTo(0.012);
+    // A path that is not among them: nothing is followed, and nothing fades.
+    expect(haloPaths(paths, ahead(1), { year: 1755, picked: 'SSP2-4.5' })).toEqual(plain);
+  });
+
+  it('past today, names the year’s CO₂ on the path picked, at that path’s place in the year (#2189)', () => {
+    const frame = ahead(0.8);
+    const marks = haloMarks(record, frame, 1754, paths, { year: 1756, picked: 'SSP1-1.9' });
+    const [now] = marks;
+    expect(now).toMatchObject({
+      text: '1756 · Very low path\n0.0 Gt of CO₂ a year\na scenario, not a forecast',
+      kind: 'is-now is-ahead',
+      colour: 'rgb(110 232 199)',
+    });
+    // 0 Mt in 1756 stands on the circle, a little clear of it, at that year's angle.
+    expect(radial(now?.at[0], now?.at[1]).radius).toBeCloseTo(BASE + 0.05);
+    expect(sameWay(radial(now?.at[0], now?.at[1]).angle, angleOf(frame, 1756))).toBe(true);
+    // The record's own figure gives way: one figure for the year, with its path's name.
+    expect(marks.filter((mark) => mark.kind.startsWith('is-now'))).toHaveLength(1);
+    expect(marks.map((mark) => mark.text)).not.toContain(
+      '1754: 0.0 Gt of CO₂ a year\n100% of all emitted to 1754',
+    );
+    // Below zero it stands inside the circle.
+    const [below] = haloMarks(record, frame, 1754, paths, { year: 1758, picked: 'SSP1-1.9' });
+    expect(radial(below?.at[0], below?.at[1]).radius).toBeCloseTo(BASE - 0.2 + 0.05);
   });
 
   it('marks the last year a little past the paths’ ends, free to shift clear of their names', () => {

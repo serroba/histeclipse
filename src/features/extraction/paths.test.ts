@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import json from '../../../public/data/ssp-pathways/index.json';
 import { loadPathways } from '../../data/emissions';
-import { pathEnd, pathsAhead, pathsSaid } from './paths';
+import { pathEnd, pathFollowed, pathNowSaid, pathNowWords, pathsAhead, pathsSaid } from './paths';
 import { testPaths } from './testExtraction';
 
 async function ahead() {
@@ -45,6 +45,37 @@ describe('the paths ahead of the fossil carbon record (#2178)', () => {
   it('says which paths go below zero by the first decade the scenario gives below it', async () => {
     const paths = await ahead();
     expect(paths.map((path) => path.belowZeroBy)).toEqual([2060, 2080, null, null, null]);
+  });
+
+  it('follows the path picked to a year past today, held within the path’s own years (#2189)', async () => {
+    const paths = await ahead();
+    expect(pathFollowed(paths, null)).toBeNull();
+    expect(pathFollowed([], { year: 2050, picked: 'SSP2-4.5' })).toBeNull();
+    const followed = pathFollowed(paths, { year: 2050, picked: 'SSP2-4.5' });
+    expect(followed).toMatchObject({ year: 2050, path: { name: 'Intermediate' } });
+    expect(pathFollowed(paths, { year: 2300, picked: 'SSP2-4.5' })?.year).toBe(2100);
+    expect(pathFollowed(paths, { year: 1990, picked: 'SSP2-4.5' })?.year).toBe(2015);
+  });
+
+  it('says the year’s CO₂ on a path with the path’s name, and that it is no forecast (#2189)', async () => {
+    const paths = await ahead();
+    const [lowest] = paths;
+    const middle = paths[2];
+    if (lowest === undefined || middle === undefined) throw new Error('no paths');
+    // 2100 is a year the scenario gives: 14.5 Gt on the Intermediate path, −11.5 on the lowest.
+    expect(pathNowWords(middle, 2100)).toBe(
+      '2100 · Intermediate path\n14.5 Gt of CO₂ a year\na scenario, not a forecast',
+    );
+    expect(pathNowWords(lowest, 2100)).toBe(
+      '2100 · Very low path\n−11.5 Gt of CO₂ a year\na scenario, not a forecast',
+    );
+    expect(pathNowSaid(lowest, 2100)).toBe(
+      'In 2100 the Very low path gives −11.5 Gt of fossil CO₂ a year: a scenario, not a forecast.',
+    );
+    // A year outside the path keeps its nearest year's figure.
+    expect(pathNowWords(middle, 2200)).toBe(
+      '2200 · Intermediate path\n14.5 Gt of CO₂ a year\na scenario, not a forecast',
+    );
   });
 
   it('says the paths in words: where each ends, and which go below zero', async () => {
