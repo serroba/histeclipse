@@ -482,7 +482,9 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   );
   for (const [k, box] of boxes.entries()) {
     const next = boxes[k + 1];
-    if (next !== undefined) expect(box.bottom).toBeLessThanOrEqual(next.top + 0.5);
+    if (next === undefined) continue;
+    expect(box.bottom).toBeLessThanOrEqual(next.top + 0.5);
+    expect(next.top - box.top).toBeGreaterThanOrEqual(44);
   }
   expect(problems).toEqual([]);
 });
@@ -546,8 +548,11 @@ test('a phone tap beside Cosmic web or Universe lands on its named zoom stop @mo
   );
   await tapBeside('Universe');
   await expect(page.getByTestId('zoom-readout')).toHaveText('Diameter 92.4 billion light-years');
+  // A taller phone has room for all seven stops at finger spacing.
+  await page.setViewportSize({ width: 412, height: 882 });
   await expect(rail.getByText('Local Group')).toBeVisible();
   await expect(rail.getByText('Virgo')).toBeVisible();
+  await expect(rail.locator('.zoom-stop:visible')).toHaveCount(7);
   const clock = page.getByRole('group', { name: 'The universe’s clock' });
   await clock.getByRole('button', { name: 'Moments and sources' }).click();
   await expect(clock.getByRole('button', { name: 'Webb galaxies' })).toBeVisible();

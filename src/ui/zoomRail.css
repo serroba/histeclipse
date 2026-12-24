@@ -197,6 +197,24 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  /* Keep the visible pills compact while giving each a full touch target. */
+  .zoom-stop {
+    min-width: 44px;
+  }
+
+  .zoom-stop::after {
+    position: absolute;
+    inset: -8px 0;
+    content: '';
+  }
+
+  /* Two scrolling icons leave room for five stops on a short phone. */
+  .zoom-rail .rail-icons[data-layered] {
+    min-height: min(88px, 40%);
+  }
+}
+
 /* A track too short for its stops' names apart (#979, #980): they fade, still there to be read
    out, the buttons around them keeping their room. */
 .zoom-track[data-crowded] .zoom-stop {
@@ -330,6 +348,17 @@
   .zoom-rail {
     top: calc(max(var(--free-top, 0px), var(--story-bottom, 0px)) + 8px);
     right: 6px;
+  }
+}
+
+/* Allow for flex shrinkage around five touch targets near Earth and seven in space. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .zoom-track {
+    flex-basis: 210px;
+  }
+
+  .zoom-rail[data-galaxies] .zoom-track {
+    flex-basis: 290px;
   }
 }
 
