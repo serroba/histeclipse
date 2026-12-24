@@ -102,8 +102,10 @@ export const HISTORY: Watch = (s) => [
   s.layers,
   s.location,
   s.yearsWindow,
-  // The path picked for the years past today (#2179), wherever it was picked.
+  // The path picked for the years past today (#2179), wherever it was picked, and the one
+  // compared with it on the strips (#2180).
   s.climate.scenario,
+  s.climate.compare,
 ];
 
 /** The path the years past today follow (#2179), as the date line names it. */

@@ -16,3 +16,21 @@ export const SCENARIO_LABELS: Readonly<Record<ScenarioId, string>> = {
   'SSP3-7.0': 'High',
   'SSP5-8.5': 'Very high',
 };
+
+/**
+ * Each path's colour, red, green and blue from 0 to 1: cool for the low paths, warm for the high.
+ * The same on the halo and on the years' strips, so a path is one colour wherever it is drawn.
+ */
+export const PATH_TINT: Readonly<Record<ScenarioId, readonly [number, number, number]>> = {
+  'SSP1-1.9': [0.43, 0.91, 0.78],
+  'SSP1-2.6': [0.76, 0.9, 0.52],
+  'SSP2-4.5': [1, 0.9, 0.55],
+  'SSP3-7.0': [1, 0.64, 0.36],
+  'SSP5-8.5': [1, 0.38, 0.55],
+};
+
+/** A path's colour as CSS. */
+export function pathColour(id: ScenarioId): string {
+  const [red, green, blue] = PATH_TINT[id].map((part) => Math.round(part * 255));
+  return `rgb(${String(red)} ${String(green)} ${String(blue)})`;
+}

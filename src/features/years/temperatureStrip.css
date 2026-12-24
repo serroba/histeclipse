@@ -41,6 +41,26 @@
   stroke: #ff8a3d;
 }
 
+/* The emissions paths past today (#2180), each in its colour: the one picked strong, with its very
+   likely range shaded; the one compared with it dashed; the rest thin. */
+.temperature-chart .temperature-path.is-other {
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.temperature-chart .temperature-path.is-compare {
+  stroke-dasharray: 5 3;
+}
+
+.temperature-chart .temperature-path.is-picked {
+  stroke-width: 2;
+}
+
+.temperature-chart .temperature-range {
+  fill-opacity: 0.2;
+  stroke: none;
+}
+
 .temperature-chart .temperature-zero {
   stroke: rgb(255 255 255 / 0.35);
   stroke-width: 1;

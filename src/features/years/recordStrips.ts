@@ -1,11 +1,14 @@
 /**
  * The records drawn under the years' slider, each with its layer on: carbon dioxide in the air
  * (#1445), and global temperature, the ice ages' chart cut to the years shown. Each loaded the
- * first time its layer is on over the years.
+ * first time its layer is on over the years. Past today both carry on as the emissions paths
+ * (#2180), loaded the first time the years shown reach them.
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
+import { loadPathways } from '../../data/emissions';
 import { loadHoloceneTemperature } from '../../data/holoceneTemperature';
+import { loadWarmingSeries } from '../../data/warmingSeries';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import type { PartContext } from '../part';
@@ -20,8 +23,8 @@ export interface RecordStrips {
 }
 
 /**
- * The strips, each record loaded by `once` when first wanted; dragged along the temperature,
- * the years go to the year `onYear` hears.
+ * The strips, each record loaded by `once` when first wanted; dragged along either, the years go
+ * to the year `onYear` hears.
  */
 export function recordStrips(
   context: Pick<PartContext, 'base' | 'fetchJson' | 'why'>,
@@ -29,7 +32,7 @@ export function recordStrips(
   onYear: (year: number) => void,
 ): RecordStrips {
   const { base, fetchJson } = context;
-  const co2 = createCo2Strip(context.why('air', 'Air'));
+  const co2 = createCo2Strip(onYear, context.why('air', 'Air'));
   const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
   const atmosphere = once('the air’s carbon dioxide', () =>
     loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
@@ -37,12 +40,16 @@ export function recordStrips(
   const records = once('the temperature over the years', () =>
     loadHoloceneTemperature(`${base}data/holocene-temperature.json`, fetchJson),
   );
+  const pathways = once('the paths’ carbon dioxide', () =>
+    loadPathways(`${base}data/ssp-pathways/index.json`, fetchJson),
+  );
+  const warming = once('the paths’ warming', () => loadWarmingSeries(base, fetchJson));
   return {
     co2: co2.root,
     temperature: temperature.root,
     show(state, shown) {
-      co2.render(co2Shown(state, atmosphere, shown));
-      temperature.render(temperatureShown(state, records, shown));
+      co2.render(co2Shown(state, atmosphere, shown, pathways));
+      temperature.render(temperatureShown(state, records, shown, warming));
     },
   };
 }

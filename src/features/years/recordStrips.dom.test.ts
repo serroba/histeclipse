@@ -29,8 +29,9 @@ describe('the records under the years’ slider', () => {
       mode: 'globe',
       ma: null,
       time: { date: { year: 1900 } },
+      climate: { scenario: 'SSP2-4.5', compare: null },
     } as unknown as ViewState;
-    const shown = { first: 1750, last: 2026 };
+    const shown = { first: 1750, last: 2010 };
     strips.show(state, shown);
     expect(fetched).toEqual(['the temperature over the years']);
     expect(fetchJson).toHaveBeenCalledWith('/data/holocene-temperature.json');
@@ -43,5 +44,15 @@ describe('the records under the years’ slider', () => {
     strips.show({ ...state, layers: new Set<Layer>(['air']) }, shown);
     expect(fetched).toContain('the air’s carbon dioxide');
     expect(fetchJson).toHaveBeenCalledWith('/data/atmosphere.json');
+    // Only years that reach the paths ask for them (#2180), each with its layer.
+    expect(fetched).not.toContain('the paths’ warming');
+    const ahead = { first: 1750, last: 2100 };
+    strips.show(state, ahead);
+    expect(fetched).toContain('the paths’ warming');
+    expect(fetchJson).toHaveBeenCalledWith('/data/warming-series.json');
+    expect(fetched).not.toContain('the paths’ carbon dioxide');
+    strips.show({ ...state, layers: new Set<Layer>(['air']) }, ahead);
+    expect(fetched).toContain('the paths’ carbon dioxide');
+    expect(fetchJson).toHaveBeenCalledWith('/data/ssp-pathways/index.json');
   });
 });
