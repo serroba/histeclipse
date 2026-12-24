@@ -21,6 +21,7 @@ from histeclipse_pipeline.great_acceleration import (
     PINS,
     Indicator,
     Names,
+    _above,  # pyright: ignore[reportPrivateUsage]
     _number,  # pyright: ignore[reportPrivateUsage]
     _years,  # pyright: ignore[reportPrivateUsage]
     acidification_curve,
@@ -33,14 +34,17 @@ from histeclipse_pipeline.great_acceleration import (
     gas_curve,
     great_acceleration_file,
     kept,
+    land_curve,
     nitrogen_curve,
     ocean_means,
+    people_curve,
     read_capture,
     read_cmip7,
     read_dams,
     read_eia,
     read_faostat,
     read_fra,
+    read_hyde,
     read_jiang,
     read_maddison,
     read_noaa,
@@ -258,6 +262,17 @@ def aquaculture_zip(rows: list[str]) -> bytes:
     return out.getvalue()
 
 
+def hyde_table(world: dict[int, float]) -> bytes:
+    """One of HYDE's tables: the years, two countries that share the world, and their total."""
+    shares = {"4": 0.25, "8": 0.75, "Total": 1.0}
+    lines = [" ".join(["region", *[str(year) for year in world]])]
+    lines += [
+        " ".join([name, *[str(value * share) for value in world.values()]])
+        for name, share in shares.items()
+    ]
+    return "\n".join(lines).encode()
+
+
 def eia_zip(values: list[tuple[str, object]], units: str = "terajoules") -> bytes:
     """EIA's bulk download: a record a line, one series among others and a category naming it."""
     world = "INTL.44-2-WORL-TJ.A"
@@ -458,6 +473,48 @@ def test_counts_fish_caught_at_sea_and_shrimps_farmed() -> None:
         ]
     )
     assert read_shrimp(farmed) == {2022: 10.0}
+
+
+def test_reads_hydes_world_total_only_where_it_is_the_countries_sum() -> None:
+    table = hyde_table({-10000: 0.0, 1940: 4.0, 1950: 8.0}).decode()
+    assert read_hyde(table) == {-10000: 0.0, 1940: 4.0, 1950: 8.0}
+    with pytest.raises(ValueError, match="total for 1950 is not its countries' sum"):
+        _ = read_hyde(table.replace("Total 0.0 4.0 8.0", "Total 0.0 4.0 5.0"))
+    with pytest.raises(ValueError, match="no row of totals"):
+        _ = read_hyde(table.replace("Total", "World"))
+
+
+def test_people_follow_hydes_decades_until_the_uns_first_year() -> None:
+    made = people_curve(
+        Names("urban", "socio-economic", "Urban population", "million people"),
+        {1740: 1.0, 1750: 100.0, 1760: 200.0, 1762: 410.0, 1763: 999.0},
+        {1762: 400.0, 1763: 500.0},
+        "unWup2025",
+    )
+    assert (min(made.values), max(made.values)) == (1750, 1763)
+    assert [made.values[year] for year in (1750, 1760, 1762, 1763)] == [100.0, 200.0, 400.0, 500.0]
+    assert made.values[1755] == pytest.approx(math.sqrt(100 * 200))
+    assert made.values[1761] == pytest.approx(math.sqrt(200 * 400))
+    assert [(part.first, part.last, part.sources, part.how) for part in made.parts] == [
+        (1750, 1750, ("hyde35",), "reported"),
+        (1751, 1759, ("hyde35",), "between"),
+        (1760, 1760, ("hyde35",), "reported"),
+        (1761, 1761, ("hyde35", "unWup2025"), "between"),
+        (1762, 1763, ("unWup2025",), "reported"),
+    ]
+    assert "HYDE's own figure for 1762 is 2.5% above the UN's" in made.note
+    assert _above(99.0, 100.0) == "1.0% below"
+
+
+def test_land_is_carried_back_from_faos_first_share_by_hydes_change() -> None:
+    made = land_curve({1750: 10.0, 1760: 30.0, 1761: 40.0}, {1761: 36.0, 1762: 37.0})
+    assert [made.values[year] for year in (1750, 1760, 1761, 1762)] == [9.0, 27.0, 36.0, 37.0]
+    assert [(part.first, part.last, part.sources, part.how) for part in made.parts] == [
+        (1750, 1750, ("hyde35", "faostat"), "derived"),
+        (1751, 1759, ("hyde35", "faostat"), "between"),
+        (1760, 1760, ("hyde35", "faostat"), "derived"),
+        (1761, 1762, ("faostat",), "reported"),
+    ]
 
 
 def test_reads_eias_world_energy_by_its_own_record_in_exajoules() -> None:
@@ -699,6 +756,10 @@ def _sources() -> dict[str, bytes]:
         {year: 8_000_000.0 + year for year in range(2022, 2026)},
         dict.fromkeys(range(2022, 2026), 4000000.0),
     )
+    files["hyde/popc_c.txt"] = hyde_table({2010: 6e9, 2020: 7e9, 2022: 7.5e9})
+    files["hyde/urbc_c.txt"] = hyde_table({2010: 2e9, 2020: 3e9, 2022: 3.5e9})
+    files["hyde/cropland_c.txt"] = hyde_table({2010: 1e7, 2020: 1.4e7, 2022: 1.5e7})
+    files["hyde/grazing_c.txt"] = hyde_table({2010: 2e7, 2020: 2.6e7, 2022: 3e7})
     files["maddison/mpd2023_web.xlsx"] = maddison_file(
         [
             [2010, 10000, 7_000_000],
@@ -795,9 +856,15 @@ def test_builds_the_file_accounting_for_each_of_the_24_curves_once(tmp_path: Pat
         assert all(part["how"] in ways for part in parts)
 
     population = by_id["population"]
-    assert [_object(part)["how"] for part in _list(population["parts"])] == [
-        "reported",
-        "projected",
+    assert [
+        (_object(part)["first"], _object(part)["how"]) for part in _list(population["parts"])
+    ] == [
+        (2010, "reported"),
+        (2011, "between"),
+        (2020, "reported"),
+        (2021, "between"),
+        (2022, "reported"),
+        (2024, "projected"),
     ]
     gdp = by_id["gdp"]
     assert (gdp["first"], gdp["last"]) == (2010, 2025)
@@ -842,6 +909,16 @@ def test_builds_the_file_accounting_for_each_of_the_24_curves_once(tmp_path: Pat
         "nitrogen",
         "forest",
     ]
+
+
+def test_the_file_starts_people_and_land_with_hyde(tmp_path: Path) -> None:
+    path = tmp_path / "great-acceleration.json"
+    _ = build(_sources(), path)
+    curves = [_object(each) for each in _list(_object(read_json(path))["curves"])]
+    starts = {each["id"]: (each["first"], _list(each["values"])[0]) for each in curves}
+    assert starts["population"] == (2010, 6000.0)
+    assert starts["urban"] == (2010, 2000.0)
+    assert starts["land"] == (2010, 24.0)
 
 
 def test_the_header_leaves_out_sums_where_none_were_needed() -> None:

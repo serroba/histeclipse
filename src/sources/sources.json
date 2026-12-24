@@ -3931,6 +3931,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/35013005"
   },
+  "hyde35": {
+    "name": "HYDE 3.5, History Database of the Global Environment",
+    "kind": "dataset",
+    "url": "https://doi.org/10.24416/UU01-F45D44",
+    "licence": "CC BY 4.0"
+  },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",
     "kind": "reference",
