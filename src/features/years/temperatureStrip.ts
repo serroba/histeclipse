@@ -17,7 +17,7 @@ import {
   type SeriesId,
 } from '../../data/holoceneTemperature';
 import type { WarmingSeries } from '../../data/warmingSeries';
-import { pathColour } from '../../data/warmingTypes';
+import { pathColour, WARMING_LEVELS } from '../../data/warmingTypes';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
@@ -34,6 +34,7 @@ import {
   type PathsPicked,
   type StripPaths,
 } from './stripPaths';
+import { LEVELS_BEHIND } from './warmingMarks';
 import './temperatureStrip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -292,6 +293,34 @@ function stripParts(view: TemperatureStripView): SVGElement[] {
       y2: y(0).toFixed(1),
     }),
   );
+  // The warming levels (#2183), named in the row under the strip, where the scale reaches them.
+  const { high } = stripRange(view);
+  for (const level of [...LEVELS_BEHIND, ...WARMING_LEVELS]) {
+    if (level >= high) continue;
+    parts.push(
+      svgNode('line', {
+        class: 'temperature-level',
+        'data-level': String(level),
+        x1: '0',
+        x2: '1000',
+        y1: y(level).toFixed(1),
+        y2: y(level).toFixed(1),
+      }),
+    );
+  }
+  // How warm it is now, on the same scale: across from the last full year measured.
+  const latest = view.lines.find(({ id }) => id === 'hadcrut5')?.points.at(-1);
+  if (latest !== undefined && isAhead(view.last)) {
+    parts.push(
+      svgNode('line', {
+        class: 'temperature-now',
+        x1: x(latest[0]).toFixed(1),
+        x2: '1000',
+        y1: y(latest[1]).toFixed(1),
+        y2: y(latest[1]).toFixed(1),
+      }),
+    );
+  }
   if (view.paths !== null) parts.push(...pathParts(view.paths, { x, y }));
   for (const { id, points } of view.lines) {
     parts.push(

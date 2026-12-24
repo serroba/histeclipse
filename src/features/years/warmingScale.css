@@ -1,0 +1,87 @@
+/* The warming levels under the temperature strip (#2183): filled where measured, hatched ahead as
+   the paths' band is. Seven to a row; on a phone, whose
+   lane is narrow, those behind and now over those ahead. */
+.warming-scale {
+  display: flex;
+  gap: 3px;
+  margin: 4px 9px 0;
+}
+
+.warming-scale[hidden] {
+  display: none;
+}
+
+.warming-marks {
+  display: flex;
+  flex: 3 3 0;
+  gap: 3px;
+}
+
+.warming-marks.is-ahead {
+  flex: 4 4 0;
+}
+
+.warming-mark {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 2px 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.warming-mark strong {
+  font-size: 12px;
+}
+
+.warming-mark small {
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.warming-mark.is-behind {
+  background: rgb(255 138 61 / 0.2);
+}
+
+.warming-mark.is-now {
+  border-color: #ff8a3d;
+}
+
+.warming-mark.is-ahead {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.03) 0 4px,
+    rgb(255 255 255 / 0.1) 4px 5px
+  );
+}
+
+.warming-mark[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.warming-mark[aria-pressed='true'] strong {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .warming-scale {
+    flex-direction: column;
+  }
+
+  .warming-scale .warming-marks {
+    flex: none;
+  }
+
+  .warming-mark {
+    min-height: 30px;
+  }
+}

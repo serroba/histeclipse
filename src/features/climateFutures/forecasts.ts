@@ -5,7 +5,7 @@
 import { FIRST_AHEAD } from '../../state/yearsAhead';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
 import { placePlan } from './placePlan';
 import { planGroup } from './planGroup';

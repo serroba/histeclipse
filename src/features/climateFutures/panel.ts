@@ -11,7 +11,7 @@ import type { Regions } from './regional';
 import type { WarmingSeries } from '../../data/warmingSeries';
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
-import { latestLevel } from './milestones';
+import { crossingText, latestLevel } from '../../data/warmingCrossings';
 import { coordinates } from './coordinates';
 import { forecasts, pastNotice } from './forecasts';
 import { gridSize } from './placePlan';
@@ -115,6 +115,9 @@ function agreementControls(agreement: HTMLInputElement, showSources: () => void)
   );
 }
 
+const PINNED = 'Tap another place to move the pin.';
+const FOLLOWING = 'Following the globe centre. Tap to pin a place.';
+
 /** Keep the same four buttons focused as the view changes. Their values line up below. */
 function comparison(change: Change, clearPlace: () => void) {
   const cells = WARMING_LEVELS.map((level) => ({
@@ -128,6 +131,7 @@ function comparison(change: Change, clearPlace: () => void) {
   const unpin = button('Unpin', clearPlace);
   unpin.className = 'climate-unpin';
   unpin.setAttribute('aria-label', 'Unpin and follow the globe centre');
+  const when = element('p', { class: 'climate-fine climate-level-years' });
   const guide = element('p', { class: 'climate-guide' });
   const status = element('p', { class: 'climate-status', role: 'status' });
   const root = element(
@@ -139,6 +143,7 @@ function comparison(change: Change, clearPlace: () => void) {
       { class: 'climate-row', role: 'group', 'aria-label': 'Global warming level' },
       ...cells.map(({ pick }) => pick),
     ),
+    when,
     element(
       'div',
       { class: 'climate-local' },
@@ -154,7 +159,8 @@ function comparison(change: Change, clearPlace: () => void) {
   );
   return {
     root,
-    update({ selection, point, picked, data, failed }: ClimateView) {
+    update({ selection, point, picked, data, failed, index }: ClimateView) {
+      when.textContent = index === null ? '' : crossingText(index, selection.level);
       const { variable } = selection;
       let message = failed ? 'Could not load these projections.' : 'Loading projections…';
       let location = '';
@@ -185,11 +191,7 @@ function comparison(change: Change, clearPlace: () => void) {
       }
       unpin.hidden = !picked;
       place.textContent = location === '' ? 'Annual change' : `Annual change near ${location}`;
-      guide.textContent =
-        footprint +
-        (picked
-          ? 'Tap another place to move the pin.'
-          : 'Following the globe centre. Tap to pin a place.');
+      guide.textContent = footprint + (picked ? PINNED : FOLLOWING);
       if (status.textContent !== message) status.textContent = message;
     },
   };

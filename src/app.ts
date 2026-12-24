@@ -383,6 +383,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     statesSaid: () => statesNote.said(),
     holoceneText: () => holoceneNote.said(),
     land: deepTime.land,
+    step: () => {
+      sync.step();
+    },
   });
   // The bar tracks each body's cycle (#447) or spacecraft launches (#702).
   const history = { ...years.track, stop: years.stop };

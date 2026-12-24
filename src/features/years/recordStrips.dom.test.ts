@@ -23,6 +23,7 @@ describe('the records under the years’ slider', () => {
       { base: '/', fetchJson, why: () => document.createElement('button') },
       once,
       vi.fn(),
+      { onMeasured: vi.fn(), onLevel: vi.fn() },
     );
     const state = {
       layers: new Set<Layer>(['temperature']),
@@ -49,6 +50,9 @@ describe('the records under the years’ slider', () => {
     const ahead = { first: 1750, last: 2100 };
     strips.show(state, ahead);
     expect(fetched).toContain('the paths’ warming');
+    // And for when each path passes each warming level (#2183).
+    expect(fetched).toContain('the warming levels');
+    expect(strips.levels.hidden).toBe(false);
     expect(fetchJson).toHaveBeenCalledWith('/data/warming-series.json');
     expect(fetched).not.toContain('the paths’ carbon dioxide');
     strips.show({ ...state, layers: new Set<Layer>(['air']) }, ahead);

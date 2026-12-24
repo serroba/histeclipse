@@ -1226,3 +1226,52 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
   });
   expect(problems).toEqual([]);
 });
+
+test('from how warm it is now to what 2°C could mean here in one tap, and back (#2183) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const scale = page.getByTestId('warming-scale');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const date = page.locator('.hud-date');
+  await test.step('Given Temperature on in 2020 at Sydney', async () => {
+    await page.goto(
+      './?t=2020-06-01T12:00Z&yw=1750,2100&layers=temperature&loc=-33.87,151.21&cam=-34,151,4.5',
+    );
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-measured-warming', '2016-2020');
+  });
+  await test.step('Then the levels run from those behind us, through now, to those ahead, none over another', async () => {
+    await expect(scale.getByRole('button')).toHaveText([
+      /^0\.5°1993$/,
+      /^1°2014$/,
+      /^\+1\.\d°now$/,
+      /^1\.5°~2031$/,
+      /^2°~2053$/,
+      /^3°—$/,
+      /^4°—$/,
+    ]);
+    for (const mark of await scale.getByRole('button').all())
+      expect(await mark.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  });
+  await test.step('When they tap 2°, Then its map and what it could mean here show, with when each path passes it', async () => {
+    await scale.getByRole('button', { name: /^2°C, as a 20-year average/ }).click();
+    await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:2:agreement');
+    await expect(date).toHaveText('1 June 2053 CE · projected');
+    await expect(panel.locator('.climate-values .is-selected')).toHaveText('+1.9°C');
+    await expect(panel).toContainText('First passed around 2053 (Intermediate)');
+  });
+  await test.step('When they go Back, Then it is 2020 again, measured', async () => {
+    await page.goBack();
+    await expect(date).toHaveText('1 June 2020 CE');
+    await expect(globe).toHaveAttribute('data-measured-warming', '2016-2020');
+    await expect(panel).toBeHidden();
+  });
+  await test.step('When they tap a level behind us, Then the measured map of its years shows', async () => {
+    await scale.getByRole('button', { name: /^0\.5°C is behind us/ }).click();
+    await expect(date).toHaveText('1 June 1993 CE');
+    await expect(globe).toHaveAttribute('data-measured-warming', '1991-1995');
+  });
+  expect(problems).toEqual([]);
+});

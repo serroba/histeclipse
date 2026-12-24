@@ -67,6 +67,19 @@
   stroke-dasharray: 3 3;
 }
 
+/* A warming level (#2183): fainter than the 1850–1900 line it is measured from. */
+.temperature-chart .temperature-level {
+  stroke: rgb(255 255 255 / 0.16);
+  stroke-width: 1;
+}
+
+/* Today's level carried on, to read the paths against. */
+.temperature-chart .temperature-now {
+  stroke: #ff8a3d;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
 .temperature-chart .temperature-corridor {
   fill: rgb(127 184 255 / 0.14);
 }
