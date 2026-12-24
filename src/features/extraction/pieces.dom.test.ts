@@ -83,6 +83,37 @@ describe('names floating at places in the scene (#2076)', () => {
     expect(coal?.hidden).toBe(false);
   });
 
+  it('moves a name that may shift a line or more aside, in its line’s colour, and hides it with no room', () => {
+    const { globe, names, shown } = named();
+    const at = new Vector3(0, 1.5, 0);
+    names.set([
+      { text: 'High', at, kind: 'is-path', colour: 'rgb(255 163 92)', shifts: true },
+      { text: 'Low', at, kind: 'is-path', colour: 'rgb(194 230 133)', shifts: true },
+      { text: 'Lowest', at, kind: 'is-path', shifts: true },
+      { text: 'Fixed', at },
+    ]);
+    globe.frame();
+    const [high, low, lowest, fixed] = shown();
+    const top = (name: HTMLElement | undefined) =>
+      Number(/, (-?[\d.]+)px\)/.exec(name?.style.transform ?? '')?.[1]);
+    // The first keeps its place; the next stands a line (14 pixels) above, the third a line below.
+    expect(top(low)).toBeCloseTo(top(high) - 14);
+    expect(top(lowest)).toBeCloseTo(top(high) + 14);
+    expect(high?.style.color).toBe('rgb(255 163 92)');
+    expect(lowest?.style.color).toBe('');
+    // One that may not shift is left out, as before.
+    expect(fixed?.hidden).toBe(true);
+    // Seven places in all: the eighth name there finds none.
+    names.set(
+      Array.from({ length: 8 }, (_, i) => ({ text: `Name ${String(i)}`, at, shifts: true })),
+    );
+    globe.frame();
+    expect(shown().map((name) => name.hidden)).toEqual([
+      ...Array.from({ length: 7 }, () => false),
+      true,
+    ]);
+  });
+
   it('clears its names, and stops placing them once let go', () => {
     const { globe, names, shown } = named();
     names.set([{ text: 'Front', at: new Vector3(0, 0, 1.2) }]);

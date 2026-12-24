@@ -40,3 +40,9 @@
   font-size: 0.7rem;
   color: rgb(255 255 255 / 60%);
 }
+
+/* A path ahead (#2178), named at its end in its line's colour. */
+.extraction-name.is-path {
+  font-size: 0.72rem;
+  font-weight: 600;
+}

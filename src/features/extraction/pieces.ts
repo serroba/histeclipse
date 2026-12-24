@@ -47,7 +47,14 @@ export interface FloatingName {
   readonly at: Vector3;
   /** Extra class names, for its look. */
   readonly kind?: string;
+  /** Its colour, when it is named for a line of that colour. */
+  readonly colour?: string;
+  /** May stand a few lines above or below its place, where it would cover another name. */
+  readonly shifts?: boolean;
 }
+
+/** Where a name that may shift is tried, in its own heights from its place: nearest first. */
+const SHIFTS = [0, -1, 1, -2, 2, -3, 3];
 
 const toPoint = new Vector3();
 const toCentre = new Vector3();
@@ -125,6 +132,16 @@ export function floatingNames(
     ];
   }
 
+  /** The box a name takes, clear of those placed before it; none if it would cover one. */
+  function clear(each: Shown, [x, y]: readonly [number, number]): readonly number[] | undefined {
+    for (const shift of each.name.shifts === true ? SHIFTS : [0]) {
+      const middle = y + shift * each.height;
+      const box = [x, middle - each.height / 2, x + each.width + 8, middle + each.height / 2];
+      if (!placed.some((other) => overlaps(box, other))) return box;
+    }
+    return undefined;
+  }
+
   function place(): void {
     if (!live) return;
     const width = host.container.clientWidth;
@@ -132,12 +149,12 @@ export function floatingNames(
     placed.length = 0;
     for (const each of shown) {
       const at = spot(each, width, height);
-      const [x, y] = at ?? [0, 0];
-      const box = [x, y - each.height / 2, x + each.width + 8, y + each.height / 2] as const;
-      const off = at === null || placed.some((other) => overlaps(box, other));
-      each.element.hidden = off;
-      if (off) continue;
-      placed.push(box);
+      const free = at === null ? undefined : clear(each, at);
+      each.element.hidden = free === undefined;
+      if (free === undefined) continue;
+      placed.push(free);
+      const [x = 0, top = 0] = free;
+      const y = top + each.height / 2;
       // Centred on its point, as its box is, however many lines it runs to.
       each.element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%)`;
     }
@@ -156,6 +173,7 @@ export function floatingNames(
         const element = document.createElement('span');
         element.className = `extraction-name ${name.kind ?? ''}`.trim();
         element.textContent = name.text;
+        if (name.colour !== undefined) element.style.color = name.colour;
         layer.append(element);
         return { name, element, width: 0, height: 0 };
       });
