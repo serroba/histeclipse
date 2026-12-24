@@ -66,4 +66,12 @@ describe('the Earth shader', () => {
     expect(sooner).toBeGreaterThan(shader.indexOf('void main()'));
     expect(later).toBeGreaterThan(sooner);
   });
+
+  it('Given a warming map with gaps, Then the ground shows through them, not black (#2181)', () => {
+    const shader = earthFragment(assembleEarthParts([]));
+    const branch = shader.slice(shader.indexOf('if (climateProjectionActive > 0.5) {'));
+    expect(branch.slice(0, branch.indexOf('}'))).toMatch(
+      /return mix\(color, painted\.rgb \* .+, painted\.a\);/,
+    );
+  });
 });
