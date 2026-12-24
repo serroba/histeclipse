@@ -117,6 +117,8 @@ const ranged = v.tuple([
 
 const SERIES = {
   co2Emissions: v.array(point),
+  /** The fossil and industrial part of `co2Emissions`: land use left out (#2177). */
+  co2Fossil: v.array(point),
   co2: v.array(point),
   forcing: v.array(ranged),
   forcingRcmip: v.array(point),
@@ -124,7 +126,7 @@ const SERIES = {
 
 /** The SSP pathways: each variable's history, and its course under each scenario. */
 export const SspPathwaysSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   ...HEADER,
   source: link,
   /** The last year of `history`; the scenarios run on from the next. */
@@ -132,7 +134,7 @@ export const SspPathwaysSchema = v.strictObject({
   /** What each key of `history` and of a scenario is. */
   variables: v.array(
     v.strictObject({
-      id: v.picklist(['co2Emissions', 'co2', 'forcing', 'forcingRcmip']),
+      id: v.picklist(['co2Emissions', 'co2Fossil', 'co2', 'forcing', 'forcingRcmip']),
       name: text,
       unit: text,
       baseline: text,
