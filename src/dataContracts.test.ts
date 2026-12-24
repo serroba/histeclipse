@@ -156,6 +156,7 @@ import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
+import { CurvePathsSchema } from './data/curvePaths';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
@@ -1577,6 +1578,14 @@ const CONTRACTS: readonly Contract[] = [
       'Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made, and a note where a curve was worked out here from a source’s records or grid; served by another of the site’s files; or not rebuilt yet, with why.',
     schema: GreatAccelerationSchema,
     files: ['great-acceleration.json'],
+  },
+  {
+    id: 'great-acceleration-paths',
+    title: 'The Great Acceleration’s curves on each path to 2100',
+    description:
+      'Six of the Great Acceleration’s curves on each of the five emissions paths the IPCC leads with, 2015 to 2100, in the units of the measured curves they carry on: population, GDP and city dwellers from the SSPs, methane, nitrous oxide and ocean acidification from CMIP6 and the IPCC. Projections, not measurements.',
+    schema: CurvePathsSchema,
+    files: ['great-acceleration-paths.json'],
   },
   {
     id: 'nebula-ngc6611-stars',

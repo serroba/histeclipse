@@ -542,6 +542,11 @@
       "writes": ["public/data/extraction/fossil-co2.json"],
       "fetches": ["naciscdn.org", "zenodo.org"]
     },
+    "histeclipse-pipeline curve-paths": {
+      "what": "write six of the Great Acceleration's curves on each of the five paths to 2100: population, GDP and city dwellers ([Koch & Leimbach 2023](doi:10.5281/zenodo.8116099); [Chen and colleagues 2022](doi:10.6084/m9.figshare.17113307)), methane and nitrous oxide (RCMIP) and ocean acidification (IPCC AR6); reads the measured curves and the ocean's pH from the site's own files, so it runs after them",
+      "writes": ["public/data/great-acceleration-paths.json"],
+      "fetches": ["ndownloader.figshare.com", "zenodo.org"]
+    },
     "histeclipse-pipeline great-acceleration": {
       "what": "write the Great Acceleration's curves, rebuilt from open sources to 2025 ([Steffen and colleagues 2015](doi:10.1177/2053019614564785); CMIP7, NOAA GML, UN DESA, HYDE, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O, NOAA NCEI, US EIA); EIA and HYDE refuse scripts, so their files are fetched in a browser",
       "writes": ["public/data/great-acceleration.json"],

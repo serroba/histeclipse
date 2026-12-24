@@ -1576,6 +1576,12 @@
     "url": "https://doi.org/10.1017/9781009157896.003",
     "licence": "© IPCC (the report; its figures’ data are CC BY 4.0)"
   },
+  "chen2022Urban": {
+    "name": "Updated global urbanization projections under the SSPs",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.17113307",
+    "licence": "CC0"
+  },
   "chenBenton2012": {
     "name": "Chen & Benton 2012",
     "kind": "paper",
@@ -2115,6 +2121,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-019-43725-2",
     "licence": "cited only"
+  },
+  "dellink2017": {
+    "name": "GDP of the Shared Socioeconomic Pathways (Dellink and colleagues)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gloenvcha.2015.06.004"
   },
   "delsett2025": {
     "name": "Delsett et al. 2025",
@@ -4348,6 +4359,12 @@
     "url": "https://doi.org/10.1038/s41598-018-37343-7",
     "licence": "CC BY 4.0"
   },
+  "kcLutz2017": {
+    "name": "Population of the Shared Socioeconomic Pathways (KC & Lutz)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gloenvcha.2014.06.004",
+    "licence": "CC BY-NC-SA 3.0"
+  },
   "kear2023": {
     "name": "Kear et al. 2023",
     "kind": "paper",
@@ -4577,6 +4594,12 @@
     "name": "Kocevski & Ebeling 2006, why the Local Group moves",
     "kind": "paper",
     "url": "https://doi.org/10.1086/503666"
+  },
+  "kochLeimbach2023": {
+    "name": "Updated SSP scenarios (Koch & Leimbach)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.8116099",
+    "licence": "CC BY 4.0"
   },
   "kohn2024": {
     "name": "Kohn et al. 2024",

@@ -28,6 +28,7 @@ from histeclipse_pipeline.cryosphere import (
     fetch_seaice_trend,
     fetch_snow_cover,
 )
+from histeclipse_pipeline.curve_paths import fetch_curve_paths
 from histeclipse_pipeline.deep_air import fetch_deep_air
 from histeclipse_pipeline.delta_t import delta_t_table, write_delta_t_table
 from histeclipse_pipeline.dinosaurs import fetch_dinosaurs
@@ -898,6 +899,17 @@ def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs netw
     return _say(f"wrote {count} curves to {args.out}")
 
 
+def curve_paths(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write six of the Great Acceleration's curves on each path to 2100 (#2184)."""
+    count = fetch_curve_paths(
+        args.out,
+        Path(".cache/curve-paths"),
+        Path("../public/data/great-acceleration.json"),
+        Path("../src/features/climateFutures/oceanSeries.json"),
+    )
+    return _say(f"wrote {count} curves to {args.out}")
+
+
 def co2_archive(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0)."""
     count, empty = fetch_co2_archive(args.out)
@@ -1753,6 +1765,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "great-acceleration": (
         great_acceleration,
         "write the Great Acceleration's curves, rebuilt from open sources to 2025",
+        "output file",
+    ),
+    "curve-paths": (
+        curve_paths,
+        "write the Great Acceleration's curves on each path to 2100",
         "output file",
     ),
     "co2-archive": (
