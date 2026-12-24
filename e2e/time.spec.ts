@@ -272,6 +272,52 @@ test('past today the halo follows the path picked on the bar, and names it with 
   expect(problems).toEqual([]);
 });
 
+for (const [width, height] of [
+  [656, 800],
+  [1024, 768],
+] as const) {
+  test(`in a ${String(width)}×${String(height)} window the halo’s five paths and the year’s figure stand clear of the panels (#2186)`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a window’s size, not a phone’s');
+    const chip = page.locator('.active-chip[data-layer="extraction"]').first();
+    await page.setViewportSize({ width, height });
+    await test.step('Given Extraction on at the usual zoom', async () => {
+      await page.goto('./?t=2024-06-01T12:00Z&yw=1750,2100&layers=extraction');
+      await globeRendered(page);
+      // The camera steps back, as far as the halo needs.
+      await expect(page).toHaveURL(/cam=[^&]*,([5-9]\.\d\d)/);
+    });
+    await test.step('Then every path is named, the highest first down the stack, none under a panel', async () => {
+      const names = page.locator('.extraction-name.is-path');
+      await expect(names).toHaveCount(5);
+      for (const name of await names.all()) await expect(name).toBeVisible();
+      const [bar, hud] = await Promise.all([
+        page.locator('.bottom').boundingBox(),
+        page.locator('.hud').boundingBox(),
+      ]);
+      const boxes = await Promise.all(
+        [...(await names.all()), page.locator('.extraction-name.is-now')].map((name) =>
+          name.boundingBox(),
+        ),
+      );
+      for (const box of boxes) {
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+        const beside = (box?.x ?? 0) >= (hud?.x ?? 0) + (hud?.width ?? 0);
+        expect(beside || (box?.y ?? 0) >= (hud?.y ?? 0) + (hud?.height ?? 0)).toBe(true);
+      }
+      const tops = boxes.slice(0, 5).map((box) => box?.y ?? 0);
+      const down = [...tops].sort((a, b) => a - b);
+      expect(tops).toEqual(width > height ? down : down.reverse());
+    });
+    await test.step('When Extraction goes off, Then the camera is where it was', async () => {
+      await chip.getByRole('button').last().click();
+      await expect(page).toHaveURL(/cam=[^&]*,4\.50/);
+    });
+  });
+}
+
 test('past today the temperature and CO₂ strips carry on as the paths, with a second one to compare (#2180)', async ({
   page,
 }) => {

@@ -49,14 +49,23 @@ export interface FloatingName {
   readonly kind?: string;
   /** Its colour, when it is named for a line of that colour. */
   readonly colour?: string;
-  /** May stand a few lines above or below its place, where it would cover another name. */
-  readonly shifts?: boolean;
+  /**
+   * May stand a few lines above or below its place, where it would cover another name; `down`,
+   * below first, for names given from the top of a stack to its foot (#2186).
+   */
+  readonly shifts?: boolean | 'down';
   /** How far from the screen's right edge it ends at most, pixels, where the buttons' room is too little. */
   readonly aside?: number;
 }
 
 /** Where a name that may shift is tried, in its own heights from its place: nearest first. */
 const SHIFTS = [0, -1, 1, -2, 2, -3, 3];
+const SHIFTS_DOWN = [0, 1, 2, 3, -1, -2, -3];
+
+function shiftsOf({ shifts }: FloatingName): readonly number[] {
+  if (shifts === 'down') return SHIFTS_DOWN;
+  return shifts === true ? SHIFTS : [0];
+}
 
 const toPoint = new Vector3();
 const toCentre = new Vector3();
@@ -136,7 +145,7 @@ export function floatingNames(
 
   /** The box a name takes, clear of those placed before it; none if it would cover one. */
   function clear(each: Shown, [x, y]: readonly [number, number]): readonly number[] | undefined {
-    for (const shift of each.name.shifts === true ? SHIFTS : [0]) {
+    for (const shift of shiftsOf(each.name)) {
       const middle = y + shift * each.height;
       const box = [x, middle - each.height / 2, x + each.width + 8, middle + each.height / 2];
       if (!placed.some((other) => overlaps(box, other))) return box;

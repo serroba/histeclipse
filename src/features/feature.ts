@@ -127,8 +127,8 @@ export interface Capabilities {
   };
   /** A view laid over the reader's, as a step Back undoes: a related discovery (#731). */
   readonly anchors: { open(anchor: Anchor): void };
-  /** The globe's camera, which follows the store only when told (#942): glide it to a view. */
-  readonly camera: Pick<Globe, 'setCamera' | 'onCameraChange'>;
+  /** The globe's camera, which follows the store only when told (#942): glide it to a view, or nearer or further. */
+  readonly camera: Pick<Globe, 'setCamera' | 'onCameraChange' | 'zoomTo'>;
   /** The Moon's and the planets' theories (#606). */
   readonly ephemerides: Ephemerides;
   /** Where the reader is in time's playing (#606): markers of single events rest while travelling. */

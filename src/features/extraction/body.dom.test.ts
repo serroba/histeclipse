@@ -18,6 +18,7 @@ function fakeContext(options: { failing?: boolean; noPaths?: boolean } = {}) {
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
+  const zoomTo = vi.fn();
   const context = {
     base: '/',
     fetchJson: (url: string) => {
@@ -35,8 +36,9 @@ function fakeContext(options: { failing?: boolean; noPaths?: boolean } = {}) {
     },
     notify,
     refresh,
-  } as unknown as FeatureContext;
-  return { context, drawn, fetched, refresh, notify };
+    camera: { zoomTo },
+  } as unknown as FeatureContext<'camera'>;
+  return { context, drawn, fetched, refresh, notify, zoomTo };
 }
 
 describe('extraction, the feature’s body (#2076)', () => {
@@ -173,5 +175,26 @@ describe('extraction, the feature’s body (#2076)', () => {
     });
     shown.show?.(on, 0);
     expect(shown.said?.()).toBe('Could not load the record.');
+  });
+
+  it('steps the camera back where the halo says it has too little room, and returns (#2186)', async () => {
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const at = (distance: number, state = on): ViewState => ({
+      ...state,
+      camera: { ...state.camera, distance },
+    });
+    shown.show?.(at(4.5), 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(2);
+    });
+    shown.show?.(at(4.5), 0);
+    const halo = fake.drawn.halo.at(-1) as { stand: { from: number; tell(times: number): void } };
+    expect(halo.stand.from).toBe(4.5);
+    halo.stand.tell(1.6);
+    expect(fake.zoomTo).toHaveBeenLastCalledWith(4.5 * 1.6);
+    shown.show?.(at(7.2), 0);
+    shown.show?.(at(7.2, off), 0);
+    expect(fake.zoomTo).toHaveBeenLastCalledWith(4.5);
   });
 });

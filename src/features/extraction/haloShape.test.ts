@@ -9,13 +9,12 @@ import {
   haloFrame,
   haloLines,
   haloPaths,
-  haloProfile,
   LEAST_REACH,
   LEAST_RECORD_REACH,
   MOST_REACH,
   polar,
-  reachToFit,
 } from './haloShape';
+import { haloProfile, reachToFit } from './haloFit';
 import { testExtraction, testPaths } from './testExtraction';
 
 const record = testExtraction();
