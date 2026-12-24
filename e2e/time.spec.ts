@@ -324,6 +324,43 @@ test('past today the temperature and CO₂ strips carry on as the paths, with a 
   expect(problems).toEqual([]);
 });
 
+test('dragged from 2000 to 2100, the globe goes from measured warming to the level the path reaches (#2181)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.locator('[data-years-warming]');
+  const which = page.getByTestId('warming-key-which');
+  const slider = page.getByRole('slider', { name: 'Year in the industrial era' });
+  await test.step('Given a link to 2000 with Temperature on and a place pinned', async () => {
+    await page.goto(
+      './?t=2000-06-01T12:00Z&yw=1750,2100&layers=temperature&cam=-34,151,4&loc=-33.87,151.21',
+    );
+    await globeRendered(page);
+  });
+  await test.step('Then the globe is coloured by the warming measured, and its key says so', async () => {
+    await expect(globe).toHaveAttribute('data-years-warming', 'measured:2000');
+    await expect(which).toHaveText('Globe: measured, 1996–2000 mean');
+  });
+  await test.step('When they go to 2060, Then it is the map at 2 °C, projected, the place and camera kept', async () => {
+    await slider.fill('2060');
+    await expect(globe).toHaveAttribute('data-years-warming', 'projected:2');
+    await expect(which).toHaveText('Globe: projected at 2 °C of global warming');
+    await expect(page).toHaveURL(/loc=-33\.87\d*,151\.21/);
+    await expect(page).toHaveURL(/cam=-34\.0+,151\.0+,4\.00/);
+  });
+  await test.step('When they pick the Very high path at 2100, Then it is the map at 4 °C', async () => {
+    await slider.fill('2100');
+    await showYearControls(page);
+    await page.getByTestId('history-path').selectOption('SSP5-8.5');
+    await expect(globe).toHaveAttribute('data-years-warming', 'projected:4');
+  });
+  await test.step('When they go back to 2000, Then it is the measured map again', async () => {
+    await slider.fill('2000');
+    await expect(globe).toHaveAttribute('data-years-warming', 'measured:2000');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('playing, the chapter rides over the thumb with how long it lasted; at rest, round marks show', async ({
   page,
 }) => {

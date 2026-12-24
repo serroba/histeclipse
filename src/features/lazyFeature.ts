@@ -40,64 +40,76 @@ export function lazyFeature<const Needs extends Capability>(front: FeatureFront<
     needs,
     watches,
     ...(picks === undefined ? {} : { picks }),
-    mount(context) {
-      let body: FeatureInstance | null = null;
-      let loading = false;
-      let failed = false;
-      let waitingPick: string | null = null;
-
-      function want(): void {
-        if (loading || body !== null) return;
-        loading = true;
-        failed = false;
-        front.body().then(
-          (mount) => {
-            body = mount(context);
-            if (waitingPick !== null) body.pick?.(waitingPick);
-            waitingPick = null;
-            context.refresh();
-          },
-          (error: unknown) => {
-            loading = false;
-            failed = true;
-            context.notify(`Could not load ${front.id}: ${errorMessage(error)}`);
-            context.refresh();
-          },
-        );
-      }
-
-      return {
-        show(state, jdTT) {
-          if (body !== null) {
-            body.show?.(state, jdTT);
-            return;
-          }
-          front.idle?.(context, state);
-          if (front.wanted(state)) want();
-        },
-        pick(id) {
-          if (body !== null) body.pick?.(id);
-          else {
-            waitingPick = id;
-            want();
-          }
-        },
-        unpick() {
-          waitingPick = null;
-          body?.unpick?.();
-        },
-        load() {
-          if (body !== null) return body.load?.() ?? null;
-          if (failed) return { state: 'failed', retry: want };
-          return loading ? { state: 'loading' } : null;
-        },
-        said: () => body?.said?.() ?? null,
-        brief: () => body?.brief?.() ?? null,
-        action: () => body?.action?.() ?? null,
-        here: (state) => body?.here?.(state) ?? null,
-        finds: (state) => body?.finds?.(state) ?? [],
-        spans: (state) => body?.spans?.(state) ?? [],
-      };
-    },
+    mount: (context) => lazyInstance(front, context),
   });
+}
+
+/** What the front of a body still to load needs, whether a whole feature's or a part of one. */
+type LazyFront<Needs extends Capability> = Pick<
+  FeatureFront<Needs>,
+  'id' | 'wanted' | 'idle' | 'body'
+>;
+
+/** A feature's body, or a part of it, mounted in `context` and loaded when it is first wanted. */
+export function lazyInstance<Needs extends Capability>(
+  front: LazyFront<Needs>,
+  context: FeatureContext<Needs>,
+): FeatureInstance {
+  let body: FeatureInstance | null = null;
+  let loading = false;
+  let failed = false;
+  let waitingPick: string | null = null;
+
+  function want(): void {
+    if (loading || body !== null) return;
+    loading = true;
+    failed = false;
+    front.body().then(
+      (mount) => {
+        body = mount(context);
+        if (waitingPick !== null) body.pick?.(waitingPick);
+        waitingPick = null;
+        context.refresh();
+      },
+      (error: unknown) => {
+        loading = false;
+        failed = true;
+        context.notify(`Could not load ${front.id}: ${errorMessage(error)}`);
+        context.refresh();
+      },
+    );
+  }
+
+  return {
+    show(state, jdTT) {
+      if (body !== null) {
+        body.show?.(state, jdTT);
+        return;
+      }
+      front.idle?.(context, state);
+      if (front.wanted(state)) want();
+    },
+    pick(id) {
+      if (body !== null) body.pick?.(id);
+      else {
+        waitingPick = id;
+        want();
+      }
+    },
+    unpick() {
+      waitingPick = null;
+      body?.unpick?.();
+    },
+    load() {
+      if (body !== null) return body.load?.() ?? null;
+      if (failed) return { state: 'failed', retry: want };
+      return loading ? { state: 'loading' } : null;
+    },
+    said: () => body?.said?.() ?? null,
+    brief: () => body?.brief?.() ?? null,
+    action: () => body?.action?.() ?? null,
+    here: (state) => body?.here?.(state) ?? null,
+    finds: (state) => body?.finds?.(state) ?? [],
+    spans: (state) => body?.spans?.(state) ?? [],
+  };
 }

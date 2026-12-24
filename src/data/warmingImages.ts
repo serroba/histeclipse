@@ -1,8 +1,8 @@
 /** Load one variable's four maps and their agreement masks for the globe and point readout. */
 
-import type { WarmingLevels, WarmingMap } from '../../data/warmingLevels';
-import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
-import { loadImage } from '../../util/loadImage';
+import type { WarmingLevels, WarmingMap } from './warmingLevels';
+import { WARMING_LEVELS, type WarmingVariable } from './warmingTypes';
+import { loadImage } from '../util/loadImage';
 
 export async function loadWarmingMaps(
   base: string,

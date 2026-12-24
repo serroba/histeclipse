@@ -212,6 +212,8 @@ export interface Capabilities {
   readonly ownTime: OwnTime;
   /** What lies over the whole page: a feature's own dialog is added there. */
   readonly overPage: { add(element: HTMLElement, placement?: 'page' | 'timeline'): void };
+  /** Under the years' temperature strip: where the key to the globe's colours goes (#2181). */
+  readonly globeKey: { readonly slot: HTMLElement };
   /** The key to the ways of life's shading, under the years. */
   readonly waysKey: Pick<WaysLegend, 'render'>;
 }

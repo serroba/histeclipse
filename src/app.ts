@@ -546,6 +546,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     plateMasks,
     co2Archive,
     waysKey: waysLegend,
+    globeKey: { slot: years.globeKey },
   };
   const features = mountFeatures(FEATURES, featureCore, capabilities);
   const asteroids = mountAsteroids({ ...partContext, globe, showCard: markerCard.show });

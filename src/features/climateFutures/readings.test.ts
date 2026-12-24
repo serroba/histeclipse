@@ -4,7 +4,7 @@ import amoc from '../../../public/data/amoc-projections.json';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { SCENARIOS } from '../../data/warmingTypes';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingMilestones';
 import { atlanticReading, heatReading, mapReading, seaReading, type PlaceView } from './readings';
 
 it('keeps yearly readings independent when scenarios share a milestone or have no map', async () => {

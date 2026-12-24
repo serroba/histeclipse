@@ -1,8 +1,8 @@
 /** AR6 Table 4.5 gives the first 20-year average above each level under each emissions path. */
-import type { WarmingLevels } from '../../data/warmingLevels';
-import { WARMING_LEVELS, type ScenarioId, type WarmingLevel } from '../../data/warmingTypes';
+import type { WarmingLevels } from './warmingLevels';
+import { WARMING_LEVELS, type ScenarioId, type WarmingLevel } from './warmingTypes';
 
-interface Milestone {
+export interface Milestone {
   readonly level: WarmingLevel;
   readonly central: readonly [number, number] | null;
   /** A position on the year control. Retain the full period for the readout. */

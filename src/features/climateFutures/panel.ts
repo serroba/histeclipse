@@ -11,7 +11,7 @@ import type { Regions } from './regional';
 import type { WarmingSeries } from '../../data/warmingSeries';
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingMilestones';
 import { coordinates } from './coordinates';
 import { gridSize, placePlan } from './placePlan';
 import type { LocalFields } from './readings';

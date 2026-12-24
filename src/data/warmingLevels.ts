@@ -44,16 +44,20 @@ export async function loadWarmingLevels(url: string, fetchJson: Fetch): Promise<
   return getJson(fetchJson, url, mapsSchema);
 }
 
-/** Both images are RGBA, north first. The greyscale mask repeats its byte in R, G and B. */
-export interface WarmingMap {
-  readonly level: WarmingLevel;
-  readonly variable: WarmingVariable;
+/** A map of a change on a grid of nodes, RGBA, north first: R the value, G the zero, on a scale. */
+export interface ChangeGrid {
   readonly columns: number;
   readonly rows: number;
   readonly low: number;
   readonly high: number;
-  readonly models: number;
   readonly pixels: Uint8ClampedArray;
+}
+
+/** Both images are RGBA, north first. The greyscale mask repeats its byte in R, G and B. */
+export interface WarmingMap extends ChangeGrid {
+  readonly level: WarmingLevel;
+  readonly variable: WarmingVariable;
+  readonly models: number;
   readonly mask: Uint8ClampedArray;
 }
 
@@ -65,8 +69,14 @@ export interface WarmingSample {
   readonly agreement: keyof WarmingLevels['robustness'];
 }
 
+/** The change at a node, or null where the map has none: B and A say whether G and R hold one. */
+export function changeAt(map: ChangeGrid, at: number): number | null {
+  if (valueAt(map.pixels, at + 2) === 0 || valueAt(map.pixels, at + 3) === 0) return null;
+  return warmingValueAt(map, at);
+}
+
 /** R holds the change, G the zero reference on the same scale. `at` is an RGBA byte offset. */
-export function warmingValueAt(map: WarmingMap, at: number): number {
+export function warmingValueAt(map: ChangeGrid, at: number): number {
   const difference = valueAt(map.pixels, at) - valueAt(map.pixels, at + 1);
   return (difference * (map.high - map.low)) / 255;
 }

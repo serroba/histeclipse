@@ -3,7 +3,7 @@ import { HottestDaySchema } from '../../data/hottestDay';
 import { formatWarming } from '../../data/warmingLevels';
 import { valueAt } from '../../util/arrays';
 import { getJson, type Fetch } from '../../util/fetchJson';
-import { readGrid } from './warmingImages';
+import { readGrid } from '../../data/warmingImages';
 
 interface HeatMap {
   readonly level: number;

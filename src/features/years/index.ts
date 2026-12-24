@@ -48,6 +48,8 @@ export interface YearsContext extends PartContext {
 
 export interface YearsPart {
   readonly track: { readonly root: HTMLElement; readonly extras: HTMLElement };
+  /** Under the temperature strip: where the key to the globe's colours goes (#2181). */
+  readonly globeKey: HTMLElement;
   /** The track, the bands and the strip, as the view has them. */
   readonly show: (state: ViewState) => void;
   readonly stop: () => void;
@@ -111,6 +113,7 @@ export function mountYears(context: YearsContext): YearsPart {
       context.datingCard.open(curve, name);
     },
   );
+  const globeKey = element('div', {});
   const historyTrack = createHistoryTrack(
     {
       onYear: goToYear,
@@ -151,7 +154,7 @@ export function mountYears(context: YearsContext): YearsPart {
       },
     },
     historyBands.root,
-    element('div', {}, strips.temperature, radiocarbonStrip.root, strips.co2),
+    element('div', {}, strips.temperature, globeKey, radiocarbonStrip.root, strips.co2),
     context.why('industrial', 'The industrial era’s phases'),
   );
   const radiocarbonLoad = once('the radiocarbon curves', () =>
@@ -326,6 +329,7 @@ export function mountYears(context: YearsContext): YearsPart {
 
   return {
     track: historyTrack,
+    globeKey,
     show: showHistory,
     stop: stopHistory,
     setTravel,

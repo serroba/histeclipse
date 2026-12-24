@@ -61,7 +61,12 @@ function fakeContext() {
 
 describe('the temperature maps as a feature', () => {
   it('asks for the maps on the globe and deep time, and watches the layers, the moment and the choices', () => {
-    expect(temperatureFeature.needs).toEqual(['temperatureMaps', 'deepTime']);
+    expect(temperatureFeature.needs).toEqual([
+      'temperatureMaps',
+      'deepTime',
+      'evenLight',
+      'globeKey',
+    ]);
     expect(temperatureFeature.watches(on)).toEqual([
       on.layers,
       100,
@@ -71,6 +76,9 @@ describe('the temperature maps as a feature', () => {
       on.mode,
       on.focus,
       on.boundaries,
+      // In deep time the years' globe has nothing to show; the path past today (#2181).
+      false,
+      on.climate.scenario,
     ]);
   });
 

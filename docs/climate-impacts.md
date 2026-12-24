@@ -1,5 +1,11 @@
 # Comparing impacts at one pin
 
+Over the years, the Temperature layer colours the globe too: Berkeley Earth's five-year means from
+1850 to today, then the AR6 map for the highest warming level the path on the bar has reached. The
+maps are by level, so each holds until the next. `src/features/temperature/yearsWarming.ts` picks the
+map and `src/globe/warmingPaint.ts` paints both kinds on one scale. Climate futures takes the globe
+when both layers are on.
+
 Open [a pin in Bangladesh](https://histeclipse.limits.world/?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5) and expand **What the impact estimates assume**.
 The year selects a period. Each panel identifies its own sample or region.
 A matching pathway does not guarantee data at a pin. Keep missing cells distinct from zero.

@@ -4,12 +4,13 @@ import index from '../../../public/data/warming-levels/index.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { WarmingMap } from '../../data/warmingLevels';
 import type { FeatureContext } from '../feature';
-import { climateFuturesFeature, showingFutures } from '.';
+import { showingFutures } from '../../state/warmingShown';
+import { climateFuturesFeature } from '.';
 import { mountFutures } from './body';
 import { climateLayer } from './climateLayer';
-import { loadWarmingMaps } from './warmingImages';
+import { loadWarmingMaps } from '../../data/warmingImages';
 
-vi.mock('./warmingImages', () => ({ loadWarmingMaps: vi.fn() }));
+vi.mock('../../data/warmingImages', () => ({ loadWarmingMaps: vi.fn() }));
 vi.mock('../../data/namedPeriods', () => ({
   loadNamedPeriods: () => Promise.resolve({}),
   countryRings: () => [],

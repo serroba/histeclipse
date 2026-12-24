@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 
-import json from '../../../public/data/warming-levels/index.json';
-import { loadWarmingLevels } from '../../data/warmingLevels';
-import { WARMING_LEVELS } from '../../data/warmingTypes';
+import json from '../../public/data/warming-levels/index.json';
+import { loadWarmingLevels } from './warmingLevels';
+import { WARMING_LEVELS } from './warmingTypes';
 import { loadWarmingMaps } from './warmingImages';
 
 afterEach(() => {

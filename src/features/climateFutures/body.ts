@@ -15,7 +15,7 @@ import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
 import type { ClimateSelection } from '../../state/slices/climate';
 import type { WarmingLevels } from '../../data/warmingLevels';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingMilestones';
 import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
 import {
   formatWarming,
@@ -25,13 +25,13 @@ import {
 } from '../../data/warmingLevels';
 import type { WarmingVariable } from '../../data/warmingTypes';
 import { loadOnce, reportAll } from '../../state/loadOnce';
+import { showingFutures } from '../../state/warmingShown';
 import { layerTurned } from '../../state/viewState';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
-import { loadWarmingMaps } from './warmingImages';
-import { showingFutures } from '.';
+import { loadWarmingMaps } from '../../data/warmingImages';
 import './scene.css';
 
 type Context = FeatureContext<'evenLight'>;

@@ -4,10 +4,12 @@
  * ice ages, in deep time's bar above the slider, global temperature over 800,000 years with the
  * moment marked: the chart the planetary boundaries' story opens on (#434), as part of the layer.
  * While the story has the globe on its Holocene chapter, its own chart shows it, and the bar's
- * does not.
+ * does not. Over the years, from 1850, the globe coloured by the change since 1850–1900 (#2181).
  */
 
+import { showingYearsWarming } from '../../state/warmingShown';
 import { feature } from '../feature';
+import { lazyInstance } from '../lazyFeature';
 import { createChartPart } from './chartPart';
 import { createTemperatureLayer } from './temperatureLayer';
 
@@ -15,7 +17,7 @@ export { chartShown, maOfChart } from './chartPart';
 
 export const temperatureFeature = feature({
   id: 'temperature',
-  needs: ['temperatureMaps', 'deepTime'],
+  needs: ['temperatureMaps', 'deepTime', 'evenLight', 'globeKey'],
   watches: (state) => [
     state.layers,
     state.ma,
@@ -25,6 +27,9 @@ export const temperatureFeature = feature({
     state.mode,
     state.focus,
     state.boundaries,
+    // Over the years: whether the globe has it, and the path past today (#2181).
+    showingYearsWarming(state),
+    state.climate.scenario,
   ],
   mount(context) {
     const chart = createChartPart(context);
@@ -39,13 +44,26 @@ export const temperatureFeature = feature({
         context.deepTime.again();
       },
     });
+    const years = lazyInstance(
+      {
+        id: 'temperature',
+        wanted: showingYearsWarming,
+        body: () => import('./yearsGlobe').then(({ mountYearsGlobe }) => mountYearsGlobe),
+      },
+      context,
+    );
     let on = false;
+    let inYears = false;
     return {
-      load: () => layer.load(on),
+      load: () => (inYears ? (years.load?.() ?? null) : layer.load(on)),
+      said: () => years.said?.() ?? null,
+      here: (state) => years.here?.(state) ?? null,
       playAxis: (state) => chart.playAxis(state),
       storyDate: () => chart.storyDate(),
-      show(state) {
+      show(state, jdTT) {
+        inYears = state.ma === null;
         chart.show(state);
+        years.show?.(state, jdTT);
       },
       deepBar(state, moment) {
         on = state.layers.has('temperature');
