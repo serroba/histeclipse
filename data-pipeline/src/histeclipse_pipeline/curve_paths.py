@@ -107,9 +107,11 @@ CREDIT = (
 )
 #: The tables' own terms, and those of the papers the first-published SSPs come from.
 LICENCE = (
-    "CC BY 4.0 (Koch & Leimbach 2023, whose table carries the SSPs' people and GDP; RCMIP, IPCC "
-    "AR6); CC0 (Chen et al. 2022); CC BY-NC-SA 3.0 (KC & Lutz 2017, the paper behind the people); "
-    "none stated (Dellink et al. 2017, the paper behind the GDP)"
+    "CC BY 4.0 (RCMIP; IPCC AR6; Koch & Leimbach 2023, doi:10.5281/zenodo.8116099, whose table "
+    "carries the SSPs' people and GDP); CC0 (Chen et al. 2022, doi:10.6084/m9.figshare.17113307); "
+    "CC BY-NC-SA 3.0 (KC & Lutz 2017, doi:10.1016/j.gloenvcha.2014.06.004, the paper behind the "
+    "people); none stated (Dellink et al. 2017, doi:10.1016/j.gloenvcha.2015.06.004, the paper "
+    "behind the GDP)"
 )
 CHANGES = (
     "People, GDP and city dwellers carried on from the measured curves' 2010 by each SSP's growth "
