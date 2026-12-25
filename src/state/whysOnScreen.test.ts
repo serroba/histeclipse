@@ -13,7 +13,7 @@ const scene = (over: Partial<Scene>): Scene => ({
   borders: 'cliopatria',
   halo: 'co2',
   eclipse: false,
-  asteroids: false,
+  zoomed: [],
   drawsOn: () => true,
   ...over,
 });
@@ -31,7 +31,15 @@ describe('the whys of the layers', () => {
 describe('what is on screen now', () => {
   it('starts from the ground and the sky’s bodies in the years', () => {
     expect(onScreen(scene({}))).toEqual(['earth', 'bodies']);
-    expect(onScreen(scene({ asteroids: true }))).toEqual(['earth', 'bodies', 'asteroids']);
+    expect(onScreen(scene({ zoomed: ['asteroids', 'comets'] }))).toEqual([
+      'earth',
+      'bodies',
+      'asteroids',
+      'comets',
+    ]);
+    // On as a layer too: once.
+    const both = scene({ zoomed: ['comets'], layers: new Set<Layer>(['comets']) });
+    expect(onScreen(both)).toEqual(['earth', 'bodies', 'comets']);
   });
 
   it('adds the Moon’s ground close up at Earthrise, its heights among its sources (#1464)', () => {
@@ -98,6 +106,12 @@ describe('what is on screen now', () => {
 
   it('follows the view: the ice ages’ Earth, the Sun close up, the sky', () => {
     expect(onScreen(scene({ span: 'ice' }))[0]).toBe('ice-surface');
+    expect(onScreen(scene({ span: 'eons' }))).toEqual([
+      'deep-surface',
+      'deep-evidence',
+      'formation',
+    ]);
+    expect(onScreen(scene({ view: 'earthrise' }))).toEqual(['earth', 'close-up', 'bodies']);
     expect(onScreen(scene({ focus: 'sun' }))[0]).toBe('sun');
     expect(onScreen(scene({ focus: 'mars' })).slice(0, 2)).toEqual(['close-up', 'bodies']);
     expect(onScreen(scene({ focus: 'moon', span: 'ice' }))[0]).toBe('ice-surface');

@@ -26,14 +26,23 @@ const TRAVEL_LAYERS: readonly Layer[] = ['empires', 'ways'];
 /** The layers whose colours fill the globe over the years: states' fills would hide them (#2182). */
 const FILLS_GLOBE: readonly Layer[] = ['temperature', 'futures'];
 
+/** The layers with years of their own that borders belong beside: whose mines they were (#2079). */
+const BESIDE_BORDERS: readonly Layer[] = ['ancientMining'];
+
+/** Whether the reader came for `layer` itself, which borders would only cover. */
+function standsAlone(layer: Layer): boolean {
+  return (
+    FILLS_GLOBE.includes(layer) || (layerSpan(layer) !== null && !BESIDE_BORDERS.includes(layer))
+  );
+}
+
 /**
  * The layers playing brings, of the travel view's own that are off: none when a layer with
  * years of its own is on, as El Niño is, or one that colours the whole globe; the reader came
  * for that, not for borders.
  */
 export function travelBrings(layers: ReadonlySet<Layer>): Layer[] {
-  if ([...layers].some((layer) => layerSpan(layer) !== null || FILLS_GLOBE.includes(layer)))
-    return [];
+  if ([...layers].some(standsAlone)) return [];
   return TRAVEL_LAYERS.filter((layer) => !layers.has(layer));
 }
 

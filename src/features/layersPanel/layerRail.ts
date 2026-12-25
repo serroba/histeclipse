@@ -4,7 +4,8 @@
  * or the camera. A layer on that draws nothing here (loading, failed, a year it has none for) is
  * marked, and says why with its name. Those the rail has buttons of its own for (the planets'
  * orbits and the spacecraft) are left to them, and the stories of life to Life (#2246). Out among
- * the stars the Galaxy's map joins them (#2245), offered nowhere nearer. The panel itself opens
+ * the stars the Galaxy's map joins them (#2245), offered nowhere nearer. The comets and the
+ * heliosphere need no icon: the zoom draws them. The panel itself opens
  * from the header's Layers alone: the rail's own All layers offered it twice (#1636).
  */
 
@@ -20,7 +21,7 @@ import './layerRail.css';
 const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft']);
 
 // Eclipses and surface layers stay available in the full panel.
-const DISTANT_LAYERS: ReadonlySet<Layer> = new Set(['comets', 'heliosphere', 'telescopes']);
+const DISTANT_LAYERS: ReadonlySet<Layer> = new Set(['telescopes']);
 
 /** How far out the view is: across the Solar System, or past it among the stars. */
 export interface Out {

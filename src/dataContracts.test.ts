@@ -161,6 +161,7 @@ import { CurvePathsSchema } from './data/curvePaths';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
+import { IceLeadSchema } from './data/iceLead';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
@@ -1599,6 +1600,14 @@ const CONTRACTS: readonly Contract[] = [
       'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980, and where borders before 1919 overlap, so that some coal is counted twice.',
     schema: FuelDugBefore1980Schema,
     files: ['extraction/fuel-dug-before-1980.json'],
+  },
+  {
+    id: 'ice-lead',
+    title: 'Lead in Greenland’s ice since 1100 BCE',
+    description:
+      'Two ice cores, Renland to 1833 and Hans Tausen to 1995 (Arctic Data Center), side by side. Each 25-year step has its first and last year (astronomical: 1 BCE is 0), the lead in its ice as how many times the core’s natural level, and how many samples that is the median of. `natural` is the range nine in ten steps before 2000 BCE lie in.',
+    schema: IceLeadSchema,
+    files: ['ice-lead.json'],
   },
   {
     id: 'fuel-fields',

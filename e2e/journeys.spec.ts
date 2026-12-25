@@ -1102,7 +1102,7 @@ test('with Spacecraft on, the craft beyond Earth orbit fly where they were, each
   expect(problems).toEqual([]);
 });
 
-test('zooming out reveals the asteroid belt and returning hides it @mobile', async ({
+test('zooming out reveals the asteroid belt and the comets, and returning hides them @mobile', async ({
   page,
 }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 412, height: 915 });
@@ -1118,8 +1118,15 @@ test('zooming out reveals the asteroid belt and returning hides it @mobile', asy
   await expect(names.getByRole('button', { name: /^(Vesta|Pallas)$/ }).first()).toBeVisible({
     timeout: 30_000,
   });
+  // The comets with them, no layer on, and no icon for them on the rail (#2245).
+  await expect
+    .poll(async () => Number(await globe.getAttribute('data-comets')), { timeout: 30_000 })
+    .toBeGreaterThan(1);
+  await expect(page).not.toHaveURL(/layers=[a-zA-Z,]*comets/);
+  await expect(page.locator('.rail-layer[data-layer="comets"]')).toHaveCount(0);
   await zoomStop(page, 'Zoom to The whole Earth', touch);
   await expect(globe).not.toHaveAttribute('data-asteroids');
+  await expect(globe).not.toHaveAttribute('data-comets');
   await expect(names.getByRole('button')).toHaveCount(0);
 });
 
@@ -1159,6 +1166,8 @@ test('asteroids and dwarf planets appear at their own distances, each with its c
       timeout: 15_000,
     });
     await expect(names.getByRole('button', { name: 'Pluto' })).toHaveCount(0);
+    // The heliosphere's edges come in past here: their lines would cross the whole view (#2245).
+    await expect(globe).not.toHaveAttribute('data-heliosphere');
     await expect(names.getByRole('button', { name: 'Makemake', exact: true })).toBeVisible();
     await expect(names.getByRole('button', { name: 'Vesta' })).toBeHidden();
   });
@@ -1202,16 +1211,34 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
   expect(problems).toEqual([]);
 });
 
-test('with the heliosphere on, the Voyagers’ four crossings of its edges are marked, each with its card (#1329)', async ({
+test('a comet met on the way out offers to keep the date, to follow it by (#2245) @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.goto('./?t=1986-02-09T12:00&cam=0,80,2400&focus=sun');
+  await expect(page.locator('.bottom')).toHaveAttribute('data-shape', 'none', { timeout: 30_000 });
+  const halley = page
+    .getByTestId('comet-names')
+    .getByRole('button', { name: 'Halley', exact: true });
+  await halley.press('Enter', { timeout: 30_000 });
+  await page.getByRole('dialog').getByRole('button', { name: 'Follow the comets by date' }).click();
+  await expect(page).toHaveURL(/layers=comets/);
+  await expect(page.locator('.bottom')).toHaveAttribute('data-shape', 'plain');
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('1986');
+  expect(problems).toEqual([]);
+});
+
+test('far out from the Sun, the Voyagers’ four crossings of its edges are marked, each with its card (#1329)', async ({
   page,
 }) => {
   test.slow();
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const names = page.getByTestId('heliosphere-names');
-  await test.step('Given the Sun seen from some 300 AU, the heliosphere on', async () => {
+  await test.step('Given the Sun seen from some 300 AU, no layer on (#2245)', async () => {
     // In the Sun's radii: 65,000 of them are some 300 AU.
-    await page.goto('./?t=2020-01-01T12:00&cam=20,-100,65000&focus=sun&layers=heliosphere');
+    await page.goto('./?t=2020-01-01T12:00&cam=20,-100,65000&focus=sun');
     await expect(globe).toHaveAttribute('data-focus', 'sun', { timeout: 30_000 });
   });
   await test.step('Then the four crossings are marked', async () => {
