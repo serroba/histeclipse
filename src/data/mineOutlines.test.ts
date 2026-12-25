@@ -28,8 +28,9 @@ describe('the largest mines’ outlines on Histeclipse Earth (#2078)', () => {
 
   it.each([
     ['a mine with a step too few', (row: unknown[]) => (row[2] as number[]).pop()],
-    ['a ring that is not closed pairs', (row: unknown[]) => (row[3] as number[][])[0]?.pop()],
-    ['a mine with no edge', (row: unknown[]) => (row[3] = [])],
+    ['a mine with a regrown step below nought', (row: unknown[]) => ((row[3] as number[])[0] = -1)],
+    ['a ring that is not closed pairs', (row: unknown[]) => (row[4] as number[][])[0]?.pop()],
+    ['a mine with no edge', (row: unknown[]) => (row[4] = [])],
     ['land below nought', (row: unknown[]) => (row[1] = -1)],
     ['a row too short', (row: unknown[]) => row.pop()],
     ['no row at all', (_: unknown[], mines: unknown[]) => (mines[0] = 'a mine')],

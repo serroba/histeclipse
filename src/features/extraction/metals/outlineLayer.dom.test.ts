@@ -41,7 +41,8 @@ describe('the largest mines’ outlines on the ground (#2078)', () => {
     expect(attribute.version).toBe(version);
     layer.update({ squares: [square], over: 8 });
     expect(attribute.version).toBeGreaterThan(version);
-    expect(full()[0]).toBeCloseTo(0.75);
+    // Green again, and as full (#2268).
+    expect(full()[0]).toBeCloseTo(2.75);
     expect(full()[8]).toBeCloseTo(-0.9);
     expect(parts()[0]).toBe(filled);
     expect(globe.requestRender).toHaveBeenCalledTimes(3);

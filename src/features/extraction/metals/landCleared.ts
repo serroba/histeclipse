@@ -11,7 +11,17 @@
 
 import type { MinedLand } from '../../../data/minedLand';
 import type { Brief } from '../../../state/activeLayers';
-import { cameIn, DATED_CSS, lightOf, mostIn, total, UNDATED_CSS, undatedIn } from '../places/dated';
+import {
+  cameIn,
+  DATED_CSS,
+  inSteps,
+  lightOf,
+  mostIn,
+  REGROWN_CSS,
+  total,
+  UNDATED_CSS,
+  undatedIn,
+} from '../places/dated';
 import { listedWords, mostFirst, type Producer } from '../producers';
 
 const lastOf = ({ ends }: MinedLand): number => ends.at(-1) ?? 0;
@@ -25,9 +35,17 @@ const everyStep = ({ ends }: MinedLand, over: number): boolean => over === ends.
 /** The scale every year's lights share. */
 export const mostLand = ({ cells }: MinedLand): number => mostIn(cells);
 
-/** The light of both kinds of land, in the cells' order; no unknown until every step is shown. */
+/**
+ * Whether what was seen green again is half or more of what was cleared (#2268). Not what is left
+ * bare: land cleared, grown over and cleared again counts each time in both.
+ */
+export const greenAgain = (cleared: number, regrown: number): boolean =>
+  cleared > 0 && 2 * regrown >= cleared;
+
+/** The light of each kind of land, in the cells' order; no unknown until every step is shown. */
 interface LandLight {
   readonly cleared: Float32Array<ArrayBuffer>;
+  readonly regrown: Float32Array<ArrayBuffer>;
   readonly unknown: Float32Array<ArrayBuffer> | null;
 }
 
@@ -37,18 +55,22 @@ interface LandLight {
  */
 export function landLight(land: MinedLand, over: number, most: number): LandLight {
   const cleared = cameIn(land.cells, over);
-  if (!everyStep(land, over)) return { cleared: lightOf(cleared, most), unknown: null };
-  const unknown = undatedIn(land.cells);
-  const wins = (i: number): boolean => (cleared[i] ?? 0) >= (unknown[i] ?? 0);
+  const every = everyStep(land, over);
+  const undated = undatedIn(land.cells);
+  const kinds = land.cells.map((_, i): keyof LandLight => {
+    const area = cleared[i] ?? 0;
+    if (every && (undated[i] ?? 0) > area) return 'unknown';
+    return greenAgain(area, inSteps(land.cellsRegrown[i] ?? [], over)) ? 'regrown' : 'cleared';
+  });
+  const of = (kind: keyof LandLight, areas: readonly number[]): Float32Array<ArrayBuffer> =>
+    lightOf(
+      areas.map((area, i) => (kinds[i] === kind ? area : 0)),
+      most,
+    );
   return {
-    cleared: lightOf(
-      cleared.map((area, i) => (wins(i) ? area : 0)),
-      most,
-    ),
-    unknown: lightOf(
-      unknown.map((area, i) => (wins(i) ? 0 : area)),
-      most,
-    ),
+    cleared: of('cleared', cleared),
+    regrown: of('regrown', cleared),
+    unknown: every ? of('unknown', undated) : null,
   };
 }
 
@@ -75,11 +97,15 @@ export function landKey(
   land: MinedLand,
   year: number,
 ): readonly { readonly name: string; readonly colour: string }[] {
-  if (!everyStep(land, stepsBy(land, year))) return [];
-  return [
-    { name: `mostly cleared since ${String(land.first)}`, colour: DATED_CSS },
-    { name: 'mostly of unknown year', colour: UNDATED_CSS },
+  const over = stepsBy(land, year);
+  if (over === 0) return [];
+  const key = [
+    { name: `cleared since ${String(land.first)}`, colour: DATED_CSS },
+    { name: 'and half or more seen green again', colour: REGROWN_CSS },
   ];
+  return everyStep(land, over)
+    ? [...key, { name: 'mostly of unknown year', colour: UNDATED_CSS }]
+    : key;
 }
 
 const starts = ({ first, ends }: MinedLand): string =>
@@ -125,5 +151,6 @@ export function landSaid(land: MinedLand, year: number): string {
   const unknown = everyStep(land, over)
     ? ` Another ${areaWords(land.undated)} of mines’ land has no known year.`
     : '';
-  return `${landNote(land, year)}${unknown} Most of it: ${listedWords(mostCleared(land, over))}.`;
+  const regrown = areaWords(total(land.regrown.slice(0, over)));
+  return `${landNote(land, year)}${unknown} Most of it: ${listedWords(mostCleared(land, over))}. Seen green again at some time by then: ${regrown}.`;
 }

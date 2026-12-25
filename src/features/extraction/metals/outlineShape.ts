@@ -11,6 +11,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import type { MineSquare, OutlinedMine } from '../../../data/mineOutlines';
 import { geoToVector } from '../../../globe/geo';
 import { total } from '../places/dated';
+import { greenAgain } from './landCleared';
 
 export interface SquareShape {
   /** Three numbers a corner, on a globe of radius 1. */
@@ -39,7 +40,7 @@ export function squareShape({ mines, perDegree }: MineSquare): SquareShape {
   const of: number[] = [];
   const lines: number[] = [];
   const faces: number[] = [];
-  mines.forEach(([, , , packed], mine) => {
+  mines.forEach(([, , , , packed], mine) => {
     const [edge = [], ...holes] = packed.map((ring) => unpacked(ring, perDegree));
     const start = of.length;
     for (const face of ShapeUtils.triangulateShape(edge, holes))
@@ -61,13 +62,19 @@ export function squareShape({ mines, perDegree }: MineSquare): SquareShape {
   };
 }
 
+/** What tells a mine seen green again from the rest, whose fullness is 1 at most. */
+export const GREEN = 2;
+
 /**
  * How full a mine is once `over` of the steps are: the part of its land cleared by then, 0 where
  * none was. At the last step, a mine most of whose land has no known year is that part of it,
- * below nought: the drawing gives it the other colour, as the lights have from afar.
+ * below nought: the drawing gives it the other colour, as the lights have from afar. And one with
+ * half or more of its cleared land seen green again is as full as it was, and `GREEN` more.
  */
-export function fullness([, undated, cleared]: OutlinedMine, over: number): number {
+export function fullness([, undated, cleared, regrown]: OutlinedMine, over: number): number {
   const seen = total(cleared.slice(0, over));
   const all = undated + total(cleared);
-  return over === cleared.length && undated > seen ? -undated / all : seen / Math.max(all, 1);
+  if (over === cleared.length && undated > seen) return -undated / all;
+  const full = seen / Math.max(all, 1);
+  return greenAgain(seen, total(regrown.slice(0, over))) ? GREEN + full : full;
 }

@@ -9,7 +9,7 @@ import type { Brief } from '../../../state/activeLayers';
 import { loadOnce, type LoadOnce } from '../../../state/loadOnce';
 import type { FeatureContext } from '../../feature';
 import { kept } from '../kept';
-import { DATED, DATED_HEART, UNDATED } from '../places/dated';
+import { DATED, DATED_HEART, REGROWN, UNDATED } from '../places/dated';
 import { placesLayer } from '../places/placesLayer';
 import type { Producer } from '../producers';
 import { closeness } from './closeUp';
@@ -58,6 +58,7 @@ export function minedLand(context: FeatureContext): MinedLandLights {
   });
   const unknown = context.globe.addLayer(placesLayer);
   const cleared = context.globe.addLayer(placesLayer);
+  const regrown = context.globe.addLayer(placesLayer);
   const outlines = mineOutlines(context);
   const scale = kept(mostLand);
   // The same until a step is over, so each is made once.
@@ -72,6 +73,7 @@ export function minedLand(context: FeatureContext): MinedLandLights {
     clear() {
       unknown.update(null);
       cleared.update(null);
+      regrown.update(null);
       outlines.show([], 0);
     },
     /** Once the file has come; and give the countries to name. */
@@ -94,6 +96,14 @@ export function minedLand(context: FeatureContext): MinedLandLights {
         light: light.cleared,
         tint: DATED,
         heart: DATED_HEART,
+        adds: false,
+        from,
+      });
+      regrown.update({
+        at,
+        light: light.regrown,
+        tint: REGROWN,
+        heart: REGROWN,
         adds: false,
         from,
       });

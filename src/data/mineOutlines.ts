@@ -17,32 +17,35 @@ const text = v.pipe(v.string(), v.minLength(1));
 const year = v.pipe(v.number(), v.integer());
 
 /**
- * A mine: its number in the data set, its land never seen to change and that cleared in each step,
- * in hectares, and its rings, the first its edge and the rest holes. A ring is a latitude and a
- * longitude, then the steps to each next corner, all in the file's parts of a degree.
+ * A mine: its number in the data set, its land never seen to change, that cleared in each step and
+ * that seen green again in each, in hectares, and its rings, the first its edge and the rest
+ * holes. A ring is a latitude and a longitude, then the steps to each next corner, all in the
+ * file's parts of a degree.
  */
 export type OutlinedMine = readonly [
   number: number,
   undated: number,
   cleared: readonly number[],
+  regrown: readonly number[],
   rings: readonly (readonly number[])[],
 ];
 
 const whole = (value: unknown): value is number => Number.isInteger(value);
 const counted = (value: unknown): boolean => whole(value) && value >= 0;
+const isSteps = (steps: unknown): boolean =>
+  Array.isArray(steps) && steps.length === STEPS && steps.every(counted);
 const isRing = (ring: unknown): boolean =>
   Array.isArray(ring) && ring.length >= 6 && ring.length % 2 === 0 && ring.every(whole);
 
 /** Checked by hand: a file has up to twenty thousand corners, and a phone reads them too. */
 function isMine(row: unknown): row is OutlinedMine {
-  if (!Array.isArray(row) || row.length !== 4) return false;
-  const [number, undated, cleared, rings] = row as unknown[];
+  if (!Array.isArray(row) || row.length !== 5) return false;
+  const [number, undated, cleared, regrown, rings] = row as unknown[];
   return (
     counted(number) &&
     counted(undated) &&
-    Array.isArray(cleared) &&
-    cleared.length === STEPS &&
-    cleared.every(counted) &&
+    isSteps(cleared) &&
+    isSteps(regrown) &&
     Array.isArray(rings) &&
     rings.length > 0 &&
     rings.every(isRing)
@@ -50,7 +53,7 @@ function isMine(row: unknown): row is OutlinedMine {
 }
 
 const SquareSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   ...HEADER,
   units: v.record(v.string(), text),
   note: text,
