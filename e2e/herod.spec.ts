@@ -133,6 +133,10 @@ test('change event durations and the Passover dates independently @mobile', asyn
   await shift.selectOption('1');
   await expect(cards.first()).toContainText('1 day to spare');
   await expect(cards.last()).toContainText('63 days to spare');
+  const month = editor.getByLabel('Passover month in 4 BCE');
+  await month.selectOption({ label: 'Sun in Taurus · later' });
+  await expect(cards.first()).toContainText('31 days to spare');
+  await month.selectOption({ label: 'Sun in Aries · published' });
   await editor.getByText('Herod dies', { exact: true }).click();
   await expect(editor.getByText(/Herod revises his will/)).toBeVisible();
   await controls(page).button('Days to Passover').click();

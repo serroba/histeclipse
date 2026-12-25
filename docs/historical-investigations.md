@@ -132,5 +132,33 @@ The site coordinates approximate locations, without terrain or atmospheric
 refraction. Twilight, haze and local obstructions could prevent observation.
 The screen establishes geometric opportunities only. It cannot identify
 an eyewitness or decide the regnal chronology. The Passover timelines
-compare just the two featured events. A one-day shift tests calendar
-uncertainty within a month and does not test intercalation.
+compare just the two featured events. Small shifts test
+uncertainty within a month.
+
+### If a month was added
+
+**Edit durations** also moves either Passover by a lunar month, counted as
+30 days. No record says whether a month was added in either year.
+
+| Passover       | Days available | Published 40 days | Sun at Passover |
+| -------------- | -------------- | ----------------- | --------------- |
+| 11 April 4 BCE | 29             | 11 days too late  | Aries           |
+| 11 May 4 BCE   | 59             | 19 days to spare  | Taurus          |
+| 12 March 1 BCE | 62             | 22 days to spare  | Pisces          |
+| 11 April 1 BCE | 92             | 52 days to spare  | Aries           |
+| 11 May 1 BCE   | 122            | 82 days to spare  | Taurus          |
+
+[Antiquities 3.248](https://lexundria.com/j_aj/3.248/wst) places the Passover
+sacrifice when the Sun is in Aries, from 23 March to 23 April (Julian) in
+both years. Only the published months meet that rule.
+[Sanhedrin 11b](https://halakhah.com/sanhedrin/sanhedrin_11.html), a later
+text, asks for two of three signs before adding a month: unripe grain,
+unripe fruit or a late equinox. A month earlier in 4 BCE is the full moon of
+the eclipse, so the app leaves it out.
+
+What depends on the events between the eclipse and Passover:
+
+- The 4 BCE eclipse fits if the events took under 29 days, or if a month was
+  added. It fails with the published durations and the usual month.
+- The 1 BCE eclipse fits with the published durations in all three months.
+- Neither result dates Herod’s death. That needs evidence for his reign.
