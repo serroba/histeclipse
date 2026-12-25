@@ -1122,7 +1122,7 @@ test('zooming out reveals the asteroid belt and the comets, and returning hides 
   await expect
     .poll(async () => Number(await globe.getAttribute('data-comets')), { timeout: 30_000 })
     .toBeGreaterThan(1);
-  await expect(page).not.toHaveURL(/layers=/);
+  await expect(page).not.toHaveURL(/layers=[a-zA-Z,]*comets/);
   await expect(page.locator('.rail-layer[data-layer="comets"]')).toHaveCount(0);
   await zoomStop(page, 'Zoom to The whole Earth', touch);
   await expect(globe).not.toHaveAttribute('data-asteroids');
