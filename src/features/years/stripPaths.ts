@@ -6,6 +6,7 @@
  */
 
 import { pathway, type Pathways } from '../../data/emissions';
+import type { SeaPaths } from '../../data/seaLevelYears';
 import type { WarmingSeries } from '../../data/warmingSeries';
 import { SCENARIO_LABELS, SCENARIOS, type ScenarioId } from '../../data/warmingTypes';
 
@@ -102,6 +103,16 @@ export function co2Paths(
   picks: PathsPicked,
 ): StripPaths | null {
   return stripPaths((id) => pathway(pathways, id).co2, first, last, picks);
+}
+
+/** Each path's sea level, cm against 1995–2014, with its likely range, in the years shown. */
+export function seaLevelPaths(
+  paths: SeaPaths,
+  first: number,
+  last: number,
+  picks: PathsPicked,
+): StripPaths | null {
+  return stripPaths((id) => paths.get(id) ?? [], first, last, picks);
 }
 
 /** What a path gives for `year`: its own year nearest it, since none runs past its last. */
