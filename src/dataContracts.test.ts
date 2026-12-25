@@ -158,6 +158,7 @@ import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
+import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
@@ -1587,6 +1588,22 @@ const CONTRACTS: readonly Contract[] = [
       'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980, and where borders before 1919 overlap, so that some coal is counted twice.',
     schema: FuelDugBefore1980Schema,
     files: ['extraction/fuel-dug-before-1980.json'],
+  },
+  {
+    id: 'minerals',
+    title: 'Thirty metals and minerals the world digs, 1900 to 2025',
+    description:
+      'The world’s production of each a year, in tonnes, from its first recorded year to 2025 (US Geological Survey): what the tonnes are tonnes of, where its two sources meet, which years are estimates or scaled, and what the figures leave out. Null where the source gives none.',
+    schema: MineralsSchema,
+    files: ['extraction/minerals.json'],
+  },
+  {
+    id: 'minerals-by-country',
+    title: 'Who digs thirty metals and minerals, 2024 and 2025',
+    description:
+      'The countries the US Geological Survey names as producers of each, with their tonnes in 2024 and 2025, the other countries’ together, and those whose figure is withheld or not known. Two years only: 2025 is an early estimate.',
+    schema: MineralsByCountrySchema,
+    files: ['extraction/minerals-by-country.json'],
   },
   {
     id: 'great-acceleration',

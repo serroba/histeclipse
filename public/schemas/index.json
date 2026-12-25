@@ -741,6 +741,22 @@
       ]
     },
     {
+      "id": "minerals",
+      "title": "Thirty metals and minerals the world digs, 1900 to 2025",
+      "schema": "minerals.schema.json",
+      "files": [
+        "extraction/minerals.json"
+      ]
+    },
+    {
+      "id": "minerals-by-country",
+      "title": "Who digs thirty metals and minerals, 2024 and 2025",
+      "schema": "minerals-by-country.schema.json",
+      "files": [
+        "extraction/minerals-by-country.json"
+      ]
+    },
+    {
       "id": "moon-orbits",
       "title": "Mean orbits of the planets’ moons",
       "schema": "moon-orbits.schema.json",

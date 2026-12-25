@@ -97,6 +97,7 @@ from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table,
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
+from histeclipse_pipeline.minerals import fetch_minerals
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.moon_relief_tiles import fetch_moon_relief_tiles
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
@@ -898,6 +899,12 @@ def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the coal, oil and gas each country dug, before 1980 and since (#2074)."""
     recent, older = fetch_fuel_dug(args.out, Path(".cache"))
     return _say(f"wrote {recent} countries since 1980 and {older} before to {args.out}")
+
+
+def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the metals and minerals the world digs, and who dug them of late (#2075)."""
+    materials, countries = fetch_minerals(args.out, Path(".cache/minerals"))
+    return _say(f"wrote {materials} materials and {countries} countries to {args.out}")
 
 
 def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1768,6 +1775,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
         "output file",
+    ),
+    "minerals": (
+        minerals,
+        "write the metals and minerals the world digs since 1900, and who dug them of late",
+        "output directory (public/data/extraction)",
     ),
     "fuel-dug": (
         fuel_dug,
