@@ -146,6 +146,8 @@ export const HISTORY_PAINT_ORDER = {
   ways: 10,
   dates: 20,
   frozenGround: 30,
+  // Where rain, drought and extreme days have changed (#530): over the ground, under the sea's.
+  rain: 35,
   // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,

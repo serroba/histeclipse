@@ -70,6 +70,7 @@ import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, type Params } from '../slice';
 import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
 import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
+import { RAIN_DEFAULTS, RAIN_PARAMS, type RainState } from './rain';
 import { EXTRACTION_DEFAULTS, EXTRACTION_PARAMS, type ExtractionState } from './extraction';
 
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
@@ -145,7 +146,7 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
   return state.on?.kind === 'site' ? state.on.id : null;
 }
 
-export interface DisplayState extends ExtractionState, CarbonState {
+export interface DisplayState extends ExtractionState, CarbonState, RainState {
   readonly climate: ClimateSelection;
   /** The same Earth camera on the globe or its equirectangular map. */
   readonly projection: 'globe' | 'map';
@@ -240,6 +241,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   dated: null,
   ...EXTRACTION_DEFAULTS,
   ...CARBON_DEFAULTS,
+  ...RAIN_DEFAULTS,
   constellation: null,
   exo: null,
   cosmos: null,
@@ -257,6 +259,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   ...EXTRACTION_PARAMS,
   ...CARBON_PARAMS,
+  ...RAIN_PARAMS,
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),

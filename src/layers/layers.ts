@@ -50,6 +50,7 @@ import { ozone } from './ozone';
 import { periods } from './periods';
 import { plates } from './plates';
 import { radiocarbon } from './radiocarbon';
+import { rain } from './rain';
 import { rocks } from './rocks';
 import { sealevel } from './sealevel';
 import { spacecraft } from './spacecraft';
@@ -122,6 +123,7 @@ const ALL = [
   frozen,
   carbonBudget,
   ancientMining,
+  rain,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -193,6 +195,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       amoc,
       oceanCurrents,
       temperature,
+      rain,
       sealevel,
       frozen,
       carbonBudget,

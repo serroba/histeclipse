@@ -287,6 +287,9 @@ export async function turnOnLayer(page: Page, name: string, on = true): Promise<
   await panel.getByRole('checkbox', { name, exact: true }).setChecked(on);
   await panel.getByRole('button', { name: 'Close' }).click();
   await expect(panel).toBeHidden();
+  // The button hears of it a moment after: read before that, it would not be tapped to open again.
+  const button = page.getByRole('button', { name: 'Layers', exact: true });
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
 }
 
 /**
