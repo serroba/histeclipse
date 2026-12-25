@@ -33,7 +33,7 @@ test('browse all views, return from the impact and check how a layer changes tim
   await explore.click();
   await expect(impact).toBeFocused();
   await panel.getByRole('button', { name: 'I–M' }).click();
-  await expect(list.getByRole('button', { name: /^Impact craters/ })).toBeFocused();
+  await expect(list.getByRole('button', { name: /^Ice and snow/ })).toBeFocused();
   await expect(extinctions).toContainText('Keep current time');
   await panel.getByRole('button', { name: 'Topics' }).click();
   await expect(panel.getByRole('tab', { name: 'Life' })).toHaveAttribute('aria-selected', 'true');
