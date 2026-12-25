@@ -8,7 +8,14 @@ import type { LayerChoice } from '../layers/layers';
 import { astronomicalYear, formatYear } from '../time/year';
 import { SPAN_LABELS, type BorderSource, type Layer, type Span } from './viewState';
 
-export { CARBON_LIMIT, LAYER_GROUPS, PANEL_GROUPS, STORIES, ZOOM_LAYERS } from '../layers/layers';
+export {
+  CARBON_LIMIT,
+  CURVES,
+  LAYER_GROUPS,
+  PANEL_GROUPS,
+  STORIES,
+  ZOOM_LAYERS,
+} from '../layers/layers';
 export type { Coverage, LayerChoice } from '../layers/layers';
 
 /** The spans' names, joined as a reader would say them. */

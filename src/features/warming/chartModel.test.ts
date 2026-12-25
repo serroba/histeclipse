@@ -41,9 +41,12 @@ const RECORDS = {
   ],
 } as const satisfies TemperatureRecords;
 
+/** The years shown: the records' own. */
+const ALL = { first: 1850, last: 1950 };
+
 describe('the records chart', () => {
   it('Given two records, Then one line each, reanalyses told apart, values held to the axis', () => {
-    const chart = recordsChart(RECORDS, 1900);
+    const chart = recordsChart(RECORDS, ALL, 1900);
     expect(chart.lines).toEqual([
       {
         id: 'a',
@@ -58,14 +61,23 @@ describe('the records chart', () => {
   });
 
   it('Given a year outside, or no spread, Then no cursor, and no band', () => {
-    expect(recordsChart(RECORDS, 1800).cursorX).toBeNull();
-    expect(recordsChart(RECORDS, 2000).cursorX).toBeNull();
-    const empty = recordsChart({ ...RECORDS, spread: [] }, 1950);
-    expect([empty.band, empty.first]).toEqual(['', 1950]);
+    expect(recordsChart(RECORDS, ALL, 1800).cursorX).toBeNull();
+    expect(recordsChart(RECORDS, ALL, 2000).cursorX).toBeNull();
+    const empty = recordsChart({ ...RECORDS, spread: [] }, ALL, 1950);
+    expect(empty.band).toBe('');
+  });
+
+  it('Given other years on the slider, Then each year lies under its place there (#2245)', () => {
+    const chart = recordsChart(RECORDS, { first: 1750, last: 1950 }, 1900);
+    expect(chart.lines[1]?.d).toBe('M750.0,0.0');
+    expect(chart.cursorX).toBe(750);
+    // Shown on the slider, but before any record: nothing to mark.
+    expect(recordsChart(RECORDS, { first: 1750, last: 1950 }, 1800).cursorX).toBeNull();
+    expect(recordsChart(RECORDS, { first: 1900, last: 1950 }, 1860).cursorX).toBeNull();
   });
 
   it('Given the ENSO indices, Then their episodes under the records, on the same years; none before', () => {
-    expect(recordsChart(RECORDS, 1900).strips).toEqual([]);
+    expect(recordsChart(RECORDS, ALL, 1900).strips).toEqual([]);
     const enso = {
       indices: [
         {
@@ -77,7 +89,7 @@ describe('the records chart', () => {
       ],
     } as unknown as Enso;
     // Ten pixels a year; the year's value sits at its middle, so 1900 runs from 495 to 505.
-    const [strip] = recordsChart(RECORDS, 1900, enso).strips;
+    const [strip] = recordsChart(RECORDS, ALL, 1900, enso).strips;
     expect(strip?.name).toBe('RONI');
     expect(strip?.episodes[0]?.phase).toBe('elNino');
     expect(strip?.episodes[0]?.x).toBeCloseTo(495);

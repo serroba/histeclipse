@@ -289,6 +289,22 @@ export async function turnOnLayer(page: Page, name: string, on = true): Promise<
   await expect(panel).toBeHidden();
 }
 
+/**
+ * Turn a curve on (#2245): from Curves on the time bar shown, ticked by its name there, then
+ * folded again.
+ */
+export async function turnOnCurve(page: Page, name: string, on = true): Promise<void> {
+  await showYearControls(page);
+  const folded = page.locator('.deep-time[data-position=map]:visible .deep-handle');
+  if (await folded.isVisible()) await folded.click();
+  const toggle = page.locator('.curves-toggle').filter({ visible: true });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  const list = page.getByRole('group', { name: 'Curves along the time bar' });
+  await list.getByRole('checkbox', { name, exact: true }).setChecked(on);
+  await toggle.click();
+  await expect(list).toBeHidden();
+}
+
 /** Open the deep-time bar's details (folded until opened), unless they are open already. */
 export async function showDeepDetails(page: Page): Promise<void> {
   const handle = page.getByRole('navigation', { name: 'Deep time' }).locator('.deep-handle');

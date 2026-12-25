@@ -63,6 +63,11 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly header?: true;
   /**
+   * A curve through time (#2245), drawn along the time bar: Curves there turns it on, not the
+   * Layers panel or the zoom rail.
+   */
+  readonly curve?: true;
+  /**
    * Drawn by the zoom (#2245), as the asteroids are: whether on or not, it fades in and out with
    * the camera's distance, in Earth radii, and is not in the Layers panel or on the zoom rail.
    * Turned on, by a link, Explore or Search, it draws at any distance.

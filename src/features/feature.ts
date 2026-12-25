@@ -178,8 +178,16 @@ export interface Capabilities {
     centuryFor(year: number): Promise<EmpireCentury | null>;
     territoryOf(name: string, shown: number): Promise<Territory | null>;
   };
-  /** The years' track: what it says of the states that came or went, or null to say it again. */
-  readonly yearsTrack: { states(said: string | null): void };
+  /**
+   * The years' track: what it says of the states that came or went, or null to say it again; and
+   * a curve's strip under its slider (#2245), a share across `plot` being a share of the years
+   * `shown`, which dragging along it goes through.
+   */
+  readonly yearsTrack: {
+    states(said: string | null): void;
+    add(strip: HTMLElement, plot: HTMLElement): void;
+    shown(state: ViewState): { readonly first: number; readonly last: number };
+  };
   /** "Why here?": what a layer has at the place changed, so the panel is written again if open. */
   readonly whyHere: { again(): void };
   /** A second reconstruction's continents, outlined on the globe in deep time. */

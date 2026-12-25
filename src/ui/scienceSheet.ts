@@ -47,7 +47,7 @@ export function scienceBar(
     element('span', { class: 'deep-handle-grip', 'aria-hidden': 'true' }),
   );
   const row = element('div', { class: 'time-scale-row' }, ...presets);
-  const caption = element('p', { class: 'deep-label' }, ...label);
+  const caption = element('div', { class: 'deep-label' }, ...label);
   const root = element(
     'nav',
     { class: 'deep-time', 'aria-label': 'Deep time', hidden: '' },

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
+import { createStore } from '../state/store';
 import { defaultViewState } from '../state/viewState';
 import type { LaunchesContext } from './spacecraft';
 import { mountTimeBars } from './timeBars';
@@ -23,14 +24,24 @@ vi.mock('./ozone', () => ({ mountOzoneBar: () => ozone }));
 
 describe('the bars that run the time in place of the years’ own (#805)', () => {
   it('Given the page, Then the launches’ bar and ozone’s are mounted as one part: both shown and drawn, each where the one part lies, the launches turning Earth’s face', () => {
-    const bars = mountTimeBars({} as LaunchesContext);
+    const track = document.createElement('div');
+    track.setAttribute('data-lent', '');
+    const state = defaultViewState(new Date('2026-01-01T00:00:00Z'));
+    const bars = mountTimeBars({
+      history: { root: track, extras: document.createElement('span'), stop: vi.fn() },
+      store: createStore(state),
+      why: () => document.createElement('button'),
+    } as unknown as LaunchesContext);
     expect([...bars.root.children]).toEqual([launches.root, ozone.root]);
-    expect([...bars.extras.children]).toEqual([launches.extras, ozone.extras]);
+    const [first, second, curves] = bars.extras.children;
+    expect([first, second]).toEqual([launches.extras, ozone.extras]);
     // Not boxes themselves: their children lie where they do.
     expect(bars.root.style.display).toBe('contents');
     expect(bars.extras.style.display).toBe('contents');
-    const state = defaultViewState(new Date('2026-01-01T00:00:00Z'));
     bars.show(state);
+    // The slider is the years' again until a bar takes it, and the curves' switch is there.
+    expect(track.hasAttribute('data-lent')).toBe(false);
+    expect((curves as HTMLElement).hidden).toBe(false);
     bars.render(state);
     expect(launches.show).toHaveBeenCalledWith(state);
     expect(ozone.show).toHaveBeenCalledWith(state);

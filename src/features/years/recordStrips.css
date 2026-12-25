@@ -1,0 +1,28 @@
+/* The curves under the years' slider. Several at once would leave no globe: past this they scroll
+   inside the bar (#2245). */
+.record-strips {
+  max-height: 38vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* On a short phone the bar's own rows leave less: the date stays in view above it. */
+@media (max-width: 600px) and (max-height: 700px) {
+  .record-strips {
+    max-height: 26vh;
+  }
+}
+
+/* The years they run over: the slider says so itself, unless another bar's takes its place. */
+.strips-years {
+  display: none;
+}
+
+.history-track[data-lent] .strips-years:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 9px 2px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}

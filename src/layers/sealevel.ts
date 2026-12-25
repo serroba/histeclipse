@@ -9,6 +9,7 @@ export const sealevel = layer({
     'Sea level through time, as each reconstruction has it, on a chart; over the years, under the slider, measured by tide gauges since 1900 and by satellites since 1993, and projected past today.',
   spans: ['years', 'ice', 'all', 'eons'],
   scales: ['surface'],
+  curve: true,
   reach: 'Over the years, from 1000 BCE to 2100; reconstructions in deep time.',
   // A tide gauge's scale beside the water, rising.
   icon: [

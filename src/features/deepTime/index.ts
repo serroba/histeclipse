@@ -9,7 +9,7 @@ import { deepChoices } from './choices';
 import { createSketchView } from './sketchView';
 import { frameDeepEarth } from './frame';
 import { magneticNorthLayer } from './magneticNorthLayer';
-import { loadPolarity, type PolarityScale } from '../../data/polarity';
+import { reversals } from './reversals';
 import { magneticNorthPlaying } from '../../deepTime/earthState';
 import {
   type DeepScale,
@@ -40,6 +40,7 @@ import { PLATES_REACH_MA } from '../../deepTime/sketch';
 import { barWindow } from '../../ui/deepBarModel';
 import { createSpanSwitch, type Preset } from '../../ui/spanSwitch';
 import type { DeepTimeContext, DeepTimePart } from './context';
+import { mountCurves } from '../curves';
 import { errorMessage } from '../../util/errors';
 // The elevation maps reach back this far; their index says for certain once loaded.
 import { MAPS_REACH_MA, yearsPreset, yearsWindowOf } from '../../state/timeAxis';
@@ -148,6 +149,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   });
   // How far back time reaches, in each bar's scale row (#1116): going deeper is zooming out.
   const [historySpan, yearsSpan] = [createSpanSwitch(goToSpan), createSpanSwitch(goToSpan)];
+  const curves = mountCurves(context);
   const deepBar = createDeepTimeBar(
     {
       onZoom: zoom,
@@ -181,6 +183,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     // The chips (#380, #605): the plates', the features', the impacts'.
     context.chips,
     historySpan.root,
+    curves.root,
   );
   const glance = createDeepGlance(pressPlay, (ma) => {
     stopPlay();
@@ -210,30 +213,19 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   // The sketch before the maps, its questions at the globe's left, the icy impactors (#1158).
   const sketchView = createSketchView(globe, deepChoices(store).onSketch, lessMotion, () => paused);
 
-  // Every reversal of the last 83 Ma: small, loaded the first time deep time shows.
-  let polarity: PolarityScale | null = null;
-  let polarityAsked = false;
-  function wantPolarity(): void {
-    if (polarityAsked) return;
-    polarityAsked = true;
-    loadPolarity(`${base}data/polarity.json`, fetchJson).then(
-      (loaded) => {
-        polarity = loaded;
-        showDeepTime(store.get());
-      },
-      (error: unknown) => {
-        polarityAsked = false;
-        context.notify(`Could not load the magnetic reversals: ${errorMessage(error)}`);
-      },
-    );
-  }
+  const magnetic = reversals(context, () => {
+    showDeepTime(store.get());
+  });
 
   function showDeepTime(state: ViewState): void {
     const { ma } = state;
     context.marked(ma !== null);
+    curves.show(state);
     const pace = play.playing() ? play.speed() : null;
-    magneticNorthOnGlobe.update(ma === null ? null : magneticNorthPlaying(ma, polarity, pace));
-    if (ma !== null) wantPolarity();
+    magneticNorthOnGlobe.update(
+      ma === null ? null : magneticNorthPlaying(ma, magnetic.loaded(), pace),
+    );
+    if (ma !== null) magnetic.want();
     if (ma === null) {
       yearsSpan.render('years', yearsPreset(state.yearsWindow, LAST_YEAR));
       stopPlay();
@@ -279,7 +271,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
       part: !whole,
       mapsReach: oldest,
       period,
-      polarity,
+      polarity: magnetic.loaded(),
       playing: play.playing(),
       pace: play.pace(),
       speed: play.speed(),
