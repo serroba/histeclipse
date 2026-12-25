@@ -62,8 +62,11 @@ function mountIceAges(context: IceAgesContext): FeatureInstance {
     notify: (message: string) => {
       context.notify(message);
     },
+    // Deep time by name, as `refresh` leaves it alone at the present, where the sea ice is drawn
+    // too; and the layers' chips, or they go on saying they load.
     refresh: () => {
       context.deepTime.again();
+      context.refresh();
     },
   };
   const seaLevel = loadOnce<SeaLevelIndex>({

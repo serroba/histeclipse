@@ -13,6 +13,7 @@ import type { SeaLevelIndex } from '../data/seaLevel';
 import type { TemperatureModel, TemperatureShow } from '../deepTime/temperatureModels';
 import { createDeepAirNote } from './deepAirNote';
 import { createSeaLevelChart } from './seaLevelChart';
+import { createTemperatureChart } from './temperatureChart';
 import { createTemperatureLegend, type TemperatureView } from './temperatureLegend';
 
 /** Sea level: off, on while the reconstructions load (null), or on with them. */
@@ -47,8 +48,11 @@ export function createSeaLevelChip(handlers: {
 }
 
 export interface TemperatureChip {
+  /** Deep time's records, over the slider (#534), and their values among the bar's notes. */
+  readonly chart: HTMLElement;
+  readonly records: HTMLElement;
   readonly legend: HTMLElement;
-  render(view: TemperatureView): void;
+  render(view: TemperatureView, ma: number, oldest: number, youngest?: number): void;
 }
 
 export function createTemperatureChip(
@@ -57,8 +61,15 @@ export function createTemperatureChip(
   handlers: {
     onTemperatureModel(model: TemperatureModel): void;
     onTemperatureShow(show: TemperatureShow): void;
+    /** A moment picked on the chart. */
+    onMa(ma: number, joined: boolean): void;
   },
 ): TemperatureChip {
+  const chart = createTemperatureChart({
+    onMa: (ma) => {
+      handlers.onMa(ma, true);
+    },
+  });
   const legend = createTemperatureLegend(why, {
     onModel: (model) => {
       handlers.onTemperatureModel(model);
@@ -68,8 +79,11 @@ export function createTemperatureChip(
     },
   });
   return {
+    chart: chart.chart,
+    records: chart.legend,
     legend: legend.root,
-    render(view) {
+    render(view, ma, oldest, youngest = 0) {
+      chart.render(view.on ? view.records : null, ma, oldest, youngest);
       legend.render(view);
     },
   };

@@ -260,6 +260,7 @@ export function createDeepTimeBar(
     'div',
     { class: 'deep-track' },
     seaLevel.chart,
+    temperature.chart,
     slider,
     marks.root,
     bands.root,
@@ -287,6 +288,7 @@ export function createDeepTimeBar(
     sketch.note,
     iceNotes.coast,
     seaLevel.legend,
+    temperature.records,
     temperature.legend,
     ...featureChips.notes,
     air.note,
@@ -360,7 +362,7 @@ export function createDeepTimeBar(
       featureChips.render(view.chips);
       air.render(view.air, view.scale, oldest, view.ma, youngest);
       seaLevel.render(view.seaLevel, view.ma, oldest, youngest);
-      temperature.render(view.temperature);
+      temperature.render(view.temperature, view.ma, oldest, youngest);
       speed.value = view.pace;
       zoom.render(view.zoom);
       easing.set(view.easing);

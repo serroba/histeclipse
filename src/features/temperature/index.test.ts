@@ -110,15 +110,15 @@ describe('the temperature maps as a feature', () => {
     expect(fetchJson).not.toHaveBeenCalled();
   });
 
-  it('loads its maps with the layer on, asks deep time to draw again, then colours the globe', async () => {
-    const { context, again, setTemperature, notify } = fakeContext();
+  it('loads its maps with the layer on, asks for the moment again, then colours the globe', async () => {
+    const { context, refresh, setTemperature, notify } = fakeContext();
     const shown = temperatureFeature.mount(context, context);
     expect(shown.deepBar?.(on, cretaceous)).toMatchObject({
       temperature: { on: true, shown: null },
       temperatureDrawn: false,
     });
     await vi.waitFor(() => {
-      expect(again).toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalled();
     });
     await vi.waitFor(() => {
       expect(shown.deepBar?.(on, cretaceous)).toMatchObject({
@@ -131,11 +131,11 @@ describe('the temperature maps as a feature', () => {
   });
 
   it('fetches the maps ahead while deep time plays towards the present', async () => {
-    const { context, again, prefetch } = fakeContext();
+    const { context, refresh, prefetch } = fakeContext();
     const shown = temperatureFeature.mount(context, context);
     shown.deepBar?.(on, cretaceous);
     await vi.waitFor(() => {
-      expect(again).toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalled();
       expect(shown.deepBar?.(on, cretaceous).temperatureDrawn).toBe(true);
     });
     shown.deepBar?.(on, { ...cretaceous, uncharted: false, maPerSecond: 5 });

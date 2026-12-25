@@ -92,7 +92,7 @@ export function columnPoints(
   return points;
 }
 
-function path(points: readonly (readonly [number, number])[]): string {
+export function path(points: readonly (readonly [number, number])[]): string {
   return points
     .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
     .join('');
@@ -153,7 +153,7 @@ export interface SeaLevelChart {
   render(index: SeaLevelIndex | null, ka: number, oldestKa: number, youngestKa?: number): void;
 }
 
-function svg<K extends keyof SVGElementTagNameMap>(
+export function svg<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attributes: Readonly<Record<string, string>> = {},
 ): SVGElementTagNameMap[K] {
@@ -280,7 +280,7 @@ export function createSeaLevelChart(handlers: { onKa(ka: number): void }): SeaLe
 }
 
 /** A series' colour swatch, coloured through the style object: the CSP allows no style attribute. */
-function swatch(colour: string): HTMLSpanElement {
+export function swatch(colour: string): HTMLSpanElement {
   const span = element('span', { class: 'sea-swatch' });
   span.style.background = colour;
   return span;
