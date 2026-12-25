@@ -91,6 +91,7 @@ describe('the planetary boundaries’ panel beside the globe', () => {
     expect(offers.map((button) => button.textContent)).toEqual([
       'Show Extraction',
       'Show Warming since 1850',
+      'Show Carbon budget',
       'Show Air',
     ]);
     offers[1]?.click();
