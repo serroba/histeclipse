@@ -7,11 +7,12 @@ import { RAIN_MAPS, type RainMapId } from '../../data/rainMaps';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { RAIN_DEFAULTS } from '../../state/slices/rain';
 import { loadImage } from '../../util/loadImage';
+import { packedOf, type Packed } from '../../util/packedImage';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { rainHere, type RainNeeds } from './here';
 import { rainPanel } from './panel';
-import { packedOf, rainLayer } from './rainLayer';
-import { mapWords, placeWords, rainChart, WORDING, type Packed } from './rainModel';
+import { rainLayer } from './rainLayer';
+import { mapWords, placeWords, rainChart, WORDING } from './rainModel';
 import { loadRainRecord, type RainRecord } from './records';
 
 interface LoadedMap {

@@ -28,6 +28,13 @@ describe('withLayer', () => {
     expect(withLayer(projecting, 'oceanTemp', true)).toEqual(layers('orbits', 'oceanTemp'));
   });
 
+  it('keeps one map of the whole sea at a time: its heat, its temperature or its rise', () => {
+    const rising = withLayer(layers('empires', 'oceanHeat'), 'seaTrend', true);
+    expect(rising).toEqual(layers('empires', 'seaTrend'));
+    expect(withLayer(rising, 'oceanTemp', true)).toEqual(layers('empires', 'oceanTemp'));
+    expect(withLayer(rising, 'futures', true)).toEqual(layers('futures'));
+  });
+
   it('keeps one ground fill at a time: rocks, ways of life or radiocarbon dates', () => {
     expect([...withLayer(layers('empires', 'rocks'), 'ways', true)]).toEqual(['empires', 'ways']);
     expect([...withLayer(layers('ways'), 'rocks', true)]).toEqual(['rocks']);

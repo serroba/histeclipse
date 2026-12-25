@@ -1,0 +1,8 @@
+{
+  "title": "Sea level rise",
+  "what": "How fast the sea has risen at each place since satellites began to measure it, in millimetres a year. Dark is slow and yellow is fast; pink is where the sea fell. The white mark on the scale is the world's average. It is one trend, from the end of 1992 to early 2025, so it stays the same whichever year is shown. Tap the globe for the rise at a place.",
+  "sources": ["noaaLsa", "climateGovSeaLevel"],
+  "how": "Satellites time a radar pulse down to the water and back. Four missions in a row have flown over the same tracks: TOPEX/Poseidon, then Jason-1, Jason-2 and Jason-3, and now Sentinel-6 ([NOAA](noaaLsa)). NOAA works out the trend at each place, and it is averaged here onto squares of 1°. The totals in centimetres are worked out here, as the trend times the years.",
+  "others": "The sea does not rise evenly. Winds and currents vary by themselves over the years, and they decide where, and how deep, the ocean stores its heat ([NOAA Climate.gov](climateGovSeaLevel)). So a trend over three decades need not last, and a place that has risen slowly is not safe from what comes. The largest rises and falls lie side by side off Japan. The map says nothing of how sure each place's trend is: NOAA's file gives no range. It leaves out the slow sinking of the sea floor since the ice age, which NOAA puts at 0.2 to 0.5 mm a year on the world's average. It is the height of the water, not of the land, so a coast that sinks loses more ground than the map shows. It stops at about 70° north and south, and near the ice it is patchy.",
+  "reading": ["ar6SeaLevel", "frederikse2020", "foxKemper2021"]
+}

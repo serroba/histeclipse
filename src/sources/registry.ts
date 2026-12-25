@@ -113,6 +113,7 @@ export const WHY_IDS = [
   'futures',
   'oceanHeat',
   'oceanTemp',
+  'seaTrend',
   'enso',
   'amoc',
   'oceanCurrents',

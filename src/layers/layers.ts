@@ -53,6 +53,7 @@ import { radiocarbon } from './radiocarbon';
 import { rain } from './rain';
 import { rocks } from './rocks';
 import { sealevel } from './sealevel';
+import { seaTrend } from './seaTrend';
 import { spacecraft } from './spacecraft';
 import { telescopes } from './telescopes';
 import { temperature } from './temperature';
@@ -124,6 +125,7 @@ const ALL = [
   carbonBudget,
   ancientMining,
   rain,
+  seaTrend,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -191,6 +193,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       futures,
       oceanHeat,
       oceanTemp,
+      seaTrend,
       enso,
       amoc,
       oceanCurrents,

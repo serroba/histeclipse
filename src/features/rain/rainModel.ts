@@ -6,6 +6,7 @@
 import type { RainMapId } from '../../data/rainMaps';
 import { HEAT_SCALE, trendOf, WATER_SCALE, type TrendScale } from '../../data/trendColours';
 import type { GeoPoint } from '../../state/viewState';
+import type { Packed } from '../../util/packedImage';
 import type { RainLine, RainRecord } from './records';
 
 export const CHART_WIDTH = 1000;
@@ -120,13 +121,6 @@ export function mapWords(record: RainRecord): string {
   const years = `${String(period[0])}–${String(period[1])}`;
   const share = String(Math.round(significantShare * 100));
   return `${WORDING[id].over}, ${years}: on average ${change(id, mean)} each decade. The trend is clear on ${share}% of it; the rest is faded.${compared(record)}`;
-}
-
-/** An image's bytes, RGBA, row by row from the north. */
-export interface Packed {
-  readonly width: number;
-  readonly height: number;
-  readonly data: Uint8ClampedArray;
 }
 
 /** The trend at a place, from the map's nearest point. */

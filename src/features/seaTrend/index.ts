@@ -1,0 +1,16 @@
+/**
+ * Sea level rise (#528) on the feature contract (#380): the front (#220) of the layer that paints
+ * how fast the sea has risen at each place since 1993. A trend over its whole period, so it does
+ * not change with the year shown. Its body loads the first time the layer is on over the years.
+ */
+
+import { lazyFeature } from '../lazyFeature';
+import { NEEDS, seaTrendHere } from './here';
+
+export const seaTrendFeature = lazyFeature({
+  id: 'seaTrend',
+  needs: NEEDS,
+  watches: (state) => [state.layers, state.mode, state.ma, state.focus, state.location],
+  wanted: seaTrendHere,
+  body: () => import('./body').then(({ mountSeaTrend }) => mountSeaTrend),
+});
