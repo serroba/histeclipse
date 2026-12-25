@@ -12,8 +12,7 @@ import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
-import { recordStrips } from './recordStrips';
-import { element } from '../../ui/dom';
+import { carriesOn, recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
@@ -106,7 +105,7 @@ export function mountYears(context: YearsContext): YearsPart {
       },
       retryInNotice: true,
     });
-  // Carbon dioxide (#1445) and global temperature under the slider, with their layers on.
+  // The records drawn under the slider, with their layers on.
   // A warming level tapped (#2183) is a step: Back returns to the year and the map left.
   const step = (to: (state: ViewState) => ViewState): void => {
     stopHistory();
@@ -167,7 +166,7 @@ export function mountYears(context: YearsContext): YearsPart {
       },
     },
     historyBands.root,
-    element('div', {}, strips.temperature, strips.levels, radiocarbonStrip.root, strips.co2),
+    strips.stack(radiocarbonStrip.root),
     context.why('industrial', 'The industrial era’s phases'),
   );
   const radiocarbonLoad = once('the radiocarbon curves', () =>
@@ -328,7 +327,7 @@ export function mountYears(context: YearsContext): YearsPart {
       brought: travelling ? tripNote : null,
       path: ahead ? state.climate.scenario : null,
       compare: state.climate.compare,
-      comparable: state.layers.has('temperature') || state.layers.has('air'),
+      comparable: carriesOn(state.layers),
     });
   }
 
