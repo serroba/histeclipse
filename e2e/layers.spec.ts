@@ -498,6 +498,36 @@ test('the reader looks for a curve in Layers, and is led to Curves on the time b
   expect(problems).toEqual([]);
 });
 
+for (const [name, link] of [
+  ['deep time', './?ma=66&scale=all&layers=plates&cam=20,-70,3'],
+  ['years past today', './?t=2050-06-01T12:00Z&yw=1750,2100&layers=temperature'],
+] as const) {
+  test(`in a wide font, Curves shares its row in the bar of ${name}, so the bar grows no taller and the globe stays put`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the bar of a wide window');
+    // Letters as wide as Linux's: set by script, as the site's policy refuses an added style tag.
+    await page.goto(link);
+    await globeRendered(page);
+    const toggle = page.locator('.curves-toggle').filter({ visible: true });
+    await expect(toggle).toBeVisible();
+    await page.evaluate(() => {
+      for (const each of document.querySelectorAll<HTMLElement>('.bottom, .bottom *'))
+        each.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
+    });
+    const row = name === 'deep time' ? '.deep-speed' : '.year-input';
+    await expect(async () => {
+      const [button, beside] = await Promise.all([
+        toggle.boundingBox(),
+        page.locator(row).filter({ visible: true }).boundingBox(),
+      ]);
+      const middle = (box: typeof button): number => (box?.y ?? 0) + (box?.height ?? 0) / 2;
+      expect(Math.abs(middle(button) - middle(beside))).toBeLessThan(10);
+    }).toPass();
+  });
+}
+
 test('the reader looks for a story in Layers, and is led to Life to follow it @mobile', async ({
   page,
 }) => {
