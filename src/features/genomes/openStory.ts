@@ -20,6 +20,7 @@ import { regionView } from './openLines';
 import type { RegionOpener } from './openRegion';
 import { KULUBNARTI } from './kulubnarti';
 import { LA_CALETA } from './laCaleta';
+import { LOG_COFFINS } from './logCoffins';
 import { MTWAPA } from './mtwapa';
 import { NEIGHBOURS } from './neighbours';
 import { ROOPKUND } from './roopkund';
@@ -38,6 +39,7 @@ const STORIES: readonly SiteStory[] = [
   ROOPKUND,
   KULUBNARTI,
   LA_CALETA,
+  LOG_COFFINS,
 ];
 const PICK = 'story:';
 

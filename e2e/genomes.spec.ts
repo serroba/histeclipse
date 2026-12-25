@@ -624,3 +624,33 @@ test('the story “Cousins across the sea” is found in Explore and ends with i
   });
   expect(problems).toEqual([]);
 });
+
+test('the story “Coffins in the caves” is found in Explore and ends with its people (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Explore asks its question, When it is chosen', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', {
+        name: 'Who was laid to rest in giant wooden coffins in Thailand’s caves?',
+      })
+      .click();
+    await expect(page).toHaveURL(/t=0330-/);
+    await expect(card).toContainText('1 of 8');
+  });
+  await test.step('Then it can be read to its end, and its people met', async () => {
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await card.getByRole('button', { name: 'Meet the people of Yappa Nhae' }).click();
+    await expect(card).toContainText('26 people');
+  });
+  expect(problems).toEqual([]);
+});
