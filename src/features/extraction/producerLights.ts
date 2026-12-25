@@ -1,20 +1,20 @@
 /**
- * A metal's lights (#2075): the countries' glows and the mines' glints on the ground
- * (`groundLights.ts`), and the countries that produced the most named beside theirs, each with
- * its share of the world's.
+ * Producers' lights, a metal's (#2075) or the fuels' (#2077): the countries' glows and the mines'
+ * glints on the ground (`groundLights.ts`), and the countries that produced the most named beside
+ * theirs, each with its share of the world's.
  *
- * Three.js glue; what it draws is worked out in `model.ts`.
+ * Three.js glue; what it draws is worked out in `metals/model.ts` and `dug.ts`.
  */
 
 import { Object3D, Vector3 } from 'three';
 
-import { geoToVector } from '../../../globe/geo';
-import type { LayerFactory } from '../../../globe/layerHost';
-import { groundLights, type GroundLights } from '../groundLights';
-import { earthAnchor, floatingNames } from '../pieces';
-import { producerWords, type Producer } from './model';
+import { geoToVector } from '../../globe/geo';
+import type { LayerFactory } from '../../globe/layerHost';
+import { groundLights, type GroundLights } from './groundLights';
+import { earthAnchor, floatingNames } from './pieces';
+import { producerWords, type Producer } from './producers';
 
-export interface MetalLightsInput extends GroundLights {
+export interface ProducerLightsInput extends GroundLights {
   readonly producers: readonly Producer[];
 }
 
@@ -24,7 +24,7 @@ interface Place {
   readonly at: Vector3;
 }
 
-export const metalLights: LayerFactory<MetalLightsInput | null> = (host) => {
+export const producerLights: LayerFactory<ProducerLightsInput | null> = (host) => {
   const ground = groundLights(host);
   const anchor = earthAnchor(host);
   const centre = new Vector3();
@@ -51,7 +51,7 @@ export const metalLights: LayerFactory<MetalLightsInput | null> = (host) => {
         text: producerWords(producer),
         at: places[i]?.at ?? new Vector3(),
         kind: 'is-producer',
-        shifts: true,
+        shifts: 'near',
         grounded: true,
       })),
     );

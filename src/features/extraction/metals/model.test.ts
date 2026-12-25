@@ -17,13 +17,13 @@ import {
   metalNote,
   metalRows,
   metalSaid,
-  producerWords,
   tonnesWords,
   topProducers,
   type Minerals,
   type MineralsByCountry,
   type Mines,
 } from './model';
+import { producerWords } from '../producers';
 
 const minerals = world as unknown as Minerals;
 const byCountry = countries as unknown as MineralsByCountry;

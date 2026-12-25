@@ -172,9 +172,65 @@ describe('the list of curves (#2184)', () => {
   });
 });
 
+describe('the lights’ switch (#2077)', () => {
+  function switched() {
+    const globe = testHost();
+    document.body.append(globe.container);
+    const pick = vi.fn();
+    const rows: HTMLElement[] = [];
+    const layer = curvePicker(
+      ROUND_THE_EARTH,
+      {
+        pick: vi.fn(),
+        sources: vi.fn(),
+        lights: {
+          title: 'Lights: fuel',
+          sides: [
+            { id: 'burned', name: 'Burned' },
+            { id: 'dug', name: 'Dug up' },
+          ],
+          pick,
+        },
+      },
+      (row) => {
+        rows.push(row);
+        document.body.append(row);
+      },
+    )(globe.host);
+    return { layer, pick };
+  }
+
+  it('has both sides on the list, the one on pressed, and names the lights’ colours', () => {
+    const { layer, pick } = switched();
+    const side = (id: string) => document.querySelector<HTMLElement>(`[data-side="${id}"]`);
+    layer.update(view({ side: 'dug', key: [{ name: 'coal', colour: 'red' }] }));
+    expect(side('dug')?.getAttribute('aria-pressed')).toBe('true');
+    expect(side('burned')?.getAttribute('aria-pressed')).toBe('false');
+    expect(document.querySelector('.halo-key')?.textContent).toBe('coal');
+    side('burned')?.click();
+    expect(pick).toHaveBeenLastCalledWith('burned');
+    layer.update(view({ side: 'burned' }));
+    expect(document.querySelector('.halo-key')?.textContent).toBe('');
+  });
+
+  it('is one button on a phone, which says the side on and turns to the other', () => {
+    phone = true;
+    const { layer, pick } = switched();
+    layer.update(view({ side: 'burned' }));
+    const chip = document.querySelector<HTMLElement>('.halo-lights-chip');
+    expect(chip?.textContent).toBe('Lights: fuel burned');
+    chip?.click();
+    expect(pick).toHaveBeenLastCalledWith('dug');
+    layer.update(view({ side: 'dug' }));
+    expect(chip?.textContent).toBe('Lights: fuel dug up');
+    chip?.click();
+    expect(pick).toHaveBeenLastCalledWith('burned');
+  });
+});
+
 describe('where a curve comes from (#2184)', () => {
   it('has the record’s sources and the paths’, and says how the two meet', () => {
-    const card = greatSources('ch4', great('ch4'));
+    const card = greatSources('ch4', great('ch4'), 'burned');
     expect(card.title).toBe('Methane: sources');
     expect(card.facts.map(([name]) => name)).toEqual([
       'The record',
@@ -184,12 +240,22 @@ describe('where a curve comes from (#2184)', () => {
     const links = card.links.map(({ href }) => href);
     expect(links.length).toBeGreaterThan(2);
     expect(new Set(links).size).toBe(links.length);
-    expect(greatSources('population', great('population')).guide).toHaveLength(1);
-    expect(fuelSources().links).toHaveLength(4);
+    expect(greatSources('population', great('population'), 'burned').guide).toHaveLength(1);
+    expect(fuelSources('burned').links).toHaveLength(4);
+  });
+
+  it('adds where the lights come from while they show who digs the fuel up (#2077)', () => {
+    for (const card of [fuelSources('dug'), greatSources('ch4', great('ch4'), 'dug')]) {
+      const lights = card.facts.find(([name]) => name === 'The lights')?.[1];
+      expect(lights).toContain('CC BY-SA 3.0');
+      const names = card.links.map(({ label }) => label).join(' ');
+      expect(names).toContain('Shift Data Portal');
+      expect(names).toContain('Energy Information Administration');
+    }
   });
 
   it('lists every paper behind world GDP once its fold is opened', async () => {
-    const [, fold] = greatSources('gdp', great('gdp')).guide ?? [];
+    const [, fold] = greatSources('gdp', great('gdp'), 'burned').guide ?? [];
     const papers = fold as HTMLDetailsElement;
     document.body.append(papers);
     papers.dispatchEvent(new Event('toggle'));

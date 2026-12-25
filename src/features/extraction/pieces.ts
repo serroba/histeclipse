@@ -57,9 +57,10 @@ export interface FloatingName {
   readonly colour?: string;
   /**
    * May stand a few lines above or below its place, where it would cover another name; `down`,
-   * below first, for names given from the top of a stack to its foot (#2186).
+   * below first, for names given from the top of a stack to its foot (#2186); `near`, by half a
+   * line at most, for the name of the very place it is at (#2077).
    */
-  readonly shifts?: boolean | 'down';
+  readonly shifts?: boolean | 'down' | 'near';
   /** How far from the screen's right edge it ends at most, pixels, where the buttons' room is too little. */
   readonly aside?: number;
   /** Set, it ends at its place, instead of starting there. */
@@ -76,10 +77,13 @@ export interface FloatingName {
 
 /** Where a name that may shift is tried, in its own heights from its place: nearest first. */
 const SHIFTS = [0, -1, 1, -2, 2, -3, 3];
+/** A place's own name stays by it: further off it would name another. */
+const SHIFTS_NEAR = [0, -0.5, 0.5];
 const SHIFTS_DOWN = [0, 1, 2, 3, 4, -1, -2, -3];
 
 function shiftsOf({ shifts }: FloatingName): readonly number[] {
   if (shifts === 'down') return SHIFTS_DOWN;
+  if (shifts === 'near') return SHIFTS_NEAR;
   return shifts === true ? SHIFTS : [0];
 }
 

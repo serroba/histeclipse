@@ -8,6 +8,7 @@
  */
 
 import type { HaloCurveId } from '../../data/haloCurves';
+import type { FuelSide } from '../../state/slices/extraction';
 import type { LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
@@ -33,6 +34,10 @@ export interface CurvePickerView<Id extends string = HaloCurveId> {
   readonly note: string;
   /** Each curve's small drawing, once loaded: the same map until one of them changes. */
   readonly sparks: ReadonlyMap<Id, readonly SparkLine[]>;
+  /** Which side of the lights' switch is on, where there is one. */
+  readonly side?: FuelSide;
+  /** What the lights' colours mean, after the note; none where it is not said. */
+  readonly key?: readonly { readonly name: string; readonly colour: string }[];
   /** Whether the list offers its door, if it has one. */
   readonly door?: boolean;
 }
@@ -42,6 +47,15 @@ export interface CurveChoices<Id extends string = HaloCurveId> {
   readonly sources: () => void;
   /** Another way to see what is picked, offered under the list (the metals' cubes, #2075). */
   readonly door?: { readonly label: string; readonly open: () => void };
+  /** What the lights on the ground show, of two (#2077): a switch on the list and the row. */
+  readonly lights?: LightsSwitch;
+}
+
+interface LightsSwitch {
+  /** What the switch is called, before the side that is on. */
+  readonly title: string;
+  readonly sides: readonly { readonly id: FuelSide; readonly name: string }[];
+  readonly pick: (id: FuelSide) => void;
 }
 
 /** A curve's drawing: its paths in their colours, its record over them. */
@@ -90,6 +104,53 @@ function doorButton<Id extends string>({ door }: CurveChoices<Id>): HTMLButtonEl
   return button;
 }
 
+/** The lights' switch: how it is drawn, and which side is on. */
+interface Switched {
+  readonly root: HTMLElement;
+  update(side: FuelSide | undefined): void;
+}
+
+/** Beside the globe: both sides, the one on pressed. */
+function bothSides({ title, sides, pick }: LightsSwitch): Switched {
+  const buttons = sides.map(({ id, name }) => {
+    const button = element('button', { type: 'button', 'data-side': id }, name);
+    button.addEventListener('click', () => {
+      pick(id);
+    });
+    return button;
+  });
+  return {
+    root: element(
+      'div',
+      { class: 'halo-lights', role: 'group', 'aria-label': title },
+      element('span', {}, title),
+      ...buttons,
+    ),
+    update(side) {
+      for (const button of buttons)
+        button.setAttribute('aria-pressed', String(button.dataset['side'] === side));
+    },
+  };
+}
+
+/** On a phone, where the row is short: one button that says the side on, and turns to the other. */
+function oneButton({ title, sides, pick }: LightsSwitch): Switched {
+  const button = element('button', { type: 'button', class: 'halo-lights-chip' });
+  let on: FuelSide | undefined;
+  button.addEventListener('click', () => {
+    const other = sides.find(({ id }) => id !== on);
+    if (other !== undefined) pick(other.id);
+  });
+  return {
+    root: button,
+    update(side) {
+      on = side;
+      const name = sides.find(({ id }) => id === side)?.name ?? '';
+      button.textContent = `${title} ${name.toLowerCase()}`;
+    },
+  };
+}
+
 /** One way of picking: shown or not, and what it shows. */
 interface Way<Id extends string> {
   readonly root: HTMLElement;
@@ -104,7 +165,9 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
     return { spark, value, button: choice(id, choices, name, spark, value) };
   });
   const note = element('span');
+  const key = element('span', { class: 'halo-key' });
   const door = doorButton(choices);
+  const lights = choices.lights === undefined ? null : bothSides(choices.lights);
   let drawn: CurvePickerView<Id>['sparks'] | null = null;
   return {
     root: element(
@@ -118,12 +181,21 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
       element('p', { class: 'halo-title' }, from.title),
       ...rows.map(({ button }) => button),
       ...(door === null ? [] : [door]),
-      element('p', { class: 'halo-note' }, note, ' ', sourcesButton(choices)),
+      ...(lights === null ? [] : [lights.root]),
+      element('p', { class: 'halo-note' }, note, ' ', key, sourcesButton(choices)),
     ),
     buttons: rows.map(({ button }) => button),
     update(view) {
       note.textContent = view.note;
+      key.replaceChildren(
+        ...(view.key ?? []).map(({ name, colour }) => {
+          const each = element('span', {}, name);
+          each.style.setProperty('--fuel', colour);
+          return each;
+        }),
+      );
       if (door !== null) door.hidden = view.door !== true;
+      lights?.update(view.side);
       view.rows.forEach((row, i) => {
         const value = rows[i]?.value;
         if (value !== undefined) value.textContent = row.value;
@@ -140,6 +212,7 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
 
 function chips<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>): Way<Id> {
   const buttons = from.choices.map(({ id, name }) => choice(id, choices, name));
+  const lights = choices.lights === undefined ? null : oneButton(choices.lights);
   let picked: Id | null = null;
   // The ways of life's key's class with its own, so the bar folds and hides them together.
   const root = element(
@@ -151,6 +224,7 @@ function chips<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id
       'data-testid': `${from.testId}-chips`,
       hidden: '',
     },
+    ...(lights === null ? [] : [lights.root]),
     ...buttons,
     sourcesButton(choices),
   );
@@ -158,11 +232,14 @@ function chips<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id
     root,
     buttons,
     update(view) {
+      lights?.update(view.side);
       if (view.picked === picked) return;
       picked = view.picked;
-      // The one picked in view, wherever along the row it is.
-      const button = buttons[from.choices.findIndex(({ id }) => id === picked)];
-      if (button !== undefined)
+      // The one picked in view, wherever along the row it is; the first, with what stands before it.
+      const i = from.choices.findIndex(({ id }) => id === picked);
+      const button = buttons[i];
+      if (i === 0) root.scrollLeft = 0;
+      else if (button !== undefined)
         root.scrollLeft = button.offsetLeft - (root.clientWidth - button.offsetWidth) / 2;
     },
   };

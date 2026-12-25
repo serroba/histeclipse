@@ -22,7 +22,8 @@ import { SUN_LAYERS } from '../data/sunImages';
 import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
-import { METALS_AS, MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
+import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
+import { FUEL_SIDES, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
 import { LAST_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
@@ -209,6 +210,7 @@ describe('parseViewState', () => {
         compare: null,
       },
       halo: 'co2',
+      fuel: 'burned',
       metal: 'copper',
       metalsAs: 'globe',
       figures: 'famous',
@@ -932,6 +934,7 @@ describe('serializeViewState', () => {
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
     halo: fc.constantFrom(...HALO_CURVES),
+    fuel: fc.constantFrom(...FUEL_SIDES),
     metal: fc.constantFrom(...METALS),
     metalsAs: fc.constantFrom(...METALS_AS),
     figures: fc.constantFrom(...FIGURES),

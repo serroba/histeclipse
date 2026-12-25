@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import record from '../../../public/data/great-acceleration.json';
 import ahead from '../../../public/data/great-acceleration-paths.json';
+import older from '../../../public/data/extraction/fuel-dug-before-1980.json';
+import recent from '../../../public/data/extraction/fuel-dug.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
@@ -19,18 +21,23 @@ const on: ViewState = { ...off, layers: withLayer(off.layers, 'extraction', true
 
 /** What each file asked for holds; any other is the fossil carbon record. */
 const FILES: readonly (readonly [string, unknown])[] = [
+  ['fuel-dug-before-1980', older],
+  ['fuel-dug', recent],
   ['ssp-pathways', pathways],
   ['great-acceleration-paths', ahead],
   ['great-acceleration', record],
 ];
 
-function fakeContext(options: { failing?: boolean; noPaths?: boolean; noCurves?: boolean } = {}) {
-  const drawn: { lights: unknown[]; halo: unknown[]; picker: unknown[] } = {
+function fakeContext(
+  options: { failing?: boolean; noPaths?: boolean; noCurves?: boolean; noDug?: boolean } = {},
+) {
+  const drawn: Record<'lights' | 'halo' | 'picker' | 'dug', unknown[]> = {
     lights: [],
     halo: [],
     picker: [],
+    dug: [],
   };
-  const added: unknown[][] = [drawn.lights, drawn.halo, drawn.picker];
+  const added: unknown[][] = [drawn.lights, drawn.halo, drawn.picker, drawn.dug];
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
@@ -45,7 +52,8 @@ function fakeContext(options: { failing?: boolean; noPaths?: boolean; noCurves?:
       const failed =
         options.failing === true ||
         (body === pathways && options.noPaths === true) ||
-        (body === record && options.noCurves === true);
+        (body === record && options.noCurves === true) ||
+        (body === recent && options.noDug === true);
       return failed
         ? Promise.reject(new Error('offline'))
         : Promise.resolve(new Response(JSON.stringify(body)));
@@ -71,7 +79,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const fake = fakeContext();
     const shown = mountExtraction(fake.context);
     shown.show?.(off, 0);
-    expect(fake.drawn).toEqual({ lights: [null], halo: [null], picker: [null] });
+    expect(fake.drawn).toEqual({ lights: [null], halo: [null], picker: [null], dug: [null] });
     expect(shown.said?.()).toBeNull();
     expect(fake.fetched).toEqual([]);
     expect(shown.load?.()).toBeNull();
@@ -250,6 +258,60 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'co2' } });
   });
 
+  it('turns the lights to who digs the fuel up, fetched only then (#2077)', async () => {
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const inYear = (year: number, fuel: ViewState['fuel']): ViewState => ({
+      ...on,
+      fuel,
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(year) } },
+    });
+    shown.show?.(inYear(1950, 'burned'), 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    expect(fake.fetched.filter((url) => url.includes('fuel-dug'))).toEqual([]);
+    shown.show?.(inYear(1950, 'dug'), 0);
+    // Neither side's lights stand in for the other's while the files are on their way.
+    expect(fake.drawn.lights.at(-1)).toBeNull();
+    expect(fake.drawn.dug.at(-1)).toBeNull();
+    expect(shown.load?.()).toEqual({ state: 'loading' });
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(inYear(1950, 'dug'), 0);
+    expect(shown.load?.()).toBeNull();
+    const lit = fake.drawn.dug.at(-1) as { producers: { name: string }[] };
+    expect(lit.producers[0]?.name).toBe('USA');
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'co2' } });
+    expect(fake.drawn.picker.at(-1)).toMatchObject({ side: 'dug' });
+    expect(shown.said?.()).toContain('The lights show who digs fuel up.');
+    expect(shown.brief?.()).toBeNull();
+    shown.show?.(inYear(1850, 'dug'), 0);
+    expect(fake.drawn.dug.at(-1)).toBeNull();
+    expect(shown.brief?.()?.short).toBe('lights from 1900');
+    expect(fake.drawn.picker.at(-1)).toMatchObject({ key: [] });
+    shown.show?.(inYear(2050, 'dug'), 0);
+    expect(shown.brief?.()?.short).toBe('lights as in 2025');
+    shown.show?.(inYear(1950, 'burned'), 0);
+    expect(fake.drawn.dug.at(-1)).toBeNull();
+    expect(fake.drawn.lights.at(-1)).not.toBeNull();
+  });
+
+  it('says so where who digs the fuel could not be loaded, only while it is asked for', async () => {
+    const fake = fakeContext({ noDug: true });
+    const shown = mountExtraction(fake.context);
+    shown.show?.({ ...on, fuel: 'dug' }, 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.({ ...on, fuel: 'dug' }, 0);
+    expect(shown.load?.()).toMatchObject({ state: 'failed' });
+    expect(fake.notify).toHaveBeenCalledWith(expect.stringContaining('who digs the fuel'));
+    shown.show?.(on, 0);
+    expect(shown.load?.()).toBeNull();
+  });
+
   it('keeps fossil CO₂ where the other curves could not be loaded, and says so of them', async () => {
     const fake = fakeContext({ noCurves: true });
     const shown = mountExtraction(fake.context);
@@ -278,6 +340,9 @@ describe('extraction, the feature’s body (#2076)', () => {
     choices?.pick('gdp');
     const [change] = fake.change.mock.calls[0] ?? [];
     expect(change?.(on)).toEqual({ ...on, halo: 'gdp' });
+    choices?.lights?.pick('dug');
+    const [turn] = fake.change.mock.calls[1] ?? [];
+    expect(turn?.(on)).toEqual({ ...on, fuel: 'dug' });
     choices?.sources();
     expect(fake.cardShown).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: 'Fossil CO₂: sources' }),
