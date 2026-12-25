@@ -531,7 +531,7 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.links).toHaveLength(3);
   });
 
-  it('Given the last story, of a Swahili town, When it ends, Then it has said what DNA cannot, credits its sources, and leads back to the first (#2213)', async () => {
+  it('Given the story of a Swahili town, When it ends, Then it has said what DNA cannot, credits its sources, and leads on to the next (#2213)', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(farming, JD);
@@ -544,6 +544,22 @@ describe('the ancient genomes as a feature', () => {
     for (let step = 1; step < 7; step += 1) pressNamed(cards, 'Next');
     expect(last(cards).textContent).toContain('whether the women had a choice');
     pressNamed(cards, 'Next');
+    pressNamed(cards, 'Another story');
+    expect(cards.at(-1)?.title).toBe('The dead beneath the floor');
+  });
+
+  it('Given the last story, of the dead beneath the floor, When it ends, Then each study behind its changed answer is credited, and it leads back to the first (#2213)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(farming, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(farming, JD);
+    shown.pick?.('story:catalhoyuk');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('More DNA could change the answer again');
+    expect(cards.at(-1)?.links).toHaveLength(4);
     pressNamed(cards, 'Another story');
     expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
   });
