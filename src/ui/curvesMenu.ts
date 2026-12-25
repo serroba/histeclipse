@@ -28,8 +28,16 @@ export function createCurvesMenu(
   const count = element('span', { class: 'curves-count', hidden: '' });
   const toggle = element(
     'button',
-    { type: 'button', class: 'curves-toggle', 'aria-expanded': 'false', 'aria-controls': id },
-    'Curves',
+    {
+      type: 'button',
+      class: 'curves-toggle',
+      title: 'Curves through time',
+      'aria-expanded': 'false',
+      'aria-controls': id,
+    },
+    // On a narrow window it stands for the word, so the button takes no row of its own.
+    layerIcon('radiocarbon'),
+    element('span', { class: 'curves-word' }, 'Curves'),
     count,
     uiIcon('caret', 14),
   );

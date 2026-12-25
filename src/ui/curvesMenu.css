@@ -80,3 +80,46 @@
 .curves-row input {
   flex: none;
 }
+
+.curves-toggle svg:first-child {
+  display: none;
+}
+
+/* No room for the word: its icon, with the number on as a badge, still named for a reader. */
+@media (max-width: 760px) {
+  .curves-toggle {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    margin-left: -4px;
+    padding: 0;
+  }
+
+  .curves-toggle svg:first-child {
+    display: block;
+    transform: none;
+  }
+
+  .curves-toggle svg:last-child {
+    display: none;
+  }
+
+  .curves-toggle[aria-expanded='true'] {
+    border-color: var(--accent, rgb(143 180 255));
+  }
+
+  .curves-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .curves-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: rgb(74 98 160);
+  }
+}
