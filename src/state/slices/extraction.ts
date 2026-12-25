@@ -6,6 +6,8 @@
  *   Absent is `co2`, the world's fossil CO₂.
  * - `fuel=dug` has Extraction's lights show the coal, oil and gas each country digs up (#2077).
  *   `fuel=wells` has them show where oil and gas wells have been drilled, by the decade.
+ *   `fuel=fields` has them show today's oil and gas fields and coal mines, each from the year
+ *   it opened.
  *   `fuel=places` has them show the fires at oil and gas fields. Absent is `burned`, the CO₂ of
  *   what each country burns.
  * - `metal` is the one the Metals layer shows (#2075), such as `gold`. Absent is `copper`.
@@ -19,7 +21,7 @@ import { METALS, type MetalId } from '../../data/metals';
 import { choice, type Params } from '../slice';
 
 /** What Extraction's lights show: each country's fuel burned, or dug up, or where from (#2077). */
-export const FUEL_SIDES = ['burned', 'dug', 'wells', 'places'] as const;
+export const FUEL_SIDES = ['burned', 'dug', 'wells', 'fields', 'places'] as const;
 export type FuelSide = (typeof FUEL_SIDES)[number];
 
 /** What the Metals layer's lights show: who produced the metal, or the land mines took (#2078). */

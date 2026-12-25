@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import record from '../../../public/data/great-acceleration.json';
 import ahead from '../../../public/data/great-acceleration-paths.json';
-import { HALO_CURVES, HALO_NAMES } from '../../data/haloCurves';
+import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
 import { ROUND_THE_EARTH } from './body';
 import { fuelCurve } from './curve';
 import { curveRows, listNote, SPARK, sparkLines } from './curveList';
@@ -178,7 +178,7 @@ describe('the lights’ switch (#2077)', () => {
     document.body.append(globe.container);
     const pick = vi.fn();
     const rows: HTMLElement[] = [];
-    const layer = curvePicker(
+    const layer = curvePicker<HaloCurveId>(
       ROUND_THE_EARTH,
       {
         pick: vi.fn(),
@@ -269,6 +269,20 @@ describe('where a curve comes from (#2184)', () => {
       expect(names).toContain('Shift Data Portal');
       expect(names).toContain('Energy Information Administration');
     }
+  });
+
+  it('credits the fields and mines, and says what the lists leave out (#2077)', () => {
+    const { facts, links } = fuelSources('fields');
+    const said = JSON.stringify(facts);
+    expect(said).toContain('as Global Energy Monitor lists them');
+    expect(said).toContain('CC BY 4.0');
+    expect(said).toContain('have no known opening year');
+    expect(links.map(({ label }) => label)).toEqual(
+      expect.arrayContaining([
+        'Global Oil and Gas Extraction Tracker, March 2026, Global Energy Monitor',
+        'Global Coal Mine Tracker, August 2026, Global Energy Monitor',
+      ]),
+    );
   });
 
   it('credits the flares, their licence and their gaps while the lights are gas fires (#2077)', () => {

@@ -877,6 +877,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The papers this site cites by DOI, each with its title, journal, year and every author, and the passages that lead to where it is cited."
+    },
+    {
+      "contract": "fuel-fields",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "Today’s oil and gas fields and coal mines, each with its place, the year it opened and closed, and the energy in its latest yearly output (Global Energy Monitor, CC BY 4.0) (#2077)."
     }
   ]
 }

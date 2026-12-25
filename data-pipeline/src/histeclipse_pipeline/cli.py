@@ -62,6 +62,7 @@ from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
+from histeclipse_pipeline.fuel_fields import write_fuel_fields
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
@@ -909,6 +910,12 @@ def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the coal, oil and gas each country dug, before 1980 and since (#2074)."""
     recent, older = fetch_fuel_dug(args.out, Path(".cache"))
     return _say(f"wrote {recent} countries since 1980 and {older} before to {args.out}")
+
+
+def fuel_fields(args: Arguments) -> int:  # pragma: no cover - needs files behind a form
+    """Write today's oil and gas fields and coal mines, each with the year it opened (#2077)."""
+    count, dated = write_fuel_fields(args.out, Path(".cache/fuel-fields"))
+    return _say(f"wrote {count} fields and mines, {dated} with a year, to {args.out}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1822,6 +1829,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
         "output file",
+    ),
+    "fuel-fields": (
+        fuel_fields,
+        "write today's oil and gas fields and coal mines, each with the year it opened",
+        "output file; its two inputs are behind a form, and read from .cache/fuel-fields",
     ),
     "gas-flares": (
         gas_flares,

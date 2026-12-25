@@ -113,13 +113,16 @@
   color: #fff;
 }
 
-/* What the lights on the ground show, of two (#2077). */
+/*
+ * What the lights on the ground show, of five (#2077): on two rows with their title, for the list
+ * has no height to spare in a 1280×800 window.
+ */
 .halo-lights {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 3px 6px;
   align-items: center;
-  margin: 4px 8px 0;
+  margin: 2px 8px 0;
 }
 
 /* Not offered among the metals' cubes, which stand nowhere on Earth (#2078). */
@@ -127,9 +130,7 @@
   display: none;
 }
 
-/* On a line of its own, so its four sides fit on the next (#2077). */
 .halo-lights > span {
-  flex: 0 0 100%;
   color: var(--ink);
 }
 

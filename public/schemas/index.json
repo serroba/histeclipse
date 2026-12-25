@@ -435,6 +435,14 @@
       ]
     },
     {
+      "id": "fuel-fields",
+      "title": "Today’s oil and gas fields and coal mines, and when each opened",
+      "schema": "fuel-fields.schema.json",
+      "files": [
+        "extraction/fuel-fields.json"
+      ]
+    },
+    {
       "id": "galactic-centre-pictures",
       "title": "Pictures of the Milky Way’s black hole",
       "schema": "galactic-centre-pictures.schema.json",
