@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Today’s oil and gas fields and coal mines, and when each opened",
+  "description": "Oil and gas fields (Global Energy Monitor, March 2026) and coal mines (August 2026) that have worked, each with its place, its main fuel, the years it opened and closed, and the energy in its latest yearly output, in petajoules. They are those of today, with coal mines closed mainly since 2015, so a past year had more; an opening year not known is null.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "energy": {
+          "const": "PJ/yr"
+        }
+      },
+      "required": [
+        "energy"
+      ],
+      "additionalProperties": false
+    },
+    "note": {
+      "description": "What the trackers list, and what they do not.",
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "description": "The first year any of them opened.",
+      "type": "integer"
+    },
+    "last": {
+      "const": 2025
+    },
+    "kinds": {
+      "type": "array",
+      "items": [
+        {
+          "const": "coal"
+        },
+        {
+          "const": "oil"
+        },
+        {
+          "const": "gas"
+        }
+      ],
+      "minItems": 3
+    },
+    "dated": {
+      "description": "The part of their energy that comes from places with an opening year.",
+      "type": "object",
+      "properties": {
+        "fields": {
+          "description": "Its oil and gas fields listed, and those of them with no opening year.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mines": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "fields",
+        "mines"
+      ],
+      "additionalProperties": false
+    },
+    "undated": {
+      "description": "Large countries where most of the fields' energy has no opening year, the most energy first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "description": "Where its name goes on a map, latitude and longitude in degrees (Natural Earth).",
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "title": "latitude"
+              },
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "title": "longitude"
+              }
+            ],
+            "minItems": 2
+          },
+          "fields": {
+            "description": "Its oil and gas fields listed, and those of them with no opening year.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "undated": {
+            "description": "Large countries where most of the fields' energy has no opening year, the most energy first.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "at",
+          "fields",
+          "undated"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "named": {
+      "description": "The largest of each year, by their number in `places`: number, name and country.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "place"
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "title": "name"
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "title": "country"
+          }
+        ],
+        "minItems": 3
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "places": {
+      "description": "Every field and mine with coordinates, the most energy first.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "latitude"
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "title": "longitude"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "title": "kind"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "opened"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "closed"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "energy"
+          }
+        ],
+        "minItems": 6
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "note",
+    "first",
+    "last",
+    "kinds",
+    "dated",
+    "undated",
+    "named",
+    "columns",
+    "places"
+  ],
+  "additionalProperties": false
+}

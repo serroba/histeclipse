@@ -3163,6 +3163,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/422091"
   },
+  "gemCoalMines2026": {
+    "name": "Global Coal Mine Tracker, August 2026, Global Energy Monitor",
+    "kind": "dataset",
+    "url": "https://globalenergymonitor.org/projects/global-coal-mine-tracker/",
+    "licence": "CC BY 4.0"
+  },
+  "gemOilGas2026": {
+    "name": "Global Oil and Gas Extraction Tracker, March 2026, Global Energy Monitor",
+    "kind": "dataset",
+    "url": "https://globalenergymonitor.org/projects/global-oil-and-gas-extraction-tracker/",
+    "licence": "CC BY 4.0"
+  },
   "geomagia50": {
     "name": "GEOMAGIA50",
     "kind": "dataset",

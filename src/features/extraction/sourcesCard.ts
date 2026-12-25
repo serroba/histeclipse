@@ -98,6 +98,19 @@ const LIGHTS: Readonly<Record<FuelSide, LightsFrom>> = {
       'jasansky2023',
     ],
   },
+  fields: {
+    facts: [
+      [
+        'The lights',
+        'The oil and gas fields and coal mines there today, each from the year it first sold what it dug, as Global Energy Monitor lists them: orange for coal, yellow for oil, pale blue for gas. Each is as wide as the cube root of the energy in its latest yearly output, mostly from 2022 to 2025, whatever the year shown. Under CC BY 4.0.',
+      ],
+      [
+        'Their gaps',
+        'A past year had more than it shows: most fields and mines that have shut are not on the lists, but for coal mines closed mainly since 2015. 65% of the oil and gas fields, with 34% of their energy, have no known opening year, nearly all of those in the USA and Canada among them. They show only from 2025, in grey. Small fields and mines are left out. What Chinese mines give is mostly an estimate: what each could dig, times the share of it the whole industry used.',
+      ],
+    ],
+    sources: ['gemOilGas2026', 'gemCoalMines2026', 'eiaInternational', 'naturalEarth'],
+  },
   places: {
     facts: [
       [

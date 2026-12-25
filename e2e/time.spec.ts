@@ -306,7 +306,7 @@ test('the halo carries another curve when picked, on its paths past today, with 
   expect(problems).toEqual([]);
 });
 
-test('the lights turn from who burns the fuel to who digs it up, then to the gas fires, and name them (#2077)', async ({
+test('the lights turn from who burns the fuel to who digs it up, to today’s fields and mines, then to the gas fires, and name them (#2077)', async ({
   page,
 }, { project }) => {
   const phone = project.name === 'mobile';
@@ -333,12 +333,26 @@ test('the lights turn from who burns the fuel to who digs it up, then to the gas
     await expect(named.filter({ hasText: 'United Kingdom 28%' })).toBeVisible();
     await expect(page).toHaveURL(/fuel=dug/);
   });
-  await test.step('When they turn them to the gas fires, Then it says they were first seen from space in 2012', async () => {
+  await test.step('When they turn them to the fields and mines, Then it says those are today’s, and that most years are not known in the USA', async () => {
     if (phone) await page.getByRole('button', { name: 'Lights: fuel dug up' }).tap();
+    else await page.getByRole('button', { name: 'Fields and mines' }).click();
+    await expect(page).toHaveURL(/fuel=fields/);
+    await expect(page.getByText('today’s fields and mines').first()).toBeAttached();
+    await expect(named.filter({ hasText: 'USA: most fields’ years not known' })).toHaveCount(1);
+  });
+  await test.step('When they turn them to the gas fires, Then it says they were first seen from space in 2012', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: fields and mines' }).tap();
     else await page.getByRole('button', { name: 'Gas fires' }).click();
     await expect(page).toHaveURL(/fuel=places/);
     await expect(page.getByText('fires from 2012').first()).toBeAttached();
     await expect(named).toHaveCount(0);
+  });
+  await test.step('When they go to the Gulf in 1960, Then its largest fields are named with the year each opened', async () => {
+    await page.goto(
+      './?t=1960-06-15T21:00Z&yw=1750,2100&layers=extraction&fuel=fields&cam=28,48,4.5',
+    );
+    await expect(named.filter({ hasText: 'Ghawar, from 1951' })).toBeVisible();
+    await expect(named.filter({ hasText: 'South Pars' })).toHaveCount(0);
   });
   await test.step('When they go to 2024, Then Russia is named with its share of the gas burned off', async () => {
     await page.goto(

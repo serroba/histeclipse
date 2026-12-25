@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import {
+  AdditiveBlending,
+  NormalBlending,
   PerspectiveCamera,
   type BufferAttribute,
   type Points,
@@ -16,7 +18,13 @@ const at: Lit['at'] = [
   [90, 0],
 ];
 const tint = [1, 0.5, 0] as const;
-const lit = (...light: number[]): Lit => ({ at, light: new Float32Array(light), tint });
+const lit = (...light: number[]): Lit => ({
+  at,
+  light: new Float32Array(light),
+  tint,
+  heart: tint,
+  adds: true,
+});
 
 describe('places lit on the ground (#2077)', () => {
   it('puts each just off the ground where it is, and changes only its light with the year', () => {
@@ -38,6 +46,19 @@ describe('places lit on the ground (#2077)', () => {
     expect(globe.requestRender).toHaveBeenCalledTimes(3);
     layer.dispose?.();
     expect(globe.earth.children).toHaveLength(0);
+  });
+
+  it('adds the light of a fire to the ground, and lays a field’s over it', () => {
+    const globe = testHost();
+    const layer = placesLayer(globe.host);
+    const points = globe.earth.getObjectByName('extraction-places') as Points;
+    const material = points.material as ShaderMaterial;
+    layer.update(lit(1, 0));
+    expect(material.blending).toBe(AdditiveBlending);
+    layer.update({ ...lit(1, 0), adds: false });
+    expect(material.blending).toBe(NormalBlending);
+    // After the detailed ground laid down close up.
+    expect(points.renderOrder).toBeGreaterThan(0);
   });
 
   it('sizes the points for the picture it is drawn in', () => {

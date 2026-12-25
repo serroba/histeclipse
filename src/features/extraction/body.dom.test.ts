@@ -13,6 +13,7 @@ import { astronomicalYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
 import { curvePicker, type CurveChoices } from './curvePicker';
+import { testFields } from './places/testFields';
 import { testFlares } from './places/testFlares';
 import { testExtraction } from './testExtraction';
 
@@ -26,6 +27,7 @@ const on: ViewState = { ...off, layers: withLayer(off.layers, 'extraction', true
 const FILES: readonly (readonly [string, unknown])[] = [
   ['fuel-dug-before-1980', older],
   ['fuel-dug', recent],
+  ['fuel-fields', testFields()],
   ['ssp-pathways', pathways],
   ['great-acceleration-paths', ahead],
   ['great-acceleration', record],
@@ -34,17 +36,21 @@ const FILES: readonly (readonly [string, unknown])[] = [
 function fakeContext(
   options: { failing?: boolean; noPaths?: boolean; noCurves?: boolean; noDug?: boolean } = {},
 ) {
-  const drawn: Record<'lights' | 'halo' | 'picker' | 'dug' | 'fires' | 'burners', unknown[]> = {
-    lights: [],
-    halo: [],
-    picker: [],
-    dug: [],
-    fires: [],
-    burners: [],
-  };
   // In the order they are added to the globe.
-  const { lights, halo, picker, dug, fires, burners } = drawn;
-  const added: unknown[][] = [lights, halo, picker, dug, fires, burners];
+  const drawn = {
+    lights: [] as unknown[],
+    halo: [] as unknown[],
+    picker: [] as unknown[],
+    dug: [] as unknown[],
+    undated: [] as unknown[],
+    coal: [] as unknown[],
+    oil: [] as unknown[],
+    gas: [] as unknown[],
+    largest: [] as unknown[],
+    fires: [] as unknown[],
+    burners: [] as unknown[],
+  };
+  const added = Object.values(drawn);
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
@@ -317,6 +323,63 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.notify).toHaveBeenCalledWith(expect.stringContaining('who digs the fuel'));
     shown.show?.(on, 0);
     expect(shown.load?.()).toBeNull();
+  });
+
+  it('turns the lights to today’s fields and mines, each from its year, fetched only then (#2077)', async () => {
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const inYear = (year: number, fuel: ViewState['fuel']): ViewState => ({
+      ...on,
+      fuel,
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(year) } },
+    });
+    const light = (group: 'undated' | 'coal' | 'oil' | 'gas') => {
+      const lit = fake.drawn[group].at(-1) as { light: Float32Array } | null;
+      return lit === null ? null : [...lit.light].map((each) => Number(each.toFixed(2)));
+    };
+    shown.show?.(inYear(1960, 'burned'), 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    expect(fake.fetched.filter((url) => url.includes('fuel-fields'))).toEqual([]);
+    shown.show?.(inYear(1960, 'fields'), 0);
+    expect(shown.load?.()).toEqual({ state: 'loading' });
+    expect(fake.drawn.oil.at(-1)).toBeNull();
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(inYear(1960, 'fields'), 0);
+    expect((['undated', 'coal', 'oil', 'gas'] as const).map(light)).toEqual([
+      null,
+      [0.2, 0],
+      [1],
+      [0],
+    ]);
+    expect(fake.drawn.largest.at(-1)).toMatchObject({
+      producers: [{ name: 'Ghawar' }, { name: 'Yallourn' }, { name: 'USA' }],
+    });
+    expect(shown.brief?.()?.short).toBe('today’s fields and mines');
+    expect(shown.said?.()).toContain('Ghawar, from 1951 (Saudi Arabia)');
+    // At the lists' end those of no known year show too.
+    shown.show?.(inYear(2025, 'fields'), 0);
+    expect((['undated', 'coal', 'oil', 'gas'] as const).map(light)).toEqual([
+      [0.5, 0.05],
+      [0.2, 0],
+      [1],
+      [0.7],
+    ]);
+    expect(shown.brief?.()).toBeNull();
+    // Before the first of them there is nothing to light.
+    shown.show?.(inYear(1800, 'fields'), 0);
+    expect((['undated', 'coal', 'oil', 'gas'] as const).map(light)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(fake.drawn.largest.at(-1)).toBeNull();
+    shown.show?.(inYear(1960, 'burned'), 0);
+    expect(light('oil')).toBeNull();
   });
 
   it('turns the lights to the fires at oil and gas fields, fetched only then (#2077)', async () => {
