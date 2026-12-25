@@ -9,6 +9,7 @@ import * as v from 'valibot';
 
 import { column } from '../util/column';
 import type { Fetch } from '../util/fetchJson';
+import { isDatedCell, type DatedCell } from './datedCells';
 import { HEADER } from './header';
 import { loadReleaseFile } from './releaseFile';
 import providers from './scientificProviders.json' with { type: 'json' };
@@ -24,30 +25,6 @@ const at = v.tuple([
   column('latitude', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
   column('longitude', v.pipe(v.number(), v.minValue(-180), v.maxValue(180))),
 ]);
-
-/**
- * Latitude, longitude, and the wells of no known date; then, where some have one, the first
- * one's decade as its place in `decades`, and the wells of that decade and each after it.
- */
-export type WellCell = readonly [number, number, number, ...number[]];
-
-const whole = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0;
-const within = (value: unknown, most: number): boolean =>
-  typeof value === 'number' && Math.abs(value) <= most;
-
-/** Checked by hand: there are sixteen thousand of them, and a phone reads them too. */
-export function isWellCell(row: unknown): row is WellCell {
-  if (!Array.isArray(row) || row.length < 3 || row.length === 4) return false;
-  const [latitude, longitude, ...counts] = row as unknown[];
-  return (
-    within(latitude, 90) &&
-    within(longitude, 180) &&
-    counts.every(whole) &&
-    // The decades from the first one on are all in the list.
-    (counts[1] ?? 0) + counts.length - 2 <= DECADES
-  );
-}
 
 const WellsSchema = v.strictObject({
   schemaVersion: v.literal(1),
@@ -76,7 +53,10 @@ const WellsSchema = v.strictObject({
     v.minLength(1),
   ),
   columns: v.array(text),
-  cells: v.pipe(v.array(v.custom<WellCell>(isWellCell, 'not a cell of wells')), v.minLength(1)),
+  cells: v.pipe(
+    v.array(v.custom<DatedCell>((row) => isDatedCell(row, DECADES), 'not a cell of wells')),
+    v.minLength(1),
+  ),
 });
 
 export type Wells = v.InferOutput<typeof WellsSchema>;
