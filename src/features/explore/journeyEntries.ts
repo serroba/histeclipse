@@ -53,6 +53,14 @@ function genomeStories(visit: Visit): readonly ExploreEntry[] {
       action: 'Ancient DNA · 3650 BCE',
       open: visit('t=-3649-06-01T12:00Z&layers=genomes&cam=40,-2,2', 'genome:story:hazleton-north'),
     },
+    {
+      id: 'koszyce-story',
+      topics: ['people'],
+      questions: ['Who were the 15 people buried together 4,900 years ago?'],
+      label: 'A family buried with care',
+      action: 'Ancient DNA · 2870 BCE · About a violent death',
+      open: visit('t=-2869-06-01T12:00Z&layers=genomes&cam=38,21,2', 'genome:story:koszyce'),
+    },
   ];
 }
 
