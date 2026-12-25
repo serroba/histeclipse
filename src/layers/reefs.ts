@@ -15,5 +15,6 @@ export const reefs = layer({
   reach: 'Finds from 520 million years ago to today.',
   // A branching coral on its reef.
   icon: ['M4 20h16', 'M12 20v-9', 'M12 11 8 6', 'M12 11l4-5', 'M8 6V3', 'M16 6V3', 'M12 15l-4-2'],
+  story: true,
   why: 'reefs',
 });

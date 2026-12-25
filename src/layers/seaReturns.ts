@@ -15,5 +15,6 @@ export const seaReturns = layer({
   reach: 'Finds from 250 to 7 million years ago.',
   // A wave, and a tail fluke rising from it.
   icon: ['M3 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0', 'M12 12V7M12 7l-4-3M12 7l4-3'],
+  story: true,
   why: 'seaReturns',
 });

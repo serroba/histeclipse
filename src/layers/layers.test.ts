@@ -2,16 +2,25 @@ import { describe, expect, it } from 'vitest';
 
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
-import { LAYER_GROUPS, layerEntry, LAYERS } from './layers';
+import { LAYER_GROUPS, layerEntry, LAYERS, PANEL_GROUPS, STORIES } from './layers';
 
 describe('the layers', () => {
   const choices = LAYER_GROUPS.flatMap((group) => group.layers);
 
-  it('offers each layer once in the Layers panel, and every layer there is', () => {
+  it('groups each layer once, and every layer there is', () => {
     const ids = choices.map((choice) => choice.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(LAYERS).size).toBe(LAYERS.length);
     expect([...ids].sort()).toEqual([...LAYERS].sort());
+  });
+
+  it('offers every layer in Layers but the stories of life, which are Life’s (#2246)', () => {
+    const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
+    const stories = STORIES.map((choice) => choice.id);
+    expect(stories).toHaveLength(14);
+    expect(panel.filter((id) => stories.includes(id))).toEqual([]);
+    expect([...panel, ...stories].sort()).toEqual([...LAYERS].sort());
+    expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 
   it('has each layer draw on a span of its own, and say what it is', () => {

@@ -1,7 +1,7 @@
 /**
  * All subjects (#750): every layer the site draws, found in Explore under its topic, so nothing
  * falls back to knowing Layers. Built from the layer catalogue Layers itself uses, not a second
- * list: a layer added there is a subject here. Picking one turns it on and, where it draws
+ * list: a layer added there is a subject here, the stories Layers leaves to Life with them (#2246). Picking one turns it on and, where it draws
  * nothing at the moment shown, goes where its data is: an explicit navigation, as a destination
  * is, never a side effect of a layer toggle.
  */
@@ -19,12 +19,20 @@ export interface Subject {
   readonly label: string;
   readonly about: string;
   readonly reach: string;
+  /** Whether it is a story of life, which ends any other as it opens (#2246). */
+  readonly story: boolean;
 }
 
 /** Each topic's subjects, in the catalogue's order. */
 export function subjectsIn(topic: Topic): Subject[] {
   return LAYER_GROUPS.filter((group) => groupTopic(group.name) === topic).flatMap((group) =>
-    group.layers.map(({ id, label, about, reach }) => ({ layer: id, label, about, reach })),
+    group.layers.map(({ id, label, about, reach, story }) => ({
+      layer: id,
+      label,
+      about,
+      reach,
+      story: story === true,
+    })),
   );
 }
 

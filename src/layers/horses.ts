@@ -15,5 +15,6 @@ export const horses = layer({
   reach: 'Finds from 56 million years ago to the 17th century.',
   // A horseshoe.
   icon: ['M7 20c-3-4-3-12 1-15s8-3 11 0 2 11-1 15', 'M7 20h3', 'M14 20h3'],
+  story: true,
   why: 'horses',
 });

@@ -15,5 +15,6 @@ export const firstLife = layer({
   reach: 'Finds from 4,100 to 2,495 million years ago.',
   // A stromatolite: layered domes on a floor.
   icon: ['M3 20h18', 'M5 20c0-5 3-8 7-8s7 3 7 8', 'M8 20c0-3 2-5 4-5s4 2 4 5', 'M12 12V7'],
+  story: true,
   why: 'firstLife',
 });

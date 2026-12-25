@@ -18,5 +18,6 @@ export const feathers = layer({
     'M4 20L16 8',
     'M10.5 13.5h4M13 11h3.5',
   ],
+  story: true,
   why: 'feathers',
 });

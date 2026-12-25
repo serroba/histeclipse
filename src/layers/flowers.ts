@@ -20,5 +20,6 @@ export const flowers = layer({
     'M13 9a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1-5 0z',
     'M12 15v6M12 18.5c-1.5-1.5-3.5-2-5-1.5M12 19.5c1.5-1.5 3.5-2 5-1.5',
   ],
+  story: true,
   why: 'flowers',
 });

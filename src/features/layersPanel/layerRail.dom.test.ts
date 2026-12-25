@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ActiveLayer } from '../../state/activeLayers';
+import { STORIES } from '../../state/layerCatalog';
 import type { Layer } from '../../state/viewState';
 import { createLayerRail, railGroups, railOrder } from './layerRail';
 
@@ -10,15 +11,7 @@ const ids = (span: Parameters<typeof railGroups>[0]): Layer[] =>
 
 describe('the layers on the zoom rail (#1156)', () => {
   it('offers each span only the layers with data in it, leaving the rail’s own buttons to it', () => {
-    expect(ids('eons')).toEqual([
-      'milkyWay',
-      'plates',
-      'snowball',
-      'firstAnimals',
-      'firstLife',
-      'temperature',
-      'sealevel',
-    ]);
+    expect(ids('eons')).toEqual(['milkyWay', 'plates', 'snowball', 'temperature', 'sealevel']);
     expect(ids('ice')).toContain('humans');
     expect(ids('ice')).not.toContain('fossils');
     expect(ids('all')).toContain('fossils');
@@ -28,6 +21,11 @@ describe('the layers on the zoom rail (#1156)', () => {
     }
     // In the panel's groups: none empty.
     for (const group of railGroups('years')) expect(group.length).toBeGreaterThan(0);
+  });
+
+  it('offers no story of life, on any span: they are Life’s (#2246)', () => {
+    const offered = new Set((['years', 'ice', 'all', 'eons'] as const).flatMap(ids));
+    for (const { id } of STORIES) expect(offered.has(id), id).toBe(false);
   });
 
   it('keeps space shortcuts at planetary distances and restores selected local layers on return', () => {
@@ -76,12 +74,10 @@ describe('the layers on the zoom rail (#1156)', () => {
       'plates',
       'milkyWay',
       'snowball',
-      'firstAnimals',
-      'firstLife',
       'temperature',
       'sealevel',
     ]);
-    const [plates, , , , , temperature] = buttons;
+    const [plates, , , temperature] = buttons;
     expect(plates?.getAttribute('aria-pressed')).toBe('true');
     expect(temperature?.getAttribute('aria-pressed')).toBe('false');
     temperature?.click();

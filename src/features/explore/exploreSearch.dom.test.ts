@@ -96,6 +96,8 @@ it('opens every named Explore destination and keeps layers separate from dated j
   expect(next('Chicxulub').get('ma')).toBe('66');
   expect(next('Mass extinctions').get('ma')).toBe('251.9');
   expect(find('ozone hole')).toHaveLength(1);
+  expect(find('Sediment cores')[0]?.detail).toBe('Show layer');
+  expect(find('Feathered animals')[0]?.detail).toBe('Show story');
   find('exoplanets')[0]?.open();
   expect(exoplanets).toHaveBeenCalledOnce();
   find('cosmic expansion')[0]?.open();

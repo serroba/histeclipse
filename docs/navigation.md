@@ -136,6 +136,11 @@ Rules:
 - **Small bodies follow the zoom.** Asteroids and dwarf planets appear at the scale of their
   orbits. Zoom closer for more names and tap a name to explore it. Their sources stay available
   in Sources while they are in view.
+- **Stories are Life's, not Layers' (#2246).** The 14 stories of life (feathers, flowers, horses
+  and the rest) are each told through a layer, so links and chips keep working, but Layers and the
+  zoom rail do not offer them. One row in Layers' Life group, found by any story's name, opens
+  Life's Stories shelf. A layer says it is a story in its own file (`story` in `src/layers`), and a
+  test holds that Life's shelf offers every one. What a story marks now is said in its own figure.
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
@@ -248,7 +253,8 @@ added to the catalogue is discoverable without a second list. A test holds that 
 subject under one topic. Picking a subject turns its layer on and, where it draws nothing on the
 span shown, goes where its data is: its own moment, or a span's (the ice ages at the Last Glacial
 Maximum, 540 Myr at 66 Ma, Earth's history at 2.5 Ga). That is an explicit navigation, like a
-destination; a layer toggle in Layers still never moves time.
+destination; a layer toggle in Layers still never moves time. A story of life opened here or from
+Search begins as one begun in Life does: any other story ends (#2246).
 
 ## 4. Links and history
 
