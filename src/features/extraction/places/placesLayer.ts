@@ -3,7 +3,8 @@
  * graphics card in one go, so a phone draws them as one thing. A year's change sends one number a
  * place; nothing is drawn while nothing changes.
  *
- * Three.js glue; how bright each is, is worked out in `flares.ts`.
+ * Three.js glue; how bright each is, is worked out in `flares.ts` and
+ * `wellsDrilled.ts`.
  */
 
 import {
@@ -11,6 +12,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  NormalBlending,
   Points,
   ShaderMaterial,
   type WebGLRenderer,
@@ -26,6 +28,10 @@ export interface Lit {
   /** Each place's light, 0 to 1, in the places' order. */
   readonly light: Float32Array<ArrayBuffer>;
   readonly tint: Tint;
+  /** The colour of its heart, where it is hottest. */
+  readonly heart: Tint;
+  /** Whether lights that overlap add up, as fires do; else a crowd of them keeps its colour. */
+  readonly adds: boolean;
 }
 
 /** Just off the ground, so it is not lost in it. */
@@ -53,13 +59,14 @@ void main() {
 const fragmentShader = /* glsl */ `
 #include <logdepthbuf_pars_fragment>
 uniform vec3 tint;
+uniform vec3 heart;
 varying float strength;
 void main() {
   float near = max(0.0, 1.0 - 2.0 * distance(gl_PointCoord, vec2(0.5)));
   if (strength * near <= 0.0) discard;
   #include <logdepthbuf_fragment>
-  // Hotter at the heart, its own colour round it.
-  vec3 colour = mix(tint, vec3(1.0, 0.6, 0.2), near * near * 0.6);
+  // Its heart at the middle, its own colour round it.
+  vec3 colour = mix(tint, heart, near * near * 0.6);
   gl_FragColor = vec4(colour, strength * near * near);
   #include <colorspace_fragment>
 }
@@ -75,18 +82,25 @@ function measure(renderer: WebGLRenderer, material: ShaderMaterial, focal: numbe
 
 export const placesLayer: LayerFactory<Lit | null> = (host) => {
   const tint = new Color();
+  const heart = new Color();
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { scale: { value: 1 }, ratio: { value: 1 }, tint: { value: tint } },
+    uniforms: {
+      scale: { value: 1 },
+      ratio: { value: 1 },
+      tint: { value: tint },
+      heart: { value: heart },
+    },
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
   });
   const geometry = new BufferGeometry();
   const points = new Points(geometry, material);
   points.name = 'extraction-places';
   points.frustumCulled = false;
+  // After the detailed ground laid down close up, which would cover them.
+  points.renderOrder = 1;
   points.visible = false;
   points.onBeforeRender = (renderer, _scene, camera) => {
     measure(renderer, material, camera.projectionMatrix.elements[5]);
@@ -111,6 +125,8 @@ export const placesLayer: LayerFactory<Lit | null> = (host) => {
       if (lit.at !== laid) lay(lit.at);
       geometry.setAttribute('light', new BufferAttribute(lit.light, 1));
       tint.setRGB(...lit.tint);
+      heart.setRGB(...lit.heart);
+      material.blending = lit.adds ? AdditiveBlending : NormalBlending;
     },
     dispose() {
       points.removeFromParent();

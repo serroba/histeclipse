@@ -95,6 +95,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.  |
 | Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                 |
 | Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.          |
+| Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -128,6 +129,14 @@ Checked 21 December 2026. Record evidence for each product separately.
 1. Run `uv run histeclipse-pipeline gas-flares --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/gas_flares.py) pins the source files by digest. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#gas-flares).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `flares` pin and `e2e/fixtures/flares/` together.
 3. Run `pnpm exec vitest run src/data/gasFlares.test.ts src/features/extraction` and the gas fires case in `e2e/time.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the file, the layer offers a retry and its other lights still work.
+
+### Updating oil and gas wells
+
+The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file carries the credit, the licence and what was changed. The Extraction layer reads it only when a reader picks **Wells**: one request of about 165 KB compressed.
+
+1. Run `uv run histeclipse-pipeline oil-gas-wells --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/oil_gas_wells.py) pins the source, a GeoPackage of 3.8 GB, by digest: keep it in the archive. Check the dated share by country, and any single day with thousands of wells: it may stand for an unknown one. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#oil-and-gas-wells).
+2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `wells` pin and `e2e/fixtures/wells/` together.
+3. Run `pnpm exec vitest run src/data/oilGasWells.test.ts src/features/extraction` and the wells step in `e2e/time.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the file, the layer offers a retry and its other lights still work.
 
 ## Earth and ENSO
 

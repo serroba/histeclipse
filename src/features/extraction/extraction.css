@@ -116,19 +116,22 @@
 /* What the lights on the ground show, of two (#2077). */
 .halo-lights {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   align-items: center;
   margin: 4px 8px 0;
 }
 
+/* On a line of its own, so its four sides fit on the next (#2077). */
 .halo-lights > span {
-  flex: 1;
+  flex: 0 0 100%;
   color: var(--ink);
 }
 
 .halo-lights > button {
+  flex: 1 0 auto;
   min-height: 24px;
-  padding: 0 10px;
+  padding: 0 6px;
   border: 1px solid var(--panel-border);
   border-radius: 12px;
   background: none;

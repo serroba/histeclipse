@@ -13,6 +13,8 @@ import { listedWords, mostFirst, type Producer } from '../producers';
 
 /** The colour of a flame. */
 export const FLAME: Tint = [1, 0.24, 0.03];
+/** Its heart, hotter. */
+export const HOTTEST: Tint = [1, 0.6, 0.2];
 
 export const FLARE_KEY = [
   { name: 'gas burned off', colour: `color(srgb-linear ${FLAME.join(' ')})` },
