@@ -11,6 +11,7 @@ import { heliosphere } from './heliosphere';
 import { metals } from './metals';
 import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
+import { carbonBudget } from './carbonBudget';
 import { carbonMade } from './carbonMade';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
@@ -118,6 +119,7 @@ const ALL = [
   extraction,
   metals,
   frozen,
+  carbonBudget,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -188,6 +190,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       temperature,
       sealevel,
       frozen,
+      carbonBudget,
       air,
       radiocarbon,
       carbonMade,

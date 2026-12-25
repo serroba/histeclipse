@@ -1,0 +1,132 @@
+/**
+ * Beside the globe while the carbon budget is on (#535): what the year shown emitted, in words; a
+ * bar a year, emitted above the line and where it went below; each term's value that year; and
+ * where all emitted since 1850 went.
+ */
+
+import type { LayerFactory } from '../../globe/layerHost';
+import { element } from '../../ui/dom';
+import { joinGlobePanels } from '../../ui/globePanels';
+import { CHART_HEIGHT, CHART_WIDTH, type BudgetView } from './budgetModel';
+import './carbonBudget.css';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function svg(tag: string, attributes: Readonly<Record<string, string>>): SVGElement {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+}
+
+function drawn({ bars, zeroY, cursorX }: BudgetView): SVGElement {
+  const root = svg('svg', {
+    viewBox: `0 0 ${String(CHART_WIDTH)} ${String(CHART_HEIGHT)}`,
+    preserveAspectRatio: 'none',
+    'aria-hidden': 'true',
+    class: 'budget-chart',
+  });
+  const zero = String(zeroY);
+  root.append(
+    ...bars.map(({ id, d }) => svg('path', { d, class: `budget-bars is-${id}` })),
+    svg('line', { x1: '0', x2: String(CHART_WIDTH), y1: zero, y2: zero, class: 'budget-zero' }),
+  );
+  if (cursorX !== null) {
+    const at = String(cursorX);
+    root.append(
+      svg('line', { x1: at, x2: at, y1: '0', y2: String(CHART_HEIGHT), class: 'budget-cursor' }),
+    );
+  }
+  return root;
+}
+
+function keyOf(view: BudgetView, side: 'from' | 'to', title: string): HTMLElement {
+  return element(
+    'div',
+    { class: 'budget-side' },
+    element('p', { class: 'budget-title' }, title),
+    element(
+      'ul',
+      { class: 'budget-key' },
+      ...view.key
+        .filter((each) => each.side === side)
+        .map(({ id, name, value }) =>
+          element(
+            'li',
+            { class: `is-${id}` },
+            element('span', { class: 'budget-swatch' }),
+            element('span', {}, name),
+            element('strong', {}, value),
+          ),
+        ),
+    ),
+  );
+}
+
+function sharesOf({ shares, sharesTitle }: BudgetView): HTMLElement[] {
+  if (shares.length === 0) return [];
+  // A part that rounds to nothing is left out; below zero, more was found than emitted.
+  const words = shares.flatMap(({ name, share }) => {
+    const percent = Math.round(share * 100);
+    if (percent === 0) return [];
+    return percent > 0
+      ? `${name} ${String(percent)}%`
+      : `${String(-percent)}% more found than emitted`;
+  });
+  const bar = element('div', { class: 'budget-split', 'aria-hidden': 'true' });
+  for (const { id, share } of shares) {
+    const part = element('span', { class: `is-${id}` });
+    part.style.flexGrow = String(Math.max(0, share));
+    bar.append(part);
+  }
+  return [
+    element('p', { class: 'budget-title' }, sharesTitle),
+    bar,
+    element('p', { class: 'budget-shares' }, words.join(' · ')),
+  ];
+}
+
+/** The panel; null takes it away. */
+export const budgetPanel: LayerFactory<BudgetView | null> = (host) => {
+  const text = element('p', { class: 'budget-said', 'aria-live': 'polite' });
+  const body = element('div', {});
+  const root = element(
+    'section',
+    {
+      class: 'budget-panel',
+      'aria-label': 'Carbon budget',
+      'data-testid': 'budget-panel',
+      hidden: '',
+    },
+    text,
+    body,
+    element(
+      'p',
+      { class: 'budget-credit' },
+      'Billion tonnes of CO₂ a year. Global Carbon Project.',
+    ),
+  );
+  joinGlobePanels(host.container, root, 2);
+  return {
+    update(view) {
+      root.hidden = view === null;
+      if (view === null) return;
+      text.textContent = view.text;
+      body.replaceChildren(
+        drawn(view),
+        element(
+          'p',
+          { class: 'budget-years', 'aria-hidden': 'true' },
+          element('span', {}, String(view.first)),
+          element('span', {}, String(view.last)),
+        ),
+        element(
+          'div',
+          { class: 'budget-sides' },
+          keyOf(view, 'from', 'Above: emitted by'),
+          keyOf(view, 'to', 'Below: where it went'),
+        ),
+        ...sharesOf(view),
+      );
+    },
+  };
+};

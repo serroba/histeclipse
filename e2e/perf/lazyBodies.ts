@@ -26,6 +26,7 @@ const WITH_THE_SITE: Readonly<Record<string, string>> = {
   'spacecraft/missionPlay.ts': 'the launches bar',
   'spacecraft/programs.ts': 'the launches bar',
   'empires/files.ts': 'the border files, read by the eclipses and the routes too',
+  'carbonBudget/here.ts': 'when the layer shows: one test, for the front and the body',
   'frozen/here.ts': 'when the layer shows: one test, for the front and the body',
   'extinctions/lavaFlowsPart.ts': 'a part of the Earth shader the globe is made with',
   'extinctions/anoxicSeasPart.ts': 'a part of the Earth shader the globe is made with',
