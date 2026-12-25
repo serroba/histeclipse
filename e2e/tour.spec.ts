@@ -145,7 +145,10 @@ test('a stop whose control went away when the visitor tried something is passed 
   }
   expect(titles).not.toContain('What happened in a particular year?');
   expect(titles).not.toContain('What would I see from somewhere else?');
-  expect(titles.at(-1)).toBe('What else can I show?');
+  // On a phone the ice ages fold the date panel, and the rail goes with it until it is unfolded
+  // (#2086): its stops are passed over too, and the tour ends at the tools along the top.
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  expect(titles.at(-1)).toBe(phone ? 'Where do I start?' : 'What else can I show?');
 });
 
 test('a visitor can choose the tour and return to the welcome (#1593) @mobile', async ({
