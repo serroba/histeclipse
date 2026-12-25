@@ -10,7 +10,7 @@ export const CATALHOYUK: SiteStory = {
   id: 'catalhoyuk',
   places: [{ name: 'Çatalhöyük, Turkey', corner: [36, 32], short: 'Çatalhöyük' }],
   year: -6549,
-  next: 'gurgy',
+  next: 'roopkund',
   title: 'The dead beneath the floor',
   question: 'Who was buried beneath your floor?',
   steps: [

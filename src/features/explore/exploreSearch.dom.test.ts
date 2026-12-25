@@ -71,6 +71,10 @@ it('finds the same guided questions by their wording, replacing any previous sto
   expect(pick).toHaveBeenLastCalledWith('genome:story:mtwapa');
   expect(next('Who was buried beneath your floor 8,500 years ago?').get('t')).toMatch(/^-6549-/);
   expect(pick).toHaveBeenLastCalledWith('genome:story:catalhoyuk');
+  expect(next('Why did hundreds of people die at a lake in the Himalayas?').get('t')).toMatch(
+    /^0800-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:roopkund');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 
