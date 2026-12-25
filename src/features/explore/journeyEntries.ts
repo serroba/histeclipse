@@ -77,6 +77,14 @@ function genomeStories(visit: Visit): readonly ExploreEntry[] {
       action: 'Ancient DNA · 6550 BCE',
       open: visit('t=-6549-06-01T12:00Z&layers=genomes&cam=25,33,2', 'genome:story:catalhoyuk'),
     },
+    {
+      id: 'roopkund-story',
+      topics: ['people'],
+      questions: ['Why did hundreds of people die at a lake in the Himalayas?'],
+      label: 'Strangers at a mountain lake',
+      action: 'Ancient DNA · 800 CE',
+      open: visit('t=0800-06-01T12:00Z&layers=genomes&cam=19,79,2', 'genome:story:roopkund'),
+    },
   ];
 }
 

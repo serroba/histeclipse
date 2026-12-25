@@ -6,7 +6,7 @@
  * the table of values and its notes.
  */
 
-import { collectProblems, expect, globeRendered, test, headerTool } from './support';
+import { collectProblems, expect, globeRendered, headerTool, openLayers, test } from './support';
 
 // The scene loads with the sheet and plays its chapters; software rendering on CI is slow.
 const PLAYED = { timeout: 45_000 };
@@ -332,5 +332,50 @@ test('natural drivers load on request without changing the Holocene view', async
   await expect(page.getByTestId('holocene-stage')).toBeVisible();
   await expect(page).toHaveURL(/boundaries=holocene/);
   expect(requests).toHaveLength(4);
+  expect(problems).toEqual([]);
+});
+
+test('the header’s Boundaries leads to the wheel beside the globe, which Layers does not list (#2245) @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const sheet = page.getByTestId('boundaries-sheet');
+  const wheel = page.getByRole('region', { name: 'Planetary boundaries' });
+  await test.step('Given Greece in 2000 BCE, Then Layers has no row for the boundaries', async () => {
+    await page.goto('./?t=-1999-06-01T12:00&cam=38,23,3');
+    await globeRendered(page);
+    await openLayers(page);
+    const layers = page.getByRole('dialog', { name: 'Layers' });
+    await expect(layers.getByText('The ozone hole', { exact: true })).toBeAttached();
+    await expect(layers.getByText('Planetary boundaries', { exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  });
+  await test.step('When they open Boundaries, then the nine beside the globe', async () => {
+    await (await headerTool(page, 'Boundaries')).click();
+    await expect(page.getByTestId('holocene-stage')).toHaveAttribute(
+      'data-complete',
+      'true',
+      PLAYED,
+    );
+    await expect(page).toHaveURL(/scale=ice/);
+    await sheet.getByRole('button', { name: 'The nine beside the globe' }).click();
+  });
+  await test.step('Then the wheel shows today, the globe given back as it was', async () => {
+    await expect(sheet).toBeHidden();
+    await expect(wheel).toBeVisible();
+    await expect(wheel).toContainText('7 of 9 boundaries crossed');
+    await expect(page).toHaveURL(/layers=[^&]*boundaries/);
+    await expect(page).not.toHaveURL(/scale=ice|sealevel|boundaries=/);
+    await expect(page).toHaveURL(/cam=38\.0+,23\.0+,3\.00/);
+    await wheel.getByRole('button', { name: 'Stratospheric ozone' }).click();
+    await expect(page.getByTestId('boundaries-detail')).toContainText('Stratospheric ozone');
+  });
+  await test.step('When they go Back, Then the year they left is back, without the wheel', async () => {
+    await page.goBack();
+    await expect(wheel).toBeHidden();
+    await expect(page).toHaveURL(/t=-1999-06-01/);
+  });
   expect(problems).toEqual([]);
 });
