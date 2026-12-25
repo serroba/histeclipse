@@ -7,6 +7,7 @@ import { cellRows, type AncientGenomes } from '../../data/ancientGenomes';
 import type { MethodId } from '../../sources/datingMethods';
 import { cardsAreSheets } from '../../ui/mobileSheet';
 import type { FeatureContext } from '../feature';
+import { CATALHOYUK } from './catalhoyuk';
 import { keepDated } from './datedOnly';
 import { FRALSEGARDEN } from './fralsegarden';
 import { GURGY } from './gurgy';
@@ -29,6 +30,7 @@ const STORIES: readonly SiteStory[] = [
   HAZLETON,
   KOSZYCE,
   MTWAPA,
+  CATALHOYUK,
 ];
 const PICK = 'story:';
 
