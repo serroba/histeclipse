@@ -106,6 +106,15 @@ const STORIES: readonly GenomeStory[] = [
     camera: '9,31,2',
     story: 'kulubnarti',
   },
+  {
+    id: 'la-caleta-story',
+    question: 'Who lived in the Caribbean before Columbus?',
+    label: 'Cousins across the sea',
+    when: '1100 CE',
+    time: '1100-06-01T12:00Z',
+    camera: '7,-69,2',
+    story: 'la-caleta',
+  },
 ];
 
 export function genomeStories(visit: Visit): readonly ExploreEntry[] {

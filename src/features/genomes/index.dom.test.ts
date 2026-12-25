@@ -591,7 +591,7 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.title).toBe('Two cemeteries on the Nile');
   });
 
-  it('Given its people are on the globe, When the newest story ends, Then its people can be met, and it leads back to the first (#2213): kulubnarti', async () => {
+  it('Given its people are on the globe, When their story ends, Then they can be met, and it leads on to the next (#2213): kulubnarti', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     const then: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(800)) };
@@ -611,6 +611,27 @@ describe('the ancient genomes as a feature', () => {
     pressNamed(cards, 'Meet the people of the mainland cemetery');
     await vi.waitFor(() => {
       expect(last(cards).textContent).toContain('26 people');
+    });
+    press(cards, '.genome-back');
+    pressNamed(cards, 'Another story');
+    expect(cards.at(-1)?.title).toBe('Cousins across the sea');
+  });
+
+  it('Given its people are on the globe, When the newest story ends, Then its people can be met, and it leads back to the first (#2213): la-caleta', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    const then: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(1100)) };
+    shown.show?.(then, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(then, JD);
+    shown.pick?.('story:la-caleta');
+    expect(cards.at(-1)?.title).toBe('Cousins across the sea');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    pressNamed(cards, 'Meet the people');
+    await vi.waitFor(() => {
+      expect(last(cards).textContent).toContain('50 people');
     });
     press(cards, '.genome-back');
     pressNamed(cards, 'Another story');
