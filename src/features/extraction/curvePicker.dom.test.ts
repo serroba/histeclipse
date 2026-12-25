@@ -59,7 +59,7 @@ function picker() {
   const sources = vi.fn();
   const layer = curvePicker({ pick, sources }, (row) => {
     document.body.append(row);
-  })(globe.host as never);
+  })(globe.host);
   const list = () => document.querySelector<HTMLElement>('[data-testid="halo-list"]');
   const chips = () => document.querySelector<HTMLElement>('[data-testid="halo-chips"]');
   const pressed = (root: HTMLElement | null) =>
@@ -157,12 +157,12 @@ describe('where a curve comes from (#2184)', () => {
   it('has the record’s sources and the paths’, and says how the two meet', () => {
     const card = greatSources('ch4', great('ch4'));
     expect(card.title).toBe('Methane: sources');
-    expect(card.facts?.map(([name]) => name)).toEqual([
+    expect(card.facts.map(([name]) => name)).toEqual([
       'The record',
       'The paths',
       'How they compare',
     ]);
-    const links = card.links?.map(({ href }) => href) ?? [];
+    const links = card.links.map(({ href }) => href);
     expect(links.length).toBeGreaterThan(2);
     expect(new Set(links).size).toBe(links.length);
     expect(greatSources('population', great('population')).guide).toHaveLength(1);

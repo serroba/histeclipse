@@ -83,8 +83,31 @@ function sparksOf(co2: HaloCurve, greats: Greats, picked: YearAhead['picked'] | 
   return sparks;
 }
 
-/** What the halo and its list show, `loads` as they stand. */
-export function carriedCurves({ ahead, curves }: ExtractionLoads) {
+/** What the halo and its list show, for the curve carried, a year, and the path followed. */
+interface CarriedCurves {
+  /** Null until what it needs has loaded, or where that failed. */
+  readonly curveOf: (
+    carried: HaloCurveId,
+    extraction: Extraction,
+    follows: YearAhead | null,
+  ) => HaloCurve | null;
+  readonly pickerView: (
+    carried: HaloCurveId,
+    extraction: Extraction,
+    curve: HaloCurve | null,
+    shown: number,
+    follows: YearAhead | null,
+  ) => CurvePickerView;
+  readonly words: (
+    carried: HaloCurveId,
+    extraction: Extraction,
+    curve: HaloCurve | null,
+    shown: number,
+    follows: YearAhead | null,
+  ) => string;
+}
+
+export function carriedCurves({ ahead, curves }: ExtractionLoads): CarriedCurves {
   const co2Curve = kept(fuelCurve);
   const pickedCurve = kept(greatCurve);
   const drawings = kept(sparksOf);

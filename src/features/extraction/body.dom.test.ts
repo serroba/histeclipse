@@ -36,6 +36,7 @@ function fakeContext(options: { failing?: boolean; noPaths?: boolean; noCurves?:
   const notify = vi.fn();
   const zoomTo = vi.fn();
   const cardShown = vi.fn();
+  const change = vi.fn<FeatureContext<'camera'>['change']>();
   const context = {
     base: '/',
     fetchJson: (url: string) => {
@@ -60,9 +61,9 @@ function fakeContext(options: { failing?: boolean; noPaths?: boolean; noCurves?:
     camera: { zoomTo },
     cards: { show: cardShown },
     overPage: { add: vi.fn() },
-    change: vi.fn(),
+    change,
   } as unknown as FeatureContext<'camera' | 'cards' | 'overPage'>;
-  return { context, drawn, fetched, refresh, notify, zoomTo, cardShown };
+  return { context, drawn, fetched, refresh, notify, zoomTo, cardShown, change };
 }
 
 describe('extraction, the feature’s body (#2076)', () => {
@@ -275,7 +276,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     });
     const shown = mountExtraction(fake.context);
     choices?.pick('gdp');
-    const [change] = vi.mocked(fake.context.change).mock.calls[0] ?? [];
+    const [change] = fake.change.mock.calls[0] ?? [];
     expect(change?.(on)).toEqual({ ...on, halo: 'gdp' });
     choices?.sources();
     expect(fake.cardShown).toHaveBeenLastCalledWith(
