@@ -5,6 +5,7 @@
  * - `halo` is the curve Extraction's halo carries round the Earth (#2184), such as `population`.
  *   Absent is `co2`, the world's fossil CO₂.
  * - `fuel=dug` has Extraction's lights show the coal, oil and gas each country digs up (#2077).
+ *   `fuel=wells` has them show where oil and gas wells have been drilled, by the decade.
  *   `fuel=fields` has them show today's oil and gas fields and coal mines, each from the year
  *   it opened.
  *   `fuel=places` has them show the fires at oil and gas fields. Absent is `burned`, the CO₂ of
@@ -18,7 +19,7 @@ import { METALS, type MetalId } from '../../data/metals';
 import { choice, type Params } from '../slice';
 
 /** What Extraction's lights show: each country's fuel burned, or dug up, or where from (#2077). */
-export const FUEL_SIDES = ['burned', 'dug', 'fields', 'places'] as const;
+export const FUEL_SIDES = ['burned', 'dug', 'wells', 'fields', 'places'] as const;
 export type FuelSide = (typeof FUEL_SIDES)[number];
 
 /** How the Metals layer shows its metals (#2075). */

@@ -12,8 +12,8 @@ import { kept } from '../kept';
 import { producerLights } from '../producerLights';
 import {
   FLAME,
-  HOTTEST,
   FLARE_KEY,
+  HOTTEST,
   flareBrief,
   flareLight,
   flareNote,

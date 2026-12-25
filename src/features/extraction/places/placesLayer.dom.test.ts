@@ -48,7 +48,7 @@ describe('places lit on the ground (#2077)', () => {
     expect(globe.earth.children).toHaveLength(0);
   });
 
-  it('adds the light of a fire to the ground, and lays a field’s over it', () => {
+  it('adds the light of a fire to the ground, and lays a well’s over it', () => {
     const globe = testHost();
     const layer = placesLayer(globe.host);
     const points = globe.earth.getObjectByName('extraction-places') as Points;

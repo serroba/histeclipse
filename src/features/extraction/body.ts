@@ -8,7 +8,8 @@
  * CO₂'s place (#2184), picked from a list beside the globe or over the years' track
  * (`curvePicker.ts`). The lights are the CO₂ of what each country burns, or, switched, the coal,
  * oil and gas it digs up (#2077, `digging.ts`), or the places it comes from (`places/`): the
- * fields and mines as they opened, or the fires at oil and gas fields.
+ * wells drilled for oil and gas, today's fields and mines as they opened, or the fires at oil
+ * and gas fields.
  */
 
 import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
@@ -26,6 +27,7 @@ import { haloLayer } from './haloLayer';
 import { lightsLayer } from './lightsLayer';
 import { fields } from './places/fields';
 import { places } from './places/places';
+import { wells } from './places/wells';
 import { fuelSources, greatSources } from './sourcesCard';
 import { standBack } from './standBack';
 import './extraction.css';
@@ -43,6 +45,7 @@ export const ROUND_THE_EARTH: PickedFrom<HaloCurveId> = {
 const SIDES: Readonly<Record<FuelSide, { readonly name: string; readonly chip: string }>> = {
   burned: { name: 'Burned', chip: 'Lights: fuel burned' },
   dug: { name: 'Dug up', chip: 'Lights: fuel dug up' },
+  wells: { name: 'Wells', chip: 'Lights: oil and gas wells' },
   fields: { name: 'Fields and mines', chip: 'Lights: fields and mines' },
   places: { name: 'Gas fires', chip: 'Lights: gas fires' },
 };
@@ -102,6 +105,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
   // After the halo: the countries' names keep clear of its own.
   const lit = ground(lights, {
     dug: digging(context),
+    wells: wells(context),
     fields: fields(context),
     places: places(context),
   });

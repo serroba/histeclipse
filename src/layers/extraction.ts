@@ -8,13 +8,13 @@ export const extraction = layer({
   id: 'extraction',
   label: 'Extraction',
   summary:
-    'Coal, oil and gas taken from the ground and burned, since 1750, who digs them up, the fields and mines they come from, and where gas is burned off.',
+    'Coal, oil and gas taken from the ground and burned, since 1750, who digs them up, the wells drilled for them, the fields and mines they come from, and where gas is burned off.',
   about:
-    'Each country glows as bright as its fossil CO₂ in the year shown, or, switched, as the coal, oil and gas it dug up since 1900, with the shares of the countries that dug the most (The Shift Data Portal, US Energy Information Administration), or as today’s oil and gas fields and coal mines, each from the year it opened (Global Energy Monitor), or as the fires where oil and gas fields burn off gas they do not use, seen by satellites since 2012 (Colorado School of Mines); and a halo round the Earth adds up the world’s from 1750 (Global Carbon Project) and runs on to 2100 along five possible paths, dashed; after today it follows the path picked on the years bar, and the lights stay as in 2025; the halo can carry people, city dwellers, world GDP, methane, nitrous oxide or ocean acidity instead; mines that report what they dig glint from 2000.',
+    'Each country glows as bright as its fossil CO₂ in the year shown, or, switched, as the coal, oil and gas it dug up since 1900, with the shares of the countries that dug the most (The Shift Data Portal, US Energy Information Administration), or as the wells drilled for oil and gas, decade by decade since the 1850s (Environmental Defense Fund, MethaneSAT), or as today’s oil and gas fields and coal mines, each from the year it opened (Global Energy Monitor), or as the fires where oil and gas fields burn off gas they do not use, seen by satellites since 2012 (Colorado School of Mines); and a halo round the Earth adds up the world’s from 1750 (Global Carbon Project) and runs on to 2100 along five possible paths, dashed; after today it follows the path picked on the years bar, and the lights stay as in 2025; the halo can carry people, city dwellers, world GDP, methane, nitrous oxide or ocean acidity instead; mines that report what they dig glint from 2000.',
   spans: ['years'],
   scales: ['surface'],
   reach:
-    'From 1750 to 2025, then five paths to 2100; who digs the fuel from 1900; today’s fields and mines from the year each opened; what mines report from 2000; gas fires from 2012.',
+    'From 1750 to 2025, then five paths to 2100; who digs the fuel from 1900; wells from the 1850s; today’s fields and mines from the year each opened; what mines report from 2000; gas fires from 2012.',
   // The record ends in 2025; the halo runs on along the paths to 2100 (#2189), the lights held.
   covers: { years: [1750, 2100] },
   // A pick over a heap: what is dug.

@@ -98,6 +98,23 @@ const LIGHTS: Readonly<Record<FuelSide, LightsFrom>> = {
       'jasansky2023',
     ],
   },
+  wells: {
+    facts: [
+      [
+        'The lights',
+        'Wells drilled for oil and gas, dry ones and those drilled to push water or gas down among them. Each light is a patch of ground about 25 km across, as wide as the cube root of its wells. They are counted by the decade drilling began, or else the decade the well was finished: in 1965, the lights are the wells from before 1960. From the OGIM database of the Environmental Defense Fund and MethaneSAT, under CC BY 4.0, gathered from lists that governments and companies had published by 2025.',
+      ],
+      [
+        'Their dates',
+        'A third of the 4.3 million wells have no known date: every one in Oklahoma, Michigan, British Columbia, Colombia, Venezuela and Saudi Arabia, among others. They show only from 2025, in blue, so the lights before then are the least there were. 223,393 permits with no sign that anyone drilled are left out.',
+      ],
+      [
+        'Their gaps',
+        'A dark place is not always one without wells. Russia, China, Iran, Iraq and the others named on the globe have no wells in the database, and countries like them dig nearly half of the world’s oil and gas. Some have only a few in it: Saudi Arabia 2,033, Nigeria 54.',
+      ],
+    ],
+    sources: ['obrien2026Ogim', 'omara2023Ogim', 'eiaInternational', 'naturalEarth'],
+  },
   fields: {
     facts: [
       [

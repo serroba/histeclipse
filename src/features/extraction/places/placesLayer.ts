@@ -3,7 +3,8 @@
  * graphics card in one go, so a phone draws them as one thing. A year's change sends one number a
  * place; nothing is drawn while nothing changes.
  *
- * Three.js glue; how bright each is, is worked out in `flares.ts` and `fieldsOpened.ts`.
+ * Three.js glue; how bright each is, is worked out in `flares.ts`, `wellsDrilled.ts` and
+ * `fieldsOpened.ts`.
  */
 
 import {

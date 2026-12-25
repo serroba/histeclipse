@@ -124,6 +124,7 @@ from histeclipse_pipeline.ocean_heat_map import fetch_ocean_heat_map
 from histeclipse_pipeline.ocean_oxygen import fetch_ocean_oxygen
 from histeclipse_pipeline.ocean_temperature import fetch_ocean_temperature
 from histeclipse_pipeline.ohm import fetch_ohm
+from histeclipse_pipeline.oil_gas_wells import fetch_wells
 from histeclipse_pipeline.ozone import fetch_ozone_history
 from histeclipse_pipeline.ozone_msr import fetch_ozone_msr
 from histeclipse_pipeline.ozone_shell import fetch_ozone_shell
@@ -924,6 +925,14 @@ def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network acce
         Path("../public/data/extraction/fossil-co2.json"),
     )
     return _say(f"wrote {count} gas flares to {args.out}")
+
+
+def oil_gas_wells(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how many oil and gas wells were drilled where, by the decade (#2077)."""
+    count = fetch_wells(
+        args.out, Path(".cache/extraction/ogim-v3.1"), Path("../public/data/extraction")
+    )
+    return _say(f"wrote {count} cells of wells to {args.out}")
 
 
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1820,6 +1829,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "gas-flares": (
         gas_flares,
         "write where oil and gas fields burn off gas each year since 2012 (Zhizhin et al. 2026)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "oil-gas-wells": (
+        oil_gas_wells,
+        "write where oil and gas wells were drilled, by the decade (OGIM v3.1, CC BY 4.0)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
     ),
     "minerals": (
