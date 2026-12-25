@@ -5,6 +5,7 @@ import { cometsFeature } from './comets';
 import { heliosphereFeature } from './heliosphere';
 import { milkyWayFeature } from './milkyWay';
 import { boundariesFeature } from './boundaries';
+import { carbonBudgetFeature } from './carbonBudget';
 import { carbonMadeFeature } from './carbonMade';
 import { climateFuturesFeature } from './climateFutures';
 import { cavesFeature } from './caves';
@@ -121,6 +122,7 @@ export const FEATURES: readonly Feature[] = [
   ozoneFeature,
   warmingFeature,
   frozenFeature,
+  carbonBudgetFeature,
   ancientMiningFeature,
   climateFuturesFeature,
   oceanHeatFeature,

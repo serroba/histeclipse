@@ -1,0 +1,144 @@
+/* The carbon budget's panel (#535), in the column beside the globe (ui/globePanels). */
+.budget-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.88);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Taller than its room, it scrolls by itself, from its top: the column keeps to its foot. */
+.budget-panel:not(.is-folded) {
+  min-height: 160px;
+  overflow-y: auto;
+}
+
+.budget-panel[hidden] {
+  display: none;
+}
+
+.budget-panel p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.budget-chart {
+  display: block;
+  width: 100%;
+  height: 104px;
+  margin-top: 6px;
+}
+
+.budget-bars {
+  fill: var(--term);
+}
+
+.budget-zero {
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.budget-cursor {
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* One colour a term, in the bars, the key and the split. */
+.budget-panel .is-fossil {
+  --term: #e2705a;
+}
+
+.budget-panel .is-landUse {
+  --term: #f0b45c;
+}
+
+.budget-panel .is-atmosphere {
+  --term: #b9c4dc;
+}
+
+.budget-panel .is-ocean {
+  --term: #4c8fe0;
+}
+
+.budget-panel .is-land {
+  --term: #5fb878;
+}
+
+.budget-panel .is-cement {
+  --term: #a88bd0;
+}
+
+/* What is not known where: hatched, not a colour of its own. */
+.budget-panel .is-unplaced {
+  --term: repeating-linear-gradient(45deg, #8a93a8 0 2px, transparent 2px 4px);
+}
+
+.budget-panel .budget-years {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.budget-sides {
+  display: grid;
+  gap: 4px;
+}
+
+.budget-panel .budget-title {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.budget-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budget-key li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  line-height: 1.4;
+}
+
+.budget-key strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--term);
+}
+
+.budget-split {
+  display: flex;
+  height: 10px;
+  margin: 3px 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.budget-split span {
+  flex-basis: 0;
+  background: var(--term);
+}
+
+.budget-panel .budget-shares,
+.budget-panel .budget-credit {
+  font-size: 11px;
+}
+
+.budget-panel .budget-credit {
+  margin-top: 4px;
+  color: var(--ink-muted);
+}
