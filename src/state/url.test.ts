@@ -22,7 +22,7 @@ import { SUN_LAYERS } from '../data/sunImages';
 import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
-import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
+import { METALS_AS, MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
 import { astronomicalYear } from '../time/year';
 import { LAST_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
@@ -210,6 +210,7 @@ describe('parseViewState', () => {
       },
       halo: 'co2',
       metal: 'copper',
+      metalsAs: 'globe',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -932,6 +933,7 @@ describe('serializeViewState', () => {
     }),
     halo: fc.constantFrom(...HALO_CURVES),
     metal: fc.constantFrom(...METALS),
+    metalsAs: fc.constantFrom(...METALS_AS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

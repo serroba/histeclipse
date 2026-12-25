@@ -56,6 +56,7 @@
  * - `halo` is the curve Extraction's halo carries round the Earth (#2184), such as `population`.
  *   Absent is `co2`, the world's fossil CO₂.
  * - `metal` is the one the Metals layer shows (#2075), such as `gold`. Absent is `copper`.
+ *   `metalsAs=cubes` shows each metal as one cube at true size. Absent is on the globe.
  */
 
 import { galacticName } from '../../astro/milkyWay';
@@ -74,6 +75,10 @@ import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
 export const FIGURES = ['famous', 'all', 'none'] as const;
 export type Figures = (typeof FIGURES)[number];
+
+/** How the Metals layer shows its metals (#2075). */
+export const METALS_AS = ['globe', 'cubes'] as const;
+type MetalsAs = (typeof METALS_AS)[number];
 
 /** How a planet is shown close up: as it looks, or another way where a mission gives one:
  * Venus's ground by radar, Mercury's minerals in enhanced colour, Jupiter recently. */
@@ -175,6 +180,8 @@ export interface DisplayState {
   readonly halo: HaloCurveId;
   /** The metal the Metals layer shows (#2075). */
   readonly metal: MetalId;
+  /** How that layer shows them: on the globe, or each as one cube of all of it. */
+  readonly metalsAs: MetalsAs;
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
   /** HIP number, optionally followed by the planet's catalogue name. */
@@ -240,6 +247,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   dated: null,
   halo: 'co2',
   metal: 'copper',
+  metalsAs: 'globe',
   constellation: null,
   exo: null,
   cosmos: null,
@@ -257,6 +265,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   halo: choice('halo', HALO_CURVES, DISPLAY_DEFAULTS.halo),
   metal: choice('metal', METALS, DISPLAY_DEFAULTS.metal),
+  metalsAs: choice('metalsAs', METALS_AS, DISPLAY_DEFAULTS.metalsAs),
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),

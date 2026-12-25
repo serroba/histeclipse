@@ -12,8 +12,11 @@ import type { SunImageTextures } from './surfaces';
 export interface LayerCapabilities {
   /** Reveal the fossil tree above the same Earth, from the ordinary view (0) to the horizon (1). */
   setHorizon(depth: number): void;
-  /** An opaque map covers the globe. Continue stepping its camera without redrawing it. */
-  coverEarth(covered: boolean): void;
+  /**
+   * Something opaque of `owner`'s covers the globe (the tree's map, the metals' cubes #2075).
+   * Continue stepping its camera without redrawing it, until every owner has uncovered it.
+   */
+  coverEarth(covered: boolean, owner: 'tree' | 'cubes'): void;
   /** Hold a craft where it is now for the camera to orbit (#796), or none. */
   holdCraft(craft: CraftFrame | null): void;
   /** Hold a point where it is now, in the scene, for the camera to orbit: a constellation's

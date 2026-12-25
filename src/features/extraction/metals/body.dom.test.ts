@@ -8,11 +8,13 @@ import { astronomicalYear } from '../../../time/year';
 import type { MarkerCardContent } from '../../../ui/markerCard';
 import type { FeatureContext } from '../../feature';
 import { curvePicker, type CurveChoices } from '../curvePicker';
+import { cubesLayer } from './cubes/cubesLayer';
 import { testExtraction } from '../testExtraction';
 import type { MetalId } from '../../../data/metals';
 import { mountMetals } from './body';
 
 vi.mock('../curvePicker', () => ({ curvePicker: vi.fn(() => vi.fn()) }));
+vi.mock('./cubes/cubesLayer', () => ({ cubesLayer: vi.fn(() => vi.fn()), STEP_DOWN: 'Down' }));
 
 const off = defaultViewState(new Date('2025-06-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'metals', true) };
@@ -27,12 +29,18 @@ afterEach(() => {
 
 function mounted(failing = '') {
   // In the order the body adds them.
-  const drawn = { halo: [] as unknown[], lights: [] as unknown[], picker: [] as unknown[] };
-  const added = [drawn.halo, drawn.lights, drawn.picker];
+  const drawn = {
+    halo: [] as unknown[],
+    lights: [] as unknown[],
+    picker: [] as unknown[],
+    cubes: [] as unknown[],
+  };
+  const added = [drawn.halo, drawn.lights, drawn.picker, drawn.cubes];
   const fetched: string[] = [];
   const refresh = vi.fn();
   const change = vi.fn();
   const cardShown = vi.fn<(card: MarkerCardContent) => void>();
+  const notify = vi.fn();
   const zoomTo = vi.fn();
   const rowAdded = vi.fn();
   const context = {
@@ -53,17 +61,21 @@ function mounted(failing = '') {
         return { update: (input: unknown) => list.push(input) };
       },
     },
-    notify: vi.fn(),
+    notify,
     refresh,
     camera: { zoomTo },
-    cards: { show: cardShown },
+    cards: { show: cardShown, open: () => cardShown.mock.calls.length > 0 },
     overPage: { add: rowAdded },
     change,
   } as unknown as FeatureContext<'camera' | 'cards' | 'overPage'>;
   const shown = mountMetals(context);
   const [, choices, over] = vi.mocked(curvePicker).mock.calls[0] ?? [];
   over?.(document.createElement('div'));
+  const [door] = vi.mocked(cubesLayer).mock.calls[0] ?? [];
+  if (door === undefined) throw new Error('no cubes');
   return {
+    door,
+    notify,
     shown,
     drawn,
     fetched,
@@ -91,7 +103,7 @@ describe('metals, the feature’s body (#2075)', () => {
   it('draws, says and fetches nothing while its layer is off', () => {
     const { shown, drawn, fetched } = mounted();
     shown.show?.(off, 0);
-    expect(drawn).toEqual({ lights: [null], halo: [null], picker: [null] });
+    expect(drawn).toEqual({ lights: [null], halo: [null], picker: [null], cubes: [null] });
     expect(shown.said?.()).toBeNull();
     expect(shown.brief?.()).toBeNull();
     expect(fetched).toEqual([]);
@@ -128,6 +140,41 @@ describe('metals, the feature’s body (#2075)', () => {
     all.shown.show?.({ ...inYear(1976), metal: 'gold' }, 0);
     const gold = all.drawn.lights.at(-1) as { producers: { name: string }[] };
     expect(gold.producers[0]?.name).toBe('China');
+  });
+
+  it('steps down to the cubes and back through the link, the globe’s drawings put away', async () => {
+    const { shown, drawn, choices, door, change, notify, cardShown } = await loaded(inYear(1975));
+    expect(drawn.cubes.at(-1)).toMatchObject({ metal: 'copper', year: 1975, open: false });
+    expect(drawn.picker.at(-1)).toMatchObject({ door: true });
+    expect(choices.door?.label).toBe('Down');
+    const after = (call: number, state: ViewState) =>
+      (change.mock.calls[call]?.[0] as (state: ViewState) => ViewState)(state);
+    choices.door?.open();
+    const down = after(0, inYear(2040));
+    expect(down.metalsAs).toBe('cubes');
+    shown.show?.(down, 0);
+    expect([drawn.halo.at(-1), drawn.lights.at(-1)]).toEqual([null, null]);
+    // The record ends in 2025: the cubes grow no further.
+    expect(drawn.cubes.at(-1)).toMatchObject({ metal: 'copper', year: 2025, open: true });
+    const list = drawn.picker.at(-1) as { door?: boolean; rows: { value: string }[] };
+    expect(list.door).toBeUndefined();
+    expect(list.rows.map(({ value }) => value)).toContain('460 m');
+    expect(shown.said?.()).toMatch(
+      /^By 2025, as one solid cube at true size: Copper: 460 m a side/,
+    );
+    expect(shown.brief?.()?.short).toBe('cubes on a made-up plain');
+    door.go(false);
+    expect(after(1, down).metalsAs).toBe('globe');
+    door.pick('gold');
+    expect(after(2, down).metal).toBe('gold');
+    expect(door.busy()).toBe(false);
+    choices.sources();
+    expect(door.busy()).toBe(true);
+    expect(JSON.stringify(cardShown.mock.calls[0]?.[0].facts)).toContain(
+      '8.96 tonnes a cubic metre',
+    );
+    door.notify('No cubes');
+    expect(notify).toHaveBeenCalledWith('No cubes');
   });
 
   it('picks a metal through the link, and shows its sources on a card', async () => {

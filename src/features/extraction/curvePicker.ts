@@ -33,11 +33,15 @@ export interface CurvePickerView<Id extends string = HaloCurveId> {
   readonly note: string;
   /** Each curve's small drawing, once loaded: the same map until one of them changes. */
   readonly sparks: ReadonlyMap<Id, readonly SparkLine[]>;
+  /** Whether the list offers its door, if it has one. */
+  readonly door?: boolean;
 }
 
 export interface CurveChoices<Id extends string = HaloCurveId> {
   readonly pick: (id: Id) => void;
   readonly sources: () => void;
+  /** Another way to see what is picked, offered under the list (the metals' cubes, #2075). */
+  readonly door?: { readonly label: string; readonly open: () => void };
 }
 
 /** A curve's drawing: its paths in their colours, its record over them. */
@@ -79,6 +83,13 @@ function sourcesButton({ sources }: Pick<CurveChoices, 'sources'>): HTMLButtonEl
   return button;
 }
 
+function doorButton<Id extends string>({ door }: CurveChoices<Id>): HTMLButtonElement | null {
+  if (door === undefined) return null;
+  const button = element('button', { type: 'button', class: 'halo-door' }, door.label);
+  button.addEventListener('click', door.open);
+  return button;
+}
+
 /** One way of picking: shown or not, and what it shows. */
 interface Way<Id extends string> {
   readonly root: HTMLElement;
@@ -93,6 +104,7 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
     return { spark, value, button: choice(id, choices, name, spark, value) };
   });
   const note = element('span');
+  const door = doorButton(choices);
   let drawn: CurvePickerView<Id>['sparks'] | null = null;
   return {
     root: element(
@@ -105,11 +117,13 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
       },
       element('p', { class: 'halo-title' }, from.title),
       ...rows.map(({ button }) => button),
+      ...(door === null ? [] : [door]),
       element('p', { class: 'halo-note' }, note, ' ', sourcesButton(choices)),
     ),
     buttons: rows.map(({ button }) => button),
     update(view) {
       note.textContent = view.note;
+      if (door !== null) door.hidden = view.door !== true;
       view.rows.forEach((row, i) => {
         const value = rows[i]?.value;
         if (value !== undefined) value.textContent = row.value;

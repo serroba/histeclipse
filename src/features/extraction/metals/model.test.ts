@@ -163,6 +163,14 @@ describe('a metal’s lights (#2075)', () => {
     }
   });
 
+  it('say steel is made, and leave out a country with no place on the map or no tonnes', () => {
+    expect(metalSaid('steel', minerals, null, 2025)).toMatch(
+      /^In 2025 the world made 1\.9 billion/,
+    );
+    const placeless = { ...byCountry, countries: [] };
+    expect(topProducers(placeless, 'copper', 2025)).toEqual([]);
+  });
+
   it('are said in words with the halo', () => {
     expect(metalSaid('copper', minerals, byCountry, 1975)).toBe(
       'In 1975 the world mined 6.7 million tonnes of copper. 21% of all mined from 1900 to 2025 had been mined by then; half has been mined since 2002. Most in 2024: Chile 24%, DR Congo 13%, Peru 12%, China 8%, USA 5%.',

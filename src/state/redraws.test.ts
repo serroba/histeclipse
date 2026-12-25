@@ -113,6 +113,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'dated',
       'halo',
       'metal',
+      'metalsAs',
     ],
   },
   'the body, craft or figure in focus': {

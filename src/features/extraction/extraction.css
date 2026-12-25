@@ -113,6 +113,27 @@
   color: #fff;
 }
 
+/* Another way to see what is picked (#2075). */
+.halo-door {
+  min-height: 32px;
+  margin: 6px 8px 0;
+  border: 1px solid rgb(106 222 226 / 45%);
+  border-radius: 16px;
+  background: rgb(64 205 212 / 12%);
+  color: #a3fbf6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.halo-door[hidden] {
+  display: none;
+}
+
+.halo-door:hover {
+  background: rgb(64 205 212 / 22%);
+}
+
 .halo-spark {
   display: block;
   height: 18px;
