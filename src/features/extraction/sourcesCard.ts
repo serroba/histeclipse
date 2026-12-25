@@ -5,7 +5,7 @@
  */
 
 import { HALO_NAMES } from '../../data/haloCurves';
-import type { FuelSide } from '../../state/slices/display';
+import type { FuelSide } from '../../state/slices/extraction';
 import { SOURCES, type SourceId } from '../../sources/registry';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';

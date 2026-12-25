@@ -8,7 +8,7 @@
  */
 
 import type { HaloCurveId } from '../../data/haloCurves';
-import type { FuelSide } from '../../state/slices/display';
+import type { FuelSide } from '../../state/slices/extraction';
 import type { LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';

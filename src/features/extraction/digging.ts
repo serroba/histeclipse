@@ -24,7 +24,7 @@ import { kept } from './kept';
 import type { Extraction } from './model';
 import { producerLights } from './producerLights';
 
-export function digging(context: FeatureContext<never>): {
+export function digging(context: FeatureContext): {
   readonly load: LoadOnce<Dug>;
   /** Light the ground in a year, once the files have come; null takes the lights away. */
   update(shown: { readonly extraction: Extraction; readonly year: number } | null): void;
@@ -38,7 +38,7 @@ export function digging(context: FeatureContext<never>): {
   } | null;
 } {
   const file = (name: string) => `${context.base}data/extraction/${name}.json`;
-  const load = loadOnce<Dug>({
+  const load = loadOnce({
     fetch: async () => {
       const [older, recent] = await Promise.all([
         getJson(context.fetchJson, file('fuel-dug-before-1980'), FuelDugBefore1980Schema),

@@ -13,17 +13,16 @@
 import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
 import type { Brief } from '../../state/activeLayers';
 import { reportAll } from '../../state/loadOnce';
-import { FUEL_SIDES, type FuelSide } from '../../state/slices/display';
+import { FUEL_SIDES, type FuelSide } from '../../state/slices/extraction';
 import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { carriedCurves, extractionLoads } from './carried';
 import { curvePicker, type PickedFrom } from './curvePicker';
 import { digging } from './digging';
+import { ground, together } from './ground';
 import { haloLayer } from './haloLayer';
 import { lightsLayer } from './lightsLayer';
-import { heldYear } from './model';
-import { lightsHeld } from './paths';
 import { fuelSources, greatSources } from './sourcesCard';
 import { standBack } from './standBack';
 import './extraction.css';
@@ -94,6 +93,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
   );
   // After the halo: the countries' names keep clear of its own.
   const dug = digging(context);
+  const lit = ground(lights, dug);
   const back = standBack((distance) => {
     context.camera.zoomTo(distance);
   });
@@ -109,8 +109,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
   let brief: Brief | null = null;
 
   function clear(): void {
-    lights.update(null);
-    dug.update(null);
+    lit.clear();
     halo.update(null);
     picker.update(null);
   }
@@ -141,23 +140,13 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
       const shown = state.time.date.year;
       // Past today the year is no record's: the halo follows the path picked on the bar.
       const follows = isAhead(shown) ? { year: shown, picked: state.climate.scenario } : null;
-      const told = side === 'dug' ? dug.told(shown) : null;
-      if (side === 'dug') brief = told?.brief ?? null;
-      else brief = follows === null ? null : lightsHeld(extraction.last);
-      lights.update(side === 'dug' ? null : { extraction, year: heldYear(extraction, shown) });
-      dug.update(side === 'dug' ? { extraction, year: shown } : null);
+      const told = lit.light(side, extraction, shown, follows !== null);
+      brief = told.brief;
       const curve = curveOf(carried, extraction, follows);
       halo.update(curve === null ? null : { curve, year: shown, ahead: follows, stand });
       const view = pickerView(carried, extraction, curve, shown, follows);
-      picker.update({
-        ...view,
-        note: [view.note, told?.note].filter(Boolean).join(' '),
-        side,
-        key: told?.key ?? [],
-      });
-      said = [words(carried, extraction, curve, shown, follows), told?.said]
-        .filter(Boolean)
-        .join(' ');
+      picker.update({ ...view, note: together(view.note, told.note), side, key: told.key });
+      said = together(words(carried, extraction, curve, shown, follows), told.said);
     },
     said: () => said,
     brief: () => brief,

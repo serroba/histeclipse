@@ -282,7 +282,7 @@ test('the halo carries another curve when picked, on its paths past today, with 
   await test.step('Given a link to 2050 with Extraction on', async () => {
     await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
     await globeRendered(page);
-    await expect(picker.locator('[aria-pressed="true"]')).toContainText('Fossil CO₂');
+    await expect(picker.locator('[data-curve][aria-pressed="true"]')).toContainText('Fossil CO₂');
   });
   await test.step('When they pick People, Then the halo’s figure is people on the Intermediate path, and the link says so', async () => {
     await picker.getByRole('button', { name: /^People/ }).click();

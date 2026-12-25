@@ -53,38 +53,25 @@
  * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
  *   Humans, Caves, Impacts, Fossils, Ancient genomes) show only the records that method dated.
  *   Absent shows them all.
- * - `halo` is the curve Extraction's halo carries round the Earth (#2184), such as `population`.
- *   Absent is `co2`, the world's fossil CO₂.
- * - `fuel=dug` has Extraction's lights show the coal, oil and gas each country digs up (#2077).
- *   Absent is `burned`, the CO₂ of what it burns.
- * - `metal` is the one the Metals layer shows (#2075), such as `gold`. Absent is `copper`.
- *   `metalsAs=cubes` shows each metal as one cube at true size. Absent is on the globe.
+ *
+ * What Extraction and Metals show is in `extraction.ts`, part of this one.
  */
 
 import { galacticName } from '../../astro/milkyWay';
 import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
-import { HALO_CURVES, type HaloCurveId } from '../../data/haloCurves';
-import { METALS, type MetalId } from '../../data/metals';
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
 import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
 import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, type Params } from '../slice';
 import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
+import { EXTRACTION_DEFAULTS, EXTRACTION_PARAMS, type ExtractionState } from './extraction';
 
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
 export const FIGURES = ['famous', 'all', 'none'] as const;
 export type Figures = (typeof FIGURES)[number];
-
-/** Whose fuel Extraction's lights show: each country's burned, or dug up there (#2077). */
-export const FUEL_SIDES = ['burned', 'dug'] as const;
-export type FuelSide = (typeof FUEL_SIDES)[number];
-
-/** How the Metals layer shows its metals (#2075). */
-export const METALS_AS = ['globe', 'cubes'] as const;
-type MetalsAs = (typeof METALS_AS)[number];
 
 /** How a planet is shown close up: as it looks, or another way where a mission gives one:
  * Venus's ground by radar, Mercury's minerals in enhanced colour, Jupiter recently. */
@@ -155,7 +142,7 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
   return state.on?.kind === 'site' ? state.on.id : null;
 }
 
-export interface DisplayState {
+export interface DisplayState extends ExtractionState {
   readonly climate: ClimateSelection;
   /** The same Earth camera on the globe or its equirectangular map. */
   readonly projection: 'globe' | 'map';
@@ -182,14 +169,6 @@ export interface DisplayState {
   readonly stand: MoonStand;
   /** The dating method whose records alone are shown (#1485); null for all of them. */
   readonly dated: MethodId | null;
-  /** The curve Extraction's halo carries round the Earth (#2184). */
-  readonly halo: HaloCurveId;
-  /** What Extraction's lights show of each country's fuel (#2077). */
-  readonly fuel: FuelSide;
-  /** The metal the Metals layer shows (#2075). */
-  readonly metal: MetalId;
-  /** How that layer shows them: on the globe, or each as one cube of all of it. */
-  readonly metalsAs: MetalsAs;
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
   /** HIP number, optionally followed by the planet's catalogue name. */
@@ -253,10 +232,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   explore: null,
   stand: 'orbit',
   dated: null,
-  halo: 'co2',
-  fuel: 'burned',
-  metal: 'copper',
-  metalsAs: 'globe',
+  ...EXTRACTION_DEFAULTS,
   constellation: null,
   exo: null,
   cosmos: null,
@@ -272,10 +248,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
 export const DISPLAY_PARAMS: Params<DisplayState> = {
   climate: CLIMATE_PARAM,
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
-  halo: choice('halo', HALO_CURVES, DISPLAY_DEFAULTS.halo),
-  fuel: choice('fuel', FUEL_SIDES, DISPLAY_DEFAULTS.fuel),
-  metal: choice('metal', METALS, DISPLAY_DEFAULTS.metal),
-  metalsAs: choice('metalsAs', METALS_AS, DISPLAY_DEFAULTS.metalsAs),
+  ...EXTRACTION_PARAMS,
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),
