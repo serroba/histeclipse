@@ -6,12 +6,12 @@
  * without them it is the record alone. Past today it follows the path picked on the years bar
  * to the year shown (#2189). It may carry another of the Great Acceleration's curves in fossil
  * CO₂'s place (#2184), what the gases and aerosols do to the climate (#2062), or the weight of
- * everything people have made against all living things (#2080), picked from a list beside the globe
- * or over the years' track (`curvePicker.ts`). The lights are the CO₂ of what each country burns, or, switched, the coal,
- * oil and gas it digs up (#2077, `digging.ts`), or the places it comes from (`places/`): the
- * wells drilled for oil and gas, today's fields and mines as they opened, or the fires at oil
- * and gas fields. While the halo carries what people have made, they are where it stands
- * (`building.ts`).
+ * everything people have made against all living things (#2080), picked from a list beside the
+ * globe or over the years' track (`curvePicker.ts`). The lights are the CO₂ of what each country
+ * burns, or, switched, the coal, oil and gas it digs up (#2077, `digging.ts`), or the places it
+ * comes from (`places/`): the wells drilled for oil and gas, today's fields and mines as they
+ * opened, or the fires at oil and gas fields. While the halo carries what people have made, they
+ * are where it stands (`building.ts`).
  */
 
 import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
