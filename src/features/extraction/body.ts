@@ -5,7 +5,7 @@
  * The halo runs on past the record along the five paths to 2100 (#2178), once they have loaded;
  * without them it is the record alone. Past today it follows the path picked on the years bar
  * to the year shown (#2189). It may carry another of the Great Acceleration's curves in fossil
- * CO₂'s place (#2184), picked from a list beside the globe or over the years' track
+ * CO₂'s place (#2184), or what the gases and aerosols do to the climate (#2062), picked from a list beside the globe or over the years' track
  * (`curvePicker.ts`). The lights are the CO₂ of what each country burns, or, switched, the coal,
  * oil and gas it digs up (#2077, `digging.ts`), or the places it comes from (`places/`): the
  * wells drilled for oil and gas, today's fields and mines as they opened, or the fires at oil
@@ -20,7 +20,7 @@ import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { carriedCurves, extractionLoads } from './carried';
-import { curvePicker, type PickedFrom } from './curvePicker';
+import { curvePicker, type CurvePickerView, type PickedFrom } from './curvePicker';
 import { digging } from './digging';
 import { ground, together } from './ground';
 import { haloLayer } from './haloLayer';
@@ -28,7 +28,8 @@ import { lightsLayer } from './lightsLayer';
 import { fields } from './places/fields';
 import { places } from './places/places';
 import { wells } from './places/wells';
-import { fuelSources, greatSources } from './sourcesCard';
+import { FORCING_KEY } from './forcingCurve';
+import { forcingSources, fuelSources, greatSources } from './sourcesCard';
 import { standBack } from './standBack';
 import './extraction.css';
 
@@ -50,10 +51,32 @@ const SIDES: Readonly<Record<FuelSide, { readonly name: string; readonly chip: s
   places: { name: 'Gas fires', chip: 'Lights: gas fires' },
 };
 
+/** The card of the curve carried; fossil CO₂'s until another's file has loaded. */
+function sourcesOf(
+  id: HaloCurveId,
+  { curves, forcing }: ReturnType<typeof extractionLoads>,
+  side: FuelSide,
+) {
+  if (id === 'co2') return fuelSources(side);
+  if (id === 'forcing') {
+    const parts = forcing.value();
+    return parts === null ? fuelSources(side) : forcingSources(parts, side);
+  }
+  const great = curves.value()?.get(id);
+  return great === undefined ? fuelSources(side) : greatSources(id, great, side);
+}
+
+/** What the colours mean: the halo's bands' where they need saying, then the lights'. */
+function keysOf(carried: HaloCurveId, lights: CurvePickerView['key'] = []) {
+  return carried === 'forcing'
+    ? { key: [...FORCING_KEY, ...lights], bands: FORCING_KEY }
+    : { key: lights };
+}
+
 /** The list and the phone's row: they pick through the link, and show sources on a card. */
 function pickerFor(
   context: FeatureContext<Needs>,
-  curves: ReturnType<typeof extractionLoads>['curves'],
+  loads: ReturnType<typeof extractionLoads>,
   carried: () => HaloCurveId,
   side: () => FuelSide,
 ) {
@@ -65,12 +88,7 @@ function pickerFor(
       },
       sources() {
         const id = carried();
-        const great = id === 'co2' ? undefined : curves.value()?.get(id);
-        context.cards.show(
-          id === 'co2' || great === undefined
-            ? fuelSources(side())
-            : greatSources(id, great, side()),
-        );
+        context.cards.show(sourcesOf(id, loads, side()));
       },
       lights: {
         title: 'Lights: fuel',
@@ -88,7 +106,7 @@ function pickerFor(
 
 export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance {
   const loads = extractionLoads(context);
-  const { data, ahead, curves } = loads;
+  const { data, ahead, curves, forcing } = loads;
   const { curveOf, pickerView, words } = carriedCurves(loads);
   let carried: HaloCurveId = 'co2';
   let side: FuelSide = 'burned';
@@ -97,7 +115,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
   const picker = context.globe.addLayer(
     pickerFor(
       context,
-      curves,
+      loads,
       () => carried,
       () => side,
     ),
@@ -145,6 +163,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
       data.want();
       ahead.want();
       curves.want();
+      forcing.want();
       lit.want(side);
       const extraction = data.value();
       if (extraction === null) {
@@ -160,11 +179,12 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
       const curve = curveOf(carried, extraction, follows);
       halo.update(curve === null ? null : { curve, year: shown, ahead: follows, stand });
       const view = pickerView(carried, extraction, curve, shown, follows);
-      picker.update({ ...view, note: together(view.note, told.note), side, key: told.key });
+      const note = together(view.note, told.note);
+      picker.update({ ...view, note, side, ...keysOf(carried, told.key) });
       said = together(words(carried, extraction, curve, shown, follows), told.said);
     },
     said: () => said,
     brief: () => brief,
-    load: () => reportAll(on, [data, ahead, curves, ...lit.loads(side)]),
+    load: () => reportAll(on, [data, ahead, curves, forcing, ...lit.loads(side)]),
   };
 }

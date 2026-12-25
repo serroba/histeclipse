@@ -26,7 +26,9 @@ export interface SparkLine {
 
 /** A curve's shape: its paths ahead, then its record over them. */
 export function sparkLines(curve: HaloDrawing): readonly SparkLine[] {
-  const { paths, totals, opens, closes, first } = curve;
+  const { paths, opens, closes, first } = curve;
+  // Of the gases and aerosols (#2062), what is left of the two.
+  const totals = curve.split?.net ?? curve.totals;
   const every = [...totals, ...paths.flatMap((path) => path.values)];
   const least = Math.min(0, ...every);
   const most = Math.max(...every);
@@ -59,17 +61,17 @@ export interface CurveRow<Id extends string = HaloCurveId> {
   readonly value: string;
 }
 
-/** The rows, in their one order; `co2` is fossil CO₂'s value, `greats` the others' once loaded. */
+/** The rows, in their one order: `own` the values said elsewhere, `greats` the others' once loaded. */
 export function curveRows(
-  co2: string,
+  own: Readonly<Record<Exclude<HaloCurveId, GreatId>, string>>,
   greats: ReadonlyMap<GreatId, GreatCurve>,
   year: number,
   follows: YearAhead | null,
 ): readonly CurveRow[] {
   return HALO_CURVES.map((id) => {
-    const great = id === 'co2' ? undefined : greats.get(id);
-    const value =
-      id === 'co2' ? co2 : great === undefined ? '' : (shortValue(id, great, year, follows) ?? '–');
+    if (id === 'co2' || id === 'forcing') return { id, name: HALO_NAMES[id], value: own[id] };
+    const great = greats.get(id);
+    const value = great === undefined ? '' : (shortValue(id, great, year, follows) ?? '–');
     return { id, name: HALO_NAMES[id], value };
   });
 }
@@ -80,6 +82,8 @@ export function listNote(picked: HaloCurve, year: number, follows: YearAhead | n
     follows === null
       ? `${String(heldYear({ first: picked.opens, last: picked.last }, year))}, from the record.`
       : `${String(follows.year)}, ${SCENARIO_LABELS[follows.picked]} path: a scenario, not a forecast.`;
+  if (picked.id === 'forcing')
+    return `${whose} Gases warm, outwards; aerosols cool, inwards. White: what is left.`;
   const band =
     picked.id === 'co2' || fromZero(picked.id)
       ? 'The band starts from zero.'

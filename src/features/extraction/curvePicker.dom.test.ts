@@ -25,9 +25,11 @@ function great(id: 'gdp' | 'ch4' | 'population'): GreatCurve {
 const co2 = fuelCurve(testExtraction(), testPaths());
 const follows = { year: 2050, picked: 'SSP2-4.5' as const };
 
+const own = { co2: '37.0 Gt a year', forcing: '+3.10 W/m²' };
+
 const view = (over: Partial<CurvePickerView> = {}): CurvePickerView => ({
   picked: 'co2',
-  rows: curveRows('37.0 Gt a year', greats, 2025, null),
+  rows: curveRows(own, greats, 2025, null),
   note: listNote(co2, 1754, null),
   sparks: new Map([['co2', sparkLines(co2)]]),
   ...over,
@@ -86,7 +88,7 @@ describe('picking what the halo carries (#2184)', () => {
     expect(rows[0]?.querySelector('path:last-child')?.getAttribute('class')).toBe('is-record');
     expect(pressed(list())).toEqual(['co2']);
     (rows[1] as HTMLElement).click();
-    expect(pick).toHaveBeenCalledWith('population');
+    expect(pick).toHaveBeenCalledWith('forcing');
     list()?.querySelector<HTMLElement>('.halo-sources')?.click();
     expect(sources).toHaveBeenCalledTimes(1);
   });
@@ -129,22 +131,33 @@ describe('picking what the halo carries (#2184)', () => {
     expect(pressed(chips())).toEqual(['ch4']);
     chips()?.querySelector<HTMLElement>('[data-curve="gdp"]')?.click();
     expect(pick).toHaveBeenCalledWith('gdp');
+    // What the bands are stands over the row, only for a curve that says so (#2062).
+    const bands = () => document.querySelector<HTMLElement>('.halo-bands');
+    expect(bands()?.hidden).toBe(true);
+    layer.update(view({ picked: 'forcing', bands: [{ name: 'Aerosols', colour: 'rgb(1 2 3)' }] }));
+    expect([bands()?.hidden, bands()?.textContent]).toEqual([false, 'Aerosols']);
+    layer.update(view({ picked: 'ch4' }));
     phone = false;
     turned();
     expect([list()?.hidden, chips()?.hidden]).toEqual([false, true]);
     expect(pressed(list())).toEqual(['ch4']);
     layer.update(null);
+    expect(bands()?.hidden).toBe(true);
     expect([list()?.hidden, chips()?.hidden]).toEqual([true, true]);
     layer.dispose?.();
-    expect([list(), chips()]).toEqual([null, null]);
+    expect([list(), chips(), bands()]).toEqual([null, null, null]);
   });
 });
 
 describe('the list of curves (#2184)', () => {
   it('shows a dash before a record starts, and nothing for a curve not yet loaded', () => {
     const values = (rows: ReturnType<typeof curveRows>) => rows.map(({ value }) => value);
-    expect(values(curveRows('x', greats, 1800, null))[3]).toBe('–');
-    expect(values(curveRows('x', new Map(), 1800, null))).toEqual(['x', '', '', '', '', '', '']);
+    expect(values(curveRows(own, greats, 1800, null))[4]).toBe('–');
+    expect(values(curveRows(own, new Map(), 1800, null))).toEqual([
+      own.co2,
+      own.forcing,
+      ...['', '', '', '', '', ''],
+    ]);
   });
 
   it('keeps each small shape inside its drawing, below zero included', () => {
