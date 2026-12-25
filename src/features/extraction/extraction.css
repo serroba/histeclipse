@@ -107,17 +107,18 @@
 
 .halo-list > [data-curve] {
   display: grid;
-  grid-template-columns: 1fr 48px 94px;
-  gap: 6px;
+  grid-template-columns: 1fr 48px 96px;
+  gap: 4px;
   align-items: center;
   min-height: 24px;
-  padding: 1px 8px;
+  padding: 1px 6px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 
