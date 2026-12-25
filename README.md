@@ -1,8 +1,35 @@
 # histeclipse
 
-An interactive 3D explorer for solar and lunar eclipses across recorded history and into the future, built as a fully static site.
+[![Earth and sky through time: explore eclipses, fossils and climate history on an interactive 3D globe](public/earth-and-sky.png)](https://histeclipse.limits.world/)
 
-The site is static and hosted on GitHub Pages. Every computation either runs in the browser or is precomputed into static data files, so there is no server.
+**[Open the globe](https://histeclipse.limits.world/)**
+
+histeclipse is a 3D globe you can move through time. Watch an eclipse cross the ancient world, follow the continents as they drift, or fly out to the galaxies. Each view links to the research behind it. Where credible sources disagree, it shows their views side by side.
+
+Some places to start:
+
+- [The eclipse of Thales, 585 BCE](https://histeclipse.limits.world/?explore=eclipse-of-thales)
+- [Australia 100 million years ago](https://histeclipse.limits.world/?explore=ancient-australia)
+- [The first _Homo sapiens_](https://histeclipse.limits.world/?explore=human-origins)
+- [The ozone hole](https://histeclipse.limits.world/?explore=ozone-hole)
+
+Prefer to read? The [field guide](https://histeclipse.limits.world/explore/) covers the same subjects and works without JavaScript.
+
+## Use the data
+
+The site draws from files you can fetch yourself.
+
+- **Find a dataset:** browse the [data page](https://histeclipse.limits.world/data/) or read the [catalogue](https://histeclipse.limits.world/data/catalog.json), which gives each dataset's sources, licence and reuse terms.
+- **Read it:** follow the [data guide](docs/data.md) or start from the [Python example](examples/read_data.py).
+- **Cite it:** cite the original source for data the site takes from others. For what histeclipse computes or compiles, use [CITATION.cff](CITATION.cff). See [how to cite](docs/data.md#citing).
+
+The code is [MIT licensed](LICENSE). Data keeps its source's terms, and some of it is not open for reuse. The site's own compiled lists are for non-commercial use, with credit.
+
+## Contribute
+
+You don't need to write code. You can [correct a date, place or claim, suggest a source, or ask for a dataset](CONTRIBUTING.md#for-researchers-and-readers). Developers can start below.
+
+The site is static: everything is computed in the browser or prepared ahead as data files, so there is no server.
 
 ## Development
 
@@ -147,4 +174,4 @@ To read the data yourself, see [`docs/data.md`](docs/data.md) and the example [`
 
 ## License
 
-[MIT](LICENSE)
+The code is [MIT](LICENSE). Data keeps its source's terms, which the [catalogue](https://histeclipse.limits.world/data/catalog.json) gives for each dataset. The site's own compiled lists are for non-commercial use, with credit.
