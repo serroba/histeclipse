@@ -31,6 +31,8 @@ export interface SiteStory {
   readonly places: readonly [StoryPlace, ...StoryPlace[]];
   /** The year it is told at, astronomical. */
   readonly year: number;
+  /** The years its people are met at, astronomical, when they did not live at one time. */
+  readonly meetAt?: readonly number[];
   /** The story to read after it. */
   readonly next: string;
   readonly title: string;

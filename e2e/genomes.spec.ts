@@ -535,3 +535,36 @@ test('the story of Çatalhöyük is found in Explore and ends with its people (#
   });
   expect(problems).toEqual([]);
 });
+
+test('the story of Roopkund Lake is found in Explore and ends with each group in its own time (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Explore asks about the lake, When it is chosen', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Why did hundreds of people die at a lake in the Himalayas?' })
+      .click();
+    await expect(page).toHaveURL(/t=0800-/);
+    await expect(card).toContainText('1 of 8');
+  });
+  await test.step('Then the later group is met in 1800, and the earlier in 800', async () => {
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await card.getByRole('button', { name: 'Meet the people of 1800 CE' }).click();
+    await expect(card).toContainText('15 people');
+    await expect(page).toHaveURL(/t=1800-/);
+    await card.locator('.genome-back').first().click();
+    await card.getByRole('button', { name: 'Meet the people of 800 CE' }).click();
+    await expect(card).toContainText('23 people');
+    await expect(page).toHaveURL(/t=0800-/);
+  });
+  expect(problems).toEqual([]);
+});
