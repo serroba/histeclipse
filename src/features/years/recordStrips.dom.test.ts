@@ -65,6 +65,11 @@ describe('the records under the years’ slider', () => {
     expect(fetchJson).toHaveBeenCalledWith('/data/sealevel-modern/index.json');
     expect(fetchJson).toHaveBeenCalledWith('/data/sealevel-projections/index.json');
     expect(strips.seaLevel.hidden).toBe(true);
+    // Ancient mining asks for the lead in Greenland's ice, and nothing before it does (#2079).
+    expect(fetched).not.toContain('the lead in Greenland’s ice');
+    strips.show({ ...state, layers: new Set<Layer>(['ancientMining']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/ice-lead.json');
+    expect(strips.lead.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
     expect([...strips.stack(radiocarbon).children]).toEqual([
       strips.temperature,
@@ -72,6 +77,7 @@ describe('the records under the years’ slider', () => {
       strips.seaLevel,
       radiocarbon,
       strips.co2,
+      strips.lead,
     ]);
   });
 

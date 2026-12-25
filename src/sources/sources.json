@@ -3589,6 +3589,12 @@
     "url": "https://doi.org/10.5852/cr-palevol2024v23a29",
     "licence": "CC BY 4.0"
   },
+  "hansTausenCore2025": {
+    "name": "Chellman & McConnell 2025",
+    "kind": "dataset",
+    "url": "https://doi.org/10.18739/A2Z31NR00",
+    "licence": "CC0 1.0"
+  },
   "harcourtSmith2010": {
     "name": "Harcourt-Smith 2010",
     "kind": "paper",
@@ -5550,6 +5556,23 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0067-0049/220/2/22"
   },
+  "mcconnell2018": {
+    "name": "McConnell et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1721818115"
+  },
+  "mcconnell2019": {
+    "name": "McConnell et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1904515116"
+  },
+  "mcconnell2025": {
+    "name": "McConnell et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.2419630121",
+    "licence": "CC BY-NC-ND 4.0",
+    "nonCommercial": true
+  },
   "mccurry2022": {
     "name": "McCurry et al. 2022",
     "kind": "paper",
@@ -7444,6 +7467,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.5252/geodiversitas2019v41a13",
     "licence": "© Publications scientifiques du Muséum national d’Histoire naturelle; cited only"
+  },
+  "renlandCore2024": {
+    "name": "McConnell & Chellman 2024",
+    "kind": "dataset",
+    "url": "https://doi.org/10.18739/A26688M5X",
+    "licence": "CC BY 4.0"
   },
   "renne1997": {
     "name": "Renne et al. 1997",

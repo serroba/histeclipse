@@ -8,6 +8,7 @@
  */
 
 import air from './whys/air.json' with { type: 'json' };
+import ancientMining from './whys/ancientMining.json' with { type: 'json' };
 import asteroids from './whys/asteroids.json' with { type: 'json' };
 import bodies from './whys/bodies.json' with { type: 'json' };
 import boundaries from './whys/boundaries.json' with { type: 'json' };
@@ -159,4 +160,5 @@ export const WHYS_CONTENT = {
   grasslands,
   apes,
   haloCurves,
+  ancientMining,
 };

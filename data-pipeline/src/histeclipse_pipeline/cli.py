@@ -75,6 +75,7 @@ from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
 from histeclipse_pipeline.horses import fetch_horses
+from histeclipse_pipeline.ice_lead import write_ice_lead
 from histeclipse_pipeline.ice_skin import fetch_ice_skin
 from histeclipse_pipeline.iceoutlines import fetch_outlines
 from histeclipse_pipeline.icesheets import fetch_icesheets
@@ -915,6 +916,12 @@ def fuel_fields(args: Arguments) -> int:  # pragma: no cover - needs files behin
     """Write today's oil and gas fields and coal mines, each with the year it opened (#2077)."""
     count, dated = write_fuel_fields(args.out, Path(".cache/fuel-fields"))
     return _say(f"wrote {count} fields and mines, {dated} with a year, to {args.out}")
+
+
+def ice_lead(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the lead in Greenland's ice since 1100 BCE, from two ice cores (#2079)."""
+    steps = write_ice_lead(args.out, Path(".cache/ancient-mining"))
+    return _say(f"wrote {steps} steps of 25 years to {args.out}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1825,6 +1832,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         fuel_fields,
         "write today's oil and gas fields and coal mines, each with the year it opened",
         "output file; its two inputs are behind a form, and read from .cache/fuel-fields",
+    ),
+    "ice-lead": (
+        ice_lead,
+        "write the lead in Greenland's ice since 1100 BCE, from two ice cores",
+        "output file",
     ),
     "gas-flares": (
         gas_flares,

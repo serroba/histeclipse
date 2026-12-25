@@ -884,6 +884,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Today’s oil and gas fields and coal mines, each with its place, the year it opened and closed, and the energy in its latest yearly output (Global Energy Monitor, CC BY 4.0) (#2077)."
+    },
+    {
+      "contract": "ice-lead",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "Lead in Greenland’s ice since 1100 BCE, from two ice cores in 25-year steps, as how many times each core’s natural level (Arctic Data Center, CC BY 4.0 and CC0) (#2079)."
     }
   ]
 }

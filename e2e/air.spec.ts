@@ -123,6 +123,36 @@ test('over the years, Sea level draws its records under the slider, then the pat
   expect(problems).toEqual([]);
 });
 
+test('over the years, Ancient mining draws the lead in Greenland’s ice under the slider (#2079) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const strip = page.getByTestId('lead-strip').filter({ visible: true });
+  const label = strip.getByTestId('lead-label');
+  await test.step('Given 100 CE with Ancient mining on, Then the strip says Rome’s lead, and whose ice says it', async () => {
+    await page.goto('./?t=0110-06-01T00:00&layers=ancientMining&yw=-1099,2026');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      'Lead in Greenland’s ice, 101–125 CE: 2.5 times natural (Renland core) · Rome at its height',
+    );
+    await expect(strip.locator('[data-series="renland"]')).toHaveCount(1);
+    await expect(strip.locator('.lead-name').first()).toHaveText('Rome');
+  });
+  await test.step('Given 1960, Then the other core says it', async () => {
+    await page.goto('./?t=1960-06-01T00:00&layers=ancientMining');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      'Lead in Greenland’s ice, 1951–1975 CE: 32 times natural (Hans Tausen core) · fossil fuels and industry',
+    );
+  });
+  await test.step('Given 1960 without Ancient mining, Then no strip', async () => {
+    await page.goto('./?t=1960-06-01T00:00');
+    await globeRendered(page);
+    await expect(page.getByTestId('lead-strip')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Air draws carbon dioxide under the slider: the ice, then Mauna Loa (#1445) @acceptance @mobile', async ({
   page,
 }) => {
