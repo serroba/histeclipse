@@ -236,3 +236,34 @@ test('from a region’s card, who was here earlier takes the globe back and open
   });
   expect(problems).toEqual([]);
 });
+
+test('from a place’s card, one of its people’s lines leads to others who had it, and back (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  const choice = card.locator('.genome-places button').first();
+  await test.step('Given a place’s card about 2500 BCE', async () => {
+    await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
+    await globeRendered(page);
+    await page.locator('.genome-cell:visible').first().click();
+    await choice.click();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+  });
+  await test.step('When they choose a maternal line, Then others who had it are listed, with what it does not mean', async () => {
+    await card.getByRole('button', { name: /^Who else had their maternal/ }).click();
+    await choice.click();
+    await expect(card.locator('.genome-lead')).toContainText(/people at \d+ other places/);
+    await expect(card).toContainText('does not make them close family');
+  });
+  await test.step('And choosing a place takes the globe there, with the way back to the line', async () => {
+    const name = await choice.innerText();
+    await choice.click();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+    await expect(card.getByRole('heading', { name })).toBeVisible();
+    await expect(page).not.toHaveURL(/cam=48(\.0+)?,15(\.0+)?,/);
+    await card.getByRole('button', { name: /Maternal line/ }).click();
+    await expect(card.locator('.genome-lead')).toContainText(/other places/);
+  });
+  expect(problems).toEqual([]);
+});

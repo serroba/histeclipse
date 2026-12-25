@@ -107,7 +107,8 @@ function personEntry(person: Person, here: ReadonlyMap<string, Person>): HTMLEle
   );
 }
 
-function folded(summary: string, ...content: readonly HTMLElement[]): HTMLElement {
+/** Some of a card, folded under a line that says what it is. */
+export function folded(summary: string, ...content: readonly HTMLElement[]): HTMLElement {
   return element('details', { class: 'genome-more' }, element('summary', {}, summary), ...content);
 }
 
@@ -155,8 +156,8 @@ function forResearchers(
   );
 }
 
-/** The way back to the region's places, from one of them. */
-function backButton({ label, run }: { label: string; run: () => void }): HTMLElement {
+/** The way back to the card this one came from. */
+export function backButton({ label, run }: { label: string; run: () => void }): HTMLElement {
   const button = element('button', { type: 'button', class: 'genome-back' }, `← ${label}`);
   button.addEventListener('click', run);
   return button;

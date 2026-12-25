@@ -24,7 +24,7 @@ import './genomes.css';
 
 export const genomesFeature = feature({
   id: 'genomes',
-  needs: ['cards', 'timeline', 'radiocarbon', 'datingCard', 'overPage'],
+  needs: ['cards', 'timeline', 'radiocarbon', 'datingCard', 'overPage', 'camera'],
   picks: 'genome',
   // On or off with its layer, in historical time; one dating method's alone (#1485).
   watches: (state) => [state.layers, state.ma, state.dated, state.mode, state.focus],
