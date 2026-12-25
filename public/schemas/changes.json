@@ -842,6 +842,20 @@
       "version": 1,
       "kind": "additive",
       "what": "The energy in the coal, oil and gas each country dug a year from 1900 to 1979, and the world’s ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal, CC BY-SA 3.0) (#2074)."
+    },
+    {
+      "contract": "minerals",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "The world's production of thirty metals and minerals a year in tonnes, from each one's first recorded year, 1900 at the earliest, to an early estimate for 2025, with what the tonnes count, where the two sources meet and what the figures leave out (US Geological Survey) (#2075)."
+    },
+    {
+      "contract": "minerals-by-country",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "The countries that produced each of the thirty in 2024 and 2025, in tonnes, with the rest together, and those whose figure is withheld or not known (US Geological Survey) (#2075)."
     }
   ]
 }

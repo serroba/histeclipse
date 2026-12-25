@@ -8786,6 +8786,42 @@
     "kind": "reference",
     "url": "https://www.usgs.gov/faqs/how-does-earths-core-generate-a-magnetic-field"
   },
+  "usgsDs140": {
+    "name": "Kelly, Matos and others 2005, USGS Data Series 140 (updated to 2024)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.3133/ds140",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2022": {
+    "name": "USGS Mineral Commodity Summaries 2022, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P9KKMCP4",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2023": {
+    "name": "USGS Mineral Commodity Summaries 2023, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P9WCYUI6",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2024": {
+    "name": "USGS Mineral Commodity Summaries 2024, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P144BA54",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2025": {
+    "name": "USGS Mineral Commodity Summaries 2025, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P13XCP3R",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2026": {
+    "name": "USGS Mineral Commodity Summaries 2026, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P1WKQ63T",
+    "licence": "Public domain (US government work)"
+  },
   "usoskin2005": {
     "name": "Usoskin et al. 2005",
     "kind": "paper",
