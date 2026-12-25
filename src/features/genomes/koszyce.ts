@@ -11,7 +11,7 @@ export const KOSZYCE: SiteStory = {
   id: 'koszyce',
   places: [{ name: 'Koszyce-3, Poland', corner: [50, 20], short: 'Koszyce' }],
   year: -2869,
-  next: 'gurgy',
+  next: 'mtwapa',
   title: 'A family buried with care',
   question: 'Who were the 15 people in one grave?',
   steps: [

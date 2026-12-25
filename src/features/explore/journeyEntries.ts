@@ -61,6 +61,14 @@ function genomeStories(visit: Visit): readonly ExploreEntry[] {
       action: 'Ancient DNA · 2870 BCE · About a violent death',
       open: visit('t=-2869-06-01T12:00Z&layers=genomes&cam=38,21,2', 'genome:story:koszyce'),
     },
+    {
+      id: 'mtwapa-story',
+      topics: ['people'],
+      questions: ['Where did the families of a Swahili town come from?'],
+      label: 'A Swahili town and its families',
+      action: 'Ancient DNA · 1500 CE',
+      open: visit('t=1500-06-01T12:00Z&layers=genomes&cam=-15,39,2', 'genome:story:mtwapa'),
+    },
   ];
 }
 
