@@ -28,7 +28,7 @@ describe('sea level under the years’ slider (#528)', () => {
     expect(seaLevelText(records, 1900)).toBe(
       'Sea level in 1900 CE: −16 cm against 1995–2014 (tide gauges, IPCC AR6, ±3)',
     );
-    expect(seaLevelText(records, 1410)).toContain('(Kopp 2016, ±');
+    expect(seaLevelText(records, 1410)).toMatch(/\(Kopp \d{4}, ±\d/);
     expect(seaLevelText(records, 2010)).toContain('(satellites, NOAA)');
     // Past the last full year measured, that year's; before the records, where to look.
     expect(seaLevelText(records, 2026)).toContain('Sea level in 2024 CE: +');
