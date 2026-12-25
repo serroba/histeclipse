@@ -13,6 +13,7 @@ import { yearOfCalBP } from '../../data/radiocarbon';
 import type { RadiocarbonEvent } from '../../data/radiocarbonEvents';
 import { eruptionText, LARGEST_SULFUR, type Eruption } from '../../data/eruptions';
 import { element } from '../../ui/dom';
+import { radiocarbonAsks } from './radiocarbonAsks';
 import './radiocarbonStrip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -41,7 +42,7 @@ export function stripPoints(
 export interface RadiocarbonStrip {
   readonly root: HTMLElement;
   /** Whether where carbon-14 is made glows over Earth, as its button says (#2245). */
-  setMade(on: boolean): void;
+  readonly setMade: (on: boolean) => void;
   /** Draw it for years `first` to `last` (astronomical); null hides it. */
   render(
     view: {
@@ -57,32 +58,16 @@ export interface RadiocarbonStrip {
 }
 
 export function createRadiocarbonStrip(
-  why?: HTMLElement,
+  why: HTMLElement,
   /** Open "How was this dated?" on the curve drawn. */
-  onDate?: (curve: CalibrationCurve, name: string) => void,
+  onDate: (curve: CalibrationCurve, name: string) => void,
   /** Show where in the sky carbon-14 is made, or stop showing it (#2245). */
-  onMade?: () => void,
+  onMade: () => void,
 ): RadiocarbonStrip {
   let shown: { readonly curve: CalibrationCurve; readonly name: string } | null = null;
-  const date = element(
-    'button',
-    { type: 'button', class: 'radiocarbon-date' },
-    'How was this dated?',
-  );
-  date.addEventListener('click', () => {
-    if (shown !== null) onDate?.(shown.curve, shown.name);
+  const asks = radiocarbonAsks(onMade, () => {
+    if (shown !== null) onDate(shown.curve, shown.name);
   });
-  const made = element(
-    'button',
-    {
-      type: 'button',
-      class: 'radiocarbon-date',
-      'aria-pressed': 'false',
-      title: 'Where cosmic rays make carbon-14, high in the air',
-    },
-    'Where is it made?',
-  );
-  made.addEventListener('click', () => onMade?.());
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'radiocarbon-line');
   svg.setAttribute('viewBox', '0 0 1000 100');
@@ -105,18 +90,7 @@ export function createRadiocarbonStrip(
     },
     element('div', { class: 'radiocarbon-plot' }, svg, marks),
     eruptions,
-    element(
-      'span',
-      { class: 'radiocarbon-caption' },
-      label,
-      ...(why === undefined ? [] : [why]),
-      element(
-        'span',
-        { class: 'radiocarbon-asks' },
-        ...(onMade === undefined ? [] : [made]),
-        ...(onDate === undefined ? [] : [date]),
-      ),
-    ),
+    element('span', { class: 'radiocarbon-caption' }, label, why, asks.root),
   );
   /** One tick per eruption, as tall as the square root of its sulfur against the largest. */
   function drawEruptions(shown: readonly Eruption[], first: number, last: number): void {
@@ -145,9 +119,7 @@ export function createRadiocarbonStrip(
   let drawn = '';
   return {
     root,
-    setMade(on) {
-      made.setAttribute('aria-pressed', String(on));
-    },
+    setMade: asks.setMade,
     render(view) {
       root.hidden = view === null;
       shown = view;
