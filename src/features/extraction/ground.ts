@@ -1,41 +1,68 @@
 /**
  * Extraction's lights on the ground, whichever side of the fuel they show: the CO₂ of what each
- * country burns, or, switched, the coal, oil and gas it digs up (#2077). One side is lit at a time.
+ * country burns, or, switched, the coal, oil and gas it digs up, or the places it comes from
+ * (#2077). One side is lit at a time.
  */
 
+import type { Brief } from '../../state/activeLayers';
+import type { LoadOnce } from '../../state/loadOnce';
 import type { FuelSide } from '../../state/slices/extraction';
-import type { digging } from './digging';
 import type { lightsLayer } from './lightsLayer';
 import { heldYear, type Extraction } from './model';
 import { lightsHeld } from './paths';
 
 /** What is said of the lights, beside what is said of the halo. */
-type Told = NonNullable<ReturnType<ReturnType<typeof digging>['told']>>;
+interface Told {
+  readonly note: string;
+  /** The colours' key, where there are lights. */
+  readonly key: readonly { readonly name: string; readonly colour: string }[];
+  readonly said: string;
+  readonly brief: Brief | null;
+}
+
+/** A side that is fetched the first time the reader asks for it. */
+export interface Side {
+  readonly load: Pick<LoadOnce<unknown>, 'want' | 'report'>;
+  /** Light the ground in a year, once its files have come; null takes the lights away. */
+  update(shown: { readonly extraction: Extraction; readonly year: number } | null): void;
+  /** Said of the lights in a year: nothing until the files have come. */
+  told(year: number): Told | null;
+}
 
 const NOTHING: Told = { note: '', key: [], said: '', brief: null };
 
 export function ground(
   burned: ReturnType<typeof lightsLayer>,
-  dug: ReturnType<typeof digging>,
+  sides: Readonly<Record<Exclude<FuelSide, 'burned'>, Side>>,
 ): {
+  /** Fetch what a side needs, the first time it is asked for. */
+  want(side: FuelSide): void;
+  /** How a side's files stand; none where it needs no more than the record. */
+  loads(side: FuelSide): readonly Side['load'][];
   /** Light one side in a year, and say what the lights are; `ahead` where the year is past today. */
   light(side: FuelSide, extraction: Extraction, year: number, ahead: boolean): Told;
   clear(): void;
 } {
+  const all = Object.values(sides);
   return {
+    want(side) {
+      if (side !== 'burned') sides[side].load.want();
+    },
+    loads: (side) => (side === 'burned' ? [] : [sides[side].load]),
     light(side, extraction, year, ahead) {
-      if (side === 'dug') {
+      const lit = side === 'burned' ? null : sides[side];
+      for (const other of all) if (other !== lit) other.update(null);
+      if (lit !== null) {
         burned.update(null);
-        dug.update({ extraction, year });
-        return dug.told(year) ?? NOTHING;
+        lit.update({ extraction, year });
+        return lit.told(year) ?? NOTHING;
       }
-      dug.update(null);
       burned.update({ extraction, year: heldYear(extraction, year) });
       return ahead ? { ...NOTHING, brief: lightsHeld(extraction.last) } : NOTHING;
     },
     clear() {
       burned.update(null);
-      dug.update(null);
+      for (const side of all) side.update(null);
     },
   };
 }

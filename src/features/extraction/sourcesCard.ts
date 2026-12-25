@@ -71,25 +71,46 @@ function gdpPapers(): HTMLElement {
   return folded;
 }
 
-/** Where the lights come from while they show who digs the fuel up (#2077), and its limits. */
-const DUG: Pick<MarkerCardContent, 'facts'> & { readonly sources: readonly SourceId[] } = {
-  facts: [
-    [
-      'The lights',
-      'The energy in the coal, oil and gas each country dug up, whoever burned it, in the colour of the fuel it dug most of: orange for coal, yellow for oil, pale blue for gas. To 1979 from tables The Shift Data Portal publishes, under CC BY-SA 3.0; from 1980 from the US Energy Information Administration. The two do not value a fuel’s energy alike, coal’s least of all, so a step between 1979 and 1980 is the change of source. The white points are coal mines that report what they dig, from 2000.',
+/** Where the lights come from, and their limits, while they show more than the record (#2077). */
+interface LightsFrom {
+  readonly facts: NonNullable<MarkerCardContent['facts']>;
+  readonly sources: readonly SourceId[];
+}
+
+const LIGHTS: Readonly<Record<FuelSide, LightsFrom>> = {
+  burned: { facts: [], sources: [] },
+  dug: {
+    facts: [
+      [
+        'The lights',
+        'The energy in the coal, oil and gas each country dug up, whoever burned it, in the colour of the fuel it dug most of: orange for coal, yellow for oil, pale blue for gas. To 1979 from tables The Shift Data Portal publishes, under CC BY-SA 3.0; from 1980 from the US Energy Information Administration. The two do not value a fuel’s energy alike, coal’s least of all, so a step between 1979 and 1980 is the change of source. The white points are coal mines that report what they dig, from 2000.',
+      ],
+      [
+        'Their gaps',
+        'A country with no figure for a year has no light that year. Before 1919 the older tables mix borders: Poland and Czechoslovakia are listed before they were states, and Bohemia’s coal is in both Austria’s figures and Czechoslovakia’s.',
+      ],
     ],
-    [
-      'Their gaps',
-      'A country with no figure for a year has no light that year. Before 1919 the older tables mix borders: Poland and Czechoslovakia are listed before they were states, and Bohemia’s coal is in both Austria’s figures and Czechoslovakia’s.',
+    sources: [
+      'etemadLuciani1991',
+      'shiftDataPortal',
+      'eiaInternational',
+      'naturalEarth',
+      'jasansky2023',
     ],
-  ],
-  sources: [
-    'etemadLuciani1991',
-    'shiftDataPortal',
-    'eiaInternational',
-    'naturalEarth',
-    'jasansky2023',
-  ],
+  },
+  places: {
+    facts: [
+      [
+        'The lights',
+        'Gas often comes up with oil. Where there is no pipe to take it away, or for safety, it is burned off in a flame at the top of a tall pipe, called a flare. Each light is one flare, as wide as the square root of the gas it burned that year. Researchers at the Colorado School of Mines work the gas out from the heat satellites see on clear nights. Under CC BY-NC 4.0.',
+      ],
+      [
+        'Their gaps',
+        'The satellites’ record starts in March 2012. Flares at refineries and at plants that turn gas into liquid are not in it, and those that never burned a million cubic metres in a year are left out: under 1% of the gas. The list of flares grew for 2025: those added, 2% of that year’s gas, may have burned before without being counted.',
+      ],
+    ],
+    sources: ['zhizhin2026Flares', 'naturalEarth'],
+  },
 };
 
 /** The card of fossil CO₂: its record and paths, whose whys the Sources list has in full. */
@@ -102,15 +123,9 @@ export function fuelSources(side: FuelSide): MarkerCardContent {
     facts: [
       ['The record', 'The Global Carbon Project’s, from 1750.'],
       ['The paths', 'Fossil and industrial CO₂ on the five scenarios, as RCMIP publishes them.'],
-      ...(side === 'dug' ? DUG.facts : []),
+      ...LIGHTS[side].facts,
     ],
-    links: links([
-      'gcpFossilCo2',
-      'rcmip',
-      'gidden2019',
-      'riahi2017',
-      ...(side === 'dug' ? DUG.sources : []),
-    ]),
+    links: links(['gcpFossilCo2', 'rcmip', 'gidden2019', 'riahi2017', ...LIGHTS[side].sources]),
   };
 }
 
@@ -134,12 +149,12 @@ export function greatSources(id: GreatId, curve: GreatCurve, side: FuelSide): Ma
       ['The record', record.filter(Boolean).join(' ')],
       ['The paths', ahead.note],
       ['How they compare', standsWords(id, curve)],
-      ...(side === 'dug' ? DUG.facts : []),
+      ...LIGHTS[side].facts,
     ],
     links: links([
       ...measured.parts.flatMap((part) => part.sources),
       ...ahead.sources,
-      ...(side === 'dug' ? DUG.sources : []),
+      ...LIGHTS[side].sources,
     ]),
     note: 'The paths are scenarios, not forecasts: which one the world follows depends on choices not yet made.',
   };

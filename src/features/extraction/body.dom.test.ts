@@ -7,14 +7,17 @@ import older from '../../../public/data/extraction/fuel-dug-before-1980.json';
 import recent from '../../../public/data/extraction/fuel-dug.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 
+import { loadFlares } from '../../data/gasFlares';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
 import { curvePicker, type CurveChoices } from './curvePicker';
+import { testFlares } from './places/testFlares';
 import { testExtraction } from './testExtraction';
 
 vi.mock('./curvePicker', { spy: true });
+vi.mock('../../data/gasFlares', () => ({ loadFlares: vi.fn() }));
 
 const off = defaultViewState(new Date('1753-06-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'extraction', true) };
@@ -31,13 +34,17 @@ const FILES: readonly (readonly [string, unknown])[] = [
 function fakeContext(
   options: { failing?: boolean; noPaths?: boolean; noCurves?: boolean; noDug?: boolean } = {},
 ) {
-  const drawn: Record<'lights' | 'halo' | 'picker' | 'dug', unknown[]> = {
+  const drawn: Record<'lights' | 'halo' | 'picker' | 'dug' | 'fires' | 'burners', unknown[]> = {
     lights: [],
     halo: [],
     picker: [],
     dug: [],
+    fires: [],
+    burners: [],
   };
-  const added: unknown[][] = [drawn.lights, drawn.halo, drawn.picker, drawn.dug];
+  // In the order they are added to the globe.
+  const { lights, halo, picker, dug, fires, burners } = drawn;
+  const added: unknown[][] = [lights, halo, picker, dug, fires, burners];
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
@@ -79,7 +86,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const fake = fakeContext();
     const shown = mountExtraction(fake.context);
     shown.show?.(off, 0);
-    expect(fake.drawn).toEqual({ lights: [null], halo: [null], picker: [null], dug: [null] });
+    for (const inputs of Object.values(fake.drawn)) expect(inputs).toEqual([null]);
     expect(shown.said?.()).toBeNull();
     expect(fake.fetched).toEqual([]);
     expect(shown.load?.()).toBeNull();
@@ -310,6 +317,47 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.notify).toHaveBeenCalledWith(expect.stringContaining('who digs the fuel'));
     shown.show?.(on, 0);
     expect(shown.load?.()).toBeNull();
+  });
+
+  it('turns the lights to the fires at oil and gas fields, fetched only then (#2077)', async () => {
+    vi.mocked(loadFlares).mockReset().mockResolvedValue(testFlares());
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const inYear = (year: number, fuel: ViewState['fuel']): ViewState => ({
+      ...on,
+      fuel,
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(year) } },
+    });
+    shown.show?.(inYear(2024, 'burned'), 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    expect(loadFlares).not.toHaveBeenCalled();
+    shown.show?.(inYear(2024, 'places'), 0);
+    expect(shown.load?.()).toEqual({ state: 'loading' });
+    expect(fake.drawn.lights.at(-1)).toBeNull();
+    expect(fake.drawn.fires.at(-1)).toBeNull();
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(inYear(2024, 'places'), 0);
+    const { at, light } = fake.drawn.fires.at(-1) as { at: unknown[]; light: Float32Array };
+    expect(at).toHaveLength(2);
+    expect([...light]).toEqual([1, 0]);
+    expect(fake.drawn.burners.at(-1)).toMatchObject({ glows: [], producers: [{ name: 'Iraq' }] });
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      side: 'places',
+      key: [{ name: 'gas burned off' }],
+    });
+    expect(shown.said?.()).toContain('4 billion cubic metres in 2024');
+    // Before the satellites there is nothing to light, and the chip says from when there is.
+    shown.show?.(inYear(1990, 'places'), 0);
+    expect(fake.drawn.fires.at(-1)).toBeNull();
+    expect(fake.drawn.burners.at(-1)).toBeNull();
+    expect(fake.drawn.picker.at(-1)).toMatchObject({ key: [] });
+    expect(shown.brief?.()?.short).toBe('fires from 2012');
+    shown.show?.(inYear(2024, 'dug'), 0);
+    expect(fake.drawn.fires.at(-1)).toBeNull();
   });
 
   it('keeps fossil CO₂ where the other curves could not be loaded, and says so of them', async () => {

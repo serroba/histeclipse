@@ -186,8 +186,9 @@ describe('the lights’ switch (#2077)', () => {
         lights: {
           title: 'Lights: fuel',
           sides: [
-            { id: 'burned', name: 'Burned' },
-            { id: 'dug', name: 'Dug up' },
+            { id: 'burned', name: 'Burned', chip: 'Lights: fuel burned' },
+            { id: 'dug', name: 'Dug up', chip: 'Lights: fuel dug up' },
+            { id: 'places', name: 'Gas fires', chip: 'Lights: gas fires' },
           ],
           pick,
         },
@@ -200,7 +201,7 @@ describe('the lights’ switch (#2077)', () => {
     return { layer, pick };
   }
 
-  it('has both sides on the list, the one on pressed, and names the lights’ colours', () => {
+  it('has every side on the list, the one on pressed, and names the lights’ colours', () => {
     const { layer, pick } = switched();
     const side = (id: string) => document.querySelector<HTMLElement>(`[data-side="${id}"]`);
     layer.update(view({ side: 'dug', key: [{ name: 'coal', colour: 'red' }] }));
@@ -213,7 +214,7 @@ describe('the lights’ switch (#2077)', () => {
     expect(document.querySelector('.halo-key')?.textContent).toBe('');
   });
 
-  it('is one button on a phone, which says the side on and turns to the other', () => {
+  it('is one button on a phone, which says the side on and turns to the next', () => {
     phone = true;
     const { layer, pick } = switched();
     layer.update(view({ side: 'burned' }));
@@ -224,7 +225,13 @@ describe('the lights’ switch (#2077)', () => {
     layer.update(view({ side: 'dug' }));
     expect(chip?.textContent).toBe('Lights: fuel dug up');
     chip?.click();
+    expect(pick).toHaveBeenLastCalledWith('places');
+    layer.update(view({ side: 'places' }));
+    expect(chip?.textContent).toBe('Lights: gas fires');
+    chip?.click();
     expect(pick).toHaveBeenLastCalledWith('burned');
+    layer.update(view());
+    expect(chip?.textContent).toBe('');
   });
 });
 
@@ -251,6 +258,16 @@ describe('where a curve comes from (#2184)', () => {
       const names = card.links.map(({ label }) => label).join(' ');
       expect(names).toContain('Shift Data Portal');
       expect(names).toContain('Energy Information Administration');
+    }
+  });
+
+  it('credits the flares, their licence and their gaps while the lights are gas fires (#2077)', () => {
+    for (const card of [fuelSources('places'), greatSources('ch4', great('ch4'), 'places')]) {
+      const lights = card.facts.find(([name]) => name === 'The lights')?.[1];
+      expect(lights).toContain('CC BY-NC 4.0');
+      expect(card.links.map(({ href }) => href)).toContain(
+        'https://doi.org/10.5281/zenodo.23091822',
+      );
     }
   });
 

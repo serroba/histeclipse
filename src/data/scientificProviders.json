@@ -42,5 +42,11 @@
     "release": "relief-1.0.0",
     "manifestSha256": "2e1f8efbccb3adb737b771c7e96e0c23aa6b678aad06fb88d06e57bdede857cb",
     "sources": ["etopo2022", "naturalEarth"]
+  },
+  "flares": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "flares-1.0.0",
+    "manifestSha256": "8afa1085c993f33b0326e88d039e69b8edc34b20a88d133bc738a42e2c820a4e",
+    "sources": ["zhizhin2026Flares"]
   }
 }
