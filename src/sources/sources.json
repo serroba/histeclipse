@@ -1723,6 +1723,12 @@
     "url": "https://astrogeology.usgs.gov/search/map/moon_clementine_uvvis_warped_color_ratio_mosaic_200m",
     "licence": "NASA/USGS, public domain"
   },
+  "climateGovSeaLevel": {
+    "name": "NOAA Climate.gov: Climate Change: Global Sea Level",
+    "kind": "reference",
+    "url": "https://www.climate.gov/news-features/understanding-climate/climate-change-global-sea-level",
+    "licence": "Public domain (US government work)"
+  },
   "cliopatria": {
     "name": "Cliopatria",
     "kind": "dataset",

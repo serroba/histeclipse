@@ -82,6 +82,7 @@ import metals from './whys/metals.json' with { type: 'json' };
 import haloCurves from './whys/haloCurves.json' with { type: 'json' };
 import carbonBudget from './whys/carbonBudget.json' with { type: 'json' };
 import rain from './whys/rain.json' with { type: 'json' };
+import seaTrend from './whys/seaTrend.json' with { type: 'json' };
 import frozen from './whys/frozen.json' with { type: 'json' };
 import warming from './whys/warming.json' with { type: 'json' };
 import futures from './whys/futures.json' with { type: 'json' };
@@ -139,6 +140,7 @@ export const WHYS_CONTENT = {
   futures,
   oceanHeat,
   oceanTemp,
+  seaTrend,
   enso,
   amoc,
   oceanCurrents,
