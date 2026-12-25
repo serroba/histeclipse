@@ -16,6 +16,7 @@ import { atYear } from './key';
 import type { Back } from './lineCards';
 import { regionView } from './openLines';
 import type { RegionOpener } from './openRegion';
+import { MTWAPA } from './mtwapa';
 import { NEIGHBOURS } from './neighbours';
 import { storyCard, storyOffer, type SiteStory, type StoryPlace } from './storyCard';
 import { WINTERBORNE } from './winterborne';
@@ -27,6 +28,7 @@ const STORIES: readonly SiteStory[] = [
   FRALSEGARDEN,
   HAZLETON,
   KOSZYCE,
+  MTWAPA,
 ];
 const PICK = 'story:';
 

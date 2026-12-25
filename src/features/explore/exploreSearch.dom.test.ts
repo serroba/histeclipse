@@ -67,6 +67,8 @@ it('finds the same guided questions by their wording, replacing any previous sto
     /^-2869-/,
   );
   expect(pick).toHaveBeenLastCalledWith('genome:story:koszyce');
+  expect(next('Where did the families of a Swahili town come from?').get('t')).toMatch(/^1500-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:mtwapa');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 
