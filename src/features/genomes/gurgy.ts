@@ -21,17 +21,21 @@ export const GURGY: SiteStory = {
     {
       title: 'One family, seven generations',
       text: 'The DNA links 64 of them in a single family tree, seven generations deep. A second, smaller tree links 12 more. The two families were distantly related.',
-      aside: [
-        'How do we know?',
-        'Close relatives share long stretches of DNA. Age and sex help show who was the parent and who was the child.',
+      asides: [
+        [
+          'How do we know?',
+          'Close relatives share long stretches of DNA. Age and sex help show who was the parent and who was the child.',
+        ],
       ],
     },
     {
       title: 'The man who was buried twice',
       text: '52 people in the tree descend from one man. Only his long bones were here, laid beside a woman. He was probably first buried somewhere else, and his family brought him with them.',
-      aside: [
-        'What we don’t know',
-        'No DNA could be read from the woman. She may have been his partner or a relative.',
+      asides: [
+        [
+          'What we don’t know',
+          'No DNA could be read from the woman. She may have been his partner or a relative.',
+        ],
       ],
     },
     {
@@ -41,9 +45,11 @@ export const GURGY: SiteStory = {
     {
       title: 'Women from elsewhere',
       text: 'Almost none of the mothers had parents buried here. Traces of strontium in teeth, which reflect where someone grew up, suggest that some of the women spent their childhoods in other places.',
-      aside: [
-        'What we don’t know',
-        'Where they came from. Many mothers are missing from the cemetery altogether.',
+      asides: [
+        [
+          'What we don’t know',
+          'Where they came from. Many mothers are missing from the cemetery altogether.',
+        ],
       ],
     },
     {
@@ -60,8 +66,10 @@ export const GURGY: SiteStory = {
     },
   ],
   note: 'The order comes from the family tree. Each person’s date is a range, often wider than a generation, so the dates alone cannot give it.',
-  source: {
-    label: 'Rivollat and colleagues, Nature, 2023 (CC BY 4.0)',
-    href: 'https://doi.org/10.1038/s41586-023-06350-8',
-  },
+  sources: [
+    {
+      label: 'Rivollat and colleagues, Nature, 2023 (CC BY 4.0)',
+      href: 'https://doi.org/10.1038/s41586-023-06350-8',
+    },
+  ],
 };

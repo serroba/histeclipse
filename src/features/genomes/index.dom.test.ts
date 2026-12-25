@@ -490,4 +490,17 @@ describe('the ancient genomes as a feature', () => {
     });
     expect(last(cards).textContent).toContain('Read the story: Neighbours');
   });
+
+  it('Given researchers disagree, When the plague’s story is told, Then each view stands beside the other, and each study is credited (#2213)', () => {
+    const { context, cards } = fakeContext();
+    genomesFeature.mount(context, context).pick?.('story:fralsegarden');
+    for (let step = 1; step < 6; step += 1) pressNamed(cards, 'Next');
+    const asides = [...last(cards).querySelectorAll('.genome-story-aside strong')];
+    expect(asides.map((aside) => aside.textContent)).toEqual([
+      'The team that found it',
+      'Another team',
+      'Far away, in Siberia,',
+    ]);
+    expect(cards.at(-1)?.links).toHaveLength(3);
+  });
 });
