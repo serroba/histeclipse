@@ -19,6 +19,8 @@
       "ice-surface",
       "snowball",
       "sealevel",
+      "frozen",
+      "carbonBudget",
       "temperature",
       "industrial",
       "warming",
@@ -61,6 +63,8 @@
       "radiocarbon",
       "carbonMade",
       "extraction",
+      "metals",
+      "haloCurves",
       "dates"
     ],
     "Solar System": [

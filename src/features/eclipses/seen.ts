@@ -15,7 +15,7 @@ import { astronomicalYear } from '../../time/year';
 import { cliopatriaYear } from '../../state/layerCatalog';
 import { territoriesIn } from '../../data/empires';
 import { createEmpireEclipses, SEARCH_YEARS } from '../../eclipses/empireEclipses';
-import { PRESENT_YEAR } from '../../time/present';
+import { LAST_YEAR } from '../../time/present';
 import { type Eclipse, type SeenView, type YearEclipses } from '../../ui/timeline';
 import { errorMessage } from '../../util/errors';
 
@@ -83,7 +83,7 @@ export function createSeen(context: SeenContext): Seen {
           const names =
             file === null
               ? []
-              : territoriesIn(file, cliopatriaYear(year, PRESENT_YEAR)).map(({ name }) => name);
+              : territoriesIn(file, cliopatriaYear(year, LAST_YEAR)).map(({ name }) => name);
           seenOptions = [...new Set(names)].sort((a, b) => a.localeCompare(b));
           context.render(store.get());
         },

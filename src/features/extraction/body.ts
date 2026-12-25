@@ -2,54 +2,169 @@
  * Extraction, the feature's body (#2072, #2076): loaded the first time the layer is on. Fossil
  * carbon taken from the ground and burned, shown two ways at once over the years: where, as
  * lights on the ground (`lightsLayer.ts`), and when, as a halo round the Earth (`haloLayer.ts`).
+ * The halo runs on past the record along the five paths to 2100 (#2178), once they have loaded;
+ * without them it is the record alone. Past today it follows the path picked on the years bar
+ * to the year shown (#2189). It may carry another of the Great Acceleration's curves in fossil
+ * CO₂'s place (#2184), picked from a list beside the globe or over the years' track
+ * (`curvePicker.ts`). The lights are the CO₂ of what each country burns, or, switched, the coal,
+ * oil and gas it digs up (#2077, `digging.ts`), or the places it comes from (`places/`): the
+ * wells drilled for oil and gas, today's fields and mines as they opened, or the fires at oil
+ * and gas fields.
  */
 
-import { loadOnce } from '../../state/loadOnce';
-import type { ViewState } from '../../state/viewState';
-import { getJson } from '../../util/fetchJson';
+import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
+import type { Brief } from '../../state/activeLayers';
+import { reportAll } from '../../state/loadOnce';
+import { FUEL_SIDES, type FuelSide } from '../../state/slices/extraction';
+import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
+import { isAhead } from '../../time/present';
 import type { FeatureContext, FeatureInstance } from '../feature';
+import { carriedCurves, extractionLoads } from './carried';
+import { curvePicker, type PickedFrom } from './curvePicker';
+import { digging } from './digging';
+import { ground, together } from './ground';
 import { haloLayer } from './haloLayer';
 import { lightsLayer } from './lightsLayer';
-import { ExtractionSchema, heldYear, saidWords, type Extraction } from './model';
+import { fields } from './places/fields';
+import { places } from './places/places';
+import { wells } from './places/wells';
+import { fuelSources, greatSources } from './sourcesCard';
+import { standBack } from './standBack';
 import './extraction.css';
 
-export function mountExtraction(context: FeatureContext): FeatureInstance {
-  const data = loadOnce<Extraction>({
-    fetch: () =>
-      getJson(
-        context.fetchJson,
-        `${context.base}data/extraction/fossil-co2.json`,
-        ExtractionSchema,
-      ),
-    what: 'the fossil carbon record',
-    context,
-  });
+type Needs = 'camera' | 'cards' | 'overPage';
+
+/** What the halo may carry, as the list and the row offer it. */
+export const ROUND_THE_EARTH: PickedFrom<HaloCurveId> = {
+  title: 'Round the Earth',
+  testId: 'halo',
+  choices: HALO_CURVES.map((id) => ({ id, name: HALO_NAMES[id] })),
+};
+
+/** What the switch over the lights offers (#2077), and what a phone's button says of each. */
+const SIDES: Readonly<Record<FuelSide, { readonly name: string; readonly chip: string }>> = {
+  burned: { name: 'Burned', chip: 'Lights: fuel burned' },
+  dug: { name: 'Dug up', chip: 'Lights: fuel dug up' },
+  wells: { name: 'Wells', chip: 'Lights: oil and gas wells' },
+  fields: { name: 'Fields and mines', chip: 'Lights: fields and mines' },
+  places: { name: 'Gas fires', chip: 'Lights: gas fires' },
+};
+
+/** The list and the phone's row: they pick through the link, and show sources on a card. */
+function pickerFor(
+  context: FeatureContext<Needs>,
+  curves: ReturnType<typeof extractionLoads>['curves'],
+  carried: () => HaloCurveId,
+  side: () => FuelSide,
+) {
+  return curvePicker(
+    ROUND_THE_EARTH,
+    {
+      pick(id) {
+        context.change((state) => ({ ...state, halo: id }));
+      },
+      sources() {
+        const id = carried();
+        const great = id === 'co2' ? undefined : curves.value()?.get(id);
+        context.cards.show(
+          id === 'co2' || great === undefined
+            ? fuelSources(side())
+            : greatSources(id, great, side()),
+        );
+      },
+      lights: {
+        title: 'Lights: fuel',
+        sides: FUEL_SIDES.map((id) => ({ id, ...SIDES[id] })),
+        pick(id) {
+          context.change((state) => ({ ...state, fuel: id }));
+        },
+      },
+    },
+    (row) => {
+      context.overPage.add(row, 'years');
+    },
+  );
+}
+
+export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance {
+  const loads = extractionLoads(context);
+  const { data, ahead, curves } = loads;
+  const { curveOf, pickerView, words } = carriedCurves(loads);
+  let carried: HaloCurveId = 'co2';
+  let side: FuelSide = 'burned';
   const lights = context.globe.addLayer(lightsLayer);
   const halo = context.globe.addLayer(haloLayer);
+  const picker = context.globe.addLayer(
+    pickerFor(
+      context,
+      curves,
+      () => carried,
+      () => side,
+    ),
+  );
+  // After the halo: the countries' names keep clear of its own.
+  const lit = ground(lights, {
+    dug: digging(context),
+    wells: wells(context),
+    fields: fields(context),
+    places: places(context),
+  });
+  const back = standBack((distance) => {
+    context.camera.zoomTo(distance);
+  });
+  const stand = {
+    from: DEFAULT_CAMERA.distance,
+    tell: (times: number) => {
+      back.wants(times);
+    },
+  };
   let on = false;
   let said: string | null = null;
+  // Beside the chip's name, where the lights are not the year shown's (#2189).
+  let brief: Brief | null = null;
+
+  function clear(): void {
+    lit.clear();
+    halo.update(null);
+    picker.update(null);
+  }
 
   return {
     show(state: ViewState) {
       on = state.layers.has('extraction') && state.mode === 'globe' && state.ma === null;
-      const extraction = on ? data.value() : null;
-      if (extraction === null) {
-        lights.update(null);
-        halo.update(null);
-        if (on) data.want();
-        said = !on
-          ? null
-          : data.status() === 'failed'
-            ? 'Could not load the record.'
-            : 'Loading the record…';
+      carried = state.halo;
+      side = state.fuel;
+      brief = null;
+      if (!on) {
+        back.off(state.camera.distance);
+        clear();
+        said = null;
         return;
       }
-      const year = heldYear(extraction, state.time.date.year);
-      lights.update({ extraction, year });
-      halo.update({ extraction, year });
-      said = saidWords(extraction, year);
+      back.at(state.camera.distance);
+      data.want();
+      ahead.want();
+      curves.want();
+      lit.want(side);
+      const extraction = data.value();
+      if (extraction === null) {
+        clear();
+        said = data.status() === 'failed' ? 'Could not load the record.' : 'Loading the record…';
+        return;
+      }
+      const shown = state.time.date.year;
+      // Past today the year is no record's: the halo follows the path picked on the bar.
+      const follows = isAhead(shown) ? { year: shown, picked: state.climate.scenario } : null;
+      const told = lit.light(side, extraction, shown, follows !== null);
+      brief = told.brief;
+      const curve = curveOf(carried, extraction, follows);
+      halo.update(curve === null ? null : { curve, year: shown, ahead: follows, stand });
+      const view = pickerView(carried, extraction, curve, shown, follows);
+      picker.update({ ...view, note: together(view.note, told.note), side, key: told.key });
+      said = together(words(carried, extraction, curve, shown, follows), told.said);
     },
     said: () => said,
-    load: () => data.report(on),
+    brief: () => brief,
+    load: () => reportAll(on, [data, ahead, curves, ...lit.loads(side)]),
   };
 }

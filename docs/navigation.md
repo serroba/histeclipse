@@ -67,7 +67,7 @@ tab overrides the suggestion until the context changes. No interest profile is s
 | Header: **Years · Ice ages · 540 Myr · 4.6 Gyr**            | Picks the span; deep spans swap the time bar and the renderer                                                        | Time, yes; camera stays                       |
 | Header: **Layers**                                          | One panel for every layer, in four groups (People; Earth and life; Climate and air; Sky and events), each with reach | Only its "Go to …" buttons, which change span |
 | Deep-time bar: **chips**                                    | Plates, Fossils, Humans, Temperature, Sea level, Impacts, Air: the same layers as the panel, toggled from the bar    | No                                            |
-| Header: **Search**                                          | Passages, missions, landings, records, animals; a result opens its anchor, an animal its story (#1436)               | Yes: body, place and time of the anchor       |
+| Header: **Search**                                          | Passages, missions, landings, records, animals, human finds; a result opens its anchor, an animal its story (#1436)  | Yes: body, place and time of the anchor       |
 | Header: **Orbit · Moon from Earth · Earth from Moon · Sky** | Perspective                                                                                                          | Camera only                                   |
 | Zoom rail                                                   | Distance, and bodies to fly to (Earth, Moon, planets, Saturn), spacecraft and asteroids toggles                      | Camera; the toggles are layers                |
 | Welcome: **Start with a famous eclipse**                    | A curated list of eclipses (first visit only)                                                                        | Yes                                           |
@@ -133,10 +133,53 @@ Rules:
   and one outside its data is outlined, says its reach in its tooltip, and offers **Go to …**
   where it draws. The deep-time bar's chips stay for now as that bar's way to turn its layers on
   (with their notes); folding them into these is left for the Time control (#730).
+- **Small bodies follow the zoom.** Asteroids and dwarf planets appear at the scale of their
+  orbits. Zoom closer for more names and tap a name to explore it. Their sources stay available
+  in Sources while they are in view.
+- **Stories are Life's, not Layers' (#2246).** The 14 stories of life (feathers, flowers, horses
+  and the rest) are each told through a layer, so links and chips keep working, but Layers and the
+  zoom rail do not offer them. One row in Layers' Life group, found by any story's name, opens
+  Life's Stories shelf. A layer says it is a story in its own file (`story` in `src/layers`), and a
+  test holds that Life's shelf offers every one. What a story marks now is said in its own figure.
+- **The Galaxy's map is the zoom's (#2245).** The Milky Way is drawn wherever the view is far enough
+  out, whatever layers are on. Its face-on map is a button on the zoom rail, **Map of the Galaxy**,
+  offered once the view is past the Solar System. Layers does not list it. Links and chips keep
+  working, and opening it from Explore or Search zooms out to the Galaxy. A layer says it belongs to
+  the zoom in its own file (`zoom` in `src/layers`).
+- **What is said of a place is in About here (#2245).** Named periods draw nothing on the globe:
+  **About here** lists them above the texts, for the place picked while it is in view, else for the
+  middle of the view. Layers and the zoom rail do not offer them. A link, Explore or Search turns
+  the layer on, which opens About here, over Earth; folding About here turns it off. A layer says it
+  is said there in its own file (`here` in `src/layers`).
+- **Planetary boundaries are the header's (#2245).** They are a wheel beside the globe, not laid over
+  it. **Boundaries** in the header opens their story, and **The nine beside the globe** there opens
+  the wheel, over Earth, today where the year shown has no assessment. Layers and the zoom rail do
+  not offer them; a layer that draws a boundary still links to the wheel. A layer says it has a
+  button of its own in its own file (`header` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
   desktop and the bottom on phones, and carries Related links (#731) and Sources/Why.
+
+### Exploring the Milky Way
+
+Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as it does from
+the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
+with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
+
+Tap the name next to **Back** for details. **Back** retraces the journey one stop at a time,
+including the viewing angle and distance. Browser Back also returns to the previous view.
+Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
+Galaxy when opening a shared close-up directly.
+
+**Map of the Galaxy** on the zoom rail opens the face-on map, with the Sun's place and an arm
+picker. On phones the arm picker stays visible. **Map** opens the face-on map.
+Choosing an arm there follows the same flight while the 3D model shows the arms. In deep time
+the arms move with the model and fade as the reconstruction becomes less certain. Close-ups of
+the Sun and Sagittarius A* use the calendar view. Back restores the previous geological age.
+
+Beyond the Milky Way, tap a nearby galaxy or a famous object's marker to fly to it.
+The inspector shows the selected object. Use browser Back to restore the previous view.
 
 ### Inside Earth
 
@@ -226,7 +269,8 @@ added to the catalogue is discoverable without a second list. A test holds that 
 subject under one topic. Picking a subject turns its layer on and, where it draws nothing on the
 span shown, goes where its data is: its own moment, or a span's (the ice ages at the Last Glacial
 Maximum, 540 Myr at 66 Ma, Earth's history at 2.5 Ga). That is an explicit navigation, like a
-destination; a layer toggle in Layers still never moves time.
+destination; a layer toggle in Layers still never moves time. A story of life opened here or from
+Search begins as one begun in Life does: any other story ends (#2246).
 
 ## 4. Links and history
 
@@ -434,6 +478,34 @@ the deep-time bar's own chips still switch layers beside the chips by Layers; th
 panel and Layers share one side, so they cannot be compared side by side. Each is noted above
 where it applies.
 
+### Validated again (#753, 2026-12-25)
+
+The follow-up epic (#748) closed the first two kinds of friction above. Each promise, and the
+check that keeps it:
+
+| Promise                                                                                     | Check                                                                                        |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Find a Moon landing and play its interval                                                   | `e2e/navigation.spec.ts`                                                                     |
+| Human origins, then ancient DNA, and Back through both                                      | `e2e/journeys.spec.ts`                                                                       |
+| Ancient Australia fits its 120–80 million years; a swipe slides the bar and Fit restores it | `e2e/journeys.spec.ts`                                                                       |
+| Warming, ocean heat and ozone found under All subjects                                      | `e2e/navigation.spec.ts`, `src/explore/subjects.test.ts`                                     |
+| A gap in the ozone record, or a year outside it, says so and offers the nearest data        | `e2e/coverage.spec.ts`, `e2e/ozone.spec.ts`                                                  |
+| Shared and older links, reload and Back keep the time and the window                        | `e2e/journeys.spec.ts`, `e2e/yearsWindow.spec.ts`, `src/state/url.test.ts`                   |
+| Focus, Escape and touch; one sheet at a time, with time in reach                            | `e2e/timeArea.spec.ts`, DOM tests in `src/features/explore/` and `src/features/layersPanel/` |
+
+**Weight.** A bare first visit makes 23 requests, 13 of them data (25 and 13 before). A deep-time
+link makes 20 on desktop and 19 on a phone (22 before). None came in the next three idle seconds.
+The start-up script is another matter: 870 KB gzipped, against 232 KB for the main script in
+November, and the stylesheet 45 KB against 14. About 530 KB of the script's 2.7 MB before
+compression is data built into it. The source registry and the museum specimens, 84 KB gzipped,
+need not load at the start. #220 tracks it.
+
+**CI.** The last five completed runs on `main` took 6.3 to 8.9 minutes, over the 5-minute target
+(3.5–5.2 in November). The browser suite grew with the subjects. #1922 tracks it.
+
+**Still ahead.** Lanes showing where each layer has data in time are #1067. Explore and Layers
+still share one side.
+
 ## 14. From T. rex to the impact (#1866)
 
 **Explore → Life → From T. rex to the impact** opens the globe at a Tyrannosaurus fossil
@@ -458,6 +530,12 @@ The navigation check in `e2e/dinosaurJourney.spec.ts` exercises both starting po
 results. A view opens through the same navigation as Explore. A named journey can move
 to a particular date. **Show layer** uses the subject's usual time policy. The actions
 work while the texts load and if they fail. Papers and Connections keep their own searches.
+
+A person's name finds the person too: everyone who wrote a paper the site cites is listed under
+**People**, above the texts, and opens their papers, each leading to where it is cited. The names
+come from `data/papers.json` (Crossref and DataCite, by `pnpm papers`, which the pre-push hook runs when a cited paper is missing),
+loaded when Search first opens and never at startup. If it cannot load, Papers searches the short
+names as before. A name is only a name: two people who share one are listed as one.
 
 | Search              | What opens                                                              |
 | ------------------- | ----------------------------------------------------------------------- |
@@ -564,3 +642,27 @@ from there. The orbital offset belongs to this open system and resets on reload.
 
 The test in `e2e/exoplanets.spec.ts` uses HD 10180 c and intercepts the publication
 URL locally to check the tab handoff independently of the external archive.
+
+## 20. From the past into the years ahead (#2176, #2182)
+
+One bar runs from 1750 to 2100, with today as the hinge. **Climate futures** has no clock of its
+own. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
+date, the path and the bar stay in view beside the panel.
+
+- **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
+  the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
+  heat and health to emissions, open on demand. A button that names a year moves the bar to it.
+- **Up to today** the globe shows the measured warming, and the panel offers the way on.
+- **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
+  to no year.
+- **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
+  warm it is now, and 1.5 to 4°C ahead. A tap on one shows its map at the place in view. Browser
+  Back returns to the year left. Behind us, a level is dated by the year since which every year
+  has been above it. Ahead, by when the path picked passes it as a 20-year average.
+- **Back** closes the panel and leaves the place, the date and the bar as they are.
+
+Links from before the change carried the panel's year in `climate=`. They still open at that year.
+Links written since keep that place empty and use `t`, as every other view does.
+
+`e2e/climateFutures.spec.ts` follows the journey on desktop and mobile: open a place, play from
+2000 to 2100, read the evidence and come back.

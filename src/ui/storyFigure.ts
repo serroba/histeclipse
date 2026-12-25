@@ -123,6 +123,8 @@ interface StoryFigureView {
   readonly ma: number;
   /** Each find's age, Ma, by its id; empty while loading. */
   readonly ages: ReadonlyMap<string, number>;
+  /** What the globe marks at the moment: how many finds, the one, none, or that they load. */
+  readonly said?: string;
 }
 
 export interface StoryFigure {
@@ -147,6 +149,7 @@ export interface StoryFigureOptions {
 /** The figure, made once into `slot`, hidden until shown. */
 export function createStoryFigure(slot: HTMLElement, options: StoryFigureOptions): StoryFigure {
   const { name, title, tree } = options;
+  const said = element('p', { class: 'finds-said', hidden: '' });
   const body = element(
     'div',
     {
@@ -156,6 +159,7 @@ export function createStoryFigure(slot: HTMLElement, options: StoryFigureOptions
       role: 'region',
       'aria-label': title,
     },
+    said,
     options.key,
     element(
       'section',
@@ -191,6 +195,9 @@ export function createStoryFigure(slot: HTMLElement, options: StoryFigureOptions
         tree.dots(view.ages);
       }
       tree.cursor(view.ma);
+      const now = view.said ?? '';
+      if (said.textContent !== now) said.textContent = now;
+      said.hidden = now === '';
     },
   };
 }

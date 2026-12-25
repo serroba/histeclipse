@@ -3,59 +3,12 @@ import { assessedWarming } from './assessed';
 import { emissionsAt, type Pathways } from '../../data/emissions';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { WARMING_LEVELS } from '../../data/warmingTypes';
-import type { ClimateSelection } from '../../state/slices/climate';
+import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { emissionsChart } from './emissionsChart';
-import { latestLevel, milestones } from './milestones';
+import { latestLevel, milestones } from '../../data/warmingCrossings';
 import { choices } from './choices';
 import './timeline.css';
-
-type Change = (patch: Partial<ClimateSelection>) => void;
-
-// Playback belongs to this panel. A shared link always opens paused at the selected year.
-function playback(change: Change) {
-  const play = element('button', { type: 'button' }, 'Play');
-  const slider = element('input', {
-    type: 'range',
-    min: '2020',
-    max: '2100',
-    step: '1',
-    'aria-label': 'Scenario year',
-  });
-  const readout = element('strong');
-  let timer: number | undefined;
-  function stop() {
-    window.clearInterval(timer);
-    timer = undefined;
-    play.textContent = 'Play';
-  }
-  function tick() {
-    const year = Number(slider.value) + 1;
-    if (year >= 2100) stop();
-    change({ year: Math.min(2100, year) });
-  }
-  play.addEventListener('click', () => {
-    if (timer !== undefined) {
-      stop();
-      return;
-    }
-    if (slider.value === '2100') change({ year: 2020 });
-    play.textContent = 'Pause';
-    timer = window.setInterval(tick, 380);
-  });
-  slider.addEventListener('input', () => {
-    stop();
-    change({ year: Number(slider.value) });
-  });
-  return {
-    root: element('div', { class: 'climate-play' }, play, slider, readout),
-    stop,
-    update(year: number) {
-      slider.value = String(year);
-      readout.textContent = String(year);
-    },
-  };
-}
 
 function crossings(change: Change) {
   const slots = WARMING_LEVELS.map((level) => {
@@ -92,7 +45,7 @@ function crossings(change: Change) {
         ...slots.map((slot) => slot.pick),
       ),
     ),
-    update(index: WarmingLevels, { scenario, year, variable }: ClimateSelection) {
+    update(index: WarmingLevels, { scenario, year, variable }: ClimateShown) {
       const latest = latestLevel(index, scenario, year);
       const field = variable === 'temperature' ? 'Temperature' : 'Rainfall';
       description.textContent =
@@ -129,7 +82,7 @@ function emissions() {
     element(
       'p',
       { class: 'climate-fine' },
-      'Historical estimates through 2014 lead into five scenarios. The highlighted line follows your selection.',
+      'Historical estimates from 1750 to 2014 lead into five scenarios. The highlighted line is the path picked; the dot is the year on the bar.',
     ),
     element('p', {}, 'Net CO₂ emissions · ', value),
     graph.root,
@@ -165,7 +118,7 @@ function emissions() {
   );
   return {
     root,
-    update(data: Pathways, { scenario, year }: ClimateSelection) {
+    update(data: Pathways, { scenario, year }: ClimateShown) {
       const point = emissionsAt(data, scenario, year);
       graph.update(data, scenario, year, point);
       concentration.update(data, scenario, year, point);
@@ -184,28 +137,28 @@ function emissions() {
 }
 
 interface Timeline {
-  readonly root: HTMLElement;
-  readonly stop: () => void;
+  /** The path picked and the one beside it, kept in reach. */
+  readonly paths: HTMLElement;
+  /** Global warming along the paths, then the crossings and the emissions behind them. */
+  readonly world: HTMLElement;
+  /** The picker, brought up to date whether or not the evidence is open. */
+  pick(index: WarmingLevels, selection: ClimateShown): void;
   update(
     index: WarmingLevels,
-    selection: ClimateSelection,
+    selection: ClimateShown,
     data: Pathways | null,
     failed: boolean,
     warming?: WarmingSeries | null,
   ): void;
 }
 
-export function timeline(change: Change, place?: HTMLElement): Timeline {
-  const clock = playback(change);
-  const pauseAndChange: Change = (patch) => {
-    clock.stop();
-    change(patch);
-  };
-  const picker = choices(pauseAndChange);
+/** The path the bar's years follow, and the world's side of the evidence for it. */
+export function timeline(change: Change): Timeline {
+  const picker = choices(change);
   const assessment = assessedWarming((year) => {
-    pauseAndChange({ year });
+    change({ year });
   });
-  const stops = crossings(pauseAndChange);
+  const stops = crossings(change);
   const rates = emissions();
   const loading = element('p');
   const details = element(
@@ -215,31 +168,18 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
     element(
       'p',
       { class: 'climate-fine' },
-      'IPCC central estimates. Tap a period for its midpoint. A crossing counts even if warming later falls.',
+      'IPCC central estimates. Tap a period to go to its midpoint. A crossing counts even if warming later falls.',
     ),
     loading,
     rates.root,
   );
-  const root = element(
-    'div',
-    { class: 'climate-timeline' },
-    element('div', { class: 'timeline-controls' }, picker.root, clock.root),
-    assessment.root,
-    ...(place ? [place] : []),
-    details,
-  );
   return {
-    root,
-    stop: clock.stop,
-    update(
-      index: WarmingLevels,
-      selection: ClimateSelection,
-      data: Pathways | null,
-      failed: boolean,
-      warming: WarmingSeries | null = null,
-    ) {
+    paths: element('div', { class: 'timeline-controls' }, picker.root),
+    world: element('div', {}, assessment.root, details),
+    pick(index, selection) {
       picker.update(index, selection);
-      clock.update(selection.year);
+    },
+    update(index, selection, data, failed, warming = null) {
       assessment.update(selection, warming);
       details.hidden = selection.compare !== null;
       if (details.hidden) return;

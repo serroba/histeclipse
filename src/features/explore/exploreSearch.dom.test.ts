@@ -49,6 +49,32 @@ it('finds the same guided questions by their wording, replacing any previous sto
   expect(pick).toHaveBeenCalledWith('horse:merychippus-primus-sheep-creek');
   expect(next('Did Earth freeze over?').get('ma')).toBe('700');
   expect(pick).toHaveBeenLastCalledWith('snowball:franklin');
+  expect(next('Who was in a family 6,700 years ago?').get('layers')).toBe('genomes');
+  expect(pick).toHaveBeenLastCalledWith('genome:story:gurgy');
+  expect(next('Did husbands once move in with their wives’ families?').get('t')).toMatch(/^-0049-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:winterborne-kingston');
+  expect(next('Can neighbours live alike but have different ancestors?').get('t')).toMatch(
+    /^0730-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:avar-neighbours');
+  expect(next('Did plague end a farming community 5,000 years ago?').get('t')).toMatch(/^-2999-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:fralsegarden');
+  expect(next('Did mothers decide your place in a tomb 5,700 years ago?').get('t')).toMatch(
+    /^-3649-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:hazleton-north');
+  expect(next('Who were the 15 people buried together 4,900 years ago?').get('t')).toMatch(
+    /^-2869-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:koszyce');
+  expect(next('Where did the families of a Swahili town come from?').get('t')).toMatch(/^1500-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:mtwapa');
+  expect(next('Who was buried beneath your floor 8,500 years ago?').get('t')).toMatch(/^-6549-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:catalhoyuk');
+  expect(next('Why did hundreds of people die at a lake in the Himalayas?').get('t')).toMatch(
+    /^0800-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:roopkund');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 
@@ -86,6 +112,8 @@ it('opens every named Explore destination and keeps layers separate from dated j
   expect(next('Chicxulub').get('ma')).toBe('66');
   expect(next('Mass extinctions').get('ma')).toBe('251.9');
   expect(find('ozone hole')).toHaveLength(1);
+  expect(find('Sediment cores')[0]?.detail).toBe('Show layer');
+  expect(find('Feathered animals')[0]?.detail).toBe('Show story');
   find('exoplanets')[0]?.open();
   expect(exoplanets).toHaveBeenCalledOnce();
   find('cosmic expansion')[0]?.open();

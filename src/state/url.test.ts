@@ -9,6 +9,9 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { LINEAGE_GROUPS } from '../data/lineages';
+import { HALO_CURVES } from '../data/haloCurves';
+import { CARBON_MEASURES } from '../data/carbonMeasures';
+import { METALS } from '../data/metals';
 import { SEA_ICE_MODELS } from '../data/seaIce';
 import { COAST_SOURCES } from '../deepTime/coastline';
 import { TEMPERATURE_MODELS, TEMPERATURE_SHOWS } from '../deepTime/temperatureModels';
@@ -21,8 +24,9 @@ import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
+import { FUEL_SIDES, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
-import { PRESENT_YEAR } from '../time/present';
+import { LAST_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
 import {
   PLANET_LIGHTS,
@@ -49,7 +53,7 @@ import {
 
 const NOW = new Date(Date.UTC(2026, 9, 31, 18, 45, 30));
 /** Where a plain visit opens the Years bar (#1440). */
-const INDUSTRIAL = { first: 1750, last: PRESENT_YEAR };
+const INDUSTRIAL = { first: 1750, last: LAST_YEAR };
 
 const BABYLON_ECLIPSE =
   'v=1&mode=globe&t=-0620-04-22T07:20Z&cal=julian&loc=32.5422,44.4209' +
@@ -127,6 +131,25 @@ describe('parseViewState', () => {
     },
   );
 
+  it('keeps the arm in close-up links and releases it in wide views', () => {
+    const link = 'galactic=outer&cam=20,-10,';
+    expect(parseViewState(link + '1e14', NOW).state.galactic).toBe('outer');
+    expect(parseViewState(link + '3.6e14', NOW).state.galactic).toBeNull();
+  });
+
+  it.each(['sgra', 'eht'])(
+    'releases %s in saved views of the whole Galaxy and beyond',
+    (centre) => {
+      const link = 'centre=' + centre + '&cam=20,-10,';
+      expect(parseViewState(link + '1.17e8', NOW).state.centre).toBe(centre);
+      for (const distance of ['3.6e14', '2.6e20']) {
+        const { state } = parseViewState(link + distance, NOW);
+        expect(state.centre).toBeNull();
+        expect(state.camera.distance).toBe(Number(distance));
+      }
+    },
+  );
+
   it('Given a close-up of a body beyond the Galaxy, Then it selects it on the orbiting globe, and the link keeps it (#2036)', () => {
     const { state, warnings } = parseViewState(
       'ma=70&mode=sky&focus=moon&centre=sgra&cosmos=3c-273&cam=10,20,4e17&close=famous:stephans-quintet',
@@ -183,11 +206,15 @@ describe('parseViewState', () => {
         level: 2,
         variable: 'temperature',
         agreement: true,
-        page: 'map',
+        page: 'timeline',
         scenario: 'SSP2-4.5',
         compare: null,
-        year: 2050,
       },
+      halo: 'co2',
+      fuel: 'burned',
+      metal: 'copper',
+      metalsAs: 'globe',
+      carbonBy: 'emitted',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -207,6 +234,7 @@ describe('parseViewState', () => {
       cosmicScale: 'physical',
       galaxies: 'formed',
       epoch: null,
+      galactic: null,
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -558,7 +586,7 @@ describe('parseViewState', () => {
   it('Given a plain visit (#1440), Then the Years bar opens on the industrial era; a link with a moment keeps its own', () => {
     const plain = parseViewState('layers=enso', NOW).state;
     expect(plain.yearsWindow).toEqual(INDUSTRIAL);
-    expect(serializeViewState(plain)).toContain(`&yw=1750,${String(PRESENT_YEAR)}`);
+    expect(serializeViewState(plain)).toContain(`&yw=1750,${String(LAST_YEAR)}`);
     // Written out, it reads back the same, and the Holocene stays whole once a moment is named.
     expect(parseViewState(serializeViewState(plain), NOW).state.yearsWindow).toEqual(INDUSTRIAL);
     for (const named of ['t=-0584-05-28T12:00Z', 'ma=66', 'sel=solar:2024-04-08', 'yw=1854,2026']) {
@@ -687,6 +715,32 @@ describe('parseViewState', () => {
     expect(state.climate).toEqual(defaultViewState(NOW).climate);
     expect(state.layers.has('futures')).toBe(true);
     expect(warnings[0]).toContain('Ignored climate');
+  });
+
+  it('opens the bar at the year of a link from when Climate futures had its own clock (#2182)', () => {
+    const open = (climate: string, rest = '&t=2016-10-01T12:00Z') =>
+      parseViewState(`layers=futures&climate=${climate}${rest}`, NOW).state;
+    const old = open('2:temperature:agreement:timeline:SSP5-8.5:2085:SSP1-2.6');
+    expect(old.time.date).toMatchObject({ year: 2085, month: 10, day: 1 });
+    expect(old.yearsWindow).toEqual({ first: 1750, last: 2100 });
+    expect(old.climate).toMatchObject({ scenario: 'SSP5-8.5', compare: 'SSP1-2.6' });
+    // It left out 2050, where its clock stood at first.
+    expect(open('2:temperature:agreement:timeline:SSP2-4.5').time.date.year).toBe(2050);
+    // Written since, the year is the bar's, and is kept through another link.
+    const at = { ...old, time: { ...old.time, date: date(2000, 10, 1, 'gregorian') } };
+    const link = serializeViewState(at);
+    expect(link).toContain('climate=2:temperature:agreement:timeline:SSP5-8.5::SSP1-2.6');
+    expect(parseViewState(link, NOW).state.time.date.year).toBe(2000);
+    // A level's map has no year; without a moment of its own the link opens in the years ahead.
+    expect(open('4:precipitation:plain').climate.page).toBe('map');
+    expect(open('4:precipitation:plain').time.date.year).toBe(2016);
+    expect(open('4:precipitation:plain', '').time.date.year).toBe(2050);
+    // Without the layer, the path alone is read.
+    const off = parseViewState(
+      't=2016-10-01T12:00Z&climate=2:temperature:agreement:timeline:SSP5-8.5:2085',
+      NOW,
+    );
+    expect(off.state.time.date.year).toBe(2016);
   });
 
   it('reads an empty layer list as no layers', () => {
@@ -878,10 +932,14 @@ describe('serializeViewState', () => {
       variable: fc.constantFrom('temperature' as const, 'precipitation' as const),
       agreement: fc.boolean(),
       page: fc.constantFrom('map' as const, 'when' as const, 'amoc' as const, 'timeline' as const),
-      year: fc.integer({ min: 2020, max: 2100 }),
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
+    halo: fc.constantFrom(...HALO_CURVES),
+    fuel: fc.constantFrom(...FUEL_SIDES),
+    metal: fc.constantFrom(...METALS),
+    metalsAs: fc.constantFrom(...METALS_AS),
+    carbonBy: fc.constantFrom(...CARBON_MEASURES),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),
@@ -917,6 +975,7 @@ describe('serializeViewState', () => {
     galaxies: fc.constantFrom('formed' as const, 'observed' as const),
     epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
+    galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),
@@ -1018,7 +1077,7 @@ describe('view state helpers', () => {
 
   it('opens old links naming retired layers, without them, and their eclipse layers as one', () => {
     const { state, warnings } = parseViewState(
-      '?layers=lunar,solar,terminator,places,empires',
+      '?layers=lunar,solar,terminator,places,asteroids,empires',
       NOW,
     );
     expect(warnings).toEqual([]);

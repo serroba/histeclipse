@@ -5,7 +5,10 @@
 
 import { BOUNDARY_NAMES, type BoundaryId } from '../../data/planetaryBoundaries';
 import { citedText } from '../../ui/citedText';
+import { STORIES } from '../../state/layerCatalog';
+import { BORDER_SOURCES, type BorderSource } from '../../state/viewState';
 import { element } from '../../ui/dom';
+import { uiIcon } from '../../ui/icons';
 
 /** A row's words: the plain line, then the full account, folded. */
 export function layerAbout(layer: { readonly summary: string; readonly about: string }): Node[] {
@@ -43,9 +46,60 @@ export function boundaryLink(boundary: BoundaryId | undefined, turnOn: () => voi
   ];
 }
 
+const SOURCE_LABELS: Readonly<Record<BorderSource, string>> = {
+  cliopatria: 'Cliopatria',
+  ohm: 'OpenHistoricalMap',
+  both: 'Both: compare',
+};
+
+/** Whose borders the states are drawn with, chosen in their row. */
+export function bordersSelect(onSource: (source: BorderSource) => void): HTMLSelectElement {
+  const source = element(
+    'select',
+    { class: 'borders-select', 'aria-label': 'Borders from' },
+    ...BORDER_SOURCES.map((option) => element('option', { value: option }, SOURCE_LABELS[option])),
+  );
+  source.addEventListener('change', () => {
+    const picked = BORDER_SOURCES.find((option) => option === source.value);
+    if (picked !== undefined) onSource(picked);
+  });
+  return source;
+}
+
+/**
+ * The way to the stories of life (#2246), in the panel's Life group: they are told in Life, not
+ * laid over the globe from here. The box that narrows the panel finds it by any story's name. The
+ * panel is shut first: on a phone its sheet would cover the story picked.
+ */
+export function storiesDoor(shut: () => void, open: (() => void) | undefined): HTMLElement[] {
+  if (open === undefined) return [];
+  const button = element(
+    'button',
+    {
+      type: 'button',
+      class: 'layer-stories',
+      'data-words': STORIES.map(({ label, summary }) => `${label} ${summary}`).join(' '),
+    },
+    uiIcon('explore', 18),
+    element(
+      'span',
+      {},
+      'Stories of life',
+      element('small', {}, 'Feathers, flowers, dinosaurs, horses and more, told in Life'),
+    ),
+    element('span', { 'aria-hidden': 'true' }, '→'),
+  );
+  button.addEventListener('click', () => {
+    shut();
+    open();
+  });
+  return [button];
+}
+
 /**
  * The box that narrows the panel: a row shows while its words hold every word typed, and a
- * group while any of its rows show. `groups` are the panel's fieldsets of `.layer-item`s.
+ * group while any of its rows show. `groups` are the panel's fieldsets of `.layer-item`s, and
+ * the way to the stories.
  */
 export function layerFilter(groups: readonly HTMLElement[]): HTMLElement {
   const box = element('input', {
@@ -58,8 +112,8 @@ export function layerFilter(groups: readonly HTMLElement[]): HTMLElement {
     const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
     for (const group of groups) {
       let any = false;
-      for (const item of group.querySelectorAll<HTMLElement>('.layer-item')) {
-        const text = item.textContent.toLowerCase();
+      for (const item of group.querySelectorAll<HTMLElement>('.layer-item, .layer-stories')) {
+        const text = `${item.textContent} ${item.dataset['words'] ?? ''}`.toLowerCase();
         const shown = words.every((word) => text.includes(word));
         item.hidden = !shown;
         any ||= shown;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { LAYER_GROUPS } from '../state/layerCatalog';
-import { parseViewState } from '../state/url';
-import { LAYERS } from '../state/viewState';
+import { parseViewState, serializeViewState } from '../state/url';
+import { LAYERS, MILKY_WAY_DISTANCE } from '../state/viewState';
 import { TOPICS } from './topics';
 import { groupTopic, subjectQuery, subjectsIn } from './subjects';
 
@@ -12,6 +12,8 @@ const at = (query: string) => {
   expect(warnings).toEqual([]);
   return state;
 };
+/** The link the page itself gives of a view, which names its mode and all else it always does. */
+const own = (query: string) => serializeViewState(at(query));
 
 describe('all subjects', () => {
   it('Given the catalogue, Then every group is a topic, and every layer a subject under one', () => {
@@ -32,14 +34,21 @@ describe('all subjects', () => {
     expect(state.camera.target).toEqual({ latitude: -70, longitude: 40 });
   });
 
-  it('keeps a selected place and historical date but clears incompatible globe colours', () => {
+  it('keeps a selected place, clears incompatible globe colours and goes on to the years ahead (#2182)', () => {
     const from = 't=2016-10-01T12:00Z&cam=-24,134,4&loc=-23,135&layers=ozone,empires,orbits';
     const query = subjectQuery('futures', from);
     const state = at(query);
     expect(state.layers).toEqual(new Set(['orbits', 'futures']));
     expect(state.location).toEqual(at(from).location);
     expect(state.camera).toEqual(at(from).camera);
-    expect(state.time).toEqual(at(from).time);
+    expect(state.time.date).toMatchObject({ year: 2050, month: 10, day: 1 });
+    expect(at(subjectQuery('futures', 't=2016-02-29T12:00Z')).time.date.year).toBe(2050);
+    expect(state.yearsWindow).toEqual({ first: 1750, last: 2100 });
+    // A year ahead already on the bar is kept; a record that ends before it opens today.
+    const ahead = at(subjectQuery('futures', from.replace('2016', '2080')));
+    expect(ahead.time.date.year).toBe(2080);
+    const warming = at(subjectQuery('warming', 't=2080-10-01T12:00Z&layers=futures'));
+    expect(warming.time.date.year).toBeLessThan(2050);
     expect(at(subjectQuery('warming', query)).layers).toEqual(new Set(['orbits', 'warming']));
   });
 
@@ -51,6 +60,61 @@ describe('all subjects', () => {
     expect(fromMars.focus).toBe('earth');
     expect(fromMars.view).toBe('free');
     expect(fromMars.camera).toEqual(at('').camera);
+  });
+
+  it('Given the Milky Way, Then the view zooms out to it over the same place, at the same time (#2245)', () => {
+    const near = at(subjectQuery('milkyWay', own('ma=66&scale=all&cam=20,-70,3&layers=plates')));
+    expect(near.layers).toEqual(new Set(['plates', 'milkyWay']));
+    expect(near.ma).toBe(66);
+    expect(near.camera).toEqual({
+      target: { latitude: 20, longitude: -70 },
+      distance: MILKY_WAY_DISTANCE,
+    });
+    expect(at(subjectQuery('milkyWay', own(''))).camera.distance).toBe(MILKY_WAY_DISTANCE);
+    const fromMars = at(
+      subjectQuery('milkyWay', own('focus=mars&cam=90,0,2&view=earth-from-here')),
+    );
+    expect([fromMars.focus, fromMars.view]).toEqual(['earth', 'free']);
+    expect(fromMars.camera.distance).toBe(MILKY_WAY_DISTANCE);
+    const fromSky = at(subjectQuery('milkyWay', own('mode=sky&loc=25,-104&cam=20,-70,3')));
+    expect(fromSky.camera).toEqual(near.camera);
+    expect(fromSky.mode).toBe('globe');
+    expect(fromSky.location).toEqual(at('loc=25,-104').location);
+  });
+
+  it('Given a view already out there, or of an arm, Then opening the Milky Way leaves it be', () => {
+    for (const from of [
+      'cam=20,-70,16000000000000000',
+      'cam=0,-115,90000000000000&galactic=perseus',
+    ])
+      expect(at(subjectQuery('milkyWay', own(from))).camera, from).toEqual(at(from).camera);
+  });
+
+  it('Given Named periods, Then the view comes back over a place on Earth, or stays over one (#2245)', () => {
+    for (const from of ['cam=20,-70,3&projection=map', 'mode=sky&loc=25,-104']) {
+      const state = at(subjectQuery('periods', own(from)));
+      expect(state.layers.has('periods'), from).toBe(true);
+      const { camera, projection, mode } = at(from);
+      expect([state.camera, state.projection, state.mode], from).toEqual([
+        camera,
+        projection,
+        mode,
+      ]);
+    }
+    const back = at(subjectQuery('periods', own('cam=20,-70,360000000000000&layers=milkyWay')));
+    expect(back.camera).toEqual({ target: { latitude: 20, longitude: -70 }, distance: 3 });
+    const fromMars = at(subjectQuery('periods', own('focus=mars&cam=90,0,2&view=earth-from-here')));
+    expect([fromMars.focus, fromMars.view]).toEqual(['earth', 'free']);
+    expect(fromMars.camera).toEqual(at('').camera);
+    expect(at(subjectQuery('periods', own('ma=66&scale=all'))).ma).toBeNull();
+  });
+
+  it('Given Planetary boundaries, Then the view comes back to the globe, where the wheel is (#2245)', () => {
+    const fromSky = at(subjectQuery('boundaries', own('mode=sky&loc=25,-104&cam=20,-70,3')));
+    expect([fromSky.mode, fromSky.camera.distance]).toEqual(['globe', 3]);
+    const fromMoon = at(subjectQuery('boundaries', own('focus=moon&cam=0,0,2')));
+    expect(fromMoon.focus).toBe('earth');
+    expect(fromMoon.layers.has('boundaries')).toBe(true);
   });
 
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {

@@ -37,6 +37,7 @@ export interface RailView {
   readonly distance: number;
   /** The nearest the camera comes to the body on this device, in its radii. */
   readonly near: number;
+  readonly point?: string;
   /** Away from the bodies: on a craft (#796), its stops saying nothing of metres, or turning
    * round a body beyond the Galaxy (#2036), its stops not measured from Earth. Only the way back. */
   readonly away?: true;
@@ -50,8 +51,6 @@ export interface ZoomRail {
   setOrbits(offered: boolean, on: boolean): void;
   /** Whether the spacecraft icon is offered, and on. */
   setSpacecraft(offered: boolean, on: boolean): void;
-  /** Whether the asteroid belt's icon is offered, and on. */
-  setAsteroids(offered: boolean, on: boolean): void;
   /** Whether "Why here?" is offered, and on: a tap on the globe then says what is there. */
   setWhyHere(offered: boolean, on: boolean): void;
   /** Whether the span offers layers on the rail (#1156). */
@@ -66,8 +65,6 @@ export function createZoomRail(
     onOrbits(): void;
     /** Turn the craft beyond Earth orbit on or off. */
     onSpacecraft(): void;
-    /** Turn the asteroid belt on or off. */
-    onAsteroids(): void;
     /** Turn "Why here?" on or off. */
     onWhyHere(): void;
     readonly onInterior: () => void;
@@ -147,7 +144,7 @@ export function createZoomRail(
   };
   const readout = element('span', { class: 'zoom-readout', 'data-testid': 'zoom-readout' });
   const own = railIcons(handlers);
-  const { orbits, spacecraft, asteroids, whyHere } = own;
+  const { orbits, spacecraft, whyHere } = own;
   const column = railColumn(own, layers);
   const zoom = element('div', { class: 'zoom-parts' }, home, inside, zoomIn, track, zoomOut);
   const root = element(
@@ -228,11 +225,6 @@ export function createZoomRail(
       spacecraft.setAttribute('aria-pressed', String(on));
       sync();
     },
-    setAsteroids(offered, on) {
-      asteroids.hidden = !offered;
-      asteroids.setAttribute('aria-pressed', String(on));
-      sync();
-    },
     render(view) {
       zooming = view !== null;
       away = view?.away === true;
@@ -243,8 +235,8 @@ export function createZoomRail(
       }
       home.hidden = view.body === 'earth' && !away;
       inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
-      if (view.body !== scale.body || view.near !== scale.near) {
-        scale = railScale(view.body, view.near);
+      if (view.body !== scale.body || view.near !== scale.near || view.point !== scale.point) {
+        scale = railScale(view.body, view.near, view.point);
         placeStops();
       }
       shown = view.distance;
@@ -252,7 +244,10 @@ export function createZoomRail(
       syncSlider();
       const words = distanceText(view.distance, scale);
       slider.setAttribute('aria-valuetext', words);
-      readout.textContent = words.replace(` ${fromWords(view.body)}`, '');
+      readout.textContent = words.replace(
+        view.point !== undefined ? ` from ${view.point}` : ` ${fromWords(view.body)}`,
+        '',
+      );
       markTerm(readout, distanceMeaning(words));
       stops.mark(view.distance);
     },

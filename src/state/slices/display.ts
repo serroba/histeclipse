@@ -46,14 +46,18 @@
  * - `close` is a body beyond the Galaxy gone to, which the camera turns round (#2036):
  *   `famous:stephans-quintet`, a famous object, or `galaxy:m31`, a nearby galaxy. It selects the
  *   body too, as `cosmos` would, and the camera (`cam`) is then about it. Absent orbits Earth.
+ * - `galactic` holds a spiral arm or stellar black hole in focus, for example `perseus`.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
  * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
  *   Humans, Caves, Impacts, Fossils, Ancient genomes) show only the records that method dated.
  *   Absent shows them all.
+ *
+ * What Extraction and Metals show is in `extraction.ts`, part of this one.
  */
 
+import { galacticName } from '../../astro/milkyWay';
 import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
@@ -63,6 +67,8 @@ import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
 import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, type Params } from '../slice';
 import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
+import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
+import { EXTRACTION_DEFAULTS, EXTRACTION_PARAMS, type ExtractionState } from './extraction';
 
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
 export const FIGURES = ['famous', 'all', 'none'] as const;
@@ -137,7 +143,7 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
   return state.on?.kind === 'site' ? state.on.id : null;
 }
 
-export interface DisplayState {
+export interface DisplayState extends ExtractionState, CarbonState {
   readonly climate: ClimateSelection;
   /** The same Earth camera on the globe or its equirectangular map. */
   readonly projection: 'globe' | 'map';
@@ -177,6 +183,8 @@ export interface DisplayState {
   readonly epoch: EarlyStageId | null;
   /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   readonly centre: Centre | null;
+  /** A spiral arm or a stellar black hole in the Milky Way. */
+  readonly galactic: string | null;
   /** A body beyond the Galaxy gone to, which the camera turns round; null orbits Earth. */
   readonly close: CloseTarget | null;
 }
@@ -195,6 +203,7 @@ export const GALAXY_VIEW = {
   view: 'free',
   focus: 'earth',
   on: null,
+  galactic: null,
   centre: null,
   constellation: null,
   ma: null,
@@ -224,6 +233,8 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   explore: null,
   stand: 'orbit',
   dated: null,
+  ...EXTRACTION_DEFAULTS,
+  ...CARBON_DEFAULTS,
   constellation: null,
   exo: null,
   cosmos: null,
@@ -231,6 +242,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   cosmicScale: 'physical',
   galaxies: 'formed',
   epoch: null,
+  galactic: null,
   centre: null,
   close: null,
 };
@@ -238,6 +250,8 @@ export const DISPLAY_DEFAULTS: DisplayState = {
 export const DISPLAY_PARAMS: Params<DisplayState> = {
   climate: CLIMATE_PARAM,
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
+  ...EXTRACTION_PARAMS,
+  ...CARBON_PARAMS,
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),
@@ -337,6 +351,15 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return age;
     },
     format: (age) => (age === null ? null : String(age)),
+  },
+  galactic: {
+    key: 'galactic',
+    parse: (raw) => {
+      if (galacticName(raw) === undefined)
+        throw new Error('expected a spiral arm or a stellar black hole');
+      return raw;
+    },
+    format: (id) => id,
   },
   centre: {
     key: 'centre',

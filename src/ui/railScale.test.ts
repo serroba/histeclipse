@@ -202,3 +202,12 @@ describe('the rail’s stops and the view’s scales (#1914)', () => {
     }
   });
 });
+
+it('uses the full rail for an arm and names the reference point instead of Earth', () => {
+  const scale = railScale('earth', 1.05, 'Local arm');
+  expect(stopsFor(scale).map((stop) => stop.label)).toEqual(
+    stopsFor(railScale('earth', 1.05)).map((stop) => stop.label),
+  );
+  expect(distanceText(1e13, scale)).toMatch(/light-years from Local arm/);
+  expect(distanceAt(railPosition(1e14, scale), scale) / 1e14).toBeCloseTo(1, 9);
+});

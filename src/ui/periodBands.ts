@@ -13,6 +13,8 @@ import {
   bandsFor,
   bandsMeaning,
   INDUSTRIAL_PHASES,
+  TODAY_MA,
+  YEARS_AHEAD,
   type Band,
 } from '../deepTime/chart';
 import { formatMa } from '../time/format';
@@ -51,10 +53,13 @@ function fit(
 
 /**
  * Whether `ma` lies in a unit from `base` to `top`: a base belongs to its own unit, as periodAt
- * has it, and a unit that runs to the present holds the years since 1950 too.
+ * has it, and a unit that runs to the present holds the years since 1950 too, up to today. The
+ * unit the bar ends in (`youngest`) holds the bar's last moment: 2100 is on a path (#2179).
  */
-function within(ma: number, base: number, top: number): boolean {
-  return ma <= base && (ma > top || top === 0);
+function within(ma: number, base: number, top: number, youngest: number): boolean {
+  if (ma > base) return false;
+  if (top === 0) return ma >= TODAY_MA;
+  return ma > top || (ma === top && top <= youngest);
 }
 
 /** Default wording: deep time's own, "250 million years ago" down to "Today". */
@@ -76,7 +81,9 @@ export function readingAt(
   const share = Math.min(1, Math.max(0, fraction));
   const ma = oldest - share * (oldest - youngest);
   // A base belongs to its own unit, as periodAt has it.
-  const band = bands.find(({ unit }) => within(ma, Math.min(unit.base, oldest), unit.top));
+  const band = bands.find(({ unit }) =>
+    within(ma, Math.min(unit.base, oldest), unit.top, youngest),
+  );
   const moment = words(ma);
   return band === undefined ? moment : `${moment} · ${band.unit.name}`;
 }
@@ -101,6 +108,9 @@ interface AxisOptions {
 
 /** Pixels kept between the thumb's centre and a label, so the thumb never covers one. */
 const THUMB_ROOM = 14;
+
+/** Pixels kept between a round mark's value and an end's name. */
+const LABEL_ROOM = 3;
 
 export function createPeriodBands(
   /** A band tapped: its unit's start and end, Ma (the start may lie before the bar's). */
@@ -242,7 +252,8 @@ export function createPeriodBands(
       here !== undefined && chapterShown(moment.playing, here.name, here.button.textContent);
     chapter.hidden = !shown;
     if (shown) {
-      const text = chapterText(here.name, here.base, here.top, span.youngest);
+      // A chapter that runs to the present ends today, where the bar runs on past it (#2179).
+      const text = chapterText(here.name, here.base, here.top, Math.max(span.youngest, TODAY_MA));
       if (chapter.textContent !== text) {
         chapter.textContent = text;
         chipWidth = 0;
@@ -275,9 +286,13 @@ export function createPeriodBands(
     [...rounds.children].forEach((mark, index) => {
       const at = Number((mark as HTMLElement).dataset['share']) * rowWidth;
       const half = (labelWidths.marks[index] ?? 0) / 2;
+      // Nor under an end's name: 2000 sits beside 2100 on a small phone's bar (#2179).
+      const onEnd =
+        at - half < labelWidths.start + LABEL_ROOM ||
+        at + half > rowWidth - labelWidths.end - LABEL_ROOM;
       mark.classList.toggle(
         'is-covered',
-        Math.abs(at - thumb) < half + THUMB_ROOM || underChip(chip, at - half, at + half),
+        onEnd || Math.abs(at - thumb) < half + THUMB_ROOM || underChip(chip, at - half, at + half),
       );
     });
   }
@@ -307,7 +322,9 @@ export function createPeriodBands(
           );
           button.style.left = `${String(left * 100)}%`;
           button.style.width = `${String(width * 100)}%`;
-          button.style.background = unit.colour;
+          button.style.backgroundColor = unit.colour;
+          // The years ahead are no phase of history: hatched, as what is not measured is.
+          if (unit === YEARS_AHEAD) button.classList.add('is-ahead');
           button.addEventListener('click', () => {
             onBand(unit.base, unit.top);
           });
@@ -350,7 +367,7 @@ export function createPeriodBands(
         fit(buttons);
         measure();
       }
-      const next = buttons.find(({ base, top }) => within(ma, base, top));
+      const next = buttons.find(({ base, top }) => within(ma, base, top, youngest));
       if (current !== next) {
         current?.button.removeAttribute('aria-current');
         current = next;

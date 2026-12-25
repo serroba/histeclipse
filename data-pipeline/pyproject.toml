@@ -15,6 +15,7 @@ dependencies = [
     "rdflib>=7",
     "skyfield>=1.55",
     "tokenizers>=0.23.3",
+    "xlrd>=2.0.1",
 ]
 
 [project.scripts]
@@ -31,6 +32,7 @@ dev = [
     "ruff>=0.17.2",
     "types-jsonschema>=4.26.0.20261006",
     "types-openpyxl>=3.1.5.20261017",
+    "types-xlrd>=2.0.0.20261216",
 ]
 
 [build-system]

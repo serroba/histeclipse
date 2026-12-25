@@ -2,144 +2,177 @@ import { describe, expect, it, vi } from 'vitest';
 
 import data from '../../../public/data/asteroids.json';
 import nearEarthData from '../../../public/data/near-earth.json';
-import type { PlanetEphemeris } from '../../astro/planets';
-import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
-import type { MarkerCardContent } from '../../ui/markerCard';
-import type { Capability, FeatureContext } from '../feature';
-import { asteroidsFeature } from '.';
+import { BODY_RADIUS } from '../../globe/bodyRadius';
+import { defaultViewState, type ViewState } from '../../state/viewState';
+import type { SceneAsteroid } from './beltLayer';
+import { mountAsteroids } from '.';
 
 const J2000 = 2451545;
-const now = new Date('2026-01-01T00:00:00Z');
-const off = defaultViewState(now);
-const on: ViewState = { ...off, layers: withLayer(off.layers, 'asteroids', true) };
+const home = defaultViewState(new Date('2026-01-01T00:00:00Z'));
+const at = (distance: number, focus: ViewState['focus'] = 'earth'): ViewState => ({
+  ...home,
+  focus,
+  camera: { ...home.camera, distance: distance / BODY_RADIUS[focus] },
+});
 
-/** A context that records what the feature asks of the app (#380): no globe, no page. */
-function fakeContext(planetsLoaded: boolean) {
-  const drawn: unknown[] = [];
-  const cards: MarkerCardContent[] = [];
-  const rail: [boolean, boolean][] = [];
-  const planets = {
-    heliocentric: () => [1.5e8, 0, 0],
-  } as unknown as PlanetEphemeris;
-  const refresh = vi.fn();
-  const notify = vi.fn();
-  const loadPlanets = vi.fn();
-  const context = {
+function setup() {
+  let current = home;
+  let planetsReady = true;
+  const update = vi.fn<(bodies: readonly SceneAsteroid[] | null) => void>();
+  const showCard = vi.fn();
+  const notify = vi.fn<(message: string, retry?: () => void) => void>();
+  const fetchJson = vi.fn((url: string) =>
+    Promise.resolve(
+      new Response(JSON.stringify(url.includes('near-earth') ? nearEarthData : data)),
+    ),
+  );
+  const planets = { heliocentric: () => [1.5e8, 0, 0] };
+  const belt = mountAsteroids({
     base: '/',
-    fetchJson: (url: string) =>
-      Promise.resolve(
-        new Response(JSON.stringify(url.includes('near-earth') ? nearEarthData : data)),
-      ),
-    globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
-    zoomRail: {
-      setAsteroids: (offered: boolean, shown: boolean) => rail.push([offered, shown]),
-    },
+    fetchJson,
+    store: { get: () => current },
+    globe: { addLayer: () => ({ update }) },
+    ephemerides: { planets: () => (planetsReady ? planets : null) },
+    showCard,
     notify,
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
-    ephemerides: { planets: () => (planetsLoaded ? planets : null), loadPlanets },
-    refresh,
-  } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, rail, refresh, notify, loadPlanets };
+  } as unknown as Parameters<typeof mountAsteroids>[0]);
+  const shown = () => update.mock.lastCall?.[0] ?? [];
+  return {
+    update,
+    fetchJson,
+    notify,
+    showCard,
+    shown,
+    named: (name: string) => shown().find((body) => body.name === name),
+    pick: belt.pick,
+    ready(value: boolean) {
+      planetsReady = value;
+    },
+    show(state: ViewState, time = J2000) {
+      current = state;
+      belt.show(state, time);
+    },
+    move(state: ViewState) {
+      const previous = current;
+      current = state;
+      if (belt.when(state, previous)) belt.draw(state);
+    },
+  };
 }
 
-describe('the asteroids and dwarf planets as a feature', () => {
-  it('is shown again when the layers change, and not for other changes', () => {
-    expect(asteroidsFeature.watches(on)).toEqual([on.layers]);
-    expect(asteroidsFeature.watches({ ...on, mode: 'sky' })).toEqual([on.layers]);
+describe('small bodies in the Solar System', () => {
+  it('leaves close, attached, sky, deep time and stellar views alone', () => {
+    const belt = setup();
+    const far = at(60_000);
+    belt.show(home);
+    belt.move(at(150));
+    belt.move({ ...far, mode: 'sky' });
+    belt.move({ ...far, ma: 100 });
+    belt.move({ ...far, view: 'earthrise' });
+    belt.move({ ...far, on: { kind: 'craft', id: 'd00271' } });
+    belt.move(at(1e10));
+    expect(belt.fetchJson).not.toHaveBeenCalled();
+    expect(belt.update).not.toHaveBeenCalled();
   });
 
-  it('draws nothing while its layer is off, and offers its icon in the globe view', () => {
-    const { context, drawn, rail } = fakeContext(true);
-    asteroidsFeature.mount(context, context).show?.(off, J2000);
-    expect(drawn).toEqual([null]);
-    expect(rail).toEqual([[true, false]]);
-  });
-
-  it('in deep time it is neither offered nor drawn', () => {
-    const { context, drawn, rail } = fakeContext(true);
-    asteroidsFeature.mount(context, context).show?.({ ...on, ma: 100 }, J2000);
-    expect(drawn).toEqual([null]);
-    expect(rail).toEqual([[false, true]]);
-  });
-
-  it('loads the orbits once, then draws every asteroid from Earth and opens a card on a tap', async () => {
-    const { context, drawn, cards, refresh } = fakeContext(true);
-    const belt = asteroidsFeature.mount(context, context);
-    belt.show?.(on, J2000);
-    belt.show?.(on, J2000);
+  it('fades the main belt in and back out at the same scale from any body', async () => {
+    const belt = setup();
+    belt.show(home);
+    belt.move(at(5000));
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(belt.named('Vesta')).toBeDefined();
     });
-    expect(drawn).toEqual([]);
-
-    belt.show?.(on, J2000);
-    const shown = drawn[0] as readonly {
-      number: string;
-      name: string;
-      km: readonly number[];
-      named: boolean;
-    }[];
-    expect(shown).toHaveLength(Object.keys(data.asteroids).length);
-    expect(shown.every(({ km }) => km.every(Number.isFinite))).toBe(true);
-    // The largest of the crowded belt and the chosen few are named; the rest are dots.
-    const names = shown.filter((each) => each.named).map((each) => each.name);
-    expect(names).toEqual(expect.arrayContaining(['Ceres', 'Vesta', 'Pluto', 'Sedna', 'Eros']));
-    expect(names).not.toContain('Gudrun');
-
-    belt.pick?.('1');
-    expect(cards).toHaveLength(1);
-    belt.pick?.('no-such-asteroid');
-    expect(cards).toHaveLength(1);
+    expect(belt.named('Vesta')?.opacity).toBeGreaterThan(0);
+    expect(belt.named('Vesta')?.opacity).toBeLessThan(1);
+    belt.move(at(60_000, 'sun'));
+    expect(belt.named('Vesta')?.opacity).toBe(1);
+    expect(belt.named('Makemake')).toBeUndefined();
+    belt.move(at(600_000, 'moon'));
+    expect(belt.named('Vesta')?.opacity).toBeGreaterThan(0);
+    expect(belt.named('Vesta')?.opacity).toBeLessThan(1);
+    expect(belt.named('Makemake')?.opacity).toBeGreaterThan(0);
+    belt.move(at(3_750_000));
+    expect(belt.named('Makemake')?.opacity).toBe(1);
+    expect(belt.named('Pluto')).toBeUndefined();
+    expect(belt.named('Vesta')).toBeUndefined();
+    belt.move(at(7_000_000));
+    expect(belt.named('Makemake')?.opacity).toBeLessThan(1);
+    belt.move(at(10_000_000));
+    expect(belt.update).toHaveBeenLastCalledWith(null);
+    belt.move(at(60_000));
+    expect(belt.named('Vesta')?.opacity).toBe(1);
+    belt.move(home);
+    expect(belt.update).toHaveBeenLastCalledWith(null);
+    expect(belt.fetchJson).toHaveBeenCalledTimes(2);
   });
 
-  it('adds Apophis, Bennu and Ryugu once their own file is in, each with its card (#1329)', async () => {
-    const { context, drawn, cards, refresh } = fakeContext(true);
-    const belt = asteroidsFeature.mount(context, context);
-    belt.show?.(on, J2000);
+  it('places the bodies at the moment shown and opens cards from their names', async () => {
+    const belt = setup();
+    const far = at(300_000);
+    belt.show(far);
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(belt.named('Apophis')).toBeDefined();
     });
-    belt.show?.(on, J2000);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(2);
-    });
-    belt.show?.(on, J2000);
-    const shown = drawn.at(-1) as readonly { number: string; name: string }[];
-    expect(shown.map((each) => each.name)).toEqual(
-      expect.arrayContaining(['Apophis', 'Bennu', 'Ryugu']),
+    expect(belt.shown().every(({ km }) => km.every(Number.isFinite))).toBe(true);
+    const names = belt
+      .shown()
+      .filter((each) => each.named)
+      .map((each) => each.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['Ceres', 'Vesta', 'Chiron', 'Eros', 'Bennu', 'Ryugu']),
     );
-    belt.pick?.('99942');
-    expect(cards.at(-1)?.title).toBe('Apophis');
+    expect(names).not.toContain('Gudrun');
+    const before = belt.named('Vesta')?.km;
+    belt.show(far, J2000 + 1);
+    expect(belt.named('Vesta')?.km).not.toEqual(before);
+    belt.pick('asteroid:1');
+    expect(belt.showCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Ceres' }));
+    belt.pick('asteroid:99942');
+    expect(belt.showCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Apophis' }));
+    belt.pick('comet:1');
+    belt.pick('asteroid:unknown');
+    expect(belt.showCard).toHaveBeenCalledTimes(2);
   });
 
-  it('asks for the planets, and waits for them, before placing the belt', async () => {
-    const { context, drawn, refresh, loadPlanets } = fakeContext(false);
-    const belt = asteroidsFeature.mount(context, context);
-    belt.show?.(on, J2000);
+  it('waits for the planets and skips the near-Earth file at the Kuiper belt', async () => {
+    const belt = setup();
+    belt.ready(false);
+    const far = at(3_750_000);
+    belt.show(far);
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
+      expect(belt.fetchJson).toHaveBeenCalledOnce();
     });
-    belt.show?.(on, J2000);
-    expect(loadPlanets).toHaveBeenCalled();
-    expect(drawn).toEqual([]);
+    expect(belt.update).not.toHaveBeenCalled();
+    belt.ready(true);
+    belt.show(far);
+    await vi.waitFor(() => {
+      expect(belt.named('Sedna')).toBeDefined();
+    });
+    expect(belt.fetchJson).toHaveBeenCalledOnce();
   });
 
-  it('says so when the orbits cannot be loaded, waits on its chip, and tries again from there (#762)', async () => {
-    const { context, notify } = fakeContext(true);
-    const failing = { ...context, fetchJson: () => Promise.reject(new Error('offline')) };
-    const belt = asteroidsFeature.mount(failing, failing);
-    belt.show?.(on, J2000);
-    expect(belt.load?.()).toEqual({ state: 'loading' });
+  it('offers retry in the notice and honours a return home during the fetch', async () => {
+    const belt = setup();
+    belt.fetchJson.mockRejectedValueOnce(new Error('offline'));
+    const far = at(3_750_000);
+    belt.show(far);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledWith('Could not load the asteroids: offline');
+      expect(belt.notify).toHaveBeenCalledWith(
+        'Could not load the asteroids: offline',
+        expect.any(Function),
+      );
     });
-    belt.show?.(on, J2000 + 1);
-    expect(notify).toHaveBeenCalledOnce();
-    const failed = belt.load?.();
-    if (failed?.state !== 'failed') throw new Error('expected a failed load');
-    failed.retry();
+    belt.show(far, J2000 + 1);
+    expect(belt.fetchJson).toHaveBeenCalledOnce();
+    belt.notify.mock.lastCall?.[1]?.();
+    belt.move(home);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledTimes(2);
+      expect(belt.fetchJson).toHaveBeenCalledTimes(2);
+    });
+    expect(belt.update).not.toHaveBeenCalled();
+    belt.move(far);
+    await vi.waitFor(() => {
+      expect(belt.named('Makemake')).toBeDefined();
     });
   });
 });

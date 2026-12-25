@@ -1,6 +1,11 @@
 /** IPCC AR6 WGI Box SPM.1 describes the paths. Table 4.5 supplies their crossing periods. */
 import type { WarmingLevels } from '../../data/warmingLevels';
-import { SCENARIOS, type ScenarioId, type WarmingLevel } from '../../data/warmingTypes';
+import {
+  SCENARIO_LABELS,
+  SCENARIOS,
+  type ScenarioId,
+  type WarmingLevel,
+} from '../../data/warmingTypes';
 
 export type { ScenarioId } from '../../data/warmingTypes';
 
@@ -9,30 +14,21 @@ interface Description {
   readonly emissions: string;
 }
 
-const PATHS: Record<ScenarioId, Description> = {
-  'SSP1-1.9': {
-    label: 'Very low',
-    emissions:
-      'The world reaches net zero CO₂ emissions around 2050, then removes more than it emits.',
-  },
-  'SSP1-2.6': {
-    label: 'Low',
-    emissions:
-      'The world reaches net zero CO₂ emissions after 2050, then removes more than it emits.',
-  },
-  'SSP2-4.5': {
-    label: 'Intermediate',
-    emissions: 'Annual CO₂ emissions stay near early 2020s levels until mid-century.',
-  },
-  'SSP3-7.0': {
-    label: 'High',
-    emissions: 'Annual CO₂ emissions roughly double from early 2020s levels by 2100.',
-  },
-  'SSP5-8.5': {
-    label: 'Very high',
-    emissions: 'Annual CO₂ emissions roughly double from early 2020s levels by 2050.',
-  },
+/** What each path's CO₂ emissions do. */
+const EMISSIONS: Record<ScenarioId, string> = {
+  'SSP1-1.9':
+    'The world reaches net zero CO₂ emissions around 2050, then removes more than it emits.',
+  'SSP1-2.6':
+    'The world reaches net zero CO₂ emissions after 2050, then removes more than it emits.',
+  'SSP2-4.5': 'Annual CO₂ emissions stay near early 2020s levels until mid-century.',
+  'SSP3-7.0': 'Annual CO₂ emissions roughly double from early 2020s levels by 2100.',
+  'SSP5-8.5': 'Annual CO₂ emissions roughly double from early 2020s levels by 2050.',
 };
+
+const describe = (id: ScenarioId): Description => ({
+  label: SCENARIO_LABELS[id],
+  emissions: EMISSIONS[id],
+});
 
 /** Each estimate is the first 20-year window averaging above the level, or no crossing by 2100. */
 type Period = readonly [number, number] | null;
@@ -60,6 +56,6 @@ export function scenariosAt(index: WarmingLevels, level: WarmingLevel): readonly
     const entry = entries?.find((row) => row.scenario === id);
     if (entry === undefined) throw new Error(`Missing timing for ${id} at ${String(level)}°C`);
     const { central, early, late } = entry;
-    return { id, ...PATHS[id], central, early, late, range: rangeText(early, late) };
+    return { id, ...describe(id), central, early, late, range: rangeText(early, late) };
   });
 }

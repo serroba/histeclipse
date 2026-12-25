@@ -3,43 +3,60 @@
  * Layers panel's groups and order, pressed while on; a tap turns it on or off, never moving time
  * or the camera. A layer on that draws nothing here (loading, failed, a year it has none for) is
  * marked, and says why with its name. Those the rail has buttons of its own for (the planets'
- * orbits, the spacecraft, the asteroids) are left to them. The panel itself opens from the
- * header's Layers alone: the rail's own All layers offered it twice (#1636).
+ * orbits and the spacecraft) are left to them, and the stories of life to Life (#2246). Out among
+ * the stars the Galaxy's map joins them (#2245), offered nowhere nearer. The panel itself opens
+ * from the header's Layers alone: the rail's own All layers offered it twice (#1636).
  */
 
-import { LAYER_GROUPS } from '../../state/layerCatalog';
+import { PANEL_GROUPS, ZOOM_LAYERS } from '../../state/layerCatalog';
 import type { ActiveLayer } from '../../state/activeLayers';
-import type { Layer, Span } from '../../state/viewState';
+import { amongStars } from '../../state/viewScale';
+import { atPlanetScale, type Layer, type Span, type ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import { layerIcon } from '../../ui/icons';
 import './layerRail.css';
 
 /** On the rail already, each with a button of its own (zoomRailIcons.ts). */
-const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft', 'asteroids']);
+const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft']);
 
 // Eclipses and surface layers stay available in the full panel.
-const DISTANT_LAYERS: ReadonlySet<Layer> = new Set([
-  'comets',
-  'heliosphere',
-  'milkyWay',
-  'telescopes',
-]);
+const DISTANT_LAYERS: ReadonlySet<Layer> = new Set(['comets', 'heliosphere', 'telescopes']);
 
-/** The layers `span` offers on the rail, by the panel's groups, empty groups left out. */
-export function railGroups(
-  span: Span,
-  distant = false,
-): readonly (readonly { id: Layer; label: string }[])[] {
-  return LAYER_GROUPS.map((group) =>
+/** How far out the view is: across the Solar System, or past it among the stars. */
+export interface Out {
+  readonly planets?: boolean;
+  readonly stars?: boolean;
+}
+
+/** How far out `state` is. */
+export function outAt(state: ViewState): Out {
+  return { planets: atPlanetScale(state), stars: amongStars(state) };
+}
+
+interface Offered {
+  readonly id: Layer;
+  readonly label: string;
+}
+
+/**
+ * The layers `span` offers on the rail, by the panel's groups, empty groups left out: out among
+ * the stars, the Galaxy's own first.
+ */
+export function railGroups(span: Span, out: Out = {}): readonly (readonly Offered[])[] {
+  const zoomed = ZOOM_LAYERS.filter((choice) => out.stars === true && choice.spans.includes(span));
+  const groups = PANEL_GROUPS.map((group) =>
     group.layers
       .filter(
         (choice) =>
           choice.spans.includes(span) &&
           !ON_THE_RAIL.has(choice.id) &&
-          (!distant || DISTANT_LAYERS.has(choice.id)),
+          (out.planets !== true || DISTANT_LAYERS.has(choice.id)),
       )
       .map((choice) => ({ id: choice.id, label: choice.label })),
-  ).filter((group) => group.length > 0);
+  );
+  return [zoomed.map(({ id, label, zoom }) => ({ id, label: zoom ?? label })), ...groups].filter(
+    (group) => group.length > 0,
+  );
 }
 
 /**
@@ -50,9 +67,9 @@ export function railGroups(
 export function railOrder(
   span: Span,
   on: ReadonlySet<Layer>,
-  distant = false,
-): readonly (readonly { id: Layer; label: string }[])[] {
-  const groups = railGroups(span, distant);
+  out: Out = {},
+): readonly (readonly Offered[])[] {
+  const groups = railGroups(span, out);
   const first = groups.flat().filter((each) => on.has(each.id));
   const rest = groups
     .map((group) => group.filter((each) => !on.has(each.id)))
@@ -75,7 +92,7 @@ export interface LayerRail {
     on: ReadonlySet<Layer>,
     active: readonly ActiveLayer[],
     visible?: boolean,
-    distant?: boolean,
+    out?: Out,
   ): void;
 }
 
@@ -109,18 +126,17 @@ export function createLayerRail(handlers: LayerRailHandlers): LayerRail {
     { class: 'rail-layers', role: 'group', 'aria-label': 'Layers here' },
     list,
   );
-  let shownSpan: Span | null = null;
-  let shownDistant = false;
+  let shownFor = '';
   return {
     root,
     offered: () => root.hidden !== true && list.childElementCount > 0,
-    render(span, on, active, visible = true, distant = false) {
+    render(span, on, active, visible = true, out = {}) {
       root.hidden = !visible;
-      if (span !== shownSpan || distant !== shownDistant) {
-        shownDistant = distant;
-        shownSpan = span;
+      const place = `${span} ${String(out.planets === true)} ${String(out.stars === true)}`;
+      if (place !== shownFor) {
+        shownFor = place;
         list.replaceChildren(
-          ...railOrder(span, on, distant).map((group) =>
+          ...railOrder(span, on, out).map((group) =>
             element(
               'div',
               { class: 'rail-layer-group' },

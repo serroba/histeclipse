@@ -132,7 +132,9 @@ describe('the asteroids and dwarf planets, against JPL Horizons', () => {
   });
 
   it('Given the crowded groups, Then only their largest are named; the chosen few always are', () => {
-    expect(isNamed(named('Ceres'))).toBe(true);
+    expect(isNamed(named('Ceres'), 600_000)).toBe(true);
+    expect(isNamed(named('Juno'), 300_000)).toBe(false);
+    expect(isNamed(named('Juno'), 150_000)).toBe(true);
     expect(isNamed(named('Hektor'))).toBe(true);
     expect(isNamed({ group: 'main-belt', diameterKm: 146 })).toBe(false);
     expect(isNamed({ group: 'trojan', diameterKm: 140 })).toBe(false);

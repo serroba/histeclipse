@@ -146,6 +146,32 @@ describe('the camera rig', () => {
     expect(heard.at(-1)?.distance).toBe(2.6e20);
   });
 
+  it.each(['centre', 'galactic:outer'] as const)(
+    'keeps zooming in the same direction from %s when a pinch reaches the whole Milky Way',
+    (point) => {
+      const start = { target: { latitude: 0, longitude: 0 }, distance: 1.17e8 };
+      const { rig, controls, frames, camera, container } = setUp({ focus: point, start });
+      const centre = new Vector3(0, 4e13, 0);
+      frames.holdPoint(point, centre);
+      rig.settleFocus();
+      const heard: Focus[] = [];
+      rig.onChange((_, focus) => heard.push(focus));
+      camera.position.set(1e13, 4e13, 0);
+      controls.emit('change');
+      expect(heard.at(-1)).toBe(point);
+      camera.position.set(3.6e14 - 1, 4e13, 0);
+      controls.emit('change');
+      expect(heard.at(-1)).toBe('earth');
+      expect(controls.target).toEqual(new Vector3());
+      expect(camera.position).toEqual(new Vector3(3.6e14 - 1, 0, 0));
+      expect(controls.minDistance).toBe(1.05);
+      expect(container.dataset['framed']).toBe('earth');
+      rig.zoomTo(2.6e20);
+      settle(rig);
+      expect(camera.position.x / 2.6e20).toBeCloseTo(1, 12);
+    },
+  );
+
   it('discards drag inertia before a flight or instant landing without publishing the overshoot', () => {
     const { rig, camera, controls } = setUp();
     const site = { target: { latitude: 43.1, longitude: -97.4 }, distance: 3 };

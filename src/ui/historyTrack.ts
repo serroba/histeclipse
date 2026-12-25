@@ -15,9 +15,11 @@ import { term } from './terms';
 import { createTimeZoom } from './timeZoom';
 import { presetWindow } from '../state/timeAxis';
 import { createTransport } from './transport';
+import type { ScenarioId } from '../data/warmingTypes';
+import { createPathPickers, type PathsView } from './pathPickers';
 import './historyTrack.css';
 
-interface HistoryView {
+interface HistoryView extends PathsView {
   /** Astronomical years: the one shown, and the track's ends. */
   readonly year: number;
   readonly first: number;
@@ -82,6 +84,13 @@ export const TRAVEL_ADDS =
 /** What the track says while travelling, before any state has come or gone. */
 export const STATES_WAIT = 'States that appear and go show here as the years go by.';
 
+/** What the track says of borders past today (#2179): the latest, kept, and no forecast. */
+export const STATES_AHEAD = 'Borders after today are today’s, carried on.';
+
+/** What the track says of the Earth past today (#2179), in place of the year's sea and ice. */
+export const EARTH_AHEAD =
+  'After today the globe keeps today’s coasts and ice. They are not a projection.';
+
 /** What the track's notes say, by what is on and what has happened. */
 export interface NoteFacts {
   /** States and empires on, and what they last said changed ('' for nothing yet). */
@@ -92,6 +101,8 @@ export interface NoteFacts {
   readonly brings: boolean;
   /** Play went back to the start of the years shown (#982): from where, to where, and today. */
   readonly from: { readonly first: number; readonly last: number; readonly present: number } | null;
+  /** Whether the year shown is past today (#2179), where borders are today's, carried on. */
+  readonly ahead?: boolean;
 }
 
 /**
@@ -99,10 +110,19 @@ export interface NoteFacts {
  * the start, where it is playing from and to, so the jump of thousands of years is not a
  * surprise (#982); else what to expect while travelling, or nothing.
  */
-export function trackNote({ empires, said, travelling, brings, from }: NoteFacts): string {
+export function trackNote({
+  empires,
+  said,
+  travelling,
+  brings,
+  from,
+  ahead = false,
+}: NoteFacts): string {
+  if (empires && ahead) return STATES_AHEAD;
   if (empires && said !== '') return said;
   if (from !== null) {
-    const to = from.last >= from.present ? 'today' : formatYear(astronomicalYear(from.last));
+    // To 2100 where the bar runs on past today (#2179).
+    const to = from.last === from.present ? 'today' : formatYear(astronomicalYear(from.last));
     return `From ${formatYear(astronomicalYear(from.first))} to ${to}`;
   }
   if (empires) return travelling ? STATES_WAIT : '';
@@ -140,6 +160,10 @@ export function createHistoryTrack(
     onZoom: (factor: number) => void;
     /** Slide the window by `share` of it (#749), positive towards today. */
     onPan: (share: number) => void;
+    /** The path picked for the years past today (#2179). */
+    onPath: (path: ScenarioId) => void;
+    /** A second path to compare with it on the strips (#2180), or none. */
+    onCompare: (path: ScenarioId | null) => void;
   },
   /** The ages along the slider, as deep time draws its periods. */
   bands: HTMLElement,
@@ -210,9 +234,19 @@ export function createHistoryTrack(
     ' ',
     ...(phasesWhy === undefined ? [] : [phasesWhy]),
   );
+  // Past today the years follow a path (#2179): picked here, in the place of the phases' note,
+  // which is about the years behind; and a second to compare with it on the strips (#2180).
+  const paths = createPathPickers(handlers);
   const notes = element('div', { class: 'history-notes' }, changes, about, travel);
   const zoom = createTimeZoom(handlers.onZoom);
-  const extras = element('span', { class: 'history-extras' }, speed, era);
+  const extras = element(
+    'span',
+    { class: 'history-extras' },
+    speed,
+    era,
+    paths.path,
+    paths.compare,
+  );
   const lane = element(
     'div',
     { class: 'history-lane' },
@@ -262,7 +296,8 @@ export function createHistoryTrack(
       brought.textContent = view.brought ?? '';
       about.hidden = view.blank === null && view.earth === null && view.brought === null;
       const industrial = view.first >= presetWindow('industrial', 0).first;
-      era.hidden = phasesWhy === undefined || !industrial;
+      era.hidden = phasesWhy === undefined || !industrial || view.path !== null;
+      paths.render(view);
       // Named for the years it shows (#1615): from 1750 it is the industrial era's.
       slider.setAttribute(
         'aria-label',

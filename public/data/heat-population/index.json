@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "sources": ["volkholz2026"],
+  "credit": "Jan Volkholz, Stefan Lange, Inga Sauer and Christian Otto. ISIMIP3b Future Population Input Data v1.0. ISIMIP Repository, 2026. doi:10.48364/ISIMIP.261553.",
+  "licence": "CC0 1.0",
+  "accessed": "2026-12-23",
+  "changes": "Summed reported half-degree cells around each whole-degree centre. Each 30° tile starts at the southwest, rows from −90°, columns from −180°. Inflate zlib. Longitude varies fastest among the 900 sites. Each site has 15 little-endian signed 32-bit counts, five per pathway in order. First 2020, then four 20-year means, rounded to residents. −1 marks missing coverage.",
+  "source": "https://doi.org/10.48364/ISIMIP.261553",
+  "scenarios": ["SSP1-2.6","SSP3-7.0","SSP5-8.5"],
+  "starts": [2020,2040,2060,2080],
+  "reference": 2020,
+  "units": "residents"
+}

@@ -27,7 +27,7 @@ function sequence(input: Investigation) {
   if (!first) throw new Error('No eclipse dates');
   const ends = first.dates.map((date) => date - startDate(first));
   const total = first.available - first.remaining;
-  const horizon = Math.max(92 + (input.shifts?.[1] ?? 0), input.day);
+  const horizon = Math.max(...trials.map((t) => t.available), input.day);
   const points = [...new Set(ends)].filter((n) => n <= horizon);
   const steps = [...new Set([...points, ...trials.map((t) => t.available)])].sort((a, b) => a - b);
   const events = stages.map((stage, i) => ({

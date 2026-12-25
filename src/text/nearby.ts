@@ -45,11 +45,20 @@ function apart(
   return Math.acos(Math.min(1, Math.max(-1, cos))) / RADIANS;
 }
 
+/** How far round the disc the camera sees reaches from the point under it, degrees. */
+function seenFrom(here: Here): number {
+  return Math.acos(1 / Math.max(1.0001, here.distance)) / RADIANS;
+}
+
+/** Whether a place on the body lies in the disc the camera sees. */
+export function inView(place: Here['target'], here: Here): boolean {
+  return apart([place.latitude, place.longitude], here.target) < seenFrom(here);
+}
+
 /** How well an anchor fits where and when the reader is: 0 (not here) to 1. */
 function fit(anchor: Anchor, here: Here): number {
   if (anchor.body !== here.body) return 0;
-  // The disc the camera sees reaches this far from the point under it.
-  const seen = Math.acos(1 / Math.max(1.0001, here.distance)) / RADIANS;
+  const seen = seenFrom(here);
   let place = 0.5;
   if (anchor.at !== undefined) {
     const off = apart(anchor.at, here.target);
@@ -69,7 +78,7 @@ export function nearby(passages: readonly Passage[], here: Here, limit = 6): Nea
     passages
       // Nor the extinctions: their places are where the plates had them millions of years ago,
       // and this knows only years (#1210); nor the stories' fossil finds, placed as their rocks lay
-      // (#1599). Nor the animals, which are of no one place (#1436), nor the famous objects beyond
+      // (#1599), nor the human finds, shown on the ice ages' clock. Nor the animals, which are of no one place (#1436), nor the famous objects beyond
       // the Galaxy, which are of none on Earth (#1938).
       .filter(
         (passage) =>
@@ -77,6 +86,7 @@ export function nearby(passages: readonly Passage[], here: Here, limit = 6): Nea
           passage.kind !== 'extinction' &&
           passage.kind !== 'animal' &&
           passage.kind !== 'find' &&
+          passage.kind !== 'human-find' &&
           passage.kind !== 'deep-sky',
       )
       .flatMap((passage) => {

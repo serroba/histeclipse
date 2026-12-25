@@ -46,9 +46,13 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     (before.interior === null) !== (after.interior === null) ||
     (before.outflow === null) !== (after.outflow === null) ||
     (before.cosmos === null) !== (after.cosmos === null) ||
-    // Going to a body beyond the Galaxy, or leaving it (#2036): Back returns.
+    // Back retraces visits inside the Milky Way and beyond it.
+    before.galactic !== after.galactic ||
+    (before.centre === null) !== (after.centre === null) ||
     (before.close === null) !== (after.close === null) ||
     before.comparison !== after.comparison ||
+    // Down to the metals' cubes, and back up to the globe (#2075).
+    before.metalsAs !== after.metalsAs ||
     changedStudy(before.investigation, after.investigation) ||
     before.mode !== after.mode ||
     before.view !== after.view ||

@@ -6,6 +6,7 @@ import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { Fetch } from '../../util/fetchJson';
+import type { Target } from './galaxyViews';
 import { distantNames } from './distantNames';
 import { localCloud } from './galaxyField';
 import type { GalaxyPoints } from './galaxyPoints';
@@ -255,6 +256,7 @@ export function skyCoverage(
   root: HTMLElement,
   points: GalaxyPoints,
   requestFrame: () => void,
+  fly?: (target: Target) => void,
 ): Coverage {
   const { detail, title, status, deep, south, distant } = guide();
   notes.append(detail);
@@ -283,7 +285,7 @@ export function skyCoverage(
     'distant objects',
     () => loadLandmarks(fetchJson, 'automatic'),
     (data) => {
-      labels = distantNames(data.records, pins, detail, distant);
+      labels = distantNames(data.records, pins, detail, distant, fly);
     },
     invalidate,
   );

@@ -53,6 +53,8 @@ export interface LifeContext extends PartContext {
 export interface LifePart extends MountedPart {
   readonly reportStory: (layer: Layer, records: readonly TimelineRecord[] | null) => void;
   readonly button: HTMLElement;
+  /** Open the finder on its Stories shelf (#2246). */
+  readonly openStories: () => void;
   /** A pick from an opened anchor: a search's animal tells its story (#1436). */
   readonly pick: (key: string) => void;
   /** The layers the finder's stories are told through, which end as another story begins. */
@@ -383,6 +385,7 @@ export function mountLife(context: LifeContext): LifePart {
     elements: [panel.root, card.root, finder.dialog],
     render,
     button: finder.button,
+    openStories: finder.openStories,
     storyLayers: (context.stories ?? []).map((story) => story.layer),
     pick(key) {
       const asked = pickedLife(key);

@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Thirty metals and minerals the world digs, 1900 to 2025",
+  "description": "The world’s production of each a year, in tonnes, from its first recorded year to 2025 (US Geological Survey): what the tonnes are tonnes of, where its two sources meet, which years are estimates or scaled, and what the figures leave out. Null where the source gives none.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "t/yr"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "description": "The first year any list may start, and the last of them all.",
+      "const": 1900
+    },
+    "last": {
+      "const": 2025
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "The material's name in this site's files, the same in both.",
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "counts": {
+            "description": "What its tonnes are tonnes of.",
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "description": "The first year with a figure; the list starts there.",
+            "type": "integer",
+            "minimum": 1900
+          },
+          "tonnes": {
+            "description": "The world's, one value a year to `last`; null where the source gives none.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "summariesFrom": {
+            "description": "The first year from the yearly summaries; the ones before are from the historical workbook.",
+            "type": "integer"
+          },
+          "estimated": {
+            "description": "The years from the summaries whose figure USGS marks as an estimate.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "scaledFrom": {
+            "description": "The first year scaled, because the summaries count something else than the workbook.",
+            "type": "integer"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "counts",
+          "from",
+          "tonnes",
+          "summariesFrom",
+          "estimated"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "note",
+    "first",
+    "last",
+    "materials"
+  ],
+  "additionalProperties": false
+}

@@ -29,7 +29,7 @@
   --find: rgb(175 110 245);
 }
 
-.empire-label.feather-mark.is-stage-indirect,
+.feather-mark.is-stage-indirect::before,
 .feather-dot.is-stage-indirect {
   border-style: dashed;
   background: transparent;
@@ -37,4 +37,51 @@
 .empire-label.feather-mark.is-stage-argued,
 .feather-dot.is-stage-argued {
   --find: rgb(240 200 110);
+}
+
+/* Measure the dot and name together once, when the globe lays out the layer. */
+.empire-label.find-mark.feather-mark {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 22px;
+  gap: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.empire-label.feather-mark[hidden] {
+  display: none;
+}
+
+.feather-mark .find-name {
+  position: static;
+  transform: none;
+}
+
+.feather-mark::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--find);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--find) 55%, transparent);
+}
+
+.feather-mark.is-argued::before {
+  background: repeating-linear-gradient(45deg, var(--find) 0 2px, transparent 2px 4px);
+}
+
+.feather-mark .find-leader {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  background: var(--find);
+  opacity: 0.6;
 }

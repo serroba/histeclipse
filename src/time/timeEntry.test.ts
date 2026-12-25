@@ -49,4 +49,21 @@ describe('a moment as typed', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.message).toMatch(message);
   });
+
+  it('Given a bar that runs on to 2100 (#2179), Then a year ahead is gone to, and one past its end refused', () => {
+    expect(parseTimeEntry('2050', 2026, 2100)).toEqual({
+      ok: true,
+      entry: { kind: 'year', year: 2050 },
+    });
+    expect(parseTimeEntry('2100 CE', 2026, 2100)).toMatchObject({ ok: true });
+    const past = parseTimeEntry('2101', 2026, 2100);
+    expect(past.ok).toBe(false);
+    if (!past.ok)
+      expect(past.message).toBe('The years ahead stop at 2100, the last year the paths give.');
+    // Today stays today.
+    expect(parseTimeEntry('today', 2026, 2100)).toEqual({
+      ok: true,
+      entry: { kind: 'year', year: 2026 },
+    });
+  });
 });

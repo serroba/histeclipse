@@ -122,12 +122,6 @@ export class Stage<C extends Camera = Camera> {
     else if (this.#covers.delete(owner) && this.#covers.size === 0) this.invalidate();
   }
 
-  coverFor(owner: string): (covered: boolean) => void {
-    return (covered) => {
-      this.cover(covered, owner);
-    };
-  }
-
   /** Stop the frames; `start` takes them up again. */
   stop(): void {
     this.#running = false;

@@ -181,6 +181,14 @@
       ]
     },
     {
+      "id": "crop-yields",
+      "title": "Crop yields by location",
+      "schema": "crop-yields.schema.json",
+      "files": [
+        "crop-yields/index.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",
@@ -371,6 +379,14 @@
       ]
     },
     {
+      "id": "fish-catch",
+      "title": "Marine catch by location",
+      "schema": "fish-catch.schema.json",
+      "files": [
+        "fish-catch/index.json"
+      ]
+    },
+    {
       "id": "flight",
       "title": "Places of Flight, four times’ finds",
       "schema": "flight.schema.json",
@@ -387,11 +403,43 @@
       ]
     },
     {
+      "id": "forcing-parts",
+      "title": "What each gas and aerosol does to the climate, to 2100",
+      "schema": "forcing-parts.schema.json",
+      "files": [
+        "forcing-parts.json"
+      ]
+    },
+    {
       "id": "fossils",
       "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",
       "files": [
         "fossils.json"
+      ]
+    },
+    {
+      "id": "fuel-dug",
+      "title": "Coal, oil and gas dug by each country since 1980",
+      "schema": "fuel-dug.schema.json",
+      "files": [
+        "extraction/fuel-dug.json"
+      ]
+    },
+    {
+      "id": "fuel-dug-before-1980",
+      "title": "Coal, oil and gas dug by each country, 1900 to 1979",
+      "schema": "fuel-dug-before-1980.schema.json",
+      "files": [
+        "extraction/fuel-dug-before-1980.json"
+      ]
+    },
+    {
+      "id": "fuel-fields",
+      "title": "Today’s oil and gas fields and coal mines, and when each opened",
+      "schema": "fuel-fields.schema.json",
+      "files": [
+        "extraction/fuel-fields.json"
       ]
     },
     {
@@ -437,6 +485,22 @@
       ]
     },
     {
+      "id": "great-acceleration",
+      "title": "The Great Acceleration’s 24 curves, rebuilt from open sources",
+      "schema": "great-acceleration.schema.json",
+      "files": [
+        "great-acceleration.json"
+      ]
+    },
+    {
+      "id": "great-acceleration-paths",
+      "title": "The Great Acceleration’s curves on each path to 2100",
+      "schema": "great-acceleration-paths.schema.json",
+      "files": [
+        "great-acceleration-paths.json"
+      ]
+    },
+    {
       "id": "gw150914",
       "title": "GW150914 as LIGO measured it",
       "schema": "gw150914.schema.json",
@@ -458,6 +522,14 @@
       "schema": "heat-exposure.schema.json",
       "files": [
         "heat-exposure/index.json"
+      ]
+    },
+    {
+      "id": "heat-population",
+      "title": "Population at heat samples",
+      "schema": "heat-population.schema.json",
+      "files": [
+        "heat-population/index.json"
       ]
     },
     {
@@ -685,6 +757,22 @@
       ]
     },
     {
+      "id": "minerals",
+      "title": "Thirty metals and minerals the world digs, 1900 to 2025",
+      "schema": "minerals.schema.json",
+      "files": [
+        "extraction/minerals.json"
+      ]
+    },
+    {
+      "id": "minerals-by-country",
+      "title": "Who digs thirty metals and minerals, 2024 and 2025",
+      "schema": "minerals-by-country.schema.json",
+      "files": [
+        "extraction/minerals-by-country.json"
+      ]
+    },
+    {
       "id": "moon-orbits",
       "title": "Mean orbits of the planets’ moons",
       "schema": "moon-orbits.schema.json",
@@ -706,6 +794,14 @@
       "schema": "nearby-stars.schema.json",
       "files": [
         "nearby-stars.json"
+      ]
+    },
+    {
+      "id": "nebula-ngc6611-stars",
+      "title": "The O stars of NGC 6611 that light the Pillars of Creation",
+      "schema": "nebula-ngc6611-stars.schema.json",
+      "files": [
+        "nebulae/ngc6611-stars.json"
       ]
     },
     {
@@ -815,6 +911,14 @@
         "paleotemp/index.json",
         "krapp/index.json",
         "cesm/index.json"
+      ]
+    },
+    {
+      "id": "papers",
+      "title": "The papers this site cites, and everyone who wrote them",
+      "schema": "papers.schema.json",
+      "files": [
+        "papers.json"
       ]
     },
     {

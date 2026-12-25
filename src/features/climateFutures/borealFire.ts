@@ -1,5 +1,6 @@
 import { element } from '../../ui/dom';
 import { report } from './oceanChanges';
+import { openTo } from './planGroup';
 
 // Extended Data Table 1. Net forcing over 70 years per square metre burned.
 function row(region: string, value: string) {
@@ -17,7 +18,7 @@ function explore(label: string, target: HTMLDetailsElement) {
   go.addEventListener('click', () => {
     if (target.hasAttribute('hidden')) return;
     if (!back.isConnected) wasOpen = target.open;
-    target.open = true;
+    openTo(target);
     target.querySelector('summary')?.after(back);
     back.focus({ preventScroll: true });
     back.scrollIntoView({ block: 'center' });
@@ -25,7 +26,8 @@ function explore(label: string, target: HTMLDetailsElement) {
   back.addEventListener('click', () => {
     target.open = wasOpen;
     back.remove();
-    go.closest('details')?.setAttribute('open', '');
+    const from = go.closest('details');
+    if (from) openTo(from);
     go.focus({ preventScroll: true });
     go.scrollIntoView({ block: 'center' });
   });

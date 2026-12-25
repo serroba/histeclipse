@@ -6,11 +6,12 @@
 
 import { air } from './air';
 import { amoc } from './amoc';
-import { asteroids } from './asteroids';
 import { comets } from './comets';
 import { heliosphere } from './heliosphere';
+import { metals } from './metals';
 import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
+import { carbonBudget } from './carbonBudget';
 import { carbonMade } from './carbonMade';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
@@ -35,6 +36,7 @@ import { enso } from './enso';
 import { caves } from './caves';
 import { cores } from './cores';
 import { fossils } from './fossils';
+import { frozen } from './frozen';
 import { futures } from './futures';
 import { genomes } from './genomes';
 import { humans } from './humans';
@@ -66,7 +68,6 @@ const ALL = [
   eclipses,
   orbits,
   spacecraft,
-  asteroids,
   telescopes,
   empires,
   genomes,
@@ -116,11 +117,14 @@ const ALL = [
   apes,
   futures,
   extraction,
+  metals,
+  frozen,
+  carbonBudget,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
 
-/** A layer as the Layers panel offers it. */
+/** A layer as the reader is offered it: in Layers or in a place of its own (`elsewhere`). */
 export type LayerChoice = LayerEntry<Layer>;
 
 export const LAYERS: readonly Layer[] = ALL.map((entry) => entry.id);
@@ -140,13 +144,13 @@ export interface LayerGroup {
 }
 
 /**
- * The Layers panel: one set for all of time, grouped by what they show, in Explore's order of
- * topics (space, earth, life, people, climate): eclipses, the site's own subject, first (#949).
+ * Every layer: one set for all of time, grouped by what they show, in Explore's order of topics
+ * (space, earth, life, people, climate): eclipses, the site's own subject, first (#949).
  */
 export const LAYER_GROUPS: readonly LayerGroup[] = [
   {
     name: 'Space',
-    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
+    layers: [eclipses, orbits, spacecraft, comets, heliosphere, milkyWay, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves, cores] },
   {
@@ -170,7 +174,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       apes,
     ],
   },
-  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans, extraction] },
+  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans, extraction, metals] },
   {
     name: 'Climate',
     layers: [
@@ -185,9 +189,36 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       oceanCurrents,
       temperature,
       sealevel,
+      frozen,
+      carbonBudget,
       air,
       radiocarbon,
       carbonMade,
     ],
   },
 ];
+
+/** Whether a layer is offered in a place of its own, not in Layers (#2245). */
+function elsewhere({ story, zoom, here, header }: LayerChoice): boolean {
+  return story === true || zoom !== undefined || here === true || header === true;
+}
+
+/**
+ * What the Layers panel offers, and the zoom rail with it: every layer but the stories, which are
+ * Life's (#2246), those of a scale zoomed out to, which are the zoom's, what is said of a place in
+ * About here, and what has a button of its own in the header (#2245).
+ */
+export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
+  ...group,
+  layers: group.layers.filter((choice) => !elsewhere(choice)),
+}));
+
+/** The layers of a scale zoomed out to, each offered on the zoom rail once the view is out there. */
+export const ZOOM_LAYERS: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
+  group.layers.filter((choice) => choice.zoom !== undefined),
+);
+
+/** The stories of life, each told through a layer and offered on Life's Stories shelf. */
+export const STORIES: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
+  group.layers.filter((choice) => choice.story === true),
+);

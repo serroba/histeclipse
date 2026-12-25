@@ -1,0 +1,24 @@
+{
+  "title": "The curves round the Earth",
+  "what": "One of six more curves in fossil CO₂'s place on the halo: people, city dwellers, world GDP, methane, nitrous oxide or the sea's acidity. The solid band is the record; the dashed lines are the same quantity on five possible paths to 2100. The lights on the ground stay fossil CO₂'s.",
+  "sources": [
+    "steffen2015",
+    "hyde35",
+    "unWpp2024",
+    "unWup2025",
+    "maddison2023",
+    "worldBankWdi",
+    "cmip7Ghg",
+    "noaaGmlGlobal",
+    "jiangOceanAcidification",
+    "oceanSodaEthz",
+    "kcLutz2017",
+    "dellink2017",
+    "chen2022Urban",
+    "kochLeimbach2023",
+    "rcmip",
+    "meinshausen2020",
+    "ar6Spm8"
+  ],
+  "how": "People and city dwellers are HYDE's estimates to 1940 and the UN's from 1950. GDP is the Maddison Project's from 1820, filled in and carried past 2022 by the World Bank's growth rates, in international dollars at 2011 prices. Methane and nitrous oxide are the concentrations prepared for CMIP7, carried past 2022 by NOAA's yearly means. The sea's acidity is its surface hydrogen ions: Jiang and colleagues' decades to 1990, then OceanSODA's yearly means. People, city dwellers and GDP stand on zero; the other three were never near it, so the band shows their rise since 1750. The paths start in 2015 and the years measured since are drawn over them. People, city dwellers and GDP follow the society each scenario assumes, carried on from the measured 2010 by its growth since; the two lowest paths assume the same one, so they share a line. City dwellers ahead are worked out here from each country's urban share and its people. The gases ahead are the concentrations given to climate models for CMIP6, and the sea's acidity is the pH of the IPCC's Figure SPM.8, turned into hydrogen ions. They are paths, not forecasts. Each curve's Sources button says how its record and its paths meet; World GDP's also lists the papers behind the Maddison Project's figures."
+}

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import temperatureJson from '../../../public/data/holocene-temperature.json';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { Layer, ViewState } from '../../state/viewState';
-import { recordStrips } from './recordStrips';
+import { carriesOn, recordStrips } from './recordStrips';
 
 describe('the records under the years’ slider', () => {
   it('Given a layer on, Then only its record is fetched, and once loaded its strip shows', () => {
@@ -23,14 +23,16 @@ describe('the records under the years’ slider', () => {
       { base: '/', fetchJson, why: () => document.createElement('button') },
       once,
       vi.fn(),
+      { onMeasured: vi.fn(), onLevel: vi.fn() },
     );
     const state = {
       layers: new Set<Layer>(['temperature']),
       mode: 'globe',
       ma: null,
       time: { date: { year: 1900 } },
+      climate: { scenario: 'SSP2-4.5', compare: null },
     } as unknown as ViewState;
-    const shown = { first: 1750, last: 2026 };
+    const shown = { first: 1750, last: 2010 };
     strips.show(state, shown);
     expect(fetched).toEqual(['the temperature over the years']);
     expect(fetchJson).toHaveBeenCalledWith('/data/holocene-temperature.json');
@@ -43,5 +45,38 @@ describe('the records under the years’ slider', () => {
     strips.show({ ...state, layers: new Set<Layer>(['air']) }, shown);
     expect(fetched).toContain('the air’s carbon dioxide');
     expect(fetchJson).toHaveBeenCalledWith('/data/atmosphere.json');
+    // Only years that reach the paths ask for them (#2180), each with its layer.
+    expect(fetched).not.toContain('the paths’ warming');
+    const ahead = { first: 1750, last: 2100 };
+    strips.show(state, ahead);
+    expect(fetched).toContain('the paths’ warming');
+    // And for when each path passes each warming level (#2183).
+    expect(fetched).toContain('the warming levels');
+    expect(strips.levels.hidden).toBe(false);
+    expect(fetchJson).toHaveBeenCalledWith('/data/warming-series.json');
+    expect(fetched).not.toContain('the paths’ carbon dioxide');
+    strips.show({ ...state, layers: new Set<Layer>(['air']) }, ahead);
+    expect(fetched).toContain('the paths’ carbon dioxide');
+    expect(fetchJson).toHaveBeenCalledWith('/data/ssp-pathways/index.json');
+    // Sea level on asks for its two files of records, and the IPCC's projections (#528).
+    expect(fetched).not.toContain('sea level over the years');
+    strips.show({ ...state, layers: new Set<Layer>(['sealevel']) }, ahead);
+    expect(fetchJson).toHaveBeenCalledWith('/data/sealevel-2000y/index.json');
+    expect(fetchJson).toHaveBeenCalledWith('/data/sealevel-modern/index.json');
+    expect(fetchJson).toHaveBeenCalledWith('/data/sealevel-projections/index.json');
+    expect(strips.seaLevel.hidden).toBe(true);
+    const radiocarbon = document.createElement('div');
+    expect([...strips.stack(radiocarbon).children]).toEqual([
+      strips.temperature,
+      strips.levels,
+      strips.seaLevel,
+      radiocarbon,
+      strips.co2,
+    ]);
+  });
+
+  it('Given the layers on, Then two paths can be compared where a record carries on as them', () => {
+    expect(carriesOn(new Set<Layer>(['sealevel', 'eclipses']))).toBe(true);
+    expect(carriesOn(new Set<Layer>(['eclipses']))).toBe(false);
   });
 });

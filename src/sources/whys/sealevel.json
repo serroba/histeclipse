@@ -1,15 +1,16 @@
 {
   "title": "Sea level",
-  "what": "Sea level through time, as each reconstruction has it, on a chart.",
-  "sources": ["bintanja", "spratt", "miller", "vanDerMeer"],
-  "others": "Each reconstruction is drawn side by side; they differ, the more so further back.",
-  "reading": [
-    "dutton2015",
-    "dumitru2019",
+  "what": "Sea level through time, as each reconstruction has it, on a chart; over the years, under the slider, measured by tide gauges since 1900 and by satellites since 1993, and projected past today.",
+  "sources": [
+    "bintanja",
+    "spratt",
+    "miller",
+    "vanDerMeer",
+    "kopp2016",
     "ar6SeaLevel",
     "noaaLsa",
-    "frederikse2020",
-    "kopp2016",
     "garner2021"
-  ]
+  ],
+  "others": "Each reconstruction is drawn side by side; they differ, the more so further back. Over the years every level is against the 1995–2014 mean. [Kopp et al. 2016](kopp2016) model the level from proxies and tide gauges; their curve is moved to that mean here. NOAA’s satellite level leaves out the slow sinking of the sea floor since the ice age, which would add 0.2–0.5 mm a year; its yearly means are worked out here. The projections are the IPCC’s, given every ten years and joined by straight lines here.",
+  "reading": ["dutton2015", "dumitru2019", "frederikse2020"]
 }

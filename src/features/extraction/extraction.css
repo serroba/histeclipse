@@ -25,6 +25,15 @@
   white-space: pre;
 }
 
+/* Over the Earth, its lights kept from showing through the words (#2184), or over the halo's
+   band, lifted clear of the years bar (#2075). */
+.extraction-name.is-within,
+.extraction-name.is-lifted {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(6 10 22 / 0.72);
+}
+
 .extraction-name.is-fuel {
   font-size: 0.72rem;
   color: rgb(255 255 255 / 92%);
@@ -39,4 +48,249 @@
 .extraction-name.is-tick {
   font-size: 0.7rem;
   color: rgb(255 255 255 / 60%);
+}
+
+/* A country that produced much of a metal (#2075), beside its light. */
+.extraction-name.is-producer {
+  font-size: 0.72rem;
+  color: #fff;
+}
+
+/* A path ahead (#2178), named at its end in its line's colour. */
+.extraction-name.is-path {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* What the halo carries (#2184): the list beside the globe. */
+.halo-list {
+  display: grid;
+  gap: 1px;
+  padding: 10px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.92);
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.halo-list[hidden],
+.halo-chips[hidden] {
+  display: none;
+}
+
+.halo-title {
+  margin: 0;
+  padding: 0 8px 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.halo-list > [data-curve] {
+  display: grid;
+  grid-template-columns: 1fr 48px 92px;
+  gap: 8px;
+  align-items: center;
+  min-height: 24px;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.halo-list > [data-curve]:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.halo-list > [data-curve][aria-pressed='true'],
+.halo-chips > [data-curve][aria-pressed='true'] {
+  border-color: rgb(127 155 224);
+  background: rgb(110 140 220 / 0.24);
+  color: #fff;
+}
+
+/*
+ * What the lights on the ground show, of five (#2077): on two rows with their title, for the list
+ * has no height to spare in a 1280×800 window.
+ */
+.halo-lights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  align-items: center;
+  margin: 2px 8px 0;
+}
+
+.halo-lights > span {
+  color: var(--ink);
+}
+
+.halo-lights > button {
+  flex: 1 0 auto;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.halo-lights > button:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.halo-lights > button[aria-pressed='true'] {
+  border-color: rgb(127 155 224);
+  background: rgb(110 140 220 / 0.24);
+  color: #fff;
+}
+
+/* Another way to see what is picked (#2075). */
+.halo-door {
+  min-height: 32px;
+  margin: 6px 8px 0;
+  border: 1px solid rgb(106 222 226 / 45%);
+  border-radius: 16px;
+  background: rgb(64 205 212 / 12%);
+  color: #a3fbf6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.halo-door[hidden] {
+  display: none;
+}
+
+.halo-door:hover {
+  background: rgb(64 205 212 / 22%);
+}
+
+.halo-spark {
+  display: block;
+  height: 18px;
+}
+
+.halo-spark path {
+  fill: none;
+  stroke-width: 1;
+}
+
+.halo-spark .is-record {
+  stroke: rgb(223 231 251);
+  stroke-width: 1.5;
+}
+
+.halo-value {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.halo-note {
+  margin: 0;
+  padding: 6px 8px 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* The lights' colours, named: a dot of each before its word. */
+.halo-key > span {
+  margin-right: 0.7em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.halo-key > span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--fuel);
+}
+
+.halo-sources {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(150 180 255);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* On a phone, a row over the years' track, scrolled sideways by a finger. */
+.ways-legend.halo-chips {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 0;
+  overflow-x: auto;
+  position: relative;
+  scrollbar-width: none;
+}
+
+.halo-chips > button {
+  flex: none;
+  min-height: 34px;
+  white-space: nowrap;
+}
+
+.halo-chips > [data-curve] {
+  padding: 0 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 17px;
+  background: rgb(255 255 255 / 0.03);
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* What the lights show, apart from the curves: square to their round. */
+.halo-chips > .halo-lights-chip {
+  padding: 0 10px;
+  border: 1px solid rgb(106 222 226 / 45%);
+  border-radius: 8px;
+  background: rgb(64 205 212 / 12%);
+  color: #a3fbf6;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Always in reach, however far the row is scrolled. */
+.halo-chips > .halo-sources {
+  position: sticky;
+  right: 0;
+  padding: 0 4px 0 10px;
+  background: rgb(8 13 27);
+  font-size: 13px;
+}
+
+/* The papers behind world GDP's figures. */
+.halo-papers-fold summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.halo-papers ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.halo-papers small {
+  display: block;
+  color: var(--ink-muted);
 }

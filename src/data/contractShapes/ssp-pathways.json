@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 0,
+  "version": 2,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -43,6 +43,7 @@
             "id": {
               "enum": [
                 "co2Emissions",
+                "co2Fossil",
                 "co2",
                 "forcing",
                 "forcingRcmip"
@@ -113,6 +114,21 @@
               "minItems": 2
             }
           },
+          "co2Fossil": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2
+            }
+          },
           "co2": {
             "type": "array",
             "items": {
@@ -167,6 +183,7 @@
         },
         "required": [
           "co2Emissions",
+          "co2Fossil",
           "co2",
           "forcing",
           "forcingRcmip"
@@ -191,6 +208,21 @@
               "minLength": 1
             },
             "co2Emissions": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2
+              }
+            },
+            "co2Fossil": {
               "type": "array",
               "items": {
                 "type": "array",
@@ -262,6 +294,7 @@
             "name",
             "model",
             "co2Emissions",
+            "co2Fossil",
             "co2",
             "forcing",
             "forcingRcmip"

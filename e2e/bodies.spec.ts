@@ -425,12 +425,22 @@ test('a link can centre on Pluto, Charon going round it, or on Charon (#1329)', 
   await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=20,0,2');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-moon-map', 'pluto', { timeout: 30_000 });
-  // With the Sun in view, Pluto's path round it, named among the planets: some 420 AU out, in
-  // the Sun's radii (the camera reached no farther before it could go out to the Galaxy).
-  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,90000');
+  // With the Sun in view, Pluto is named among the planets: some 420 AU out, in the Sun's radii
+  // (the camera reached no farther before it could go out to the Galaxy). Its path round the Sun
+  // is drawn with the planets' orbits, and only with them.
+  const pluto = page.locator('.space-markers').getByText('Pluto');
+  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,90000&layers=orbits');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-dwarf-paths', '1', { timeout: 30_000 });
-  await expect(page.locator('.space-markers').getByText('Pluto')).toBeVisible();
+  await expect(pluto).toBeVisible();
+  // The same from the Sun and from far beyond Earth, the layer never having been on: Pluto's
+  // name says its orbit is in, so a path would be drawn by now if one were going to be.
+  for (const from of ['focus=sun&cam=60,0,90000', 'cam=-33.9,151.2,2000000']) {
+    await page.goto(`./?t=2015-07-14T11:50&${from}&layers=`);
+    await globeRendered(page);
+    await expect(pluto).toBeVisible({ timeout: 30_000 });
+    await expect(globe).toHaveAttribute('data-dwarf-paths', '0');
+  }
   // From Pluto, Charon is named and its path drawn; a tap on the name goes there.
   await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=0,0,100');
   await globeRendered(page);
@@ -460,6 +470,66 @@ test('Back from Earth to the Moon lands where the link put the camera (#581)', a
   expect(problems).toEqual([]);
 });
 
+test('phone zoom labels fade away and return for scrolling and tapping @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone');
+  await page.route('**/histeclipse-universe/**', (route) => route.abort());
+  await page.goto('./?cam=-33.9,151.2,2.6e20');
+  await globeRendered(page);
+  const rail = page.getByRole('group', { name: 'Zoom', exact: true });
+  const earth = rail.getByRole('button', { name: 'Zoom to The whole Earth' });
+  const slider = rail.getByRole('slider', { name: 'Distance' });
+  const backing = () =>
+    rail.locator('.zoom-track').evaluate((el) => getComputedStyle(el, '::before').opacity);
+  await expect(earth).toHaveCSS('opacity', '0');
+  await expect(earth).toHaveCSS('pointer-events', 'none');
+  await expect.poll(backing).toBe('0');
+  await expect(slider).toBeVisible();
+  await page.mouse.move(160, 350);
+  await page.mouse.wheel(0, 80);
+  await expect(earth).toHaveCSS('opacity', '1');
+  await expect.poll(backing).toBe('1');
+  await earth.tap();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-distance', '3.00');
+  await expect(earth).toHaveCSS('opacity', '0');
+  await slider.tap();
+  await expect(earth).toHaveCSS('opacity', '1');
+  await expect(earth).toHaveCSS('opacity', '0');
+});
+
+test('phone layer names fade away and return with the zoom’s @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone');
+  await page.goto('./?t=2026-11-20T09:43Z');
+  await globeRendered(page);
+  const volcanoes = page
+    .getByRole('group', { name: 'Layers here' })
+    .getByRole('button', { name: /^Volcanic eruptions/ });
+  await volcanoes.scrollIntoViewIfNeeded();
+  const name = () =>
+    volcanoes.evaluate((el) => {
+      const { content, opacity, pointerEvents } = getComputedStyle(el, '::before');
+      return { content, opacity, pointerEvents };
+    });
+  const faded = { content: '"Volcanic eruptions"', opacity: '0', pointerEvents: 'none' };
+  await expect.poll(name).toEqual(faded);
+  await expect(volcanoes).toBeVisible();
+  // A swipe over the globe brings the names back, then they fade again.
+  await page.mouse.move(160, 350);
+  await page.mouse.wheel(0, 80);
+  await expect.poll(name).toEqual({ ...faded, opacity: '1', pointerEvents: 'auto' });
+  await expect.poll(name).toEqual(faded);
+  // So does a tap on an icon, which still turns its layer on.
+  await volcanoes.tap();
+  await expect(volcanoes).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(name).toMatchObject({ opacity: '1' });
+  await expect.poll(name).toEqual(faded);
+});
+
 test('on a short phone the zoom rail’s stops keep their names apart (#980) @mobile', async ({
   page,
 }, info) => {
@@ -482,7 +552,9 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   );
   for (const [k, box] of boxes.entries()) {
     const next = boxes[k + 1];
-    if (next !== undefined) expect(box.bottom).toBeLessThanOrEqual(next.top + 0.5);
+    if (next === undefined) continue;
+    expect(box.bottom).toBeLessThanOrEqual(next.top + 0.5);
+    expect(next.top - box.top).toBeGreaterThanOrEqual(44);
   }
   expect(problems).toEqual([]);
 });
@@ -546,8 +618,11 @@ test('a phone tap beside Cosmic web or Universe lands on its named zoom stop @mo
   );
   await tapBeside('Universe');
   await expect(page.getByTestId('zoom-readout')).toHaveText('Diameter 92.4 billion light-years');
+  // A taller phone has room for all seven stops at finger spacing.
+  await page.setViewportSize({ width: 412, height: 882 });
   await expect(rail.getByText('Local Group')).toBeVisible();
   await expect(rail.getByText('Virgo')).toBeVisible();
+  await expect(rail.locator('.zoom-stop:visible')).toHaveCount(7);
   const clock = page.getByRole('group', { name: 'The universe’s clock' });
   await clock.getByRole('button', { name: 'Moments and sources' }).click();
   await expect(clock.getByRole('button', { name: 'Webb galaxies' })).toBeVisible();

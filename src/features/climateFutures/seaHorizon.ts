@@ -7,6 +7,9 @@ import { seaReading, type PlaceView } from './readings';
 import { seaLevelAt, type SeaLevels } from './seaLevel';
 import './seaHorizon.css';
 
+/** As far as the projections of sea level go. */
+const YEAR = 2150;
+
 function column() {
   const name = element('strong');
   const global = element('p');
@@ -57,7 +60,7 @@ function horizonNote() {
   return element(
     'p',
     { class: 'climate-fine' },
-    'This slider changes sea level only. Median and likely range in cm vs 1995–2014. ≈ joins decade estimates. Nearby ocean values describe changes in water level. Flooding also depends on terrain and defences. ',
+    'The bar ends in 2100; the sea goes on rising. Median and likely range in 2150, in cm vs 1995–2014. Nearby ocean values describe changes in water level. Flooding also depends on terrain and defences. ',
     element(
       'a',
       {
@@ -72,20 +75,11 @@ function horizonNote() {
 
 type View = Pick<PlaceView, 'fields' | 'scenario' | 'point'>;
 
-/** The main timeline ends in 2100. This independent control only changes sea level. */
+/** Past the bar's end (#2182): sea level alone is projected to 2150, given as it is that year. */
 export function seaHorizon(): {
   root: HTMLDetailsElement;
   update(first: View, second: View | null): void;
 } {
-  const date = element('strong', {}, '2150');
-  const slider = element('input', {
-    type: 'range',
-    min: '2100',
-    max: '2150',
-    step: '1',
-    value: '2150',
-    'aria-label': 'Sea level year',
-  });
   const stress = iceStory();
   const first = column();
   const second = column();
@@ -105,8 +99,7 @@ export function seaHorizon(): {
   const root = element(
     'details',
     { class: 'sea-horizon plan-metric' },
-    element('summary', {}, 'Sea level beyond 2100'),
-    element('div', { class: 'horizon-year' }, '2100', slider, date),
+    element('summary', {}, 'Sea level in 2150'),
     grid,
     horizonNote(),
     iceCommitment(),
@@ -121,9 +114,7 @@ export function seaHorizon(): {
     const data = view?.fields.sea;
     if (!root.open || !view || !data) return;
     stress.update(data);
-    const year = Number(slider.value);
-    date.textContent = slider.value;
-    if (year === 2150 && requested !== data && data.load2150) {
+    if (requested !== data && data.load2150) {
       requested = data;
       extended = undefined;
       void data.load2150().then((maps) => {
@@ -134,11 +125,10 @@ export function seaHorizon(): {
     }
     const current = requested === data ? extended : undefined;
     const pending = requested === data && !current;
-    first.update(current ?? data, view.scenario, view.point, year, pending);
+    first.update(current ?? data, view.scenario, view.point, YEAR, pending);
     second.root.hidden = other === null;
-    if (other) second.update(current ?? data, other, view.point, year, pending);
+    if (other) second.update(current ?? data, other, view.point, YEAR, pending);
   }
-  slider.addEventListener('input', render);
   root.addEventListener('toggle', render);
   return {
     root,

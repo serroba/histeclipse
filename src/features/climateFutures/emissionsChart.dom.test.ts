@@ -18,8 +18,9 @@ describe('Global CO₂ emissions chart', () => {
       '0',
       '60',
       '120',
-      '1990',
-      '2015',
+      '1750',
+      '1850',
+      '1950',
       '2050',
       '2100',
     ]);
@@ -28,7 +29,7 @@ describe('Global CO₂ emissions chart', () => {
     for (const line of lines) {
       const points = line.getAttribute('points')?.split(' ');
       expect(points).toHaveLength(11);
-      expect(points?.at(0)).toMatch(/^82\.40,/);
+      expect(points?.at(0)).toMatch(/^206\.24,/);
       expect(points?.at(-1)).toMatch(/^263\.00,/);
     }
     expect(root.querySelector('line')?.getAttribute('y1')).toBe('60.00');
@@ -41,7 +42,7 @@ describe('Global CO₂ emissions chart', () => {
       const chart = emissionsChart(variable);
       chart.update(data, 'SSP5-8.5', 2100, emissionsAt(data, 'SSP5-8.5', 2100));
       const past = chart.root.querySelector('polyline')?.getAttribute('points')?.split(' ');
-      expect(past).toHaveLength(25);
+      expect(past).toHaveLength(265);
       const future = chart.root
         .querySelector('[data-scenario="SSP5-8.5"]')
         ?.getAttribute('points')
@@ -68,9 +69,9 @@ describe('Global CO₂ emissions chart', () => {
     const { root } = chart;
     const dot = root.querySelector('circle');
     const low = root.querySelector('[data-scenario="SSP1-1.9"]');
-    expect(dot?.getAttribute('cx')).toBe('95.00');
+    expect(dot?.getAttribute('cx')).toBe('210.20');
     chart.update(data, 'SSP2-4.5', 2044, emissionsAt(data, 'SSP2-4.5', 2044));
-    expect(Number(dot?.getAttribute('cx'))).toBeCloseTo(145.4);
+    expect(Number(dot?.getAttribute('cx'))).toBeCloseTo(226.04);
     expect(Number(dot?.getAttribute('cy'))).toBeCloseTo(60 - 0.4 * (44.25 + 0.4 * (43.46 - 44.25)));
     expect(root.getAttribute('aria-label')).toContain('interpolated');
     chart.update(data, 'SSP1-1.9', 2100, emissionsAt(data, 'SSP1-1.9', 2100));

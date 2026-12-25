@@ -3,17 +3,6 @@
   color: var(--accent);
   padding-block: 5px;
 }
-.horizon-year {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.horizon-year input {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--accent);
-  height: 28px;
-}
 .horizon-grid {
   display: grid;
   grid-template-rows: auto auto auto;

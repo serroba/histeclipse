@@ -43,6 +43,26 @@ export interface LayerEntry<Id extends string = string> {
   /** A list of its own to find its things in (#850): its chip opens it. */
   readonly list?: true;
   /**
+   * A story of life (#2246), told through deep time from a start of its own: it is offered on
+   * Life's Stories shelf, not in the Layers panel or on the zoom rail.
+   */
+  readonly story?: true;
+  /**
+   * What its button on the zoom rail is called (#2245), for a layer of the scale zoomed out to: it
+   * is offered there, once the view is out at that scale, not in the Layers panel.
+   */
+  readonly zoom?: string;
+  /**
+   * What it says of a place is said in About here (#2245), and it draws nothing on the globe:
+   * turned on, it opens About here, and it is not in the Layers panel or on the zoom rail.
+   */
+  readonly here?: true;
+  /**
+   * A subject with a button of its own in the header (#2245), whose sheet opens it beside the
+   * globe: it is not in the Layers panel or on the zoom rail.
+   */
+  readonly header?: true;
+  /**
    * Its icon beside its name: path data in the site's style, a 24-unit box drawn in 1.7 strokes
    * (see `ui/icons`).
    */

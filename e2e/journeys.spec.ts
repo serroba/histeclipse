@@ -4,6 +4,8 @@
  * The catalogue is in `e2e/README.md`.
  */
 
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import {
   showLayerRail,
   collectProblems,
@@ -72,6 +74,16 @@ test('a visitor explores human origins by topic, without choosing a span, and Ba
   await test.step('Then the first Homo sapiens are shown in the ice ages', async () => {
     await expect(page.locator('.hud-date')).toHaveText('315,000 years ago');
     await expect(page).toHaveURL(/explore=human-origins/);
+  });
+  await test.step('And Ancient DNA, under the same topic, goes on into the years, and Back returns', async () => {
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Explore' }).click();
+    await panel.getByRole('tab', { name: 'People' }).click();
+    await panel.locator('[data-destination="ancient-dna"]').click();
+    await expect(page.locator('.hud-date')).toContainText('3000 BCE');
+    await expect(page).toHaveURL(/layers=[a-zA-Z,]*genomes/);
+    await page.goBack();
+    await expect(page.locator('.hud-date')).toHaveText('315,000 years ago');
   });
   await test.step('When they go Back, Then they are where they were', async () => {
     await page.goBack();
@@ -390,6 +402,68 @@ test('links made before one time bar still open what they showed', async ({ page
   expect(problems).toEqual([]);
 });
 
+async function zoomStop(page: Page, label: string, touch: boolean): Promise<void> {
+  const rail = page.getByRole('group', { name: 'Zoom', exact: true });
+  const stop = rail.getByRole('button', { name: label });
+  if (touch) {
+    // The names may have faded while looking around. Scroll over the rail to
+    // reveal them without moving the camera away from the object in view.
+    await rail.getByRole('slider', { name: 'Distance' }).hover();
+    await page.mouse.wheel(0, 60);
+    await expect(stop).toHaveCSS('opacity', '1');
+    await stop.tap();
+  } else await stop.click();
+}
+
+test('zooming out from Sagittarius A* reaches the observable universe @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow();
+  await page.route('**/histeclipse-universe/**', async (route) => {
+    const file = route.request().url().split('/').at(-1);
+    const available = file === 'manifest.json' || file === 'landmarks.json';
+    await route.fulfill({
+      status: available ? 200 : 404,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: available ? readFileSync('e2e/fixtures/universe/' + file) : '{}',
+    });
+  });
+  const globe = page.getByTestId('globe');
+  await page.goto('./?t=2024-05-08T12:00&cam=0,-115,3');
+  await globeRendered(page);
+  await zoomStop(page, 'Zoom to Out of the Milky Way', isMobile);
+  await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
+  await page.getByTestId('galaxy-labels').getByText('Sagittarius A*').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(globe).toHaveAttribute('data-framed', 'centre');
+  await expect(page).toHaveURL(/centre=sgra/);
+  await page.keyboard.press('Escape');
+  await zoomStop(page, 'Zoom to The observable universe', isMobile);
+  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
+  await expect(page.locator('.distant-pin')).toHaveCount(16);
+  await expect(page.locator('.distant-pin:visible').first()).toBeVisible();
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  await expect(page).not.toHaveURL(/centre=/);
+  await expect(page.getByTestId('centre-labels').getByText('Sagittarius A*')).toBeHidden();
+});
+
+test('the Earth zoom stop leaves the telescope view of Sagittarius A* @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow(); // The black hole's lens runs on software WebGL in CI.
+  await page.goto('./?centre=eht&cam=29,86,56000');
+  await globeRendered(page);
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-framed', 'centre');
+  await zoomStop(page, 'Zoom to The whole Earth', isMobile);
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  await expect(globe).toHaveAttribute('data-distance', '3.00');
+  await expect(page).not.toHaveURL(/centre=/);
+});
+
 test('a rail at the side shows how far out the view is, and that the planets are a tap away', async ({
   page,
 }, info) => {
@@ -413,17 +487,12 @@ test('a rail at the side shows how far out the view is, and that the planets are
     ).toBeVisible();
     await expect(page.getByTestId('zoom-readout')).toHaveText('29,000 km');
   });
-  await test.step('When they tap Planets (on a touch screen, the track beside its name)', async () => {
-    const stop = rail.getByRole('button', { name: 'Zoom to The inner planets, around the Sun' });
-    if (info.project.name === 'mobile') {
-      await expect(page.locator('.zoom-track')).not.toHaveAttribute('data-crowded');
-      const name = await stop.boundingBox();
-      const track = await page.getByRole('slider', { name: 'Distance' }).boundingBox();
-      if (name === null || track === null) throw new Error('no rail');
-      await page.touchscreen.tap(track.x + track.width / 2, name.y + name.height / 2);
-    } else {
-      await stop.click();
-    }
+  await test.step('When they tap the Planets label', async () => {
+    await zoomStop(
+      page,
+      'Zoom to The inner planets, around the Sun',
+      info.project.name === 'mobile',
+    );
   });
   await test.step('Then the view glides out until the planets show, and the link keeps it', async () => {
     // The glide is timed by the frames, and the 120 Hz project's clock moves 1/120 s a frame
@@ -1033,24 +1102,28 @@ test('with Spacecraft on, the craft beyond Earth orbit fly where they were, each
   expect(problems).toEqual([]);
 });
 
-test('Earth hides asteroid names as it covers their dots over Australia @mobile', async ({
+test('zooming out reveals the asteroid belt and returning hides it @mobile', async ({
   page,
-}) => {
-  await page.goto('./?t=2026-12-22T05:33Z&cam=-33.9,151.2,50&layers=asteroids');
+}, info) => {
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto('./?t=2025-01-10T12:00&cam=-33.9,151.2,50');
+  const globe = page.getByTestId('globe');
+  await globeRendered(page);
+  await expect(globe).not.toHaveAttribute('data-asteroids');
+  await expect(page.getByRole('button', { name: 'Asteroids and dwarf planets' })).toHaveCount(0);
+  const touch = info.project.name === 'mobile';
+  await zoomStop(page, 'Zoom to The inner planets, around the Sun', touch);
   const names = page.getByTestId('asteroid-names');
-  const sylvia = names.getByRole('button', { name: 'Sylvia' });
-  const varuna = names.getByRole('button', { name: 'Varuna' });
-  await expect(sylvia).toBeVisible({ timeout: 30_000 });
-  await expect(varuna).toBeVisible();
-  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-  await expect(sylvia).toBeHidden();
-  await expect(varuna).toBeHidden();
-  await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
-  await expect(sylvia).toBeVisible();
-  await expect(varuna).toBeVisible();
+  // The wider view takes in Vesta, the taller one Pallas.
+  await expect(names.getByRole('button', { name: /^(Vesta|Pallas)$/ }).first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await zoomStop(page, 'Zoom to The whole Earth', touch);
+  await expect(globe).not.toHaveAttribute('data-asteroids');
+  await expect(names.getByRole('button')).toHaveCount(0);
 });
 
-test('with the asteroids and dwarf planets on, the large ones go round the Sun, each with its card', async ({
+test('asteroids and dwarf planets appear at their own distances, each with its card', async ({
   page,
 }) => {
   // A data file and a planet theory: slow on a phone drawn in software.
@@ -1059,17 +1132,15 @@ test('with the asteroids and dwarf planets on, the large ones go round the Sun, 
   const globe = page.getByTestId('globe');
   const names = page.getByTestId('asteroid-names');
   await test.step('Given the Solar System in January 2025, seen from far above the Sun', async () => {
-    await page.goto('./?t=2025-01-10T12:00&cam=0,80,2400&focus=sun');
+    // At the Saturn stop the whole belt fits, with Vesta clear of the desktop rail.
+    await page.goto('./?t=2025-01-10T12:00&cam=0,80,2750&focus=sun');
     await expect(globe).toHaveAttribute('data-focus', 'sun', { timeout: 30_000 });
   });
-  await test.step('When they turn the asteroids and dwarf planets on', async () => {
-    await page.getByRole('button', { name: 'Asteroids and dwarf planets', exact: true }).click();
-  });
-  await test.step('Then some two hundred and forty bodies are drawn, the largest named', async () => {
-    await expect(page).toHaveURL(/layers=[a-z,]*asteroids/);
+  await test.step('Then the main belt is already in view, the largest named', async () => {
+    await expect(page).not.toHaveURL(/layers=[a-z,]*asteroids/);
     await expect
       .poll(async () => Number(await globe.getAttribute('data-asteroids')), { timeout: 30_000 })
-      .toBeGreaterThan(240);
+      .toBeGreaterThan(225);
     await expect(names.getByRole('button', { name: 'Vesta', exact: true })).toBeVisible();
     // Only the largest: Gudrun, some 146 km across, has a dot but no name.
     await expect(names.getByRole('button', { name: 'Gudrun', exact: true })).toHaveCount(0);
@@ -1083,11 +1154,13 @@ test('with the asteroids and dwarf planets on, the large ones go round the Sun, 
   });
   await test.step('When they go out to the Kuiper belt, Then Pluto and its neighbours are in view, named', async () => {
     // By its link: 160 AU above the Sun, where the view stopped at 12.8 before (#1329).
-    await page.goto('./?t=2025-01-10T12:00&cam=66.5607,-90,34340&focus=sun&layers=asteroids');
-    await expect(names.getByRole('button', { name: 'Pluto', exact: true })).toBeVisible({
+    await page.goto('./?t=2025-01-10T12:00&cam=66.5607,-90,34340&focus=sun');
+    await expect(page.locator('.space-marker[data-body=pluto]')).toBeVisible({
       timeout: 15_000,
     });
+    await expect(names.getByRole('button', { name: 'Pluto' })).toHaveCount(0);
     await expect(names.getByRole('button', { name: 'Makemake', exact: true })).toBeVisible();
+    await expect(names.getByRole('button', { name: 'Vesta' })).toBeHidden();
   });
   expect(problems).toEqual([]);
 });

@@ -4,6 +4,9 @@
  * history. Going deeper is zooming out, to the same moment; famous eclipses belong to the years.
  */
 
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+
 import type { Locator } from '@playwright/test';
 
 import {
@@ -13,6 +16,7 @@ import {
   globeRendered,
   expect,
   pickSpan,
+  showYearControls,
   test,
   spanPreset,
 } from './support';
@@ -180,7 +184,7 @@ test('each time bar names its two ends, reads the moment under the pointer, and 
   });
 });
 
-test('the years’ bar runs from 9700 BCE to this year, and marks the age shown even after 1950', async ({
+test('the years’ bar runs from 9700 BCE to 2100, and marks the age shown even after 1950', async ({
   page,
 }) => {
   const bar = page.getByRole('group', { name: 'Holocene' });
@@ -188,15 +192,360 @@ test('the years’ bar runs from 9700 BCE to this year, and marks the age shown 
     await page.goto('./?t=2000-06-01T12:00');
     await globeRendered(page);
   });
-  await test.step('Then its ends are 9700 BCE and this year, and the Meghalayan is the age shown', async () => {
+  await test.step('Then its ends are 9700 BCE and 2100, the paths’ last year (#2179), and the Meghalayan is the age shown', async () => {
     await expect(bar.getByTestId('scale-start')).toHaveText('9700 BCE');
-    await expect(bar.getByTestId('scale-end')).toHaveText(/^20\d\d$/);
-    await expect(bar.getByTestId('scale-end')).toHaveAttribute('title', /^20\d\d CE$/);
+    await expect(bar.getByTestId('scale-end')).toHaveText('2100');
+    await expect(bar.getByTestId('scale-end')).toHaveAttribute('title', '2100 CE');
     await expect(bar.getByRole('button', { name: /^Meghalayan, / })).toHaveAttribute(
       'aria-current',
       'true',
     );
   });
+});
+
+test('the industrial era runs on past today, along a path the reader picks (#2179)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const bar = page.getByRole('group', { name: 'Holocene' });
+  const date = page.locator('.hud-date');
+  const detail = page.locator('.hud-detail');
+  await test.step('Given a link to 2050, on the industrial era’s bar', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=');
+    await globeRendered(page);
+  });
+  await test.step('Then the date says projected and names the path, and the years ahead are drawn apart from the phases', async () => {
+    await expect(date).toHaveText('1 June 2050 CE · projected');
+    await expect(detail).toContainText('Intermediate path');
+    const ahead = bar.getByRole('button', { name: /^Paths to 2100, / });
+    await expect(ahead).toHaveAttribute('aria-current', 'true');
+    await expect(ahead).toHaveClass(/is-ahead/);
+    // The phase that runs to the present stops there, not at the bar's end.
+    await expect(
+      bar.getByRole('button', { name: 'Great Acceleration, 1950 CE to today' }),
+    ).not.toHaveAttribute('aria-current', 'true');
+  });
+  await test.step('When they pick the Low path beside the speed, Then the date names it and the link keeps it', async () => {
+    await showYearControls(page);
+    await page.getByTestId('history-path').selectOption({ label: 'Low path' });
+    await expect(detail).toContainText('Low path');
+    await expect(page).toHaveURL(/climate=[^&]*SSP1-2\.6/);
+  });
+  await test.step('When they go back to 2000, Then the date is the record’s, and the phases’ note is back in the picker’s place', async () => {
+    await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2000');
+    await expect(date).toHaveText('1 June 2000 CE');
+    await expect(detail).not.toContainText('path');
+    await expect(page.getByTestId('history-path')).toBeHidden();
+    await expect(page.getByTestId('history-era')).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('past today the halo follows the path picked on the bar, and names it with the year’s figure (#2189)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const chip = page.locator('.active-chip[data-layer="extraction"]').first();
+  await test.step('Given a link to 2050 with Extraction on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
+    await globeRendered(page);
+  });
+  await test.step('Then the halo’s figure is the Intermediate path’s for 2050, said to be a scenario, and the lights are said to be held', async () => {
+    await expect(now).toHaveText(
+      /^2050 · Intermediate path\n[\d.]+ Gt of CO₂ a year\na scenario, not a forecast$/,
+    );
+    await expect(now).toHaveClass(/is-ahead/);
+    await expect(chip).toContainText('lights as in 2025');
+  });
+  await test.step('When they pick the Very high path, Then the halo names that one, with a larger figure', async () => {
+    const before = Number.parseFloat((await now.textContent())?.split('\n')[1] ?? '');
+    await showYearControls(page);
+    await page.getByTestId('history-path').selectOption({ label: 'Very high path' });
+    await expect(now).toHaveText(/^2050 · Very high path\n/);
+    const after = Number.parseFloat((await now.textContent())?.split('\n')[1] ?? '');
+    expect(after).toBeGreaterThan(before);
+  });
+  await test.step('When they go back to 2000, Then the figure is the record’s again, with no path named', async () => {
+    await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2000');
+    await expect(now).toHaveText(/^2000: [\d.]+ Gt of CO₂ a year\n\d+% of all emitted to 2025$/);
+    await expect(now).not.toHaveClass(/is-ahead/);
+    await expect(chip).not.toContainText('lights as in');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('the halo carries another curve when picked, on its paths past today, with its sources a tap away (#2184)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'halo-chips' : 'halo-list');
+  await test.step('Given a link to 2050 with Extraction on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
+    await globeRendered(page);
+    await expect(picker.locator('[data-curve][aria-pressed="true"]')).toContainText('Fossil CO₂');
+  });
+  await test.step('When they pick People, Then the halo’s figure is people on the Intermediate path, and the link says so', async () => {
+    await picker.getByRole('button', { name: /^People/ }).click();
+    await expect(now).toHaveText(
+      /^2050 · Intermediate path\n[\d.]+ billion people\na scenario, not a forecast$/,
+    );
+    await expect(now).toBeVisible();
+    await expect(page).toHaveURL(/halo=population/);
+  });
+  await test.step('When they ask for its sources, Then a card names them', async () => {
+    await picker.getByRole('button', { name: 'Sources' }).click();
+    const card = page.locator('.marker-card');
+    await expect(card).toContainText('People: sources');
+    await expect(
+      card.getByRole('link', { name: /UN World Population Prospects 2024/ }),
+    ).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('the lights turn from who burns the fuel to who digs it up, to the wells, to today’s fields and mines, then to the gas fires, and name them (#2077)', async ({
+  page,
+}, { project }) => {
+  const phone = project.name === 'mobile';
+  const named = page.locator('.is-producers .extraction-name');
+  // Histeclipse Earth's own file, as published: the tests ask nothing of the live site.
+  for (const kind of ['flares', 'wells']) {
+    await page.route(new RegExp(`histeclipse-earth/releases/${kind}-`), async (route) => {
+      const manifest = route.request().url().endsWith('/manifest.json');
+      await route.fulfill({
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: manifest
+          ? readFileSync(`e2e/fixtures/${kind}/manifest.json`)
+          : gunzipSync(readFileSync(`e2e/fixtures/${kind}/${kind}.json.gz`)),
+      });
+    });
+  }
+  await test.step('Given fossil CO₂ round the Earth in 1900, over Europe', async () => {
+    await page.goto('./?t=1900-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5');
+    await expect(page.locator('.extraction-name.is-now')).toHaveText(/^1900: /);
+    await expect(named).toHaveCount(0);
+  });
+  await test.step('When they turn the lights, Then Britain is named with its share, and the link says so', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: fuel burned' }).tap();
+    else await page.getByRole('button', { name: 'Dug up' }).click();
+    await expect(named.filter({ hasText: 'United Kingdom 28%' })).toBeVisible();
+    await expect(page).toHaveURL(/fuel=dug/);
+  });
+  await test.step('When they turn them to the wells, Then it says how many had been drilled, and Russia’s are said to be missing', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: fuel dug up' }).tap();
+    else {
+      await page.getByRole('button', { name: 'Wells' }).click();
+      await expect(page.locator('.halo-note')).toContainText(
+        'Lights: 1,912 oil and gas wells with a known date',
+      );
+    }
+    await expect(page).toHaveURL(/fuel=wells/);
+    await expect(named.filter({ hasText: 'Russia: wells not listed' })).toBeAttached();
+  });
+  await test.step('When they turn them to the fields and mines, Then it says those are today’s, and that most years are not known in the USA', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: oil and gas wells' }).tap();
+    else await page.getByRole('button', { name: 'Fields and mines' }).click();
+    await expect(page).toHaveURL(/fuel=fields/);
+    await expect(page.getByText('today’s fields and mines').first()).toBeAttached();
+    await expect(named.filter({ hasText: 'USA: most fields’ years not known' })).toHaveCount(1);
+  });
+  await test.step('When they turn them to the gas fires, Then it says they were first seen from space in 2012', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: fields and mines' }).tap();
+    else await page.getByRole('button', { name: 'Gas fires' }).click();
+    await expect(page).toHaveURL(/fuel=places/);
+    await expect(page.getByText('fires from 2012').first()).toBeAttached();
+    await expect(named).toHaveCount(0);
+  });
+  await test.step('When they go to the Gulf in 1960, Then its largest fields are named with the year each opened', async () => {
+    await page.goto(
+      './?t=1960-06-15T21:00Z&yw=1750,2100&layers=extraction&fuel=fields&cam=28,48,4.5',
+    );
+    await expect(named.filter({ hasText: 'Ghawar, from 1951' })).toBeVisible();
+    await expect(named.filter({ hasText: 'South Pars' })).toHaveCount(0);
+  });
+  await test.step('When they go to 2024, Then Russia is named with its share of the gas burned off', async () => {
+    await page.goto(
+      './?t=2024-06-15T21:00Z&yw=1750,2100&layers=extraction&fuel=places&cam=45,60,4.5',
+    );
+    await expect(named.filter({ hasText: 'Russia 18%' })).toBeVisible();
+  });
+  await test.step('When they turn them back, Then the names go, and the link is as it was', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: gas fires' }).tap();
+    else await page.getByRole('button', { name: 'Burned' }).click();
+    await expect(named).toHaveCount(0);
+    await expect(page).not.toHaveURL(/fuel=/);
+  });
+});
+
+test('Metals shows one metal at a time, when and where it was mined, in Extraction’s place (#2075)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'metals-chips' : 'metals-list');
+  await test.step('Given a link to 1975 with Metals on, over the Andes', async () => {
+    await page.goto('./?t=1975-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5');
+    await globeRendered(page);
+  });
+  await test.step('Then the halo’s figure is copper’s that year, and Chile is named with its share', async () => {
+    await expect(now).toHaveText(/^Copper in 1975\n6\.7 million tonnes\n21% of all mined to 2025$/);
+    await expect(now).toBeVisible();
+    await expect(page.locator('.extraction-name.is-producer', { hasText: 'Chile' })).toBeVisible();
+  });
+  await test.step('When they pick Gold, Then the halo is gold’s, and the link says so', async () => {
+    await picker.getByRole('button', { name: /^Gold/ }).click();
+    await expect(now).toHaveText(/^Gold in 1975\n1,200 tonnes\n/);
+    await expect(page).toHaveURL(/metal=gold/);
+  });
+  await test.step('When they ask for its sources, Then a card names them', async () => {
+    await picker.getByRole('button', { name: 'Sources' }).click();
+    const card = page.locator('.marker-card');
+    await expect(card).toContainText('Gold: sources');
+    await expect(card.getByRole('link', { name: /USGS Data Series 140/ })).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('Metals steps down to each metal as one cube at true size, and back up to the globe (#2075)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const cubes = page.getByTestId('cube-view');
+  const now = cubes.locator('.extraction-name.is-now');
+  const back = page.getByTestId('cubes-back');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'metals-chips' : 'metals-list');
+  await test.step('Given Metals on the globe in 2025', async () => {
+    await page.goto('./?t=2025-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5');
+    await globeRendered(page);
+    await expect(cubes).toBeHidden();
+  });
+  await test.step('When they ask to see all of it as one cube, Then copper’s stands there, 460 m a side', async () => {
+    await page.getByRole('button', { name: 'See all of it as one cube' }).click();
+    await expect(now).toHaveText(/^Copper: 460 m a side\nall mined 1900–2025$/);
+    await expect(now).toBeVisible();
+    await expect(cubes).toContainText('A made-up plain. The sizes are true.');
+    await expect(page).toHaveURL(/metalsAs=cubes/);
+    await expect(back).toBeFocused();
+  });
+  await test.step('When they pick Gold, Then they are before its cube, 21 m a side', async () => {
+    await picker.getByRole('button', { name: /^Gold/ }).click();
+    await expect(now).toHaveText(/^Gold: 21 m a side\n/);
+    await expect(page).toHaveURL(/metal=gold/);
+  });
+  await test.step('When they go back up, Then gold’s halo is round the globe', async () => {
+    await back.click();
+    await expect(cubes).toBeHidden();
+    await expect(page.locator('.extraction-name.is-now')).toHaveText(/^Gold in 2025\n/);
+    await expect(page).not.toHaveURL(/metalsAs/);
+  });
+  expect(problems).toEqual([]);
+});
+
+for (const [width, height] of [
+  [656, 800],
+  [1024, 768],
+] as const) {
+  test(`in a ${String(width)}×${String(height)} window the halo’s five paths and the year’s figure stand clear of the panels (#2186)`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a window’s size, not a phone’s');
+    const chip = page.locator('.active-chip[data-layer="extraction"]').first();
+    await page.setViewportSize({ width, height });
+    await test.step('Given Extraction on at the usual zoom', async () => {
+      await page.goto('./?t=2024-06-01T12:00Z&yw=1750,2100&layers=extraction');
+      await globeRendered(page);
+      // The camera steps back, as far as the halo needs.
+      await expect(page).toHaveURL(/cam=[^&]*,([5-9]\.\d\d)/);
+    });
+    await test.step('Then every path is named, the highest first down the stack, none under a panel', async () => {
+      const names = page.locator('.extraction-name.is-path');
+      await expect(names).toHaveCount(5);
+      for (const name of await names.all()) await expect(name).toBeVisible();
+      // Once the camera has settled: the names move, and are laid again, as it steps back.
+      await expect(async () => {
+        const [bar, hud] = await Promise.all([
+          page.locator('.bottom').boundingBox(),
+          page.locator('.hud').boundingBox(),
+        ]);
+        const boxes = await Promise.all(
+          [...(await names.all()), page.locator('.extraction-name.is-now')].map((name) =>
+            name.boundingBox(),
+          ),
+        );
+        for (const box of boxes) {
+          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+          const beside = (box?.x ?? 0) >= (hud?.x ?? 0) + (hud?.width ?? 0);
+          expect(beside || (box?.y ?? 0) >= (hud?.y ?? 0) + (hud?.height ?? 0)).toBe(true);
+        }
+        const tops = boxes.slice(0, 5).map((box) => box?.y ?? 0);
+        const down = [...tops].sort((a, b) => a - b);
+        expect(tops).toEqual(width > height ? down : down.reverse());
+      }).toPass();
+    });
+    await test.step('When Extraction goes off, Then the camera is where it was', async () => {
+      await chip.getByRole('button').last().click();
+      await expect(page).toHaveURL(/cam=[^&]*,4\.50/);
+    });
+  });
+}
+
+test('past today the temperature and CO₂ strips carry on as the paths, with a second one to compare (#2180)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const temperature = page.getByTestId('temperature-label');
+  const co2 = page.getByTestId('co2-label');
+  const strip = page.getByTestId('temperature-strip');
+  await test.step('Given a link to 2050 with Temperature and Air on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=temperature,air');
+    await globeRendered(page);
+  });
+  await test.step('Then each strip draws the five paths, and its caption names the Intermediate path and says it is projected', async () => {
+    await expect(temperature).toHaveText(
+      /^Global temperature in 2050 CE, Intermediate path: \+\d\.\d °C \(very likely \d\.\d–\d\.\d\) · projected 20-year mean$/,
+    );
+    await expect(co2).toHaveText(
+      /^CO₂ in 2050 CE, Intermediate path: \d+ ppm, \d+% of 1750 · projected$/,
+    );
+    await expect(strip.locator('.temperature-path')).toHaveCount(5);
+    await expect(strip.locator('.temperature-range')).toHaveCount(1);
+    await expect(strip.locator('.temperature-path.is-picked')).toHaveAttribute(
+      'data-path',
+      'SSP2-4.5',
+    );
+    await expect(page.getByTestId('co2-strip').locator('.co2-path')).toHaveCount(5);
+  });
+  await test.step('When they compare with the Very high path, Then both strips draw it beside the first and say its figure too', async () => {
+    await showYearControls(page);
+    await page.getByTestId('history-compare').selectOption({ label: 'vs Very high' });
+    await expect(strip.locator('.temperature-path.is-compare')).toHaveAttribute(
+      'data-path',
+      'SSP5-8.5',
+    );
+    await expect(temperature).toHaveText(
+      / · Very high path: \+\d\.\d °C \(\d\.\d–\d\.\d\) · projected 20-year means$/,
+    );
+    await expect(co2).toHaveText(/ · Very high path: \d+ ppm, \d+% · projected$/);
+    await expect(page).toHaveURL(/climate=[^&]*SSP5-8\.5/);
+  });
+  await test.step('When they go back to 2000, Then the captions are the records’ again, and there is no second path to pick', async () => {
+    await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2000');
+    await expect(temperature).toHaveText(
+      /^Global temperature in 2000 CE: .*\(measured, HadCRUT5\)$/,
+    );
+    await expect(co2).toHaveText(/^CO₂: \d+ ppm, Mauna Loa’s 2000 mean/);
+    await expect(page.getByTestId('history-compare')).toBeHidden();
+    // The paths stay drawn past today, for the reader to go on to.
+    await expect(strip.locator('.temperature-path')).toHaveCount(5);
+  });
+  expect(problems).toEqual([]);
 });
 
 test('playing, the chapter rides over the thumb with how long it lasted; at rest, round marks show', async ({

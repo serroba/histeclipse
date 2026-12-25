@@ -2,88 +2,84 @@
  * The halo's shape (#2076): the world's fossil CO₂ each year flaring out from a circle round the
  * Earth, in the plane that faces the reader. Time runs anticlockwise round the circle and ends
  * where the screen is open: on a wide screen to the right, a little up; on a tall one at the
- * bottom, above the years bar. Coal is nearest the Earth, then oil, gas, and cement with flaring.
+ * bottom, above the years bar. Coal is nearest the Earth, then oil, gas, and cement with flaring;
+ * another curve (#2184) is one band.
+ * With the paths ahead (#2178), the circle holds the years to 2100, and each path runs on from
+ * 2015 as a line, on the record's own scale; a path below zero runs inside the circle.
  * Lengths are in Earth radii; angles in radians from the reader's right, anticlockwise.
+ * What it names is in `haloMarks.ts`.
  *
  * Pure.
  */
 
-import {
-  FUELS,
-  halfwayYear,
-  heldYear,
-  nowWords,
-  valueAt,
-  worldByFuel,
-  worldTotals,
-  type Extraction,
-  type Fuel,
-} from './model';
-
-/** Each fuel's colour, red, green and blue from 0 to 1: the lights' tint and the halo's band. */
-export const FUEL_TINT: Readonly<Record<Fuel, readonly [number, number, number]>> = {
-  coal: [1, 0.42, 0.18],
-  oil: [1, 0.76, 0.3],
-  gas: [0.45, 0.72, 1],
-  rest: [0.88, 0.88, 0.85],
-};
-
-const FUEL_NAMES: Readonly<Record<Fuel, string>> = {
-  coal: 'Coal',
-  oil: 'Oil',
-  gas: 'Gas',
-  rest: 'Cement, flaring',
-};
+import type { HaloDrawing } from './curve';
+import { heldYear, valueAt, type Tint } from './model';
+import { pathFollowed, type PathAhead, type YearAhead } from './paths';
+import { PATH_TINT, type ScenarioId } from '../../data/warmingTypes';
 
 /** The circle the halo stands on, just clear of the Earth. */
 export const BASE = 1.12;
 /** The most and least the year with the most CO₂ reaches beyond the circle. */
 export const MOST_REACH = 0.9;
 export const LEAST_REACH = 0.3;
+/** The least the record's own most reaches on a wide screen with the paths ahead. */
+export const LEAST_RECORD_REACH = 0.2;
 /** The gap left round the circle between the last year and the first. */
 const GAP = Math.PI / 3;
 
 /** Where the first and the last year stand. */
-export interface HaloTurn {
+interface HaloTurn {
   readonly first: number;
   readonly last: number;
 }
 
 /** The turn for a wide screen (the last year to the right) or a tall one (at the bottom). */
-export function haloTurn(tall: boolean): HaloTurn {
+function haloTurn(tall: boolean): HaloTurn {
   const last = tall ? -Math.PI / 2 : Math.PI / 6;
   return { first: last + GAP, last: last + 2 * Math.PI };
 }
 
+/** How the halo is laid out: its turn, the years round it, and how far a year's CO₂ reaches. */
+export interface HaloFrame {
+  readonly turn: HaloTurn;
+  /** Whether the screen is taller than wide. */
+  readonly tall: boolean;
+  /** The first and last years round the circle: the record's, or to the paths' end. */
+  readonly first: number;
+  readonly last: number;
+  /** Earth radii for each Mt of CO₂ a year: one scale for the record and the paths. */
+  readonly scale: number;
+  /** How far the record's own most reaches beyond the circle. */
+  readonly recordReach: number;
+}
+
+/**
+ * The frame for a wide or a tall screen: whichever is most, a year of the record or of a path,
+ * reaches `reach` beyond the circle.
+ */
+export function haloFrame(curve: HaloDrawing, tall: boolean, reach: number): HaloFrame {
+  const most = Math.max(...curve.totals, 1);
+  const ahead = curve.paths.reduce((top, path) => Math.max(top, ...path.values), 0);
+  const scale = reach / Math.max(most, ahead);
+  return {
+    turn: haloTurn(tall),
+    tall,
+    first: curve.opens,
+    last: curve.closes,
+    scale,
+    recordReach: most * scale,
+  };
+}
+
 /** The angle a year stands at. */
-export function angleOf(turn: HaloTurn, extraction: Extraction, year: number): number {
-  const part = (year - extraction.first) / (extraction.last - extraction.first);
-  return turn.first + part * (turn.last - turn.first);
+export function angleOf(frame: HaloFrame, year: number): number {
+  const part = (year - frame.first) / (frame.last - frame.first);
+  return frame.turn.first + part * (frame.turn.last - frame.turn.first);
 }
 
 /** A point at `radius` and `angle` in the halo's plane. */
 export function polar(radius: number, angle: number): [number, number, number] {
   return [radius * Math.cos(angle), radius * Math.sin(angle), 0];
-}
-
-/** The screen the halo is fitted to, in pixels, and how many make an Earth radius there. */
-export interface Screen {
-  readonly width: number;
-  readonly height: number;
-  readonly perRadius: number;
-}
-
-/**
- * How far the halo may reach beyond its circle to stay on the screen where it flares: on a wide
- * screen to the right, clear of the zoom buttons; on a tall one down to the years bar.
- */
-export function reachToFit(screen: Screen): number {
-  const tall = screen.height > screen.width;
-  const room = tall
-    ? Math.min(screen.width / 2 - 12, screen.height / 2 - 210)
-    : Math.min(screen.width / 2 - 80, screen.height / 2 - 24);
-  const reach = room / Math.max(screen.perRadius, 1) - BASE;
-  return Math.min(MOST_REACH, Math.max(LEAST_REACH, reach));
 }
 
 /** Triangles, three corners of three numbers each, and a colour for each corner. */
@@ -93,41 +89,38 @@ export interface Triangles {
 }
 
 /** The bands, drawn from the first year to `year`, each year's outer edge a little brighter. */
-export function haloBands(
-  extraction: Extraction,
-  turn: HaloTurn,
-  year: number,
-  reach: number,
-): Triangles {
-  const byFuel = worldByFuel(extraction);
-  const scale = reach / Math.max(...worldTotals(extraction), 1);
+export function haloBands(curve: HaloDrawing, frame: HaloFrame, year: number): Triangles {
+  const { scale } = frame;
   const positions: number[] = [];
   const colours: number[] = [];
-  const years = heldYear(extraction, year) - extraction.first;
+  const years = heldYear(curve, year) - curve.first;
   for (let i = 0; i < years; i += 1) {
-    const a0 = angleOf(turn, extraction, extraction.first + i);
-    const a1 = angleOf(turn, extraction, extraction.first + i + 1);
+    const a0 = angleOf(frame, curve.first + i);
+    const a1 = angleOf(frame, curve.first + i + 1);
     let low0 = BASE;
     let low1 = BASE;
-    for (const fuel of FUELS) {
-      const high0 = low0 + valueAt(byFuel[fuel], i) * scale;
-      const high1 = low1 + valueAt(byFuel[fuel], i + 1) * scale;
+    for (const { values, inner, outer } of curve.bands) {
+      const value0 = valueAt(values, i);
+      const value1 = valueAt(values, i + 1);
+      const high0 = low0 + value0 * scale;
+      const high1 = low1 + value1 * scale;
       const inner0 = polar(low0, a0);
       const inner1 = polar(low1, a1);
       const outer1 = polar(high1, a1);
       const outer0 = polar(high0, a0);
-      const [r, g, b] = FUEL_TINT[fuel];
-      // Two triangles, the outer corners at full colour and the inner a little darker.
-      for (const [corner, lift] of [
-        [inner0, 0.75],
-        [inner1, 0.75],
-        [outer1, 1],
-        [inner0, 0.75],
-        [outer1, 1],
-        [outer0, 1],
+      const far0 = outer(value0);
+      const far1 = outer(value1);
+      // Two triangles, the outer corners at full colour and the inner darker.
+      for (const [corner, colour] of [
+        [inner0, inner],
+        [inner1, inner],
+        [outer1, far1],
+        [inner0, inner],
+        [outer1, far1],
+        [outer0, far0],
       ] as const) {
         positions.push(...corner);
-        colours.push(r * lift, g * lift, b * lift);
+        colours.push(...colour);
       }
       low0 = high0;
       low1 = high1;
@@ -136,7 +129,7 @@ export function haloBands(
   return { positions, colours };
 }
 
-/** The halo's lines: the circle under it all, and the path the total takes after `year`. */
+/** The halo's lines: the circle under it all, and the way the record's total goes after `year`. */
 export interface HaloLines {
   readonly circle: readonly number[];
   readonly ahead: readonly number[];
@@ -144,90 +137,92 @@ export interface HaloLines {
   readonly halfway: readonly number[];
 }
 
-export function haloLines(
-  extraction: Extraction,
-  turn: HaloTurn,
-  year: number,
-  reach: number,
-): HaloLines {
-  const totals = worldTotals(extraction);
-  const scale = reach / Math.max(...totals, 1);
-  const held = heldYear(extraction, year);
+export function haloLines(curve: HaloDrawing, frame: HaloFrame, year: number): HaloLines {
+  const { totals, halfway: half } = curve;
+  const { scale } = frame;
+  const held = heldYear(curve, year);
   const ahead: number[] = [];
   const circle: number[] = [];
-  for (let y = extraction.first; y <= extraction.last; y += 1) {
-    const angle = angleOf(turn, extraction, y);
+  for (let y = frame.first; y <= frame.last; y += 1) {
+    const angle = angleOf(frame, y);
     circle.push(...polar(BASE, angle));
-    if (y >= held)
-      ahead.push(...polar(BASE + valueAt(totals, y - extraction.first) * scale, angle));
+    if (y >= held && y <= curve.last)
+      ahead.push(...polar(BASE + valueAt(totals, y - curve.first) * scale, angle));
   }
-  const half = halfwayYear(extraction);
-  const angle = angleOf(turn, extraction, half);
-  const halfway =
-    held >= half ? [...polar(BASE - 0.02, angle), ...polar(BASE + reach + 0.02, angle)] : [];
-  return { circle, ahead, halfway };
+  if (half === null || held < half) return { circle, ahead, halfway: [] };
+  const angle = angleOf(frame, half);
+  const out = BASE + frame.recordReach + 0.02;
+  return { circle, ahead, halfway: [...polar(BASE - 0.02, angle), ...polar(out, angle)] };
 }
 
-/** A name on the halo, where it goes in the halo's plane. */
-export interface HaloMark {
-  readonly text: string;
-  readonly at: readonly [number, number, number];
-  readonly kind: string;
-}
-
-/** Years marked round the circle. */
-const TICKS = [1750, 1800, 1850, 1900, 1950, 2000];
+/** Half a path's width, Earth radii. */
+const PATH_HALF_WIDTH = 0.006;
+/** How many times wider the picked path is, as far as the year followed along it (#2189). */
+const FOLLOWED_WIDER = 2.5;
+/** How much of its colour a path keeps where it is not the one followed. */
+const NOT_FOLLOWED = 0.5;
+/** A path is dashed: this many years drawn of every `DASH_EVERY`. */
+const DASH_DRAWN = 3;
+const DASH_EVERY = 5;
 
 /**
- * What the halo names at `year`, the most wanted first: the year's CO₂ and the share by then at
- * the band's tip, each fuel in its band, the halfway year once it has come, and the years.
+ * A path's colour as light, for the scene: it is drawn there as the page shows it, so its line on
+ * the halo is the colour of its name (the standard sRGB curve, undone).
  */
-export function haloMarks(
-  extraction: Extraction,
-  turn: HaloTurn,
-  year: number,
-  reach: number,
-): readonly HaloMark[] {
-  const held = heldYear(extraction, year);
-  const byFuel = worldByFuel(extraction);
-  const totals = worldTotals(extraction);
-  const scale = reach / Math.max(...totals, 1);
-  const i = held - extraction.first;
-  const now = angleOf(turn, extraction, held);
-  const marks: HaloMark[] = [
-    {
-      text: nowWords(extraction, held),
-      at: polar(BASE + valueAt(totals, i) * scale + 0.05, now),
-      kind: 'is-now',
-    },
-  ];
-  // Each fuel named in the middle of its band, a little before the year shown.
-  const back = Math.max(0, i - 6);
-  const named = angleOf(turn, extraction, extraction.first + back);
-  let low = BASE;
-  for (const fuel of FUELS) {
-    const high = low + valueAt(byFuel[fuel], back) * scale;
-    if (high - low > 0.05)
-      marks.push({ text: FUEL_NAMES[fuel], at: polar((low + high) / 2, named), kind: 'is-fuel' });
-    low = high;
+export function pathLight(id: ScenarioId): Tint {
+  const [red, green, blue] = PATH_TINT[id];
+  const light = (part: number): number =>
+    part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  return [light(red), light(green), light(blue)];
+}
+
+/**
+ * Each path from its first year to its last as a dashed ribbon in its colour, on the record's
+ * scale: below zero, inside the circle. Dashed, and never filled to the circle as the record's
+ * bands are, so a projection does not read as a measurement.
+ *
+ * Past today (#2189) the path picked is the bright one, and wider, as far as the year followed;
+ * the rest of it and the other paths stay, fainter, so the spread is still in view.
+ */
+export function haloPaths(
+  paths: readonly PathAhead[],
+  frame: HaloFrame,
+  ahead: YearAhead | null = null,
+): Triangles {
+  const positions: number[] = [];
+  const colours: number[] = [];
+  const followed = pathFollowed(paths, ahead);
+  // The path followed is drawn last, over those it runs close to.
+  const drawn = [...paths].sort(
+    (a, b) => Number(followed?.path === a) - Number(followed?.path === b),
+  );
+  for (const path of drawn) {
+    const reached = followed?.path === path ? followed.year - path.first : -1;
+    const at = (i: number): [number, number, number] =>
+      polar(BASE + valueAt(path.values, i) * frame.scale, angleOf(frame, path.first + i));
+    for (let i = 0; i + 1 < path.values.length; i += 1) {
+      if (i % DASH_EVERY >= DASH_DRAWN) continue;
+      const [x0, y0] = at(i);
+      const [x1, y1] = at(i + 1);
+      const length = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const bright = i < reached;
+      const half = PATH_HALF_WIDTH * (bright ? FOLLOWED_WIDER : 1);
+      const keeps = followed === null || bright ? 1 : NOT_FOLLOWED;
+      // Across the way it runs, half a width to each side.
+      const dx = (-(y1 - y0) / length) * half;
+      const dy = ((x1 - x0) / length) * half;
+      positions.push(
+        ...[x0 - dx, y0 - dy, 0],
+        ...[x1 - dx, y1 - dy, 0],
+        ...[x1 + dx, y1 + dy, 0],
+        ...[x0 - dx, y0 - dy, 0],
+        ...[x1 + dx, y1 + dy, 0],
+        ...[x0 + dx, y0 + dy, 0],
+      );
+      const [red, green, blue] = pathLight(path.id);
+      for (let corner = 0; corner < 6; corner += 1)
+        colours.push(red * keeps, green * keeps, blue * keeps);
+    }
   }
-  const half = halfwayYear(extraction);
-  if (held >= half) {
-    const angle = angleOf(turn, extraction, half);
-    const top = BASE + valueAt(totals, half - extraction.first) * scale + 0.05;
-    marks.push({
-      text: `Half of it all since ${String(half)}`,
-      at: polar(Math.max(top, BASE + reach * 0.6), angle),
-      kind: 'is-half',
-    });
-  }
-  for (const tick of TICKS) {
-    if (tick < extraction.first || tick > extraction.last) continue;
-    marks.push({
-      text: String(tick),
-      at: polar(BASE - 0.06, angleOf(turn, extraction, tick)),
-      kind: 'is-tick',
-    });
-  }
-  return marks;
+  return { positions, colours };
 }

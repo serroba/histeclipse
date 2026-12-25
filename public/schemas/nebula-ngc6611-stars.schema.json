@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The O stars of NGC 6611 that light the Pillars of Creation",
+  "description": "The thirteen O stars of NGC 6611: each one’s spectral type, its Gaia DR3 source and position, its hydrogen-ionising photons a second for its type, and its place on Webb’s 2022 picture of the Pillars, as fractions of the picture across from its left edge and up from its bottom edge.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "stars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Its name, as the survey that typed it gives it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "description": "Its spectral type, as published.",
+            "type": "string",
+            "minLength": 1
+          },
+          "row": {
+            "description": "The type and class its ionising light is read for: \"O6.5 V\".",
+            "type": "string",
+            "pattern": "^O\\d(?:\\.5)? (?:V|III)$"
+          },
+          "gaia": {
+            "description": "Its Gaia DR3 source id, as text: it is too long for a JavaScript number.",
+            "type": "string",
+            "pattern": "^\\d{10,20}$"
+          },
+          "ra": {
+            "description": "Right ascension, degrees, ICRS at epoch 2016.0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "dec": {
+            "description": "Declination, degrees, ICRS at epoch 2016.0.",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "logQ": {
+            "description": "Hydrogen-ionising photons a second, as their log10.",
+            "type": "number",
+            "minimum": 45,
+            "maximum": 51
+          },
+          "u": {
+            "description": "Across Webb's picture from its left edge, as a fraction of its width; beyond it outside 0 to 1.",
+            "type": "number"
+          },
+          "v": {
+            "description": "Up Webb's picture from its bottom edge, as a fraction of its height.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "row",
+          "gaia",
+          "ra",
+          "dec",
+          "logQ",
+          "u",
+          "v"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "stars"
+  ],
+  "additionalProperties": false
+}

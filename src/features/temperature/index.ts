@@ -4,14 +4,34 @@
  * ice ages, in deep time's bar above the slider, global temperature over 800,000 years with the
  * moment marked: the chart the planetary boundaries' story opens on (#434), as part of the layer.
  * While the story has the globe on its Holocene chapter, its own chart shows it, and the bar's
- * does not.
+ * does not. Over the years past today its chip says the globe is past the record (#2181): the
+ * maps themselves, measured then projected, are drawn with Climate futures'.
  */
 
+import type { Brief } from '../../state/activeLayers';
+import type { ViewState } from '../../state/viewState';
+import { isAhead } from '../../time/present';
 import { feature } from '../feature';
 import { createChartPart } from './chartPart';
 import { createTemperatureLayer } from './temperatureLayer';
 
 export { chartShown, maOfChart } from './chartPart';
+
+/** Beside the layer's name past today (#2181): no one has measured those years. */
+const PAST_THE_RECORD: Brief = {
+  short: 'past the record',
+  full: 'Past today nothing is measured. The globe shows the IPCC’s projected change in temperature at the highest level of global warming the path picked has passed by this year, or the latest measured map until it passes the first. The key beside the globe says which.',
+};
+
+/** Whether the layer is on over the years past today, where the globe's map is a projection. */
+function pastToday(state: ViewState): boolean {
+  return (
+    state.layers.has('temperature') &&
+    state.mode === 'globe' &&
+    state.ma === null &&
+    isAhead(state.time.date.year)
+  );
+}
 
 export const temperatureFeature = feature({
   id: 'temperature',
@@ -40,12 +60,15 @@ export const temperatureFeature = feature({
       },
     });
     let on = false;
+    let ahead = false;
     return {
       load: () => layer.load(on),
+      brief: () => (ahead ? PAST_THE_RECORD : null),
       playAxis: (state) => chart.playAxis(state),
       storyDate: () => chart.storyDate(),
       show(state) {
         chart.show(state);
+        ahead = pastToday(state);
       },
       deepBar(state, moment) {
         on = state.layers.has('temperature');

@@ -6,8 +6,8 @@
 
 import { layerWhy } from '../../state/whysOnScreen';
 import type { DeepScale, Layer, ViewState } from '../../state/viewState';
-import { atPlanetScale, awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
-import { PRESENT_YEAR } from '../../time/present';
+import { awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
+import { LAST_YEAR } from '../../time/present';
 import {
   absentSteps,
   activeLayers,
@@ -20,7 +20,7 @@ import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { LISTS } from '../../state/slices/sheets';
 import { createActiveChips } from './activeChips';
-import { createLayerRail } from './layerRail';
+import { createLayerRail, outAt } from './layerRail';
 import { createLayersPanel } from './layersPanel';
 import type { Span } from '../../ui/spanSwitch';
 import type { PartContext } from '../part';
@@ -39,6 +39,8 @@ export interface LayersPanelContext extends PartContext {
   setScale(deepScale: DeepScale): void;
   /** Make the next change a step of its own in history: going to a layer's data. */
   step(): void;
+  /** Open Life's Stories shelf (#2246). */
+  readonly openStories: () => void;
   /** What each layer says under it, if anything, as the parts have it now. */
   said(): Iterable<readonly [Layer, string | null]>;
   /** What each layer offers, if anything. */
@@ -122,6 +124,7 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
     },
     goTo,
     (layer, label) => context.why(() => layerWhy(layer, store.get().borders), label),
+    context.openStories,
   );
   // The layers the span offers, on the zoom rail (#1156): a tap turns one on or off.
   const rail = createLayerRail({ onLayer: turn });
@@ -140,14 +143,14 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
       chips.render(active);
       sheetChips.render(active);
       const visible = state.mode === 'globe' && !awayFromEarth(state);
-      rail.render(spanShown(state), state.layers, active, visible, atPlanetScale(state));
+      rail.render(spanShown(state), state.layers, active, visible, outAt(state));
       if (active.length === 0) delete panel.button.dataset['on'];
       else panel.button.dataset['on'] = String(active.length);
       panel.render({
         layers: state.layers,
         borders: state.borders,
         year: state.time.date.year,
-        present: PRESENT_YEAR,
+        present: LAST_YEAR,
         span: state.ma === null ? 'years' : state.deepScale,
         visible,
         said: present(context.said()),

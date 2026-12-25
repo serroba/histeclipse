@@ -6,6 +6,7 @@
  * Pure: no DOM.
  */
 
+import { STELLAR_NAMES } from '../../astro/milkyWay';
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { famousPicture } from './famousPictures';
@@ -31,7 +32,7 @@ const doi = (label: string, path: string) => ({ label, href: `https://doi.org/${
 export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
   {
     key: 'gaia-bh1',
-    name: 'Gaia BH1',
+    name: STELLAR_NAMES['gaia-bh1'],
     ra: 262.17120816,
     dec: -0.58109202,
     kpc: 0.48,
@@ -67,7 +68,7 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
   },
   {
     key: 'gaia-bh3',
-    name: 'Gaia BH3',
+    name: STELLAR_NAMES['gaia-bh3'],
     ra: 294.8278625,
     dec: 14.9309796,
     kpc: 0.59,
@@ -99,7 +100,7 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
   },
   {
     key: 'cygnus-x1',
-    name: 'Cygnus X-1',
+    name: STELLAR_NAMES['cygnus-x1'],
     ra: 299.59029,
     dec: 35.20158,
     kpc: 2.22,

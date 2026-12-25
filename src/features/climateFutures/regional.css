@@ -111,19 +111,19 @@
 .ocean-values > div + div strong {
   color: #81dbec;
 }
-:is(.permafrost, .amazon, .boreal) {
+:is(.permafrost, .amazon, .boreal, .coral) {
   font-size: 12px;
   line-height: 1.4;
 }
-:is(.permafrost, .amazon, .boreal) summary {
+:is(.permafrost, .amazon, .boreal, .coral) summary {
   color: var(--accent);
   font-size: 12px;
   padding-block: 6px;
 }
-:is(.permafrost, .amazon, .boreal) p {
+:is(.permafrost, .amazon, .boreal, .coral) p {
   padding-block: 4px;
 }
-:is(.permafrost, .amazon, .boreal) button {
+:is(.permafrost, .amazon, .boreal, .coral) button {
   min-height: 34px;
   font-size: 12px;
 }

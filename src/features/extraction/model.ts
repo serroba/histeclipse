@@ -16,6 +16,17 @@ import { column } from '../../util/column';
 export const FUELS = ['coal', 'oil', 'gas', 'rest'] as const;
 export type Fuel = (typeof FUELS)[number];
 
+/** A colour, red, green and blue from 0 to 1. */
+export type Tint = readonly [number, number, number];
+
+/** Each fuel's colour, red, green and blue from 0 to 1: the lights' tint and the halo's band. */
+export const FUEL_TINT: Readonly<Record<Fuel, Tint>> = {
+  coal: [1, 0.42, 0.18],
+  oil: [1, 0.76, 0.3],
+  gas: [0.45, 0.72, 1],
+  rest: [0.88, 0.88, 0.85],
+};
+
 const integer = v.pipe(v.number(), v.integer());
 const text = v.pipe(v.string(), v.minLength(1));
 /** Mt CO₂ in a year, one value a year. */
@@ -78,9 +89,12 @@ export const ExtractionSchema = v.strictObject({
 export type Extraction = v.InferOutput<typeof ExtractionSchema>;
 export type ExtractionCountry = v.InferOutput<typeof CountrySchema>;
 
-/** A year held to the record's years. */
-export function heldYear(extraction: Extraction, year: number): number {
-  return Math.min(extraction.last, Math.max(extraction.first, Math.round(year)));
+/** A year held to a record's years. */
+export function heldYear(
+  record: { readonly first: number; readonly last: number },
+  year: number,
+): number {
+  return Math.min(record.last, Math.max(record.first, Math.round(year)));
 }
 
 /** The world's CO₂ from each fuel, as the lights and the halo split it: `rest` summed. */
@@ -161,6 +175,12 @@ export function brightestYear(extraction: Extraction): number {
 /** Mt CO₂ in Gt, to one decimal place. */
 function gt(mt: number): string {
   return (mt / 1000).toFixed(1);
+}
+
+/** The world's CO₂ in a year, for the list of curves. */
+export function co2Short(extraction: Extraction, year: number): string {
+  const held = heldYear(extraction, year);
+  return `${gt(valueAt(worldTotals(extraction), held - extraction.first))} Gt a year`;
 }
 
 /** What the halo says at the year shown: that year's CO₂, and the share emitted by then. */

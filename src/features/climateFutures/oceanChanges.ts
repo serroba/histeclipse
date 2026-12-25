@@ -4,7 +4,7 @@ import { element } from '../../ui/dom';
 // IPCC AR6 WGI Ch. 9 (executive summary and §9.2.1), WGII Ch. 3 (Fig. 3.5).
 // Each row has its own period, baseline, uncertainty convention and coverage.
 type Row = Partial<Record<ScenarioId, string>>;
-const temperature: Row = {
+export const temperature: Row = {
   'SSP1-2.6': '+0.86 (0.43–1.47)',
   'SSP2-4.5': '+1.51 (1.02–2.19)',
   'SSP3-7.0': '+2.19 (1.56–3.30)',
@@ -19,7 +19,7 @@ const oxygen: Row = {
 const waves: Row = { 'SSP1-2.6': '4× (2–9×)', 'SSP5-8.5': '8× (3–15×)' };
 const heat: Row = { 'SSP1-2.6': '2–4×', 'SSP5-8.5': '4–8×' };
 
-function estimates(label: string, paths: ScenarioId[], values: Row): HTMLElement {
+export function estimates(label: string, paths: ScenarioId[], values: Row): HTMLElement {
   return element(
     'div',
     {},

@@ -5,6 +5,7 @@
  */
 
 import { layerEntry, LAYERS } from '../layers/layers';
+import type { HaloCurveId } from '../data/haloCurves';
 import type { WhyId } from '../sources/registry';
 import type { BorderSource, Layer, Span, Viewpoint } from './viewState';
 
@@ -17,7 +18,10 @@ export interface Scene {
   readonly view: Viewpoint;
   readonly layers: ReadonlySet<Layer>;
   readonly borders: BorderSource;
+  /** The curve Extraction's halo carries (#2184). */
+  readonly halo: HaloCurveId;
   readonly eclipse: boolean;
+  readonly asteroids: boolean;
   /** The layers drawn on each span, as the Layers panel has them. */
   readonly drawsOn: (layer: Layer, span: Span) => boolean;
 }
@@ -43,6 +47,7 @@ export function onScreen(scene: Scene): WhyId[] {
                 ? // The aeons begin with Earth and the Moon forming (#1218).
                   ['deep-surface', 'deep-evidence', 'formation']
                 : ['deep-surface', 'deep-evidence'];
+  if (scene.asteroids) ground.push('asteroids');
   const drawn = LAYERS.filter(
     (layer) => scene.layers.has(layer) && scene.drawsOn(layer, scene.span),
   );
@@ -53,6 +58,8 @@ export function onScreen(scene: Scene): WhyId[] {
 function whysOf(layer: Layer, scene: Scene): WhyId[] {
   if (layer === 'eclipses') return scene.eclipse && scene.span === 'years' ? ['eclipses'] : [];
   if (layer === 'empires' && scene.borders === 'both') return ['empires-cliopatria', 'empires-ohm'];
+  // The lights stay fossil CO₂'s whatever the halo carries.
+  if (layer === 'extraction' && scene.halo !== 'co2') return ['extraction', 'haloCurves'];
   return [layerWhy(layer, scene.borders)];
 }
 

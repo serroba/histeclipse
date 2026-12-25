@@ -1,11 +1,11 @@
 /** Every feature on the contract (#380), in the order they are mounted and shown. */
 
 import { amocFeature } from './amoc';
-import { asteroidsFeature } from './asteroids';
 import { cometsFeature } from './comets';
 import { heliosphereFeature } from './heliosphere';
 import { milkyWayFeature } from './milkyWay';
 import { boundariesFeature } from './boundaries';
+import { carbonBudgetFeature } from './carbonBudget';
 import { carbonMadeFeature } from './carbonMade';
 import { climateFuturesFeature } from './climateFutures';
 import { cavesFeature } from './caves';
@@ -41,14 +41,14 @@ import { oceanTempFeature } from './oceanTemp';
 import { empiresFeature } from './empires';
 import { ensoFeature } from './enso';
 import { ozoneFeature } from './ozone';
-import { periodsFeature } from './periods';
 import { rocksFeature } from './rocks';
 import { snowballFeature } from './snowball';
+import { frozenFeature } from './frozen';
 import { warmingFeature } from './warming';
 import { telescopesFeature } from './telescopes';
 import { temperatureFeature } from './temperature';
 import { volcanoesFeature } from './volcanoes';
-import { extractionFeature } from './extraction';
+import { extractionFeature, metalsFeature } from './extraction';
 import { waysFeature } from './ways';
 import type { Feature, FinderStory } from './feature';
 
@@ -109,16 +109,18 @@ export const FEATURES: readonly Feature[] = [
   apesFeature,
   snowballFeature,
   spacecraftFeature,
-  asteroidsFeature,
   cometsFeature,
   heliosphereFeature,
   milkyWayFeature,
   telescopesFeature,
   volcanoesFeature,
   extractionFeature,
+  metalsFeature,
   boundariesFeature,
   ozoneFeature,
   warmingFeature,
+  frozenFeature,
+  carbonBudgetFeature,
   climateFuturesFeature,
   oceanHeatFeature,
   oceanTempFeature,
@@ -126,7 +128,6 @@ export const FEATURES: readonly Feature[] = [
   amocFeature,
   oceanCurrentsFeature,
   genomesFeature,
-  periodsFeature,
   // Before the fossils: its chip comes first in the deep-time bar, as it did.
   humansFeature,
   fossilsFeature,

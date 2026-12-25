@@ -17,6 +17,9 @@ const VIEW = {
   blank: null,
   earth: null,
   brought: null,
+  path: null,
+  compare: null,
+  comparable: false,
 };
 
 function setUp() {
@@ -27,6 +30,8 @@ function setUp() {
     onEndTravel: vi.fn(),
     onZoom: vi.fn(),
     onPan: vi.fn(),
+    onPath: vi.fn(),
+    onCompare: vi.fn(),
   };
   const track = createHistoryTrack(
     handlers,
@@ -116,6 +121,74 @@ describe('the Holocene’s track', () => {
     expect(handlers.onYear).toHaveBeenCalledWith(1950);
   });
 
+  it('Given a year past today (#2179), Then the path is picked beside the speed, in the place of the phases’ note', () => {
+    const why = document.createElement('button');
+    const handlers = { ...setUp().handlers };
+    const track = createHistoryTrack(handlers, document.createElement('div'), undefined, why);
+    document.body.replaceChildren(track.root, track.extras);
+    const path = track.extras.querySelector<HTMLSelectElement>('[data-testid="history-path"]');
+    const era = track.extras.querySelector<HTMLElement>('[data-testid="history-era"]');
+    if (path === null) throw new Error('no path picker');
+    // Up to today: the phases' note, and no path to pick.
+    track.render({ ...VIEW, first: 1750, last: 2100 });
+    expect([path.hidden, era?.hidden]).toEqual([true, false]);
+    // Past today: the five paths, the one the years follow picked.
+    track.render({ ...VIEW, first: 1750, last: 2100, year: 2050, path: 'SSP2-4.5' });
+    expect([path.hidden, era?.hidden]).toEqual([false, true]);
+    expect([...path.options].map((option) => option.textContent)).toEqual([
+      'Very low path',
+      'Low path',
+      'Intermediate path',
+      'High path',
+      'Very high path',
+    ]);
+    expect(path.value).toBe('SSP2-4.5');
+    path.value = 'SSP1-2.6';
+    path.dispatchEvent(new Event('change'));
+    expect(handlers.onPath).toHaveBeenCalledWith('SSP1-2.6');
+    // A value the picker does not offer asks for nothing.
+    path.value = '';
+    path.dispatchEvent(new Event('change'));
+    expect(handlers.onPath).toHaveBeenCalledOnce();
+  });
+
+  it('Given a year past today with a strip drawing the paths (#2180), Then a second path can be picked to compare, never the one followed', () => {
+    const { handlers, track } = setUp();
+    const compare = track.extras.querySelector<HTMLSelectElement>(
+      '[data-testid="history-compare"]',
+    );
+    if (compare === null) throw new Error('no second path picker');
+    const ahead = { ...VIEW, first: 1750, last: 2100, year: 2050, path: 'SSP2-4.5' as const };
+    // Up to today, or with no strip to draw it on, there is nothing to compare.
+    track.render({ ...VIEW, comparable: true });
+    expect(compare.hidden).toBe(true);
+    track.render(ahead);
+    expect(compare.hidden).toBe(true);
+    track.render({ ...ahead, comparable: true });
+    expect(compare.hidden).toBe(false);
+    expect(compare.value).toBe('');
+    expect([...compare.options].map((option) => option.textContent)).toEqual([
+      'Compare with…',
+      'vs Very low',
+      'vs Low',
+      'vs Intermediate',
+      'vs High',
+      'vs Very high',
+    ]);
+    expect([...compare.options].filter((option) => option.disabled)).toHaveLength(1);
+    expect(compare.options[3]?.disabled).toBe(true);
+    compare.value = 'SSP5-8.5';
+    compare.dispatchEvent(new Event('change'));
+    expect(handlers.onCompare).toHaveBeenLastCalledWith('SSP5-8.5');
+    // With a second path picked, the first choice is the way back to one.
+    track.render({ ...ahead, comparable: true, compare: 'SSP5-8.5' });
+    expect(compare.value).toBe('SSP5-8.5');
+    expect(compare.options[0]?.textContent).toBe('No comparison');
+    compare.value = '';
+    compare.dispatchEvent(new Event('change'));
+    expect(handlers.onCompare).toHaveBeenLastCalledWith(null);
+  });
+
   it('Given the zoom (#1074), When − is pressed, Then it asks for more time; with no room to zoom in, + is off', () => {
     const { track, handlers } = setUp();
     track.render({ ...VIEW, zoom: { in: false, out: true } });
@@ -135,6 +208,8 @@ describe('the Holocene’s track', () => {
         onEndTravel: vi.fn(),
         onZoom: vi.fn(),
         onPan: vi.fn(),
+        onPath: vi.fn(),
+        onCompare: vi.fn(),
       },
       document.createElement('div'),
       undefined,
@@ -161,6 +236,8 @@ describe('the Holocene’s track', () => {
         onEndTravel: vi.fn(),
         onZoom: vi.fn(),
         onPan: vi.fn(),
+        onPath: vi.fn(),
+        onCompare: vi.fn(),
       },
       document.createElement('div'),
     );

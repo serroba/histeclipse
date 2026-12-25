@@ -15,6 +15,7 @@ import { DWARF_PLANETS } from '../astro/dwarfPlanets';
 import { MOONS } from '../astro/moonOrbits';
 import { calendarDateOf, julianDay, julianDayNumber, type JulianDay } from '../time/julianDay';
 import { astronomicalYear } from '../time/year';
+import { inYearsAhead } from './yearsAhead';
 import { DEEP_DEFAULTS, type DeepState } from './slices/deep';
 import { DISPLAY_DEFAULTS, type DisplayState } from './slices/display';
 import { HISTORY_DEFAULTS, type HistoryState } from './slices/history';
@@ -143,6 +144,14 @@ export interface ViewState extends DisplayState, HistoryState, DeepState, Sheets
 // A link names any distance in the range; the scene then holds it to what the device allows.
 export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 2.6e20 } as const;
 
+/** Earth radii at the Milky Way stop, far enough to frame the whole Galaxy. */
+export const MILKY_WAY_DISTANCE = 3.6e14;
+
+/** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
+export function wholeGalaxy(distanceEarthRadii: number): boolean {
+  return distanceEarthRadii >= MILKY_WAY_DISTANCE * (1 - 1e-12);
+}
+
 /** Beyond this many focused-body radii the Earth–Moon view gives way to the planets. */
 export const PLANETS_SHOWN_BEYOND = 1000;
 
@@ -168,9 +177,9 @@ export const DEFAULT_LAYERS: ReadonlySet<Layer> = new Set<Layer>();
 
 /**
  * Layers that once were and no longer are: old links naming them still open, without them.
- * Day and night are always drawn; places were never drawn.
+ * Day and night are always drawn. Small bodies follow the zoom. Places were never drawn.
  */
-export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places'];
+export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'asteroids'];
 
 /**
  * The layers that colour the ground itself: one at a time, as two together cannot be read.
@@ -178,6 +187,9 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places'];
  * fills (#163).
  */
 const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates'];
+
+/** The layers with a halo round the Earth: one at a time, as both stand on the same circle (#2075). */
+const HALOS: readonly Layer[] = ['extraction', 'metals'];
 
 /** These coloured overlays would change the meaning of the projection's scale and hatching. */
 const PROJECTION_CONFLICTS: readonly Layer[] = [
@@ -190,15 +202,15 @@ const PROJECTION_CONFLICTS: readonly Layer[] = [
   'empires',
 ];
 
-/** The layers with one turned on or off; turning a ground fill on turns the other off. */
+/** The layers with one turned on or off; a ground fill or a halo turned on turns the others off. */
 export function withLayer(layers: ReadonlySet<Layer>, layer: Layer, on: boolean): Set<Layer> {
   const next = new Set(layers);
   if (!on) {
     next.delete(layer);
     return next;
   }
-  if (GROUND_FILLS.includes(layer)) {
-    for (const other of GROUND_FILLS) next.delete(other);
+  for (const alone of [GROUND_FILLS, HALOS]) {
+    if (alone.includes(layer)) for (const other of alone) next.delete(other);
   }
   if (layer === 'futures') {
     for (const other of PROJECTION_CONFLICTS) next.delete(other);
@@ -213,7 +225,8 @@ export function pinnedPlace(state: ViewState): GeoPoint | null {
 
 /**
  * The view with `layer` turned on or off, wherever that is done (the Layers panel, an icon on
- * the zoom rail). Eclipses off let go of the one picked (#634).
+ * the zoom rail). Eclipses off let go of the one picked (#634); Metals off, by whatever takes its
+ * place, leave the cubes for the globe (#2075).
  */
 export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewState {
   const selection = layer === 'eclipses' && !on ? null : state.selection;
@@ -223,12 +236,16 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     !on &&
     ((layer === 'spacecraft' && state.on?.kind === 'craft') ||
       (layer === 'telescopes' && state.on?.kind === 'site'));
-  return {
+  const layers = withLayer(state.layers, layer, on);
+  const turned: ViewState = {
     ...state,
     selection,
     on: gone ? null : state.on,
-    layers: withLayer(state.layers, layer, on),
+    layers,
+    metalsAs: layers.has('metals') ? state.metalsAs : 'globe',
   };
+  // Climate futures is of the years ahead: from the past it goes on to them (#2182).
+  return layer === 'futures' && on ? inYearsAhead(turned) : turned;
 }
 
 /** The view with `layer` turned the other way: off if it was on, on if it was off. */

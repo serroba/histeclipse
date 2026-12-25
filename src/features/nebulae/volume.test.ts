@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { anchor } from './fieldStars';
 import { palettes } from './gasShader';
-import { lightSource, shade } from './light';
+import { lightChunk, lightSource, shade } from './light';
 import { gasVolume, grid, gridTexture } from './volume';
 import type { Cloud } from './cloud';
 
@@ -11,6 +11,7 @@ function cloud(points: [number, number, number, number, number, number][]): Clou
     rgb: Float32Array.from(points.flatMap((p) => p.slice(3))),
     sizes: new Float32Array(points.length).fill(0.01),
     landmarks: [],
+    light: [0, 0, 0],
   };
 }
 
@@ -47,7 +48,7 @@ describe("a nebula's gas binned into voxels (#1919)", () => {
 
 describe('the gas between each voxel and the stars, worked out once', () => {
   it("casts a blob's column on the side away from the stars, not the side towards them", () => {
-    // A blob at the centre, in a box set by dark corners; NGC 6611 lies up and to the right.
+    // A blob at the centre, in a box set by dark corners; the stars lie far up and to the right.
     const corners = [-1, 1].flatMap((x) =>
       [-1, 1].flatMap((y) =>
         [-1, 1].map((z): [number, number, number, number, number, number] => [x, y, z, 0, 0, 0]),
@@ -66,8 +67,8 @@ describe('the gas between each voxel and the stars, worked out once', () => {
     );
     const { xyz, rgb } = cloud([...corners, ...blob]);
     const box = grid(xyz, rgb, 24);
-    shade(box, 'pillars');
     const light = [0.62, 0.79, 0.12].map((v) => v / Math.hypot(0.62, 0.79, 0.12));
+    shade(box, [Number(light[0]) * 1000, Number(light[1]) * 1000, Number(light[2]) * 1000]);
     const column = (along: number) => {
       const k = (axis: 0 | 1 | 2) =>
         Math.floor(
@@ -134,9 +135,15 @@ describe('the gas volume material', () => {
 
 describe('where the light comes from', () => {
   it('is the named ionising star for Carina and the Lagoon, the centre otherwise', () => {
-    expect(lightSource('lagoon').toArray()).toEqual(anchor('lagoon'));
-    expect(lightSource('carina').toArray()).toEqual(anchor('carina'));
-    expect(lightSource('sn1987a').toArray()).toEqual([0, 0, 0]);
-    expect(lightSource('pillars').length()).toBe(0);
+    expect(lightSource('lagoon')).toEqual(anchor('lagoon'));
+    expect(lightSource('carina')).toEqual(anchor('carina'));
+    expect(lightSource('sn1987a')).toEqual([0, 0, 0]);
+    expect(lightSource('hh47')).toEqual([0, 0, 0]);
+  });
+
+  it("weakens the Pillars' light as 1/r², at full strength at their centre", () => {
+    // The cluster stands beyond the model, so its light there is measured from the centre.
+    expect(lightChunk).toContain('return dot(source,source)/max(dot(d,d),.01);');
+    expect(lightChunk).toContain('return 1./(1.+4.*dot(d,d));');
   });
 });

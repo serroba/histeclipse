@@ -8,7 +8,7 @@ import type oceanSeries from './oceanSeries.json';
 type Series = typeof oceanSeries;
 type View = Pick<PlaceView, 'year' | 'scenario' | 'regions'> & Partial<Pick<PlaceView, 'point'>>;
 
-function reading(row: number[] | undefined) {
+export function reading(row: number[] | undefined): HTMLElement {
   const [mean, low, high] = row ?? [];
   if (mean === undefined || low === undefined || high === undefined)
     return element('span', {}, 'Unavailable');
@@ -76,12 +76,7 @@ export function oceanPlan(
     changes.root,
     land.root,
   );
-  let view: View | undefined;
-  let paths: ScenarioId[] = [];
-  let requested = false;
-  let series: Series | null | undefined;
-  function render() {
-    if (!root.open || !view) return;
+  return oceanTimeline<View>(root, load, (view, paths, series) => {
     changes.update(view.year, paths);
     land.update(view);
     last.hidden = view.year !== 2100;
@@ -91,7 +86,26 @@ export function oceanPlan(
       body.replaceChildren(annual(series, view.year, paths));
     } else {
       body.textContent = series === null ? 'Series unavailable.' : 'Loading series…';
-      if (requested) return;
+    }
+  });
+}
+
+export function oceanTimeline<T extends Pick<PlaceView, 'year' | 'scenario'>>(
+  root: HTMLDetailsElement,
+  load: () => Promise<Series>,
+  show: (view: T, paths: ScenarioId[], series: Series | null | undefined) => void,
+): {
+  root: HTMLDetailsElement;
+  update(view: T, other: ScenarioId | null): void;
+} {
+  let view: T | undefined;
+  let paths: ScenarioId[] = [];
+  let requested = false;
+  let series: Series | null | undefined;
+  function render() {
+    if (!root.open || !view) return;
+    show(view, paths, series);
+    if (view.year !== 2100 && !requested) {
       requested = true;
       void load().then(save, () => {
         save(null);

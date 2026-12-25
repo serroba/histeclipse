@@ -26,7 +26,14 @@ function frames(moved?: (move: () => void) => void) {
 
 describe('what the camera centres on (#796)', () => {
   it('Given a view, Then its focus is the craft named, else the body', () => {
-    const none = { on: null, constellation: null, centre: null, close: null, ma: null };
+    const none = {
+      on: null,
+      constellation: null,
+      galactic: null,
+      centre: null,
+      close: null,
+      ma: null,
+    };
     expect(focusOf({ ...none, focus: 'moon' })).toBe('moon');
     expect(
       focusOf({
@@ -53,6 +60,9 @@ describe('what the camera centres on (#796)', () => {
     expect(focusOf({ ...none, focus: 'mars', close: quintet })).toBe('mars');
     expect(focusOf({ ...none, focus: 'earth', close: quintet, centre: 'sgra' })).toBe('centre');
     expect(focusOf({ ...none, focus: 'earth' })).toBe('earth');
+    expect(focusOf({ ...none, focus: 'earth', galactic: 'local', ma: 66 })).toBe('galactic:local');
+    expect(isPoint('galactic:local')).toBe(true);
+    expect(nearest('galactic:local', false)).toBe(1e12);
     expect(craftFocus('S20580')).toBe('craft:s20580');
     expect(isCraft('craft:d01093')).toBe(true);
     expect(isCraft('mars')).toBe(false);

@@ -1,48 +1,87 @@
 /**
  * The records drawn under the years' slider, each with its layer on: carbon dioxide in the air
- * (#1445), and global temperature, the ice ages' chart cut to the years shown. Each loaded the
- * first time its layer is on over the years.
+ * (#1445), global temperature, the ice ages' chart cut to the years shown, and global sea level
+ * (#528). Each loaded the first time its layer is on over the years. Past today they carry on as
+ * the emissions paths (#2180), loaded the first time the years shown reach them.
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
+import { loadPathways } from '../../data/emissions';
 import { loadHoloceneTemperature } from '../../data/holoceneTemperature';
+import { loadSeaPaths, loadSeaRecords } from '../../data/seaLevelYears';
+import { loadWarmingLevels } from '../../data/warmingLevels';
+import { loadWarmingSeries } from '../../data/warmingSeries';
 import type { LoadOnce } from '../../state/loadOnce';
-import type { ViewState } from '../../state/viewState';
+import type { Layer, ViewState } from '../../state/viewState';
+import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { co2Shown, createCo2Strip } from './co2Strip';
+import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
 import { createTemperatureStrip, temperatureShown } from './temperatureStrip';
+import { createWarmingScale, levelsShown, type WarmingScaleActions } from './warmingScale';
+
+/** The layers whose records carry on past today as the paths. */
+const CARRIED_ON: readonly Layer[] = ['temperature', 'air', 'sealevel'];
+
+/** Whether a record that carries on as the paths is on, so that two paths can be compared. */
+export function carriesOn(layers: ReadonlySet<Layer>): boolean {
+  return CARRIED_ON.some((layer) => layers.has(layer));
+}
 
 export interface RecordStrips {
   readonly co2: HTMLElement;
   readonly temperature: HTMLElement;
+  readonly seaLevel: HTMLElement;
+  /** The warming levels behind us and ahead, under the temperature (#2183). */
+  readonly levels: HTMLElement;
+  /** All of them, one under the other, with carbon-14's among them. */
+  stack(radiocarbon: HTMLElement): HTMLElement;
   /** Draw them for the view and the years shown. */
   show(state: ViewState, shown: { readonly first: number; readonly last: number }): void;
 }
 
 /**
- * The strips, each record loaded by `once` when first wanted; dragged along the temperature,
- * the years go to the year `onYear` hears.
+ * The strips, each record loaded by `once` when first wanted; dragged along either, the years go
+ * to the year `onYear` hears.
  */
 export function recordStrips(
   context: Pick<PartContext, 'base' | 'fetchJson' | 'why'>,
   once: <T>(what: string, fetch: () => Promise<T>) => LoadOnce<T>,
   onYear: (year: number) => void,
+  onLevels: WarmingScaleActions,
 ): RecordStrips {
   const { base, fetchJson } = context;
-  const co2 = createCo2Strip(context.why('air', 'Air'));
+  const co2 = createCo2Strip(onYear, context.why('air', 'Air'));
   const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
+  const seaLevel = createSeaLevelStrip(onYear, context.why('sealevel', 'Sea level'));
   const atmosphere = once('the air’s carbon dioxide', () =>
     loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
   );
   const records = once('the temperature over the years', () =>
     loadHoloceneTemperature(`${base}data/holocene-temperature.json`, fetchJson),
   );
+  const pathways = once('the paths’ carbon dioxide', () =>
+    loadPathways(`${base}data/ssp-pathways/index.json`, fetchJson),
+  );
+  const warming = once('the paths’ warming', () => loadWarmingSeries(base, fetchJson));
+  const crossings = once('the warming levels', () =>
+    loadWarmingLevels(`${base}data/warming-levels/index.json`, fetchJson),
+  );
+  const seaRecords = once('sea level over the years', () => loadSeaRecords(base, fetchJson));
+  const seaAhead = once('the paths’ sea level', () => loadSeaPaths(base, fetchJson));
+  const levels = createWarmingScale(onLevels);
   return {
     co2: co2.root,
     temperature: temperature.root,
+    seaLevel: seaLevel.root,
+    levels: levels.root,
+    stack: (radiocarbon) =>
+      element('div', {}, temperature.root, levels.root, seaLevel.root, radiocarbon, co2.root),
     show(state, shown) {
-      co2.render(co2Shown(state, atmosphere, shown));
-      temperature.render(temperatureShown(state, records, shown));
+      co2.render(co2Shown(state, atmosphere, shown, pathways));
+      temperature.render(temperatureShown(state, records, shown, warming));
+      seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));
+      levels.render(levelsShown(state, records, shown, crossings));
     },
   };
 }

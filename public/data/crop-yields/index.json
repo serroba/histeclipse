@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "sources": ["jaegermeyr2023"],
+  "credit": "Jägermeyr and colleagues. ISIMIP3b Simulation Data from the Agriculture Sector (v1.0). ISIMIP Repository, 2023-08-30.",
+  "licence": "CC0 1.0",
+  "accessed": "2026-12-23",
+  "source": "https://doi.org/10.48364/ISIMIP.723340",
+  "changes": "Means over 20 complete growing seasons. Deflate tiles/<row>-<column>.bin, each with 20 by 20 half-degree cells from the northwest. Crop, water supply, then reference followed by scenario and start in listed order, then latitude descending and longitude ascending fastest. Little-endian unsigned 16-bit hundredths. 65535 means missing.",
+  "experiment": "pDSSAT GFDL-ESM4 W5E5 2015soc default",
+  "crops": ["mai", "ri1", "soy", "swh", "wwh"],
+  "water": ["noirr", "firr"],
+  "scenarios": ["SSP1-2.6", "SSP5-8.5"],
+  "starts": [2020, 2040, 2060, 2080],
+  "baseline": "1995–2014",
+  "units": "t dry matter/ha"
+}

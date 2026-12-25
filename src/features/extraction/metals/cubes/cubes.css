@@ -1,0 +1,175 @@
+/* The metals as cubes on a plain (#2075): over the globe, under the page's panels. */
+
+.cube-view {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #12264a;
+  animation: cubes-in 0.5s ease-out;
+}
+
+.cube-view[hidden] {
+  display: none;
+}
+
+.cube-view canvas {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cube-view canvas:active {
+  cursor: grabbing;
+}
+
+.cube-view canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* Said in the scene itself: a phone has no room for the list's note. */
+.cubes-caption {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--free-bottom, 0px) + 8px);
+  z-index: 1;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgb(9 17 33 / 62%);
+  color: rgb(255 255 255 / 88%);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+@keyframes cubes-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-view {
+    animation: none;
+  }
+}
+
+.extraction-name.is-cube,
+.extraction-name.is-measure,
+.extraction-name.is-ring {
+  font-size: 0.75rem;
+  color: #fff;
+}
+
+.extraction-name.is-measure {
+  font-style: italic;
+}
+
+.is-cubes .extraction-name {
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 90%),
+    0 0 8px rgb(0 0 0 / 55%);
+}
+
+.is-cubes .extraction-name.is-now {
+  font-size: 0.95rem;
+}
+
+/* The way down and the way back, where the globe and map switch is. */
+.cubes-way {
+  position: fixed;
+  top: calc(max(var(--hud-bottom, 0px), var(--story-bottom, 0px)) + 10px);
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 2;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgb(106 222 226 / 45%);
+  border-radius: 28px;
+  background: rgb(9 17 33 / 86%);
+  color: #a3fbf6;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.cubes-way:hover {
+  background: rgb(24 44 70 / 92%);
+}
+
+.cubes-way:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cubes-way[hidden],
+[data-panels='hidden'] .cubes-way,
+.is-explaining .cubes-way {
+  display: none;
+}
+
+/* Beside the globe the list has its own way down: this one is for a phone, as ui/mobileSheet.ts
+   tells one. */
+@media (min-width: 1025px), (min-width: 761px) and (min-height: 501px) {
+  .cubes-way.is-down {
+    display: none;
+  }
+}
+
+.cubes-way.is-back::before {
+  content: '‹';
+  margin-right: 8px;
+}
+
+/* Names the globe's other layers add after it, which would lie over the cubes. */
+.cube-view:not([hidden]) ~ :not(.globe-panels, .cubes-way) {
+  visibility: hidden;
+}
+
+/* On the lighter panel, a pill of its own at the end of the phone's row. */
+.is-among-cubes .halo-chips > .halo-sources {
+  padding: 0 12px;
+  border-radius: 17px;
+  background: rgb(9 17 33 / 94%);
+}
+
+/* The globe's own controls have nothing to act on among the cubes. */
+.is-among-cubes .zoom-rail,
+.is-among-cubes .earth-projection {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 800px), (max-height: 500px) {
+  .cubes-way {
+    top: calc(max(var(--hud-bottom, 0px), var(--story-bottom, 0px)) + 6px);
+    left: max(10px, env(safe-area-inset-left));
+    min-height: 44px;
+  }
+
+  /* Beside the globe and map switch. */
+  .cubes-way.is-down {
+    left: calc(max(10px, env(safe-area-inset-left)) + 162px);
+    padding: 0 12px;
+  }
+}
+
+/* Under it on the narrowest phones, where the zoom buttons take the rest of the row. */
+@media (max-width: 350px) {
+  .cubes-way.is-down {
+    top: calc(max(var(--hud-bottom, 0px), var(--story-bottom, 0px)) + 58px);
+    left: max(10px, env(safe-area-inset-left));
+  }
+}
+
+/* The short landscape date panel is a column: beside it, as the switch is. */
+@media (min-width: 568px) and (max-height: 500px) {
+  .cubes-way {
+    top: max(10px, env(safe-area-inset-top));
+    left: calc(24px + min(340px, 45vw));
+  }
+
+  .cubes-way.is-down {
+    left: calc(24px + min(340px, 45vw) + 162px);
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Coal, oil and gas dug by each country, 1900 to 1979",
+  "description": "The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980, and where borders before 1919 overlap, so that some coal is counted twice.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "const": "CC BY-SA 3.0"
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "PJ/yr"
+    },
+    "note": {
+      "description": "How the two files meet and, in the older one, whose borders overlap and which years may be slips.",
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "description": "The first and last years of the world's lists.",
+      "const": 1900
+    },
+    "last": {
+      "const": 1979
+    },
+    "world": {
+      "description": "The world's, as the source gives it: its countries sum to within 2% of it.",
+      "type": "object",
+      "properties": {
+        "coal": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "oil": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "gas": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "coal",
+        "oil",
+        "gas"
+      ],
+      "additionalProperties": false
+    },
+    "countries": {
+      "description": "Countries that dug some, the most energy over all the years first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "description": "Where its name goes on a map, latitude and longitude in degrees (Natural Earth).",
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "title": "latitude"
+              },
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "title": "longitude"
+              }
+            ],
+            "minItems": 2
+          },
+          "placedAt": {
+            "description": "For a state that is no more: the country whose place it stands at.",
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "coal": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer"
+              },
+              "energy": {
+                "description": "The energy in it, petajoules a year.",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "from",
+              "energy"
+            ],
+            "additionalProperties": false
+          },
+          "oil": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer"
+              },
+              "energy": {
+                "description": "The energy in it, petajoules a year.",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "from",
+              "energy"
+            ],
+            "additionalProperties": false
+          },
+          "gas": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer"
+              },
+              "energy": {
+                "description": "The energy in it, petajoules a year.",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "from",
+              "energy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "note",
+    "first",
+    "last",
+    "world",
+    "countries"
+  ],
+  "additionalProperties": false
+}

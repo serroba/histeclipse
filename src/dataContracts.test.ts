@@ -17,6 +17,9 @@ import { join } from 'node:path';
 
 import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
+import { FishCatchSchema } from './data/fishCatch';
+import { CropYieldsSchema } from './data/cropYields';
+import { HeatPopulationSchema } from './data/heatPopulation';
 import { HeatExposureSchema } from './data/heatExposure';
 import { RainDeficitsSchema } from './data/rainDeficits';
 import { RainExtremesSchema } from './data/rainExtremes';
@@ -115,6 +118,7 @@ import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
 import { SStarsSchema } from './data/sStars';
 import { TelescopesSchema } from './data/telescopes';
+import { PaperAuthorsSchema } from './data/paperAuthors';
 import { PassagesSchema } from './text/passages';
 import { AsteroidsSchema } from './features/asteroids/orbits';
 import { Co2ArchiveSchema } from './data/co2Archive';
@@ -153,6 +157,13 @@ import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
+import { CurvePathsSchema } from './data/curvePaths';
+import { ForcingPartsSchema } from './data/forcingParts';
+import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
+import { FuelFieldsSchema } from './data/fuelFields';
+import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
+import { GreatAccelerationSchema } from './data/greatAcceleration';
+import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
@@ -1052,6 +1063,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['telescopes.json'],
   },
   {
+    id: 'papers',
+    title: 'The papers this site cites, and everyone who wrote them',
+    description:
+      'Each DOI the site’s texts and data cite, with its title, journal, year and all its authors (Crossref; DataCite for datasets), and the passages that lead to where it is cited. No abstracts. Names are as the papers print them, forms of one name joined only where they can be nobody else’s among these papers, so two people of one name are one here.',
+    schema: PaperAuthorsSchema,
+    files: ['papers.json'],
+  },
+  {
     id: 'passages',
     title: 'The site’s texts as passages',
     description:
@@ -1218,6 +1237,30 @@ const CONTRACTS: readonly Contract[] = [
       'Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.',
     schema: AmocProjectionsSchema,
     files: ['amoc-projections.json'],
+  },
+  {
+    id: 'fish-catch',
+    title: 'Marine catch by location',
+    description:
+      'BOATS monthly catch averaged over 20 years on a one-degree grid for two climate drivers, a historical reference and two future pathways.',
+    schema: FishCatchSchema,
+    files: ['fish-catch/index.json'],
+  },
+  {
+    id: 'crop-yields',
+    title: 'Crop yields by location',
+    description:
+      'Dry yield per hectare over 20 growing seasons for rainfed and fully irrigated crops, under historical conditions and two climate pathways.',
+    schema: CropYieldsSchema,
+    files: ['crop-yields/index.json'],
+  },
+  {
+    id: 'heat-population',
+    title: 'Population at heat samples',
+    description:
+      'Residents in 1° areas around heat samples in 2020 and four 20-year periods under three ISIMIP3b population pathways.',
+    schema: HeatPopulationSchema,
+    files: ['heat-population/index.json'],
   },
   {
     id: 'heat-exposure',
@@ -1396,7 +1439,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'ssp-pathways',
     title: 'The SSP pathways',
     description:
-      'For CO₂ emissions, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).',
+      'For CO₂ emissions, their fossil and industrial part, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).',
     schema: SspPathwaysSchema,
     files: ['ssp-pathways/index.json'],
   },
@@ -1540,6 +1583,78 @@ const CONTRACTS: readonly Contract[] = [
       'The world’s CO₂ from coal, oil, gas, cement, flaring and the others each year, Mt CO₂; each country’s from coal, oil, gas and the rest from its first year, at its label point; and the mines that reported production, with their most in a year.',
     schema: ExtractionSchema,
     files: ['extraction/fossil-co2.json'],
+  },
+  {
+    id: 'fuel-dug',
+    title: 'Coal, oil and gas dug by each country since 1980',
+    description:
+      'What each country took out of the ground a year since 1980 (US EIA): coal in million tonnes, crude oil in million barrels, natural gas in billion cubic metres, and the energy in each in petajoules, with the years its oil was worked out from tonnes. Where fuel was dug, not where it was burned; states that are no more are kept whole.',
+    schema: FuelDugSchema,
+    files: ['extraction/fuel-dug.json'],
+  },
+  {
+    id: 'fuel-dug-before-1980',
+    title: 'Coal, oil and gas dug by each country, 1900 to 1979',
+    description:
+      'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980, and where borders before 1919 overlap, so that some coal is counted twice.',
+    schema: FuelDugBefore1980Schema,
+    files: ['extraction/fuel-dug-before-1980.json'],
+  },
+  {
+    id: 'fuel-fields',
+    title: 'Today’s oil and gas fields and coal mines, and when each opened',
+    description:
+      'Oil and gas fields (Global Energy Monitor, March 2026) and coal mines (August 2026) that have worked, each with its place, its main fuel, the years it opened and closed, and the energy in its latest yearly output, in petajoules. They are those of today, with coal mines closed mainly since 2015, so a past year had more; an opening year not known is null.',
+    schema: FuelFieldsSchema,
+    files: ['extraction/fuel-fields.json'],
+  },
+  {
+    id: 'minerals',
+    title: 'Thirty metals and minerals the world digs, 1900 to 2025',
+    description:
+      'The world’s production of each a year, in tonnes, from its first recorded year to 2025 (US Geological Survey): what the tonnes are tonnes of, where its two sources meet, which years are estimates or scaled, and what the figures leave out. Null where the source gives none.',
+    schema: MineralsSchema,
+    files: ['extraction/minerals.json'],
+  },
+  {
+    id: 'minerals-by-country',
+    title: 'Who digs thirty metals and minerals, 2024 and 2025',
+    description:
+      'The countries the US Geological Survey names as producers of each, with their tonnes in 2024 and 2025, the other countries’ together, and those whose figure is withheld or not known. Two years only: 2025 is an early estimate.',
+    schema: MineralsByCountrySchema,
+    files: ['extraction/minerals-by-country.json'],
+  },
+  {
+    id: 'great-acceleration',
+    title: 'The Great Acceleration’s 24 curves, rebuilt from open sources',
+    description:
+      'Each of the 24 curves of the 2015 Great Acceleration update, once: rebuilt as a world value for every year from its first to its last (to 2025 at most), with the sources and way each run of years was made, and a note where a curve was worked out here from a source’s records or grid; served by another of the site’s files; or not rebuilt yet, with why.',
+    schema: GreatAccelerationSchema,
+    files: ['great-acceleration.json'],
+  },
+  {
+    id: 'great-acceleration-paths',
+    title: 'The Great Acceleration’s curves on each path to 2100',
+    description:
+      'Six of the Great Acceleration’s curves on each of the five emissions paths the IPCC leads with, 2015 to 2100, in the units of the measured curves they carry on: population, GDP and city dwellers from the SSPs, methane, nitrous oxide and ocean acidification from CMIP6 and the IPCC. Projections, not measurements.',
+    schema: CurvePathsSchema,
+    files: ['great-acceleration-paths.json'],
+  },
+  {
+    id: 'forcing-parts',
+    title: 'What each gas and aerosol does to the climate, to 2100',
+    description:
+      'The forcing of each greenhouse gas, of ozone, of aerosols and of the smaller and natural causes, yearly from 1750 to 2025 as assessed and from 2015 to 2100 on each of the five emissions paths the IPCC leads with; the emissions of methane, nitrous oxide, sulphur dioxide and black carbon on each; and each path’s warming by 2081–2100 by cause. Estimates and projections, not measurements.',
+    schema: ForcingPartsSchema,
+    files: ['forcing-parts.json'],
+  },
+  {
+    id: 'nebula-ngc6611-stars',
+    title: 'The O stars of NGC 6611 that light the Pillars of Creation',
+    description:
+      'The thirteen O stars of NGC 6611: each one’s spectral type, its Gaia DR3 source and position, its hydrogen-ionising photons a second for its type, and its place on Webb’s 2022 picture of the Pillars, as fractions of the picture across from its left edge and up from its bottom edge.',
+    schema: ClusterSchema,
+    files: ['nebulae/ngc6611-stars.json'],
   },
 ];
 

@@ -1,5 +1,7 @@
 /** What the zoom rail shows for the view (#474). */
 
+import { galacticName } from '../astro/milkyWay';
+import { focusOf } from '../globe/focus';
 import { nearestDistance, type ViewState } from '../state/viewState';
 import type { RailView } from './zoomRail';
 
@@ -19,5 +21,13 @@ export function railView(state: ViewState, tiled: boolean): RailView | null {
     distance: state.camera.distance,
     near: nearestDistance(focus, tiled),
   };
-  return state.on === null && state.close === null ? view : { ...view, away: true };
+  if (state.on !== null || state.close !== null) return { ...view, away: true };
+  const target = focusOf(state);
+  const point =
+    target === 'centre'
+      ? 'Sagittarius A*'
+      : target.startsWith('galactic:')
+        ? galacticName(state.galactic)
+        : undefined;
+  return point !== undefined ? { ...view, point } : view;
 }

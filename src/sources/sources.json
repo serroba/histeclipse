@@ -380,6 +380,12 @@
     "url": "https://doi.org/10.1017/9781009157896.001",
     "licence": "© IPCC"
   },
+  "ar6Spm4": {
+    "name": "IPCC AR6 WGI Figure SPM.4 data (emissions and warming by cause)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5285/bd65331b1d344ccca44852e495d3a049",
+    "licence": "CC BY 4.0"
+  },
   "ar6Spm8": {
     "name": "IPCC AR6 WGI Figure SPM.8 data (global temperature, September Arctic sea ice and surface ocean pH)",
     "kind": "dataset",
@@ -635,6 +641,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/507302"
   },
+  "bednarFriedl2022": {
+    "name": "IPCC AR6 · Europe",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.015",
+    "licence": "© IPCC (citation only)"
+  },
   "bekaert2020": {
     "name": "Bekaert et al. 2020",
     "kind": "paper",
@@ -792,6 +804,12 @@
     "url": "https://doi.org/10.1038/s41559-018-0644-x",
     "licence": "author manuscript under the publisher’s terms; cited only"
   },
+  "beznerKerr2022": {
+    "name": "IPCC AR6 · Food and other ecosystem products",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.007",
+    "licence": "© IPCC (citation only)"
+  },
   "beznosov2019": {
     "name": "Beznosov et al. 2019",
     "kind": "paper",
@@ -879,6 +897,12 @@
     "kind": "imagery",
     "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/",
     "licence": "NASA, public domain"
+  },
+  "boats2021": {
+    "name": "ISIMIP3b · BOATS marine catch",
+    "kind": "dataset",
+    "url": "https://www.isimip.org/impactmodels/details/10/",
+    "licence": "CC0 1.0"
   },
   "bobrovskiy2018": {
     "name": "Bobrovskiy et al. 2018",
@@ -1379,6 +1403,12 @@
     "url": "https://doi.org/10.1038/ncomms4210",
     "licence": "© 2014 Macmillan Publishers Limited, all rights reserved; cited only"
   },
+  "carozza2017": {
+    "name": "Carozza et al. 2017 (BOATS)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0169763",
+    "licence": "CC BY 4.0"
+  },
   "carranza2019": {
     "name": "Carranza-Castañeda 2019",
     "kind": "paper",
@@ -1435,6 +1465,12 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/titan_cassini_sar_hisar_global_mosaic_351m",
     "licence": "NASA/JPL-Caltech/ASI/USGS; no use constraints, cite its authors"
+  },
+  "castellanos2022": {
+    "name": "IPCC AR6 · Central and South America",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.014",
+    "licence": "© IPCC (citation only)"
   },
   "castilloVisa2022": {
     "name": "Castillo-Visa et al. 2022",
@@ -1546,6 +1582,12 @@
     "url": "https://doi.org/10.1017/9781009157896.003",
     "licence": "© IPCC (the report; its figures’ data are CC BY 4.0)"
   },
+  "chen2022Urban": {
+    "name": "Updated global urbanization projections under the SSPs",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.17113307",
+    "licence": "CC0"
+  },
   "chenBenton2012": {
     "name": "Chen & Benton 2012",
     "kind": "paper",
@@ -1607,6 +1649,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3390/biology11091258",
     "licence": "CC BY 4.0"
+  },
+  "cisse2022": {
+    "name": "IPCC AR6 · Health and wellbeing",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.009",
+    "licence": "© IPCC (citation only)"
   },
   "clack2016": {
     "name": "Clack et al. 2016",
@@ -1685,6 +1733,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/508162"
   },
+  "cmip7Ghg": {
+    "name": "CMIP7 greenhouse-gas concentrations (CR-CMIP-1-0-0)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.14892947",
+    "licence": "CC BY 4.0"
+  },
   "co2pip": {
     "name": "Paleo-CO₂ Data Archive",
     "kind": "dataset",
@@ -1744,6 +1798,12 @@
     "name": "Collins et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-15269-x"
+  },
+  "colonGonzalez2021": {
+    "name": "Colón-González et al. 2021 (malaria and dengue seasons)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/S2542-5196(21)00132-7",
+    "licence": "Published by Elsevier (citation only)"
   },
   "condamine2021": {
     "name": "Condamine et al. 2021",
@@ -1833,6 +1893,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/joa.14106",
     "licence": "CC BY 4.0"
+  },
+  "crossref": {
+    "name": "Crossref REST API",
+    "kind": "catalogue",
+    "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+    "licence": "Public domain (facts, not subject to copyright)"
   },
   "crutzen2002": {
     "name": "Crutzen 2002, Geology of mankind",
@@ -1939,6 +2005,12 @@
     "name": "Darwin to Hooker 1879",
     "kind": "reference",
     "url": "https://www.darwinproject.ac.uk/letter/DCP-LETT-12167.xml"
+  },
+  "datacite": {
+    "name": "DataCite REST API",
+    "kind": "catalogue",
+    "url": "https://support.datacite.org/docs/api",
+    "licence": "CC0 1.0"
   },
   "dauphas2011": {
     "name": "Dauphas & Pourmand 2011",
@@ -2067,6 +2139,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-019-43725-2",
     "licence": "cited only"
+  },
+  "dellink2017": {
+    "name": "GDP of the Shared Socioeconomic Pathways (Dellink and colleagues)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gloenvcha.2015.06.004"
   },
   "delsett2025": {
     "name": "Delsett et al. 2025",
@@ -2371,6 +2448,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/ac6674"
   },
+  "eiaInternational": {
+    "name": "International Energy Statistics, U.S. Energy Information Administration",
+    "kind": "dataset",
+    "url": "https://www.eia.gov/international/data/",
+    "licence": "Public domain (US government work); EIA asks for an acknowledgement with the date"
+  },
+  "eiffelTower": {
+    "name": "Eiffel Tower: From 300 to 330 meters",
+    "kind": "reference",
+    "url": "https://www.toureiffel.paris/en/news/history-and-culture/300-330-meters-story-towers-height"
+  },
   "einasto2011Sgw": {
     "name": "Einasto et al. 2011, the Sloan Great Wall",
     "kind": "paper",
@@ -2523,6 +2611,12 @@
     "url": "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/",
     "licence": "CC BY 4.0"
   },
+  "etemadLuciani1991": {
+    "name": "Etemad & Luciani 1991, World Energy Production 1800–1985",
+    "kind": "reference",
+    "url": "https://search.worldcat.org/search?q=bn%3A2600560076",
+    "licence": "CC BY-SA 3.0, as The Shift Data Portal publishes its figures with B. Etemad’s agreement"
+  },
   "etopo1": {
     "name": "ETOPO1",
     "kind": "dataset",
@@ -2544,6 +2638,12 @@
     "name": "Evans 2000",
     "kind": "paper",
     "url": "https://doi.org/10.2475/ajs.300.5.347"
+  },
+  "evans2005Flames": {
+    "summary": "The VLT-FLAMES survey's spectra of the massive stars in three young Galactic clusters, NGC 6611 among them, with the spectral type of each; their Table 11 lists NGC 6611's thirteen O stars.",
+    "name": "Evans et al. 2005, the VLT-FLAMES survey in NGC 6611",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20042446"
   },
   "evans2009": {
     "name": "Evans 2009",
@@ -2646,6 +2746,12 @@
     "url": "https://doi.org/10.1093/emph/eoae017",
     "licence": "CC BY 4.0"
   },
+  "faostat": {
+    "name": "FAOSTAT · fertilisers by nutrient, forestry production, land use",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data",
+    "licence": "CC BY 4.0"
+  },
   "farhat2025": {
     "name": "Farhat et al. 2025",
     "kind": "paper",
@@ -2731,6 +2837,12 @@
     "name": "Fischer 2016 · Core temperatures",
     "kind": "paper",
     "url": "https://doi.org/10.1002/9781118992487.ch1"
+  },
+  "fishstat": {
+    "name": "FAO FishStat · global capture and aquaculture production",
+    "kind": "dataset",
+    "url": "https://www.fao.org/fishery/en/statistics/software/fishstatj",
+    "licence": "CC BY 4.0"
   },
   "fixsen2009Cmb": {
     "name": "Fixsen 2009",
@@ -2825,6 +2937,12 @@
     "url": "https://doi.org/10.1017/9781009157896.011",
     "licence": "© IPCC"
   },
+  "fra2025": {
+    "name": "Global Forest Resources Assessment 2025, FAO",
+    "kind": "dataset",
+    "url": "https://fra-data.fao.org/",
+    "licence": "CC BY 4.0"
+  },
   "francis1991": {
     "name": "Francis 1991",
     "kind": "paper",
@@ -2863,6 +2981,12 @@
     "name": "Friedrich et al. 2004",
     "kind": "paper",
     "url": "https://doi.org/10.1017/S003382220003304X"
+  },
+  "frieler2013": {
+    "name": "Frieler et al. 2013 (warming and reef degradation)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nclimate1674",
+    "licence": "Published by Springer Nature (citation only)"
   },
   "friis2010": {
     "name": "Friis et al. 2010",
@@ -2913,6 +3037,14 @@
     "kind": "paper",
     "url": "https://doi.org/10.5852/cr-palevol2021v20a5",
     "licence": "© MNHN and Académie des sciences, as printed in the PDF; cited only"
+  },
+  "gaiaDr3": {
+    "summary": "ESA's Gaia mission's third data release: positions, parallaxes and brightnesses for about 1.8 billion sources.",
+    "name": "Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.1051/0004-6361/202243940",
+    "licence": "CC BY-NC 3.0 IGO (the Gaia data); the release paper is CC BY 4.0",
+    "nonCommercial": true
   },
   "gaiaDr4": {
     "name": "Gaia Collaboration, Sozzetti et al. (2026), Gaia Data Release 4, The Exoplanet Candidate Catalogue",
@@ -3031,6 +3163,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/422091"
   },
+  "gemCoalMines2026": {
+    "name": "Global Coal Mine Tracker, August 2026, Global Energy Monitor",
+    "kind": "dataset",
+    "url": "https://globalenergymonitor.org/projects/global-coal-mine-tracker/",
+    "licence": "CC BY 4.0"
+  },
+  "gemOilGas2026": {
+    "name": "Global Oil and Gas Extraction Tracker, March 2026, Global Energy Monitor",
+    "kind": "dataset",
+    "url": "https://globalenergymonitor.org/projects/global-oil-and-gas-extraction-tracker/",
+    "licence": "CC BY 4.0"
+  },
   "geomagia50": {
     "name": "GEOMAGIA50",
     "kind": "dataset",
@@ -3116,6 +3260,12 @@
     "name": "Global Carbon Budget 2026",
     "kind": "dataset",
     "url": "https://doi.org/10.18160/GCP-2026",
+    "licence": "CC BY 4.0"
+  },
+  "globalDamWatch": {
+    "name": "Global Dam Watch database v1.0",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.25988293",
     "licence": "CC BY 4.0"
   },
   "gobaiO2": {
@@ -3619,6 +3769,12 @@
     "url": "https://doi.org/10.5194/sd-33-129-2024",
     "licence": "CC BY 4.0"
   },
+  "hicke2022": {
+    "name": "IPCC AR6 · North America",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.016",
+    "licence": "© IPCC (citation only)"
+  },
   "hickson1992": {
     "name": "Hickson et al. 1992, compact groups of galaxies",
     "kind": "paper",
@@ -3759,6 +3915,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jm.10.1.75"
   },
+  "hughes2018Reefs": {
+    "name": "Hughes et al. 2018 (repeat bleaching)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aan8048",
+    "licence": "Published by AAAS (citation only)"
+  },
   "hugonnet2021": {
     "name": "Hugonnet et al. 2021",
     "kind": "paper",
@@ -3820,6 +3982,12 @@
     "name": "Hyde et al. 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1038/35013005"
+  },
+  "hyde35": {
+    "name": "HYDE 3.5, History Database of the Global Environment",
+    "kind": "dataset",
+    "url": "https://doi.org/10.24416/UU01-F45D44",
+    "licence": "CC BY 4.0"
   },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",
@@ -3910,6 +4078,12 @@
     "url": "https://doi.org/10.1017/RDC.2020.41",
     "licence": "CC BY 4.0"
   },
+  "ipccReefs2018": {
+    "name": "IPCC · Global Warming of 1.5°C (summary)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157940.001",
+    "licence": "© IPCC (citation only)"
+  },
   "irasSupplement": {
     "name": "IRAS Explanatory Supplement (Beichman et al. 1988)",
     "kind": "reference",
@@ -3942,6 +4116,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.2307/2666186",
     "licence": "none printed; digitised by the Biodiversity Heritage Library with the rights holder’s permission; cited only"
+  },
+  "jaegermeyr2021": {
+    "name": "Jägermeyr et al. 2021 (crop model experiments)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s43016-021-00400-y",
+    "licence": "Nature Food (citation only)"
+  },
+  "jaegermeyr2023": {
+    "name": "ISIMIP3b · Crop yields",
+    "kind": "dataset",
+    "url": "https://doi.org/10.48364/ISIMIP.723340",
+    "licence": "CC0 1.0"
   },
   "jaffey1971": {
     "name": "Jaffey et al. 1971",
@@ -4032,6 +4218,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/srep26232",
     "licence": "CC BY 4.0"
+  },
+  "jiangOceanAcidification": {
+    "name": "Global surface ocean acidification indicators from 1750 to 2100 (NCEI Accession 0259391)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.25921/9ker-bc48",
+    "licence": "None stated; NOAA NCEI gives the data freely and asks for it to be cited"
   },
   "joachimski2009": {
     "name": "Joachimski et al. 2009",
@@ -4207,6 +4399,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-018-37343-7",
     "licence": "CC BY 4.0"
+  },
+  "kcLutz2017": {
+    "name": "Population of the Shared Socioeconomic Pathways (KC & Lutz)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gloenvcha.2014.06.004",
+    "licence": "CC BY-NC-SA 3.0"
   },
   "kear2023": {
     "name": "Kear et al. 2023",
@@ -4412,6 +4610,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.289.5483.1340"
   },
+  "klein2024Reefs": {
+    "name": "Klein et al. 2024 (uncertainty in reef projections)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-024-46255-2",
+    "licence": "CC BY 4.0"
+  },
   "kleine2009": {
     "name": "Kleine et al. 2009",
     "kind": "paper",
@@ -4431,6 +4635,12 @@
     "name": "Kocevski & Ebeling 2006, why the Local Group moves",
     "kind": "paper",
     "url": "https://doi.org/10.1086/503666"
+  },
+  "kochLeimbach2023": {
+    "name": "Updated SSP scenarios (Koch & Leimbach)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.8116099",
+    "licence": "CC BY 4.0"
   },
   "kohn2024": {
     "name": "Kohn et al. 2024",
@@ -4654,6 +4864,12 @@
     "name": "Lavigne et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1307520110"
+  },
+  "lawrence2022": {
+    "name": "IPCC AR6 · Australasia",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.013",
+    "licence": "© IPCC (citation only)"
   },
   "leHeron2021": {
     "name": "Le Heron et al. 2021",
@@ -5097,6 +5313,12 @@
     "url": "https://doi.org/10.1186/s13358-025-00348-7",
     "licence": "CC BY 4.0"
   },
+  "maddison2023": {
+    "name": "Maddison Project Database 2023",
+    "kind": "dataset",
+    "url": "https://doi.org/10.34894/INZBF2",
+    "licence": "CC BY 4.0; all original papers to be cited when shown in a graph"
+  },
   "magellanVenus": {
     "name": "Magellan map of Venus",
     "kind": "imagery",
@@ -5144,6 +5366,12 @@
     "name": "Marchi et al. 2014",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature13539"
+  },
+  "mariani2025": {
+    "name": "Mariani et al. 2025 (fishing effort)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-025-64576-8",
+    "licence": "Nature Communications (citation only)"
   },
   "marincovich1999": {
     "name": "Marincovich & Gladenkov 1999",
@@ -5209,6 +5437,12 @@
     "url": "https://doi.org/10.1080/02724634.2013.818546",
     "licence": "© 2013 Society of Vertebrate Paleontology, as printed; cited only"
   },
+  "martins2005": {
+    "summary": "A calibration of the temperature, size, mass and ionising photons of Galactic O stars by spectral type and luminosity class, from models that include line blanketing.",
+    "name": "Martins, Schaerer & Hillier 2005, O-star parameters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20042386"
+  },
   "marty2012": {
     "name": "Marty 2012",
     "kind": "paper",
@@ -5265,6 +5499,12 @@
     "name": "Maurice et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba8949"
+  },
+  "maus2022": {
+    "name": "Maus et al. 2022, An update on global mining land use",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41597-022-01547-4",
+    "licence": "CC BY 4.0"
   },
   "maxwell1992": {
     "name": "Maxwell 1992",
@@ -5743,6 +5983,12 @@
     "url": "https://collections.museumsvictoria.com.au/specimens/2086969",
     "licence": "CC0 (catalogue data); photograph © Martin Kundrat, CC BY 4.0"
   },
+  "mycoo2022": {
+    "name": "IPCC AR6 · Small Islands",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.017",
+    "licence": "© IPCC (citation only)"
+  },
   "myhrvold2024": {
     "name": "Myhrvold et al. 2024",
     "kind": "paper",
@@ -6158,6 +6404,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.icarus.2016.06.027"
   },
+  "nistDensities": {
+    "name": "Hubbell & Seltzer, NIST Standard Reference Database 126, Table 1",
+    "kind": "dataset",
+    "url": "https://doi.org/10.18434/T4D01F",
+    "licence": "© US Secretary of Commerce; cited only"
+  },
   "nitzbon2024": {
     "name": "Nitzbon et al. 2024 (Arctic permafrost tipping)",
     "kind": "paper",
@@ -6169,6 +6421,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.25921/vvaa-wq11",
     "licence": "No licence stated; NOAA NCEI asks to be cited"
+  },
+  "noaaGmlGlobal": {
+    "name": "Global annual means of CO₂, methane and nitrous oxide, NOAA GML",
+    "kind": "dataset",
+    "url": "https://gml.noaa.gov/ccgg/trends/",
+    "licence": "None stated; NOAA GML gives the data freely and asks for credit"
   },
   "noaaLsa": {
     "name": "NOAA Laboratory for Satellite Altimetry",
@@ -6282,6 +6540,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1815725116"
   },
+  "obrien2026Ogim": {
+    "name": "O'Brien et al. 2026, Oil and Gas Infrastructure Mapping (OGIM) database v3.1",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.24505991",
+    "licence": "CC BY 4.0"
+  },
+  "oceanSodaEthz": {
+    "name": "OceanSODA-ETHZ v2025 (NCEI Accession 0220059)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.25921/m5wx-ja34",
+    "licence": "None stated; NOAA NCEI gives the data freely and asks for it to be cited"
+  },
   "oconnor2013": {
     "name": "O’Connor et al. 2013",
     "kind": "paper",
@@ -6335,6 +6605,12 @@
     "name": "Olsen et al. 1987",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.3616622"
+  },
+  "omara2023Ogim": {
+    "name": "Omara et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-15-3761-2023",
+    "licence": "CC BY 4.0"
   },
   "oneKp2019": {
     "name": "One Thousand Plant Transcriptomes Initiative 2019",
@@ -6538,6 +6814,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.mex.2026.104014",
     "licence": "CC BY"
+  },
+  "parmesan2022": {
+    "name": "IPCC AR6 · Terrestrial and freshwater ecosystems",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.004",
+    "licence": "© IPCC (citation only)"
   },
   "parry2017": {
     "name": "Parry, Baron & Vinther 2017",
@@ -7267,6 +7549,12 @@
     "url": "https://doi.org/10.1088/1748-9326/ae3cad",
     "licence": "CC BY 4.0"
   },
+  "rivr2o": {
+    "name": "RivR2O: biogeochemical river inputs for global ocean models",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.14889524",
+    "licence": "CC BY 4.0"
+  },
   "rmgHerschel": {
     "name": "Royal Museums Greenwich: Herschel’s 40-foot",
     "kind": "reference",
@@ -7546,6 +7834,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature25990"
   },
+  "schleussner2016Correction": {
+    "name": "Schleussner et al. 2016 (Figure 15 correction)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/esd-7-327-2016-corrigendum",
+    "licence": "CC BY 3.0"
+  },
+  "schleussner2016Reefs": {
+    "name": "Schleussner et al. 2016 (reef exposure)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/esd-7-327-2016",
+    "licence": "CC BY 3.0"
+  },
   "schmid2005": {
     "name": "Schmid, Leinfelder & Schweigert 2005",
     "kind": "paper",
@@ -7734,6 +8034,12 @@
     "kind": "paper",
     "url": "https://ui.adsabs.harvard.edu/abs/1930BHarO.874....9S"
   },
+  "shaw2022": {
+    "name": "IPCC AR6 · Asia",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.012",
+    "licence": "© IPCC (citation only)"
+  },
   "shcal20": {
     "name": "SHCal20",
     "kind": "dataset",
@@ -7792,6 +8098,12 @@
     "name": "Shields 2005",
     "kind": "paper",
     "url": "https://doi.org/10.1111/j.1365-3121.2005.00638.x"
+  },
+  "shiftDataPortal": {
+    "name": "The Shift Data Portal · energy production from fossil fuels",
+    "kind": "dataset",
+    "url": "https://www.theshiftdataportal.org/",
+    "licence": "CC BY-SA 3.0"
   },
   "shirey1998": {
     "name": "Shirey & Walker 1998",
@@ -8411,6 +8723,12 @@
     "url": "https://doi.org/10.1073/pnas.2519690122",
     "licence": "CC BY-NC-ND 4.0; cited and linked only"
   },
+  "tittensor2018": {
+    "name": "Tittensor et al. 2018 (FishMIP protocol)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/gmd-11-1421-2018",
+    "licence": "CC BY 4.0"
+  },
   "tkalcicPham2018": {
     "name": "Tkalčić & Phạm 2018",
     "kind": "paper",
@@ -8453,6 +8771,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/0004-637X/817/1/60"
   },
+  "trisos2022": {
+    "name": "IPCC AR6 · Africa",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.011",
+    "licence": "© IPCC (citation only)"
+  },
   "tully2014Laniakea": {
     "name": "Tully et al. 2014, Laniakea",
     "kind": "paper",
@@ -8479,6 +8803,18 @@
     "name": "University of Chicago and Yerkes Observatory",
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
+  },
+  "unWpp2024": {
+    "name": "UN World Population Prospects 2024",
+    "kind": "dataset",
+    "url": "https://population.un.org/wpp/",
+    "licence": "CC BY 3.0 IGO"
+  },
+  "unWup2025": {
+    "name": "UN World Urbanization Prospects 2025",
+    "kind": "dataset",
+    "url": "https://population.un.org/wup/",
+    "licence": "CC BY 3.0 IGO"
   },
   "uno2016": {
     "name": "Uno et al. 2016",
@@ -8513,6 +8849,42 @@
     "name": "USGS · Motion in the outer core",
     "kind": "reference",
     "url": "https://www.usgs.gov/faqs/how-does-earths-core-generate-a-magnetic-field"
+  },
+  "usgsDs140": {
+    "name": "Kelly, Matos and others 2005, USGS Data Series 140 (updated to 2024)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.3133/ds140",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2022": {
+    "name": "USGS Mineral Commodity Summaries 2022, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P9KKMCP4",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2023": {
+    "name": "USGS Mineral Commodity Summaries 2023, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P9WCYUI6",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2024": {
+    "name": "USGS Mineral Commodity Summaries 2024, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P144BA54",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2025": {
+    "name": "USGS Mineral Commodity Summaries 2025, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P13XCP3R",
+    "licence": "Public domain (US government work)"
+  },
+  "usgsMcs2026": {
+    "name": "USGS Mineral Commodity Summaries 2026, data release",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5066/P1WKQ63T",
+    "licence": "Public domain (US government work)"
   },
   "usoskin2005": {
     "name": "Usoskin et al. 2005",
@@ -8636,6 +9008,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-018-03296-8",
     "licence": "CC BY 4.0"
+  },
+  "volkholz2026": {
+    "name": "ISIMIP3b · Future population",
+    "kind": "dataset",
+    "url": "https://doi.org/10.48364/ISIMIP.261553",
+    "licence": "CC0 1.0"
   },
   "vondrak": {
     "name": "Vondrák et al. 2011",
@@ -8966,6 +9344,12 @@
     "url": "https://doi.org/10.57966/b54h-7s87",
     "licence": "CC BY 4.0 catalogue, CC BY-SA 4.0 model files and derived tiles"
   },
+  "worldBankWdi": {
+    "name": "World Bank · World Development Indicators",
+    "kind": "dataset",
+    "url": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+    "licence": "CC BY 4.0"
+  },
   "woudt2008Norma": {
     "name": "Woudt et al. 2008, the Norma Cluster",
     "kind": "paper",
@@ -9219,6 +9603,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2019.02.005",
     "licence": "© 2019 Elsevier B.V., all rights reserved; cited only"
+  },
+  "zhizhin2026Flares": {
+    "name": "Zhizhin et al. 2026, VIIRS Nightfire upstream gas-flaring volumes",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.23091822",
+    "licence": "CC BY-NC 4.0"
   },
   "zhou2017": {
     "name": "Zhou et al. 2017",

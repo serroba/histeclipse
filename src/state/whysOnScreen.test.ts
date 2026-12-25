@@ -11,7 +11,9 @@ const scene = (over: Partial<Scene>): Scene => ({
   view: 'free',
   layers: new Set<Layer>(),
   borders: 'cliopatria',
+  halo: 'co2',
   eclipse: false,
+  asteroids: false,
   drawsOn: () => true,
   ...over,
 });
@@ -29,6 +31,7 @@ describe('the whys of the layers', () => {
 describe('what is on screen now', () => {
   it('starts from the ground and the sky’s bodies in the years', () => {
     expect(onScreen(scene({}))).toEqual(['earth', 'bodies']);
+    expect(onScreen(scene({ asteroids: true }))).toEqual(['earth', 'bodies', 'asteroids']);
   });
 
   it('adds the Moon’s ground close up at Earthrise, its heights among its sources (#1464)', () => {
@@ -49,6 +52,17 @@ describe('what is on screen now', () => {
       'deep-surface',
       'deep-evidence',
       'temperature',
+    ]);
+  });
+
+  it('adds the picked curve’s sources to the lights’, while the halo carries one (#2184)', () => {
+    const layers = new Set<Layer>(['extraction']);
+    expect(onScreen(scene({ layers }))).toEqual(['earth', 'bodies', 'extraction']);
+    expect(onScreen(scene({ layers, halo: 'ch4' }))).toEqual([
+      'earth',
+      'bodies',
+      'extraction',
+      'haloCurves',
     ]);
   });
 

@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest';
-import { DEFAULT_CLIMATE } from '../../state/slices/climate';
+import { DEFAULT_CLIMATE as CLIMATE } from '../../state/slices/climate';
+import type { ClimateShown } from './shown';
 import { SCENARIOS } from '../../data/warmingTypes';
 import { assessedWarming } from './assessed';
+
+const DEFAULT_CLIMATE: ClimateShown = { ...CLIMATE, year: 2050 };
 
 it('keeps the full windows, including the unpublished gap, without inventing annual temperatures', () => {
   const jump = vi.fn();

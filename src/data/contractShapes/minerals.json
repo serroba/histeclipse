@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "const": "t/yr"
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1
+      },
+      "first": {
+        "const": 1900
+      },
+      "last": {
+        "const": 2025
+      },
+      "materials": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[a-z]+(-[a-z]+)*$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "counts": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 1900
+            },
+            "tonnes": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "summariesFrom": {
+              "type": "integer"
+            },
+            "estimated": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "scaledFrom": {
+              "type": "integer"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "code",
+            "name",
+            "counts",
+            "from",
+            "tonnes",
+            "summariesFrom",
+            "estimated"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "note",
+      "first",
+      "last",
+      "materials"
+    ],
+    "additionalProperties": false
+  }
+}

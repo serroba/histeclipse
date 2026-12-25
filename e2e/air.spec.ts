@@ -95,6 +95,97 @@ test('over 540 million years, Air gives CO₂ and O₂ with their ranges, and ni
   expect(problems).toEqual([]);
 });
 
+test('over the years, Sea level draws its records under the slider, then the paths (#528) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const strip = page.getByTestId('sea-level-strip').filter({ visible: true });
+  const label = strip.getByTestId('sea-level-label');
+  await test.step('Given 1900 with Sea level on, Then the strip says the tide gauges’ level', async () => {
+    await page.goto('./?t=1900-06-01T00:00&layers=sealevel');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      'Sea level in 1900 CE: −16 cm against 1995–2014 (tide gauges, IPCC AR6, ±3)',
+    );
+    await expect(strip.locator('.sea-level-line')).toHaveCount(4);
+  });
+  await test.step('Given 2100, Then the level is the path’s, said to be projected', async () => {
+    await page.goto('./?t=2100-06-01T00:00&layers=sealevel');
+    await globeRendered(page);
+    await expect(strip.locator('.sea-level-path')).toHaveCount(5);
+    await expect(label).toHaveText(/^Sea level in 2100 CE, .+ \(likely \d+–\d+\) · projected$/);
+  });
+  await test.step('Given 1900 without Sea level, Then no strip', async () => {
+    await page.goto('./?t=1900-06-01T00:00');
+    await globeRendered(page);
+    await expect(page.getByTestId('sea-level-strip')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('over the years, Ice and snow charts its records beside the globe (#529) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('frozen-panel');
+  await test.step('Given 2023 with Ice and snow on, Then four charts, with each line’s value', async () => {
+    await page.goto('./?t=2023-06-01T00:00&layers=frozen');
+    await globeRendered(page);
+    await expect(panel.locator('.frozen-figure')).toHaveCount(4);
+    await expect(panel.locator('.frozen-key .is-greenland')).toHaveText(/Greenland −5,342$/);
+    await expect(panel.locator('.frozen-said')).toHaveText(/^In 2023: Greenland lost 175 ± 74 Gt/);
+  });
+  await test.step('When a region of glaciers is tapped, Then its card gives what it lost', async () => {
+    await page.goto('./?t=2023-06-21T18:00&layers=frozen&cam=62,-140,3.2');
+    await globeRendered(page);
+    await expect(page.locator('[data-frozen-ground="2019–2023"]')).toBeAttached();
+    await expect(page.locator('.borehole-mark:visible').first()).toBeVisible();
+    await page.locator('[data-pick="frozen:glacier-alaska"]').click();
+    const card = page.getByRole('dialog', { name: 'Glaciers: Alaska' });
+    await expect(card).toContainText('lost 1,474 Gt');
+  });
+  await test.step('Given 2023 without it, Then no panel', async () => {
+    await page.goto('./?t=2023-06-01T00:00');
+    await globeRendered(page);
+    await expect(panel).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('budget-panel');
+  await test.step('Given 2023 with it on, Then the year in words, and each part’s value', async () => {
+    await page.goto('./?t=2023-06-01T00:00&layers=carbonBudget');
+    await globeRendered(page);
+    await expect(panel.locator('.budget-said')).toHaveText(
+      /^In 2023: people emitted 42\.6 billion/,
+    );
+    await expect(panel.locator('.budget-key .is-ocean')).toHaveText(/Ocean11\.1 ± 2\.2$/);
+    await expect(panel.locator('.budget-bars')).toHaveCount(6);
+  });
+  await test.step('Then the globe has the countries’ colours, and a place in one says its number', async () => {
+    await expect(page.locator('[data-nations]')).toHaveAttribute('data-nations', /^[12]\d\d$/);
+    await page.goto('./?t=2023-06-01T00:00&loc=39.9,116.4&layers=carbonBudget');
+    await expect(panel.locator('.budget-tapped')).toHaveText(
+      /^China emitted 1\d,\d+ million tonnes of CO₂ in 2023/,
+    );
+  });
+  await test.step('When the warming is picked, Then the numbers change, and the link says so', async () => {
+    await panel.getByRole('button', { name: 'Warming caused' }).click();
+    await expect(panel.locator('.budget-tapped')).toContainText('had warmed the world by');
+    await expect(page).toHaveURL(/carbon=warming/);
+  });
+  await test.step('Given 2023 without it, Then no panel', async () => {
+    await page.goto('./?t=2023-06-01T00:00');
+    await globeRendered(page);
+    await expect(panel).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Air draws carbon dioxide under the slider: the ice, then Mauna Loa (#1445) @acceptance @mobile', async ({
   page,
 }) => {

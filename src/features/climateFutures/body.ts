@@ -1,3 +1,5 @@
+import { fishSource } from './fishSource';
+import { cropSource } from './cropSource';
 import { loadElevationGrid } from '../../data/elevationImage';
 import { loadShelf } from '../../data/shelf';
 import { inlandSource } from './inlandSource';
@@ -11,9 +13,13 @@ import { loadWarmingSeries } from '../../data/warmingSeries';
 import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
-import type { ClimateSelection } from '../../state/slices/climate';
+import { atYearAhead } from '../../state/yearsAhead';
+import { LAST_YEAR } from '../../time/present';
+import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
-import { latestLevel } from './milestones';
+import { latestLevel } from '../../data/warmingCrossings';
+import { aheadAt, type Ahead } from './ahead';
+import { yearsGlobe } from './yearsGlobe';
 import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
 import {
   formatWarming,
@@ -21,15 +27,15 @@ import {
   sampleWarming,
   type WarmingMap,
 } from '../../data/warmingLevels';
-import type { WarmingVariable } from '../../data/warmingTypes';
+import type { WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
 import { loadOnce, reportAll } from '../../state/loadOnce';
-import { layerTurned } from '../../state/viewState';
+import { layerTurned, type ViewState } from '../../state/viewState';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
 import { loadWarmingMaps } from './warmingImages';
-import { showingFutures } from '.';
+import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
 
 type Context = FeatureContext<'evenLight'>;
@@ -37,8 +43,12 @@ type Context = FeatureContext<'evenLight'>;
 function controls(context: Context) {
   return context.globe.addLayer(
     climatePanel(
-      (patch) => {
-        context.change((state) => ({ ...state, climate: { ...state.climate, ...patch } }));
+      ({ year, ...patch }) => {
+        context.change((state) => {
+          const next = { ...state, climate: { ...state.climate, ...patch } };
+          // The bar is the only clock (#2182).
+          return year === undefined ? next : atYearAhead(next, year);
+        });
       },
       () => {
         context.change((state) => layerTurned(state, 'futures', false));
@@ -85,6 +95,8 @@ function records(context: Context) {
       fire: fireSource(base, fetchJson),
       deficits: deficitSource(base, fetchJson),
       regions: regionalSource(base, fetchJson),
+      fisheries: fishSource(base, fetchJson),
+      crops: cropSource(base, fetchJson),
       inland: inlandSource(base, fetchJson),
       gauges: gaugeSource(base, fetchJson),
     },
@@ -129,11 +141,22 @@ function records(context: Context) {
   };
 }
 
-function displayedLevel(index: WarmingLevels | null, selection: ClimateSelection) {
+function displayedLevel(index: WarmingLevels | null, selection: ClimateShown) {
   if (selection.page === 'coasts' || selection.page === 'amoc' || !index) return null;
   return selection.page === 'timeline'
     ? latestLevel(index, selection.scenario, selection.year)
     : selection.level;
+}
+
+/** What the panel shows, at the bar's year, which past the paths' end is their last. */
+function shownAt(state: ViewState): ClimateShown {
+  return { ...state.climate, year: Math.min(LAST_YEAR, state.time.date.year) };
+}
+
+/** Past today with Temperature on (#2181): where the bar's path stands in the bar's year. */
+function followed(index: WarmingLevels | null, state: ViewState, following: boolean): Ahead | null {
+  if (!following || index === null) return null;
+  return aheadAt(index, state.climate.scenario, state.time.date.year);
 }
 
 function requestFields(
@@ -153,6 +176,30 @@ function requestFields(
   if (!loads.index.value()) return;
   loads[variable].want();
   if (planning) loads[variable === 'temperature' ? 'precipitation' : 'temperature'].want();
+}
+
+/** The level whose map past today shows: the highest the bar's path has passed. */
+function passedLevel(ahead: Ahead | null): WarmingLevel | null {
+  return ahead?.passed?.level ?? null;
+}
+
+function mapAt(data: readonly WarmingMap[] | null, level: WarmingLevel | null) {
+  return data?.find((entry) => entry.level === level);
+}
+
+/** Ask for what the view draws from: the coasts' own, or a field's, and the outlines over it. */
+function requestShown(
+  loads: ReturnType<typeof records>,
+  state: ViewState,
+  drawn: WarmingVariable | null,
+  planning: boolean,
+) {
+  if (projecting(state) && state.climate.page === 'coasts') {
+    loads.shelf.want();
+    loads.sea.want();
+  } else if (drawn !== null) requestFields(loads, drawn, planning);
+  // The measured map's coasts (#2181).
+  else if (temperatureYears(state)) loads.countries.want();
 }
 
 function planningFields(loads: ReturnType<typeof records>) {
@@ -211,42 +258,53 @@ function climateLoads(
 export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const panel = controls(context);
+  // The measured map to today and the key, while Temperature has the globe (#2181).
+  const years = yearsGlobe(context);
   const loads = records(context);
   let active: WarmingVariable | null = null;
+  // The field on the globe: the panel's own, or past today the bar's temperature.
+  let drawn: WarmingVariable | null = null;
   let map: WarmingMap | undefined;
   let lit = false;
+  const light = (on: boolean): void => {
+    if (lit === on) return;
+    lit = on;
+    context.evenLight.setEvenLight(on, 'futures');
+  };
   let playingView = false;
   let shores = false;
   return {
     show(state) {
-      const { climate: selection, location, camera } = state;
-      active = showingFutures(state) ? selection.variable : null;
+      const { location, camera } = state;
+      const selection = shownAt(state);
+      active = projecting(state) ? selection.variable : null;
+      const following = temperatureAhead(state);
+      drawn = following ? 'temperature' : active;
       playingView = active !== null && selection.page === 'timeline';
       shores = active !== null && selection.page === 'coasts';
-      if (shores) {
-        loads.shelf.want();
-        loads.sea.want();
-      } else if (active !== null) requestFields(loads, active, playingView);
-      const data = active === null ? null : loads[active].value();
+      requestShown(loads, state, drawn, playingView);
+      const data = drawn === null ? null : loads[drawn].value();
       const index = loads.index.value();
-      const level = displayedLevel(index, selection);
-      map = data?.find((entry) => entry.level === level);
-      if (lit !== (shores || map !== undefined)) {
-        lit = shores || map !== undefined;
-        context.evenLight.setEvenLight(lit, 'futures');
-      }
+      const ahead = followed(index, state, following);
+      map = mapAt(data, following ? passedLevel(ahead) : displayedLevel(index, selection));
+      const countries = loads.countries.value();
+      const measured = years.show(state, { ahead, projected: map, countries });
+      light(shores || measured || map !== undefined);
       layer.update(
         map === undefined
           ? null
           : {
               map,
-              agreement: selection.agreement,
-              countries: loads.countries.value(),
+              // Past today the hatching always shows: it is part of what names a projection.
+              agreement: following || selection.agreement,
+              countries,
             },
       );
       panel.update(
         active === null
-          ? null
+          ? showingFutures(state)
+            ? { past: selection.year }
+            : null
           : {
               selection,
               index,
@@ -264,9 +322,9 @@ export function mountFutures(context: Context): FeatureInstance {
             },
       );
     },
-    load: () => climateLoads(loads, active, playingView, shores),
+    load: () => climateLoads(loads, drawn, playingView, shores) ?? years.load(),
     here(state) {
-      if (state.location === null || map === undefined) return null;
+      if (state.location === null || map === undefined) return years.here(state);
       const { latitude, longitude } = state.location;
       const sample = sampleWarming(map, latitude, longitude);
       return {

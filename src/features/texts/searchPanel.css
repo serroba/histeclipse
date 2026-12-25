@@ -124,6 +124,20 @@
   color: var(--accent);
 }
 
+.search-people {
+  margin: 0 18px 10px;
+}
+
+.search-people h3 {
+  margin: 0 0 6px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.search-people .search-anchors {
+  padding-inline: 0;
+}
+
 .show-papers .search-meaning {
   display: none;
 }

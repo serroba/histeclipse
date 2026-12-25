@@ -2,16 +2,33 @@ import { describe, expect, it } from 'vitest';
 
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
-import { LAYER_GROUPS, layerEntry, LAYERS } from './layers';
+import { LAYER_GROUPS, layerEntry, LAYERS, PANEL_GROUPS, STORIES, ZOOM_LAYERS } from './layers';
 
 describe('the layers', () => {
   const choices = LAYER_GROUPS.flatMap((group) => group.layers);
 
-  it('offers each layer once in the Layers panel, and every layer there is', () => {
+  it('groups each layer once, and every layer there is', () => {
     const ids = choices.map((choice) => choice.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(LAYERS).size).toBe(LAYERS.length);
     expect([...ids].sort()).toEqual([...LAYERS].sort());
+  });
+
+  it('offers every layer in Layers but those with a place of their own: Life, the zoom, About here, the header (#2245)', () => {
+    const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
+    const stories = STORIES.map((choice) => choice.id);
+    expect(stories).toHaveLength(14);
+    expect(panel.filter((id) => stories.includes(id))).toEqual([]);
+    const zoomed = ZOOM_LAYERS.map((choice) => choice.id);
+    expect(zoomed).toEqual(['milkyWay']);
+    const here = LAYERS.filter((id) => layerEntry(id).here === true);
+    expect(here).toEqual(['periods']);
+    const header = LAYERS.filter((id) => layerEntry(id).header === true);
+    expect(header).toEqual(['boundaries']);
+    expect([...panel, ...stories, ...zoomed, ...here, ...header].sort()).toEqual(
+      [...LAYERS].sort(),
+    );
+    expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 
   it('has each layer draw on a span of its own, and say what it is', () => {
@@ -36,7 +53,7 @@ describe('the layers', () => {
     expect(at('temperature')).toEqual(['surface']);
     expect(at('fossils')).toEqual(['surface']);
     expect(at('orbits')).toEqual(['local', 'solar']);
-    expect(at('asteroids')).toEqual(['solar']);
+    expect(at('asteroids')).toBeUndefined();
     expect(at('milkyWay')).toEqual(['galaxy']);
     // Something draws at every scale.
     for (const scale of SCALES) {
@@ -58,21 +75,16 @@ describe('the layers', () => {
   });
 
   it('keeps the order a link lists them in: links made before read the same', () => {
-    expect(LAYERS.slice(0, 5)).toEqual([
-      'eclipses',
-      'orbits',
-      'spacecraft',
-      'asteroids',
-      'telescopes',
-    ]);
+    expect(LAYERS.slice(0, 4)).toEqual(['eclipses', 'orbits', 'spacecraft', 'telescopes']);
     // New layers join at the end: the comets (#1329) after the fossils, then the snowballs
     // (#1547), the caves (#1493), the feathered animals (#1575), the flowers (#1599), the
     // trees (#1602), the Milky Way, the sediment cores (#1502), the four-limbed animals (#1728),
     // those that went back to the sea (#1753), the first animals (#1757), the road to mammals
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
-    // IPCC futures and extraction (#2076).
-    expect(LAYERS.slice(-19)).toEqual([
+    // IPCC futures, extraction (#2076), the metals (#2075),
+    // ice and snow (#529) and the carbon budget (#535).
+    expect(LAYERS.slice(-22)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -92,6 +104,9 @@ describe('the layers', () => {
       'apes',
       'futures',
       'extraction',
+      'metals',
+      'frozen',
+      'carbonBudget',
     ]);
   });
 });

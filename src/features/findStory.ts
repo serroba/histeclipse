@@ -22,6 +22,7 @@ import type { FindMark, StoryFinds } from '../data/storyFinds';
 import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
 import type { LayerFactory } from '../globe/layerHost';
 import type { Layer } from '../layers/layers';
+import { STORIES } from '../state/layerCatalog';
 import { loadOnce } from '../state/loadOnce';
 import type { DeepScale, ViewState } from '../state/viewState';
 import type { MarkerCardContent } from '../ui/markerCard';
@@ -29,23 +30,8 @@ import type { StoryFigure } from '../ui/storyFigure';
 import type { FeatureContext, FeatureInstance } from './feature';
 import { withFigure, type FindFigure, type StoryFigures } from './findFigures';
 
-/** The layers whose figures share deep time's chart slot. */
-const FIGURE_LAYERS: readonly Layer[] = [
-  'feathers',
-  'flowers',
-  'trees',
-  'tetrapods',
-  'seaReturns',
-  'firstAnimals',
-  'synapsids',
-  'flight',
-  'firstLife',
-  'dinosaurs',
-  'reefs',
-  'horses',
-  'grasslands',
-  'apes',
-];
+/** The layers whose figures share deep time's chart slot: every story's. */
+const FIGURE_LAYERS: readonly Layer[] = STORIES.map((story) => story.id);
 
 /** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */
 function ownsFigure(state: ViewState, layer: Layer): boolean {
@@ -88,7 +74,7 @@ export interface FindStoryParts<Find, Id extends string> {
   readonly marksLayer: LayerFactory<readonly FindMark<Find>[] | null>;
   /** The finds marked at a moment. */
   marks(data: StoryFinds, ma: number): FindMark<Find>[];
-  /** What the layer says of them. */
+  /** What the story says of them, in its figure. */
   said(marks: readonly FindMark<Find>[]): string;
   /** A find's id. */
   idOf(find: Find): string;
@@ -271,10 +257,10 @@ export function mountFindStory<Find, Id extends string>(
         ages = findAges(data);
         reportRecords(context, parts, data, openCard);
       }
-      figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages } : null);
       if (data === null) {
         load.want();
         said = loadingMessage(context, parts, load.status() === 'failed');
+        figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages, said } : null);
         return;
       }
       marks = parts.marks(data, state.ma);
@@ -282,6 +268,7 @@ export function mountFindStory<Find, Id extends string>(
       onGlobe.update(marks);
       context.cards.atlas?.offer(parts.layer, () => mapMarks(parts, marks, openCard));
       said = parts.said(marks);
+      figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages, said } : null);
       if (pending !== null && openPick(pending, openCard)) pending = null;
     },
     pick(id) {

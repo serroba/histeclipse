@@ -14,7 +14,6 @@ function setup() {
     onEarth,
     onOrbits: vi.fn(),
     onSpacecraft: vi.fn(),
-    onAsteroids: vi.fn(),
     onWhyHere: vi.fn(),
   });
   const slider = rail.root.querySelector('input');
@@ -67,7 +66,6 @@ it('offers a way home from the Moon and keeps layer controls when the slider hid
   expect(rail.root.hidden).toBe(true);
   rail.setLayers(true);
   rail.setOrbits(true, true);
-  rail.setAsteroids(true, false);
   rail.setSpacecraft(true, false);
   rail.setWhyHere(true, true);
   expect(rail.root.hidden).toBe(false);
@@ -97,4 +95,13 @@ it('crosses the surface on an extra zoom step only on Earth', () => {
   expect(inside?.hidden).toBe(true);
   zoom?.click();
   expect(onInterior).toHaveBeenCalledTimes(2);
+});
+
+it('reports the active arm as the distance reference after switching between arms', () => {
+  const { rail, slider } = setup();
+  for (const point of ['Outer arm', 'Perseus arm']) {
+    rail.render({ body: 'earth', near: 1.05, distance: 1e14, point });
+    expect(slider.getAttribute('aria-valuetext')).toContain('from ' + point);
+    expect(rail.root.querySelector('.zoom-readout')?.textContent).not.toContain(point);
+  }
 });

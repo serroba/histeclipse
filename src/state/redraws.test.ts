@@ -9,6 +9,7 @@ import {
   FOCUS,
   FOUND_THE_WAY_IN,
   HISTORY,
+  PATH,
   LAYERS_PANEL,
   LOCATION,
   momentChanged,
@@ -110,11 +111,17 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'deepWindow',
       'yearsWindow',
       'dated',
+      'halo',
+      'fuel',
+      'metal',
+      'metalsAs',
+      // In at the Galaxy's centre the rail offers its map (#2245).
+      'centre',
     ],
   },
   'the body, craft or figure in focus': {
     watch: FOCUS,
-    fields: ['focus', 'on', 'constellation', 'centre', 'close', 'ma'],
+    fields: ['focus', 'on', 'constellation', 'galactic', 'centre', 'close', 'ma'],
   },
   'the viewpoint': { watch: VIEWPOINT, fields: ['view', 'stand'] },
   'the place': { watch: LOCATION, fields: ['location'] },
@@ -151,6 +158,13 @@ describe('what each part of the page redraws on', () => {
     ).toBe(false);
   });
 
+  it('updates the Layers panel and the rail on going out among the stars and back (#2245)', () => {
+    const at = (distance: number): ViewState => ({ ...base, camera: { ...base.camera, distance } });
+    expect(redraws(LAYERS_PANEL, at(3.6e14), at(3_750_000))).toBe(true);
+    expect(redraws(LAYERS_PANEL, at(1.6e16), at(3.6e14))).toBe(false);
+    expect(redraws(LAYERS_PANEL, at(3_750_000), at(3.6e14))).toBe(true);
+  });
+
   it('Given no state before, Then every part draws', () => {
     for (const { watch } of Object.values(WATCHES)) expect(redraws(watch, base, null)).toBe(true);
   });
@@ -171,6 +185,15 @@ describe('what each part of the page redraws on', () => {
     expect(redraws(HISTORY, { ...base, time: year }, base)).toBe(true);
     expect(redraws(EARTH_LAYERS, { ...base, time: hour }, base)).toBe(false);
     expect(redraws(HISTORY, { ...base, time: hour }, base)).toBe(false);
+  });
+
+  it('Given another path picked (#2179), Then the history track and the date line’s path redraw; another warming level does not', () => {
+    const path = { ...base, climate: { ...base.climate, scenario: 'SSP1-2.6' as const } };
+    const level = { ...base, climate: { ...base.climate, level: 3 as const } };
+    expect(redraws(HISTORY, path, base)).toBe(true);
+    expect(redraws(PATH, path, base)).toBe(true);
+    expect(redraws(HISTORY, level, base)).toBe(false);
+    expect(redraws(PATH, level, base)).toBe(false);
   });
 });
 

@@ -1,0 +1,18 @@
+{
+  "title": "Metals",
+  "what": "One metal at a time: copper, gold, silver, nickel, cobalt, aluminium or steel. A halo round the Earth is as thick as the tonnes the world dug or made each year since 1900. Lights on the ground are the countries it came from, the widest for the most, and the eight that produced the most are named with their share of the world's. White points are mines that report digging it. A step down from the globe, each metal is one solid cube at true size: all of it the world has dug or made by the year shown, with its size in 1950, 1975 and 2000 marked on its faces, beside the Eiffel Tower, or a bus and people.",
+  "sources": [
+    "usgsDs140",
+    "usgsMcs2022",
+    "usgsMcs2023",
+    "usgsMcs2024",
+    "usgsMcs2025",
+    "usgsMcs2026",
+    "naturalEarth",
+    "jasansky2023",
+    "maus2022",
+    "nistDensities",
+    "eiffelTower"
+  ],
+  "how": "The world's tonnes are the US Geological Survey's: its historical workbooks, then its yearly summaries to 2025, whose last figure is an early estimate. They count the copper, gold, silver, nickel and cobalt in the ore mined, not the ore. Aluminium counts new metal smelted, none of it recycled. Steel is not mined: its record starts in 1943 and counts all the steel made, scrap melted again included. More was dug before 1900 than the halo can show, above all of gold and silver. A line marks the year since which half of the recorded tonnes were produced. The countries are the summary of 2026's, for 2024 and 2025 alone, so in any other year the lights stay as they were in the nearer of the two, dimmer. Each light sits at Natural Earth's label point for the country, not at a mine, and is as wide as the square root of its tonnes against the most any country has of that metal: the lights of two metals cannot be compared. The mines are Jasansky and colleagues', from the first year each reports, 2000 at the earliest; many mines report nothing, and none in the list reports cobalt. With steel they are iron mines, and with aluminium the mines that dig its ore. Mines take land: Maus and colleagues traced 101,583 km² of pits, waste, dams and plants on satellite images of 2019, which is why the layer names the boundary for land. A cube is every year's tonnes added up from the start of its record and divided by the density of the solid metal, from NIST's table of the elements; steel is taken as iron, which is nearly all of it. It is the metal alone, without the rock moved to get it, and it is not a stockpile: much of it is still in use. Steel's cube counts some iron more than once, as scrap is melted again. The plain the cubes stand on is made up, and so are the bus, 11 m long, and the people, 1.7 m tall."
+}

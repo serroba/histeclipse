@@ -4,6 +4,7 @@ import type { loadLandmarks } from '../../data/scientificSources';
 import { COSMIC_MARKS, markThreshold } from '../../deepTime/cosmicTime';
 import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { element } from '../../ui/dom';
+import type { Target } from './galaxyViews';
 import { DISTANT_POSITIONS } from './distantPositions';
 import { REVISED_REDSHIFTS, REVISION_SOURCE } from './distantRevisions';
 
@@ -111,9 +112,29 @@ function followTarget(
     if (mark) {
       // Reserve space for the selected label before projecting neighbours.
       marks.unshift(mark);
-      mark.button.click();
+      chooser.value = mark.item.id;
+      choose();
+      guide.open = true;
     }
   };
+}
+
+function visitLandmark(
+  records: Landmark[],
+  id: string,
+  stretch: number,
+  fly?: (target: Target) => void,
+) {
+  const item = records.find((row) => row.id === id);
+  const coords = item && DISTANT_POSITIONS[item.id];
+  if (!item || !coords) return;
+  const distanceMly = 1000 * item.comovingGly * stretch;
+  fly?.({
+    ra: coords.ra,
+    dec: coords.dec,
+    distanceMly,
+    standOff: Math.max(distanceMly / 3, 1500 - distanceMly),
+  });
 }
 
 /** Draw the same observations as Distant galaxies using their published coordinates, each
@@ -124,7 +145,9 @@ export function distantNames(
   root: HTMLElement,
   guide: HTMLDetailsElement,
   holder: HTMLElement,
+  fly?: (target: Target) => void,
 ): (view: Projection, rangeMly: number, ageGyr?: number, selected?: string) => void {
+  let stretch = 1;
   const origin = new Vector3();
   const chooser = element(
     'select',
@@ -145,7 +168,7 @@ export function distantNames(
     );
     button.onclick = () => {
       chooser.value = item.id;
-      choose();
+      visit();
       guide.open = true;
       if (guide.parentElement) guide.parentElement.scrollTop = guide.offsetTop;
     };
@@ -163,9 +186,14 @@ export function distantNames(
       if (selected) card.append(description(item, source));
     }
   }
-  chooser.onchange = choose;
+  function visit() {
+    choose();
+    visitLandmark(records, chooser.value, stretch, fly);
+  }
+  chooser.onchange = visit;
   const select = followTarget(marks, chooser, guide, choose);
   return (view, rangeMly, ageGyr = TODAY, selected) => {
+    stretch = view.stretch;
     select(selected);
     const placed: { x: number; y: number }[] = [];
     const home = view.project(origin);

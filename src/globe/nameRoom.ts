@@ -40,12 +40,7 @@ export function markerNameBox(x: number, y: number, radius: number, name: string
 
 /** Whether `box` is in the room: on screen, between the panels, left of the rail's column. */
 function inRoom(box: Box, room: NameRoom): boolean {
-  return (
-    box.x >= 0 &&
-    box.x + box.w <= room.width - RAIL_COLUMN &&
-    box.y >= room.top &&
-    box.y + box.h <= room.height - room.bottom
-  );
+  return box.x >= 0 && box.y >= room.top && box.y + box.h <= room.height - room.bottom;
 }
 
 /**
@@ -60,15 +55,20 @@ export function fitName(
   room: NameRoom,
   taken: Box[],
 ): { readonly box: Box; readonly left: boolean; readonly lift: number } | null {
+  // On desktop the named zoom stops are buttons too. Pull a name a short way
+  // left of them, but never so far that it loses its dot.
+  const edge = room.width - (room.width > 600 ? 132 : RAIL_COLUMN);
+  if (x > edge + (room.width > 600 ? 32 : 0)) return null;
+  const anchor = Math.min(x, edge);
   for (const lift of [0, -size.height, size.height]) {
     for (const left of [false, true]) {
       const box = {
-        x: left ? x - size.width : x,
+        x: left ? anchor - size.width : x,
         y: y + lift - size.height / 2,
         w: size.width,
         h: size.height,
       };
-      if (inRoom(box, room) && clearOf(box, taken)) {
+      if (box.x + box.w <= edge && inRoom(box, room) && clearOf(box, taken)) {
         taken.push(box);
         return { box, left, lift };
       }

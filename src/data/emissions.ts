@@ -7,7 +7,7 @@ import { SCENARIOS, type ScenarioId } from './warmingTypes';
 export type Pathways = v.InferOutput<typeof SspPathwaysSchema>;
 
 /** The charts share a historical segment and branch into scenarios in 2015. */
-export const HISTORY_START = 1990;
+export const HISTORY_START = 1750;
 function covers(
   points: readonly (readonly number[])[],
   first: number,
@@ -31,7 +31,7 @@ const pathwaysSchema = v.pipe(
   v.check(
     ({ historyEnd, history }) =>
       historyEnd === 2014 &&
-      [history.co2, history.co2Emissions, history.forcing].every((series) =>
+      [history.co2, history.co2Emissions, history.co2Fossil, history.forcing].every((series) =>
         covers(
           series.filter(([year]) => year >= HISTORY_START),
           HISTORY_START,
@@ -42,11 +42,12 @@ const pathwaysSchema = v.pipe(
   ),
   v.check(
     ({ scenarios }) =>
-      scenarios.every(
-        (path) =>
-          path.co2Emissions[0]?.[0] === 2015 && covers(path.co2Emissions.slice(1), 2020, 2100, 10),
+      scenarios.every((path) =>
+        [path.co2Emissions, path.co2Fossil].every(
+          (series) => series[0]?.[0] === 2015 && covers(series.slice(1), 2020, 2100, 10),
+        ),
       ),
-    'Expected CO₂ emissions every decade from 2020 to 2100 in year order',
+    'Expected CO₂ emissions and their fossil part every decade from 2020 to 2100 in year order',
   ),
   v.check(
     ({ scenarios }) => scenarios.every((path) => covers(path.co2, 2015, 2100)),

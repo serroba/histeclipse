@@ -15,6 +15,8 @@ import type {
 } from 'three';
 
 import './nameLabels.css';
+import type { SurfaceLabel } from './labelWrites';
+export type { SurfaceLabel } from './labelWrites';
 
 import type { MoonName, MoonPlanet } from '../astro/moonOrbits';
 import type { GeoPoint } from '../core/geo';
@@ -143,32 +145,24 @@ export const HISTORY_PAINT_ORDER = {
   rocks: 0,
   ways: 10,
   dates: 20,
-  // Over the sea, under the ozone hole and the states: where the ocean gained heat (#589), its
-  // temperature at a depth (#590), and the month's sea surface anomaly (#886).
+  frozenGround: 30,
+  // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,
   enso: 45,
   amoc: 47,
   // The ozone hole as a cap round the South Pole (#722): over the land's colours, under states.
   ozone: 50,
-  // Projected annual changes, on present-day geography.
+  // On present-day geography: each country's carbon (#535), projected annual changes.
+  nations: 55,
   climateProjection: 60,
   states: 100,
 } as const;
 
-/** A label pinned to Earth's surface, at `position` (scene units), with its size measured. */
-export interface SurfaceLabel {
-  readonly element: HTMLElement;
-  readonly position: Vector3;
-  /** Approximate size on screen, pixels, for keeping names apart. */
-  width: number;
-  height: number;
-  /** Pixels from its left edge to a pin of its own (a dot): kept on its point (#1010). */
-  readonly anchor?: number;
-}
-
 /** A marker or name pinned to Earth's surface. */
-export type SurfacePin = Pick<SurfaceLabel, 'element' | 'anchor'> & { readonly point: GeoPoint };
+export type SurfacePin = Pick<SurfaceLabel, 'element' | 'anchor' | 'leader'> & {
+  readonly point: GeoPoint;
+};
 
 interface SurfaceLabels {
   /** Replace this layer's pins (measured once, laid out from the next frame); null clears them. */
@@ -192,10 +186,11 @@ export const SURFACE_PRIORITY = {
   genomes: 20,
   volcanoes: 30,
   telescopes: 35,
+  glaciers: 37,
   impacts: 40,
   extinctions: 45,
-  // One genus's sites before the counts, so the counts give way to what was asked for (#309).
-  // An animal's story: its lineage's sites before any counts.
+  boreholes: 46,
+  // What was asked for, an animal's story or one genus's sites (#309), before the counts.
   life: 47,
   fossilFinds: 48,
   fossils: 50,
@@ -220,6 +215,7 @@ export type LayerFactory<Input, Needs extends LayerCapability = never> = ((
 
 /** A name to show for a thing drawn: its key, its text, what a tap picks, and where it is. */
 interface Named {
+  readonly opacity?: number;
   readonly key: string;
   readonly name: string;
   readonly pick: string;
@@ -257,9 +253,12 @@ export function createNameLabels(
     show(names) {
       shown = names ?? [];
       const fresh: { key: string; element: HTMLButtonElement }[] = [];
-      for (const { key, name, pick } of shown) {
+      for (const { key, name, pick, opacity } of shown) {
         const had = labels.get(key)?.element;
         if (had !== undefined) {
+          if (opacity !== undefined || had.style.opacity !== '') {
+            had.style.opacity = opacity === undefined ? '' : String(opacity);
+          }
           // Renamed (another figure, say): measured again.
           if (had.textContent !== name) {
             had.textContent = name;
@@ -271,6 +270,7 @@ export function createNameLabels(
         element.type = 'button';
         element.className = `space-name ${options.labelClass}`;
         element.textContent = name;
+        if (opacity !== undefined) element.style.opacity = String(opacity);
         element.dataset['pick'] = pick;
         element.style.visibility = 'hidden';
         layer.append(element);

@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { paperIndex, showPapers } from './papers';
 
 it('opens an exoplanet from additional destinations on a later page of papers', () => {
-  const find = paperIndex([]);
+  const find = paperIndex([]).papers;
   expect(find('  ')).toEqual([]);
   const papers = find('20').filter((p) =>
     p.destinations.some((d) => d.anchor.view.includes('exo=')),

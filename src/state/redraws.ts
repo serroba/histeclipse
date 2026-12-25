@@ -6,6 +6,7 @@
 
 import { begin, end } from '../util/frameLedger';
 import { changed } from './store';
+import { amongStars } from './viewScale';
 import { atPlanetScale, pinnedPlace, type GeoPoint, type ViewState } from './viewState';
 
 export type Watch = (state: ViewState) => readonly unknown[];
@@ -57,6 +58,7 @@ export const FOCUS: Watch = (s) => [
   s.focus,
   s.on,
   s.constellation,
+  s.galactic,
   s.centre,
   s.close,
   s.ma === null || s.ma === 0,
@@ -88,15 +90,35 @@ export const EARTH_LAYERS: Watch = (s) => [
 export const LAYERS_PANEL: Watch = (s) => [
   ...EARTH_LAYERS(s),
   atPlanetScale(s),
+  // The Galaxy's map joins the zoom rail out among the stars (#2245).
+  amongStars(s),
   s.focus,
   s.deepWindow,
   s.yearsWindow,
   // A layer's words and its step back to all its records, while one dating method's show (#1485).
   s.dated,
+  // What the halo carries (#2184), whose fuel the lights show (#2077), and the metal shown
+  // (#2075): their words and sources.
+  s.halo,
+  s.fuel,
+  s.metal,
+  s.metalsAs,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
-export const HISTORY: Watch = (s) => [s.time.date.year, s.layers, s.location, s.yearsWindow];
+export const HISTORY: Watch = (s) => [
+  s.time.date.year,
+  s.layers,
+  s.location,
+  s.yearsWindow,
+  // The path picked for the years past today (#2179), wherever it was picked, and the one
+  // compared with it on the strips (#2180).
+  s.climate.scenario,
+  s.climate.compare,
+];
+
+/** The path the years past today follow (#2179), as the date line names it. */
+export const PATH: Watch = (s) => [s.climate.scenario];
 
 /** The eclipse picked, drawn in full. */
 export const SELECTION: Watch = (s) => [s.selection, s.layers, s.location, s.seenIn];

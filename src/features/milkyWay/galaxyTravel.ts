@@ -1,0 +1,195 @@
+import { ARMS, galacticName, type Arm } from '../../astro/milkyWay';
+import type { GlobeCamera, ViewState } from '../../state/viewState';
+import { GALAXY_VIEW } from '../../state/slices/display';
+import { BODY_RADIUS } from '../../globe/bodyRadius';
+import { atMilkyWayOrBeyond } from '../../ui/railScale';
+import { element } from '../../ui/dom';
+import type { FeatureContext } from '../feature';
+import { armVantage, stellarVantage } from './armView';
+import { centreVantage, fromEarth } from './centreView';
+
+type Stop = Pick<
+  ViewState,
+  | 'camera'
+  | 'focus'
+  | 'galactic'
+  | 'centre'
+  | 'on'
+  | 'constellation'
+  | 'ma'
+  | 'close'
+  | 'cosmos'
+  | 'ageGyr'
+  | 'view'
+  | 'projection'
+>;
+
+function destination(state: ViewState): string | null {
+  if (state.on !== null) return null;
+  if (state.focus === 'sun') return 'sun';
+  if (state.focus !== 'earth') return null;
+  return state.galactic ?? (state.centre !== null && (state.ma ?? 0) === 0 ? 'centre' : null);
+}
+
+function visitControls(context: FeatureContext, describe: (id: string) => void) {
+  const back = element('button', { type: 'button' }, '← Back');
+  const about = element('button', { type: 'button', 'aria-haspopup': 'dialog' });
+  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, about);
+  const controls = context.globe.addLayer<string | null>(({ container }) => {
+    container.append(bar);
+    return {
+      update(id) {
+        const name = id === 'sun' ? 'Sun' : id === 'centre' ? 'Sagittarius A*' : galacticName(id);
+        bar.hidden = name === undefined;
+        if (name === undefined || id === null) return;
+        bar.dataset['destination'] = id;
+        about.textContent = name + ' ⓘ';
+        about.setAttribute('aria-label', 'About ' + name);
+        about.onclick = () => {
+          describe(id);
+        };
+      },
+    };
+  });
+
+  return { back, controls };
+}
+
+function savedStop({
+  camera,
+  focus,
+  on,
+  constellation,
+  ma,
+  galactic,
+  centre,
+  close,
+  cosmos,
+  ageGyr,
+  view,
+  projection,
+}: ViewState): Stop {
+  return {
+    camera,
+    focus,
+    on,
+    constellation,
+    ma,
+    galactic,
+    centre,
+    close,
+    cosmos,
+    ageGyr,
+    view,
+    projection,
+  };
+}
+
+function arrive(
+  state: ViewState,
+  id: string,
+  camera: GlobeCamera | undefined,
+  arm: Arm | undefined,
+  centre: ViewState['centre'],
+): ViewState {
+  return {
+    ...state,
+    ...GALAXY_VIEW,
+    close: null,
+    cosmos: null,
+    ageGyr: null,
+    focus: id === 'sun' ? 'sun' : 'earth',
+    ma: arm ? state.ma : null,
+    galactic: centre || id === 'sun' ? null : id,
+    centre,
+    camera: camera ?? state.camera,
+  };
+}
+
+/** Keep the scene interactive. A separate tap on the name opens the full evidence card. */
+export function galaxyTravel(
+  context: FeatureContext<'camera'>,
+  overview: () => void,
+  describe: (id: string) => void,
+): {
+  show(state: ViewState): void;
+  readonly goInside: (centre?: 'sgra' | 'eht') => void;
+  pick(id: string): void;
+} {
+  const { back, controls } = visitControls(context, describe);
+  let active: string | null = null;
+  // Capture at the moment of the tap. Dragging and zooming do not redraw the feature.
+  const trail: { id: string; stop: Stop }[] = [];
+  function visit(id: string, arm?: Arm, centre: ViewState['centre'] = null) {
+    let camera: GlobeCamera | undefined;
+    context.change((state) => {
+      const { camera: start, focus } = state;
+      if (destination(state) !== id || id === 'sun') {
+        trail.push({ id, stop: savedStop(state) });
+      }
+      if (arm) camera = armVantage(arm);
+      else if (id !== 'sun' && !centre) camera = stellarVantage();
+      else if (centre) camera = centre === 'eht' ? fromEarth() : centreVantage();
+      // The ordinary body flight chooses the Earth-facing side of the Sun.
+      else if (focus === 'sun') camera = { ...start, distance: 4 };
+      return arrive(state, id, camera, arm, centre);
+    }, 'step');
+    if (camera) context.camera.setCamera(camera);
+    // The Sun can already be in focus when the reader zooms out to the Galaxy.
+    active = id;
+    back.textContent = '← Back';
+    controls.update(id);
+  }
+
+  function returnToView() {
+    const previous = trail.pop();
+    if (!previous) {
+      overview();
+      return;
+    }
+    const { stop } = previous;
+    context.change((state) => ({ ...state, ...stop }));
+    context.camera.setCamera(stop.camera);
+    if (stop.focus === 'sun' && trail.length === 0) {
+      active = null;
+      controls.update(null);
+    }
+  }
+  back.addEventListener('click', returnToView);
+  // The Sun is a body with distances in solar radii. The camera rig handles
+  // leaving the other destinations, which are points measured in Earth radii.
+  context.camera.onCameraChange(({ distance }, focus) => {
+    if (active !== 'sun' || focus !== 'sun' || !atMilkyWayOrBeyond('sun', distance)) return;
+    queueMicrotask(() => {
+      if (active !== 'sun') return;
+      const previous = trail.at(-1);
+      if (previous && previous.stop.camera.distance * BODY_RADIUS[previous.stop.focus] > 1e12)
+        returnToView();
+      else overview();
+    });
+  });
+
+  return {
+    show(state: ViewState) {
+      const id = destination(state);
+      while (trail.length > 0 && trail.at(-1)?.id !== id) trail.pop();
+      const previous = trail.at(-1);
+      const visible =
+        state.mode === 'globe' && state.view === 'free' && (id !== 'sun' || previous !== undefined);
+      back.textContent = previous ? '← Back' : '← Milky Way';
+      active = visible ? id : null;
+      controls.update(active);
+    },
+    goInside: (centre: 'sgra' | 'eht' = 'sgra') => {
+      visit('centre', undefined, centre);
+    },
+    pick(id: string) {
+      if (id === 'centre') visit(id, undefined, 'sgra');
+      else if (id === 'sun') visit(id);
+      else {
+        const arm = ARMS.find((each) => each.id === id);
+        if (galacticName(id) !== undefined) visit(id, arm);
+      }
+    },
+  };
+}

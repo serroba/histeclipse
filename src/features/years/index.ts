@@ -12,13 +12,12 @@ import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
-import { recordStrips } from './recordStrips';
-import { element } from '../../ui/dom';
+import { carriesOn, recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
-import { blankText, createHistoryTrack, trackNote } from '../../ui/historyTrack';
+import { blankText, createHistoryTrack, EARTH_AHEAD, trackNote } from '../../ui/historyTrack';
 import { yearPlayhead } from '../../time/yearPlay';
 import type { PlaySpeed, SpeedLevel } from '../../time/playSpeeds';
 import type { Moment } from '../../time/moment';
@@ -26,8 +25,9 @@ import { zoomRoom, zoomTarget, type ZoomTarget } from '../../state/timeZoom';
 import { travelTrip, tripTurn } from './travelTrip';
 import { travelBrings, windowing } from './windowing';
 import { yearOfMa } from '../../data/iceSheets';
-import { PRESENT_YEAR } from '../../time/present';
+import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../../time/present';
 import { createPeriodBands } from '../../ui/periodBands';
+import { levelAhead, measuredYear } from './warmingMarks';
 import { yearTicks } from './yearTicks';
 
 /** What the years ask of the rest of the page. */
@@ -44,6 +44,8 @@ export interface YearsContext extends PartContext {
   holoceneText(): string | null;
   /** Zoomed out of the Holocene into deep time (#1074): show where it landed. */
   land(target: ZoomTarget): void;
+  /** What is changed next is a step the browser's Back undoes. */
+  step(): void;
 }
 
 export interface YearsPart {
@@ -103,8 +105,21 @@ export function mountYears(context: YearsContext): YearsPart {
       },
       retryInNotice: true,
     });
-  // Carbon dioxide (#1445) and global temperature under the slider, with their layers on.
-  const strips = recordStrips(context, once, goToYear);
+  // The records drawn under the slider, with their layers on.
+  // A warming level tapped (#2183) is a step: Back returns to the year and the map left.
+  const step = (to: (state: ViewState) => ViewState): void => {
+    stopHistory();
+    context.step();
+    store.set(to);
+  };
+  const strips = recordStrips(context, once, goToYear, {
+    onMeasured: (year) => {
+      step((state) => measuredYear(state, year));
+    },
+    onLevel: (level, year) => {
+      step((state) => levelAhead(state, level, year));
+    },
+  });
   const radiocarbonStrip = createRadiocarbonStrip(
     context.why('radiocarbon', 'Carbon-14 in the air'),
     (curve, name) => {
@@ -128,16 +143,30 @@ export function mountYears(context: YearsContext): YearsPart {
       },
       onZoom(factor) {
         const state = store.get();
-        const to = zoomTarget(window.shown(state), state.time.date.year, factor, PRESENT_YEAR);
+        const to = zoomTarget(window.shown(state), state.time.date.year, factor, LAST_YEAR);
         if (to.model === 'years') window.set(to.window);
         else context.land(to);
       },
       onPan(share) {
         window.pan(share);
       },
+      onPath(scenario) {
+        store.set((state) => ({
+          ...state,
+          climate: {
+            ...state.climate,
+            scenario,
+            // Never compared with itself, as the link refuses.
+            compare: state.climate.compare === scenario ? null : state.climate.compare,
+          },
+        }));
+      },
+      onCompare(compare) {
+        store.set((state) => ({ ...state, climate: { ...state.climate, compare } }));
+      },
     },
     historyBands.root,
-    element('div', {}, strips.temperature, radiocarbonStrip.root, strips.co2),
+    strips.stack(radiocarbonStrip.root),
     context.why('industrial', 'The industrial era’s phases'),
   );
   const radiocarbonLoad = once('the radiocarbon curves', () =>
@@ -209,7 +238,7 @@ export function mountYears(context: YearsContext): YearsPart {
   }
 
   // The years the bar shows (#749), and the fit when a layer with a span is turned on.
-  const window = windowing(store, () => ({ first: historyFirst(), last: PRESENT_YEAR }));
+  const window = windowing(store, () => ({ first: historyFirst(), last: LAST_YEAR }));
 
   function setTime(time: Moment): void {
     store.set((state) => ({ ...state, time, selection: null }));
@@ -264,6 +293,9 @@ export function mountYears(context: YearsContext): YearsPart {
     if (travelling) trip.seen(state.layers);
     window.fitNew(state, historyPlaying);
     const shown = window.shown(state);
+    const ahead = isAhead(state.time.date.year);
+    // The year's sea and ice are a record's: past today the globe keeps today's, and says so.
+    const earth = context.holoceneText();
     showRadiocarbon(state);
     strips.show(state, shown);
     // Unclamped: the years run past 1950, where deep time's present stops.
@@ -281,17 +313,21 @@ export function mountYears(context: YearsContext): YearsPart {
       playing: historyPlaying,
       travelling,
       ...speedsShown(state),
-      zoom: zoomRoom(shown, PRESENT_YEAR),
+      zoom: zoomRoom(shown, LAST_YEAR),
       changes: trackNote({
         empires: state.layers.has('empires'),
         said: context.statesSaid(),
         travelling,
         brings: travelBrings(state.layers).length > 0,
         from: historyPlaying ? playedFrom : null,
+        ahead,
       }),
       blank: state.layers.has('empires') ? blankText(state.layers.has('ways')) : null,
-      earth: context.holoceneText(),
+      earth: earth !== null && ahead ? EARTH_AHEAD : earth,
       brought: travelling ? tripNote : null,
+      path: ahead ? state.climate.scenario : null,
+      compare: state.climate.compare,
+      comparable: carriesOn(state.layers),
     });
   }
 

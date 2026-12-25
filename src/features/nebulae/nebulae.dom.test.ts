@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
+import served from '../../../public/data/nebulae/ngc6611-stars.json';
 import { openNebulae } from './index';
 
 const gpu = vi.hoisted(() => ({ draw: vi.fn(), dispose: vi.fn() }));
@@ -27,9 +28,16 @@ vi.mock('three', async (original) => ({
   },
 }));
 
+// The Pillars fetch their cluster's stars as they open (cluster.ts): the site's copy.
+const fetchStars = vi.fn(() => Promise.resolve(Response.json(served)));
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchStars);
+});
+
 afterEach(() => {
   document.body.replaceChildren();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 /** Building each nebula's gas grid takes a while under coverage. */
@@ -61,6 +69,14 @@ it('keeps the chosen cloud when switching during load and frees each scene', asy
   await vi.dynamicImportSettled();
   expect(document.querySelectorAll('canvas')).toHaveLength(1);
   expect(document.querySelector('h2')?.textContent).toBe('Pillars of Creation');
+  // Where its light comes from, with the studies it rests on (#1927).
+  expect(
+    [...document.querySelectorAll('details a.cite')].map((a) => a.getAttribute('href')),
+  ).toEqual([
+    'https://doi.org/10.1051/0004-6361:20042446',
+    'https://doi.org/10.1051/0004-6361:20042386',
+    'https://doi.org/10.1093/mnras/stv680',
+  ]);
   click('+');
   click('−');
   click('Reset');
@@ -81,6 +97,21 @@ it('keeps the chosen cloud when switching during load and frees each scene', asy
   expect(document.querySelector('dialog')).toBeNull();
 }, 15_000);
 
+it("shows the Pillars' picture, not the model, when their stars cannot load", async () => {
+  fetchStars.mockImplementation(() => Promise.resolve(new Response('', { status: 404 })));
+  openNebulae();
+  click('Pillars of Creation');
+  await waitFor(() => {
+    expect(document.querySelector('.neb-status')?.textContent).toBe(
+      'Showing telescope image · 3D unavailable',
+    );
+  });
+  expect(fetchStars).toHaveBeenCalledWith('/data/nebulae/ngc6611-stars.json', undefined);
+  expect(document.querySelector('canvas')).toBeNull();
+  expect(document.querySelector('img')?.hidden).toBe(false);
+  leave();
+});
+
 it('keeps the release link when a picture cannot load', async () => {
   openNebulae();
   await waitFor(() => {
@@ -89,6 +120,8 @@ it('keeps the release link when a picture cannot load', async () => {
   document.querySelector('img')?.dispatchEvent(new Event('error'));
   expect(document.body.textContent).toContain('Telescope image unavailable');
   expect(document.querySelector('canvas')).not.toBeNull();
+  // Carina's light is placed from the picture alone: no studies to cite.
+  expect(document.querySelector('details a.cite')).toBeNull();
   expect(document.querySelector<HTMLAnchorElement>('details a')?.href).toContain(
     'science.nasa.gov/asset/roman/',
   );

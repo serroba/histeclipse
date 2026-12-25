@@ -43,7 +43,9 @@ describe('the Holocene chapter borrowing the globe (#475)', () => {
   it('Given the story leaves, Then the reader’s view and camera come back', () => {
     const { store, globe, story } = mount();
     const before = store.get();
+    expect(story.camera()).toBeNull();
     story.follow(-20_000);
+    expect(story.camera()).toEqual(before.camera);
     story.follow(null);
     expect(story.borrowing()).toBe(false);
     expect(store.get().ma).toBe(before.ma);

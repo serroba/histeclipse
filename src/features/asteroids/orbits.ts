@@ -103,13 +103,14 @@ export function asteroidPosition(
 }
 
 /**
- * Whether a body's name is written beside its dot: the main belt's and the Trojans' from 200 km
- * across, as two hundred names would crowd them; every one of the few chosen elsewhere.
+ * As the belt shrinks, keep the largest names and leave the other dots clear.
+ * Zooming closer reveals names down to 200 km across.
  */
-export function isNamed(asteroid: Pick<AsteroidOrbit, 'group' | 'diameterKm'>): boolean {
-  const crowded = asteroid.group === 'main-belt' || asteroid.group === 'trojan';
-  return !crowded || asteroid.diameterKm >= NAMED_FROM_KM;
+export function isNamed(
+  asteroid: Pick<AsteroidOrbit, 'group' | 'diameterKm'>,
+  distance = 0,
+): boolean {
+  if (asteroid.group !== 'main-belt' && asteroid.group !== 'trojan') return true;
+  const minimumKm = Math.max(200, Math.min(400, distance / 1000));
+  return asteroid.diameterKm >= minimumKm;
 }
-
-/** The crowded groups' bodies named, those at least this wide, km. */
-const NAMED_FROM_KM = 200;

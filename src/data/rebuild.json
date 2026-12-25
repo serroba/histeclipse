@@ -71,6 +71,11 @@
       "writes": ["data-pipeline/.cache/nebulae"],
       "fetches": ["assets.science.nasa.gov"]
     },
+    "histeclipse-pipeline nebula-ngc6611": {
+      "what": "list NGC 6611's thirteen O stars with their ionising light, each placed on Webb's Pillars picture from its Gaia DR3 position, fetched through the nebula store",
+      "writes": ["public/data/nebulae/ngc6611-stars.json"],
+      "fetches": ["assets.science.nasa.gov"]
+    },
     "histeclipse-pipeline nebula-pillars": {
       "what": "sample the Pillars of Creation's points from STScI's print model, fetched through the nebula store",
       "writes": ["src/features/nebulae/pillars.b64"],
@@ -301,6 +306,11 @@
       "what": "fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons",
       "writes": ["public/data/asteroids.json", "test-vectors/asteroids.json"],
       "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline paper-authors": {
+      "what": "write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them; `pnpm papers` is the same without installing the pipeline, and what the services answered is kept in `data-pipeline/paper-records.jsonl`, so only new papers are asked for",
+      "writes": ["public/data/papers.json"],
+      "fetches": ["api.crossref.org", "api.datacite.org"]
     },
     "histeclipse-pipeline passage-vectors": {
       "what": "embed the site's passages for search by meaning (bge-small-en-v1.5)",
@@ -536,6 +546,66 @@
       "what": "write fossil CO2 by fuel, the world's and each country's, and the mines ([Andrew & Peters](doi:10.5281/zenodo.23667912); [Jasansky 2023](doi:10.5281/zenodo.7369478))",
       "writes": ["public/data/extraction/fossil-co2.json"],
       "fetches": ["naciscdn.org", "zenodo.org"]
+    },
+    "histeclipse-pipeline fuel-dug": {
+      "what": "write the coal, oil and gas each country dug, 1900 to 1979 (The Shift Data Portal, CC BY-SA 3.0) and since 1980 (US EIA); reads the countries' names and places from the site's fossil CO2 file, so it runs after it; EIA refuses scripts, so its file is fetched in a browser",
+      "writes": [
+        "public/data/extraction/fuel-dug-before-1980.json",
+        "public/data/extraction/fuel-dug.json"
+      ],
+      "fetches": ["snapshots.owid.io", "www.eia.gov"]
+    },
+    "histeclipse-pipeline fuel-fields": {
+      "what": "write today's oil and gas fields and coal mines, each with the year it opened (Global Energy Monitor, CC BY 4.0); reads the heat of each country's fuel from fuel-dug's file and the countries' places from the site's fossil CO2 file, so it runs after both; the two trackers are behind a form no script can fill in, so they are read from .cache/fuel-fields, where the archived copies go",
+      "writes": ["public/data/extraction/fuel-fields.json"],
+      "fetches": []
+    },
+    "histeclipse-pipeline gas-flares": {
+      "what": "write where oil and gas fields burn off gas, each year since 2012 ([Zhizhin et al. 2026](zhizhin2026Flares), CC BY-NC 4.0), in staging. Publish it on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline oil-gas-wells": {
+      "what": "write where oil and gas wells were drilled, by the decade ([OGIM v3.1](obrien2026Ogim), CC BY 4.0, a file of 3.8 GB), in staging; reads the countries' names and places from the site's fossil CO2 file and what they dig from its fuel file, so it runs after both. Publish it on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline minerals": {
+      "what": "write the world's production of thirty metals and minerals since 1900, and who dug them in 2024 and 2025 (US Geological Survey: [Data Series 140](usgsDs140) and the Mineral Commodity Summaries, [2022](usgsMcs2022) to [2026](usgsMcs2026)); reads the countries' names and places from the site's fossil CO2 file, so it runs after it",
+      "writes": [
+        "public/data/extraction/minerals-by-country.json",
+        "public/data/extraction/minerals.json"
+      ],
+      "fetches": ["snapshots.owid.io", "www.sciencebase.gov"]
+    },
+    "histeclipse-pipeline curve-paths": {
+      "what": "write six of the Great Acceleration's curves on each of the five paths to 2100: population, GDP and city dwellers ([Koch & Leimbach 2023](doi:10.5281/zenodo.8116099); [Chen and colleagues 2022](doi:10.6084/m9.figshare.17113307)), methane and nitrous oxide (RCMIP) and ocean acidification (IPCC AR6); reads the measured curves and the ocean's pH from the site's own files, so it runs after them",
+      "writes": ["public/data/great-acceleration-paths.json"],
+      "fetches": ["ndownloader.figshare.com", "zenodo.org"]
+    },
+    "histeclipse-pipeline forcing-parts": {
+      "what": "write the forcing of each gas and aerosol, to 2025 ([Forster and colleagues 2026](doi:10.5281/zenodo.21494229)) and on each of the five paths to 2100 ([IPCC AR6 Annex III](doi:10.5281/zenodo.5705391)), the emissions of methane, nitrous oxide, sulphur dioxide and black carbon ([RCMIP](doi:10.5281/zenodo.4589727)), and each path's warming by cause ([IPCC AR6 Figure SPM.4](doi:10.5285/bd65331b1d344ccca44852e495d3a049))",
+      "writes": ["public/data/forcing-parts.json"],
+      "fetches": ["dap.ceda.ac.uk", "zenodo.org"]
+    },
+    "histeclipse-pipeline great-acceleration": {
+      "what": "write the Great Acceleration's curves, rebuilt from open sources to 2025 ([Steffen and colleagues 2015](doi:10.1177/2053019614564785); CMIP7, NOAA GML, UN DESA, HYDE, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O, NOAA NCEI, US EIA); EIA and HYDE refuse scripts, so their files are fetched in a browser",
+      "writes": ["public/data/great-acceleration.json"],
+      "fetches": [
+        "api.worldbank.org",
+        "bulks-faostat.fao.org",
+        "dataverse.nl",
+        "esgf-node.ornl.gov",
+        "fra-data.fao.org",
+        "geo.public.data.uu.nl",
+        "gml.noaa.gov",
+        "ndownloader.figshare.com",
+        "population.un.org",
+        "www.eia.gov",
+        "www.fao.org",
+        "www.ncei.noaa.gov",
+        "zenodo.org"
+      ]
     },
     "histeclipse-pipeline co2-archive": {
       "what": "write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0)",
@@ -888,6 +958,9 @@
   },
   "kept": {
     "public/data/amoc-projections.json": "by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`",
+    "public/data/heat-population": "by the site, with `python3 heat_population.py` in the archive. See the [population rebuild](climate-health.md#rebuild-the-population-tiles).",
+    "public/data/fish-catch": "by the site, with `scripts/fish_catch.py` in the archive. See [marine fisheries](climate-fisheries.md) for inputs and tile order.",
+    "public/data/crop-yields": "by the site, with `scripts/crop_yields.py` in the archive. See [crop yields](climate-crops.md) for the verified ISIMIP3b inputs, season windows and tile order.",
     "public/data/heat-exposure": "by the site, with `data-pipeline/.venv/bin/python scripts/heat_exposure.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/rain-deficits": "by the site, with `data-pipeline/.venv/bin/python scripts/atlas_deficits.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/rain-extremes": "by the site, with `data-pipeline/.venv/bin/python scripts/rain_extremes.py` from the repository root after `uv sync --locked` in `data-pipeline`",

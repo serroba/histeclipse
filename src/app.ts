@@ -17,6 +17,7 @@ import {
   FOCUS,
   FOUND_THE_WAY_IN,
   HISTORY,
+  PATH,
   LAYERS_PANEL,
   placePin,
   momentChanged,
@@ -38,7 +39,7 @@ import { element } from './ui/dom';
 import { layOutPage } from './ui/pageLayout';
 import { earthShaderFor, FEATURES, FINDER_STORIES } from './features';
 import { deepChipsOf, mountFeatures } from './features/mounted';
-import type { AppCapabilities, FeatureCore } from './features/feature';
+import { featureChange, type AppCapabilities, type FeatureCore } from './features/feature';
 import { arrivalSearch } from './explore/destinations';
 import { viewOpener } from './explore/open';
 import { createWelcome } from './ui/welcome';
@@ -52,6 +53,7 @@ import { mountBoundaries } from './features/boundaries';
 import { mountTreeOfLife } from './features/treeOfLife';
 import { createLifeEvidence, mountLife } from './features/life';
 import { mountSky } from './features/sky';
+import { mountAsteroids } from './features/asteroids';
 import { mountBodies } from './features/bodies';
 import { mountRecords } from './features/records';
 import { mountCycle } from './features/cycle';
@@ -92,6 +94,7 @@ import {
   listenForInput,
   openOverRegion,
 } from './features/shell';
+import { autoHideZoomLabels } from './ui/zoomLabels';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
 import { createWaysLegend } from './ui/waysLegend';
@@ -102,6 +105,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const openedSearch = arrivalSearch(window.location.search);
   const parsed = parseViewState(openedSearch, now);
   const store = createStore<ViewState>(parsed.state);
+  const sync = createUrlSync(browserUrlWriter(window.location, window.history));
   // Parts ask each other to redraw by name, answered once each is mounted (#606).
   const redraws = createRedrawRequests(store);
   // A server error is asked once more, past the browser's copy of it.
@@ -190,6 +194,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     setScale: (scale) => {
       deepTime.setScale(scale);
     },
+    openStories: () => {
+      life.openStories();
+    },
     said: () => features.said(),
     // Each layer's load (#751), step (#909) and chip's words (#1159), as its feature has them.
     loads: () => features.loads(),
@@ -205,7 +212,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     {
       onInterior: interior.open,
       onZoom(distance, transition) {
-        globe.zoomTo(distance, transition);
+        input.zoom(distance, transition);
       },
       onWhyHere() {
         asking.toggle();
@@ -215,9 +222,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       },
       onSpacecraft() {
         store.set((state) => toggledLayer(state, 'spacecraft'));
-      },
-      onAsteroids() {
-        store.set((state) => toggledLayer(state, 'asteroids'));
       },
       onEarth() {
         store.set((state) => ({ ...state, focus: 'earth', on: null, close: null, view: 'free' }));
@@ -229,6 +233,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const asking = createAsking({ store, zoomRail, root });
   const waysLegend = createWaysLegend(whySheet.mark('ways', 'Ways of life'));
   const globeContainer = element('div', { class: 'globe', 'data-testid': 'globe' });
+  const zoomLabels = autoHideZoomLabels(zoomRail.root, globeContainer);
   const globe = createGlobe(globeContainer, {
     camera: store.get().camera,
     textureUrl: `${base}textures/earth-blue-marble-2048.webp`,
@@ -281,6 +286,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
+  boundaries.connect(opener);
   const openAnchor = opener.anchor;
   const records = mountRecords({
     ...partContext,
@@ -329,6 +335,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       bodies.setMoment(terrestrial);
       showBody(state);
       bodies.showOrbits(state, terrestrial);
+      asteroids.show(state, terrestrial);
       features.show(state, terrestrial);
     },
     subsolar: (point) => {
@@ -382,6 +389,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     statesSaid: () => statesNote.said(),
     holoceneText: () => holoceneNote.said(),
     land: deepTime.land,
+    step: () => {
+      sync.step();
+    },
   });
   // The bar tracks each body's cycle (#447) or spacecraft launches (#702).
   const history = { ...years.track, stop: years.stop };
@@ -475,9 +485,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     fetchJson,
     globe,
     notify,
-    change: (update) => {
-      store.set(update);
-    },
+    change: featureChange(store, sync),
     refresh: () => {
       const now = store.get();
       moment.show(now);
@@ -549,16 +557,18 @@ export async function startApp(root: HTMLElement): Promise<void> {
     waysKey: waysLegend,
   };
   const features = mountFeatures(FEATURES, featureCore, capabilities);
+  const asteroids = mountAsteroids({ ...partContext, globe, showCard: markerCard.show });
   const [deltaT, lunarCatalog, solarCatalog] = await Promise.all([
     DeltaT.load(`${base}data/delta-t.json`, fetchJson),
     LunarCatalog.load(`${base}data/lunar/`, fetchJson),
     SolarCatalog.load(`${base}data/solar/`, fetchJson),
   ]);
   clock.bind(deltaT);
-  const sync = createUrlSync(browserUrlWriter(window.location, window.history));
   famous.load();
 
   globe.onMarkerPick(features.pick);
+  globe.onMarkerPick(asteroids.pick);
+  opener.onPick(asteroids.pick);
   opener.onPick(features.pick);
   opener.onPick(life.pick);
 
@@ -636,12 +646,14 @@ export async function startApp(root: HTMLElement): Promise<void> {
       },
     },
     { name: 'bodies', draw: bodies.render },
+    asteroids,
     { name: 'layers', when: on(LAYERS_PANEL), draw: showLayers },
     { name: 'yearsSettle', draw: years.settle },
     {
       name: 'zoomRail',
       draw: (state) => {
         zoomRail.render(railView(state, globe.tileLimits !== null));
+        zoomLabels(state.camera.distance);
       },
     },
     { name: 'sources', draw: sources.show },
@@ -661,6 +673,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'cycle', draw: cycle.render },
     { name: 'launches', draw: launches.render },
     { name: 'years', when: on(HISTORY), draw: years.show },
+    { name: 'path', when: onChange(PATH), draw: moment.showPath },
     placePin(globe),
     {
       name: 'viewpoint',

@@ -145,7 +145,7 @@ interface Pin {
   readonly distanceMly: number;
 }
 
-function pin(item: FamousObject, root: HTMLElement, select: Select): Pin {
+function pin(item: FamousObject, root: HTMLElement, focus: (item: FamousObject) => void): Pin {
   const button = element(
     'button',
     {
@@ -159,7 +159,7 @@ function pin(item: FamousObject, root: HTMLElement, select: Select): Pin {
     element('span', {}, item.name),
   );
   button.onclick = () => {
-    select(famousKey(item));
+    focus(item);
   };
   const extent =
     item.diameterMly === undefined
@@ -253,7 +253,7 @@ export function famousSky(
 ): FamousSky {
   const layer = element('div', { class: 'famous-pins' });
   root.append(layer);
-  const pins = FAMOUS.map((item) => pin(item, layer, select));
+  const pins = FAMOUS.map((item) => pin(item, layer, focus));
   const title = element('summary', {}, 'Famous objects');
   const choices = element(
     'select',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { bandsFor } from '../deepTime/chart';
+import { LAST_YEAR, PRESENT_YEAR } from '../time/present';
 import { deepTicks, roundStep } from './axisMarks';
 import { deepShort, readingAt } from './periodBands';
 
@@ -31,9 +32,26 @@ describe('what a point on a time slider reads', () => {
   it('says the years in their own words, past 1950 too, in the age that runs to today', () => {
     const holocene = bandsFor(0.0117);
     const year = (ma: number): string => String(Math.round(1950 - ma * 1e6));
-    const today = (1950 - 2026) / 1e6;
-    expect(readingAt(1, 0.0117, today, holocene, year)).toBe('2026 · Meghalayan');
+    const today = (1950 - PRESENT_YEAR) / 1e6;
+    expect(readingAt(1, 0.0117, today, holocene, year)).toBe(
+      `${String(PRESENT_YEAR)} · Meghalayan`,
+    );
     expect(readingAt(0, 0.0117, today, holocene, year)).toBe('-9750 · Greenlandian');
+  });
+
+  it('Given the bar to 2100 (#2179), Then today is in the Great Acceleration and the years after on the paths, 2100 too', () => {
+    const ma = (at: number): number => (1950 - at) / 1e6;
+    const [oldest, youngest] = [ma(1750), ma(LAST_YEAR)];
+    const bands = bandsFor(oldest, undefined, youngest);
+    const year = (at: number): string => String(Math.round(1950 - at * 1e6));
+    const at = (when: number): string =>
+      readingAt((when - 1750) / (LAST_YEAR - 1750), oldest, youngest, bands, year);
+    expect(at(PRESENT_YEAR)).toBe(`${String(PRESENT_YEAR)} · Great Acceleration`);
+    expect(at(PRESENT_YEAR + 1)).toBe(`${String(PRESENT_YEAR + 1)} · Paths to 2100`);
+    expect(at(LAST_YEAR)).toBe(`${String(LAST_YEAR)} · Paths to 2100`);
+    // An age that runs to the present does not hold the years after it.
+    const holocene = bandsFor(ma(-9699), undefined, youngest);
+    expect(readingAt(1, ma(-9699), youngest, holocene, year)).toBe(String(LAST_YEAR));
   });
 });
 

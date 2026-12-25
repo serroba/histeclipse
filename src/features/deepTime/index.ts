@@ -45,7 +45,7 @@ import { errorMessage } from '../../util/errors';
 import { MAPS_REACH_MA, yearsPreset, yearsWindowOf } from '../../state/timeAxis';
 import { deepAxisWindow, zoomRoom } from '../../state/timeZoom';
 import { deepZooming } from './zooming';
-import { PRESENT_YEAR } from '../../time/present';
+import { LAST_YEAR, PRESENT_YEAR } from '../../time/present';
 
 export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   const { base, fetchJson, store, globe } = context;
@@ -76,8 +76,8 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     if (span === 'years' || span === 'industrial') {
       if (ma !== null) leaveDeepTime();
       // The Holocene is the whole track (#1074); the industrial era, its years from 1750 (#1440).
-      if (yearsPreset(store.get().yearsWindow, PRESENT_YEAR) !== span)
-        store.set((state) => ({ ...state, yearsWindow: yearsWindowOf(span, PRESENT_YEAR) }));
+      if (yearsPreset(store.get().yearsWindow, LAST_YEAR) !== span)
+        store.set((state) => ({ ...state, yearsWindow: yearsWindowOf(span, LAST_YEAR) }));
     } else if (ma === null) {
       enterDeepTime(spanOf(span), span);
       if (span !== 'ice') frameDeepEarth(globe, store.get().camera.distance);
@@ -235,7 +235,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     magneticNorthOnGlobe.update(ma === null ? null : magneticNorthPlaying(ma, polarity, pace));
     if (ma !== null) wantPolarity();
     if (ma === null) {
-      yearsSpan.render('years', yearsPreset(state.yearsWindow, PRESENT_YEAR));
+      yearsSpan.render('years', yearsPreset(state.yearsWindow, LAST_YEAR));
       stopPlay();
       deepBar.render(null);
       glance.render(null);

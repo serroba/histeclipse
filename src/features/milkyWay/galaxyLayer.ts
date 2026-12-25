@@ -27,7 +27,10 @@ import {
   type GalaxyModel,
   type Population,
 } from '../../astro/galaxyModel';
-import type { LayerFactory, LayerHost } from '../../globe/layerHost';
+import { ARMS } from '../../astro/milkyWay';
+import { needing } from '../../globe/layerCapabilities';
+import { galacticGuide } from './armView';
+import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { nebulaMarkers } from './nebulaMarkers';
 import { centreGlow } from './galaxyGlow';
 import { spaceLabels } from './spaceLabels';
@@ -42,6 +45,7 @@ export interface GalaxyInput {
   /** The camera is at the black hole (`centreLayer.ts`): its glow, blown up there, and the
    * Galaxy's names are left out, the stars kept round about. */
   readonly atCentre?: boolean;
+  readonly selected?: string | null;
   readonly nebulae?: boolean;
   /** How much of the Galaxy had formed on the universe's clock, 0 to 1 (#1950): its drawing
    * fades with it, while the view out here stays the Galaxy's, the planets left behind. */
@@ -143,7 +147,24 @@ function galacticView(host: LayerHost) {
   };
 }
 
-export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
+function namesInView({ ma, selected }: GalaxyInput) {
+  const names = galaxyNames(ma, patternsShown(ma) > 0.5);
+  // The gold arc marks a selected arm. A stellar black hole needs its label at the centre.
+  if (selected === null || selected === undefined) return names;
+  if (ARMS.some((arm) => arm.id === selected)) return names.filter((name) => name.key !== selected);
+  return names.sort((a, b) => Number(b.key === selected) - Number(a.key === selected));
+}
+
+function galaxyLabels(host: LayerHost) {
+  return spaceLabels(host, {
+    className: 'galaxy-labels',
+    labelClass: 'galaxy-space-name',
+    testId: 'galaxy-labels',
+    pickPrefix: 'galaxy',
+  });
+}
+
+export const galaxyLayer = needing(['holdPoint'], (host): GlobeLayer<GalaxyInput | null> => {
   const model = galaxyModel();
   const all = new Float32Array(model.count * 3);
   const old = cloud(model, (kind) => !PATTERNS.has(kind), false);
@@ -157,12 +178,8 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
   for (const object of [group, old.points, patterns.points, glow])
     object.layers.enable(GALAXY_ONLY);
   host.scene.add(group);
-  const labels = spaceLabels(host, {
-    className: 'galaxy-labels',
-    labelClass: 'galaxy-space-name',
-    testId: 'galaxy-labels',
-    pickPrefix: 'galaxy',
-  });
+  const guide = galacticGuide(host, group);
+  const labels = galaxyLabels(host);
   const galactic = galacticView(host);
   let input: GalaxyInput | null = null;
   nebulaMarkers(
@@ -199,9 +216,7 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
     patterns.material.opacity = now * (input === null ? 0 : patternsShown(input.ma));
     // Named once all but whole in view.
     labels.show(
-      input === null || far || now < 0.9 || input.atCentre === true
-        ? null
-        : galaxyNames(input.ma, patternsShown(input.ma) > 0.5),
+      input === null || far || now < 0.9 || input.atCentre === true ? null : namesInView(input),
       group.matrix,
     );
     host.requestRender();
@@ -213,6 +228,7 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
     update(next) {
       const toScene = host.spaceToScene();
       if (next === null || toScene === null) {
+        guide(null, 0);
         input = null;
         group.visible = false;
         shown = -1;
@@ -222,8 +238,9 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
       input = next;
       group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
       group.matrixWorldNeedsUpdate = true;
+      guide(next.selected ?? null, next.ma);
       if (shown !== 0) shown = -1;
       fade();
     },
   };
-};
+});

@@ -9,7 +9,7 @@ import type { Fetch } from '../../util/fetchJson';
 import { openNebulae } from '../nebulae';
 import { destinationAnchor } from '../../explore/destinations';
 import type { Discover } from '../../explore/discoveries';
-import { storyless } from '../../explore/storyless';
+import { storyless, subjectOpened } from '../../explore/storyless';
 import type { Layer } from '../../layers/layers';
 import { anchorQuery } from '../../text/anchors';
 import { fitQuery } from '../../explore/frame';
@@ -83,7 +83,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     },
     narrow: () => window.matchMedia(NARROW).matches,
     onSubject: (layer) => {
-      context.opener.query((current) => subjectQuery(layer, current));
+      context.opener.query((current) => subjectOpened(layer, current, stories));
     },
     entries: entries(context),
   } satisfies ExploreActions;
@@ -171,11 +171,11 @@ function entries(context: ExploreContext) {
     {
       id: 'climate-futures',
       topics: ['climate'],
-      action: 'Compare warming levels',
+      action: 'Go to the years ahead',
       label: 'Climate futures',
       description:
-        'See how temperature and rainfall change where you live as the world warms. Compare four warming levels from the IPCC.',
-      questions: ['What difference does half a degree make?', 'Where do the models disagree?'],
+        'Go on past today on the time bar and see what each emissions path means where you live, from heat and rain to food and coasts. Play on to 2100, or compare two paths.',
+      questions: ['What could 2050 be like where I live?', 'Where do the models disagree?'],
       open: () => {
         context.opener.query((current) =>
           storyless(

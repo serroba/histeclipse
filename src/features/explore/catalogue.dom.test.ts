@@ -65,6 +65,9 @@ it('builds the index once on demand, listing every view, specialist and layer ex
   expect(row('Fossils')).toBe(fossil);
   expect(fossil.textContent).toContain('Keep current time');
   expect(row('Warming since').textContent).toContain('Return to calendar time');
+  // A story of life is named one (#2246).
+  expect(row('Feathered animals').textContent).toContain('Story · Keep current time');
+  expect(fossil.textContent).toContain('Layer · Keep current time');
   toggle.click();
   panel.render(null, 'years');
   toggle.click();

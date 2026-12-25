@@ -2,8 +2,11 @@
 import { expect, it, vi } from 'vitest';
 import raw from '../../../public/data/warming-series.json';
 import { loadWarmingSeries } from '../../data/warmingSeries';
-import { DEFAULT_CLIMATE } from '../../state/slices/climate';
+import { DEFAULT_CLIMATE as CLIMATE } from '../../state/slices/climate';
+import type { ClimateShown } from './shown';
 import { assessedWarming } from './assessed';
+
+const DEFAULT_CLIMATE: ClimateShown = { ...CLIMATE, year: 2050 };
 
 const read = (data: unknown) =>
   loadWarmingSeries('/', () => Promise.resolve(new Response(JSON.stringify(data))));

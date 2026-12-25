@@ -21,6 +21,7 @@ function host(
     scene,
     camera,
     container,
+    holdPoint: vi.fn(),
     pickable: vi.fn(),
     afterRender: (place: () => void) => hooks.push(place),
     layOutNames: (names: { scene: ThreeVector }[]) => {
@@ -28,7 +29,7 @@ function host(
     },
     requestRender,
     spaceToScene: () => toScene,
-  } as unknown as LayerHost;
+  } as unknown as LayerHost<'holdPoint'>;
   return {
     fake,
     scene,
@@ -131,6 +132,35 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(position?.array.some((v) => v !== 0)).toBe(true);
     expect((clouds[1]?.material as { opacity: number }).opacity).toBeCloseTo(0.5);
     expect(requestRender).toHaveBeenCalledOnce();
+  });
+
+  it('centres the stellar black hole at its named location without drawing an arm', () => {
+    const { fake, scene, camera } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    layer.update({ ma: 0, sunKm: SUN_KM, selected: 'gaia-bh1' });
+    expect(fake.holdPoint).toHaveBeenCalledWith('galactic:gaia-bh1', expect.anything());
+    expect(scene.getObjectByName('selected-arm')?.visible).toBe(false);
+  });
+
+  it('holds the selected arm and releases it on the way back', () => {
+    const { fake, scene, camera } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    const selected = 'local';
+    const guide = scene.getObjectByName('selected-arm');
+    layer.update({ ma: 0, sunKm: SUN_KM, selected });
+    expect(guide?.visible).toBe(true);
+    const held = vi.mocked(fake.holdPoint);
+    const first = held.mock.calls.at(-1)?.[1];
+    expect(held).toHaveBeenCalledWith('galactic:local', expect.anything());
+    layer.update({ ma: 0, sunKm: SUN_KM, selected });
+    expect(held.mock.calls.at(-1)?.[1]).toEqual(first);
+    layer.update({ ma: 66, sunKm: SUN_KM, selected });
+    expect(held.mock.calls.at(-1)?.[1]).not.toEqual(first);
+    layer.update({ ma: 66, sunKm: SUN_KM });
+    expect(guide?.visible).toBe(false);
+    expect(held).toHaveBeenLastCalledWith('galactic:local', null);
   });
 
   it('turns back in deep time: the stars moved, the patterns fading past 50 million years', () => {

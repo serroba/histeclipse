@@ -30,6 +30,7 @@ test('the reader finds every layer in one panel, grouped by what it shows', asyn
     const people = panel.getByRole('group', { name: 'People' });
     await expect(people.getByRole('checkbox', { name: 'States and empires' })).not.toBeChecked();
     const sky = panel.getByRole('group', { name: 'Space' });
+    await expect(sky.getByRole('checkbox', { name: 'Asteroids and dwarf planets' })).toHaveCount(0);
     await expect(sky.getByRole('checkbox', { name: 'Eclipses', exact: true })).not.toBeChecked();
     await expect(sky.getByRole('checkbox', { name: 'Eclipse shadows' })).toHaveCount(0);
     await expect(sky.getByRole('checkbox', { name: 'Moon in Earth’s shadow' })).toHaveCount(0);
@@ -464,6 +465,32 @@ test('the zoom rail offers the layers the span has data in, a tap turning one on
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Layers' })).toBeHidden();
     await expect(layers).toBeFocused();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('the reader looks for a story in Layers, and is led to Life to follow it @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('dialog', { name: 'Layers' });
+  await test.step('Given the flowers’ story on, 100 million years ago', async () => {
+    await page.goto('./?ma=100&scale=all&layers=flowers,plates');
+    await globeRendered(page);
+  });
+  await test.step('When they look for horses in Layers, Then it leads to the stories of life', async () => {
+    await openLayers(page);
+    await panel.getByRole('searchbox', { name: 'Find a layer' }).fill('horses');
+    await expect(panel.locator('.layer-item:visible')).toHaveCount(0);
+    await panel.getByRole('button', { name: /^Stories of life/ }).click();
+    await expect(panel).toBeHidden();
+  });
+  await test.step('And picking the horses tells them alone, the reader’s own layer kept', async () => {
+    const life = page.getByRole('dialog', { name: 'Life through time' });
+    await life.getByRole('button', { name: /Horses, not a straight line/ }).click();
+    await expect(life).toBeHidden();
+    await expect(page).toHaveURL(/layers=plates,horses/);
+    await expect(page).not.toHaveURL(/layers=[A-Za-z,]*flowers/);
   });
   expect(problems).toEqual([]);
 });

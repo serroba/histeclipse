@@ -28,6 +28,7 @@ from histeclipse_pipeline.cryosphere import (
     fetch_seaice_trend,
     fetch_snow_cover,
 )
+from histeclipse_pipeline.curve_paths import fetch_curve_paths
 from histeclipse_pipeline.deep_air import fetch_deep_air
 from histeclipse_pipeline.delta_t import delta_t_table, write_delta_t_table
 from histeclipse_pipeline.dinosaurs import fetch_dinosaurs
@@ -58,11 +59,16 @@ from histeclipse_pipeline.first_animals import fetch_first_animals
 from histeclipse_pipeline.first_life import write_first_life
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
+from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
 from histeclipse_pipeline.fossils import fetch_fossils
+from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
+from histeclipse_pipeline.fuel_fields import write_fuel_fields
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
+from histeclipse_pipeline.gas_flares import fetch_flares
 from histeclipse_pipeline.grasslands import fetch_grasslands
+from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
@@ -94,12 +100,16 @@ from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table,
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
+from histeclipse_pipeline.minerals import fetch_minerals
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.moon_relief_tiles import fetch_moon_relief_tiles
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
 from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.nearby_stars import fetch_nearby_stars
 from histeclipse_pipeline.nebula_budget import REPOSITORY, budget
+from histeclipse_pipeline.nebula_ngc6611 import SOURCE as NGC6611_SOURCE
+from histeclipse_pipeline.nebula_ngc6611 import stars_json as ngc6611_json
+from histeclipse_pipeline.nebula_ngc6611 import total as ngc6611_total
 from histeclipse_pipeline.nebula_pillars import SOURCE as PILLARS_SOURCE
 from histeclipse_pipeline.nebula_pillars import write_pillars
 from histeclipse_pipeline.nebula_stars import CATALOGUE as STARS_CATALOGUE
@@ -114,6 +124,7 @@ from histeclipse_pipeline.ocean_heat_map import fetch_ocean_heat_map
 from histeclipse_pipeline.ocean_oxygen import fetch_ocean_oxygen
 from histeclipse_pipeline.ocean_temperature import fetch_ocean_temperature
 from histeclipse_pipeline.ohm import fetch_ohm
+from histeclipse_pipeline.oil_gas_wells import fetch_wells
 from histeclipse_pipeline.ozone import fetch_ozone_history
 from histeclipse_pipeline.ozone_msr import fetch_ozone_msr
 from histeclipse_pipeline.ozone_shell import fetch_ozone_shell
@@ -121,6 +132,7 @@ from histeclipse_pipeline.p3k14c import fetch_p3k14c
 from histeclipse_pipeline.paleo_co2 import fetch_co2_archive
 from histeclipse_pipeline.paleodem import fetch_paleodem
 from histeclipse_pipeline.paleotemp import fetch_paleotemp
+from histeclipse_pipeline.paper_authors import refresh as refresh_papers
 from histeclipse_pipeline.passage_vectors import (
     fetch_model,
     onnx_embedder,
@@ -620,6 +632,11 @@ def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network acces
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
 
 
+def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write who wrote each paper the site cites, for search, asking only for new ones."""
+    return _say("\n".join(refresh_papers(Path(__file__).parents[3])))
+
+
 def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Embed the passages for search by meaning (public/data), with test vectors for the site.
 
@@ -886,6 +903,65 @@ def extraction(args: Arguments) -> int:  # pragma: no cover - needs network acce
     """Write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)."""
     countries, mines = fetch_extraction(args.out)
     return _say(f"wrote {countries} countries and {mines} mines to {args.out}")
+
+
+def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the coal, oil and gas each country dug, before 1980 and since (#2074)."""
+    recent, older = fetch_fuel_dug(args.out, Path(".cache"))
+    return _say(f"wrote {recent} countries since 1980 and {older} before to {args.out}")
+
+
+def fuel_fields(args: Arguments) -> int:  # pragma: no cover - needs files behind a form
+    """Write today's oil and gas fields and coal mines, each with the year it opened (#2077)."""
+    count, dated = write_fuel_fields(args.out, Path(".cache/fuel-fields"))
+    return _say(f"wrote {count} fields and mines, {dated} with a year, to {args.out}")
+
+
+def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where oil fields and gas plants burn off gas, each year since 2012 (#2077)."""
+    count = fetch_flares(
+        args.out,
+        Path(".cache/fuel-places/flares"),
+        Path("../public/data/extraction/fossil-co2.json"),
+    )
+    return _say(f"wrote {count} gas flares to {args.out}")
+
+
+def oil_gas_wells(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how many oil and gas wells were drilled where, by the decade (#2077)."""
+    count = fetch_wells(
+        args.out, Path(".cache/extraction/ogim-v3.1"), Path("../public/data/extraction")
+    )
+    return _say(f"wrote {count} cells of wells to {args.out}")
+
+
+def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the metals and minerals the world digs, and who dug them of late (#2075)."""
+    materials, countries = fetch_minerals(args.out, Path(".cache/minerals"))
+    return _say(f"wrote {materials} materials and {countries} countries to {args.out}")
+
+
+def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the Great Acceleration's curves, each rebuilt from open sources (#2073)."""
+    count = fetch_great_acceleration(args.out, Path(".cache/great-acceleration"))
+    return _say(f"wrote {count} curves to {args.out}")
+
+
+def curve_paths(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write six of the Great Acceleration's curves on each path to 2100 (#2184)."""
+    count = fetch_curve_paths(
+        args.out,
+        Path(".cache/curve-paths"),
+        Path("../public/data/great-acceleration.json"),
+        Path("../src/features/climateFutures/oceanSeries.json"),
+    )
+    return _say(f"wrote {count} curves to {args.out}")
+
+
+def forcing_parts(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write what each gas and aerosol does to the climate, on each path to 2100 (#2062)."""
+    size = fetch_forcing_parts(args.out, Path(".cache/forcing-parts"))
+    return _say(f"wrote {size} bytes to {args.out}")
 
 
 def co2_archive(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1298,6 +1374,15 @@ def nebula_stars(args: Arguments) -> int:  # pragma: no cover - needs the NAS or
     return _say(f"wrote the stars of the nebula fields ({placed}) to {args.out}")
 
 
+def nebula_ngc6611(args: Arguments) -> int:  # pragma: no cover - needs the NAS or the network
+    """List NGC 6611's O stars, their ionising light and their places on Webb's Pillars."""
+    text, stars = ngc6611_json(fetch(NGC6611_SOURCE, args.kernels.parent / "nebulae"))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    _ = args.out.write_text(text)
+    output = ngc6611_total(stars)
+    return _say(f"wrote {len(stars)} O stars of NGC 6611, log Q0 {output:.2f}, to {args.out}")
+
+
 def nebula_sizes(_: Arguments) -> int:
     """Report the nebulae's data in the site per nebula; fail above the feature's budget."""
     found = budget(REPOSITORY)
@@ -1541,6 +1626,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons",
         "output JSON file (public/data/asteroids.json)",
     ),
+    "paper-authors": (
+        paper_authors,
+        "write the authors of every paper the site cites, for search (Crossref, DataCite)",
+        "output JSON file (public/data/papers.json)",
+    ),
     "passage-vectors": (
         passage_vectors,
         "embed the site's passages for search by meaning (bge-small-en-v1.5)",
@@ -1729,6 +1819,46 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "extraction": (
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
+        "output file",
+    ),
+    "fuel-fields": (
+        fuel_fields,
+        "write today's oil and gas fields and coal mines, each with the year it opened",
+        "output file; its two inputs are behind a form, and read from .cache/fuel-fields",
+    ),
+    "gas-flares": (
+        gas_flares,
+        "write where oil and gas fields burn off gas each year since 2012 (Zhizhin et al. 2026)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "oil-gas-wells": (
+        oil_gas_wells,
+        "write where oil and gas wells were drilled, by the decade (OGIM v3.1, CC BY 4.0)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "minerals": (
+        minerals,
+        "write the metals and minerals the world digs since 1900, and who dug them of late",
+        "output directory (public/data/extraction)",
+    ),
+    "fuel-dug": (
+        fuel_dug,
+        "write the coal, oil and gas each country dug, 1900 to 1979 and since 1980",
+        "output directory",
+    ),
+    "great-acceleration": (
+        great_acceleration,
+        "write the Great Acceleration's curves, rebuilt from open sources to 2025",
+        "output file",
+    ),
+    "curve-paths": (
+        curve_paths,
+        "write the Great Acceleration's curves on each path to 2100",
+        "output file",
+    ),
+    "forcing-parts": (
+        forcing_parts,
+        "write the forcing of each gas and aerosol to 2025 and on each path to 2100",
         "output file",
     ),
     "co2-archive": (
@@ -2025,6 +2155,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         nebula_stars,
         "place 2MASS stars on the nebulae's release images",
         "output JSON file (src/features/nebulae/sources.json)",
+    ),
+    "nebula-ngc6611": (
+        nebula_ngc6611,
+        "list NGC 6611's O stars with their ionising light, placed on Webb's Pillars",
+        "output JSON file (public/data/nebulae/ngc6611-stars.json)",
     ),
     "nebula-sizes": (
         nebula_sizes,

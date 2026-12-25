@@ -1,9 +1,17 @@
+import * as v from 'valibot';
 import { expect, it } from 'vitest';
+import served from '../../../public/data/nebulae/ngc6611-stars.json';
 import { volume } from './cloud';
 import { nebulae } from './catalogue';
+import { ClusterSchema, clusterLight } from './cluster';
+import { lightSource } from './light';
+
+/** The Pillars' light from the site's copy of the cluster's stars. */
+const cluster = () => Promise.resolve(clusterLight(v.parse(ClusterSchema, served).stars));
 
 it.each(nebulae)('builds a repeatable, spatially extended $name model', async ({ id }) => {
-  const { xyz, rgb, sizes, landmarks } = await volume(id);
+  const { xyz, rgb, sizes, landmarks, light } = await volume(id, cluster);
+  expect(light).toEqual(id === 'pillars' ? await cluster() : lightSource(id));
   expect(sizes.length).toBeGreaterThan(150000);
   expect(sizes.length).toBeLessThan(230000);
   expect(xyz.length).toBe(sizes.length * 3);
@@ -26,10 +34,10 @@ it.each(nebulae)('builds a repeatable, spatially extended $name model', async ({
     } else expect(max - min).toBeGreaterThan(0.68);
   }
   expect(landmarks.length).toBeGreaterThan(1);
-  expect((await volume(id)).xyz.slice(0, 100)).toEqual(xyz.slice(0, 100));
+  expect((await volume(id, cluster)).xyz.slice(0, 100)).toEqual(xyz.slice(0, 100));
 });
 it('keeps the four separate depth groups of the STScI print model', async () => {
-  const { xyz, landmarks } = await volume('pillars');
+  const { xyz, landmarks } = await volume('pillars', cluster);
   expect(xyz.length).toBe(192000 * 3);
   for (const {
     at: [x, y, z],

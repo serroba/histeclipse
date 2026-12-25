@@ -3,6 +3,7 @@
  * only when that changes.
  */
 
+import { smallBodyDistance } from '../../globe/smallBodies';
 import type { WhyId } from '../../sources/registry';
 import { onScreen } from '../../state/whysOnScreen';
 import { LAYER_GROUPS } from '../../state/layerCatalog';
@@ -21,9 +22,11 @@ function whysOnScreen(state: ViewState): WhyId[] {
     mode: state.mode,
     span: state.ma === null ? 'years' : state.deepScale,
     focus: state.focus,
+    asteroids: smallBodyDistance(state) > 0,
     view: state.view,
     layers: state.layers,
     borders: state.borders,
+    halo: state.halo,
     eclipse: state.selection !== null,
     drawsOn: (layer, span) => LAYER_SPANS.get(layer)?.includes(span) ?? false,
   });

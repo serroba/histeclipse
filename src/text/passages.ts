@@ -44,6 +44,8 @@ const PASSAGE_KINDS = [
   'animal',
   // A fossil find of a story layer (feathered animals, flowers): placed where its rocks lay.
   'find',
+  // One of Humans' finds, or a side of what is argued over them.
+  'human-find',
   // A famous object beyond the Galaxy: a black hole, a quasar (#1938).
   'deep-sky',
 ] as const;
@@ -85,7 +87,7 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(6),
+    schemaVersion: v.literal(7),
     ...HEADER_ADDED,
     passages: v.array(PassageSchema),
   }),
@@ -130,6 +132,7 @@ const WHY_SHOWS: Readonly<Partial<Record<WhyId, string>>> = {
   sky: 'mode=sky',
   sun: 'focus=sun',
   moons: 'focus=saturn',
+  asteroids: 'focus=sun&cam=66.5607,-90.0000,2750.00',
   eclipses: 'layers=lunar,solar',
   'empires-cliopatria': 'layers=empires',
   'empires-ohm': 'layers=empires&borders=ohm',

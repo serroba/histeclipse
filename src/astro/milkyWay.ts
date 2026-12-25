@@ -259,3 +259,16 @@ export function sunAt(ma: number): Point {
 export function orbitsSince(ma: number): number {
   return sunAngleBack(ma) / 360;
 }
+
+/** Labels shared by the point in focus, the rail and the cards. */
+export const STELLAR_NAMES = {
+  'gaia-bh1': 'Gaia BH1',
+  'gaia-bh3': 'Gaia BH3',
+  'cygnus-x1': 'Cygnus X-1',
+} as const;
+
+export function galacticName(id: string | null): string | undefined {
+  if (id !== null && Object.hasOwn(STELLAR_NAMES, id))
+    return STELLAR_NAMES[id as keyof typeof STELLAR_NAMES];
+  return ARMS.find((arm) => arm.id === id)?.name;
+}

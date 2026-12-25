@@ -84,6 +84,7 @@ export const WHY_IDS = [
   'impacts',
   'volcanoes',
   'extraction',
+  'metals',
   'spacecraft',
   'asteroids',
   'comets',
@@ -106,6 +107,8 @@ export const WHY_IDS = [
   'boundaries',
   'ozone',
   'warming',
+  'frozen',
+  'carbonBudget',
   'futures',
   'oceanHeat',
   'oceanTemp',
@@ -135,6 +138,7 @@ export const WHY_IDS = [
   'horses',
   'grasslands',
   'apes',
+  'haloCurves',
 ] as const satisfies readonly WhyId[];
 
 /**

@@ -1,3 +1,5 @@
+import type { Residents } from './populationSource';
+import { heatHealth } from './heatHealth';
 import type { PlaceView } from './readings';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
@@ -17,7 +19,9 @@ export type PeriodSample = (
   scenario: ScenarioId | null,
   start: number,
 ) => readonly (Spread | null)[];
-export type HeatSample = PeriodSample;
+export type HeatSample = PeriodSample & {
+  population?: () => Promise<Residents>;
+};
 export type Exposure = (lat: number, lon: number) => Promise<HeatSample | null>;
 
 type View = Pick<
@@ -42,6 +46,7 @@ interface Config {
   grid: boolean;
   notes: HTMLDetailsElement;
   caption: string;
+  health?: ReturnType<typeof heatHealth>;
 }
 
 function cell(value: Spread | null | undefined) {
@@ -126,6 +131,7 @@ export function heatExposure(jump: (year: number) => void): ReturnType<typeof pe
     source: (view) => view.exposure,
     grid: true,
     notes: notes(),
+    health: heatHealth(),
     caption: '20-year averages.',
   });
 }
@@ -167,13 +173,7 @@ function context(result: Result) {
   return block;
 }
 
-export function periodComparison(
-  jump: (year: number) => void,
-  config: Config,
-): {
-  root: HTMLDetailsElement;
-  update: (view: View, second: ScenarioId | null) => void;
-} {
+function layout(config: Config) {
   const heading = element('strong');
   const panel = element('div');
   const root = element(
@@ -182,8 +182,20 @@ export function periodComparison(
     element('summary', {}, config.title),
     heading,
     panel,
+    ...(config.health ? [config.health.root] : []),
     config.notes,
   );
+  return { heading, panel, root };
+}
+
+export function periodComparison(
+  jump: (year: number) => void,
+  config: Config,
+): {
+  root: HTMLDetailsElement;
+  update: (view: View, second: ScenarioId | null) => void;
+} {
+  const { heading, panel, root } = layout(config);
   let view: View | undefined;
   let other: ScenarioId | null = null;
   let current:
@@ -197,6 +209,7 @@ export function periodComparison(
     const start = year - (year % 20);
     heading.textContent = '';
     if (year < 2020 || year > 2099) {
+      if (config.health) config.health.root.hidden = true;
       const back = element('button', { type: 'button' }, 'Show 2080–2099');
       back.addEventListener('click', () => {
         jump(2090);
@@ -221,9 +234,12 @@ export function periodComparison(
     }
     const { result, failed } = current;
     if (!result) {
+      if (config.health) config.health.root.hidden = true;
       panel.textContent = message(config, failed, result);
       return;
     }
+    const paths = other ? [scenario, other] : [scenario];
+    config.health?.update({ sample: result.sample, start, paths });
     heading.textContent = result.site + ' · ' + String(start) + '–' + String(start + 19);
     panel.replaceChildren(
       table(config, result.sample, start, scenario, other),

@@ -15,5 +15,6 @@ export const flight = layer({
   reach: 'Finds from 408 to 48 million years ago.',
   // Two wings, a bird's and a bat's, spread from one body.
   icon: ['M12 9v8', 'M12 11C9 7 5 6 2 7c2 2 5 4 10 4', 'M12 11c3-4 7-5 10-4l-2 3-2-1-2 2-2-1-2 1'],
+  story: true,
   why: 'flight',
 });

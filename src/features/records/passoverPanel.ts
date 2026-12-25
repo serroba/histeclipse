@@ -1,6 +1,16 @@
 import { element } from '../../ui/dom';
 import { action } from './guide';
-import { candidates, schedule, shortDate, stages, type Schedule, type Stage } from './passover';
+import {
+  candidates,
+  MONTH,
+  monthChoices,
+  monthOf,
+  schedule,
+  shortDate,
+  stages,
+  type Schedule,
+  type Stage,
+} from './passover';
 import './passover.css';
 
 function days(n: number): string {
@@ -75,6 +85,40 @@ function calendar(year: number, refresh: () => void) {
   return select;
 }
 
+const MONTH_NAMES: Record<number, string> = {
+  [-1]: 'earlier',
+  0: 'published',
+  1: 'later',
+};
+
+function monthSelect(year: number, index: number, refresh: () => void) {
+  const select = element('select', { 'aria-label': 'Passover month in ' + String(year) + ' BCE' });
+  for (const { month, sign } of monthChoices(index)) {
+    const label = 'Sun in ' + sign + ' · ' + (MONTH_NAMES[month] ?? '');
+    select.append(element('option', { value: String(month) }, label));
+  }
+  select.value = '0';
+  select.addEventListener('change', refresh);
+  return select;
+}
+
+/** The two choices for one year, read and written as one shift in days. */
+function passoverDate(year: number, index: number, refresh: () => void) {
+  const month = monthSelect(year, index, refresh);
+  const day = calendar(year, refresh);
+  return {
+    fields: [month, day],
+    get value() {
+      return Number(month.value) * MONTH + Number(day.value);
+    },
+    set value(shift: number) {
+      const months = monthOf(shift);
+      month.value = String(months);
+      day.value = String(shift - months * MONTH);
+    },
+  };
+}
+
 function notes(): HTMLElement {
   const link = (href: string, name: string) =>
     element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, name + ' ↗');
@@ -100,9 +144,16 @@ function notes(): HTMLElement {
     element(
       'p',
       {},
-      'These are proposed festival dates, not a record of when the first crescent was observed. The date controls test small shifts within the assumed month. We assume the next Passover in each case.',
+      'These are proposed festival dates, not a record of when the first crescent was observed. The day controls test small shifts within the assumed month.',
+    ),
+    element(
+      'p',
+      {},
+      'The month controls add or remove a lunar month, counted here as 30 days. Priests could add a month to keep the festivals in season. A later rabbinic text asks for two of three signs, such as unripe grain, fruit still unripe on the trees or a late equinox. No record says what was decided in either year. Josephus writes that the Passover sacrifice falls when the Sun is in Aries, which it entered on 23 March and left on 23 April in both years. The other months break that rule. A month earlier in 4 BCE would put Passover on the eclipse itself, so it is left out.',
     ),
     link('https://greekdoc.com/DOCUMENTS/josephus/ant-17.html', 'Josephus, Antiquities 17.167–213'),
+    link('https://lexundria.com/j_aj/3.248/wst', 'Josephus, Antiquities 3.248'),
+    link('https://halakhah.com/sanhedrin/sanhedrin_11.html', 'Babylonian Talmud, Sanhedrin 11b'),
     link(
       'https://www.rcyoung.org/articles/When_Did_Herod_the_Great_Reign.pdf#page=12',
       'A. E. Steinmann, Novum Testamentum 51 (2009), tables 1 and 2',
@@ -137,7 +188,7 @@ export function passoverPanel(options?: EditorOptions): HTMLElement {
   const mode = element('span');
   const explanation = element('small');
   const rows = stages.map((stage) => editor(stage, edit));
-  const shifts = candidates.map((c) => calendar(c.year, edit));
+  const shifts = candidates.map((c, i) => passoverDate(c.year, i, edit));
   function edit(): void {
     mode.textContent = 'Your estimates';
     draw(true);
@@ -154,7 +205,7 @@ export function passoverPanel(options?: EditorOptions): HTMLElement {
       return;
     }
     const durations = rows.map((r) => r.input.valueAsNumber);
-    const adjustments = shifts.map((s) => Number(s.value));
+    const adjustments = shifts.map((s) => s.value);
     const trials = schedule(durations, adjustments);
     if (send) options?.update(durations, adjustments, preset);
     const used = rows.reduce((sum, r) => sum + r.input.valueAsNumber, 0);
@@ -182,7 +233,7 @@ export function passoverPanel(options?: EditorOptions): HTMLElement {
       if (row) row.input.value = String(estimate ?? stage[key]);
     });
     shifts.forEach((shift, i) => {
-      shift.value = String(initial ? (options?.shifts?.[i] ?? 0) : 0);
+      shift.value = initial ? (options?.shifts?.[i] ?? 0) : 0;
     });
     mode.textContent = key === 'days' ? 'Published estimates' : 'Shorter example';
     if (initial && options?.durations) mode.textContent = 'Your estimates';
@@ -217,7 +268,7 @@ function layout(
   explanation: HTMLElement,
   rows: HTMLElement[],
   ends: HTMLElement[],
-  shifts: HTMLSelectElement[],
+  shifts: { fields: HTMLSelectElement[] }[],
 ): HTMLElement {
   return element(
     'div',
@@ -257,10 +308,15 @@ function layout(
       'The crowd gathers for the festival. The ensuing violence belongs to Passover and adds no earlier days. A schedule that fits leaves that eclipse possible. It cannot establish the year of Herod’s death.',
     ),
     element(
+      'p',
+      {},
+      'The answer also depends on the month. If an extra month was added in 4 BCE, the published 40 days fit there too. That Passover would fall in May, with the Sun past Aries, where Josephus places the festival. In 1 BCE the published estimate fits in any of the three months.',
+    ),
+    element(
       'div',
       { class: 'pass-shifts' },
       ...shifts.map((s, i) =>
-        element('label', {}, String(candidates[i]?.year) + ' BCE · Passover', s),
+        element('label', {}, String(candidates[i]?.year) + ' BCE · Passover', ...s.fields),
       ),
     ),
     notes(),

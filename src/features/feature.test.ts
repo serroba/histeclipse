@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   feature,
+  featureChange,
   travelPace,
   TRAVEL_REDRAW_MS,
   type Capabilities,
@@ -36,6 +37,17 @@ describe('a feature and what it asks for', () => {
     expect(lent['cards']).toBe(capabilities.cards);
     expect(lent['timeline']).toBe(capabilities.timeline);
     expect(lent['base']).toBe('/');
+  });
+
+  it('records a deliberate camera visit before changing state', () => {
+    const step = vi.fn();
+    const set = vi.fn();
+    const change = featureChange({ set }, { step });
+    change((state) => state, 'step');
+    change((state) => state);
+    expect(step).toHaveBeenCalledOnce();
+    expect(set).toHaveBeenCalledTimes(2);
+    expect(step).toHaveBeenCalledBefore(set);
   });
 
   it('is lent the core alone when it asks for nothing', () => {

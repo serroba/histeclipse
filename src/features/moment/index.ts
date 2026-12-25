@@ -24,6 +24,8 @@ import { periodAt, periodMeaning, periodWords } from '../../deepTime/periods';
 import { formatMa } from '../../time/format';
 import type { StoryDate } from '../../deepTime/storyDate';
 import { errorMessage } from '../../util/errors';
+import { SCENARIO_LABELS, type ScenarioId } from '../../data/warmingTypes';
+import { isAhead } from '../../time/present';
 import './moment.css';
 
 /** What the moment asks of the rest of the page. */
@@ -47,11 +49,21 @@ export interface MomentPart {
   readonly detailText: HTMLElement;
   /** Show the moment, the header and what is placed by it. */
   readonly show: (state: ViewState) => void;
+  /** Name the path the years past today follow (#2179): picked without the moment changing. */
+  readonly showPath: (state: ViewState) => void;
   /** The header in deep time, with the date a story lends, if any. */
   readonly deepHeader: (ma: number, story?: StoryDate | null, when?: string) => void;
   /** The moment last shown, in Terrestrial Time; null before the first. */
   readonly terrestrial: () => JulianDay | null;
 }
+
+/** What the date line names past today (#2179): the path the years follow. */
+function pathWords(scenario: ScenarioId): string {
+  return `${SCENARIO_LABELS[scenario]} path`;
+}
+
+const PATH_MEANING =
+  'No one has measured the years after today. Here they follow one of five paths for the world’s emissions that climate scientists use, from very low to very high. They are paths, not forecasts: which one the world follows depends on choices not yet made. Pick the path beside the speed.';
 
 export function mountMoment(context: MomentContext): MomentPart {
   const { store, globe } = context;
@@ -95,7 +107,10 @@ export function mountMoment(context: MomentContext): MomentPart {
       showDeepTimeText(state.ma);
       return;
     }
-    dateText.textContent = formatDate(state.time);
+    const ahead = isAhead(state.time.date.year);
+    showPath(state);
+    // Said in the date itself, which stays while the years play: nothing past today is a record.
+    dateText.textContent = ahead ? `${formatDate(state.time)} · projected` : formatDate(state.time);
     timeText.textContent = formatTimeOfDay(state.time);
     const seconds = context.deltaT().seconds(universal);
     const uncertainty = context.deltaT().uncertaintySeconds(universal);
@@ -103,11 +118,14 @@ export function mountMoment(context: MomentContext): MomentPart {
     const other = state.years === 'western' ? '' : ` · ${formatInCalendar(state.years, universal)}`;
     // ΔT is a term few readers know: it explains itself on hover, or on a tap.
     detailText.replaceChildren(
-      element(
-        'abbr',
-        { class: 'term', title: calendarMeaning(state.time), tabindex: '0' },
-        formatCalendar(state.time),
-      ),
+      // Past today the line names the path in place of the calendar, which no one asks of 2050.
+      ahead
+        ? pathTerm
+        : element(
+            'abbr',
+            { class: 'term', title: calendarMeaning(state.time), tabindex: '0' },
+            formatCalendar(state.time),
+          ),
       `${other} · `,
       element(
         'abbr',
@@ -117,6 +135,13 @@ export function mountMoment(context: MomentContext): MomentPart {
       ' ',
       deltaTWhy,
     );
+  }
+
+  // The path the years past today follow (#2179), made once: named again when another is
+  // picked, which is no change of moment.
+  const pathTerm = element('abbr', { class: 'term hud-path', title: PATH_MEANING, tabindex: '0' });
+  function showPath(state: ViewState): void {
+    pathTerm.textContent = pathWords(state.climate.scenario);
   }
 
   // ΔT's book, made once: the date line is written again as time moves.
@@ -150,6 +175,7 @@ export function mountMoment(context: MomentContext): MomentPart {
     timeText,
     detailText,
     show: showTime,
+    showPath,
     deepHeader: showDeepTimeText,
     terrestrial: () => bodiesAt,
   };

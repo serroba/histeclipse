@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import * as v from 'valibot';
 
 import aadr from '../../public/data/genomes/aadr.json';
-import type { Person } from './genomePeople';
 import {
   cellRows,
-  genomeCellCard,
   genomesNear,
+  fullerYear,
+  fullestYear,
+  genomesLead,
   genomesNote,
+  GenomesSchema,
   loadAncientGenomes,
   peopleFilesFor,
   yearSpanText,
@@ -46,7 +49,7 @@ describe('ancient genomes', () => {
     await expect(loadAncientGenomes('x', serve(bad))).rejects.toThrow();
   });
 
-  it('counts the genomes near a year by region, most first, with the lab labels', () => {
+  it('counts the genomes near a year by region, most first', () => {
     // 2500 BCE is astronomical −2499; 4450 BP is 2501 BCE.
     const near = genomesNear(small, -2499);
     expect(near.total).toBe(3);
@@ -56,10 +59,8 @@ describe('ancient genomes', () => {
         latitude: 51,
         longitude: 87,
         count: 2,
-        labels: [['Russia_Afanasievo', 2]],
-        papers: 1,
       },
-      { cell: 1, latitude: 41, longitude: 11, count: 1, labels: [['Italy_BA', 1]], papers: 1 },
+      { cell: 1, latitude: 41, longitude: 11, count: 1 },
     ]);
     expect(genomesNear(small, 1000).total).toBe(1);
     expect(genomesNear(small, 1900).cells).toEqual([]);
@@ -75,13 +76,37 @@ describe('ancient genomes', () => {
     ]);
     expect(cellRows(small, 0, -2499, direct)).toEqual([0]);
     expect(cellRows(small, 0, -2499)).toEqual([0, 1]);
-    expect(genomeCellCard(small, 1, 1000, undefined, direct)).toBeNull();
   });
 
   it('says what is counted', () => {
     expect(genomesNote(genomesNear(small, -2499))).toBe(
-      '3 genomes dated 2750–2250 BCE, in 2 regions: where genomes have been sequenced, not how many people lived. Labels are the lab’s, not peoples.',
+      'DNA read from 3 people, dated 2750–2250 BCE, in 2 regions. A bigger number means more people have been studied there, not that more people lived there.',
     );
+    expect(genomesNote(genomesNear(small, 1000))).toMatch(
+      /^DNA read from 1 person, .* in 1 region\./,
+    );
+  });
+
+  it('says a time that reaches today as today, and a time with nobody (#2212)', () => {
+    const near = { cells: [], total: 4, from: 1776, to: 2276 };
+    expect(genomesLead(near, 2026)).toBe('DNA read from 4 people, dated 1776 CE to today');
+    expect(genomesNote(genomesNear(small, 1500))).toBe(
+      'No one in this collection is dated 1250–1750 CE.',
+    );
+  });
+
+  it('finds the round year with the most people, and offers it only from a thin time (#2212)', () => {
+    const real = v.parse(GenomesSchema, aadr);
+    const fullest = fullestYear(real);
+    expect(fullest?.year).toBe(900);
+    // As many as the globe counts there.
+    expect(fullest?.total).toBe(genomesNear(real, 900).total);
+    expect(fullerYear(genomesNear(real, 2026), fullest)).toEqual(fullest);
+    expect(fullerYear(genomesNear(real, -2499), fullest)).toBeNull();
+    expect(fullerYear(genomesNear(real, -2499), null)).toBeNull();
+    // 2500 BCE is -2499: BCE centuries are round too, the earliest where two tie.
+    expect(fullestYear(small)).toEqual({ year: -2699, total: 3 });
+    expect(fullestYear(small, () => false)).toBeNull();
   });
 
   it('writes spans in one era or across two', () => {
@@ -91,84 +116,10 @@ describe('ancient genomes', () => {
   });
 });
 
-describe('genomeCellCard', () => {
-  const many: AncientGenomes = {
-    ...small,
-    cells: [[-4, -72]],
-    groups: Array.from({ length: 10 }, (_, i) => `Group_${String(i)}`),
-    papers: [
-      { name: 'LinkedPaper2020', doi: 'https://doi.org/10.1/p' },
-      { name: 'UnlinkedPaper2026', doi: 'No electronic version' },
-    ],
-    genomes: [
-      ...Array.from(
-        { length: 10 },
-        (_, i) => [0, 1000 + i, i, 0, 0] as [number, number, number, number, number],
-      ),
-      [0, 1000, 0, 0, 0],
-      [0, 1000, 0, 1, 0],
-    ],
-  };
-
-  it('lists a region’s genomes near the year by lab label and by paper, linked by DOI', () => {
-    const card = genomeCellCard(many, 0, 950);
-    expect(card?.title).toBe('Ancient genomes, 4°S–2°S, 72°W–70°W');
-    expect(card?.facts).toEqual([
-      ['Genomes', '12'],
-      ['Dated', '941–950 CE'],
-      [
-        'Lab labels',
-        'Group_0 ×3, Group_1 ×1, Group_2 ×1, Group_3 ×1, Group_4 ×1, Group_5 ×1, Group_6 ×1, Group_7 ×1, and 2 more',
-      ],
-      ['Published in', 'LinkedPaper2020, UnlinkedPaper2026'],
-    ]);
-    expect(card?.links).toEqual([
-      { label: 'LinkedPaper2020', href: 'https://doi.org/10.1/p' },
-      { label: 'Allen Ancient DNA Resource', href: 'https://doi.org/10.7910/DVN/FFIDCW' },
-    ]);
-    expect(card?.note).toContain('not how many people lived');
-  });
-
-  it('finds a region’s rows near the year, and the files of people they are in', () => {
+describe('a region’s rows', () => {
+  it('are found near the year, with the files of people they are in', () => {
     expect(cellRows(small, 0, -2499)).toEqual([0, 1]);
     expect(cellRows(small, 1, 950)).toEqual([3]);
     expect(peopleFilesFor(small, [0, 1, 3])).toEqual([0, 1]);
-  });
-
-  it('lists each person whose file has come, oldest first, with their archive', () => {
-    const person = (id: string): Person => [
-      id,
-      'Chavín, Peru',
-      null,
-      null,
-      null,
-      'female',
-      null,
-      'B2',
-      null,
-      null,
-      null,
-      null,
-      null,
-      'PRJEB1',
-      null,
-    ];
-    const card = genomeCellCard(many, 0, 950, (row) =>
-      row < 2 ? person(`I${String(row)}`) : undefined,
-    );
-    expect(card?.facts.slice(4)).toEqual([
-      ['Genetic sex', '2 female, 0 male'],
-      ['mtDNA lines (mothers’ mothers)', 'B2 ×2'],
-      ['I1', 'female · mt B2 · Chavín, Peru'],
-      ['I0', 'female · mt B2 · Chavín, Peru'],
-    ]);
-    expect(card?.links).toContainEqual({
-      label: 'Reads: PRJEB1',
-      href: 'https://www.ebi.ac.uk/ena/browser/view/PRJEB1',
-    });
-  });
-
-  it('has no card for a region with no genomes near the year', () => {
-    expect(genomeCellCard(many, 0, -5000)).toBeNull();
   });
 });

@@ -126,4 +126,6 @@ The pipeline's own reader, `data-pipeline/src/histeclipse_pipeline/raster.py`, d
 
 [`rebuild.md`](rebuild.md) lists, for each file, the command that writes it, the hosts it fetches from and whether that needs an account; or, for the few kept by hand, who keeps them. Only two commands need an account, both Copernicus's.
 
+See [Health and population](climate-health.md) for heat exposure scenarios, periods and assumptions.
+
 See [Water comparisons at a pinned location](climate-water.md) for coastal and inland scenario coverage and model assumptions.
