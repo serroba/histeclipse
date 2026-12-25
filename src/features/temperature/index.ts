@@ -55,8 +55,10 @@ export const temperatureFeature = feature({
       notify: (message) => {
         context.notify(message);
       },
-      // The moment and the layer's chip, not deep time alone, or it goes on saying it loads.
+      // Deep time by name, as `refresh` leaves it alone at the present; and the layer's chip, or
+      // it goes on saying it loads.
       arrived: () => {
+        context.deepTime.again();
         context.refresh();
       },
     });
