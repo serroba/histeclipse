@@ -216,7 +216,15 @@ export class ScreenLabels {
     const leftOut = this.#turning ? SURFACE_PRIORITY.minorStates : Infinity;
     const most = this.#turning ? TURNING_NAMES : Infinity;
     const reserved = this.#world.place();
-    const view = { width: this.#width, height: this.#height, near, leftOut, most, reserved };
+    const view = {
+      width: this.#width,
+      height: this.#height,
+      near,
+      leftOut,
+      most,
+      reserved,
+      insets: this.#world.insets(),
+    };
     const names = layOutSurface(this.#surfaceSlots, camera, view);
     noteScreenNames(names, this.#turning);
     return names.leftOut;

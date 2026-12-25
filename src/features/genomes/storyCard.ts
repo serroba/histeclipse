@@ -15,13 +15,20 @@ interface StoryStep {
   readonly aside?: readonly [string, string];
 }
 
+export interface StoryPlace {
+  /** Its name in the AADR. */
+  readonly name: string;
+  /** The south-west corner of its region in the genomes file, degrees. */
+  readonly corner: readonly [number, number];
+  /** What the story calls it. */
+  readonly short: string;
+}
+
 export interface SiteStory {
   /** Its marker's pick after `genome:story:`. */
   readonly id: string;
-  /** Its place's name in the AADR. */
-  readonly place: string;
-  /** The south-west corner of its region in the genomes file, degrees. */
-  readonly corner: readonly [number, number];
+  /** Where it is told of, the first where the globe goes. */
+  readonly places: readonly [StoryPlace, ...StoryPlace[]];
   /** The year it is told at, astronomical. */
   readonly year: number;
   /** The story to read after it. */
@@ -54,7 +61,7 @@ function waysOn(
   { steps }: SiteStory,
   at: number,
   go: (step: number) => void,
-  meet: (() => void) | null,
+  meets: readonly Back[],
   next: Back | null,
 ): readonly HTMLElement[] {
   const step = (label: string, to: number): HTMLElement =>
@@ -65,7 +72,7 @@ function waysOn(
   if (at < steps.length - 1) return [...back, step('Next', at + 1)];
   return [
     ...back,
-    ...(meet === null ? [] : [button('Meet the people', meet)]),
+    ...meets.map(({ label, run }) => button(label, run)),
     ...(next === null ? [] : [button(`Another story: ${next.label}`, next.run)]),
   ];
 }
@@ -75,8 +82,8 @@ export function storyCard(
   at: number,
   /** Show another step, counted from 0. */
   go: (step: number) => void,
-  /** Meet its people; null while they cannot be shown. */
-  meet: (() => void) | null,
+  /** Meet its people, place by place; none while they cannot be shown. */
+  meets: readonly Back[],
   /** The story to read after it, and how to go there. */
   next: Back | null,
   /** The card it was opened from, if any. */
@@ -102,7 +109,7 @@ export function storyCard(
               ` ${step.aside[1]}`,
             ),
           ]),
-      element('div', { class: 'genome-story-ways' }, ...waysOn(story, at, go, meet, next)),
+      element('div', { class: 'genome-story-ways' }, ...waysOn(story, at, go, meets, next)),
     ],
     facts: [],
     links: [story.source],

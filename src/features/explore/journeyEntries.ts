@@ -5,6 +5,41 @@ import { startBirdJourney } from '../lifeJourney';
 import type { ExploreContext } from '.';
 import type { ExploreEntry } from './explorePanel';
 
+type Visit = (view: string, marker?: string) => () => void;
+
+/** The stories of places with ancient genomes (#2213), each at its place and time. */
+function genomeStories(visit: Visit): readonly ExploreEntry[] {
+  return [
+    {
+      id: 'gurgy-story',
+      topics: ['people'],
+      questions: ['Who was in a family 6,700 years ago?'],
+      label: 'Seven generations at Gurgy',
+      action: 'Ancient DNA · 4700 BCE',
+      open: visit('t=-4699-06-01T12:00Z&layers=genomes&cam=34,3.5,2', 'genome:story:gurgy'),
+    },
+    {
+      id: 'winterborne-story',
+      topics: ['people'],
+      questions: ['Did husbands once move in with their wives’ families?'],
+      label: 'A family traced through its women',
+      action: 'Ancient DNA · 50 BCE',
+      open: visit(
+        't=-0049-06-01T12:00Z&layers=genomes&cam=39,-3,2',
+        'genome:story:winterborne-kingston',
+      ),
+    },
+    {
+      id: 'avar-neighbours-story',
+      topics: ['people'],
+      questions: ['Can neighbours live alike but have different ancestors?'],
+      label: 'Neighbours with different ancestors',
+      action: 'Ancient DNA · 730 CE',
+      open: visit('t=0730-06-01T12:00Z&layers=genomes&cam=36,17,2', 'genome:story:avar-neighbours'),
+    },
+  ];
+}
+
 export function journeyEntries({ opener, animals, pick }: ExploreContext): readonly ExploreEntry[] {
   // A question may be opened from another story. Leave that story before adding this one's layers.
   function visit(view: string, marker?: string) {
@@ -53,25 +88,7 @@ export function journeyEntries({ opener, animals, pick }: ExploreContext): reado
       action: 'Follow six clues in the fossil record',
       open: startBirdJourney,
     },
-    {
-      id: 'gurgy-story',
-      topics: ['people'],
-      questions: ['Who was in a family 6,700 years ago?'],
-      label: 'Seven generations at Gurgy',
-      action: 'Ancient DNA · 4700 BCE',
-      open: visit('t=-4699-06-01T12:00Z&layers=genomes&cam=34,3.5,2', 'genome:story:gurgy'),
-    },
-    {
-      id: 'winterborne-story',
-      topics: ['people'],
-      questions: ['Did husbands once move in with their wives’ families?'],
-      label: 'A family traced through its women',
-      action: 'Ancient DNA · 50 BCE',
-      open: visit(
-        't=-0049-06-01T12:00Z&layers=genomes&cam=39,-3,2',
-        'genome:story:winterborne-kingston',
-      ),
-    },
+    ...genomeStories(visit),
     {
       id: 'snowball-evidence',
       topics: ['earth', 'climate'],

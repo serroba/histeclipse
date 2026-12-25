@@ -300,7 +300,7 @@ test('from Explore, the story of the families at Gurgy is told step by step, and
   expect(problems).toEqual([]);
 });
 
-test('the story of the family at Winterborne Kingston leads to its people, and on to the story at Gurgy (#2213) @acceptance', async ({
+test('the story of the family at Winterborne Kingston leads to its people, and on to the next story (#2213) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -331,11 +331,45 @@ test('the story of the family at Winterborne Kingston leads to its people, and o
     await expect(card).toContainText('8 of 8');
   });
   await test.step('And the other story opens at its own place and time', async () => {
-    await card.getByRole('button', { name: /^Another story: Seven generations/ }).click();
+    await card.getByRole('button', { name: /^Another story: Neighbours/ }).click();
     await expect(card).toContainText('1 of 8');
-    await expect(page).toHaveURL(/t=-4699-/);
+    await expect(page).toHaveURL(/t=0730-/);
     await toTheEnd();
-    await expect(card.getByRole('button', { name: 'Meet the people' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Meet the people of Mödling' })).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('the story of two neighbouring cemeteries leads to the people of each (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given the story asked for in Explore, When it is read to its end', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Can neighbours live alike but have different ancestors?' })
+      .click();
+    await expect(page).toHaveURL(/t=0730-/);
+    await expect(card.getByRole('link', { name: /Wang/ })).toBeVisible();
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await expect(card).toContainText('Ancestry isn’t identity');
+  });
+  await test.step('Then the people of each place can be met, with the way back', async () => {
+    for (const place of ['Leobersdorf', 'Mödling']) {
+      await card.getByRole('button', { name: `Meet the people of ${place}` }).click();
+      await expect(card.getByRole('heading', { name: new RegExp(`^${place}`) })).toBeVisible();
+      await expect(card.locator('.genome-people li').first()).toBeVisible();
+      await card.getByRole('button', { name: '← Neighbours with different ancestors' }).click();
+      await expect(card).toContainText('8 of 8');
+    }
   });
   expect(problems).toEqual([]);
 });

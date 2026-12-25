@@ -18,7 +18,7 @@ Keep navigation, common numbers, indexes and fallback maps in `serroba/histeclip
 
 Start with [#1996](https://github.com/serroba/histeclipse/issues/1996) and the [Earth handoff](docs/scientific-providers.md#earth-handoff). Check the current pins in `src/data/scientificProviders.json` and the latest successful Deploy size before planning a change.
 
-- **Already external** — [histeclipse-earth](https://github.com/serroba/histeclipse-earth) serves NOAA ENSO monthly maps and both IAP current depths. Keep only their headers in `public/data`. Earth also serves [level 4 relief](docs/scientific-providers.md#terrain). Keep the grid and complete levels 2 and 3 in `public/textures/relief-tiles/`. Generate updates outside `public/`. Keep Universe separate.
+- **Already external** — [histeclipse-earth](https://github.com/serroba/histeclipse-earth) serves NOAA ENSO monthly maps and both IAP current depths. Keep only their headers in `public/data`. Earth also serves [level 4 relief](docs/scientific-providers.md#terrain). Keep the grid and complete levels 2 and 3 in `public/textures/relief-tiles/`. Generate updates outside `public/`. Its [gas flares](docs/scientific-providers.md#updating-gas-flares) are for non-commercial use only. Keep Universe separate.
 - **Hold temperature** — IAP v4.2 anomaly files, deep maps and the ENSO equatorial section remain local. The currents licence does not cover them. Read the [rights review](docs/scientific-providers.md#iap-redistribution-review) before publishing any copies.
 - **Next** — [#1900](https://github.com/serroba/histeclipse/issues/1900) tracks Earth usage and rights. Keep frequently used ancient Earth maps local. Check growth by site under #1996. Check [#1901](https://github.com/serroba/histeclipse/issues/1901) before collection imports.
 - Publish and verify Earth first. Then update viewer pins, fixtures, catalogue and tests. Preserve old releases. Keep the existing Cloudflare path for the same host. Compare the live header to the deployed commit before changing it.
@@ -48,6 +48,7 @@ Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI in
 
 Open every pull request so that it merges itself once it is ready, and stay with it until it merges or is closed.
 
+- **When you cite a new paper**, run `pnpm papers` and commit what it writes. The pre-push hook and CI refuse a cited DOI whose authors search does not have. Never edit `public/data/papers.json` by hand or pick a side in its conflicts: run the command.
 - **Before you push**, run `pnpm check`, commit, and check that `git status --short` prints nothing.
 - **Turn on auto-merge when you open it**: `gh pr merge <number> --auto --squash`. `main` needs the "CI OK" check to pass and every review thread to be resolved. It needs no approving review, and the branch need not be up to date with `main`. Never merge with `--admin`.
 - **Watch it to the end, and fix what blocks it**: failing checks, conflicts with `main`, and review comments. Don't leave a failed run for someone else to find.

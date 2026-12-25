@@ -4,6 +4,9 @@
  * history. Going deeper is zooming out, to the same moment; famous eclipses belong to the years.
  */
 
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+
 import type { Locator } from '@playwright/test';
 
 import {
@@ -303,11 +306,22 @@ test('the halo carries another curve when picked, on its paths past today, with 
   expect(problems).toEqual([]);
 });
 
-test('the lights turn from who burns the fuel to who digs it up, and name them (#2077)', async ({
+test('the lights turn from who burns the fuel to who digs it up, then to the gas fires, and name them (#2077)', async ({
   page,
 }, { project }) => {
   const phone = project.name === 'mobile';
   const named = page.locator('.is-producers .extraction-name');
+  // Histeclipse Earth's own file, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\/flares-/, async (route) => {
+    const manifest = route.request().url().endsWith('/manifest.json');
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: manifest
+        ? readFileSync('e2e/fixtures/flares/manifest.json')
+        : gunzipSync(readFileSync('e2e/fixtures/flares/flares.json.gz')),
+    });
+  });
   await test.step('Given fossil CO₂ round the Earth in 1900, over Europe', async () => {
     await page.goto('./?t=1900-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5');
     await expect(page.locator('.extraction-name.is-now')).toHaveText(/^1900: /);
@@ -319,8 +333,21 @@ test('the lights turn from who burns the fuel to who digs it up, and name them (
     await expect(named.filter({ hasText: 'United Kingdom 28%' })).toBeVisible();
     await expect(page).toHaveURL(/fuel=dug/);
   });
-  await test.step('When they turn them back, Then the names go, and the link is as it was', async () => {
+  await test.step('When they turn them to the gas fires, Then it says they were first seen from space in 2012', async () => {
     if (phone) await page.getByRole('button', { name: 'Lights: fuel dug up' }).tap();
+    else await page.getByRole('button', { name: 'Gas fires' }).click();
+    await expect(page).toHaveURL(/fuel=places/);
+    await expect(page.getByText('fires from 2012').first()).toBeAttached();
+    await expect(named).toHaveCount(0);
+  });
+  await test.step('When they go to 2024, Then Russia is named with its share of the gas burned off', async () => {
+    await page.goto(
+      './?t=2024-06-15T21:00Z&yw=1750,2100&layers=extraction&fuel=places&cam=45,60,4.5',
+    );
+    await expect(named.filter({ hasText: 'Russia 18%' })).toBeVisible();
+  });
+  await test.step('When they turn them back, Then the names go, and the link is as it was', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: gas fires' }).tap();
     else await page.getByRole('button', { name: 'Burned' }).click();
     await expect(named).toHaveCount(0);
     await expect(page).not.toHaveURL(/fuel=/);

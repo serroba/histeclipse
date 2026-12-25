@@ -308,7 +308,7 @@
       "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
     },
     "histeclipse-pipeline paper-authors": {
-      "what": "write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them",
+      "what": "write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them; `pnpm papers` is the same without installing the pipeline, and what the services answered is kept in `data-pipeline/paper-records.jsonl`, so only new papers are asked for",
       "writes": ["public/data/papers.json"],
       "fetches": ["api.crossref.org", "api.datacite.org"]
     },
@@ -554,6 +554,11 @@
         "public/data/extraction/fuel-dug.json"
       ],
       "fetches": ["snapshots.owid.io", "www.eia.gov"]
+    },
+    "histeclipse-pipeline gas-flares": {
+      "what": "write where oil and gas fields burn off gas, each year since 2012 ([Zhizhin et al. 2026](zhizhin2026Flares), CC BY-NC 4.0), in staging. Publish it on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
     },
     "histeclipse-pipeline minerals": {
       "what": "write the world's production of thirty metals and minerals since 1900, and who dug them in 2024 and 2025 (US Geological Survey: [Data Series 140](usgsDs140) and the Mineral Commodity Summaries, [2022](usgsMcs2022) to [2026](usgsMcs2026)); reads the countries' names and places from the site's fossil CO2 file, so it runs after it",

@@ -47,14 +47,19 @@ export interface CurveChoices<Id extends string = HaloCurveId> {
   readonly sources: () => void;
   /** Another way to see what is picked, offered under the list (the metals' cubes, #2075). */
   readonly door?: { readonly label: string; readonly open: () => void };
-  /** What the lights on the ground show, of two (#2077): a switch on the list and the row. */
+  /** What the lights on the ground show (#2077): a switch on the list and the row. */
   readonly lights?: LightsSwitch;
 }
 
 interface LightsSwitch {
   /** What the switch is called, before the side that is on. */
   readonly title: string;
-  readonly sides: readonly { readonly id: FuelSide; readonly name: string }[];
+  readonly sides: readonly {
+    readonly id: FuelSide;
+    readonly name: string;
+    /** What a phone's one button says while it is on. */
+    readonly chip: string;
+  }[];
   readonly pick: (id: FuelSide) => void;
 }
 
@@ -110,8 +115,8 @@ interface Switched {
   update(side: FuelSide | undefined): void;
 }
 
-/** Beside the globe: both sides, the one on pressed. */
-function bothSides({ title, sides, pick }: LightsSwitch): Switched {
+/** Beside the globe: every side, the one on pressed. */
+function everySide({ title, sides, pick }: LightsSwitch): Switched {
   const buttons = sides.map(({ id, name }) => {
     const button = element('button', { type: 'button', 'data-side': id }, name);
     button.addEventListener('click', () => {
@@ -133,20 +138,19 @@ function bothSides({ title, sides, pick }: LightsSwitch): Switched {
   };
 }
 
-/** On a phone, where the row is short: one button that says the side on, and turns to the other. */
-function oneButton({ title, sides, pick }: LightsSwitch): Switched {
+/** On a phone, where the row is short: one button that says the side on, and turns to the next. */
+function oneButton({ sides, pick }: LightsSwitch): Switched {
   const button = element('button', { type: 'button', class: 'halo-lights-chip' });
   let on: FuelSide | undefined;
   button.addEventListener('click', () => {
-    const other = sides.find(({ id }) => id !== on);
-    if (other !== undefined) pick(other.id);
+    const next = sides[(sides.findIndex(({ id }) => id === on) + 1) % sides.length];
+    if (next !== undefined) pick(next.id);
   });
   return {
     root: button,
     update(side) {
       on = side;
-      const name = sides.find(({ id }) => id === side)?.name ?? '';
-      button.textContent = `${title} ${name.toLowerCase()}`;
+      button.textContent = sides.find(({ id }) => id === side)?.chip ?? '';
     },
   };
 }
@@ -167,7 +171,7 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
   const note = element('span');
   const key = element('span', { class: 'halo-key' });
   const door = doorButton(choices);
-  const lights = choices.lights === undefined ? null : bothSides(choices.lights);
+  const lights = choices.lights === undefined ? null : everySide(choices.lights);
   let drawn: CurvePickerView<Id>['sparks'] | null = null;
   return {
     root: element(

@@ -6,6 +6,11 @@ DataCite for those Crossref does not hold (datasets, mostly), and writes them on
 passages that show where on the site each is cited. Only DOIs are sent. No abstracts are taken:
 those are their publishers'.
 
+What they answer is kept in ``data-pipeline/paper-records.jsonl``, a paper a line, so only a DOI
+not asked for before needs the network. A paper cited but not in the file fails the tests, and
+``.githooks/pre-push`` finds it before then: it adds the paper and asks for the files to be
+committed. By hand, that is ``pnpm papers``.
+
 A name is a way to look something up, not proof of who someone is. Papers under one name are
 joined; two forms of a name ("Tim White", "T. D. White") are joined only where they can be nobody
 else among the papers cited, and never where their ORCIDs differ. Two people of one name stay
@@ -15,6 +20,7 @@ joined, as nothing in the records tells them apart.
 import html
 import json
 import re
+import sys
 import time
 import unicodedata
 import urllib.error
@@ -22,13 +28,13 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, cast
 
 from histeclipse_pipeline.header import header
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
-    from pathlib import Path
 
     from histeclipse_pipeline.sky import Json
 
@@ -40,11 +46,15 @@ BATCH = 50
 PAUSE_S = 1.1
 AGENT = "bibliography-fetch/1.0"
 
+#: The site's own copy, and what the services answered, from the repository's root.
+SERVED = "public/data/papers.json"
+RECORDS = "data-pipeline/paper-records.jsonl"
+
 #: Files over this size hold records, not references.
 LARGEST = 8_000_000
 #: Files that repeat others' DOIs, or name them as examples.
 SKIPPED = (
-    "public/data/papers.json",
+    SERVED,
     "public/data/passages.json",
     "src/data/contractShapes/",
     "src/data/rebuild.json",
@@ -132,6 +142,8 @@ _SICI = re.compile(
 _DOI = re.compile(r"10\.\d{4,9}/[^\s\"'<>\]\\`,;|?’”]+")  # noqa: RUF001
 _TAG = re.compile(r"<[^>]+>")
 _WORD = re.compile(r"\w+")
+#: The fields of an author that say who they are.
+_NAMES = ("given", "family", "name", "ORCID")
 
 
 class Author(TypedDict, total=False):
@@ -404,7 +416,7 @@ def build(shown: Mapping[str, list[str]], works: Mapping[str, Work]) -> dict[str
 def _ask(url: str) -> object | None:  # pragma: no cover - needs network access
     """Read JSON from ``url``, trying again if it fails; None where there is no such record."""
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310
-    for attempt in range(1, 6):
+    for attempt in range(1, 4):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310  # pyright: ignore[reportAny]
                 return cast("object", json.load(response))  # pyright: ignore[reportAny]
@@ -418,63 +430,130 @@ def _ask(url: str) -> object | None:  # pragma: no cover - needs network access
     raise RuntimeError(message)
 
 
-def _kept(path: Path) -> dict[str, dict[str, object] | None]:  # pragma: no cover
-    if not path.exists():
-        return {}
-    return cast("dict[str, dict[str, object] | None]", json.loads(path.read_text("utf-8")))
+type Records = dict[str, Work | None]
 
 
-def fetch_works(
-    dois: Iterable[str], cache: Path
-) -> dict[str, Work]:  # pragma: no cover - needs network access
-    """Ask for what ``cache`` does not hold yet, and keep it there."""
-    cache.mkdir(parents=True, exist_ok=True)
-    held, other = _kept(cache / "crossref.json"), _kept(cache / "datacite.json")
-    wanted = list(dois)
-    asked = [doi for doi in wanted if doi not in held and doi not in other]
-    for start in range(0, len(asked), BATCH):
+def read_records(text: str) -> Records:
+    """Read what the services answered for each DOI; None where neither has it."""
+    records: Records = {}
+    for line in text.splitlines():
+        doi, work = cast("tuple[str, Work | None]", json.loads(line))
+        records[doi] = work
+    return records
+
+
+def records_text(records: Records) -> str:
+    """Write the records a line each, by DOI, so that two branches' papers merge."""
+    return "".join(
+        json.dumps([doi, records[doi]], ensure_ascii=False, separators=(",", ":")) + "\n"
+        for doi in sorted(records)
+    )
+
+
+def slim(work: Work) -> Work:
+    """Keep only an author's names and ORCID: Crossref gives affiliations too."""
+    kept: list[Author] = []
+    for author in work["authors"]:
+        names = cast("Mapping[str, object]", cast("object", author))
+        kept.append(
+            cast(
+                "Author",
+                cast("object", {name: names[name] for name in _NAMES if names.get(name)}),
+            )
+        )
+    return {**work, "authors": kept}
+
+
+def lacking(dois: Iterable[str], records: Records, served: str) -> list[str]:
+    """Say which cited papers the site's file should hold and does not.
+
+    One that neither service has, or knows nothing of, has nothing to be held.
+    """
+    held = {
+        paper["doi"]
+        for paper in cast("dict[str, list[dict[str, str]]]", json.loads(served))["papers"]
+    }
+    for doi, work in records.items():
+        if work is None or not (work["authors"] or work["title"]):
+            held.add(doi)
+    return sorted(set(dois) - held)
+
+
+def fetch_records(dois: Sequence[str]) -> Records:  # pragma: no cover - needs network access
+    """Ask Crossref for ``dois``, and DataCite for those it does not hold."""
+    found: Records = dict.fromkeys(dois)
+    for start in range(0, len(dois), BATCH):
         query = urllib.parse.urlencode(
             {
-                "filter": ",".join(f"doi:{doi}" for doi in asked[start : start + BATCH]),
+                "filter": ",".join(f"doi:{doi}" for doi in dois[start : start + BATCH]),
                 "select": "DOI,title,author,editor,issued,container-title,type",
                 "rows": BATCH * 2,
             }
         )
         answer = cast("dict[str, dict[str, list[dict[str, object]]]]", _ask(CROSSREF + query))
         for item in answer["message"]["items"]:
-            held[str(item["DOI"]).lower()] = item
-        _ = (cache / "crossref.json").write_text(json.dumps(held), "utf-8")
+            found[str(item["DOI"]).lower()] = slim(from_crossref(item))
         time.sleep(PAUSE_S)
-    for doi in asked:
-        if doi in held:
-            continue
-        found = _ask(DATACITE + urllib.parse.quote(doi, safe=""))
-        record = cast("dict[str, dict[str, dict[str, object]]] | None", found)
-        keep = ("creators", "titles", "publisher", "publicationYear")
-        other[doi] = (
-            None
-            if record is None
-            else {name: record["data"]["attributes"].get(name) for name in keep}
+    for doi in [doi for doi, work in found.items() if work is None]:
+        record = cast(
+            "dict[str, dict[str, dict[str, object]]] | None",
+            _ask(DATACITE + urllib.parse.quote(doi, safe="")),
         )
-        _ = (cache / "datacite.json").write_text(json.dumps(other), "utf-8")
+        if record is not None:
+            found[doi] = slim(from_datacite(record["data"]["attributes"]))
         time.sleep(0.2)
-    works: dict[str, Work] = {}
-    for doi in wanted:
-        if (known := held.get(doi)) is not None:
-            works[doi] = from_crossref(known)
-        elif (made := other.get(doi)) is not None:
-            works[doi] = from_datacite(made)
-    return works
+    return found
 
 
-def fetch_paper_authors(
-    root: Path, out: Path, cache: Path
-) -> tuple[int, int, list[str]]:  # pragma: no cover - needs network access
-    """Write the papers and their authors; say how many, and the DOIs neither service has."""
+def refresh(root: Path) -> list[str]:  # pragma: no cover - needs network access
+    """Ask for the papers not asked for before, write both files, and say what was done."""
     shown = cited(cited_files(root))
-    works = fetch_works(shown, cache)
+    path = root / RECORDS
+    records = read_records(path.read_text(encoding="utf-8"))
+    new = [doi for doi in shown if doi not in records]
+    if new:
+        records |= fetch_records(new)
+        _ = path.write_text(records_text(records), encoding="utf-8")
+    works = {doi: work for doi in shown if (work := records.get(doi)) is not None}
     made = build(shown, works)
     text = json.dumps(made, separators=(",", ":"), ensure_ascii=False) + "\n"
-    _ = out.write_text(text, encoding="utf-8")
+    _ = (root / SERVED).write_text(text, encoding="utf-8")
+    said = [
+        f"  {doi}: "
+        + ("in neither Crossref nor DataCite; check it" if work is None else work["title"])
+        for doi in new
+        for work in [records[doi]]
+    ]
     papers, people = cast("list[Json]", made["papers"]), cast("list[Json]", made["people"])
-    return len(papers), len(people), [doi for doi in shown if doi not in works]
+    return [*said, f"{SERVED}: {len(papers)} papers, {len(people)} people, {len(new)} new"]
+
+
+def main(arguments: Sequence[str]) -> int:  # pragma: no cover - needs network access
+    """Bring the file up to date; before a push, only if it lacks a paper, and then stop the push.
+
+    A push goes ahead if the services cannot be reached: CI still asks for the paper.
+    """
+    root = Path(__file__).parents[3]
+    if "--before-push" in arguments:
+        gone = lacking(
+            cited(cited_files(root)),
+            read_records((root / RECORDS).read_text(encoding="utf-8")),
+            (root / SERVED).read_text(encoding="utf-8"),
+        )
+        if not gone:
+            return 0
+        _ = sys.stderr.write(f"Search does not have the authors of {len(gone)} cited papers yet.\n")
+        try:
+            said = refresh(root)
+        except RuntimeError as error:
+            _ = sys.stderr.write(f"{error}. Run `pnpm papers` once online: CI will ask for it.\n")
+            return 0
+        said.append(f"Added them. Commit these, then push again:\n  git add {SERVED} {RECORDS}")
+        _ = sys.stderr.write("\n".join(said) + "\n")
+        return 1
+    _ = sys.stdout.write("\n".join(refresh(root)) + "\n")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover - the command itself
+    sys.exit(main(sys.argv[1:]))

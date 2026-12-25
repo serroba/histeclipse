@@ -30,12 +30,14 @@ export function claimLinks(claims: readonly StoryClaim[]): { label: string; href
 export interface FindMarksOptions<Find> {
   /** The layer's own class beside `find-marks`: "feather-marks". */
   readonly className: string;
+  /** Reserve the whole name and lead it back to the site if shifted (#1597). */
+  readonly spread?: boolean;
   /** The globe's data attribute saying how many are shown, or "off": "feathers". */
   readonly countKey: string;
   /** What a mark's pick starts with: "feather" makes `feather:<id>`. */
   readonly picks: string;
   readonly idOf: (find: Find) => string;
-  readonly nameOf: (find: Find) => string;
+  readonly nameOf: (find: Find, site: StoryFindSite) => string;
   /** A mark's own classes beside `empire-label find-mark`: its colour. */
   readonly classOf: (find: Find) => string;
 }
@@ -66,8 +68,8 @@ export function findMarksLayer<Find>(
         }
         shownKey = key;
         pins.show(
-          marks?.map(({ find, point }) => {
-            const name = options.nameOf(find);
+          marks?.map(({ find, site, point }) => {
+            const name = options.nameOf(find, site);
             const element = document.createElement('button');
             element.type = 'button';
             element.dataset['atlasId'] = options.countKey + ':' + options.idOf(find);
@@ -78,6 +80,12 @@ export function findMarksLayer<Find>(
             label.textContent = name;
             element.append(label);
             element.setAttribute('aria-label', `${name}: details`);
+            if (options.spread === true) {
+              const leader = document.createElement('span');
+              leader.className = 'find-leader';
+              element.append(leader);
+              return { element, point, leader };
+            }
             return { element, point };
           }) ?? null,
         );

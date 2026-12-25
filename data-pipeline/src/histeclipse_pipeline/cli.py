@@ -65,6 +65,7 @@ from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
+from histeclipse_pipeline.gas_flares import fetch_flares
 from histeclipse_pipeline.grasslands import fetch_grasslands
 from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.gw150914 import fetch_gw150914
@@ -129,7 +130,7 @@ from histeclipse_pipeline.p3k14c import fetch_p3k14c
 from histeclipse_pipeline.paleo_co2 import fetch_co2_archive
 from histeclipse_pipeline.paleodem import fetch_paleodem
 from histeclipse_pipeline.paleotemp import fetch_paleotemp
-from histeclipse_pipeline.paper_authors import fetch_paper_authors
+from histeclipse_pipeline.paper_authors import refresh as refresh_papers
 from histeclipse_pipeline.passage_vectors import (
     fetch_model,
     onnx_embedder,
@@ -629,13 +630,9 @@ def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network acces
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
 
 
-def paper_authors(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write who wrote each paper the site cites, for search."""
-    papers, people, missing = fetch_paper_authors(
-        Path(__file__).parents[3], args.out, Path(".cache/paper-authors")
-    )
-    unknown = [f"neither Crossref nor DataCite has {doi}" for doi in missing]
-    return _say("\n".join([*unknown, f"wrote {papers} papers, {people} people to {args.out}"]))
+def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write who wrote each paper the site cites, for search, asking only for new ones."""
+    return _say("\n".join(refresh_papers(Path(__file__).parents[3])))
 
 
 def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -910,6 +907,16 @@ def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the coal, oil and gas each country dug, before 1980 and since (#2074)."""
     recent, older = fetch_fuel_dug(args.out, Path(".cache"))
     return _say(f"wrote {recent} countries since 1980 and {older} before to {args.out}")
+
+
+def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where oil fields and gas plants burn off gas, each year since 2012 (#2077)."""
+    count = fetch_flares(
+        args.out,
+        Path(".cache/fuel-places/flares"),
+        Path("../public/data/extraction/fossil-co2.json"),
+    )
+    return _say(f"wrote {count} gas flares to {args.out}")
 
 
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1797,6 +1804,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
         "output file",
+    ),
+    "gas-flares": (
+        gas_flares,
+        "write where oil and gas fields burn off gas each year since 2012 (Zhizhin et al. 2026)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
     ),
     "minerals": (
         minerals,

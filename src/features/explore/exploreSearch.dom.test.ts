@@ -53,6 +53,10 @@ it('finds the same guided questions by their wording, replacing any previous sto
   expect(pick).toHaveBeenLastCalledWith('genome:story:gurgy');
   expect(next('Did husbands once move in with their wives’ families?').get('t')).toMatch(/^-0049-/);
   expect(pick).toHaveBeenLastCalledWith('genome:story:winterborne-kingston');
+  expect(next('Can neighbours live alike but have different ancestors?').get('t')).toMatch(
+    /^0730-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:avar-neighbours');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 

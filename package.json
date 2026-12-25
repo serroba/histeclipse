@@ -27,6 +27,8 @@
     "test:e2e": "playwright test",
     "coverage": "vitest run --coverage",
     "check": "pnpm format:check && pnpm lint && pnpm lint:css && pnpm knip && pnpm typecheck && pnpm coverage && pnpm build && pnpm check:bodies",
+    "papers": "scripts/papers.sh",
+    "prepare": "git config core.hooksPath .githooks || true",
     "compare:views": "node --experimental-strip-types --no-warnings e2e/views/compare.ts"
   },
   "devDependencies": {
