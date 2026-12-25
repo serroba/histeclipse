@@ -8,7 +8,7 @@ import { paperIndex } from './papers';
 const { passages } = await loadPassages('passages.json', () =>
   Promise.resolve(new Response(JSON.stringify(data))),
 );
-const find = paperIndex(passages);
+const find = paperIndex(passages).papers;
 describe('Paper destinations', () => {
   it('links the outflow measurements to the comparison, Keck and all four host galaxies', () => {
     const paper = find('Smethurst 2021').find((p) => p.id === 'source:smethurst2021');

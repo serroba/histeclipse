@@ -11,9 +11,11 @@ import type { Anchor, PassageKind } from '../../text/passages';
 import { searchWords, snippet, type Hit, type WordIndex } from '../../text/wordSearch';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
-import type * as Papers from './papers';
 import { launchConnections } from './connections/launcher';
+import { BibliographyLoad } from './bibliography';
+import { peopleMatches } from './peopleMatches';
 import { viewMatches } from './viewMatches';
+import type { PaperAuthors } from '../../data/paperAuthors';
 import type { Discover } from '../../explore/discoveries';
 import './searchPanel.css';
 
@@ -79,6 +81,7 @@ export function createSearchPanel(
   onOpen: (anchor: Anchor) => void,
   base = './',
   discover: Discover = () => [],
+  loadAuthors: (() => Promise<PaperAuthors>) | null = null,
 ): SearchPanel {
   const button = element(
     'button',
@@ -116,6 +119,12 @@ export function createSearchPanel(
   const papers = element('button', { type: 'button', class: 'search-anchor' }, 'Papers');
   const scopes = element('div', { class: 'search-anchors search-scope' }, texts, papers);
   const views = viewMatches(discover, input);
+  const people = peopleMatches((name) => {
+    input.value = name;
+    readingPapers = true;
+    render();
+    input.focus();
+  });
   const dialog = element(
     'dialog',
     { class: 'famous-dialog search-dialog', 'aria-labelledby': 'search-title' },
@@ -128,6 +137,7 @@ export function createSearchPanel(
     element('div', { class: 'search-box' }, input),
     scopes,
     views.root,
+    people.root,
     element(
       'label',
       { class: 'search-meaning' },
@@ -139,11 +149,9 @@ export function createSearchPanel(
   );
 
   let readingPapers = false;
-  let bibliography: {
-    find: ReturnType<typeof Papers.paperIndex>;
-    show: typeof Papers.showPapers;
-  } | null = null;
-  let paperFailed = false;
+  const bibliography = new BibliographyLoad(loadAuthors, () => {
+    render();
+  });
   let index: WordIndex | null = null;
   let loading: Promise<void> | null = null;
   let failed = false;
@@ -221,15 +229,15 @@ export function createSearchPanel(
   }
 
   function countPapers() {
-    const matches = bibliography?.find(input.value) ?? [];
+    const matches = bibliography.papers?.find.papers(input.value) ?? [];
     papers.textContent = matches.length ? `Papers (${String(matches.length)})` : 'Papers';
     return matches;
   }
 
   function renderPapers(query: string, matches: ReturnType<typeof countPapers>): void {
     list.replaceChildren();
-    if (bibliography === null) {
-      status.textContent = paperFailed
+    if (bibliography.papers === null) {
+      status.textContent = bibliography.failed
         ? 'Could not load the papers. Reopen Search to retry.'
         : 'Loading papers…';
       return;
@@ -239,7 +247,9 @@ export function createSearchPanel(
       : matches.length
         ? String(matches.length) + ' found'
         : 'No matching papers.';
-    bibliography.show(
+    if (bibliography.authorsFailed)
+      status.textContent += ' Could not load every author; reopen Search to retry.';
+    bibliography.papers.show(
       list,
       matches,
       (anchor) => {
@@ -272,6 +282,8 @@ export function createSearchPanel(
       ? 'Author, year, title or DOI…'
       : 'Experiences, places, people, or a question…';
     const matches = countPapers();
+    // Among the views and texts a name is wanted whole: half of one is any word being typed.
+    people.show(bibliography.papers?.find.people(query, readingPapers) ?? []);
     if (readingPapers && !failed) {
       renderPapers(query, matches);
       return;
@@ -328,13 +340,7 @@ export function createSearchPanel(
   }
 
   async function loadPapers(loaded: WordIndex): Promise<void> {
-    paperFailed = false;
-    try {
-      const module = await import('./papers');
-      bibliography = { find: module.paperIndex(loaded.passages), show: module.showPapers };
-    } catch {
-      paperFailed = true;
-    }
+    await bibliography.load(loaded.passages);
     if (readingPapers) render();
     else if (countPapers().length && status.textContent === 'Nothing found.') {
       status.textContent = 'No matching texts. Choose Papers to see matching studies.';
@@ -342,7 +348,7 @@ export function createSearchPanel(
   }
 
   function open(): void {
-    if (paperFailed && index) void loadPapers(index);
+    if (bibliography.incomplete && index) void loadPapers(index);
     if (!dialog.open) dialog.showModal();
     input.focus();
     input.select();

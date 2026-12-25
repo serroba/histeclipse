@@ -2,6 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SOURCES } from '../../sources/registry';
+import credits from '../../../public/data/papers.json';
+import { loadPaperAuthors, type PaperAuthors } from '../../data/paperAuthors';
 import type { Discover } from '../../explore/discoveries';
 import data from '../../../public/data/passages.json';
 import { loadPassages, type Anchor } from '../../text/passages';
@@ -23,6 +25,7 @@ interface Loads {
   readonly discover?: Discover;
   readonly texts?: () => Promise<WordIndex>;
   readonly meaning?: () => Promise<MeaningSearch>;
+  readonly authors?: () => Promise<PaperAuthors>;
 }
 
 async function opened(loads: Loads = {}) {
@@ -33,6 +36,7 @@ async function opened(loads: Loads = {}) {
     onOpen,
     './',
     loads.discover,
+    loads.authors ?? null,
   );
   document.body.append(panel.button, panel.dialog);
   panel.open();
@@ -309,6 +313,61 @@ describe('Papers in Search', () => {
     await type('Ugarit');
     panel.dialog.querySelector<HTMLButtonElement>('.search-scope button')?.click();
     expect(panel.dialog.querySelector('.search-hit')?.textContent).toContain('Ugarit');
+  });
+});
+
+describe('People in Search', () => {
+  const authors = () => loadPaperAuthors('papers.json', serve(credits));
+  const chips = (dialog: HTMLElement) =>
+    [...dialog.querySelectorAll<HTMLButtonElement>('.search-people button')].map(
+      (button) => button.textContent,
+    );
+
+  it('Given a co-author’s name, Then finds the person, their papers and the find they describe', async () => {
+    const { panel, type, onOpen } = await opened({ authors });
+    await type('Berhane Asfaw');
+    await vi.waitFor(() => {
+      expect(chips(panel.dialog)[0]).toMatch(/^Berhane Asfaw · \d+ papers$/);
+    });
+    panel.dialog.querySelector<HTMLButtonElement>('.search-people button')?.click();
+    expect(panel.dialog.querySelector('input')?.value).toBe('Berhane Asfaw');
+    const herto = [...panel.dialog.querySelectorAll('.search-paper')].find(
+      (row) => row.querySelector('a')?.href === 'https://doi.org/10.1038/nature01669',
+    );
+    expect(herto?.textContent).toContain('Pleistocene Homo sapiens from Middle Awash, Ethiopia');
+    herto?.querySelector<HTMLButtonElement>('.search-anchor')?.click();
+    expect(onOpen.mock.calls[0]?.[0]).toMatchObject({ pick: 'human:herto' });
+  });
+
+  it('shows a few of many who share a name, and the rest when asked', async () => {
+    const { panel, type } = await opened({ authors });
+    await type('Wang');
+    await vi.waitFor(() => {
+      expect(chips(panel.dialog)).toHaveLength(6);
+    });
+    panel.dialog.querySelector<HTMLButtonElement>('.search-people button:last-child')?.click();
+    expect(chips(panel.dialog).length).toBeGreaterThan(6);
+    await type('Ugarit');
+    expect(panel.dialog.querySelector<HTMLElement>('.search-people')?.hidden).toBe(true);
+  });
+
+  it('Given the authors cannot be had, Then the papers are searched as before, and it says so', async () => {
+    const load = vi.fn(authors).mockRejectedValueOnce(new Error('offline'));
+    const { panel, type, status } = await opened({ authors: load });
+    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
+    await type('Voigt Koll 2011');
+    await vi.waitFor(() => {
+      expect(status()).toContain('Could not load every author');
+    });
+    expect(panel.dialog.querySelector('.search-paper')?.textContent).toContain(
+      SOURCES.abbot2011.name,
+    );
+    panel.dialog.close();
+    panel.open();
+    await vi.waitFor(() => {
+      expect(status()).not.toContain('Could not load');
+    });
+    expect(load).toHaveBeenCalledTimes(2);
   });
 });
 

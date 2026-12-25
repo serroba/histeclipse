@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The papers this site cites, and everyone who wrote them",
+  "description": "Each DOI the site’s texts and data cite, with its title, journal, year and all its authors (Crossref; DataCite for datasets), and the passages that lead to where it is cited. No abstracts. Names are as the papers print them, forms of one name joined only where they can be nobody else’s among these papers, so two people of one name are one here.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "people": {
+      "description": "Each author, by surname: \"White, Tim D.\"; an organisation by its name alone.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "doi": {
+            "type": "string",
+            "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+          },
+          "name": {
+            "description": "As the site names a study, by its first authors and its year.",
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "description": "Empty where its record gives none, as the journal is.",
+            "type": "string"
+          },
+          "journal": {
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authors": {
+            "description": "Its authors in their order, each by its place in `people`.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "shown": {
+            "description": "The passages (`passages.json`) that lead to where the site cites it, by id.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "doi",
+          "name",
+          "title",
+          "journal",
+          "year",
+          "authors",
+          "shown"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "people",
+    "papers"
+  ],
+  "additionalProperties": false
+}

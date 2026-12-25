@@ -132,3 +132,32 @@ test('an author’s name leads to the find they described, its card open @mobile
   await expect(page.locator('dialog[open]')).toContainText('Tim White and colleagues');
   expect(problems).toEqual([]);
 });
+
+test('a co-author’s name finds the person, their papers and what they describe @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/data/papers.json')) asked.push(request.url());
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?cam=0,0,3');
+  await globeRendered(page);
+  expect(asked, 'the authors are not part of startup').toEqual([]);
+  await page.keyboard.press('/');
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await search.getByRole('searchbox').fill('Berhane Asfaw');
+  await search.getByRole('button', { name: /^Berhane Asfaw · \d+ papers$/ }).click();
+  const paper = search
+    .locator('.search-paper')
+    .filter({ has: page.locator('a[href="https://doi.org/10.1038/nature01669"]') });
+  await expect(paper).toContainText('Pleistocene Homo sapiens from Middle Awash, Ethiopia');
+  await paper.locator('.search-anchor').first().click();
+  await expect(search).toBeHidden();
+  await expect(page).toHaveURL(/layers=[^&]*humans/);
+  await expect(page.locator('dialog[open]')).toContainText('Tim White and colleagues');
+  expect(asked).toHaveLength(1);
+  expect(problems).toEqual([]);
+});

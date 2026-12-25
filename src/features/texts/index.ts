@@ -16,6 +16,7 @@ import { loadMeaningSearch } from '../../text/meaningLoader';
 import { nearby } from '../../text/nearby';
 import { cachedPassages, type Anchor, type Passage } from '../../text/passages';
 import { indexPassages } from '../../text/wordSearch';
+import { loadPaperAuthors } from '../../data/paperAuthors';
 import './texts.css';
 
 /** What the texts ask of the rest of the page. */
@@ -40,19 +41,27 @@ export function failedNotice(retry: () => void): HTMLElement {
   return element('li', { class: 'here-empty' }, 'Could not load the texts. ', again);
 }
 
+/** The site's texts, searched by their words; a passage opens the view of its place (#392). */
+function textSearch(
+  { base, fetchJson, openAnchor, discover }: TextsContext,
+  passages: ReturnType<typeof cachedPassages>,
+) {
+  return createSearchPanel(
+    () => passages().then(indexPassages),
+    // Search by meaning (#393), asked for only once the reader turns it on.
+    () => loadMeaningSearch(base, passages),
+    openAnchor,
+    base,
+    discover,
+    () => loadPaperAuthors(`${base}data/papers.json`, fetchJson),
+  );
+}
+
 export function mountTexts(context: TextsContext): TextsPart {
   const { base, fetchJson, store } = context;
   // The site's texts as passages, asked for once, by search or by what is written about here.
   const passages = cachedPassages(`${base}data/passages.json`, fetchJson);
-  // The site's texts, searched by their words; a passage opens the view of its place (#392).
-  const searchPanel = createSearchPanel(
-    () => passages().then(indexPassages),
-    // Search by meaning (#393), asked for only once the reader turns it on.
-    () => loadMeaningSearch(base, passages),
-    context.openAnchor,
-    base,
-    context.discover,
-  );
+  const searchPanel = textSearch(context, passages);
   // What is written about where the reader looks, at the moment shown (#391).
   const hereList = element('ul', { class: 'here-list', 'data-testid': 'here-list' });
   const hereText = element(
