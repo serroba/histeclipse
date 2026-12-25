@@ -209,7 +209,7 @@ export class EarthSurfaces {
         tempMix: surface.mix,
         tempGrid: new Vector2(surface.columns, surface.rows),
         tempRange: new Vector2(surface.coldest, surface.warmest),
-        tempChange: surface.change ? 1 : 0,
+        tempChange: surface.change === 'given' ? 2 : surface.change ? 1 : 0,
         tempActive: 1,
       });
       this.#host.dataset['temperature'] = `${surface.younger} ${surface.older}`;

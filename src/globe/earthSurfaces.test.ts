@@ -180,6 +180,11 @@ describe("Earth's surfaces", () => {
     expect(uniforms['tempActive']?.value).toBe(1);
     expect(uniforms['tempChange']?.value).toBe(1);
     expect(dataset['temperatureChange']).toBe('true');
+    // A map that is itself a change (#533).
+    host.setTemperature({ ...pair('t1', 't2'), coldest: -15, warmest: 35, change: 'given' });
+    await settle();
+    expect(uniforms['tempChange']?.value).toBe(2);
+    expect(dataset['temperatureChange']).toBe('given');
     host.setTemperature(null);
     expect(uniforms['tempActive']?.value).toBe(0);
   });

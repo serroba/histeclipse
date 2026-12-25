@@ -69,6 +69,7 @@ describe('the temperature maps as a feature', () => {
       'all',
       on.temperatureModel,
       on.temperatureShow,
+      on.warmPast,
       on.mode,
       on.focus,
       on.boundaries,
@@ -128,6 +129,27 @@ describe('the temperature maps as a feature', () => {
     });
     expect(setTemperature).toHaveBeenLastCalledWith(expect.objectContaining({}));
     expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('colours by a warm period’s map at its moment, and by the models a moment away (#533)', async () => {
+    const { context, refresh, setTemperature } = fakeContext();
+    const feature = temperatureFeature.mount(context, context);
+    const picked: ViewState = { ...on, ma: 3.205, warmPast: 'mpwp:pliomip2' };
+    const at = { ma: 3.205, scale: 'all' } as const;
+    feature.deepBar?.(picked, at);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+      expect(feature.deepBar?.(picked, at).temperature?.warm?.shown).not.toBeNull();
+    });
+    const file = '/data/warmpast/mpwp/pliomip2.png';
+    expect(setTemperature).toHaveBeenLastCalledWith(
+      expect.objectContaining({ younger: file, older: file, coldest: -15, change: 'given' }),
+    );
+    await vi.waitFor(() => {
+      const away = feature.deepBar?.({ ...picked, ma: 4 }, { ma: 4, scale: 'all' });
+      expect(away?.temperature?.warm).toMatchObject({ shown: null });
+      expect(setTemperature).toHaveBeenLastCalledWith(expect.objectContaining({ change: false }));
+    });
   });
 
   it('fetches the maps ahead while deep time plays towards the present', async () => {

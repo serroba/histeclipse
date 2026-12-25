@@ -139,6 +139,8 @@ export function createDeepTimeBar(
     onSeaIce(model: SeaIceModel): void;
     onTemperatureModel(model: TemperatureModel): void;
     onTemperatureShow(show: TemperatureShow): void;
+    /** A warm period's map picked, and the scale to read its moment on; null lets it go (#533). */
+    onWarmPast(picked: string | null, scale: DeepScale): void;
     onSketch(choice: Partial<SketchChoices>): void;
   } & Omit<MilestoneHandlers, 'onMa'>,
   chips: readonly DeepChip[] = [],

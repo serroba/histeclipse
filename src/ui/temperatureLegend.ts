@@ -13,6 +13,7 @@ import {
   type TemperatureModel,
   type TemperatureShow,
 } from '../deepTime/temperatureModels';
+import { headingText, warmPicker, type WarmView } from './warmPicker';
 import { element } from './dom';
 import type { TemperatureRecords } from '../deepTime/temperatureRecords';
 
@@ -41,6 +42,8 @@ export interface TemperatureView {
   readonly note: string | null;
   /** The records charted over deep time (#534); null over the ice ages, whose chart is its own. */
   readonly records: TemperatureRecords | null;
+  /** The maps of past warm periods, and the one on the globe (#533); null until they load. */
+  readonly warm: WarmView;
 }
 
 type Stops = readonly (readonly [number, string])[];
@@ -226,6 +229,8 @@ export function createTemperatureLegend(
   handlers: {
     onModel(model: TemperatureModel): void;
     onShow(show: TemperatureShow): void;
+    /** A warm period's map picked, and its moment; nulls let it go. */
+    onWarm(picked: string | null, ma: number | null): void;
   },
 ): TemperatureLegend {
   const heading = element('span', {});
@@ -252,6 +257,10 @@ export function createTemperatureLegend(
     { class: 'deep-coast', 'aria-label': 'Colours show' },
     ...TEMPERATURE_SHOWS.map((show) => element('option', { value: show }, SHOW_LABELS[show])),
   );
+  const warm = warmPicker((picked, ma) => {
+    handlers.onWarm(picked, ma);
+  });
+  const modelLabel = element('label', {}, 'Colour by ', modelPicker);
   const showLabel = element('label', {}, ' Colours show ', showPicker);
   modelPicker.addEventListener('change', () => {
     const model = TEMPERATURE_MODELS.find((option) => option === modelPicker.value);
@@ -264,11 +273,12 @@ export function createTemperatureLegend(
   const root = element(
     'div',
     { class: 'temperature-legend', hidden: '' },
+    warm.words,
     element('p', { class: 'temperature-heading' }, heading, ' ', why),
     actual,
     change,
     element('p', {}, mean),
-    element('p', {}, map, ' ', element('label', {}, 'Colour by ', modelPicker), showLabel),
+    element('p', {}, map, ' ', modelLabel, showLabel, warm.label),
     note,
   );
 
@@ -276,19 +286,20 @@ export function createTemperatureLegend(
     root,
     render(view) {
       root.hidden = !view.on;
-      heading.textContent = view.changing
-        ? 'Colours: how much warmer or colder than today, over a year'
-        : 'Colours: the average temperature at the surface over a year';
+      heading.textContent = headingText(view.changing, view.warm);
+      warm.render(view.warm);
+      const picked = (view.warm?.shown ?? null) !== null;
       actual.hidden = view.changing;
       change.hidden = !view.changing;
       // Over deep time the chart's key says each source's.
       const iceAges = view.readings.some(({ model, mean }) => model === 'krapp' && mean !== null);
       mean.textContent = view.records === null || iceAges ? temperatureText(view) : '';
-      map.textContent = temperatureMapText(view);
+      map.textContent = picked ? '' : temperatureMapText(view);
+      modelLabel.hidden = picked;
       modelPicker.value = view.wanted;
       showPicker.value = view.show;
       // Only where the geography is today's can a place be set beside itself today.
-      showLabel.hidden = view.shown !== 'krapp';
+      showLabel.hidden = picked || view.shown !== 'krapp';
       note.hidden = view.note === null;
       note.textContent = view.note ?? '';
     },

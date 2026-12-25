@@ -25,6 +25,7 @@ export const DEEP_TIME: Watch = (s) => [
   s.seaIce,
   s.temperatureModel,
   s.temperatureShow,
+  s.warmPast,
   s.dispersal,
   s.humanSpecies,
   s.impact,

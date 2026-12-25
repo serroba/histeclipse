@@ -307,6 +307,35 @@ test(
   },
 );
 
+test(
+  'a past warm period colours the globe at its moment, as an analogue (#533)',
+  GPU,
+  async ({ page }) => {
+    const problems = collectProblems(page);
+    const globe = page.getByTestId('globe');
+    await test.step('Given Temperature on, 100 million years ago', async () => {
+      await page.goto('./?ma=100&layers=temperature');
+      await globeRendered(page);
+      await showDeepDetails(page);
+    });
+    await test.step('When they pick the mid-Pliocene’s mean, Then the globe goes there, coloured by it', async () => {
+      await page
+        .getByRole('combobox', { name: 'Past warm period' })
+        .selectOption({ value: 'mpwp:pliomip2' });
+      await expect(page).toHaveURL(/ma=3\.205&.*warm=mpwp(?::|%3A)pliomip2/);
+      await expect(globe).toHaveAttribute('data-temperature', /warmpast\/mpwp\/pliomip2\.png/);
+      await expect(globe).toHaveAttribute('data-temperature-change', 'given');
+      await expect(page.getByTestId('warm-past')).toContainText('An analogue, not a forecast.');
+    });
+    await test.step('When they let it go, Then the models colour the globe again', async () => {
+      await page.getByRole('combobox', { name: 'Past warm period' }).selectOption({ value: '' });
+      await expect(globe).toHaveAttribute('data-temperature', /paleotemp/);
+      await expect(page.getByTestId('warm-past')).toBeHidden();
+    });
+    expect(problems).toEqual([]);
+  },
+);
+
 test('deep time charts sea level by four reconstructions, side by side', async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto('./?ma=250');
