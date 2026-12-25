@@ -1,7 +1,7 @@
 /**
  * Contracts of four climate series (#1320): snow cover, sea level over 2,000 years, the sea ice's
- * trend and Earth's energy imbalance. The site reads the sea level (`seaLevelYears.ts`) and
- * serves the others, not read yet. `dataContracts.test.ts` holds the served files to these
+ * trend and Earth's energy imbalance. The site reads the sea level (`seaLevelYears.ts`), the
+ * snow and the sea ice (`iceRecords.ts`); the energy imbalance it serves and does not read yet. `dataContracts.test.ts` holds the served files to these
  * schemas and publishes them.
  */
 

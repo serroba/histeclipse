@@ -1,8 +1,8 @@
 /**
  * Contracts of five series (#1320): the Cenozoic's isotopes (CENOGRID), temperature by geological
  * stage (PhanDA), the Holocene's temperature stacks, the ice sheets' mass (IMBIE) and the sea's
- * level since 1900. The site reads the sea level (`seaLevelYears.ts`) and serves the others, not
- * read yet. `dataContracts.test.ts` holds the served files to these schemas and publishes them.
+ * level since 1900. The site reads the sea level (`seaLevelYears.ts`) and the ice sheets
+ * (`iceRecords.ts`), and serves the others, not read yet. `dataContracts.test.ts` holds the served files to these schemas and publishes them.
  */
 
 import * as v from 'valibot';
