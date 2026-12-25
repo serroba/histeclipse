@@ -4,9 +4,9 @@ import { layer } from './layer';
 export const orbits = layer({
   id: 'orbits',
   label: 'Planets’ orbits',
-  summary: 'The paths of Earth and the other planets around the Sun.',
+  summary: 'The paths of Earth, the other planets and Pluto around the Sun.',
   about:
-    'The paths of Earth and the seven other planets around the Sun, Mercury to Neptune, drawn when the view is far out or on the Sun or a planet.',
+    'The paths of Earth and the seven other planets around the Sun, Mercury to Neptune, and of Pluto, drawn when the view is far out or on the Sun or a planet.',
   spans: ['years'],
   scales: ['local', 'solar'],
   reach: 'In the years, seen from far out.',
