@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import data from '../../public/data/periods.json';
-import {
-  countryRings,
-  loadNamedPeriods,
-  periodsHere,
-  periodsText,
-  type NamedPeriods,
-} from './namedPeriods';
+import { countryRings, loadNamedPeriods, periodsHere, type NamedPeriods } from './namedPeriods';
 
 const serve = (body: unknown) => (): Promise<Response> => Promise.resolve(Response.json(body));
 
@@ -39,17 +33,6 @@ describe('named periods', () => {
     expect(
       periodsHere(small, countryRings(small), { latitude: 0, longitude: 0 }, -2799),
     ).toBeNull();
-  });
-
-  it('say them with their sources', () => {
-    const here = periodsHere(small, countryRings(small), { latitude: 31, longitude: 35 }, -2799);
-    expect(periodsText(here, '2800 BCE')).toBe(
-      'Periods named for Israel in 2800 BCE, each by its source: Early Bronze II (Levy 1995); Early Bronze (King & Stager 2001).',
-    );
-    expect(periodsText(null, '2800 BCE')).toContain('Pick a place on land');
-    expect(periodsText({ country: 'Israel', periods: [] }, '2026 CE')).toBe(
-      'No named periods for Israel in 2026 CE in PeriodO.',
-    );
   });
 
   it('find several definitions of the Bronze Age in Greece in the real file', async () => {

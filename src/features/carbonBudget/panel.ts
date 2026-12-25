@@ -5,9 +5,12 @@
  */
 
 import type { LayerFactory } from '../../globe/layerHost';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { CHART_HEIGHT, CHART_WIDTH, type BudgetView } from './budgetModel';
+import type { CarbonMeasure } from '../../data/carbonMeasures';
+import type { NationsView } from './nationsModel';
 import './carbonBudget.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -85,48 +88,126 @@ function sharesOf({ shares, sharesTitle }: BudgetView): HTMLElement[] {
   ];
 }
 
-/** The panel; null takes it away. */
-export const budgetPanel: LayerFactory<BudgetView | null> = (host) => {
-  const text = element('p', { class: 'budget-said', 'aria-live': 'polite' });
-  const body = element('div', {});
-  const root = element(
-    'section',
-    {
-      class: 'budget-panel',
-      'aria-label': 'Carbon budget',
-      'data-testid': 'budget-panel',
-      hidden: '',
-    },
-    text,
-    body,
-    element(
-      'p',
-      { class: 'budget-credit' },
-      'Billion tonnes of CO₂ a year. Global Carbon Project.',
-    ),
-  );
-  joinGlobePanels(host.container, root, 2);
+const MEASURES: readonly (readonly [CarbonMeasure, string])[] = [
+  ['emitted', 'CO₂ this year'],
+  ['warming', 'Warming caused'],
+];
+
+/** The switch between what the countries are coloured by. */
+function measureSwitch(pick: (measure: CarbonMeasure) => void) {
+  const buttons = MEASURES.map(([measure, name]) => {
+    const button = element(
+      'button',
+      { type: 'button', 'data-measure': measure, 'aria-pressed': 'false' },
+      name,
+    );
+    button.addEventListener('click', () => {
+      pick(measure);
+    });
+    return { measure, button };
+  });
   return {
-    update(view) {
-      root.hidden = view === null;
-      if (view === null) return;
-      text.textContent = view.text;
-      body.replaceChildren(
-        drawn(view),
-        element(
-          'p',
-          { class: 'budget-years', 'aria-hidden': 'true' },
-          element('span', {}, String(view.first)),
-          element('span', {}, String(view.last)),
-        ),
-        element(
-          'div',
-          { class: 'budget-sides' },
-          keyOf(view, 'from', 'Above: emitted by'),
-          keyOf(view, 'to', 'Below: where it went'),
-        ),
-        ...sharesOf(view),
-      );
+    root: element(
+      'div',
+      { class: 'budget-switch', role: 'group', 'aria-label': 'Colour the countries by' },
+      ...buttons.map(({ button }) => button),
+    ),
+    press(picked: CarbonMeasure): void {
+      for (const { measure, button } of buttons)
+        button.setAttribute('aria-pressed', String(measure === picked));
     },
   };
-};
+}
+
+/** What the globe's colours mean, the countries with the most, and the one tapped. */
+function nationsKey(view: NationsView, tapped: string | null): HTMLElement[] {
+  const colours = element('ol', { class: 'budget-ramp' });
+  for (const { colour, from } of view.key) {
+    const step = element('li', {}, from);
+    step.style.setProperty('--step', colour);
+    colours.append(step);
+  }
+  const below = element('span', { class: 'budget-swatch' });
+  below.style.setProperty('--term', view.below.colour);
+  return [
+    element('p', { class: 'budget-title' }, `${view.title}, ${view.unit}`),
+    colours,
+    element('p', { class: 'budget-below' }, below, ` ${view.below.words}`),
+    ...(view.most === '' ? [] : [element('p', { class: 'budget-most' }, view.most)]),
+    element(
+      'p',
+      { class: 'budget-tapped', 'aria-live': 'polite' },
+      tapped ?? 'Tap a country for its numbers.',
+    ),
+  ];
+}
+
+export interface BudgetPanelView {
+  readonly budget: BudgetView;
+  readonly measure: CarbonMeasure;
+  /** The countries' key, or what is said until their numbers have loaded. */
+  readonly nations: NationsView | string;
+  /** What the country at the place tapped says, if there is one. */
+  readonly tapped: string | null;
+}
+
+/** The panel, given what its switch does; null takes it away. */
+export const budgetPanel =
+  (pick: (measure: CarbonMeasure) => void): LayerFactory<BudgetPanelView | null> =>
+  (host) => {
+    const text = element('p', { class: 'budget-said', 'aria-live': 'polite' });
+    const measures = measureSwitch(pick);
+    const nations = element('div', { class: 'budget-nations' });
+    const body = element('div', {});
+    const root = element(
+      'section',
+      {
+        class: 'budget-panel',
+        'aria-label': 'Carbon budget',
+        'data-testid': 'budget-panel',
+        hidden: '',
+      },
+      text,
+      measures.root,
+      nations,
+      body,
+      element(
+        'p',
+        { class: 'budget-credit' },
+        ...citedText(
+          'Chart: billion tonnes of CO₂ a year, Global Carbon Project. Countries: [Jones et al. 2023](jones2023).',
+        ),
+      ),
+    );
+    joinGlobePanels(host.container, root, 2);
+    return {
+      update(shown) {
+        root.hidden = shown === null;
+        if (shown === null) return;
+        const view = shown.budget;
+        measures.press(shown.measure);
+        nations.replaceChildren(
+          ...(typeof shown.nations === 'string'
+            ? [shown.nations]
+            : nationsKey(shown.nations, shown.tapped)),
+        );
+        text.textContent = view.text;
+        body.replaceChildren(
+          drawn(view),
+          element(
+            'p',
+            { class: 'budget-years', 'aria-hidden': 'true' },
+            element('span', {}, String(view.first)),
+            element('span', {}, String(view.last)),
+          ),
+          element(
+            'div',
+            { class: 'budget-sides' },
+            keyOf(view, 'from', 'Above: emitted by'),
+            keyOf(view, 'to', 'Below: where it went'),
+          ),
+          ...sharesOf(view),
+        );
+      },
+    };
+  };

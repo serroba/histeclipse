@@ -14,14 +14,16 @@ describe('the layers', () => {
     expect([...ids].sort()).toEqual([...LAYERS].sort());
   });
 
-  it('offers every layer in Layers but Life’s stories (#2246) and the zoom’s own (#2245)', () => {
+  it('offers every layer in Layers but Life’s stories (#2246), the zoom’s own and About here’s (#2245)', () => {
     const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
     const stories = STORIES.map((choice) => choice.id);
     expect(stories).toHaveLength(14);
     expect(panel.filter((id) => stories.includes(id))).toEqual([]);
     const zoomed = ZOOM_LAYERS.map((choice) => choice.id);
     expect(zoomed).toEqual(['milkyWay']);
-    expect([...panel, ...stories, ...zoomed].sort()).toEqual([...LAYERS].sort());
+    const here = LAYERS.filter((id) => layerEntry(id).here === true);
+    expect(here).toEqual(['periods']);
+    expect([...panel, ...stories, ...zoomed, ...here].sort()).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 
