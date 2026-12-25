@@ -40,10 +40,14 @@ describe('places lit on the ground (#2077)', () => {
     expect(placed.getY(1)).toBeCloseTo(1.0015, 4);
     layer.update(lit(0, 0.5));
     expect(points.geometry.getAttribute('position')).toBe(placed);
-    expect([...(points.geometry.getAttribute('light') as BufferAttribute).array]).toEqual([0, 0.5]);
+    const light = points.geometry.getAttribute('light') as BufferAttribute;
+    expect([...light.array]).toEqual([0, 0.5]);
+    // The same light again is not sent to the graphics card again.
+    layer.update({ ...lit(0, 0), light: light.array as Float32Array<ArrayBuffer> });
+    expect(points.geometry.getAttribute('light')).toBe(light);
     layer.update(null);
     expect(points.visible).toBe(false);
-    expect(globe.requestRender).toHaveBeenCalledTimes(3);
+    expect(globe.requestRender).toHaveBeenCalledTimes(4);
     layer.dispose?.();
     expect(globe.earth.children).toHaveLength(0);
   });

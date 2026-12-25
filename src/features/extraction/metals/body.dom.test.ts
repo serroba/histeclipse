@@ -323,6 +323,24 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(none.shown.said?.()).toBe('Could not load the record.');
   });
 
+  it('lights the countries, and the land mines took, where the list of mines fails (#2078)', async () => {
+    vi.mocked(loadMinedLand).mockResolvedValue(testLand());
+    const { shown, drawn, notify, refresh } = await loaded(inYear(2022), 'fossil-co2.json');
+    const lights = () =>
+      drawn.lights.at(-1) as { producers: { name: string }[]; glints: unknown[] };
+    expect(lights().producers.map(({ name }) => name)).toContain('Chile');
+    expect(lights().glints).toEqual([]);
+    expect(notify).toHaveBeenCalledOnce();
+    const onLand: ViewState = { ...inYear(2022), metalLights: 'land' };
+    shown.show?.(onLand, 0);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(onLand, 0);
+    expect(lights().producers.map(({ name }) => name)).toEqual(['China', 'Chile']);
+    expect(lights().glints).toEqual([]);
+  });
+
   it('has the camera step back where the halo needs it, and return when off', async () => {
     const { shown, drawn, zoomTo } = await loaded(on);
     const { stand } = drawn.halo.at(-1) as { stand: { tell: (times: number) => void } };
