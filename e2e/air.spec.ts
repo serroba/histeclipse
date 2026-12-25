@@ -182,6 +182,33 @@ test('over the years, Ancient mining draws the lead in Greenland’s ice under t
   expect(problems).toEqual([]);
 });
 
+test('in Roman years, Ancient mining lights Rome’s mines, and a named one says whose dates it has (#2079) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const mine = page.getByRole('button', { name: 'Riotinto, a Roman mine: details' });
+  await test.step('Given 150 CE over Spain with Ancient mining on, Then the known mines are named', async () => {
+    await page.goto('./?t=0150-06-01T00:00&layers=ancientMining&cam=35,-8,1.8');
+    await globeRendered(page);
+    await expect(mine).toBeVisible();
+  });
+  await test.step('When Riotinto is tapped, Then its card gives its metals, its years and Oxford', async () => {
+    await mine.click();
+    const card = page.getByRole('dialog', { name: 'Riotinto' });
+    await expect(card).toContainText('silver, copper and iron');
+    await expect(card).toContainText('not before 100 BCE');
+    await expect(
+      card.getByRole('link', { name: /Oxford’s database of Roman mines/ }),
+    ).toBeVisible();
+  });
+  await test.step('Given 1500, Then no Roman mine shows', async () => {
+    await page.goto('./?t=1500-06-01T00:00&layers=ancientMining&cam=35,-8,1.8');
+    await globeRendered(page);
+    await expect(mine).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Air draws carbon dioxide under the slider: the ice, then Mauna Loa (#1445) @acceptance @mobile', async ({
   page,
 }) => {

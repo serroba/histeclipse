@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The mines of the Roman Empire",
+  "description": "Where 1,388 Roman mines are, what each dug and, for 239 of them, when, from the Oxford Roman Economy Project’s database of Roman mines, version 3.0 (Wilson 2025). Its page states no licence: ask Oxford before using it elsewhere. `metals` in a mine is by place in the file’s own `metals`. The years (astronomical: 1 BCE is 0) are the earliest and the latest it can have opened, then closed; null where not known.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "years": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "years"
+      ],
+      "additionalProperties": false
+    },
+    "metals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mines": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "latitude"
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "title": "longitude"
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "title": "name"
+          },
+          {
+            "type": "string",
+            "title": "country"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "title": "metals"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "openedFrom"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "openedBy"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "closedFrom"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "closedBy"
+          }
+        ],
+        "minItems": 9
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "metals",
+    "columns",
+    "mines"
+  ],
+  "additionalProperties": false
+}

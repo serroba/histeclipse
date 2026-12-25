@@ -565,6 +565,11 @@
       "writes": ["public/data/ice-lead.json"],
       "fetches": ["cn.dataone.org"]
     },
+    "histeclipse-pipeline roman-mines": {
+      "what": "write the mines of the Roman Empire, from the Oxford Roman Economy Project's database ([Wilson 2025](oxrepMines2025), no licence stated)",
+      "writes": ["public/data/roman-mines.json"],
+      "fetches": ["oxrep.site.ox.ac.uk", "oxrep.web.ox.ac.uk"]
+    },
     "histeclipse-pipeline gas-flares": {
       "what": "write where oil and gas fields burn off gas, each year since 2012 ([Zhizhin et al. 2026](zhizhin2026Flares), CC BY-NC 4.0), in staging. Publish it on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth"],
