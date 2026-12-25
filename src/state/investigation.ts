@@ -58,6 +58,15 @@ function whole(text: string, min: number, max: number): number {
   return n;
 }
 
+/** Up to three days either side of the published Passover, or of the one a month
+ * of 30 days away. In 4 BCE a month earlier is the night of the eclipse. */
+function shiftList(raw: string): number[] {
+  const values = list(raw, 2, -33, 33);
+  if (values.some((v, i) => Math.abs(v - Math.round(v / 30) * 30) > 3 || (i === 0 && v < -3)))
+    throw new Error('invalid Passover shift');
+  return values;
+}
+
 function list(raw: string, count: number, min: number, max: number): number[] {
   const values = raw.split(',');
   if (values.length !== count) throw new Error('invalid schedule length');
@@ -71,12 +80,12 @@ function passover(fields: string[]) {
   if (extra !== undefined) throw new Error('unexpected schedule fields');
   return {
     sunset: oneOf(align, ['peak', 'sunset'], 'alignment') === 'sunset',
-    day: whole(day, 0, 95),
+    day: whole(day, 0, 125),
     short: oneOf(preset, ['published', 'short'], 'schedule') === 'short',
     ...(durations === undefined || durations === '-'
       ? {}
       : { durations: list(durations, 11, 0, 90) }),
-    ...(shifts === undefined ? {} : { shifts: list(shifts, 2, -3, 3) }),
+    ...(shifts === undefined ? {} : { shifts: shiftList(shifts) }),
   };
 }
 
