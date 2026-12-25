@@ -116,12 +116,14 @@ export function peopleCount(count: number): string {
   return `${count.toLocaleString('en')} ${count === 1 ? 'person' : 'people'}`;
 }
 
+/** A span counted, as "2750–2250 BCE", or "1776 CE to today" where it reaches this year. */
+export function whenText(from: number, to: number, present = PRESENT_YEAR): string {
+  return to >= present ? `${formatYear(astronomicalYear(from))} to today` : yearSpanText(from, to);
+}
+
 /** What the numbers on the globe are (#2212): how many people, and when they are dated to. */
 export function genomesLead(near: GenomesNear, present = PRESENT_YEAR): string {
-  const when =
-    near.to >= present
-      ? `${formatYear(astronomicalYear(near.from))} to today`
-      : yearSpanText(near.from, near.to);
+  const when = whenText(near.from, near.to, present);
   return near.total === 0
     ? `No one in this collection is dated ${when}`
     : `DNA read from ${peopleCount(near.total)}, dated ${when}`;
@@ -144,8 +146,12 @@ export interface FullYear {
 /** The centuries the years' bar reaches back over: 9600 BCE is the first whole one. */
 const FIRST_CENTURY = -96;
 
-/** The round year of a century, astronomical: 9 is 900 CE, -9 is 900 BCE. There is no 0. */
-const roundYear = (century: number): number => (century > 0 ? century * 100 : century * 100 + 1);
+/** The round year of a century, astronomical: 9 is 900 CE, -9 is 900 BCE; for 0, 1 CE. */
+export const roundYear = (century: number): number =>
+  century > 0 ? century * 100 : century * 100 + 1;
+
+/** The first round year the years' bar reaches: 9600 BCE. */
+export const FIRST_ROUND_YEAR = roundYear(FIRST_CENTURY);
 
 /** The round year with the most people dated near it, the earliest if tied; null with none. */
 export function fullestYear(data: AncientGenomes, keep: KeepDating = EVERY): FullYear | null {

@@ -212,3 +212,27 @@ test('today, with few genomes, says what is counted and offers a fuller century 
   });
   expect(problems).toEqual([]);
 });
+
+test('from a region’s card, who was here earlier takes the globe back and opens its people (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given a region’s card about 1000 CE', async () => {
+    await page.goto('./?t=1000-06-01T12:00&cam=48,15,3&layers=genomes');
+    await globeRendered(page);
+    await page.locator('.genome-cell:visible').first().click();
+    await expect(card).toBeVisible();
+  });
+  await test.step('When they ask who was here earlier, Then time goes back and the card tells of them', async () => {
+    await card.getByRole('button', { name: 'Who was here earlier?' }).click();
+    await expect(page).not.toHaveURL(/t=1000-/);
+    await expect(card.locator('.genome-places, .genome-people').first()).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Who was here later?' })).toBeVisible();
+  });
+  await test.step('And Back returns to the year they were in', async () => {
+    await page.goBack();
+    await expect(page).toHaveURL(/t=1000-/);
+  });
+  expect(problems).toEqual([]);
+});
