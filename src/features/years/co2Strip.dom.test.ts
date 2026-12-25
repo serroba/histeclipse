@@ -5,6 +5,7 @@ import data from '../../../public/data/atmosphere.json';
 import pathwaysJson from '../../../public/data/ssp-pathways/index.json';
 import type { Atmosphere } from '../../data/atmosphere';
 import type { Pathways } from '../../data/emissions';
+import { pathColour } from '../../data/warmingTypes';
 import {
   co2PathText,
   co2Shown,
@@ -13,7 +14,6 @@ import {
   createCo2Strip,
   type Co2StripView,
 } from './co2Strip';
-
 const pathways = pathwaysJson as unknown as Pathways;
 const picks = { picked: 'SSP2-4.5', compare: null } as const;
 
@@ -185,7 +185,7 @@ describe('carbon dioxide under the years’ slider (#1445)', () => {
       'co2-record',
     ]);
     expect(drawn[4]?.getAttribute('data-path')).toBe('SSP1-2.6');
-    expect(drawn[4]?.getAttribute('stroke')).toBe('rgb(194 230 133)');
+    expect(drawn[4]?.getAttribute('stroke')).toBe(pathColour('SSP1-2.6'));
     expect(strip.root.querySelector('.co2-plot')?.classList.contains('has-paths')).toBe(true);
     // Another path picked draws them again; the same again does not.
     const same = strip.root.querySelector('polyline');
