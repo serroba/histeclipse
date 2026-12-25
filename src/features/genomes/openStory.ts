@@ -6,6 +6,7 @@
 import { cellRows, type AncientGenomes } from '../../data/ancientGenomes';
 import type { MethodId } from '../../sources/datingMethods';
 import { cardsAreSheets } from '../../ui/mobileSheet';
+import { astronomicalYear, formatYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
 import { CATALHOYUK } from './catalhoyuk';
 import { keepDated } from './datedOnly';
@@ -19,6 +20,7 @@ import { regionView } from './openLines';
 import type { RegionOpener } from './openRegion';
 import { MTWAPA } from './mtwapa';
 import { NEIGHBOURS } from './neighbours';
+import { ROOPKUND } from './roopkund';
 import { storyCard, storyOffer, type SiteStory, type StoryPlace } from './storyCard';
 import { WINTERBORNE } from './winterborne';
 
@@ -31,6 +33,7 @@ const STORIES: readonly SiteStory[] = [
   KOSZYCE,
   MTWAPA,
   CATALHOYUK,
+  ROOPKUND,
 ];
 const PICK = 'story:';
 
@@ -63,6 +66,30 @@ function visit(context: FeatureContext<'camera'>, data: AncientGenomes, story: S
     context.camera.setCamera(camera);
     return { ...atYear(state, story.year), camera };
   }, 'step');
+}
+
+/** How to meet a story's people at each of their times: the globe goes there with them. */
+function meetingsAt(
+  context: FeatureContext<'camera'>,
+  opener: RegionOpener,
+  { data, dated }: Counted,
+  { places: [place], meetAt = [] }: SiteStory,
+  back: Back,
+): readonly Back[] {
+  if (data === null) return [];
+  const keep = keepDated(data, dated);
+  return meetAt.flatMap((year) => {
+    const rows = cellRows(data, cellFor(data, place), year, keep);
+    if (rows.length === 0) return [];
+    return {
+      label: `Meet the people of ${formatYear(astronomicalYear(year))}`,
+      run: () => {
+        context.change((state) => atYear(state, year), 'step');
+        const south = place.corner[0] < 0;
+        opener.open(data, { rows, south, year, keep, at: { place: place.name, back } });
+      },
+    };
+  });
 }
 
 /** How to meet a story's people, at each of its places where they are on the globe now. */
@@ -114,7 +141,10 @@ export function storyTeller(
           go(step);
         },
       };
-      const meets = meetings(opener(), now(), story, back);
+      const meets =
+        story.meetAt === undefined
+          ? meetings(opener(), now(), story, back)
+          : meetingsAt(context, opener(), now(), story, back);
       opener().show(storyCard(story, step, go, meets, after(story), from));
     };
     go(0);

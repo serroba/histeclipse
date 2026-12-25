@@ -9,10 +9,12 @@
 import type { StoryDate } from '../../deepTime/storyDate';
 import type { Globe } from '../../globe/globe';
 import { createBoundariesSheet } from './boundariesSheet';
+import type { ViewOpener } from '../../explore/open';
 import type { MountedPart, PartContext } from '../part';
 import type { BoundaryChapter } from '../../state/viewState';
 import { storyDateAt } from './holoceneGlobe';
 import { createStoryGlobe } from './storyGlobe';
+import { wheelQuery } from './wheelQuery';
 
 export { boundariesFeature } from './boundariesLayer';
 
@@ -27,6 +29,8 @@ export interface BoundariesPart extends MountedPart {
   readonly button: HTMLButtonElement;
   /** While the story has the globe, the date it lends deep time's header and bar (#492). */
   readonly storyDate: () => StoryDate | null;
+  /** What opens a view, once there is one: the wheel beside the globe is a step Back undoes. */
+  readonly connect: (opener: Pick<ViewOpener, 'query'>) => void;
   /** Deep time's Play, while the story has the globe, plays its chart (#1541): whether it did. */
   readonly play: (play: boolean) => boolean;
 }
@@ -37,6 +41,7 @@ const BESIDE = 0.35;
 export function mountBoundaries(context: BoundariesContext): BoundariesPart {
   const { base, store, globe } = context;
   let shown: BoundaryChapter | null | undefined;
+  let opener: Pick<ViewOpener, 'query'> | null = null;
   // The globe the Holocene chapter borrows, and gives back (#475, #845).
   const story = createStoryGlobe({
     store,
@@ -62,6 +67,15 @@ export function mountBoundaries(context: BoundariesContext): BoundariesPart {
         story.follow(year);
       });
     },
+    // The sheet shut gives the globe back in a microtask (above): the wheel comes after it, seen
+    // from where the reader was, as the globe is still on its way back there.
+    () => {
+      const camera = story.camera();
+      store.set((state) => ({ ...state, boundaries: null }));
+      queueMicrotask(() => {
+        opener?.query((current) => wheelQuery(current, camera));
+      });
+    },
   );
 
   /**
@@ -85,6 +99,9 @@ export function mountBoundaries(context: BoundariesContext): BoundariesPart {
     watches: (state) => [state.boundaries],
     elements: [sheet.dialog],
     button: sheet.button,
+    connect(to) {
+      opener = to;
+    },
     play: (play) => story.borrowing() && sheet.play(play),
     storyDate: () => {
       const year = story.year();

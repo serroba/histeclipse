@@ -14,7 +14,7 @@ describe('the layers', () => {
     expect([...ids].sort()).toEqual([...LAYERS].sort());
   });
 
-  it('offers every layer in Layers but Life’s stories (#2246), the zoom’s own and About here’s (#2245)', () => {
+  it('offers every layer in Layers but those with a place of their own: Life, the zoom, About here, the header (#2245)', () => {
     const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
     const stories = STORIES.map((choice) => choice.id);
     expect(stories).toHaveLength(14);
@@ -23,7 +23,11 @@ describe('the layers', () => {
     expect(zoomed).toEqual(['milkyWay']);
     const here = LAYERS.filter((id) => layerEntry(id).here === true);
     expect(here).toEqual(['periods']);
-    expect([...panel, ...stories, ...zoomed, ...here].sort()).toEqual([...LAYERS].sort());
+    const header = LAYERS.filter((id) => layerEntry(id).header === true);
+    expect(header).toEqual(['boundaries']);
+    expect([...panel, ...stories, ...zoomed, ...here, ...header].sort()).toEqual(
+      [...LAYERS].sort(),
+    );
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 

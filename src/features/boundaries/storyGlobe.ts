@@ -48,6 +48,8 @@ export interface StoryGlobe {
   viewed(state: ViewState): void;
   /** Whether the story has the globe. */
   borrowing(): boolean;
+  /** Where the reader's camera was, while the story has the globe: where it goes back to. */
+  camera(): GlobeCamera | null;
   /** The chart's year, while the story has the globe and the chart the moment. */
   year(): number | null;
 }
@@ -107,6 +109,7 @@ export function createStoryGlobe(context: StoryGlobeContext): StoryGlobe {
       storyYear = null;
     },
     borrowing: () => borrowed !== null,
+    camera: () => (borrowed === null ? null : cameraBefore),
     year: () => storyYear,
   };
 }
