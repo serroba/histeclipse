@@ -9575,6 +9575,12 @@
     "url": "https://doi.org/10.1016/j.palaeo.2019.02.005",
     "licence": "© 2019 Elsevier B.V., all rights reserved; cited only"
   },
+  "zhizhin2026Flares": {
+    "name": "Zhizhin et al. 2026, VIIRS Nightfire upstream gas-flaring volumes",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.23091822",
+    "licence": "CC BY-NC 4.0"
+  },
   "zhou2017": {
     "name": "Zhou et al. 2017",
     "kind": "paper",
