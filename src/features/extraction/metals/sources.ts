@@ -4,12 +4,16 @@
  */
 
 import { METAL_NAMES, type MetalId } from '../../../data/metals';
+import type { MetalLights } from '../../../state/slices/extraction';
 import type { MarkerCardContent } from '../../../ui/markerCard';
 import { element } from '../../../ui/dom';
 import { links } from '../sourcesCard';
 import { DENSITIES } from './cubes/cubeModel';
 import { BUS_LENGTH, PERSON_HEIGHT, TOWER_HEIGHT } from './cubes/sizes';
 import { LOOKS, materialOf, type Minerals, type MineralsByCountry } from './model';
+
+/** A line of the card: what it is about, and what is so. */
+type Fact = readonly [string, string];
 
 /** What a reader could take a metal's tonnes for, and what they are. */
 const COUNTS: Readonly<Record<MetalId, string>> = {
@@ -41,7 +45,7 @@ function minesWords(id: MetalId): string {
 }
 
 /** How a cube's size is worked out, and the things beside it. */
-function cubeFacts(id: MetalId, from: number): readonly (readonly [string, string])[] {
+function cubeFacts(id: MetalId, from: number): readonly Fact[] {
   const name = METAL_NAMES[id];
   const density = `${String(DENSITIES[id])} tonnes a cubic metre`;
   return [
@@ -60,10 +64,46 @@ function cubeFacts(id: MetalId, from: number): readonly (readonly [string, strin
   ];
 }
 
+const LAND_SOURCES = [
+  'xu2026MinedLand',
+  'xu2026MinedLandPaper',
+  'tangWerner2023',
+  'maus2022Polygons',
+] as const;
+
+/** Where the lights come from while they show the land mines took (#2078), and their limits. */
+const LAND: readonly Fact[] = [
+  [
+    'The lights',
+    'Land cleared for mines of every kind, coal’s among them: the outlines do not say what each mine digs. Each light is a patch of ground about 25 km across, as wide as the cube root of the land cleared in it since 1985. Worked out by Xu and colleagues from satellite maps of what covers the ground.',
+  ],
+  [
+    'Their dates',
+    'In steps of five years, as the year is only known roughly: right to within five years for 67% of the places the authors checked. Over half of the mines’ land was never seen to change. It was mined before 1985, or was bare already, as in Chile’s desert, and shows only from 2022: a patch is blue where most of its land is like that.',
+  ],
+  [
+    'What they leave out',
+    'Land cleared, grown over and cleared again counts each time. Small mines, and those deep underground, can be missing. Of the land in the outlines, 29,300 km² turned green again at some time by 2022: plants came back, which does not mean the place is as it was.',
+  ],
+  [
+    'Sharing them',
+    'Our file of this land is under CC BY-SA 4.0, as part of the outlines are: use it with credit, and share what you make from it under the same terms.',
+  ],
+];
+
+/** Whose the lights are while they show the countries, and when. */
+const countriesFacts = (before: number, last: number): readonly Fact[] => [
+  [
+    'The lights',
+    `The countries the US Geological Survey names, in ${String(before)} and ${String(last)}. In any other year they stay as they were in the nearer of the two, dimmer.`,
+  ],
+];
+
 export function metalSources(
   id: MetalId,
   minerals: Minerals,
   byCountry: MineralsByCountry | null,
+  side: MetalLights,
 ): MarkerCardContent {
   const { from, note, estimated } = materialOf(minerals, id);
   const [before, last] = byCountry?.years ?? [minerals.last - 1, minerals.last];
@@ -80,10 +120,7 @@ export function metalSources(
           .filter(Boolean)
           .join(' '),
       ],
-      [
-        'The lights',
-        `The countries the US Geological Survey names, in ${String(before)} and ${String(last)}. In any other year they stay as they were in the nearer of the two, dimmer.`,
-      ],
+      ...(side === 'land' ? LAND : countriesFacts(before, last)),
       ['The white points', minesWords(id)],
       ...cubeFacts(id, from),
       [
@@ -96,6 +133,7 @@ export function metalSources(
       'naturalEarth',
       ...(LOOKS[id].dug === null ? [] : ['jasansky2023']),
       'maus2022',
+      ...(side === 'land' ? LAND_SOURCES : []),
       'nistDensities',
       'eiffelTower',
     ]),

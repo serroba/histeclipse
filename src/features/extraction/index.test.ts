@@ -50,7 +50,14 @@ describe('the metals’ front, loaded with the site (#2075)', () => {
 
   it('is shown again as the layers, the view, deep time, the metal, how it is shown or, while on, the zoom change', () => {
     expect(metalsFeature.needs).toEqual(['camera', 'cards', 'overPage']);
-    const watched = [metals.layers, metals.mode, metals.ma, metals.metal, metals.metalsAs];
+    const watched = [
+      metals.layers,
+      metals.mode,
+      metals.ma,
+      metals.metal,
+      metals.metalLights,
+      metals.metalsAs,
+    ];
     expect(metalsFeature.watches(metals)).toEqual([...watched, metals.camera.distance]);
     expect(metalsFeature.watches(off)).toEqual([off.layers, ...watched.slice(1)]);
   });

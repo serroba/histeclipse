@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import countries from '../../../../public/data/extraction/minerals-by-country.json';
 import world from '../../../../public/data/extraction/minerals.json';
 import type { MetalId } from '../../../data/metals';
+import type { MetalLights } from '../../../state/slices/extraction';
 import type { Minerals, MineralsByCountry } from './model';
 import { metalSources } from './sources';
 
@@ -11,8 +12,12 @@ const minerals = world as unknown as Minerals;
 const byCountry = countries as unknown as MineralsByCountry;
 
 /** A metal's card as text: what it counts, then each fact under its name. */
-function card(id: MetalId, known: MineralsByCountry | null = byCountry) {
-  const { title, guide, facts, links } = metalSources(id, minerals, known);
+function card(
+  id: MetalId,
+  known: MineralsByCountry | null = byCountry,
+  side: MetalLights = 'countries',
+) {
+  const { title, guide, facts, links } = metalSources(id, minerals, known, side);
   return {
     title,
     counts: (guide ?? []).map((each) => each.textContent).join(' '),
@@ -52,5 +57,19 @@ describe('a metal’s sources, on its card (#2075)', () => {
 
   it('name the lights’ years before the countries have loaded', () => {
     expect(card('nickel', null).fact('The lights')).toContain('in 2024 and 2025');
+  });
+
+  it('say of the mined land what it is, how well its years are known, and its terms (#2078)', () => {
+    const land = card('copper', byCountry, 'land');
+    expect(land.fact('The lights')).toMatch(/^Land cleared for mines of every kind, coal’s/);
+    expect(land.fact('Their dates')).toContain('within five years for 67%');
+    expect(land.fact('Sharing them')).toContain('CC BY-SA 4.0');
+    expect(land.hrefs).toEqual(
+      expect.arrayContaining([
+        'https://doi.org/10.5281/zenodo.22922125',
+        'https://doi.org/10.1594/PANGAEA.942325',
+      ]),
+    );
+    expect(card('copper').hrefs).not.toContain('https://doi.org/10.5281/zenodo.22922125');
   });
 });

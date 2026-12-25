@@ -101,6 +101,7 @@ from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table,
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
+from histeclipse_pipeline.mined_land import fetch_mined_land
 from histeclipse_pipeline.minerals import fetch_minerals
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.moon_relief_tiles import fetch_moon_relief_tiles
@@ -940,6 +941,14 @@ def oil_gas_wells(args: Arguments) -> int:  # pragma: no cover - needs network a
         args.out, Path(".cache/extraction/ogim-v3.1"), Path("../public/data/extraction")
     )
     return _say(f"wrote {count} cells of wells to {args.out}")
+
+
+def mined_land(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much land was cleared for mines where, in steps of five years (#2078)."""
+    count = fetch_mined_land(
+        args.out, Path(".cache/extraction/xu-v3"), Path("../public/data/extraction")
+    )
+    return _say(f"wrote {count} cells of mined land to {args.out}")
 
 
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1846,6 +1855,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "oil-gas-wells": (
         oil_gas_wells,
         "write where oil and gas wells were drilled, by the decade (OGIM v3.1, CC BY 4.0)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "mined-land": (
+        mined_land,
+        "write how much land was cleared for mines, every five years since 1985 (CC BY-SA 4.0)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
     ),
     "minerals": (
