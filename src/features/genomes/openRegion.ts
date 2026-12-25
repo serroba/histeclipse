@@ -3,11 +3,12 @@
  * to choose from, or its one place's people, with how they were dated. Only the last asked opens.
  */
 
-import type { AncientGenomes, KeepDating } from '../../data/ancientGenomes';
+import { cellRows, type AncientGenomes, type KeepDating } from '../../data/ancientGenomes';
 import type { Person, PersonAt } from '../../data/genomePeople';
 import { yearsAgo } from '../../sources/timeLadder';
 import { withDating, type Dating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { cardsAreSheets } from '../../ui/mobileSheet';
 import { calibrateFor } from '../calibrate';
 import type { showOnly } from '../datedOnly';
 import type { FeatureContext } from '../feature';
@@ -15,11 +16,13 @@ import { beforeAfter, beforeAfterSteps, cellOf } from './beforeAfter';
 import { placeCard, regionCard } from './card';
 import { genomeDating } from './dating';
 import { atYear } from './key';
+import type { Back } from './lineCards';
 import { measuredSteps } from './measured';
+import { linesStep, regionView, type LineHost } from './openLines';
 import { peopleLoader } from './people';
 import { placesOf, type GenomePlace } from './places';
 
-type Context = FeatureContext<'cards' | 'radiocarbon' | 'datingCard'>;
+type Context = FeatureContext<'cards' | 'radiocarbon' | 'datingCard' | 'camera'>;
 
 /** How a place's people were dated, the curve for its hemisphere, and their own measurements. */
 function cardDating(
@@ -44,6 +47,8 @@ interface RegionPicked {
   readonly year: number;
   /** Which datings are counted: those of the method picked, or all. */
   readonly keep: KeepDating;
+  /** One of its places to open at once, and the way back from it: followed there by a line. */
+  readonly at?: { readonly place: string; readonly back: Back };
 }
 
 export interface RegionOpener {
@@ -52,12 +57,69 @@ export interface RegionOpener {
   cancel(): void;
 }
 
+/** Whose turn it is to show a card: taking one gives a way to ask if it still is. */
+function turns(): () => () => boolean {
+  let last = 0;
+  return () => {
+    last += 1;
+    const mine = last;
+    return () => mine === last;
+  };
+}
+
+/** What following a line from a place needs: nothing late shows over another card, or none. */
+function lineHost(
+  context: Context,
+  data: AncientGenomes,
+  { year, keep }: RegionPicked,
+  {
+    take,
+    peopleFor,
+    open,
+  }: {
+    readonly take: ReturnType<typeof turns>;
+    readonly peopleFor: ReturnType<typeof peopleLoader>;
+    readonly open: RegionOpener['open'];
+  },
+): LineHost {
+  return {
+    data,
+    year,
+    keep,
+    show(card) {
+      take();
+      context.cards.show(card);
+    },
+    people(rows, then) {
+      const mine = take();
+      void peopleFor(data, rows).then((personAt) => {
+        if (mine() && context.cards.open()) then(personAt);
+      });
+    },
+    // The globe goes to the place's region, and its card opens there, with the way back.
+    go(to, back) {
+      context.change((state) => {
+        const camera = regionView(data, to.cell, state.camera, cardsAreSheets());
+        context.camera.setCamera(camera);
+        return { ...state, camera };
+      }, 'step');
+      open(data, {
+        rows: cellRows(data, to.cell, year, keep),
+        south: (data.cells[to.cell]?.[0] ?? 0) < 0,
+        year,
+        keep,
+        at: { place: to.name, back },
+      });
+    },
+  };
+}
+
 export function regionOpener(context: Context, only: ReturnType<typeof showOnly>): RegionOpener {
   const peopleFor = peopleLoader(context.base, context.fetchJson);
   const show = (content: MarkerCardContent): void => {
     context.cards.show(content);
   };
-  let asked = 0;
+  const take = turns();
 
   function showPeople(data: AncientGenomes, picked: RegionPicked, personAt: PersonAt): void {
     const places = placesOf(picked.rows, personAt);
@@ -66,7 +128,8 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
       beforeAfter(data, cellOf(data, picked.rows), picked.year, picked.keep),
       ({ year, rows }) => {
         context.change((state) => atYear(state, year), 'step');
-        open(data, { ...picked, year, rows });
+        const { south, keep } = picked;
+        open(data, { rows, south, year, keep });
       },
     );
     const region: MarkerCardContent = {
@@ -75,52 +138,62 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
       }),
       related: steps,
     };
-    /** A place's card with those steps first, before how its people were dated. */
-    const placed = (card: MarkerCardContent): MarkerCardContent => ({
-      ...card,
-      related: [...steps, ...(card.related ?? [])],
-    });
     function showPlace(place: GenomePlace): void {
       const people = place.rows.map(personAt).filter((person) => person !== undefined);
-      const several = places.length > 1;
-      const back = several
-        ? {
-            label: region.title,
-            run: () => {
-              show(region);
-            },
-          }
-        : undefined;
+      const toRegion: Back = {
+        label: region.title,
+        run: () => {
+          show(region);
+        },
+      };
+      const back =
+        picked.at?.place === place.name ? picked.at.back : places.length > 1 ? toRegion : undefined;
       const card = withDating(
         placeCard(data, place, personAt, back),
         {
           ...cardDating(context, people, picked.south),
           only,
           now: () => yearsAgo(picked.year),
-          again: () => placed(card),
+          again: placed,
         },
         show,
       );
-      show(placed(card));
+      const lines = linesStep(
+        lineHost(context, data, picked, { take, peopleFor, open }),
+        place.name,
+        people,
+        {
+          label: place.name,
+          run: () => {
+            show(placed());
+          },
+        },
+      );
+      /** The place's card, where to go next before how its people were dated. */
+      function placed(): MarkerCardContent {
+        return { ...card, related: [...steps, ...lines, ...(card.related ?? [])] };
+      }
+      show(placed());
     }
     const [first] = places;
-    if (places.length > 1) show(region);
+    const followed = places.find(({ name }) => name === picked.at?.place);
+    if (followed !== undefined) showPlace(followed);
+    else if (places.length > 1) show(region);
     // Their file could not be had: what the genomes file alone tells, and a word to try again.
     else showPlace(first ?? { name: 'Ancient genomes', rows: picked.rows });
   }
 
   function open(data: AncientGenomes, picked: RegionPicked): void {
-    asked += 1;
-    const ticket = asked;
+    const mine = take();
     void peopleFor(data, picked.rows).then((personAt) => {
-      if (ticket === asked) showPeople(data, picked, personAt);
+      if (mine()) showPeople(data, picked, personAt);
     });
   }
 
   return {
     open,
     cancel() {
-      asked += 1;
+      take();
     },
   };
 }

@@ -197,6 +197,17 @@ export function cellRows(
   return rows;
 }
 
+/** The rows of everyone dated near the year (astronomical), wherever they were found. */
+export function rowsNear(
+  data: AncientGenomes,
+  year: number,
+  keep: KeepDating = EVERY,
+): readonly number[] {
+  return data.genomes.flatMap(([, bp, , , dating], row) =>
+    Math.abs(1950 - bp - year) <= GENOME_WINDOW && keep(dating) ? [row] : [],
+  );
+}
+
 /** The files of people a region's card needs, by number (`people/{n}.json`). */
 export function peopleFilesFor(data: AncientGenomes, rows: readonly number[]): readonly number[] {
   return [...new Set(rows.map((row) => Math.floor(row / data.peopleChunk)))];

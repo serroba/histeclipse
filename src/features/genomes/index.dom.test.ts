@@ -42,6 +42,8 @@ function fakeContext(
   } = {},
 ) {
   const drawn: unknown[] = [];
+  let closed = false;
+  const setCamera = vi.fn();
   const keys: HTMLElement[] = [];
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
@@ -64,7 +66,8 @@ function fakeContext(
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify,
     overPage: { add: (element: HTMLElement) => keys.push(element) },
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => !closed },
+    camera: { setCamera },
     timeline: { travelling: () => options.travelling === true },
     radiocarbon: {
       curves: () => Promise.resolve({ curves: { intcal20: 'north', shcal20: 'south' } }),
@@ -73,7 +76,19 @@ function fakeContext(
     refresh,
     change,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, keys, cards, refresh, notify, calibrated, change, view: () => view };
+  return {
+    context,
+    drawn,
+    keys,
+    cards,
+    refresh,
+    notify,
+    calibrated,
+    change,
+    setCamera,
+    close: () => (closed = true),
+    view: () => view,
+  };
 }
 
 describe('the ancient genomes as a feature', () => {
@@ -307,5 +322,69 @@ describe('the ancient genomes as a feature', () => {
       expect(cards).toHaveLength(before + 1);
     });
     expect(cards.at(-1)?.related?.map((each) => each.label)).toContain('Who was here later?');
+  });
+
+  /** From the Bronze Age's fullest region to its first place's lines, and the first of those. */
+  async function toLines(options: { readonly noPeople?: boolean } = {}) {
+    const fake = fakeContext(options);
+    const { context, drawn, cards, refresh } = fake;
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(bronzeAge, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(bronzeAge, JD);
+    shown.pick?.(String((drawn[0] as readonly { cell: number }[])[0]?.cell));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
+    const place = toPlace(cards);
+    const step = place.related?.find((each) => each.label.startsWith('Who else had'));
+    return { ...fake, shown, place, step };
+  }
+  const last = (cards: readonly MarkerCardContent[]) => read(cards.at(-1));
+  const press = (cards: readonly MarkerCardContent[], selector: string) =>
+    last(cards).querySelector<HTMLButtonElement>(selector)?.click();
+
+  it('Given a place, When a line its people have is followed, Then others’ places are listed, one to go to, with every way back (#2213)', async () => {
+    const { cards, place, step, setCamera, change } = await toLines();
+    step?.run();
+    expect(cards.at(-1)?.title).toBe('Maternal and paternal lines');
+    press(cards, '.genome-places button');
+    expect(last(cards).textContent).toContain('Looking for others who had it…');
+    await vi.waitFor(() => {
+      expect(last(cards).textContent).toMatch(/other places?, dated 2750–2250 BCE/);
+    });
+    const line = cards.at(-1);
+    expect(line?.title).toMatch(/^Maternal line [A-Z]/);
+    expect(last(cards).textContent).toContain('does not make them close family');
+    const name = last(cards).querySelector('.genome-places button')?.textContent;
+    expect(name).not.toBe(place.title);
+    press(cards, '.genome-places button');
+    expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
+    expect(setCamera).toHaveBeenCalledOnce();
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toBe(name);
+    });
+    press(cards, '.genome-back');
+    expect(cards.at(-1)).toBe(line);
+    press(cards, '.genome-back');
+    expect(cards.at(-1)?.title).toBe('Maternal and paternal lines');
+    press(cards, '.genome-back');
+    expect(cards.at(-1)?.title).toBe(place.title);
+  });
+
+  it('Given a line being looked for, When the card is closed or left, Then nothing opens late', async () => {
+    const left = await toLines();
+    left.step?.run();
+    press(left.cards, '.genome-places button');
+    press(left.cards, '.genome-back');
+    const closed = await toLines();
+    closed.step?.run();
+    press(closed.cards, '.genome-places button');
+    closed.close();
+    const [before, after] = [left.cards.length, closed.cards.length];
+    await new Promise((done) => setTimeout(done, 150));
+    expect([left.cards.length, closed.cards.length]).toEqual([before, after]);
   });
 });
