@@ -73,7 +73,7 @@ function fakeContext(
     refresh,
     change,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, keys, cards, refresh, notify, calibrated, view: () => view };
+  return { context, drawn, keys, cards, refresh, notify, calibrated, change, view: () => view };
 }
 
 describe('the ancient genomes as a feature', () => {
@@ -174,7 +174,8 @@ describe('the ancient genomes as a feature', () => {
     });
     const steps = toPlace(cards).related ?? [];
     expect(steps.map((step) => step.label)).toContain('How was this dated? Radiocarbon');
-    expect(steps.every((step) => step.explain.endsWith('people here'))).toBe(true);
+    const how = steps.filter((step) => step.label.startsWith('How was this dated?'));
+    expect(how.every((step) => step.explain.endsWith('people here'))).toBe(true);
     steps.find((step) => step.label.endsWith('Radiocarbon'))?.run();
     const method = cards.at(-1);
     expect(method?.facts.find(([label]) => label === 'As the source puts it')?.[1]).toMatch(
@@ -272,5 +273,39 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it('Given a region’s card, When who was here earlier is asked, Then the globe goes there and its card opens (#2213)', async () => {
+    const { context, drawn, cards, refresh, change, view } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(bronzeAge, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(bronzeAge, JD);
+    const cells = drawn[0] as readonly { cell: number }[];
+    shown.pick?.(String(cells[0]?.cell));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
+    const label = 'Who was here earlier?';
+    const step = cards[0]?.related?.find((each) => each.label === label);
+    // On a place's card too, before how its people were dated, and after coming back to it.
+    const place = toPlace(cards);
+    expect(place.related?.map((each) => each.label)).toContain(label);
+    place.related?.find((each) => each.label.startsWith('How was this dated?'))?.run();
+    cards
+      .at(-1)
+      ?.related?.find((each) => each.label === `Back to ${place.title}`)
+      ?.run();
+    expect(cards.at(-1)?.related?.map((each) => each.label)).toContain(label);
+    const before = cards.length;
+    step?.run();
+    expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
+    expect(view().time.date.year).toBeLessThan(-2499);
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(before + 1);
+    });
+    expect(cards.at(-1)?.related?.map((each) => each.label)).toContain('Who was here later?');
   });
 });

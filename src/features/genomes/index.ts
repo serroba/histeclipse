@@ -91,10 +91,11 @@ export const genomesFeature = feature({
       pick(cell) {
         const data = genomesLoad.value();
         if (data === null) return;
-        const rows = cellRows(data, Number(cell), year, keepDated(data, dated));
+        const keep = keepDated(data, dated);
+        const rows = cellRows(data, Number(cell), year, keep);
         if (rows.length === 0) return;
         const south = (data.cells[Number(cell)]?.[0] ?? 0) < 0;
-        opener.open(data, { rows, south, year });
+        opener.open(data, { rows, south, year, keep });
       },
       unpick() {
         opener.cancel();

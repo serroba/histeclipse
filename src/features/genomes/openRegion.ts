@@ -3,7 +3,7 @@
  * to choose from, or its one place's people, with how they were dated. Only the last asked opens.
  */
 
-import type { AncientGenomes } from '../../data/ancientGenomes';
+import type { AncientGenomes, KeepDating } from '../../data/ancientGenomes';
 import type { Person, PersonAt } from '../../data/genomePeople';
 import { yearsAgo } from '../../sources/timeLadder';
 import { withDating, type Dating } from '../../ui/datingSteps';
@@ -11,8 +11,10 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import { calibrateFor } from '../calibrate';
 import type { showOnly } from '../datedOnly';
 import type { FeatureContext } from '../feature';
+import { beforeAfter, beforeAfterSteps, cellOf } from './beforeAfter';
 import { placeCard, regionCard } from './card';
 import { genomeDating } from './dating';
+import { atYear } from './key';
 import { measuredSteps } from './measured';
 import { peopleLoader } from './people';
 import { placesOf, type GenomePlace } from './places';
@@ -40,6 +42,8 @@ interface RegionPicked {
   /** South of the equator, whose radiocarbon curve differs. */
   readonly south: boolean;
   readonly year: number;
+  /** Which datings are counted: those of the method picked, or all. */
+  readonly keep: KeepDating;
 }
 
 export interface RegionOpener {
@@ -57,8 +61,24 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
 
   function showPeople(data: AncientGenomes, picked: RegionPicked, personAt: PersonAt): void {
     const places = placesOf(picked.rows, personAt);
-    const region = regionCard(places, (place) => {
-      showPlace(place);
+    // The same region at another time (#2213): the globe goes there, and its card opens there.
+    const steps = beforeAfterSteps(
+      beforeAfter(data, cellOf(data, picked.rows), picked.year, picked.keep),
+      ({ year, rows }) => {
+        context.change((state) => atYear(state, year), 'step');
+        open(data, { ...picked, year, rows });
+      },
+    );
+    const region: MarkerCardContent = {
+      ...regionCard(places, (place) => {
+        showPlace(place);
+      }),
+      related: steps,
+    };
+    /** A place's card with those steps first, before how its people were dated. */
+    const placed = (card: MarkerCardContent): MarkerCardContent => ({
+      ...card,
+      related: [...steps, ...(card.related ?? [])],
     });
     function showPlace(place: GenomePlace): void {
       const people = place.rows.map(personAt).filter((person) => person !== undefined);
@@ -71,17 +91,17 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
             },
           }
         : undefined;
-      show(
-        withDating(
-          placeCard(data, place, personAt, back),
-          {
-            ...cardDating(context, people, picked.south),
-            only,
-            now: () => yearsAgo(picked.year),
-          },
-          show,
-        ),
+      const card = withDating(
+        placeCard(data, place, personAt, back),
+        {
+          ...cardDating(context, people, picked.south),
+          only,
+          now: () => yearsAgo(picked.year),
+          again: () => placed(card),
+        },
+        show,
       );
+      show(placed(card));
     }
     const [first] = places;
     if (places.length > 1) show(region);
@@ -89,14 +109,16 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
     else showPlace(first ?? { name: 'Ancient genomes', rows: picked.rows });
   }
 
+  function open(data: AncientGenomes, picked: RegionPicked): void {
+    asked += 1;
+    const ticket = asked;
+    void peopleFor(data, picked.rows).then((personAt) => {
+      if (ticket === asked) showPeople(data, picked, personAt);
+    });
+  }
+
   return {
-    open(data, picked) {
-      asked += 1;
-      const ticket = asked;
-      void peopleFor(data, picked.rows).then((personAt) => {
-        if (ticket === asked) showPeople(data, picked, personAt);
-      });
-    },
+    open,
     cancel() {
       asked += 1;
     },
