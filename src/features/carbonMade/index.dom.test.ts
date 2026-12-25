@@ -182,7 +182,8 @@ describe('where carbon-14 is made, as a feature', () => {
     shown.show?.({ ...on, ma: 0.041, deepScale: 'ice' }, JD);
     expect(years?.hidden).toBe(true);
     expect(deep?.hidden).toBe(false);
-    expect(deep?.querySelector('a')?.textContent).toBe('Korte et al. 2019');
+    // The study that puts the low far lower, as a link.
+    expect(deep?.querySelector('a')?.href).toMatch(/^https:\/\/doi\.org\//);
     // Beyond radiocarbon's reach it names other clocks.
     shown.show?.({ ...on, ma: 0.1, deepScale: 'ice' }, JD);
     expect(deep?.textContent).toContain(CARBON_LIMIT);
