@@ -58,7 +58,19 @@ describe('the metals’ front, loaded with the site (#2075)', () => {
       metals.metalLights,
       metals.metalsAs,
     ];
-    expect(metalsFeature.watches(metals)).toEqual([...watched, metals.camera.distance]);
+    expect(metalsFeature.watches(metals)).toEqual([...watched, metals.camera.distance, '']);
+    // Close over the mined land, which squares of the largest mines' outlines are in view (#2078).
+    const close: ViewState = {
+      ...metals,
+      metalLights: 'land',
+      camera: {
+        ...metals.camera,
+        target: { ...metals.camera.target, latitude: -30, longitude: -70 },
+        distance: 1.01,
+      },
+    };
+    expect(metalsFeature.watches(close).at(-1)).toBe('s40w080');
+    expect(metalsFeature.watches({ ...close, metalLights: 'countries' }).at(-1)).toBe('');
     expect(metalsFeature.watches(off)).toEqual([off.layers, ...watched.slice(1)]);
   });
 

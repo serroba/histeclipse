@@ -451,6 +451,26 @@ test('the metals’ lights turn to the land mines took, every five years since 1
     await expect(named.filter({ hasText: 'Chile' })).toBeAttached();
     await expect(page.getByText('land as in 2022').first()).toBeAttached();
   });
+  await test.step('When they come close to the Atacama, Then the outlines of its mines are fetched, and no others', async () => {
+    const asked: string[] = [];
+    await page.route(/histeclipse-earth\/releases\/mine-outlines-/, async (route) => {
+      const file = route.request().url().split('/').at(-1) ?? '';
+      asked.push(file);
+      await route.fulfill({
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: file.endsWith('manifest.json')
+          ? readFileSync('e2e/fixtures/mine-outlines/manifest.json')
+          : gunzipSync(readFileSync(`e2e/fixtures/mine-outlines/${file}.gz`)),
+      });
+    });
+    await page.goto(
+      './?t=2025-06-01T15:00Z&yw=1750,2100&layers=metals&metalLights=land&cam=-24.2,-69.1,1.02',
+    );
+    await expect.poll(() => asked).toEqual(['manifest.json', 's40w080.json']);
+    if (!phone)
+      await expect(page.locator('.halo-note')).toContainText('Outlines: the largest mines');
+  });
   await test.step('When they turn them back, Then the link is as it was', async () => {
     if (phone) await page.getByRole('button', { name: 'Lights: mined land' }).tap();
     else await page.getByRole('button', { name: 'Countries', exact: true }).click();

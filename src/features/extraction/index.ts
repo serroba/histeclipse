@@ -6,6 +6,7 @@
  */
 
 import { lazyFeature } from '../lazyFeature';
+import { squaresSeen } from './metals/closeUp';
 import { metalsHere } from './views';
 
 export const extractionFeature = lazyFeature({
@@ -38,7 +39,10 @@ export const metalsFeature = lazyFeature({
     state.metal,
     state.metalLights,
     state.metalsAs,
-    ...(state.layers.has('metals') ? [state.camera.distance] : []),
+    ...(state.layers.has('metals')
+      ? // And, for the largest mines' outlines, which squares of them are in view (#2078).
+        [state.camera.distance, state.metalLights === 'land' ? squaresSeen(state).join() : '']
+      : []),
   ],
   wanted: metalsHere,
   body: () => import('./metals/body').then(({ mountMetals }) => mountMetals),

@@ -68,6 +68,8 @@ async function verifiedJson(
 
 type Dataset = v.GenericSchema<unknown, { sources: string[] }>;
 type ReadDataset = (<S extends Dataset>(id: string, schema: S) => Promise<v.InferOutput<S>>) & {
+  /** Whether the release lists a dataset: one with a file for each place has none for some. */
+  has(id: string): boolean;
   /**
    * A binary file of the release that a verified dataset lists with its size and SHA-256, such
    * as a sky tile: the manifest pins the dataset, the dataset pins the file. A dataset may name an
@@ -106,6 +108,7 @@ export async function openRelease(
     return data;
   };
   return Object.assign(read, {
+    has: (id: string) => index.datasets.some((item) => item.id === id),
     async image(format: 'png' | 'webp', sha256: string, length: number) {
       if (
         !/^[0-9a-f]{64}$/.test(sha256) ||

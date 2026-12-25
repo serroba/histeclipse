@@ -273,13 +273,18 @@ def build(archive: Path, places: str, folder: Path) -> int:
     return len(counted.cells)
 
 
+def fetch_archive(cache: Path) -> Path:  # pragma: no cover - network
+    """Bring the archive into ``cache``, checked against its SHA-256."""
+    return cached(SOURCE, SHA256, cache / ARCHIVE)
+
+
 def fetch_mined_land(folder: Path, cache: Path, site: Path) -> int:  # pragma: no cover - network
-    """Bring the archive into ``cache`` (checked against its SHA-256) and write the file.
+    """Bring the archive into ``cache`` and write the file.
 
     ``site`` is the site's extraction data: the countries' names and places.
     """
     return build(
-        cached(SOURCE, SHA256, cache / ARCHIVE),
+        fetch_archive(cache),
         (site / "fossil-co2.json").read_text(encoding="utf-8"),
         folder,
     )
