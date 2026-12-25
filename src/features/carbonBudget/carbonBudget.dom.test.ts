@@ -1,6 +1,4 @@
 // @vitest-environment happy-dom
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, it, vi } from 'vitest';
 
 import { loadCarbonBudget, type BudgetYear } from '../../data/carbonBudget';
@@ -8,15 +6,13 @@ import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
-import type { FeatureContext } from '../feature';
 import { mountCarbonBudget } from './body';
 import { budgetText, budgetView, CHART_HEIGHT } from './budgetModel';
 import { budgetPanel } from './panel';
+import { fetchServed, testContext } from './testContext';
 import { carbonBudgetFeature } from '.';
 
-const fetchJson = (url: string): Promise<Response> =>
-  Promise.resolve(new Response(readFileSync(`public${url}`, 'utf8')));
-const years = await loadCarbonBudget('/data/carbon-budget/global.json', fetchJson);
+const years = await loadCarbonBudget('/data/carbon-budget/global.json', fetchServed);
 const of = (year: number): BudgetYear | undefined => years.find((each) => each.year === year);
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
@@ -96,18 +92,23 @@ describe('the chart of the carbon budget (#535)', () => {
 
   it('Given a view, Then the panel draws it, and goes with the layer', () => {
     const container = document.createElement('div');
-    const panel = budgetPanel({ container } as unknown as LayerHost);
-    panel.update(budgetView(years, 2023));
+    const pick = vi.fn();
+    const rest = { measure: 'emitted', nations: 'Loading the countries…', tapped: null } as const;
+    const panel = budgetPanel(pick)({ container } as unknown as LayerHost);
+    panel.update({ ...rest, budget: budgetView(years, 2023) });
     const root = container.querySelector<HTMLElement>('.budget-panel');
     expect(root?.hidden).toBe(false);
+    expect(root?.querySelector('.budget-nations')?.textContent).toBe('Loading the countries…');
+    root?.querySelector<HTMLButtonElement>('[data-measure="warming"]')?.click();
+    expect(pick).toHaveBeenCalledWith('warming');
     expect(root?.querySelectorAll('.budget-bars')).toHaveLength(6);
     expect(root?.querySelectorAll('.budget-key li')).toHaveLength(7);
     expect(root?.querySelector('.budget-shares')?.textContent).toMatch(/^Air 39% · Ocean 26%/);
-    panel.update(budgetView(years, 1925));
+    panel.update({ ...rest, budget: budgetView(years, 1925) });
     expect(root?.querySelector('.budget-shares')?.textContent).toBe(
       'Air 36% · Ocean 28% · Plants and soil 37% · 1% more found than emitted',
     );
-    panel.update(budgetView(years, 1500));
+    panel.update({ ...rest, budget: budgetView(years, 1500) });
     expect(root?.querySelector('.budget-cursor')).toBeNull();
     expect(root?.querySelector('.budget-shares')).toBeNull();
     panel.update(null);
@@ -116,37 +117,29 @@ describe('the chart of the carbon budget (#535)', () => {
 });
 
 describe('the carbon budget as a feature', () => {
-  function mounted(fetching: (url: string) => Promise<Response>) {
-    const panels: unknown[] = [];
-    const refresh = vi.fn();
-    const context = {
-      base: '/',
-      fetchJson: fetching,
-      globe: { addLayer: () => ({ update: (input: unknown) => panels.push(input) }) },
-      notify: vi.fn(),
-      refresh,
-    } as unknown as FeatureContext;
-    return { context, panels, refresh };
+  function mounted(fetching?: (url: string) => Promise<Response>) {
+    const made = testContext(fetching);
+    return { ...made, panels: () => made.drawn[0] ?? [] };
   }
 
   it('Given it on, Then it loads once and shows each year, the same year costing nothing', async () => {
-    const { context, panels, refresh } = mounted(fetchJson);
+    const { context, panels, refresh } = mounted();
     const shown = mountCarbonBudget(context);
     shown.show?.(off, JD);
-    expect(panels).toEqual([null]);
+    expect(panels()).toEqual([null]);
     expect(shown.said?.()).toBeNull();
     shown.show?.(inYear(2020), JD);
     expect(shown.said?.()).toBe('Loading the carbon budget…');
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalledTimes(3);
     });
     shown.show?.(inYear(2020), JD);
     expect(shown.said?.()).toMatch(/^In 2020: people emitted/);
-    const count = panels.length;
+    const count = panels().length;
     shown.show?.(inYear(2020), JD);
-    expect(panels).toHaveLength(count);
+    expect(panels()).toHaveLength(count);
     shown.show?.({ ...on, ma: 1 }, JD);
-    expect(panels.at(-1)).toBeNull();
+    expect(panels().at(-1)).toBeNull();
   });
 
   it('Given the file does not load, Then its chip says so', async () => {
@@ -162,7 +155,7 @@ describe('the carbon budget as a feature', () => {
   });
 
   it('Given the front, Then its body loads only with the layer on, on Earth over the years', async () => {
-    const { context, refresh } = mounted(fetchJson);
+    const { context, refresh } = mounted();
     expect(carbonBudgetFeature.watches(on)[0]).toBe(on.layers);
     const front = carbonBudgetFeature.mount(context, context as never);
     front.show?.(off, JD);

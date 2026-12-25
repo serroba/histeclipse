@@ -146,6 +146,11 @@ Rules:
   offered once the view is past the Solar System. Layers does not list it. Links and chips keep
   working, and opening it from Explore or Search zooms out to the Galaxy. A layer says it belongs to
   the zoom in its own file (`zoom` in `src/layers`).
+- **What is said of a place is in About here (#2245).** Named periods draw nothing on the globe:
+  **About here** lists them above the texts, for the place picked while it is in view, else for the
+  middle of the view. Layers and the zoom rail do not offer them. A link, Explore or Search turns
+  the layer on, which opens About here, over Earth; folding About here turns it off. A layer says it
+  is said there in its own file (`here` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
