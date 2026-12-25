@@ -115,6 +115,15 @@ const STORIES: readonly GenomeStory[] = [
     camera: '7,-69,2',
     story: 'la-caleta',
   },
+  {
+    id: 'log-coffins-story',
+    question: 'Who was laid to rest in giant wooden coffins in Thailand’s caves?',
+    label: 'Coffins in the caves',
+    when: '330 CE',
+    time: '0330-06-01T12:00Z',
+    camera: '7,99,2',
+    story: 'log-coffins',
+  },
 ];
 
 export function genomeStories(visit: Visit): readonly ExploreEntry[] {
