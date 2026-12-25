@@ -8,16 +8,19 @@ import recent from '../../../public/data/extraction/fuel-dug.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 
 import { loadFlares } from '../../data/gasFlares';
+import { loadWells } from '../../data/oilGasWells';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
 import { curvePicker, type CurveChoices } from './curvePicker';
 import { testFlares } from './places/testFlares';
+import { testWells } from './places/testWells';
 import { testExtraction } from './testExtraction';
 
 vi.mock('./curvePicker', { spy: true });
 vi.mock('../../data/gasFlares', () => ({ loadFlares: vi.fn() }));
+vi.mock('../../data/oilGasWells', () => ({ loadWells: vi.fn() }));
 
 const off = defaultViewState(new Date('1753-06-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'extraction', true) };
@@ -34,17 +37,22 @@ const FILES: readonly (readonly [string, unknown])[] = [
 function fakeContext(
   options: { failing?: boolean; noPaths?: boolean; noCurves?: boolean; noDug?: boolean } = {},
 ) {
-  const drawn: Record<'lights' | 'halo' | 'picker' | 'dug' | 'fires' | 'burners', unknown[]> = {
+  type Layers =
+    'lights' | 'halo' | 'picker' | 'dug' | 'undated' | 'dated' | 'unlisted' | 'fires' | 'burners';
+  const drawn: Record<Layers, unknown[]> = {
     lights: [],
     halo: [],
     picker: [],
     dug: [],
+    undated: [],
+    dated: [],
+    unlisted: [],
     fires: [],
     burners: [],
   };
   // In the order they are added to the globe.
-  const { lights, halo, picker, dug, fires, burners } = drawn;
-  const added: unknown[][] = [lights, halo, picker, dug, fires, burners];
+  const { lights, halo, picker, dug, undated, dated, unlisted, fires, burners } = drawn;
+  const added = [lights, halo, picker, dug, undated, dated, unlisted, fires, burners];
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
@@ -358,6 +366,55 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.brief?.()?.short).toBe('fires from 2012');
     shown.show?.(inYear(2024, 'dug'), 0);
     expect(fake.drawn.fires.at(-1)).toBeNull();
+  });
+
+  it('turns the lights to the wells drilled by a year, fetched only then (#2077)', async () => {
+    vi.mocked(loadWells).mockReset().mockResolvedValue(testWells());
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const inYear = (year: number, fuel: ViewState['fuel']): ViewState => ({
+      ...on,
+      fuel,
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(year) } },
+    });
+    const lit = (layer: 'dated' | 'undated') =>
+      (fake.drawn[layer].at(-1) as { light: Float32Array } | null)?.light;
+    shown.show?.(inYear(1915, 'burned'), 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    expect(loadWells).not.toHaveBeenCalled();
+    shown.show?.(inYear(1915, 'wells'), 0);
+    expect(shown.load?.()).toEqual({ state: 'loading' });
+    expect(fake.drawn.dated.at(-1)).toBeNull();
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(inYear(1915, 'wells'), 0);
+    expect([...(lit('dated') ?? [])]).toEqual([0.25, 0]);
+    // The light is the same, not made again, until a decade is over.
+    const before = lit('dated');
+    shown.show?.(inYear(1916, 'wells'), 0);
+    expect(lit('dated')).toBe(before);
+    expect(fake.drawn.undated.at(-1)).toBeNull();
+    expect(fake.drawn.unlisted.at(-1)).toMatchObject({
+      producers: [{ name: 'Russia', words: ': wells not listed' }, { name: 'China' }],
+    });
+    expect(shown.brief?.()?.short).toBe('wells by the decade');
+    expect(fake.drawn.picker.at(-1)).toMatchObject({ side: 'wells', key: [] });
+    // Those of no known date show only with all the rest, in a colour of their own.
+    shown.show?.(inYear(2025, 'wells'), 0);
+    expect([...(lit('dated') ?? [])]).toEqual([1, 0]);
+    expect(lit('undated')).toHaveLength(2);
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      key: [{ name: 'date known' }, { name: 'date not known (27%)' }],
+    });
+    expect(shown.said?.()).toContain('27% have no known date');
+    // Before the first of them there is nothing to light.
+    shown.show?.(inYear(1800, 'wells'), 0);
+    for (const layer of ['undated', 'dated', 'unlisted'] as const)
+      expect(fake.drawn[layer].at(-1)).toBeNull();
+    expect(shown.brief?.()?.short).toBe('wells from the 1850s');
   });
 
   it('keeps fossil CO₂ where the other curves could not be loaded, and says so of them', async () => {

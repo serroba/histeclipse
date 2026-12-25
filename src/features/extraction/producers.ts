@@ -9,6 +9,8 @@ export interface Producer {
   readonly name: string;
   readonly at: readonly [number, number];
   readonly share: number;
+  /** What its label says after its name, in place of its share. */
+  readonly words?: string;
 }
 
 /** Names too long for a label on the globe. */
@@ -42,7 +44,8 @@ export function mostFirst(
 }
 
 /** A producer's label on the globe. */
-export const producerWords = ({ name, share }: Producer): string => `${name} ${percent(share)}`;
+export const producerWords = ({ name, share, words }: Producer): string =>
+  `${name}${words ?? ` ${percent(share)}`}`;
 
 /** The first few in words, for those who do not see the globe. */
 export const listedWords = (producers: readonly Producer[]): string =>

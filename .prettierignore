@@ -16,6 +16,7 @@ e2e/fixtures/earth/*.json
 e2e/fixtures/currents/*.json
 e2e/fixtures/relief/*.json
 e2e/fixtures/flares/*.json
+e2e/fixtures/wells/*.json
 
 guide-report.local.md
 
