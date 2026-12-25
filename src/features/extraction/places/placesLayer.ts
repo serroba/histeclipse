@@ -74,10 +74,11 @@ function measure(renderer: WebGLRenderer, material: ShaderMaterial, focal: numbe
 }
 
 export const placesLayer: LayerFactory<Lit | null> = (host) => {
+  const tint = new Color();
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { scale: { value: 1 }, ratio: { value: 1 }, tint: { value: new Color() } },
+    uniforms: { scale: { value: 1 }, ratio: { value: 1 }, tint: { value: tint } },
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
@@ -88,7 +89,7 @@ export const placesLayer: LayerFactory<Lit | null> = (host) => {
   points.frustumCulled = false;
   points.visible = false;
   points.onBeforeRender = (renderer, _scene, camera) => {
-    measure(renderer, material, camera.projectionMatrix.elements[5] ?? 1);
+    measure(renderer, material, camera.projectionMatrix.elements[5]);
   };
   host.onEarth.add(points);
   let laid: Lit['at'] | null = null;
@@ -109,7 +110,7 @@ export const placesLayer: LayerFactory<Lit | null> = (host) => {
       if (lit === null) return;
       if (lit.at !== laid) lay(lit.at);
       geometry.setAttribute('light', new BufferAttribute(lit.light, 1));
-      material.uniforms['tint']?.value.setRGB(...lit.tint);
+      tint.setRGB(...lit.tint);
     },
     dispose() {
       points.removeFromParent();

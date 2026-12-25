@@ -13,7 +13,7 @@ export function testFlares(): Flares {
   return {
     schemaVersion: 1,
     sources: ['zhizhin2026Flares'],
-    credit: 'Zhizhin et al. 2026',
+    credit: 'A test.',
     licence: 'CC BY-NC 4.0',
     accessed: '2026-12-25',
     changes: 'none',
