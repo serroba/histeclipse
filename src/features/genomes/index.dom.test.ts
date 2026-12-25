@@ -467,4 +467,27 @@ describe('the ancient genomes as a feature', () => {
       expect(cards.at(-1)?.title).toBe('Winterbourne Kingston, United Kingdom');
     });
   });
+
+  it('Given a story of two places, When it ends, Then the people of each can be met (#2213)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    const avar: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(730)) };
+    shown.show?.(avar, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(avar, JD);
+    shown.pick?.('story:avar-neighbours');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    pressNamed(cards, 'Meet the people of Leobersdorf');
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toBe('Leobersdorf, Austria');
+    });
+    press(cards, '.genome-back');
+    pressNamed(cards, 'Meet the people of Mödling');
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toBe('Mödling-An der Goldenen Stiege, Austria');
+    });
+    expect(last(cards).textContent).toContain('Read the story: Neighbours');
+  });
 });
