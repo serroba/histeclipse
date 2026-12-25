@@ -9,6 +9,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { LINEAGE_GROUPS } from '../data/lineages';
+import { HALO_CURVES } from '../data/haloCurves';
 import { SEA_ICE_MODELS } from '../data/seaIce';
 import { COAST_SOURCES } from '../deepTime/coastline';
 import { TEMPERATURE_MODELS, TEMPERATURE_SHOWS } from '../deepTime/temperatureModels';
@@ -206,6 +207,7 @@ describe('parseViewState', () => {
         scenario: 'SSP2-4.5',
         compare: null,
       },
+      halo: 'co2',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -926,6 +928,7 @@ describe('serializeViewState', () => {
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
+    halo: fc.constantFrom(...HALO_CURVES),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

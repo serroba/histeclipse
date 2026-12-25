@@ -111,6 +111,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'deepWindow',
       'yearsWindow',
       'dated',
+      'halo',
     ],
   },
   'the body, craft or figure in focus': {

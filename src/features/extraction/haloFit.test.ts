@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import fossil from '../../../public/data/extraction/fossil-co2.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 import type { Pathways } from '../../data/emissions';
+import { fuelCurve } from './curve';
 import { haloProfile, reachToFit, stepBack, type Screen } from './haloFit';
 import type { Extraction } from './model';
 import { pathsAhead } from './paths';
 
-const record = fossil as unknown as Extraction;
-const paths = pathsAhead(pathways as unknown as Pathways);
+const curve = fuelCurve(
+  fossil as unknown as Extraction,
+  pathsAhead(pathways as unknown as Pathways),
+);
 
 /** A window with the date panel to `top` and the years bar from `bottom`, the Earth between. */
 function screen(width: number, height: number, perRadius: number, top: number, bottom: number) {
@@ -22,7 +25,7 @@ const LAPTOP = screen(1280, 800, 256, 0, 167);
 const TALL = screen(656, 800, 205, 225, 178);
 const WIDE = screen(1024, 768, 244, 224, 165);
 
-const profileFor = ({ width, height }: Screen) => haloProfile(record, paths, height > width);
+const profileFor = ({ width, height }: Screen) => haloProfile(curve, height > width);
 
 describe('the halo’s fit at the usual zoom (#2186)', () => {
   it('leaves a phone and a laptop as they were: no step back, the same reach', () => {

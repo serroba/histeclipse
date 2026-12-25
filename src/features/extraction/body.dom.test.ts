@@ -1,32 +1,54 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
+import record from '../../../public/data/great-acceleration.json';
+import ahead from '../../../public/data/great-acceleration-paths.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
+import { curvePicker, type CurveChoices } from './curvePicker';
 import { testExtraction } from './testExtraction';
+
+vi.mock('./curvePicker', { spy: true });
 
 const off = defaultViewState(new Date('1753-06-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'extraction', true) };
 
-function fakeContext(options: { failing?: boolean; noPaths?: boolean } = {}) {
-  const drawn: { lights: unknown[]; halo: unknown[] } = { lights: [], halo: [] };
-  const added: unknown[][] = [drawn.lights, drawn.halo];
+/** What each file asked for holds; any other is the fossil carbon record. */
+const FILES: readonly (readonly [string, unknown])[] = [
+  ['ssp-pathways', pathways],
+  ['great-acceleration-paths', ahead],
+  ['great-acceleration', record],
+];
+
+function fakeContext(options: { failing?: boolean; noPaths?: boolean; noCurves?: boolean } = {}) {
+  const drawn: { lights: unknown[]; halo: unknown[]; picker: unknown[] } = {
+    lights: [],
+    halo: [],
+    picker: [],
+  };
+  const added: unknown[][] = [drawn.lights, drawn.halo, drawn.picker];
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
   const zoomTo = vi.fn();
+  const cardShown = vi.fn();
+  const change = vi.fn<FeatureContext<'camera'>['change']>();
   const context = {
     base: '/',
     fetchJson: (url: string) => {
       fetched.push(url);
-      const paths = url.includes('ssp-pathways');
-      return options.failing === true || (paths && options.noPaths === true)
+      const [, body] = FILES.find(([name]) => url.includes(name)) ?? ['', testExtraction()];
+      const failed =
+        options.failing === true ||
+        (body === pathways && options.noPaths === true) ||
+        (body === record && options.noCurves === true);
+      return failed
         ? Promise.reject(new Error('offline'))
-        : Promise.resolve(new Response(JSON.stringify(paths ? pathways : testExtraction())));
+        : Promise.resolve(new Response(JSON.stringify(body)));
     },
     globe: {
       addLayer: () => {
@@ -37,8 +59,11 @@ function fakeContext(options: { failing?: boolean; noPaths?: boolean } = {}) {
     notify,
     refresh,
     camera: { zoomTo },
-  } as unknown as FeatureContext<'camera'>;
-  return { context, drawn, fetched, refresh, notify, zoomTo };
+    cards: { show: cardShown },
+    overPage: { add: vi.fn() },
+    change,
+  } as unknown as FeatureContext<'camera' | 'cards' | 'overPage'>;
+  return { context, drawn, fetched, refresh, notify, zoomTo, cardShown, change };
 }
 
 describe('extraction, the feature’s body (#2076)', () => {
@@ -46,7 +71,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const fake = fakeContext();
     const shown = mountExtraction(fake.context);
     shown.show?.(off, 0);
-    expect(fake.drawn).toEqual({ lights: [null], halo: [null] });
+    expect(fake.drawn).toEqual({ lights: [null], halo: [null], picker: [null] });
     expect(shown.said?.()).toBeNull();
     expect(fake.fetched).toEqual([]);
     expect(shown.load?.()).toBeNull();
@@ -61,17 +86,19 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.fetched).toEqual([
       '/data/extraction/fossil-co2.json',
       '/data/ssp-pathways/index.json',
+      '/data/great-acceleration.json',
+      '/data/great-acceleration-paths.json',
     ]);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(2);
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
     });
     shown.show?.(on, 0);
     expect(shown.load?.()).toBeNull();
     expect(fake.drawn.lights.at(-1)).toMatchObject({ year: 1753 });
     expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 1753 });
     // The halo carries on along the five paths to 2100, and says so.
-    const drawn = fake.drawn.halo.at(-1) as { paths: { name: string }[] };
-    expect(drawn.paths.map((path) => path.name)).toEqual([
+    const drawn = fake.drawn.halo.at(-1) as { curve: { paths: { name: string }[] } };
+    expect(drawn.curve.paths.map((path) => path.name)).toEqual([
       'Very low',
       'Low',
       'Intermediate',
@@ -90,7 +117,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(on, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(2);
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
     });
     // At a year of the record nothing is followed.
     shown.show?.(on, 0);
@@ -99,10 +126,10 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.brief?.()).toBeNull();
     // In 2100 the record is held at its last year, and the halo follows the path in the link.
     const time = { ...on.time, date: { ...on.time.date, year: astronomicalYear(2100) } };
-    const ahead: ViewState = { ...on, time };
-    shown.show?.(ahead, 0);
+    const later: ViewState = { ...on, time };
+    shown.show?.(later, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({
-      year: 1754,
+      year: 2100,
       ahead: { year: 2100, picked: 'SSP2-4.5' },
     });
     expect(shown.said?.()).toContain(
@@ -112,11 +139,11 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.brief?.()).toMatchObject({ short: 'lights as in 1754' });
     expect(shown.brief?.()?.full).toMatch(/^After today the lights stay as they were in 1754/);
     // Another path picked on the bar: the halo follows that one.
-    shown.show?.({ ...ahead, climate: { ...ahead.climate, scenario: 'SSP5-8.5' } }, 0);
+    shown.show?.({ ...later, climate: { ...later.climate, scenario: 'SSP5-8.5' } }, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ ahead: { year: 2100, picked: 'SSP5-8.5' } });
     expect(shown.said?.()).toContain('In 2100 the Very high path gives 127.8 Gt');
     // Off, the chip says nothing.
-    shown.show?.({ ...ahead, mode: 'sky' }, 0);
+    shown.show?.({ ...later, mode: 'sky' }, 0);
     expect(shown.brief?.()).toBeNull();
   });
 
@@ -135,7 +162,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(on, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(1);
+      expect(fake.refresh).toHaveBeenCalledTimes(2);
     });
     shown.show?.(on, 0);
     // The lights are on at once; the halo waits, and the chip still says loading.
@@ -144,7 +171,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.load?.()).toEqual({ state: 'loading' });
     release(new Response(JSON.stringify(pathways)));
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(2);
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
     });
     shown.show?.(on, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 1753 });
@@ -155,10 +182,10 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(on, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(2);
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
     });
     shown.show?.(on, 0);
-    expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 1753, paths: [] });
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 1753, curve: { paths: [] } });
     expect(shown.said?.()).toBe(
       'By 1753, 60% of all the fossil CO₂ emitted to 1754 had been emitted; half of it since 1753.',
     );
@@ -186,7 +213,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     });
     shown.show?.(at(4.5), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(2);
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
     });
     shown.show?.(at(4.5), 0);
     const halo = fake.drawn.halo.at(-1) as { stand: { from: number; tell(times: number): void } };
@@ -196,5 +223,72 @@ describe('extraction, the feature’s body (#2076)', () => {
     shown.show?.(at(7.2), 0);
     shown.show?.(at(7.2, off), 0);
     expect(fake.zoomTo).toHaveBeenLastCalledWith(4.5);
+  });
+
+  it('carries the curve picked in fossil CO₂’s place, the lights as they were (#2184)', async () => {
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const people: ViewState = { ...on, halo: 'population' };
+    shown.show?.(people, 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    shown.show?.(people, 0);
+    expect(fake.drawn.lights.at(-1)).toMatchObject({ year: 1753 });
+    const first = fake.drawn.halo.at(-1) as { curve: object };
+    expect(first).toMatchObject({ curve: { id: 'population' }, year: 1753 });
+    expect(shown.said?.()).toMatch(/^The halo carries People\. 1753: /);
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      picked: 'population',
+      note: '1753, from the record. The band starts from zero.',
+    });
+    // The same curve another year is the same one: nothing about it is worked out again.
+    const time = { ...on.time, date: { ...on.time.date, year: astronomicalYear(1990) } };
+    shown.show?.({ ...people, time }, 0);
+    expect((fake.drawn.halo.at(-1) as { curve: object }).curve).toBe(first.curve);
+    shown.show?.({ ...on, halo: 'co2' }, 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'co2' } });
+  });
+
+  it('keeps fossil CO₂ where the other curves could not be loaded, and says so of them', async () => {
+    const fake = fakeContext({ noCurves: true });
+    const shown = mountExtraction(fake.context);
+    shown.show?.({ ...on, halo: 'ch4' }, 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    shown.show?.({ ...on, halo: 'ch4' }, 0);
+    expect(fake.drawn.halo.at(-1)).toBeNull();
+    expect(shown.said?.()).toBe('Could not load the curve.');
+    expect(shown.load?.()).toMatchObject({ state: 'failed' });
+    shown.show?.(on, 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'co2' } });
+  });
+
+  it('picks a curve through the link, and shows the one carried’s sources on a card (#2184)', async () => {
+    const fake = fakeContext();
+    const made: unknown[] = [];
+    let choices: CurveChoices | undefined;
+    vi.mocked(curvePicker).mockImplementation((given, over) => {
+      choices = given;
+      over(document.createElement('div'));
+      return made as never;
+    });
+    const shown = mountExtraction(fake.context);
+    choices?.pick('gdp');
+    const [change] = fake.change.mock.calls[0] ?? [];
+    expect(change?.(on)).toEqual({ ...on, halo: 'gdp' });
+    choices?.sources();
+    expect(fake.cardShown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'Fossil CO₂: sources' }),
+    );
+    shown.show?.({ ...on, halo: 'gdp' }, 0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(3);
+    });
+    choices?.sources();
+    expect(fake.cardShown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'World GDP: sources' }),
+    );
   });
 });

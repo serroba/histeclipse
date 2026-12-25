@@ -2,7 +2,8 @@
  * The halo's shape (#2076): the world's fossil CO₂ each year flaring out from a circle round the
  * Earth, in the plane that faces the reader. Time runs anticlockwise round the circle and ends
  * where the screen is open: on a wide screen to the right, a little up; on a tall one at the
- * bottom, above the years bar. Coal is nearest the Earth, then oil, gas, and cement with flaring.
+ * bottom, above the years bar. Coal is nearest the Earth, then oil, gas, and cement with flaring;
+ * another curve (#2184) is one band.
  * With the paths ahead (#2178), the circle holds the years to 2100, and each path runs on from
  * 2015 as a line, on the record's own scale; a path below zero runs inside the circle.
  * Lengths are in Earth radii; angles in radians from the reader's right, anticlockwise.
@@ -11,26 +12,10 @@
  * Pure.
  */
 
-import {
-  FUELS,
-  halfwayYear,
-  heldYear,
-  valueAt,
-  worldByFuel,
-  worldTotals,
-  type Extraction,
-  type Fuel,
-} from './model';
-import { pathEnd, pathFollowed, type PathAhead, type YearAhead } from './paths';
+import type { HaloCurve } from './curve';
+import { heldYear, valueAt } from './model';
+import { pathFollowed, type PathAhead, type YearAhead } from './paths';
 import { PATH_TINT } from '../../data/warmingTypes';
-
-/** Each fuel's colour, red, green and blue from 0 to 1: the lights' tint and the halo's band. */
-export const FUEL_TINT: Readonly<Record<Fuel, readonly [number, number, number]>> = {
-  coal: [1, 0.42, 0.18],
-  oil: [1, 0.76, 0.3],
-  gas: [0.45, 0.72, 1],
-  rest: [0.88, 0.88, 0.85],
-};
 
 /** The circle the halo stands on, just clear of the Earth. */
 export const BASE = 1.12;
@@ -57,6 +42,8 @@ function haloTurn(tall: boolean): HaloTurn {
 /** How the halo is laid out: its turn, the years round it, and how far a year's CO₂ reaches. */
 export interface HaloFrame {
   readonly turn: HaloTurn;
+  /** Whether the screen is taller than wide. */
+  readonly tall: boolean;
   /** The first and last years round the circle: the record's, or to the paths' end. */
   readonly first: number;
   readonly last: number;
@@ -70,19 +57,15 @@ export interface HaloFrame {
  * The frame for a wide or a tall screen: whichever is most, a year of the record or of a path,
  * reaches `reach` beyond the circle.
  */
-export function haloFrame(
-  extraction: Extraction,
-  paths: readonly PathAhead[],
-  tall: boolean,
-  reach: number,
-): HaloFrame {
-  const most = Math.max(...worldTotals(extraction), 1);
-  const ahead = paths.reduce((top, path) => Math.max(top, ...path.values), 0);
+export function haloFrame(curve: HaloCurve, tall: boolean, reach: number): HaloFrame {
+  const most = Math.max(...curve.totals, 1);
+  const ahead = curve.paths.reduce((top, path) => Math.max(top, ...path.values), 0);
   const scale = reach / Math.max(most, ahead);
   return {
     turn: haloTurn(tall),
-    first: extraction.first,
-    last: paths.reduce((end, path) => Math.max(end, pathEnd(path)), extraction.last),
+    tall,
+    first: curve.opens,
+    last: curve.closes,
     scale,
     recordReach: most * scale,
   };
@@ -106,36 +89,38 @@ export interface Triangles {
 }
 
 /** The bands, drawn from the first year to `year`, each year's outer edge a little brighter. */
-export function haloBands(extraction: Extraction, frame: HaloFrame, year: number): Triangles {
-  const byFuel = worldByFuel(extraction);
+export function haloBands(curve: HaloCurve, frame: HaloFrame, year: number): Triangles {
   const { scale } = frame;
   const positions: number[] = [];
   const colours: number[] = [];
-  const years = heldYear(extraction, year) - extraction.first;
+  const years = heldYear(curve, year) - curve.first;
   for (let i = 0; i < years; i += 1) {
-    const a0 = angleOf(frame, extraction.first + i);
-    const a1 = angleOf(frame, extraction.first + i + 1);
+    const a0 = angleOf(frame, curve.first + i);
+    const a1 = angleOf(frame, curve.first + i + 1);
     let low0 = BASE;
     let low1 = BASE;
-    for (const fuel of FUELS) {
-      const high0 = low0 + valueAt(byFuel[fuel], i) * scale;
-      const high1 = low1 + valueAt(byFuel[fuel], i + 1) * scale;
+    for (const { values, inner, outer } of curve.bands) {
+      const value0 = valueAt(values, i);
+      const value1 = valueAt(values, i + 1);
+      const high0 = low0 + value0 * scale;
+      const high1 = low1 + value1 * scale;
       const inner0 = polar(low0, a0);
       const inner1 = polar(low1, a1);
       const outer1 = polar(high1, a1);
       const outer0 = polar(high0, a0);
-      const [r, g, b] = FUEL_TINT[fuel];
-      // Two triangles, the outer corners at full colour and the inner a little darker.
-      for (const [corner, lift] of [
-        [inner0, 0.75],
-        [inner1, 0.75],
-        [outer1, 1],
-        [inner0, 0.75],
-        [outer1, 1],
-        [outer0, 1],
+      const far0 = outer(value0);
+      const far1 = outer(value1);
+      // Two triangles, the outer corners at full colour and the inner darker.
+      for (const [corner, colour] of [
+        [inner0, inner],
+        [inner1, inner],
+        [outer1, far1],
+        [inner0, inner],
+        [outer1, far1],
+        [outer0, far0],
       ] as const) {
         positions.push(...corner);
-        colours.push(r * lift, g * lift, b * lift);
+        colours.push(...colour);
       }
       low0 = high0;
       low1 = high1;
@@ -152,25 +137,22 @@ export interface HaloLines {
   readonly halfway: readonly number[];
 }
 
-export function haloLines(extraction: Extraction, frame: HaloFrame, year: number): HaloLines {
-  const totals = worldTotals(extraction);
+export function haloLines(curve: HaloCurve, frame: HaloFrame, year: number): HaloLines {
+  const { totals, halfway: half } = curve;
   const { scale } = frame;
-  const held = heldYear(extraction, year);
+  const held = heldYear(curve, year);
   const ahead: number[] = [];
   const circle: number[] = [];
   for (let y = frame.first; y <= frame.last; y += 1) {
     const angle = angleOf(frame, y);
     circle.push(...polar(BASE, angle));
-    if (y >= held && y <= extraction.last)
-      ahead.push(...polar(BASE + valueAt(totals, y - extraction.first) * scale, angle));
+    if (y >= held && y <= curve.last)
+      ahead.push(...polar(BASE + valueAt(totals, y - curve.first) * scale, angle));
   }
-  const half = halfwayYear(extraction);
+  if (half === null || held < half) return { circle, ahead, halfway: [] };
   const angle = angleOf(frame, half);
-  const halfway =
-    held >= half
-      ? [...polar(BASE - 0.02, angle), ...polar(BASE + frame.recordReach + 0.02, angle)]
-      : [];
-  return { circle, ahead, halfway };
+  const out = BASE + frame.recordReach + 0.02;
+  return { circle, ahead, halfway: [...polar(BASE - 0.02, angle), ...polar(out, angle)] };
 }
 
 /** Half a path's width, Earth radii. */
@@ -199,7 +181,11 @@ export function haloPaths(
   const positions: number[] = [];
   const colours: number[] = [];
   const followed = pathFollowed(paths, ahead);
-  for (const path of paths) {
+  // The path followed is drawn last, over those it runs close to.
+  const drawn = [...paths].sort(
+    (a, b) => Number(followed?.path === a) - Number(followed?.path === b),
+  );
+  for (const path of drawn) {
     const reached = followed?.path === path ? followed.year - path.first : -1;
     const at = (i: number): [number, number, number] =>
       polar(BASE + valueAt(path.values, i) * frame.scale, angleOf(frame, path.first + i));

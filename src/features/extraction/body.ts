@@ -4,53 +4,61 @@
  * lights on the ground (`lightsLayer.ts`), and when, as a halo round the Earth (`haloLayer.ts`).
  * The halo runs on past the record along the five paths to 2100 (#2178), once they have loaded;
  * without them it is the record alone. Past today it follows the path picked on the years bar
- * to the year shown (#2189).
+ * to the year shown (#2189). It may carry another of the Great Acceleration's curves in fossil
+ * CO₂'s place (#2184), picked from a list beside the globe or over the years' track
+ * (`curvePicker.ts`); the lights stay fossil CO₂'s.
  */
 
-import { loadPathways } from '../../data/emissions';
-import { loadOnce, reportAll } from '../../state/loadOnce';
+import type { HaloCurveId } from '../../data/haloCurves';
+import { reportAll } from '../../state/loadOnce';
 import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
-import { getJson } from '../../util/fetchJson';
 import type { FeatureContext, FeatureInstance } from '../feature';
+import { carriedCurves, extractionLoads } from './carried';
+import { curvePicker } from './curvePicker';
 import { haloLayer } from './haloLayer';
 import { lightsLayer } from './lightsLayer';
-import { ExtractionSchema, heldYear, saidWords, type Extraction } from './model';
-import {
-  lightsHeld,
-  pathFollowed,
-  pathNowSaid,
-  pathsAhead,
-  pathsSaid,
-  type PathAhead,
-} from './paths';
+import { heldYear } from './model';
+import { lightsHeld } from './paths';
+import { fuelSources, greatSources } from './sourcesCard';
 import { standBack } from './standBack';
 import './extraction.css';
 
-/** No paths: not yet loaded, or failed. */
-const NO_PATHS: readonly PathAhead[] = [];
+type Needs = 'camera' | 'cards' | 'overPage';
 
-export function mountExtraction(context: FeatureContext<'camera'>): FeatureInstance {
-  const data = loadOnce<Extraction>({
-    fetch: () =>
-      getJson(
-        context.fetchJson,
-        `${context.base}data/extraction/fossil-co2.json`,
-        ExtractionSchema,
-      ),
-    what: 'the fossil carbon record',
-    context,
-  });
-  const ahead = loadOnce<readonly PathAhead[]>({
-    fetch: () =>
-      loadPathways(`${context.base}data/ssp-pathways/index.json`, context.fetchJson).then(
-        pathsAhead,
-      ),
-    what: 'the paths to 2100',
-    context,
-  });
+/** The list and the phone's row: they pick through the link, and show sources on a card. */
+function pickerFor(
+  context: FeatureContext<Needs>,
+  curves: ReturnType<typeof extractionLoads>['curves'],
+  carried: () => HaloCurveId,
+) {
+  return curvePicker(
+    {
+      pick(id) {
+        context.change((state) => ({ ...state, halo: id }));
+      },
+      sources() {
+        const id = carried();
+        const great = id === 'co2' ? undefined : curves.value()?.get(id);
+        context.cards.show(
+          id === 'co2' || great === undefined ? fuelSources() : greatSources(id, great),
+        );
+      },
+    },
+    (row) => {
+      context.overPage.add(row, 'years');
+    },
+  );
+}
+
+export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance {
+  const loads = extractionLoads(context);
+  const { data, ahead, curves } = loads;
+  const { curveOf, pickerView, words } = carriedCurves(loads);
+  let carried: HaloCurveId = 'co2';
   const lights = context.globe.addLayer(lightsLayer);
   const halo = context.globe.addLayer(haloLayer);
+  const picker = context.globe.addLayer(pickerFor(context, curves, () => carried));
   const back = standBack((distance) => {
     context.camera.zoomTo(distance);
   });
@@ -65,48 +73,45 @@ export function mountExtraction(context: FeatureContext<'camera'>): FeatureInsta
   // Past today, beside the chip's name: the lights are the record's last year's (#2189).
   let brief: ReturnType<typeof lightsHeld> | null = null;
 
+  function clear(): void {
+    lights.update(null);
+    halo.update(null);
+    picker.update(null);
+  }
+
   return {
     show(state: ViewState) {
       on = state.layers.has('extraction') && state.mode === 'globe' && state.ma === null;
-      if (on) back.at(state.camera.distance);
-      else back.off(state.camera.distance);
-      if (on) {
-        data.want();
-        ahead.want();
-      }
-      const extraction = on ? data.value() : null;
+      carried = state.halo;
       brief = null;
-      if (extraction === null) {
-        lights.update(null);
-        halo.update(null);
-        said = !on
-          ? null
-          : data.status() === 'failed'
-            ? 'Could not load the record.'
-            : 'Loading the record…';
+      if (!on) {
+        back.off(state.camera.distance);
+        clear();
+        said = null;
         return;
       }
-      const year = heldYear(extraction, state.time.date.year);
-      const paths = ahead.value() ?? NO_PATHS;
-      // The halo waits for the paths, or for word that they failed: it is laid out once.
-      const settled = ahead.status() === 'loaded' || ahead.status() === 'failed';
-      // Past today the year is no record's: the halo follows the path picked on the bar.
+      back.at(state.camera.distance);
+      data.want();
+      ahead.want();
+      curves.want();
+      const extraction = data.value();
+      if (extraction === null) {
+        clear();
+        said = data.status() === 'failed' ? 'Could not load the record.' : 'Loading the record…';
+        return;
+      }
       const shown = state.time.date.year;
+      // Past today the year is no record's: the halo follows the path picked on the bar.
       const follows = isAhead(shown) ? { year: shown, picked: state.climate.scenario } : null;
-      const followed = pathFollowed(paths, follows);
       brief = follows === null ? null : lightsHeld(extraction.last);
-      lights.update({ extraction, year });
-      halo.update(settled ? { extraction, year, paths, ahead: follows, stand } : null);
-      said = [
-        saidWords(extraction, year),
-        followed === null ? '' : pathNowSaid(followed.path, followed.year),
-        pathsSaid(paths),
-      ]
-        .filter(Boolean)
-        .join(' ');
+      lights.update({ extraction, year: heldYear(extraction, shown) });
+      const curve = curveOf(carried, extraction, follows);
+      halo.update(curve === null ? null : { curve, year: shown, ahead: follows, stand });
+      picker.update(pickerView(carried, extraction, curve, shown, follows));
+      said = words(carried, extraction, curve, shown, follows);
     },
     said: () => said,
     brief: () => brief,
-    load: () => reportAll(on, [data, ahead]),
+    load: () => reportAll(on, [data, ahead, curves]),
   };
 }

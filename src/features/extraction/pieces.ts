@@ -56,11 +56,15 @@ export interface FloatingName {
   readonly shifts?: boolean | 'down';
   /** How far from the screen's right edge it ends at most, pixels, where the buttons' room is too little. */
   readonly aside?: number;
+  /** Set, it ends at its place, instead of starting there. */
+  readonly ends?: boolean;
+  /** Set, it lies over the Earth: shown though its place is behind the near side. */
+  readonly over?: boolean;
 }
 
 /** Where a name that may shift is tried, in its own heights from its place: nearest first. */
 const SHIFTS = [0, -1, 1, -2, 2, -3, 3];
-const SHIFTS_DOWN = [0, 1, 2, 3, -1, -2, -3];
+const SHIFTS_DOWN = [0, 1, 2, 3, 4, -1, -2, -3];
 
 function shiftsOf({ shifts }: FloatingName): readonly number[] {
   if (shifts === 'down') return SHIFTS_DOWN;
@@ -135,8 +139,11 @@ export function floatingNames(
   /** Where a name goes on the screen, kept on it and clear of the zoom buttons; null if hidden. */
   function spot(each: Shown, width: number, height: number): [number, number] | null {
     screen.copy(each.name.at).project(host.camera);
-    if (screen.z > 1 || behindEarth(host.camera.position, each.name.at, earth())) return null;
-    const x = ((screen.x + 1) / 2) * width;
+    if (screen.z > 1) return null;
+    if (each.name.over !== true && behindEarth(host.camera.position, each.name.at, earth()))
+      return null;
+    const place = ((screen.x + 1) / 2) * width;
+    const x = each.name.ends === true ? place - measured(each).width : place;
     return [
       Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE))),
       ((1 - screen.y) / 2) * height,

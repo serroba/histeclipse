@@ -272,6 +272,37 @@ test('past today the halo follows the path picked on the bar, and names it with 
   expect(problems).toEqual([]);
 });
 
+test('the halo carries another curve when picked, on its paths past today, with its sources a tap away (#2184)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'halo-chips' : 'halo-list');
+  await test.step('Given a link to 2050 with Extraction on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
+    await globeRendered(page);
+    await expect(picker.locator('[aria-pressed="true"]')).toContainText('Fossil CO₂');
+  });
+  await test.step('When they pick People, Then the halo’s figure is people on the Intermediate path, and the link says so', async () => {
+    await picker.getByRole('button', { name: /^People/ }).click();
+    await expect(now).toHaveText(
+      /^2050 · Intermediate path\n[\d.]+ billion people\na scenario, not a forecast$/,
+    );
+    await expect(now).toBeVisible();
+    await expect(page).toHaveURL(/halo=population/);
+  });
+  await test.step('When they ask for its sources, Then a card names them', async () => {
+    await picker.getByRole('button', { name: 'Sources' }).click();
+    const card = page.locator('.marker-card');
+    await expect(card).toContainText('People: sources');
+    await expect(
+      card.getByRole('link', { name: /UN World Population Prospects 2024/ }),
+    ).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
 for (const [width, height] of [
   [656, 800],
   [1024, 768],
@@ -293,23 +324,26 @@ for (const [width, height] of [
       const names = page.locator('.extraction-name.is-path');
       await expect(names).toHaveCount(5);
       for (const name of await names.all()) await expect(name).toBeVisible();
-      const [bar, hud] = await Promise.all([
-        page.locator('.bottom').boundingBox(),
-        page.locator('.hud').boundingBox(),
-      ]);
-      const boxes = await Promise.all(
-        [...(await names.all()), page.locator('.extraction-name.is-now')].map((name) =>
-          name.boundingBox(),
-        ),
-      );
-      for (const box of boxes) {
-        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
-        const beside = (box?.x ?? 0) >= (hud?.x ?? 0) + (hud?.width ?? 0);
-        expect(beside || (box?.y ?? 0) >= (hud?.y ?? 0) + (hud?.height ?? 0)).toBe(true);
-      }
-      const tops = boxes.slice(0, 5).map((box) => box?.y ?? 0);
-      const down = [...tops].sort((a, b) => a - b);
-      expect(tops).toEqual(width > height ? down : down.reverse());
+      // Once the camera has settled: the names move, and are laid again, as it steps back.
+      await expect(async () => {
+        const [bar, hud] = await Promise.all([
+          page.locator('.bottom').boundingBox(),
+          page.locator('.hud').boundingBox(),
+        ]);
+        const boxes = await Promise.all(
+          [...(await names.all()), page.locator('.extraction-name.is-now')].map((name) =>
+            name.boundingBox(),
+          ),
+        );
+        for (const box of boxes) {
+          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+          const beside = (box?.x ?? 0) >= (hud?.x ?? 0) + (hud?.width ?? 0);
+          expect(beside || (box?.y ?? 0) >= (hud?.y ?? 0) + (hud?.height ?? 0)).toBe(true);
+        }
+        const tops = boxes.slice(0, 5).map((box) => box?.y ?? 0);
+        const down = [...tops].sort((a, b) => a - b);
+        expect(tops).toEqual(width > height ? down : down.reverse());
+      }).toPass();
     });
     await test.step('When Extraction goes off, Then the camera is where it was', async () => {
       await chip.getByRole('button').last().click();

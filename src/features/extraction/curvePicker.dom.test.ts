@@ -1,0 +1,185 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import record from '../../../public/data/great-acceleration.json';
+import ahead from '../../../public/data/great-acceleration-paths.json';
+import { HALO_CURVES, HALO_NAMES } from '../../data/haloCurves';
+import { fuelCurve } from './curve';
+import { curveRows, listNote, SPARK, sparkLines } from './curveList';
+import { curvePicker, type CurvePickerView } from './curvePicker';
+import { greatCurve, type GreatCurve } from './greatCurve';
+import { loadGreats } from './greats';
+import { fuelSources, greatSources } from './sourcesCard';
+import { testExtraction, testPaths } from './testExtraction';
+import { testHost } from './testHost';
+
+const greats = await loadGreats('/', (url) =>
+  Promise.resolve(new Response(JSON.stringify(url.includes('paths') ? ahead : record))),
+);
+function great(id: 'gdp' | 'ch4' | 'population'): GreatCurve {
+  const found = greats.get(id);
+  if (found === undefined) throw new Error(`no ${id}`);
+  return found;
+}
+const co2 = fuelCurve(testExtraction(), testPaths());
+const follows = { year: 2050, picked: 'SSP2-4.5' as const };
+
+const view = (over: Partial<CurvePickerView> = {}): CurvePickerView => ({
+  picked: 'co2',
+  rows: curveRows('37.0 Gt a year', greats, 2025, null),
+  note: listNote(co2, 1754, null),
+  sparks: new Map([['co2', sparkLines(co2)]]),
+  ...over,
+});
+
+let phone = false;
+let turned: () => void = () => undefined;
+
+beforeEach(() => {
+  phone = false;
+  vi.stubGlobal('matchMedia', () => ({
+    get matches() {
+      return phone;
+    },
+    addEventListener: (_: string, told: () => void) => {
+      turned = told;
+    },
+  }));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+});
+
+function picker() {
+  const globe = testHost();
+  document.body.append(globe.container);
+  const pick = vi.fn();
+  const sources = vi.fn();
+  const layer = curvePicker({ pick, sources }, (row) => {
+    document.body.append(row);
+  })(globe.host);
+  const list = () => document.querySelector<HTMLElement>('[data-testid="halo-list"]');
+  const chips = () => document.querySelector<HTMLElement>('[data-testid="halo-chips"]');
+  const pressed = (root: HTMLElement | null) =>
+    [...(root?.querySelectorAll<HTMLElement>('[aria-pressed="true"]') ?? [])].map(
+      (button) => button.dataset['curve'],
+    );
+  return { layer, pick, sources, list, chips, pressed };
+}
+
+describe('picking what the halo carries (#2184)', () => {
+  it('beside the globe, lists every curve with its shape and value, and picks one', () => {
+    const { layer, pick, sources, list, chips, pressed } = picker();
+    expect([list()?.hidden, chips()?.hidden]).toEqual([true, true]);
+    layer.update(view());
+    expect([list()?.hidden, chips()?.hidden]).toEqual([false, true]);
+    const rows = [...(list()?.querySelectorAll('[data-curve]') ?? [])];
+    expect(rows.map((row) => row.firstChild?.textContent)).toEqual(
+      HALO_CURVES.map((id) => HALO_NAMES[id]),
+    );
+    expect(rows[0]?.querySelector('.halo-value')?.textContent).toBe('37.0 Gt a year');
+    // Two paths in their colours, the record over them.
+    expect(rows[0]?.querySelectorAll('path')).toHaveLength(3);
+    expect(rows[0]?.querySelector('path:last-child')?.getAttribute('class')).toBe('is-record');
+    expect(pressed(list())).toEqual(['co2']);
+    (rows[1] as HTMLElement).click();
+    expect(pick).toHaveBeenCalledWith('population');
+    list()?.querySelector<HTMLElement>('.halo-sources')?.click();
+    expect(sources).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws the small shapes again only when they change', () => {
+    const { layer, list } = picker();
+    const first = view();
+    layer.update(first);
+    const drawn = list()?.querySelector('svg');
+    layer.update({ ...first, note: 'Another year' });
+    expect(list()?.querySelector('svg')).toBe(drawn);
+    expect(list()?.textContent).toContain('Another year');
+    layer.update(view());
+    expect(list()?.querySelector('svg')).not.toBe(drawn);
+  });
+
+  it('on a phone, is a row of buttons instead, and swaps when the screen turns', () => {
+    phone = true;
+    const { layer, pick, list, chips, pressed } = picker();
+    layer.update(view({ picked: 'ch4' }));
+    expect([list()?.hidden, chips()?.hidden]).toEqual([true, false]);
+    expect(pressed(chips())).toEqual(['ch4']);
+    chips()?.querySelector<HTMLElement>('[data-curve="gdp"]')?.click();
+    expect(pick).toHaveBeenCalledWith('gdp');
+    phone = false;
+    turned();
+    expect([list()?.hidden, chips()?.hidden]).toEqual([false, true]);
+    expect(pressed(list())).toEqual(['ch4']);
+    layer.update(null);
+    expect([list()?.hidden, chips()?.hidden]).toEqual([true, true]);
+    layer.dispose?.();
+    expect([list(), chips()]).toEqual([null, null]);
+  });
+});
+
+describe('the list of curves (#2184)', () => {
+  it('shows a dash before a record starts, and nothing for a curve not yet loaded', () => {
+    const values = (rows: ReturnType<typeof curveRows>) => rows.map(({ value }) => value);
+    expect(values(curveRows('x', greats, 1800, null))[3]).toBe('–');
+    expect(values(curveRows('x', new Map(), 1800, null))).toEqual(['x', '', '', '', '', '', '']);
+  });
+
+  it('keeps each small shape inside its drawing, below zero included', () => {
+    const shapes = [co2, greatCurve('ch4', great('ch4'), null)].map(sparkLines);
+    for (const { d } of shapes.flat()) {
+      const points = d.slice(1).split('L');
+      for (const point of points) {
+        const [x = -1, y = -1] = point.split(' ').map(Number);
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(SPARK.width);
+        expect(y).toBeGreaterThanOrEqual(1.5);
+        expect(y).toBeLessThanOrEqual(SPARK.height - 1.5);
+      }
+    }
+  });
+
+  it('says whose year it is, and where the band starts', () => {
+    const people = greatCurve('population', great('population'), null);
+    const methane = greatCurve('ch4', great('ch4'), 'SSP2-4.5');
+    expect(listNote(people, 1990, null)).toBe('1990, from the record. The band starts from zero.');
+    expect(listNote(methane, 2050, follows)).toBe(
+      '2050, Intermediate path: a scenario, not a forecast. The band shows the rise since 1750.',
+    );
+    expect(listNote(co2, 1754, null)).toBe('1754, from the record. The band starts from zero.');
+  });
+});
+
+describe('where a curve comes from (#2184)', () => {
+  it('has the record’s sources and the paths’, and says how the two meet', () => {
+    const card = greatSources('ch4', great('ch4'));
+    expect(card.title).toBe('Methane: sources');
+    expect(card.facts.map(([name]) => name)).toEqual([
+      'The record',
+      'The paths',
+      'How they compare',
+    ]);
+    const links = card.links.map(({ href }) => href);
+    expect(links.length).toBeGreaterThan(2);
+    expect(new Set(links).size).toBe(links.length);
+    expect(greatSources('population', great('population')).guide).toHaveLength(1);
+    expect(fuelSources().links).toHaveLength(4);
+  });
+
+  it('lists every paper behind world GDP once its fold is opened', async () => {
+    const [, fold] = greatSources('gdp', great('gdp')).guide ?? [];
+    const papers = fold as HTMLDetailsElement;
+    document.body.append(papers);
+    papers.dispatchEvent(new Event('toggle'));
+    expect(papers.querySelector('li')).toBeNull();
+    papers.open = true;
+    papers.dispatchEvent(new Event('toggle'));
+    await vi.waitFor(() => {
+      expect(papers.querySelectorAll('li').length).toBeGreaterThan(110);
+    });
+    expect(papers.textContent).toContain('Feinstein');
+  });
+});

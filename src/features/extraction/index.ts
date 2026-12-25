@@ -8,14 +8,16 @@ import { lazyFeature } from '../lazyFeature';
 
 export const extractionFeature = lazyFeature({
   id: 'extraction',
-  // To step back where the halo would run under the panels (#2186).
-  needs: ['camera'],
+  // To step back where the halo would run under the panels (#2186), show a curve's sources on a
+  // card, and put the phone's row of curves over the years' track (#2184).
+  needs: ['camera', 'cards', 'overPage'],
   // The path picked is no change of moment: the halo is shown again when another is (#2189).
   watches: (state) => [
     state.layers,
     state.mode,
     state.ma,
     state.climate.scenario,
+    state.halo,
     // Whether the reader has zoomed: the camera steps back only from the usual distance (#2186).
     ...(state.layers.has('extraction') ? [state.camera.distance] : []),
   ],

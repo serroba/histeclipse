@@ -26,6 +26,7 @@ function whysOnScreen(state: ViewState): WhyId[] {
     view: state.view,
     layers: state.layers,
     borders: state.borders,
+    halo: state.halo,
     eclipse: state.selection !== null,
     drawsOn: (layer, span) => LAYER_SPANS.get(layer)?.includes(span) ?? false,
   });
