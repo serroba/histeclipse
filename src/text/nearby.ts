@@ -69,7 +69,7 @@ export function nearby(passages: readonly Passage[], here: Here, limit = 6): Nea
     passages
       // Nor the extinctions: their places are where the plates had them millions of years ago,
       // and this knows only years (#1210); nor the stories' fossil finds, placed as their rocks lay
-      // (#1599). Nor the animals, which are of no one place (#1436), nor the famous objects beyond
+      // (#1599), nor the human finds, shown on the ice ages' clock. Nor the animals, which are of no one place (#1436), nor the famous objects beyond
       // the Galaxy, which are of none on Earth (#1938).
       .filter(
         (passage) =>
@@ -77,6 +77,7 @@ export function nearby(passages: readonly Passage[], here: Here, limit = 6): Nea
           passage.kind !== 'extinction' &&
           passage.kind !== 'animal' &&
           passage.kind !== 'find' &&
+          passage.kind !== 'human-find' &&
           passage.kind !== 'deep-sky',
       )
       .flatMap((passage) => {

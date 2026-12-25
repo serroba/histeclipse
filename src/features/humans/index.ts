@@ -99,7 +99,11 @@ export const humansFeature = feature({
     const refresh = () => {
       context.refresh();
     };
-    const claims = data('claims.json', 'the human finds', loadHumanClaims, refresh);
+    // A find picked from search comes before the finds do: its card shows once they are here.
+    const claims = data('claims.json', 'the human finds', loadHumanClaims, () => {
+      refresh();
+      reshow();
+    });
     const routes = data('routes.json', 'the routes', loadHumanRoutes, refresh);
     const admixture = data('admixture.json', 'the interbreeding', loadHumanAdmixture, refresh);
     const pictures = data('pictures.json', 'the finds’ pictures', loadPictures, reshow);
@@ -365,7 +369,9 @@ export const humansFeature = feature({
         return { offered, on: true, note: drawn(state, moment.ma * 1000, model, claims.value) };
       },
       pick(id) {
-        if (id.startsWith(SPECIES_PICK) || cardFor(id) !== null) show(id);
+        const early = claims.value === null && !CARDS.some(([prefix]) => id.startsWith(prefix));
+        if (early) claims.ask();
+        if (early || id.startsWith(SPECIES_PICK) || cardFor(id) !== null) show(id);
       },
       unpick() {
         shown = null;

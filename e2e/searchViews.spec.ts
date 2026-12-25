@@ -112,3 +112,23 @@ test('find the impact by name while the texts are offline @acceptance @mobile', 
   await expect(page.locator('.strike-clock')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Start with T. rex' })).toBeVisible();
 });
+
+test('an author’s name leads to the find they described, its card open @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?cam=0,0,3');
+  await globeRendered(page);
+  await page.keyboard.press('/');
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await search.getByRole('searchbox').fill('Tim White');
+  const herto = search.locator('[data-passage="human:herto"] .search-hit');
+  await expect(search.locator('.search-hit').first()).toContainText('Herto: Homo sapiens');
+  await herto.click();
+  await expect(search).toBeHidden();
+  await expect(page).toHaveURL(/layers=[^&]*humans/);
+  await expect(page.locator('dialog[open]')).toContainText('Tim White and colleagues');
+  expect(problems).toEqual([]);
+});

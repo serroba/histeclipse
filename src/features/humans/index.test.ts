@@ -626,16 +626,35 @@ describe('the humans as a feature', () => {
     expect(humansFeature.watches(on)).toEqual([]);
   });
 
-  it('loads once though asked again while loading, and opens no card before', async () => {
+  it('loads once though asked again while loading', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = humansFeature.mount(context, context);
     shown.deep?.({ ...on, dispersal: 'a' }, ICE);
     shown.deep?.({ ...on, dispersal: 'a' }, ICE);
-    shown.pick?.(claims.claims[0]?.id ?? '');
-    expect(cards).toHaveLength(0);
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalledTimes(2);
     });
+    expect(cards).toHaveLength(0);
+  });
+
+  it('opens the card of a find picked before the finds are here, as from search, once they are', async () => {
+    const { context, cards } = fakeContext({ cardOpen: false });
+    const shown = humansFeature.mount(context, context);
+    shown.pick?.('herto');
+    expect(cards).toHaveLength(0);
+    await vi.waitFor(() => {
+      expect(cards[0]?.title).toContain('Herto');
+    });
+  });
+
+  it('opens no card for a find picked early and not among the finds', async () => {
+    const { context, cards, refresh } = fakeContext({ cardOpen: false });
+    const shown = humansFeature.mount(context, context);
+    shown.pick?.('nowhere');
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    expect(cards).toHaveLength(0);
   });
 
   it('lists the claims with no question, at a moment that has them', async () => {
