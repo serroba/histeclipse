@@ -306,22 +306,24 @@ test('the halo carries another curve when picked, on its paths past today, with 
   expect(problems).toEqual([]);
 });
 
-test('the lights turn from who burns the fuel to who digs it up, then to the gas fires, and name them (#2077)', async ({
+test('the lights turn from who burns the fuel to who digs it up, to the wells, then to the gas fires, and name them (#2077)', async ({
   page,
 }, { project }) => {
   const phone = project.name === 'mobile';
   const named = page.locator('.is-producers .extraction-name');
   // Histeclipse Earth's own file, as published: the tests ask nothing of the live site.
-  await page.route(/histeclipse-earth\/releases\/flares-/, async (route) => {
-    const manifest = route.request().url().endsWith('/manifest.json');
-    await route.fulfill({
-      contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
-      body: manifest
-        ? readFileSync('e2e/fixtures/flares/manifest.json')
-        : gunzipSync(readFileSync('e2e/fixtures/flares/flares.json.gz')),
+  for (const kind of ['flares', 'wells']) {
+    await page.route(new RegExp(`histeclipse-earth/releases/${kind}-`), async (route) => {
+      const manifest = route.request().url().endsWith('/manifest.json');
+      await route.fulfill({
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: manifest
+          ? readFileSync(`e2e/fixtures/${kind}/manifest.json`)
+          : gunzipSync(readFileSync(`e2e/fixtures/${kind}/${kind}.json.gz`)),
+      });
     });
-  });
+  }
   await test.step('Given fossil CO₂ round the Earth in 1900, over Europe', async () => {
     await page.goto('./?t=1900-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5');
     await expect(page.locator('.extraction-name.is-now')).toHaveText(/^1900: /);
@@ -333,8 +335,17 @@ test('the lights turn from who burns the fuel to who digs it up, then to the gas
     await expect(named.filter({ hasText: 'United Kingdom 28%' })).toBeVisible();
     await expect(page).toHaveURL(/fuel=dug/);
   });
-  await test.step('When they turn them to the gas fires, Then it says they were first seen from space in 2012', async () => {
+  await test.step('When they turn them to the wells, Then it says how many had been drilled, and Russia’s are said to be missing', async () => {
     if (phone) await page.getByRole('button', { name: 'Lights: fuel dug up' }).tap();
+    else {
+      await page.getByRole('button', { name: 'Wells' }).click();
+      await expect(page.getByText('1,912 oil and gas wells with a known date')).toBeVisible();
+    }
+    await expect(page).toHaveURL(/fuel=wells/);
+    await expect(named.filter({ hasText: 'Russia: wells not listed' })).toBeAttached();
+  });
+  await test.step('When they turn them to the gas fires, Then it says they were first seen from space in 2012', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: oil and gas wells' }).tap();
     else await page.getByRole('button', { name: 'Gas fires' }).click();
     await expect(page).toHaveURL(/fuel=places/);
     await expect(page.getByText('fires from 2012').first()).toBeAttached();

@@ -6528,6 +6528,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1815725116"
   },
+  "obrien2026Ogim": {
+    "name": "O'Brien et al. 2026, Oil and Gas Infrastructure Mapping (OGIM) database v3.1",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.24505991",
+    "licence": "CC BY 4.0"
+  },
+  "omara2023Ogim": {
+    "name": "Omara et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-15-3761-2023",
+    "licence": "CC BY 4.0"
+  },
   "oceanSodaEthz": {
     "name": "OceanSODA-ETHZ v2025 (NCEI Accession 0220059)",
     "kind": "dataset",

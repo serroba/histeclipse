@@ -37,7 +37,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       expect(url.protocol).toBe('https:');
       expect(pin.root).toBe(url.origin + url.pathname);
       expect(pin.root).toMatch(/^https:\/\/[a-z0-9.-]+\/(?:[a-z0-9-]+\/)*$/);
-      const prefix = ['currents', 'relief', 'flares'].includes(id) ? id + '-' : '';
+      const prefix = ['currents', 'relief', 'flares', 'wells'].includes(id) ? id + '-' : '';
       expect(pin.release.startsWith(prefix)).toBe(true);
       expect(pin.release.slice(prefix.length)).toMatch(/^\d+\.\d+\.\d+$/);
       expect(pin.manifestSha256).toMatch(/^[0-9a-f]{64}$/);

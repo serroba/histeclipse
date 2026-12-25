@@ -48,5 +48,11 @@
     "release": "flares-1.0.0",
     "manifestSha256": "8afa1085c993f33b0326e88d039e69b8edc34b20a88d133bc738a42e2c820a4e",
     "sources": ["zhizhin2026Flares"]
+  },
+  "wells": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "wells-1.0.0",
+    "manifestSha256": "a385969d839feb70fdf72eee95a45a32612f8068c6d8255e9f3e31ffd298e115",
+    "sources": ["obrien2026Ogim", "omara2023Ogim", "eiaInternational", "naturalEarth"]
   }
 }
