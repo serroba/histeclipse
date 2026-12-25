@@ -12,15 +12,8 @@
 
 import type { Wells } from '../../../data/oilGasWells';
 import type { Brief } from '../../../state/activeLayers';
-import type { Tint } from '../model';
 import type { Producer } from '../producers';
-
-/** Wells with a date, and those without: a cooler, dimmer light. */
-export const DATED: Tint = [1, 0.5, 0.06];
-export const DATED_HEART: Tint = [1, 0.85, 0.45];
-export const UNDATED: Tint = [0.1, 0.3, 0.72];
-
-const css = (tint: Tint): string => `color(srgb-linear ${tint.join(' ')})`;
+import { cameIn, DATED_CSS, lightOf, mostIn, total, UNDATED_CSS, undatedIn } from './dated';
 
 /** How many of the file's decades are over by a year; all of them from the lists' last year. */
 export const decadesBy = ({ decades, last }: Wells, year: number): number =>
@@ -30,29 +23,10 @@ export const decadesBy = ({ decades, last }: Wells, year: number): number =>
 const everyWell = ({ decades }: Wells, over: number): boolean => over === decades.length;
 
 /** The wells of each cell drilled in the first `over` decades. */
-export function drilledIn({ cells }: Wells, over: number): readonly number[] {
-  return cells.map(([, , , first = 0, ...counts]) => {
-    let sum = 0;
-    for (let i = 0; i < counts.length && first + i < over; i++) sum += counts[i] ?? 0;
-    return sum;
-  });
-}
-
-const total = (counts: readonly number[]): number => counts.reduce((sum, each) => sum + each, 0);
+export const drilledIn = ({ cells }: Wells, over: number): readonly number[] => cameIn(cells, over);
 
 /** The most wells of any cell, dated or not: the scale every year's lights share. */
-export function mostWells(wells: Wells): number {
-  const dated = drilledIn(wells, wells.decades.length);
-  let most = 1;
-  wells.cells.forEach(([, , undated], i) => {
-    most = Math.max(most, undated, dated[i] ?? 0);
-  });
-  return most;
-}
-
-/** Each cell's light, 0 to 1, as the cube root of its wells: one well still shows. */
-const lightOf = (counts: readonly number[], most: number): Float32Array<ArrayBuffer> =>
-  Float32Array.from(counts, (count) => Math.cbrt(count / most));
+export const mostWells = ({ cells }: Wells): number => mostIn(cells);
 
 export const datedLight = (wells: Wells, over: number, most: number): Float32Array<ArrayBuffer> =>
   lightOf(drilledIn(wells, over), most);
@@ -63,12 +37,7 @@ export const undatedLight = (
   over: number,
   most: number,
 ): Float32Array<ArrayBuffer> | null =>
-  everyWell(wells, over)
-    ? lightOf(
-        wells.cells.map(([, , undated]) => undated),
-        most,
-      )
-    : null;
+  everyWell(wells, over) ? lightOf(undatedIn(wells.cells), most) : null;
 
 /** The countries named where the globe would otherwise look empty of wells. */
 export const notListed = ({ unlisted }: Wells): readonly Producer[] =>
@@ -78,7 +47,7 @@ export const notListed = ({ unlisted }: Wells): readonly Producer[] =>
 function bothKinds(wells: Wells): { readonly dated: number; readonly undated: number } {
   return {
     dated: total(drilledIn(wells, wells.decades.length)),
-    undated: total(wells.cells.map(([, , count]) => count)),
+    undated: total(undatedIn(wells.cells)),
   };
 }
 
@@ -95,8 +64,8 @@ export function wellsKey(
 ): readonly { readonly name: string; readonly colour: string }[] {
   if (!everyWell(wells, decadesBy(wells, year))) return [];
   return [
-    { name: 'date known', colour: css(DATED) },
-    { name: `date not known (${String(undatedPart(wells))}%)`, colour: css(UNDATED) },
+    { name: 'date known', colour: DATED_CSS },
+    { name: `date not known (${String(undatedPart(wells))}%)`, colour: UNDATED_CSS },
   ];
 }
 

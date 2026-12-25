@@ -11,7 +11,7 @@ export const ROOPKUND: SiteStory = {
   places: [{ name: 'Roopkund, India', corner: [30, 78], short: 'Roopkund' }],
   year: 800,
   meetAt: [800, 1800],
-  next: 'gurgy',
+  next: 'kulubnarti',
   title: 'Strangers at a mountain lake',
   question: 'Why did hundreds of people die at a lake in the Himalayas?',
   steps: [
