@@ -182,6 +182,28 @@ test('over the years, Ancient mining draws the lead in Greenland’s ice under t
   expect(problems).toEqual([]);
 });
 
+test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('budget-panel');
+  await test.step('Given 2023 with it on, Then the year in words, and each part’s value', async () => {
+    await page.goto('./?t=2023-06-01T00:00&layers=carbonBudget');
+    await globeRendered(page);
+    await expect(panel.locator('.budget-said')).toHaveText(
+      /^In 2023: people emitted 42\.6 billion/,
+    );
+    await expect(panel.locator('.budget-key .is-ocean')).toHaveText(/Ocean11\.1 ± 2\.2$/);
+    await expect(panel.locator('.budget-bars')).toHaveCount(6);
+  });
+  await test.step('Given 2023 without it, Then no panel', async () => {
+    await page.goto('./?t=2023-06-01T00:00');
+    await globeRendered(page);
+    await expect(panel).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Air draws carbon dioxide under the slider: the ice, then Mauna Loa (#1445) @acceptance @mobile', async ({
   page,
 }) => {

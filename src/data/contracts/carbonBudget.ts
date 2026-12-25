@@ -1,7 +1,7 @@
 /**
  * Contracts of the carbon-budget files (`public/data/carbon-budget/`, #1320): the global budget
- * year by year, and each country's emissions and the warming they caused. The site serves them
- * and does not read them yet, so these schemas are their first statement of shape:
+ * year by year, and each country's emissions and the warming they caused. The site
+ * draws the global budget (`data/carbonBudget.ts`) and does not read the countries' files yet:
  * `dataContracts.test.ts` holds the served files to them and publishes them.
  */
 
