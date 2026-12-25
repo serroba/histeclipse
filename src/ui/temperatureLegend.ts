@@ -13,6 +13,7 @@ import {
   type TemperatureModel,
   type TemperatureShow,
 } from '../deepTime/temperatureModels';
+import { CHANGE_KEY, CHANGE_STOPS, GIVEN_KEY, GIVEN_STOPS, type Stops } from './changeScale';
 import { headingText, warmPicker, type WarmView } from './warmPicker';
 import { element } from './dom';
 import type { TemperatureRecords } from '../deepTime/temperatureRecords';
@@ -46,8 +47,6 @@ export interface TemperatureView {
   readonly warm: WarmView;
 }
 
-type Stops = readonly (readonly [number, string])[];
-
 /** The legend's stops, °C, matching the globe's shader. */
 export const TEMPERATURE_STOPS: Stops = [
   [-40, '#313695'],
@@ -72,29 +71,6 @@ export const TEMPERATURE_KEY: readonly { readonly celsius: number; readonly labe
   { celsius: 28, label: 'hot (tropical)' },
   { celsius: 35, label: 'very hot' },
   { celsius: 45, label: 'extreme heat' },
-];
-
-/** The change from today, °C, matching the shader: blue colder, red warmer, uncoloured near today. */
-export const CHANGE_STOPS: Stops = [
-  [-20, '#313695'],
-  [-10, '#4575b4'],
-  [-4, '#74add1'],
-  [-1, '#abd9e9'],
-  // Uncoloured: within about a degree of today the globe keeps its land's own colours.
-  [0, 'transparent'],
-  [1, '#fee090'],
-  [2, '#fdae61'],
-  [4, '#d73027'],
-  [10, '#a50026'],
-];
-
-export const CHANGE_KEY: readonly { readonly celsius: number; readonly label: string }[] = [
-  { celsius: -20, label: 'under an ice age’s cold' },
-  { celsius: -10, label: 'much colder' },
-  { celsius: -4, label: 'colder' },
-  { celsius: 0, label: 'as today: not coloured' },
-  { celsius: 4, label: 'warmer' },
-  { celsius: 10, label: 'much warmer' },
 ];
 
 /** The ticks under the scale: each temperature and how far along it is placed, 0 to 1. */
@@ -242,6 +218,7 @@ export function createTemperatureLegend(
     'temperature-key',
   );
   const change = scale(CHANGE_STOPS, [-20, -10, 0, 10], CHANGE_KEY, true, 'temperature-change-key');
+  const given = scale(GIVEN_STOPS, [-20, -10, 0, 10], GIVEN_KEY, true, 'temperature-given-key');
   const mean = element('span', { 'data-testid': 'temperature-mean' });
   const map = element('span', { 'data-testid': 'temperature-map' });
   const note = element('p', { class: 'temperature-note', hidden: '' });
@@ -277,6 +254,7 @@ export function createTemperatureLegend(
     element('p', { class: 'temperature-heading' }, heading, ' ', why),
     actual,
     change,
+    given,
     element('p', {}, mean),
     element('p', {}, map, ' ', modelLabel, showLabel, warm.label),
     note,
@@ -289,8 +267,9 @@ export function createTemperatureLegend(
       heading.textContent = headingText(view.changing, view.warm);
       warm.render(view.warm);
       const picked = (view.warm?.shown ?? null) !== null;
-      actual.hidden = view.changing;
-      change.hidden = !view.changing;
+      actual.hidden = picked || view.changing;
+      change.hidden = picked || !view.changing;
+      given.hidden = !picked;
       // Over deep time the chart's key says each source's.
       const iceAges = view.readings.some(({ model, mean }) => model === 'krapp' && mean !== null);
       mean.textContent = view.records === null || iceAges ? temperatureText(view) : '';

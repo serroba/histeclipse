@@ -81,6 +81,10 @@ export const TEMPERATURE_GLSL = /* glsl */ `
     // is its own layer, so a pale sea is not read as ice (#587).
     float delta = given ? t.x : t.x - t.y;
     float fade = smoothstep(mix(0.5, 0.25, sea), mix(1.5, 0.75, sea), abs(delta));
+    // A given map covers the whole globe, much of it near no change: left bare, its patches read as
+    // missing data (#533). A warm grey says "no change", dark enough not to read as ice (#481). The
+    // legend's GIVEN_STOPS draw the same.
+    if (given) return vec4(mix(srgb(vec3(0.659, 0.635, 0.596)), changeColour(delta), fade), data);
     return vec4(changeColour(delta), data * fade);
   }
 `;

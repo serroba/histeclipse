@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { TEMPERATURE_GLSL } from '../globe/temperatureShader';
+import { CHANGE_KEY, CHANGE_STOPS, GIVEN_KEY, GIVEN_STOPS } from './changeScale';
 import {
-  CHANGE_KEY,
-  CHANGE_STOPS,
   celsiusText,
   legendGradient,
   scaleTicks,
@@ -52,6 +52,17 @@ describe('the temperature legend', () => {
     expect(celsiusText(4, true)).toBe('+4 °C');
     expect(celsiusText(0, true)).toBe('0 °C');
     expect(celsiusText(-10, true)).toBe('−10 °C');
+  });
+
+  it('gives no change a grey of its own on a warm period’s map, the one the globe draws (#533)', () => {
+    const grey = GIVEN_STOPS.find(([celsius]) => celsius === 0)?.[1] ?? '';
+    const parts = [1, 3, 5].map((at) => parseInt(grey.slice(at, at + 2), 16) / 255);
+    expect(TEMPERATURE_GLSL).toContain(`vec3(${parts.map((part) => part.toFixed(3)).join(', ')})`);
+    expect(GIVEN_KEY.find(({ celsius }) => celsius === 0)?.label).toBe('little or no change');
+    // The other maps' change stays uncoloured near today (#481).
+    expect(CHANGE_STOPS.find(([celsius]) => celsius === 0)?.[1]).toBe('transparent');
+    const others = ([celsius]: readonly [number, string]) => celsius !== 0;
+    expect(GIVEN_STOPS.filter(others)).toEqual(CHANGE_STOPS.filter(others));
   });
 
   const base = {

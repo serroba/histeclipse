@@ -39,7 +39,12 @@ it('Given the warm periods’ maps, Then one is picked at its moment, told of, a
   chip.render(VIEW, 0.1, 0.8);
   expect(picker.closest('label')?.hidden).toBe(true);
 
+  const keys = () =>
+    ['temperature-key', 'temperature-change-key', 'temperature-given-key'].filter(
+      (id) => legend.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.hidden === false,
+    );
   chip.render({ ...VIEW, warm: { index, shown: null } }, 0.1, 0.8);
+  expect(keys()).toEqual(['temperature-change-key']);
   expect(picker.closest('label')?.hidden).toBe(false);
   expect([...picker.querySelectorAll('optgroup')].map(({ label }) => label)).toEqual([
     'Last Interglacial',
@@ -58,6 +63,7 @@ it('Given the warm periods’ maps, Then one is picked at its moment, told of, a
     540,
   );
   expect([picker.value, words.hidden, model?.hidden]).toEqual(['mpwp:pliomip2', false, true]);
+  expect(keys(), 'the key whose grey is no change').toEqual(['temperature-given-key']);
   expect(words.textContent).toContain('An analogue, not a forecast.');
   expect(words.querySelector('a')?.getAttribute('href')).toContain('doi.org');
   expect(heading?.textContent).toContain('than before industry, over a year');
