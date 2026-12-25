@@ -40,6 +40,8 @@ export function stripPoints(
 
 export interface RadiocarbonStrip {
   readonly root: HTMLElement;
+  /** Whether where carbon-14 is made glows over Earth, as its button says (#2245). */
+  setMade(on: boolean): void;
   /** Draw it for years `first` to `last` (astronomical); null hides it. */
   render(
     view: {
@@ -58,6 +60,8 @@ export function createRadiocarbonStrip(
   why?: HTMLElement,
   /** Open "How was this dated?" on the curve drawn. */
   onDate?: (curve: CalibrationCurve, name: string) => void,
+  /** Show where in the sky carbon-14 is made, or stop showing it (#2245). */
+  onMade?: () => void,
 ): RadiocarbonStrip {
   let shown: { readonly curve: CalibrationCurve; readonly name: string } | null = null;
   const date = element(
@@ -68,6 +72,17 @@ export function createRadiocarbonStrip(
   date.addEventListener('click', () => {
     if (shown !== null) onDate?.(shown.curve, shown.name);
   });
+  const made = element(
+    'button',
+    {
+      type: 'button',
+      class: 'radiocarbon-date',
+      'aria-pressed': 'false',
+      title: 'Where cosmic rays make carbon-14, high in the air',
+    },
+    'Where is it made?',
+  );
+  made.addEventListener('click', () => onMade?.());
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'radiocarbon-line');
   svg.setAttribute('viewBox', '0 0 1000 100');
@@ -95,7 +110,12 @@ export function createRadiocarbonStrip(
       { class: 'radiocarbon-caption' },
       label,
       ...(why === undefined ? [] : [why]),
-      ...(onDate === undefined ? [] : [date]),
+      element(
+        'span',
+        { class: 'radiocarbon-asks' },
+        ...(onMade === undefined ? [] : [made]),
+        ...(onDate === undefined ? [] : [date]),
+      ),
     ),
   );
   /** One tick per eruption, as tall as the square root of its sulfur against the largest. */
@@ -125,6 +145,9 @@ export function createRadiocarbonStrip(
   let drawn = '';
   return {
     root,
+    setMade(on) {
+      made.setAttribute('aria-pressed', String(on));
+    },
     render(view) {
       root.hidden = view === null;
       shown = view;

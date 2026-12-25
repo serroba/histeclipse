@@ -21,6 +21,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   const setC14Glow = vi.fn();
   const watch = vi.fn();
   const added: HTMLElement[] = [];
+  const chartSlot = document.createElement('div');
   const fetchJson = vi.fn(() =>
     options.failing === true
       ? Promise.reject(new Error('offline'))
@@ -33,6 +34,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
     refresh,
     carbonGlow: { setC14Glow },
     shower: { watch },
+    deepTime: { chartSlot },
     overPage: {
       add: (element: HTMLElement) => {
         added.push(element);
@@ -40,7 +42,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
       },
     },
   } as unknown as FeatureContext<Capability>;
-  return { context, refresh, notify, fetchJson, setC14Glow, watch, added };
+  return { context, refresh, notify, fetchJson, setC14Glow, watch, added, chartSlot };
 }
 
 /** The feature mounted and shown `state`, the field's strength in. */
@@ -57,12 +59,17 @@ async function loaded(state: ViewState) {
 
 describe('where carbon-14 is made, as a feature', () => {
   it('asks for the glow, the shower and a place over the page, and adds its card there', () => {
-    expect(carbonMadeFeature.needs).toEqual(['carbonGlow', 'shower', 'overPage']);
-    expect(carbonMadeFeature.watches(on)).toEqual([on.layers, on.mode, on.ma, on.deepScale]);
+    expect(carbonMadeFeature.needs).toEqual(['carbonGlow', 'shower', 'overPage', 'deepTime']);
+    expect(carbonMadeFeature.watches(on)).toEqual([
+      on.layers,
+      on.mode,
+      on.ma,
+      on.deepScale,
+      on.focus,
+    ]);
     const { context, added } = fakeContext();
     carbonMadeFeature.mount(context, context);
-    expect(added).toHaveLength(1);
-    expect(added[0]?.tagName).toBe('DIALOG');
+    expect(added.map(({ tagName }) => tagName)).toEqual(['DIALOG', 'DIV']);
   });
 
   it('glows, says and offers nothing while its layer is off, in the sky, or on a longer span', () => {
@@ -115,10 +122,10 @@ describe('where carbon-14 is made, as a feature', () => {
     expect(setC14Glow).toHaveBeenCalledTimes(drawn + 1);
   });
 
-  it('opens its card from the Layers panel, and draws again for the field picked there', async () => {
+  it('opens its card from its line in the time bar, and draws again for the field picked there', async () => {
     const { shown, refresh, added, setC14Glow } = await loaded(on);
     const [dialog] = added as [HTMLDialogElement];
-    shown.action?.()?.run();
+    added[1]?.querySelector('button')?.click();
     expect(dialog.open).toBe(true);
     const asked = refresh.mock.calls.length;
     const fields = dialog.querySelectorAll<HTMLInputElement>('input[type="radio"]');
@@ -160,5 +167,29 @@ describe('where carbon-14 is made, as a feature', () => {
     if (failed?.state !== 'failed') throw new Error('expected a failed load');
     failed.retry();
     expect(fetchJson).toHaveBeenCalledTimes(2);
+  });
+
+  it('says what glows in a line on the bar of the time shown, and nowhere once off or away from Earth (#2245)', async () => {
+    const { shown, added, chartSlot } = await loaded(on);
+    const years = added[1];
+    const deep = chartSlot.querySelector<HTMLElement>('.carbon-made-key');
+    expect(years?.hidden).toBe(false);
+    expect(years?.textContent).toContain('most is made over the poles');
+    expect(deep?.hidden).toBe(true);
+    // The same year again, and it still says so.
+    shown.show?.(on, JD);
+    expect(years?.hidden).toBe(false);
+    shown.show?.({ ...on, ma: 0.041, deepScale: 'ice' }, JD);
+    expect(years?.hidden).toBe(true);
+    expect(deep?.hidden).toBe(false);
+    expect(deep?.querySelector('a')?.textContent).toBe('Korte et al. 2019');
+    // Beyond radiocarbon's reach it names other clocks.
+    shown.show?.({ ...on, ma: 0.1, deepScale: 'ice' }, JD);
+    expect(deep?.textContent).toContain(CARBON_LIMIT);
+    shown.show?.({ ...on, focus: 'mars' }, JD);
+    expect(years?.hidden).toBe(true);
+    shown.show?.(off, JD);
+    expect(years?.hidden).toBe(true);
+    expect(deep?.hidden).toBe(true);
   });
 });

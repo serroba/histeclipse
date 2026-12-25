@@ -285,8 +285,8 @@ const SCENARIOS: Record<string, Scenario> = {
     setup: async (page) => {
       await page.goto('./?t=1500-06-01T12:00&loc=48,10&layers=carbonMade');
       await rendered(page, 'globe');
-      const layers = page.getByRole('button', { name: 'Layers', exact: true });
-      if ((await layers.getAttribute('aria-expanded')) !== 'true') await layers.click();
+      const folded = page.locator('.holocene-bar[data-fold="folded"] .bar-fold');
+      if (await folded.isVisible()) await folded.click();
       await page.getByRole('button', { name: 'How is it made?' }).click();
       await page
         .getByRole('dialog', { name: 'How is carbon-14 made?' })

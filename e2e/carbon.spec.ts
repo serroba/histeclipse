@@ -4,7 +4,7 @@
  * 50,000 years, what radiocarbon cannot date.
  */
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   collectProblems,
@@ -12,10 +12,24 @@ import {
   globeRendered,
   GPU,
   LIVE,
-  openLayers,
   openSources,
+  showLayerRail,
+  showYearControls,
   test,
+  turnOnCurve,
 } from './support';
+
+/** What the time bar shown says of the glow (#2245). */
+function carbonKey(page: Page): Locator {
+  return page.locator('.carbon-made-key').filter({ visible: true });
+}
+
+/** Unfold the time bar a phone folds the glow's line behind. */
+async function showBar(page: Page): Promise<void> {
+  await showYearControls(page);
+  const folded = page.locator('.deep-time[data-position=map]:visible .deep-handle');
+  if (await folded.isVisible()) await folded.click();
+}
 
 /** The glow's rates by latitude, equator first, as the globe reports them. */
 async function glow(page: Page): Promise<number[]> {
@@ -29,19 +43,22 @@ test(
   async ({ page }) => {
     test.slow();
     const problems = collectProblems(page);
-    const note = page.getByTestId('layer-note-carbonMade');
+    const note = carbonKey(page);
     const dialog = page.getByRole('dialog', { name: 'How is carbon-14 made?' });
     await test.step('Given the years, standing in Europe', async () => {
       await page.goto('./?t=1500-06-01T12:00&loc=48,10');
       await globeRendered(page);
     });
-    await test.step('When they turn on Carbon-14 made in the sky', async () => {
-      await openLayers(page);
-      await page.getByRole('checkbox', { name: 'Carbon-14 made in the sky' }).check();
+    await test.step('When they draw the curve of carbon-14 in the air, and ask where it is made', async () => {
+      await turnOnCurve(page, 'Carbon-14 in the air');
+      const ask = page.getByRole('button', { name: 'Where is it made?' });
+      await expect(ask).toHaveAttribute('aria-pressed', 'false');
+      await ask.click();
+      await expect(ask).toHaveAttribute('aria-pressed', 'true');
     });
     await test.step('Then the globe glows, brightest over the poles', async () => {
       await expect(page).toHaveURL(/layers=[a-zA-Z,]*carbonMade/);
-      await expect(note).toHaveText(/most is made over the poles/);
+      await expect(note).toContainText('most is made over the poles');
       await expect.poll(async () => (await glow(page)).length).toBe(19);
       const rates = await glow(page);
       expect(rates.at(-1)).toBe(1);
@@ -89,11 +106,11 @@ test('the glow follows the field through the ice ages, and beyond 50,000 years n
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const note = page.getByTestId('layer-note-carbonMade');
+  const note = carbonKey(page);
   await test.step('Given the ice ages 30,000 years ago, with the layer on', async () => {
     await page.goto('./?ma=0.03&scale=ice&layers=carbonMade');
     await globeRendered(page);
-    await openLayers(page);
+    await showBar(page);
   });
   let equatorThen = 0;
   await test.step('Then it glows for the field then, as GGF100k has it', async () => {
@@ -106,7 +123,7 @@ test('the glow follows the field through the ice ages, and beyond 50,000 years n
   await test.step('When they go to the Laschamp excursion, 41,000 years ago', async () => {
     await page.goto('./?ma=0.041&scale=ice&layers=carbonMade');
     await globeRendered(page);
-    await openLayers(page);
+    await showBar(page);
   });
   await test.step('Then the field is weak, more is made nearer the equator, and other models are named', async () => {
     await expect(note).toContainText('is weak, 2.');
@@ -116,7 +133,7 @@ test('the glow follows the field through the ice ages, and beyond 50,000 years n
   await test.step('When they go back 100,000 years', async () => {
     await page.goto('./?ma=0.1&scale=ice&layers=carbonMade');
     await globeRendered(page);
-    await openLayers(page);
+    await showBar(page);
   });
   await test.step('Then nothing glows, and the note names other clocks', async () => {
     await expect(note).toContainText('too little carbon-14 is left to measure');
@@ -126,10 +143,13 @@ test('the glow follows the field through the ice ages, and beyond 50,000 years n
   await test.step('When they go to 250 million years ago', async () => {
     await page.goto('./?ma=250&scale=all&layers=carbonMade');
     await globeRendered(page);
-    await openLayers(page);
   });
-  await test.step('Then it says so there too', async () => {
-    await expect(note).toContainText('uranium–lead');
+  await test.step('Then its chip says it is not drawn there, and how far it reaches', async () => {
+    await expect(note).toBeHidden();
+    const chip = page.locator('.active-chip[data-layer=carbonMade]');
+    await showLayerRail(page);
+    await expect(chip).toHaveAttribute('data-draws', 'false');
+    await expect(chip).toHaveAttribute('title', /uranium–lead/);
   });
   expect(problems).toEqual([]);
 });
@@ -147,7 +167,7 @@ test(
     await test.step('Given the card on how carbon-14 is made, with today’s field', async () => {
       await page.goto('./?t=1500-06-01T12:00&loc=48,10&layers=carbonMade');
       await globeRendered(page);
-      await openLayers(page);
+      await showBar(page);
       await page.getByRole('button', { name: 'How is it made?' }).click();
     });
     await test.step('When they watch a cosmic ray make carbon-14', async () => {
@@ -252,7 +272,7 @@ test('where the carbon lands on the sea, algae take it in', GPU, async ({ page }
   await test.step('Given a place picked in the middle of the North Atlantic', async () => {
     await page.goto('./?t=1500-06-01T12:00&loc=45,-30&layers=carbonMade');
     await globeRendered(page);
-    await openLayers(page);
+    await showBar(page);
     await page.getByRole('button', { name: 'How is it made?' }).click();
   });
   await test.step('When they watch a cosmic ray make carbon-14 there', async () => {
@@ -296,7 +316,7 @@ test(
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('./?t=1500-06-01T12:00&loc=48,10&layers=carbonMade');
       await globeRendered(page);
-      await openLayers(page);
+      await showBar(page);
       await page.getByRole('button', { name: 'How is it made?' }).click();
     });
     await test.step('When they watch a cosmic ray make carbon-14', async () => {
@@ -403,7 +423,7 @@ test(
     await test.step('Given the card on how carbon-14 is made', async () => {
       await page.goto('./?t=1500-06-01T12:00&loc=48,10&layers=carbonMade');
       await globeRendered(page);
-      await openLayers(page);
+      await showBar(page);
       await page.getByRole('button', { name: 'How is it made?' }).click();
     });
     await test.step('When they start from the Sun, and pause to read', async () => {
@@ -513,7 +533,7 @@ test('with the Laschamp field, the equator’s ray reaches the air too', async (
   await test.step('Given the card on how carbon-14 is made', async () => {
     await page.goto('./?t=1500-06-01T12:00&loc=48,10&layers=carbonMade');
     await globeRendered(page);
-    await openLayers(page);
+    await showBar(page);
     await page.getByRole('button', { name: 'How is it made?' }).click();
   });
   await test.step('When they pick the Laschamp excursion and watch', async () => {

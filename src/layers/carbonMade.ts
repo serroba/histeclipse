@@ -13,6 +13,7 @@ export const carbonMade = layer({
     'Where cosmic rays make carbon-14, high in the air: most over the poles, where Earth’s magnetic field shields least. Try another field or Sun, and follow it into living things.',
   spans: ['years', 'ice'],
   scales: ['surface'],
+  explains: 'radiocarbon',
   reach: `${CARBON_LIMIT} Drawn on the Holocene and Ice ages spans, for the last 50,000 years.`,
   // A cosmic ray striking from above, and the atom it breaks.
   icon: [
