@@ -339,7 +339,9 @@ test('the lights turn from who burns the fuel to who digs it up, to the wells, t
     if (phone) await page.getByRole('button', { name: 'Lights: fuel dug up' }).tap();
     else {
       await page.getByRole('button', { name: 'Wells' }).click();
-      await expect(page.getByText('1,912 oil and gas wells with a known date')).toBeVisible();
+      await expect(page.locator('.halo-note')).toContainText(
+        'Lights: 1,912 oil and gas wells with a known date',
+      );
     }
     await expect(page).toHaveURL(/fuel=wells/);
     await expect(named.filter({ hasText: 'Russia: wells not listed' })).toBeAttached();
