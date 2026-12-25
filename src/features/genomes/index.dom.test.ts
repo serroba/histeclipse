@@ -443,4 +443,28 @@ describe('the ancient genomes as a feature', () => {
     expect(last(cards).textContent).toContain('8 of 8');
     expect(last(cards).textContent).not.toContain('Meet the people');
   });
+
+  it('Given a story has ended, When the other one is chosen, Then the globe goes to its place and time, and it ends with its own people (#2213)', async () => {
+    const { context, cards, refresh, change } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(farming, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(farming, JD);
+    shown.pick?.('story:gurgy');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    pressNamed(cards, 'Another story');
+    expect(cards.at(-1)?.title).toBe('A family traced through its women');
+    expect(last(cards).textContent).toContain('1 of 8');
+    const there = change.mock.lastCall?.[0](farming) ?? farming;
+    expect(there.time.date.year).toBe(-49);
+    expect(there.camera.target.longitude).toBe(-3);
+    shown.show?.(there, JD);
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    pressNamed(cards, 'Meet the people');
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toBe('Winterbourne Kingston, United Kingdom');
+    });
+  });
 });

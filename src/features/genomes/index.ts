@@ -50,6 +50,7 @@ export const genomesFeature = feature({
       context.refresh();
     });
     const tell = storyTeller(
+      context,
       () => opener,
       () => ({ data: genomesLoad.value(), year, dated }),
     );

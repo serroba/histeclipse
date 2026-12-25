@@ -22,6 +22,10 @@ export interface SiteStory {
   readonly place: string;
   /** The south-west corner of its region in the genomes file, degrees. */
   readonly corner: readonly [number, number];
+  /** The year it is told at, astronomical. */
+  readonly year: number;
+  /** The story to read after it. */
+  readonly next: string;
   readonly title: string;
   readonly question: string;
   readonly steps: readonly StoryStep[];
@@ -45,6 +49,27 @@ export function storyOffer({ title, question }: SiteStory, run: () => void): HTM
   );
 }
 
+/** The ways on from a step: back and next, and from the last, its people and another story. */
+function waysOn(
+  { steps }: SiteStory,
+  at: number,
+  go: (step: number) => void,
+  meet: (() => void) | null,
+  next: Back | null,
+): readonly HTMLElement[] {
+  const step = (label: string, to: number): HTMLElement =>
+    button(label, () => {
+      go(to);
+    });
+  const back = at > 0 ? [step('Back', at - 1)] : [];
+  if (at < steps.length - 1) return [...back, step('Next', at + 1)];
+  return [
+    ...back,
+    ...(meet === null ? [] : [button('Meet the people', meet)]),
+    ...(next === null ? [] : [button(`Another story: ${next.label}`, next.run)]),
+  ];
+}
+
 export function storyCard(
   story: SiteStory,
   at: number,
@@ -52,29 +77,13 @@ export function storyCard(
   go: (step: number) => void,
   /** Meet its people; null while they cannot be shown. */
   meet: (() => void) | null,
+  /** The story to read after it, and how to go there. */
+  next: Back | null,
   /** The card it was opened from, if any. */
   from?: Back,
 ): MarkerCardContent {
   const { steps } = story;
   const step = steps[at];
-  const last = at === steps.length - 1;
-  const ways = [
-    ...(at > 0
-      ? [
-          button('Back', () => {
-            go(at - 1);
-          }),
-        ]
-      : []),
-    ...(last
-      ? []
-      : [
-          button('Next', () => {
-            go(at + 1);
-          }),
-        ]),
-    ...(last && meet !== null ? [button('Meet the people', meet)] : []),
-  ];
   return {
     title: story.title,
     guide: [
@@ -93,7 +102,7 @@ export function storyCard(
               ` ${step.aside[1]}`,
             ),
           ]),
-      element('div', { class: 'genome-story-ways' }, ...ways),
+      element('div', { class: 'genome-story-ways' }, ...waysOn(story, at, go, meet, next)),
     ],
     facts: [],
     links: [story.source],
