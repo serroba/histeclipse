@@ -8,8 +8,7 @@ import type { SiteStory } from './storyCard';
 
 export const GURGY: SiteStory = {
   id: 'gurgy',
-  place: 'Gurgy Les Noisats, France',
-  corner: [46, 2],
+  places: [{ name: 'Gurgy Les Noisats, France', corner: [46, 2], short: 'Gurgy' }],
   year: -4699,
   next: 'winterborne-kingston',
   title: 'Seven generations at Gurgy',

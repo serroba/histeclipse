@@ -8,10 +8,15 @@ import type { SiteStory } from './storyCard';
 
 export const WINTERBORNE: SiteStory = {
   id: 'winterborne-kingston',
-  place: 'Winterbourne Kingston, United Kingdom',
-  corner: [50, -4],
+  places: [
+    {
+      name: 'Winterbourne Kingston, United Kingdom',
+      corner: [50, -4],
+      short: 'Winterborne Kingston',
+    },
+  ],
   year: -49,
-  next: 'gurgy',
+  next: 'avar-neighbours',
   title: 'A family traced through its women',
   question: 'Who stayed, and who moved in?',
   steps: [
