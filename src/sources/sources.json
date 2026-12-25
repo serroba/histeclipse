@@ -6746,6 +6746,12 @@
     "url": "https://doi.org/10.5281/zenodo.5142604",
     "licence": "CC BY 4.0 (per the Zenodo record)"
   },
+  "oxrepMines2025": {
+    "name": "Wilson 2025",
+    "kind": "dataset",
+    "url": "https://oxrep.site.ox.ac.uk/mines-database",
+    "licence": "None stated (© University of Oxford)"
+  },
   "p3k14c": {
     "name": "p3k14c",
     "kind": "dataset",
