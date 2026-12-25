@@ -159,3 +159,32 @@ describe('shortDate', () => {
     expect(shortDate('islamic', on(622, 7, 16, 'julian'))).toBe('1 Muharram');
   });
 });
+
+describe('beyond the months worked out', () => {
+  const longAgo = on(-3000, 7, 1, 'julian');
+
+  it('a Babylonian date gives the year alone, and says why; in a list, the western day', () => {
+    expect(formatInCalendar('babylonian', longAgo)).toBe(
+      '2254 before 1 Bab. (by 1 January; months not computed)',
+    );
+    expect(shortDate('babylonian', longAgo)).toBe('1 Jul');
+    expect(shortDate('babylonian', on(-586, 7, 1, 'julian'))).toBe('11 Simanu');
+  });
+
+  it('a Chinese date gives the year and the day by their cycles, which never stop', () => {
+    expect(formatInCalendar('chinese', longAgo)).toBe(
+      '庚申 gēngshēn year (by 1 January; months not computed) · day 癸卯 guǐmǎo',
+    );
+    expect(shortDate('chinese', longAgo)).toBe('癸卯');
+    expect(shortDate('chinese', on(2024, 7, 1, 'gregorian'))).toBe('五月 26');
+  });
+});
+
+describe('a Babylonian year in western ones', () => {
+  it('spans the turn of the era without a year 0', () => {
+    const bab = (year: number) => formatInCalendar('babylonian', on(year, 7, 1, 'julian'));
+    expect(bab(-200)).toContain('547 Bab. (201/200 BCE)');
+    expect(bab(0)).toContain('747 Bab. (1 BCE/1 CE)');
+    expect(bab(1)).toContain('748 Bab. (1/2 CE)');
+  });
+});
