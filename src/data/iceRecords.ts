@@ -6,6 +6,7 @@
 
 import type * as v from 'valibot';
 
+import { icePlaces, type IcePlaces } from './icePlaces';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { SeaIceTrendSchema, SnowCoverSchema } from './contracts/climateSeries';
 import { ImbieSchema } from './contracts/deepSeries';
@@ -164,7 +165,11 @@ export function iceRecords(files: IceFiles): IceRecords {
   };
 }
 
-export async function loadIceRecords(base: string, fetchJson: Fetch): Promise<IceRecords> {
+/** The charts' records, and the places the same files hold. */
+export async function loadIceRecords(
+  base: string,
+  fetchJson: Fetch,
+): Promise<IceRecords & { readonly places: IcePlaces }> {
   const file = (name: string): string => `${base}data/${name}/index.json`;
   const [imbie, glaciers, seaIce, snow, permafrost] = await Promise.all([
     getJson(fetchJson, file('imbie'), ImbieSchema),
@@ -173,5 +178,6 @@ export async function loadIceRecords(base: string, fetchJson: Fetch): Promise<Ic
     getJson(fetchJson, file('snow-cover'), SnowCoverSchema),
     getJson(fetchJson, file('permafrost'), PermafrostSchema),
   ]);
-  return iceRecords({ imbie, glaciers, seaIce, snow, permafrost });
+  const files = { imbie, glaciers, seaIce, snow, permafrost };
+  return { ...iceRecords(files), places: icePlaces(files) };
 }

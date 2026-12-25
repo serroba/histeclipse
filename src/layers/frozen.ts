@@ -6,7 +6,7 @@ export const frozen = layer({
   label: 'Ice and snow',
   summary: 'How much ice, snow and frozen ground there is, year by year since 1966.',
   about:
-    'Ice and snow since 1966, charted beside the globe: the mass of the ice sheets and the glaciers, sea ice at each pole, snow on the north’s land, and permafrost.',
+    'Ice and snow since 1966, charted beside the globe: the mass of the ice sheets and the glaciers, sea ice at each pole, snow on the north’s land, and permafrost. On the globe, the ice each region’s glaciers lost, the frozen ground, and the boreholes that take its temperature.',
   spans: ['years'],
   scales: ['surface'],
   reach:

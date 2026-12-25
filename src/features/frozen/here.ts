@@ -9,3 +9,7 @@ export function frozenHere(state: ViewState): boolean {
     state.focus === 'earth'
   );
 }
+
+/** What Ice and snow asks of the app, front and body alike (#220). */
+export const NEEDS = ['cards'] as const;
+export type FrozenNeeds = (typeof NEEDS)[number];
