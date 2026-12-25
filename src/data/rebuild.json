@@ -308,7 +308,7 @@
       "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
     },
     "histeclipse-pipeline paper-authors": {
-      "what": "write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them",
+      "what": "write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them; `pnpm papers` is the same without installing the pipeline, and what the services answered is kept in `data-pipeline/paper-records.jsonl`, so only new papers are asked for",
       "writes": ["public/data/papers.json"],
       "fetches": ["api.crossref.org", "api.datacite.org"]
     },

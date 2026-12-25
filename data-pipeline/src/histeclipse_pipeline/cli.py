@@ -129,7 +129,7 @@ from histeclipse_pipeline.p3k14c import fetch_p3k14c
 from histeclipse_pipeline.paleo_co2 import fetch_co2_archive
 from histeclipse_pipeline.paleodem import fetch_paleodem
 from histeclipse_pipeline.paleotemp import fetch_paleotemp
-from histeclipse_pipeline.paper_authors import fetch_paper_authors
+from histeclipse_pipeline.paper_authors import refresh as refresh_papers
 from histeclipse_pipeline.passage_vectors import (
     fetch_model,
     onnx_embedder,
@@ -629,13 +629,9 @@ def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network acces
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
 
 
-def paper_authors(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write who wrote each paper the site cites, for search."""
-    papers, people, missing = fetch_paper_authors(
-        Path(__file__).parents[3], args.out, Path(".cache/paper-authors")
-    )
-    unknown = [f"neither Crossref nor DataCite has {doi}" for doi in missing]
-    return _say("\n".join([*unknown, f"wrote {papers} papers, {people} people to {args.out}"]))
+def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write who wrote each paper the site cites, for search, asking only for new ones."""
+    return _say("\n".join(refresh_papers(Path(__file__).parents[3])))
 
 
 def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access

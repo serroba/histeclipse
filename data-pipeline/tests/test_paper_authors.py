@@ -10,6 +10,8 @@ import pytest
 
 from histeclipse_pipeline.paper_authors import (
     LARGEST,
+    RECORDS,
+    SERVED,
     Author,
     Work,
     build,
@@ -18,9 +20,13 @@ from histeclipse_pipeline.paper_authors import (
     dois_in,
     from_crossref,
     from_datacite,
+    lacking,
     person,
+    read_records,
+    records_text,
     same_given,
     short_name,
+    slim,
 )
 
 
@@ -212,17 +218,31 @@ def test_a_paper_is_named_for_its_first_author_past_two() -> None:
     assert short_name([], "A title", 2009) == "A title 2009"
 
 
-#: How many papers may be cited before the file is written again: a new layer cites a few dozen.
-MAY_LACK = 60
+def test_records_are_a_line_each_in_order_and_read_back() -> None:
+    """Two branches' new papers land on lines of their own, without affiliations."""
+    records = {"10.1000/b": None, "10.1000/a": slim(work(by("White", "Tim", "1")))}
+    text = records_text(records)
+    assert [line[:12] for line in text.splitlines()] == ['["10.1000/a"', '["10.1000/b"']
+    assert read_records(text) == records
+    full = cast("Author", cast("object", {**by("White"), "affiliation": [{"name": "Berkeley"}]}))
+    assert slim(work(full))["authors"] == [{"family": "White"}]
 
 
-def test_the_file_holds_nearly_every_paper_the_site_cites() -> None:
-    """Run `histeclipse-pipeline paper-authors --out ../public/data/papers.json` if this fails."""
+def test_a_cited_paper_is_lacking_unless_held_or_known_to_nobody() -> None:
+    """A DOI neither service has, or has only as a number, cannot be added."""
+    nothing: Work = {"title": "", "year": None, "journal": "", "authors": []}
+    records = {"10.1000/none": None, "10.1000/bare": nothing, "10.1000/new": work(by("White"))}
+    dois = ["10.1000/held", "10.1000/none", "10.1000/bare", "10.1000/new", "10.1000/unasked"]
+    served = '{"papers":[{"doi":"10.1000/held"}]}'
+    assert lacking(dois, records, served) == ["10.1000/new", "10.1000/unasked"]
+
+
+def test_search_has_the_authors_of_every_paper_the_site_cites() -> None:
+    """Every paper cited is one search finds by its authors."""
     root = Path(__file__).parents[2]
-    made = cast(
-        "dict[str, list[dict[str, str]]]",
-        json.loads((root / "public/data/papers.json").read_text(encoding="utf-8")),
+    gone = lacking(
+        cited(cited_files(root)),
+        read_records((root / RECORDS).read_text(encoding="utf-8")),
+        (root / SERVED).read_text(encoding="utf-8"),
     )
-    held = {paper["doi"] for paper in made["papers"]}
-    lacking = sorted(set(cited(cited_files(root))) - held)
-    assert len(lacking) <= MAY_LACK, lacking
+    assert gone == [], f"Run `pnpm papers`, then commit {SERVED} and {RECORDS}"
