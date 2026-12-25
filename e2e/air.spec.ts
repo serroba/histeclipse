@@ -152,6 +152,63 @@ test('over the years, Ice and snow charts its records beside the globe (#529) @a
   expect(problems).toEqual([]);
 });
 
+test('over the years, Ancient mining draws the lead in Greenland’s ice under the slider (#2079) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const strip = page.getByTestId('lead-strip').filter({ visible: true });
+  const label = strip.getByTestId('lead-label');
+  await test.step('Given 100 CE with Ancient mining on, Then the strip says Rome’s lead, and whose ice says it', async () => {
+    await page.goto('./?t=0110-06-01T00:00&layers=ancientMining&yw=-1099,2026');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      'Lead in Greenland’s ice, 101–125 CE: 2.5 times natural (Renland core) · Rome at its height',
+    );
+    await expect(strip.locator('[data-series="renland"]')).toHaveCount(1);
+    await expect(strip.locator('.lead-name').first()).toHaveText('Rome');
+  });
+  await test.step('Given 1960, Then the other core says it', async () => {
+    await page.goto('./?t=1960-06-01T00:00&layers=ancientMining');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      'Lead in Greenland’s ice, 1951–1975 CE: 32 times natural (Hans Tausen core) · fossil fuels and industry',
+    );
+  });
+  await test.step('Given 1960 without Ancient mining, Then no strip', async () => {
+    await page.goto('./?t=1960-06-01T00:00');
+    await globeRendered(page);
+    await expect(page.getByTestId('lead-strip')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('in Roman years, Ancient mining lights Rome’s mines, and a named one says whose dates it has (#2079) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const mine = page.getByRole('button', { name: 'Riotinto, a Roman mine: details' });
+  await test.step('Given 150 CE over Spain with Ancient mining on, Then the known mines are named', async () => {
+    await page.goto('./?t=0150-06-01T00:00&layers=ancientMining&cam=35,-8,1.8');
+    await globeRendered(page);
+    await expect(mine).toBeVisible();
+  });
+  await test.step('When Riotinto is tapped, Then its card gives its metals, its years and Oxford', async () => {
+    await mine.click();
+    const card = page.getByRole('dialog', { name: 'Riotinto' });
+    await expect(card).toContainText('silver, copper and iron');
+    await expect(card).toContainText('not before 100 BCE');
+    await expect(
+      card.getByRole('link', { name: /Oxford’s database of Roman mines/ }),
+    ).toBeVisible();
+  });
+  await test.step('Given 1500, Then no Roman mine shows', async () => {
+    await page.goto('./?t=1500-06-01T00:00&layers=ancientMining&cam=35,-8,1.8');
+    await globeRendered(page);
+    await expect(mine).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
   page,
 }) => {

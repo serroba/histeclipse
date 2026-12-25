@@ -629,6 +629,14 @@
       ]
     },
     {
+      "id": "ice-lead",
+      "title": "Lead in Greenland’s ice since 1100 BCE",
+      "schema": "ice-lead.schema.json",
+      "files": [
+        "ice-lead.json"
+      ]
+    },
+    {
       "id": "icesheets",
       "title": "Ice sheets over the last 80,000 years",
       "schema": "icesheets.schema.json",
@@ -1114,6 +1122,14 @@
       "schema": "rocks.schema.json",
       "files": [
         "rocks.json"
+      ]
+    },
+    {
+      "id": "roman-mines",
+      "title": "The mines of the Roman Empire",
+      "schema": "roman-mines.schema.json",
+      "files": [
+        "roman-mines.json"
       ]
     },
     {

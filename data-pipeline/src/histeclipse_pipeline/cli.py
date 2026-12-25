@@ -75,6 +75,7 @@ from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
 from histeclipse_pipeline.horses import fetch_horses
+from histeclipse_pipeline.ice_lead import write_ice_lead
 from histeclipse_pipeline.ice_skin import fetch_ice_skin
 from histeclipse_pipeline.iceoutlines import fetch_outlines
 from histeclipse_pipeline.icesheets import fetch_icesheets
@@ -165,6 +166,7 @@ from histeclipse_pipeline.rebuild_proof import PROVED, Outcome, outcome
 from histeclipse_pipeline.rebuild_proof import report as proof_report
 from histeclipse_pipeline.reefs import fetch_reefs
 from histeclipse_pipeline.relief_tiles import fetch_relief_tiles
+from histeclipse_pipeline.roman_mines import write_roman_mines
 from histeclipse_pipeline.s_stars import fetch_s_stars
 from histeclipse_pipeline.saturn_rings import fetch_saturn_rings
 from histeclipse_pipeline.sea_returns import fetch_sea_returns
@@ -917,6 +919,18 @@ def fuel_fields(args: Arguments) -> int:  # pragma: no cover - needs files behin
     """Write today's oil and gas fields and coal mines, each with the year it opened (#2077)."""
     count, dated = write_fuel_fields(args.out, Path(".cache/fuel-fields"))
     return _say(f"wrote {count} fields and mines, {dated} with a year, to {args.out}")
+
+
+def ice_lead(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the lead in Greenland's ice since 1100 BCE, from two ice cores (#2079)."""
+    steps = write_ice_lead(args.out, Path(".cache/ancient-mining"))
+    return _say(f"wrote {steps} steps of 25 years to {args.out}")
+
+
+def roman_mines(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the mines of the Roman Empire, from Oxford's database (#2079)."""
+    mines = write_roman_mines(args.out, Path(".cache/ancient-mining/roman-mines"))
+    return _say(f"wrote {mines} mines to {args.out}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1841,6 +1855,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         fuel_fields,
         "write today's oil and gas fields and coal mines, each with the year it opened",
         "output file; its two inputs are behind a form, and read from .cache/fuel-fields",
+    ),
+    "ice-lead": (
+        ice_lead,
+        "write the lead in Greenland's ice since 1100 BCE, from two ice cores",
+        "output file",
+    ),
+    "roman-mines": (
+        roman_mines,
+        "write the mines of the Roman Empire, from the Oxford Roman Economy Project",
+        "output file",
     ),
     "gas-flares": (
         gas_flares,

@@ -44,6 +44,16 @@ describe('the row of warming levels under the temperature strip (#2183)', () => 
     expect(scale.root.hidden).toBe(true);
   });
 
+  it('draws the measured side again only when it changes', () => {
+    const scale = createWarmingScale({ onMeasured: vi.fn(), onLevel: vi.fn() });
+    const view = { data, index: null, picked: 'SSP2-4.5', shown: null } as const;
+    scale.render(view);
+    const first = scale.root.querySelector('button');
+    scale.render(view);
+    expect(scale.root.querySelector('button')).toBe(first);
+    expect(first?.hidden).toBe(false);
+  });
+
   it('shows with Temperature on over the years, where they run on past today', () => {
     const base = defaultViewState(new Date('2026-01-01T00:00:00Z'));
     const on = { ...base, layers: withLayer(base.layers, 'temperature', true) };
