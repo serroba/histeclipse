@@ -140,6 +140,16 @@ describe('all subjects', () => {
     expect([flying.focus, flying.view, flying.camera.distance]).toEqual(['earth', 'free', 300_000]);
   });
 
+  it('Given what is said of a place, Then a view that is not of one comes back over Earth (#2245)', () => {
+    const near = at(subjectQuery('periods', own('cam=20,-70,2&view=earthrise')));
+    expect([near.view, near.camera]).toEqual([
+      'free',
+      { target: { latitude: 20, longitude: -70 }, distance: 2 },
+    ]);
+    const bare = at(subjectQuery('periods', 'view=earthrise'));
+    expect([bare.view, bare.focus]).toEqual(['free', 'earth']);
+  });
+
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {
     const humans = at(subjectQuery('humans', 't=2006-10-01T12:00Z'));
     expect([humans.ma, humans.deepScale]).toEqual([0.315, 'ice']);
