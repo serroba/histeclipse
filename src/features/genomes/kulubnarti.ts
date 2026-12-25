@@ -12,7 +12,7 @@ export const KULUBNARTI: SiteStory = {
     { name: 'Kulubnarti 21-R-2, Sudan', corner: [20, 30], short: 'the mainland cemetery' },
   ],
   year: 800,
-  next: 'gurgy',
+  next: 'la-caleta',
   title: 'Two cemeteries on the Nile',
   question: 'Why did one community on the Nile have two cemeteries?',
   steps: [

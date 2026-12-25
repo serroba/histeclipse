@@ -97,6 +97,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.          |
 | Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
 | Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
+| Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -146,6 +147,8 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline mined-land --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/mined_land.py) pins the source, an archive of 89 MB, by digest: keep it in the archive. Only version 3 of the data set and later have the areas by year. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#mined-land).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `mines` pin and `e2e/fixtures/mines/` together.
 3. Run `pnpm exec vitest run src/data/minedLand.test.ts src/features/extraction` and the mined land case in `e2e/time.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the file, the layer offers a retry and its other lights still work.
+
+**The outlines** of the 2,610 mines of 5 km² or more come from the same archive, under the same licence: 1,635,076 bytes in 71 files, about 564 KB compressed. The layer reads them only close up with **Mined land** on, and only the squares in view: a small index, then at most about 40 KB compressed for each. `uv run histeclipse-pipeline mine-outlines --out "$stage"` writes them, from [this step](../data-pipeline/src/histeclipse_pipeline/mine_outlines.py). Then follow the steps above with the `mineOutlines` pin and `e2e/fixtures/mine-outlines/`, and run `pnpm exec vitest run src/data/mineOutlines.test.ts src/features/extraction`. Without them, the lights still work.
 
 ## Earth and ENSO
 

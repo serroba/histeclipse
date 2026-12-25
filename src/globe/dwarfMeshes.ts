@@ -62,6 +62,8 @@ export interface DwarfMeshes {
   ): void;
   /** Draw their paths round the Sun, or not. */
   showPaths(shown: boolean): void;
+  /** How strongly the paths show, 0 to 1. */
+  fadePaths(strength: number): void;
   /** How many paths are drawn. */
   pathsShown(): number;
   /** Whether they are placed: their orbits in, and the Sun. */
@@ -69,6 +71,9 @@ export interface DwarfMeshes {
   /** Wrap one in its mission's map; null goes back to its colour. */
   setMap(dwarf: DwarfPlanet, map: Texture | null): void;
 }
+
+/** A path's opacity in full. */
+const PATH_OPACITY = 0.25;
 
 function colourTexture(hex: string): DataTexture {
   const value = Number.parseInt(hex.slice(1), 16);
@@ -110,7 +115,7 @@ function pathLine(): LineLoop<BufferGeometry, LineBasicMaterial> {
     new LineBasicMaterial({
       color: '#c8d2e0',
       transparent: true,
-      opacity: 0.25,
+      opacity: PATH_OPACITY,
       depthWrite: false,
     }),
   );
@@ -212,6 +217,9 @@ export function createDwarfMeshes(scene: Scene): DwarfMeshes {
       pathsWanted = shown;
       paths.visible = shown && this.ready();
       if (paths.visible && lastPlacing !== null) drawPaths(lastPlacing[0]);
+    },
+    fadePaths(strength) {
+      for (const line of lines.values()) line.material.opacity = PATH_OPACITY * strength;
     },
     pathsShown() {
       return paths.visible ? lines.size : 0;

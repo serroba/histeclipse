@@ -93,6 +93,14 @@ export function landNote(land: MinedLand, year: number): string {
   return `Lights: ${cleared} cleared for mines of every kind, ${String(land.first)} to ${String(land.ends[over - 1])}.`;
 }
 
+/** What the list adds of the largest mines' outlines: that they are there, or what they are. */
+export function outlinesNote(land: MinedLand, year: number, close: boolean): string {
+  if (stepsBy(land, year) === 0) return '';
+  return close
+    ? ' Outlines: the largest mines as they were by about 2020, fuller the more of each had been cleared.'
+    : ' Zoom in for the largest mines’ outlines.';
+}
+
 /** What the layer's chip says: the land goes by steps of five years, and stops at the last. */
 export function landBrief(land: MinedLand, year: number): Brief | null {
   const over = stepsBy(land, year);

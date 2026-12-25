@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { STORIES } from '../../state/layerCatalog';
+import { CURVES, STORIES } from '../../state/layerCatalog';
+import { createCurvesMenu } from '../../ui/curvesMenu';
 import { createLayersPanel } from './layersPanel';
 
 const nothing = () => undefined;
@@ -137,5 +138,32 @@ describe('the way to the stories of life (#2246)', () => {
     });
     door.click();
     expect(stories).toHaveBeenCalledOnce();
+  });
+});
+
+describe('the way to the curves through time (#2245)', () => {
+  it('Given a curve’s name typed, Then the way to Curves is found in Climate; tapped, Layers closes and the bar’s list opens', () => {
+    const panel = createLayersPanel(nothing, nothing, nothing);
+    const menu = createCurvesMenu(nothing, () => document.createElement('button'));
+    menu.render('years', new Set());
+    const bar = document.createElement('div');
+    bar.className = 'holocene-bar';
+    bar.append(menu.root);
+    document.body.replaceChildren(panel.button, panel.dialog, bar);
+    panel.button.click();
+    const door = [...panel.dialog.querySelectorAll<HTMLButtonElement>('.layer-stories')].find(
+      (each) => each.textContent.includes('Curves through time'),
+    );
+    const box = panel.dialog.querySelector<HTMLInputElement>('.layers-filter');
+    if (door === undefined || box === null) throw new Error('no way to the curves');
+    expect(door.closest('fieldset')?.querySelector('legend')?.textContent).toBe('Climate');
+    for (const { label } of CURVES) {
+      box.value = label;
+      box.dispatchEvent(new Event('input'));
+      expect(door.hidden, label).toBe(false);
+    }
+    door.click();
+    expect(panel.dialog.open).toBe(false);
+    expect(menu.root.querySelector<HTMLElement>('.curves-list')?.hidden).toBe(false);
   });
 });

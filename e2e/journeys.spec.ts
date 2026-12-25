@@ -347,7 +347,7 @@ test('from anywhere, the name leads back to the start', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('far out, the planets’ orbits can be drawn round the Sun, and go as the view comes back in', async ({
+test('far out, the planets’ orbits are drawn round the Sun, can be hidden, and go as the view comes back in @mobile', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -362,13 +362,24 @@ test('far out, the planets’ orbits can be drawn round the Sun, and go as the v
     await page.goto('./?t=2024-04-08T18:17&cam=80.0000,0.0000,300000.00');
     await globeRendered(page);
   });
-  await test.step('Then Orbits is offered, and draws Earth’s and the seven other planets’', async () => {
+  await test.step('Then Earth’s and the seven other planets’ are drawn, with no layer on', async () => {
     await expect(orbits).toBeVisible();
-    await expect(orbits).toHaveAttribute('aria-pressed', 'false');
-    await orbits.click();
     await expect(orbits).toHaveAttribute('aria-pressed', 'true');
-    await expect(globe).toHaveAttribute('data-orbits', '8');
-    await expect(page).toHaveURL(/layers=[a-z,]*orbits/);
+    await expect(globe).toHaveAttribute('data-orbits', '8', { timeout: 30_000 });
+    await expect(page).not.toHaveURL(/layers=[a-zA-Z,]*orbits/);
+  });
+  await test.step('When they hide them, the link keeps it, and a second press brings them back', async () => {
+    await orbits.click();
+    await expect(orbits).toHaveAttribute('aria-pressed', 'false');
+    await expect(globe).toHaveAttribute('data-orbits', 'off');
+    await expect(page).toHaveURL(/orbits=off/);
+    await page.reload();
+    await globeRendered(page);
+    await expect(orbits).toHaveAttribute('aria-pressed', 'false');
+    await expect(globe).not.toHaveAttribute('data-orbits', '8');
+    await orbits.click();
+    await expect(globe).toHaveAttribute('data-orbits', '8', { timeout: 30_000 });
+    await expect(page).not.toHaveURL(/orbits=off/);
   });
   await test.step('When they go back to Earth close up, the orbits go and so does the button', async () => {
     await page.goto('./?t=2024-04-08T18:17&layers=lunar,solar,orbits&cam=20.0000,0.0000,3.00');

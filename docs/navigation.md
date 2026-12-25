@@ -162,6 +162,19 @@ Rules:
   goes out to where they are and draws them at any distance. With the comets on, the date stays in
   view; a comet's card offers that as **Follow the comets by date**. A layer says where the zoom
   draws it in its own file (`follows` in `src/layers`).
+- **The planets' orbits are lines to read the view by (#2245).** The zoom draws them, fainter than
+  their layer does, from past the Moon to past the Kuiper belt. They are lines we add, not things that are there, so
+  **Orbits** on the zoom rail hides them, and a link says so with `orbits=off`. Layers does not offer
+  them. Beside a planet, where the zoom draws none, the button turns the layer on, with every
+  moon's path.
+- **Curves through time are the time bar's (#2245).** Air, sea level, carbon-14, warming since 1850
+  and the Atlantic overturning are mainly lines through time, so **Curves** on the time bar lists the
+  ones the span shown can draw, and a tick draws one along the slider, each year under its place on
+  it. Its list opens in the bar, so nothing covers the curves, and several of them scroll
+  there. Where ozone or the launches run the time, their slider takes the place of the years' and the
+  curves stay. Layers and the zoom rail do not offer them; one row in Layers' Climate group, found by
+  any curve's name, opens **Curves**. Links, chips, Explore and Search keep working. A layer says it
+  is a curve in its own file (`curve` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on

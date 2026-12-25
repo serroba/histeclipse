@@ -110,6 +110,13 @@ describe('their relatives', () => {
     });
     expect(relativesOf(person({}))).toEqual({ close: [], more: 0 });
   });
+
+  it('Given a relation that names nobody, Then no relative is made up from it', () => {
+    expect(relativesOf(person({ kin: 'brothers; sisters I2' }))).toEqual({
+      close: [{ how: 'Sister of', id: 'I2' }],
+      more: 0,
+    });
+  });
 });
 
 describe('the people of a place in a sentence', () => {

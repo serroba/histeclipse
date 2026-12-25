@@ -43,6 +43,15 @@ describe('a metal’s sources, on its card (#2075)', () => {
     expect(card('gold').fact('The white points')).toMatch(/^Gold mines that report/);
   });
 
+  it('say which mines are named, and that they are not the world’s largest (#2078)', () => {
+    const copper = card('copper').fact('The white points');
+    expect(copper).toContain('The eight that reported the most ore in any one year are named');
+    expect(copper).toContain('Escondida and Grasberg report their copper and not their ore');
+    const gold = card('gold').fact('The white points');
+    expect(gold).toContain('What counts as ore differs');
+    expect(gold).not.toContain('Escondida');
+  });
+
   it('say what stands beside the cubes, which of it is measured and which we chose', () => {
     const beside = card('copper').fact('Beside it');
     expect(beside).toContain('The Eiffel Tower, 330 m');
@@ -62,6 +71,7 @@ describe('a metal’s sources, on its card (#2075)', () => {
   it('say of the mined land what it is, how well its years are known, and its terms (#2078)', () => {
     const land = card('copper', byCountry, 'land');
     expect(land.fact('The lights')).toMatch(/^Land cleared for mines of every kind, coal’s/);
+    expect(land.fact('Close up')).toMatch(/^The outlines of the 2,610 mines .* does not grow\.$/);
     expect(land.fact('Their dates')).toContain('within five years for 67%');
     expect(land.fact('Sharing them')).toContain('CC BY-SA 4.0');
     expect(land.hrefs).toEqual(

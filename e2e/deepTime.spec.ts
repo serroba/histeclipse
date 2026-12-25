@@ -11,6 +11,7 @@ import {
   pickSpan,
   showDeepDetails,
   showPeriodBands,
+  turnOnCurve,
   turnOnLayer,
   test,
   spanPreset,
@@ -341,7 +342,7 @@ test('deep time charts sea level by four reconstructions, side by side', async (
   await page.goto('./?ma=250');
   await globeRendered(page);
   await showDeepDetails(page);
-  await turnOnLayer(page, 'Sea level');
+  await turnOnCurve(page, 'Sea level');
   await expect(page).toHaveURL(/layers=[^&]*sealevel/);
   await expect(page.locator('.sea-line')).toHaveCount(4);
   const legend = page.getByTestId('sea-legend');
@@ -365,7 +366,7 @@ test('deep time charts sea level by four reconstructions, side by side', async (
   await expect.poll(() => Number(new URL(page.url()).searchParams.get('ma'))).toBeLessThan(160);
   expect(Number(new URL(page.url()).searchParams.get('ma'))).toBeGreaterThan(110);
 
-  await turnOnLayer(page, 'Sea level', false);
+  await turnOnCurve(page, 'Sea level', false);
   await expect(legend).toBeHidden();
   expect(problems).toEqual([]);
 });

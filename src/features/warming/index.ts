@@ -1,6 +1,6 @@
 /**
  * Temperature records (#526) on the feature contract (#380): in the years, every record of
- * global surface temperature since 1850 side by side beside the globe, the year shown marked
+ * global surface temperature since 1850 side by side under the slider, the year shown marked
  * and each record's value then, none picked over the others; under it El Niño and La Niña by
  * each of NOAA's indices (#890), since global temperature jumps with El Niño and dips with La
  * Niña. Both loaded with the layer; the records show while the indices load, or if they fail.
@@ -17,14 +17,15 @@ import { errorMessage } from '../../util/errors';
 import { feature } from '../feature';
 import { loadOnce } from '../../state/loadOnce';
 import { recordsChart } from './chartModel';
-import { recordsPanel } from './recordsPanel';
+import { createRecordsStrip } from './recordsStrip';
 
 export const warmingFeature = feature({
   id: 'warming',
-  needs: [],
-  watches: (state) => [state.layers, state.mode, state.ma, state.focus],
+  needs: ['yearsTrack'],
+  watches: (state) => [state.layers, state.mode, state.ma, state.focus, state.yearsWindow],
   mount(context) {
-    const panel = context.globe.addLayer(recordsPanel);
+    const strip = createRecordsStrip();
+    context.yearsTrack.add(strip.root, strip.plot);
     const load = loadOnce<TemperatureRecords>({
       fetch: () =>
         loadTemperatureRecords(
@@ -65,12 +66,13 @@ export const warmingFeature = feature({
           state.focus === 'earth';
         const year = state.time.date.year;
         const records = load.value();
-        const key = `${String(on)}:${load.status()}:${String(enso !== null)}:${String(year)}`;
+        const span = context.yearsTrack.shown(state);
+        const key = [on, load.status(), enso !== null, year, span.first, span.last].join(':');
         if (key === shownFor) return;
         shownFor = key;
         if (!on) {
           said = null;
-          panel.update(null);
+          strip.render(null);
           return;
         }
         loadIndices();
@@ -87,8 +89,8 @@ export const warmingFeature = feature({
           ensoSaid === null
             ? recordsText(records, year)
             : `${recordsText(records, year)} ${ensoSaid}`;
-        panel.update({
-          chart: recordsChart(records, year, enso),
+        strip.render({
+          chart: recordsChart(records, span, year, enso),
           names: records.series.map(({ id, name }) => ({ id, name })),
           text: recordsLine(records, year),
           enso: ensoSaid,

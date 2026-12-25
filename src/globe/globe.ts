@@ -32,6 +32,14 @@ import type {
 import type { TileLimits } from './tileLimits';
 import type { ProjectionControl } from './earthFold';
 
+/** How the planets' orbits show (#2245). */
+export interface OrbitLook {
+  /** How strongly, 0 to 1: they fade in and out with the zoom. */
+  readonly strength: number;
+  /** Whether every moon's path is drawn with them. */
+  readonly moons: boolean;
+}
+
 /** The orbits of the bodies placed in groups, by kind: the moons', the dwarf planets'. */
 interface BodyOrbits {
   readonly moons: MoonOrbits;
@@ -49,9 +57,12 @@ export interface Globe {
   setSpace(bodies: SpaceBodies): void;
   /**
    * Draw the orbits of Earth and the planets around the Sun: each a loop of heliocentric J2000
-   * positions in km. Null hides them.
+   * positions in km. Null hides them. `look` alone may change without building them again.
    */
-  setOrbits(paths: Readonly<Record<Orbiting, readonly (readonly number[])[]>> | null): void;
+  setOrbits(
+    paths: Readonly<Record<Orbiting, readonly (readonly number[])[]>> | null,
+    look?: OrbitLook,
+  ): void;
   /**
    * Centre the camera on a body and fly there; it then orbits and zooms around that body. A
    * body that has not loaded yet (the Moon, briefly) is flown to once it has.

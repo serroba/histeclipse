@@ -21,10 +21,17 @@ describe('the AMOC’s charts (#925)', () => {
       expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
       expect(Math.max(...ys)).toBeLessThanOrEqual(ROW_HEIGHT);
     }
-    expect(chart.cursorX).toBeCloseTo(((2010.5 - 1850) / 177) * ROW_WIDTH, 6);
+    expect(chart.cursorX).toBeCloseTo(((2010 - 1850) / 176) * ROW_WIDTH, 6);
     const terhaar = chart.rows.find(({ id }) => id === 'terhaar-2025-era5');
     expect(terhaar?.zeroY).not.toBeNull();
     expect(terhaar?.band.endsWith('Z')).toBe(true);
+  });
+
+  it('Given a reading of a year or from its middle, Then both lie under that year on the slider (#2245)', () => {
+    const at = (id: string, first: number): string | undefined =>
+      amocChart(amoc, { first, last: first + 10 }, first).rows.find((row) => row.id === id)?.line;
+    expect(at('caesar-2018', 1900)).toMatch(/^M0\.0,/);
+    expect(at('terhaar-2025-era5', 1970)).toMatch(/^M0\.0,/);
   });
 
   it('Given years a source does not reach, Then its row says so; a year outside, no mark', () => {

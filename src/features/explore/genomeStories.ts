@@ -106,6 +106,24 @@ const STORIES: readonly GenomeStory[] = [
     camera: '9,31,2',
     story: 'kulubnarti',
   },
+  {
+    id: 'la-caleta-story',
+    question: 'Who lived in the Caribbean before Columbus?',
+    label: 'Cousins across the sea',
+    when: '1100 CE',
+    time: '1100-06-01T12:00Z',
+    camera: '7,-69,2',
+    story: 'la-caleta',
+  },
+  {
+    id: 'log-coffins-story',
+    question: 'Who was laid to rest in giant wooden coffins in Thailand’s caves?',
+    label: 'Coffins in the caves',
+    when: '330 CE',
+    time: '0330-06-01T12:00Z',
+    camera: '7,99,2',
+    story: 'log-coffins',
+  },
 ];
 
 export function genomeStories(visit: Visit): readonly ExploreEntry[] {

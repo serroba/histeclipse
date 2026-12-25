@@ -56,6 +56,25 @@
   color: #fff;
 }
 
+/* A mine that reported much ore (#2078), quieter than a country. Its dot is where it is, close up
+   too, where the glints are under the detailed ground. */
+.extraction-name.is-mine {
+  font-size: 0.68rem;
+  color: rgb(255 255 255 / 85%);
+}
+
+.extraction-name.is-mine::before {
+  position: absolute;
+  top: calc(50% - 2.5px);
+  left: calc(-0.5em - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 3px rgb(0 0 0 / 90%);
+  content: '';
+}
+
 /* A path ahead (#2178), named at its end in its line's colour. */
 .extraction-name.is-path {
   font-size: 0.72rem;

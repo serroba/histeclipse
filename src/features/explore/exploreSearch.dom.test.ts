@@ -77,6 +77,12 @@ it('finds the same guided questions by their wording, replacing any previous sto
   expect(pick).toHaveBeenLastCalledWith('genome:story:roopkund');
   expect(next('Why did one community on the Nile have two cemeteries?').get('t')).toMatch(/^0800-/);
   expect(pick).toHaveBeenLastCalledWith('genome:story:kulubnarti');
+  expect(next('Who lived in the Caribbean before Columbus?').get('t')).toMatch(/^1100-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:la-caleta');
+  expect(
+    next('Who was laid to rest in giant wooden coffins in Thailand’s caves?').get('t'),
+  ).toMatch(/^0330-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:log-coffins');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 

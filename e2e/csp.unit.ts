@@ -33,13 +33,16 @@ describe('the site’s Content-Security-Policy (#240)', () => {
     const directives = sitePolicy().split('; ');
     for (const [id, pin] of Object.entries(providers)) {
       const url = new URL(pin.root);
-      expect(id).toMatch(/^[a-z0-9-]+$/);
+      expect(id).toMatch(/^[a-zA-Z0-9-]+$/);
       expect(url.protocol).toBe('https:');
       expect(pin.root).toBe(url.origin + url.pathname);
       expect(pin.root).toMatch(/^https:\/\/[a-z0-9.-]+\/(?:[a-z0-9-]+\/)*$/);
-      const prefix = ['currents', 'relief', 'flares', 'wells', 'mines'].includes(id)
-        ? id + '-'
-        : '';
+      const prefix =
+        id === 'mineOutlines'
+          ? 'mine-outlines-'
+          : ['currents', 'relief', 'flares', 'wells', 'mines'].includes(id)
+            ? id + '-'
+            : '';
       expect(pin.release.startsWith(prefix)).toBe(true);
       expect(pin.release.slice(prefix.length)).toMatch(/^\d+\.\d+\.\d+$/);
       expect(pin.manifestSha256).toMatch(/^[0-9a-f]{64}$/);

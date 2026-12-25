@@ -71,6 +71,8 @@ export interface FloatingName {
   readonly lifts?: boolean;
   /** Set, it is hidden where its place is off the screen, instead of kept at the edge. */
   readonly inView?: boolean;
+  /** Set, a dot marks its place (`is-mine`): hidden where it could not stand right beside it. */
+  readonly pinned?: boolean;
   /** Set, its place is on the ground: hidden near the Earth's edge, where the ground is seen edge on. */
   readonly grounded?: boolean;
 }
@@ -208,10 +210,8 @@ export function floatingNames(
         ? height - taken(host.container, 'bottom') - OVER_FOOT - measured(each).height / 2
         : Infinity;
     each.element.classList.toggle('is-lifted', y > lowest);
-    return [
-      Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE))),
-      Math.min(y, lowest),
-    ];
+    const kept = Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE)));
+    return each.name.pinned === true && kept !== x ? null : [kept, Math.min(y, lowest)];
   }
 
   function place(): void {

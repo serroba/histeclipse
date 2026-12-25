@@ -31,6 +31,12 @@ const COUNTS: Readonly<Record<MetalId, string>> = {
   gold: 'The gold in the ore mined, not the weight of the ore or of the rock moved to reach it.',
 };
 
+/** Great mines a reader will miss among the names, and why. */
+const NOT_NAMED: Partial<Record<MetalId, string>> = {
+  copper:
+    ' They are not the world’s largest: Escondida and Grasberg report their copper and not their ore, and Chuquicamata is not in the list.',
+};
+
 /** What the white points are, for a metal some mines report. */
 function minesWords(id: MetalId): string {
   const { dug } = LOOKS[id];
@@ -41,7 +47,7 @@ function minesWords(id: MetalId): string {
       : id === 'aluminium'
         ? 'Mines that dig aluminium’s ore'
         : `${METAL_NAMES[id]} mines`;
-  return `${what} that report what they dig, from the first year each does, 2000 at the earliest. Many mines report nothing, so an empty place is not a place without mines.`;
+  return `${what} that report what they dig, from the first year each does, 2000 at the earliest. Many mines report nothing, so an empty place is not a place without mines. The eight that reported the most ore in any one year are named, where there is room.${NOT_NAMED[id] ?? ''} What counts as ore differs: a few report several times what their mill took in, which may include other rock.`;
 }
 
 /** How a cube's size is worked out, and the things beside it. */
@@ -76,6 +82,10 @@ const LAND: readonly Fact[] = [
   [
     'The lights',
     'Land cleared for mines of every kind, coal’s among them: the outlines do not say what each mine digs. Each light is a patch of ground about 25 km across, as wide as the cube root of the land cleared in it since 1985. Worked out by Xu and colleagues from satellite maps of what covers the ground.',
+  ],
+  [
+    'Close up',
+    'The outlines of the 2,610 mines of 5 km² or more, which hold 68% of the land, as they were by about 2020. We left out bends of less than 60 m and holes under 5 hectares. Each is filled the more of its land had been cleared by the year shown, and is blue where most has no known year. The year is of the whole mine: the outline does not grow.',
   ],
   [
     'Their dates',

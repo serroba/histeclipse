@@ -243,6 +243,8 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     on: gone ? null : state.on,
     layers,
     metalsAs: layers.has('metals') ? state.metalsAs : 'globe',
+    // Off means gone: the zoom would draw them still (#2245).
+    orbits: layer === 'orbits' ? (on ? 'zoom' : 'off') : state.orbits,
   };
   // Climate futures is of the years ahead: from the past it goes on to them (#2182).
   return layer === 'futures' && on ? inYearsAhead(turned) : turned;

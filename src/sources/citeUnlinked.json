@@ -101,7 +101,7 @@
   "src/features/extinctions/view.test.ts": {
     "Merdith et al. 2021 at": "The Plates fact names the plate model in plain text; the card's links give Merdith et al. 2021 with its DOI."
   },
-  "src/features/amoc/amocPanel.dom.test.ts": {
+  "src/features/amoc/amocStrip.dom.test.ts": {
     "Thornalley et al. 2018": "A row's name as the served AMOC index gives the series, plain text."
   },
   "src/sources/datingWords.test.ts": {

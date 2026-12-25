@@ -167,6 +167,17 @@ describe('names floating at places in the scene (#2076)', () => {
     expect(shown.map((name) => name.hidden)).toEqual([true, false, true, false]);
   });
 
+  it('hides a name with a dot at its place where it could not stand beside it (#2078)', () => {
+    const { globe, names, shown } = named();
+    names.set([
+      { text: 'Beside', at: new Vector3(0, 0, 1.01), pinned: true },
+      { text: 'By the right edge', at: new Vector3(2.5, -1.5, 0), pinned: true },
+      { text: 'By the right edge', at: new Vector3(2.5, -1.5, 0) },
+    ]);
+    globe.frame();
+    expect(shown().map((name) => name.hidden)).toEqual([false, true, false]);
+  });
+
   it('hides a name on ground seen edge on (#2075)', () => {
     const { globe, names, shown } = named();
     names.set([

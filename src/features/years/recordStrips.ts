@@ -13,7 +13,9 @@ import { loadSeaPaths, loadSeaRecords } from '../../data/seaLevelYears';
 import { loadWarmingLevels } from '../../data/warmingLevels';
 import { loadWarmingSeries } from '../../data/warmingSeries';
 import type { LoadOnce } from '../../state/loadOnce';
+import { CURVES } from '../../state/layerCatalog';
 import type { Layer, ViewState } from '../../state/viewState';
+import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { co2Shown, createCo2Strip } from './co2Strip';
@@ -21,9 +23,17 @@ import { createLeadStrip, leadShown } from './leadStrip';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
 import { createTemperatureStrip, temperatureShown } from './temperatureStrip';
 import { createWarmingScale, levelsShown, type WarmingScaleActions } from './warmingScale';
+import './recordStrips.css';
 
 /** The layers whose records carry on past today as the paths. */
 const CARRIED_ON: readonly Layer[] = ['temperature', 'air', 'sealevel'];
+
+/** The layers with a strip in the stack. */
+const DRAWN_HERE: readonly Layer[] = [
+  'temperature',
+  'ancientMining',
+  ...CURVES.map(({ id }) => id),
+];
 
 /** Whether a record that carries on as the paths is on, so that two paths can be compared. */
 export function carriesOn(layers: ReadonlySet<Layer>): boolean {
@@ -75,6 +85,9 @@ export function recordStrips(
   const seaAhead = once('the paths’ sea level', () => loadSeaPaths(base, fetchJson));
   const iceLead = once('the lead in Greenland’s ice', () => loadIceLead(base, fetchJson));
   const levels = createWarmingScale(onLevels);
+  // The years the curves run over, where another bar's slider takes the place of the years' own.
+  const [first, last] = [element('span', {}), element('span', {})];
+  const ends = element('p', { class: 'strips-years', hidden: '' }, first, last);
   return {
     co2: co2.root,
     temperature: temperature.root,
@@ -84,7 +97,8 @@ export function recordStrips(
     stack: (radiocarbon) =>
       element(
         'div',
-        {},
+        { class: 'record-strips' },
+        ends,
         temperature.root,
         levels.root,
         seaLevel.root,
@@ -93,6 +107,9 @@ export function recordStrips(
         lead.root,
       ),
     show(state, shown) {
+      first.textContent = formatYear(astronomicalYear(shown.first));
+      last.textContent = formatYear(astronomicalYear(shown.last));
+      ends.hidden = !DRAWN_HERE.some((layer) => state.layers.has(layer));
       co2.render(co2Shown(state, atmosphere, shown, pathways));
       temperature.render(temperatureShown(state, records, shown, warming));
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));

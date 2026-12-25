@@ -71,7 +71,8 @@ describe('the records under the years’ slider', () => {
     expect(fetchJson).toHaveBeenCalledWith('/data/ice-lead.json');
     expect(strips.lead.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
-    expect([...strips.stack(radiocarbon).children]).toEqual([
+    const [years, ...stacked] = strips.stack(radiocarbon).children;
+    expect(stacked).toEqual([
       strips.temperature,
       strips.levels,
       strips.seaLevel,
@@ -79,6 +80,11 @@ describe('the records under the years’ slider', () => {
       strips.co2,
       strips.lead,
     ]);
+    // First the years they run over, for a bar whose slider is not the years' (#2245).
+    expect((years as HTMLElement).hidden).toBe(false);
+    strips.show({ ...state, layers: new Set<Layer>(['eclipses']) }, { first: 1850, last: 2025 });
+    expect((years as HTMLElement).hidden).toBe(true);
+    expect(years?.textContent).toBe('1850 CE2025 CE');
   });
 
   it('Given the layers on, Then two paths can be compared where a record carries on as them', () => {

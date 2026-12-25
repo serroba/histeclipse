@@ -5,6 +5,7 @@
  */
 
 import type { MinedLand } from '../../../data/minedLand';
+import type { MineSquare } from '../../../data/mineOutlines';
 
 /** Land cleared by 1990 and by 2005 in one cell, and with no known year in it and in another. */
 export function testLand(): MinedLand {
@@ -44,6 +45,41 @@ export function testLand(): MinedLand {
     cells: [
       [40, 110, 1000, 0, 125, 0, 0, 7875],
       [-23, -68, 2000],
+    ],
+  };
+}
+
+/**
+ * Two mines' outlines in the shape Histeclipse Earth serves a square of them: half a degree wide
+ * with a hole in it, a quarter of its land cleared by 1990 and half by 2005; and a triangle whose
+ * land mostly has no known year.
+ */
+export function testSquare(square = 's40w080'): MineSquare {
+  return {
+    schemaVersion: 1,
+    sources: ['xu2026MinedLand'],
+    credit: 'A test.',
+    licence: 'CC BY-SA 4.0',
+    accessed: '2026-12-25',
+    changes: 'none',
+    units: { undated: 'hectares' },
+    note: 'A test.',
+    square,
+    perDegree: 2000,
+    first: 1985,
+    ends: [1990, 1995, 2000, 2005, 2010, 2015, 2020, 2022],
+    columns: ['number', 'undated', 'cleared', 'rings'],
+    mines: [
+      [
+        1,
+        1000,
+        [1000, 0, 0, 2000, 0, 0, 0, 0],
+        [
+          [-46000, -138000, 0, 1000, 1000, 0, 0, -1000],
+          [-45750, -137750, 0, 500, 500, 0, 0, -500],
+        ],
+      ],
+      [2, 900, [0, 0, 0, 100, 0, 0, 0, 0], [[-46000, -136000, 0, 500, 500, 0]]],
     ],
   };
 }

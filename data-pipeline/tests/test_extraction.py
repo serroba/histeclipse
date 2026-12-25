@@ -102,6 +102,7 @@ def facilities() -> bytes:
             ("c", None, "Nowhere", "Gold", "Peru"),
             ("d", gpkg(line), "Line", "Coal", "India"),
             ("e", gpkg(point(10, 10)), "Never dug", "Gold", "Ghana"),
+            ("COM00583.00", gpkg(point(-43.2, -19.6)), "Itabira", "Gold", "Brazil"),
         ],
     )
     database.commit()
@@ -121,6 +122,7 @@ def mines_zip() -> bytes:
         "c,2005,Ore mined,100\n"
         "d,2005,Ore mined,100\n"
         "e,2005,Ore mined,\n"
+        "COM00583.00,2006,Ore mined,40\n"
     )
     coal = "facility_id,year,type,value_tonnes\nb,2004,Saleable coal,50\n"
     out = io.BytesIO()
@@ -168,7 +170,7 @@ def test_reads_points_from_geopackage_geometry() -> None:
 
 def test_keeps_each_mine_with_a_place_and_its_most_dug_in_a_year() -> None:
     mines = read_mines(mines_zip())
-    assert [mine["name"] for mine in mines] == ["Big", "Small"]
+    assert [mine["name"] for mine in mines] == ["Big", "Small", "Itabira"]
     assert mines[0] == {
         "name": "Big",
         "at": [-22.42, 117.35],
@@ -180,11 +182,13 @@ def test_keeps_each_mine_with_a_place_and_its_most_dug_in_a_year() -> None:
     assert mines[1]["what"] == "Unknown"
     assert mines[1]["country"] is None
     assert mines[1]["from"] == 2004
+    # Listed as gold, it digs iron.
+    assert mines[2]["what"] == "Iron"
 
 
 def test_writes_the_file_with_countries_from_their_first_year(tmp_path: Path) -> None:
     path = tmp_path / "extraction" / "fossil-co2.json"
-    assert build(fossil_csv().encode(), countries_zip(), mines_zip(), path) == (3, 2)
+    assert build(fossil_csv().encode(), countries_zip(), mines_zip(), path) == (3, 3)
     made = cast("dict[str, JsonValue]", read_json(path))
     assert made["schemaVersion"] == 1
     assert made["sources"] == ["gcpFossilCo2", "naturalEarth", "jasansky2023"]

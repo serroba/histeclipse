@@ -145,6 +145,7 @@ export function createDeepTimeBar(
   } & Omit<MilestoneHandlers, 'onMa'>,
   chips: readonly DeepChip[] = [],
   scale?: HTMLElement, // The presets, first in the scale row over the track (#1116).
+  curves?: HTMLElement, // The curves' switch, last in the moment's row (#2245).
 ): DeepTimeBar {
   // The slider's value is minus the time ago (Ma, or ka on the ice ages): right is towards now.
   const transport = createTransport(
@@ -302,7 +303,7 @@ export function createDeepTimeBar(
     details,
     [...(scale ? [scale] : []), crumbs.root],
     [play, older, track, younger],
-    [when, ' ', period, speed, rate, zoom.root],
+    [when, ' ', period, speed, rate, zoom.root, ...(curves ? [curves] : [])],
   );
   transport.join(root);
   for (const [button, back] of [

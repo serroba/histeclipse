@@ -585,6 +585,11 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": ["zenodo.org"]
     },
+    "histeclipse-pipeline mine-outlines": {
+      "what": "write the outlines of the 2,610 mines of 5 square kilometres or more, simplified to 60 m, in squares of 20 degrees ([Xu, Zhou & Xiao 2026](xu2026MinedLand), the same archive as mined-land; CC BY-SA 4.0), in staging. Publish them on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
+    },
     "histeclipse-pipeline minerals": {
       "what": "write the world's production of thirty metals and minerals since 1900, and who dug them in 2024 and 2025 (US Geological Survey: [Data Series 140](usgsDs140) and the Mineral Commodity Summaries, [2022](usgsMcs2022) to [2026](usgsMcs2026)); reads the countries' names and places from the site's fossil CO2 file, so it runs after it",
       "writes": [

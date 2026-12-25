@@ -2,7 +2,8 @@
  * The records' chart (#526), worked out apart from the page: every record as a line on one axis
  * of °C above 1850–1900 (one quantity, so one axis), the band between the lowest and highest of
  * them each year, and the year shown; under it, from 1950, each ENSO index's El Niño and La Niña
- * episodes (#890), on the same years.
+ * episodes (#890), on the same years. They are the years the slider shows (#2245): what falls
+ * outside them is cut off where it is drawn.
  */
 
 import type { Enso } from '../../data/enso';
@@ -29,11 +30,10 @@ export interface RecordsChart {
 
 export function recordsChart(
   records: TemperatureRecords,
+  { first, last }: { readonly first: number; readonly last: number },
   year: number,
   enso: Enso | null = null,
 ): RecordsChart {
-  const first = records.spread[0]?.[0] ?? records.lastYear;
-  const last = records.lastYear;
   const x = (at: number): number => ((at - first) / Math.max(1, last - first)) * CHART_WIDTH;
   const y = (value: number): number =>
     ((AXIS.high - Math.min(AXIS.high, Math.max(AXIS.low, value))) / (AXIS.high - AXIS.low)) *
@@ -46,6 +46,7 @@ export function recordsChart(
       .map(([at, value], index) => `${index === 0 ? 'M' : 'L'}${point(at, value)}`)
       .join(''),
   }));
+  const start = records.spread[0]?.[0] ?? records.lastYear;
   const top = records.spread.map(([at, , high]) => point(at, high));
   const bottom = records.spread.map(([at, low]) => point(at, low)).reverse();
   return {
@@ -54,7 +55,9 @@ export function recordsChart(
     lines,
     band: top.length === 0 ? '' : `M${[...top, ...bottom].join('L')}Z`,
     zeroY: y(0),
-    cursorX: year < first || year > last ? null : x(year),
+    // Marked where the records have a year to read, and the slider shows it.
+    cursorX:
+      year < Math.max(first, start) || year > Math.min(last, records.lastYear) ? null : x(year),
     // A year's value sits at its middle, so a month starts a twelfth of a year in from half a
     // year before.
     strips: enso === null ? [] : episodeStrips(enso, (month) => x(month / 12 - 0.5), CHART_WIDTH),

@@ -117,7 +117,9 @@ describe('the launches played (#702)', () => {
     const { part, history, stopHistory } = await setUp();
     expect(part.root.getAttribute('aria-label')).toMatch(/launch/i);
     expect(part.root.querySelectorAll('.cycle-moment').length).toBeGreaterThan(200);
-    expect(history.root.hidden).toBe(true);
+    // The slider gives way, not the curves under it (#2245).
+    expect(history.root.hasAttribute('data-lent')).toBe(true);
+    expect(history.root.hidden).toBe(false);
     expect(history.extras.hidden).toBe(true);
     expect(stopHistory).toHaveBeenCalled();
   });

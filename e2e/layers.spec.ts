@@ -469,6 +469,35 @@ test('the zoom rail offers the layers the span has data in, a tap turning one on
   expect(problems).toEqual([]);
 });
 
+test('the reader looks for a curve in Layers, and is led to Curves on the time bar, where a tick draws it and moves nothing @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('dialog', { name: 'Layers' });
+  await test.step('Given 1950 on the globe', async () => {
+    await page.goto('./?t=1950-06-15T12:00Z&layers=&cam=20,-40,4');
+    await globeRendered(page);
+  });
+  const before = new URL(page.url());
+  await test.step('When they look for sea level in Layers, Then it leads to the curves', async () => {
+    await openLayers(page);
+    await panel.getByRole('searchbox', { name: 'Find a layer' }).fill('sea level');
+    await panel.getByRole('button', { name: /^Curves through time/ }).click();
+    await expect(panel).toBeHidden();
+  });
+  await test.step('And ticked there, it is drawn under the slider, the year and the camera kept', async () => {
+    const list = page.getByRole('group', { name: 'Curves along the time bar' });
+    await list.getByRole('checkbox', { name: 'Sea level', exact: true }).check();
+    await expect(page.locator('.sea-level-strip')).toBeVisible();
+    await expect(page).toHaveURL(/layers=sealevel/);
+    const after = new URL(page.url());
+    for (const kept of ['t', 'cam']) {
+      expect(after.searchParams.get(kept)).toBe(before.searchParams.get(kept));
+    }
+  });
+  expect(problems).toEqual([]);
+});
+
 test('the reader looks for a story in Layers, and is led to Life to follow it @mobile', async ({
   page,
 }) => {

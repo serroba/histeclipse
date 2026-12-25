@@ -90,7 +90,10 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'camera',
     ],
   },
-  orbits: { watch: ORBITS, fields: ['layers', 'camera', 'focus', 'mode', 'ma'] },
+  orbits: {
+    watch: ORBITS,
+    fields: ['layers', 'orbits', 'camera', 'focus', 'mode', 'ma', 'view', 'on'],
+  },
   'the Sun': { watch: SUN, fields: ['focus', 'mode', 'sunLayer'] },
   'Earth’s layers': {
     watch: EARTH_LAYERS,

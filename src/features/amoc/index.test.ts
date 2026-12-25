@@ -34,6 +34,12 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
           historyPaint: () => ({ show: () => undefined }),
         } as unknown as LayerHost),
     },
+    yearsTrack: {
+      add: (strip: HTMLElement) => {
+        container.append(strip);
+      },
+      shown: (state: ViewState) => state.yearsWindow ?? { first: -7000, last: 2025 },
+    },
     notify,
     refresh,
   } as unknown as FeatureContext<Capability>;
@@ -41,7 +47,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
 }
 
 describe('the AMOC as a feature (#925)', () => {
-  it('Given it on, Then it loads, draws a row a source over the sources’ years or the bar’s, and the line', async () => {
+  it('Given it on, Then it loads, draws a row a source over the slider’s years, and the line', async () => {
     const { context, container, refresh } = fakeContext();
     const shown = amocFeature.mount(context, context);
     shown.show?.(inYear(2010), JD);
@@ -52,12 +58,13 @@ describe('the AMOC as a feature (#925)', () => {
     });
     shown.show?.(inYear(2010), JD);
     expect(shown.said?.()).toMatch(/^2010: RAPID array, 26\.5°N/);
-    const panel = container.querySelector<HTMLElement>('.amoc-panel');
-    expect(panel?.textContent).toContain('400–2024: each source on its own scale');
+    const strip = container.querySelector<HTMLElement>('.amoc-strip');
+    const drawn = strip?.querySelector('.amoc-row-chart');
+    expect(strip?.querySelectorAll('.amoc-row')).toHaveLength(6);
     shown.show?.({ ...inYear(2010), yearsWindow: { first: 1850, last: 2026 } }, JD);
-    expect(panel?.textContent).toContain('1850–2026');
+    expect(strip?.querySelector('.amoc-row-chart')).not.toBe(drawn);
     shown.show?.({ ...on, ma: 1 }, JD);
-    expect(panel?.hidden).toBe(true);
+    expect(strip?.hidden).toBe(true);
     expect(container.dataset['amocLine']).toBe('off');
     expect(shown.said?.()).toBeNull();
   });

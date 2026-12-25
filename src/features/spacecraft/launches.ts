@@ -160,7 +160,7 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
       track.render(null);
       return;
     }
-    context.history.root.hidden = true;
+    context.history.root.setAttribute('data-lent', '');
     context.history.extras.hidden = true;
     context.history.stop();
     const next = programs.for(state);

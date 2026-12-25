@@ -1,13 +1,12 @@
 /**
- * Beside the globe while the AMOC is on (#925): a row for each source, the array's measured flow
- * first and the reconstructions under it, each on its own scale over the years shown, with its
- * value for the year; the dispute in words; and whom to credit (in full in the layer's Why).
+ * Under the years' slider while the AMOC is on (#925, #2245): a row for each source, the array's
+ * measured flow first and the reconstructions under it, each on its own scale, each year under its
+ * place on the slider, with its value for the year shown; folded, the dispute in words and whom to
+ * credit (in full in the layer's Why).
  */
 
-import type { LayerFactory } from '../../globe/layerHost';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
-import { joinGlobePanels } from '../../ui/globePanels';
 import { ROW_HEIGHT, ROW_WIDTH, type AmocChart, type AmocRow } from './chartModel';
 import './amoc.css';
 
@@ -46,7 +45,7 @@ function drawn(row: AmocRow, cursorX: number | null): SVGSVGElement {
   return root;
 }
 
-export interface AmocView {
+interface AmocView {
   readonly chart: AmocChart;
   /** Whether it has weakened is disputed: what each side reads. */
   readonly disputed: string;
@@ -69,45 +68,54 @@ function rowElement(row: AmocRow, cursorX: number | null): HTMLElement {
   );
 }
 
-/** The panel; null takes it away. */
-export const amocPanel: LayerFactory<AmocView | null> = (host) => {
-  const caption = element('p', { class: 'amoc-caption' });
+export interface AmocStrip {
+  readonly root: HTMLElement;
+  /** What is dragged along to pick a year. */
+  readonly plot: HTMLElement;
+  /** Draw it; null takes it away. */
+  render(view: AmocView | null): void;
+}
+
+export function createAmocStrip(): AmocStrip {
   const rows = element('div', { class: 'amoc-rows' });
   const disputed = element('p', { class: 'amoc-disputed' });
-  // The dispute folded under a short question, so the rows keep the room.
-  const dispute = element(
-    'details',
-    { class: 'amoc-dispute' },
-    element('summary', {}, 'Has it weakened? The sources disagree'),
-    disputed,
-  );
   const root = element(
     'section',
-    { class: 'amoc-panel', 'aria-label': 'The Atlantic overturning (AMOC)', hidden: '' },
-    caption,
+    { class: 'amoc-strip', 'aria-label': 'The Atlantic overturning (AMOC)', hidden: '' },
     rows,
-    dispute,
     element(
       'p',
-      { class: 'amoc-credit' },
-      ...citedText(
-        'RAPID-MOCHA-WBTS (NERC, NSF, NOAA); [Caesar et al. 2018](caesar2018); [Rahmstorf et al. 2015](rahmstorf2015); [Thornalley et al. 2018](thornalley2018); [Terhaar et al. 2025](terhaar2025). Each on its own scale.',
+      { class: 'amoc-caption' },
+      'The Atlantic overturning (AMOC), each source on its own scale',
+    ),
+    // The dispute folded under a short question, so the rows keep the room.
+    element(
+      'details',
+      { class: 'amoc-dispute' },
+      element('summary', {}, 'Has it weakened? The sources disagree'),
+      disputed,
+      element(
+        'p',
+        { class: 'amoc-credit' },
+        ...citedText(
+          'RAPID-MOCHA-WBTS (NERC, NSF, NOAA); [Caesar et al. 2018](caesar2018); [Rahmstorf et al. 2015](rahmstorf2015); [Thornalley et al. 2018](thornalley2018); [Terhaar et al. 2025](terhaar2025).',
+        ),
       ),
     ),
   );
-  joinGlobePanels(host.container, root, 5);
   let drawnFor = '';
   return {
-    update(view) {
+    root,
+    plot: rows,
+    render(view) {
       root.hidden = view === null;
       if (view === null) return;
-      disputed.replaceChildren(...citedText(view.disputed));
       const { chart } = view;
       const key = `${String(chart.first)}:${String(chart.last)}:${String(chart.cursorX)}`;
       if (key === drawnFor) return;
       drawnFor = key;
-      caption.textContent = `The Atlantic overturning, ${String(chart.first)}–${String(chart.last)}: each source on its own scale`;
+      disputed.replaceChildren(...citedText(view.disputed));
       rows.replaceChildren(...chart.rows.map((row) => rowElement(row, chart.cursorX)));
     },
   };
-};
+}
