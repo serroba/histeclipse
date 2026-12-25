@@ -40,7 +40,6 @@ import { oceanTempFeature } from './oceanTemp';
 import { empiresFeature } from './empires';
 import { ensoFeature } from './enso';
 import { ozoneFeature } from './ozone';
-import { periodsFeature } from './periods';
 import { rocksFeature } from './rocks';
 import { snowballFeature } from './snowball';
 import { frozenFeature } from './frozen';
@@ -127,7 +126,6 @@ export const FEATURES: readonly Feature[] = [
   amocFeature,
   oceanCurrentsFeature,
   genomesFeature,
-  periodsFeature,
   // Before the fossils: its chip comes first in the deep-time bar, as it did.
   humansFeature,
   fossilsFeature,

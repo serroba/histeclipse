@@ -26,6 +26,22 @@ describe('foldHud', () => {
   });
 });
 
+describe('foldHud, when the page opens something in it', () => {
+  it('opens to show it, and stays as the reader has it otherwise (#2245)', () => {
+    const hud = document.createElement('header');
+    const here = document.createElement('details');
+    hud.append(here);
+    foldHud(hud);
+    here.dispatchEvent(new Event('toggle'));
+    expect(hud.dataset['fold']).toBe('folded');
+    here.open = true;
+    here.dispatchEvent(new Event('toggle'));
+    expect(hud.dataset['fold']).toBe('open');
+    here.dispatchEvent(new Event('toggle'));
+    expect(hud.dataset['fold']).toBe('open');
+  });
+});
+
 describe('foldBar', () => {
   /** A bottom bar: the year's bar, its track, then the year's row. */
   function bottom(): { bottom: HTMLElement; bar: HTMLElement; year: HTMLElement } {
