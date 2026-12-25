@@ -83,7 +83,9 @@ jobs:
       - name: Field guide coverage and editorial drafts
         run: pnpm guides:check
         env:
-          GUIDE_BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
+          # The merge commit's own base parent: main may have moved past the event's base.sha, which
+          # is then not in this checkout.
+          GUIDE_BASE: HEAD^
       # The search model (#393), kept between runs for each pin in models.lock.json. The build
       # checks every file against its pinned SHA-256 whether it came from here or the network.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
