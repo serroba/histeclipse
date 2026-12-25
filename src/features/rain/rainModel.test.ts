@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { RAIN_MAPS } from '../../data/rainMaps';
-import { mapWords, placeWords, rainChart, trendPerDecade, type Packed } from './rainModel';
+import { mapWords, placeWords, rainChart, trendPerDecade } from './rainModel';
 import { loadRainRecord, type RainRecord } from './records';
+import type { Packed } from '../../util/packedImage';
 
 const fetchServed = (url: string): Promise<Response> =>
   Promise.resolve(new Response(readFileSync(`public${url}`, 'utf8')));

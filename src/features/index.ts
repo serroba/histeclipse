@@ -24,6 +24,7 @@ import { FLIGHT_STORY, flightFeature } from './flight';
 import { FIRST_LIFE_STORY, firstLifeFeature } from './firstLife';
 import { DINOSAURS_STORY, dinosaursFeature } from './dinosaurs';
 import { rainFeature } from './rain';
+import { seaTrendFeature } from './seaTrend';
 import { REEFS_STORY, reefsFeature } from './reefs';
 import { HORSES_STORY, horsesFeature } from './horses';
 import { GRASSLANDS_STORY, grasslandsFeature } from './grasslands';
@@ -124,6 +125,7 @@ export const FEATURES: readonly Feature[] = [
   frozenFeature,
   carbonBudgetFeature,
   rainFeature,
+  seaTrendFeature,
   ancientMiningFeature,
   climateFuturesFeature,
   oceanHeatFeature,

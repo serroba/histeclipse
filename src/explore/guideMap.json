@@ -30,6 +30,7 @@
       "ozone",
       "oceanHeat",
       "oceanTemp",
+      "seaTrend",
       "oceanCurrents",
       "enso",
       "amoc"
