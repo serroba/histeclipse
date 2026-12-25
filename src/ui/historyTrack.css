@@ -19,6 +19,11 @@
   display: none;
 }
 
+/* No curve on: nothing of the track is left, nor the gap it would take. */
+.history-track[data-lent]:has(.strips-years[hidden]) {
+  display: none;
+}
+
 .history-controls {
   display: flex;
   align-items: center;
