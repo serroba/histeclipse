@@ -12,6 +12,7 @@ import {
   globeRendered,
   GPU,
   LIVE,
+  openLayers,
   openSources,
   showLayerRail,
   showYearControls,
@@ -146,8 +147,10 @@ test('the glow follows the field through the ice ages, and beyond 50,000 years n
   });
   await test.step('Then its chip says it is not drawn there, and how far it reaches', async () => {
     await expect(note).toBeHidden();
+    // A phone keeps the chips in Layers.
+    if (test.info().project.name === 'mobile') await openLayers(page);
+    else await showLayerRail(page);
     const chip = page.locator('.active-chip[data-layer=carbonMade]').filter({ visible: true });
-    await showLayerRail(page);
     await expect(chip).toHaveAttribute('data-draws', 'false');
     await expect(chip).toHaveAttribute('title', /uranium–lead/);
   });
