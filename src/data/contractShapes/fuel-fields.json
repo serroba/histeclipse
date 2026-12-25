@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "energy": {
+            "const": "PJ/yr"
+          }
+        },
+        "required": [
+          "energy"
+        ],
+        "additionalProperties": false
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1
+      },
+      "first": {
+        "type": "integer"
+      },
+      "last": {
+        "const": 2025
+      },
+      "kinds": {
+        "type": "array",
+        "items": [
+          {
+            "const": "coal"
+          },
+          {
+            "const": "oil"
+          },
+          {
+            "const": "gas"
+          }
+        ],
+        "minItems": 3
+      },
+      "dated": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "mines": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "fields",
+          "mines"
+        ],
+        "additionalProperties": false
+      },
+      "undated": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                }
+              ],
+              "minItems": 2
+            },
+            "fields": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "undated": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "code",
+            "name",
+            "at",
+            "fields",
+            "undated"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "named": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "minItems": 3
+        }
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 6,
+        "maxItems": 6
+      },
+      "places": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          ],
+          "minItems": 6
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "note",
+      "first",
+      "last",
+      "kinds",
+      "dated",
+      "undated",
+      "named",
+      "columns",
+      "places"
+    ],
+    "additionalProperties": false
+  }
+}

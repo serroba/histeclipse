@@ -160,6 +160,7 @@ import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
+import { FuelFieldsSchema } from './data/fuelFields';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
@@ -1598,6 +1599,14 @@ const CONTRACTS: readonly Contract[] = [
       'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980, and where borders before 1919 overlap, so that some coal is counted twice.',
     schema: FuelDugBefore1980Schema,
     files: ['extraction/fuel-dug-before-1980.json'],
+  },
+  {
+    id: 'fuel-fields',
+    title: 'Today’s oil and gas fields and coal mines, and when each opened',
+    description:
+      'Oil and gas fields (Global Energy Monitor, March 2026) and coal mines (August 2026) that have worked, each with its place, its main fuel, the years it opened and closed, and the energy in its latest yearly output, in petajoules. They are those of today, with coal mines closed mainly since 2015, so a past year had more; an opening year not known is null.',
+    schema: FuelFieldsSchema,
+    files: ['extraction/fuel-fields.json'],
   },
   {
     id: 'minerals',

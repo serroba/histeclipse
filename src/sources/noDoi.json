@@ -77,6 +77,8 @@
   "galileoMoonMaps": "image or texture",
   "gbif": "website of a data network; a GBIF download DOI would name the exact records (#1401)",
   "gcat": "catalogue kept on its maker's website, updated in place; no DOI issued",
+  "gemCoalMines2026": "Global Energy Monitor hands its trackers out by release, behind a form; no DOI issued",
+  "gemOilGas2026": "Global Energy Monitor hands its trackers out by release, behind a form; no DOI issued",
   "geomagia50": "database kept on GFZ's website, updated in place; no DOI issued (its paper, Brown et al. 2015, has one)",
   "gfzKtbTemperature": "institutional drilling project reference",
   "gplates": "software or web service",

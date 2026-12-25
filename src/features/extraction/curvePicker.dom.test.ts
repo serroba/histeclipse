@@ -266,6 +266,20 @@ describe('where a curve comes from (#2184)', () => {
     }
   });
 
+  it('credits the fields and mines, and says what the lists leave out (#2077)', () => {
+    const { facts, links } = fuelSources('fields');
+    const said = JSON.stringify(facts);
+    expect(said).toContain('as Global Energy Monitor lists them');
+    expect(said).toContain('CC BY 4.0');
+    expect(said).toContain('have no known opening year');
+    expect(links.map(({ label }) => label)).toEqual(
+      expect.arrayContaining([
+        'Global Oil and Gas Extraction Tracker, March 2026, Global Energy Monitor',
+        'Global Coal Mine Tracker, August 2026, Global Energy Monitor',
+      ]),
+    );
+  });
+
   it('credits the flares, their licence and their gaps while the lights are gas fires (#2077)', () => {
     for (const card of [fuelSources('places'), greatSources('ch4', great('ch4'), 'places')]) {
       const lights = card.facts.find(([name]) => name === 'The lights')?.[1];
