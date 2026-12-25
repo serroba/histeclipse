@@ -124,7 +124,7 @@ const ALL = [
 
 export type Layer = (typeof ALL)[number]['id'];
 
-/** A layer as the reader is offered it: in Layers, or for a story, in Life. */
+/** A layer as the reader is offered it: in Layers, for a story in Life, or on the zoom rail. */
 export type LayerChoice = LayerEntry<Layer>;
 
 export const LAYERS: readonly Layer[] = ALL.map((entry) => entry.id);
@@ -200,11 +200,19 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
   },
 ];
 
-/** What the Layers panel and the zoom rail offer: every layer but the stories, which are Life's (#2246). */
+/**
+ * What the Layers panel offers, and the zoom rail with it: every layer but the stories, which are
+ * Life's (#2246), and those of a scale zoomed out to, which are the zoom's (#2245).
+ */
 export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
   ...group,
-  layers: group.layers.filter((choice) => choice.story !== true),
+  layers: group.layers.filter((choice) => choice.story !== true && choice.zoom === undefined),
 }));
+
+/** The layers of a scale zoomed out to, each offered on the zoom rail once the view is out there. */
+export const ZOOM_LAYERS: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
+  group.layers.filter((choice) => choice.zoom !== undefined),
+);
 
 /** The stories of life, each told through a layer and offered on Life's Stories shelf. */
 export const STORIES: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>

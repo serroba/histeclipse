@@ -6,6 +6,7 @@
 
 import { begin, end } from '../util/frameLedger';
 import { changed } from './store';
+import { amongStars } from './viewScale';
 import { atPlanetScale, pinnedPlace, type GeoPoint, type ViewState } from './viewState';
 
 export type Watch = (state: ViewState) => readonly unknown[];
@@ -89,6 +90,8 @@ export const EARTH_LAYERS: Watch = (s) => [
 export const LAYERS_PANEL: Watch = (s) => [
   ...EARTH_LAYERS(s),
   atPlanetScale(s),
+  // The Galaxy's map joins the zoom rail out among the stars (#2245).
+  amongStars(s),
   s.focus,
   s.deepWindow,
   s.yearsWindow,

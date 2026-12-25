@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { LAYER_GROUPS } from '../state/layerCatalog';
-import { parseViewState } from '../state/url';
-import { LAYERS } from '../state/viewState';
+import { parseViewState, serializeViewState } from '../state/url';
+import { LAYERS, MILKY_WAY_DISTANCE } from '../state/viewState';
 import { TOPICS } from './topics';
 import { groupTopic, subjectQuery, subjectsIn } from './subjects';
 
@@ -12,6 +12,8 @@ const at = (query: string) => {
   expect(warnings).toEqual([]);
   return state;
 };
+/** The link the page itself gives of a view, which names its mode and all else it always does. */
+const own = (query: string) => serializeViewState(at(query));
 
 describe('all subjects', () => {
   it('Given the catalogue, Then every group is a topic, and every layer a subject under one', () => {
@@ -58,6 +60,34 @@ describe('all subjects', () => {
     expect(fromMars.focus).toBe('earth');
     expect(fromMars.view).toBe('free');
     expect(fromMars.camera).toEqual(at('').camera);
+  });
+
+  it('Given the Milky Way, Then the view zooms out to it over the same place, at the same time (#2245)', () => {
+    const near = at(subjectQuery('milkyWay', own('ma=66&scale=all&cam=20,-70,3&layers=plates')));
+    expect(near.layers).toEqual(new Set(['plates', 'milkyWay']));
+    expect(near.ma).toBe(66);
+    expect(near.camera).toEqual({
+      target: { latitude: 20, longitude: -70 },
+      distance: MILKY_WAY_DISTANCE,
+    });
+    expect(at(subjectQuery('milkyWay', own(''))).camera.distance).toBe(MILKY_WAY_DISTANCE);
+    const fromMars = at(
+      subjectQuery('milkyWay', own('focus=mars&cam=90,0,2&view=earth-from-here')),
+    );
+    expect([fromMars.focus, fromMars.view]).toEqual(['earth', 'free']);
+    expect(fromMars.camera.distance).toBe(MILKY_WAY_DISTANCE);
+    const fromSky = at(subjectQuery('milkyWay', own('mode=sky&loc=25,-104&cam=20,-70,3')));
+    expect(fromSky.camera).toEqual(near.camera);
+    expect(fromSky.mode).toBe('globe');
+    expect(fromSky.location).toEqual(at('loc=25,-104').location);
+  });
+
+  it('Given a view already out there, or of an arm, Then opening the Milky Way leaves it be', () => {
+    for (const from of [
+      'cam=20,-70,16000000000000000',
+      'cam=0,-115,90000000000000&galactic=perseus',
+    ])
+      expect(at(subjectQuery('milkyWay', own(from))).camera, from).toEqual(at(from).camera);
   });
 
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {

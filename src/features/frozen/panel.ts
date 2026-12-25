@@ -7,6 +7,7 @@
 import type { LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
+import type { PlaceKey } from './placeKey';
 import { CHART_HEIGHT, CHART_WIDTH, type IceChart, type IceView } from './chartModel';
 import './frozen.css';
 
@@ -62,7 +63,10 @@ function figure(chart: IceChart, view: IceView): HTMLElement {
 }
 
 /** The panel; null takes it away. */
-export const frozenPanel: LayerFactory<IceView | null> = (host) => {
+export const frozenPanel: LayerFactory<
+  (IceView & { readonly places: readonly PlaceKey[] }) | null
+> = (host) => {
+  const key = element('ul', { class: 'ice-key', 'aria-label': 'On the globe' });
   const charts = element('div', {});
   const years = element('p', { class: 'frozen-years', 'aria-hidden': 'true' });
   const text = element('p', { class: 'frozen-said', 'aria-live': 'polite' });
@@ -76,12 +80,13 @@ export const frozenPanel: LayerFactory<IceView | null> = (host) => {
     },
     // First, beside the button that folds the panel: the charts keep its whole width.
     text,
+    key,
     charts,
     years,
     element(
       'p',
       { class: 'frozen-credit' },
-      'IMBIE; GlaMBIE (WGMS); NSIDC; Rutgers Global Snow Lab; ESA CCI Permafrost.',
+      'IMBIE; GlaMBIE (WGMS); NSIDC; Rutgers Global Snow Lab; ESA CCI Permafrost; GTN-P.',
     ),
   );
   joinGlobePanels(host.container, root, 2);
@@ -89,6 +94,11 @@ export const frozenPanel: LayerFactory<IceView | null> = (host) => {
     update(view) {
       root.hidden = view === null;
       if (view === null) return;
+      key.replaceChildren(
+        ...view.places.map(({ mark, words }) =>
+          element('li', {}, element('span', { class: `ice-key-${mark}` }), words),
+        ),
+      );
       charts.replaceChildren(...view.charts.map((chart) => figure(chart, view)));
       years.replaceChildren(
         element('span', {}, String(view.first)),
