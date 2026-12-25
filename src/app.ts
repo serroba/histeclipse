@@ -9,6 +9,7 @@ import { LunarCatalog } from './data/lunarCatalog';
 import { SolarCatalog } from './data/solarCatalog';
 import { createDatingCard } from './ui/datingCard';
 import { focusOf } from './globe/focus';
+import { orbitsToggled } from './globe/smallBodies';
 import { createGlobe } from './globe/scene';
 import { loadImpacts } from './data/impacts';
 import {
@@ -218,7 +219,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         asking.toggle();
       },
       onOrbits() {
-        store.set((state) => toggledLayer(state, 'orbits'));
+        store.set((state) => orbitsToggled(state));
       },
       onSpacecraft() {
         store.set((state) => toggledLayer(state, 'spacecraft'));

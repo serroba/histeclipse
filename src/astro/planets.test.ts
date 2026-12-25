@@ -192,6 +192,11 @@ describe('orbitPath', () => {
 
   it('draws a body round the Sun once, through where it is', () => {
     const path = orbitPath(ephemeris, 'mars', J2000, 64);
+    // In parts, the same points.
+    const parts = [0, 16, 32, 48].flatMap((from) =>
+      orbitPath(ephemeris, 'mars', J2000, 64, [from, from + 16]),
+    );
+    expect(parts).toEqual(path);
     expect(path).toHaveLength(64);
     // The middle sample is the moment itself.
     expect(apart(path[32] ?? [], ephemeris.heliocentric('mars', J2000))).toBeLessThan(1);
@@ -224,17 +229,9 @@ describe('which orbits are drawn again (#764)', () => {
     uranus: 0,
     neptune: 0,
   };
-  it('Given none drawn, Then all; given one never drawn, Then that one', () => {
-    expect(orbitsDue({}, 0)).toEqual([
-      'mercury',
-      'venus',
-      'earth',
-      'mars',
-      'jupiter',
-      'saturn',
-      'uranus',
-      'neptune',
-    ]);
+  it('Given none drawn, Then the first alone, then the next; given one never drawn, Then that one', () => {
+    expect(orbitsDue({}, 0)).toEqual(['mercury']);
+    expect(orbitsDue({ mercury: 0 }, 0)).toEqual(['venus']);
     const withoutMars = Object.fromEntries(Object.entries(all).filter(([body]) => body !== 'mars'));
     expect(orbitsDue(withoutMars, 0)).toEqual(['mars']);
   });

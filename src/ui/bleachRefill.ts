@@ -7,6 +7,7 @@
  * measured from any sample.
  */
 
+import { playDatingModel } from './playDatingModel';
 import { element } from './dom';
 import type { CardModel } from './markerCard';
 import './bleachRefill.css';
@@ -22,8 +23,6 @@ const BURIED_YEARS = 150_000;
 const FILLING = 50_000;
 /** How full the store is before it is emptied: what it held from before. */
 const BEFORE = 0.7;
-/** How long playing takes, ms. */
-const PLAY_MS = 6000;
 
 /** What empties the store. */
 export type Reset = 'daylight' | 'fire';
@@ -160,40 +159,9 @@ function model(reset: Reset): CardModel {
         bleachReading(reset, 0),
       );
       const play = element('button', { type: 'button', class: 'bleach-play' }, 'Play');
-      let frame = 0;
-      const step = (value: number) => {
-        slider.value = String(Math.round(value * 100));
+      const stop = playDatingModel(slider, play, (value) => {
         show(value);
         reading.textContent = bleachReading(reset, value);
-      };
-      const stop = () => {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        play.textContent = 'Play';
-      };
-      slider.addEventListener('input', () => {
-        stop();
-        step(Number(slider.value) / 100);
-      });
-      play.addEventListener('click', () => {
-        if (frame !== 0) {
-          stop();
-          return;
-        }
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          step(1);
-          return;
-        }
-        const from = Number(slider.value) >= 100 ? 0 : Number(slider.value) / 100;
-        const started = performance.now() - from * PLAY_MS;
-        play.textContent = 'Pause';
-        const tick = (now: number) => {
-          const value = Math.min((now - started) / PLAY_MS, 1);
-          step(value);
-          if (value < 1) frame = requestAnimationFrame(tick);
-          else stop();
-        };
-        frame = requestAnimationFrame(tick);
       });
       const controls = element('div', { class: 'bleach-control' }, play, slider);
       host.append(root, controls, reading);

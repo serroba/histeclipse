@@ -19,7 +19,6 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { CAMERA_DISTANCE_RANGE, type Body, type GlobeCamera } from '../state/viewState';
-import { ORBITING } from '../astro/planets';
 import { isMoonBody, moonsInView } from './moonLook';
 import type { GlobeLayer, LayerCore } from './layerHost';
 import { capturing, type LayerCapabilities, lend, needsOf } from './layerCapabilities';
@@ -27,7 +26,7 @@ import { createMoonMeshes } from './moonMeshes';
 import { createDwarfMeshes } from './dwarfMeshes';
 import { isDwarfPlanet, type DwarfOrbits } from '../astro/dwarfPlanets';
 import type { MoonOrbits } from '../astro/moonOrbits';
-import { createOrbitLoops } from './orbitLoops';
+import { createOrbitLoops, orbitsTogether } from './orbitLoops';
 import { Picking } from './picking';
 import { createSunMeshes } from './sunMeshes';
 import { BodyMaps } from './bodyMaps';
@@ -409,6 +408,7 @@ export function createGlobe(
     ]),
     ...delegate(playback, ['playImpact', 'playShower', 'controlShower']),
     ...delegate(overlays, ['setSettled']),
+    ...orbitsTogether(orbitLoops, moonSystems, dwarfs, container.dataset, stage),
     canvas: renderer.domElement,
     maxTextureSize,
     tileLimits: limits,
@@ -418,14 +418,6 @@ export function createGlobe(
     },
     setSunDirection([x, y, z]) {
       sunDirection.set(x, y, z).normalize();
-      stage.invalidate();
-    },
-    setOrbits(paths) {
-      orbitLoops.set(paths);
-      // The moons' orbits go with the planets' (#335), and so does Pluto's (#1329).
-      moonSystems.showAllPaths(paths !== null);
-      dwarfs.showPaths(paths !== null);
-      container.dataset['orbits'] = paths === null ? 'off' : String(ORBITING.length);
       stage.invalidate();
     },
     setSpace(bodies) {
