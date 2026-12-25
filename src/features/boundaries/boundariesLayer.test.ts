@@ -37,6 +37,7 @@ describe('the planetary boundaries as a layer', () => {
     expect(climate?.layers).toEqual([
       { id: 'extraction', label: 'Extraction', on: false },
       { id: 'warming', label: 'Warming since 1850', on: true },
+      { id: 'carbonBudget', label: 'Carbon budget', on: false },
       { id: 'air', label: 'Air', on: false },
     ]);
     expect(climate?.status).toBe('crossed, into high risk');
