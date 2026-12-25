@@ -61,7 +61,7 @@ export interface PageLayout {
   readonly hud: HTMLElement;
   readonly hudActions: HTMLElement;
   readonly bottom: HTMLElement;
-  readonly add: (element: HTMLElement, placement?: 'page' | 'timeline') => void;
+  readonly add: (element: HTMLElement, placement?: 'page' | 'timeline' | 'years') => void;
 }
 
 function header(parts: HeaderParts, hudActions: HTMLElement): HTMLElement {
@@ -130,6 +130,12 @@ export function layOutPage(root: HTMLElement, parts: PageParts): PageLayout {
     hudActions,
     bottom,
     add(element, placement) {
+      if (placement === 'years') {
+        // A layer's key goes over the years' track, as the ways of life's does (#2212).
+        const years = bottom.querySelector('.holocene-bar') ?? bottom;
+        years.insertBefore(element, years.querySelector(':scope > .history-track'));
+        return;
+      }
       (placement === 'timeline' ? bottom : root).append(element);
     },
   };

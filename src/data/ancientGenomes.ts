@@ -7,7 +7,8 @@
 
 import * as v from 'valibot';
 
-import { astronomicalYear, toHistoricalYear } from '../time/year';
+import { PRESENT_YEAR } from '../time/present';
+import { astronomicalYear, formatYear, toHistoricalYear } from '../time/year';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
@@ -110,10 +111,69 @@ export function yearSpanText(from: number, to: number): string {
     : `${String(first.year)} ${first.era}–${String(last.year)} ${last.era}`;
 }
 
+/** "1 person", "4 people". */
+export function peopleCount(count: number): string {
+  return `${count.toLocaleString('en')} ${count === 1 ? 'person' : 'people'}`;
+}
+
+/** What the numbers on the globe are (#2212): how many people, and when they are dated to. */
+export function genomesLead(near: GenomesNear, present = PRESENT_YEAR): string {
+  const when =
+    near.to >= present
+      ? `${formatYear(astronomicalYear(near.from))} to today`
+      : yearSpanText(near.from, near.to);
+  return near.total === 0
+    ? `No one in this collection is dated ${when}`
+    : `DNA read from ${peopleCount(near.total)}, dated ${when}`;
+}
+
 /** What the Layers panel says about the genomes counted. */
 export function genomesNote(near: GenomesNear): string {
   const regions = near.cells.length;
-  return `${near.total.toLocaleString('en')} genomes dated ${yearSpanText(near.from, near.to)}, in ${String(regions)} regions: where genomes have been sequenced, not how many people lived. Labels are the lab’s, not peoples.`;
+  if (regions === 0) return `${genomesLead(near)}.`;
+  return `${genomesLead(near)}, in ${String(regions)} ${regions === 1 ? 'region' : 'regions'}. A bigger number means more people have been studied there, not that more people lived there.`;
+}
+
+/** A year to go to, and how many people are dated near it. */
+export interface FullYear {
+  /** Astronomical. */
+  readonly year: number;
+  readonly total: number;
+}
+
+/** The centuries the years' bar reaches back over: 9600 BCE is the first whole one. */
+const FIRST_CENTURY = -96;
+
+/** The round year of a century, astronomical: 9 is 900 CE, -9 is 900 BCE. There is no 0. */
+const roundYear = (century: number): number => (century > 0 ? century * 100 : century * 100 + 1);
+
+/** The round year with the most people dated near it, the earliest if tied; null with none. */
+export function fullestYear(data: AncientGenomes, keep: KeepDating = EVERY): FullYear | null {
+  const near = new Map<number, number>();
+  for (const [, bp, , , dating] of data.genomes) {
+    if (!keep(dating)) continue;
+    const when = 1950 - bp;
+    const last = Math.ceil((when + GENOME_WINDOW) / 100);
+    const first = Math.floor((when - GENOME_WINDOW) / 100) - 1;
+    for (let century = Math.max(FIRST_CENTURY, first); century <= last; century += 1) {
+      const year = roundYear(century);
+      if (century === 0 || year > PRESENT_YEAR || Math.abs(year - when) > GENOME_WINDOW) continue;
+      near.set(year, (near.get(year) ?? 0) + 1);
+    }
+  }
+  let best: FullYear | null = null;
+  for (const [year, total] of near)
+    if (best === null || total > best.total || (total === best.total && year < best.year))
+      best = { year, total };
+  return best;
+}
+
+/** A time is thin with under a tenth of the people of the fullest: worth offering that one. */
+const THIN = 0.1;
+
+/** Where to offer to go from a time with few people, or null where it has enough (#2212). */
+export function fullerYear(near: GenomesNear, fullest: FullYear | null): FullYear | null {
+  return fullest !== null && near.total < fullest.total * THIN ? fullest : null;
 }
 
 /** The rows of the genomes file in a region near the year shown (astronomical). */

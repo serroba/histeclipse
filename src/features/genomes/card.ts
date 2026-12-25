@@ -4,22 +4,13 @@
  * What a specialist wants, the lab's labels, lines of descent and coverage, is folded below.
  */
 
-import type { AncientGenomes } from '../../data/ancientGenomes';
+import { peopleCount, type AncientGenomes } from '../../data/ancientGenomes';
 import { peopleFacts, personLine, type Person, type PersonAt } from '../../data/genomePeople';
 import { element } from '../../ui/dom';
 import { cardFacts, type MarkerCardContent } from '../../ui/markerCard';
 import { elementAt } from '../../util/arrays';
 import type { GenomePlace } from './places';
-import {
-  ageText,
-  peopleCount,
-  peopleSpan,
-  relativesOf,
-  spanOf,
-  spanText,
-  whoText,
-  whoTheyWere,
-} from './words';
+import { ageText, peopleSpan, relativesOf, spanOf, spanText, whoText, whoTheyWere } from './words';
 
 /** People shown before the rest are folded. */
 const PEOPLE_SHOWN = 6;

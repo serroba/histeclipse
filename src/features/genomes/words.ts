@@ -4,6 +4,7 @@
  * was the father, neither does this. Pure.
  */
 
+import { peopleCount } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
 
 /** Years as the calendar has them, BCE negative (there is no year zero). */
@@ -124,11 +125,6 @@ export function relativesOf(person: Person): {
       close.push({ how: howRelated(part.slice(0, at), person[5]), id: part.slice(at + 1) });
   }
   return { close, more };
-}
-
-/** "1 person", "4 people". */
-export function peopleCount(count: number): string {
-  return `${count.toLocaleString('en')} ${count === 1 ? 'person' : 'people'}`;
 }
 
 /** A sentence on who they were: "3 female and 1 male, by their DNA. 2 have relatives here." */

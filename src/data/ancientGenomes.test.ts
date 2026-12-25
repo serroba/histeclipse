@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import * as v from 'valibot';
 
 import aadr from '../../public/data/genomes/aadr.json';
 import {
   cellRows,
   genomesNear,
+  fullerYear,
+  fullestYear,
+  genomesLead,
   genomesNote,
+  GenomesSchema,
   loadAncientGenomes,
   peopleFilesFor,
   yearSpanText,
@@ -75,8 +80,33 @@ describe('ancient genomes', () => {
 
   it('says what is counted', () => {
     expect(genomesNote(genomesNear(small, -2499))).toBe(
-      '3 genomes dated 2750–2250 BCE, in 2 regions: where genomes have been sequenced, not how many people lived. Labels are the lab’s, not peoples.',
+      'DNA read from 3 people, dated 2750–2250 BCE, in 2 regions. A bigger number means more people have been studied there, not that more people lived there.',
     );
+    expect(genomesNote(genomesNear(small, 1000))).toMatch(
+      /^DNA read from 1 person, .* in 1 region\./,
+    );
+  });
+
+  it('says a time that reaches today as today, and a time with nobody (#2212)', () => {
+    const near = { cells: [], total: 4, from: 1776, to: 2276 };
+    expect(genomesLead(near, 2026)).toBe('DNA read from 4 people, dated 1776 CE to today');
+    expect(genomesNote(genomesNear(small, 1500))).toBe(
+      'No one in this collection is dated 1250–1750 CE.',
+    );
+  });
+
+  it('finds the round year with the most people, and offers it only from a thin time (#2212)', () => {
+    const real = v.parse(GenomesSchema, aadr);
+    const fullest = fullestYear(real);
+    expect(fullest?.year).toBe(900);
+    // As many as the globe counts there.
+    expect(fullest?.total).toBe(genomesNear(real, 900).total);
+    expect(fullerYear(genomesNear(real, 2026), fullest)).toEqual(fullest);
+    expect(fullerYear(genomesNear(real, -2499), fullest)).toBeNull();
+    expect(fullerYear(genomesNear(real, -2499), null)).toBeNull();
+    // 2500 BCE is -2499: BCE centuries are round too, the earliest where two tie.
+    expect(fullestYear(small)).toEqual({ year: -2699, total: 3 });
+    expect(fullestYear(small, () => false)).toBeNull();
   });
 
   it('writes spans in one era or across two', () => {

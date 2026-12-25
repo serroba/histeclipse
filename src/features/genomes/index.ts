@@ -13,19 +13,21 @@ import {
 } from '../../data/ancientGenomes';
 import { loadOnce } from '../../state/loadOnce';
 import type { MethodId } from '../../sources/datingMethods';
+import type { ViewState } from '../../state/viewState';
 import { everyAgain, showOnly } from '../datedOnly';
 import { feature, travelPace } from '../feature';
 import { keepDated, onlyGenomesText } from './datedOnly';
 import { genomeLayer } from './genomeLayer';
+import { genomesKey } from './key';
 import { regionOpener } from './openRegion';
 import './genomes.css';
 
 export const genomesFeature = feature({
   id: 'genomes',
-  needs: ['cards', 'timeline', 'radiocarbon', 'datingCard'],
+  needs: ['cards', 'timeline', 'radiocarbon', 'datingCard', 'overPage'],
   picks: 'genome',
   // On or off with its layer, in historical time; one dating method's alone (#1485).
-  watches: (state) => [state.layers, state.ma, state.dated],
+  watches: (state) => [state.layers, state.ma, state.dated, state.mode, state.focus],
   mount(context) {
     const cellsOnGlobe = context.globe.addLayer(genomeLayer);
     const genomesLoad = loadOnce<AncientGenomes>({
@@ -38,6 +40,7 @@ export const genomesFeature = feature({
     let year = 0;
     // The dating method whose genomes alone show (#1485), or null for all.
     let dated: MethodId | null = null;
+    const key = genomesKey(context);
     const only = showOnly(context);
     // What was last drawn, so the moments of one year (many a second as time plays) cost nothing.
     let drawnFor = '';
@@ -47,36 +50,43 @@ export const genomesFeature = feature({
     });
     const opener = regionOpener(context, only);
 
+    function draw(state: ViewState): void {
+      const on = state.layers.has('genomes') && state.ma === null;
+      loadOn = on;
+      const travelling = context.timeline.travelling();
+      year = state.time.date.year;
+      dated = state.dated;
+      const drawing = `${String(on)}:${String(travelling)}:${genomesLoad.status()}:${String(year)}:${String(dated)}`;
+      if (drawing === drawnFor) return;
+      if (!on) {
+        drawnFor = drawing;
+        said = null;
+        key.clear();
+        cellsOnGlobe.update(null);
+        return;
+      }
+      const genomes = genomesLoad.value();
+      if (genomes === null) {
+        genomesLoad.want();
+        said =
+          genomesLoad.status() === 'failed'
+            ? 'Could not load the ancient genomes.'
+            : 'Loading the ancient genomes…';
+        return;
+      }
+      if (!pace.due(travelling)) return;
+      drawnFor = drawing;
+      const near = genomesNear(genomes, year, keepDated(genomes, dated));
+      key.count(genomes, near, dated, travelling);
+      said = genomesNote(near);
+      if (dated !== null) said = `${said} ${onlyGenomesText(genomes, dated)}`;
+      cellsOnGlobe.update(near.cells);
+    }
+
     return {
       show(state) {
-        const on = state.layers.has('genomes') && state.ma === null;
-        loadOn = on;
-        const travelling = context.timeline.travelling();
-        year = state.time.date.year;
-        dated = state.dated;
-        const key = `${String(on)}:${String(travelling)}:${genomesLoad.status()}:${String(year)}:${String(dated)}`;
-        if (key === drawnFor) return;
-        if (!on) {
-          drawnFor = key;
-          said = null;
-          cellsOnGlobe.update(null);
-          return;
-        }
-        const genomes = genomesLoad.value();
-        if (genomes === null) {
-          genomesLoad.want();
-          said =
-            genomesLoad.status() === 'failed'
-              ? 'Could not load the ancient genomes.'
-              : 'Loading the ancient genomes…';
-          return;
-        }
-        if (!pace.due(travelling)) return;
-        drawnFor = key;
-        const near = genomesNear(genomes, year, keepDated(genomes, dated));
-        said = genomesNote(near);
-        if (dated !== null) said = `${said} ${onlyGenomesText(genomes, dated)}`;
-        cellsOnGlobe.update(near.cells);
+        draw(state);
+        key.show(state);
       },
       pick(cell) {
         const data = genomesLoad.value();
@@ -90,8 +100,9 @@ export const genomesFeature = feature({
         opener.cancel();
       },
       said: () => said,
-      // Every genome again, from the Layers panel, while one method's alone show.
-      action: () => everyAgain('Show every genome again', dated, only),
+      // Every genome again, from the Layers panel, while one method's alone show; else the century
+      // with the most, where this one has few (#2212).
+      action: () => everyAgain('Show every genome again', dated, only) ?? key.offer(),
       load: () => genomesLoad.report(loadOn),
     };
   },

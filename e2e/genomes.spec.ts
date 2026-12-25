@@ -32,7 +32,7 @@ test('ancient genomes are counted by region around the year shown, with the sour
   await test.step('And the Layers panel says what is counted', async () => {
     await openLayers(page);
     await expect(page.getByTestId('layer-note-genomes')).toHaveText(
-      /^\d[\d,]* genomes dated 2750–2250 BCE, in \d+ regions: where genomes have been sequenced, not how many people lived\. Labels are the lab’s, not peoples\.$/,
+      /^DNA read from \d[\d,]* people, dated 2750–2250 BCE, in \d+ regions\. A bigger number means more people have been studied there, not that more people lived there\.$/,
     );
   });
   expect(problems).toEqual([]);
@@ -183,6 +183,32 @@ test('ancient genomes and radiocarbon dates stay on the globe while the years pl
     await openLayers(page);
     await expect(page.getByTestId('layer-note-genomes')).not.toContainText('Resting');
     await expect(page.getByTestId('layer-note-dates')).not.toContainText('Resting');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('today, with few genomes, says what is counted and offers a fuller century (#2212) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const key = page.getByTestId('genomes-key');
+  await test.step('Given today, with Ancient genomes on', async () => {
+    await page.goto('./?layers=genomes');
+    await globeRendered(page);
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
+  });
+  await test.step('Then a line says what the numbers are, and time stays today', async () => {
+    await expect(key).toContainText(/^DNA read from \d+ people, dated \d+ CE to today/);
+    await expect(page).not.toHaveURL(/t=0900/);
+  });
+  await test.step('When they take the offer, Then the globe goes to the century with the most', async () => {
+    await key.getByRole('button', { name: /^Go to 900 CE: \d,\d{3} people$/ }).click();
+    await expect(page).toHaveURL(/t=0900-/);
+    await expect(key).toContainText(/^DNA read from \d,\d{3} people, dated 650–1150 CE$/);
+  });
+  await test.step('And Back returns to today', async () => {
+    await page.goBack();
+    await expect(key).toContainText(/to today/);
   });
   expect(problems).toEqual([]);
 });

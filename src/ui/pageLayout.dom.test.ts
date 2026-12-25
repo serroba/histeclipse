@@ -69,6 +69,14 @@ describe('laying out the page', () => {
     layout.add(note);
     expect(clock.parentNode).toBe(layout.bottom);
     expect(note.parentNode).toBe(root);
+    // A layer's key goes in the years' bar, over the track where there is one (#2212).
+    const [first, second] = [document.createElement('div'), document.createElement('div')];
+    const bar = layout.bottom.querySelector('.holocene-bar');
+    layout.add(first, 'years');
+    expect(bar?.lastChild).toBe(first);
+    first.className = 'history-track';
+    layout.add(second, 'years');
+    expect(first.previousSibling).toBe(second);
   });
 
   it('Then the first visit tour is on the page, to be taken again from beside Sources', () => {
