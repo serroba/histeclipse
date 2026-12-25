@@ -7,7 +7,7 @@
  * to the year shown (#2189). It may carry another of the Great Acceleration's curves in fossil
  * CO₂'s place (#2184), picked from a list beside the globe or over the years' track
  * (`curvePicker.ts`). The lights are the CO₂ of what each country burns, or, switched, the coal,
- * oil and gas it digs up (#2077, `digging.ts`).
+ * oil and gas it digs up (#2077, `digging.ts`), or the fires at oil and gas fields (`places/`).
  */
 
 import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
@@ -23,6 +23,7 @@ import { digging } from './digging';
 import { ground, together } from './ground';
 import { haloLayer } from './haloLayer';
 import { lightsLayer } from './lightsLayer';
+import { places } from './places/places';
 import { fuelSources, greatSources } from './sourcesCard';
 import { standBack } from './standBack';
 import './extraction.css';
@@ -36,8 +37,12 @@ export const ROUND_THE_EARTH: PickedFrom<HaloCurveId> = {
   choices: HALO_CURVES.map((id) => ({ id, name: HALO_NAMES[id] })),
 };
 
-/** What the switch over the lights offers (#2077). */
-const SIDE_NAMES: Readonly<Record<FuelSide, string>> = { burned: 'Burned', dug: 'Dug up' };
+/** What the switch over the lights offers (#2077), and what a phone's button says of each. */
+const SIDES: Readonly<Record<FuelSide, { readonly name: string; readonly chip: string }>> = {
+  burned: { name: 'Burned', chip: 'Lights: fuel burned' },
+  dug: { name: 'Dug up', chip: 'Lights: fuel dug up' },
+  places: { name: 'Gas fires', chip: 'Lights: gas fires' },
+};
 
 /** The list and the phone's row: they pick through the link, and show sources on a card. */
 function pickerFor(
@@ -63,7 +68,7 @@ function pickerFor(
       },
       lights: {
         title: 'Lights: fuel',
-        sides: FUEL_SIDES.map((id) => ({ id, name: SIDE_NAMES[id] })),
+        sides: FUEL_SIDES.map((id) => ({ id, ...SIDES[id] })),
         pick(id) {
           context.change((state) => ({ ...state, fuel: id }));
         },
@@ -92,8 +97,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
     ),
   );
   // After the halo: the countries' names keep clear of its own.
-  const dug = digging(context);
-  const lit = ground(lights, dug);
+  const lit = ground(lights, { dug: digging(context), places: places(context) });
   const back = standBack((distance) => {
     context.camera.zoomTo(distance);
   });
@@ -130,7 +134,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
       data.want();
       ahead.want();
       curves.want();
-      if (side === 'dug') dug.load.want();
+      lit.want(side);
       const extraction = data.value();
       if (extraction === null) {
         clear();
@@ -150,6 +154,6 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
     },
     said: () => said,
     brief: () => brief,
-    load: () => reportAll(on, [data, ahead, curves, ...(side === 'dug' ? [dug.load] : [])]),
+    load: () => reportAll(on, [data, ahead, curves, ...lit.loads(side)]),
   };
 }

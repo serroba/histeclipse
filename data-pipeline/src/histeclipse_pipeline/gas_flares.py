@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.enso_composites import cached
+from histeclipse_pipeline.fuel_dug import Place, read_places
 from histeclipse_pipeline.header import cited, header
 
 if TYPE_CHECKING:
@@ -34,7 +35,6 @@ SITES = "annual_flare_site_records.csv"
 PINS = {
     SITES: "a462555fcb03ecfa37bb1e04ed28127121bcdaaefa3c8a04a790f291eb2001cb",
     "annual_country.csv": "1c3fdd8c739e38df31430277b6aa2efe3b15f25639cd54afd3168c5c203c7ca3",
-    "country_codes.csv": "033064b9c43bf70f3c7ab6ef427a32e882a27deea1b6ee9226fea4b5a0e360a1",
 }
 ACCESSED = "2026-12-25"
 CREDIT = (
@@ -50,6 +50,8 @@ KINDS = ("oil", "gas", "mixed-unknown")
 LEAST = 1.0
 #: The regime of a year with too few clear nights to tell.
 UNSEEN = "insufficient_observations"
+#: The code the record gives the area Australia and Timor-Leste share.
+JOINT = "-"
 #: Millions of cubic metres in one of the record's billions.
 MILLIONS = 1000
 
@@ -112,27 +114,35 @@ def _row(flare: Flare) -> Json:
     return [round(lat, 2), round(lon, 2), KINDS.index(flare.kind), *years]
 
 
-def read_countries(text: str, names: str) -> dict[str, tuple[str, list[int]]]:
-    """Each country's name and yearly gas, in millions of cubic metres, most in the last first.
+def read_countries(text: str) -> dict[str, list[int]]:
+    """Each country's yearly gas by its code, in millions of cubic metres, most in the last first.
 
     The record splits the gas of the zone Saudi Arabia and Kuwait share between the two.
     """
-    called = {row["country_iso"]: row["country_name"] for row in csv.DictReader(names.splitlines())}
     gas: dict[str, dict[int, float]] = defaultdict(dict)
     for row in csv.DictReader(text.splitlines()):
         gas[row["country_iso"]][int(row["year"])] = float(row["bcm"]) * MILLIONS
     listed = {
-        code: (called[code], [round(years.get(year, 0.0)) for year in YEARS])
+        code: [round(years.get(year, 0.0)) for year in YEARS]
         for code, years in gas.items()
         if max(years.values()) >= LEAST
     }
-    return dict(sorted(listed.items(), key=lambda each: (-each[1][1][-1], each[0])))
+    return dict(sorted(listed.items(), key=lambda each: (-each[1][-1], each[0])))
+
+
+def _country(code: str, gas: list[int], place: Place) -> Json:
+    """Write a country under the site's name for it, at the place its name goes on a map."""
+    return {"code": code, "name": place.name, "at": list(place.at), "gas": list(gas)}
 
 
 def flares_file(
-    flares: list[Flare], countries: Mapping[str, tuple[str, list[int]]]
+    flares: list[Flare], countries: Mapping[str, list[int]], places: Mapping[str, Place]
 ) -> dict[str, Json]:
     """Build the file: the largest flares first, so a reader may stop early."""
+    unplaced = set(countries) - set(places) - {JOINT}
+    if unplaced:
+        message = f"no name or place for {', '.join(sorted(unplaced))}"
+        raise ValueError(message)
     kept = sorted(
         (flare for flare in flares if flare.most >= LEAST),
         key=lambda flare: (-sum(flare.years.values()), flare.at),
@@ -150,7 +160,8 @@ def flares_file(
                 f"Flares that never burned a million cubic metres in a year left out "
                 f"({len(flares) - len(kept):,} of {len(flares):,}); places rounded to 0.01 degrees "
                 f"and volumes to a million cubic metres; years with too few clear nights to tell "
-                f"set to null"
+                f"set to null; countries under this site's names, but for the area Australia and "
+                f"Timor-Leste share, in the world's gas alone"
             ),
             units="million cubic metres of gas a year",
         ),
@@ -169,20 +180,20 @@ def flares_file(
         "addedLast": round(_total(added, LAST) / world[-1], 4),
         "kinds": list(KINDS),
         "countries": [
-            {"code": code, "name": name, "gas": list(gas)}
-            for code, (name, gas) in countries.items()
+            _country(code, gas, places[code]) for code, gas in countries.items() if code != JOINT
         ],
         "columns": ["latitude", "longitude", "kind", *[str(year) for year in YEARS]],
         "flares": [_row(flare) for flare in kept],
     }
 
 
-def build(files: Mapping[str, bytes], folder: Path) -> int:
+def build(files: Mapping[str, bytes], places: str, folder: Path) -> int:
     """Write ``flares.json`` into ``folder``; return how many flares it holds."""
     text = {name: data.decode("utf-8") for name, data in files.items()}
     made = flares_file(
         read_flares(text[SITES]),
-        read_countries(text["annual_country.csv"], text["country_codes.csv"]),
+        read_countries(text["annual_country.csv"]),
+        read_places(places),
     )
     folder.mkdir(parents=True, exist_ok=True)
     body = json.dumps(made, separators=(",", ":"), ensure_ascii=False) + "\n"
@@ -191,10 +202,13 @@ def build(files: Mapping[str, bytes], folder: Path) -> int:
     return len(kept) if isinstance(kept, list) else 0
 
 
-def fetch_flares(folder: Path, cache: Path) -> int:  # pragma: no cover - needs network access
-    """Bring each pinned file into ``cache`` (checked against its SHA-256) and write the file."""
+def fetch_flares(folder: Path, cache: Path, named: Path) -> int:  # pragma: no cover - needs network
+    """Bring each pinned file into ``cache`` (checked against its SHA-256) and write the file.
+
+    ``named`` is the site's fossil CO2 file, which has the countries' names and places.
+    """
     files = {
         name: cached(f"{ZENODO}/{name}/content", sha256, cache / name).read_bytes()
         for name, sha256 in PINS.items()
     }
-    return build(files, folder)
+    return build(files, named.read_text(encoding="utf-8"), folder)

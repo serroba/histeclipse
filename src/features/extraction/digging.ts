@@ -5,7 +5,7 @@
  */
 
 import { FuelDugBefore1980Schema, FuelDugSchema } from '../../data/fuelDug';
-import { loadOnce, type LoadOnce } from '../../state/loadOnce';
+import { loadOnce } from '../../state/loadOnce';
 import { getJson } from '../../util/fetchJson';
 import type { FeatureContext } from '../feature';
 import {
@@ -18,25 +18,12 @@ import {
   dugYear,
   mostDug,
   topDiggers,
-  type Dug,
 } from './dug';
+import type { Side } from './ground';
 import { kept } from './kept';
-import type { Extraction } from './model';
 import { producerLights } from './producerLights';
 
-export function digging(context: FeatureContext): {
-  readonly load: LoadOnce<Dug>;
-  /** Light the ground in a year, once the files have come; null takes the lights away. */
-  update(shown: { readonly extraction: Extraction; readonly year: number } | null): void;
-  /** Said of the lights in a year: nothing until the files have come. */
-  told(year: number): {
-    readonly note: string;
-    /** The colours' key, where there are lights. */
-    readonly key: typeof DUG_KEY;
-    readonly said: string;
-    readonly brief: ReturnType<typeof dugBrief>;
-  } | null;
-} {
+export function digging(context: FeatureContext): Side {
   const file = (name: string) => `${context.base}data/extraction/${name}.json`;
   const load = loadOnce({
     fetch: async () => {

@@ -915,7 +915,11 @@ def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write where oil fields and gas plants burn off gas, each year since 2012 (#2077)."""
-    count = fetch_flares(args.out, Path(".cache/fuel-places/flares"))
+    count = fetch_flares(
+        args.out,
+        Path(".cache/fuel-places/flares"),
+        Path("../public/data/extraction/fossil-co2.json"),
+    )
     return _say(f"wrote {count} gas flares to {args.out}")
 
 
