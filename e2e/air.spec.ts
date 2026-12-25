@@ -95,6 +95,34 @@ test('over 540 million years, Air gives CO₂ and O₂ with their ranges, and ni
   expect(problems).toEqual([]);
 });
 
+test('over the years, Sea level draws its records under the slider, then the paths (#528) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const strip = page.getByTestId('sea-level-strip').filter({ visible: true });
+  const label = strip.getByTestId('sea-level-label');
+  await test.step('Given 1900 with Sea level on, Then the strip says the tide gauges’ level', async () => {
+    await page.goto('./?t=1900-06-01T00:00&layers=sealevel');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      'Sea level in 1900 CE: −16 cm against 1995–2014 (tide gauges, IPCC AR6, ±3)',
+    );
+    await expect(strip.locator('.sea-level-line')).toHaveCount(4);
+  });
+  await test.step('Given 2100, Then the level is the path’s, said to be projected', async () => {
+    await page.goto('./?t=2100-06-01T00:00&layers=sealevel');
+    await globeRendered(page);
+    await expect(strip.locator('.sea-level-path')).toHaveCount(5);
+    await expect(label).toHaveText(/^Sea level in 2100 CE, .+ \(likely \d+–\d+\) · projected$/);
+  });
+  await test.step('Given 1900 without Sea level, Then no strip', async () => {
+    await page.goto('./?t=1900-06-01T00:00');
+    await globeRendered(page);
+    await expect(page.getByTestId('sea-level-strip')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Air draws carbon dioxide under the slider: the ice, then Mauna Loa (#1445) @acceptance @mobile', async ({
   page,
 }) => {

@@ -13,7 +13,7 @@ export const NEIGHBOURS: SiteStory = {
     { name: 'Mödling-An der Goldenen Stiege, Austria', corner: [48, 16], short: 'Mödling' },
   ],
   year: 730,
-  next: 'gurgy',
+  next: 'fralsegarden',
   title: 'Neighbours with different ancestors',
   question: 'They lived alike, so why did their families stay apart?',
   steps: [
@@ -28,9 +28,11 @@ export const NEIGHBOURS: SiteStory = {
     {
       title: 'Different ancestors',
       text: 'DNA was read from more than 600 people. At Leobersdorf, about 70% of people’s ancestry, on average, traces back to eastern Asia. At Mödling it was less than 5%, and most ancestry was European.',
-      aside: [
-        'How do we know?',
-        'Researchers compare each person’s DNA with that of people who lived earlier in many regions.',
+      asides: [
+        [
+          'How do we know?',
+          'Researchers compare each person’s DNA with that of people who lived earlier in many regions.',
+        ],
       ],
     },
     {
@@ -44,17 +46,21 @@ export const NEIGHBOURS: SiteStory = {
     {
       title: 'Partners from further away',
       text: 'The two communities rarely had children together. Leobersdorf had closer family ties with places almost 400 km to the east. Mödling’s were with another community nearby. This went on for about six generations.',
-      aside: [
-        'What we don’t know',
-        'Why. The researchers think both chose partners through their own networks of families.',
+      asides: [
+        [
+          'What we don’t know',
+          'Why. The researchers think both chose partners through their own networks of families.',
+        ],
       ],
     },
     {
       title: 'The last graves',
       text: 'Most people in the last generation buried here were children. The adults had probably moved away, perhaps when the Franks conquered the region in the 790s.',
-      aside: [
-        'What we don’t know',
-        'What became of the families from Leobersdorf. Their eastern Asian ancestry is no longer seen in this area later on.',
+      asides: [
+        [
+          'What we don’t know',
+          'What became of the families from Leobersdorf. Their eastern Asian ancestry is no longer seen in this area later on.',
+        ],
       ],
     },
     {
@@ -63,8 +69,10 @@ export const NEIGHBOURS: SiteStory = {
     },
   ],
   note: 'The list of genomes gives everyone here the same dates, 650–800 CE. The generations come from the family trees.',
-  source: {
-    label: 'Wang and colleagues, Nature, 2025 (CC BY 4.0)',
-    href: 'https://doi.org/10.1038/s41586-024-08418-5',
-  },
+  sources: [
+    {
+      label: 'Wang and colleagues, Nature, 2025 (CC BY 4.0)',
+      href: 'https://doi.org/10.1038/s41586-024-08418-5',
+    },
+  ],
 };

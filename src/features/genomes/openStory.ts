@@ -8,6 +8,7 @@ import type { MethodId } from '../../sources/datingMethods';
 import { cardsAreSheets } from '../../ui/mobileSheet';
 import type { FeatureContext } from '../feature';
 import { keepDated } from './datedOnly';
+import { FRALSEGARDEN } from './fralsegarden';
 import { GURGY } from './gurgy';
 import { atYear } from './key';
 import type { Back } from './lineCards';
@@ -17,7 +18,7 @@ import { NEIGHBOURS } from './neighbours';
 import { storyCard, storyOffer, type SiteStory, type StoryPlace } from './storyCard';
 import { WINTERBORNE } from './winterborne';
 
-const STORIES: readonly SiteStory[] = [GURGY, WINTERBORNE, NEIGHBOURS];
+const STORIES: readonly SiteStory[] = [GURGY, WINTERBORNE, NEIGHBOURS, FRALSEGARDEN];
 const PICK = 'story:';
 
 /** The story a pick names, if it names one. */
