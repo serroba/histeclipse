@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { heatColours, loadOceanHeat, mapText, NOT_SIGNIFICANT, trendOf } from './oceanHeat';
+import { heatColours, loadOceanHeat, mapText } from './oceanHeat';
+import { NOT_SIGNIFICANT, trendOf } from './trendColours';
 
 const file = readFileSync(
   new URL('../../public/data/ocean-heat-map/index.json', import.meta.url),

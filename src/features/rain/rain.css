@@ -1,0 +1,141 @@
+/* Rain, drought and heat's panel (#530), in the column beside the globe (ui/globePanels). */
+.rain-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.88);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Taller than its room, it scrolls by itself, from its top: the column keeps to its foot. */
+.rain-panel:not(.is-folded) {
+  min-height: 160px;
+  overflow-y: auto;
+}
+
+.rain-panel[hidden] {
+  display: none;
+}
+
+.rain-panel p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Beside the button that folds the panel. */
+.rain-pick {
+  width: calc(100% - 32px);
+  min-height: 32px;
+  margin-bottom: 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  font: inherit;
+}
+
+.rain-legend {
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.rain-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.rain-ends,
+.rain-panel .rain-years {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rain-panel .rain-place {
+  margin-top: 6px;
+}
+
+.rain-figure {
+  margin: 8px 0 0;
+}
+
+.rain-figure figcaption,
+.rain-panel .rain-years,
+.rain-panel .rain-credit {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.rain-chart {
+  display: block;
+  width: 100%;
+  height: 60px;
+  margin-top: 3px;
+}
+
+/* The years the map's trend is taken over. */
+.rain-band {
+  fill: rgb(255 255 255 / 0.06);
+}
+
+.rain-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.rain-zero {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.rain-cursor {
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.rain-key {
+  margin: 3px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.rain-key li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.rain-key strong {
+  margin-left: auto;
+}
+
+.rain-swatch {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* One colour a record, in the chart and its key. */
+.rain-panel .is-gpcc,
+.rain-panel .is-wettest {
+  --line: #4fc3b0;
+}
+
+.rain-panel .is-gpcp {
+  --line: #b9a0f0;
+}
+
+.rain-panel .is-hottest {
+  --line: #ee7a5f;
+}
+
+.rain-panel .is-drought {
+  --line: #d9a15a;
+}

@@ -23,6 +23,7 @@ import { SYNAPSIDS_STORY, synapsidsFeature } from './synapsids';
 import { FLIGHT_STORY, flightFeature } from './flight';
 import { FIRST_LIFE_STORY, firstLifeFeature } from './firstLife';
 import { DINOSAURS_STORY, dinosaursFeature } from './dinosaurs';
+import { rainFeature } from './rain';
 import { REEFS_STORY, reefsFeature } from './reefs';
 import { HORSES_STORY, horsesFeature } from './horses';
 import { GRASSLANDS_STORY, grasslandsFeature } from './grasslands';
@@ -122,6 +123,7 @@ export const FEATURES: readonly Feature[] = [
   warmingFeature,
   frozenFeature,
   carbonBudgetFeature,
+  rainFeature,
   ancientMiningFeature,
   climateFuturesFeature,
   oceanHeatFeature,
