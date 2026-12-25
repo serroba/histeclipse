@@ -62,8 +62,9 @@ function mountIceAges(context: IceAgesContext): FeatureInstance {
     notify: (message: string) => {
       context.notify(message);
     },
+    // The moment and the layers' chips, not deep time alone, or they go on saying they load.
     refresh: () => {
-      context.deepTime.again();
+      context.refresh();
     },
   };
   const seaLevel = loadOnce<SeaLevelIndex>({

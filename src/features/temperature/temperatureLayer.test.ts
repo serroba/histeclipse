@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import type { PaleoTempIndex } from '../../data/paleoTemp';
@@ -68,12 +70,14 @@ function setUp(failing: readonly string[] = [], clock?: () => number) {
   const arrived = vi.fn();
   const context: TemperatureLayerContext = {
     dataUrl: (path) => `/data/${path}`,
-    fetchJson: (url) => {
+    fetchJson: async (url) => {
+      // The records charted beside the models (#534): the site's own.
+      if (/phanda|cenogrid/.test(url)) return new Response(await readFile(`public${url}`, 'utf8'));
       const folder = url.split('/')[2];
       const model = TEMPERATURE_MODELS.find((each) => TEMPERATURE_MODEL_FOLDERS[each] === folder);
-      if (model === undefined || failing.includes(model)) return Promise.reject(new Error('gone'));
+      if (model === undefined || failing.includes(model)) throw new Error('gone');
       const found = INDEXES[model];
-      return Promise.resolve(new Response(JSON.stringify(found)));
+      return new Response(JSON.stringify(found));
     },
     globe: {
       setTemperature: (surface) => surfaces.push(surface),
@@ -96,13 +100,22 @@ async function loaded(failing: readonly string[] = [], clock?: () => number) {
   const set = setUp(failing, clock);
   set.layer.view(on, deep);
   await vi.waitFor(() => {
-    // Each model's load asks to draw again when it ends, either way (#762).
-    expect(set.arrived).toHaveBeenCalledTimes(3);
+    // Each model's load and each record's asks to draw again when it ends, either way (#762).
+    expect(set.arrived).toHaveBeenCalledTimes(5);
   });
   return set;
 }
 
 describe('the temperature layer', () => {
+  it('lends the records charted over deep time, the same until more loads; none over the ice ages (#534)', async () => {
+    const { layer } = await loaded();
+    const { records } = layer.view(on, deep);
+    expect(records?.stages).toHaveLength(85);
+    expect(records?.isotopes?.length).toBeGreaterThan(6000);
+    expect(layer.view(on, { ...deep, ma: 100 }).records).toBe(records);
+    expect(layer.view(on, ice).records).toBeNull();
+  });
+
   it('says nothing, and loads nothing, while it is off', () => {
     const { layer, surfaces } = setUp();
     expect(layer.view(off, deep)).toMatchObject({ on: false, shown: null, readings: [] });

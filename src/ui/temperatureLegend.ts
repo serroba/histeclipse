@@ -14,6 +14,7 @@ import {
   type TemperatureShow,
 } from '../deepTime/temperatureModels';
 import { element } from './dom';
+import type { TemperatureRecords } from '../deepTime/temperatureRecords';
 
 /** One model's mean at the moment shown and today, °C; `mean` null beyond its reach. */
 interface TemperatureReading {
@@ -38,6 +39,8 @@ export interface TemperatureView {
   readonly readings: readonly TemperatureReading[];
   /** What the site says about the map shown, if anything. */
   readonly note: string | null;
+  /** The records charted over deep time (#534); null over the ice ages, whose chart is its own. */
+  readonly records: TemperatureRecords | null;
 }
 
 type Stops = readonly (readonly [number, string])[];
@@ -278,7 +281,9 @@ export function createTemperatureLegend(
         : 'Colours: the average temperature at the surface over a year';
       actual.hidden = view.changing;
       change.hidden = !view.changing;
-      mean.textContent = temperatureText(view);
+      // Over deep time the chart's key says each source's.
+      const iceAges = view.readings.some(({ model, mean }) => model === 'krapp' && mean !== null);
+      mean.textContent = view.records === null || iceAges ? temperatureText(view) : '';
       map.textContent = temperatureMapText(view);
       modelPicker.value = view.wanted;
       showPicker.value = view.show;

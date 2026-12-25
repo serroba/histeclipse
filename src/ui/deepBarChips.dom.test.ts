@@ -14,6 +14,7 @@ const TEMPERATURE: TemperatureView = {
   changing: true,
   readings: [],
   note: null,
+  records: null,
 };
 
 describe('the deep-time bar’s own notes', () => {
@@ -29,8 +30,10 @@ describe('the deep-time bar’s own notes', () => {
     const chip = createTemperatureChip(why(), {
       onTemperatureModel: vi.fn(),
       onTemperatureShow: vi.fn(),
+      onMa: vi.fn(),
     });
-    chip.render(TEMPERATURE);
+    chip.render(TEMPERATURE, 0.1, 0.8);
+    expect(chip.chart.hidden).toBe(true);
     expect(chip.legend).toBeInstanceOf(HTMLElement);
   });
 

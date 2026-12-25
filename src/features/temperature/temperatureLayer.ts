@@ -15,9 +15,16 @@ import type { LayerLoad } from '../../state/activeLayers';
 import { loadOnce, reportAll, type LoadOnce } from '../../state/loadOnce';
 import { framesAhead, framesAround } from '../../data/paleoDem';
 import type { Fetch } from '../../util/fetchJson';
+import {
+  loadIsotopes,
+  loadStageMeans,
+  type Isotopes,
+  type StageMean,
+} from '../../data/deepTemperature';
 import { loadPaleoTempIndex, type PaleoTempIndex } from '../../data/paleoTemp';
 import type { Globe } from '../../globe/globe';
 import type { ViewState } from '../../state/viewState';
+import type { TemperatureRecords } from '../../deepTime/temperatureRecords';
 import type { TemperatureView } from '../../ui/temperatureLegend';
 import {
   mapModel,
@@ -104,6 +111,41 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
     ]),
   ) as Readonly<Record<TemperatureModel, LoadOnce<PaleoTempIndex>>>;
 
+  const recordsContext = { notify, refresh: arrived };
+  const stages = loadOnce<readonly StageMean[]>({
+    fetch: () => loadStageMeans(dataUrl(''), fetchJson),
+    what: 'the temperature of each geological stage',
+    context: recordsContext,
+  });
+  const isotopes = loadOnce<Isotopes>({
+    fetch: () => loadIsotopes(dataUrl(''), fetchJson),
+    what: 'the deep sea’s oxygen isotopes',
+    context: recordsContext,
+  });
+  // Kept while nothing more has loaded, so the chart is drawn again only when something has.
+  let records: TemperatureRecords | null = null;
+
+  /** The records charted over deep time (#534), asked for the first time they are wanted. */
+  function deepRecords(all: TemperatureIndexes): TemperatureRecords {
+    stages.want();
+    isotopes.want();
+    const now = {
+      stages: stages.value(),
+      isotopes: isotopes.value(),
+      scotese: all.scotese,
+      cesm: all.cesm,
+    };
+    if (
+      records?.stages !== now.stages ||
+      records.isotopes !== now.isotopes ||
+      records.scotese !== now.scotese ||
+      records.cesm !== now.cesm
+    ) {
+      records = now;
+    }
+    return records;
+  }
+
   /** Every model's maps, each asked for once, the first time the layer is shown. */
   function indexes(): TemperatureIndexes {
     for (const model of TEMPERATURE_MODELS) loads[model].want();
@@ -130,11 +172,20 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
   }
 
   return {
-    load: (on) => reportAll(on, Object.values(loads)),
+    load: (on) => reportAll(on, [...Object.values(loads), stages, isotopes]),
     view(state, moment) {
       const { temperatureModel: wanted, temperatureShow: show } = state;
       if (!state.layers.has('temperature')) {
-        return { on: false, wanted, shown: null, show, changing: false, readings: [], note: null };
+        return {
+          on: false,
+          wanted,
+          shown: null,
+          show,
+          changing: false,
+          readings: [],
+          note: null,
+          records: null,
+        };
       }
       const all = indexes();
       const readings = TEMPERATURE_MODELS.flatMap((model) => {
@@ -160,6 +211,7 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
         changing: changing(state, drawn?.model),
         readings,
         note,
+        records: moment.ice ? null : deepRecords(all),
       };
     },
 

@@ -1,0 +1,49 @@
+/* Deep time's temperature above the slider (#534): the sea level's chart (seaLevelChart.css),
+   with its degrees marked, and a lower lane for the oxygen isotopes. */
+.deep-means-plot {
+  position: relative;
+}
+
+.deep-means-tick {
+  position: absolute;
+  left: 0;
+  color: var(--ink-muted);
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-110%);
+}
+
+.deep-isotopes-title {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.deep-isotopes-box[hidden] {
+  display: none;
+}
+
+.deep-means,
+.deep-isotopes {
+  display: block;
+  width: 100%;
+  height: 72px;
+  cursor: crosshair;
+}
+
+.deep-isotopes {
+  height: 34px;
+}
+
+/* On a phone every other label, so the lines behind them can be read. */
+@media (max-width: 600px) {
+  .deep-means {
+    height: 56px;
+  }
+
+  .deep-means-tick:nth-child(even) {
+    display: none;
+  }
+}

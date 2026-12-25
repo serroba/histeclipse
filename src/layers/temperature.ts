@@ -10,7 +10,7 @@ export const temperature = layer({
   label: 'Temperature',
   summary: 'The surface coloured by its temperature.',
   about:
-    'The surface coloured by its temperature, model by model; over the years, measured since 1851 and projected past today, with global temperature under the slider.',
+    'The surface coloured by its temperature, model by model, with the global mean charted source by source over 540 million years; over the years, measured since 1851 and projected past today, with global temperature under the slider.',
   spans: ['ice', 'all', 'eons', 'years'],
   scales: ['surface'],
   reach:

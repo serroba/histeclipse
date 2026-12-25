@@ -162,9 +162,6 @@ function measuredFor(context: FeatureContext<'temperatureMaps' | 'deepTime'>): M
     {
       ...context,
       prefetch: context.temperatureMaps.prefetch,
-      refresh: () => {
-        context.deepTime.again();
-      },
     },
     chartShown,
   );

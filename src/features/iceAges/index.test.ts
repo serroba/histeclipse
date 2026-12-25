@@ -124,7 +124,8 @@ function harness({ tiles = false } = {}) {
     globe,
     iceAgeEarth: globe,
     notify,
-    deepTime: { again: redraw },
+    refresh: redraw,
+    deepTime: {},
     timeline,
     holoceneNote: note,
   } as unknown as FeatureContext<Capability>;
