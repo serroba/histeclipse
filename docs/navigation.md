@@ -151,6 +151,11 @@ Rules:
   middle of the view. Layers and the zoom rail do not offer them. A link, Explore or Search turns
   the layer on, which opens About here, over Earth; folding About here turns it off. A layer says it
   is said there in its own file (`here` in `src/layers`).
+- **Planetary boundaries are the header's (#2245).** They are a wheel beside the globe, not laid over
+  it. **Boundaries** in the header opens their story, and **The nine beside the globe** there opens
+  the wheel, over Earth, today where the year shown has no assessment. Layers and the zoom rail do
+  not offer them; a layer that draws a boundary still links to the wheel. A layer says it has a
+  button of its own in its own file (`header` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on

@@ -109,6 +109,14 @@ describe('all subjects', () => {
     expect(at(subjectQuery('periods', own('ma=66&scale=all'))).ma).toBeNull();
   });
 
+  it('Given Planetary boundaries, Then the view comes back to the globe, where the wheel is (#2245)', () => {
+    const fromSky = at(subjectQuery('boundaries', own('mode=sky&loc=25,-104&cam=20,-70,3')));
+    expect([fromSky.mode, fromSky.camera.distance]).toEqual(['globe', 3]);
+    const fromMoon = at(subjectQuery('boundaries', own('focus=moon&cam=0,0,2')));
+    expect(fromMoon.focus).toBe('earth');
+    expect(fromMoon.layers.has('boundaries')).toBe(true);
+  });
+
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {
     const humans = at(subjectQuery('humans', 't=2006-10-01T12:00Z'));
     expect([humans.ma, humans.deepScale]).toEqual([0.315, 'ice']);
