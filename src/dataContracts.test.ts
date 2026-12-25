@@ -1584,7 +1584,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'fuel-dug-before-1980',
     title: 'Coal, oil and gas dug by each country, 1900 to 1979',
     description:
-      'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980.',
+      'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980, and where borders before 1919 overlap, so that some coal is counted twice.',
     schema: FuelDugBefore1980Schema,
     files: ['extraction/fuel-dug-before-1980.json'],
   },

@@ -12,10 +12,12 @@ from histeclipse_pipeline.fuel_dug import (
     QUAD_PJ,
     build,
     nearest,
+    overlapping,
     read_eia,
     read_shift,
     run,
     since_1980,
+    standing_out,
 )
 from tests.json_values import JsonValue, read_json
 
@@ -230,8 +232,21 @@ def test_writes_who_dug_it_before_1980_apart_with_its_own_licence(tmp_path: Path
 
 def test_says_how_the_two_files_meet(tmp_path: Path) -> None:
     recent, older = written(tmp_path)
-    assert recent["note"] == older["note"]
+    assert str(older["note"]).startswith(str(recent["note"]))
     assert "coal 79.2 to 106 PJ, oil 14.4 to 211 PJ, gas 18 to 422 PJ" in str(recent["note"])
+
+
+def test_says_how_much_coal_the_old_borders_may_count_twice() -> None:
+    world, both = {1900: 200.0, 1916: 100.0, 1920: 100.0}, {1900: 2.0, 1916: 3.0, 1920: 50.0}
+    said = overlapping({"coal": {"WORL": world, "CSK": both}})
+    assert "Czechoslovakia's is 1.0% to 3.0% of the world's" in said
+
+
+def test_names_the_single_years_that_may_be_slips() -> None:
+    years = {1917: 1310.0, 1918: 1100.0, 1919: 1.9, 1920: 739.0, 1921: 710.0}
+    small = {1917: 10.0, 1918: 1.0, 1919: 10.0}
+    assert standing_out({"coal": {"POL": years, "AUT": small}}).endswith(": POL coal 1919.")
+    assert not standing_out({"coal": {"AUT": small}})
 
 
 def test_refuses_a_place_the_site_does_not_name(tmp_path: Path) -> None:

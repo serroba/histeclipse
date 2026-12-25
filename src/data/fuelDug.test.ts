@@ -101,7 +101,19 @@ describe('coal, oil and gas dug, by country (#2074)', () => {
     expect(before.licence).toBe('CC BY-SA 3.0');
     expect(before.sources).toContain('shiftDataPortal');
     expect(since.sources).not.toContain('shiftDataPortal');
-    expect(before.note).toBe(since.note);
+    expect(before.note.startsWith(since.note)).toBe(true);
+  });
+
+  it('says that Bohemia’s coal is in two lists to 1916, and which years may be slips', () => {
+    const coal = (of: string, year: number) => {
+      const dug = before.countries.find(({ code }) => code === of)?.coal;
+      return dug?.energy[year - dug.from] ?? Number.NaN;
+    };
+    // Austria loses nearly all its coal in a year; Czechoslovakia, listed beside it, gains none.
+    expect(coal('AUT', 1917)).toBeLessThan(coal('AUT', 1916) / 10);
+    expect(coal('CSK', 1917)).toBeLessThan(coal('CSK', 1916));
+    expect(before.note).toContain('twice in the world');
+    expect(before.note).toContain('POL coal 1919');
   });
 
   it('refuses lists of unequal length, an end with none, and a country that dug nothing', () => {

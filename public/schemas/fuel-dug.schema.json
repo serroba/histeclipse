@@ -62,7 +62,7 @@
       "additionalProperties": false
     },
     "note": {
-      "description": "How the two files meet.",
+      "description": "How the two files meet and, in the older one, whose borders overlap and which years may be slips.",
       "type": "string",
       "minLength": 1
     },

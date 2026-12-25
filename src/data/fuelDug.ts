@@ -7,8 +7,9 @@
  * sources do not value a fuel's energy alike, so a step between the files is the change of
  * source: each file's `note` gives its size.
  *
- * Borders are each year's own: a state that is no more stands at the place of the country
- * `placedAt` names.
+ * A state that is no more stands at the place of the country `placedAt` names. Since 1980 the
+ * borders are each year's own. Before, they are mixed, and to 1916 Bohemia's coal is in both
+ * Austria's list and Czechoslovakia's, and twice in the world's: that file's `note` says how much.
  */
 
 import * as v from 'valibot';
@@ -77,7 +78,7 @@ export const FuelDugSchema = v.strictObject({
     gas: v.literal('billion cubic metres/yr'),
     energy: v.literal('PJ/yr'),
   }),
-  /** How the two files meet. */
+  /** How the two files meet and, in the older one, whose borders overlap and which years may be slips. */
   note: text,
   /** The first and last years of the world's lists. */
   first: v.literal(1980),
@@ -114,7 +115,7 @@ export const FuelDugBefore1980Schema = v.strictObject({
   ...HEADER,
   licence: v.literal('CC BY-SA 3.0'),
   units: v.literal('PJ/yr'),
-  /** How the two files meet. */
+  /** How the two files meet and, in the older one, whose borders overlap and which years may be slips. */
   note: text,
   first: v.literal(1900),
   last: v.literal(1979),

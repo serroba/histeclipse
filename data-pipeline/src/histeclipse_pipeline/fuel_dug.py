@@ -20,9 +20,14 @@ it where it was dug. They are apart because their terms and their units differ:
   known (Yugoslavia digs no coal in either world war), so a nought between two years with some
   is written as null: not known.
 
-Borders are each year's own: the Soviet Union, Yugoslavia, Czechoslovakia and Serbia and Montenegro
-are kept whole, set at the place of the country named in ``placedAt``. Names and places are those
-of the site's ``extraction/fossil-co2.json``, which this reads, so it runs after ``extraction``.
+The Soviet Union, Yugoslavia, Czechoslovakia and Serbia and Montenegro are kept whole, set at the
+place of the country named in ``placedAt``. EIA's borders are each year's own. The older table's are
+not: it gives Poland, Czechoslovakia and Yugoslavia figures from 1900, before they were states, and
+does not say whose borders it uses. Its Austria digs 550 PJ of coal in 1916 and 35 in 1917, so it
+reads as the Austrian half of the empire until then: Bohemia's coal is in Austria's row and in
+Czechoslovakia's, and twice in the world's. The figures are left as given, and that file's ``note``
+says so. Names and places are those of the site's ``extraction/fossil-co2.json``, which this
+reads, so it runs after ``extraction``.
 
 A country's list runs from the first year it dug some to the last. The two sources do not value a
 fuel's energy alike, and coal's least of all: where they meet, between 1979 and 1980, a step is
@@ -89,6 +94,12 @@ COLUMNS = {
 }
 SERIES = re.compile(r"INTL\.(\d+)-1-([A-Z]+)-([A-Z]+)\.A")
 WORLD = "WORL"
+# The last year the older table's Austria is the whole Austrian half of the empire.
+AUSTRIA_WHOLE_TO = 1916
+# A year of the older table may be a slip when it is under this share of both its neighbours, and
+# they are over this many petajoules: small diggers do jump about.
+SLIP_SHARE = 0.4
+SLIP_BESIDE = 20
 #: EIA's codes that the site knows by another, and the parts it gives of a country it splits.
 EIA_ALIASES = {"XKS": "KSV"}
 EIA_PARTS = {"DDR": "DEU", "DEUW": "DEU"}
@@ -553,13 +564,51 @@ def joining(older: dict[str, Places], recent: dict[str, Dug]) -> str:
     )
 
 
+def overlapping(older: dict[str, Places]) -> str:
+    """Say where the older table's borders overlap, and how much coal that may count twice."""
+    coal = older["coal"]
+    shares = [
+        100 * dug / coal[WORLD][year]
+        for year, dug in coal["CSK"].items()
+        if year <= AUSTRIA_WHOLE_TO and dug > 0 and year in coal[WORLD]
+    ]
+    return (
+        "Borders before 1919 are mixed: Poland, Czechoslovakia and Yugoslavia have figures from "
+        "1900, before they were states, and the source's table does not say whose borders it uses. "
+        f"Austria's coal falls by nine tenths after {AUSTRIA_WHOLE_TO}, so until then it reads as "
+        "that of the Austrian half of the empire: Bohemia's is in both Austria's figures and "
+        "Czechoslovakia's, and twice in the world's. "
+        f"Czechoslovakia's is {min(shares):.1f}% to {max(shares):.1f}% of the world's in those "
+        "years. Other lands that changed hands, such as Upper Silesia, may overlap too."
+    )
+
+
+def standing_out(older: dict[str, Places]) -> str:
+    """Name the single years far below both their neighbours, which may be slips in the table."""
+    found: list[str] = []
+    for fuel, by_place in older.items():
+        for code, years in by_place.items():
+            for year, dug in years.items():
+                beside = min(years.get(year - 1, 0.0), years.get(year + 1, 0.0))
+                if beside > SLIP_BESIDE and 0 < dug < SLIP_SHARE * beside:
+                    found.append(f"{code} {fuel} {year}")
+    if not found:
+        return ""
+    return (
+        " Some single years are far below the years on both sides, and may be slips in the source "
+        f"and not a fall in what was dug; they are left as given: {', '.join(sorted(found))}."
+    )
+
+
 def build(eia: bytes, shift: str, places: str, folder: Path) -> tuple[int, int]:
     """Write both files into ``folder``; return how many countries each holds."""
     recent, older = since_1980(read_eia(eia)), read_shift(shift)
     where, note = read_places(places), joining(older, recent)
     files = {
         "fuel-dug.json": recent_file(recent, where, note),
-        "fuel-dug-before-1980.json": older_file(older, where, note),
+        "fuel-dug-before-1980.json": older_file(
+            older, where, f"{note} {overlapping(older)}{standing_out(older)}"
+        ),
     }
     folder.mkdir(parents=True, exist_ok=True)
     counts: list[int] = []
