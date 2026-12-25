@@ -10,6 +10,7 @@ import type { FeatureContext } from '../feature';
 import { keepDated } from './datedOnly';
 import { FRALSEGARDEN } from './fralsegarden';
 import { GURGY } from './gurgy';
+import { HAZLETON } from './hazleton';
 import { atYear } from './key';
 import type { Back } from './lineCards';
 import { regionView } from './openLines';
@@ -18,7 +19,7 @@ import { NEIGHBOURS } from './neighbours';
 import { storyCard, storyOffer, type SiteStory, type StoryPlace } from './storyCard';
 import { WINTERBORNE } from './winterborne';
 
-const STORIES: readonly SiteStory[] = [GURGY, WINTERBORNE, NEIGHBOURS, FRALSEGARDEN];
+const STORIES: readonly SiteStory[] = [GURGY, WINTERBORNE, NEIGHBOURS, FRALSEGARDEN, HAZLETON];
 const PICK = 'story:';
 
 /** The story a pick names, if it names one. */

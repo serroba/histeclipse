@@ -411,3 +411,32 @@ test('the story of the tomb at Frälsegården sets the views of its plague side 
   });
   expect(problems).toEqual([]);
 });
+
+test('the story of the tomb at Hazleton North is found in Explore and ends with its people (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given the story asked for in Explore, When it is read to the end', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Did mothers decide your place in a tomb 5,700 years ago?' })
+      .click();
+    await expect(page).toHaveURL(/t=-3649-/);
+    await expect(card.getByRole('link', { name: /Fowler/ })).toBeVisible();
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+  });
+  await test.step('Then its people can be met', async () => {
+    await card.getByRole('button', { name: 'Meet the people' }).click();
+    await expect(card.getByRole('heading', { name: /^Hazleton North/ })).toBeVisible();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});

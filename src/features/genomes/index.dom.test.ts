@@ -503,4 +503,22 @@ describe('the ancient genomes as a feature', () => {
     ]);
     expect(cards.at(-1)?.links).toHaveLength(3);
   });
+
+  it('Given the tomb of four mothers, When its story ends, Then the study and the caution are credited, and it leads back to the first story (#2213)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(farming, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(farming, JD);
+    shown.pick?.('story:hazleton-north');
+    expect(last(cards).textContent).toContain('A tomb with two sides');
+    expect(cards.at(-1)?.links).toHaveLength(2);
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('What DNA can’t tell us');
+    pressNamed(cards, 'Another story');
+    expect(last(cards).textContent).toContain('1 of 8');
+    expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
+  });
 });
