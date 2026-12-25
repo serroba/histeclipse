@@ -141,6 +141,11 @@ Rules:
   zoom rail do not offer them. One row in Layers' Life group, found by any story's name, opens
   Life's Stories shelf. A layer says it is a story in its own file (`story` in `src/layers`), and a
   test holds that Life's shelf offers every one. What a story marks now is said in its own figure.
+- **The Galaxy's map is the zoom's (#2245).** The Milky Way is drawn wherever the view is far enough
+  out, whatever layers are on. Its face-on map is a button on the zoom rail, **Map of the Galaxy**,
+  offered once the view is past the Solar System. Layers does not list it. Links and chips keep
+  working, and opening it from Explore or Search zooms out to the Galaxy. A layer says it belongs to
+  the zoom in its own file (`zoom` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
@@ -157,7 +162,8 @@ including the viewing angle and distance. Browser Back also returns to the previ
 Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
 Galaxy when opening a shared close-up directly.
 
-On phones the Milky Way layer keeps the arm picker visible. **Map** opens the face-on map.
+**Map of the Galaxy** on the zoom rail opens the face-on map, with the Sun's place and an arm
+picker. On phones the arm picker stays visible. **Map** opens the face-on map.
 Choosing an arm there follows the same flight while the 3D model shows the arms. In deep time
 the arms move with the model and fade as the reconstruction becomes less certain. Close-ups of
 the Sun and Sagittarius A* use the calendar view. Back restores the previous geological age.

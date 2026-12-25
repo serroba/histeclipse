@@ -1,4 +1,4 @@
-import { expect, globeRendered, showLayerRail, test } from './support';
+import { collectProblems, expect, globeRendered, openLayers, showLayerRail, test } from './support';
 
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
@@ -36,6 +36,55 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   await expect(globe).toHaveAttribute('data-distance', '4.00');
   await page.goBack();
   await overview();
+});
+
+test('the Galaxy’s map is offered on the zoom rail out at the Galaxy, not in Layers (#2245) @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const map = page.getByRole('button', { name: 'Map of the Galaxy', exact: true });
+  const picker = page.getByRole('combobox', { name: 'Pick an arm' });
+  await test.step('Given the Earth, Then neither the rail nor Layers offers the map', async () => {
+    await page.goto('./?t=2024-05-08T12:00&cam=20,0,3');
+    await globeRendered(page);
+    await showLayerRail(page);
+    await expect(page.locator('.rail-layer[data-layer="eclipses"]')).toBeAttached();
+    await expect(map).toHaveCount(0);
+    await openLayers(page);
+    const layers = page.getByRole('dialog', { name: 'Layers' });
+    await expect(layers.getByText('Impact craters', { exact: true })).toBeAttached();
+    await expect(layers.getByText('The Milky Way', { exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  });
+  await test.step('When they zoom out to the Galaxy, Then its map is there to open and shut', async () => {
+    await page.goto('./?t=2024-05-08T12:00&cam=20,0,360000000000000');
+    await globeRendered(page);
+    await showLayerRail(page);
+    await expect(picker).toBeHidden();
+    await map.click();
+    await expect(picker).toBeVisible();
+    await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
+    await expect(page).toHaveURL(/layers=milkyWay/);
+    await showLayerRail(page);
+    await map.click();
+    await expect(picker).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('opening the Milky Way from Search zooms out to it (#2245) @mobile', async ({ page }) => {
+  await page.goto('./?t=2024-05-08T12:00&cam=20,-70,3');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Search the texts' }).click();
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await search.getByRole('searchbox').fill('The Milky Way');
+  await search.getByRole('button', { name: /^The Milky Way.*Show layer/ }).click();
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-distance', '3.60e+14', { timeout: 20_000 });
+  await expect(globe).toHaveAttribute('data-target', '20.0,-70.0');
+  await expect(page.getByRole('combobox', { name: 'Pick an arm' })).toBeVisible();
 });
 
 test('the arm picker and map support a round trip from the Galaxy through an arm to the Sun @mobile', async ({

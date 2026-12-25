@@ -6,7 +6,7 @@
 
 import { layerWhy } from '../../state/whysOnScreen';
 import type { DeepScale, Layer, ViewState } from '../../state/viewState';
-import { atPlanetScale, awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
+import { awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
 import { LAST_YEAR } from '../../time/present';
 import {
   absentSteps,
@@ -20,7 +20,7 @@ import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { LISTS } from '../../state/slices/sheets';
 import { createActiveChips } from './activeChips';
-import { createLayerRail } from './layerRail';
+import { createLayerRail, outAt } from './layerRail';
 import { createLayersPanel } from './layersPanel';
 import type { Span } from '../../ui/spanSwitch';
 import type { PartContext } from '../part';
@@ -143,7 +143,7 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
       chips.render(active);
       sheetChips.render(active);
       const visible = state.mode === 'globe' && !awayFromEarth(state);
-      rail.render(spanShown(state), state.layers, active, visible, atPlanetScale(state));
+      rail.render(spanShown(state), state.layers, active, visible, outAt(state));
       if (active.length === 0) delete panel.button.dataset['on'];
       else panel.button.dataset['on'] = String(active.length);
       panel.render({
