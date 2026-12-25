@@ -8,7 +8,14 @@
  */
 
 import type { AbsentStep } from '../../state/activeLayers';
-import { bordersSelect, boundaryLink, layerAbout, layerFilter, storiesDoor } from './layerRows';
+import {
+  bordersSelect,
+  boundaryLink,
+  layerAbout,
+  layerFilter,
+  storiesDoor,
+  curvesDoor,
+} from './layerRows';
 import { TRAVEL_ADDS } from '../../ui/historyTrack';
 import { elsewhereNote, PANEL_GROUPS, layerNote } from '../../state/layerCatalog';
 import { SPAN_LABELS, type BorderSource, type Layer, type Span } from '../../state/viewState';
@@ -157,6 +164,7 @@ export function createLayersPanel(
         return item;
       }),
       ...(group.name === 'Life' ? storiesDoor(shut, onStories) : []),
+      ...(group.name === 'Climate' ? [curvesDoor(shut)] : []),
     ),
   );
 

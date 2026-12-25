@@ -84,7 +84,7 @@ describe('ozone’s own bar (#805)', () => {
         'The widest hole',
       ],
     );
-    expect(years.root.hidden).toBe(true);
+    expect(years.root.hasAttribute('data-lent')).toBe(true);
     expect(years.extras.hidden).toBe(true);
     expect(stopYears).toHaveBeenCalled();
     const speeds = [...part.extras.querySelectorAll('option')].map((option) => option.textContent);
@@ -107,7 +107,7 @@ describe('ozone’s own bar (#805)', () => {
     ]) {
       const { part, years } = await setUp(more);
       expect(part.root.hidden).toBe(true);
-      expect(years.root.hidden).toBe(false);
+      expect(years.root.hasAttribute('data-lent')).toBe(false);
     }
   });
 
@@ -183,7 +183,7 @@ describe('ozone’s own bar (#805)', () => {
     const { part, years, notify, store } = await setUp({}, 1);
     expect(notify).toHaveBeenCalledWith('Could not load ozone’s years: offline');
     expect(part.root.hidden).toBe(true);
-    expect(years.root.hidden).toBe(false);
+    expect(years.root.hasAttribute('data-lent')).toBe(false);
     store.set((state) => ({ ...state, time: at(1990, 10, 1) }));
     await vi.advanceTimersByTimeAsync(0);
     expect(part.root.hidden).toBe(false);

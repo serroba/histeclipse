@@ -8,7 +8,7 @@ import {
   expect,
   globeRendered,
   showDeepDetails,
-  turnOnLayer,
+  turnOnCurve,
   test,
 } from './support';
 
@@ -22,7 +22,7 @@ test('the Air layer gives carbon dioxide and methane at the moment, against 1750
     await showDeepDetails(page);
   });
   await test.step('When they turn on Air', async () => {
-    await turnOnLayer(page, 'Air');
+    await turnOnCurve(page, 'Air');
   });
   await test.step('Then each gas says its level then and how it compares, with its source', async () => {
     await expect(page).toHaveURL(/layers=[a-z,]*air/);
@@ -55,7 +55,7 @@ test('over 540 million years, Air gives CO₂ and O₂ with their ranges, and ni
     await showDeepDetails(page);
   });
   await test.step('When they turn on Air', async () => {
-    await turnOnLayer(page, 'Air');
+    await turnOnCurve(page, 'Air');
   });
   await test.step('Then CO₂ is given with its ranges and the estimates near then', async () => {
     await expect(page.getByTestId('deep-co2')).toContainText(

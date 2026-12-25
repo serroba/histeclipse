@@ -5,7 +5,8 @@
 
 import { BOUNDARY_NAMES, type BoundaryId } from '../../data/planetaryBoundaries';
 import { citedText } from '../../ui/citedText';
-import { STORIES } from '../../state/layerCatalog';
+import { CURVES, STORIES } from '../../state/layerCatalog';
+import { openCurves } from '../../ui/curvesMenu';
 import { BORDER_SOURCES, type BorderSource } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
@@ -94,6 +95,31 @@ export function storiesDoor(shut: () => void, open: (() => void) | undefined): H
     open();
   });
   return [button];
+}
+
+/** The way to the curves through time (#2245), in Climate: they are ticked on the time bar. */
+export function curvesDoor(shut: () => void): HTMLElement {
+  const button = element(
+    'button',
+    {
+      type: 'button',
+      class: 'layer-stories',
+      'data-words': CURVES.map(({ label, summary }) => `${label} ${summary}`).join(' '),
+    },
+    uiIcon('layers', 18),
+    element(
+      'span',
+      {},
+      'Curves through time',
+      element('small', {}, 'Air, sea level, carbon-14 and more, drawn along the time bar'),
+    ),
+    element('span', { 'aria-hidden': 'true' }, '→'),
+  );
+  button.addEventListener('click', () => {
+    shut();
+    openCurves();
+  });
+  return button;
 }
 
 /**

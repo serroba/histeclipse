@@ -14,7 +14,7 @@
   border-radius: 3px;
   background: rgb(255 255 255 / 0.04);
   cursor: ew-resize;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 /* The paths reach far above the record (#2180): room for it to keep its shape under them. */

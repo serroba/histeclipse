@@ -219,7 +219,7 @@ export const EARTH_GUIDES: readonly Article[] = [
       ],
       [
         'A warm year and a warming planet',
-        'El Niño can raise global temperatures for a time. Large volcanic eruptions can cool them. Use the El Niño and La Niña strips below the chart to compare individual peaks, then look across decades. Human emissions of greenhouse gases drive the sustained warming seen across the records.',
+        'El Niño can raise global temperatures for a time. Large volcanic eruptions can cool them. Use the El Niño and La Niña strips under the curves to compare individual peaks, then look across decades. Human emissions of greenhouse gases drive the sustained warming seen across the records.',
         ['fosterRahmstorf2011', 'cpcOni', 'chen2021', 'lee2021'],
       ],
     ],

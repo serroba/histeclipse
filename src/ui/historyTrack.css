@@ -11,6 +11,14 @@
   display: none;
 }
 
+/* Another bar runs the time (ozone's, the launches'): the slider gives way to it, and the curves
+   stay, over the years they show (#2245). */
+.history-track[data-lent]
+  :is(.history-notes, .period-axis, .history-controls > :not(.history-lane)),
+.history-track[data-lent] .history-slider {
+  display: none;
+}
+
 .history-controls {
   display: flex;
   align-items: center;

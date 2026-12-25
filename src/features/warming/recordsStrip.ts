@@ -1,15 +1,13 @@
 /**
- * Beside the globe while Temperature records is on (#526): every record of global surface
- * temperature since 1850 on one chart, the band where they spread, the 1850–1900 mean and the
- * year shown marked; under it, from 1950, El Niño and La Niña by each of NOAA's indices (#890),
- * each record's value that year and how far apart they are, what El Niño or La Niña was on, and
- * whom to credit (each in full in the layer's Why).
+ * Under the years' slider while Temperature records is on (#526, #2245): every record of global
+ * surface temperature since 1850 on one chart, each year under its place on the slider, with the
+ * band where they spread, the 1850–1900 mean and the year shown marked; under it, from 1950, El
+ * Niño and La Niña by each of NOAA's indices (#890). Below, each record's colour and that year's
+ * range; folded, what El Niño or La Niña was on and whom to credit (each in full in the Why).
  */
 
-import type { LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { stripRows } from '../../ui/ensoStrips';
-import { joinGlobePanels } from '../../ui/globePanels';
 import { CHART_HEIGHT, CHART_WIDTH, type RecordsChart } from './chartModel';
 import './warming.css';
 
@@ -48,7 +46,7 @@ function drawn(chart: RecordsChart): SVGSVGElement {
   return root;
 }
 
-export interface RecordsView {
+interface RecordsView {
   readonly chart: RecordsChart;
   /** The records' names, in the chart's order, for its key. */
   readonly names: readonly { readonly id: string; readonly name: string }[];
@@ -57,46 +55,53 @@ export interface RecordsView {
   readonly enso: string | null;
 }
 
-/** The panel; null takes it away. */
-export const recordsPanel: LayerFactory<RecordsView | null> = (host) => {
-  const figure = element('figure', { class: 'records-figure' });
+export interface RecordsStrip {
+  readonly root: HTMLElement;
+  /** What is dragged along to pick a year. */
+  readonly plot: HTMLElement;
+  /** Draw it; null takes it away. */
+  render(view: RecordsView | null): void;
+}
+
+export function createRecordsStrip(): RecordsStrip {
+  const plot = element('div', { class: 'records-plot' });
   const key = element('ul', { class: 'records-key', 'aria-label': 'The records' });
   const said = element('p', { class: 'records-said', 'aria-live': 'polite' });
   const enso = element('p', { class: 'records-enso' });
   const root = element(
     'section',
-    { class: 'records-panel', 'aria-label': 'Temperature records side by side', hidden: '' },
-    figure,
-    key,
+    { class: 'records-strip', 'aria-label': 'Temperature records side by side', hidden: '' },
+    plot,
+    element('p', { class: 'records-caption' }, 'Global temperature, °C above 1850–1900'),
     said,
-    enso,
+    key,
     element(
-      'p',
-      { class: 'records-credit' },
-      'Met Office; Berkeley Earth; NOAA NCEI; NASA GISS; Copernicus C3S (ERA5); JMA (JRA-3Q). Shaded: where they spread. Under it, El Niño (red) and La Niña (blue) by NOAA’s indices.',
+      'details',
+      { class: 'records-more' },
+      element('summary', {}, 'El Niño, La Niña and whose records'),
+      enso,
+      element(
+        'p',
+        { class: 'records-credit' },
+        'Met Office; Berkeley Earth; NOAA NCEI; NASA GISS; Copernicus C3S (ERA5); JMA (JRA-3Q). Shaded: where they spread. Under it, El Niño (red) and La Niña (blue) by NOAA’s indices.',
+      ),
     ),
   );
-  joinGlobePanels(host.container, root, 2);
   let drawnFor = '';
   return {
-    update(view) {
+    root,
+    plot,
+    render(view) {
       root.hidden = view === null;
       if (view === null) return;
       said.textContent = view.text;
       enso.textContent = view.enso;
       enso.hidden = view.enso === null;
-      const at = `${String(view.chart.cursorX)}:${String(view.chart.strips.length)}`;
+      const { chart } = view;
+      const at = [chart.first, chart.last, chart.cursorX, chart.strips.length].join(':');
       if (at === drawnFor) return;
       drawnFor = at;
-      figure.replaceChildren(
-        element(
-          'figcaption',
-          {},
-          `Global temperature, ${String(view.chart.first)}–${String(view.chart.last)}: °C above 1850–1900`,
-        ),
-        drawn(view.chart),
-        ...stripRows(view.chart.strips, CHART_WIDTH, view.chart.cursorX),
-      );
+      plot.replaceChildren(drawn(chart), ...stripRows(chart.strips, CHART_WIDTH, chart.cursorX));
       key.replaceChildren(
         ...view.names.map(({ id, name }) =>
           element('li', { class: `is-${id}` }, element('span', { class: 'records-swatch' }), name),
@@ -104,4 +109,4 @@ export const recordsPanel: LayerFactory<RecordsView | null> = (host) => {
       );
     },
   };
-};
+}

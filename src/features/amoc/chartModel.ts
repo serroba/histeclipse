@@ -34,18 +34,24 @@ export interface AmocChart {
 
 const fixed = (value: number): string => value.toFixed(1);
 
+/**
+ * Where a reading falls on the slider, which has each year at its whole number: a year's own value
+ * there, and a reading dated within the year (2010.5 its middle) about it.
+ */
+const placeOf = (at: number): number => (Number.isInteger(at) ? at : at - 0.5);
+
 export function amocChart(
   amoc: Amoc,
   span: { first: number; last: number },
   year: number,
 ): AmocChart {
   const { first, last } = span;
-  const width = Math.max(1, last + 1 - first);
-  const x = (at: number): number => ((at - first) / width) * ROW_WIDTH;
+  const width = Math.max(1, last - first);
+  const x = (at: number): number => ((placeOf(at) - first) / width) * ROW_WIDTH;
   const rows = amoc.series.map((series): AmocRow => {
     const range = rangeOf(series);
     const kept = series.years.flatMap((at, index) =>
-      at >= first && at < last + 1
+      placeOf(at) >= first && placeOf(at) <= last
         ? [
             {
               at,
@@ -92,6 +98,6 @@ export function amocChart(
     first,
     last,
     rows,
-    cursorX: year < first || year > last ? null : x(year + 0.5),
+    cursorX: year < first || year > last ? null : x(year),
   };
 }
