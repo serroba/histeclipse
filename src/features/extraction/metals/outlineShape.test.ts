@@ -47,11 +47,11 @@ describe('a square’s mines, as they are drawn (#2078)', () => {
   it('is as full as the land cleared by the year, and says apart when most has no known year', () => {
     const [first, second] = testSquare().mines;
     if (first === undefined || second === undefined) throw new Error('no mines');
-    expect([0, 1, 3, 4, 8].map((over) => fullness(first, over))).toEqual([
-      0, 0.25, 0.25, 0.75, 0.75,
-    ]);
+    expect([0, 1, 3, 4].map((over) => fullness(first, over))).toEqual([0, 0.25, 0.25, 0.75]);
+    // As full, and green, once half of what was cleared had been seen green again (#2268).
+    expect([6, 7, 8].map((over) => fullness(first, over))).toEqual([0.75, 2.75, 2.75]);
     // Most of the second was never seen to change: blue, and only once every step is over.
     expect([4, 7, 8].map((over) => fullness(second, over))).toEqual([0.1, 0.1, -0.9]);
-    expect(fullness([1, 0, [0, 0, 0, 0, 0, 0, 0, 0], []], 8)).toBe(0);
+    expect(fullness([1, 0, [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 9], []], 8)).toBe(0);
   });
 });

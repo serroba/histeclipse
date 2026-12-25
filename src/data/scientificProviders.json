@@ -57,8 +57,8 @@
   },
   "mines": {
     "root": "https://serroba.github.io/histeclipse-earth/",
-    "release": "mines-1.0.0",
-    "manifestSha256": "305e7089a6e08cc69a93eb1b76ec6b48974bdb35368cd9c6c3a280e599b196c6",
+    "release": "mines-1.1.0",
+    "manifestSha256": "5e869c54a950dbb0cb8d7097cf057211b74de03568d474f24410ab26cef2416f",
     "sources": [
       "xu2026MinedLand",
       "xu2026MinedLandPaper",
@@ -69,8 +69,8 @@
   },
   "mineOutlines": {
     "root": "https://serroba.github.io/histeclipse-earth/",
-    "release": "mine-outlines-1.0.0",
-    "manifestSha256": "6e4016101472992a2ee3ce951988d3d9486921e21726a74a10c0ed742530dfaa",
+    "release": "mine-outlines-1.1.0",
+    "manifestSha256": "1140e0c55718c165c5908e6695e85e5277c399afc8caa040ca859850cd7060a5",
     "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
   }
 }

@@ -193,15 +193,16 @@ def _hectares(areas: Iterable[float]) -> list[Json]:
 UNDATED = 2
 
 
+def _steps(areas: Iterable[float]) -> list[Json]:
+    """Write the steps that have land: the first one's place in the list, then each to the last."""
+    counted = [round(area * HECTARES) for area in areas]
+    seen = [i for i, area in enumerate(counted) if area > 0]
+    return [seen[0], *counted[seen[0] : seen[-1] + 1]] if seen else []
+
+
 def _row(land: Land) -> list[Json]:
-    """Write a cell: its place, its undated land, its first step's place in the list, then on."""
-    row: list[Json] = [*land.middle, round(land.undated * HECTARES)]
-    cleared = [round(area * HECTARES) for area in land.cleared]
-    seen = [i for i, area in enumerate(cleared) if area > 0]
-    if seen:
-        row.append(seen[0])
-        row.extend(cleared[seen[0] : seen[-1] + 1])
-    return row
+    """Write a cell: its place, its undated land, then the steps it was cleared in."""
+    return [*land.middle, round(land.undated * HECTARES), *_steps(land.cleared)]
 
 
 def _country(name: str, land: Land, places: Mapping[str, Place]) -> Json:
@@ -221,12 +222,14 @@ def mined_land_file(counted: Tally, places: Mapping[str, Place]) -> dict[str, Js
     world = counted.world
     countries = sorted(counted.countries.items(), key=lambda each: (-each[1].area, each[0]))
     rows = [
-        _row(land)
+        (_row(land), _steps(land.regrown))
         for _, land in sorted(counted.cells.items(), key=lambda each: (-each[1].area, each[0]))
     ]
+    # A cell whose land rounds to nothing says nothing.
+    rows = [(row, back) for row, back in rows if len(row) > UNDATED + 1 or row[UNDATED]]
     return {
         **header(
-            version=1,
+            version=2,
             sources=SOURCES,
             credit=CREDIT,
             licence=LICENCE,
@@ -242,7 +245,9 @@ def mined_land_file(counted: Tally, places: Mapping[str, Place]) -> dict[str, Js
         "note": (
             "Land seen to turn from plants or crops to mine in each step, mines of every kind. "
             "Land cleared, grown over and cleared again is counted each time. Undated is the "
-            "land in the outlines never seen to change: mined before 1985, or bare already."
+            "land in the outlines never seen to change: mined before 1985, or bare already. "
+            "Regrown is land seen to turn from mine to plants or crops, each time it does: what "
+            "covers the ground, not a mine put right, and far less sure than the clearing."
         ),
         "first": FIRST_YEAR,
         "ends": list(ENDS),
@@ -257,8 +262,9 @@ def mined_land_file(counted: Tally, places: Mapping[str, Place]) -> dict[str, Js
             if land.area >= LEAST_SHARE * world.area
         ],
         "columns": ["latitude", "longitude", "undated", "firstStep", "cleared from then on"],
-        # A cell whose land rounds to nothing says nothing.
-        "cells": [row for row in rows if len(row) > UNDATED + 1 or row[UNDATED]],
+        "cells": [row for row, _ in rows],
+        # In the cells' order: the first step's place in the list, then what grew back from then on.
+        "cellsRegrown": [back for _, back in rows],
     }
 
 

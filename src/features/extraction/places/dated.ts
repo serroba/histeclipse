@@ -13,23 +13,29 @@ import type { Tint } from '../model';
 export const DATED: Tint = [1, 0.5, 0.06];
 export const DATED_HEART: Tint = [1, 0.85, 0.45];
 export const UNDATED: Tint = [0.1, 0.3, 0.72];
+/** Land that turned green again (#2268): apart from both, for those who see fewer colours too. */
+export const REGROWN: Tint = [0.12, 0.75, 0.5];
 
 const css = (tint: Tint): string => `color(srgb-linear ${tint.join(' ')})`;
 export const DATED_CSS = css(DATED);
 export const UNDATED_CSS = css(UNDATED);
+export const REGROWN_CSS = css(REGROWN);
 
 type Cells = readonly DatedCell[];
 
 export const total = (counts: readonly number[]): number =>
   counts.reduce((sum, each) => sum + each, 0);
 
+/** What came in the first `over` steps, of a first step's place and the counts from it on. */
+export function inSteps([first = 0, ...counts]: readonly number[], over: number): number {
+  let sum = 0;
+  for (let i = 0; i < counts.length && first + i < over; i++) sum += counts[i] ?? 0;
+  return sum;
+}
+
 /** What came to each cell in the first `over` steps. */
 export function cameIn(cells: Cells, over: number): readonly number[] {
-  return cells.map(([, , , first = 0, ...counts]) => {
-    let sum = 0;
-    for (let i = 0; i < counts.length && first + i < over; i++) sum += counts[i] ?? 0;
-    return sum;
-  });
+  return cells.map(([, , , ...steps]) => inSteps(steps, over));
 }
 
 /** What each cell has of no known date. */

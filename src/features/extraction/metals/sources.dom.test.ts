@@ -73,6 +73,9 @@ describe('a metal’s sources, on its card (#2075)', () => {
     expect(land.fact('The lights')).toMatch(/^Land cleared for mines of every kind, coal’s/);
     expect(land.fact('Close up')).toMatch(/^The outlines of the 2,610 mines .* does not grow\.$/);
     expect(land.fact('Their dates')).toContain('within five years for 67%');
+    expect(land.fact('Green again')).toMatch(
+      /not that the place is as it was.*791 km² and not 3,059/,
+    );
     expect(land.fact('Sharing them')).toContain('CC BY-SA 4.0');
     expect(land.hrefs).toEqual(
       expect.arrayContaining([

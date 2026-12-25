@@ -19,9 +19,9 @@ import {
 
 import type { MineSquare } from '../../../data/mineOutlines';
 import type { LayerFactory } from '../../../globe/layerHost';
-import { DATED, UNDATED } from '../places/dated';
+import { DATED, REGROWN, UNDATED } from '../places/dated';
 import { closeness } from './closeUp';
-import { fullness, squareShape } from './outlineShape';
+import { fullness, GREEN, squareShape } from './outlineShape';
 
 /** The squares to show, and how many of their steps of years are over. */
 export interface Outlines {
@@ -48,6 +48,7 @@ void main() {
 const fragmentShader = /* glsl */ `
 uniform vec3 dated;
 uniform vec3 undated;
+uniform vec3 regrown;
 uniform float near;
 uniform float least;
 uniform float more;
@@ -55,8 +56,10 @@ varying float fullest;
 varying float above;
 void main() {
   if (fullest == 0.0 || above <= 0.0) discard;
-  float alpha = near * (least + more * abs(fullest));
-  gl_FragColor = vec4(fullest > 0.0 ? dated : undated, alpha);
+  bool green = fullest > ${GREEN.toFixed(1)};
+  float share = green ? fullest - ${GREEN.toFixed(1)} : abs(fullest);
+  vec3 colour = green ? regrown : fullest > 0.0 ? dated : undated;
+  gl_FragColor = vec4(colour, near * (least + more * share));
   #include <colorspace_fragment>
 }
 `;
@@ -86,6 +89,7 @@ export const outlineLayer: LayerFactory<Outlines | null> = (host) => {
     near,
     dated: { value: new Color().setRGB(...DATED) },
     undated: { value: new Color().setRGB(...UNDATED) },
+    regrown: { value: new Color().setRGB(...REGROWN) },
   };
   const made = (least: number, more: number): ShaderMaterial =>
     new ShaderMaterial({
