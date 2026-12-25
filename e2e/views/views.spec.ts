@@ -40,13 +40,17 @@ const VIEWS: readonly (readonly [string, string])[] = [
   ['sky-babylon', '?mode=sky&t=-0567-03-20T19:00&loc=32.5422,44.4209'],
 ];
 
-/** The globe's data attributes, sorted: what it says it drew, in an order that does not vary. */
+/**
+ * The globe's data attributes, sorted: what it says it drew, in an order that does not vary.
+ * Not `rendered`: the globe's views wait for it, and behind the sky it comes whenever the Earth's
+ * pictures happen to be in, so it differed between two captures of the same thing.
+ */
 async function attributes(page: Page): Promise<string> {
-  const found = await page
-    .getByTestId('globe')
-    .evaluate((element) =>
-      Object.entries((element as HTMLElement).dataset).sort(([a], [b]) => a.localeCompare(b)),
-    );
+  const found = await page.getByTestId('globe').evaluate((element) =>
+    Object.entries((element as HTMLElement).dataset)
+      .filter(([key]) => key !== 'rendered')
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
   return `${found.map(([key, value]) => `${key}=${value ?? ''}`).join('\n')}\n`;
 }
 
