@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 
-import { Group, Points, Scene } from 'three';
+import { Group, Points, Scene, type PointsMaterial } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { loadHeliosphere } from '../../astro/heliosphere';
@@ -99,8 +99,32 @@ describe('the heliosphere’s edges as drawn and told (#1329)', () => {
     expect(card.links[0]?.href).toBe('https://doi.org/10.1126/science.1236408');
   });
 
-  it('is shown again when the layers change', () => {
-    expect(heliosphereFeature.watches(on)).toEqual([on.layers]);
+  it('is shown again as the layers change, and as the zoom fades it', () => {
+    expect(heliosphereFeature.watches(on)).toEqual([on.layers, 1]);
+    expect(heliosphereFeature.watches(off)).toEqual([off.layers, 0]);
+  });
+
+  it('Given the layer off, Then the zoom draws the edges far out, fading in and out (#2245)', async () => {
+    const out = (distance: number): ViewState => ({
+      ...off,
+      camera: { ...off.camera, distance },
+    });
+    const { shown, dots, container, refresh } = mounted();
+    shown.show?.(out(7_000_000), JD);
+    expect(shown.load?.()).toBeNull();
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    const strength = () => (dots()?.material as PointsMaterial).opacity;
+    shown.show?.(out(7_000_000), JD);
+    expect(container.dataset['heliosphere']).toBe('4');
+    expect(strength()).toBe(1);
+    shown.show?.(out(4_500_000), JD);
+    expect(strength()).toBeGreaterThan(0);
+    expect(strength()).toBeLessThan(1);
+    // At the Kuiper belt stop their lines would cross the whole view: not drawn.
+    shown.show?.(out(3_750_000), JD);
+    expect(container.dataset['heliosphere']).toBeUndefined();
   });
 
   it('Given the layer off, Then nothing is drawn', () => {
@@ -135,7 +159,10 @@ describe('the heliosphere’s edges as drawn and told (#1329)', () => {
     const { shown, notify } = mounted({ failing: true });
     shown.show?.(on, JD);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledWith('Could not load the heliosphere’s edges: offline');
+      expect(notify).toHaveBeenCalledWith(
+        'Could not load the heliosphere’s edges: offline',
+        expect.any(Function),
+      );
     });
   });
 });

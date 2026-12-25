@@ -117,6 +117,29 @@ describe('all subjects', () => {
     expect(fromMoon.layers.has('boundaries')).toBe(true);
   });
 
+  it('Given what the zoom draws, Then the view goes out to it, or stays where it shows already (#2245)', () => {
+    const comets = at(subjectQuery('comets', own('t=1986-02-09T12:00&cam=20,-70,3')));
+    expect(comets.layers.has('comets')).toBe(true);
+    expect(comets.time.date.year).toBe(1986);
+    expect(comets.camera).toEqual({ target: { latitude: 20, longitude: -70 }, distance: 300_000 });
+    const far = 'cam=0,80,2400&focus=sun';
+    const kept = at(subjectQuery('comets', own(far)));
+    expect([kept.focus, kept.camera]).toEqual(['sun', at(far).camera]);
+    // The edges lie farther out than the comets: on from there, and in from the stars.
+    for (const from of [far, 'cam=20,-70,360000000000000', 'mode=sky&loc=25,-104', '']) {
+      const edges = at(subjectQuery('heliosphere', own(from)));
+      expect([edges.mode, edges.focus, edges.camera.distance], from).toEqual([
+        'globe',
+        'earth',
+        7_500_000,
+      ]);
+    }
+    const flying = at(
+      subjectQuery('comets', own('focus=mars&cam=90,0,200000&view=earth-from-here')),
+    );
+    expect([flying.focus, flying.view, flying.camera.distance]).toEqual(['earth', 'free', 300_000]);
+  });
+
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {
     const humans = at(subjectQuery('humans', 't=2006-10-01T12:00Z'));
     expect([humans.ma, humans.deepScale]).toEqual([0.315, 'ice']);

@@ -21,7 +21,8 @@ export interface Scene {
   /** The curve Extraction's halo carries (#2184). */
   readonly halo: HaloCurveId;
   readonly eclipse: boolean;
-  readonly asteroids: boolean;
+  /** The whys of what the zoom draws, whatever layers are on: asteroids, comets (#2245). */
+  readonly zoomed: readonly WhyId[];
   /** The layers drawn on each span, as the Layers panel has them. */
   readonly drawsOn: (layer: Layer, span: Span) => boolean;
 }
@@ -47,11 +48,13 @@ export function onScreen(scene: Scene): WhyId[] {
                 ? // The aeons begin with Earth and the Moon forming (#1218).
                   ['deep-surface', 'deep-evidence', 'formation']
                 : ['deep-surface', 'deep-evidence'];
-  if (scene.asteroids) ground.push('asteroids');
   const drawn = LAYERS.filter(
     (layer) => scene.layers.has(layer) && scene.drawsOn(layer, scene.span),
   );
-  return [...ground, ...drawn.flatMap((layer) => whysOf(layer, scene))];
+  // One the zoom draws may be on as a layer too: said once.
+  return [
+    ...new Set([...ground, ...scene.zoomed, ...drawn.flatMap((layer) => whysOf(layer, scene))]),
+  ];
 }
 
 /** A layer's whys while it is drawn: its own, both sources of borders compared, an eclipse picked. */

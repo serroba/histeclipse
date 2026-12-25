@@ -8,9 +8,16 @@
  */
 
 import { scaleAt } from '../astro/distanceScale';
+import { BODY_RADIUS } from '../globe/bodyRadius';
 import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
-import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, MILKY_WAY_DISTANCE, withLayer } from '../state/viewState';
+import {
+  BODIES,
+  LAST_GLACIAL_MAXIMUM_MA,
+  LAYERS,
+  MILKY_WAY_DISTANCE,
+  withLayer,
+} from '../state/viewState';
 import { formatMa } from '../time/format';
 import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../time/present';
 import { backFromAhead, FIRST_AHEAD } from '../state/yearsAhead';
@@ -112,6 +119,7 @@ export function subjectQuery(layer: Layer, current: string): string {
 /** The camera where a layer with a place of its own (#2245) is seen; any other leaves it be. */
 function goWhere(params: URLSearchParams, choice: LayerChoice | undefined): void {
   if (choice?.zoom !== undefined) zoomOut(params);
+  if (choice?.follows !== undefined) goOut(params, choice.follows);
   // Beside the globe, which the sky has not.
   if (choice?.header === true && params.get('mode') === 'sky') params.delete('mode');
   if (choice?.here === true || choice?.header === true) comeBack(params);
@@ -136,6 +144,32 @@ function zoomOut(params: URLSearchParams): void {
 
 /** What a link says of a view that is not of a place on Earth, seen from above it. */
 const OFF_EARTH = ['focus', 'view', 'craft', 'close', 'exo', 'galactic', 'centre'];
+
+/**
+ * Out from Earth to where the zoom draws a layer (#2245); a view that shows it in full already,
+ * from any body, stays as it is.
+ */
+function goOut(
+  params: URLSearchParams,
+  { range, open }: NonNullable<LayerChoice['follows']>,
+): void {
+  const away = [...ELSEWHERE, ...OFF_EARTH].filter((key) => params.has(key));
+  const orbiting = away.every((key) => key === 'focus' || (key === 'mode' && !inSky(params)));
+  const cam = params.get('cam')?.split(',') ?? [];
+  const distance = Number(cam[2] ?? 0) * radiusOf(params.get('focus'));
+  if (orbiting && distance >= range[1] && distance <= range[2]) return;
+  // Round another body, the camera is not over a place on Earth.
+  const [latitude = '0', longitude = '0'] = params.has('focus') ? [] : cam;
+  for (const key of away) params.delete(key);
+  params.set('cam', [latitude, longitude, String(open)].join(','));
+}
+
+const inSky = (params: URLSearchParams): boolean => params.get('mode') === 'sky';
+
+/** The radius of the body a link names, in Earth radii: Earth's own, if none. */
+function radiusOf(focus: string | null): number {
+  return BODY_RADIUS[BODIES.find((body) => body === focus) ?? 'earth'];
+}
 
 /** Near enough Earth to tell one country from another, in its radii. */
 const OVER_A_PLACE = 3;

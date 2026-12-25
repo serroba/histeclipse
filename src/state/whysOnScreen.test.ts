@@ -13,7 +13,7 @@ const scene = (over: Partial<Scene>): Scene => ({
   borders: 'cliopatria',
   halo: 'co2',
   eclipse: false,
-  asteroids: false,
+  zoomed: [],
   drawsOn: () => true,
   ...over,
 });
@@ -31,7 +31,15 @@ describe('the whys of the layers', () => {
 describe('what is on screen now', () => {
   it('starts from the ground and the sky’s bodies in the years', () => {
     expect(onScreen(scene({}))).toEqual(['earth', 'bodies']);
-    expect(onScreen(scene({ asteroids: true }))).toEqual(['earth', 'bodies', 'asteroids']);
+    expect(onScreen(scene({ zoomed: ['asteroids', 'comets'] }))).toEqual([
+      'earth',
+      'bodies',
+      'asteroids',
+      'comets',
+    ]);
+    // On as a layer too: once.
+    const both = scene({ zoomed: ['comets'], layers: new Set<Layer>(['comets']) });
+    expect(onScreen(both)).toEqual(['earth', 'bodies', 'comets']);
   });
 
   it('adds the Moon’s ground close up at Earthrise, its heights among its sources (#1464)', () => {

@@ -3,7 +3,13 @@ import { isDwarfPlanet } from '../../astro/dwarfPlanets';
 import { loadNearEarth, type NearEarthBody } from '../../astro/nearEarth';
 import type { Triple } from '../../globe/layerHost';
 import type { Globe } from '../../globe/globe';
-import { OUTER_BODIES_FROM, smallBodyDistance, SMALL_BODY_LIMIT } from '../../globe/smallBodies';
+import {
+  fadeAt,
+  OUTER_BODIES_FROM,
+  smallBodyDistance,
+  SMALL_BODY_LIMIT,
+  type FadeRange,
+} from '../../globe/smallBodies';
 import { loadOnce } from '../../state/loadOnce';
 import { onChange, type When } from '../../state/redraws';
 import { PLANETS_SHOWN_BEYOND, type ViewState } from '../../state/viewState';
@@ -17,10 +23,9 @@ import './asteroids.css';
 
 // Earth radii, following the rail's logarithmic scale. The main belt is clear from
 // Planets to Saturn, then gives way to the centaurs and the bodies beyond Neptune.
-type Range = readonly [start: number, full: number, fade: number, end: number];
-const inner: Range = [PLANETS_SHOWN_BEYOND, 30_000, OUTER_BODIES_FROM, 1_000_000];
-const outer: Range = [OUTER_BODIES_FROM, 1_000_000, 3_750_000, SMALL_BODY_LIMIT];
-const ranges: Record<BodyGroup, Range> = {
+const inner: FadeRange = [PLANETS_SHOWN_BEYOND, 30_000, OUTER_BODIES_FROM, 1_000_000];
+const outer: FadeRange = [OUTER_BODIES_FROM, 1_000_000, 3_750_000, SMALL_BODY_LIMIT];
+const ranges: Record<BodyGroup, FadeRange> = {
   'near-earth': inner,
   'main-belt': inner,
   trojan: inner,
@@ -30,13 +35,6 @@ const ranges: Record<BodyGroup, Range> = {
   detached: outer,
 };
 
-function opacity(distance: number, [start, full, fade, end]: Range): number {
-  if (distance <= start || distance >= end) return 0;
-  if (distance < full) return Math.log(distance / start) / Math.log(full / start);
-  if (distance > fade) return Math.log(end / distance) / Math.log(end / fade);
-  return 1;
-}
-
 function positions(
   data: Asteroids,
   moment: number,
@@ -45,7 +43,7 @@ function positions(
 ): SceneAsteroid[] {
   const placed: SceneAsteroid[] = [];
   for (const asteroid of data.asteroids) {
-    const alpha = opacity(distance, ranges[asteroid.group]);
+    const alpha = fadeAt(distance, ranges[asteroid.group]);
     // Pluto already has a marker that flies to its surface.
     if (alpha === 0) continue;
     if (asteroid.dwarfPlanet && isDwarfPlanet(asteroid.name.toLowerCase())) continue;
@@ -108,7 +106,7 @@ export function mountAsteroids(context: AsteroidContext): {
       return;
     }
     load.want();
-    const near = opacity(distance, inner);
+    const near = fadeAt(distance, inner);
     if (near > 0) nearEarth.want();
     // The bodies part loads the planets and shows the moment again when they arrive.
     const earth = context.ephemerides.planets()?.heliocentric('earth', moment);
