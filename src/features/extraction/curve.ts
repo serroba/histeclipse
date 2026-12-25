@@ -31,8 +31,8 @@ interface HaloBand {
   readonly outer: (value: number) => Tint;
 }
 
-export interface HaloCurve {
-  readonly id: HaloCurveId;
+/** What the halo draws, whatever it is of: the metals' halo (#2075) is drawn from one too. */
+export interface HaloDrawing {
   /** The record's first and last years. */
   readonly first: number;
   readonly last: number;
@@ -44,13 +44,25 @@ export interface HaloCurve {
   readonly totals: readonly number[];
   /** The year by which half of it all had come, for a yearly amount that adds up. */
   readonly halfway: number | null;
+  /** How the halfway year is said, where it is not half of it all. */
+  readonly halfWords?: (year: number) => string;
   /** The paths ahead, lowest emissions first; none until loaded. */
   readonly paths: readonly PathAhead[];
   /** The paths end close together: they are named in a column clear of them all. */
   readonly close: boolean;
+  /**
+   * On a tall screen its figure stands over the Earth: with no paths the record's last year is at
+   * the foot of the circle, where the years bar leaves no room under it.
+   */
+  readonly withinOnTall?: true;
   /** What the halo says of a year of the record, and of one past today on a path. */
   readonly nowWords: (year: number) => string;
   readonly aheadWords: (path: PathAhead, year: number) => string;
+}
+
+/** One of the curves Extraction's halo may carry. */
+export interface HaloCurve extends HaloDrawing {
+  readonly id: HaloCurveId;
 }
 
 const FUEL_NAMES: Readonly<Record<Fuel, string>> = {

@@ -25,8 +25,10 @@
   white-space: pre;
 }
 
-/* Over the Earth, its lights kept from showing through the words (#2184). */
-.extraction-name.is-within {
+/* Over the Earth, its lights kept from showing through the words (#2184), or over the halo's
+   band, lifted clear of the years bar (#2075). */
+.extraction-name.is-within,
+.extraction-name.is-lifted {
   padding: 4px 8px;
   border-radius: 8px;
   background: rgb(6 10 22 / 0.72);
@@ -46,6 +48,12 @@
 .extraction-name.is-tick {
   font-size: 0.7rem;
   color: rgb(255 255 255 / 60%);
+}
+
+/* A country that produced much of a metal (#2075), beside its light. */
+.extraction-name.is-producer {
+  font-size: 0.72rem;
+  color: #fff;
 }
 
 /* A path ahead (#2178), named at its end in its line's colour. */

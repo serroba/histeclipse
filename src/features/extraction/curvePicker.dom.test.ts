@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import record from '../../../public/data/great-acceleration.json';
 import ahead from '../../../public/data/great-acceleration-paths.json';
 import { HALO_CURVES, HALO_NAMES } from '../../data/haloCurves';
+import { ROUND_THE_EARTH } from './body';
 import { fuelCurve } from './curve';
 import { curveRows, listNote, SPARK, sparkLines } from './curveList';
 import { curvePicker, type CurvePickerView } from './curvePicker';
@@ -57,7 +58,7 @@ function picker() {
   document.body.append(globe.container);
   const pick = vi.fn();
   const sources = vi.fn();
-  const layer = curvePicker({ pick, sources }, (row) => {
+  const layer = curvePicker(ROUND_THE_EARTH, { pick, sources }, (row) => {
     document.body.append(row);
   })(globe.host);
   const list = () => document.querySelector<HTMLElement>('[data-testid="halo-list"]');

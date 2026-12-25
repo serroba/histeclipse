@@ -55,6 +55,7 @@
  *   Absent shows them all.
  * - `halo` is the curve Extraction's halo carries round the Earth (#2184), such as `population`.
  *   Absent is `co2`, the world's fossil CO₂.
+ * - `metal` is the one the Metals layer shows (#2075), such as `gold`. Absent is `copper`.
  */
 
 import { galacticName } from '../../astro/milkyWay';
@@ -62,6 +63,7 @@ import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
 import { HALO_CURVES, type HaloCurveId } from '../../data/haloCurves';
+import { METALS, type MetalId } from '../../data/metals';
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
 import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
@@ -171,6 +173,8 @@ export interface DisplayState {
   readonly dated: MethodId | null;
   /** The curve Extraction's halo carries round the Earth (#2184). */
   readonly halo: HaloCurveId;
+  /** The metal the Metals layer shows (#2075). */
+  readonly metal: MetalId;
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
   /** HIP number, optionally followed by the planet's catalogue name. */
@@ -235,6 +239,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   stand: 'orbit',
   dated: null,
   halo: 'co2',
+  metal: 'copper',
   constellation: null,
   exo: null,
   cosmos: null,
@@ -251,6 +256,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   climate: CLIMATE_PARAM,
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   halo: choice('halo', HALO_CURVES, DISPLAY_DEFAULTS.halo),
+  metal: choice('metal', METALS, DISPLAY_DEFAULTS.metal),
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),

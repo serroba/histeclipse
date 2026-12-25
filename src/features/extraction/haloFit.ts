@@ -6,7 +6,7 @@
  * Pure.
  */
 
-import type { HaloCurve } from './curve';
+import type { HaloDrawing } from './curve';
 import { valueAt } from './model';
 import { angleOf, BASE, haloFrame, LEAST_REACH, LEAST_RECORD_REACH, MOST_REACH } from './haloShape';
 
@@ -35,7 +35,7 @@ export interface HaloProfile {
 const SMALL_SHARE = 0.05;
 
 /** The profile of the record and the paths ahead, on a wide or a tall screen. */
-export function haloProfile(curve: HaloCurve, tall: boolean): HaloProfile {
+export function haloProfile(curve: HaloDrawing, tall: boolean): HaloProfile {
   const frame = haloFrame(curve, tall, 1);
   const { totals, paths } = curve;
   const points: (readonly [number, number])[] = [];

@@ -65,8 +65,8 @@ describe('the layers', () => {
     // those that went back to the sea (#1753), the first animals (#1757), the road to mammals
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
-    // IPCC futures and extraction (#2076).
-    expect(LAYERS.slice(-19)).toEqual([
+    // IPCC futures, extraction (#2076) and the metals (#2075).
+    expect(LAYERS.slice(-20)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -86,6 +86,7 @@ describe('the layers', () => {
       'apes',
       'futures',
       'extraction',
+      'metals',
     ]);
   });
 });

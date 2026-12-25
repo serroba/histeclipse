@@ -5465,6 +5465,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba8949"
   },
+  "maus2022": {
+    "name": "Maus et al. 2022, An update on global mining land use",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41597-022-01547-4",
+    "licence": "CC BY 4.0"
+  },
   "maxwell1992": {
     "name": "Maxwell 1992",
     "kind": "paper",

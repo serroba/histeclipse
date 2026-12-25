@@ -8,7 +8,7 @@
 
 import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
 import { pathColour, SCENARIO_LABELS } from '../../data/warmingTypes';
-import type { HaloCurve } from './curve';
+import type { HaloCurve, HaloDrawing } from './curve';
 import { fromZero, shortValue, type GreatCurve, type GreatId } from './greatCurve';
 import { heldYear } from './model';
 import type { YearAhead } from './paths';
@@ -25,7 +25,7 @@ export interface SparkLine {
 }
 
 /** A curve's shape: its paths ahead, then its record over them. */
-export function sparkLines(curve: HaloCurve): readonly SparkLine[] {
+export function sparkLines(curve: HaloDrawing): readonly SparkLine[] {
   const { paths, totals, opens, closes, first } = curve;
   const every = [...totals, ...paths.flatMap((path) => path.values)];
   const least = Math.min(0, ...every);
@@ -52,8 +52,8 @@ export function sparkLines(curve: HaloCurve): readonly SparkLine[] {
 }
 
 /** A row of the list. */
-export interface CurveRow {
-  readonly id: HaloCurveId;
+export interface CurveRow<Id extends string = HaloCurveId> {
+  readonly id: Id;
   readonly name: string;
   /** Its value in the year shown; a dash before its record starts, nothing until loaded. */
   readonly value: string;

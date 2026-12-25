@@ -20,6 +20,12 @@ export interface EarthAnchor {
 
 const UP = new Vector3(0, 1, 0);
 
+/** Pixels a panel takes of the page's `edge`, as the page's layout says; none if it does not. */
+export function taken(container: HTMLElement, edge: 'top' | 'bottom'): number {
+  const app = container.closest<HTMLElement>('#app');
+  return parseFloat(app?.style.getPropertyValue(`--free-${edge}`) ?? '') || 0;
+}
+
 export function earthAnchor(host: LayerCore): EarthAnchor {
   const anchor = new Object3D();
   anchor.name = 'extraction-anchor';
@@ -60,6 +66,10 @@ export interface FloatingName {
   readonly ends?: boolean;
   /** Set, it lies over the Earth: shown though its place is behind the near side. */
   readonly over?: boolean;
+  /** Set, it stands over the panel at the page's foot, where its place would put it under. */
+  readonly lifts?: boolean;
+  /** Set, its place is on the ground: hidden near the Earth's edge, where the ground is seen edge on. */
+  readonly grounded?: boolean;
 }
 
 /** Where a name that may shift is tried, in its own heights from its place: nearest first. */
@@ -89,6 +99,22 @@ function behindEarth(
   return toCentre.lengthSq() - along * along < earth.radius * earth.radius * 0.98;
 }
 
+/** The least the ground at a name's place faces the eye, the cosine of the angle between them. */
+const FACES = 0.25;
+
+/** Whether the ground at a point is seen edge on, or not at all. */
+function edgeOn(eye: Vector3, at: Vector3, centre: Vector3): boolean {
+  toPoint.copy(eye).sub(at).normalize();
+  toCentre.copy(at).sub(centre).normalize();
+  return toPoint.dot(toCentre) < FACES;
+}
+
+/**
+ * The boxes each set of names took in the last frame, on each globe, in the order the sets were
+ * made: two layers' names on at once keep clear of each other, the first made first.
+ */
+const taking = new WeakMap<HTMLElement, (readonly number[])[][]>();
+
 /** A name shown, with its size once measured. */
 interface Shown {
   readonly name: FloatingName;
@@ -96,6 +122,9 @@ interface Shown {
   width: number;
   height: number;
 }
+
+/** Pixels a name that lifts keeps over the panel at the page's foot. */
+const OVER_FOOT = 6;
 
 /** How far from the screen's right edge a name ends at most, pixels: the zoom buttons' room. */
 const EDGE = 72;
@@ -107,10 +136,34 @@ export function overlaps(a: readonly number[], b: readonly number[]): boolean {
   return ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1;
 }
 
+/** Its size, measured the first time it is shown. */
+function measured(each: Shown): Shown {
+  if (each.width === 0) {
+    each.element.hidden = false;
+    each.width = each.element.offsetWidth;
+    each.height = each.element.offsetHeight;
+  }
+  return each;
+}
+
+/** The box a name takes, clear of those taken before it; none if it would cover one. */
+function clearOf(
+  each: Shown,
+  [x, y]: readonly [number, number],
+  sets: readonly (readonly (readonly number[])[])[],
+): readonly number[] | undefined {
+  for (const shift of shiftsOf(each.name)) {
+    const middle = y + shift * each.height;
+    const box = [x, middle - each.height / 2, x + each.width + 8, middle + each.height / 2];
+    if (!sets.some((set) => set.some((other) => overlaps(box, other)))) return box;
+  }
+  return undefined;
+}
+
 /**
  * Names laid over the scene where their places are, after each frame; hidden behind the Earth,
- * and where they would cover one placed before them (the years after the rest). `earth` gives the
- * Earth's centre and radius in the scene.
+ * and where they would cover one placed before them (the years after the rest), or one of a set
+ * made before this. `earth` gives the Earth's centre and radius in the scene.
  */
 export function floatingNames(
   host: LayerCore,
@@ -123,41 +176,32 @@ export function floatingNames(
   let shown: Shown[] = [];
   /** Boxes already placed this frame, so a later name that would cover one is left out. */
   const placed: (readonly number[])[] = [];
+  const sets = taking.get(host.container) ?? [];
+  taking.set(host.container, sets);
+  const before = [...sets, placed];
+  sets.push(placed);
   const screen = new Vector3();
   let live = true;
-
-  /** Its size, measured the first time it is shown. */
-  function measured(each: Shown): Shown {
-    if (each.width === 0) {
-      each.element.hidden = false;
-      each.width = each.element.offsetWidth;
-      each.height = each.element.offsetHeight;
-    }
-    return each;
-  }
 
   /** Where a name goes on the screen, kept on it and clear of the zoom buttons; null if hidden. */
   function spot(each: Shown, width: number, height: number): [number, number] | null {
     screen.copy(each.name.at).project(host.camera);
     if (screen.z > 1) return null;
-    if (each.name.over !== true && behindEarth(host.camera.position, each.name.at, earth()))
-      return null;
+    const eye = host.camera.position;
+    if (each.name.over !== true && behindEarth(eye, each.name.at, earth())) return null;
+    if (each.name.grounded === true && edgeOn(eye, each.name.at, earth().centre)) return null;
     const place = ((screen.x + 1) / 2) * width;
     const x = each.name.ends === true ? place - measured(each).width : place;
+    const y = ((1 - screen.y) / 2) * height;
+    const lowest =
+      each.name.lifts === true
+        ? height - taken(host.container, 'bottom') - OVER_FOOT - measured(each).height / 2
+        : Infinity;
+    each.element.classList.toggle('is-lifted', y > lowest);
     return [
       Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE))),
-      ((1 - screen.y) / 2) * height,
+      Math.min(y, lowest),
     ];
-  }
-
-  /** The box a name takes, clear of those placed before it; none if it would cover one. */
-  function clear(each: Shown, [x, y]: readonly [number, number]): readonly number[] | undefined {
-    for (const shift of shiftsOf(each.name)) {
-      const middle = y + shift * each.height;
-      const box = [x, middle - each.height / 2, x + each.width + 8, middle + each.height / 2];
-      if (!placed.some((other) => overlaps(box, other))) return box;
-    }
-    return undefined;
   }
 
   function place(): void {
@@ -167,7 +211,7 @@ export function floatingNames(
     placed.length = 0;
     for (const each of shown) {
       const at = spot(each, width, height);
-      const free = at === null ? undefined : clear(each, at);
+      const free = at === null ? undefined : clearOf(each, at, before);
       each.element.hidden = free === undefined;
       if (free === undefined) continue;
       placed.push(free);
@@ -199,6 +243,8 @@ export function floatingNames(
     },
     dispose() {
       live = false;
+      sets.splice(sets.indexOf(placed), 1);
+      placed.length = 0;
       layer.remove();
     },
   };

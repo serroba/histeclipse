@@ -8,6 +8,7 @@ import { air } from './air';
 import { amoc } from './amoc';
 import { comets } from './comets';
 import { heliosphere } from './heliosphere';
+import { metals } from './metals';
 import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
 import { carbonMade } from './carbonMade';
@@ -114,6 +115,7 @@ const ALL = [
   apes,
   futures,
   extraction,
+  metals,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -168,7 +170,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       apes,
     ],
   },
-  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans, extraction] },
+  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans, extraction, metals] },
   {
     name: 'Climate',
     layers: [

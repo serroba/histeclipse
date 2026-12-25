@@ -303,6 +303,36 @@ test('the halo carries another curve when picked, on its paths past today, with 
   expect(problems).toEqual([]);
 });
 
+test('Metals shows one metal at a time, when and where it was mined, in Extraction’s place (#2075)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'metals-chips' : 'metals-list');
+  await test.step('Given a link to 1975 with Metals on, over the Andes', async () => {
+    await page.goto('./?t=1975-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5');
+    await globeRendered(page);
+  });
+  await test.step('Then the halo’s figure is copper’s that year, and Chile is named with its share', async () => {
+    await expect(now).toHaveText(/^Copper in 1975\n6\.7 million tonnes\n21% of all mined to 2025$/);
+    await expect(now).toBeVisible();
+    await expect(page.locator('.extraction-name.is-producer', { hasText: 'Chile' })).toBeVisible();
+  });
+  await test.step('When they pick Gold, Then the halo is gold’s, and the link says so', async () => {
+    await picker.getByRole('button', { name: /^Gold/ }).click();
+    await expect(now).toHaveText(/^Gold in 1975\n1,200 tonnes\n/);
+    await expect(page).toHaveURL(/metal=gold/);
+  });
+  await test.step('When they ask for its sources, Then a card names them', async () => {
+    await picker.getByRole('button', { name: 'Sources' }).click();
+    const card = page.locator('.marker-card');
+    await expect(card).toContainText('Gold: sources');
+    await expect(card.getByRole('link', { name: /USGS Data Series 140/ })).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
 for (const [width, height] of [
   [656, 800],
   [1024, 768],

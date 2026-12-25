@@ -132,6 +132,49 @@ describe('names floating at places in the scene (#2076)', () => {
     expect(new Set(tops).size).toBe(3);
   });
 
+  it('lifts a name over the panel at the page’s foot, on a backing (#2075)', () => {
+    const { globe, names, shown } = named();
+    const app = document.createElement('div');
+    app.id = 'app';
+    app.style.setProperty('--free-bottom', '100px');
+    app.append(globe.container);
+    const low = new Vector3(0, -1.5, 0);
+    names.set([
+      { text: 'Lifted', at: low, lifts: true },
+      { text: 'High enough', at: new Vector3(0, 1.5, 0), lifts: true },
+    ]);
+    globe.frame();
+    const [lifted, high] = shown();
+    // 300 pixels less the panel's 100, 6 to spare and half the name's 14.
+    expect(lifted?.style.transform).toMatch(/, 187\.0px\)/);
+    expect(lifted?.classList.contains('is-lifted')).toBe(true);
+    expect(high?.classList.contains('is-lifted')).toBe(false);
+  });
+
+  it('hides a name on ground seen edge on (#2075)', () => {
+    const { globe, names, shown } = named();
+    names.set([
+      { text: 'Facing', at: new Vector3(0, 0, 1.01), grounded: true },
+      { text: 'Edge on', at: new Vector3(0.98, 0, 0.25), grounded: true },
+    ]);
+    globe.frame();
+    expect(shown().map((name) => name.hidden)).toEqual([false, true]);
+  });
+
+  it('keeps clear of the names of a set made before it, until that one is let go (#2075)', () => {
+    const { globe, names } = named();
+    const later = floatingNames(globe.host, 'later', () => ({ centre: new Vector3(), radius: 1 }));
+    const at = new Vector3(0, 1.5, 0);
+    names.set([{ text: 'First', at }]);
+    later.set([{ text: 'Second', at }]);
+    globe.frame();
+    const second = () => globe.container.querySelector<HTMLElement>('.later span');
+    expect(second()?.hidden).toBe(true);
+    names.dispose();
+    globe.frame();
+    expect(second()?.hidden).toBe(false);
+  });
+
   it('clears its names, and stops placing them once let go', () => {
     const { globe, names, shown } = named();
     names.set([{ text: 'Front', at: new Vector3(0, 0, 1.2) }]);

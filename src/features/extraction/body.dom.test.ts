@@ -269,7 +269,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const fake = fakeContext();
     const made: unknown[] = [];
     let choices: CurveChoices | undefined;
-    vi.mocked(curvePicker).mockImplementation((given, over) => {
+    vi.mocked(curvePicker).mockImplementation((_, given, over) => {
       choices = given;
       over(document.createElement('div'));
       return made as never;

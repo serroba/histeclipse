@@ -12,6 +12,7 @@ import { curveRows, listNote, sparkLines, type SparkLine } from './curveList';
 import type { CurvePickerView } from './curvePicker';
 import { greatCurve, greatSaid } from './greatCurve';
 import { loadGreats, type Greats } from './greats';
+import { kept } from './kept';
 import { co2Short, ExtractionSchema, heldYear, saidWords, type Extraction } from './model';
 import {
   pathFollowed,
@@ -65,16 +66,6 @@ export function extractionLoads(
 /** No paths, or no curves: not yet loaded, or failed. */
 const NO_PATHS: readonly PathAhead[] = [];
 const NO_GREATS: Greats = new Map();
-
-/** What `make` gives, kept until one of what it is made from changes: the halo is laid out once. */
-function kept<Of extends readonly unknown[], T>(make: (...of: Of) => T): (...of: Of) => T {
-  let last: { readonly of: Of; readonly is: T } | null = null;
-  return (...of) => {
-    const same = last?.of.every((each, i) => each === of[i]) === true;
-    if (last === null || !same) last = { of, is: make(...of) };
-    return last.is;
-  };
-}
 
 /** The curves' small drawings, those loaded. */
 function sparksOf(co2: HaloCurve, greats: Greats, picked: YearAhead['picked'] | null) {

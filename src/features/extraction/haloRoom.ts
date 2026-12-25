@@ -7,16 +7,10 @@
 import type { Vector3 } from 'three';
 
 import type { LayerCore } from '../../globe/layerHost';
-import type { HaloCurve } from './curve';
+import type { HaloDrawing } from './curve';
 import { haloProfile, reachToFit, stepBack, type HaloProfile, type Screen } from './haloFit';
 import type { HaloInput } from './haloLayer';
-import type { EarthAnchor } from './pieces';
-
-/** Pixels a panel takes of the page's `edge`, as the page's layout says; none if it does not. */
-function taken(container: HTMLElement, edge: 'top' | 'bottom'): number {
-  const app = container.closest<HTMLElement>('#app');
-  return parseFloat(app?.style.getPropertyValue(`--free-${edge}`) ?? '') || 0;
-}
+import { taken, type EarthAnchor } from './pieces';
 
 /**
  * The screen as the halo sees it: its size, how many pixels an Earth radius is across, and the
@@ -57,8 +51,8 @@ function standKeeper(): (screen: Screen, profile: HaloProfile) => number {
 }
 
 /** What has to fit on the screen, worked out again only when the curve or the turn changes. */
-function profileKeeper(): (curve: HaloCurve, tall: boolean) => HaloProfile {
-  let kept: { readonly of: HaloCurve; readonly tall: boolean; readonly is: HaloProfile } | null =
+function profileKeeper(): (curve: HaloDrawing, tall: boolean) => HaloProfile {
+  let kept: { readonly of: HaloDrawing; readonly tall: boolean; readonly is: HaloProfile } | null =
     null;
   return (curve, tall) => {
     if (kept?.of !== curve || kept.tall !== tall)

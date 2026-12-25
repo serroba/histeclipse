@@ -27,7 +27,7 @@ function isSource(id: string): id is SourceId {
 }
 
 /** The sources' names, each a link: `[Name](id)`, as cited text has them. */
-function links(ids: readonly string[]): MarkerCardContent['links'] {
+export function links(ids: readonly string[]): MarkerCardContent['links'] {
   return [...new Set(ids)].filter(isSource).map((id) => {
     const { name, url } = SOURCES[id];
     return { label: name, href: url };
