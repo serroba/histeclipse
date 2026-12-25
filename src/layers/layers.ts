@@ -199,14 +199,21 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
 ];
 
 /** Whether a layer is offered in a place of its own, not in Layers (#2245). */
-function elsewhere({ story, zoom, here, header }: LayerChoice): boolean {
-  return story === true || zoom !== undefined || here === true || header === true;
+function elsewhere({ story, zoom, here, header, follows }: LayerChoice): boolean {
+  return (
+    story === true ||
+    zoom !== undefined ||
+    here === true ||
+    header === true ||
+    follows !== undefined
+  );
 }
 
 /**
  * What the Layers panel offers, and the zoom rail with it: every layer but the stories, which are
  * Life's (#2246), those of a scale zoomed out to, which are the zoom's, what is said of a place in
- * About here, and what has a button of its own in the header (#2245).
+ * About here, what has a button of its own in the header, and what the zoom draws whether on or
+ * not (#2245).
  */
 export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
   ...group,
@@ -216,6 +223,11 @@ export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => (
 /** The layers of a scale zoomed out to, each offered on the zoom rail once the view is out there. */
 export const ZOOM_LAYERS: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
   group.layers.filter((choice) => choice.zoom !== undefined),
+);
+
+/** The layers the zoom draws, whether on or not, as it does the asteroids (#2245). */
+export const FOLLOWING: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
+  group.layers.filter((choice) => choice.follows !== undefined),
 );
 
 /** The stories of life, each told through a layer and offered on Life's Stories shelf. */

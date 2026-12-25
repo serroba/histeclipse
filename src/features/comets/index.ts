@@ -1,11 +1,14 @@
 /**
- * Comets by apparition (#1329): their orbits loaded the first time the layer is on, each comet
+ * Comets by apparition (#1329): their orbits loaded the first time the view is out among the
+ * planets, where the zoom draws them (#2245), or the layer is on, each comet
  * drawn where it is on the return it is on at the moment shown, a tap on a name opening its
  * card.
  */
 
 import { apparitionAt, loadComets, type Comet } from '../../astro/comets';
+import { followed } from '../../globe/smallBodies';
 import { loadOnce } from '../../state/loadOnce';
+import { withLayer } from '../../state/viewState';
 import { feature } from '../feature';
 import { cometCard } from './card';
 import { cometLayer } from './cometLayer';
@@ -16,14 +19,16 @@ export const cometsFeature = feature({
   id: 'comets',
   needs: ['cards', 'ephemerides'],
   picks: 'comet',
-  // On or off with its layer.
-  watches: (state) => [state.layers],
+  // In and out with the zoom, or on with its layer.
+  watches: (state) => [state.layers, followed(state, 'comets')],
   mount(context) {
     const drawn = context.globe.addLayer(cometLayer);
     const load = loadOnce<readonly Comet[]>({
       fetch: () => loadComets(`${context.base}data/comets.json`, context.fetchJson),
       what: 'the comets',
       context,
+      // Drawn by the zoom, it has no chip to try again from.
+      retryInNotice: true,
     });
     let on = false;
     let shownAt: number | null = null;
@@ -31,8 +36,9 @@ export const cometsFeature = feature({
     return {
       show(state, jdTT) {
         shownAt = jdTT;
-        on = state.mode === 'globe' && state.ma === null && state.layers.has('comets');
-        if (!on) {
+        const opacity = followed(state, 'comets');
+        on = opacity > 0 && state.layers.has('comets');
+        if (opacity === 0) {
           drawn.update(null);
           return;
         }
@@ -46,7 +52,7 @@ export const cometsFeature = feature({
         // From Earth's centre, as the scene places everything.
         const earth = planets?.heliocentric('earth', jdTT) ?? null;
         if (earth === null) return;
-        drawn.update(sceneComets(comets, jdTT, earth));
+        drawn.update({ comets: sceneComets(comets, jdTT, earth), opacity });
       },
       load: () => load.report(on),
       pick(id) {
@@ -54,7 +60,17 @@ export const cometsFeature = feature({
         const apparition =
           comet === undefined || shownAt === null ? null : apparitionAt(comet, shownAt);
         if (comet !== undefined && apparition !== null && shownAt !== null) {
-          context.cards.show(cometCard(comet, apparition, shownAt));
+          const card = cometCard(comet, apparition, shownAt);
+          // Out there the date is put away (#1916): the layer keeps it, to follow them by.
+          const run = (): void => {
+            context.change((state) => ({
+              ...state,
+              layers: withLayer(state.layers, 'comets', true),
+            }));
+          };
+          context.cards.show(
+            on ? card : { ...card, action: { label: 'Follow the comets by date', run } },
+          );
         }
       },
     };

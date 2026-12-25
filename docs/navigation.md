@@ -156,6 +156,12 @@ Rules:
   the wheel, over Earth, today where the year shown has no assessment. Layers and the zoom rail do
   not offer them; a layer that draws a boundary still links to the wheel. A layer says it has a
   button of its own in its own file (`header` in `src/layers`).
+- **Comets and the heliosphere follow the zoom too (#2245).** They fade in and out with distance, as
+  the asteroids do: the comets among the planets, the edges of the Sun's wind past the Kuiper belt.
+  Layers and the zoom rail do not offer them. A link, Explore or Search turns the layer on, which
+  goes out to where they are and draws them at any distance. With the comets on, the date stays in
+  view; a comet's card offers that as **Follow the comets by date**. A layer says where the zoom
+  draws it in its own file (`follows` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on

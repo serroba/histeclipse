@@ -28,10 +28,18 @@ export interface SceneComet {
 
 const MOST = 64;
 const COLOUR = 0xd8ecff;
+/** A tail is fainter than its comet. */
+const TAIL = 0.5;
+
+/** The comets to draw, and how strongly: they fade in and out with the zoom (#2245). */
+export interface SceneComets {
+  readonly comets: readonly SceneComet[];
+  readonly opacity: number;
+}
 
 interface CometMarks {
   /** Draw comets at these scene places, with their tails' ends; null hides them all. */
-  set(comets: readonly { at: Triple; tail: Triple }[] | null): void;
+  set(comets: readonly { at: Triple; tail: Triple }[] | null, opacity?: number): void;
 }
 
 function createCometMarks(scene: Scene): CometMarks {
@@ -44,20 +52,16 @@ function createCometMarks(scene: Scene): CometMarks {
   const tails = new Float32BufferAttribute(new Float32Array(MOST * 6), 3);
   const tailGeometry = new BufferGeometry();
   tailGeometry.setAttribute('position', tails);
-  group.add(
-    new Points(
-      dotGeometry,
-      new PointsMaterial({ size: 4, sizeAttenuation: false, color: COLOUR, depthWrite: false }),
-    ),
-    new LineSegments(
-      tailGeometry,
-      new LineBasicMaterial({ color: COLOUR, transparent: true, opacity: 0.5, depthWrite: false }),
-    ),
-  );
+  const look = { color: COLOUR, transparent: true, depthWrite: false };
+  const dot = new PointsMaterial({ ...look, size: 4, sizeAttenuation: false });
+  const line = new LineBasicMaterial({ ...look, opacity: TAIL });
+  group.add(new Points(dotGeometry, dot), new LineSegments(tailGeometry, line));
   return {
-    set(comets) {
+    set(comets, opacity = 1) {
       group.visible = comets !== null;
       if (comets === null) return;
+      dot.opacity = opacity;
+      line.opacity = TAIL * opacity;
       const drawn = comets.slice(0, MOST);
       drawn.forEach(({ at, tail }, k) => {
         dots.setXYZ(k, ...at);
@@ -75,7 +79,7 @@ function createCometMarks(scene: Scene): CometMarks {
 }
 
 /** The comets on the globe: null takes them away, as does a globe with no moment yet. */
-export const cometLayer: LayerFactory<readonly SceneComet[] | null> = (host) => {
+export const cometLayer: LayerFactory<SceneComets | null> = (host) => {
   const marks = createCometMarks(host.scene);
   const names = createNameLabels(host, {
     className: 'comet-names',
@@ -83,23 +87,25 @@ export const cometLayer: LayerFactory<readonly SceneComet[] | null> = (host) => 
     testId: 'comet-names',
   });
   return {
-    update(comets) {
+    update(shown) {
       const toScene = host.spaceToScene();
-      if (comets === null || toScene === null) {
+      if (shown === null || toScene === null) {
         marks.set(null);
         names.show(null);
         delete host.container.dataset['comets'];
         host.requestRender();
         return;
       }
+      const { comets, opacity } = shown;
       const placed = comets.map((comet) => ({
         ...comet,
         at: toScene(comet.km),
         tail: toScene(comet.tailKm),
       }));
-      marks.set(placed);
+      marks.set(placed, opacity);
       names.show(
         placed.map(({ key, name, at }) => ({
+          opacity,
           key,
           name,
           pick: `comet:${key}`,
