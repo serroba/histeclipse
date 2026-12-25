@@ -1,0 +1,8 @@
+{
+  "title": "Ice and snow",
+  "what": "How the Earth's ice and snow have changed since they were first measured: the mass of the Greenland and Antarctic ice sheets and of the world's glaciers, the extent of sea ice at each pole in its months of most and least ice, snow on the land of the Northern Hemisphere, and its permafrost, ground that stays frozen for years. Each chart holds zero and keeps its own unit.",
+  "sources": ["imbie", "glambie", "nsidcSeaIce", "rutgersSnow", "permafrostCci"],
+  "how": "The mass of ice on land is counted here from the end of 1999, so the ice sheets' longer records and the glaciers' share a zero; a gigatonne is a cubic kilometre of water. The errors given with a year's change are one sigma. The three are not added up here. Sea ice is each month's mean extent, counting every cell with at least 15% ice, not the day of most or least. Snow is mapped weekly from satellites; a year with a month missing has no mean and leaves a gap.",
+  "others": "The permafrost line is a model driven by measurements, and it breaks before 2003, where its driving data change from a weather reanalysis to satellite measurements of the land's temperature: a step there is not a thaw. The two polar seas have not changed alike, so each is drawn by itself.",
+  "reading": ["hugonnet2021", "biskaborn2019"]
+}

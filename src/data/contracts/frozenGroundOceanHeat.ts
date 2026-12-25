@@ -1,5 +1,5 @@
 /**
- * Contracts of two files the site serves and does not read yet (#1320): permafrost, as boreholes
+ * Contracts of two files the site serves (#1320): permafrost, as boreholes
  * measure it and satellites map it, and the heat the ocean and the rest of the Earth have taken
  * up. Each holds two sources kept apart, each with its own credit and licence. These schemas are
  * their first statement of shape: `dataContracts.test.ts` holds the served files to them and
