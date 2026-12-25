@@ -4,8 +4,9 @@
  * they show is worked out in `landCleared.ts`.
  */
 
-import { loadMinedLand } from '../../../data/minedLand';
-import { loadOnce } from '../../../state/loadOnce';
+import { loadMinedLand, type MinedLand } from '../../../data/minedLand';
+import type { Brief } from '../../../state/activeLayers';
+import { loadOnce, type LoadOnce } from '../../../state/loadOnce';
 import type { FeatureContext } from '../../feature';
 import { kept } from '../kept';
 import { DATED, DATED_HEART, UNDATED } from '../places/dated';
@@ -24,7 +25,22 @@ import {
 
 const NONE: readonly Producer[] = [];
 
-export function minedLand(context: FeatureContext) {
+/** What is said of the land in a year: by the list, in words, and on the layer's chip. */
+interface LandTold {
+  readonly note: string;
+  readonly key: ReturnType<typeof landKey>;
+  readonly said: string;
+  readonly brief: Brief | null;
+}
+
+interface MinedLandLights {
+  readonly load: LoadOnce<MinedLand>;
+  clear(): void;
+  light(year: number): readonly Producer[];
+  told(year: number): LandTold | null;
+}
+
+export function minedLand(context: FeatureContext): MinedLandLights {
   const load = loadOnce({
     fetch: () => loadMinedLand(context.fetchJson),
     what: 'the land cleared for mines',
@@ -39,12 +55,12 @@ export function minedLand(context: FeatureContext) {
 
   return {
     load,
-    clear(): void {
+    clear() {
       unknown.update(null);
       cleared.update(null);
     },
     /** Light the ground in a year, once the file has come, and give the countries to name. */
-    light(year: number): readonly Producer[] {
+    light(year) {
       const land = load.value();
       const over = land === null ? 0 : stepsBy(land, year);
       if (land === null || over === 0) {
@@ -68,7 +84,7 @@ export function minedLand(context: FeatureContext) {
       return named(land, over);
     },
     /** Said of the land in a year: nothing until the file has come. */
-    told(year: number) {
+    told(year) {
       const land = load.value();
       return land === null
         ? null

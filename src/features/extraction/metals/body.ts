@@ -28,6 +28,7 @@ import { metalsHere } from '../views';
 import { cubeNote, cubeRows, cubesSaid, MADE_UP } from './cubes/cubeModel';
 import { cubesLayer, STEP_DOWN } from './cubes/cubesLayer';
 import { minedLand } from './land';
+import type { landKey } from './landCleared';
 import {
   countriesYear,
   lightsAsIn,
@@ -142,6 +143,57 @@ const NOT_BOTH = {
   full: 'Extraction’s halo is round the Earth. Turn Extraction off to see the metals’.',
 } as const;
 
+/** What the picker's note and key say of the lights, besides what is said aloud. */
+interface GroundTold extends Told {
+  readonly note: string;
+  readonly key: ReturnType<typeof landKey>;
+}
+
+/** The lights on the ground, of the countries or of the land mines took (#2078), and their words. */
+function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof metalLoads>) {
+  const lights = context.globe.addLayer(producerLights);
+  const land = minedLand(context);
+  // The same list until the metal or the lights' year changes, so the names are made once.
+  const producersOf = kept(topProducers);
+
+  function ofCountries(metal: MetalId, minerals: Minerals, year: number): GroundTold {
+    const byCountry = loads.countries.value();
+    land.clear();
+    lights.update(lit(loads, producersOf, metal, year));
+    return {
+      note: metalNote(metal, minerals, byCountry, year),
+      key: [],
+      said: metalSaid(metal, minerals, byCountry, year),
+      brief: byCountry === null ? null : lightsAsIn(byCountry, year),
+    };
+  }
+
+  function ofLand(metal: MetalId, minerals: Minerals, year: number): GroundTold {
+    const producers = land.light(year);
+    lights.update({
+      glows: [],
+      glints: metalGlints(loads.mines.value() ?? [], metal, year),
+      producers,
+    });
+    const told = land.told(year);
+    return {
+      note: together(metalNote(metal, minerals, null, year), told?.note ?? ''),
+      key: told?.key ?? [],
+      said: together(metalSaid(metal, minerals, null, year), told?.said ?? ''),
+      brief: told?.brief ?? null,
+    };
+  }
+
+  return {
+    load: land.load,
+    show: { countries: ofCountries, land: ofLand } satisfies Record<MetalLights, unknown>,
+    clear(): void {
+      lights.update(null);
+      land.clear();
+    },
+  };
+}
+
 /** The layer's drawings: on the globe, a halo and lights; a step down from it, the cubes. */
 function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metalLoads>) {
   const { world, countries } = loads;
@@ -156,7 +208,7 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
   };
   // The halo first: the countries' names keep clear of its own.
   const halo = context.globe.addLayer(haloLayer);
-  const lights = context.globe.addLayer(producerLights);
+  const ground = groundLights(context, loads);
   const sources = (): void => {
     const minerals = world.value();
     if (minerals !== null) {
@@ -176,51 +228,19 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
       busy: () => context.cards.open(),
     }),
   );
-  const land = minedLand(context);
-  // The same list until the metal or the lights' year changes, so the names are made once.
-  const producersOf = kept(topProducers);
-
   function clear(): void {
-    for (const layer of [halo, lights, picker, cubes]) layer.update(null);
-    land.clear();
-  }
-
-  /** Light the ground with the countries, or with the land; and say so. */
-  function ground(byCountry: MineralsByCountry | null, minerals: Minerals, year: number) {
-    if (side === 'countries') {
-      land.clear();
-      lights.update(lit(loads, producersOf, metal, year));
-      return {
-        note: metalNote(metal, minerals, byCountry, year),
-        key: [],
-        said: metalSaid(metal, minerals, byCountry, year),
-        brief: byCountry === null ? null : lightsAsIn(byCountry, year),
-      };
-    }
-    const producers = land.light(year);
-    lights.update({
-      glows: [],
-      glints: metalGlints(loads.mines.value() ?? [], metal, year),
-      producers,
-    });
-    const told = land.told(year);
-    return {
-      note: together(metalNote(metal, minerals, null, year), told?.note ?? ''),
-      key: told?.key ?? [],
-      said: together(metalSaid(metal, minerals, null, year), told?.said ?? ''),
-      brief: told?.brief ?? null,
-    };
+    for (const layer of [halo, picker, cubes]) layer.update(null);
+    ground.clear();
   }
 
   return {
     clear,
-    land: land.load,
+    land: ground.load,
     onGlobe(minerals: Minerals, year: number, stand: NonNullable<HaloInput['stand']>): Told {
       laid ??= laidOut(minerals);
       const curve = laid.curves.get(metal);
-      const byCountry = countries.value();
       halo.update(curve === undefined ? null : { curve, year, ahead: null, stand });
-      const told = ground(byCountry, minerals, year);
+      const told = ground.show[side](metal, minerals, year);
       picker.update({
         picked: metal,
         rows: metalRows(minerals, year),
@@ -236,8 +256,7 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
     asCubes(minerals: Minerals, year: number): Told {
       laid ??= laidOut(minerals);
       halo.update(null);
-      lights.update(null);
-      land.clear();
+      ground.clear();
       picker.update({
         picked: metal,
         rows: cubeRows(minerals, year),

@@ -36,10 +36,10 @@ function mounted(failing = '') {
   const drawn = {
     halo: [] as unknown[],
     lights: [] as unknown[],
-    picker: [] as unknown[],
-    cubes: [] as unknown[],
     unknown: [] as unknown[],
     cleared: [] as unknown[],
+    picker: [] as unknown[],
+    cubes: [] as unknown[],
   };
   const added = Object.values(drawn);
   const fetched: string[] = [];
