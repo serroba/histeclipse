@@ -212,7 +212,7 @@ function list<Id extends string, Side extends string>(
     root: element(
       'section',
       {
-        class: 'halo-list',
+        class: `halo-list is-${from.testId}-list`,
         'aria-label': from.title,
         'data-testid': `${from.testId}-list`,
         hidden: '',

@@ -15,6 +15,7 @@ import { forcingCurve, forcingShort, type ForcingParts } from './forcingCurve';
 import { greatCurve, greatSaid } from './greatCurve';
 import { loadGreats, type Greats } from './greats';
 import { kept } from './kept';
+import { madeLoads, madeWhile, type MadeLoads } from './madeLoads';
 import { co2Short, ExtractionSchema, heldYear, saidWords, type Extraction } from './model';
 import {
   pathFollowed,
@@ -27,7 +28,7 @@ import {
 } from './paths';
 
 /** The feature's files, each fetched once when first wanted. */
-interface ExtractionLoads {
+interface ExtractionLoads extends MadeLoads {
   readonly data: LoadOnce<Extraction>;
   readonly ahead: LoadOnce<readonly PathAhead[]>;
   readonly curves: LoadOnce<Greats>;
@@ -70,7 +71,7 @@ export function extractionLoads(
     what: 'what gases and aerosols do',
     context,
   });
-  return { data, ahead, curves, forcing };
+  return { data, ahead, curves, forcing, ...madeLoads(context) };
 }
 
 /** No paths, or no curves: not yet loaded, or failed. */
@@ -80,11 +81,15 @@ const NO_GREATS: Greats = new Map();
 /** The curves' small drawings, those loaded. */
 function sparksOf(
   co2: HaloCurve,
+  made: HaloCurve | null,
   forcing: HaloCurve | null,
   greats: Greats,
   picked: YearAhead['picked'] | null,
 ) {
   const sparks = new Map<HaloCurveId, readonly SparkLine[]>([['co2', sparkLines(co2)]]);
+  // Over the same years as the others', for their shapes to be told apart.
+  if (made !== null)
+    sparks.set('made', sparkLines({ ...made, opens: co2.opens, closes: co2.closes }));
   if (forcing !== null) sparks.set('forcing', sparkLines(forcing));
   for (const [id, great] of greats) sparks.set(id, sparkLines(greatCurve(id, great, picked)));
   return sparks;
@@ -114,11 +119,21 @@ interface CarriedCurves {
   ) => string;
 }
 
-export function carriedCurves({ ahead, curves, forcing }: ExtractionLoads): CarriedCurves {
+/** What the list says of the curve, once it has loaded. */
+const noteOf = (curve: HaloCurve | null, ...when: [number, YearAhead | null]): string =>
+  curve === null ? '' : listNote(curve, ...when);
+
+/** What is said while a curve's file is on its way, or where it failed. */
+const waiting = (load: LoadOnce<unknown>): string =>
+  load.status() === 'failed' ? 'Could not load the curve.' : 'Loading the curve…';
+
+export function carriedCurves(loads: ExtractionLoads): CarriedCurves {
+  const { ahead, curves, forcing, mass } = loads;
   const co2Curve = kept(fuelCurve);
   const pickedCurve = kept(greatCurve);
   const drawings = kept(sparksOf);
   const forcingLaid = kept(forcingCurve);
+  const made = madeWhile(loads);
   const byCause = (): HaloCurve | null => {
     const parts = forcing.value();
     return parts === null ? null : forcingLaid(parts);
@@ -131,6 +146,7 @@ export function carriedCurves({ ahead, curves, forcing }: ExtractionLoads): Carr
     follows: YearAhead | null,
   ): HaloCurve | null {
     if (carried === 'forcing') return byCause();
+    if (carried === 'made') return made.curve();
     if (carried !== 'co2') {
       const great = curves.value()?.get(carried);
       return great === undefined ? null : pickedCurve(carried, great, follows?.picked ?? null);
@@ -153,12 +169,22 @@ export function carriedCurves({ ahead, curves, forcing }: ExtractionLoads): Carr
     const co2 =
       followed === null ? co2Short(extraction, shown) : pathShort(followed.path, followed.year);
     const heat = byCause();
-    const own = { co2, forcing: heat === null ? '' : forcingShort(heat, shown, follows) };
+    const own = {
+      co2,
+      made: made.short(shown),
+      forcing: heat === null ? '' : forcingShort(heat, shown, follows),
+    };
     return {
       picked: carried,
       rows: curveRows(own, greats, shown, follows),
-      note: curve === null ? '' : listNote(curve, shown, follows),
-      sparks: drawings(co2Curve(extraction, paths), heat, greats, follows?.picked ?? null),
+      note: carried === 'made' ? made.note(shown) : noteOf(curve, shown, follows),
+      sparks: drawings(
+        co2Curve(extraction, paths),
+        made.curve(),
+        heat,
+        greats,
+        follows?.picked ?? null,
+      ),
     };
   }
 
@@ -171,9 +197,9 @@ export function carriedCurves({ ahead, curves, forcing }: ExtractionLoads): Carr
     follows: YearAhead | null,
   ): string {
     if (carried !== 'co2') {
-      if (curve !== null) return greatSaid(curve, shown, follows);
-      const load = carried === 'forcing' ? forcing : curves;
-      return load.status() === 'failed' ? 'Could not load the curve.' : 'Loading the curve…';
+      if (curve !== null)
+        return carried === 'made' ? made.said(shown) : greatSaid(curve, shown, follows);
+      return waiting(carried === 'made' ? mass : carried === 'forcing' ? forcing : curves);
     }
     const paths = ahead.value() ?? NO_PATHS;
     const followed = pathFollowed(paths, follows);

@@ -47,7 +47,7 @@ const SMALL_SHARE = 0.05;
 /** The profile of the record and the paths ahead, on a wide or a tall screen. */
 export function haloProfile(curve: HaloDrawing, tall: boolean): HaloProfile {
   const frame = haloFrame(curve, tall, 1);
-  const { totals, paths, split } = curve;
+  const { totals, paths, split, lines = [] } = curve;
   const points: (readonly [number, number])[] = [];
   for (let year = frame.first; year <= frame.last; year += 1) {
     const most = paths.reduce(
@@ -55,6 +55,7 @@ export function haloProfile(curve: HaloDrawing, tall: boolean): HaloProfile {
       Math.max(
         valueAt(totals, year - curve.first),
         split === undefined ? 0 : valueAt(split.crest.values, year - split.crest.first),
+        ...lines.map(({ first, values }) => valueAt(values, year - first)),
       ),
     );
     const share = most * frame.scale;

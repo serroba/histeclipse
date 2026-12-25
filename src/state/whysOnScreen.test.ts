@@ -63,6 +63,11 @@ describe('what is on screen now', () => {
     ]);
   });
 
+  it('gives only the curves’ sources while the lights are where what we’ve made stands (#2080)', () => {
+    const layers = new Set<Layer>(['extraction']);
+    expect(onScreen(scene({ layers, halo: 'made' }))).toEqual(['earth', 'bodies', 'haloCurves']);
+  });
+
   it('adds the picked curve’s sources to the lights’, while the halo carries one (#2184)', () => {
     const layers = new Set<Layer>(['extraction']);
     expect(onScreen(scene({ layers }))).toEqual(['earth', 'bodies', 'extraction']);

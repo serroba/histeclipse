@@ -22,8 +22,8 @@ import {
   type YearAhead,
 } from './paths';
 
-/** The curves the halo may carry besides fossil CO₂ and the forcing. */
-export type GreatId = Exclude<HaloCurveId, 'co2' | 'forcing'>;
+/** The curves the halo may carry from the Great Acceleration's file. */
+export type GreatId = Exclude<HaloCurveId, 'co2' | 'made' | 'forcing'>;
 
 /** How a curve is said and drawn. */
 interface Saying {
