@@ -94,6 +94,8 @@ function collectionOf(p: GuideText): [string, string, string] {
       return ['Animal groups', animalGroup(p), 'life'];
     case 'extinction':
       return ['Life on Earth', 'Mass extinction events', 'extinctions'];
+    case 'human-find':
+      return ['Life on Earth', 'Human finds', 'humans'];
     default:
       throw new Error('No collection for ' + p.id);
   }
@@ -128,7 +130,8 @@ export function record(
   const id = p.id.replace(':', '-');
   search.push({ title: p.title, path: path + '#' + id, group });
   // Highly shared catalogues link back to the collection instead of thousands of identical citations.
-  if (p.kind === 'animal' || p.kind === 'mission') bibliography.record(p.sources, path, group);
+  if (['animal', 'mission', 'human-find'].includes(p.kind))
+    bibliography.record(p.sources, path, group);
   else bibliography.record(p.sources, path + '#' + id, p.title);
   return `<article class="entry" id="${id}">
  <div><h2>${link('#' + id, p.title)}</h2><p class="scene">${views(p)}</p></div>

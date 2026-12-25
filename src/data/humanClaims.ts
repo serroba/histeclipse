@@ -218,6 +218,11 @@ function startOf(
   return claim.fromKa ?? spans.get(claim.species)?.first ?? 0;
 }
 
+/** How long ago a find first shows, thousands of years. */
+export function shownFromKa(data: HumanClaims, claim: Claim): number {
+  return startOf(claim, attested(data));
+}
+
 /** A find's date in words: its range, or that it is not directly dated. */
 function dateOf(claim: Claim): string {
   return claim.fromKa === null || claim.toKa === null
@@ -226,14 +231,20 @@ function dateOf(claim: Claim): string {
 }
 
 /**
+ * Half a step of the clock, which keeps deep time to a thousand years (`roundMa`): a find dated
+ * 14,500 years ago shows at the 15,000 its moment is rounded to, not only once that has passed.
+ */
+const SLACK_KA = 0.5;
+
+/**
  * What to show `shownKa` thousand years ago: each find from its oldest date on, while its species
  * is still attested (to the youngest date any claim gives it), so long-gone species leave the map;
  * an undated find (#1047) for as long as its species is attested.
  */
 export function humansAt(data: HumanClaims, shownKa: number): HumansView {
   const spans = attested(data);
-  const reached = (claim: Claim) => shownKa <= startOf(claim, spans);
-  const living = (claim: Claim) => shownKa >= (spans.get(claim.species)?.last ?? 0);
+  const reached = (claim: Claim) => shownKa <= startOf(claim, spans) + SLACK_KA;
+  const living = (claim: Claim) => shownKa >= (spans.get(claim.species)?.last ?? 0) - SLACK_KA;
   const line = (claim: Claim): ClaimLine => ({
     text: `${dateOf(claim)}: ${claim.claim}`,
     citation: claim.source.citation,
