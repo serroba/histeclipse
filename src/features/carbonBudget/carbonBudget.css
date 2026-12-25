@@ -46,6 +46,54 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* What the countries on the globe are coloured by. */
+.budget-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.budget-switch button {
+  min-height: 30px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.budget-switch button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--ink);
+}
+
+/* Each step says where it starts. */
+.budget-ramp {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 3px 0 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 10px;
+  list-style: none;
+}
+
+.budget-ramp li {
+  border-top: 8px solid var(--step);
+}
+
+.budget-panel .budget-below,
+.budget-panel .budget-most {
+  font-size: 11px;
+}
+
+.budget-below .budget-swatch {
+  display: inline-block;
+  vertical-align: -1px;
+}
+
 /* One colour a term, in the bars, the key and the split. */
 .budget-panel .is-fossil {
   --term: #e2705a;

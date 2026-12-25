@@ -166,6 +166,18 @@ test('over the years, the Carbon budget charts what is emitted and where it goes
     await expect(panel.locator('.budget-key .is-ocean')).toHaveText(/Ocean11\.1 ± 2\.2$/);
     await expect(panel.locator('.budget-bars')).toHaveCount(6);
   });
+  await test.step('Then the globe has the countries’ colours, and a place in one says its number', async () => {
+    await expect(page.locator('[data-nations]')).toHaveAttribute('data-nations', /^[12]\d\d$/);
+    await page.goto('./?t=2023-06-01T00:00&loc=39.9,116.4&layers=carbonBudget');
+    await expect(panel.locator('.budget-tapped')).toHaveText(
+      /^China emitted 1\d,\d+ million tonnes of CO₂ in 2023/,
+    );
+  });
+  await test.step('When the warming is picked, Then the numbers change, and the link says so', async () => {
+    await panel.getByRole('button', { name: 'Warming caused' }).click();
+    await expect(panel.locator('.budget-tapped')).toContainText('had warmed the world by');
+    await expect(page).toHaveURL(/carbon=warming/);
+  });
   await test.step('Given 2023 without it, Then no panel', async () => {
     await page.goto('./?t=2023-06-01T00:00');
     await globeRendered(page);

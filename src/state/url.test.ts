@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LINEAGE_GROUPS } from '../data/lineages';
 import { HALO_CURVES } from '../data/haloCurves';
+import { CARBON_MEASURES } from '../data/carbonMeasures';
 import { METALS } from '../data/metals';
 import { SEA_ICE_MODELS } from '../data/seaIce';
 import { COAST_SOURCES } from '../deepTime/coastline';
@@ -213,6 +214,7 @@ describe('parseViewState', () => {
       fuel: 'burned',
       metal: 'copper',
       metalsAs: 'globe',
+      carbonBy: 'emitted',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -937,6 +939,7 @@ describe('serializeViewState', () => {
     fuel: fc.constantFrom(...FUEL_SIDES),
     metal: fc.constantFrom(...METALS),
     metalsAs: fc.constantFrom(...METALS_AS),
+    carbonBy: fc.constantFrom(...CARBON_MEASURES),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),
