@@ -31,9 +31,11 @@ export const WINTERBORNE: SiteStory = {
     {
       title: 'One line of mothers',
       text: '24 of those 34 share the same rare maternal line, passed from mothers to their children. It hadn’t been found in any ancient person before, and it is very rare today.',
-      aside: [
-        'How do we know?',
-        'Everyone gets one small part of their DNA only from their mother. It changes so slowly that it can be followed for many generations.',
+      asides: [
+        [
+          'How do we know?',
+          'Everyone gets one small part of their DNA only from their mother. It changes so slowly that it can be followed for many generations.',
+        ],
       ],
     },
     {
@@ -43,7 +45,9 @@ export const WINTERBORNE: SiteStory = {
     {
       title: 'The ones with no relatives here',
       text: 'Six people from this time had no relatives here that DNA could find, and all six were male. Two were small children. The other four were buried in the local way, three of them with local pots. The researchers think some may have been husbands who had joined their wives’ families.',
-      aside: ['What we don’t know', 'Who each of them was. Some could have been foster children.'],
+      asides: [
+        ['What we don’t know', 'Who each of them was. Some could have been foster children.'],
+      ],
     },
     {
       title: 'They knew their family tree',
@@ -59,8 +63,10 @@ export const WINTERBORNE: SiteStory = {
     },
   ],
   note: 'Each person’s date is a range, often wider than a lifetime. The list of genomes spells the place “Winterbourne”.',
-  source: {
-    label: 'Cassidy and colleagues, Nature, 2025 (CC BY 4.0)',
-    href: 'https://doi.org/10.1038/s41586-024-08409-6',
-  },
+  sources: [
+    {
+      label: 'Cassidy and colleagues, Nature, 2025 (CC BY 4.0)',
+      href: 'https://doi.org/10.1038/s41586-024-08409-6',
+    },
+  ],
 };

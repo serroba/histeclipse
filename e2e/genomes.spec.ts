@@ -373,3 +373,41 @@ test('the story of two neighbouring cemeteries leads to the people of each (#221
   });
   expect(problems).toEqual([]);
 });
+
+test('the story of the tomb at Frälsegården sets the views of its plague side by side (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given the story asked for in Explore, When it comes to how deadly the plague was', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Did plague end a farming community 5,000 years ago?' })
+      .click();
+    await expect(page).toHaveURL(/t=-2999-/);
+    for (let step = 2; step <= 6; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+  });
+  await test.step('Then both teams are heard, and both are credited', async () => {
+    await expect(card).toContainText('The team that found it');
+    await expect(card).toContainText('Another team');
+    await expect(card.getByRole('link', { name: /Seersholm/ })).toBeVisible();
+    await expect(card.getByRole('link', { name: /Oumarou Hama/ })).toBeVisible();
+  });
+  await test.step('And its end leads to the people found there', async () => {
+    for (let step = 7; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await card.getByRole('button', { name: 'Meet the people' }).click();
+    await expect(card.getByRole('heading', { name: /^Frälsegården/ })).toBeVisible();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
