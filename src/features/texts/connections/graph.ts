@@ -1,4 +1,5 @@
-import { referencesFor, terms } from '../papers';
+import { referencesFor } from '../papers';
+import { terms } from '../terms';
 import type { Anchor, Passage } from '../../../text/passages';
 import { astronomicalYear, formatYear } from '../../../time/year';
 

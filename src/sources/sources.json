@@ -1894,6 +1894,12 @@
     "url": "https://doi.org/10.1111/joa.14106",
     "licence": "CC BY 4.0"
   },
+  "crossref": {
+    "name": "Crossref REST API",
+    "kind": "catalogue",
+    "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+    "licence": "Public domain (facts, not subject to copyright)"
+  },
   "crutzen2002": {
     "name": "Crutzen 2002, Geology of mankind",
     "kind": "paper",
@@ -1999,6 +2005,12 @@
     "name": "Darwin to Hooker 1879",
     "kind": "reference",
     "url": "https://www.darwinproject.ac.uk/letter/DCP-LETT-12167.xml"
+  },
+  "datacite": {
+    "name": "DataCite REST API",
+    "kind": "catalogue",
+    "url": "https://support.datacite.org/docs/api",
+    "licence": "CC0 1.0"
   },
   "dauphas2011": {
     "name": "Dauphas & Pourmand 2011",

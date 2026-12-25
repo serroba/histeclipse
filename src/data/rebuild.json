@@ -307,6 +307,11 @@
       "writes": ["public/data/asteroids.json", "test-vectors/asteroids.json"],
       "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
     },
+    "histeclipse-pipeline paper-authors": {
+      "what": "write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them",
+      "writes": ["public/data/papers.json"],
+      "fetches": ["api.crossref.org", "api.datacite.org"]
+    },
     "histeclipse-pipeline passage-vectors": {
       "what": "embed the site's passages for search by meaning (bge-small-en-v1.5)",
       "writes": [

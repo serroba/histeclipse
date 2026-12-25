@@ -906,6 +906,14 @@
       ]
     },
     {
+      "id": "papers",
+      "title": "The papers this site cites, and everyone who wrote them",
+      "schema": "papers.schema.json",
+      "files": [
+        "papers.json"
+      ]
+    },
+    {
       "id": "passage-vectors",
       "title": "Index of the passages’ meaning vectors",
       "schema": "passage-vectors.schema.json",

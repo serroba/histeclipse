@@ -2,9 +2,12 @@ import { PERIODS } from '../../deepTime/periods';
 import { CITATIONS, WHYS } from '../../sources/content';
 import { PERIOD_EVIDENCE } from '../../sources/periodEvidence';
 import { SOURCES, type SourceId, type WhyId } from '../../sources/registry';
+import { spokenName, type PaperAuthors } from '../../data/paperAuthors';
 import type { Anchor, Passage } from '../../text/passages';
 import { element } from '../../ui/dom';
 import { references, systems } from '../../text/planetarySystems';
+import { terms } from './terms';
+import { peopleIndex, type PersonHit } from './people';
 
 interface Destination {
   node: string;
@@ -13,24 +16,13 @@ interface Destination {
   anchor: Anchor;
 }
 
-interface Paper {
+export interface Paper {
   id: string;
   kind: string;
   name: string;
   citation: string;
   url: string;
   destinations: Destination[];
-}
-
-export function terms(text: string): string[] {
-  // Keep surnames such as Wells and Li intact, including short names and initials.
-  return (
-    text
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
 }
 
 /** Join citations to real simulator links. A reading suggestion alone isn't evidence for a view. */
@@ -136,15 +128,78 @@ export function referencesFor(passages: readonly Passage[]): Paper[] {
   return [...registryPapers(passages), ...planetPapers()];
 }
 
-export function paperIndex(passages: readonly Passage[]) {
-  const entries = referencesFor(passages)
-    .filter((p) => p.kind === 'paper')
-    .map((paper) => ({
-      paper,
-      name: terms(paper.name),
-      all: terms([paper.name, paper.citation, paper.url].join(' ')),
-    }));
-  return (query: string): Paper[] => {
+/** A paper's DOI as the authors' file writes it: its link's, or the one its citation gives. */
+function doiIn({ url, citation }: Paper): string | null {
+  const given =
+    /^https:\/\/doi\.org\/(.+)$/.exec(url)?.[1] ??
+    /\b10\.\d{4,9}\/[^\s;,]+/.exec(citation)?.[0].replace(/[.):]+$/, '');
+  return given === undefined ? null : decodeURIComponent(given).toLowerCase();
+}
+
+/** The papers cited only by their DOI, where the registry does not hold them. */
+function citedByDoi(
+  credits: PaperAuthors,
+  passages: readonly Passage[],
+  held: ReadonlySet<string | null>,
+): Paper[] {
+  const byId = new Map(passages.map((passage) => [passage.id, passage]));
+  return credits.papers
+    .filter((paper) => !held.has(paper.doi))
+    .map((paper) => {
+      const authors = paper.authors.map((at) => spokenName(credits.people[at] ?? '')).join(', ');
+      const year = paper.year === null ? '' : ` (${String(paper.year)})`;
+      return {
+        id: 'doi:' + paper.doi,
+        kind: 'paper',
+        name: paper.name,
+        citation: [paper.title, paper.journal + year, authors]
+          .map((part) => part.trim())
+          .filter((part) => part !== '')
+          .join('. '),
+        url: 'https://doi.org/' + encodeURI(paper.doi),
+        destinations: paper.shown.flatMap((id): Destination[] => {
+          const passage = byId.get(id);
+          const anchor = passage?.anchors[0];
+          return passage === undefined || anchor === undefined
+            ? []
+            : [{ node: id, label: passage.title, anchor }];
+        }),
+      };
+    });
+}
+
+export interface Bibliography {
+  /** The papers whose name, authors' surnames, title, year or DOI hold every word typed. */
+  readonly papers: (query: string) => Paper[];
+  /** The people whose name holds every word typed; none until the authors' file is here. */
+  readonly people: (query: string, typing: boolean) => PersonHit[];
+}
+
+/** Every paper the site cites, to search; with `credits`, by all its authors. */
+export function paperIndex(
+  passages: readonly Passage[],
+  credits: PaperAuthors | null = null,
+): Bibliography {
+  const credited = new Map(credits?.papers.map((paper) => [paper.doi, paper]));
+  const registry = referencesFor(passages).filter(
+    (paper) => paper.kind === 'paper' || credited.has(doiIn(paper) ?? ''),
+  );
+  const held = new Set(registry.map(doiIn));
+  const all = [...registry, ...(credits === null ? [] : citedByDoi(credits, passages, held))];
+  const entries = all.map((paper) => {
+    const doi = doiIn(paper);
+    const credit = credited.get(doi ?? '');
+    // Surnames alone: with first names too, "Tim White" would be any paper by a Tim and a White.
+    const surnames =
+      credit?.authors.map((at) => credits?.people[at]?.split(', ', 1)[0] ?? '') ?? [];
+    const words =
+      credit !== undefined && paper.id.startsWith('doi:')
+        ? [paper.name, credit.title, credit.journal, paper.url]
+        : [paper.name, paper.citation, paper.url];
+    return { paper, doi, name: terms(paper.name), all: terms([...words, ...surnames].join(' ')) };
+  });
+  const people = credits === null ? null : peopleIndex(credits);
+  const papers = (query: string): Paper[] => {
     const tokens = terms(query);
     if (!tokens.length) return [];
     const matches = (fields: string[]) =>
@@ -153,7 +208,10 @@ export function paperIndex(passages: readonly Passage[]) {
           ? fields.some((word) => word.startsWith(token))
           : fields.includes(token),
       );
-    const found = entries.filter((entry) => matches(entry.all));
+    const theirs = new Set(people?.find(query, true).flatMap((person) => person.papers));
+    const found = entries.filter(
+      (entry) => matches(entry.all) || (entry.doi !== null && theirs.has(entry.doi)),
+    );
     return found
       .map(({ name, paper }) => ({
         paper,
@@ -162,6 +220,7 @@ export function paperIndex(passages: readonly Passage[]) {
       .sort((a, b) => b.rank - a.rank || a.paper.name.localeCompare(b.paper.name))
       .map((entry) => entry.paper);
   };
+  return { papers, people: (query, typing) => people?.find(query, typing) ?? [] };
 }
 
 export function showPapers(
@@ -222,7 +281,8 @@ export function showPapers(
         }
         row.querySelector('a')?.after(preview);
       }
-      row.append(exploreButton(paper.id, connect));
+      // The connections hold the registry's papers, not those cited by their DOI alone.
+      if (!paper.id.startsWith('doi:')) row.append(exploreButton(paper.id, connect));
       list.append(row);
     }
     offset += 20;

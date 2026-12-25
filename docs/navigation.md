@@ -509,6 +509,12 @@ results. A view opens through the same navigation as Explore. A named journey ca
 to a particular date. **Show layer** uses the subject's usual time policy. The actions
 work while the texts load and if they fail. Papers and Connections keep their own searches.
 
+A person's name finds the person too: everyone who wrote a paper the site cites is listed under
+**People**, above the texts, and opens their papers, each leading to where it is cited. The names
+come from `data/papers.json` (Crossref and DataCite, by the pipeline's `paper-authors` command),
+loaded when Search first opens and never at startup. If it cannot load, Papers searches the short
+names as before. A name is only a name: two people who share one are listed as one.
+
 | Search              | What opens                                                              |
 | ------------------- | ----------------------------------------------------------------------- |
 | Dinosaurs or T. rex | The fossil journey at 70 million years ago                              |

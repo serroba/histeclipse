@@ -870,6 +870,13 @@
       "version": 7,
       "kind": "breaking",
       "what": "A new passage kind, human-find: one of Humans' finds, or a side of what is argued over them, its anchor opening it at its date with its card open."
+    },
+    {
+      "contract": "papers",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "The papers this site cites by DOI, each with its title, journal, year and every author, and the passages that lead to where it is cited."
     }
   ]
 }

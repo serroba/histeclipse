@@ -118,6 +118,7 @@ import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
 import { SStarsSchema } from './data/sStars';
 import { TelescopesSchema } from './data/telescopes';
+import { PaperAuthorsSchema } from './data/paperAuthors';
 import { PassagesSchema } from './text/passages';
 import { AsteroidsSchema } from './features/asteroids/orbits';
 import { Co2ArchiveSchema } from './data/co2Archive';
@@ -1059,6 +1060,14 @@ const CONTRACTS: readonly Contract[] = [
       'About forty of the most significant telescopes, in space and on the ground: each with its kind, operators, bands, size, years, why it is listed, its results and the sources it rests on.',
     schema: TelescopesSchema,
     files: ['telescopes.json'],
+  },
+  {
+    id: 'papers',
+    title: 'The papers this site cites, and everyone who wrote them',
+    description:
+      'Each DOI the site’s texts and data cite, with its title, journal, year and all its authors (Crossref; DataCite for datasets), and the passages that lead to where it is cited. No abstracts. Names are as the papers print them, forms of one name joined only where they can be nobody else’s among these papers, so two people of one name are one here.',
+    schema: PaperAuthorsSchema,
+    files: ['papers.json'],
   },
   {
     id: 'passages',
