@@ -120,6 +120,8 @@ export function subjectQuery(layer: Layer, current: string): string {
 function goWhere(params: URLSearchParams, choice: LayerChoice | undefined): void {
   if (choice?.zoom !== undefined) zoomOut(params);
   if (choice?.follows !== undefined) goOut(params, choice.follows);
+  // Asked for by name, they are hidden no longer.
+  if (choice?.id === 'orbits') params.delete('orbits');
   // Beside the globe, which the sky has not.
   if (choice?.header === true && params.get('mode') === 'sky') params.delete('mode');
   if (choice?.here === true || choice?.header === true) comeBack(params);

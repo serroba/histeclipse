@@ -221,6 +221,7 @@ describe('parseViewState', () => {
       sunLayer: 'visible',
       planetLight: 'look',
       culture: 'modern',
+      orbits: 'zoom',
       mission: null,
       on: null,
       wave: null,
@@ -841,6 +842,7 @@ describe('parseViewState', () => {
             'years',
             'sun',
             'culture',
+            'orbits',
             'mission',
             'craft',
             'site',
@@ -947,6 +949,7 @@ describe('serializeViewState', () => {
     sunLayer: fc.constantFrom(...SUN_LAYERS),
     planetLight: fc.constantFrom(...PLANET_LIGHTS),
     culture: fc.constantFrom(...SKY_CULTURES),
+    orbits: fc.constantFrom('zoom', 'off'),
     mission: fc.option(
       fc.integer({ min: 0, max: 99_999 }).map((n) => `d${String(n).padStart(5, '0')}`),
       { nil: null },

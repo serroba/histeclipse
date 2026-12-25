@@ -1,5 +1,5 @@
 import { layerEntry } from '../layers/layers';
-import { PLANETS_SHOWN_BEYOND, type Layer, type ViewState } from '../state/viewState';
+import { layerTurned, PLANETS_SHOWN_BEYOND, type Layer, type ViewState } from '../state/viewState';
 import { BODY_RADIUS } from './bodyRadius';
 import { focusOf } from './focus';
 
@@ -25,8 +25,19 @@ export function fadeAt(distance: number, [start, full, fade, end]: FadeRange): n
 export function followed(state: ViewState, layer: Layer): number {
   if (state.mode !== 'globe' || state.ma !== null) return 0;
   if (state.layers.has(layer)) return 1;
+  if (layer === 'orbits' && state.orbits === 'off') return 0;
   const range = layerEntry(layer).follows?.range;
   return range === undefined ? 0 : fadeAt(smallBodyDistance(state), range);
+}
+
+/**
+ * The planets' orbits hidden if they show, else shown (#2245): by the zoom where it draws them,
+ * or by their layer nearer in, as round a planet, where it does not.
+ */
+export function orbitsToggled(state: ViewState): ViewState {
+  if (followed(state, 'orbits') > 0) return layerTurned(state, 'orbits', false);
+  const zoomed: ViewState = { ...state, orbits: 'zoom' };
+  return followed(zoomed, 'orbits') > 0 ? zoomed : layerTurned(state, 'orbits', true);
 }
 
 /** The scale of a free orbit, in Earth radii, or zero outside the Solar System view. */

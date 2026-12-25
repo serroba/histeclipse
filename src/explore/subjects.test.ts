@@ -150,6 +150,13 @@ describe('all subjects', () => {
     expect([bare.view, bare.focus]).toEqual(['free', 'earth']);
   });
 
+  it('Given the orbits hidden, When they are asked for by name, Then they are drawn again (#2245)', () => {
+    const orbits = at(subjectQuery('orbits', own('orbits=off&cam=20,-70,3')));
+    expect([orbits.orbits, orbits.camera.distance]).toEqual(['zoom', 300_000]);
+    expect(orbits.layers.has('orbits')).toBe(true);
+    expect(at(subjectQuery('comets', own('orbits=off'))).orbits).toBe('off');
+  });
+
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {
     const humans = at(subjectQuery('humans', 't=2006-10-01T12:00Z'));
     expect([humans.ma, humans.deepScale]).toEqual([0.315, 'ice']);
