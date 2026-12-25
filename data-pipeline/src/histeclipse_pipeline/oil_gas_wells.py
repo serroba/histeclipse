@@ -116,5 +116,6 @@ def tally(wells: Iterable[Well]) -> Tally:
 def read_wells(path: Path) -> Iterator[Well]:
     """Read the wells one by one: the table holds four and a half million."""
     with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)) as db:
-        for row in db.execute(WELLS):
-            yield Well(*cast("tuple[str, str | None, str | None, float, float]", row))
+        rows = cast("Iterator[tuple[str, str | None, str | None, float, float]]", db.execute(WELLS))
+        for row in rows:
+            yield Well(*row)

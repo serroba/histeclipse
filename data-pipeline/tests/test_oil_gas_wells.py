@@ -18,6 +18,12 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+TABLE = """CREATE TABLE Oil_and_Natural_Gas_Wells
+    (COUNTRY TEXT, SPUD_DATE TEXT, COMP_DATE TEXT, LATITUDE REAL, LONGITUDE REAL)"""
+ROMANIAN = """INSERT INTO Oil_and_Natural_Gas_Wells VALUES
+    ('ROMANIA', '1910-02-02', '1900-01-01', 45.0, 25.9)"""
+
+
 def well(
     spud: str | None = None,
     completed: str | None = None,
@@ -72,13 +78,7 @@ def test_wells_are_counted_by_country() -> None:
 def test_wells_are_read_from_the_geopackage(tmp_path: Path) -> None:
     path = tmp_path / "ogim.gpkg"
     with closing(sqlite3.connect(path)) as db:
-        db.execute(
-            "CREATE TABLE Oil_and_Natural_Gas_Wells"
-            "(COUNTRY TEXT, SPUD_DATE TEXT, COMP_DATE TEXT, LATITUDE REAL, LONGITUDE REAL)"
-        )
-        db.execute(
-            "INSERT INTO Oil_and_Natural_Gas_Wells VALUES"
-            "('ROMANIA', '1910-02-02', '1900-01-01', 45.0, 25.9)"
-        )
+        _ = db.execute(TABLE)
+        _ = db.execute(ROMANIAN)
         db.commit()
     assert list(read_wells(path)) == [Well("ROMANIA", "1910-02-02", "1900-01-01", 45.0, 25.9)]
