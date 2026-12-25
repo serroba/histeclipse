@@ -5,6 +5,7 @@
  */
 
 import { HALO_NAMES } from '../../data/haloCurves';
+import type { FuelSide } from '../../state/slices/extraction';
 import { SOURCES, type SourceId } from '../../sources/registry';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -70,8 +71,29 @@ function gdpPapers(): HTMLElement {
   return folded;
 }
 
+/** Where the lights come from while they show who digs the fuel up (#2077), and its limits. */
+const DUG: Pick<MarkerCardContent, 'facts'> & { readonly sources: readonly SourceId[] } = {
+  facts: [
+    [
+      'The lights',
+      'The energy in the coal, oil and gas each country dug up, whoever burned it, in the colour of the fuel it dug most of: orange for coal, yellow for oil, pale blue for gas. To 1979 from tables The Shift Data Portal publishes, under CC BY-SA 3.0; from 1980 from the US Energy Information Administration. The two do not value a fuel’s energy alike, coal’s least of all, so a step between 1979 and 1980 is the change of source. The white points are coal mines that report what they dig, from 2000.',
+    ],
+    [
+      'Their gaps',
+      'A country with no figure for a year has no light that year. Before 1919 the older tables mix borders: Poland and Czechoslovakia are listed before they were states, and Bohemia’s coal is in both Austria’s figures and Czechoslovakia’s.',
+    ],
+  ],
+  sources: [
+    'etemadLuciani1991',
+    'shiftDataPortal',
+    'eiaInternational',
+    'naturalEarth',
+    'jasansky2023',
+  ],
+};
+
 /** The card of fossil CO₂: its record and paths, whose whys the Sources list has in full. */
-export function fuelSources(): MarkerCardContent {
+export function fuelSources(side: FuelSide): MarkerCardContent {
   return {
     title: `${HALO_NAMES.co2}: sources`,
     guide: [
@@ -80,13 +102,20 @@ export function fuelSources(): MarkerCardContent {
     facts: [
       ['The record', 'The Global Carbon Project’s, from 1750.'],
       ['The paths', 'Fossil and industrial CO₂ on the five scenarios, as RCMIP publishes them.'],
+      ...(side === 'dug' ? DUG.facts : []),
     ],
-    links: links(['gcpFossilCo2', 'rcmip', 'gidden2019', 'riahi2017']),
+    links: links([
+      'gcpFossilCo2',
+      'rcmip',
+      'gidden2019',
+      'riahi2017',
+      ...(side === 'dug' ? DUG.sources : []),
+    ]),
   };
 }
 
 /** The card of one of the six. */
-export function greatSources(id: GreatId, curve: GreatCurve): MarkerCardContent {
+export function greatSources(id: GreatId, curve: GreatCurve, side: FuelSide): MarkerCardContent {
   const { measured, ahead } = curve;
   const last = measured.parts.at(-1);
   const projected =
@@ -105,8 +134,13 @@ export function greatSources(id: GreatId, curve: GreatCurve): MarkerCardContent 
       ['The record', record.filter(Boolean).join(' ')],
       ['The paths', ahead.note],
       ['How they compare', standsWords(id, curve)],
+      ...(side === 'dug' ? DUG.facts : []),
     ],
-    links: links([...measured.parts.flatMap((part) => part.sources), ...ahead.sources]),
+    links: links([
+      ...measured.parts.flatMap((part) => part.sources),
+      ...ahead.sources,
+      ...(side === 'dug' ? DUG.sources : []),
+    ]),
     note: 'The paths are scenarios, not forecasts: which one the world follows depends on choices not yet made.',
   };
 }

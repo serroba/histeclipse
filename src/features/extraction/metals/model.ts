@@ -21,6 +21,7 @@ import type { HaloDrawing } from '../curve';
 import type { CurveRow } from '../curveList';
 import type { Glow, Mark } from '../lightsMarks';
 import { heldYear, type Extraction, type Tint } from '../model';
+import { listedWords, mostFirst, percent, type Producer } from '../producers';
 
 export type Minerals = v.InferOutput<typeof MineralsSchema>;
 export type MineralsByCountry = v.InferOutput<typeof MineralsByCountrySchema>;
@@ -67,9 +68,6 @@ export function tonnesWords(tonnes: number, unit = 'tonnes'): string {
   if (rounded >= 1e6) return `${said(rounded / 1e6)} million ${unit}`;
   return `${said(rounded)} ${unit}`;
 }
-
-const percent = (part: number): string =>
-  part > 0 && part < 0.005 ? 'under 1%' : `${String(Math.round(part * 100))}%`;
 
 /** The last year of a metal's record. */
 const lastOf = ({ from, tonnes }: Mineral): number => from + tonnes.length - 1;
@@ -220,39 +218,17 @@ export function metalGlints(mines: Mines, id: MetalId, year: number): readonly M
   }));
 }
 
-/** A country that produces a metal, with its share of the world's. */
-export interface Producer {
-  readonly name: string;
-  readonly at: readonly [number, number];
-  readonly share: number;
-}
-
-/** Names too long for a label on the globe. */
-const SHORT: Readonly<Record<string, string>> = { COD: 'DR Congo', ARE: 'UAE' };
-
-/** The countries named beside their lights: the most first. */
-const NAMED = 8;
-/** Those listed in words. */
-const LISTED = 5;
-
 export function topProducers(
   byCountry: MineralsByCountry,
   id: MetalId,
   year: number,
 ): readonly Producer[] {
   const { world, tonnes } = producedIn(byCountry, id, year);
-  return [...tonnes]
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, NAMED)
-    .flatMap(([code, its]) => {
-      const country = byCountry.countries.find((each) => each.code === code);
-      if (country === undefined || its === 0 || world === 0) return [];
-      return [{ name: SHORT[code] ?? country.name, at: country.at, share: its / world }];
-    });
+  return mostFirst(
+    byCountry.countries.map((country) => ({ ...country, made: tonnes.get(country.code) ?? 0 })),
+    world,
+  );
 }
-
-/** A producer's label on the globe. */
-export const producerWords = ({ name, share }: Producer): string => `${name} ${percent(share)}`;
 
 /** The halo and the lights in words, for those who do not see them. */
 export function metalSaid(
@@ -272,7 +248,7 @@ export function metalSaid(
       : `In ${String(held)} the world ${how === 'mined' ? 'mined' : 'made'} ${tonnesWords(tonnesIn(metal, held))} of ${name}. ${percent(shareBy(metal, held))} of all ${how} from ${String(metal.from)} to ${String(last)} had been ${how} by then; half has been ${how} since ${String(halfwayYear(metal))}.`,
   ];
   if (byCountry !== null) {
-    const most = topProducers(byCountry, id, year).slice(0, LISTED).map(producerWords).join(', ');
+    const most = listedWords(topProducers(byCountry, id, year));
     parts.push(`Most in ${String(countriesYear(byCountry, year))}: ${most}.`);
   }
   return parts.join(' ');

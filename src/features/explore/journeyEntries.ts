@@ -62,6 +62,17 @@ export function journeyEntries({ opener, animals, pick }: ExploreContext): reado
       open: visit('t=-4699-06-01T12:00Z&layers=genomes&cam=34,3.5,2', 'genome:story:gurgy'),
     },
     {
+      id: 'winterborne-story',
+      topics: ['people'],
+      questions: ['Did husbands once move in with their wives’ families?'],
+      label: 'A family traced through its women',
+      action: 'Ancient DNA · 50 BCE',
+      open: visit(
+        't=-0049-06-01T12:00Z&layers=genomes&cam=39,-3,2',
+        'genome:story:winterborne-kingston',
+      ),
+    },
+    {
       id: 'snowball-evidence',
       topics: ['earth', 'climate'],
       questions: ['Did Earth freeze over?'],
