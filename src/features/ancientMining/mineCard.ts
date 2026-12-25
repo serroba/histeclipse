@@ -28,6 +28,6 @@ export function mineCard(file: RomanMines, mine: RomanMine): MarkerCardContent {
         : ([['Worked', 'in Roman times; no years are known']] as const)),
     ],
     links: [{ label: 'Oxford’s database of Roman mines', href: OXFORD }],
-    note: 'From Wilson (2025), Oxford Roman Economy Project. Roman mining is hard to date, so its years are the earliest and the latest that the evidence allows.',
+    note: 'From Wilson (2025), Oxford Roman Economy Project. Roman mining is hard to date, so its years are the earliest and the latest that the evidence allows. They may leave out older work: some of these mines were dug before Rome.',
   };
 }
