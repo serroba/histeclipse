@@ -1,0 +1,119 @@
+/* Lead in Greenland's ice under the years' slider (#2079), beside the other records: inset as they
+   are, so a share of it is a share of the slider. */
+.lead-strip {
+  margin: 3px 9px 0;
+}
+
+.lead-strip[hidden] {
+  display: none;
+}
+
+.lead-plot {
+  position: relative;
+  height: 48px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.04);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.lead-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lead-strip .is-renland {
+  --core: #ffb37a;
+}
+
+.lead-strip .is-hans-tausen {
+  --core: #8fb4d9;
+}
+
+.lead-chart .lead-line {
+  fill: none;
+  stroke: var(--core);
+  stroke-width: 1.5;
+}
+
+/* The dusty core lies behind, fainter: it says little before 1700. */
+.lead-chart .lead-line.is-hans-tausen {
+  stroke-width: 1;
+}
+
+/* How far natural ice strays by itself. */
+.lead-chart .lead-natural {
+  fill: var(--core);
+  fill-opacity: 0.12;
+}
+
+.lead-chart .lead-level {
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.lead-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.lead-cursor[hidden],
+.lead-tick[hidden] {
+  display: none;
+}
+
+/* Above its dashed line. */
+.lead-tick {
+  position: absolute;
+  left: 3px;
+  transform: translateY(-115%);
+  padding: 0 2px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.55);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.lead-names {
+  position: absolute;
+  inset: 2px 0 auto;
+  pointer-events: none;
+}
+
+.lead-name {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-muted);
+}
+
+.lead-caption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-muted);
+}
+
+/* The colour of the core that says it. */
+.lead-swatch {
+  flex: none;
+  width: 10px;
+  height: 2px;
+  background: var(--core);
+}
+
+.lead-swatch.is-none {
+  display: none;
+}

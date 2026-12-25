@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Lead in Greenland’s ice since 1100 BCE",
+  "description": "Two ice cores, Renland to 1833 and Hans Tausen to 1995 (Arctic Data Center), side by side. Each 25-year step has its first and last year (astronomical: 1 BCE is 0), the lead in its ice as how many times the core’s natural level, and how many samples that is the median of. `natural` is the range nine in ten steps before 2000 BCE lie in.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "times": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "times"
+      ],
+      "additionalProperties": false
+    },
+    "cores": {
+      "description": "The core that shows the oldest mining first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "renland",
+              "hans-tausen"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "description": "Its id in the site's registry of sources.",
+            "type": "string",
+            "minLength": 1
+          },
+          "ratio": {
+            "description": "Lead over cerium in its ice older than 2000 BCE: the natural level the rest is against.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "natural": {
+            "description": "Nine in ten steps before 2000 BCE lie between these: a step within them is no rise.",
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "title": "low"
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "title": "high"
+              }
+            ],
+            "minItems": 2
+          },
+          "columns": {
+            "type": "array",
+            "items": [
+              {
+                "const": "first"
+              },
+              {
+                "const": "last"
+              },
+              {
+                "const": "times"
+              },
+              {
+                "const": "samples"
+              }
+            ],
+            "minItems": 4
+          },
+          "points": {
+            "description": "Steps of 25 years, oldest first.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "title": "first"
+                },
+                {
+                  "type": "integer",
+                  "title": "last"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "title": "times"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "title": "samples"
+                }
+              ],
+              "minItems": 4
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "ratio",
+          "natural",
+          "columns",
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "cores"
+  ],
+  "additionalProperties": false
+}

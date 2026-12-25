@@ -1,0 +1,13 @@
+{
+  "title": "Ancient mining",
+  "what": "Lead in Greenland’s ice since 1100 BCE. Silver was often won from lead ore, and smelting it sent lead into the air: some of it blew north and fell with the snow, which became ice, a layer for each year. So the ice kept a record of mining far away, long before anyone counted it. It rises with Rome’s mines, falls after the plague of the 160s, rises again with medieval silver, dips after the Black Death, and climbs with industry.",
+  "sources": [
+    "renlandCore2024",
+    "hansTausenCore2025",
+    "mcconnell2018",
+    "mcconnell2019",
+    "mcconnell2025"
+  ],
+  "how": "Dust also carries lead to the ice, and the metal cerium with it. In each core we take the lead over the cerium in ice older than 2000 BCE as natural, and give the ice since as a number of times that: the middle value of each 25 years’ samples. The shaded band is how far natural ice strays by itself: nine in ten of the 25-year steps before 2000 BCE lie within it, so a step inside it is no sign of mining. The scale goes up in tenfold steps; drawn evenly, the 1900s would flatten Rome to nothing. The years are the cores’ own estimates. The two cores are kept apart. Renland, in eastern Greenland, drawn in orange, has clean ice that shows Rome’s mines, but nothing after 1833. Hans Tausen, in the far north, drawn in blue, has dusty ice that hides them, and runs on to 1995. These are amounts in the ice, not of lead sent into the air, which [McConnell et al. 2018](mcconnell2018) work out with a model of the winds. What was happening at each rise and fall is theirs to 800 CE, and [McConnell et al. 2019](mcconnell2019)’s after that: they show that the two came together, not that one made the other.",
+  "others": "One core is one place. Across 13 Arctic cores, [McConnell et al. 2019](mcconnell2019) find 250 to 300 times more lead at its peak in the 1970s than in the early Middle Ages, and over 80% less since, as laws cleaned the air. The Hans Tausen core does not show that fall by 1995, when it ends, and its rise is smaller. [McConnell et al. 2025](mcconnell2025) estimate from such ice that the lead in Rome’s air cost children across the Empire 2.5 to 3 points of IQ."
+}
