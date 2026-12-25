@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LINEAGE_GROUPS } from '../data/lineages';
 import { HALO_CURVES } from '../data/haloCurves';
+import { METALS } from '../data/metals';
 import { SEA_ICE_MODELS } from '../data/seaIce';
 import { COAST_SOURCES } from '../deepTime/coastline';
 import { TEMPERATURE_MODELS, TEMPERATURE_SHOWS } from '../deepTime/temperatureModels';
@@ -208,6 +209,7 @@ describe('parseViewState', () => {
         compare: null,
       },
       halo: 'co2',
+      metal: 'copper',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -929,6 +931,7 @@ describe('serializeViewState', () => {
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
     halo: fc.constantFrom(...HALO_CURVES),
+    metal: fc.constantFrom(...METALS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

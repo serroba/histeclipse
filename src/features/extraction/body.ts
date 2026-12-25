@@ -9,13 +9,13 @@
  * (`curvePicker.ts`); the lights stay fossil CO₂'s.
  */
 
-import type { HaloCurveId } from '../../data/haloCurves';
+import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
 import { reportAll } from '../../state/loadOnce';
 import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { carriedCurves, extractionLoads } from './carried';
-import { curvePicker } from './curvePicker';
+import { curvePicker, type PickedFrom } from './curvePicker';
 import { haloLayer } from './haloLayer';
 import { lightsLayer } from './lightsLayer';
 import { heldYear } from './model';
@@ -26,6 +26,13 @@ import './extraction.css';
 
 type Needs = 'camera' | 'cards' | 'overPage';
 
+/** What the halo may carry, as the list and the row offer it. */
+export const ROUND_THE_EARTH: PickedFrom<HaloCurveId> = {
+  title: 'Round the Earth',
+  testId: 'halo',
+  choices: HALO_CURVES.map((id) => ({ id, name: HALO_NAMES[id] })),
+};
+
 /** The list and the phone's row: they pick through the link, and show sources on a card. */
 function pickerFor(
   context: FeatureContext<Needs>,
@@ -33,6 +40,7 @@ function pickerFor(
   carried: () => HaloCurveId,
 ) {
   return curvePicker(
+    ROUND_THE_EARTH,
     {
       pick(id) {
         context.change((state) => ({ ...state, halo: id }));

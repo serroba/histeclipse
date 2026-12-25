@@ -1,10 +1,12 @@
 /**
- * Extraction (#2072, #2076): fossil carbon taken from the ground and burned, on the feature
- * contract (#380), its front (#220). Its body, lights on the ground and a halo round the Earth,
- * loads the first time the layer is on, on the globe over the years.
+ * What people take from the ground (#2072), on the feature contract (#380): the fronts (#220) of
+ * two layers that draw with the same halo round the Earth and lights on the ground. Extraction
+ * (#2076) is fossil carbon taken out and burned; Metals (`metals/`, #2075) is one metal at a time.
+ * Each body loads the first time its layer is on, on the globe over the years.
  */
 
 import { lazyFeature } from '../lazyFeature';
+import { metalsHere } from './views';
 
 export const extractionFeature = lazyFeature({
   id: 'extraction',
@@ -23,4 +25,18 @@ export const extractionFeature = lazyFeature({
   ],
   wanted: (state) => state.layers.has('extraction') && state.mode === 'globe' && state.ma === null,
   body: () => import('./body').then(({ mountExtraction }) => mountExtraction),
+});
+
+export const metalsFeature = lazyFeature({
+  id: 'metals',
+  needs: ['camera', 'cards', 'overPage'],
+  watches: (state) => [
+    state.layers,
+    state.mode,
+    state.ma,
+    state.metal,
+    ...(state.layers.has('metals') ? [state.camera.distance] : []),
+  ],
+  wanted: metalsHere,
+  body: () => import('./metals/body').then(({ mountMetals }) => mountMetals),
 });

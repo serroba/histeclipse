@@ -1,0 +1,279 @@
+/**
+ * What the Metals layer shows of one metal (#2075): the world's tonnes each year as the halo draws
+ * them, the countries that produced it and the mines that report it as lights, and all of it in
+ * words. The world's record runs from 1900, steel's from 1943; the countries' covers 2024 and 2025
+ * alone, so in any other year the lights are those of the nearest of the two, dimmer.
+ *
+ * Pure.
+ */
+
+import type * as v from 'valibot';
+
+import { METAL_NAMES, METALS, type MetalId } from '../../../data/metals';
+import {
+  halfwayYear,
+  shareSince,
+  type Mineral,
+  type MineralsByCountrySchema,
+  type MineralsSchema,
+} from '../../../data/minerals';
+import type { HaloDrawing } from '../curve';
+import type { CurveRow } from '../curveList';
+import type { Glow, Mark } from '../lightsMarks';
+import { heldYear, type Extraction, type Tint } from '../model';
+
+export type Minerals = v.InferOutput<typeof MineralsSchema>;
+export type MineralsByCountry = v.InferOutput<typeof MineralsByCountrySchema>;
+export type Mines = Extraction['mines'];
+
+interface MetalLook {
+  /** Its colour on the halo and on the ground, in linear light, as three.js mixes it. */
+  readonly tint: Tint;
+  /** Dug as a metal in its ore, or made from one. */
+  readonly how: 'mined' | 'made';
+  /** What the mines that glint with it dig, as their list says; none of them reports cobalt. */
+  readonly dug: string | null;
+}
+
+export const LOOKS: Readonly<Record<MetalId, MetalLook>> = {
+  steel: { tint: [0.25, 0.33, 0.43], how: 'made', dug: 'Iron' },
+  aluminium: { tint: [0.55, 0.62, 0.72], how: 'made', dug: 'Aluminium' },
+  copper: { tint: [0.69, 0.22, 0.08], how: 'mined', dug: 'Copper' },
+  nickel: { tint: [0.46, 0.5, 0.33], how: 'mined', dug: 'Nickel' },
+  cobalt: { tint: [0.07, 0.19, 0.82], how: 'mined', dug: null },
+  silver: { tint: [0.72, 0.77, 0.82], how: 'mined', dug: 'Silver' },
+  gold: { tint: [0.89, 0.5, 0.05], how: 'mined', dug: 'Gold' },
+};
+
+/** How much of its colour the band keeps at its inner edge. */
+const INNER_EDGE = 0.45;
+
+/** One of the metals in a file's list. */
+export function materialOf<Of extends { readonly code: string }>(
+  { materials }: { readonly materials: readonly Of[] },
+  id: MetalId,
+): Of {
+  const found = materials.find(({ code }) => code === id);
+  if (found === undefined) throw new Error(`no ${id} in the metals’ record`);
+  return found;
+}
+
+/** Tonnes as a reader says them: 3,300 tonnes, 23 million tonnes, 1.9 billion tonnes. */
+export function tonnesWords(tonnes: number, unit = 'tonnes'): string {
+  const said = (value: number) => value.toLocaleString('en-GB');
+  // Rounded first, so 999,600,000 is 1 billion and not 1,000 million.
+  const rounded = Number(tonnes.toPrecision(2));
+  if (rounded >= 1e9) return `${said(rounded / 1e9)} billion ${unit}`;
+  if (rounded >= 1e6) return `${said(rounded / 1e6)} million ${unit}`;
+  return `${said(rounded)} ${unit}`;
+}
+
+const percent = (part: number): string =>
+  part > 0 && part < 0.005 ? 'under 1%' : `${String(Math.round(part * 100))}%`;
+
+/** The last year of a metal's record. */
+const lastOf = ({ from, tonnes }: Mineral): number => from + tonnes.length - 1;
+
+/** A metal's tonnes in a year, held to its record. */
+function tonnesIn(metal: Mineral, year: number): number {
+  const held = heldYear({ first: metal.from, last: lastOf(metal) }, year);
+  return metal.tonnes[held - metal.from] ?? 0;
+}
+
+/** How much of all the metal recorded had been produced by the end of a year. */
+const shareBy = (metal: Mineral, year: number): number => 1 - shareSince(metal, year);
+
+/** The metal as the halo draws it: one band in its colour, round the years of the whole file. */
+export function metalCurve(id: MetalId, minerals: Minerals): HaloDrawing {
+  const metal = materialOf(minerals, id);
+  const { tint, how } = LOOKS[id];
+  const [r, g, b] = tint;
+  const totals = metal.tonnes.map((tonnes) => tonnes ?? 0);
+  const last = lastOf(metal);
+  const name = METAL_NAMES[id];
+  return {
+    first: metal.from,
+    last,
+    opens: minerals.first,
+    closes: minerals.last,
+    bands: [
+      {
+        name: null,
+        values: totals,
+        inner: [r * INNER_EDGE, g * INNER_EDGE, b * INNER_EDGE],
+        outer: () => tint,
+      },
+    ],
+    totals,
+    halfway: halfwayYear(metal),
+    halfWords: (year) => `Half since ${String(year)}`,
+    paths: [],
+    close: false,
+    withinOnTall: true,
+    nowWords(year) {
+      if (year < metal.from) return `${name}: known from ${String(metal.from)}`;
+      const held = Math.min(year, last);
+      const that = `${name} in ${String(held)}\n${tonnesWords(tonnesIn(metal, held))}`;
+      if (held === last) return that;
+      return `${that}\n${percent(shareBy(metal, held))} of all ${how} to ${String(last)}`;
+    },
+    // The record has no paths ahead: after its last year the halo stays as it is.
+    aheadWords: () => '',
+  };
+}
+
+/** The metals in the list, each with its tonnes in the year shown; a dash before its record. */
+export function metalRows(minerals: Minerals, year: number): readonly CurveRow<MetalId>[] {
+  return METALS.map((id) => {
+    const metal = materialOf(minerals, id);
+    const value = year < metal.from ? '–' : tonnesWords(tonnesIn(metal, year), 't');
+    return { id, name: METAL_NAMES[id], value };
+  });
+}
+
+/** The year whose countries light up: the nearest the file has. */
+export function countriesYear({ years: [before, last] }: MineralsByCountry, year: number): number {
+  return year >= last ? last : before;
+}
+
+/** What the list says under it: whose year each figure is, and what the lights are. */
+export function metalNote(
+  id: MetalId,
+  minerals: Minerals,
+  byCountry: MineralsByCountry | null,
+  year: number,
+): string {
+  const { from, tonnes } = materialOf(minerals, id);
+  const shown = heldYear({ first: minerals.first, last: from + tonnes.length - 1 }, year);
+  const lights =
+    byCountry === null
+      ? ''
+      : ` The lights are ${METAL_NAMES[id].toLowerCase()} by country in ${String(countriesYear(byCountry, year))}.`;
+  return `Tonnes a year in ${String(shown)}.${lights}`;
+}
+
+/** What the layer's chip says where the lights are not the year shown's. */
+export function lightsAsIn(
+  byCountry: MineralsByCountry,
+  year: number,
+): { readonly short: string; readonly full: string } | null {
+  const [before, last] = byCountry.years;
+  if (year === before || year === last) return null;
+  const held = String(countriesYear(byCountry, year));
+  return {
+    short: `lights as in ${held}`,
+    full:
+      year > last
+        ? `The record ends in ${String(last)}: the halo and the lights stay as they were then.`
+        : `The halo follows the year shown. The lights stay as in ${held}: the US Geological Survey’s tables name the countries for ${String(before)} and ${String(last)} alone here.`,
+  };
+}
+
+/** The widest light, for the country with the most, and the least one shown, Earth radii. */
+const WIDEST = 0.3;
+const LEAST = 0.03;
+/** How bright the lights are in a year that is not theirs. */
+const HELD = 0.55;
+
+/** A country's tonnes of a metal in the year its lights are for. */
+function producedIn(byCountry: MineralsByCountry, id: MetalId, year: number) {
+  const at = countriesYear(byCountry, year) === byCountry.years[0] ? 0 : 1;
+  const metal = materialOf(byCountry, id);
+  return {
+    world: metal.world[at] ?? 0,
+    tonnes: new Map(metal.countries.map(({ code, tonnes }) => [code, tonnes[at] ?? 0])),
+  };
+}
+
+/**
+ * Each country's light, in the file's order: as wide as the square root of its tonnes against
+ * the most any country has of that metal, none for a country USGS does not name.
+ */
+export function metalGlows(
+  byCountry: MineralsByCountry,
+  id: MetalId,
+  year: number,
+): readonly Glow[] {
+  const { tonnes } = producedIn(byCountry, id, year);
+  const most = Math.max(...tonnes.values(), 1e-9);
+  const its = byCountry.years.some((each) => each === year) || year > byCountry.years[1];
+  const [r, g, b] = LOOKS[id].tint;
+  return byCountry.countries.map(({ code, at }) => {
+    const part = Math.sqrt((tonnes.get(code) ?? 0) / most);
+    const light = (0.4 + 0.6 * part) * (its ? 1 : HELD);
+    return {
+      at,
+      size: part === 0 ? 0 : LEAST + WIDEST * part,
+      tint: [r * light, g * light, b * light],
+    };
+  });
+}
+
+/** Each mine's glint, in the file's order: this metal's, from the first year each reports. */
+export function metalGlints(mines: Mines, id: MetalId, year: number): readonly Mark[] {
+  const { dug } = LOOKS[id];
+  const its = mines.filter(({ what }) => what === dug);
+  const most = Math.max(...its.map(({ tonnes }) => tonnes), 1);
+  return mines.map(({ at, what, from, tonnes }) => ({
+    at,
+    size: what === dug && from <= year ? 0.01 + 0.035 * Math.cbrt(tonnes / most) : 0,
+  }));
+}
+
+/** A country that produces a metal, with its share of the world's. */
+export interface Producer {
+  readonly name: string;
+  readonly at: readonly [number, number];
+  readonly share: number;
+}
+
+/** Names too long for a label on the globe. */
+const SHORT: Readonly<Record<string, string>> = { COD: 'DR Congo', ARE: 'UAE' };
+
+/** The countries named beside their lights: the most first. */
+const NAMED = 8;
+/** Those listed in words. */
+const LISTED = 5;
+
+export function topProducers(
+  byCountry: MineralsByCountry,
+  id: MetalId,
+  year: number,
+): readonly Producer[] {
+  const { world, tonnes } = producedIn(byCountry, id, year);
+  return [...tonnes]
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, NAMED)
+    .flatMap(([code, its]) => {
+      const country = byCountry.countries.find((each) => each.code === code);
+      if (country === undefined || its === 0 || world === 0) return [];
+      return [{ name: SHORT[code] ?? country.name, at: country.at, share: its / world }];
+    });
+}
+
+/** A producer's label on the globe. */
+export const producerWords = ({ name, share }: Producer): string => `${name} ${percent(share)}`;
+
+/** The halo and the lights in words, for those who do not see them. */
+export function metalSaid(
+  id: MetalId,
+  minerals: Minerals,
+  byCountry: MineralsByCountry | null,
+  year: number,
+): string {
+  const metal = materialOf(minerals, id);
+  const { how } = LOOKS[id];
+  const name = METAL_NAMES[id].toLowerCase();
+  const last = lastOf(metal);
+  const held = heldYear({ first: metal.from, last }, year);
+  const parts = [
+    year < metal.from
+      ? `The record of ${name} starts in ${String(metal.from)}.`
+      : `In ${String(held)} the world ${how === 'mined' ? 'mined' : 'made'} ${tonnesWords(tonnesIn(metal, held))} of ${name}. ${percent(shareBy(metal, held))} of all ${how} from ${String(metal.from)} to ${String(last)} had been ${how} by then; half has been ${how} since ${String(halfwayYear(metal))}.`,
+  ];
+  if (byCountry !== null) {
+    const most = topProducers(byCountry, id, year).slice(0, LISTED).map(producerWords).join(', ');
+    parts.push(`Most in ${String(countriesYear(byCountry, year))}: ${most}.`);
+  }
+  return parts.join(' ');
+}

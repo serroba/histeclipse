@@ -24,7 +24,7 @@ import {
 } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
-import type { HaloCurve } from './curve';
+import type { HaloDrawing } from './curve';
 import { haloMarks, type HaloMark } from './haloMarks';
 import {
   haloBands,
@@ -40,7 +40,7 @@ import { earthAnchor, floatingNames, type FloatingName } from './pieces';
 
 export interface HaloInput {
   /** What it carries, with the paths ahead (#2184). */
-  readonly curve: HaloCurve;
+  readonly curve: HaloDrawing;
   readonly year: number;
   /** Past today (#2189): the year, and the path picked to follow there. Else null. */
   readonly ahead: YearAhead | null;
@@ -122,7 +122,10 @@ function placedIn(group: Group, mark: HaloMark): Placed {
 const CLEAR_OF_SCALES = 190;
 
 /** A mark as a name floating at its place in the scene. */
-function nameOf({ text, world, kind, colour, shifts }: Placed, tall: boolean): FloatingName {
+function nameOf(
+  { text, world, kind, colour, shifts, clears }: Placed,
+  tall: boolean,
+): FloatingName {
   return {
     text,
     at: world,
@@ -130,7 +133,8 @@ function nameOf({ text, world, kind, colour, shifts }: Placed, tall: boolean): F
     ...(colour === undefined ? {} : { colour }),
     // On a wide screen the paths end one under another, the highest named first.
     ...(shifts === undefined ? {} : { shifts: kind === 'is-path' && !tall ? 'down' : shifts }),
-    ...(kind.includes('is-ahead') && !tall ? { aside: CLEAR_OF_SCALES } : {}),
+    ...((clears === true || kind.includes('is-ahead')) && !tall ? { aside: CLEAR_OF_SCALES } : {}),
+    ...(kind.startsWith('is-now') ? { lifts: true } : {}),
     ...(kind.includes('is-within') ? { over: true, ends: !tall } : {}),
   };
 }
@@ -145,7 +149,7 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
   let reach = MOST_REACH;
   let drawn = '';
   let pathsDrawn = '';
-  let carried: HaloCurve | null = null;
+  let carried: HaloDrawing | null = null;
   const roomFor = haloRoom(host, anchor);
   let marks: Placed[] = [];
 

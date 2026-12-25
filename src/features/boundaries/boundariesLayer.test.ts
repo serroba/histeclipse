@@ -44,6 +44,9 @@ describe('the planetary boundaries as a layer', () => {
     expect(detailOf(data, 'ozone', 'phc2026', null, new Set())?.layers.map(({ id }) => id)).toEqual(
       ['ozone'],
     );
+    expect(detailOf(data, 'land', 'phc2026', null, new Set())?.layers.map(({ id }) => id)).toEqual([
+      'metals',
+    ]);
     expect(detailOf(data, 'novel', 'phc2026', null, new Set())?.layers).toEqual([]);
   });
 

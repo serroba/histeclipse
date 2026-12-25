@@ -47,7 +47,7 @@ import { warmingFeature } from './warming';
 import { telescopesFeature } from './telescopes';
 import { temperatureFeature } from './temperature';
 import { volcanoesFeature } from './volcanoes';
-import { extractionFeature } from './extraction';
+import { extractionFeature, metalsFeature } from './extraction';
 import { waysFeature } from './ways';
 import type { Feature, FinderStory } from './feature';
 
@@ -114,6 +114,7 @@ export const FEATURES: readonly Feature[] = [
   telescopesFeature,
   volcanoesFeature,
   extractionFeature,
+  metalsFeature,
   boundariesFeature,
   ozoneFeature,
   warmingFeature,

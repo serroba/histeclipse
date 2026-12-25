@@ -94,8 +94,9 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.yearsWindow,
   // A layer's words and its step back to all its records, while one dating method's show (#1485).
   s.dated,
-  // What the halo carries (#2184): its words, and its sources.
+  // What the halo carries (#2184), and the metal shown (#2075): their words and sources.
   s.halo,
+  s.metal,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */

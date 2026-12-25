@@ -12,7 +12,7 @@
  * Pure.
  */
 
-import type { HaloCurve } from './curve';
+import type { HaloDrawing } from './curve';
 import { heldYear, valueAt } from './model';
 import { pathFollowed, type PathAhead, type YearAhead } from './paths';
 import { PATH_TINT } from '../../data/warmingTypes';
@@ -57,7 +57,7 @@ export interface HaloFrame {
  * The frame for a wide or a tall screen: whichever is most, a year of the record or of a path,
  * reaches `reach` beyond the circle.
  */
-export function haloFrame(curve: HaloCurve, tall: boolean, reach: number): HaloFrame {
+export function haloFrame(curve: HaloDrawing, tall: boolean, reach: number): HaloFrame {
   const most = Math.max(...curve.totals, 1);
   const ahead = curve.paths.reduce((top, path) => Math.max(top, ...path.values), 0);
   const scale = reach / Math.max(most, ahead);
@@ -89,7 +89,7 @@ export interface Triangles {
 }
 
 /** The bands, drawn from the first year to `year`, each year's outer edge a little brighter. */
-export function haloBands(curve: HaloCurve, frame: HaloFrame, year: number): Triangles {
+export function haloBands(curve: HaloDrawing, frame: HaloFrame, year: number): Triangles {
   const { scale } = frame;
   const positions: number[] = [];
   const colours: number[] = [];
@@ -137,7 +137,7 @@ export interface HaloLines {
   readonly halfway: readonly number[];
 }
 
-export function haloLines(curve: HaloCurve, frame: HaloFrame, year: number): HaloLines {
+export function haloLines(curve: HaloDrawing, frame: HaloFrame, year: number): HaloLines {
   const { totals, halfway: half } = curve;
   const { scale } = frame;
   const held = heldYear(curve, year);

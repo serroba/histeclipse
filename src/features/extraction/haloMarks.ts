@@ -8,7 +8,7 @@
  */
 
 import { pathColour } from '../../data/warmingTypes';
-import type { HaloCurve } from './curve';
+import type { HaloDrawing } from './curve';
 import { angleOf, BASE, polar, type HaloFrame } from './haloShape';
 import { heldYear, valueAt } from './model';
 import { pathEnd, pathFollowed, type PathAhead, type YearAhead } from './paths';
@@ -22,6 +22,8 @@ export interface HaloMark {
   readonly colour?: string;
   /** May stand a line or two off its place, to stay clear of a name before it. */
   readonly shifts?: boolean;
+  /** On a wide screen it ends clear of the names of the scales beside the zoom rail. */
+  readonly clears?: boolean;
 }
 
 /** Years marked round the circle. */
@@ -40,7 +42,7 @@ const BESIDE = 30;
  * Where the column of names starts on a wide screen, for paths that end close together: level
  * with the end of the highest, right of every line in the years the column stands beside.
  */
-function columnAt({ paths }: HaloCurve, frame: HaloFrame, highest: PathAhead): HaloMark['at'] {
+function columnAt({ paths }: HaloDrawing, frame: HaloFrame, highest: PathAhead): HaloMark['at'] {
   const point = (path: PathAhead, year: number) =>
     polar(BASE + valueAt(path.values, year - path.first) * frame.scale, angleOf(frame, year));
   const right = Math.max(
@@ -56,7 +58,7 @@ function columnAt({ paths }: HaloCurve, frame: HaloFrame, highest: PathAhead): H
  * as the two lowest do, stand a line apart. On a wide screen the names of paths that end close
  * together would lie over the others' lines: they stand in a column clear of them all.
  */
-function pathMarks(curve: HaloCurve, frame: HaloFrame): readonly HaloMark[] {
+function pathMarks(curve: HaloDrawing, frame: HaloFrame): readonly HaloMark[] {
   const highest = [...curve.paths].reverse().sort((a, b) => endOf(b) - endOf(a));
   const [first] = highest;
   const column =
@@ -81,7 +83,7 @@ const WITHIN = { wide: 0.98, tall: 0.72 } as const;
 
 /** The figure of the year shown: the record's, or past today the picked path's, named with it. */
 function nowMark(
-  curve: HaloCurve,
+  curve: HaloDrawing,
   frame: HaloFrame,
   year: number,
   ahead: YearAhead | null,
@@ -90,10 +92,12 @@ function nowMark(
   if (followed === null) {
     const held = heldYear(curve, year);
     const out = valueAt(curve.totals, held - curve.first) * frame.scale;
+    const within = frame.tall && curve.withinOnTall === true;
     return {
       text: curve.nowWords(year),
-      at: polar(BASE + out + CLEAR, angleOf(frame, held)),
-      kind: 'is-now',
+      at: polar(within ? WITHIN.tall : BASE + out + CLEAR, angleOf(frame, held)),
+      kind: within ? 'is-now is-within' : 'is-now',
+      clears: curve.paths.length === 0,
     };
   }
   const { path } = followed;
@@ -114,7 +118,7 @@ function nowMark(
  * the path's name.
  */
 export function haloMarks(
-  curve: HaloCurve,
+  curve: HaloDrawing,
   frame: HaloFrame,
   year: number,
   ahead: YearAhead | null = null,
@@ -137,9 +141,10 @@ export function haloMarks(
     const angle = angleOf(frame, half);
     const top = BASE + valueAt(totals, half - curve.first) * scale + 0.05;
     marks.push({
-      text: `Half of it all since ${String(half)}`,
+      text: curve.halfWords?.(half) ?? `Half of it all since ${String(half)}`,
       at: polar(Math.max(top, BASE + frame.recordReach * 0.6), angle),
       kind: 'is-half',
+      clears: curve.paths.length === 0,
     });
   }
   marks.push(...pathMarks(curve, frame));

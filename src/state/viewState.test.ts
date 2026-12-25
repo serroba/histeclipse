@@ -34,6 +34,13 @@ describe('withLayer', () => {
     expect([...withLayer(layers('empires', 'ways'), 'dates', true)]).toEqual(['empires', 'dates']);
     expect([...withLayer(layers('dates', 'genomes'), 'rocks', true)]).toEqual(['genomes', 'rocks']);
   });
+
+  it('keeps one halo round the Earth at a time: fossil CO₂’s or a metal’s (#2075)', () => {
+    const metals = withLayer(layers('empires', 'extraction'), 'metals', true);
+    expect(metals).toEqual(layers('empires', 'metals'));
+    expect(withLayer(metals, 'extraction', true)).toEqual(layers('empires', 'extraction'));
+    expect(withLayer(metals, 'metals', false)).toEqual(layers('empires'));
+  });
 });
 
 describe('toggledLayer', () => {

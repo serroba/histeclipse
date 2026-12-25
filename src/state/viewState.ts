@@ -188,6 +188,9 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'aster
  */
 const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates'];
 
+/** The layers with a halo round the Earth: one at a time, as both stand on the same circle (#2075). */
+const HALOS: readonly Layer[] = ['extraction', 'metals'];
+
 /** These coloured overlays would change the meaning of the projection's scale and hatching. */
 const PROJECTION_CONFLICTS: readonly Layer[] = [
   ...GROUND_FILLS,
@@ -199,15 +202,15 @@ const PROJECTION_CONFLICTS: readonly Layer[] = [
   'empires',
 ];
 
-/** The layers with one turned on or off; turning a ground fill on turns the other off. */
+/** The layers with one turned on or off; a ground fill or a halo turned on turns the others off. */
 export function withLayer(layers: ReadonlySet<Layer>, layer: Layer, on: boolean): Set<Layer> {
   const next = new Set(layers);
   if (!on) {
     next.delete(layer);
     return next;
   }
-  if (GROUND_FILLS.includes(layer)) {
-    for (const other of GROUND_FILLS) next.delete(other);
+  for (const alone of [GROUND_FILLS, HALOS]) {
+    if (alone.includes(layer)) for (const other of alone) next.delete(other);
   }
   if (layer === 'futures') {
     for (const other of PROJECTION_CONFLICTS) next.delete(other);

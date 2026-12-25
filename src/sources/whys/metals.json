@@ -1,0 +1,16 @@
+{
+  "title": "Metals",
+  "what": "One metal at a time: copper, gold, silver, nickel, cobalt, aluminium or steel. A halo round the Earth is as thick as the tonnes the world dug or made each year since 1900. Lights on the ground are the countries it came from, the widest for the most, and the eight that produced the most are named with their share of the world's. White points are mines that report digging it.",
+  "sources": [
+    "usgsDs140",
+    "usgsMcs2022",
+    "usgsMcs2023",
+    "usgsMcs2024",
+    "usgsMcs2025",
+    "usgsMcs2026",
+    "naturalEarth",
+    "jasansky2023",
+    "maus2022"
+  ],
+  "how": "The world's tonnes are the US Geological Survey's: its historical workbooks, then its yearly summaries to 2025, whose last figure is an early estimate. They count the copper, gold, silver, nickel and cobalt in the ore mined, not the ore. Aluminium counts new metal smelted, none of it recycled. Steel is not mined: its record starts in 1943 and counts all the steel made, scrap melted again included. More was dug before 1900 than the halo can show, above all of gold and silver. A line marks the year since which half of the recorded tonnes were produced. The countries are the summary of 2026's, for 2024 and 2025 alone, so in any other year the lights stay as they were in the nearer of the two, dimmer. Each light sits at Natural Earth's label point for the country, not at a mine, and is as wide as the square root of its tonnes against the most any country has of that metal: the lights of two metals cannot be compared. The mines are Jasansky and colleagues', from the first year each reports, 2000 at the earliest; many mines report nothing, and none in the list reports cobalt. With steel they are iron mines, and with aluminium the mines that dig its ore. Mines take land: Maus and colleagues traced 101,583 km² of pits, waste, dams and plants on satellite images of 2019, which is why the layer names the boundary for land."
+}
