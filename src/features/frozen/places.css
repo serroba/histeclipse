@@ -1,0 +1,129 @@
+/* Ice and snow's marks on the globe (#529): a disc a region of glaciers, a dot a borehole. */
+.empire-label.glacier-mark,
+.empire-label.borehole-mark {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* As wide as the region's disc ever gets, so its room on the globe holds as the years move. */
+.empire-label.glacier-mark {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+}
+
+.glacier-disc,
+.ice-key-disc {
+  box-sizing: border-box;
+  border: 1.5px solid #ffb75e;
+  border-radius: 50%;
+  background: rgb(255 183 94 / 0.4);
+  /* Seen against ice and snow too. */
+  box-shadow: 0 0 0 1px rgb(10 16 32 / 0.7);
+}
+
+.glacier-disc {
+  width: max(4px, var(--disc, 4px));
+  height: max(4px, var(--disc, 4px));
+}
+
+/* A region that has gained ice so far: hollow. */
+.glacier-mark.is-gained .glacier-disc {
+  border-style: dashed;
+  background: none;
+}
+
+.glacier-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Too little globe for names: a tap says which region it is. */
+@media (max-width: 600px) {
+  .glacier-name {
+    display: none;
+  }
+}
+
+.empire-label.borehole-mark {
+  width: 10px;
+  height: 10px;
+}
+
+.empire-label.borehole-mark,
+.ice-key-dot {
+  border: 1.5px solid rgb(10 16 32);
+  background: #c8ccd6;
+}
+
+.empire-label.borehole-mark.is-warming,
+.ice-key-dot.is-warming {
+  background: #ff6b57;
+}
+
+.empire-label.borehole-mark.is-cooling,
+.ice-key-dot.is-cooling {
+  background: #4fc3ff;
+}
+
+.empire-label.glacier-mark:focus-visible,
+.empire-label.borehole-mark:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.empire-label.glacier-mark[hidden],
+.empire-label.borehole-mark[hidden] {
+  display: none;
+}
+
+/* What the marks are, in the panel. */
+.ice-key {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.ice-key li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.ice-key-disc,
+.ice-key-dot,
+.ice-key-ground {
+  justify-self: center;
+  width: 12px;
+  height: 12px;
+}
+
+.ice-key-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ice-key-ground {
+  border-radius: 2px;
+  background: rgb(150 120 255 / 0.6);
+}

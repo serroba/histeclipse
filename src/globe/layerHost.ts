@@ -145,8 +145,8 @@ export const HISTORY_PAINT_ORDER = {
   rocks: 0,
   ways: 10,
   dates: 20,
-  // Over the sea, under the ozone hole and the states: where the ocean gained heat (#589), its
-  // temperature at a depth (#590), and the month's sea surface anomaly (#886).
+  frozenGround: 30,
+  // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,
   enso: 45,
@@ -185,10 +185,11 @@ export const SURFACE_PRIORITY = {
   genomes: 20,
   volcanoes: 30,
   telescopes: 35,
+  glaciers: 37,
   impacts: 40,
   extinctions: 45,
-  // One genus's sites before the counts, so the counts give way to what was asked for (#309).
-  // An animal's story: its lineage's sites before any counts.
+  boreholes: 46,
+  // What was asked for, an animal's story or one genus's sites (#309), before the counts.
   life: 47,
   fossilFinds: 48,
   fossils: 50,
