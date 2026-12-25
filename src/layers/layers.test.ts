@@ -96,8 +96,8 @@ describe('the layers', () => {
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
     // IPCC futures, extraction (#2076), the metals (#2075), ice and snow (#529), the carbon
-    // budget (#535) and ancient mining (#2079).
-    expect(LAYERS.slice(-23)).toEqual([
+    // budget (#535), ancient mining (#2079) and rain, drought and heat (#530).
+    expect(LAYERS.slice(-24)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -121,6 +121,7 @@ describe('the layers', () => {
       'frozen',
       'carbonBudget',
       'ancientMining',
+      'rain',
     ]);
   });
 });

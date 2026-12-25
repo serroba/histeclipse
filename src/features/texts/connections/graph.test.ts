@@ -53,7 +53,7 @@ describe('Connections', () => {
     expect(route(at('eclipse:ugarit-1223-bce'), at('why:eclipses'), false)).toHaveLength(2);
   });
   it('does not turn further reading, similar text or ambiguous credit strings into evidence', () => {
-    const paper = at('source:hadex3');
+    const paper = at('source:gobaiO2');
     const ref = at('why:boundaries');
     expect(paper.links.find((l) => l.to === ref)?.relation).toBe('reading');
     expect(branches(paper, 'Evidence').some((b) => b.link.to === ref)).toBe(false);
