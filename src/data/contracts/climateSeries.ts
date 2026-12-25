@@ -1,8 +1,8 @@
 /**
- * Contracts of four climate series the site serves and does not read yet (#1320): snow cover,
- * sea level over 2,000 years, the sea ice's trend and Earth's energy imbalance. These schemas
- * are their first statement of shape: `dataContracts.test.ts` holds the served files to them
- * and publishes them.
+ * Contracts of four climate series (#1320): snow cover, sea level over 2,000 years, the sea ice's
+ * trend and Earth's energy imbalance. The site reads the sea level (`seaLevelYears.ts`) and
+ * serves the others, not read yet. `dataContracts.test.ts` holds the served files to these
+ * schemas and publishes them.
  */
 
 import * as v from 'valibot';
