@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { STORIES } from '../../state/layerCatalog';
 import { createLayersPanel } from './layersPanel';
 
 const nothing = () => undefined;
@@ -87,5 +88,54 @@ describe('a row with nothing here says what its chip says (#751)', () => {
     expect(go?.textContent).toBe('Go to 1979 CE');
     go?.click();
     expect(went).toEqual(['1979']);
+  });
+});
+
+describe('the way to the stories of life (#2246)', () => {
+  const setup = () => {
+    const stories = vi.fn();
+    const panel = createLayersPanel(nothing, nothing, nothing, undefined, stories);
+    document.body.replaceChildren(panel.button, panel.dialog);
+    panel.button.click();
+    const door = panel.dialog.querySelector<HTMLButtonElement>('.layer-stories');
+    const box = panel.dialog.querySelector<HTMLInputElement>('.layers-filter');
+    if (door === null || box === null) throw new Error('no way to the stories');
+    const type = (text: string): void => {
+      box.value = text;
+      box.dispatchEvent(new Event('input'));
+    };
+    const shown = (): string[] =>
+      [...panel.dialog.querySelectorAll<HTMLElement>('.layer-item')]
+        .filter((item) => item.hidden !== true)
+        .map((item) => item.querySelector('.layer-name')?.textContent ?? '');
+    return { stories, panel, door, type, shown };
+  };
+
+  it('offers the maps of life and one way to its stories, none of them a row', () => {
+    const { door, shown } = setup();
+    expect(door.closest('fieldset')?.querySelector('legend')?.textContent).toBe('Life');
+    expect(shown()).toContain('Fossils');
+    for (const { label } of STORIES) expect(shown()).not.toContain(label);
+  });
+
+  it('Given a story’s name typed, Then the way to the stories is what is found', () => {
+    const { door, type, shown } = setup();
+    for (const { label } of STORIES) {
+      type(label);
+      expect(door.hidden, label).toBe(false);
+    }
+    expect(shown()).toEqual([]);
+    type('ozone');
+    expect(door.hidden).toBe(true);
+    expect(door.closest('fieldset')?.hidden).toBe(true);
+  });
+
+  it('Given it is tapped, Then Layers closes before the stories open', () => {
+    const { stories, panel, door } = setup();
+    stories.mockImplementation(() => {
+      expect(panel.dialog.open).toBe(false);
+    });
+    door.click();
+    expect(stories).toHaveBeenCalledOnce();
   });
 });

@@ -194,6 +194,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     setScale: (scale) => {
       deepTime.setScale(scale);
     },
+    openStories: () => {
+      life.openStories();
+    },
     said: () => features.said(),
     // Each layer's load (#751), step (#909) and chip's words (#1159), as its feature has them.
     loads: () => features.loads(),

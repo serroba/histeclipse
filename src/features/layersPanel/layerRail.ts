@@ -3,11 +3,11 @@
  * Layers panel's groups and order, pressed while on; a tap turns it on or off, never moving time
  * or the camera. A layer on that draws nothing here (loading, failed, a year it has none for) is
  * marked, and says why with its name. Those the rail has buttons of its own for (the planets'
- * orbits and the spacecraft) are left to them. The panel itself opens from the
+ * orbits and the spacecraft) are left to them, and the stories of life to Life (#2246). The panel itself opens from the
  * header's Layers alone: the rail's own All layers offered it twice (#1636).
  */
 
-import { LAYER_GROUPS } from '../../state/layerCatalog';
+import { PANEL_GROUPS } from '../../state/layerCatalog';
 import type { ActiveLayer } from '../../state/activeLayers';
 import type { Layer, Span } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -30,7 +30,7 @@ export function railGroups(
   span: Span,
   distant = false,
 ): readonly (readonly { id: Layer; label: string }[])[] {
-  return LAYER_GROUPS.map((group) =>
+  return PANEL_GROUPS.map((group) =>
     group.layers
       .filter(
         (choice) =>

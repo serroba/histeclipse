@@ -43,6 +43,11 @@ export interface LayerEntry<Id extends string = string> {
   /** A list of its own to find its things in (#850): its chip opens it. */
   readonly list?: true;
   /**
+   * A story of life (#2246), told through deep time from a start of its own: it is offered on
+   * Life's Stories shelf, not in the Layers panel or on the zoom rail.
+   */
+  readonly story?: true;
+  /**
    * Its icon beside its name: path data in the site's style, a 24-unit box drawn in 1.7 strokes
    * (see `ui/icons`).
    */

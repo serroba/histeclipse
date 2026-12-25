@@ -14,5 +14,6 @@ export const tetrapods = layer({
   reach: 'Fishes and four-limbed animals from 409 to 318 million years ago.',
   // A four-limbed animal from above: a body with a tail, and four legs.
   icon: ['M4 12c3-1.5 9-1.5 12 0c1.5.7 3 .7 4 0', 'M8 12l-2-4M8 12l-2 4M14 12l2-4M14 12l2 4'],
+  story: true,
   why: 'tetrapods',
 });

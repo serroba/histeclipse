@@ -15,5 +15,6 @@ export const grasslands = layer({
   reach: 'Finds from about 107 million years ago to today.',
   // Three blades of grass.
   icon: ['M4 20h16', 'M12 20C12 13 11 8 9 4', 'M8 20c0-5-2-8-4-10', 'M16 20c0-6 2-10 4-12'],
+  story: true,
   why: 'grasslands',
 });

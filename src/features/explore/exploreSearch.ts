@@ -32,11 +32,11 @@ export function exploreSearch(
     }));
     views.push(...actions.entries.flatMap(starts));
     const names = new Set(views.map((view) => view.label));
-    for (const { label, layer } of TOPICS.flatMap(subjectsIn)) {
+    for (const { label, layer, story } of TOPICS.flatMap(subjectsIn)) {
       if (names.has(label)) continue;
       views.push({
         label,
-        detail: 'Show layer',
+        detail: story ? 'Show story' : 'Show layer',
         open: () => {
           actions.onSubject(layer);
         },

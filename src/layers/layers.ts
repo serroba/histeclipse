@@ -120,7 +120,7 @@ const ALL = [
 
 export type Layer = (typeof ALL)[number]['id'];
 
-/** A layer as the Layers panel offers it. */
+/** A layer as the reader is offered it: in Layers, or for a story, in Life. */
 export type LayerChoice = LayerEntry<Layer>;
 
 export const LAYERS: readonly Layer[] = ALL.map((entry) => entry.id);
@@ -140,8 +140,8 @@ export interface LayerGroup {
 }
 
 /**
- * The Layers panel: one set for all of time, grouped by what they show, in Explore's order of
- * topics (space, earth, life, people, climate): eclipses, the site's own subject, first (#949).
+ * Every layer: one set for all of time, grouped by what they show, in Explore's order of topics
+ * (space, earth, life, people, climate): eclipses, the site's own subject, first (#949).
  */
 export const LAYER_GROUPS: readonly LayerGroup[] = [
   {
@@ -191,3 +191,14 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     ],
   },
 ];
+
+/** What the Layers panel and the zoom rail offer: every layer but the stories, which are Life's (#2246). */
+export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
+  ...group,
+  layers: group.layers.filter((choice) => choice.story !== true),
+}));
+
+/** The stories of life, each told through a layer and offered on Life's Stories shelf. */
+export const STORIES: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
+  group.layers.filter((choice) => choice.story === true),
+);

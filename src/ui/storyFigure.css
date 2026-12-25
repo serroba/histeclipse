@@ -62,6 +62,15 @@
   stroke-linejoin: round;
 }
 
+.finds-said {
+  margin: 0 0 6px;
+  color: var(--accent);
+}
+
+.finds-said[hidden] {
+  display: none;
+}
+
 .finds-key-caption,
 .finds-tree-note {
   margin: 4px 0 0;
