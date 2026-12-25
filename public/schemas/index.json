@@ -581,6 +581,14 @@
       ]
     },
     {
+      "id": "human-made-mass",
+      "title": "Human-made mass against all living things, 1900 to 2037",
+      "schema": "human-made-mass.schema.json",
+      "files": [
+        "extraction/human-made-mass.json"
+      ]
+    },
+    {
       "id": "humans-admixture",
       "title": "Interbreeding among human groups",
       "schema": "humans-admixture.schema.json",
@@ -762,6 +770,22 @@
         "lunar/-4000.json",
         "lunar/0.json",
         "lunar/2000.json"
+      ]
+    },
+    {
+      "id": "material-stocks",
+      "title": "The weight of all that is built and in use, 1900 to 2016",
+      "schema": "material-stocks.schema.json",
+      "files": [
+        "extraction/material-stocks.json"
+      ]
+    },
+    {
+      "id": "material-stocks-by-country",
+      "title": "What each country has built and still uses, 1900 to 2016",
+      "schema": "material-stocks-by-country.schema.json",
+      "files": [
+        "extraction/material-stocks-by-country.json"
       ]
     },
     {
