@@ -65,6 +65,7 @@ from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
+from histeclipse_pipeline.gas_flares import fetch_flares
 from histeclipse_pipeline.grasslands import fetch_grasslands
 from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.gw150914 import fetch_gw150914
@@ -910,6 +911,12 @@ def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the coal, oil and gas each country dug, before 1980 and since (#2074)."""
     recent, older = fetch_fuel_dug(args.out, Path(".cache"))
     return _say(f"wrote {recent} countries since 1980 and {older} before to {args.out}")
+
+
+def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where oil fields and gas plants burn off gas, each year since 2012 (#2077)."""
+    count = fetch_flares(args.out, Path(".cache/fuel-places/flares"))
+    return _say(f"wrote {count} gas flares to {args.out}")
 
 
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1797,6 +1804,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
         "output file",
+    ),
+    "gas-flares": (
+        gas_flares,
+        "write where oil and gas fields burn off gas each year since 2012 (Zhizhin et al. 2026)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
     ),
     "minerals": (
         minerals,
