@@ -63,6 +63,10 @@ it('finds the same guided questions by their wording, replacing any previous sto
     /^-3649-/,
   );
   expect(pick).toHaveBeenLastCalledWith('genome:story:hazleton-north');
+  expect(next('Who were the 15 people buried together 4,900 years ago?').get('t')).toMatch(
+    /^-2869-/,
+  );
+  expect(pick).toHaveBeenLastCalledWith('genome:story:koszyce');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 

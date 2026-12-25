@@ -3,15 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ActiveLayer } from '../../state/activeLayers';
 import { STORIES } from '../../state/layerCatalog';
-import type { Layer } from '../../state/viewState';
-import { createLayerRail, railGroups, railOrder } from './layerRail';
+import { defaultViewState, type Layer } from '../../state/viewState';
+import { createLayerRail, outAt, railGroups, railOrder } from './layerRail';
 
 const ids = (span: Parameters<typeof railGroups>[0]): Layer[] =>
   railGroups(span).flatMap((group) => group.map((each) => each.id));
 
 describe('the layers on the zoom rail (#1156)', () => {
   it('offers each span only the layers with data in it, leaving the rail’s own buttons to it', () => {
-    expect(ids('eons')).toEqual(['milkyWay', 'plates', 'snowball', 'temperature', 'sealevel']);
+    expect(ids('eons')).toEqual(['plates', 'snowball', 'temperature', 'sealevel']);
     expect(ids('ice')).toContain('humans');
     expect(ids('ice')).not.toContain('fossils');
     expect(ids('all')).toContain('fossils');
@@ -32,14 +32,45 @@ describe('the layers on the zoom rail (#1156)', () => {
     const rail = createLayerRail({ onLayer: vi.fn() });
     const on = new Set<Layer>(['empires', 'eclipses']);
     rail.render('years', on, []);
-    rail.render('years', on, [], true, true);
+    rail.render('years', on, [], true, { planets: true });
     expect(
       [...rail.root.querySelectorAll<HTMLElement>('[data-layer]')].map((b) => b.dataset['layer']),
-    ).toEqual(['comets', 'heliosphere', 'milkyWay', 'telescopes']);
+    ).toEqual(['comets', 'heliosphere', 'telescopes']);
     rail.render('years', on, []);
     expect(rail.root.querySelector('[data-layer="empires"]')?.getAttribute('aria-pressed')).toBe(
       'true',
     );
+  });
+
+  it('offers the Galaxy’s map only out among the stars, first, on every span (#2245)', () => {
+    for (const span of ['years', 'ice', 'all', 'eons'] as const) {
+      expect(ids(span), span).not.toContain('milkyWay');
+      expect(railGroups(span, { planets: true }).flat(), span).not.toContainEqual(
+        expect.objectContaining({ id: 'milkyWay' }),
+      );
+      expect(railGroups(span, { stars: true })[0], span).toEqual([
+        { id: 'milkyWay', label: 'Map of the Galaxy' },
+      ]);
+    }
+    const onLayer = vi.fn();
+    const rail = createLayerRail({ onLayer });
+    const map = () => rail.root.querySelector<HTMLButtonElement>('[data-layer="milkyWay"]');
+    rail.render('years', new Set(), [], true, { planets: true });
+    expect(map()).toBeNull();
+    rail.render('years', new Set(), [], true, { planets: true, stars: true });
+    expect(map()?.getAttribute('aria-label')).toBe('Map of the Galaxy');
+    map()?.click();
+    expect(onLayer).toHaveBeenCalledWith('milkyWay', true);
+  });
+
+  it('tells the Solar System from the stars past it, and in deep time the stars alone', () => {
+    const today = defaultViewState(new Date('2026-06-01T00:00:00Z'));
+    const at = (distance: number, ma: number | null = null) =>
+      outAt({ ...today, ma, camera: { ...today.camera, distance } });
+    expect(at(3)).toEqual({ planets: false, stars: false });
+    expect(at(60_000)).toEqual({ planets: true, stars: false });
+    expect(at(3.6e14)).toEqual({ planets: true, stars: true });
+    expect(at(3.6e14, 66)).toEqual({ planets: false, stars: true });
   });
 
   it('puts the layers on first as the span is shown, and keeps the order as they are turned', () => {
@@ -72,12 +103,11 @@ describe('the layers on the zoom rail (#1156)', () => {
     const buttons = [...rail.root.querySelectorAll<HTMLButtonElement>('.rail-layer[data-layer]')];
     expect(buttons.map((button) => button.dataset['layer'])).toEqual([
       'plates',
-      'milkyWay',
       'snowball',
       'temperature',
       'sealevel',
     ]);
-    const [plates, , , temperature] = buttons;
+    const [plates, , temperature] = buttons;
     expect(plates?.getAttribute('aria-pressed')).toBe('true');
     expect(temperature?.getAttribute('aria-pressed')).toBe('false');
     temperature?.click();

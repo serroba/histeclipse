@@ -440,3 +440,40 @@ test('the story of the tomb at Hazleton North is found in Explore and ends with 
   });
   expect(problems).toEqual([]);
 });
+
+test('the story of the grave at Koszyce says what it is about before it opens, and leaves open who did it (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Explore says it is about a violent death, When it is chosen', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    const way = panel.getByRole('button', {
+      name: 'Who were the 15 people buried together 4,900 years ago?',
+    });
+    await expect(way).toContainText('About a violent death');
+    await way.click();
+    await expect(page).toHaveURL(/t=-2869-/);
+  });
+  await test.step('Then who did it is left open', async () => {
+    for (let step = 2; step <= 6; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await expect(card).toContainText('Nobody knows');
+  });
+  await test.step('And its end leads to the people found there', async () => {
+    for (let step = 7; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await card.getByRole('button', { name: 'Meet the people' }).click();
+    await expect(card.getByRole('heading', { name: /^Koszyce/ })).toBeVisible();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});

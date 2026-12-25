@@ -116,6 +116,8 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'metal',
       'metalLights',
       'metalsAs',
+      // In at the Galaxy's centre the rail offers its map (#2245).
+      'centre',
     ],
   },
   'the body, craft or figure in focus': {
@@ -155,6 +157,13 @@ describe('what each part of the page redraws on', () => {
     expect(
       redraws(VIEW_SWITCH, { ...at(60000), view: 'earthrise' }, { ...base, view: 'earthrise' }),
     ).toBe(false);
+  });
+
+  it('updates the Layers panel and the rail on going out among the stars and back (#2245)', () => {
+    const at = (distance: number): ViewState => ({ ...base, camera: { ...base.camera, distance } });
+    expect(redraws(LAYERS_PANEL, at(3.6e14), at(3_750_000))).toBe(true);
+    expect(redraws(LAYERS_PANEL, at(1.6e16), at(3.6e14))).toBe(false);
+    expect(redraws(LAYERS_PANEL, at(3_750_000), at(3.6e14))).toBe(true);
   });
 
   it('Given no state before, Then every part draws', () => {
