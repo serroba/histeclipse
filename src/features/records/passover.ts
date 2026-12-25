@@ -113,6 +113,30 @@ function candidate(year: number, month: number, day: number, interval: number) {
 
 export const candidates = [candidate(4, 3, 13, 29), candidate(1, 1, 10, 92)] as const;
 
+/** A shift holds whole lunar months of 30 days plus up to three single days. */
+export const MONTH = 30;
+export function monthOf(shift: number): number {
+  return Math.round(shift / MONTH) || 0;
+}
+
+// The Sun's sign at each proposed Passover. The equinox fell on 23 March and
+// the Sun left Aries on 23 April (Julian) in both years. In 4 BCE a month
+// earlier is the full moon of the eclipse itself, so it is not a candidate.
+const signs: readonly (readonly { month: number; sign: string }[])[] = [
+  [
+    { month: 0, sign: 'Aries' },
+    { month: 1, sign: 'Taurus' },
+  ],
+  [
+    { month: -1, sign: 'Pisces' },
+    { month: 0, sign: 'Aries' },
+    { month: 1, sign: 'Taurus' },
+  ],
+];
+export function monthChoices(index: number): readonly { month: number; sign: string }[] {
+  return signs[index] ?? [];
+}
+
 export function shortDate(date: number): string {
   return civilDateText(date).split(' ').slice(0, 2).join(' ');
 }
