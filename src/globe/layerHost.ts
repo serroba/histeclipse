@@ -187,6 +187,7 @@ export const SURFACE_PRIORITY = {
   volcanoes: 30,
   telescopes: 35,
   glaciers: 37,
+  mines: 38,
   impacts: 40,
   extinctions: 45,
   boreholes: 46,
