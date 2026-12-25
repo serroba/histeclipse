@@ -57,6 +57,8 @@ it('finds the same guided questions by their wording, replacing any previous sto
     /^0730-/,
   );
   expect(pick).toHaveBeenLastCalledWith('genome:story:avar-neighbours');
+  expect(next('Did plague end a farming community 5,000 years ago?').get('t')).toMatch(/^-2999-/);
+  expect(pick).toHaveBeenLastCalledWith('genome:story:fralsegarden');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 

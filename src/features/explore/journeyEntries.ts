@@ -37,6 +37,14 @@ function genomeStories(visit: Visit): readonly ExploreEntry[] {
       action: 'Ancient DNA · 730 CE',
       open: visit('t=0730-06-01T12:00Z&layers=genomes&cam=36,17,2', 'genome:story:avar-neighbours'),
     },
+    {
+      id: 'fralsegarden-story',
+      topics: ['people'],
+      questions: ['Did plague end a farming community 5,000 years ago?'],
+      label: 'A family tomb and an ancient plague',
+      action: 'Ancient DNA · 3000 BCE',
+      open: visit('t=-2999-06-01T12:00Z&layers=genomes&cam=47,13,2', 'genome:story:fralsegarden'),
+    },
   ];
 }
 

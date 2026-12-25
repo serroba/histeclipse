@@ -11,8 +11,8 @@ import type { Back } from './lineCards';
 interface StoryStep {
   readonly title: string;
   readonly text: string;
-  /** How it is known, or what is not: a few words, and the rest. */
-  readonly aside?: readonly [string, string];
+  /** How it is known, what is not, or who thinks what: a few words, and the rest. */
+  readonly asides?: readonly (readonly [string, string])[];
 }
 
 export interface StoryPlace {
@@ -37,7 +37,8 @@ export interface SiteStory {
   readonly question: string;
   readonly steps: readonly StoryStep[];
   readonly note: string;
-  readonly source: { readonly label: string; readonly href: string };
+  /** The study it is told from, then any that see it otherwise. */
+  readonly sources: MarkerCardContent['links'];
 }
 
 function button(label: string, run: () => void, name = 'genome-story-go'): HTMLElement {
@@ -77,6 +78,13 @@ function waysOn(
   ];
 }
 
+/** What is said beside a step. */
+function asidesOf(step: StoryStep | undefined): readonly HTMLElement[] {
+  return (step?.asides ?? []).map(([lead, rest]) =>
+    element('p', { class: 'genome-story-aside' }, element('strong', {}, lead), ` ${rest}`),
+  );
+}
+
 export function storyCard(
   story: SiteStory,
   at: number,
@@ -99,20 +107,11 @@ export function storyCard(
       ...(at === 0 ? [element('p', { class: 'genome-story-question' }, story.question)] : []),
       element('h3', { class: 'genome-story-title' }, step?.title ?? ''),
       element('p', { class: 'genome-lead' }, step?.text ?? ''),
-      ...(step?.aside === undefined
-        ? []
-        : [
-            element(
-              'p',
-              { class: 'genome-story-aside' },
-              element('strong', {}, step.aside[0]),
-              ` ${step.aside[1]}`,
-            ),
-          ]),
+      ...asidesOf(step),
       element('div', { class: 'genome-story-ways' }, ...waysOn(story, at, go, meets, next)),
     ],
     facts: [],
-    links: [story.source],
+    links: story.sources,
     note: story.note,
   };
 }
