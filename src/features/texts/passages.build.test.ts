@@ -68,6 +68,10 @@ import { grassPassages } from '../grasslands/passages';
 import apeSites from '../../../public/data/apes.json';
 import { apePassages } from '../apes/passages';
 
+import humanClaims from '../../../public/data/humans/claims.json';
+import { loadHumanClaims } from '../../data/humanClaims';
+import { humanPassages } from '../humans/passages';
+
 // From its own module, as the extinctions' are.
 import { famousPassages, windPassage } from '../milkyWay/passages';
 
@@ -97,18 +101,18 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds, the dinosaurs’ finds, the reef builders’ finds, the horses’ finds, the grasslands’ finds, the apes before Homo’s finds and the famous objects beyond the Galaxy, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds, the dinosaurs’ finds, the reef builders’ finds, the horses’ finds, the grasslands’ finds, the apes before Homo’s finds, the human finds and the famous objects beyond the Galaxy, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
-      schemaVersion: 6,
+      schemaVersion: 7,
       // The header (#1318): the site's own texts, each passage with the sources it rests on.
       sources: ['sitePassages'],
       credit: 'histeclipse: the site’s own texts, each passage with the sources it rests on',
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s, the dinosaurs’, the reef builders’, the horses’, the grasslands’ and the apes before Homo’s finds, and the famous objects beyond the Galaxy, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s, the dinosaurs’, the reef builders’, the horses’, the grasslands’, the apes before Homo’s and the human finds, and the famous objects beyond the Galaxy, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -152,6 +156,7 @@ describe('the passages file', () => {
         ...horsePassages(await loadStoryFinds('horses.json', serve(horseSites))),
         ...grassPassages(await loadStoryFinds('grasslands.json', serve(grassSites))),
         ...apePassages(await loadStoryFinds('apes.json', serve(apeSites))),
+        ...humanPassages(await loadHumanClaims('claims.json', serve(humanClaims))),
         windPassage,
         ...famousPassages(),
       ],

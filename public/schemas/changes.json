@@ -863,6 +863,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The forcing of each greenhouse gas, ozone, aerosols and the smaller and natural causes, yearly from 1750 to 2025 as assessed and from 2015 to 2100 on each of the five emissions paths, with the sources’ own ranges; the emissions of methane, nitrous oxide, sulphur dioxide and black carbon; and each path’s warming by 2081–2100 by cause (#2062)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-12-25",
+      "version": 7,
+      "kind": "breaking",
+      "what": "A new passage kind, human-find: one of Humans' finds, or a side of what is argued over them, its anchor opening it at its date with its card open."
     }
   ]
 }
