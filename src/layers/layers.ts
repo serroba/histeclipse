@@ -36,6 +36,7 @@ import { enso } from './enso';
 import { caves } from './caves';
 import { cores } from './cores';
 import { fossils } from './fossils';
+import { frozen } from './frozen';
 import { futures } from './futures';
 import { genomes } from './genomes';
 import { humans } from './humans';
@@ -117,6 +118,7 @@ const ALL = [
   futures,
   extraction,
   metals,
+  frozen,
   ancientMining,
 ] as const;
 
@@ -190,6 +192,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       oceanCurrents,
       temperature,
       sealevel,
+      frozen,
       air,
       radiocarbon,
       carbonMade,

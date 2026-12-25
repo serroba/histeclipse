@@ -80,6 +80,7 @@ import volcanoes from './whys/volcanoes.json' with { type: 'json' };
 import extraction from './whys/extraction.json' with { type: 'json' };
 import metals from './whys/metals.json' with { type: 'json' };
 import haloCurves from './whys/haloCurves.json' with { type: 'json' };
+import frozen from './whys/frozen.json' with { type: 'json' };
 import warming from './whys/warming.json' with { type: 'json' };
 import futures from './whys/futures.json' with { type: 'json' };
 import ways from './whys/ways.json' with { type: 'json' };
@@ -130,6 +131,7 @@ export const WHYS_CONTENT = {
   boundaries,
   ozone,
   warming,
+  frozen,
   futures,
   oceanHeat,
   oceanTemp,

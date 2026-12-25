@@ -1,5 +1,5 @@
 /**
- * Contracts of two files the site serves and does not read yet (#1320): the glaciers' mass
+ * Contracts of two files the site serves (#1320): the glaciers' mass
  * change, region by region, and the SSP pathways of emissions, carbon dioxide and forcing.
  * These schemas are their first statement of shape: `dataContracts.test.ts` holds the served
  * files to them and publishes them.

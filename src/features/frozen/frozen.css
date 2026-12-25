@@ -1,0 +1,125 @@
+/* Ice and snow's panel (#529), in the column beside the globe (ui/globePanels). */
+.frozen-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.88);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Taller than its room, it scrolls by itself, from its top: the column keeps to its foot. */
+.frozen-panel:not(.is-folded) {
+  min-height: 160px;
+  overflow-y: auto;
+}
+
+.frozen-panel[hidden] {
+  display: none;
+}
+
+.frozen-figure {
+  margin: 6px 0 0;
+}
+
+.frozen-figure figcaption {
+  margin-bottom: 2px;
+  color: var(--ink-muted);
+}
+
+.frozen-chart {
+  display: block;
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+}
+
+.frozen-zero {
+  stroke: rgb(150 180 255 / 0.5);
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.frozen-line {
+  fill: none;
+  stroke: var(--record);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.frozen-cursor {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* One colour per line, in its chart and its key. */
+.frozen-panel .is-greenland,
+.frozen-panel .is-arctic-march,
+.frozen-panel .is-snow-year {
+  --record: #7fb3ff;
+}
+
+.frozen-panel .is-antarctica,
+.frozen-panel .is-antarctic-september {
+  --record: #c9a3e6;
+}
+
+.frozen-panel .is-glaciers,
+.frozen-panel .is-arctic-september,
+.frozen-panel .is-snow-june {
+  --record: #ffb75e;
+}
+
+.frozen-panel .is-antarctic-february {
+  --record: #ef8a7a;
+}
+
+.frozen-panel .is-permafrost {
+  --record: #7fcf9a;
+}
+
+.frozen-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 1px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.frozen-key strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.frozen-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: var(--record);
+}
+
+.frozen-years {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.frozen-said,
+.frozen-credit {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.frozen-credit {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}

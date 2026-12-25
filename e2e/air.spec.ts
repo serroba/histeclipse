@@ -123,6 +123,26 @@ test('over the years, Sea level draws its records under the slider, then the pat
   expect(problems).toEqual([]);
 });
 
+test('over the years, Ice and snow charts its records beside the globe (#529) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('frozen-panel');
+  await test.step('Given 2023 with Ice and snow on, Then four charts, with each line’s value', async () => {
+    await page.goto('./?t=2023-06-01T00:00&layers=frozen');
+    await globeRendered(page);
+    await expect(panel.locator('.frozen-figure')).toHaveCount(4);
+    await expect(panel.locator('.frozen-key .is-greenland')).toHaveText(/Greenland −5,342$/);
+    await expect(panel.locator('.frozen-said')).toHaveText(/^In 2023: Greenland lost 175 ± 74 Gt/);
+  });
+  await test.step('Given 2023 without it, Then no panel', async () => {
+    await page.goto('./?t=2023-06-01T00:00');
+    await globeRendered(page);
+    await expect(panel).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Ancient mining draws the lead in Greenland’s ice under the slider (#2079) @acceptance @mobile', async ({
   page,
 }) => {
