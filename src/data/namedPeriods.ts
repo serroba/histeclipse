@@ -82,19 +82,3 @@ export function periodsHere(
     .sort((a, b) => a.to - a.from - (b.to - b.from));
   return { country: elementAt(data.countries, country).name, periods };
 }
-
-/** How many periods the note names before "and N more". */
-const NAMED = 5;
-
-/** What the Layers panel says of the periods at the place picked. */
-export function periodsText(here: PeriodsHere | null, year: string): string {
-  if (here === null) return 'Pick a place on land to see the periods named there.';
-  if (here.periods.length === 0)
-    return `No named periods for ${here.country} in ${year} in PeriodO.`;
-  const named = here.periods
-    .slice(0, NAMED)
-    .map((period) => `${period.name} (${period.citation})`)
-    .join('; ');
-  const more = here.periods.length - NAMED;
-  return `Periods named for ${here.country} in ${year}, each by its source: ${named}${more > 0 ? `; and ${String(more)} more` : ''}.`;
-}
