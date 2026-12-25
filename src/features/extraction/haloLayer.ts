@@ -5,7 +5,8 @@
  * as the reader zooms. Past the record, the five paths to 2100 run on as dashed lines (#2178),
  * under the measured years, so a projection never reads as a measurement. Past today the path
  * the reader picked is the bright one, as far as the year shown (#2189). It may carry another
- * curve in fossil CO₂'s place (#2184).
+ * curve in fossil CO₂'s place (#2184), or the gases' warming with the aerosols' cooling inside
+ * the circle (#2062, `haloSplit.ts`).
  *
  * Three.js glue; its shape is worked out in `haloShape.ts`, its names in `haloMarks.ts`.
  */
@@ -26,14 +27,8 @@ import {
 import type { LayerFactory } from '../../globe/layerHost';
 import type { HaloDrawing } from './curve';
 import { haloMarks, type HaloMark } from './haloMarks';
-import {
-  haloBands,
-  haloFrame,
-  haloLines,
-  haloPaths,
-  MOST_REACH,
-  type Triangles,
-} from './haloShape';
+import { haloFrame, haloLines, MOST_REACH, type Triangles } from './haloShape';
+import { haloAhead, haloRecord } from './haloSplit';
 import { haloRoom } from './haloRoom';
 import type { YearAhead } from './paths';
 import { earthAnchor, floatingNames, type FloatingName } from './pieces';
@@ -190,14 +185,14 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     if (key === drawn) return;
     drawn = key;
     const frame = haloFrame(curve, tall, reach);
-    fill(parts.bands, haloBands(curve, frame, year));
+    fill(parts.bands, haloRecord(curve, frame, year));
     const { circle, ahead, halfway } = haloLines(curve, frame, year);
     reshape(parts.circle, circle);
     reshape(parts.ahead, ahead);
     reshape(parts.halfway, halfway);
     if (laid !== pathsDrawn) {
       pathsDrawn = laid;
-      fill(parts.paths, haloPaths(curve.paths, frame, follows));
+      fill(parts.paths, haloAhead(curve, frame, follows));
     }
     marks = haloMarks(curve, frame, year, follows).map((mark) => placedIn(parts.group, mark));
     names.set(marks.map((mark) => nameOf(mark, tall)));

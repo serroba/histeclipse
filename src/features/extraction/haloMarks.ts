@@ -9,7 +9,7 @@
 
 import { pathColour } from '../../data/warmingTypes';
 import type { HaloDrawing } from './curve';
-import { angleOf, BASE, polar, type HaloFrame } from './haloShape';
+import { angleOf, polar, type HaloFrame } from './haloShape';
 import { heldYear, valueAt } from './model';
 import { pathEnd, pathFollowed, type PathAhead, type YearAhead } from './paths';
 
@@ -44,7 +44,7 @@ const BESIDE = 30;
  */
 function columnAt({ paths }: HaloDrawing, frame: HaloFrame, highest: PathAhead): HaloMark['at'] {
   const point = (path: PathAhead, year: number) =>
-    polar(BASE + valueAt(path.values, year - path.first) * frame.scale, angleOf(frame, year));
+    polar(frame.base + valueAt(path.values, year - path.first) * frame.scale, angleOf(frame, year));
   const right = Math.max(
     ...paths.flatMap((path) =>
       Array.from({ length: BESIDE }, (_, back) => point(path, pathEnd(path) - back)[0]),
@@ -65,11 +65,16 @@ function pathMarks(curve: HaloDrawing, frame: HaloFrame): readonly HaloMark[] {
     curve.close && !frame.tall && first !== undefined ? columnAt(curve, frame, first) : null;
   return highest.map((path) => ({
     text: path.name,
-    at: column ?? polar(BASE + endOf(path) * frame.scale, angleOf(frame, pathEnd(path))),
+    at: column ?? polar(frame.base + endOf(path) * frame.scale, angleOf(frame, pathEnd(path))),
     kind: 'is-path',
     colour: pathColour(path.id),
     shifts: true,
   }));
+}
+
+/** How far the bands inside the circle run at their most (#2062): the years stand clear of them. */
+function depthOf({ split }: HaloDrawing, { scale }: HaloFrame): number {
+  return (split?.depth ?? 0) * scale;
 }
 
 /** How far from the year's value its figure stands, Earth radii. */
@@ -95,7 +100,7 @@ function nowMark(
     const within = frame.tall && curve.withinOnTall === true;
     return {
       text: curve.nowWords(year),
-      at: polar(within ? WITHIN.tall : BASE + out + CLEAR, angleOf(frame, held)),
+      at: polar(within ? WITHIN.tall : frame.base + out + CLEAR, angleOf(frame, held)),
       kind: within ? 'is-now is-within' : 'is-now',
       clears: curve.paths.length === 0,
     };
@@ -105,7 +110,10 @@ function nowMark(
   const out = valueAt(path.values, followed.year - path.first) * frame.scale;
   return {
     text: curve.aheadWords(path, followed.year),
-    at: polar(curve.close ? (frame.tall ? WITHIN.tall : WITHIN.wide) : BASE + out + CLEAR, angle),
+    at: polar(
+      curve.close ? (frame.tall ? WITHIN.tall : WITHIN.wide) : frame.base + out + CLEAR,
+      angle,
+    ),
     kind: curve.close ? 'is-now is-ahead is-within' : 'is-now is-ahead',
     colour: pathColour(path.id),
   };
@@ -130,7 +138,7 @@ export function haloMarks(
   // Each fuel named in the middle of its band, a little before the year shown.
   const back = Math.max(0, held - curve.first - 6);
   const named = angleOf(frame, curve.first + back);
-  let low = BASE;
+  let low = frame.base;
   for (const { name, values } of curve.bands) {
     const high = low + valueAt(values, back) * scale;
     if (name !== null && high - low > 0.05)
@@ -139,10 +147,10 @@ export function haloMarks(
   }
   if (half !== null && held >= half) {
     const angle = angleOf(frame, half);
-    const top = BASE + valueAt(totals, half - curve.first) * scale + 0.05;
+    const top = frame.base + valueAt(totals, half - curve.first) * scale + 0.05;
     marks.push({
       text: curve.halfWords?.(half) ?? `Half of it all since ${String(half)}`,
-      at: polar(Math.max(top, BASE + frame.recordReach * 0.6), angle),
+      at: polar(Math.max(top, frame.base + frame.recordReach * 0.6), angle),
       kind: 'is-half',
       clears: curve.paths.length === 0,
     });
@@ -154,7 +162,10 @@ export function haloMarks(
     const crowded = tick === frame.last && curve.paths.length > 0;
     marks.push({
       text: String(tick),
-      at: polar(BASE - 0.06, angleOf(frame, crowded ? tick + END_TICK_ASIDE : tick)),
+      at: polar(
+        frame.base - depthOf(curve, frame) - 0.06,
+        angleOf(frame, crowded ? tick + END_TICK_ASIDE : tick),
+      ),
       kind: 'is-tick',
       ...(crowded ? { shifts: true } : {}),
     });

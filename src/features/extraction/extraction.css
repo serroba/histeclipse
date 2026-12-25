@@ -84,8 +84,8 @@
 /* What the halo carries (#2184): the list beside the globe. */
 .halo-list {
   display: grid;
-  gap: 1px;
-  padding: 10px 8px;
+  /* No spare height in a 1280×800 window: eight curves, the lights and the note just fit. */
+  padding: 6px 8px;
   border: 1px solid var(--panel-border);
   border-radius: 12px;
   background: rgb(10 16 32 / 0.92);
@@ -100,15 +100,15 @@
 
 .halo-title {
   margin: 0;
-  padding: 0 8px 6px;
+  padding: 0 8px 2px;
   color: var(--ink);
   font-weight: 600;
 }
 
 .halo-list > [data-curve] {
   display: grid;
-  grid-template-columns: 1fr 48px 92px;
-  gap: 8px;
+  grid-template-columns: 1fr 48px 94px;
+  gap: 6px;
   align-items: center;
   min-height: 24px;
   padding: 1px 8px;
@@ -220,7 +220,7 @@
 
 .halo-note {
   margin: 0;
-  padding: 6px 8px 0;
+  padding: 3px 8px 0;
   font-size: 11px;
   line-height: 1.35;
 }
@@ -250,6 +250,11 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* The same on a phone, over the row of curves (#2062). */
+.halo-bands {
+  margin: 0 0 4px;
 }
 
 /* On a phone, a row over the years' track, scrolled sideways by a finger. */

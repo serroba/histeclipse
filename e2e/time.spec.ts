@@ -295,6 +295,18 @@ test('the halo carries another curve when picked, on its paths past today, with 
     await expect(now).toBeVisible();
     await expect(page).toHaveURL(/halo=population/);
   });
+  await test.step('When they pick Gases and aerosols, Then it says what warms, what cools and what is left, and names the colours (#2062)', async () => {
+    await picker.getByRole('button', { name: /^Gases and aerosols/ }).click();
+    await expect(now).toHaveText(
+      /^2050 · Intermediate path\n\+[\d.]+ W\/m² of extra heat\ngases \+[\d.]+, aerosols −[\d.]+\na scenario, not a forecast$/,
+    );
+    await expect(now).toBeVisible();
+    await expect(page).toHaveURL(/halo=forcing/);
+    const key = page.locator(phone ? '.halo-bands' : '.halo-list .halo-key');
+    for (const name of ['CO₂', 'Methane', 'Other gases', 'Aerosols'])
+      await expect(key.getByText(name, { exact: true })).toBeVisible();
+    await picker.getByRole('button', { name: /^People/ }).click();
+  });
   await test.step('When they ask for its sources, Then a card names them', async () => {
     await picker.getByRole('button', { name: 'Sources' }).click();
     const card = page.locator('.marker-card');

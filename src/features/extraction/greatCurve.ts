@@ -22,8 +22,8 @@ import {
   type YearAhead,
 } from './paths';
 
-/** The curves the halo may carry besides fossil CO₂. */
-export type GreatId = Exclude<HaloCurveId, 'co2'>;
+/** The curves the halo may carry besides fossil CO₂ and the forcing. */
+export type GreatId = Exclude<HaloCurveId, 'co2' | 'forcing'>;
 
 /** How a curve is said and drawn. */
 interface Saying {
@@ -181,7 +181,7 @@ export function greatSaid(curve: HaloCurve, year: number, follows: YearAhead | n
   const followed = pathFollowed(curve.paths, follows);
   const now =
     followed === null
-      ? curve.nowWords(year)
+      ? curve.nowWords(year).replaceAll('\n', ', ')
       : curve.aheadWords(followed.path, followed.year).replaceAll('\n', ', ');
   const ends = curve.paths.map((path) => {
     const [, value = ''] = curve.aheadWords(path, pathEnd(path)).split('\n');

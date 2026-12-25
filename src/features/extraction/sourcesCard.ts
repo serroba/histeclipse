@@ -11,6 +11,7 @@ import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { errorMessage } from '../../util/errors';
+import { forcingFacts, type ForcingParts } from './forcingCurve';
 import { standsWords, type GreatCurve, type GreatId } from './greatCurve';
 
 const COUNTS: Readonly<Record<GreatId, string>> = {
@@ -22,6 +23,10 @@ const COUNTS: Readonly<Record<GreatId, string>> = {
   acidification:
     'Hydrogen ions in the sea’s surface, which make water acid, against 1750. The more there are, the lower the sea’s pH.',
 };
+
+/** Said on the card of every curve with paths of its own. */
+const PATHS_NOTE =
+  'The paths are scenarios, not forecasts: which one the world follows depends on choices not yet made.';
 
 function isSource(id: string): id is SourceId {
   return id in SOURCES;
@@ -159,6 +164,36 @@ export function fuelSources(side: FuelSide): MarkerCardContent {
   };
 }
 
+/** The card of the gases and aerosols (#2062): what they do, how sure it is, what is left out. */
+export function forcingSources(parts: ForcingParts, side: FuelSide): MarkerCardContent {
+  const { assessed, paths } = parts.forcing;
+  return {
+    title: `${HALO_NAMES.forcing}: sources`,
+    guide: [
+      element(
+        'p',
+        {},
+        'How much more heat the Earth keeps than in 1750, in watts for every square metre, and why. Greenhouse gases hold heat in. Aerosols are fine particles in the air, most of them from burning fuel: they send sunlight back and make clouds brighter, which cools. As the air is cleaned, that cooling fades.',
+      ),
+    ],
+    facts: [
+      [
+        'The record',
+        `From ${String(assessed.first)} to ${String(assessed.last)}, from the Indicators of Global Climate Change: worked out from the gases measured and the emissions known, not measured directly.`,
+      ],
+      [
+        'The paths',
+        'What the IPCC’s report of 2021 gives for each of the five scenarios, to 2100.',
+      ],
+      ['Other gases', 'Nitrous oxide, ozone, and gases made by industry such as CFCs.'],
+      ...forcingFacts(parts),
+      ...LIGHTS[side].facts,
+    ],
+    links: links([assessed.source, paths.source, ...LIGHTS[side].sources]),
+    note: PATHS_NOTE,
+  };
+}
+
 /** The card of one of the six. */
 export function greatSources(id: GreatId, curve: GreatCurve, side: FuelSide): MarkerCardContent {
   const { measured, ahead } = curve;
@@ -186,6 +221,6 @@ export function greatSources(id: GreatId, curve: GreatCurve, side: FuelSide): Ma
       ...ahead.sources,
       ...LIGHTS[side].sources,
     ]),
-    note: 'The paths are scenarios, not forecasts: which one the world follows depends on choices not yet made.',
+    note: PATHS_NOTE,
   };
 }
