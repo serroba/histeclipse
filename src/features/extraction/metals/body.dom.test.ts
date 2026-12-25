@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { loadMinedLand } from '../../../data/minedLand';
+import { openMineOutlines } from '../../../data/mineOutlines';
 import countries from '../../../../public/data/extraction/minerals-by-country.json';
 import world from '../../../../public/data/extraction/minerals.json';
 import { defaultViewState, withLayer, type ViewState } from '../../../state/viewState';
@@ -14,10 +15,11 @@ import { testExtraction } from '../testExtraction';
 import type { MetalId } from '../../../data/metals';
 import type { MetalLights } from '../../../state/slices/extraction';
 import { mountMetals } from './body';
-import { testLand } from './testLand';
+import { testLand, testSquare } from './testLand';
 
 vi.mock('../curvePicker', () => ({ curvePicker: vi.fn(() => vi.fn()) }));
 vi.mock('../../../data/minedLand', () => ({ loadMinedLand: vi.fn() }));
+vi.mock('../../../data/mineOutlines', () => ({ openMineOutlines: vi.fn() }));
 vi.mock('./cubes/cubesLayer', () => ({ cubesLayer: vi.fn(() => vi.fn()), STEP_DOWN: 'Down' }));
 
 const off = defaultViewState(new Date('2025-06-01T00:00:00Z'));
@@ -38,6 +40,7 @@ function mounted(failing = '') {
     lights: [] as unknown[],
     unknown: [] as unknown[],
     cleared: [] as unknown[],
+    outlines: [] as unknown[],
     picker: [] as unknown[],
     cubes: [] as unknown[],
   };
@@ -109,7 +112,7 @@ describe('metals, the feature’s body (#2075)', () => {
   it('draws, says and fetches nothing while its layer is off', () => {
     const { shown, drawn, fetched } = mounted();
     shown.show?.(off, 0);
-    expect(Object.values(drawn)).toEqual(Array.from({ length: 6 }, () => [null]));
+    expect(Object.values(drawn)).toEqual(Array.from({ length: 7 }, () => [null]));
     expect(shown.said?.()).toBeNull();
     expect(shown.brief?.()).toBeNull();
     expect(fetched).toEqual([]);
@@ -229,7 +232,7 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(lights.glints).toHaveLength(2);
     expect(drawn.picker.at(-1)).toMatchObject({
       side: 'land',
-      note: 'Tonnes a year in 2022. Lights: 80 km² cleared for mines of every kind, 1985 to 2022.',
+      note: 'Tonnes a year in 2022. Lights: 80 km² cleared for mines of every kind, 1985 to 2022. Zoom in for the largest mines’ outlines.',
     });
     expect(shown.said?.()).toMatch(/copper\..* Most of it: China 82%, Chile 18%\.$/);
     expect(shown.brief?.()).toBeNull();
@@ -245,6 +248,52 @@ describe('metals, the feature’s body (#2075)', () => {
     shown.show?.({ ...onLand, metalsAs: 'cubes' }, 0);
     expect(drawn.cleared.at(-1)).toBeNull();
     expect((drawn.picker.at(-1) as { side?: string }).side).toBeUndefined();
+  });
+
+  it('shows the largest mines’ outlines close over them, and says what they are (#2078)', async () => {
+    vi.mocked(loadMinedLand).mockResolvedValue(testLand());
+    vi.mocked(openMineOutlines).mockResolvedValue({
+      has: () => true,
+      read: (name) => Promise.resolve(testSquare(name)),
+    });
+    const { shown, drawn, refresh } = await loaded(inYear(2022));
+    const afar: ViewState = { ...inYear(2022), metalLights: 'land' };
+    const near = (distance: number, state = afar): ViewState => ({
+      ...state,
+      camera: {
+        ...state.camera,
+        target: { ...state.camera.target, latitude: -30, longitude: -70 },
+        distance,
+      },
+    });
+    shown.show?.(afar, 0);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(near(1.6), 0);
+    expect(drawn.outlines.at(-1)).toBeNull();
+    expect(openMineOutlines).not.toHaveBeenCalled();
+    shown.show?.(near(1.05), 0);
+    expect(shown.load?.()).toEqual({ state: 'loading' });
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(5);
+    });
+    shown.show?.(near(1.05), 0);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(6);
+    });
+    shown.show?.(near(1.05), 0);
+    expect(shown.load?.()).toBeNull();
+    expect(drawn.outlines.at(-1)).toMatchObject({ squares: [{ square: 's40w080' }], over: 8 });
+    expect((drawn.picker.at(-1) as { note: string }).note).toContain(
+      'Outlines: the largest mines as they were by about 2020',
+    );
+    // The lights give way to them, and stay for the mines that have none.
+    const { from } = drawn.cleared.at(-1) as { from: (distance: number) => number };
+    expect([from(3), from(1.05)]).toEqual([1, 0.35]);
+    // With the countries' lights there are no outlines, however close.
+    shown.show?.({ ...near(1.05), metalLights: 'countries' }, 0);
+    expect(drawn.outlines.at(-1)).toBeNull();
   });
 
   it('shows no card before the record has loaded', () => {

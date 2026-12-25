@@ -10,6 +10,7 @@ import {
   landSaid,
   mostCleared,
   mostLand,
+  outlinesNote,
   stepsBy,
 } from './landCleared';
 import { testLand } from './testLand';
@@ -28,6 +29,12 @@ describe('the land cleared for mines (#2078)', () => {
     expect(most).toBe(8000);
     expect([...landLight(land, 1, most).cleared]).toEqual([0.25, 0]);
     expect([...landLight(land, 7, most).cleared]).toEqual([1, 0]);
+  });
+
+  it('says close up what the outlines are, and from afar that they are there (#2078)', () => {
+    expect(outlinesNote(land, 1980, true)).toBe('');
+    expect(outlinesNote(land, 2005, false)).toBe(' Zoom in for the largest mines’ outlines.');
+    expect(outlinesNote(land, 2005, true)).toMatch(/as they were by about 2020, fuller the more/);
   });
 
   it('never gives land with no known year one: it shows only once every step does', () => {

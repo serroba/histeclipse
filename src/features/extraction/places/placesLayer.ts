@@ -32,6 +32,8 @@ export interface Lit {
   readonly heart: Tint;
   /** Whether lights that overlap add up, as fires do; else a crowd of them keeps its colour. */
   readonly adds: boolean;
+  /** How bright they all are, 0 to 1, from a distance in Earth radii; as bright from any without. */
+  readonly from?: (distance: number) => number;
 }
 
 /** Just off the ground, so it is not lost in it. */
@@ -43,6 +45,7 @@ const vertexShader = /* glsl */ `
 attribute float light;
 uniform float scale;
 uniform float ratio;
+uniform float all;
 varying float strength;
 void main() {
   vec4 seen = modelViewMatrix * vec4(position, 1.0);
@@ -51,7 +54,7 @@ void main() {
   // by the large ones do not run into one another.
   float zoom = sqrt(scale / ratio / -seen.z);
   gl_PointSize = light > 0.0 ? ratio * min(zoom * (0.13 + 0.9 * light), 60.0) : 0.0;
-  strength = light > 0.0 ? 0.45 + 0.55 * light : 0.0;
+  strength = light > 0.0 ? all * (0.45 + 0.55 * light) : 0.0;
   #include <logdepthbuf_vertex>
 }
 `;
@@ -83,18 +86,21 @@ function measure(renderer: WebGLRenderer, material: ShaderMaterial, focal: numbe
 export const placesLayer: LayerFactory<Lit | null> = (host) => {
   const tint = new Color();
   const heart = new Color();
+  const all = { value: 1 };
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: {
       scale: { value: 1 },
       ratio: { value: 1 },
+      all,
       tint: { value: tint },
       heart: { value: heart },
     },
     transparent: true,
     depthWrite: false,
   });
+  let from: Lit['from'];
   const geometry = new BufferGeometry();
   const points = new Points(geometry, material);
   points.name = 'extraction-places';
@@ -104,9 +110,11 @@ export const placesLayer: LayerFactory<Lit | null> = (host) => {
   points.visible = false;
   points.onBeforeRender = (renderer, _scene, camera) => {
     measure(renderer, material, camera.projectionMatrix.elements[5]);
+    all.value = from?.(camera.position.length()) ?? 1;
   };
   host.onEarth.add(points);
   let laid: Lit['at'] | null = null;
+  let light: Lit['light'] | null = null;
 
   function lay(at: Lit['at']): void {
     const places = new Float32Array(at.length * 3);
@@ -123,7 +131,9 @@ export const placesLayer: LayerFactory<Lit | null> = (host) => {
       host.requestRender();
       if (lit === null) return;
       if (lit.at !== laid) lay(lit.at);
-      geometry.setAttribute('light', new BufferAttribute(lit.light, 1));
+      if (lit.light !== light) geometry.setAttribute('light', new BufferAttribute(lit.light, 1));
+      light = lit.light;
+      from = lit.from;
       tint.setRGB(...lit.tint);
       heart.setRGB(...lit.heart);
       material.blending = lit.adds ? AdditiveBlending : NormalBlending;

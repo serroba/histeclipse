@@ -78,6 +78,10 @@ const LAND: readonly Fact[] = [
     'Land cleared for mines of every kind, coal’s among them: the outlines do not say what each mine digs. Each light is a patch of ground about 25 km across, as wide as the cube root of the land cleared in it since 1985. Worked out by Xu and colleagues from satellite maps of what covers the ground.',
   ],
   [
+    'Close up',
+    'The outlines of the 2,610 mines of 5 km² or more, which hold 68% of the land, as they were by about 2020. We left out bends of less than 60 m and holes under 5 hectares. Each is filled the more of its land had been cleared by the year shown, and is blue where most has no known year. The year is of the whole mine: the outline does not grow.',
+  ],
+  [
     'Their dates',
     'In steps of five years, as the year is only known roughly: right to within five years for 67% of the places the authors checked. Over half of the mines’ land was never seen to change. It was mined before 1985, or was bare already, as in Chile’s desert, and shows only from 2022: a patch is blue where most of its land is like that.',
   ],

@@ -66,5 +66,11 @@
       "maus2022Polygons",
       "naturalEarth"
     ]
+  },
+  "mineOutlines": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "mine-outlines-1.0.0",
+    "manifestSha256": "6e4016101472992a2ee3ce951988d3d9486921e21726a74a10c0ed742530dfaa",
+    "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
   }
 }
