@@ -100,6 +100,7 @@ from histeclipse_pipeline.lunar import find_lunar_eclipses
 from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table, write_table
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
+from histeclipse_pipeline.material_stocks import fetch_material_stocks
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.mine_outlines import build_outlines
 from histeclipse_pipeline.mined_land import fetch_archive, fetch_mined_land
@@ -963,6 +964,12 @@ def mine_outlines(args: Arguments) -> int:  # pragma: no cover - needs network a
     """Write the outlines of the largest mines, to draw close up (#2078)."""
     mines, squares = build_outlines(fetch_archive(Path(".cache/extraction/xu-v3")), args.out)
     return _say(f"wrote {mines} mines in {squares} squares to {args.out}")
+
+
+def material_stocks(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write what the world has built and still uses, by weight, and all living things (#2080)."""
+    countries, year = fetch_material_stocks(args.out, Path(".cache/material-stocks"))
+    return _say(f"wrote {countries} countries, and lines that cross in {year}, to {args.out}")
 
 
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1885,6 +1892,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         mine_outlines,
         "write the outlines of the world's largest mines, to draw close up (CC BY-SA 4.0)",
         "output directory (a staging folder: Histeclipse Earth serves the files)",
+    ),
+    "material-stocks": (
+        material_stocks,
+        "write the weight of all that is built and in use since 1900, and of all living things",
+        "output directory (public/data/extraction)",
     ),
     "minerals": (
         minerals,

@@ -1,0 +1,496 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The weight of all that is built and in use, 1900 to 2016",
+  "description": "The world’s homes, other buildings, roads, other works, machines and goods in use at the end of each year, in gigatonnes, by use and by material; what was put to use and what was retired in the year; and the sand and gravel in it all. A model’s estimates ([Wiedenhofer et al. 2024](matStocks)); its note says how far human-made-mass.json, another study of much the same, is from it.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "stock": {
+          "const": "Gt"
+        },
+        "added": {
+          "description": "What was put to use in the year.",
+          "const": "Gt/yr"
+        },
+        "retired": {
+          "description": "What wore out or was knocked down in the year.",
+          "const": "Gt/yr"
+        }
+      },
+      "required": [
+        "stock",
+        "added",
+        "retired"
+      ],
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "description": "The first and last years of every list.",
+      "const": 1900
+    },
+    "last": {
+      "const": 2016
+    },
+    "total": {
+      "description": "All that is in use at the end of each year.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 117,
+      "maxItems": 117
+    },
+    "uses": {
+      "description": "The same, by what it is for; the six sum to the total.",
+      "type": "object",
+      "properties": {
+        "homes": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "otherBuildings": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "roads": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "otherWorks": {
+          "description": "Civil engineering other than roads.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "machines": {
+          "description": "Machines and vehicles.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "goods": {
+          "description": "Furniture, paper, packaging and other things that do not last.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        }
+      },
+      "required": [
+        "homes",
+        "otherBuildings",
+        "roads",
+        "otherWorks",
+        "machines",
+        "goods"
+      ],
+      "additionalProperties": false
+    },
+    "madeOf": {
+      "type": "object",
+      "properties": {
+        "minerals": {
+          "description": "Concrete, sand and gravel, bricks, asphalt and glass.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "metals": {
+          "description": "The metal in all three: a part of them, not to be added to them.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "biomass": {
+          "description": "Wood and paper.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "fossil": {
+          "description": "Plastics and bitumen.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        }
+      },
+      "required": [
+        "minerals",
+        "metals",
+        "biomass",
+        "fossil"
+      ],
+      "additionalProperties": false
+    },
+    "added": {
+      "description": "What was put to use in the year.",
+      "type": "object",
+      "properties": {
+        "minerals": {
+          "description": "Concrete, sand and gravel, bricks, asphalt and glass.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "metals": {
+          "description": "The metal in all three: a part of them, not to be added to them.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "biomass": {
+          "description": "Wood and paper.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "fossil": {
+          "description": "Plastics and bitumen.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        }
+      },
+      "required": [
+        "minerals",
+        "metals",
+        "biomass",
+        "fossil"
+      ],
+      "additionalProperties": false
+    },
+    "retired": {
+      "description": "What wore out or was knocked down in the year.",
+      "type": "object",
+      "properties": {
+        "minerals": {
+          "description": "Concrete, sand and gravel, bricks, asphalt and glass.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "metals": {
+          "description": "The metal in all three: a part of them, not to be added to them.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "biomass": {
+          "description": "Wood and paper.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        },
+        "fossil": {
+          "description": "Plastics and bitumen.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 117,
+          "maxItems": 117
+        }
+      },
+      "required": [
+        "minerals",
+        "metals",
+        "biomass",
+        "fossil"
+      ],
+      "additionalProperties": false
+    },
+    "sand": {
+      "description": "The sand and gravel, which is most of `minerals`.",
+      "type": "object",
+      "properties": {
+        "stock": {
+          "type": "object",
+          "properties": {
+            "concrete": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "asphalt": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "loose": {
+              "description": "Under roads and buildings, and not bound in anything.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "rubble": {
+              "description": "Broken concrete, brick and asphalt used in place of gravel.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            }
+          },
+          "required": [
+            "concrete",
+            "asphalt",
+            "loose",
+            "rubble"
+          ],
+          "additionalProperties": false
+        },
+        "added": {
+          "description": "What was put to use in the year.",
+          "type": "object",
+          "properties": {
+            "concrete": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "asphalt": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "loose": {
+              "description": "Under roads and buildings, and not bound in anything.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "rubble": {
+              "description": "Broken concrete, brick and asphalt used in place of gravel.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            }
+          },
+          "required": [
+            "concrete",
+            "asphalt",
+            "loose",
+            "rubble"
+          ],
+          "additionalProperties": false
+        },
+        "retired": {
+          "description": "What wore out or was knocked down in the year.",
+          "type": "object",
+          "properties": {
+            "concrete": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "asphalt": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "loose": {
+              "description": "Under roads and buildings, and not bound in anything.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            },
+            "rubble": {
+              "description": "Broken concrete, brick and asphalt used in place of gravel.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 117,
+              "maxItems": 117
+            }
+          },
+          "required": [
+            "concrete",
+            "asphalt",
+            "loose",
+            "rubble"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "stock",
+        "added",
+        "retired"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "note",
+    "first",
+    "last",
+    "total",
+    "uses",
+    "madeOf",
+    "added",
+    "retired",
+    "sand"
+  ],
+  "additionalProperties": false
+}

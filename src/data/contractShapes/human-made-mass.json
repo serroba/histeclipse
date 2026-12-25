@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "const": "MIT"
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "const": "Gt"
+      },
+      "notice": {
+        "type": "string",
+        "minLength": 1
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1
+      },
+      "first": {
+        "const": 1900
+      },
+      "last": {
+        "const": 2037
+      },
+      "projectedFrom": {
+        "const": 2016
+      },
+      "inUse": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minItems": 138,
+        "maxItems": 138
+      },
+      "madeOf": {
+        "type": "object",
+        "properties": {
+          "concrete": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 138,
+            "maxItems": 138
+          },
+          "aggregates": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 138,
+            "maxItems": 138
+          },
+          "bricks": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 138,
+            "maxItems": 138
+          },
+          "asphalt": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 138,
+            "maxItems": 138
+          },
+          "metals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 138,
+            "maxItems": 138
+          },
+          "other": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 138,
+            "maxItems": 138
+          }
+        },
+        "required": [
+          "concrete",
+          "aggregates",
+          "bricks",
+          "asphalt",
+          "metals",
+          "other"
+        ],
+        "additionalProperties": false
+      },
+      "waste": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minItems": 138,
+        "maxItems": 138
+      },
+      "living": {
+        "type": "object",
+        "properties": {
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1
+          },
+          "projectedFrom": {
+            "type": "integer"
+          },
+          "dry": {
+            "type": "object",
+            "properties": {
+              "mass": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "within": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "required": [
+              "mass",
+              "within"
+            ],
+            "additionalProperties": false
+          },
+          "wet": {
+            "type": "object",
+            "properties": {
+              "mass": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "within": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "required": [
+              "mass",
+              "within"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "years",
+          "projectedFrom",
+          "dry",
+          "wet"
+        ],
+        "additionalProperties": false
+      },
+      "crossings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "living": {
+              "enum": [
+                "dry",
+                "wet"
+              ],
+              "type": "string"
+            },
+            "withWaste": {
+              "type": "boolean"
+            },
+            "year": {
+              "type": "integer"
+            },
+            "within": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "living",
+            "withWaste",
+            "year",
+            "within"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "notice",
+      "note",
+      "first",
+      "last",
+      "projectedFrom",
+      "inUse",
+      "madeOf",
+      "waste",
+      "living",
+      "crossings"
+    ],
+    "additionalProperties": false
+  }
+}

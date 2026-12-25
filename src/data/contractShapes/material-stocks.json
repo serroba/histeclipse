@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "stock": {
+            "const": "Gt"
+          },
+          "added": {
+            "const": "Gt/yr"
+          },
+          "retired": {
+            "const": "Gt/yr"
+          }
+        },
+        "required": [
+          "stock",
+          "added",
+          "retired"
+        ],
+        "additionalProperties": false
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1
+      },
+      "first": {
+        "const": 1900
+      },
+      "last": {
+        "const": 2016
+      },
+      "total": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minItems": 117,
+        "maxItems": 117
+      },
+      "uses": {
+        "type": "object",
+        "properties": {
+          "homes": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "otherBuildings": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "roads": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "otherWorks": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "machines": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "goods": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          }
+        },
+        "required": [
+          "homes",
+          "otherBuildings",
+          "roads",
+          "otherWorks",
+          "machines",
+          "goods"
+        ],
+        "additionalProperties": false
+      },
+      "madeOf": {
+        "type": "object",
+        "properties": {
+          "minerals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "metals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "biomass": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "fossil": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          }
+        },
+        "required": [
+          "minerals",
+          "metals",
+          "biomass",
+          "fossil"
+        ],
+        "additionalProperties": false
+      },
+      "added": {
+        "type": "object",
+        "properties": {
+          "minerals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "metals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "biomass": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "fossil": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          }
+        },
+        "required": [
+          "minerals",
+          "metals",
+          "biomass",
+          "fossil"
+        ],
+        "additionalProperties": false
+      },
+      "retired": {
+        "type": "object",
+        "properties": {
+          "minerals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "metals": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "biomass": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          },
+          "fossil": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 117,
+            "maxItems": 117
+          }
+        },
+        "required": [
+          "minerals",
+          "metals",
+          "biomass",
+          "fossil"
+        ],
+        "additionalProperties": false
+      },
+      "sand": {
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "object",
+            "properties": {
+              "concrete": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "asphalt": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "loose": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "rubble": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              }
+            },
+            "required": [
+              "concrete",
+              "asphalt",
+              "loose",
+              "rubble"
+            ],
+            "additionalProperties": false
+          },
+          "added": {
+            "type": "object",
+            "properties": {
+              "concrete": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "asphalt": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "loose": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "rubble": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              }
+            },
+            "required": [
+              "concrete",
+              "asphalt",
+              "loose",
+              "rubble"
+            ],
+            "additionalProperties": false
+          },
+          "retired": {
+            "type": "object",
+            "properties": {
+              "concrete": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "asphalt": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "loose": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              },
+              "rubble": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 117,
+                "maxItems": 117
+              }
+            },
+            "required": [
+              "concrete",
+              "asphalt",
+              "loose",
+              "rubble"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "stock",
+          "added",
+          "retired"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "note",
+      "first",
+      "last",
+      "total",
+      "uses",
+      "madeOf",
+      "added",
+      "retired",
+      "sand"
+    ],
+    "additionalProperties": false
+  }
+}

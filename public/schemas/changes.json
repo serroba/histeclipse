@@ -891,6 +891,27 @@
       "version": 1,
       "kind": "additive",
       "what": "Lead in Greenland’s ice since 1100 BCE, from two ice cores in 25-year steps, as how many times each core’s natural level (Arctic Data Center, CC BY 4.0 and CC0) (#2079)."
+    },
+    {
+      "contract": "material-stocks",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The weight of the world’s buildings, roads, machines and goods in use each year from 1900 to 2016, by use and by material, with what was added and retired and the sand and gravel in them ([Wiedenhofer et al. 2024](matStocks), CC BY 4.0) (#2080)."
+    },
+    {
+      "contract": "material-stocks-by-country",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The same in each of 173 countries: buildings, infrastructure, machines and goods, and the metal in them, each year from 1900 to 2016 ([Wiedenhofer et al. 2024](matStocks), CC BY 4.0) (#2080)."
+    },
+    {
+      "contract": "human-made-mass",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The weight of all human-made things from 1900, projected to 2037, against that of all living things, and the years they cross ([Elhacham et al. 2020](anthropogenicMass), MIT) (#2080)."
     }
   ]
 }

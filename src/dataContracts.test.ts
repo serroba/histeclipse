@@ -163,6 +163,11 @@ import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
 import { IceLeadSchema } from './data/iceLead';
 import { RomanMinesSchema } from './data/romanMines';
+import {
+  HumanMadeMassSchema,
+  MaterialStocksByCountrySchema,
+  MaterialStocksSchema,
+} from './data/materialStocks';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
@@ -1641,6 +1646,30 @@ const CONTRACTS: readonly Contract[] = [
       'The countries the US Geological Survey names as producers of each, with their tonnes in 2024 and 2025, the other countries’ together, and those whose figure is withheld or not known. Two years only: 2025 is an early estimate.',
     schema: MineralsByCountrySchema,
     files: ['extraction/minerals-by-country.json'],
+  },
+  {
+    id: 'material-stocks',
+    title: 'The weight of all that is built and in use, 1900 to 2016',
+    description:
+      'The world’s homes, other buildings, roads, other works, machines and goods in use at the end of each year, in gigatonnes, by use and by material; what was put to use and what was retired in the year; and the sand and gravel in it all. A model’s estimates ([Wiedenhofer et al. 2024](matStocks)); its note says how far human-made-mass.json, another study of much the same, is from it.',
+    schema: MaterialStocksSchema,
+    files: ['extraction/material-stocks.json'],
+  },
+  {
+    id: 'material-stocks-by-country',
+    title: 'What each country has built and still uses, 1900 to 2016',
+    description:
+      'The weight of the buildings, the infrastructure, and the machines and goods in use in each of 173 countries at the end of each year, in megatonnes, with the metal in them and the tonnes for each person in 2016 ([Wiedenhofer et al. 2024](matStocks)). A model’s estimates, for today’s borders throughout; its note says how they compare with other studies.',
+    schema: MaterialStocksByCountrySchema,
+    files: ['extraction/material-stocks-by-country.json'],
+  },
+  {
+    id: 'human-made-mass',
+    title: 'Human-made mass against all living things, 1900 to 2037',
+    description:
+      'The weight of everything people have made and still use, by six materials, and of what they have thrown away, in gigatonnes, estimated to 2015 and projected to 2037; the mass of all living things, dry and wet, with its standard deviation; and the years they cross ([Elhacham et al. 2020](anthropogenicMass)): 2020, give or take six, for the dry mass.',
+    schema: HumanMadeMassSchema,
+    files: ['extraction/human-made-mass.json'],
   },
   {
     id: 'great-acceleration',
