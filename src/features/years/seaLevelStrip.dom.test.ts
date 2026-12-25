@@ -79,6 +79,44 @@ describe('sea level under the years’ slider (#528)', () => {
     expect(strip.root.hidden).toBe(true);
   });
 
+  it('Given a single year, Then it is still drawn, at the strip’s start, with its why beside it', () => {
+    const why = document.createElement('button');
+    const strip = createSeaLevelStrip(vi.fn(), why);
+    strip.render(seaLevelView(records, 1900, 1900, 1900));
+    expect(strip.root.hidden).toBe(false);
+    expect(strip.root.innerHTML).not.toContain('NaN');
+    expect(strip.root.querySelector<HTMLElement>('.sea-level-cursor')?.style.left).toBe('0%');
+    expect(strip.root.contains(why)).toBe(true);
+  });
+
+  it('Given a record with gaps, Then a year between is worked out, its range only where both have one', () => {
+    const row = (year: number, level: number, by: number | null) => ({
+      year,
+      level,
+      low: by === null ? null : level - by,
+      high: by === null ? null : level + by,
+    });
+    const [tides] = records.filter(({ id }) => id !== 'noaa-lsa' && id !== 'kopp2016');
+    if (tides === undefined) throw new Error('no tide gauges');
+    const between = (from: number | null, to: number | null): string =>
+      seaLevelText([{ ...tides, years: [row(1900, -20, from), row(1902, -10, to)] }], 1901);
+    expect(between(4, 2)).toMatch(/1901 CE: −15 cm .*±3\)$/);
+    expect(between(4, null)).toMatch(/1901 CE: −15 cm [^±]*$/);
+    expect(between(null, 2)).not.toContain('±');
+  });
+
+  it('Given the strip dragged, Then it says the year under the pointer', () => {
+    const onYear = vi.fn();
+    const strip = createSeaLevelStrip(onYear);
+    const plot = strip.root.querySelector<HTMLElement>('.sea-level-plot');
+    if (plot === null) throw new Error('no plot');
+    plot.setPointerCapture = vi.fn();
+    plot.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
+    strip.render(seaLevelView(records, 1900, 2000, 1950));
+    plot.dispatchEvent(new PointerEvent('pointerdown', { clientX: 25 }));
+    expect(onYear.mock.calls).toEqual([[1925]]);
+  });
+
   it('Given Sea level on over the years, Then its records are asked for, and the paths only where reached', () => {
     const state = {
       layers: new Set<Layer>(['sealevel']),
