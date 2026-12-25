@@ -1,0 +1,32 @@
+/* The well-known Roman mines' names on the globe (#2079), each beside a ring round its mine. */
+.empire-label.mine-pin {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffd9a8;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.empire-label.mine-pin::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border: 1px solid #ffd9a8;
+  border-radius: 50%;
+}
+
+.empire-label.mine-pin:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.empire-label.mine-pin[hidden] {
+  display: none;
+}

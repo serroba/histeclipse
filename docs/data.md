@@ -32,6 +32,8 @@ Check redistribution rights before adding files. The existing IAP temperature ma
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | [GEOMAGIA50](https://geomagia.gfz-potsdam.de/) (GFZ Potsdam) | It states no licence. It asks to be cited as GEOMAGIA50, with [Brown et al. 2015](https://doi.org/10.1186/s40623-015-0232-0) for its archaeological and volcanic data, and its disclaimer gives the data as-is. | The archaeomagnetism card (#1490) | An open licence, or GFZ's written permission, would let its sites be drawn on the globe. |
 
+One source is bundled although its page states no licence: the Oxford Roman Economy Project's [database of Roman mines](https://oxrep.site.ox.ac.uk/mines-database), in `roman-mines.json`. The maintainer chose to use it with the credit the project asks for (#2079). histeclipse can't pass on rights to it, so ask Oxford before you use the file elsewhere.
+
 ## Reading a table
 
 Many tables are kept as rows of values, without names, to keep the files small. The contract names each column, in order, as the `title` of each item of the row.

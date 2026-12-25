@@ -1125,6 +1125,14 @@
       ]
     },
     {
+      "id": "roman-mines",
+      "title": "The mines of the Roman Empire",
+      "schema": "roman-mines.schema.json",
+      "files": [
+        "roman-mines.json"
+      ]
+    },
+    {
       "id": "s-stars",
       "title": "The stars going round Sagittarius A*",
       "schema": "s-stars.schema.json",
