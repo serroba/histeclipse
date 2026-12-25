@@ -50,6 +50,9 @@ const SKY_COLOURS: readonly (readonly [number, string])[] = [
 /** How bright the metal of each marked year is, the oldest darkest. */
 const SHADES = [0.42, 0.6, 0.8];
 
+/** Pixels a name keeps from the screen's right edge, its own margin of half a letter in them. */
+const ASIDE = 16;
+
 export interface CubeScene {
   readonly scene: Scene;
   /** What moves with the camera, so its edge is never reached. */
@@ -242,7 +245,7 @@ export function createCubeScene(minerals: Minerals): CubeScene {
         ...ringNames(held, year),
         ...others.map((plot) => own(plot, false, year)),
         ...measures.filter(({ of }) => of === picked).map(({ name }) => name),
-      ].map((name) => ({ ...name, aside: 8, inView: true }));
+      ].map((name) => ({ ...name, aside: ASIDE, inView: true }));
     },
     plotOf,
     hit(ray) {
