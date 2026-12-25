@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
+import type { Lit } from '../../globe/placesLayer';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { FeatureContext } from '../feature';
-import type { Lit } from '../extraction/places/placesLayer';
 import { mountAncientMining } from './body';
 import { minePins } from './minePins';
 import type { NamedMine } from './worked';
@@ -30,7 +30,7 @@ const JD = 2451545;
 function mounted() {
   const drawn: ReturnType<typeof vi.fn>[] = [];
   const cards: MarkerCardContent[] = [];
-  let travelling = false;
+  const refresh = vi.fn();
   const context = {
     base: '/',
     fetchJson: (url: string) => Promise.resolve(new Response(readFileSync(`public${url}`, 'utf8'))),
@@ -41,9 +41,9 @@ function mounted() {
         return { update };
       },
     },
-    timeline: { travelling: () => travelling },
+    timeline: { travelling: () => false },
     cards: { show: (card: MarkerCardContent) => cards.push(card) },
-    refresh: vi.fn(),
+    refresh,
     notify: vi.fn(),
   } as unknown as FeatureContext<'cards' | 'timeline'>;
   const feature = mountAncientMining(context);
@@ -51,10 +51,10 @@ function mounted() {
   return {
     feature,
     context,
+    refresh,
     cards,
     lights: drawn.slice(0, -1),
     named: () => names?.mock.lastCall?.[0] as readonly NamedMine[] | null | undefined,
-    travel: (is: boolean) => (travelling = is),
   };
 }
 
@@ -62,7 +62,7 @@ async function loaded() {
   const made = mounted();
   made.feature.show?.(inYear(150), JD);
   await vi.waitFor(() => {
-    expect(made.context.refresh).toHaveBeenCalled();
+    expect(made.refresh).toHaveBeenCalled();
     made.feature.show?.(inYear(150), JD);
     expect(made.named()).not.toBeUndefined();
   });
@@ -71,9 +71,9 @@ async function loaded() {
 
 describe('the Roman mines on the globe (#2079)', () => {
   it('Given the layer off, Then nothing is asked for, drawn or said', () => {
-    const { feature, lights, context } = mounted();
+    const { feature, lights, refresh } = mounted();
     feature.show?.(off, JD);
-    expect(context.refresh).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
     expect(lights.every((light) => light.mock.calls.length === 0)).toBe(true);
     expect([feature.said?.(), feature.brief?.(), feature.here?.(off)]).toEqual([null, null, null]);
     feature.pick?.('0');

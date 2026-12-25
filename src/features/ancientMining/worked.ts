@@ -8,19 +8,18 @@
 
 import type { RomanMine, RomanMines } from '../../data/romanMines';
 import type { Brief } from '../../state/activeLayers';
+import type { Triple } from '../../globe/layerHost';
 import { astronomicalYear, formatYear } from '../../time/year';
 
-type Tint = readonly [number, number, number];
-
 /** The years of the Roman Empire in the west: a mine with no year shows, faint, through them. */
-export const EMPIRE = { first: -26, last: 476 } as const;
+const EMPIRE = { first: -26, last: 476 } as const;
 
 /** The mines drawn alike: each by the first of these it dug. */
 export const GROUPS = ['gold', 'silver', 'copper', 'other'] as const;
 type Group = (typeof GROUPS)[number];
 
 /** Linear red, green and blue. */
-export const MINE_TINT: Readonly<Record<Group, Tint>> = {
+export const MINE_TINT: Readonly<Record<Group, Triple>> = {
   gold: [1, 0.6, 0.08],
   silver: [0.62, 0.78, 1],
   copper: [1, 0.24, 0.1],
@@ -60,7 +59,7 @@ export function workingIn(mine: RomanMine, year: number): Working | null {
   return sure ? 'surely' : 'perhaps';
 }
 
-const LIGHT: Readonly<Record<Working, number>> = { surely: 0.2, perhaps: 0.12, undated: 0.03 };
+const LIGHT: Readonly<Record<Working, number>> = { surely: 0.34, perhaps: 0.2, undated: 0.04 };
 
 /** Each mine's light in `year`, 0 to 1, in the mines' order: none where it was not at work. */
 export function minesLight(mines: readonly RomanMine[], year: number): Float32Array<ArrayBuffer> {

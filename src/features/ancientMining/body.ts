@@ -8,8 +8,7 @@ import { loadRomanMines, type RomanMines } from '../../data/romanMines';
 import type { Brief } from '../../state/activeLayers';
 import { loadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
-import { kept } from '../extraction/kept';
-import { placesLayer } from '../extraction/places/placesLayer';
+import { placesLayer } from '../../globe/placesLayer';
 import { travelPace, type FeatureContext, type FeatureInstance } from '../feature';
 import { mineCard } from './mineCard';
 import { minePins } from './minePins';
@@ -26,15 +25,23 @@ import {
 } from './worked';
 import './mines.css';
 
+/** The file, and its mines by the colour they are drawn in. */
+interface Mines {
+  readonly file: RomanMines;
+  readonly by: ReturnType<typeof grouped>;
+}
+
 export function mountAncientMining(context: FeatureContext<'cards' | 'timeline'>): FeatureInstance {
-  const load = loadOnce<RomanMines>({
-    fetch: () => loadRomanMines(context.base, context.fetchJson),
+  const load = loadOnce<Mines>({
+    fetch: async () => {
+      const file = await loadRomanMines(context.base, context.fetchJson);
+      return { file, by: grouped(file) };
+    },
     what: 'the Roman mines',
     context,
   });
   const lights = GROUPS.map(() => context.globe.addLayer(placesLayer));
   const names = context.globe.addLayer(minePins);
-  const groups = kept(grouped);
   const pace = travelPace(() => {
     context.refresh();
   });
@@ -50,10 +57,9 @@ export function mountAncientMining(context: FeatureContext<'cards' | 'timeline'>
     names.update(null);
   }
 
-  function draw(file: RomanMines, year: number): void {
+  function draw({ file, by }: Mines, year: number): void {
     if (year === drawnYear || !pace.due(context.timeline.travelling())) return;
     drawnYear = year;
-    const by = groups(file);
     GROUPS.forEach((group, i) => {
       const tint = MINE_TINT[group];
       const light = minesLight(by[group], year);
@@ -68,20 +74,20 @@ export function mountAncientMining(context: FeatureContext<'cards' | 'timeline'>
     show(state: ViewState) {
       on = state.layers.has('ancientMining') && state.mode === 'globe' && state.ma === null;
       if (on) load.want();
-      const file = load.value();
-      if (!on || file === null) hide();
-      else draw(file, state.time.date.year);
+      const mines = load.value();
+      if (!on || mines === null) hide();
+      else draw(mines, state.time.date.year);
     },
     pick(index) {
-      const file = load.value();
+      const file = load.value()?.file;
       const mine = file?.mines[Number(index)];
       if (file && mine !== undefined) context.cards.show(mineCard(file, mine));
     },
     said: () => told?.said ?? null,
     brief: () => told?.brief ?? null,
     here(state) {
-      const file = load.value();
-      return on && file !== null && state.location !== null
+      const file = load.value()?.file;
+      return on && file !== undefined && state.location !== null
         ? mineNear(file, state.location, state.time.date.year)
         : null;
     },

@@ -148,7 +148,7 @@ describe('a mine’s card', () => {
       ['Closed', 'between 50 CE and 250 CE'],
     ]);
     expect(links[0]?.href).toBe('https://oxrep.site.ox.ac.uk/mines-database');
-    expect(note).toContain('Wilson (2025)');
+    expect(note).toContain('(oxrepMines2025)');
   });
 
   it('says when no years are known, and lists several metals in words', () => {

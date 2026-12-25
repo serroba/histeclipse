@@ -16,7 +16,7 @@ describe('the mines of the Roman Empire (#2079)', () => {
       return Promise.resolve(new Response(text));
     });
     expect(asked).toEqual(['/data/roman-mines.json']);
-    expect(read.credit).toContain('Wilson, A. I. (2025). Database of Roman mines');
+    expect(read.credit).toContain('Database of Roman mines, Version 3.0 (OxREP databases)');
     expect(read.licence).toBe('none stated');
   });
 

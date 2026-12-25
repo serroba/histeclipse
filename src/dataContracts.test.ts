@@ -1614,7 +1614,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'roman-mines',
     title: 'The mines of the Roman Empire',
     description:
-      'Where 1,388 Roman mines are, what each dug and, for 239 of them, when, from the Oxford Roman Economy Project’s database of Roman mines, version 3.0 (Wilson 2025). Its page states no licence: ask Oxford before using it elsewhere. `metals` in a mine is by place in the file’s own `metals`. The years (astronomical: 1 BCE is 0) are the earliest and the latest it can have opened, then closed; null where not known.',
+      'Where 1,388 Roman mines are, what each dug and, for 239 of them, when, from the Oxford Roman Economy Project’s database of Roman mines, version 3.0. Its page states no licence: ask Oxford before using it elsewhere. `metals` in a mine is by place in the file’s own `metals`. The years (astronomical: 1 BCE is 0) are the earliest and the latest it can have opened, then closed; null where not known.',
     schema: RomanMinesSchema,
     files: ['roman-mines.json'],
   },
