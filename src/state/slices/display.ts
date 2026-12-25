@@ -55,6 +55,8 @@
  *   Absent shows them all.
  * - `halo` is the curve Extraction's halo carries round the Earth (#2184), such as `population`.
  *   Absent is `co2`, the world's fossil CO₂.
+ * - `fuel=dug` has Extraction's lights show the coal, oil and gas each country digs up (#2077).
+ *   Absent is `burned`, the CO₂ of what it burns.
  * - `metal` is the one the Metals layer shows (#2075), such as `gold`. Absent is `copper`.
  *   `metalsAs=cubes` shows each metal as one cube at true size. Absent is on the globe.
  */
@@ -75,6 +77,10 @@ import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
 export const FIGURES = ['famous', 'all', 'none'] as const;
 export type Figures = (typeof FIGURES)[number];
+
+/** Whose fuel Extraction's lights show: each country's burned, or dug up there (#2077). */
+export const FUEL_SIDES = ['burned', 'dug'] as const;
+export type FuelSide = (typeof FUEL_SIDES)[number];
 
 /** How the Metals layer shows its metals (#2075). */
 export const METALS_AS = ['globe', 'cubes'] as const;
@@ -178,6 +184,8 @@ export interface DisplayState {
   readonly dated: MethodId | null;
   /** The curve Extraction's halo carries round the Earth (#2184). */
   readonly halo: HaloCurveId;
+  /** What Extraction's lights show of each country's fuel (#2077). */
+  readonly fuel: FuelSide;
   /** The metal the Metals layer shows (#2075). */
   readonly metal: MetalId;
   /** How that layer shows them: on the globe, or each as one cube of all of it. */
@@ -246,6 +254,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   stand: 'orbit',
   dated: null,
   halo: 'co2',
+  fuel: 'burned',
   metal: 'copper',
   metalsAs: 'globe',
   constellation: null,
@@ -264,6 +273,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   climate: CLIMATE_PARAM,
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   halo: choice('halo', HALO_CURVES, DISPLAY_DEFAULTS.halo),
+  fuel: choice('fuel', FUEL_SIDES, DISPLAY_DEFAULTS.fuel),
   metal: choice('metal', METALS, DISPLAY_DEFAULTS.metal),
   metalsAs: choice('metalsAs', METALS_AS, DISPLAY_DEFAULTS.metalsAs),
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),

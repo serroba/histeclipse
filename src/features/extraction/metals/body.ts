@@ -2,7 +2,7 @@
  * Metals, the feature's body (#2075): loaded the first time the layer is on. One metal at a time,
  * picked from a list beside the globe or over the years' track: when it was dug or made, as a halo
  * round the Earth from 1900 (`../haloLayer.ts`), and where, as lights on the ground
- * (`metalLights.ts`), with the mines that report it. The halo, the list and the lights are the
+ * (`../producerLights.ts`), with the mines that report it. The halo, the list and the lights are the
  * ones Extraction draws fossil CO₂ with; only one of the two layers is on at a time. A step down
  * from the globe, each metal is one cube of all of it, at true size (`cubes/`).
  */
@@ -19,11 +19,11 @@ import { curvePicker, type PickedFrom } from '../curvePicker';
 import { haloLayer, type HaloInput } from '../haloLayer';
 import { kept } from '../kept';
 import { ExtractionSchema } from '../model';
+import { producerLights, type ProducerLightsInput } from '../producerLights';
 import { standBack } from '../standBack';
 import { metalsHere } from '../views';
 import { cubeNote, cubeRows, cubesSaid, MADE_UP } from './cubes/cubeModel';
 import { cubesLayer, STEP_DOWN } from './cubes/cubesLayer';
-import { metalLights, type MetalLightsInput } from './metalLights';
 import {
   countriesYear,
   lightsAsIn,
@@ -85,7 +85,7 @@ function lit(
   producersOf: typeof topProducers,
   metal: MetalId,
   year: number,
-): MetalLightsInput | null {
+): ProducerLightsInput | null {
   const byCountry = countries.value();
   if (byCountry === null) return null;
   return {
@@ -134,7 +134,7 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
   };
   // The halo first: the countries' names keep clear of its own.
   const halo = context.globe.addLayer(haloLayer);
-  const lights = context.globe.addLayer(metalLights);
+  const lights = context.globe.addLayer(producerLights);
   const sources = (): void => {
     const minerals = world.value();
     if (minerals !== null) context.cards.show(metalSources(metal, minerals, countries.value()));

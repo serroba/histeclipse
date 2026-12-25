@@ -20,6 +20,7 @@ export const extractionFeature = lazyFeature({
     state.ma,
     state.climate.scenario,
     state.halo,
+    state.fuel,
     // Whether the reader has zoomed: the camera steps back only from the usual distance (#2186).
     ...(state.layers.has('extraction') ? [state.camera.distance] : []),
   ],

@@ -303,6 +303,30 @@ test('the halo carries another curve when picked, on its paths past today, with 
   expect(problems).toEqual([]);
 });
 
+test('the lights turn from who burns the fuel to who digs it up, and name them (#2077)', async ({
+  page,
+}, { project }) => {
+  const phone = project.name === 'mobile';
+  const named = page.locator('.is-producers .extraction-name');
+  await test.step('Given fossil CO₂ round the Earth in 1900, over Europe', async () => {
+    await page.goto('./?t=1900-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5');
+    await expect(page.locator('.extraction-name.is-now')).toHaveText(/^1900: /);
+    await expect(named).toHaveCount(0);
+  });
+  await test.step('When they turn the lights, Then Britain is named with its share, and the link says so', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: fuel burned' }).tap();
+    else await page.getByRole('button', { name: 'Dug up' }).click();
+    await expect(named.filter({ hasText: 'United Kingdom 28%' })).toBeVisible();
+    await expect(page).toHaveURL(/fuel=dug/);
+  });
+  await test.step('When they turn them back, Then the names go, and the link is as it was', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: fuel dug up' }).tap();
+    else await page.getByRole('button', { name: 'Burned' }).click();
+    await expect(named).toHaveCount(0);
+    await expect(page).not.toHaveURL(/fuel=/);
+  });
+});
+
 test('Metals shows one metal at a time, when and where it was mined, in Extraction’s place (#2075)', async ({
   page,
 }) => {

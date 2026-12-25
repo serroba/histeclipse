@@ -2,16 +2,16 @@
 import type { InstancedMesh } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { testHost } from '../testHost';
-import { metalLights } from './metalLights';
+import { testHost } from './testHost';
+import { producerLights } from './producerLights';
 
 const glow = { at: [0, 0] as const, size: 0.3, tint: [1, 0.5, 0] as const };
 const glint = { at: [10, 10] as const, size: 0.02 };
 
-describe('a metal’s lights on the globe (#2075)', () => {
+describe('producers’ lights on the globe (#2075)', () => {
   it('lights the ground and names the producers facing the reader, until off', () => {
     const globe = testHost();
-    const layer = metalLights(globe.host);
+    const layer = producerLights(globe.host);
     const mesh = (name: string) => globe.earth.getObjectByName(name) as InstancedMesh | undefined;
     const names = () => [...globe.container.querySelectorAll<HTMLElement>('.is-producer')];
     // Longitude 90 west faces a camera on the z axis; 90 east is behind.
