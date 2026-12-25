@@ -124,11 +124,13 @@ export function fieldsKey(fields: FuelFields, year: number): typeof KEY {
 const several = (count: number, one: string): string =>
   `${count.toLocaleString('en-GB')} ${one}${count === 1 ? '' : 's'}`;
 
+/** The places a year shows: those of no known year only at the lists' end. */
+const shownIn = ({ places, last }: FuelFields, year: number): readonly FuelPlace[] =>
+  places.filter((place) => openIn(place, year) || (year === last && place[3] === null));
+
 /** How many fields, and how many mines, of those a year shows. */
-function counted({ places, last }: FuelFields, year: number): string {
-  const there = places.filter(
-    (place) => openIn(place, year) || (year === last && place[3] === null),
-  );
+function counted(fields: FuelFields, year: number): string {
+  const there = shownIn(fields, year);
   const mines = there.filter(([, , kind]) => kind === 0).length;
   return `${several(there.length - mines, 'oil and gas field')} and ${several(mines, 'coal mine')}`;
 }
@@ -136,13 +138,14 @@ function counted({ places, last }: FuelFields, year: number): string {
 const before = ({ first }: FuelFields): string =>
   `The oldest mine still on the lists opened in ${String(first)}.`;
 
-/** What the list says of them, under its curves; the key follows while there are some. */
+/** What the list says of them, under its curves and the year; the key follows. */
 export function fieldsNote(fields: FuelFields, year: number): string {
   const held = fieldsYear(fields, year);
   if (held === null) return before(fields);
+  const count = shownIn(fields, held).length.toLocaleString('en-GB');
   return held < fields.last
-    ? `Lights: ${counted(fields, held)} of today that had opened by ${String(held)}:`
-    : `Lights: ${counted(fields, held)}, to ${String(held)}:`;
+    ? `Lights: ${count} of today’s fields and mines:`
+    : `Lights: ${count} fields and mines in ${String(held)}:`;
 }
 
 /** Why a past year had more than is shown. */

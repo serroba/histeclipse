@@ -70,10 +70,8 @@ describe('today’s fields and mines, from the year each opened (#2077)', () => 
   });
 
   it('counts those open by a year, and says they are today’s', () => {
-    expect(fieldsNote(fields, 1960)).toBe(
-      'Lights: 1 oil and gas field and 1 coal mine of today that had opened by 1960:',
-    );
-    expect(fieldsNote(fields, 2025)).toBe('Lights: 4 oil and gas fields and 1 coal mine, to 2025:');
+    expect(fieldsNote(fields, 1960)).toBe('Lights: 2 of today’s fields and mines:');
+    expect(fieldsNote(fields, 2025)).toBe('Lights: 5 fields and mines in 2025:');
     expect(fieldsBrief(fields, 1960)?.full).toBe(
       'These are the fields and mines of today, each from the year it opened, so a past year had more than this shows. Most that have shut since are not listed, and 50% of the oil and gas fields have no known opening year, 2 of the USA’s 2 among them.',
     );
@@ -82,6 +80,9 @@ describe('today’s fields and mines, from the year each opened (#2077)', () => 
     expect(
       fieldsBrief({ ...fields, undated: [{ ...canada, at: [60, -101] }] }, 1960)?.full,
     ).toContain('2 of Canada’s 3 among them');
+    expect(fieldsSaid(fields, 1960)).toContain(
+      'The lights show 1 oil and gas field and 1 coal mine of today, open by 1960.',
+    );
     expect(fieldsSaid(fields, 1960)).toContain(
       'The largest: Ghawar, from 1951 (Saudi Arabia); Yallourn, from 1920 (Australia).',
     );
@@ -93,7 +94,7 @@ describe('today’s fields and mines, from the year each opened (#2077)', () => 
     expect(fieldsSaid(fields, 1900)).toBe(fieldsNote(fields, 1900));
     expect(fieldsBrief(fields, 1900)?.short).toBe('mines from 1920');
     expect(fieldsYear(fields, 2060)).toBe(2025);
-    expect(fieldsNote(fields, 2060)).toContain('to 2025');
+    expect(fieldsNote(fields, 2060)).toContain('in 2025');
     expect(fieldsBrief(fields, 2060)?.short).toBe('fields as in 2025');
     expect(fieldsBrief(fields, 2025)).toBeNull();
   });
