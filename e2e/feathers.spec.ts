@@ -232,3 +232,39 @@ test('Kulindadromeus enlarges to the original and links to the exact Commons fil
   await expect(viewer).toBeHidden();
   await expect(card).toBeVisible();
 });
+
+test('crowded feather finds have separate labels at both Liaoning ages (#1597) @mobile', async ({
+  page,
+}) => {
+  for (const [age, count] of [
+    [124, 7],
+    [160, 8],
+  ] as const) {
+    await page.goto('./?ma=' + String(age) + '&scale=all&layers=feathers&cam=43,122,2.2');
+    await globeRendered(page);
+    const marks = page.locator('.feather-mark:visible');
+    await expect(marks).toHaveCount(count);
+    const obscured = await marks.evaluateAll((buttons) => {
+      const marks = buttons.map((button) => ({ button, box: button.getBoundingClientRect() }));
+      return marks
+        .filter(({ button, box: a }, i) => {
+          const hit = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2);
+          return (
+            !button.contains(hit) ||
+            a.left < 0 ||
+            a.right > innerWidth ||
+            marks
+              .slice(i + 1)
+              .some(
+                ({ box: b }) =>
+                  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+              )
+          );
+        })
+        .map(({ button }) => button.textContent);
+    });
+    expect(obscured).toEqual([]);
+  }
+  await page.getByRole('button', { name: 'Pterosaur · Mutoudeng: details' }).click();
+  await expect(page.getByTestId('marker-card')).toContainText('NJU–57003');
+});

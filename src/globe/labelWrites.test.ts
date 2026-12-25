@@ -167,6 +167,30 @@ describe('layOutSurface', () => {
     expect(minor.element.style.transform).toBe('translate(200px, 180px) translate(-50%, -50%)');
   });
 
+  it('offsets crowded finds, leading each name back to its site and keeping clear of other layers (#1597)', () => {
+    const finds = Array.from({ length: 12 }, () => ({
+      ...name(1, 0, 0),
+      leader: counted().element,
+      width: 126,
+      height: 22,
+    }));
+    const [first, next] = finds;
+    if (!first || !next) throw new Error('Missing finds');
+    const slots = [{ priority: 0, labels: finds }];
+    expect(layOutSurface(slots, camera(), view).shown).toBe(11);
+    expect(first.element.style.transform).toBe('translate(193px, 200px) translate(0, -50%)');
+    expect(next.element.style.transform).toBe('translate(193px, 176px) translate(0, -50%)');
+    expect(next.leader.style.transform).toContain('scaleX(24)');
+    expect(finds.at(-1)?.element.hidden).toBe(true);
+    expect(
+      layOutSurface(slots, camera(), { ...view, insets: { top: 165, bottom: 189 } }).shown,
+    ).toBe(2);
+    // Clamping at the right edge moves the label left, with the leader still reaching its point.
+    expect(layOutSurface(slots, camera(), { ...view, width: 200, height: 44 }).shown).toBe(1);
+    expect(first.element.style.transform).toBe('translate(64px, 22px) translate(0, -50%)');
+    expect(first.leader.style.transform).toContain('scaleX(29)');
+  });
+
   it('puts a label with its own pin there on its point, and never moves it for room (#1010)', () => {
     // A dot 4 pixels in from the label's left edge.
     const site = { ...name(1, 0, 0), anchor: 4 };
