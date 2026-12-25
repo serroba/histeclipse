@@ -188,6 +188,7 @@ describe('the lights’ switch (#2077)', () => {
           sides: [
             { id: 'burned', name: 'Burned', chip: 'Lights: fuel burned' },
             { id: 'dug', name: 'Dug up', chip: 'Lights: fuel dug up' },
+            { id: 'wells', name: 'Wells', chip: 'Lights: oil and gas wells' },
             { id: 'places', name: 'Gas fires', chip: 'Lights: gas fires' },
           ],
           pick,
@@ -224,6 +225,10 @@ describe('the lights’ switch (#2077)', () => {
     expect(pick).toHaveBeenLastCalledWith('dug');
     layer.update(view({ side: 'dug' }));
     expect(chip?.textContent).toBe('Lights: fuel dug up');
+    chip?.click();
+    expect(pick).toHaveBeenLastCalledWith('wells');
+    layer.update(view({ side: 'wells' }));
+    expect(chip?.textContent).toBe('Lights: oil and gas wells');
     chip?.click();
     expect(pick).toHaveBeenLastCalledWith('places');
     layer.update(view({ side: 'places' }));
@@ -268,6 +273,17 @@ describe('where a curve comes from (#2184)', () => {
       expect(card.links.map(({ href }) => href)).toContain(
         'https://doi.org/10.5281/zenodo.23091822',
       );
+    }
+  });
+
+  it('credits the wells, and says what their dates and gaps are (#2077)', () => {
+    for (const card of [fuelSources('wells'), greatSources('ch4', great('ch4'), 'wells')]) {
+      const facts = card.facts.map(([, words]) => words).join(' ');
+      expect(facts).toContain('CC BY 4.0');
+      expect(facts).toContain('Russia');
+      const links = card.links.map(({ href }) => href);
+      expect(links).toContain('https://doi.org/10.5281/zenodo.24505991');
+      expect(links).toContain('https://doi.org/10.5194/essd-15-3761-2023');
     }
   });
 

@@ -13,6 +13,7 @@ import { producerLights } from '../producerLights';
 import {
   FLAME,
   FLARE_KEY,
+  HOTTEST,
   flareBrief,
   flareLight,
   flareNote,
@@ -47,7 +48,7 @@ export function places(context: FeatureContext): Side {
         return;
       }
       const light = lit(flares, year, scale(flares));
-      fires.update({ at: flares.flares, light, tint: FLAME });
+      fires.update({ at: flares.flares, light, tint: FLAME, heart: HOTTEST, adds: true });
       names.update({ glows: [], glints: [], producers: named(flares, year) });
     },
     told(year) {
