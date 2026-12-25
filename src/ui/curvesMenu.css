@@ -1,0 +1,125 @@
+/* Curves on the time bar (#2245): its button among the row's own controls, its list on rows of
+   its own under them. */
+.curves {
+  display: contents;
+}
+
+.curves[hidden] {
+  display: none;
+}
+
+.curves-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.curves-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.curves-count {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 9px;
+  background: rgb(143 180 255 / 0.3);
+  font-size: 11px;
+  text-align: center;
+}
+
+.curves-count[hidden],
+.curves-list[hidden],
+.curves-row[hidden] {
+  display: none;
+}
+
+.curves-list {
+  display: grid;
+  flex: 1 0 100%;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 10px;
+  order: 1;
+}
+
+.curves-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.curves-row label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.curves-row label svg {
+  flex: none;
+}
+
+/* Away from Earth its curves rest, as its year's track does. */
+.bottom[data-away='true'] .curves {
+  display: none;
+}
+
+.curves-row input {
+  flex: none;
+}
+
+.curves-toggle svg:first-child {
+  display: none;
+}
+
+/* No room for the word: its icon, with the number on as a badge, still named for a reader. */
+@media (max-width: 760px) {
+  .curves-toggle {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    margin-left: -4px;
+    padding: 0;
+  }
+
+  .curves-toggle svg:first-child {
+    display: block;
+    transform: none;
+  }
+
+  .curves-toggle svg:last-child {
+    display: none;
+  }
+
+  .curves-toggle[aria-expanded='true'] {
+    border-color: var(--accent, rgb(143 180 255));
+  }
+
+  .curves-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .curves-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: rgb(74 98 160);
+  }
+}

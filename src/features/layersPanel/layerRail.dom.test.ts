@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ActiveLayer } from '../../state/activeLayers';
-import { STORIES } from '../../state/layerCatalog';
+import { CURVES, STORIES } from '../../state/layerCatalog';
 import { defaultViewState, type Layer } from '../../state/viewState';
 import { createLayerRail, outAt, railGroups, railOrder } from './layerRail';
 
@@ -11,7 +11,7 @@ const ids = (span: Parameters<typeof railGroups>[0]): Layer[] =>
 
 describe('the layers on the zoom rail (#1156)', () => {
   it('offers each span only the layers with data in it, leaving the rail’s own buttons to it', () => {
-    expect(ids('eons')).toEqual(['plates', 'snowball', 'temperature', 'sealevel']);
+    expect(ids('eons')).toEqual(['plates', 'snowball', 'temperature']);
     expect(ids('ice')).toContain('humans');
     expect(ids('ice')).not.toContain('fossils');
     expect(ids('all')).toContain('fossils');
@@ -26,6 +26,11 @@ describe('the layers on the zoom rail (#1156)', () => {
   it('offers no story of life, on any span: they are Life’s (#2246)', () => {
     const offered = new Set((['years', 'ice', 'all', 'eons'] as const).flatMap(ids));
     for (const { id } of STORIES) expect(offered.has(id), id).toBe(false);
+  });
+
+  it('offers no curve through time, on any span: they are the time bar’s (#2245)', () => {
+    const offered = new Set((['years', 'ice', 'all', 'eons'] as const).flatMap(ids));
+    for (const { id } of CURVES) expect(offered.has(id), id).toBe(false);
   });
 
   it('keeps space shortcuts at planetary distances and restores selected local layers on return', () => {
@@ -74,8 +79,8 @@ describe('the layers on the zoom rail (#1156)', () => {
   });
 
   it('puts the layers on first as the span is shown, and keeps the order as they are turned', () => {
-    const order = railOrder('ice', new Set<Layer>(['humans', 'sealevel']));
-    expect(order[0]?.map((each) => each.id)).toEqual(['humans', 'sealevel']);
+    const order = railOrder('ice', new Set<Layer>(['humans', 'temperature']));
+    expect(order[0]?.map((each) => each.id)).toEqual(['humans', 'temperature']);
     expect(
       order
         .flat()
@@ -105,7 +110,6 @@ describe('the layers on the zoom rail (#1156)', () => {
       'plates',
       'snowball',
       'temperature',
-      'sealevel',
     ]);
     const [plates, , temperature] = buttons;
     expect(plates?.getAttribute('aria-pressed')).toBe('true');

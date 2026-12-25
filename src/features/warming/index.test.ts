@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
 import ensoFile from '../../../public/data/enso/index.json';
@@ -17,7 +18,7 @@ const inYear = (year: number, state = on): ViewState => ({
 const JD = 2451545;
 
 function fakeContext(options: { readonly failing?: 'records' | 'enso' } = {}) {
-  const panels: unknown[] = [];
+  const lane = document.createElement('div');
   const refresh = vi.fn();
   const notify = vi.fn();
   const context = {
@@ -28,24 +29,34 @@ function fakeContext(options: { readonly failing?: 'records' | 'enso' } = {}) {
         ? Promise.reject(new Error('offline'))
         : Promise.resolve(new Response(JSON.stringify(which === 'enso' ? ensoFile : records)));
     },
-    globe: { addLayer: () => ({ update: (input: unknown) => panels.push(input) }) },
+    yearsTrack: {
+      add: (strip: HTMLElement) => {
+        lane.append(strip);
+      },
+      shown: (state: ViewState) => state.yearsWindow ?? { first: 1850, last: 2025 },
+    },
     notify,
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, panels, refresh, notify };
+  const strip = (): HTMLElement => {
+    const root = lane.querySelector<HTMLElement>('.records-strip');
+    if (root === null) throw new Error('no strip');
+    return root;
+  };
+  return { context, strip, refresh, notify };
 }
 
 describe('temperature records as a feature', () => {
-  it('Given the layer off, Then no panel and nothing said', () => {
-    const { context, panels } = fakeContext();
+  it('Given the layer off, Then no strip and nothing said', () => {
+    const { context, strip } = fakeContext();
     const shown = warmingFeature.mount(context, context);
     shown.show?.(inYear(2020, off), JD);
-    expect(panels).toEqual([null]);
+    expect(strip().hidden).toBe(true);
     expect(shown.said?.()).toBeNull();
   });
 
   it('Given it on, Then it loads once and shows each year, the same year costing nothing, and rests in deep time', async () => {
-    const { context, panels, refresh } = fakeContext();
+    const { context, strip, refresh } = fakeContext();
     const shown = warmingFeature.mount(context, context);
     shown.show?.(inYear(2020), JD);
     expect(shown.said?.()).toBe('Loading the temperature records…');
@@ -53,16 +64,17 @@ describe('temperature records as a feature', () => {
       expect(refresh).toHaveBeenCalledTimes(2);
     });
     shown.show?.(inYear(2020), JD);
-    expect(panels.at(-1)).toMatchObject({
-      names: expect.arrayContaining([{ id: 'era5', name: 'ERA5 (Copernicus)' }]) as unknown,
-    });
+    expect(strip().querySelector('.records-key .is-era5')?.textContent).toBe('ERA5 (Copernicus)');
     expect(shown.said?.()).toMatch(/^2020, °C above 1850–1900:.* In 2020: RONI, /);
-    expect(panels.at(-1)).toMatchObject({ enso: expect.stringMatching(/^In 2020/) as unknown });
-    const count = panels.length;
+    expect(strip().querySelector('.records-enso')?.textContent).toMatch(/^In 2020/);
+    const drawn = strip().querySelector('.records-chart');
     shown.show?.(inYear(2020), JD);
-    expect(panels).toHaveLength(count);
+    expect(strip().querySelector('.records-chart')).toBe(drawn);
+    // The slider's years change: the curves go with them.
+    shown.show?.({ ...inYear(2020), yearsWindow: { first: 1950, last: 2025 } }, JD);
+    expect(strip().querySelector('.records-chart')).not.toBe(drawn);
     shown.show?.({ ...on, ma: 1 }, JD);
-    expect(panels.at(-1)).toBeNull();
+    expect(strip().hidden).toBe(true);
   });
 
   it('Given the records do not load, Then its chip says so, time playing does not fetch them again, and Try again does (#762)', async () => {
@@ -90,7 +102,7 @@ describe('temperature records as a feature', () => {
   });
 
   it('Given the indices do not load, Then it says so once and shows the records without them', async () => {
-    const { context, notify, panels, refresh } = fakeContext({ failing: 'enso' });
+    const { context, notify, strip, refresh } = fakeContext({ failing: 'enso' });
     const shown = warmingFeature.mount(context, context);
     shown.show?.(inYear(1998), JD);
     await vi.waitFor(() => {
@@ -100,6 +112,8 @@ describe('temperature records as a feature', () => {
     shown.show?.(inYear(1998), JD);
     shown.show?.(inYear(1999), JD);
     expect(notify).toHaveBeenCalledOnce();
-    expect(panels.at(-1)).toMatchObject({ enso: null, chart: { strips: [] } });
+    expect(strip().querySelectorAll('.records-line')).toHaveLength(6);
+    expect(strip().querySelector<HTMLElement>('.records-enso')?.hidden).toBe(true);
+    expect(strip().querySelectorAll('.enso-row')).toHaveLength(0);
   });
 });

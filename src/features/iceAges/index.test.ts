@@ -79,6 +79,7 @@ const catalogs: Record<string, unknown> = {
   'seaice/index.json': seaIce,
 };
 const base = defaultViewState(new Date('2026-03-16T12:00:00Z'));
+const present: ViewState = { ...base, ma: null };
 const deep: ViewState = { ...base, ma: 0.03, deepScale: 'ice', layers: new Set() };
 
 function deferred() {
@@ -109,6 +110,7 @@ function harness({ tiles = false } = {}) {
     tileLimits: tiles ? { within: 1.5, shown: 32, kept: 48, loading: 6 } : null,
   };
   const redraw = vi.fn();
+  const again = vi.fn();
   const holoceneShown = vi.fn();
   const note = createHoloceneNote(holoceneShown);
   const timeline = {
@@ -124,13 +126,14 @@ function harness({ tiles = false } = {}) {
     globe,
     iceAgeEarth: globe,
     notify,
-    deepTime: { again: redraw },
+    refresh: redraw,
+    deepTime: { again },
     timeline,
     holoceneNote: note,
   } as unknown as FeatureContext<Capability>;
   const shown = iceAgesFeature.mount(lent, lent);
   // What the tests ask of the feature, by the names the page knew it by.
-  const context = { notify, redraw, timeline, holoceneShown };
+  const context = { notify, redraw, again, timeline, holoceneShown };
   const part = {
     bar: (state: ViewState, ma: number) =>
       (shown.deepBar?.(state, { ma, scale: state.deepScale }) ?? {}) as Required<DeepBarFields>,
@@ -168,6 +171,18 @@ const reliefManifest = {
 };
 
 describe('ice-age feature integration, without a DOM or WebGL', () => {
+  it('at the present, asks deep time for the sea ice once its maps arrive, as refresh does not', async () => {
+    const h = harness();
+    h.part.off(present);
+    expect(h.context.again).not.toHaveBeenCalled();
+    await h.resolve('seaice/index.json');
+    expect(h.context.again).toHaveBeenCalled();
+    h.part.off(present);
+    expect(h.globe.setSeaIce).toHaveBeenLastCalledWith(
+      expect.objectContaining({ season: expect.any(Number) as number }),
+    );
+  });
+
   it('hands the globe the relief tiles once the shelf is drawn, where it takes tiles (#1016)', async () => {
     const h = harness({ tiles: true });
     h.part.bar(deep, 0.03);

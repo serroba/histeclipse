@@ -7,11 +7,13 @@ import { animationLoop } from '../../util/animationLoop';
 
 import type { Globe } from '../../globe/globe';
 import type { DatingCard } from '../../ui/datingCard';
+import type { Capabilities } from '../feature';
 import type { PartContext } from '../part';
 import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
+import { dragYears } from './stripDrag';
 import { carriesOn, recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { type Layer, type ViewState } from '../../state/viewState';
@@ -59,6 +61,8 @@ export interface YearsPart {
   readonly travelling: () => boolean;
   /** The calibration curves, loaded once. */
   readonly curves: () => Promise<Radiocarbon>;
+  /** Under the slider, where a feature's curve goes (#2245), and the years it is drawn over. */
+  readonly lane: Omit<Capabilities['yearsTrack'], 'states'>;
   /** Deep time, or an eclipse picked, ends a trip through the years. */
   readonly settle: (state: ViewState) => void;
 }
@@ -126,6 +130,7 @@ export function mountYears(context: YearsContext): YearsPart {
       context.datingCard.open(curve, name);
     },
   );
+  const stack = strips.stack(radiocarbonStrip.root);
   const historyTrack = createHistoryTrack(
     {
       onYear: goToYear,
@@ -166,7 +171,7 @@ export function mountYears(context: YearsContext): YearsPart {
       },
     },
     historyBands.root,
-    strips.stack(radiocarbonStrip.root),
+    stack,
     context.why('industrial', 'The industrial era’s phases'),
   );
   const radiocarbonLoad = once('the radiocarbon curves', () =>
@@ -346,6 +351,13 @@ export function mountYears(context: YearsContext): YearsPart {
     setTravel,
     travelling: () => travelling,
     curves: radiocarbonCurves,
+    lane: {
+      add(strip, plot) {
+        stack.append(strip);
+        dragYears(plot, () => window.shown(store.get()), goToYear);
+      },
+      shown: (state) => window.shown(state),
+    },
     settle(state) {
       if (state.ma === null && state.selection === null) return;
       stopHistory();

@@ -210,7 +210,7 @@ export function mountOzoneBar(context: OzoneBarContext): OzoneBarPart {
       );
       return;
     }
-    context.history.root.hidden = true;
+    context.history.root.setAttribute('data-lent', '');
     context.history.extras.hidden = true;
     context.history.stop();
     track.render(barView(loaded, momentJulianDay(state.time), play.playing, speed));

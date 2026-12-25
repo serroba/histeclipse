@@ -2,7 +2,7 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('temperature records show side by side beside the globe, with the ozone hole’s panel under them @acceptance @mobile', async ({
+test('temperature records show side by side under the time bar, and stay while the ozone hole runs the time @acceptance @mobile', async ({
   page,
 }) => {
   // Two layers' data and their panels: up to 27 s on CI's busier runners (#1246).
@@ -18,6 +18,10 @@ test('temperature records show side by side beside the globe, with the ozone hol
     await expect(records.locator('.records-line.is-reanalysis')).toHaveCount(2);
     await expect(records.locator('.records-cursor')).toHaveCount(1);
     await expect(records).toContainText(/2016: \+\d\.\d\d to \+\d\.\d\d °C, 6 records\./);
+  });
+  await test.step('And as ozone’s slider takes the place of the years’, the years they run over are said', async () => {
+    await expect(page.locator('#history-track .history-slider')).toBeHidden();
+    await expect(page.locator('.strips-years')).toHaveText('1850 CE2025 CE');
   });
   await test.step('And under them El Niño and La Niña on a strip per index, the 2014–16 El Niño by both (#890)', async () => {
     await expect(records.locator('.enso-row')).toHaveCount(2);

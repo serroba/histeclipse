@@ -11,6 +11,7 @@ import {
   pickSpan,
   showDeepDetails,
   showPeriodBands,
+  turnOnCurve,
   turnOnLayer,
   test,
   spanPreset,
@@ -265,9 +266,18 @@ test(
     // The hothouse after the end-Permian extinction, against today's world.
     // Every model's mean, side by side: the two deep-time ones part by seven degrees here, and the
     // ice ages' own (#457), the default, stands down beyond its 800,000 years.
-    await expect(page.getByTestId('temperature-mean')).toHaveText(
-      'Mean: Krapp et al. 2021, land — covers the last 798,000 years · Scotese 2022 32.9 °C (today 14.6 °C) · CESM, Li et al. 2023 25.5 °C (today 13.2 °C)',
+    const records = page.getByTestId('temperature-records');
+    await expect(records.locator('[data-series="scotese"]')).toHaveText(
+      'Scotese 202232.9 °C (today 14.6 °C)',
     );
+    await expect(records.locator('[data-series="cesm"]')).toContainText('25.5 °C (today 13.2 °C)');
+    // PhanDA's stage beside them, and all three drawn over the track (#534).
+    await expect(records.locator('[data-series="phanda"]')).toContainText('for the ');
+    await expect(records).toContainText('They differ by 7.4 °C here.');
+    const chart = page.getByTestId('temperature-chart');
+    await expect(chart.locator('[data-series]')).toHaveCount(3);
+    // Its chip stops saying it loads, without a step in time.
+    await expect(page.locator('.active-layers').first()).not.toContainText('loading');
     await expect(page.getByTestId('temperature-map')).toContainText(
       'The globe shows Scotese 2022. Krapp et al. 2021 does not reach this far.',
     );
@@ -303,7 +313,7 @@ test('deep time charts sea level by four reconstructions, side by side', async (
   await page.goto('./?ma=250');
   await globeRendered(page);
   await showDeepDetails(page);
-  await turnOnLayer(page, 'Sea level');
+  await turnOnCurve(page, 'Sea level');
   await expect(page).toHaveURL(/layers=[^&]*sealevel/);
   await expect(page.locator('.sea-line')).toHaveCount(4);
   const legend = page.getByTestId('sea-legend');
@@ -327,7 +337,7 @@ test('deep time charts sea level by four reconstructions, side by side', async (
   await expect.poll(() => Number(new URL(page.url()).searchParams.get('ma'))).toBeLessThan(160);
   expect(Number(new URL(page.url()).searchParams.get('ma'))).toBeGreaterThan(110);
 
-  await turnOnLayer(page, 'Sea level', false);
+  await turnOnCurve(page, 'Sea level', false);
   await expect(legend).toBeHidden();
   expect(problems).toEqual([]);
 });

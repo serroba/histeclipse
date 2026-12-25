@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
 import {
+  CURVES,
   FOLLOWING,
   LAYER_GROUPS,
   layerEntry,
@@ -22,7 +23,7 @@ describe('the layers', () => {
     expect([...ids].sort()).toEqual([...LAYERS].sort());
   });
 
-  it('offers every layer in Layers but those with a place of their own: Life, the zoom, About here, the header (#2245)', () => {
+  it('offers every layer in Layers but those with a place of their own: Life, the zoom, About here, the header, the time bar (#2245)', () => {
     const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
     const stories = STORIES.map((choice) => choice.id);
     expect(stories).toHaveLength(14);
@@ -35,9 +36,11 @@ describe('the layers', () => {
     expect(header).toEqual(['boundaries']);
     const following = FOLLOWING.map((choice) => choice.id);
     expect(following).toEqual(['orbits', 'comets', 'heliosphere']);
-    expect([...panel, ...stories, ...zoomed, ...here, ...header, ...following].sort()).toEqual(
-      [...LAYERS].sort(),
-    );
+    const curves = CURVES.map((choice) => choice.id);
+    expect(curves).toEqual(['warming', 'amoc', 'sealevel', 'air', 'radiocarbon']);
+    expect(
+      [...panel, ...stories, ...zoomed, ...here, ...header, ...curves, ...following].sort(),
+    ).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 

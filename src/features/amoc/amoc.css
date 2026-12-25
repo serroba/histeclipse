@@ -1,42 +1,60 @@
-/* The AMOC's panel (#925), in the column beside the globe (ui/globePanels). */
-.amoc-panel {
-  padding: 10px 12px;
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  background: rgb(10 16 32 / 0.88);
+/* The AMOC's strip (#925, #2245), under the years' slider: inset as the chapters are, so a share
+   of it is a share of the slider. */
+.amoc-strip {
+  margin: 3px 9px 0;
   color: var(--ink);
   font-size: 12px;
 }
 
-.amoc-panel[hidden] {
+.amoc-strip[hidden] {
   display: none;
 }
 
 .amoc-caption,
 .amoc-disputed,
-.amoc-credit,
-.amoc-row-head,
-.amoc-row-empty {
-  margin: 0 0 4px;
+.amoc-credit {
+  margin: 0;
   line-height: 1.4;
 }
 
 .amoc-caption,
-.amoc-credit,
-.amoc-row-empty {
+.amoc-credit {
   color: var(--ink-muted);
 }
 
-.amoc-row {
-  margin-bottom: 6px;
+.amoc-rows {
+  cursor: ew-resize;
+  touch-action: pan-y;
 }
 
-.amoc-row-head {
+/* Each source's name and value over its own line, so its line has the width of the slider. */
+.amoc-row {
+  position: relative;
+  min-height: 26px;
+  margin-bottom: 2px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.amoc-row-head,
+.amoc-row-empty {
+  position: absolute;
+  inset: 0 4px auto;
   display: flex;
   gap: 8px;
   justify-content: space-between;
-  margin-bottom: 1px;
+  margin: 0;
   font-size: 11px;
+  line-height: 13px;
+  text-shadow:
+    0 0 3px rgb(10 16 32),
+    0 0 3px rgb(10 16 32);
+  pointer-events: none;
+}
+
+.amoc-row-empty {
+  top: 13px;
+  color: var(--ink-muted);
 }
 
 .amoc-row-value {
@@ -47,8 +65,8 @@
 .amoc-row-chart {
   display: block;
   width: 100%;
-  height: 28px;
-  overflow: visible;
+  height: 26px;
+  overflow: hidden;
 }
 
 .amoc-band {
@@ -79,11 +97,8 @@
   vector-effect: non-scaling-stroke;
 }
 
-.amoc-dispute {
-  margin: 0 0 4px;
-}
-
 .amoc-dispute summary {
+  min-height: 24px;
   cursor: pointer;
   color: var(--ink);
 }

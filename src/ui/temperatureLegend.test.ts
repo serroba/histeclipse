@@ -54,7 +54,7 @@ describe('the temperature legend', () => {
     expect(celsiusText(-10, true)).toBe('−10 °C');
   });
 
-  const base = { on: true, show: 'change', changing: false, note: null } as const;
+  const base = { on: true, show: 'change', changing: false, note: null, records: null } as const;
 
   it('gives every model’s mean then and today, saying which are of land, or where each stops', () => {
     expect(

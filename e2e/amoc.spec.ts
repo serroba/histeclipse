@@ -1,6 +1,6 @@
 /** The Atlantic overturning (#925): measured since 2004, beside reconstructions that disagree. */
 
-import { collectProblems, expect, globeRendered, openLayers, test } from './support';
+import { collectProblems, expect, globeRendered, test, turnOnCurve } from './support';
 
 test('the AMOC shows each source on its own scale, the dispute said, and the array’s line @acceptance @mobile', async ({
   page,
@@ -10,9 +10,7 @@ test('the AMOC shows each source on its own scale, the dispute said, and the arr
   await test.step('Given 2010, when they turn on the AMOC', async () => {
     await page.goto('./?t=2010-06-15T12:00Z&cam=25,-45,3');
     await globeRendered(page);
-    await openLayers(page);
-    await page.getByRole('checkbox', { name: 'Atlantic overturning (AMOC)' }).check();
-    await page.keyboard.press('Escape');
+    await turnOnCurve(page, 'Atlantic overturning (AMOC)');
   });
   await test.step('Then a row a source with its value for 2010, the dispute, and RAPID’s line', async () => {
     await expect(panel.locator('.amoc-row')).toHaveCount(6);

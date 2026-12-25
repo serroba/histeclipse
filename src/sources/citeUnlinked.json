@@ -34,7 +34,6 @@
   },
   "e2e/deepTime.spec.ts": {
     "Krapp et al. 2021": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
-    "CESM, Li et al. 2023": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
     "Spratt & Lisiecki": "The coastline line's words, plain text (deepIceNotes.ts sets textContent); the Sea level why links Spratt & Lisiecki 2016.",
     "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates note and the sketch's headline name the plate model without its DOI.",
     "Piani et al. 2020": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the water's hypotheses sheet names the study without its DOI."
@@ -102,7 +101,7 @@
   "src/features/extinctions/view.test.ts": {
     "Merdith et al. 2021 at": "The Plates fact names the plate model in plain text; the card's links give Merdith et al. 2021 with its DOI."
   },
-  "src/features/amoc/amocPanel.dom.test.ts": {
+  "src/features/amoc/amocStrip.dom.test.ts": {
     "Thornalley et al. 2018": "A row's name as the served AMOC index gives the series, plain text."
   },
   "src/sources/datingWords.test.ts": {

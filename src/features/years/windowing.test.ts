@@ -57,6 +57,25 @@ describe('the Years bar’s window (#749)', () => {
     expect(store.get().time.date.year).toBe(1500);
   });
 
+  it('Given a link to a curve that reads over its own years alone, Then the bar opens on them, but keeps years the link names (#2245)', async () => {
+    const link = (layer: 'warming' | 'enso', yearsWindow: ViewState['yearsWindow']) => {
+      const state = { ...start(2016), layers: withLayer(start(2016).layers, layer, true) };
+      const store = createStore<ViewState>({ ...state, yearsWindow });
+      windowing(store, () => WHOLE).fitNew(store.get(), false);
+      return store;
+    };
+    const named = { first: 1900, last: 2020 };
+    const [warming, kept, enso] = [
+      link('warming', null),
+      link('warming', named),
+      link('enso', null),
+    ];
+    await settle();
+    expect(warming.get().yearsWindow).toEqual({ first: 1850, last: 2025 });
+    expect(kept.get().yearsWindow).toEqual(named);
+    expect(enso.get().yearsWindow).toBeNull();
+  });
+
   it('Given layers turned on while playing, in deep time, or without spans, Then no fit', async () => {
     const store = createStore(start(2000));
     const bar = windowing(store, () => WHOLE);

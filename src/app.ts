@@ -543,7 +543,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     shower: { watch: shower.watch },
     overPage: { add },
     stateBorders: borderFiles,
-    yearsTrack: statesNote,
+    yearsTrack: { ...statesNote, ...years.lane },
     whyHere: {
       again: () => {
         if (store.get().why === 'here') whySheet.show('here', hereVersion(store.get(), hereData()));

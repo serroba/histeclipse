@@ -10,7 +10,7 @@ export const LA_CALETA: SiteStory = {
   id: 'la-caleta',
   places: [{ name: 'La Caleta, Dominican Republic', corner: [18, -70], short: 'La Caleta' }],
   year: 1100,
-  next: 'gurgy',
+  next: 'log-coffins',
   title: 'Cousins across the sea',
   question: 'Who lived in the Caribbean before Columbus?',
   steps: [

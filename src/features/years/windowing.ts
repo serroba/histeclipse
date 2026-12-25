@@ -23,6 +23,12 @@ import type { YearPlayhead } from '../../time/yearPlay';
 /** The travel view's own layers: borders and how people lived, for a trip through history. */
 const TRAVEL_LAYERS: readonly Layer[] = ['empires', 'ways'];
 
+/**
+ * The curves that a link without years opens the bar on, as their panels always showed them over
+ * their own (#2245): over the whole Holocene they would be a sliver at its end.
+ */
+const OWN_YEARS: readonly Layer[] = ['warming', 'amoc'];
+
 /** The layers whose colours fill the globe over the years: states' fills would hide them (#2182). */
 const FILLS_GLOBE: readonly Layer[] = ['temperature', 'futures'];
 
@@ -63,7 +69,8 @@ export interface Windowing {
   /**
    * Fits the bar to the layers turned on since last seen, and the year shown, so turning a
    * layer on never moves the reader in time. Not while playing (the travel view's own layers),
-   * in deep time, or on the first showing (a link's layers).
+   * in deep time, or on the first showing (a link's layers), but for a curve that reads over its
+   * own years alone, where the link names none.
    */
   fitNew(state: ViewState, playing: boolean): void;
   /** The speeds for the years shown (#915), and the one at the level picked, or, none picked,
@@ -201,8 +208,12 @@ export function windowing(
     fitNew(state, playing) {
       const was = before;
       before = state.layers;
-      if (was === null || playing || state.ma !== null) return;
-      const fit = fitFor([...state.layers].filter((layer) => !was.has(layer)));
+      if (playing || state.ma !== null || (was === null && state.yearsWindow !== null)) return;
+      const fit = fitFor(
+        [...state.layers].filter((layer) =>
+          was === null ? OWN_YEARS.includes(layer) : !was.has(layer),
+        ),
+      );
       if (fit === null) return;
       const year = state.time.date.year;
       const around = { first: Math.min(fit.first, year), last: Math.max(fit.last, year) };
