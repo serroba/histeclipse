@@ -14,14 +14,16 @@ describe('the layers', () => {
     expect([...ids].sort()).toEqual([...LAYERS].sort());
   });
 
-  it('offers every layer in Layers but Life’s stories (#2246) and the zoom’s own (#2245)', () => {
+  it('offers every layer in Layers but Life’s stories (#2246), the zoom’s own and About here’s (#2245)', () => {
     const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
     const stories = STORIES.map((choice) => choice.id);
     expect(stories).toHaveLength(14);
     expect(panel.filter((id) => stories.includes(id))).toEqual([]);
     const zoomed = ZOOM_LAYERS.map((choice) => choice.id);
     expect(zoomed).toEqual(['milkyWay']);
-    expect([...panel, ...stories, ...zoomed].sort()).toEqual([...LAYERS].sort());
+    const here = LAYERS.filter((id) => layerEntry(id).here === true);
+    expect(here).toEqual(['periods']);
+    expect([...panel, ...stories, ...zoomed, ...here].sort()).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 
@@ -76,9 +78,9 @@ describe('the layers', () => {
     // those that went back to the sea (#1753), the first animals (#1757), the road to mammals
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
-    // IPCC futures, extraction (#2076), the metals (#2075) and
-    // ice and snow (#529).
-    expect(LAYERS.slice(-21)).toEqual([
+    // IPCC futures, extraction (#2076), the metals (#2075),
+    // ice and snow (#529) and the carbon budget (#535).
+    expect(LAYERS.slice(-22)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -100,6 +102,7 @@ describe('the layers', () => {
       'extraction',
       'metals',
       'frozen',
+      'carbonBudget',
     ]);
   });
 });

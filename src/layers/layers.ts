@@ -11,6 +11,7 @@ import { heliosphere } from './heliosphere';
 import { metals } from './metals';
 import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
+import { carbonBudget } from './carbonBudget';
 import { carbonMade } from './carbonMade';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
@@ -118,11 +119,12 @@ const ALL = [
   extraction,
   metals,
   frozen,
+  carbonBudget,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
 
-/** A layer as the reader is offered it: in Layers, for a story in Life, or on the zoom rail. */
+/** A layer as the reader is offered it: in Layers, in Life, on the zoom rail or in About here. */
 export type LayerChoice = LayerEntry<Layer>;
 
 export const LAYERS: readonly Layer[] = ALL.map((entry) => entry.id);
@@ -188,6 +190,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       temperature,
       sealevel,
       frozen,
+      carbonBudget,
       air,
       radiocarbon,
       carbonMade,
@@ -197,11 +200,14 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
 
 /**
  * What the Layers panel offers, and the zoom rail with it: every layer but the stories, which are
- * Life's (#2246), and those of a scale zoomed out to, which are the zoom's (#2245).
+ * Life's (#2246), those of a scale zoomed out to, which are the zoom's, and what is said of a
+ * place in About here (#2245).
  */
 export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
   ...group,
-  layers: group.layers.filter((choice) => choice.story !== true && choice.zoom === undefined),
+  layers: group.layers.filter(
+    (choice) => choice.story !== true && choice.zoom === undefined && choice.here !== true,
+  ),
 }));
 
 /** The layers of a scale zoomed out to, each offered on the zoom rail once the view is out there. */

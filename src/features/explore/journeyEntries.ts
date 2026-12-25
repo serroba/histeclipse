@@ -69,6 +69,14 @@ function genomeStories(visit: Visit): readonly ExploreEntry[] {
       action: 'Ancient DNA · 1500 CE',
       open: visit('t=1500-06-01T12:00Z&layers=genomes&cam=-15,39,2', 'genome:story:mtwapa'),
     },
+    {
+      id: 'catalhoyuk-story',
+      topics: ['people'],
+      questions: ['Who was buried beneath your floor 8,500 years ago?'],
+      label: 'The dead beneath the floor',
+      action: 'Ancient DNA · 6550 BCE',
+      open: visit('t=-6549-06-01T12:00Z&layers=genomes&cam=25,33,2', 'genome:story:catalhoyuk'),
+    },
   ];
 }
 

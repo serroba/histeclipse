@@ -53,6 +53,11 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly zoom?: string;
   /**
+   * What it says of a place is said in About here (#2245), and it draws nothing on the globe:
+   * turned on, it opens About here, and it is not in the Layers panel or on the zoom rail.
+   */
+  readonly here?: true;
+  /**
    * Its icon beside its name: path data in the site's style, a 24-unit box drawn in 1.7 strokes
    * (see `ui/icons`).
    */

@@ -7,6 +7,7 @@
  * side effect of a layer toggle.
  */
 
+import { scaleAt } from '../astro/distanceScale';
 import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
 import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, MILKY_WAY_DISTANCE, withLayer } from '../state/viewState';
@@ -97,6 +98,7 @@ export function subjectQuery(layer: Layer, current: string): string {
     params.set('layers', [...names].join(','));
   }
   if (CHOICES.get(layer)?.zoom !== undefined) zoomOut(params);
+  if (CHOICES.get(layer)?.here === true) comeBack(params);
   const target = arrival(layer, spanOf(params));
   if (target === 'years') {
     params.delete('ma');
@@ -123,6 +125,27 @@ function zoomOut(params: URLSearchParams): void {
   for (const key of ELSEWHERE) params.delete(key);
   const out = Math.max(Number(distance), MILKY_WAY_DISTANCE);
   params.set('cam', [latitude, longitude, String(out)].join(','));
+}
+
+/** What a link says of a view that is not of a place on Earth, seen from above it. */
+const OFF_EARTH = ['focus', 'view', 'craft', 'close', 'exo', 'galactic', 'centre'];
+
+/** Near enough Earth to tell one country from another, in its radii. */
+const OVER_A_PLACE = 3;
+
+/**
+ * Back over a place on Earth, from another body or too far out to tell a country: what About here
+ * says is of a place. A view already over one stays as it is, the sky seen from one with it.
+ */
+function comeBack(params: URLSearchParams): void {
+  if (params.get('mode') === 'sky') return;
+  const cam = params.get('cam')?.split(',') ?? [];
+  const far = cam.length > 0 && scaleAt(Number(cam[2]), 1) !== 'surface';
+  if (!far && !OFF_EARTH.some((key) => params.has(key))) return;
+  // Round another body, the camera is not over a place on Earth.
+  if (params.has('focus')) params.delete('cam');
+  else if (far) params.set('cam', [...cam.slice(0, 2), String(OVER_A_PLACE)].join(','));
+  for (const key of OFF_EARTH) params.delete(key);
 }
 
 function prepareProjection(params: URLSearchParams): void {

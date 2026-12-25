@@ -38,6 +38,16 @@ function foldButton(
 export function foldHud(hud: HTMLElement): HTMLButtonElement {
   const button = foldButton(hud, 'hud-fold', { folded: 'More controls', open: 'Fewer controls' });
   hud.append(button);
+  // Something in it opened while it is folded, as About here does for the Named periods (#2245):
+  // only the page can have opened it there, so the panel opens to show it.
+  hud.addEventListener(
+    'toggle',
+    ({ target }) => {
+      const opened = target instanceof HTMLDetailsElement && target.open;
+      if (opened && hud.dataset['fold'] === 'folded') button.click();
+    },
+    true,
+  );
   return button;
 }
 
