@@ -1,0 +1,33 @@
+.thorium {
+  padding: 4px 10px 10px;
+  color: #ecf3fb;
+  font-size: 13px;
+}
+
+.thorium svg {
+  display: block;
+  width: 100%;
+}
+
+.thorium > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.thorium button {
+  min-width: 64px;
+  min-height: 40px;
+}
+
+.thorium input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  accent-color: #ffd65a;
+}
+
+.thorium p {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}

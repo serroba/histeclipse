@@ -85,4 +85,36 @@ describe('the comets as drawn (#1329)', () => {
     expect(facts.has('Orbit')).toBe(false);
     expect(facts.get('This return')).toMatch(/^Was nearest the Sun on \d+ (Sep|Oct) 2024/);
   });
+
+  /** What the card tells of a comet's only return here, on the day it was nearest the Sun. */
+  const factsOf = (comet: Comet): ReadonlyMap<string, string> => {
+    const [apparition] = comet.apparitions;
+    if (apparition === undefined) throw new Error(comet.key);
+    return new Map(cometCard(comet, apparition, apparition.perihelionJdTT).facts);
+  };
+
+  it('Given a comet that grazed the Sun, Then how near is told finely, and its long lap in whole years', () => {
+    const facts = factsOf(byKey('great-march-1843'));
+    expect(facts.get('What')).toBe('Long-period comet, C/1843 D1');
+    expect(facts.get('This return')).toBe(
+      'Was nearest the Sun on 27 Feb 1843 CE, 0.0055 AU from the Sun',
+    );
+    // Not periodic, so no count of the returns seen.
+    expect(facts.get('Orbit')).toBe('Once round every 515 years');
+  });
+
+  it('Given a lap of thousands of years, Then the card gives no figure for it', () => {
+    const facts = factsOf(byKey('hale-bopp'));
+    expect(facts.get('What')).toBe('Long-period comet, C/1995 O1');
+    expect(facts.has('Orbit')).toBe(false);
+  });
+
+  it('Given a comet nothing is written of, Then its card leaves that out and links to JPL alone', () => {
+    const comet = { ...byKey('halley'), key: 'unwritten' };
+    const [apparition] = comet.apparitions;
+    if (apparition === undefined) throw new Error('no return');
+    const card = cometCard(comet, apparition, apparition.perihelionJdTT);
+    expect(new Map(card.facts).has('Known for')).toBe(false);
+    expect(card.links.map(({ label }) => label)).toEqual(['JPL Small-Body Database']);
+  });
 });

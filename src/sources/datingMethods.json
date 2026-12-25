@@ -132,8 +132,8 @@
   "u-th": {
     "name": "Uranium-series (U–Th)",
     "kind": "clock",
-    "how": "Water carries dissolved uranium but almost no thorium, so a coral, stalagmite or crust grown from it starts with none. Uranium-234 decays to thorium-230, which builds up over hundreds of thousands of years. A crust grown over a painting gives a minimum age for the paint.",
-    "sources": ["edwards1987", "hoffmann2018"]
+    "how": "Water carries dissolved uranium but almost no thorium, so a new layer of calcite starts with very little thorium. Uranium-234 decays to thorium-230, which builds up over hundreds of thousands of years. At La Pasiega the paint was already there when the crust grew over it. The crust gives a minimum age for the painting. Researchers dispute the age reported for La Pasiega. If uranium has washed out, the crust can appear older than it is.",
+    "sources": ["edwards1987", "hoffmann2018", "ponsBranchu2020", "cheng2013"]
   },
   "rb-sr": {
     "name": "Rubidium–strontium",

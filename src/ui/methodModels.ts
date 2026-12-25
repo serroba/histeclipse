@@ -4,6 +4,7 @@
  * (#1491), and luminescence's store, emptied and filling (#1492).
  */
 
+import { THORIUM } from './thorium';
 import type { MethodId } from '../sources/datingMethods';
 import { BLEACH_DAYLIGHT, BLEACH_FIRE } from './bleachRefill';
 import { OBSIDIAN_RIM } from './obsidianRim';
@@ -16,6 +17,7 @@ import { SHELL_CLOCK } from './shellClock';
 const MODELS: Partial<Record<MethodId, CardModel>> = {
   obsidian: OBSIDIAN_RIM,
   'u-pb': CONCORDIA,
+  'u-th': THORIUM,
   magnetostratigraphy: MATCHED_SECTION,
   dendro: CROSSDATING,
   osl: BLEACH_DAYLIGHT,

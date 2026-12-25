@@ -113,6 +113,18 @@ test('“Show only what U–Th dated” leaves La Pasiega among the finds, and t
   await test.step('When they ask for only what uranium–thorium dated, from La Pasiega’s card', async () => {
     await page.locator('.human-site', { hasText: 'La Pasiega' }).click();
     await card.getByRole('button', { name: 'How was this dated? Uranium-series (U–Th)' }).click();
+    await expect(card).toContainText('minimum age for the painting');
+    await expect(card).toContainText('Researchers dispute the age');
+    await expect(card.getByRole('link', { name: 'Pons-Branchu et al. 2020' })).toHaveAttribute(
+      'href',
+      'https://doi.org/10.1016/j.jas.2020.105120',
+    );
+    const clock = card.getByRole('group', {
+      name: 'Thorium building up in a new layer of calcite',
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await clock.getByRole('button', { name: 'Play' }).click();
+    await expect(clock).toContainText('500,000 years · Thorium-230 at 99%');
     await card.getByRole('button', { name: 'Show only what Uranium-series (U–Th) dated' }).click();
   });
   await test.step('Then the finds U–Th dated alone show, La Pasiega among them, and the note says so', async () => {
