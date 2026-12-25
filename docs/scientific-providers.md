@@ -96,6 +96,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                 |
 | Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.          |
 | Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
+| Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -137,6 +138,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline oil-gas-wells --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/oil_gas_wells.py) pins the source, a GeoPackage of 3.8 GB, by digest: keep it in the archive. Check the dated share by country, and any single day with thousands of wells: it may stand for an unknown one. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#oil-and-gas-wells).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `wells` pin and `e2e/fixtures/wells/` together.
 3. Run `pnpm exec vitest run src/data/oilGasWells.test.ts src/features/extraction` and the wells step in `e2e/time.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the file, the layer offers a retry and its other lights still work.
+
+### Updating mined land
+
+[Xu, Zhou and Xiao's data set](https://doi.org/10.5281/zenodo.22922125) is marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), but part of its outlines come from [Maus et al.](https://doi.org/10.1594/PANGAEA.942325), which are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Our file is therefore CC BY-SA 4.0. It carries the credit, the licence and what was changed. The Metals layer reads it only when a reader picks **Mined land**: one request of about 168 KB compressed.
+
+1. Run `uv run histeclipse-pipeline mined-land --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/mined_land.py) pins the source, an archive of 89 MB, by digest: keep it in the archive. Only version 3 of the data set and later have the areas by year. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#mined-land).
+2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `mines` pin and `e2e/fixtures/mines/` together.
+3. Run `pnpm exec vitest run src/data/minedLand.test.ts src/features/extraction` and the mined land case in `e2e/time.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the file, the layer offers a retry and its other lights still work.
 
 ## Earth and ENSO
 

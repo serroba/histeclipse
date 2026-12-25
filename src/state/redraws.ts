@@ -102,6 +102,7 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.halo,
   s.fuel,
   s.metal,
+  s.metalLights,
   s.metalsAs,
 ];
 

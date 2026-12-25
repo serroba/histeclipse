@@ -5506,6 +5506,12 @@
     "url": "https://doi.org/10.1038/s41597-022-01547-4",
     "licence": "CC BY 4.0"
   },
+  "maus2022Polygons": {
+    "name": "Maus et al. 2022, Global-scale mining polygons (version 2)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.1594/PANGAEA.942325",
+    "licence": "CC BY-SA 4.0"
+  },
   "maxwell1992": {
     "name": "Maxwell 1992",
     "kind": "paper",
@@ -8632,6 +8638,12 @@
     "url": "https://doi.org/10.1007/s10347-016-0482-8",
     "licence": "CC BY 4.0"
   },
+  "tangWerner2023": {
+    "name": "Tang & Werner 2023, Global mining footprint",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.6806817",
+    "licence": "CC BY 4.0"
+  },
   "tarduno2010": {
     "name": "Tarduno et al. 2010",
     "kind": "paper",
@@ -9421,6 +9433,18 @@
     "name": "Xu et al. 2026",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s42003-026-10908-3",
+    "licence": "CC BY 4.0"
+  },
+  "xu2026MinedLand": {
+    "name": "Xu, Zhou & Xiao 2026, Global surface mining and land reclamation 1985–2022 (version 3)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.22922125",
+    "licence": "CC BY 4.0"
+  },
+  "xu2026MinedLandPaper": {
+    "name": "Xu et al. 2026, Global surface mining and land reclamation",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-18-6293-2026",
     "licence": "CC BY 4.0"
   },
   "xuBarrett2025": {

@@ -24,7 +24,7 @@ import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
-import { FUEL_SIDES, METALS_AS } from './slices/extraction';
+import { FUEL_SIDES, METAL_LIGHTS, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
 import { LAST_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
@@ -213,6 +213,7 @@ describe('parseViewState', () => {
       halo: 'co2',
       fuel: 'burned',
       metal: 'copper',
+      metalLights: 'countries',
       metalsAs: 'globe',
       carbonBy: 'emitted',
       figures: 'famous',
@@ -938,6 +939,7 @@ describe('serializeViewState', () => {
     halo: fc.constantFrom(...HALO_CURVES),
     fuel: fc.constantFrom(...FUEL_SIDES),
     metal: fc.constantFrom(...METALS),
+    metalLights: fc.constantFrom(...METAL_LIGHTS),
     metalsAs: fc.constantFrom(...METALS_AS),
     carbonBy: fc.constantFrom(...CARBON_MEASURES),
     figures: fc.constantFrom(...FIGURES),

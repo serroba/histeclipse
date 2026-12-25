@@ -2,20 +2,23 @@
  * Metals, the feature's body (#2075): loaded the first time the layer is on. One metal at a time,
  * picked from a list beside the globe or over the years' track: when it was dug or made, as a halo
  * round the Earth from 1900 (`../haloLayer.ts`), and where, as lights on the ground
- * (`../producerLights.ts`), with the mines that report it. The halo, the list and the lights are the
- * ones Extraction draws fossil CO₂ with; only one of the two layers is on at a time. A step down
- * from the globe, each metal is one cube of all of it, at true size (`cubes/`).
+ * (`../producerLights.ts`), with the mines that report it. Switched, the lights are the land mines
+ * of every kind took (`land.ts`, #2078). The halo, the list and the lights are the ones Extraction
+ * draws fossil CO₂ with; only one of the two layers is on at a time. A step down from the globe,
+ * each metal is one cube of all of it, at true size (`cubes/`).
  */
 
 import { METAL_NAMES, METALS, type MetalId } from '../../../data/metals';
 import { MineralsByCountrySchema, MineralsSchema } from '../../../data/minerals';
 import type { Brief } from '../../../state/activeLayers';
 import { loadOnce, reportAll } from '../../../state/loadOnce';
+import { METAL_LIGHTS, type MetalLights } from '../../../state/slices/extraction';
 import { DEFAULT_CAMERA, type ViewState } from '../../../state/viewState';
 import { getJson } from '../../../util/fetchJson';
 import type { FeatureContext, FeatureInstance } from '../../feature';
 import { sparkLines, type SparkLine } from '../curveList';
 import { curvePicker, type PickedFrom } from '../curvePicker';
+import { together } from '../ground';
 import { haloLayer, type HaloInput } from '../haloLayer';
 import { kept } from '../kept';
 import { ExtractionSchema } from '../model';
@@ -24,6 +27,8 @@ import { standBack } from '../standBack';
 import { metalsHere } from '../views';
 import { cubeNote, cubeRows, cubesSaid, MADE_UP } from './cubes/cubeModel';
 import { cubesLayer, STEP_DOWN } from './cubes/cubesLayer';
+import { minedLand } from './land';
+import type { landKey } from './landCleared';
 import {
   countriesYear,
   lightsAsIn,
@@ -70,6 +75,12 @@ function metalLoads(context: FeatureContext<Needs>) {
   return { world, countries, mines };
 }
 
+/** What the switch over the lights offers (#2078), and what a phone's button says of each. */
+const SIDES: Readonly<Record<MetalLights, { readonly name: string; readonly chip: string }>> = {
+  countries: { name: 'Countries', chip: 'Lights: countries' },
+  land: { name: 'Mined land', chip: 'Lights: mined land' },
+};
+
 /** Every metal's halo and small drawing, laid out once. */
 function laidOut(minerals: Minerals) {
   const curves = new Map(METALS.map((id) => [id, metalCurve(id, minerals)] as const));
@@ -102,10 +113,21 @@ function metalPicker(
   sources: () => void,
   down: () => void,
 ) {
+  const lights = {
+    title: 'Lights',
+    sides: METAL_LIGHTS.map((id) => ({ id, ...SIDES[id] })),
+    pick(id: MetalLights) {
+      context.change((state) => ({ ...state, metalLights: id }));
+    },
+  };
   return context.globe.addLayer(
-    curvePicker(METALS_LIST, { pick, sources, door: { label: STEP_DOWN, open: down } }, (row) => {
-      context.overPage.add(row, 'years');
-    }),
+    curvePicker(
+      METALS_LIST,
+      { pick, sources, door: { label: STEP_DOWN, open: down }, lights },
+      (row) => {
+        context.overPage.add(row, 'years');
+      },
+    ),
   );
 }
 
@@ -121,10 +143,62 @@ const NOT_BOTH = {
   full: 'Extraction’s halo is round the Earth. Turn Extraction off to see the metals’.',
 } as const;
 
+/** What the picker's note and key say of the lights, besides what is said aloud. */
+interface GroundTold extends Told {
+  readonly note: string;
+  readonly key: ReturnType<typeof landKey>;
+}
+
+/** The lights on the ground, of the countries or of the land mines took (#2078), and their words. */
+function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof metalLoads>) {
+  const lights = context.globe.addLayer(producerLights);
+  const land = minedLand(context);
+  // The same list until the metal or the lights' year changes, so the names are made once.
+  const producersOf = kept(topProducers);
+
+  function ofCountries(metal: MetalId, minerals: Minerals, year: number): GroundTold {
+    const byCountry = loads.countries.value();
+    land.clear();
+    lights.update(lit(loads, producersOf, metal, year));
+    return {
+      note: metalNote(metal, minerals, byCountry, year),
+      key: [],
+      said: metalSaid(metal, minerals, byCountry, year),
+      brief: byCountry === null ? null : lightsAsIn(byCountry, year),
+    };
+  }
+
+  function ofLand(metal: MetalId, minerals: Minerals, year: number): GroundTold {
+    const producers = land.light(year);
+    lights.update({
+      glows: [],
+      glints: metalGlints(loads.mines.value() ?? [], metal, year),
+      producers,
+    });
+    const told = land.told(year);
+    return {
+      note: together(metalNote(metal, minerals, null, year), told?.note ?? ''),
+      key: told?.key ?? [],
+      said: together(metalSaid(metal, minerals, null, year), told?.said ?? ''),
+      brief: told?.brief ?? null,
+    };
+  }
+
+  return {
+    load: land.load,
+    show: { countries: ofCountries, land: ofLand } satisfies Record<MetalLights, unknown>,
+    clear(): void {
+      lights.update(null);
+      land.clear();
+    },
+  };
+}
+
 /** The layer's drawings: on the globe, a halo and lights; a step down from it, the cubes. */
 function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metalLoads>) {
   const { world, countries } = loads;
   let metal: MetalId = 'copper';
+  let side: MetalLights = 'countries';
   let laid: ReturnType<typeof laidOut> | null = null;
   const pick = (id: MetalId): void => {
     context.change((state) => ({ ...state, metal: id }));
@@ -134,10 +208,12 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
   };
   // The halo first: the countries' names keep clear of its own.
   const halo = context.globe.addLayer(haloLayer);
-  const lights = context.globe.addLayer(producerLights);
+  const ground = groundLights(context, loads);
   const sources = (): void => {
     const minerals = world.value();
-    if (minerals !== null) context.cards.show(metalSources(metal, minerals, countries.value()));
+    if (minerals !== null) {
+      context.cards.show(metalSources(metal, minerals, countries.value(), side));
+    }
   };
   const picker = metalPicker(context, pick, sources, () => {
     go(true);
@@ -152,38 +228,35 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
       busy: () => context.cards.open(),
     }),
   );
-  // The same list until the metal or the lights' year changes, so the names are made once.
-  const producersOf = kept(topProducers);
-
   function clear(): void {
-    for (const layer of [halo, lights, picker, cubes]) layer.update(null);
+    for (const layer of [halo, picker, cubes]) layer.update(null);
+    ground.clear();
   }
 
   return {
     clear,
+    land: ground.load,
     onGlobe(minerals: Minerals, year: number, stand: NonNullable<HaloInput['stand']>): Told {
       laid ??= laidOut(minerals);
       const curve = laid.curves.get(metal);
-      const byCountry = countries.value();
       halo.update(curve === undefined ? null : { curve, year, ahead: null, stand });
-      lights.update(lit(loads, producersOf, metal, year));
+      const told = ground.show[side](metal, minerals, year);
       picker.update({
         picked: metal,
         rows: metalRows(minerals, year),
-        note: metalNote(metal, minerals, byCountry, year),
+        note: told.note,
+        key: told.key,
         sparks: laid.sparks,
+        side,
         door: true,
       });
       cubes.update({ minerals, metal, year, open: false });
-      return {
-        said: metalSaid(metal, minerals, byCountry, year),
-        brief: byCountry === null ? null : lightsAsIn(byCountry, year),
-      };
+      return told;
     },
     asCubes(minerals: Minerals, year: number): Told {
       laid ??= laidOut(minerals);
       halo.update(null);
-      lights.update(null);
+      ground.clear();
       picker.update({
         picked: metal,
         rows: cubeRows(minerals, year),
@@ -193,9 +266,10 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
       cubes.update({ minerals, metal, year: Math.min(year, minerals.last), open: true });
       return { said: cubesSaid(minerals, metal, year), brief: MADE_UP };
     },
-    /** The metal the drawings, the card and the words are of. */
-    of(id: MetalId): void {
+    /** The metal the drawings, the card and the words are of, and what the lights show. */
+    of(id: MetalId, shown: MetalLights): void {
       metal = id;
+      side = shown;
     },
   };
 }
@@ -214,13 +288,15 @@ export function mountMetals(context: FeatureContext<Needs>): FeatureInstance {
     },
   };
   let on = false;
+  let onLand = false;
   let told: Told = { said: null, brief: null };
 
   return {
     show(state: ViewState) {
       const here = metalsHere(state);
       on = here && !state.layers.has('extraction');
-      drawn.of(state.metal);
+      drawn.of(state.metal, state.metalLights);
+      onLand = on && state.metalLights === 'land' && state.metalsAs === 'globe';
       if (!on) {
         back.off(state.camera.distance);
         drawn.clear();
@@ -231,6 +307,7 @@ export function mountMetals(context: FeatureContext<Needs>): FeatureInstance {
       world.want();
       countries.want();
       mines.want();
+      if (onLand) drawn.land.want();
       const minerals = world.value();
       if (minerals === null) {
         drawn.clear();
@@ -246,6 +323,6 @@ export function mountMetals(context: FeatureContext<Needs>): FeatureInstance {
     },
     said: () => told.said,
     brief: () => told.brief,
-    load: () => reportAll(on, [world, countries, mines]),
+    load: () => reportAll(on, [world, countries, mines, ...(onLand ? [drawn.land] : [])]),
   };
 }

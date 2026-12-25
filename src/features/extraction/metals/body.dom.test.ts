@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { loadMinedLand } from '../../../data/minedLand';
 import countries from '../../../../public/data/extraction/minerals-by-country.json';
 import world from '../../../../public/data/extraction/minerals.json';
 import { defaultViewState, withLayer, type ViewState } from '../../../state/viewState';
@@ -11,9 +12,12 @@ import { curvePicker, type CurveChoices } from '../curvePicker';
 import { cubesLayer } from './cubes/cubesLayer';
 import { testExtraction } from '../testExtraction';
 import type { MetalId } from '../../../data/metals';
+import type { MetalLights } from '../../../state/slices/extraction';
 import { mountMetals } from './body';
+import { testLand } from './testLand';
 
 vi.mock('../curvePicker', () => ({ curvePicker: vi.fn(() => vi.fn()) }));
+vi.mock('../../../data/minedLand', () => ({ loadMinedLand: vi.fn() }));
 vi.mock('./cubes/cubesLayer', () => ({ cubesLayer: vi.fn(() => vi.fn()), STEP_DOWN: 'Down' }));
 
 const off = defaultViewState(new Date('2025-06-01T00:00:00Z'));
@@ -32,10 +36,12 @@ function mounted(failing = '') {
   const drawn = {
     halo: [] as unknown[],
     lights: [] as unknown[],
+    unknown: [] as unknown[],
+    cleared: [] as unknown[],
     picker: [] as unknown[],
     cubes: [] as unknown[],
   };
-  const added = [drawn.halo, drawn.lights, drawn.picker, drawn.cubes];
+  const added = Object.values(drawn);
   const fetched: string[] = [];
   const refresh = vi.fn();
   const change = vi.fn();
@@ -84,7 +90,7 @@ function mounted(failing = '') {
     cardShown,
     zoomTo,
     rowAdded,
-    choices: choices as unknown as CurveChoices<MetalId>,
+    choices: choices as unknown as CurveChoices<MetalId, MetalLights>,
   };
 }
 
@@ -103,7 +109,7 @@ describe('metals, the feature’s body (#2075)', () => {
   it('draws, says and fetches nothing while its layer is off', () => {
     const { shown, drawn, fetched } = mounted();
     shown.show?.(off, 0);
-    expect(drawn).toEqual({ lights: [null], halo: [null], picker: [null], cubes: [null] });
+    expect(Object.values(drawn)).toEqual(Array.from({ length: 6 }, () => [null]));
     expect(shown.said?.()).toBeNull();
     expect(shown.brief?.()).toBeNull();
     expect(fetched).toEqual([]);
@@ -195,6 +201,50 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(cobalt?.links.map(({ href }) => href)).not.toContain(
       'https://doi.org/10.5281/zenodo.7369478',
     );
+  });
+
+  it('turns its lights to the land mines took, through the link, and fetches it only then (#2078)', async () => {
+    vi.mocked(loadMinedLand).mockResolvedValue(testLand());
+    const { shown, drawn, choices, change, refresh, cardShown } = await loaded(inYear(2022));
+    expect(drawn.picker.at(-1)).toMatchObject({ side: 'countries', key: [] });
+    expect(loadMinedLand).not.toHaveBeenCalled();
+    choices.lights?.pick('land');
+    const turn = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
+    const onLand = turn(inYear(2022));
+    expect(onLand.metalLights).toBe('land');
+    shown.show?.(onLand, 0);
+    // Until the file comes, neither the countries' lights nor the land's.
+    expect(drawn.cleared.at(-1)).toBeNull();
+    expect(drawn.lights.at(-1)).toMatchObject({ glows: [], producers: [] });
+    expect(shown.load?.()).toEqual({ state: 'loading' });
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(onLand, 0);
+    expect(shown.load?.()).toBeNull();
+    expect(drawn.cleared.at(-1)).toMatchObject({ adds: false });
+    expect(drawn.unknown.at(-1)).not.toBeNull();
+    const lights = drawn.lights.at(-1) as { producers: { name: string }[]; glints: unknown[] };
+    expect(lights.producers.map(({ name }) => name)).toEqual(['China', 'Chile']);
+    expect(lights.glints).toHaveLength(2);
+    expect(drawn.picker.at(-1)).toMatchObject({
+      side: 'land',
+      note: 'Tonnes a year in 2022. Lights: 80 km² cleared for mines of every kind, 1985 to 2022.',
+    });
+    expect(shown.said?.()).toMatch(/copper\..* Most of it: China 82%, Chile 18%\.$/);
+    expect(shown.brief?.()).toBeNull();
+    choices.sources();
+    expect(JSON.stringify(cardShown.mock.calls[0]?.[0].facts)).toContain('CC BY-SA 4.0');
+    // Earlier, only what has a date; before the record, nothing, and the chip says so.
+    shown.show?.({ ...inYear(2008), metalLights: 'land' }, 0);
+    expect(drawn.unknown.at(-1)).toBeNull();
+    shown.show?.({ ...inYear(1950), metalLights: 'land' }, 0);
+    expect(drawn.cleared.at(-1)).toBeNull();
+    expect(shown.brief?.()?.short).toBe('mined land from 1985');
+    // Down among the cubes there is no ground to light, nor lights to switch.
+    shown.show?.({ ...onLand, metalsAs: 'cubes' }, 0);
+    expect(drawn.cleared.at(-1)).toBeNull();
+    expect((drawn.picker.at(-1) as { side?: string }).side).toBeUndefined();
   });
 
   it('shows no card before the record has loaded', () => {

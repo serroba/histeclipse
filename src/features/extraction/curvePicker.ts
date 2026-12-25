@@ -28,39 +28,39 @@ export interface PickedFrom<Id extends string> {
   readonly choices: readonly { readonly id: Id; readonly name: string }[];
 }
 
-export interface CurvePickerView<Id extends string = HaloCurveId> {
+export interface CurvePickerView<Id extends string = HaloCurveId, Side extends string = FuelSide> {
   readonly picked: Id;
   readonly rows: readonly CurveRow<Id>[];
   readonly note: string;
   /** Each curve's small drawing, once loaded: the same map until one of them changes. */
   readonly sparks: ReadonlyMap<Id, readonly SparkLine[]>;
-  /** Which side of the lights' switch is on, where there is one. */
-  readonly side?: FuelSide;
+  /** Which side of the lights' switch is on; without one, the switch is not offered. */
+  readonly side?: Side;
   /** What the lights' colours mean, after the note; none where it is not said. */
   readonly key?: readonly { readonly name: string; readonly colour: string }[];
   /** Whether the list offers its door, if it has one. */
   readonly door?: boolean;
 }
 
-export interface CurveChoices<Id extends string = HaloCurveId> {
+export interface CurveChoices<Id extends string = HaloCurveId, Side extends string = FuelSide> {
   readonly pick: (id: Id) => void;
   readonly sources: () => void;
   /** Another way to see what is picked, offered under the list (the metals' cubes, #2075). */
   readonly door?: { readonly label: string; readonly open: () => void };
-  /** What the lights on the ground show (#2077): a switch on the list and the row. */
-  readonly lights?: LightsSwitch;
+  /** What the lights on the ground show (#2077, #2078): a switch on the list and the row. */
+  readonly lights?: LightsSwitch<Side>;
 }
 
-interface LightsSwitch {
+interface LightsSwitch<Side extends string> {
   /** What the switch is called, before the side that is on. */
   readonly title: string;
   readonly sides: readonly {
-    readonly id: FuelSide;
+    readonly id: Side;
     readonly name: string;
     /** What a phone's one button says while it is on. */
     readonly chip: string;
   }[];
-  readonly pick: (id: FuelSide) => void;
+  readonly pick: (id: Side) => void;
 }
 
 /** A curve's drawing: its paths in their colours, its record over them. */
@@ -82,7 +82,7 @@ function sparkOf(lines: readonly SparkLine[]): SVGSVGElement {
 /** A button that says whether it is the one picked, and picks its curve. */
 function choice<Id extends string>(
   id: Id,
-  { pick }: CurveChoices<Id>,
+  { pick }: Pick<CurveChoices<Id>, 'pick'>,
   ...parts: readonly (Node | string)[]
 ): HTMLButtonElement {
   const button = element(
@@ -102,7 +102,7 @@ function sourcesButton({ sources }: Pick<CurveChoices, 'sources'>): HTMLButtonEl
   return button;
 }
 
-function doorButton<Id extends string>({ door }: CurveChoices<Id>): HTMLButtonElement | null {
+function doorButton({ door }: Pick<CurveChoices, 'door'>): HTMLButtonElement | null {
   if (door === undefined) return null;
   const button = element('button', { type: 'button', class: 'halo-door' }, door.label);
   button.addEventListener('click', door.open);
@@ -110,13 +110,17 @@ function doorButton<Id extends string>({ door }: CurveChoices<Id>): HTMLButtonEl
 }
 
 /** The lights' switch: how it is drawn, and which side is on. */
-interface Switched {
+interface Switched<Side extends string> {
   readonly root: HTMLElement;
-  update(side: FuelSide | undefined): void;
+  update(side: Side | undefined): void;
 }
 
 /** Beside the globe: every side, the one on pressed. */
-function everySide({ title, sides, pick }: LightsSwitch): Switched {
+function everySide<Side extends string>({
+  title,
+  sides,
+  pick,
+}: LightsSwitch<Side>): Switched<Side> {
   const buttons = sides.map(({ id, name }) => {
     const button = element('button', { type: 'button', 'data-side': id }, name);
     button.addEventListener('click', () => {
@@ -124,14 +128,16 @@ function everySide({ title, sides, pick }: LightsSwitch): Switched {
     });
     return button;
   });
+  const root = element(
+    'div',
+    { class: 'halo-lights', role: 'group', 'aria-label': title },
+    element('span', {}, title),
+    ...buttons,
+  );
   return {
-    root: element(
-      'div',
-      { class: 'halo-lights', role: 'group', 'aria-label': title },
-      element('span', {}, title),
-      ...buttons,
-    ),
+    root,
     update(side) {
+      root.hidden = side === undefined;
       for (const button of buttons)
         button.setAttribute('aria-pressed', String(button.dataset['side'] === side));
     },
@@ -139,9 +145,9 @@ function everySide({ title, sides, pick }: LightsSwitch): Switched {
 }
 
 /** On a phone, where the row is short: one button that says the side on, and turns to the next. */
-function oneButton({ sides, pick }: LightsSwitch): Switched {
+function oneButton<Side extends string>({ sides, pick }: LightsSwitch<Side>): Switched<Side> {
   const button = element('button', { type: 'button', class: 'halo-lights-chip' });
-  let on: FuelSide | undefined;
+  let on: Side | undefined;
   button.addEventListener('click', () => {
     const next = sides[(sides.findIndex(({ id }) => id === on) + 1) % sides.length];
     if (next !== undefined) pick(next.id);
@@ -150,19 +156,23 @@ function oneButton({ sides, pick }: LightsSwitch): Switched {
     root: button,
     update(side) {
       on = side;
+      button.hidden = side === undefined;
       button.textContent = sides.find(({ id }) => id === side)?.chip ?? '';
     },
   };
 }
 
 /** One way of picking: shown or not, and what it shows. */
-interface Way<Id extends string> {
+interface Way<Id extends string, Side extends string> {
   readonly root: HTMLElement;
   readonly buttons: readonly HTMLButtonElement[];
-  update(view: CurvePickerView<Id>): void;
+  update(view: CurvePickerView<Id, Side>): void;
 }
 
-function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>): Way<Id> {
+function list<Id extends string, Side extends string>(
+  from: PickedFrom<Id>,
+  choices: CurveChoices<Id, Side>,
+): Way<Id, Side> {
   const rows = from.choices.map(({ id, name }) => {
     const spark = element('span', { class: 'halo-spark', 'aria-hidden': 'true' });
     const value = element('span', { class: 'halo-value' });
@@ -214,7 +224,10 @@ function list<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>
   };
 }
 
-function chips<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id>): Way<Id> {
+function chips<Id extends string, Side extends string>(
+  from: PickedFrom<Id>,
+  choices: CurveChoices<Id, Side>,
+): Way<Id, Side> {
   const buttons = from.choices.map(({ id, name }) => choice(id, choices, name));
   const lights = choices.lights === undefined ? null : oneButton(choices.lights);
   let picked: Id | null = null;
@@ -222,7 +235,7 @@ function chips<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id
   const root = element(
     'div',
     {
-      class: 'ways-legend halo-chips',
+      class: `ways-legend halo-chips is-${from.testId}`,
       role: 'group',
       'aria-label': from.title,
       'data-testid': `${from.testId}-chips`,
@@ -250,18 +263,18 @@ function chips<Id extends string>(from: PickedFrom<Id>, choices: CurveChoices<Id
 }
 
 /** `overYears` puts the phone's row over the years' track. Null takes both away. */
-export function curvePicker<Id extends string>(
+export function curvePicker<Id extends string, Side extends string = FuelSide>(
   from: PickedFrom<Id>,
-  choices: CurveChoices<Id>,
+  choices: CurveChoices<Id, Side>,
   overYears: (row: HTMLElement) => void,
-): LayerFactory<CurvePickerView<Id> | null> {
+): LayerFactory<CurvePickerView<Id, Side> | null> {
   return (host) => {
     const beside = list(from, choices);
     const row = chips(from, choices);
     joinGlobePanels(host.container, beside.root, ORDER);
     overYears(row.root);
     let phone = false;
-    let shown: CurvePickerView<Id> | null = null;
+    let shown: CurvePickerView<Id, Side> | null = null;
     function show(): void {
       beside.root.hidden = shown === null || phone;
       row.root.hidden = shown === null || !phone;

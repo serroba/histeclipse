@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import record from '../../../public/data/great-acceleration.json';
 import ahead from '../../../public/data/great-acceleration-paths.json';
-import { HALO_CURVES, HALO_NAMES } from '../../data/haloCurves';
+import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
 import { ROUND_THE_EARTH } from './body';
 import { fuelCurve } from './curve';
 import { curveRows, listNote, SPARK, sparkLines } from './curveList';
@@ -178,7 +178,7 @@ describe('the lights’ switch (#2077)', () => {
     document.body.append(globe.container);
     const pick = vi.fn();
     const rows: HTMLElement[] = [];
-    const layer = curvePicker(
+    const layer = curvePicker<HaloCurveId>(
       ROUND_THE_EARTH,
       {
         pick: vi.fn(),
@@ -213,6 +213,11 @@ describe('the lights’ switch (#2077)', () => {
     expect(pick).toHaveBeenLastCalledWith('burned');
     layer.update(view({ side: 'burned' }));
     expect(document.querySelector('.halo-key')?.textContent).toBe('');
+    const lights = document.querySelector<HTMLElement>('.halo-lights');
+    expect(lights?.hidden).toBe(false);
+    // The metals' cubes stand nowhere on Earth: no lights to switch (#2078).
+    layer.update(view());
+    expect(lights?.hidden).toBe(true);
   });
 
   it('is one button on a phone, which says the side on and turns to the next', () => {
@@ -236,7 +241,7 @@ describe('the lights’ switch (#2077)', () => {
     chip?.click();
     expect(pick).toHaveBeenLastCalledWith('burned');
     layer.update(view());
-    expect(chip?.textContent).toBe('');
+    expect([chip?.textContent, chip?.hidden]).toEqual(['', true]);
   });
 });
 

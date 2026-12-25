@@ -54,5 +54,17 @@
     "release": "wells-1.0.0",
     "manifestSha256": "a385969d839feb70fdf72eee95a45a32612f8068c6d8255e9f3e31ffd298e115",
     "sources": ["obrien2026Ogim", "omara2023Ogim", "eiaInternational", "naturalEarth"]
+  },
+  "mines": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "mines-1.0.0",
+    "manifestSha256": "305e7089a6e08cc69a93eb1b76ec6b48974bdb35368cd9c6c3a280e599b196c6",
+    "sources": [
+      "xu2026MinedLand",
+      "xu2026MinedLandPaper",
+      "tangWerner2023",
+      "maus2022Polygons",
+      "naturalEarth"
+    ]
   }
 }
