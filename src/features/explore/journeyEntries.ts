@@ -45,6 +45,14 @@ function genomeStories(visit: Visit): readonly ExploreEntry[] {
       action: 'Ancient DNA · 3000 BCE',
       open: visit('t=-2999-06-01T12:00Z&layers=genomes&cam=47,13,2', 'genome:story:fralsegarden'),
     },
+    {
+      id: 'hazleton-north-story',
+      topics: ['people'],
+      questions: ['Did mothers decide your place in a tomb 5,700 years ago?'],
+      label: 'One tomb, four mothers',
+      action: 'Ancient DNA · 3650 BCE',
+      open: visit('t=-3649-06-01T12:00Z&layers=genomes&cam=40,-2,2', 'genome:story:hazleton-north'),
+    },
   ];
 }
 

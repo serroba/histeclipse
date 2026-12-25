@@ -10,7 +10,7 @@ export const FRALSEGARDEN: SiteStory = {
   id: 'fralsegarden',
   places: [{ name: 'Frälsegården, Sweden', corner: [58, 12], short: 'Frälsegården' }],
   year: -2999,
-  next: 'gurgy',
+  next: 'hazleton-north',
   title: 'A family tomb and an ancient plague',
   question: 'Did a disease end this community?',
   steps: [
