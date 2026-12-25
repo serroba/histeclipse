@@ -207,13 +207,14 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
 ];
 
 /** Whether a layer is offered in a place of its own, not in Layers (#2245). */
-function elsewhere({ story, zoom, here, header, curve, follows }: LayerChoice): boolean {
+function elsewhere({ story, zoom, here, header, curve, explains, follows }: LayerChoice): boolean {
   return (
     story === true ||
     zoom !== undefined ||
     here === true ||
     header === true ||
     curve === true ||
+    explains !== undefined ||
     follows !== undefined
   );
 }
@@ -221,8 +222,8 @@ function elsewhere({ story, zoom, here, header, curve, follows }: LayerChoice): 
 /**
  * What the Layers panel offers, and the zoom rail with it: every layer but the stories, which are
  * Life's (#2246), those of a scale zoomed out to, which are the zoom's, what is said of a place in
- * About here, what has a button of its own in the header, the curves under the time bar, and what
- * the zoom draws whether on or not (#2245).
+ * About here, what has a button of its own in the header, the curves under the time bar and what
+ * explains one, and what the zoom draws whether on or not (#2245).
  */
 export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
   ...group,

@@ -175,6 +175,11 @@ Rules:
   curves stay. Layers and the zoom rail do not offer them; one row in Layers' Climate group, found by
   any curve's name, opens **Curves**. Links, chips, Explore and Search keep working. A layer says it
   is a curve in its own file (`curve` in `src/layers`).
+- **What explains a curve is linked from it (#2245).** Where cosmic rays make carbon-14 is why its
+  curve rises and falls, so the curve asks **Where is it made?**, which turns the glow over Earth on
+  and off. While it is on, a line in the time bar says what is drawn and opens **How is it made?**,
+  over the ice ages too, where the curve is not drawn. Layers and the zoom rail do not offer it. A
+  layer names the curve it explains in its own file (`explains` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on

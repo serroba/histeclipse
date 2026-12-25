@@ -5,7 +5,7 @@
 
 import { BOUNDARY_NAMES, type BoundaryId } from '../../data/planetaryBoundaries';
 import { citedText } from '../../ui/citedText';
-import { CURVES, STORIES } from '../../state/layerCatalog';
+import { CURVES, LAYER_GROUPS, STORIES } from '../../state/layerCatalog';
 import { openCurves } from '../../ui/curvesMenu';
 import { BORDER_SOURCES, type BorderSource } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -97,6 +97,12 @@ export function storiesDoor(shut: () => void, open: (() => void) | undefined): H
   return [button];
 }
 
+/** The curves, and what explains one (#2245): offered on its strip, so found by the same row. */
+const ON_THE_BAR = [
+  ...CURVES,
+  ...LAYER_GROUPS.flatMap((group) => group.layers.filter(({ explains }) => explains !== undefined)),
+];
+
 /** The way to the curves through time (#2245), in Climate: they are ticked on the time bar. */
 export function curvesDoor(shut: () => void): HTMLElement {
   const button = element(
@@ -104,7 +110,7 @@ export function curvesDoor(shut: () => void): HTMLElement {
     {
       type: 'button',
       class: 'layer-stories',
-      'data-words': CURVES.map(({ label, summary }) => `${label} ${summary}`).join(' '),
+      'data-words': ON_THE_BAR.map(({ label, summary }) => `${label} ${summary}`).join(' '),
     },
     uiIcon('layers', 18),
     element(

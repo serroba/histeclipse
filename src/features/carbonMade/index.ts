@@ -1,7 +1,7 @@
 /**
  * Where cosmic rays make carbon-14 (#269), as a feature (#380, #909): a glow over the globe on
  * the spans and years radiocarbon reaches, for the field and Sun picked in its card, the field
- * at the moment shown loaded with the layer (GGF100k), and what the Layers panel says of it.
+ * at the moment shown loaded with the layer (GGF100k), and what its line in the time bar says.
  */
 
 import { dipoleAt, loadDipole, type DipoleSeries } from '../../data/dipoleMoment';
@@ -11,6 +11,7 @@ import type { ViewState } from '../../state/viewState';
 import { loadOnce } from '../../state/loadOnce';
 import { feature, type LayerAction } from '../feature';
 import { createCarbonMadeCard, glowOf, thenField } from './carbonMadeCard';
+import { carbonMadeKey } from './key';
 import { carbonMadeNote } from './said';
 
 /** Thousands of years before 1950, as the field's model counts. */
@@ -28,8 +29,8 @@ function drawnHere(state: ViewState): boolean {
 
 export const carbonMadeFeature = feature({
   id: 'carbonMade',
-  needs: ['carbonGlow', 'shower', 'overPage'],
-  watches: (state) => [state.layers, state.mode, state.ma, state.deepScale],
+  needs: ['carbonGlow', 'shower', 'overPage', 'deepTime'],
+  watches: (state) => [state.layers, state.mode, state.ma, state.deepScale, state.focus],
   mount(context) {
     const { base, fetchJson } = context;
     // What the glow was last drawn for: drawn again only when that, or the card's choice, changes.
@@ -48,6 +49,7 @@ export const carbonMadeFeature = feature({
         card.open();
       },
     };
+    const key = carbonMadeKey(context, action);
     let said: string | null = null;
     let offered: LayerAction | null = null;
 
@@ -80,15 +82,20 @@ export const carbonMadeFeature = feature({
           said = here ? CARBON_LIMIT : null;
           drawnFor = null;
           context.carbonGlow.setC14Glow(null);
+          key.render(state, said);
           return;
         }
         // The same year or moment of deep time, on the same span: nothing to draw again.
         const now = `${String(state.ma)}|${String(state.time.date.year)}`;
-        if (now === drawnFor) return;
+        if (now === drawnFor) {
+          key.render(state, said);
+          return;
+        }
         card.setThen(fieldThen(state));
         const made = card.current();
         context.carbonGlow.setC14Glow(glowOf(made));
         said = carbonMadeNote(made, state.ma !== null);
+        key.render(state, said);
         // Still loading: the field of the moment has yet to be drawn.
         drawnFor = dipoleLoad.value() === null ? null : now;
       },

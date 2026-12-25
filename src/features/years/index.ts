@@ -16,7 +16,7 @@ import { createRadiocarbonStrip } from './radiocarbonStrip';
 import { dragYears } from './stripDrag';
 import { carriesOn, recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
-import { type Layer, type ViewState } from '../../state/viewState';
+import { layerTurned, type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { blankText, createHistoryTrack, EARTH_AHEAD, trackNote } from '../../ui/historyTrack';
@@ -129,6 +129,9 @@ export function mountYears(context: YearsContext): YearsPart {
     (curve, name) => {
       context.datingCard.open(curve, name);
     },
+    () => {
+      store.set((state) => layerTurned(state, 'carbonMade', !state.layers.has('carbonMade')));
+    },
   );
   const stack = strips.stack(radiocarbonStrip.root);
   const historyTrack = createHistoryTrack(
@@ -187,6 +190,7 @@ export function mountYears(context: YearsContext): YearsPart {
       radiocarbonStrip.render(null);
       return;
     }
+    radiocarbonStrip.setMade(state.layers.has('carbonMade'));
     radiocarbonLoad.want();
     const radiocarbon = radiocarbonLoad.value();
     if (radiocarbon === null) {
