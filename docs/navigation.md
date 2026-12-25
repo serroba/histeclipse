@@ -456,6 +456,34 @@ the deep-time bar's own chips still switch layers beside the chips by Layers; th
 panel and Layers share one side, so they cannot be compared side by side. Each is noted above
 where it applies.
 
+### Validated again (#753, 2026-12-25)
+
+The follow-up epic (#748) closed the first two kinds of friction above. Each promise, and the
+check that keeps it:
+
+| Promise                                                                                     | Check                                                                                        |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Find a Moon landing and play its interval                                                   | `e2e/navigation.spec.ts`                                                                     |
+| Human origins, then ancient DNA, and Back through both                                      | `e2e/journeys.spec.ts`                                                                       |
+| Ancient Australia fits its 120–80 million years; a swipe slides the bar and Fit restores it | `e2e/journeys.spec.ts`                                                                       |
+| Warming, ocean heat and ozone found under All subjects                                      | `e2e/navigation.spec.ts`, `src/explore/subjects.test.ts`                                     |
+| A gap in the ozone record, or a year outside it, says so and offers the nearest data        | `e2e/coverage.spec.ts`, `e2e/ozone.spec.ts`                                                  |
+| Shared and older links, reload and Back keep the time and the window                        | `e2e/journeys.spec.ts`, `e2e/yearsWindow.spec.ts`, `src/state/url.test.ts`                   |
+| Focus, Escape and touch; one sheet at a time, with time in reach                            | `e2e/timeArea.spec.ts`, DOM tests in `src/features/explore/` and `src/features/layersPanel/` |
+
+**Weight.** A bare first visit makes 23 requests, 13 of them data (25 and 13 before). A deep-time
+link makes 20 on desktop and 19 on a phone (22 before). None came in the next three idle seconds.
+The start-up script is another matter: 870 KB gzipped, against 232 KB for the main script in
+November, and the stylesheet 45 KB against 14. About 530 KB of the script's 2.7 MB before
+compression is data built into it. The source registry and the museum specimens, 84 KB gzipped,
+need not load at the start. #220 tracks it.
+
+**CI.** The last five completed runs on `main` took 6.3 to 8.9 minutes, over the 5-minute target
+(3.5–5.2 in November). The browser suite grew with the subjects. #1922 tracks it.
+
+**Still ahead.** Lanes showing where each layer has data in time are #1067. Explore and Layers
+still share one side.
+
 ## 14. From T. rex to the impact (#1866)
 
 **Explore → Life → From T. rex to the impact** opens the globe at a Tyrannosaurus fossil
