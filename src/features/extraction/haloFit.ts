@@ -6,9 +6,9 @@
  * Pure.
  */
 
-import { valueAt, worldTotals, type Extraction } from './model';
+import type { HaloCurve } from './curve';
+import { valueAt } from './model';
 import { angleOf, BASE, haloFrame, LEAST_REACH, LEAST_RECORD_REACH, MOST_REACH } from './haloShape';
-import type { PathAhead } from './paths';
 
 /** The screen the halo is fitted to, in pixels, and how many make an Earth radius there. */
 export interface Screen {
@@ -35,18 +35,14 @@ export interface HaloProfile {
 const SMALL_SHARE = 0.05;
 
 /** The profile of the record and the paths ahead, on a wide or a tall screen. */
-export function haloProfile(
-  extraction: Extraction,
-  paths: readonly PathAhead[],
-  tall: boolean,
-): HaloProfile {
-  const frame = haloFrame(extraction, paths, tall, 1);
-  const totals = worldTotals(extraction);
+export function haloProfile(curve: HaloCurve, tall: boolean): HaloProfile {
+  const frame = haloFrame(curve, tall, 1);
+  const { totals, paths } = curve;
   const points: (readonly [number, number])[] = [];
   for (let year = frame.first; year <= frame.last; year += 1) {
     const most = paths.reduce(
       (top, path) => Math.max(top, path.values[year - path.first] ?? 0),
-      valueAt(totals, year - extraction.first),
+      valueAt(totals, year - curve.first),
     );
     const share = most * frame.scale;
     if (share >= SMALL_SHARE) points.push([angleOf(frame, year), share]);

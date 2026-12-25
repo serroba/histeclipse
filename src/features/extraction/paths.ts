@@ -10,14 +10,14 @@
 import { pathway, type Pathways } from '../../data/emissions';
 import { SCENARIO_LABELS, SCENARIOS, type ScenarioId } from '../../data/warmingTypes';
 
-/** One scenario's fossil CO₂, a value a year. */
+/** One scenario's fossil CO₂, or another curve on it (`greatCurve.ts`), a value a year. */
 export interface PathAhead {
   readonly id: ScenarioId;
   /** As Climate futures names it, by its emissions: Very low to Very high. */
   readonly name: string;
   /** Its first year. */
   readonly first: number;
-  /** Mt CO₂ a year from `first`, as the record counts it. */
+  /** A value a year from `first`, as the record counts it: Mt CO₂, or the picked curve's. */
   readonly values: readonly number[];
   /**
    * The first year the scenario gives that is below zero, more CO₂ taken out of the air than
@@ -28,8 +28,11 @@ export interface PathAhead {
 
 const MT_PER_GT = 1000;
 
-/** Points of a year and Gt as a value a year in Mt, straight lines between the years given. */
-function yearly(points: readonly (readonly [number, number])[]): number[] {
+/** Said of every figure past today. */
+export const NOT_A_FORECAST = 'a scenario, not a forecast';
+
+/** Points of a year and a value as a value a year, straight lines between the years given. */
+export function yearly(points: readonly (readonly [number, number])[]): number[] {
   const values: number[] = [];
   let before: readonly [number, number] | undefined;
   for (const point of points) {
@@ -37,11 +40,11 @@ function yearly(points: readonly (readonly [number, number])[]): number[] {
       const [from, start] = before;
       const [to, end] = point;
       for (let year = from; year < to; year += 1)
-        values.push((start + ((end - start) * (year - from)) / (to - from)) * MT_PER_GT);
+        values.push(start + ((end - start) * (year - from)) / (to - from));
     }
     before = point;
   }
-  if (before !== undefined) values.push(before[1] * MT_PER_GT);
+  if (before !== undefined) values.push(before[1]);
   return values;
 }
 
@@ -53,7 +56,7 @@ export function pathsAhead(pathways: Pathways): readonly PathAhead[] {
       id,
       name: SCENARIO_LABELS[id],
       first: series[0]?.[0] ?? pathways.historyEnd + 1,
-      values: yearly(series),
+      values: yearly(series.map(([year, gt]) => [year, gt * MT_PER_GT] as const)),
       belowZeroBy: series.find(([, value]) => value < 0)?.[0] ?? null,
     };
   });
@@ -95,13 +98,18 @@ function gt(mt: number): string {
   return mt < 0 && text !== '0.0' ? `−${text}` : text;
 }
 
+/** A path's CO₂ in a year, for the list of curves. */
+export function pathShort(path: PathAhead, year: number): string {
+  return `${gt(pathValue(path, year))} Gt a year`;
+}
+
 /**
  * What the halo says at a year past today (#2189): the picked path's CO₂ that year, never
  * without the path's name, and that it is no forecast. Three short lines: the halo's names have
  * little room beside the zoom rail, and less on a phone.
  */
 export function pathNowWords(path: PathAhead, year: number): string {
-  return `${String(year)} · ${path.name} path\n${gt(pathValue(path, year))} Gt of CO₂ a year\na scenario, not a forecast`;
+  return `${String(year)} · ${path.name} path\n${gt(pathValue(path, year))} Gt of CO₂ a year\n${NOT_A_FORECAST}`;
 }
 
 /**

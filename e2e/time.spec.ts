@@ -272,6 +272,37 @@ test('past today the halo follows the path picked on the bar, and names it with 
   expect(problems).toEqual([]);
 });
 
+test('the halo carries another curve when picked, on its paths past today, with its sources a tap away (#2184)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const now = page.locator('.extraction-name.is-now');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'halo-chips' : 'halo-list');
+  await test.step('Given a link to 2050 with Extraction on', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
+    await globeRendered(page);
+    await expect(picker.locator('[aria-pressed="true"]')).toContainText('Fossil CO₂');
+  });
+  await test.step('When they pick People, Then the halo’s figure is people on the Intermediate path, and the link says so', async () => {
+    await picker.getByRole('button', { name: /^People/ }).click();
+    await expect(now).toHaveText(
+      /^2050 · Intermediate path\n[\d.]+ billion people\na scenario, not a forecast$/,
+    );
+    await expect(now).toBeVisible();
+    await expect(page).toHaveURL(/halo=population/);
+  });
+  await test.step('When they ask for its sources, Then a card names them', async () => {
+    await picker.getByRole('button', { name: 'Sources' }).click();
+    const card = page.locator('.marker-card');
+    await expect(card).toContainText('People: sources');
+    await expect(
+      card.getByRole('link', { name: /UN World Population Prospects 2024/ }),
+    ).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
 for (const [width, height] of [
   [656, 800],
   [1024, 768],

@@ -9,7 +9,7 @@ export const extraction = layer({
   label: 'Extraction',
   summary: 'Coal, oil and gas taken from the ground and burned, since 1750.',
   about:
-    'Each country glows as bright as its fossil CO₂ in the year shown, and a halo round the Earth adds up the world’s from 1750 (Global Carbon Project) and runs on to 2100 along five possible paths, dashed; after today it follows the path picked on the years bar, and the lights stay as in 2025; mines that report what they dig glint from 2000.',
+    'Each country glows as bright as its fossil CO₂ in the year shown, and a halo round the Earth adds up the world’s from 1750 (Global Carbon Project) and runs on to 2100 along five possible paths, dashed; after today it follows the path picked on the years bar, and the lights stay as in 2025; the halo can carry people, city dwellers, world GDP, methane, nitrous oxide or ocean acidity instead; mines that report what they dig glint from 2000.',
   spans: ['years'],
   scales: ['surface'],
   reach: 'From 1750 to 2025, then five paths to 2100; mines from 2000.',

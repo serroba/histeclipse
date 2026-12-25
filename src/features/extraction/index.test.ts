@@ -16,9 +16,9 @@ function mounted() {
 }
 
 describe('extraction’s front, loaded with the site (#2076)', () => {
-  it('needs the camera alone, and is shown again as the layers, the view, deep time, the path picked or, while on, the zoom change', () => {
-    expect(extractionFeature.needs).toEqual(['camera']);
-    const watched = [on.layers, on.mode, on.ma, on.climate.scenario];
+  it('needs the camera, a card and a place over the years, and is shown again as the layers, the view, deep time, the path or curve picked or, while on, the zoom change', () => {
+    expect(extractionFeature.needs).toEqual(['camera', 'cards', 'overPage']);
+    const watched = [on.layers, on.mode, on.ma, on.climate.scenario, on.halo];
     expect(extractionFeature.watches(on)).toEqual([...watched, on.camera.distance]);
     expect(extractionFeature.watches(off)).toEqual([off.layers, ...watched.slice(1)]);
   });

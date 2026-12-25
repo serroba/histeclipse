@@ -71,6 +71,9 @@ const CurveSchema = v.pipe(
   }, 'each of the five paths is on one line'),
 );
 
+/** A curve on each of the five paths. */
+export type CurvePath = v.InferOutput<typeof CurveSchema>;
+
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const CurvePathsSchema = v.pipe(
   v.strictObject({

@@ -4,7 +4,8 @@
  * line; fitted, each frame, to the room the screen leaves, so the Great Acceleration stays in view
  * as the reader zooms. Past the record, the five paths to 2100 run on as dashed lines (#2178),
  * under the measured years, so a projection never reads as a measurement. Past today the path
- * the reader picked is the bright one, as far as the year shown (#2189).
+ * the reader picked is the bright one, as far as the year shown (#2189). It may carry another
+ * curve in fossil CO₂'s place (#2184).
  *
  * Three.js glue; its shape is worked out in `haloShape.ts`, its names in `haloMarks.ts`.
  */
@@ -23,7 +24,7 @@ import {
 } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
-import type { Extraction } from './model';
+import type { HaloCurve } from './curve';
 import { haloMarks, type HaloMark } from './haloMarks';
 import {
   haloBands,
@@ -34,14 +35,13 @@ import {
   type Triangles,
 } from './haloShape';
 import { haloRoom } from './haloRoom';
-import type { PathAhead, YearAhead } from './paths';
+import type { YearAhead } from './paths';
 import { earthAnchor, floatingNames, type FloatingName } from './pieces';
 
 export interface HaloInput {
-  readonly extraction: Extraction;
+  /** What it carries, with the paths ahead (#2184). */
+  readonly curve: HaloCurve;
   readonly year: number;
-  /** The paths ahead, once loaded; none until then. */
-  readonly paths: readonly PathAhead[];
   /** Past today (#2189): the year, and the path picked to follow there. Else null. */
   readonly ahead: YearAhead | null;
   /**
@@ -109,6 +109,12 @@ function fill(mesh: Mesh, { positions, colours }: Triangles): void {
 /** A mark with its place in the halo's own space and in the scene. */
 type Placed = HaloMark & { readonly local: Vector3; readonly world: Vector3 };
 
+/** A mark with its places, the halo's group as it stands. */
+function placedIn(group: Group, mark: HaloMark): Placed {
+  const local = new Vector3(...mark.at);
+  return { ...mark, local, world: local.clone().applyMatrix4(group.matrixWorld) };
+}
+
 /**
  * How far from a wide screen's right edge the followed path's figure ends at most, pixels: clear
  * of the names of the scales beside the zoom rail, which a high path's later years stand under.
@@ -125,6 +131,7 @@ function nameOf({ text, world, kind, colour, shifts }: Placed, tall: boolean): F
     // On a wide screen the paths end one under another, the highest named first.
     ...(shifts === undefined ? {} : { shifts: kind === 'is-path' && !tall ? 'down' : shifts }),
     ...(kind.includes('is-ahead') && !tall ? { aside: CLEAR_OF_SCALES } : {}),
+    ...(kind.includes('is-within') ? { over: true, ends: !tall } : {}),
   };
 }
 
@@ -138,6 +145,7 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
   let reach = MOST_REACH;
   let drawn = '';
   let pathsDrawn = '';
+  let carried: HaloCurve | null = null;
   const roomFor = haloRoom(host, anchor);
   let marks: Placed[] = [];
 
@@ -165,27 +173,29 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
     radius: anchor.radius(),
   }));
 
-  function draw({ extraction, year, paths, ahead: follows }: HaloInput): void {
+  function draw({ curve, year, ahead: follows }: HaloInput): void {
+    if (curve !== carried) {
+      carried = curve;
+      drawn = '';
+      pathsDrawn = '';
+    }
     const followed = follows === null ? '' : `${String(follows.year)} ${follows.picked}`;
     // The paths move only with the frame, and past today with the year and path followed.
-    const laid = `${String(paths.length)} ${String(tall)} ${reach.toFixed(2)} ${followed}`;
+    const laid = `${String(tall)} ${reach.toFixed(2)} ${followed}`;
     const key = `${String(year)} ${laid}`;
     if (key === drawn) return;
     drawn = key;
-    const frame = haloFrame(extraction, paths, tall, reach);
-    fill(parts.bands, haloBands(extraction, frame, year));
-    const { circle, ahead, halfway } = haloLines(extraction, frame, year);
+    const frame = haloFrame(curve, tall, reach);
+    fill(parts.bands, haloBands(curve, frame, year));
+    const { circle, ahead, halfway } = haloLines(curve, frame, year);
     reshape(parts.circle, circle);
     reshape(parts.ahead, ahead);
     reshape(parts.halfway, halfway);
     if (laid !== pathsDrawn) {
       pathsDrawn = laid;
-      fill(parts.paths, haloPaths(paths, frame, follows));
+      fill(parts.paths, haloPaths(curve.paths, frame, follows));
     }
-    marks = haloMarks(extraction, frame, year, paths, follows).map((mark) => {
-      const local = new Vector3(...mark.at);
-      return { ...mark, local, world: local.clone().applyMatrix4(parts.group.matrixWorld) };
-    });
+    marks = haloMarks(curve, frame, year, follows).map((mark) => placedIn(parts.group, mark));
     names.set(marks.map((mark) => nameOf(mark, tall)));
     host.requestRender();
   }

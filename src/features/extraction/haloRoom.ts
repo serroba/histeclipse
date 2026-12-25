@@ -7,6 +7,7 @@
 import type { Vector3 } from 'three';
 
 import type { LayerCore } from '../../globe/layerHost';
+import type { HaloCurve } from './curve';
 import { haloProfile, reachToFit, stepBack, type HaloProfile, type Screen } from './haloFit';
 import type { HaloInput } from './haloLayer';
 import type { EarthAnchor } from './pieces';
@@ -55,19 +56,13 @@ function standKeeper(): (screen: Screen, profile: HaloProfile) => number {
   };
 }
 
-/** What has to fit on the screen, worked out again only when the record, paths or turn change. */
-type Fitted = Pick<HaloInput, 'extraction' | 'paths'>;
-
-function profileKeeper(): (input: Fitted, tall: boolean) => HaloProfile {
-  let kept: { readonly of: Fitted; readonly tall: boolean; readonly is: HaloProfile } | null = null;
-  return (input, tall) => {
-    if (
-      kept?.of.extraction !== input.extraction ||
-      kept.of.paths !== input.paths ||
-      kept.tall !== tall
-    ) {
-      kept = { of: input, tall, is: haloProfile(input.extraction, input.paths, tall) };
-    }
+/** What has to fit on the screen, worked out again only when the curve or the turn changes. */
+function profileKeeper(): (curve: HaloCurve, tall: boolean) => HaloProfile {
+  let kept: { readonly of: HaloCurve; readonly tall: boolean; readonly is: HaloProfile } | null =
+    null;
+  return (curve, tall) => {
+    if (kept?.of !== curve || kept.tall !== tall)
+      kept = { of: curve, tall, is: haloProfile(curve, tall) };
     return kept.is;
   };
 }
@@ -86,7 +81,7 @@ export function haloRoom(
     const screen = screenOf(host, anchor, centre);
     if (screen === null) return null;
     const tall = screen.height > screen.width;
-    const profile = profileOf(input, tall);
+    const profile = profileOf(input.curve, tall);
     if (input.stand !== undefined) {
       const { from, tell } = input.stand;
       const radii = host.camera.position.distanceTo(anchor.centre(centre)) / anchor.radius();

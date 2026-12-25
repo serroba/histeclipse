@@ -7,8 +7,7 @@
  * Pure.
  */
 
-import { FUEL_TINT } from './haloShape';
-import { brightestYear, countryYear, mainFuel, type Extraction } from './model';
+import { brightestYear, countryYear, FUEL_TINT, mainFuel, type Extraction } from './model';
 
 /** The widest glow, for the brightest year of any country, and the least one shown. */
 const WIDEST = 0.34;

@@ -110,6 +110,9 @@ const CurveSchema = v.pipe(
   ),
 );
 
+/** A curve rebuilt as a value a year. */
+export type MeasuredCurve = v.InferOutput<typeof CurveSchema>;
+
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const GreatAccelerationSchema = v.pipe(
   v.strictObject({
