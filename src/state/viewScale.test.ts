@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { defaultViewState, type ViewState } from './viewState';
-import { fitsContext, scaleOf } from './viewScale';
+import { amongStars, fitsContext, scaleOf } from './viewScale';
 
 const today = defaultViewState(new Date(Date.UTC(2026, 11, 20)));
 const at = (distance: number, more: Partial<ViewState> = {}): ViewState => ({
@@ -18,6 +18,15 @@ describe('the scale of the view', () => {
     expect(scaleOf(at(3.6e14), 1)).toBe('galaxy');
     // Close to the Sun, in its own radii.
     expect(scaleOf(at(3, { focus: 'sun' }), 109)).toBe('surface');
+  });
+
+  it('is among the stars past the Solar System, and in at the Galaxy’s centre (#2245)', () => {
+    expect(amongStars(today)).toBe(false);
+    expect(amongStars(at(3_750_000))).toBe(false);
+    expect(amongStars(at(1e12))).toBe(true);
+    expect(amongStars(at(3.6e14, { ma: 66 }))).toBe(true);
+    expect(amongStars(at(3.6e14, { mode: 'sky' }))).toBe(false);
+    expect(amongStars(at(3, { centre: 'sgra' }))).toBe(true);
   });
 
   it('keeps the scale it was in at a boundary', () => {

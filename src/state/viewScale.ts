@@ -37,6 +37,15 @@ export function scaleOf(state: ViewState, radius: number, before: Scale | null =
   }
 }
 
+/**
+ * Whether the view from Earth is out among the stars, past the Solar System: where the zoom rail
+ * offers the Galaxy's own (#2245). In to the black hole at its centre is out there too, however
+ * near the camera then is.
+ */
+export function amongStars(state: ViewState): boolean {
+  return state.centre !== null || scaleOf(state, 1) === 'galaxy';
+}
+
 /** Whether a layer drawn on `spans` and at `scales` draws in `context`. */
 export function fitsContext(
   layer: { readonly spans: readonly Span[]; readonly scales: readonly Scale[] },

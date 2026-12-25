@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
-import { LAYER_GROUPS, layerEntry, LAYERS, PANEL_GROUPS, STORIES } from './layers';
+import { LAYER_GROUPS, layerEntry, LAYERS, PANEL_GROUPS, STORIES, ZOOM_LAYERS } from './layers';
 
 describe('the layers', () => {
   const choices = LAYER_GROUPS.flatMap((group) => group.layers);
@@ -14,12 +14,14 @@ describe('the layers', () => {
     expect([...ids].sort()).toEqual([...LAYERS].sort());
   });
 
-  it('offers every layer in Layers but the stories of life, which are Life’s (#2246)', () => {
+  it('offers every layer in Layers but Life’s stories (#2246) and the zoom’s own (#2245)', () => {
     const panel = PANEL_GROUPS.flatMap((group) => group.layers.map((choice) => choice.id));
     const stories = STORIES.map((choice) => choice.id);
     expect(stories).toHaveLength(14);
     expect(panel.filter((id) => stories.includes(id))).toEqual([]);
-    expect([...panel, ...stories].sort()).toEqual([...LAYERS].sort());
+    const zoomed = ZOOM_LAYERS.map((choice) => choice.id);
+    expect(zoomed).toEqual(['milkyWay']);
+    expect([...panel, ...stories, ...zoomed].sort()).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
 
