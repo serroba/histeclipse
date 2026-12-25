@@ -58,6 +58,11 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly here?: true;
   /**
+   * A subject with a button of its own in the header (#2245), whose sheet opens it beside the
+   * globe: it is not in the Layers panel or on the zoom rail.
+   */
+  readonly header?: true;
+  /**
    * Its icon beside its name: path data in the site's style, a 24-unit box drawn in 1.7 strokes
    * (see `ui/icons`).
    */

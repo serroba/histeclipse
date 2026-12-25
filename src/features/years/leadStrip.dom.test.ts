@@ -79,6 +79,39 @@ describe('lead in Greenland’s ice under the years’ slider (#2079)', () => {
     expect(strip.root.hidden).toBe(true);
   });
 
+  it('Given a single year, Then it is still drawn, at the strip’s start, and names have no room', () => {
+    const strip = createLeadStrip(vi.fn());
+    strip.render(leadView(cores, 110, 110, 110));
+    expect(strip.root.hidden).toBe(false);
+    expect(strip.root.innerHTML).not.toContain('NaN');
+    expect(strip.root.querySelector<HTMLElement>('.lead-cursor')?.style.left).toBe('0%');
+    expect(strip.root.querySelectorAll('.lead-name')).toHaveLength(0);
+  });
+
+  it('Given a core with no steps, Then its natural band spans the years shown, and it says nothing', () => {
+    const view = leadView(cores, -1099, 2010, 110);
+    const empty = cores.slice(0, 1).map((core) => ({ ...core, points: [] }));
+    const strip = createLeadStrip(vi.fn());
+    strip.render({ ...view, lines: empty });
+    const band = strip.root.querySelector('.lead-natural')?.getAttribute('points') ?? '';
+    expect(band).toMatch(/^0\.0,\S+ 1000\.0,/);
+    expect(leadText(empty, 110)).toBe(leadText([], 110));
+  });
+
+  it('Given the strip dragged, Then it says the year under the pointer', () => {
+    const onYear = vi.fn();
+    const strip = createLeadStrip(onYear);
+    const plot = strip.root.querySelector<HTMLElement>('.lead-plot');
+    if (plot === null) throw new Error('no plot');
+    plot.setPointerCapture = vi.fn();
+    plot.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
+    plot.dispatchEvent(new PointerEvent('pointerdown', { clientX: 50 }));
+    expect(onYear).not.toHaveBeenCalled();
+    strip.render(leadView(cores, -1000, 2000, 110));
+    plot.dispatchEvent(new PointerEvent('pointerdown', { clientX: 50 }));
+    expect(onYear.mock.calls).toEqual([[500]]);
+  });
+
   it('Given Ancient mining on over the years, Then its record is asked for, and only then', () => {
     const state = {
       layers: new Set<Layer>(['ancientMining']),
