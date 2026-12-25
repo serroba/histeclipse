@@ -1,0 +1,37 @@
+/* The periods named for a place, in About here (#2245): above the passages, as they look. */
+
+.here-periods {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 6px 8px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.here-periods[hidden],
+.here-periods [hidden] {
+  display: none;
+}
+
+.here-periods p {
+  margin: 0;
+}
+
+.here-periods .here-title {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.here-periods .here-list {
+  gap: 6px;
+  margin: 0;
+}
+
+.here-periods li > span {
+  display: block;
+}
+
+.here-periods .here-retry {
+  pointer-events: auto;
+}

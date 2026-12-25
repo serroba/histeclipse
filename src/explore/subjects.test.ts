@@ -90,6 +90,25 @@ describe('all subjects', () => {
       expect(at(subjectQuery('milkyWay', own(from))).camera, from).toEqual(at(from).camera);
   });
 
+  it('Given Named periods, Then the view comes back over a place on Earth, or stays over one (#2245)', () => {
+    for (const from of ['cam=20,-70,3&projection=map', 'mode=sky&loc=25,-104']) {
+      const state = at(subjectQuery('periods', own(from)));
+      expect(state.layers.has('periods'), from).toBe(true);
+      const { camera, projection, mode } = at(from);
+      expect([state.camera, state.projection, state.mode], from).toEqual([
+        camera,
+        projection,
+        mode,
+      ]);
+    }
+    const back = at(subjectQuery('periods', own('cam=20,-70,360000000000000&layers=milkyWay')));
+    expect(back.camera).toEqual({ target: { latitude: 20, longitude: -70 }, distance: 3 });
+    const fromMars = at(subjectQuery('periods', own('focus=mars&cam=90,0,2&view=earth-from-here')));
+    expect([fromMars.focus, fromMars.view]).toEqual(['earth', 'free']);
+    expect(fromMars.camera).toEqual(at('').camera);
+    expect(at(subjectQuery('periods', own('ma=66&scale=all'))).ma).toBeNull();
+  });
+
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {
     const humans = at(subjectQuery('humans', 't=2006-10-01T12:00Z'));
     expect([humans.ma, humans.deepScale]).toEqual([0.315, 'ice']);
