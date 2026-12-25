@@ -2,11 +2,11 @@
 import type { Group, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 
+import { pathColour } from '../../data/warmingTypes';
 import { fuelCurve } from './curve';
 import { haloLayer } from './haloLayer';
 import { testExtraction, testPaths } from './testExtraction';
 import { testHost } from './testHost';
-
 /** Fossil CO₂ alone, and with the paths ahead. */
 const record = fuelCurve(testExtraction(), []);
 const whole = fuelCurve(testExtraction(), testPaths());
@@ -72,7 +72,10 @@ describe('the halo round the Earth (#2076)', () => {
     expect(halo(globe)?.getObjectByName('extraction-halo-paths')?.renderOrder).toBe(-1);
     const named = [...globe.container.querySelectorAll<HTMLElement>('.is-path')];
     expect(named.map((name) => name.textContent)).toEqual(['Very high', 'Very low']);
-    expect(named.map((name) => name.style.color)).toEqual(['rgb(255 97 140)', 'rgb(110 232 199)']);
+    expect(named.map((name) => name.style.color)).toEqual([
+      pathColour('SSP5-8.5'),
+      pathColour('SSP1-1.9'),
+    ]);
     // Another year moves the bands, not the paths: their corners are kept as they are.
     const kept = dashes();
     layer.update({ curve: whole, year: 1752, ahead: null });
@@ -107,7 +110,7 @@ describe('the halo round the Earth (#2076)', () => {
     );
     expect(now()?.classList.contains('is-ahead')).toBe(true);
     // In the path's colour: it is that path's figure, not the record's.
-    expect(now()?.style.color).toBe('rgb(255 97 140)');
+    expect(now()?.style.color).toBe(pathColour('SSP5-8.5'));
     // The same year and path: nothing is drawn again.
     layer.update({ curve: whole, year: 1754, ahead: { year: 1756, picked: 'SSP5-8.5' } });
     expect(dashes()).toBe(at1756);

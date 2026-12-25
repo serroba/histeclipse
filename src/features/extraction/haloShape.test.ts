@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PATH_TINT } from '../../data/warmingTypes';
+import { pathColour } from '../../data/warmingTypes';
 import { fuelCurve } from './curve';
 import { haloMarks } from './haloMarks';
 import {
@@ -13,11 +13,11 @@ import {
   LEAST_REACH,
   LEAST_RECORD_REACH,
   MOST_REACH,
+  pathLight,
   polar,
 } from './haloShape';
 import { haloProfile, reachToFit } from './haloFit';
 import { testExtraction, testPaths } from './testExtraction';
-
 const paths = testPaths();
 /** Fossil CO₂ alone, and with the paths ahead. */
 const record = fuelCurve(testExtraction(), []);
@@ -131,8 +131,8 @@ describe('the halo carried on along the paths ahead (#2178)', () => {
     // Five years' steps a path, three of every five drawn: two triangles each.
     expect(lines.positions).toHaveLength(2 * 3 * 6 * 3);
     expect(lines.colours).toHaveLength(lines.positions.length);
-    expect(lines.colours.slice(0, 3)).toEqual([...PATH_TINT['SSP1-1.9']]);
-    expect(lines.colours.slice(-3)).toEqual([...PATH_TINT['SSP5-8.5']]);
+    expect(lines.colours.slice(0, 3)).toEqual([...pathLight('SSP1-1.9')]);
+    expect(lines.colours.slice(-3)).toEqual([...pathLight('SSP5-8.5')]);
     // Each path's first dash starts where 20 Mt stands in 1753, half its width to each side.
     for (const start of [0, lines.positions.length / 2]) {
       const [x0 = 0, y0 = 0] = lines.positions.slice(start, start + 2);
@@ -176,8 +176,8 @@ describe('the halo carried on along the paths ahead (#2178)', () => {
       '1750',
     ]);
     const [, , , high, low] = marks;
-    expect(high).toMatchObject({ kind: 'is-path', colour: 'rgb(255 97 140)', shifts: true });
-    expect(low).toMatchObject({ kind: 'is-path', colour: 'rgb(110 232 199)', shifts: true });
+    expect(high).toMatchObject({ kind: 'is-path', colour: pathColour('SSP5-8.5'), shifts: true });
+    expect(low).toMatchObject({ kind: 'is-path', colour: pathColour('SSP1-1.9'), shifts: true });
     // The highest ends 80 Mt out, the whole reach; the lowest 20 Mt inside the circle.
     expect(radial(high?.at[0], high?.at[1]).radius).toBeCloseTo(BASE + 0.8);
     expect(radial(low?.at[0], low?.at[1]).radius).toBeCloseTo(BASE - 0.2);
@@ -198,13 +198,13 @@ describe('the halo carried on along the paths ahead (#2178)', () => {
     // The path picked, 1753 to 1755: its first two dashes wider, at full colour.
     expect(width(followed.positions, half)).toBeCloseTo(0.012 * 2.5);
     expect(width(followed.positions, half + 18)).toBeCloseTo(0.012 * 2.5);
-    expect(followed.colours.slice(half, half + 3)).toEqual([...PATH_TINT['SSP5-8.5']]);
+    expect(followed.colours.slice(half, half + 3)).toEqual([...pathLight('SSP5-8.5')]);
     // After the year followed it is a path like the others: as wide as before, and fainter.
     expect(width(followed.positions, half + 36)).toBeCloseTo(0.012);
-    expect(followed.colours.slice(-3)).toEqual(PATH_TINT['SSP5-8.5'].map((part) => part * 0.5));
+    expect(followed.colours.slice(-3)).toEqual(pathLight('SSP5-8.5').map((part) => part * 0.5));
     // The other path stays whole, fainter.
     expect(width(followed.positions, 0)).toBeCloseTo(0.012);
-    expect(followed.colours.slice(0, 3)).toEqual(PATH_TINT['SSP1-1.9'].map((part) => part * 0.5));
+    expect(followed.colours.slice(0, 3)).toEqual(pathLight('SSP1-1.9').map((part) => part * 0.5));
     // A year past the path's end follows it whole; one before its start, none of it.
     const toEnd = haloPaths(paths, ahead(1), { year: 2100, picked: 'SSP5-8.5' });
     expect(width(toEnd.positions, half + 36)).toBeCloseTo(0.012 * 2.5);
@@ -221,7 +221,7 @@ describe('the halo carried on along the paths ahead (#2178)', () => {
     expect(now).toMatchObject({
       text: '1756 · Very low path\n0.0 Gt of CO₂ a year\na scenario, not a forecast',
       kind: 'is-now is-ahead',
-      colour: 'rgb(110 232 199)',
+      colour: pathColour('SSP1-1.9'),
     });
     // 0 Mt in 1756 stands on the circle, a little clear of it, at that year's angle.
     expect(radial(now?.at[0], now?.at[1]).radius).toBeCloseTo(BASE + 0.05);

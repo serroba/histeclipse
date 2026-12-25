@@ -20,13 +20,15 @@ export const SCENARIO_LABELS: Readonly<Record<ScenarioId, string>> = {
 /**
  * Each path's colour, red, green and blue from 0 to 1: cool for the low paths, warm for the high.
  * The same on the halo and on the years' strips, so a path is one colour wherever it is drawn.
+ * Any two tell apart with red-green or blue-yellow colour blindness, and each reads as text on
+ * the dark page: warmingTypes.test.ts measures them, so change them there and here together.
  */
 export const PATH_TINT: Readonly<Record<ScenarioId, readonly [number, number, number]>> = {
-  'SSP1-1.9': [0.43, 0.91, 0.78],
-  'SSP1-2.6': [0.76, 0.9, 0.52],
-  'SSP2-4.5': [1, 0.9, 0.55],
-  'SSP3-7.0': [1, 0.64, 0.36],
-  'SSP5-8.5': [1, 0.38, 0.55],
+  'SSP1-1.9': [0.24, 0.86, 0.83],
+  'SSP1-2.6': [0.36, 0.55, 1],
+  'SSP2-4.5': [1, 0.94, 0.6],
+  'SSP3-7.0': [0.95, 0.6, 0.24],
+  'SSP5-8.5': [0.95, 0.22, 0.5],
 };
 
 /** A path's colour as CSS. */

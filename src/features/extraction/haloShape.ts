@@ -13,9 +13,9 @@
  */
 
 import type { HaloDrawing } from './curve';
-import { heldYear, valueAt } from './model';
+import { heldYear, valueAt, type Tint } from './model';
 import { pathFollowed, type PathAhead, type YearAhead } from './paths';
-import { PATH_TINT } from '../../data/warmingTypes';
+import { PATH_TINT, type ScenarioId } from '../../data/warmingTypes';
 
 /** The circle the halo stands on, just clear of the Earth. */
 export const BASE = 1.12;
@@ -166,6 +166,17 @@ const DASH_DRAWN = 3;
 const DASH_EVERY = 5;
 
 /**
+ * A path's colour as light, for the scene: it is drawn there as the page shows it, so its line on
+ * the halo is the colour of its name (the standard sRGB curve, undone).
+ */
+export function pathLight(id: ScenarioId): Tint {
+  const [red, green, blue] = PATH_TINT[id];
+  const light = (part: number): number =>
+    part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  return [light(red), light(green), light(blue)];
+}
+
+/**
  * Each path from its first year to its last as a dashed ribbon in its colour, on the record's
  * scale: below zero, inside the circle. Dashed, and never filled to the circle as the record's
  * bands are, so a projection does not read as a measurement.
@@ -208,7 +219,7 @@ export function haloPaths(
         ...[x1 + dx, y1 + dy, 0],
         ...[x0 + dx, y0 + dy, 0],
       );
-      const [red, green, blue] = PATH_TINT[path.id];
+      const [red, green, blue] = pathLight(path.id);
       for (let corner = 0; corner < 6; corner += 1)
         colours.push(red * keeps, green * keeps, blue * keeps);
     }
