@@ -24,12 +24,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      # The base is the merge commit's own base parent: main may have moved past the event's
+      # base.sha, and what landed since would show here as this pull request's change.
       # Keep docs and pipeline PRs cheap. Runtime Markdown under public/ still needs both builds.
       - id: scope
         name: Identify changes to viewer inputs
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          BASE="$(git rev-parse HEAD^1)"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
           if git diff --quiet "$BASE" HEAD -- . ':(top,exclude,glob)*.md' ':(top,exclude,glob)docs/**/*.md' ':(top,exclude,glob)e2e/**/*.md' ':(top,exclude,glob)data-pipeline/**'; then
             echo "baseline=dist" >> "$GITHUB_OUTPUT"
           else
@@ -38,7 +40,7 @@ jobs:
       - if: steps.scope.outputs.baseline == 'base/dist'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ steps.scope.outputs.base }}
           path: base
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
