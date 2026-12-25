@@ -35,7 +35,7 @@ describe('the layers on the zoom rail (#1156)', () => {
     rail.render('years', on, [], true, { planets: true });
     expect(
       [...rail.root.querySelectorAll<HTMLElement>('[data-layer]')].map((b) => b.dataset['layer']),
-    ).toEqual(['comets', 'heliosphere', 'telescopes']);
+    ).toEqual(['telescopes']);
     rail.render('years', on, []);
     expect(rail.root.querySelector('[data-layer="empires"]')?.getAttribute('aria-pressed')).toBe(
       'true',

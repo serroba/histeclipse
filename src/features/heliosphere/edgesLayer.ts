@@ -30,7 +30,12 @@ export interface SceneEdges {
   /** Each edge's drawn radius, km, and colour. */
   readonly shells: readonly { readonly km: number; readonly colour: number }[];
   readonly crossings: readonly { readonly name: string; readonly km: Triple }[];
+  /** How strongly they show, 1 if left out: they fade in and out with the zoom (#2245). */
+  readonly opacity?: number;
 }
+
+/** How faint a shell is, in full. */
+const FAINT = 0.08;
 
 /** How far round from upwind a shell is drawn, radians: past the Voyagers, short of downwind. */
 const SPREAD = (110 * Math.PI) / 180;
@@ -47,7 +52,7 @@ function createShells(scene: Scene): {
       new MeshBasicMaterial({
         color: colour,
         transparent: true,
-        opacity: 0.08,
+        opacity: FAINT,
         side: DoubleSide,
         depthWrite: false,
         wireframe: true,
@@ -61,7 +66,13 @@ function createShells(scene: Scene): {
   dotGeometry.setAttribute('position', dots);
   const points = new Points(
     dotGeometry,
-    new PointsMaterial({ size: 5, sizeAttenuation: false, color: 0xf6f0ff, depthWrite: false }),
+    new PointsMaterial({
+      size: 5,
+      sizeAttenuation: false,
+      color: 0xf6f0ff,
+      transparent: true,
+      depthWrite: false,
+    }),
   );
   scene.add(points);
   const up = new Vector3(0, 1, 0);
@@ -71,6 +82,8 @@ function createShells(scene: Scene): {
       group.visible = shown;
       points.visible = shown;
       if (!shown) return;
+      const { opacity = 1 } = edges;
+      points.material.opacity = opacity;
       const centre = new Vector3(...toScene(edges.sunKm));
       group.position.copy(centre);
       edges.shells.forEach(({ km, colour }, k) => {
@@ -86,6 +99,7 @@ function createShells(scene: Scene): {
         mesh.scale.setScalar(tip.length());
         mesh.quaternion.copy(new Quaternion().setFromUnitVectors(up, tip.normalize()));
         mesh.material.color.setHex(colour);
+        mesh.material.opacity = FAINT * opacity;
       });
       edges.crossings.slice(0, 4).forEach(({ km }, k) => {
         dots.setXYZ(k, ...toScene(km));
@@ -117,6 +131,7 @@ export const edgesLayer: LayerFactory<SceneEdges | null> = (host) => {
       }
       names.show(
         edges.crossings.map(({ name, km }, k) => ({
+          opacity: edges.opacity ?? 1,
           key: String(k),
           name,
           pick: `heliosphere:${String(k)}`,

@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
-import { LAYER_GROUPS, layerEntry, LAYERS, PANEL_GROUPS, STORIES, ZOOM_LAYERS } from './layers';
+import {
+  FOLLOWING,
+  LAYER_GROUPS,
+  layerEntry,
+  LAYERS,
+  PANEL_GROUPS,
+  STORIES,
+  ZOOM_LAYERS,
+} from './layers';
 
 describe('the layers', () => {
   const choices = LAYER_GROUPS.flatMap((group) => group.layers);
@@ -25,7 +33,9 @@ describe('the layers', () => {
     expect(here).toEqual(['periods']);
     const header = LAYERS.filter((id) => layerEntry(id).header === true);
     expect(header).toEqual(['boundaries']);
-    expect([...panel, ...stories, ...zoomed, ...here, ...header].sort()).toEqual(
+    const following = FOLLOWING.map((choice) => choice.id);
+    expect(following).toEqual(['comets', 'heliosphere']);
+    expect([...panel, ...stories, ...zoomed, ...here, ...header, ...following].sort()).toEqual(
       [...LAYERS].sort(),
     );
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));

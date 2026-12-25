@@ -3,7 +3,8 @@
  * only when that changes.
  */
 
-import { smallBodyDistance } from '../../globe/smallBodies';
+import { followed, smallBodyDistance } from '../../globe/smallBodies';
+import { FOLLOWING, layerEntry } from '../../layers/layers';
 import type { WhyId } from '../../sources/registry';
 import { onScreen } from '../../state/whysOnScreen';
 import { LAYER_GROUPS } from '../../state/layerCatalog';
@@ -16,13 +17,21 @@ const LAYER_SPANS = new Map(
   LAYER_GROUPS.flatMap((group) => group.layers.map((layer) => [layer.id, layer.spans] as const)),
 );
 
+/** The whys of what the zoom draws, whatever layers are on. */
+function whysZoomed(state: ViewState): WhyId[] {
+  return [
+    ...(smallBodyDistance(state) > 0 ? (['asteroids'] as const) : []),
+    ...FOLLOWING.filter(({ id }) => followed(state, id) > 0).map(({ id }) => layerEntry(id).why),
+  ];
+}
+
 /** The whys of what is on screen: the mode, the span, the body, the layers, an eclipse. */
 function whysOnScreen(state: ViewState): WhyId[] {
   return onScreen({
     mode: state.mode,
     span: state.ma === null ? 'years' : state.deepScale,
     focus: state.focus,
-    asteroids: smallBodyDistance(state) > 0,
+    zoomed: whysZoomed(state),
     view: state.view,
     layers: state.layers,
     borders: state.borders,

@@ -63,6 +63,17 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly header?: true;
   /**
+   * Drawn by the zoom (#2245), as the asteroids are: whether on or not, it fades in and out with
+   * the camera's distance, in Earth radii, and is not in the Layers panel or on the zoom rail.
+   * Turned on, by a link, Explore or Search, it draws at any distance.
+   */
+  readonly follows?: {
+    /** Where it starts to show, shows in full, starts to fade and is gone. */
+    readonly range: readonly [start: number, full: number, fade: number, end: number];
+    /** Where opening it goes, from a view it does not show in full in. */
+    readonly open: number;
+  };
+  /**
    * Its icon beside its name: path data in the site's style, a 24-unit box drawn in 1.7 strokes
    * (see `ui/icons`).
    */
