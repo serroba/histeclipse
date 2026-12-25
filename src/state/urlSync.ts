@@ -51,6 +51,8 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     (before.centre === null) !== (after.centre === null) ||
     (before.close === null) !== (after.close === null) ||
     before.comparison !== after.comparison ||
+    // Down to the metals' cubes, and back up to the globe (#2075).
+    before.metalsAs !== after.metalsAs ||
     changedStudy(before.investigation, after.investigation) ||
     before.mode !== after.mode ||
     before.view !== after.view ||

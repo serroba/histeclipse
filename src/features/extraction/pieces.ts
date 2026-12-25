@@ -68,6 +68,8 @@ export interface FloatingName {
   readonly over?: boolean;
   /** Set, it stands over the panel at the page's foot, where its place would put it under. */
   readonly lifts?: boolean;
+  /** Set, it is hidden where its place is off the screen, instead of kept at the edge. */
+  readonly inView?: boolean;
   /** Set, its place is on the ground: hidden near the Earth's edge, where the ground is seen edge on. */
   readonly grounded?: boolean;
 }
@@ -163,12 +165,14 @@ function clearOf(
 /**
  * Names laid over the scene where their places are, after each frame; hidden behind the Earth,
  * and where they would cover one placed before them (the years after the rest), or one of a set
- * made before this. `earth` gives the Earth's centre and radius in the scene.
+ * made before this. `earth` gives the Earth's centre and radius in the scene; `covered`, the boxes
+ * the page's panels take of the screen, where no name goes.
  */
 export function floatingNames(
-  host: LayerCore,
+  host: Pick<LayerCore, 'container' | 'camera' | 'afterRender' | 'requestRender'>,
   className: string,
   earth: () => { readonly centre: Vector3; readonly radius: number },
+  covered: () => readonly (readonly number[])[] = () => [],
 ): { set(names: readonly FloatingName[]): void; dispose(): void } {
   const layer = document.createElement('div');
   layer.className = `extraction-names ${className}`;
@@ -187,6 +191,8 @@ export function floatingNames(
   function spot(each: Shown, width: number, height: number): [number, number] | null {
     screen.copy(each.name.at).project(host.camera);
     if (screen.z > 1) return null;
+    if (each.name.inView === true && Math.max(Math.abs(screen.x), Math.abs(screen.y)) > 1)
+      return null;
     const eye = host.camera.position;
     if (each.name.over !== true && behindEarth(eye, each.name.at, earth())) return null;
     if (each.name.grounded === true && edgeOn(eye, each.name.at, earth().centre)) return null;
@@ -211,7 +217,7 @@ export function floatingNames(
     placed.length = 0;
     for (const each of shown) {
       const at = spot(each, width, height);
-      const free = at === null ? undefined : clearOf(each, at, before);
+      const free = at === null ? undefined : clearOf(each, at, [covered(), ...before]);
       each.element.hidden = free === undefined;
       if (free === undefined) continue;
       placed.push(free);

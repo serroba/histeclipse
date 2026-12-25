@@ -7,6 +7,8 @@ import { METAL_NAMES, type MetalId } from '../../../data/metals';
 import type { MarkerCardContent } from '../../../ui/markerCard';
 import { element } from '../../../ui/dom';
 import { links } from '../sourcesCard';
+import { DENSITIES } from './cubes/cubeModel';
+import { BUS_LENGTH, PERSON_HEIGHT, TOWER_HEIGHT } from './cubes/sizes';
 import { LOOKS, materialOf, type Minerals, type MineralsByCountry } from './model';
 
 /** What a reader could take a metal's tonnes for, and what they are. */
@@ -38,6 +40,26 @@ function minesWords(id: MetalId): string {
   return `${what} that report what they dig, from the first year each does, 2000 at the earliest. Many mines report nothing, so an empty place is not a place without mines.`;
 }
 
+/** How a cube's size is worked out, and the things beside it. */
+function cubeFacts(id: MetalId, from: number): readonly (readonly [string, string])[] {
+  const name = METAL_NAMES[id];
+  const density = `${String(DENSITIES[id])} tonnes a cubic metre`;
+  return [
+    [
+      'The cube',
+      `Every year’s tonnes since ${String(from)}, added up and divided by ${
+        id === 'steel'
+          ? `iron’s density, ${density}, as steel is nearly all iron`
+          : `the density of solid ${name.toLowerCase()}, ${density}`
+      }. The metal alone: the rock moved to get it is not in it, and much of the metal is still in use.`,
+    ],
+    [
+      'Beside it',
+      `The Eiffel Tower, ${String(TOWER_HEIGHT)} m, by the large cubes. By the small ones, a bus ${String(BUS_LENGTH)} m long and people ${String(PERSON_HEIGHT)} m tall, sizes we chose. The plain is made up.`,
+    ],
+  ];
+}
+
 export function metalSources(
   id: MetalId,
   minerals: Minerals,
@@ -63,6 +85,7 @@ export function metalSources(
         `The countries the US Geological Survey names, in ${String(before)} and ${String(last)}. In any other year they stay as they were in the nearer of the two, dimmer.`,
       ],
       ['The white points', minesWords(id)],
+      ...cubeFacts(id, from),
       [
         'The land',
         'Mines of every kind covered 101,583 km² in 2019: pits, waste, dams and plants, traced on satellite images.',
@@ -73,6 +96,8 @@ export function metalSources(
       'naturalEarth',
       ...(LOOKS[id].dug === null ? [] : ['jasansky2023']),
       'maus2022',
+      'nistDensities',
+      'eiffelTower',
     ]),
   };
 }

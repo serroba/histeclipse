@@ -97,6 +97,7 @@ export const LAYERS_PANEL: Watch = (s) => [
   // What the halo carries (#2184), and the metal shown (#2075): their words and sources.
   s.halo,
   s.metal,
+  s.metalsAs,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */

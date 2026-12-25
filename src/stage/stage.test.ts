@@ -225,15 +225,14 @@ describe('Stage', () => {
   it('resumes drawing only when all opaque views have uncovered the scene', () => {
     const { made, renderer } = stage();
     made.start(true);
-    const tree = made.coverFor('tree');
-    tree(true);
+    made.cover(true, 'tree');
     made.cover(true);
     made.cover(false);
     made.cover(false);
     made.invalidate();
     next(1);
     expect(renderer.render).toHaveBeenCalledOnce();
-    tree(false);
+    made.cover(false, 'tree');
     next(2);
     expect(renderer.render).toHaveBeenCalledTimes(2);
   });

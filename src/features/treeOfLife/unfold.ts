@@ -247,7 +247,7 @@ function projection(
           const flat = root.classList.contains('has-wallpaper') && motion.depth() === 1;
           if (flat !== covered) {
             covered = flat;
-            host.coverEarth(flat);
+            host.coverEarth(flat, 'tree');
           }
           if (value !== null) host.setHorizon(value);
           if (flat && point())
