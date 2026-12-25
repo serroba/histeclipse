@@ -299,3 +299,43 @@ test('from Explore, the story of the families at Gurgy is told step by step, and
   });
   expect(problems).toEqual([]);
 });
+
+test('the story of the family at Winterborne Kingston leads to its people, and on to the story at Gurgy (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  const toTheEnd = async () => {
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+  };
+  await test.step('Given the story asked for in Explore, When it is read to its end', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Did husbands once move in with their wives’ families?' })
+      .click();
+    await expect(page).toHaveURL(/t=-0049-/);
+    await expect(card.getByRole('link', { name: /Cassidy/ })).toBeVisible();
+    await toTheEnd();
+  });
+  await test.step('Then its people can be met, with the way back', async () => {
+    await card.getByRole('button', { name: 'Meet the people' }).click();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+    await card.getByRole('button', { name: '← A family traced through its women' }).click();
+    await expect(card).toContainText('8 of 8');
+  });
+  await test.step('And the other story opens at its own place and time', async () => {
+    await card.getByRole('button', { name: /^Another story: Seven generations/ }).click();
+    await expect(card).toContainText('1 of 8');
+    await expect(page).toHaveURL(/t=-4699-/);
+    await toTheEnd();
+    await expect(card.getByRole('button', { name: 'Meet the people' })).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});

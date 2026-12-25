@@ -10,6 +10,8 @@ export const GURGY: SiteStory = {
   id: 'gurgy',
   place: 'Gurgy Les Noisats, France',
   corner: [46, 2],
+  year: -4699,
+  next: 'winterborne-kingston',
   title: 'Seven generations at Gurgy',
   question: 'Whose family was buried here, and where did the daughters go?',
   steps: [
