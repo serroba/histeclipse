@@ -6,6 +6,7 @@
 
 import { air } from './air';
 import { amoc } from './amoc';
+import { ancientMining } from './ancientMining';
 import { comets } from './comets';
 import { heliosphere } from './heliosphere';
 import { metals } from './metals';
@@ -120,6 +121,7 @@ const ALL = [
   metals,
   frozen,
   carbonBudget,
+  ancientMining,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -174,7 +176,10 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       apes,
     ],
   },
-  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans, extraction, metals] },
+  {
+    name: 'People',
+    layers: [empires, ways, periods, dates, genomes, humans, extraction, metals, ancientMining],
+  },
   {
     name: 'Climate',
     layers: [

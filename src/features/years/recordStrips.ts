@@ -1,13 +1,14 @@
 /**
  * The records drawn under the years' slider, each with its layer on: carbon dioxide in the air
- * (#1445), global temperature, the ice ages' chart cut to the years shown, and global sea level
- * (#528). Each loaded the first time its layer is on over the years. Past today they carry on as
+ * (#1445), global temperature, the ice ages' chart cut to the years shown, global sea level
+ * (#528) and the lead in Greenland's ice (#2079). Each loaded the first time its layer is on over the years. Past today they carry on as
  * the emissions paths (#2180), loaded the first time the years shown reach them.
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
 import { loadPathways } from '../../data/emissions';
 import { loadHoloceneTemperature } from '../../data/holoceneTemperature';
+import { loadIceLead } from '../../data/iceLead';
 import { loadSeaPaths, loadSeaRecords } from '../../data/seaLevelYears';
 import { loadWarmingLevels } from '../../data/warmingLevels';
 import { loadWarmingSeries } from '../../data/warmingSeries';
@@ -16,6 +17,7 @@ import type { Layer, ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { co2Shown, createCo2Strip } from './co2Strip';
+import { createLeadStrip, leadShown } from './leadStrip';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
 import { createTemperatureStrip, temperatureShown } from './temperatureStrip';
 import { createWarmingScale, levelsShown, type WarmingScaleActions } from './warmingScale';
@@ -32,6 +34,7 @@ export interface RecordStrips {
   readonly co2: HTMLElement;
   readonly temperature: HTMLElement;
   readonly seaLevel: HTMLElement;
+  readonly lead: HTMLElement;
   /** The warming levels behind us and ahead, under the temperature (#2183). */
   readonly levels: HTMLElement;
   /** All of them, one under the other, with carbon-14's among them. */
@@ -54,6 +57,7 @@ export function recordStrips(
   const co2 = createCo2Strip(onYear, context.why('air', 'Air'));
   const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
   const seaLevel = createSeaLevelStrip(onYear, context.why('sealevel', 'Sea level'));
+  const lead = createLeadStrip(onYear, context.why('ancientMining', 'Ancient mining'));
   const atmosphere = once('the air’s carbon dioxide', () =>
     loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
   );
@@ -69,18 +73,30 @@ export function recordStrips(
   );
   const seaRecords = once('sea level over the years', () => loadSeaRecords(base, fetchJson));
   const seaAhead = once('the paths’ sea level', () => loadSeaPaths(base, fetchJson));
+  const iceLead = once('the lead in Greenland’s ice', () => loadIceLead(base, fetchJson));
   const levels = createWarmingScale(onLevels);
   return {
     co2: co2.root,
     temperature: temperature.root,
     seaLevel: seaLevel.root,
+    lead: lead.root,
     levels: levels.root,
     stack: (radiocarbon) =>
-      element('div', {}, temperature.root, levels.root, seaLevel.root, radiocarbon, co2.root),
+      element(
+        'div',
+        {},
+        temperature.root,
+        levels.root,
+        seaLevel.root,
+        radiocarbon,
+        co2.root,
+        lead.root,
+      ),
     show(state, shown) {
       co2.render(co2Shown(state, atmosphere, shown, pathways));
       temperature.render(temperatureShown(state, records, shown, warming));
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));
+      lead.render(leadShown(state, iceLead, shown));
       levels.render(levelsShown(state, records, shown, crossings));
     },
   };
