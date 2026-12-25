@@ -1,14 +1,15 @@
 /**
  * All subjects (#750): every layer the site draws, found in Explore under its topic, so nothing
  * falls back to knowing Layers. Built from the layer catalogue Layers itself uses, not a second
- * list: a layer added there is a subject here, the stories Layers leaves to Life with them (#2246). Picking one turns it on and, where it draws
- * nothing at the moment shown, goes where its data is: an explicit navigation, as a destination
- * is, never a side effect of a layer toggle.
+ * list: a layer added there is a subject here, the stories Layers leaves to Life with them (#2246).
+ * Picking one turns it on and, where it draws nothing at the moment shown, goes where its data is,
+ * or out to the scale it belongs to (#2245): an explicit navigation, as a destination is, never a
+ * side effect of a layer toggle.
  */
 
 import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
-import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, withLayer } from '../state/viewState';
+import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, MILKY_WAY_DISTANCE, withLayer } from '../state/viewState';
 import { formatMa } from '../time/format';
 import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../time/present';
 import { backFromAhead, FIRST_AHEAD } from '../state/yearsAhead';
@@ -95,6 +96,7 @@ export function subjectQuery(layer: Layer, current: string): string {
     if (last !== undefined && last <= PRESENT_YEAR) backFromAhead(params);
     params.set('layers', [...names].join(','));
   }
+  if (CHOICES.get(layer)?.zoom !== undefined) zoomOut(params);
   const target = arrival(layer, spanOf(params));
   if (target === 'years') {
     params.delete('ma');
@@ -104,6 +106,23 @@ export function subjectQuery(layer: Layer, current: string): string {
     params.set('scale', target.scale);
   }
   return params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
+}
+
+/** What a link says of another body, a craft, the sky or a close-up: gone on the way out. */
+const ELSEWHERE = ['mode', 'projection', 'focus', 'view', 'craft', 'site', 'close', 'exo'];
+
+/**
+ * Out to the Milky Way stop, as the zoom rail goes: over the same place on Earth, only farther. A
+ * view farther out keeps its distance, and one of an arm or of the Galaxy's centre stays as it is.
+ */
+function zoomOut(params: URLSearchParams): void {
+  if (params.has('galactic') || params.has('centre')) return;
+  // Round another body, the camera is not over a place on Earth.
+  const cam = params.has('focus') ? null : params.get('cam');
+  const [latitude = '0', longitude = '0', distance = '0'] = cam?.split(',') ?? [];
+  for (const key of ELSEWHERE) params.delete(key);
+  const out = Math.max(Number(distance), MILKY_WAY_DISTANCE);
+  params.set('cam', [latitude, longitude, String(out)].join(','));
 }
 
 function prepareProjection(params: URLSearchParams): void {

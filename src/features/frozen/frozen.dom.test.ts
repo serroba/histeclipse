@@ -8,10 +8,12 @@ import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import type { FeatureContext } from '../feature';
 import { mountFrozen } from './body';
 import { iceView, landIceText, valueIn } from './chartModel';
 import { frozenPanel } from './panel';
+import { placeKey } from './placeKey';
 import { frozenFeature } from '.';
 
 const fetchJson = (url: string): Promise<Response> =>
@@ -70,12 +72,13 @@ describe('the charts of ice and snow (#529)', () => {
   it('Given a view, Then the panel draws the four charts, and goes with the layer', () => {
     const container = document.createElement('div');
     const panel = frozenPanel({ container } as unknown as LayerHost);
-    panel.update(iceView(records, 2023));
+    panel.update({ ...iceView(records, 2023), places: placeKey(records.places, 2023) });
     const root = container.querySelector<HTMLElement>('.frozen-panel');
     expect(root?.hidden).toBe(false);
     expect(root?.querySelectorAll('.frozen-line')).toHaveLength(10);
     expect(root?.querySelectorAll('.frozen-cursor')).toHaveLength(4);
-    panel.update(iceView(records, 1900));
+    expect(root?.querySelectorAll('.ice-key li')).toHaveLength(4);
+    panel.update({ ...iceView(records, 1900), places: placeKey(records.places, 1900) });
     expect(root?.querySelectorAll('.frozen-cursor')).toHaveLength(0);
     panel.update(null);
     expect(root?.hidden).toBe(true);
@@ -85,15 +88,23 @@ describe('the charts of ice and snow (#529)', () => {
 describe('ice and snow as a feature', () => {
   function mounted(fetching: (url: string) => Promise<Response>) {
     const panels: unknown[] = [];
+    const cards = vi.fn();
     const refresh = vi.fn();
     const context = {
       base: '/',
       fetchJson: fetching,
-      globe: { addLayer: () => ({ update: (input: unknown) => panels.push(input) }) },
+      globe: {
+        addLayer: (layer: unknown) => ({
+          update: (input: unknown) => {
+            if (layer === frozenPanel) panels.push(input);
+          },
+        }),
+      },
+      cards: { show: cards, open: () => false },
       notify: vi.fn(),
       refresh,
-    } as unknown as FeatureContext;
-    return { shown: mountFrozen(context), panels, refresh };
+    } as unknown as FeatureContext<'cards'>;
+    return { shown: mountFrozen(context), panels, refresh, cards };
   }
 
   it('Given it on, Then it loads once and shows each year, the same year costing nothing', async () => {
@@ -113,6 +124,26 @@ describe('ice and snow as a feature', () => {
     expect(panels).toHaveLength(count);
     shown.show?.({ ...on, ma: 1 }, JD);
     expect(panels.at(-1)).toBeNull();
+  });
+
+  it('Given a mark tapped, Then its card; a borehole’s leads to those at its place', async () => {
+    const { shown, refresh, cards } = mounted(fetchJson);
+    shown.pick?.('glacier-alaska');
+    expect(cards).not.toHaveBeenCalled();
+    shown.show?.(inYear(2020), JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(inYear(2020), JD);
+    shown.pick?.('glacier-alaska');
+    expect(cards.mock.lastCall?.[0]).toMatchObject({ title: 'Glaciers: Alaska' });
+    shown.pick?.('borehole-GTN-P_TSP_0871');
+    const card = cards.mock.lastCall?.[0] as MarkerCardContent;
+    expect(card.title).toBe('Borehole: Murtèl-Corvatsch 02/87');
+    card.related?.[0]?.run();
+    expect(cards.mock.lastCall?.[0]).toMatchObject({ title: 'Borehole: Murtèl-Corvatsch 02/00' });
+    shown.pick?.('nothing');
+    expect(cards).toHaveBeenCalledTimes(3);
   });
 
   it('Given the files do not load, Then its chip says so', async () => {

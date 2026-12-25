@@ -504,7 +504,7 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.links).toHaveLength(3);
   });
 
-  it('Given the tomb of four mothers, When its story ends, Then the study and the caution are credited, and it leads back to the first story (#2213)', async () => {
+  it('Given the tomb of four mothers, When its story ends, Then the study and the caution are credited, and it leads on to the next story (#2213)', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(farming, JD);
@@ -519,6 +519,15 @@ describe('the ancient genomes as a feature', () => {
     expect(last(cards).textContent).toContain('What DNA can’t tell us');
     pressNamed(cards, 'Another story');
     expect(last(cards).textContent).toContain('1 of 8');
-    expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
+    expect(cards.at(-1)?.title).toBe('A family buried with care');
+  });
+
+  it('Given nobody knows who killed the family at Koszyce, When its story is told, Then the studies stand side by side, and each is credited (#2213)', () => {
+    const { context, cards } = fakeContext();
+    genomesFeature.mount(context, context).pick?.('story:koszyce');
+    for (let step = 1; step < 6; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('Nobody knows');
+    expect(last(cards).querySelectorAll('.genome-story-aside')).toHaveLength(2);
+    expect(cards.at(-1)?.links).toHaveLength(3);
   });
 });

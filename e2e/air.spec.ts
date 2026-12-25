@@ -135,6 +135,15 @@ test('over the years, Ice and snow charts its records beside the globe (#529) @a
     await expect(panel.locator('.frozen-key .is-greenland')).toHaveText(/Greenland −5,342$/);
     await expect(panel.locator('.frozen-said')).toHaveText(/^In 2023: Greenland lost 175 ± 74 Gt/);
   });
+  await test.step('When a region of glaciers is tapped, Then its card gives what it lost', async () => {
+    await page.goto('./?t=2023-06-21T18:00&layers=frozen&cam=62,-140,3.2');
+    await globeRendered(page);
+    await expect(page.locator('[data-frozen-ground="2019–2023"]')).toBeAttached();
+    await expect(page.locator('.borehole-mark:visible').first()).toBeVisible();
+    await page.locator('[data-pick="frozen:glacier-alaska"]').click();
+    const card = page.getByRole('dialog', { name: 'Glaciers: Alaska' });
+    await expect(card).toContainText('lost 1,474 Gt');
+  });
   await test.step('Given 2023 without it, Then no panel', async () => {
     await page.goto('./?t=2023-06-01T00:00');
     await globeRendered(page);

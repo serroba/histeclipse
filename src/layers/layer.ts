@@ -48,6 +48,11 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly story?: true;
   /**
+   * What its button on the zoom rail is called (#2245), for a layer of the scale zoomed out to: it
+   * is offered there, once the view is out at that scale, not in the Layers panel.
+   */
+  readonly zoom?: string;
+  /**
    * Its icon beside its name: path data in the site's style, a 24-unit box drawn in 1.7 strokes
    * (see `ui/icons`).
    */
