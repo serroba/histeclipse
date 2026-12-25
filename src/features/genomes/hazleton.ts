@@ -10,7 +10,7 @@ export const HAZLETON: SiteStory = {
   id: 'hazleton-north',
   places: [{ name: 'Hazleton North, United Kingdom', corner: [50, -2], short: 'Hazleton North' }],
   year: -3649,
-  next: 'gurgy',
+  next: 'koszyce',
   title: 'One tomb, four mothers',
   question: 'Who counted as family 5,700 years ago?',
   steps: [
