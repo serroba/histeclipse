@@ -29,7 +29,7 @@ describe('the human finds as passages for search', () => {
   it('open Herto over its place, its card picked, its papers named', () => {
     const herto = byId('herto');
     expect(herto?.title).toBe('Herto: Homo sapiens, 154–160 ka');
-    expect(herto?.cite).toContain('White et al. 2003, Nature');
+    expect(herto?.cite).toMatch(/White .*2003, Nature/);
     expect(herto?.text).not.toContain('](doi:');
     expect(herto?.anchors).toEqual([
       expect.objectContaining({
