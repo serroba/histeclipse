@@ -411,6 +411,22 @@
       ]
     },
     {
+      "id": "fuel-dug",
+      "title": "Coal, oil and gas dug by each country since 1980",
+      "schema": "fuel-dug.schema.json",
+      "files": [
+        "extraction/fuel-dug.json"
+      ]
+    },
+    {
+      "id": "fuel-dug-before-1980",
+      "title": "Coal, oil and gas dug by each country, 1900 to 1979",
+      "schema": "fuel-dug-before-1980.schema.json",
+      "files": [
+        "extraction/fuel-dug-before-1980.json"
+      ]
+    },
+    {
       "id": "galactic-centre-pictures",
       "title": "Pictures of the Milky Way’s black hole",
       "schema": "galactic-centre-pictures.schema.json",

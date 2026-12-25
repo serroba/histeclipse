@@ -2588,6 +2588,12 @@
     "url": "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/",
     "licence": "CC BY 4.0"
   },
+  "etemadLuciani1991": {
+    "name": "Etemad & Luciani 1991, World Energy Production 1800–1985",
+    "kind": "reference",
+    "url": "https://search.worldcat.org/search?q=bn%3A2600560076",
+    "licence": "CC BY-SA 3.0, as The Shift Data Portal publishes its figures with B. Etemad’s agreement"
+  },
   "etopo1": {
     "name": "ETOPO1",
     "kind": "dataset",
@@ -8028,6 +8034,12 @@
     "name": "Shields 2005",
     "kind": "paper",
     "url": "https://doi.org/10.1111/j.1365-3121.2005.00638.x"
+  },
+  "shiftDataPortal": {
+    "name": "The Shift Data Portal · energy production from fossil fuels",
+    "kind": "dataset",
+    "url": "https://www.theshiftdataportal.org/",
+    "licence": "CC BY-SA 3.0"
   },
   "shirey1998": {
     "name": "Shirey & Walker 1998",

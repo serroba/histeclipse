@@ -828,6 +828,20 @@
       "version": 1,
       "kind": "additive",
       "what": "Six of the Great Acceleration's curves on each of the five emissions paths, 2015 to 2100: population, GDP, city dwellers, methane, nitrous oxide and ocean acidification, a line naming the paths that share it, with a range where the source gives one (#2184)."
+    },
+    {
+      "contract": "fuel-dug",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "The coal, crude oil and natural gas each country dug a year since 1980, as amounts and as energy, and the world’s (US EIA), beside extraction, which counts fuel where it was burned (#2074)."
+    },
+    {
+      "contract": "fuel-dug-before-1980",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "The energy in the coal, oil and gas each country dug a year from 1900 to 1979, and the world’s ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal, CC BY-SA 3.0) (#2074)."
     }
   ]
 }
