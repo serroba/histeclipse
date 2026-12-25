@@ -286,6 +286,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
+  boundaries.connect(opener);
   const openAnchor = opener.anchor;
   const records = mountRecords({
     ...partContext,

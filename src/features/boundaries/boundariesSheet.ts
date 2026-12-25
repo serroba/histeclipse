@@ -158,7 +158,9 @@ export function createBoundariesSheet(
   /** The book that says where the numbers come from. */
   why: HTMLElement,
   /** The year the Holocene chart's line has reached; null when it is no longer shown. */
-  onYear: (year: number | null) => void = () => undefined,
+  onYear: (year: number | null) => void,
+  /** Asked for the wheel beside the globe (#2245), in place of the sheet. */
+  onBeside: () => void,
 ): BoundariesSheet {
   const close = element(
     'button',
@@ -181,6 +183,16 @@ export function createBoundariesSheet(
   });
   const play = playButton.button;
   const again = element('button', { type: 'button', class: 'boundary-play' }, 'Again');
+  const beside = element(
+    'button',
+    {
+      type: 'button',
+      class: 'boundary-tab',
+      title: 'Pick a boundary to see its values and the layers that draw it',
+    },
+    'The nine beside the globe',
+  );
+  beside.addEventListener('click', onBeside);
   const caption = element('p', { class: 'boundary-caption', 'data-testid': 'boundary-caption' });
   const status = element('p', { class: 'stage-status', role: 'status' }, 'Loading…');
   const stage = element('div', { class: 'boundary-stage', 'data-testid': 'boundary-stage' });
@@ -215,6 +227,7 @@ export function createBoundariesSheet(
         ...tabs.map(({ tab }) => tab),
         play,
         again,
+        beside,
       ),
       view.root,
       chartStage,

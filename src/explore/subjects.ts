@@ -97,8 +97,7 @@ export function subjectQuery(layer: Layer, current: string): string {
     if (last !== undefined && last <= PRESENT_YEAR) backFromAhead(params);
     params.set('layers', [...names].join(','));
   }
-  if (CHOICES.get(layer)?.zoom !== undefined) zoomOut(params);
-  if (CHOICES.get(layer)?.here === true) comeBack(params);
+  goWhere(params, CHOICES.get(layer));
   const target = arrival(layer, spanOf(params));
   if (target === 'years') {
     params.delete('ma');
@@ -108,6 +107,14 @@ export function subjectQuery(layer: Layer, current: string): string {
     params.set('scale', target.scale);
   }
   return params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
+}
+
+/** The camera where a layer with a place of its own (#2245) is seen; any other leaves it be. */
+function goWhere(params: URLSearchParams, choice: LayerChoice | undefined): void {
+  if (choice?.zoom !== undefined) zoomOut(params);
+  // Beside the globe, which the sky has not.
+  if (choice?.header === true && params.get('mode') === 'sky') params.delete('mode');
+  if (choice?.here === true || choice?.header === true) comeBack(params);
 }
 
 /** What a link says of another body, a craft, the sky or a close-up: gone on the way out. */
