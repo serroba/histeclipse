@@ -157,6 +157,7 @@ import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
+import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
@@ -1570,6 +1571,22 @@ const CONTRACTS: readonly Contract[] = [
       'The world’s CO₂ from coal, oil, gas, cement, flaring and the others each year, Mt CO₂; each country’s from coal, oil, gas and the rest from its first year, at its label point; and the mines that reported production, with their most in a year.',
     schema: ExtractionSchema,
     files: ['extraction/fossil-co2.json'],
+  },
+  {
+    id: 'fuel-dug',
+    title: 'Coal, oil and gas dug by each country since 1980',
+    description:
+      'What each country took out of the ground a year since 1980 (US EIA): coal in million tonnes, crude oil in million barrels, natural gas in billion cubic metres, and the energy in each in petajoules, with the years its oil was worked out from tonnes. Where fuel was dug, not where it was burned; states that are no more are kept whole.',
+    schema: FuelDugSchema,
+    files: ['extraction/fuel-dug.json'],
+  },
+  {
+    id: 'fuel-dug-before-1980',
+    title: 'Coal, oil and gas dug by each country, 1900 to 1979',
+    description:
+      'The energy in the coal, oil and gas each country took out of the ground a year from 1900 to 1979 ([Etemad & Luciani](etemadLuciani1991), by The Shift Data Portal), in petajoules; null where the source may not know. Share-alike (CC BY-SA 3.0), so it is a file of its own; its note says how it meets the years since 1980.',
+    schema: FuelDugBefore1980Schema,
+    files: ['extraction/fuel-dug-before-1980.json'],
   },
   {
     id: 'great-acceleration',

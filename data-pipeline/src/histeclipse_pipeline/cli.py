@@ -60,6 +60,7 @@ from histeclipse_pipeline.first_life import write_first_life
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
+from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
@@ -891,6 +892,12 @@ def extraction(args: Arguments) -> int:  # pragma: no cover - needs network acce
     """Write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)."""
     countries, mines = fetch_extraction(args.out)
     return _say(f"wrote {countries} countries and {mines} mines to {args.out}")
+
+
+def fuel_dug(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the coal, oil and gas each country dug, before 1980 and since (#2074)."""
+    recent, older = fetch_fuel_dug(args.out, Path(".cache"))
+    return _say(f"wrote {recent} countries since 1980 and {older} before to {args.out}")
 
 
 def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1761,6 +1768,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         extraction,
         "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
         "output file",
+    ),
+    "fuel-dug": (
+        fuel_dug,
+        "write the coal, oil and gas each country dug, 1900 to 1979 and since 1980",
+        "output directory",
     ),
     "great-acceleration": (
         great_acceleration,

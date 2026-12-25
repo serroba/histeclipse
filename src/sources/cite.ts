@@ -84,6 +84,8 @@ const NOT_STUDIES = [
   // Two months, "in February and March 1974", and a journal's name, "Volcanology and Seismology (2004)" (#1725).
   /^(?:January|February|March|April|May|June|July|August|September|October|November|December) and /u,
   /^Volcanology and Seismology\b/u,
+  // A country in The Shift Data Portal's table, "Russian Federation & USSR" (#2074).
+  /^Federation & USSR\b/u,
 ];
 
 /** The studies the prose names without linking them. */

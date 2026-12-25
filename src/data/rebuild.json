@@ -542,6 +542,14 @@
       "writes": ["public/data/extraction/fossil-co2.json"],
       "fetches": ["naciscdn.org", "zenodo.org"]
     },
+    "histeclipse-pipeline fuel-dug": {
+      "what": "write the coal, oil and gas each country dug, 1900 to 1979 (The Shift Data Portal, CC BY-SA 3.0) and since 1980 (US EIA); reads the countries' names and places from the site's fossil CO2 file, so it runs after it; EIA refuses scripts, so its file is fetched in a browser",
+      "writes": [
+        "public/data/extraction/fuel-dug-before-1980.json",
+        "public/data/extraction/fuel-dug.json"
+      ],
+      "fetches": ["snapshots.owid.io", "www.eia.gov"]
+    },
     "histeclipse-pipeline curve-paths": {
       "what": "write six of the Great Acceleration's curves on each of the five paths to 2100: population, GDP and city dwellers ([Koch & Leimbach 2023](doi:10.5281/zenodo.8116099); [Chen and colleagues 2022](doi:10.6084/m9.figshare.17113307)), methane and nitrous oxide (RCMIP) and ocean acidification (IPCC AR6); reads the measured curves and the ocean's pH from the site's own files, so it runs after them",
       "writes": ["public/data/great-acceleration-paths.json"],
