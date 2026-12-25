@@ -54,6 +54,14 @@ export function journeyEntries({ opener, animals, pick }: ExploreContext): reado
       open: startBirdJourney,
     },
     {
+      id: 'gurgy-story',
+      topics: ['people'],
+      questions: ['Who was in a family 6,700 years ago?'],
+      label: 'Seven generations at Gurgy',
+      action: 'Ancient DNA · 4700 BCE',
+      open: visit('t=-4699-06-01T12:00Z&layers=genomes&cam=34,3.5,2', 'genome:story:gurgy'),
+    },
+    {
       id: 'snowball-evidence',
       topics: ['earth', 'climate'],
       questions: ['Did Earth freeze over?'],

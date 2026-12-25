@@ -2,6 +2,7 @@
 import { Quaternion, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { pathColour } from '../../data/warmingTypes';
 import { earthAnchor, floatingNames, overlaps } from './pieces';
 import { testHost } from './testHost';
 
@@ -95,8 +96,8 @@ describe('names floating at places in the scene (#2076)', () => {
     const { globe, names, shown } = named();
     const at = new Vector3(0, 1.5, 0);
     names.set([
-      { text: 'High', at, kind: 'is-path', colour: 'rgb(255 163 92)', shifts: true },
-      { text: 'Low', at, kind: 'is-path', colour: 'rgb(194 230 133)', shifts: true },
+      { text: 'High', at, kind: 'is-path', colour: pathColour('SSP3-7.0'), shifts: true },
+      { text: 'Low', at, kind: 'is-path', colour: pathColour('SSP1-2.6'), shifts: true },
       { text: 'Lowest', at, kind: 'is-path', shifts: true },
       { text: 'Fixed', at },
     ]);
@@ -107,7 +108,7 @@ describe('names floating at places in the scene (#2076)', () => {
     // The first keeps its place; the next stands a line (14 pixels) above, the third a line below.
     expect(top(low)).toBeCloseTo(top(high) - 14);
     expect(top(lowest)).toBeCloseTo(top(high) + 14);
-    expect(high?.style.color).toBe('rgb(255 163 92)');
+    expect(high?.style.color).toBe(pathColour('SSP3-7.0'));
     expect(lowest?.style.color).toBe('');
     // One that may not shift is left out, as before.
     expect(fixed?.hidden).toBe(true);

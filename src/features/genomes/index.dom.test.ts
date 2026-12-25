@@ -387,4 +387,60 @@ describe('the ancient genomes as a feature', () => {
     await new Promise((done) => setTimeout(done, 150));
     expect([left.cards.length, closed.cards.length]).toEqual([before, after]);
   });
+
+  const pressNamed = (cards: readonly MarkerCardContent[], name: string) => {
+    const buttons = [...last(cards).querySelectorAll('button')];
+    buttons.find((button) => button.textContent.includes(name))?.click();
+  };
+  const farming: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(-4699)) };
+
+  it('Given Explore names a story, Then it is told step by step, before the genomes load, and ends with its people (#2213)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(farming, JD);
+    shown.pick?.('story:gurgy');
+    expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
+    expect(last(cards).textContent).toContain('1 of 8');
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(farming, JD);
+    pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('How do we know?');
+    pressNamed(cards, 'Back');
+    expect(last(cards).textContent).toContain('1 of 8');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('What DNA can’t tell us');
+    pressNamed(cards, 'Meet the people');
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
+    });
+    // The way back is to the step it was left at; and its card offers the story from the start.
+    press(cards, '.genome-back');
+    expect(last(cards).textContent).toContain('8 of 8');
+    pressNamed(cards, 'Meet the people');
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
+    });
+    pressNamed(cards, 'Read the story');
+    expect(last(cards).textContent).toContain('1 of 8');
+    pressNamed(cards, '← Gurgy');
+    expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
+  });
+
+  it('Given its people are not on the globe, When a story ends, Then it does not offer to meet them', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.pick?.('story:nowhere');
+    expect(cards).toHaveLength(0);
+    shown.show?.(on, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(on, JD);
+    shown.pick?.('story:gurgy');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('8 of 8');
+    expect(last(cards).textContent).not.toContain('Meet the people');
+  });
 });

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
+import { pathColour } from '../../data/warmingTypes';
 import json from '../../../public/data/holocene-temperature.json';
 import warmingJson from '../../../public/data/warming-series.json';
 import type { HoloceneTemperature } from '../../data/holoceneTemperature';
@@ -16,7 +17,6 @@ import {
   temperatureText,
   temperatureView,
 } from './temperatureStrip';
-
 const data = json as unknown as HoloceneTemperature;
 const series = new Map(
   warmingJson.scenarios.map(({ name, points }) => [name, points]),
@@ -150,10 +150,10 @@ describe('global temperature under the years’ slider', () => {
       'temperature-line is-pages2k',
       'temperature-line is-hadcrut5',
     ]);
-    expect(drawn[0]?.getAttribute('fill')).toBe('rgb(194 230 133)');
+    expect(drawn[0]?.getAttribute('fill')).toBe(pathColour('SSP1-2.6'));
     expect(drawn[0]?.getAttribute('points')?.split(' ')).toHaveLength(170);
     expect(drawn[5]?.getAttribute('data-path')).toBe('SSP1-2.6');
-    expect(drawn[5]?.getAttribute('stroke')).toBe('rgb(194 230 133)');
+    expect(drawn[5]?.getAttribute('stroke')).toBe(pathColour('SSP1-2.6'));
     // The scale's upper mark is the highest line, a path's.
     expect(strip.root.querySelector('.temperature-tick.is-high')?.textContent).toMatch(
       /^\+4\.\d °C$/,

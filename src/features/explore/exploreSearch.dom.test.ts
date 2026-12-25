@@ -49,6 +49,8 @@ it('finds the same guided questions by their wording, replacing any previous sto
   expect(pick).toHaveBeenCalledWith('horse:merychippus-primus-sheep-creek');
   expect(next('Did Earth freeze over?').get('ma')).toBe('700');
   expect(pick).toHaveBeenLastCalledWith('snowball:franklin');
+  expect(next('Who was in a family 6,700 years ago?').get('layers')).toBe('genomes');
+  expect(pick).toHaveBeenLastCalledWith('genome:story:gurgy');
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 

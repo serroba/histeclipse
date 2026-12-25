@@ -267,3 +267,35 @@ test('from a place’s card, one of its people’s lines leads to others who had
   });
   expect(problems).toEqual([]);
 });
+
+test('from Explore, the story of the families at Gurgy is told step by step, and ends with its people (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Explore’s questions about people, When the family’s is asked', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel.getByRole('button', { name: 'Who was in a family 6,700 years ago?' }).click();
+  });
+  await test.step('Then its story opens in its time, a step to a card', async () => {
+    await expect(page).toHaveURL(/t=-4699-/);
+    await expect(card).toContainText('1 of 8');
+    await expect(card.getByRole('link', { name: /Rivollat/ })).toBeVisible();
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await expect(card).toContainText('What DNA can’t tell us');
+  });
+  await test.step('And its end leads to the people found there, with the way back', async () => {
+    await card.getByRole('button', { name: 'Meet the people' }).click();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+    await card.getByRole('button', { name: '← Seven generations at Gurgy' }).click();
+    await expect(card).toContainText('8 of 8');
+  });
+  expect(problems).toEqual([]);
+});

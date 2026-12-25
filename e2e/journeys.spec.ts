@@ -75,6 +75,16 @@ test('a visitor explores human origins by topic, without choosing a span, and Ba
     await expect(page.locator('.hud-date')).toHaveText('315,000 years ago');
     await expect(page).toHaveURL(/explore=human-origins/);
   });
+  await test.step('And Ancient DNA, under the same topic, goes on into the years, and Back returns', async () => {
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Explore' }).click();
+    await panel.getByRole('tab', { name: 'People' }).click();
+    await panel.locator('[data-destination="ancient-dna"]').click();
+    await expect(page.locator('.hud-date')).toContainText('3000 BCE');
+    await expect(page).toHaveURL(/layers=[a-zA-Z,]*genomes/);
+    await page.goBack();
+    await expect(page.locator('.hud-date')).toHaveText('315,000 years ago');
+  });
   await test.step('When they go Back, Then they are where they were', async () => {
     await page.goBack();
     await expect(page.locator('.hud-date')).toContainText('2026');

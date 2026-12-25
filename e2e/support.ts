@@ -260,8 +260,12 @@ export async function headerTool(page: Page, name: string, exact = true): Promis
   return page.getByRole('button', { name, exact });
 }
 
-/** Source credits sit under a "Sources" toggle in the date panel: open it. */
+/**
+ * Source credits sit under a "Sources" toggle in the date panel: open it. In deep time on a phone
+ * the panel is folded to its date, and the toggle waits behind its arrow (#2086).
+ */
 export async function openSources(page: Page): Promise<void> {
+  await showLayerRail(page);
   const sources = page.locator('.credits');
   if ((await sources.getAttribute('open')) === null) await sources.locator('summary').click();
 }
@@ -293,6 +297,7 @@ export async function showDeepDetails(page: Page): Promise<void> {
   await expect(page.getByTestId('deep-details')).toBeVisible();
 }
 
+/** Unfold the date panel on a phone: the layer rail, Sources and the views come back with it. */
 export async function showLayerRail(page: Page): Promise<void> {
   const more = page.locator('.hud[data-fold="folded"] .hud-fold');
   if (await more.isVisible()) await more.click();
