@@ -568,3 +568,31 @@ test('the story of Roopkund Lake is found in Explore and ends with each group in
   });
   expect(problems).toEqual([]);
 });
+
+test('the story “Two cemeteries on the Nile” is found in Explore and ends with its people (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Explore asks its question, When it is chosen', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Why did one community on the Nile have two cemeteries?' })
+      .click();
+    await expect(page).toHaveURL(/t=0800-/);
+    await expect(card).toContainText('1 of 8');
+  });
+  await test.step('Then it can be read to its end, and its people met', async () => {
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await card.getByRole('button', { name: 'Meet the people of the island cemetery' }).click();
+    await expect(card).toContainText('39 people');
+  });
+  expect(problems).toEqual([]);
+});

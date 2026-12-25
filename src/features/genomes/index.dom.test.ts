@@ -564,7 +564,7 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.title).toBe('Strangers at a mountain lake');
   });
 
-  it('Given two groups who died a thousand years apart, When the last story ends, Then each is met in its own time, and it leads back to the first (#2213)', async () => {
+  it('Given two groups who died a thousand years apart, When their story ends, Then each is met in its own time, and it leads on to the next (#2213)', async () => {
     const { context, cards, refresh, change } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     const early: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(800)) };
@@ -585,6 +585,32 @@ describe('the ancient genomes as a feature', () => {
     pressNamed(cards, 'Meet the people of 800 CE');
     await vi.waitFor(() => {
       expect(last(cards).textContent).toContain('23 people');
+    });
+    press(cards, '.genome-back');
+    pressNamed(cards, 'Another story');
+    expect(cards.at(-1)?.title).toBe('Two cemeteries on the Nile');
+  });
+
+  it('Given its people are on the globe, When the newest story ends, Then its people can be met, and it leads back to the first (#2213): kulubnarti', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    const then: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(800)) };
+    shown.show?.(then, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(then, JD);
+    shown.pick?.('story:kulubnarti');
+    expect(cards.at(-1)?.title).toBe('Two cemeteries on the Nile');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    pressNamed(cards, 'Meet the people of the island cemetery');
+    await vi.waitFor(() => {
+      expect(last(cards).textContent).toContain('39 people');
+    });
+    press(cards, '.genome-back');
+    pressNamed(cards, 'Meet the people of the mainland cemetery');
+    await vi.waitFor(() => {
+      expect(last(cards).textContent).toContain('26 people');
     });
     press(cards, '.genome-back');
     pressNamed(cards, 'Another story');
