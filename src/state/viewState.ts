@@ -225,7 +225,8 @@ export function pinnedPlace(state: ViewState): GeoPoint | null {
 
 /**
  * The view with `layer` turned on or off, wherever that is done (the Layers panel, an icon on
- * the zoom rail). Eclipses off let go of the one picked (#634).
+ * the zoom rail). Eclipses off let go of the one picked (#634); Metals off, by whatever takes its
+ * place, leave the cubes for the globe (#2075).
  */
 export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewState {
   const selection = layer === 'eclipses' && !on ? null : state.selection;
@@ -235,11 +236,13 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     !on &&
     ((layer === 'spacecraft' && state.on?.kind === 'craft') ||
       (layer === 'telescopes' && state.on?.kind === 'site'));
+  const layers = withLayer(state.layers, layer, on);
   const turned: ViewState = {
     ...state,
     selection,
     on: gone ? null : state.on,
-    layers: withLayer(state.layers, layer, on),
+    layers,
+    metalsAs: layers.has('metals') ? state.metalsAs : 'globe',
   };
   // Climate futures is of the years ahead: from the past it goes on to them (#2182).
   return layer === 'futures' && on ? inYearsAhead(turned) : turned;

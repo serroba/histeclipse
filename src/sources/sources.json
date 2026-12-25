@@ -2442,6 +2442,11 @@
     "url": "https://www.eia.gov/international/data/",
     "licence": "Public domain (US government work); EIA asks for an acknowledgement with the date"
   },
+  "eiffelTower": {
+    "name": "Eiffel Tower: From 300 to 330 meters",
+    "kind": "reference",
+    "url": "https://www.toureiffel.paris/en/news/history-and-culture/300-330-meters-story-towers-height"
+  },
   "einasto2011Sgw": {
     "name": "Einasto et al. 2011, the Sloan Great Wall",
     "kind": "paper",
@@ -6374,6 +6379,12 @@
     "name": "Nimmo et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.icarus.2016.06.027"
+  },
+  "nistDensities": {
+    "name": "Hubbell & Seltzer, NIST Standard Reference Database 126, Table 1",
+    "kind": "dataset",
+    "url": "https://doi.org/10.18434/T4D01F",
+    "licence": "© US Secretary of Commerce; cited only"
   },
   "nitzbon2024": {
     "name": "Nitzbon et al. 2024 (Arctic permafrost tipping)",

@@ -151,6 +151,21 @@ describe('names floating at places in the scene (#2076)', () => {
     expect(high?.classList.contains('is-lifted')).toBe(false);
   });
 
+  it('hides a name whose place is off the screen, if asked, and one under a panel (#2075)', () => {
+    const globe = testHost(400, 300);
+    const earth = () => ({ centre: new Vector3(), radius: 0 });
+    const names = floatingNames(globe.host, 'is-test', earth, () => [[0, 0, 400, 100]]);
+    names.set([
+      { text: 'Off', at: new Vector3(9, -1, 0), inView: true },
+      { text: 'Kept', at: new Vector3(9, -1, 0) },
+      { text: 'Under a panel', at: new Vector3(0, 1.5, 0) },
+      { text: 'Clear', at: new Vector3(0, 0, 0), inView: true },
+    ]);
+    globe.frame();
+    const shown = [...globe.container.querySelectorAll('span')];
+    expect(shown.map((name) => name.hidden)).toEqual([true, false, true, false]);
+  });
+
   it('hides a name on ground seen edge on (#2075)', () => {
     const { globe, names, shown } = named();
     names.set([

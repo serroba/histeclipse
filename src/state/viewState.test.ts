@@ -10,6 +10,7 @@ import {
   withEclipse,
   withLayer,
   type Layer,
+  type ViewState,
 } from './viewState';
 
 describe('withLayer', () => {
@@ -67,6 +68,14 @@ describe('toggledLayer', () => {
     // The same from the Layers panel, which says on or off rather than turning it over.
     expect(layerTurned(picked, 'eclipses', false).selection).toBeNull();
     expect(layerTurned(picked, 'eclipses', true).selection).toBe(picked.selection);
+  });
+
+  it('leaves the metals’ cubes for the globe when Metals goes off, or Extraction takes its place (#2075)', () => {
+    const base = defaultViewState(new Date(Date.UTC(2026, 0, 1)));
+    const among: ViewState = { ...layerTurned(base, 'metals', true), metalsAs: 'cubes' };
+    expect(layerTurned(among, 'comets', true).metalsAs).toBe('cubes');
+    expect(layerTurned(among, 'metals', false).metalsAs).toBe('globe');
+    expect(layerTurned(among, 'extraction', true).metalsAs).toBe('globe');
   });
 
   it('lets go of what the camera is on with the layer that holds it: a craft, or a telescope on the ground (#864)', () => {

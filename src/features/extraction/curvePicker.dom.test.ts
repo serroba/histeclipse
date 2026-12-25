@@ -91,6 +91,24 @@ describe('picking what the halo carries (#2184)', () => {
     expect(sources).toHaveBeenCalledTimes(1);
   });
 
+  it('offers another way to see what is picked, only while it is there to take (#2075)', () => {
+    const globe = testHost();
+    document.body.append(globe.container);
+    const open = vi.fn();
+    const layer = curvePicker(
+      ROUND_THE_EARTH,
+      { pick: vi.fn(), sources: vi.fn(), door: { label: 'As a cube', open } },
+      () => undefined,
+    )(globe.host);
+    const door = () => document.querySelector<HTMLElement>('.halo-door');
+    layer.update(view({ door: true }));
+    expect([door()?.textContent, door()?.hidden]).toEqual(['As a cube', false]);
+    door()?.click();
+    expect(open).toHaveBeenCalledTimes(1);
+    layer.update(view());
+    expect(door()?.hidden).toBe(true);
+  });
+
   it('draws the small shapes again only when they change', () => {
     const { layer, list } = picker();
     const first = view();

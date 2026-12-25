@@ -48,9 +48,9 @@ describe('the metals’ front, loaded with the site (#2075)', () => {
     time: { ...metals.time, date: { ...metals.time.date, year: astronomicalYear(year) } },
   });
 
-  it('is shown again as the layers, the view, deep time, the metal or, while on, the zoom change', () => {
+  it('is shown again as the layers, the view, deep time, the metal, how it is shown or, while on, the zoom change', () => {
     expect(metalsFeature.needs).toEqual(['camera', 'cards', 'overPage']);
-    const watched = [metals.layers, metals.mode, metals.ma, metals.metal];
+    const watched = [metals.layers, metals.mode, metals.ma, metals.metal, metals.metalsAs];
     expect(metalsFeature.watches(metals)).toEqual([...watched, metals.camera.distance]);
     expect(metalsFeature.watches(off)).toEqual([off.layers, ...watched.slice(1)]);
   });
@@ -63,6 +63,9 @@ describe('the metals’ front, loaded with the site (#2075)', () => {
       true,
       false,
     ]);
+    // Among the cubes the reader stays, whatever the year.
+    expect(metalsHere({ ...inYear(1800), metalsAs: 'cubes' })).toBe(true);
+    expect(metalsHere({ ...inYear(1800), metalsAs: 'cubes', mode: 'sky' })).toBe(false);
     expect(metalsHere({ ...inYear(1950), mode: 'sky' })).toBe(false);
     expect(metalsHere({ ...inYear(1950), ma: 66 })).toBe(false);
     expect(metalsHere(off)).toBe(false);

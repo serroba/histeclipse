@@ -333,6 +333,42 @@ test('Metals shows one metal at a time, when and where it was mined, in Extracti
   expect(problems).toEqual([]);
 });
 
+test('Metals steps down to each metal as one cube at true size, and back up to the globe (#2075)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const cubes = page.getByTestId('cube-view');
+  const now = cubes.locator('.extraction-name.is-now');
+  const back = page.getByTestId('cubes-back');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const picker = page.getByTestId(phone ? 'metals-chips' : 'metals-list');
+  await test.step('Given Metals on the globe in 2025', async () => {
+    await page.goto('./?t=2025-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5');
+    await globeRendered(page);
+    await expect(cubes).toBeHidden();
+  });
+  await test.step('When they ask to see all of it as one cube, Then copper’s stands there, 460 m a side', async () => {
+    await page.getByRole('button', { name: 'See all of it as one cube' }).click();
+    await expect(now).toHaveText(/^Copper: 460 m a side\nall mined 1900–2025$/);
+    await expect(now).toBeVisible();
+    await expect(cubes).toContainText('A made-up plain. The sizes are true.');
+    await expect(page).toHaveURL(/metalsAs=cubes/);
+    await expect(back).toBeFocused();
+  });
+  await test.step('When they pick Gold, Then they are before its cube, 21 m a side', async () => {
+    await picker.getByRole('button', { name: /^Gold/ }).click();
+    await expect(now).toHaveText(/^Gold: 21 m a side\n/);
+    await expect(page).toHaveURL(/metal=gold/);
+  });
+  await test.step('When they go back up, Then gold’s halo is round the globe', async () => {
+    await back.click();
+    await expect(cubes).toBeHidden();
+    await expect(page.locator('.extraction-name.is-now')).toHaveText(/^Gold in 2025\n/);
+    await expect(page).not.toHaveURL(/metalsAs/);
+  });
+  expect(problems).toEqual([]);
+});
+
 for (const [width, height] of [
   [656, 800],
   [1024, 768],
