@@ -19,6 +19,7 @@ import type { Back } from './lineCards';
 import { regionView } from './openLines';
 import type { RegionOpener } from './openRegion';
 import { KULUBNARTI } from './kulubnarti';
+import { LA_CALETA } from './laCaleta';
 import { MTWAPA } from './mtwapa';
 import { NEIGHBOURS } from './neighbours';
 import { ROOPKUND } from './roopkund';
@@ -36,6 +37,7 @@ const STORIES: readonly SiteStory[] = [
   CATALHOYUK,
   ROOPKUND,
   KULUBNARTI,
+  LA_CALETA,
 ];
 const PICK = 'story:';
 
