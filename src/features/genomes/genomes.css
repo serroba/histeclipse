@@ -105,3 +105,30 @@
   color: var(--accent);
   cursor: pointer;
 }
+
+/* What the numbers are, over the years' track (#2212), and the way to a time with more of them. */
+.genomes-key-said::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  background: rgb(98 70 170);
+}
+
+.genomes-key-go {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgb(150 180 255 / 0.5);
+  border-radius: 16px;
+  background: rgb(150 180 255 / 0.14);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.genomes-key-go[hidden] {
+  display: none;
+}

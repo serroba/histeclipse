@@ -42,6 +42,7 @@ function fakeContext(
   } = {},
 ) {
   const drawn: unknown[] = [];
+  const keys: HTMLElement[] = [];
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
@@ -62,6 +63,7 @@ function fakeContext(
     },
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify,
+    overPage: { add: (element: HTMLElement) => keys.push(element) },
     cards: { show: (card: MarkerCardContent) => cards.push(card) },
     timeline: { travelling: () => options.travelling === true },
     radiocarbon: {
@@ -71,12 +73,12 @@ function fakeContext(
     refresh,
     change,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify, calibrated, view: () => view };
+  return { context, drawn, keys, cards, refresh, notify, calibrated, view: () => view };
 }
 
 describe('the ancient genomes as a feature', () => {
   it('is shown again when the layers or deep time change', () => {
-    expect(genomesFeature.watches(on)).toEqual([on.layers, on.ma, on.dated]);
+    expect(genomesFeature.watches(on)).toEqual([on.layers, on.ma, on.dated, on.mode, on.focus]);
   });
 
   it('draws nothing and says nothing while its layer is off, or in deep time', () => {
@@ -98,7 +100,7 @@ describe('the ancient genomes as a feature', () => {
     shown.show?.(bronzeAge, JD);
     const cells = drawn.at(-1) as readonly unknown[] | null;
     expect(cells?.length).toBeGreaterThan(10);
-    expect(shown.said?.()).toMatch(/genomes dated/);
+    expect(shown.said?.()).toMatch(/DNA read from [\d,]+ people, dated/);
     // The next year, at once, waits for its turn rather than drawing every frame.
     const before = drawn.length;
     shown.show?.({ ...bronzeAge, time: moveToYear(bronzeAge.time, astronomicalYear(-2400)) }, JD);
@@ -116,7 +118,7 @@ describe('the ancient genomes as a feature', () => {
     shown.show?.(bronzeAge, JD);
     const cells = drawn[0] as readonly { cell: number; count: number }[];
     expect(cells.length).toBeGreaterThan(10);
-    expect(shown.said?.()).toMatch(/genomes dated/);
+    expect(shown.said?.()).toMatch(/DNA read from [\d,]+ people, dated/);
     // Another moment of the same year draws nothing new.
     shown.show?.(bronzeAge, JD + 0.5);
     expect(drawn).toHaveLength(1);

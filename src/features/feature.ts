@@ -210,8 +210,13 @@ export interface Capabilities {
    * while it is open. Made from the others in `mountFeatures`, not by the app.
    */
   readonly ownTime: OwnTime;
-  /** What lies over the whole page: a feature's own dialog is added there. */
-  readonly overPage: { add(element: HTMLElement, placement?: 'page' | 'timeline'): void };
+  /**
+   * What lies over the whole page: a feature's own dialog is added there; or, by `placement`, in
+   * the bar along the bottom, or over the years' track, where a layer's key goes (#2212).
+   */
+  readonly overPage: {
+    add(element: HTMLElement, placement?: 'page' | 'timeline' | 'years'): void;
+  };
   /** The key to the ways of life's shading, under the years. */
   readonly waysKey: Pick<WaysLegend, 'render'>;
 }
