@@ -218,6 +218,34 @@ export function metalGlints(mines: Mines, id: MetalId, year: number): readonly M
   }));
 }
 
+/** The mines named beside their glints: those that reported the most ore, the most first. */
+const NAMED = 8;
+
+/**
+ * The mines of a metal that reported the most ore in any one year, of those that had reported by
+ * this one. Not the world's largest: many report no ore, Escondida and Grasberg among them.
+ */
+export function topMines(mines: Mines, id: MetalId, year: number): Mines {
+  const { dug } = LOOKS[id];
+  return mines
+    .filter(({ what, from }) => what === dug && from <= year)
+    .sort((a, b) => b.tonnes - a.tonnes)
+    .slice(0, NAMED);
+}
+
+/** What the list and the words say of the mines named; nothing where there are none. */
+export const minesNote = (named: Mines): string =>
+  named.length === 0 ? '' : 'Mines named: those that reported the most ore.';
+
+/** The first few of them in words, for those who do not see the globe. */
+export const minesSaid = (named: Mines): string =>
+  named.length === 0
+    ? ''
+    : `Of the mines that report their ore, the most: ${named
+        .slice(0, 5)
+        .map(({ name }) => name)
+        .join(', ')}.`;
+
 export function topProducers(
   byCountry: MineralsByCountry,
   id: MetalId,

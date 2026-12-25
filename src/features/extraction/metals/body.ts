@@ -39,6 +39,9 @@ import {
   metalNote,
   metalRows,
   metalSaid,
+  minesNote,
+  minesSaid,
+  topMines,
   topProducers,
   type Mines,
   type Minerals,
@@ -164,31 +167,37 @@ function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof m
   const land = minedLand(context);
   // The same list until the metal or the lights' year changes, so the names are made once.
   const producersOf = kept(topProducers);
+  const named = (metal: MetalId, year: number): Mines =>
+    topMines(loads.mines.value() ?? [], metal, year);
 
   function ofCountries({ metal }: Shown, minerals: Minerals, year: number): GroundTold {
     const byCountry = loads.countries.value();
     land.clear();
-    lights.update(lit(loads, producersOf, metal, year));
+    const mines = named(metal, year);
+    const shown = lit(loads, producersOf, metal, year);
+    lights.update(shown === null ? null : { ...shown, mines });
     return {
-      note: metalNote(metal, minerals, byCountry, year),
+      note: together(metalNote(metal, minerals, byCountry, year), minesNote(mines)),
       key: [],
-      said: metalSaid(metal, minerals, byCountry, year),
+      said: together(metalSaid(metal, minerals, byCountry, year), minesSaid(mines)),
       brief: byCountry === null ? null : lightsAsIn(byCountry, year),
     };
   }
 
   function ofLand({ metal, squares }: Shown, minerals: Minerals, year: number): GroundTold {
     const producers = land.light(year, squares);
+    const mines = named(metal, year);
     lights.update({
       glows: [],
       glints: metalGlints(loads.mines.value() ?? [], metal, year),
       producers,
+      mines,
     });
     const told = land.told(year, squares.length > 0);
     return {
-      note: together(metalNote(metal, minerals, null, year), told?.note ?? ''),
+      note: together(metalNote(metal, minerals, null, year), told?.note ?? '', minesNote(mines)),
       key: told?.key ?? [],
-      said: together(metalSaid(metal, minerals, null, year), told?.said ?? ''),
+      said: together(metalSaid(metal, minerals, null, year), told?.said ?? '', minesSaid(mines)),
       brief: told?.brief ?? null,
     };
   }

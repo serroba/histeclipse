@@ -232,9 +232,11 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(lights.glints).toHaveLength(2);
     expect(drawn.picker.at(-1)).toMatchObject({
       side: 'land',
-      note: 'Tonnes a year in 2022. Lights: 80 km² cleared for mines of every kind, 1985 to 2022. Zoom in for the largest mines’ outlines.',
+      note: 'Tonnes a year in 2022. Lights: 80 km² cleared for mines of every kind, 1985 to 2022. Zoom in for the largest mines’ outlines. Mines named: those that reported the most ore.',
     });
-    expect(shown.said?.()).toMatch(/copper\..* Most of it: China 82%, Chile 18%\.$/);
+    expect(shown.said?.()).toMatch(
+      /copper\..* Most of it: China 82%, Chile 18%\. Of the mines that report their ore, the most: /,
+    );
     expect(shown.brief?.()).toBeNull();
     choices.sources();
     expect(JSON.stringify(cardShown.mock.calls[0]?.[0].facts)).toContain('CC BY-SA 4.0');

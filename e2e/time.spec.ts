@@ -431,6 +431,8 @@ test('the metals’ lights turn to the land mines took, every five years since 1
   await test.step('Given copper’s countries lit in 2008, over the Andes', async () => {
     await page.goto('./?t=2008-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5');
     await expect(named.filter({ hasText: 'Chile' })).toBeAttached();
+    // And the mines that reported the most ore, by name alone.
+    await expect(named.filter({ hasText: /^Collahuasi$/ })).toBeVisible();
   });
   await test.step('When they turn the lights, Then the countries with the most land cleared by 2005 are named, and the link says so', async () => {
     if (phone) await page.getByRole('button', { name: 'Lights: countries' }).tap();

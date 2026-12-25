@@ -43,6 +43,15 @@ describe('a metal’s sources, on its card (#2075)', () => {
     expect(card('gold').fact('The white points')).toMatch(/^Gold mines that report/);
   });
 
+  it('say which mines are named, and that they are not the world’s largest (#2078)', () => {
+    const copper = card('copper').fact('The white points');
+    expect(copper).toContain('The eight that reported the most ore in any one year are named');
+    expect(copper).toContain('Escondida and Grasberg report their copper and not their ore');
+    const gold = card('gold').fact('The white points');
+    expect(gold).toContain('What counts as ore differs');
+    expect(gold).not.toContain('Escondida');
+  });
+
   it('say what stands beside the cubes, which of it is measured and which we chose', () => {
     const beside = card('copper').fact('Beside it');
     expect(beside).toContain('The Eiffel Tower, 330 m');
