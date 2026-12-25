@@ -15,5 +15,6 @@ export const dinosaurs = layer({
   reach: 'Finds from 250 to 66 million years ago.',
   // A three-toed footprint.
   icon: ['M12 21v-7', 'M12 14 7 5', 'M12 14l5-9', 'M12 14V3', 'M9 21h6'],
+  story: true,
   why: 'dinosaurs',
 });

@@ -20,5 +20,6 @@ export const firstAnimals = layer({
     'M12 21a2 2 0 1 0 0-.1',
     'M12 8l-4-2M12 11l-4-2M12 14l-4-2M12 8l4-2M12 11l4-2M12 14l4-2',
   ],
+  story: true,
   why: 'firstAnimals',
 });

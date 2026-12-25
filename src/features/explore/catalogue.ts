@@ -23,6 +23,7 @@ interface Row {
   readonly label: string;
   readonly detail: string;
   readonly layer?: Layer;
+  readonly story?: boolean;
   readonly open: () => void;
 }
 
@@ -42,10 +43,11 @@ function rows(actions: ExploreActions): Row[] {
   for (const entry of actions.entries ?? []) {
     views.push({ label: title(entry.label), detail: entry.action, open: entry.open });
   }
-  for (const { label, layer } of TOPICS.flatMap(subjectsIn)) {
+  for (const { label, layer, story } of TOPICS.flatMap(subjectsIn)) {
     views.push({
       label: title(label),
       layer,
+      story,
       detail: '',
       open: () => {
         actions.onSubject?.(layer);
@@ -75,13 +77,13 @@ function ranges(list: HTMLElement, buttons: HTMLButtonElement[]) {
 function createCatalogue(actions: ExploreActions, dialog: HTMLDialogElement, reopen: () => void) {
   const list = element('ul', { class: 'catalogue-list', 'aria-label': 'All views and layers' });
   const buttons: HTMLButtonElement[] = [];
-  const layers = new Map<Layer, HTMLElement>();
+  const layers = new Map<Layer, { readonly detail: HTMLElement; readonly kind: string }>();
   let last: HTMLButtonElement | undefined;
   let visit: AbortController | undefined;
   let shown: Span | undefined;
   for (const row of rows(actions)) {
     const detail = element('small', {}, row.detail);
-    if (row.layer) layers.set(row.layer, detail);
+    if (row.layer) layers.set(row.layer, { detail, kind: row.story === true ? 'Story' : 'Layer' });
     const button = element(
       'button',
       { type: 'button' },
@@ -102,8 +104,8 @@ function createCatalogue(actions: ExploreActions, dialog: HTMLDialogElement, reo
   function update(span: Span) {
     if (shown === span) return;
     shown = span;
-    for (const [layer, detail] of layers)
-      detail.textContent = 'Layer · ' + subjectTime(layer, span);
+    for (const [layer, { detail, kind }] of layers)
+      detail.textContent = kind + ' · ' + subjectTime(layer, span);
   }
   return {
     update,

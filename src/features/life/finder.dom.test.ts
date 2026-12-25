@@ -905,3 +905,17 @@ describe('Life through time catalogue', () => {
     expect(asked).toHaveBeenCalledOnce();
   });
 });
+
+describe('the finder opened from Layers (#2246)', () => {
+  it('Given another shelf and words typed last, Then it opens on every story', async () => {
+    const list = [FEATHERS_STORY, HORSES_STORY];
+    const { finder, dialog, input, type, titles } = opened(undefined, undefined, list);
+    type('lion');
+    await settled();
+    dialog.close();
+    finder.openStories();
+    expect(dialog.open).toBe(true);
+    expect(input.value).toBe('');
+    expect(titles()).toEqual(list.map((story) => story.title));
+  });
+});

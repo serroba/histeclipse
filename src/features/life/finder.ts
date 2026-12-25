@@ -20,6 +20,8 @@ export interface LifeFinder {
   readonly button: HTMLButtonElement;
   readonly dialog: HTMLDialogElement;
   readonly open: () => void;
+  /** Open on the Stories shelf, whatever was looked at or typed last (#2246). */
+  readonly openStories: () => void;
 }
 
 /** The stories offered, and what choosing one does. */
@@ -210,7 +212,13 @@ function frame() {
     element('div', { class: 'search-box' }, input),
     results,
   );
-  return { button, input, status, list, stories, storyList, close, dialog, heading, results };
+  close.addEventListener('click', () => {
+    dialog.close();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  return { button, input, status, list, stories, storyList, dialog, heading, results };
 }
 
 function resultText(query: string, count: number, stories: number): string {
@@ -314,12 +322,13 @@ export function createLifeFinder(
   let state: 'idle' | 'loading' | 'failed' = 'idle';
 
   let shelf: Shelf = stories.list.length ? 'Stories' : 'Animals';
+  const choose = (choice: Shelf): void => {
+    shelf = choice;
+    made.input.value = '';
+    refresh();
+  };
   const browse = catalogueControls(
-    (choice) => {
-      shelf = choice;
-      made.input.value = '';
-      refresh();
-    },
+    choose,
     stories.openFossilTree &&
       (() => {
         made.dialog.close();
@@ -377,11 +386,10 @@ export function createLifeFinder(
 
   made.button.addEventListener('click', open);
   made.input.addEventListener('input', refresh);
-  made.close.addEventListener('click', () => {
-    made.dialog.close();
-  });
-  made.dialog.addEventListener('click', (event) => {
-    if (event.target === made.dialog) made.dialog.close();
-  });
-  return { button: made.button, dialog: made.dialog, open };
+  function openStories(): void {
+    choose('Stories');
+    open();
+  }
+
+  return { button: made.button, dialog: made.dialog, open, openStories };
 }

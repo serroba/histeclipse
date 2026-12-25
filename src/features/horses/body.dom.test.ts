@@ -64,10 +64,15 @@ describe('the horses, the feature’s body (#1772)', () => {
     shown.show?.(on, JD);
     const figure = fake.chartSlot.querySelector<HTMLElement>('[data-testid="horse-figure"]');
     expect(figure?.hidden).toBe(false);
+    // What the globe marks is said in the figure: the story has no row in Layers (#2246).
+    const said = figure?.querySelector<HTMLElement>('.finds-said');
+    expect(said?.textContent).toBe('Loading the horses’ finds…');
     await vi.waitFor(() => {
       expect(fake.refresh).toHaveBeenCalled();
     });
     shown.show?.(on, JD);
+    expect(said?.textContent).toMatch(/^\d+ finds of the horses$/);
+    expect(said?.hidden).toBe(false);
     expect(fake.chartSlot.querySelectorAll('[data-find]')).toHaveLength(sites.sites.length);
     fake.chartSlot.querySelector<HTMLElement>('[data-find="sifrhippus-sandrae-petm"]')?.click();
     expect(fake.cards.at(-1)?.title).toBe('Sifrhippus, the horse that shrank in the PETM');

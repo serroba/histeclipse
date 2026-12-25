@@ -39,6 +39,8 @@ export interface LayersPanelContext extends PartContext {
   setScale(deepScale: DeepScale): void;
   /** Make the next change a step of its own in history: going to a layer's data. */
   step(): void;
+  /** Open Life's Stories shelf (#2246). */
+  readonly openStories: () => void;
   /** What each layer says under it, if anything, as the parts have it now. */
   said(): Iterable<readonly [Layer, string | null]>;
   /** What each layer offers, if anything. */
@@ -122,6 +124,7 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
     },
     goTo,
     (layer, label) => context.why(() => layerWhy(layer, store.get().borders), label),
+    context.openStories,
   );
   // The layers the span offers, on the zoom rail (#1156): a tap turns one on or off.
   const rail = createLayerRail({ onLayer: turn });

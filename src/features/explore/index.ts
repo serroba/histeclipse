@@ -9,7 +9,7 @@ import type { Fetch } from '../../util/fetchJson';
 import { openNebulae } from '../nebulae';
 import { destinationAnchor } from '../../explore/destinations';
 import type { Discover } from '../../explore/discoveries';
-import { storyless } from '../../explore/storyless';
+import { storyless, subjectOpened } from '../../explore/storyless';
 import type { Layer } from '../../layers/layers';
 import { anchorQuery } from '../../text/anchors';
 import { fitQuery } from '../../explore/frame';
@@ -83,7 +83,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     },
     narrow: () => window.matchMedia(NARROW).matches,
     onSubject: (layer) => {
-      context.opener.query((current) => subjectQuery(layer, current));
+      context.opener.query((current) => subjectOpened(layer, current, stories));
     },
     entries: entries(context),
   } satisfies ExploreActions;

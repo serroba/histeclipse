@@ -20,5 +20,6 @@ export const apes = layer({
     'M17 8.5a1 1 0 1 0 0.1 0',
     'M11 6a1.4 1.4 0 1 0 0.1 0',
   ],
+  story: true,
   why: 'apes',
 });

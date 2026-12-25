@@ -15,5 +15,6 @@ export const synapsids = layer({
   reach: 'Finds from 311 to 117 million years ago.',
   // A lower jaw, and the ear's small bones beside its hinge.
   icon: ['M4 15c3 2 9 2 13-1l3-4', 'M20 10l-2-3', 'M7 9a2 2 0 1 0 0.1 0', 'M11 7l2 2'],
+  story: true,
   why: 'synapsids',
 });

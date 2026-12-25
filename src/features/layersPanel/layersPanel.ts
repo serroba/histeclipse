@@ -3,20 +3,15 @@
  * time: grouped by what they show, each saying when the moment shown lies outside its data. A
  * layer that draws on other spans is greyed, says which, and offers to go there; it can still be
  * turned on, and draws once the span is one of its own. The panel does not block the globe: the
- * reader can change the date with it open and watch the layers change.
+ * reader can change the date with it open and watch the layers change. The stories of life are
+ * offered in Life, which the Life group opens (#2246).
  */
 
 import type { AbsentStep } from '../../state/activeLayers';
-import { boundaryLink, layerAbout, layerFilter } from './layerRows';
+import { bordersSelect, boundaryLink, layerAbout, layerFilter, storiesDoor } from './layerRows';
 import { TRAVEL_ADDS } from '../../ui/historyTrack';
-import { elsewhereNote, LAYER_GROUPS, layerNote } from '../../state/layerCatalog';
-import {
-  BORDER_SOURCES,
-  SPAN_LABELS,
-  type BorderSource,
-  type Layer,
-  type Span,
-} from '../../state/viewState';
+import { elsewhereNote, PANEL_GROUPS, layerNote } from '../../state/layerCatalog';
+import { SPAN_LABELS, type BorderSource, type Layer, type Span } from '../../state/viewState';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { layerIcon, uiIcon } from '../../ui/icons';
@@ -51,12 +46,6 @@ export interface LayersPanel {
   render(view: LayersView): void;
 }
 
-const SOURCE_LABELS: Readonly<Record<BorderSource, string>> = {
-  cliopatria: 'Cliopatria',
-  ohm: 'OpenHistoricalMap',
-  both: 'Both: compare',
-};
-
 export function createLayersPanel(
   onLayer: (layer: Layer, on: boolean) => void,
   onSource: (source: BorderSource) => void,
@@ -64,6 +53,8 @@ export function createLayersPanel(
   onSpan: (span: Span, ma?: number) => void,
   /** The book that says where a layer comes from, beside its name. */
   why?: (layer: Layer, label: string) => HTMLElement,
+  /** Open Life's Stories shelf, where the stories are offered (#2246). */
+  onStories?: () => void,
 ): LayersPanel {
   const button = element(
     'button',
@@ -82,15 +73,7 @@ export function createLayersPanel(
     { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
     '×',
   );
-  const source = element(
-    'select',
-    { class: 'borders-select', 'aria-label': 'Borders from' },
-    ...BORDER_SOURCES.map((option) => element('option', { value: option }, SOURCE_LABELS[option])),
-  );
-  source.addEventListener('change', () => {
-    const picked = BORDER_SOURCES.find((option) => option === source.value);
-    if (picked !== undefined) onSource(picked);
-  });
+  const source = bordersSelect(onSource);
 
   const boxes = new Map<Layer, HTMLInputElement>();
   const notes = new Map<Layer, HTMLElement>();
@@ -99,9 +82,9 @@ export function createLayersPanel(
   const items = new Map<Layer, HTMLElement>();
   const wheres = new Map<Layer, HTMLElement>();
   const choices = new Map(
-    LAYER_GROUPS.flatMap((group) => group.layers.map((layer) => [layer.id, layer] as const)),
+    PANEL_GROUPS.flatMap((group) => group.layers.map((layer) => [layer.id, layer] as const)),
   );
-  const groups = LAYER_GROUPS.map((group) =>
+  const groups = PANEL_GROUPS.map((group) =>
     element(
       'fieldset',
       { class: 'layers-group' },
@@ -173,6 +156,7 @@ export function createLayersPanel(
         items.set(layer.id, item);
         return item;
       }),
+      ...(group.name === 'Life' ? storiesDoor(shut, onStories) : []),
     ),
   );
 

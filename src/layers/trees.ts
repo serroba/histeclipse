@@ -18,5 +18,6 @@ export const trees = layer({
     'M12 21v-9M12 15l-2.5-2.5M12 13.5l2.5-2.5',
     'M8 21h8',
   ],
+  story: true,
   why: 'trees',
 });

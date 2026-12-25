@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { element } from '../../ui/dom';
-import { boundaryLink, layerAbout, layerFilter } from './layerRows';
+import { bordersSelect, boundaryLink, layerAbout, layerFilter } from './layerRows';
 
 function group(name: string, ...rows: string[]): HTMLElement {
   return element(
@@ -51,5 +51,18 @@ describe('the Layers panel’s rows (#950)', () => {
     expect(line?.textContent).toBe('Planetary boundary: Stratospheric ozone. Show the boundaries');
     line?.querySelector('button')?.click();
     expect(turnOn).toHaveBeenCalledOnce();
+  });
+
+  it('Given another source of borders picked, Then it is asked for', () => {
+    const onSource = vi.fn();
+    const select = bordersSelect(onSource);
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'Cliopatria',
+      'OpenHistoricalMap',
+      'Both: compare',
+    ]);
+    select.value = 'ohm';
+    select.dispatchEvent(new Event('change'));
+    expect(onSource).toHaveBeenCalledExactlyOnceWith('ohm');
   });
 });
