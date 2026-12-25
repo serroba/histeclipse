@@ -380,6 +380,12 @@
     "url": "https://doi.org/10.1017/9781009157896.001",
     "licence": "© IPCC"
   },
+  "ar6Spm4": {
+    "name": "IPCC AR6 WGI Figure SPM.4 data (emissions and warming by cause)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5285/bd65331b1d344ccca44852e495d3a049",
+    "licence": "CC BY 4.0"
+  },
   "ar6Spm8": {
     "name": "IPCC AR6 WGI Figure SPM.8 data (global temperature, September Arctic sea ice and surface ocean pH)",
     "kind": "dataset",

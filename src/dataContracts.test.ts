@@ -157,6 +157,7 @@ import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
+import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
@@ -1620,6 +1621,14 @@ const CONTRACTS: readonly Contract[] = [
       'Six of the Great Acceleration’s curves on each of the five emissions paths the IPCC leads with, 2015 to 2100, in the units of the measured curves they carry on: population, GDP and city dwellers from the SSPs, methane, nitrous oxide and ocean acidification from CMIP6 and the IPCC. Projections, not measurements.',
     schema: CurvePathsSchema,
     files: ['great-acceleration-paths.json'],
+  },
+  {
+    id: 'forcing-parts',
+    title: 'What each gas and aerosol does to the climate, to 2100',
+    description:
+      'The forcing of each greenhouse gas, of ozone, of aerosols and of the smaller and natural causes, yearly from 1750 to 2025 as assessed and from 2015 to 2100 on each of the five emissions paths the IPCC leads with; the emissions of methane, nitrous oxide, sulphur dioxide and black carbon on each; and each path’s warming by 2081–2100 by cause. Estimates and projections, not measurements.',
+    schema: ForcingPartsSchema,
+    files: ['forcing-parts.json'],
   },
   {
     id: 'nebula-ngc6611-stars',

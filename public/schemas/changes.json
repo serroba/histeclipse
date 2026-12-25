@@ -856,6 +856,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The countries that produced each of the thirty in 2024 and 2025, in tonnes, with the rest together, and those whose figure is withheld or not known (US Geological Survey) (#2075)."
+    },
+    {
+      "contract": "forcing-parts",
+      "date": "2026-12-25",
+      "version": 1,
+      "kind": "additive",
+      "what": "The forcing of each greenhouse gas, ozone, aerosols and the smaller and natural causes, yearly from 1750 to 2025 as assessed and from 2015 to 2100 on each of the five emissions paths, with the sources’ own ranges; the emissions of methane, nitrous oxide, sulphur dioxide and black carbon; and each path’s warming by 2081–2100 by cause (#2062)."
     }
   ]
 }

@@ -403,6 +403,14 @@
       ]
     },
     {
+      "id": "forcing-parts",
+      "title": "What each gas and aerosol does to the climate, to 2100",
+      "schema": "forcing-parts.schema.json",
+      "files": [
+        "forcing-parts.json"
+      ]
+    },
+    {
       "id": "fossils",
       "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",
