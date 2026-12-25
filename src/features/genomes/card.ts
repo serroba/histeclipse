@@ -169,6 +169,8 @@ export function placeCard(
   place: GenomePlace,
   personAt: PersonAt,
   back?: { readonly label: string; readonly run: () => void },
+  /** The way into its story, if it has one. */
+  story?: HTMLElement,
 ): MarkerCardContent {
   const people = place.rows.map(personAt).filter((person) => person !== undefined);
   const count = place.rows.length;
@@ -187,6 +189,7 @@ export function placeCard(
         { class: 'genome-lead' },
         `${peopleCount(count)} whose DNA has been read.${lived}`,
       ),
+      ...(story === undefined ? [] : [story]),
       ...(people.length === 0
         ? [
             element(

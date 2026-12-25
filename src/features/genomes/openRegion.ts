@@ -7,7 +7,7 @@ import { cellRows, type AncientGenomes, type KeepDating } from '../../data/ancie
 import type { Person, PersonAt } from '../../data/genomePeople';
 import { yearsAgo } from '../../sources/timeLadder';
 import { withDating, type Dating } from '../../ui/datingSteps';
-import type { MarkerCardContent } from '../../ui/markerCard';
+import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import { cardsAreSheets } from '../../ui/mobileSheet';
 import { calibrateFor } from '../calibrate';
 import type { showOnly } from '../datedOnly';
@@ -19,6 +19,7 @@ import { atYear } from './key';
 import type { Back } from './lineCards';
 import { measuredSteps } from './measured';
 import { linesStep, regionView, type LineHost } from './openLines';
+import { placeStory, type TellStory } from './openStory';
 import { peopleLoader } from './people';
 import { placesOf, type GenomePlace } from './places';
 
@@ -53,6 +54,8 @@ interface RegionPicked {
 
 export interface RegionOpener {
   open(data: AncientGenomes, picked: RegionPicked): void;
+  /** Show a card of its own, over any still loading. */
+  show(card: MarkerCardContent): void;
   /** Something else was picked: a card still loading should not open. */
   cancel(): void;
 }
@@ -114,7 +117,24 @@ function lineHost(
   };
 }
 
-export function regionOpener(context: Context, only: ReturnType<typeof showOnly>): RegionOpener {
+/** The same region at another time (#2213): the globe goes there, and its card opens there. */
+function otherTimes(
+  context: Context,
+  data: AncientGenomes,
+  { rows: from, year: now, south, keep }: RegionPicked,
+  open: RegionOpener['open'],
+): readonly RelatedStep[] {
+  return beforeAfterSteps(beforeAfter(data, cellOf(data, from), now, keep), ({ year, rows }) => {
+    context.change((state) => atYear(state, year), 'step');
+    open(data, { rows, south, year, keep });
+  });
+}
+
+export function regionOpener(
+  context: Context,
+  only: ReturnType<typeof showOnly>,
+  tell: TellStory,
+): RegionOpener {
   const peopleFor = peopleLoader(context.base, context.fetchJson);
   const show = (content: MarkerCardContent): void => {
     context.cards.show(content);
@@ -123,15 +143,7 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
 
   function showPeople(data: AncientGenomes, picked: RegionPicked, personAt: PersonAt): void {
     const places = placesOf(picked.rows, personAt);
-    // The same region at another time (#2213): the globe goes there, and its card opens there.
-    const steps = beforeAfterSteps(
-      beforeAfter(data, cellOf(data, picked.rows), picked.year, picked.keep),
-      ({ year, rows }) => {
-        context.change((state) => atYear(state, year), 'step');
-        const { south, keep } = picked;
-        open(data, { rows, south, year, keep });
-      },
-    );
+    const steps = otherTimes(context, data, picked, open);
     const region: MarkerCardContent = {
       ...regionCard(places, (place) => {
         showPlace(place);
@@ -148,8 +160,14 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
       };
       const back =
         picked.at?.place === place.name ? picked.at.back : places.length > 1 ? toRegion : undefined;
+      const here: Back = {
+        label: place.name,
+        run: () => {
+          show(placed());
+        },
+      };
       const card = withDating(
-        placeCard(data, place, personAt, back),
+        placeCard(data, place, personAt, back, placeStory(place.name, tell, here)),
         {
           ...cardDating(context, people, picked.south),
           only,
@@ -162,12 +180,7 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
         lineHost(context, data, picked, { take, peopleFor, open }),
         place.name,
         people,
-        {
-          label: place.name,
-          run: () => {
-            show(placed());
-          },
-        },
+        here,
       );
       /** The place's card, where to go next before how its people were dated. */
       function placed(): MarkerCardContent {
@@ -192,6 +205,10 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
 
   return {
     open,
+    show(card) {
+      take();
+      show(card);
+    },
     cancel() {
       take();
     },

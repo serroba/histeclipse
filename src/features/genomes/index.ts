@@ -20,6 +20,7 @@ import { keepDated, onlyGenomesText } from './datedOnly';
 import { genomeLayer } from './genomeLayer';
 import { genomesKey } from './key';
 import { regionOpener } from './openRegion';
+import { storyPicked, storyTeller } from './openStory';
 import './genomes.css';
 
 export const genomesFeature = feature({
@@ -48,7 +49,11 @@ export const genomesFeature = feature({
     const pace = travelPace(() => {
       context.refresh();
     });
-    const opener = regionOpener(context, only);
+    const tell = storyTeller(
+      () => opener,
+      () => ({ data: genomesLoad.value(), year, dated }),
+    );
+    const opener = regionOpener(context, only, tell);
 
     function draw(state: ViewState): void {
       const on = state.layers.has('genomes') && state.ma === null;
@@ -89,8 +94,10 @@ export const genomesFeature = feature({
         key.show(state);
       },
       pick(cell) {
+        const story = storyPicked(cell);
+        if (story !== undefined) tell(story);
         const data = genomesLoad.value();
-        if (data === null) return;
+        if (story !== undefined || data === null) return;
         const keep = keepDated(data, dated);
         const rows = cellRows(data, Number(cell), year, keep);
         if (rows.length === 0) return;
