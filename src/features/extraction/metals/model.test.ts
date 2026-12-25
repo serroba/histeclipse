@@ -17,7 +17,10 @@ import {
   metalNote,
   metalRows,
   metalSaid,
+  minesNote,
+  minesSaid,
   tonnesWords,
+  topMines,
   topProducers,
   type Minerals,
   type MineralsByCountry,
@@ -140,11 +143,28 @@ describe('a metal’s lights (#2075)', () => {
     expect(shown('copper', 1999)).toBe(0);
     expect(shown('copper', 2025)).toBe(96);
     // Iron mines stand with steel; none in the list reports cobalt.
-    expect(shown('steel', 2025)).toBe(72);
+    expect(shown('steel', 2025)).toBe(73);
     expect(shown('cobalt', 2025)).toBe(0);
     // What each metal's mines dig is a word the list uses.
     const dug = new Set(mines.map(({ what }) => what));
     for (const id of METALS) if (LOOKS[id].dug !== null) expect(dug).toContain(LOOKS[id].dug);
+  });
+
+  it('name the mines that reported the most ore, once each has reported (#2078)', () => {
+    const named = (id: (typeof METALS)[number], year: number): string[] =>
+      topMines(mines, id, year).map(({ name }) => name);
+    expect(named('copper', 1999)).toEqual([]);
+    expect(named('copper', 2000).slice(0, 2)).toEqual(['Morenci', 'Candelaria']);
+    expect(named('copper', 2025).slice(0, 3)).toEqual(['Morenci', 'Buenavista', 'Collahuasi']);
+    // Itabira is an iron mine, though its source lists it as gold.
+    expect(named('gold', 2025)).not.toContain('Itabira');
+    expect(mines.find(({ name }) => name === 'Itabira')?.what).toBe('Iron');
+    for (const id of METALS) expect(named(id, 2025), id).toHaveLength(id === 'cobalt' ? 0 : 8);
+    expect(minesNote(topMines(mines, 'copper', 2025))).toContain('reported the most ore');
+    expect(minesSaid(topMines(mines, 'copper', 2025))).toMatch(
+      /^Of the mines that report their ore, the most: Morenci, Buenavista, .*\.$/,
+    );
+    expect([minesNote([]), minesSaid([])]).toEqual(['', '']);
   });
 
   it('name the countries that produced the most, with their share of the world’s', () => {

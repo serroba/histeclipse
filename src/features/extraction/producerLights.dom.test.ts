@@ -35,4 +35,22 @@ describe('producers’ lights on the globe (#2075)', () => {
     layer.dispose?.();
     expect(globe.container.children).toHaveLength(0);
   });
+
+  it('names mines by name alone, after the countries, and again only when they change (#2078)', () => {
+    const globe = testHost();
+    const layer = producerLights(globe.host);
+    const texts = (): (string | null)[] =>
+      [...globe.container.querySelectorAll('.extraction-name')].map((name) => name.textContent);
+    const producers = [{ name: 'Land', at: [0, -90] as const, share: 0.4 }];
+    const pit = { name: 'Pit', at: [20, -90] as const };
+    layer.update({ glows: [], glints: [], producers, mines: [pit] });
+    expect(texts()).toEqual(['Land 40%', 'Pit']);
+    const first = globe.container.querySelector('.is-mine');
+    layer.update({ glows: [], glints: [], producers, mines: [pit] });
+    expect(globe.container.querySelector('.is-mine')).toBe(first);
+    layer.update({ glows: [], glints: [], producers, mines: [pit, { ...pit, name: 'Shaft' }] });
+    expect(texts()).toEqual(['Land 40%', 'Pit', 'Shaft']);
+    layer.update({ glows: [], glints: [], producers });
+    expect(texts()).toEqual(['Land 40%']);
+  });
 });

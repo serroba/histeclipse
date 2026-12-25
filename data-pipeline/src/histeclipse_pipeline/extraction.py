@@ -77,6 +77,9 @@ ALIASES = {"KSV": "KOS"}
 CODE_FIELDS = ("ISO_A3", "ISO_A3_EH", "ADM0_A3", "SOV_A3")
 #: The rows of the mine database that count as what a mine dug.
 DUG = frozenset({"Ore mined", "Ore processed", "Coal mined", "Clean coal", "Saleable coal"})
+#: What a mine digs, where the database's main commodity is not it. Vale's Itabira is listed as
+#: gold, with its products as "Iron, Gold": it is an iron mine, and the ore it reports is iron's.
+DIGS = {"COM00583.00": "Iron"}
 FIGURES = 3
 POINT = 1
 MULTIPOINT = 4
@@ -201,7 +204,7 @@ def read_mines(archive: bytes) -> list[dict[str, Json]]:
             {
                 "name": name,
                 "at": [at[0], at[1]],
-                "what": what or "Unknown",
+                "what": DIGS.get(key, what or "Unknown"),
                 "country": country or None,
                 "tonnes": significant(most[key]),
                 "from": since[key],
@@ -264,7 +267,8 @@ def extraction_file(
         f"international shipping and aviation ({100 * placed.bunkers:.2f}% of all the CO2), and "
         f"places with no label point of their own ({100 * placed.unplaced:.2f}%); each mine with "
         "a place and reported ore or coal, the most it reported in a year, to three significant "
-        "figures, and the first year it reported"
+        "figures, and the first year it reported; Itabira, listed as a gold mine, put with the "
+        "iron mines, as the ore it reports is iron's"
     )
     return {
         **header(
