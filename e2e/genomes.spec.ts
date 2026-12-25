@@ -477,3 +477,32 @@ test('the story of the grave at Koszyce says what it is about before it opens, a
   });
   expect(problems).toEqual([]);
 });
+
+test('the story of Mtwapa is found in Explore, goes south to the Swahili coast and ends with its people (#2213) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Explore asks where the families came from, When it is chosen', async () => {
+    await page.goto('./?cam=20,0,4');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Explore' });
+    await panel.getByRole('tab', { name: /People/ }).click();
+    await panel
+      .getByRole('button', { name: 'Where did the families of a Swahili town come from?' })
+      .click();
+    await expect(page).toHaveURL(/t=1500-/);
+    await expect(card).toContainText('1 of 8');
+  });
+  await test.step('Then its steps lead to the people found there', async () => {
+    for (let step = 2; step <= 8; step += 1) {
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect(card).toContainText(`${String(step)} of 8`);
+    }
+    await card.getByRole('button', { name: 'Meet the people' }).click();
+    await expect(card.getByRole('heading', { name: /^Mtwapa/ })).toBeVisible();
+    await expect(card.locator('.genome-people li').first()).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});

@@ -530,4 +530,21 @@ describe('the ancient genomes as a feature', () => {
     expect(last(cards).querySelectorAll('.genome-story-aside')).toHaveLength(2);
     expect(cards.at(-1)?.links).toHaveLength(3);
   });
+
+  it('Given the last story, of a Swahili town, When it ends, Then it has said what DNA cannot, credits its sources, and leads back to the first (#2213)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(farming, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(farming, JD);
+    shown.pick?.('story:mtwapa');
+    expect(cards.at(-1)?.links).toHaveLength(2);
+    for (let step = 1; step < 7; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('whether the women had a choice');
+    pressNamed(cards, 'Next');
+    pressNamed(cards, 'Another story');
+    expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
+  });
 });
