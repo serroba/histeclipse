@@ -324,23 +324,26 @@ for (const [width, height] of [
       const names = page.locator('.extraction-name.is-path');
       await expect(names).toHaveCount(5);
       for (const name of await names.all()) await expect(name).toBeVisible();
-      const [bar, hud] = await Promise.all([
-        page.locator('.bottom').boundingBox(),
-        page.locator('.hud').boundingBox(),
-      ]);
-      const boxes = await Promise.all(
-        [...(await names.all()), page.locator('.extraction-name.is-now')].map((name) =>
-          name.boundingBox(),
-        ),
-      );
-      for (const box of boxes) {
-        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
-        const beside = (box?.x ?? 0) >= (hud?.x ?? 0) + (hud?.width ?? 0);
-        expect(beside || (box?.y ?? 0) >= (hud?.y ?? 0) + (hud?.height ?? 0)).toBe(true);
-      }
-      const tops = boxes.slice(0, 5).map((box) => box?.y ?? 0);
-      const down = [...tops].sort((a, b) => a - b);
-      expect(tops).toEqual(width > height ? down : down.reverse());
+      // Once the camera has settled: the names move, and are laid again, as it steps back.
+      await expect(async () => {
+        const [bar, hud] = await Promise.all([
+          page.locator('.bottom').boundingBox(),
+          page.locator('.hud').boundingBox(),
+        ]);
+        const boxes = await Promise.all(
+          [...(await names.all()), page.locator('.extraction-name.is-now')].map((name) =>
+            name.boundingBox(),
+          ),
+        );
+        for (const box of boxes) {
+          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+          const beside = (box?.x ?? 0) >= (hud?.x ?? 0) + (hud?.width ?? 0);
+          expect(beside || (box?.y ?? 0) >= (hud?.y ?? 0) + (hud?.height ?? 0)).toBe(true);
+        }
+        const tops = boxes.slice(0, 5).map((box) => box?.y ?? 0);
+        const down = [...tops].sort((a, b) => a - b);
+        expect(tops).toEqual(width > height ? down : down.reverse());
+      }).toPass();
     });
     await test.step('When Extraction goes off, Then the camera is where it was', async () => {
       await chip.getByRole('button').last().click();
