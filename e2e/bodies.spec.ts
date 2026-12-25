@@ -433,10 +433,10 @@ test('a link can centre on Pluto, Charon going round it, or on Charon (#1329)', 
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-dwarf-paths', '1', { timeout: 30_000 });
   await expect(pluto).toBeVisible();
-  // The same from the Sun and from far beyond Earth, the layer never having been on: Pluto's
+  // The same from the Sun and from far beyond Earth, the orbits hidden (#2245): Pluto's
   // name says its orbit is in, so a path would be drawn by now if one were going to be.
   for (const from of ['focus=sun&cam=60,0,90000', 'cam=-33.9,151.2,2000000']) {
-    await page.goto(`./?t=2015-07-14T11:50&${from}&layers=`);
+    await page.goto(`./?t=2015-07-14T11:50&${from}&layers=&orbits=off`);
     await globeRendered(page);
     await expect(pluto).toBeVisible({ timeout: 30_000 });
     await expect(globe).toHaveAttribute('data-dwarf-paths', '0');

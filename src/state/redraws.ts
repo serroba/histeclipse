@@ -69,7 +69,16 @@ export const LOCATION: Watch = (s) => [s.location];
 const PLACE_PIN: Watch = (s) => [s.location, s.ma === null];
 
 /** The orbits drawn: they come and go as the view moves out and in, or turns elsewhere. */
-export const ORBITS: Watch = (s) => [s.layers, s.camera, s.focus, s.mode, s.ma];
+export const ORBITS: Watch = (s) => [
+  s.layers,
+  s.orbits,
+  s.camera,
+  s.focus,
+  s.mode,
+  s.ma,
+  s.view,
+  s.on,
+];
 
 /** The Sun's look: which body is in view, and which of the Sun's channels. */
 export const SUN: Watch = (s) => [s.focus, s.mode, s.sunLayer];

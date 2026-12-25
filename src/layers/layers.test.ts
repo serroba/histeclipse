@@ -34,7 +34,7 @@ describe('the layers', () => {
     const header = LAYERS.filter((id) => layerEntry(id).header === true);
     expect(header).toEqual(['boundaries']);
     const following = FOLLOWING.map((choice) => choice.id);
-    expect(following).toEqual(['comets', 'heliosphere']);
+    expect(following).toEqual(['orbits', 'comets', 'heliosphere']);
     expect([...panel, ...stories, ...zoomed, ...here, ...header, ...following].sort()).toEqual(
       [...LAYERS].sort(),
     );

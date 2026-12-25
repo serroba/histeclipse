@@ -5,7 +5,7 @@
  * marked, and says why with its name. Those the rail has buttons of its own for (the planets'
  * orbits and the spacecraft) are left to them, and the stories of life to Life (#2246). Out among
  * the stars the Galaxy's map joins them (#2245), offered nowhere nearer. The comets and the
- * heliosphere need no icon: the zoom draws them. The panel itself opens
+ * heliosphere need no icon: the zoom draws them, as it does the orbits, which keep a button. The panel itself opens
  * from the header's Layers alone: the rail's own All layers offered it twice (#1636).
  */
 
@@ -18,7 +18,7 @@ import { layerIcon } from '../../ui/icons';
 import './layerRail.css';
 
 /** On the rail already, each with a button of its own (zoomRailIcons.ts). */
-const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft']);
+const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['spacecraft']);
 
 // Eclipses and surface layers stay available in the full panel.
 const DISTANT_LAYERS: ReadonlySet<Layer> = new Set(['telescopes']);

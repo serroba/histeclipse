@@ -250,16 +250,16 @@ export const ORBIT_DAYS: Readonly<Record<Orbiting, number>> = {
 const ORBIT_HOLDS_DAYS = 25 * 365.25;
 
 /**
- * Which orbit to draw again at `jdTT`, given the day each was last centred on: all of them the
- * first time, else at most one a frame, the first whose line has gone stale (a quarter of a
- * revolution and 25 years), so lines that go stale together are drawn over successive frames.
+ * Which orbit to work out next at `jdTT`, given the day each was last centred on: at most one a
+ * frame, one never worked out before the first whose line has gone stale (a quarter of a
+ * revolution and 25 years). All eight at once would hold a phone up for a fifth of a second.
  */
 export function orbitsDue(
   centredOn: Readonly<Partial<Record<Orbiting, number>>>,
   jdTT: number,
 ): readonly Orbiting[] {
-  const never = ORBITING.filter((body) => centredOn[body] === undefined);
-  if (never.length > 0) return never;
+  const never = ORBITING.find((body) => centredOn[body] === undefined);
+  if (never !== undefined) return [never];
   const stale = ORBITING.find((body) => {
     const away = Math.abs(jdTT - (centredOn[body] ?? jdTT));
     return away > Math.max(ORBIT_DAYS[body] / 4, ORBIT_HOLDS_DAYS);
@@ -270,16 +270,17 @@ export function orbitsDue(
 /**
  * One revolution of a body around the Sun, centred on `jdTT`: `samples` heliocentric positions
  * (km, J2000 equator) from half a period before to half after, from the same theory that places
- * the body, so it sits on its path.
+ * the body, so it sits on its path. `from` and `to` ask for a part of them.
  */
 export function orbitPath(
   ephemeris: Pick<PlanetEphemeris, 'heliocentric'>,
   body: Orbiting,
   jdTT: number,
   samples = 128,
+  [from, to]: readonly [number, number] = [0, samples],
 ): readonly EquatorialVector[] {
   const period = ORBIT_DAYS[body];
-  return Array.from({ length: samples }, (_, index) =>
-    ephemeris.heliocentric(body, jdTT + period * (index / samples - 0.5)),
+  return Array.from({ length: to - from }, (_, index) =>
+    ephemeris.heliocentric(body, jdTT + period * ((from + index) / samples - 0.5)),
   );
 }

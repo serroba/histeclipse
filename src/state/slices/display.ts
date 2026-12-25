@@ -12,6 +12,8 @@
  * - `light` is how a planet is shown close up: `look` (absent) or another light it has.
  * - `culture` is whose constellations the sky view draws: `modern` (absent) or a sky culture
  *   such as `babylonian_mulapin` or `chinese`.
+ * - `orbits` is `off` where the reader has hidden the planets' orbits, which the zoom draws out
+ *   among the planets (#2245); absent leaves them to the zoom.
  * - `mission` names a launch beyond Earth orbit by its first craft's GCAT id (`d00271`): with
  *   the spacecraft on, only its craft are drawn, with their whole route, and the bar plays
  *   that mission (#712). Absent means every launch.
@@ -156,6 +158,8 @@ export interface DisplayState extends ExtractionState, CarbonState {
   readonly planetLight: PlanetLight;
   /** Whose constellations the sky view draws. */
   readonly culture: SkyCulture;
+  /** The planets' orbits: drawn by the zoom, or hidden by the reader (#2245). */
+  readonly orbits: 'zoom' | 'off';
   /** The launch followed, by its first craft's GCAT id, lower case; null for every launch. */
   readonly mission: string | null;
   /** What the camera is on (#796, #864): a craft or a telescope's site; null for a body. */
@@ -226,6 +230,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   sunLayer: 'visible',
   planetLight: 'look',
   culture: 'modern',
+  orbits: 'zoom',
   mission: null,
   on: null,
   wave: null,
@@ -257,6 +262,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),
   planetLight: choice('light', PLANET_LIGHTS, DISPLAY_DEFAULTS.planetLight),
   culture: choice('culture', SKY_CULTURES, DISPLAY_DEFAULTS.culture),
+  orbits: choice('orbits', ['zoom', 'off'], DISPLAY_DEFAULTS.orbits),
   mission: {
     key: 'mission',
     parse: (raw) => {

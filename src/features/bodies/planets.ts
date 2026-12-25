@@ -6,25 +6,22 @@
 
 import { gridBetween } from '../../astro/gridBetween';
 import { keptPlanets } from '../../astro/keptMoments';
-import type { EquatorialVector } from '../../astro/moon';
 import type { Vector3 } from '../../astro/matrix';
 import {
   ALL_PLANETS,
   loadPlanetEphemeris,
-  orbitsDue,
-  ORBITING,
-  orbitPath,
   PLANETS,
   type AnyPlanet,
-  type Orbiting,
   type PlanetEphemeris,
 } from '../../astro/planets';
 import type { Globe } from '../../globe/globe';
+import { followed } from '../../globe/smallBodies';
 import type { SkyPlanet } from '../../sky/skyScene';
 import { PLANETS_SHOWN_BEYOND, type ViewState } from '../../state/viewState';
 import type { JulianDay } from '../../time/julianDay';
 import type { ZoomRail } from '../../ui/zoomRail';
 import { elementAt } from '../../util/arrays';
+import { createOrbitPaths } from './orbitPaths';
 import { seenPlanet } from './seen';
 
 type Triple = readonly [number, number, number];
@@ -36,7 +33,7 @@ export interface Planets {
   readonly load: () => Promise<PlanetEphemeris>;
   /** Whether the space view is far enough out, or close to a planet, to need them. */
   readonly wanted: (state: ViewState) => boolean;
-  /** With the layer on and the view far enough out, the orbits around the Sun. */
+  /** The orbits around the Sun: the zoom's guides far enough out, or the layer's in full. */
   readonly showOrbits: (state: ViewState, jdTT: number) => void;
   /** Each planet's place from Earth's centre, J2000 km, once the theory has loaded. */
   readonly positions: (
@@ -45,6 +42,9 @@ export interface Planets {
   /** The naked-eye planets as an observer sees them. */
   readonly seen: (jdTT: JulianDay, sun: Vector3, observer: Vector3) => SkyPlanet[];
 }
+
+/** How strong the zoom's orbits are beside the layer's: lines to read by, not the subject. */
+const GUIDE = 0.6;
 
 export function createPlanets(context: {
   readonly base: string;
@@ -81,45 +81,47 @@ export function createPlanets(context: {
       : state.camera.distance > PLANETS_SHOWN_BEYOND;
   }
 
-  // Each orbit as last drawn, and the day it was centred on: drawn again only once its line has
-  // gone stale, one a frame (`orbitsDue`), as summing the series 128 times a body takes a while.
-  let orbitCache: Partial<Record<Orbiting, { jdTT: number; path: readonly EquatorialVector[] }>> =
-    {};
-  let orbitsDrawn: string | null = null;
-  /** With the layer on and the view far enough out, the orbits around the Sun. */
+  const paths = createOrbitPaths();
+  let orbitsDrawn: 'zoom' | 'layer' | null = null;
+  // The view last asked for, while its paths are still being worked out, a part a frame.
+  let asked: readonly [ViewState, number] | null = null;
+  function nextFrame(state: ViewState, jdTT: number): void {
+    asked = [state, jdTT];
+    requestAnimationFrame(() => {
+      const latest = asked;
+      asked = null;
+      if (latest !== null) showOrbits(...latest);
+    });
+  }
+  /**
+   * The orbits around the Sun, where the view is far enough out: with the layer on, in full and
+   * with every moon's; else the zoom's (#2245), fainter, to read the planets' places by.
+   */
   function showOrbits(state: ViewState, jdTT: number): void {
-    context.zoomRail.setOrbits(wantPlanets(state) && state.ma === null, state.layers.has('orbits'));
+    if (asked !== null) asked = [state, jdTT];
+    const offered = wantPlanets(state) && state.ma === null;
+    const strength = followed(state, 'orbits');
+    context.zoomRail.setOrbits(offered, strength > 0);
     const theory = planets;
-    if (
-      !state.layers.has('orbits') ||
-      !wantPlanets(state) ||
-      theory === null ||
-      state.ma !== null
-    ) {
+    if (!offered || strength === 0 || theory === null) {
       if (orbitsDrawn !== null) globe.setOrbits(null);
       orbitsDrawn = null;
       return;
     }
-    let changed = orbitsDrawn === null;
-    const centredOn = Object.fromEntries(
-      ORBITING.flatMap((body) => {
-        const cached = orbitCache[body];
-        return cached === undefined ? [] : [[body, cached.jdTT] as const];
-      }),
-    );
-    for (const body of orbitsDue(centredOn, jdTT)) {
-      orbitCache = { ...orbitCache, [body]: { jdTT, path: orbitPath(theory, body, jdTT) } };
-      changed = true;
-    }
-    if (!changed) return;
-    orbitsDrawn = 'on';
-    // The moons' orbits are drawn with the planets' (#335).
-    context.orbitsDrawn(state.focus);
+    const by = state.layers.has('orbits') ? 'layer' : 'zoom';
+    // A frame is on its way, and works out the next part then.
+    if (asked !== null) return;
+    const finished = paths.advance(theory, jdTT);
+    if (paths.due(jdTT)) nextFrame(state, jdTT);
+    // Drawn together, once every one is ready.
+    const all = paths.all();
+    if (all === null) return;
+    // The moons' orbits are drawn with the planets' (#335): too small to see where the zoom is.
+    if (by === 'layer' && (finished || orbitsDrawn !== by)) context.orbitsDrawn(state.focus);
+    orbitsDrawn = by;
     globe.setOrbits(
-      Object.fromEntries(ORBITING.map((body) => [body, orbitCache[body]?.path ?? []])) as Record<
-        Orbiting,
-        readonly EquatorialVector[]
-      >,
+      all,
+      by === 'layer' ? { strength: 1, moons: true } : { strength: GUIDE * strength, moons: false },
     );
   }
 
