@@ -10,7 +10,7 @@ export const MTWAPA: SiteStory = {
   id: 'mtwapa',
   places: [{ name: 'Mtwapa, Kenya', corner: [-4, 38], short: 'Mtwapa' }],
   year: 1500,
-  next: 'gurgy',
+  next: 'catalhoyuk',
   title: 'A Swahili town and its families',
   question: 'Where did the families of a Swahili town come from?',
   steps: [
