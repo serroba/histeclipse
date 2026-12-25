@@ -1,0 +1,2665 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "forcing": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "range": {
+            "type": "string",
+            "minLength": 1
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "enum": [
+                    "co2",
+                    "ch4",
+                    "n2o",
+                    "halogenated",
+                    "ozone",
+                    "aerosols",
+                    "minor",
+                    "natural",
+                    "aerosolsRadiation",
+                    "aerosolsClouds",
+                    "total"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "partOf": {
+                  "const": "aerosols"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "assessed": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": "integer",
+                "minimum": 1750,
+                "maximum": 2100
+              },
+              "last": {
+                "type": "integer",
+                "minimum": 1750,
+                "maximum": 2100
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "causes": {
+                "type": "object",
+                "properties": {
+                  "co2": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "ch4": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "n2o": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "halogenated": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "ozone": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosols": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minor": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "natural": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsRadiation": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsClouds": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1
+                      },
+                      "low": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "high": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "best"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "co2",
+                  "ch4",
+                  "n2o",
+                  "halogenated",
+                  "ozone",
+                  "aerosols",
+                  "minor",
+                  "natural",
+                  "aerosolsRadiation",
+                  "aerosolsClouds",
+                  "total"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "first",
+              "last",
+              "source",
+              "causes"
+            ],
+            "additionalProperties": false
+          },
+          "paths": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": "integer",
+                "minimum": 1750,
+                "maximum": 2100
+              },
+              "last": {
+                "type": "integer",
+                "minimum": 1750,
+                "maximum": 2100
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "causes": {
+                "type": "object",
+                "properties": {
+                  "SSP1-1.9": {
+                    "type": "object",
+                    "properties": {
+                      "co2": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ch4": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "n2o": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "halogenated": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ozone": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosols": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minor": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "natural": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsRadiation": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsClouds": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "co2",
+                      "ch4",
+                      "n2o",
+                      "halogenated",
+                      "ozone",
+                      "aerosols",
+                      "minor",
+                      "natural",
+                      "aerosolsRadiation",
+                      "aerosolsClouds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "SSP1-2.6": {
+                    "type": "object",
+                    "properties": {
+                      "co2": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ch4": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "n2o": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "halogenated": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ozone": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosols": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minor": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "natural": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsRadiation": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsClouds": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "co2",
+                      "ch4",
+                      "n2o",
+                      "halogenated",
+                      "ozone",
+                      "aerosols",
+                      "minor",
+                      "natural",
+                      "aerosolsRadiation",
+                      "aerosolsClouds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "SSP2-4.5": {
+                    "type": "object",
+                    "properties": {
+                      "co2": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ch4": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "n2o": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "halogenated": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ozone": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosols": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minor": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "natural": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsRadiation": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsClouds": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "co2",
+                      "ch4",
+                      "n2o",
+                      "halogenated",
+                      "ozone",
+                      "aerosols",
+                      "minor",
+                      "natural",
+                      "aerosolsRadiation",
+                      "aerosolsClouds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "SSP3-7.0": {
+                    "type": "object",
+                    "properties": {
+                      "co2": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ch4": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "n2o": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "halogenated": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ozone": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosols": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minor": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "natural": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsRadiation": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsClouds": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "co2",
+                      "ch4",
+                      "n2o",
+                      "halogenated",
+                      "ozone",
+                      "aerosols",
+                      "minor",
+                      "natural",
+                      "aerosolsRadiation",
+                      "aerosolsClouds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "SSP5-8.5": {
+                    "type": "object",
+                    "properties": {
+                      "co2": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ch4": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "n2o": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "halogenated": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ozone": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosols": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minor": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "natural": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsRadiation": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "aerosolsClouds": {
+                        "type": "object",
+                        "properties": {
+                          "best": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 1
+                          },
+                          "low": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "high": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "best"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "co2",
+                      "ch4",
+                      "n2o",
+                      "halogenated",
+                      "ozone",
+                      "aerosols",
+                      "minor",
+                      "natural",
+                      "aerosolsRadiation",
+                      "aerosolsClouds"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "SSP1-1.9",
+                  "SSP1-2.6",
+                  "SSP2-4.5",
+                  "SSP3-7.0",
+                  "SSP5-8.5"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "first",
+              "last",
+              "source",
+              "causes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "unit",
+          "baseline",
+          "range",
+          "causes",
+          "assessed",
+          "paths"
+        ],
+        "additionalProperties": false
+      },
+      "emissions": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "first": {
+            "type": "integer",
+            "minimum": 1750,
+            "maximum": 2100
+          },
+          "historyEnd": {
+            "type": "integer",
+            "minimum": 1750,
+            "maximum": 2100
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1750,
+              "maximum": 2100
+            },
+            "minItems": 1
+          },
+          "substances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "enum": [
+                    "ch4",
+                    "n2o",
+                    "so2",
+                    "bc"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "history": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "paths": {
+                  "type": "object",
+                  "properties": {
+                    "SSP1-1.9": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "SSP1-2.6": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "SSP2-4.5": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "SSP3-7.0": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "SSP5-8.5": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "SSP1-1.9",
+                    "SSP1-2.6",
+                    "SSP2-4.5",
+                    "SSP3-7.0",
+                    "SSP5-8.5"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "note",
+                "unit",
+                "history",
+                "paths"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "source",
+          "first",
+          "historyEnd",
+          "steps",
+          "substances"
+        ],
+        "additionalProperties": false
+      },
+      "warming": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "range": {
+            "type": "string",
+            "minLength": 1
+          },
+          "first": {
+            "type": "integer",
+            "minimum": 1750,
+            "maximum": 2100
+          },
+          "last": {
+            "type": "integer",
+            "minimum": 1750,
+            "maximum": 2100
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "enum": [
+                    "total",
+                    "co2",
+                    "otherGases",
+                    "aerosolsLand"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "paths": {
+            "type": "object",
+            "properties": {
+              "SSP1-1.9": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "co2": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "otherGases": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsLand": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "total",
+                  "co2",
+                  "otherGases",
+                  "aerosolsLand"
+                ],
+                "additionalProperties": false
+              },
+              "SSP1-2.6": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "co2": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "otherGases": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsLand": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "total",
+                  "co2",
+                  "otherGases",
+                  "aerosolsLand"
+                ],
+                "additionalProperties": false
+              },
+              "SSP2-4.5": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "co2": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "otherGases": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsLand": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "total",
+                  "co2",
+                  "otherGases",
+                  "aerosolsLand"
+                ],
+                "additionalProperties": false
+              },
+              "SSP3-7.0": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "co2": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "otherGases": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsLand": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "total",
+                  "co2",
+                  "otherGases",
+                  "aerosolsLand"
+                ],
+                "additionalProperties": false
+              },
+              "SSP5-8.5": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "co2": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "otherGases": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "aerosolsLand": {
+                    "type": "object",
+                    "properties": {
+                      "best": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": "number"
+                      },
+                      "high": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "best",
+                      "low",
+                      "high"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "total",
+                  "co2",
+                  "otherGases",
+                  "aerosolsLand"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "SSP1-1.9",
+              "SSP1-2.6",
+              "SSP2-4.5",
+              "SSP3-7.0",
+              "SSP5-8.5"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "source",
+          "unit",
+          "baseline",
+          "range",
+          "first",
+          "last",
+          "causes",
+          "paths"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "forcing",
+      "emissions",
+      "warming"
+    ],
+    "additionalProperties": false
+  }
+}

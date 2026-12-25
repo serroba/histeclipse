@@ -59,6 +59,7 @@ from histeclipse_pipeline.first_animals import fetch_first_animals
 from histeclipse_pipeline.first_life import write_first_life
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
+from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.galactic_centre_pictures import (
@@ -922,6 +923,12 @@ def curve_paths(args: Arguments) -> int:  # pragma: no cover - needs network acc
         Path("../src/features/climateFutures/oceanSeries.json"),
     )
     return _say(f"wrote {count} curves to {args.out}")
+
+
+def forcing_parts(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write what each gas and aerosol does to the climate, on each path to 2100 (#2062)."""
+    size = fetch_forcing_parts(args.out, Path(".cache/forcing-parts"))
+    return _say(f"wrote {size} bytes to {args.out}")
 
 
 def co2_archive(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1794,6 +1801,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "curve-paths": (
         curve_paths,
         "write the Great Acceleration's curves on each path to 2100",
+        "output file",
+    ),
+    "forcing-parts": (
+        forcing_parts,
+        "write the forcing of each gas and aerosol to 2025 and on each path to 2100",
         "output file",
     ),
     "co2-archive": (

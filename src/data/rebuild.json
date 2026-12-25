@@ -563,6 +563,11 @@
       "writes": ["public/data/great-acceleration-paths.json"],
       "fetches": ["ndownloader.figshare.com", "zenodo.org"]
     },
+    "histeclipse-pipeline forcing-parts": {
+      "what": "write the forcing of each gas and aerosol, to 2025 ([Forster and colleagues 2026](doi:10.5281/zenodo.21494229)) and on each of the five paths to 2100 ([IPCC AR6 Annex III](doi:10.5281/zenodo.5705391)), the emissions of methane, nitrous oxide, sulphur dioxide and black carbon ([RCMIP](doi:10.5281/zenodo.4589727)), and each path's warming by cause ([IPCC AR6 Figure SPM.4](doi:10.5285/bd65331b1d344ccca44852e495d3a049))",
+      "writes": ["public/data/forcing-parts.json"],
+      "fetches": ["dap.ceda.ac.uk", "zenodo.org"]
+    },
     "histeclipse-pipeline great-acceleration": {
       "what": "write the Great Acceleration's curves, rebuilt from open sources to 2025 ([Steffen and colleagues 2015](doi:10.1177/2053019614564785); CMIP7, NOAA GML, UN DESA, HYDE, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O, NOAA NCEI, US EIA); EIA and HYDE refuse scripts, so their files are fetched in a browser",
       "writes": ["public/data/great-acceleration.json"],
