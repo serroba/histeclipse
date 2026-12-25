@@ -151,3 +151,8 @@ export function whoTheyWere(people: readonly Person[]): string {
     .filter((sentence) => sentence !== null)
     .join(' ');
 }
+
+/** A reference local to this regional card, shared with its dating steps. */
+export function personLabel(index: number): string {
+  return `Person ${String(index + 1)}`;
+}

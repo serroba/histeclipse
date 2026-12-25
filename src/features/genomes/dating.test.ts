@@ -41,17 +41,13 @@ describe('how the people on a region’s card were dated (#1485)', () => {
     expect(genomeDating([person(null)]).of(1, 1)).toBe('The one person here');
   });
 
-  it('gives the AADR’s own words for a method, the first three and how many more', () => {
+  it('counts methods without quoting a locality in the dating note', () => {
     const dated = genomeDating([
-      person('Known: death date of this historic individual'),
-      person('Known: 480 BCE battle'),
-      person('Historical: Pre-European settlement'),
-      person('Known: Between conquest of Girona and conquest of Barcelona'),
-      person('Known: 480 BCE battle'),
+      person('Known: Synthetic-locality'),
+      person('archaeological context'),
     ]);
-    expect(dated.said?.('record')).toBe(
-      'Known: death date of this historic individual; Known: 480 BCE battle; Historical: Pre-European settlement; and 1 more (Allen Ancient DNA Resource)',
-    );
-    expect(dated.said?.('radiocarbon')).toBeUndefined();
+    expect(dated.each).toEqual([['record'], ['context']]);
+    expect(dated.said?.('record')).toBeUndefined();
+    expect(dated.said?.('context')).toBe('archaeological context (Allen Ancient DNA Resource)');
   });
 });

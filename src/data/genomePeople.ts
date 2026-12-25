@@ -82,7 +82,7 @@ function counted(values: readonly string[]): string {
 const ARCHIVE = 'https://www.ebi.ac.uk/ena/browser/view/';
 
 /** One person in a line: "male · Y C1a · mt U8c · molar · 32326–30080 calBCE (…) · Sunghir, Russia". */
-export function personLine(person: Person): string {
+export function personLine(person: Person, view: 'full' | 'regional' = 'full'): string {
   const [, place, element, date, datedBy, sex, y, mt, data, coverage, snps, kin, roh, , age] =
     person;
   const read =
@@ -97,18 +97,32 @@ export function personLine(person: Person): string {
           .join(', ');
   return [
     sex,
-    age,
+    view === 'full' ? age : null,
     y === null ? null : `Y ${y}`,
     mt === null ? null : `mt ${mt}`,
-    element,
-    date === null ? null : datedBy === null ? date : `${date} (${datedBy})`,
-    place,
+    ...(view === 'full'
+      ? [
+          element,
+          date === null ? null : datedBy === null ? date : date + ' (' + datedBy + ')',
+          place,
+        ]
+      : []),
     read,
     roh === null ? null : `${String(roh)} cM in long runs of homozygosity`,
-    kin === null ? null : `relatives: ${kin}`,
+    view === 'regional' || kin === null ? null : `relatives: ${kin}`,
   ]
     .filter((part) => part !== null)
     .join(' · ');
+}
+
+/** Lineage counts without person entries, localities or archive links. */
+export function lineTallies(people: readonly Person[]): readonly (readonly [string, string])[] {
+  const ys = people.flatMap((person) => (person[6] === null ? [] : [lineOf(person[6])]));
+  const mts = people.flatMap((person) => (person[7] === null ? [] : [lineOf(person[7])]));
+  const facts: (readonly [string, string])[] = [];
+  if (ys.length > 0) facts.push(['Y lines (fathers’ fathers)', counted(ys)]);
+  if (mts.length > 0) facts.push(['mtDNA lines (mothers’ mothers)', counted(mts)]);
+  return facts;
 }
 
 /** What a region's card adds about its people: tallies, then each person, then their archives. */
@@ -119,8 +133,6 @@ export function peopleFacts(people: readonly Person[]): {
   const female = people.filter((person) => person[5] === 'female').length;
   const male = people.filter((person) => person[5] === 'male').length;
   const untold = people.length - female - male;
-  const ys = people.flatMap((person) => (person[6] === null ? [] : [lineOf(person[6])]));
-  const mts = people.flatMap((person) => (person[7] === null ? [] : [lineOf(person[7])]));
   const kin = people.filter((person) => person[11] !== null).length;
   const listed = people.slice(0, PEOPLE_LISTED);
   const archives = [
@@ -136,8 +148,7 @@ export function peopleFacts(people: readonly Person[]): {
       ].join(', '),
     ],
   ];
-  if (ys.length > 0) facts.push(['Y lines (fathers’ fathers)', counted(ys)]);
-  if (mts.length > 0) facts.push(['mtDNA lines (mothers’ mothers)', counted(mts)]);
+  facts.push(...lineTallies(people));
   if (kin > 0) facts.push(['With relatives found', `${String(kin)} of ${String(people.length)}`]);
   for (const person of listed) facts.push([person[0], personLine(person)]);
   if (people.length > listed.length) {

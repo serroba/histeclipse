@@ -1,7 +1,7 @@
 /**
  * Ancient genomes (AADR) on the feature contract (#380): their file loads the first time the
  * layer is on; in historical time, the regions with genomes dated near the year, each a count to
- * tap for its places and the people found there (#2210).
+ * tap for the people in the region (#2210).
  */
 
 import {

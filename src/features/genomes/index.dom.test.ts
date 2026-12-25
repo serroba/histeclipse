@@ -25,14 +25,6 @@ function read(card: MarkerCardContent | undefined): HTMLElement {
   return body;
 }
 
-/** From a region's card to its first place's, or the card itself where it has one place. */
-function toPlace(cards: readonly MarkerCardContent[]): MarkerCardContent {
-  read(cards.at(-1)).querySelector<HTMLButtonElement>('.genome-places button')?.click();
-  const card = cards.at(-1);
-  if (card === undefined) throw new Error('no card');
-  return card;
-}
-
 /** A context that records what the feature asks of the app (#380): no globe, no page. */
 function fakeContext(
   options: {
@@ -128,28 +120,23 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    // Its places to choose from, each its people; and the way back.
     const region = cards[0];
-    expect(region?.title).toMatch(/^\d+ places in /);
-    const place = toPlace(cards);
-    expect(cards).toHaveLength(2);
-    expect(read(place).textContent).toMatch(/whose DNA has been read/);
-    read(place).querySelector<HTMLButtonElement>('.genome-back')?.click();
-    expect(cards.at(-1)).toBe(region);
+    expect(region?.title).toBe('Ancient genomes in this region');
+    expect(read(region).querySelectorAll('.genome-people li')).toHaveLength(first.count);
     // Tapped twice at once, only the last opens; again later, from the files kept.
     const second = cells[1];
     if (second === undefined) throw new Error('no second cell');
     shown.pick?.(String(first.cell));
     shown.pick?.(String(second.cell));
     await vi.waitFor(() => {
-      expect(cards).toHaveLength(4);
+      expect(cards).toHaveLength(2);
     });
-    expect(cards[3]?.title).not.toBe(region?.title);
+    expect(read(cards[1]).querySelectorAll('.genome-people li')).toHaveLength(second.count);
     // Another marker picked meanwhile: the card still loading does not open.
     shown.pick?.(String(first.cell));
     shown.unpick?.();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(2);
     // A region with nothing near the year opens nothing.
     shown.pick?.('99999');
   });
@@ -170,7 +157,7 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    const steps = toPlace(cards).related ?? [];
+    const steps = cards.at(-1)?.related ?? [];
     expect(steps.map((step) => step.label)).toContain('How was this dated? Radiocarbon');
     expect(steps.every((step) => step.explain.endsWith('people here'))).toBe(true);
     steps.find((step) => step.label.endsWith('Radiocarbon'))?.run();
@@ -178,6 +165,8 @@ describe('the ancient genomes as a feature', () => {
     expect(method?.facts.find(([label]) => label === 'As the source puts it')?.[1]).toMatch(
       /radiocarbon on the remains.*\(Allen Ancient DNA Resource\)$/,
     );
+    method?.related?.find((step) => step.label === 'Back to Ancient genomes in this region')?.run();
+    expect(cards.at(-1)?.title).toBe('Ancient genomes in this region');
     method?.action?.run();
     await vi.waitFor(() => {
       expect(calibrated).toHaveBeenCalledOnce();
@@ -200,8 +189,9 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(1);
     });
-    toPlace(cards)
-      .related?.find((step) => step.label.endsWith('Radiocarbon'))
+    cards
+      .at(-1)
+      ?.related?.find((step) => step.label.endsWith('Radiocarbon'))
       ?.run();
     const only = cards.at(-1)?.related?.find((step) => step.label.startsWith('Show only'));
     expect(only?.label).toBe('Show only what Radiocarbon dated');
@@ -220,7 +210,7 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(cards.length).toBeGreaterThan(opened);
     });
-    const steps = toPlace(cards).related ?? [];
+    const steps = cards.at(-1)?.related ?? [];
     expect(steps.map((step) => step.label)).not.toContain(
       'How was this dated? Archaeological context',
     );

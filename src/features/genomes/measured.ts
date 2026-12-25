@@ -9,6 +9,8 @@ import { measuredIn, measuredText, type Measured } from '../../data/radiocarbonM
 import type { RelatedStep } from '../../ui/markerCard';
 import type { Sample } from '../calibrate';
 
+import { personLabel } from './words';
+
 /** People whose measurement is offered, at most. */
 const MEASURED_LISTED = 5;
 
@@ -17,17 +19,17 @@ export function measuredSteps(
   carry: (sample: Sample) => void,
 ): RelatedStep[] {
   return people
-    .flatMap((person) => {
+    .flatMap((person, index) => {
       const measured = measuredIn(person[3]);
-      return measured === null || measured.marine ? [] : [{ person, measured }];
+      return measured === null || measured.marine ? [] : [{ index, measured }];
     })
     .slice(0, MEASURED_LISTED)
-    .map(({ person, measured }) => step(person, measured, carry));
+    .map(({ index, measured }) => step(index, measured, carry));
 }
 
-function step(person: Person, measured: Measured, carry: (sample: Sample) => void): RelatedStep {
-  const [id, place] = person;
-  const said = measuredText(measured);
+function step(index: number, measured: Measured, carry: (sample: Sample) => void): RelatedStep {
+  const id = personLabel(index);
+  const said = measuredText({ ...measured, sample: null });
   return {
     label: `Carry ${id}’s age across the curve`,
     explain: said,
@@ -35,7 +37,7 @@ function step(person: Person, measured: Measured, carry: (sample: Sample) => voi
       carry({
         age: measured.age,
         sigma: measured.error,
-        about: `${id} from ${place}: ${said}, from the Allen Ancient DNA Resource.`,
+        about: `${id}: ${said}, from the Allen Ancient DNA Resource.`,
       });
     },
   };

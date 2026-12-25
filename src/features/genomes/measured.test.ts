@@ -6,7 +6,7 @@ import { measuredSteps } from './measured';
 function person(id: string, date: string | null): Person {
   return [
     id,
-    'Sigtuna, Sweden',
+    'Synthetic-locality',
     null,
     date,
     'Direct: IntCal20',
@@ -28,7 +28,7 @@ describe('the people’s own radiocarbon measurements on a genome card (#1655)',
     const carry = vi.fn();
     const steps = measuredSteps(
       [
-        person('VK1', '657-777 calCE (1295±32 BP, Ua-50747)'),
+        person('Synthetic-locality', '657-777 calCE (1295±32 BP, Synthetic-locality)'),
         person('VK2', '550-300 BCE'),
         person('VK3', '356-49 calBCE (2196±27 BP, SUERC-97433, marine calibrated)'),
       ],
@@ -36,8 +36,8 @@ describe('the people’s own radiocarbon measurements on a genome card (#1655)',
     );
     expect(steps.map(({ label, explain }) => ({ label, explain }))).toEqual([
       {
-        label: 'Carry VK1’s age across the curve',
-        explain: '1,295 ± 32 radiocarbon years (Ua-50747): about 85% of its carbon-14 left',
+        label: 'Carry Person 1’s age across the curve',
+        explain: '1,295 ± 32 radiocarbon years: about 85% of its carbon-14 left',
       },
     ]);
     steps[0]?.run();
@@ -45,7 +45,7 @@ describe('the people’s own radiocarbon measurements on a genome card (#1655)',
       age: 1295,
       sigma: 32,
       about:
-        'VK1 from Sigtuna, Sweden: 1,295 ± 32 radiocarbon years (Ua-50747): about 85% of its carbon-14 left, from the Allen Ancient DNA Resource.',
+        'Person 1: 1,295 ± 32 radiocarbon years: about 85% of its carbon-14 left, from the Allen Ancient DNA Resource.',
     });
   });
 

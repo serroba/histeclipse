@@ -1,18 +1,16 @@
-/**
- * The cards of Ancient genomes, for someone new to the subject (#2210): a region's places to
- * choose from, and a place's people (#2211), each in a line of plain words with their relatives first.
- * What a specialist wants, the lab's labels, lines of descent and coverage, is folded below.
+/** Ancient genomes (#2209). A locality string is neither a public place key nor a review.
+ * Keep the whole selection regional, including folded details and references between people.
  */
 
 import type { AncientGenomes } from '../../data/ancientGenomes';
-import { peopleFacts, personLine, type Person, type PersonAt } from '../../data/genomePeople';
+import { lineTallies, personLine, type Person } from '../../data/genomePeople';
 import { element } from '../../ui/dom';
 import { cardFacts, type MarkerCardContent } from '../../ui/markerCard';
 import { elementAt } from '../../util/arrays';
-import type { GenomePlace } from './places';
 import {
   ageText,
   peopleCount,
+  personLabel,
   peopleSpan,
   relativesOf,
   spanOf,
@@ -23,41 +21,9 @@ import {
 
 /** People shown before the rest are folded. */
 const PEOPLE_SHOWN = 6;
-/** Lab labels listed before saying how many more. */
-const LABELS_LISTED = 8;
-
-/** A region's places to choose from, most people first. */
-export function regionCard(
-  places: readonly GenomePlace[],
-  open: (place: GenomePlace) => void,
-): MarkerCardContent {
-  const count = places.reduce((sum, place) => sum + place.rows.length, 0);
-  const countries = [...new Set(places.map((place) => place.name.split(', ').at(-1) ?? ''))];
-  const list = places.map((place) => {
-    const go = element('button', { type: 'button' }, place.name);
-    go.addEventListener('click', () => {
-      open(place);
-    });
-    return element('li', {}, go, element('span', {}, peopleCount(place.rows.length)));
-  });
-  return {
-    title: `${String(places.length)} places in ${countries.join(' and ')}`,
-    guide: [
-      element(
-        'p',
-        { class: 'genome-lead' },
-        `${peopleCount(count)} whose DNA has been read were found here. Choose a place to meet them.`,
-      ),
-      element('ul', { class: 'genome-places' }, ...list),
-    ],
-    facts: [],
-    links: [],
-    note: 'These are the places where DNA has been read, not a count of how many people lived.',
-  };
-}
 
 /** Those with relatives found first, the closest-related first; then as the file has them. */
-function byRelatives(people: readonly Person[]): readonly Person[] {
+export function byRelatives(people: readonly Person[]): readonly Person[] {
   const kin = (person: Person) => {
     const { close, more } = relativesOf(person);
     return close.length * 1000 + more;
@@ -77,17 +43,18 @@ function goToPerson(from: HTMLElement, id: string): void {
   entry.scrollIntoView({ block: 'nearest' });
 }
 
-function relativeName(id: string, here: ReadonlyMap<string, Person>): HTMLElement | string {
-  if (!here.has(id)) return id;
-  const go = element('button', { type: 'button' }, id);
+function relativeName(id: string, here: ReadonlyMap<string, string>): HTMLElement | string {
+  const label = here.get(id);
+  if (label === undefined) return 'someone outside this list';
+  const go = element('button', { type: 'button' }, label);
   go.addEventListener('click', () => {
-    goToPerson(go, id);
+    goToPerson(go, label);
   });
   return go;
 }
 
-/** One line for each way of being related: "Brother of I1, I2", those on this card to go to. */
-function relatives(person: Person, here: ReadonlyMap<string, Person>): HTMLElement[] {
+/** One line for each way of being related: "Brother of Person 2", those on this card to go to. */
+function relatives(person: Person, here: ReadonlyMap<string, string>): HTMLElement[] {
   const { close, more } = relativesOf(person);
   const lines = [...new Set(close.map(({ how }) => how))].map((how) => {
     const names = close
@@ -102,17 +69,25 @@ function relatives(person: Person, here: ReadonlyMap<string, Person>): HTMLEleme
   return lines;
 }
 
-function personEntry(person: Person, here: ReadonlyMap<string, Person>): HTMLElement {
+function personEntry(
+  person: Person,
+  label: string,
+  here: ReadonlyMap<string, string>,
+): HTMLElement {
   const span = spanOf(person[3]);
   const age = ageText(person);
-  const when = span === null ? person[3] : spanText(span);
+  const when = span === null ? /^\d+ BP$/.exec(person[3] ?? '')?.[0] : spanText(span);
   return element(
     'li',
-    { id: entryId(person[0]), tabindex: '-1' },
+    { id: entryId(label), tabindex: '-1' },
     element('strong', {}, whoText(person)),
-    element('span', {}, [age, when].filter((part) => part !== null).join(' · ')),
+    element(
+      'span',
+      {},
+      [age, when].filter((part) => part !== null && part !== undefined).join(' · '),
+    ),
     ...relatives(person, here),
-    element('small', {}, person[0]),
+    element('small', {}, label),
   );
 }
 
@@ -121,8 +96,8 @@ function folded(summary: string, ...content: readonly HTMLElement[]): HTMLElemen
 }
 
 function peopleList(people: readonly Person[]): HTMLElement[] {
-  const here = new Map(people.map((person) => [person[0], person]));
-  const entries = byRelatives(people).map((person) => personEntry(person, here));
+  const here = new Map(people.map((person, index) => [person[0], personLabel(index)]));
+  const entries = people.map((person, index) => personEntry(person, personLabel(index), here));
   const list = (some: readonly HTMLElement[]) => element('ul', { class: 'genome-people' }, ...some);
   const rest = entries.slice(PEOPLE_SHOWN);
   return [
@@ -131,65 +106,33 @@ function peopleList(people: readonly Person[]): HTMLElement[] {
   ];
 }
 
-function counted(names: readonly string[]): readonly string[] {
-  const counts = new Map<string, number>();
-  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([name, count]) => `${name} ×${String(count)}`);
-}
-
-/** The lab's own words for them, and each person's lines of descent and how much was read. */
-function forResearchers(
-  data: AncientGenomes,
-  place: GenomePlace,
-  people: readonly Person[],
-): HTMLElement {
-  const labels = counted(
-    place.rows.map((row) => elementAt(data.groups, elementAt(data.genomes, row)[2])),
-  );
-  const more = labels.length - LABELS_LISTED;
-  const tallies = peopleFacts(people).facts.filter(([label]) => label.includes('lines'));
+function forResearchers(people: readonly Person[]): HTMLElement {
   return folded(
     'For researchers',
     cardFacts([
-      [
-        'Lab labels',
-        labels.slice(0, LABELS_LISTED).join(', ') + (more > 0 ? `, and ${String(more)} more` : ''),
-      ],
-      ...tallies,
-      ...people.map((person) => [person[0], personLine(person)] as const),
+      ...lineTallies(people),
+      ...people.map(
+        (person, index) => [personLabel(index), personLine(person, 'regional')] as const,
+      ),
     ]),
-    element('p', { class: 'marker-card-note' }, 'Labels are the lab’s, not peoples.'),
   );
 }
 
-/** The way back to the region's places, from one of them. */
-function backButton({ label, run }: { label: string; run: () => void }): HTMLElement {
-  const button = element('button', { type: 'button', class: 'genome-back' }, `← ${label}`);
-  button.addEventListener('click', run);
-  return button;
-}
-
-/** A place's people, or what is known of them while their file cannot be had. */
-export function placeCard(
+export function regionCard(
   data: AncientGenomes,
-  place: GenomePlace,
-  personAt: PersonAt,
-  back?: { readonly label: string; readonly run: () => void },
+  rows: readonly number[],
+  people: readonly Person[],
 ): MarkerCardContent {
-  const people = place.rows.map(personAt).filter((person) => person !== undefined);
-  const count = place.rows.length;
+  const count = rows.length;
   const span = peopleSpan(people);
   const lived =
     span === null
       ? ''
       : ` ${count === 1 ? 'This person' : 'They'} lived sometime in ${spanText(span)}.`;
-  const papers = [...new Set(place.rows.map((row) => elementAt(data.genomes, row)[3]))];
+  const papers = [...new Set(rows.map((row) => elementAt(data.genomes, row)[3]))];
   return {
-    title: place.name,
+    title: 'Ancient genomes in this region',
     guide: [
-      ...(back === undefined ? [] : [backButton(back)]),
       element(
         'p',
         { class: 'genome-lead' },
@@ -203,11 +146,7 @@ export function placeCard(
               'More about them could not be loaded. Close this and tap the count to try again.',
             ),
           ]
-        : [
-            element('p', {}, whoTheyWere(people)),
-            ...peopleList(people),
-            forResearchers(data, place, people),
-          ]),
+        : [element('p', {}, whoTheyWere(people)), ...peopleList(people), forResearchers(people)]),
     ],
     facts: [],
     links: [
@@ -215,7 +154,6 @@ export function placeCard(
         const { name, doi } = elementAt(data.papers, paper);
         return doi.startsWith('https://') ? [{ label: name, href: doi }] : [];
       }),
-      ...peopleFacts(people).links,
       { label: 'Allen Ancient DNA Resource', href: data.source },
     ],
     note: 'DNA tells of ancestry and relatives, not of the people someone belonged to.',

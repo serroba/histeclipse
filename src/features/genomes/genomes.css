@@ -33,33 +33,17 @@
   font-size: 15px;
 }
 
-.genome-places,
 .genome-people {
   margin: 10px 0;
   padding: 0;
   list-style: none;
 }
 
-.genome-places li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--panel-border);
-}
-
-.genome-places span,
 .genome-people small {
   color: var(--ink-muted);
   font-size: 12px;
 }
 
-.genome-places span {
-  flex: none;
-}
-
-.genome-back,
-.genome-places button,
 .genome-people button {
   padding: 0;
   border: none;
@@ -69,18 +53,6 @@
   text-align: left;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.genome-places button {
-  flex: 1;
-  min-height: 44px;
-}
-
-.genome-back {
-  min-height: 44px;
-}
-
-.genome-people button {
   min-height: 32px;
 }
 

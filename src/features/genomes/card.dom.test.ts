@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { AncientGenomes } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
-import { placeCard, regionCard } from './card';
-import type { GenomePlace } from './places';
+import { byRelatives, regionCard } from './card';
 
 function person(
   id: string,
@@ -14,7 +13,7 @@ function person(
   const date = given.date ?? '1800-1900 CE';
   return [
     id,
-    'A shore, Chile',
+    'Synthetic-locality',
     'bone',
     date,
     null,
@@ -26,16 +25,16 @@ function person(
     22433,
     given.kin ?? null,
     null,
-    'PRJEB1',
+    null,
     given.age ?? null,
   ];
 }
 
-function shore(count: number): { data: AncientGenomes; place: GenomePlace } {
+function region(count: number): { data: AncientGenomes; rows: number[] } {
   const rows = Array.from({ length: count }, (_, row) => row);
   const data = {
-    source: 'https://doi.org/10.7910/DVN/FFIDCW',
-    groups: Array.from({ length: 9 }, (_, n) => `Lab_${String(n)}`),
+    source: 'https://example.org',
+    groups: Array.from({ length: 9 }, (_, n) => `Synthetic-locality_${String(n)}`),
     papers: [
       { name: 'KeyNature2020', doi: 'https://doi.org/10.1/a' },
       { name: 'Unpublished', doi: '..' },
@@ -45,7 +44,7 @@ function shore(count: number): { data: AncientGenomes; place: GenomePlace } {
   } as unknown as AncientGenomes;
   return {
     data,
-    place: { name: 'A shore, Chile', rows },
+    rows,
   };
 }
 
@@ -59,28 +58,32 @@ function open(guide: readonly HTMLElement[] | undefined): HTMLElement {
 }
 
 describe('a region’s card', () => {
-  it('Given places in two countries, Then each is offered with its people, and opens', () => {
-    const { place } = shore(4);
-    const other = { ...place, name: 'A lake, Argentina', rows: [9] };
-    const chosen = vi.fn();
-    const card = regionCard([place, other], chosen);
-    expect(card.title).toBe('2 places in Chile and Argentina');
+  it.each([
+    { names: ['candidate', 'unknown', 'unknown'] },
+    { names: ['same', 'same'] },
+    { names: ['sole'] },
+  ])('keeps raw localities regional ($names)', ({ names }) => {
+    const { data, rows } = region(names.length);
+    const people = names.map((name, index) => {
+      const row = person('Synthetic-locality-lines-' + String(index), {
+        kin: 'siblings Synthetic-locality-external',
+      });
+      row[1] = 'Synthetic-locality-' + name;
+      return row;
+    });
+    const card = regionCard(data, rows, people);
     const body = open(card.guide);
-    expect(body.querySelector('.genome-lead')?.textContent).toMatch(
-      /^5 people whose DNA has been read/,
-    );
-    expect([...body.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
-      'A shore, Chile4 people',
-      'A lake, Argentina1 person',
-    ]);
-    body.querySelectorAll('button')[1]?.click();
-    expect(chosen).toHaveBeenCalledWith(other);
+    expect(card.title).toBe('Ancient genomes in this region');
+    expect(body.querySelectorAll('.genome-people li')).toHaveLength(rows.length);
+    expect(body.querySelector('button')).toBeNull();
+    expect(body.innerHTML).not.toContain('Synthetic-locality');
+    expect(
+      body.querySelector('.genome-lead')?.textContent.startsWith(String(rows.length) + ' '),
+    ).toBe(true);
   });
-});
 
-describe('a place’s card', () => {
   it('Given a mother and son, Then they come first, each leading to the other, in plain words', () => {
-    const { data, place } = shore(3);
+    const { data, rows } = region(3);
     const people = [
       person('I0', { sex: 'male' }),
       person('I1', {
@@ -94,8 +97,8 @@ describe('a place’s card', () => {
         age: 'subadult (juvenile); 7 yrs',
       }),
     ];
-    const card = placeCard(data, place, (row) => people[row]);
-    expect(card.title).toBe('A shore, Chile');
+    const card = regionCard(data, rows, byRelatives(people));
+    expect(card.title).toBe('Ancient genomes in this region');
     const body = open(card.guide);
     expect(body.querySelector('.genome-lead')?.textContent).toBe(
       '3 people whose DNA has been read. They lived sometime in 1800–1900 CE.',
@@ -108,37 +111,40 @@ describe('a place’s card', () => {
     ]);
     expect(entries[1]?.textContent).toContain('about 20–49 years old · 1800–1900 CE');
     expect(entries[1]?.textContent).toContain('1 more relative found');
-    // A brother found elsewhere is named, not linked.
-    expect(entries[0]?.textContent).toContain('Brother of I77, I78');
+    // Off-card relatives keep their relationship without a source identifier.
+    expect(entries[0]?.textContent).toContain('Brother of someone outside this list');
     expect(entries[0]?.querySelectorAll('button')).toHaveLength(1);
     entries[0]?.querySelector('button')?.click();
     expect(document.activeElement).toBe(entries[1]);
   });
 
   it('Given the card, Then what needs a glossary is folded, and the studies are named and linked', () => {
-    const { data, place } = shore(9);
-    const card = placeCard(data, place, (row) => person(`I${String(row)}`, {}));
+    const { data, rows } = region(9);
+    const card = regionCard(
+      data,
+      rows,
+      rows.map((row) => person(String(row), {})),
+    );
     const body = open(card.guide);
     const plain = body.cloneNode(true) as HTMLElement;
     for (const fold of plain.querySelectorAll('details')) fold.remove();
-    expect(plain.textContent).not.toMatch(/mtDNA|SNP|coverage|Lab_/);
+    expect(plain.textContent).not.toMatch(/mtDNA|SNP|coverage|Synthetic-locality_/);
     const researchers = [...body.querySelectorAll('details')].at(-1);
-    expect(researchers?.textContent).toMatch(
-      /For researchers.*Lab_0 ×1.*and 1 more.*mtDNA lines.*22,433 SNPs/s,
-    );
+    expect(researchers?.textContent).toMatch(/For researchers.*mtDNA lines.*22,433 SNPs/s);
     expect(card.links.map((link) => link.label)).toEqual([
       'KeyNature2020',
       'KeyCell2021',
-      'Reads: PRJEB1',
       'Allen Ancient DNA Resource',
     ]);
     expect(card.facts).toEqual([]);
   });
 
   it('Given many people, Then the first few show, the rest a tap away, and a relative among them unfolds the list', () => {
-    const { data, place } = shore(10);
-    const card = placeCard(data, place, (row) =>
-      person(`I${String(row)}`, row === 0 ? { kin: 'first-degree I9' } : {}),
+    const { data, rows } = region(10);
+    const card = regionCard(
+      data,
+      rows,
+      rows.map((row) => person(`I${String(row)}`, row === 0 ? { kin: 'first-degree I9' } : {})),
     );
     const body = open(card.guide);
     const more = body.querySelector('details');
@@ -146,15 +152,15 @@ describe('a place’s card', () => {
     expect(more?.open).toBe(false);
     body.querySelector<HTMLButtonElement>('.genome-people button')?.click();
     expect(more?.open).toBe(true);
-    expect(document.activeElement?.textContent).toContain('I9');
+    expect(document.activeElement?.textContent).toContain('Person 10');
   });
 
-  it('Given one person of no plain date with distant relatives, Then the source’s own words stand', () => {
-    const { data, place } = shore(1);
+  it('Given one person of no plain date with distant relatives, Then the numeric age and count remain', () => {
+    const { data, rows } = region(1);
     const body = open(
-      placeCard(data, place, () =>
+      regionCard(data, rows, [
         person('I0', { date: '12000 BP', kin: '2 relatives, second-degree or further' }),
-      ).guide,
+      ]).guide,
     );
     expect(body.querySelector('.genome-lead')?.textContent).toBe(
       '1 person whose DNA has been read.',
@@ -164,22 +170,9 @@ describe('a place’s card', () => {
   });
 
   it('Given their file cannot be had, Then it says so, with the studies still linked', () => {
-    const { data, place } = shore(2);
-    const card = placeCard(data, place, () => undefined);
+    const { data, rows } = region(2);
+    const card = regionCard(data, rows, []);
     expect(open(card.guide).textContent).toContain('could not be loaded');
     expect(card.links).toHaveLength(2);
-  });
-
-  it('Given it is one of several places, Then the way back to them comes first', () => {
-    const { data, place } = shore(1);
-    const run = vi.fn();
-    const card = placeCard(data, place, () => person('I0', {}), {
-      label: '2 places in Chile',
-      run,
-    });
-    const first = open(card.guide).querySelector('button');
-    expect(first?.textContent).toBe('← 2 places in Chile');
-    first?.click();
-    expect(run).toHaveBeenCalledOnce();
   });
 });

@@ -1,7 +1,4 @@
-/**
- * Opening a region of ancient genomes (#2210), once the files of its people have come: its places
- * to choose from, or its one place's people, with how they were dated. Only the last asked opens.
- */
+/** Open the last region picked once its people have loaded. */
 
 import type { AncientGenomes } from '../../data/ancientGenomes';
 import type { Person, PersonAt } from '../../data/genomePeople';
@@ -11,15 +8,14 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import { calibrateFor } from '../calibrate';
 import type { showOnly } from '../datedOnly';
 import type { FeatureContext } from '../feature';
-import { placeCard, regionCard } from './card';
+import { byRelatives, regionCard } from './card';
 import { genomeDating } from './dating';
 import { measuredSteps } from './measured';
 import { peopleLoader } from './people';
-import { placesOf, type GenomePlace } from './places';
 
 type Context = FeatureContext<'cards' | 'radiocarbon' | 'datingCard'>;
 
-/** How a place's people were dated, the curve for its hemisphere, and their own measurements. */
+/** How a region's people were dated, the curve for its hemisphere, and their own measurements. */
 function cardDating(
   context: Context,
   people: readonly Person[],
@@ -56,37 +52,18 @@ export function regionOpener(context: Context, only: ReturnType<typeof showOnly>
   let asked = 0;
 
   function showPeople(data: AncientGenomes, picked: RegionPicked, personAt: PersonAt): void {
-    const places = placesOf(picked.rows, personAt);
-    const region = regionCard(places, (place) => {
-      showPlace(place);
-    });
-    function showPlace(place: GenomePlace): void {
-      const people = place.rows.map(personAt).filter((person) => person !== undefined);
-      const several = places.length > 1;
-      const back = several
-        ? {
-            label: region.title,
-            run: () => {
-              show(region);
-            },
-          }
-        : undefined;
-      show(
-        withDating(
-          placeCard(data, place, personAt, back),
-          {
-            ...cardDating(context, people, picked.south),
-            only,
-            now: () => yearsAgo(picked.year),
-          },
-          show,
-        ),
-      );
-    }
-    const [first] = places;
-    if (places.length > 1) show(region);
-    // Their file could not be had: what the genomes file alone tells, and a word to try again.
-    else showPlace(first ?? { name: 'Ancient genomes', rows: picked.rows });
+    const people = byRelatives(picked.rows.map(personAt).filter((person) => person !== undefined));
+    show(
+      withDating(
+        regionCard(data, picked.rows, people),
+        {
+          ...cardDating(context, people, picked.south),
+          only,
+          now: () => yearsAgo(picked.year),
+        },
+        show,
+      ),
+    );
   }
 
   return {
