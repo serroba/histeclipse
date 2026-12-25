@@ -511,7 +511,7 @@ work while the texts load and if they fail. Papers and Connections keep their ow
 
 A person's name finds the person too: everyone who wrote a paper the site cites is listed under
 **People**, above the texts, and opens their papers, each leading to where it is cited. The names
-come from `data/papers.json` (Crossref and DataCite, by the pipeline's `paper-authors` command),
+come from `data/papers.json` (Crossref and DataCite, by `pnpm papers`, which the pre-push hook runs when a cited paper is missing),
 loaded when Search first opens and never at startup. If it cannot load, Papers searches the short
 names as before. A name is only a name: two people who share one are listed as one.
 

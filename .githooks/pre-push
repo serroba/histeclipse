@@ -1,0 +1,17 @@
+#!/bin/sh
+# Before a push, see that search knows who wrote every paper the site cites (about a second,
+# offline). A new one is asked for from Crossref or DataCite, which are sent its DOI alone, and the
+# push stops so that the files can be committed. `git push --no-verify` goes without; CI still checks.
+
+# A push that only deletes branches has nothing to check.
+sends=no
+while read -r _ local _; do
+  case "$local" in *[!0]*) sends=yes ;; esac
+done
+[ "$sends" = yes ] || exit 0
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "uv is not installed: CI will check the cited papers' authors instead." >&2
+  exit 0
+fi
+exec scripts/papers.sh --before-push
