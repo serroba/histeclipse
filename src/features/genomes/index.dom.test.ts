@@ -591,6 +591,34 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.title).toBe('Two cemeteries on the Nile');
   });
 
+  it('Given the genomes have not loaded, When a story told of two times ends, Then it offers nobody to meet and nowhere to go yet (#2213)', () => {
+    const { context, cards } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.pick?.('story:roopkund');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('8 of 8');
+    expect(last(cards).textContent).not.toMatch(/Meet the people|Another story/);
+  });
+
+  it('Given only what archaeology dated is counted, When a story told of two times ends, Then only the time with someone so dated is offered (#2213)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    const early: ViewState = {
+      ...on,
+      time: moveToYear(on.time, astronomicalYear(800)),
+      dated: 'context',
+    };
+    shown.show?.(early, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(early, JD);
+    shown.pick?.('story:roopkund');
+    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
+    expect(last(cards).textContent).toContain('Meet the people of 1800 CE');
+    expect(last(cards).textContent).not.toContain('Meet the people of 800 CE');
+  });
+
   it('Given its people are on the globe, When their story ends, Then they can be met, and it leads on to the next (#2213): kulubnarti', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);

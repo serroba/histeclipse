@@ -5,6 +5,7 @@ import type { AncientGenomes } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { broadLine, linesOf, placesSharing } from './lines';
+import { lineCard, linesCard } from './lineCards';
 import { linesStep, regionView, type LineHost } from './openLines';
 
 const person = (id: string, place: string, mt: string | null, y: string | null = null): Person => [
@@ -100,5 +101,25 @@ describe('the lines people share (#2213)', () => {
     choose('Maternal line U5a');
     expect(said()).toContain('could not be loaded');
     expect(linesStep(host, 'Here', people.slice(2, 3), back)).toEqual([]);
+  });
+
+  it('Given only maternal lines, or one other place, Then the cards name just those', () => {
+    const back = { label: 'Here', run: vi.fn() };
+    const line = { kind: 'maternal', name: 'U5a' } as const;
+    const said = (card: MarkerCardContent) =>
+      (card.guide ?? []).map((part) => (typeof part === 'string' ? part : part.textContent));
+    const both = linesCard(
+      [
+        { ...line, count: 2 },
+        { kind: 'paternal', name: 'R1b', count: 2 },
+      ],
+      back,
+      vi.fn(),
+    );
+    const one = linesCard([{ ...line, count: 2 }], back, vi.fn());
+    expect(said(one).length).toBe(said(both).length - 2);
+    const place = { name: 'There', cell: 1, count: 2 };
+    const found = lineCard(line, [place], '750–1250 CE', back, vi.fn());
+    expect(said(found).join(' ')).toContain('2 people at 1 other place, dated 750–1250 CE.');
   });
 });
