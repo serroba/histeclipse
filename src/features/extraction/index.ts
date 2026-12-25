@@ -36,6 +36,7 @@ export const metalsFeature = lazyFeature({
     state.mode,
     state.ma,
     state.metal,
+    state.metalLights,
     state.metalsAs,
     ...(state.layers.has('metals') ? [state.camera.distance] : []),
   ],

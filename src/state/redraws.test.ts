@@ -114,6 +114,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'halo',
       'fuel',
       'metal',
+      'metalLights',
       'metalsAs',
     ],
   },

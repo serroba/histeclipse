@@ -397,6 +397,54 @@ test('Metals shows one metal at a time, when and where it was mined, in Extracti
   expect(problems).toEqual([]);
 });
 
+test('the metals’ lights turn to the land mines took, every five years since 1985 (#2078)', async ({
+  page,
+}, { project }) => {
+  const phone = project.name === 'mobile';
+  const problems = collectProblems(page);
+  const named = page.locator('.is-producers .extraction-name');
+  // Histeclipse Earth's own file, as published: the test asks nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\/mines-/, async (route) => {
+    const manifest = route.request().url().endsWith('/manifest.json');
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: manifest
+        ? readFileSync('e2e/fixtures/mines/manifest.json')
+        : gunzipSync(readFileSync('e2e/fixtures/mines/mined-land.json.gz')),
+    });
+  });
+  await test.step('Given copper’s countries lit in 2008, over the Andes', async () => {
+    await page.goto('./?t=2008-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5');
+    await expect(named.filter({ hasText: 'Chile' })).toBeAttached();
+  });
+  await test.step('When they turn the lights, Then the countries with the most land cleared by 2005 are named, and the link says so', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: countries' }).tap();
+    else {
+      await page.getByRole('button', { name: 'Mined land' }).click();
+      await expect(page.locator('.halo-note')).toContainText(
+        'Lights: 13,400 km² cleared for mines of every kind, 1985 to 2005.',
+      );
+    }
+    await expect(page).toHaveURL(/metalLights=land/);
+    await expect(named.filter({ hasText: 'China 18%' })).toBeAttached();
+    await expect(page.getByText('land every five years').first()).toBeAttached();
+  });
+  await test.step('When they go to 2025, Then the land with no known year is lit too, and Chile is named', async () => {
+    await page.goto(
+      './?t=2025-06-01T12:00Z&yw=1750,2100&layers=metals&metalLights=land&cam=-20,-70,4.5',
+    );
+    await expect(named.filter({ hasText: 'Chile' })).toBeAttached();
+    await expect(page.getByText('land as in 2022').first()).toBeAttached();
+  });
+  await test.step('When they turn them back, Then the link is as it was', async () => {
+    if (phone) await page.getByRole('button', { name: 'Lights: mined land' }).tap();
+    else await page.getByRole('button', { name: 'Countries', exact: true }).click();
+    await expect(page).not.toHaveURL(/metalLights=/);
+  });
+  expect(problems).toEqual([]);
+});
+
 test('Metals steps down to each metal as one cube at true size, and back up to the globe (#2075)', async ({
   page,
 }) => {

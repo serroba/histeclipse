@@ -565,6 +565,11 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": ["zenodo.org"]
     },
+    "histeclipse-pipeline mined-land": {
+      "what": "write how much land was cleared for mines where, every five years from 1985 to 2022 ([Xu, Zhou & Xiao 2026](xu2026MinedLand), an archive of 89 MB; CC BY-SA 4.0, as part of its outlines are), in staging; reads the countries' names and places from the site's fossil CO2 file, so it runs after it. Publish it on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
+    },
     "histeclipse-pipeline minerals": {
       "what": "write the world's production of thirty metals and minerals since 1900, and who dug them in 2024 and 2025 (US Geological Survey: [Data Series 140](usgsDs140) and the Mineral Commodity Summaries, [2022](usgsMcs2022) to [2026](usgsMcs2026)); reads the countries' names and places from the site's fossil CO2 file, so it runs after it",
       "writes": [

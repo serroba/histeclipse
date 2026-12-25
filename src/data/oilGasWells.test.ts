@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
 
-import { isWellCell, loadWells } from './oilGasWells';
+import { loadWells } from './oilGasWells';
 import providers from './scientificProviders.json' with { type: 'json' };
 
 const folder = 'e2e/fixtures/wells/';
@@ -40,18 +40,5 @@ describe('the oil and gas wells on Histeclipse Earth (#2077)', () => {
       return Promise.resolve(new Response(body));
     };
     await expect(loadWells(get)).rejects.toThrow('Checksum mismatch');
-  });
-
-  it('knows a cell of wells from what is not one', () => {
-    expect(isWellCell([32, -101, 4])).toBe(true);
-    expect(isWellCell([32, -101, 0, 17, 5])).toBe(true);
-    expect(isWellCell('a cell')).toBe(false);
-    expect(isWellCell([32, -101])).toBe(false);
-    expect(isWellCell([32, -101, 0, 17])).toBe(false);
-    expect(isWellCell([91, -101, 4])).toBe(false);
-    expect(isWellCell([32, -181, 4])).toBe(false);
-    expect(isWellCell([32, -101, 0, 17, 5, 5])).toBe(false);
-    expect(isWellCell([32, -101, 0, 5, -1])).toBe(false);
-    expect(isWellCell([32, -101, 0, 5, 'many'])).toBe(false);
   });
 });

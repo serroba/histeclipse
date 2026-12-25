@@ -122,6 +122,11 @@
   margin: 4px 8px 0;
 }
 
+/* Not offered among the metals' cubes, which stand nowhere on Earth (#2078). */
+.halo-lights[hidden] {
+  display: none;
+}
+
 /* On a line of its own, so its four sides fit on the next (#2077). */
 .halo-lights > span {
   flex: 0 0 100%;
@@ -263,6 +268,14 @@
   color: #a3fbf6;
   font: inherit;
   cursor: pointer;
+}
+
+/* The first metal picked is far along the row, which would scroll the switch away (#2078). */
+.halo-chips.is-metals > .halo-lights-chip {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: rgb(14 39 53);
 }
 
 /* Always in reach, however far the row is scrolled. */
