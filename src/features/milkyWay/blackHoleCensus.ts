@@ -8,6 +8,7 @@ import { blackHoleName } from '../../astro/blackHoleNames';
 import { loadBlackHoles, type BlackHole } from '../../data/blackHoles';
 import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext } from '../feature';
+import { blackHoleDoor } from './blackHoleDoor';
 import { blackHoleDots, type BlackHoleDotsInput } from './blackHoleDots';
 import { blackHoleList, type BlackHoleList } from './blackHoleList';
 
@@ -18,6 +19,10 @@ export interface BlackHoleCensus {
   readonly all: () => readonly BlackHole[];
   /** Open the list, asking for the file if it has not come. */
   readonly browse: () => void;
+  /** Go in to one, or none, on Julian day `jd`. */
+  readonly visit: (key: string | null, jd: number) => void;
+  /** Go in to one from the Galaxy. */
+  readonly closeUp: (key: string) => void;
   /** The Galaxy as it is shown now, null where it is not. */
   readonly show: (next: CensusShown | null) => void;
 }
@@ -31,9 +36,12 @@ export function blackHoleCensus(
   };
   let last: CensusShown | null = null;
   let list: BlackHoleList | null = null;
+  let visited: { key: string; jd: number } | null = null;
   function draw(): void {
     const holes = load.value();
     dots.update(last && { ...last, holes });
+    const hole = holes?.find(({ key }) => key === visited?.key);
+    door.update(hole && visited ? { hole, jd: visited.jd } : null);
     if (list?.isOpen() === true) list.show(holes, load.report(true));
   }
   const load = loadOnce<readonly BlackHole[]>({
@@ -46,7 +54,27 @@ export function blackHoleCensus(
     load.want();
   };
   const dots = context.globe.addLayer(blackHoleDots(want, pick));
+  const enter = (hole: string | null) => {
+    context.change((state) => ({ ...state, hole }), 'step');
+  };
+  const door = context.globe.addLayer(
+    blackHoleDoor(
+      () => {
+        enter(null);
+      },
+      () => {
+        context.notify('The close-up could not load. Check your connection, then try again.');
+        enter(null);
+      },
+    ),
+  );
   return {
+    closeUp: enter,
+    visit(key, jd): void {
+      visited = key === null ? null : { key, jd };
+      if (key !== null) load.want();
+      draw();
+    },
     all: () => load.value() ?? [],
     browse(): void {
       load.want();

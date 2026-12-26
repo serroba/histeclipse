@@ -56,6 +56,19 @@ describe('the Milky Way’s weighed black holes', () => {
     expect(valueOf({ high: 7 })).toBe(7);
   });
 
+  it('has a star with an orbit placed in space for those Gaia placed', () => {
+    const placed = holes.filter(({ orbit }) => orbit?.node !== undefined);
+    expect(placed).toHaveLength(30);
+    expect(holes.filter(({ star }) => star === undefined).map(({ key }) => key)).toEqual([
+      'swift-j1727',
+      'xte-j1650-500',
+      'ogle-2011-blg-0462',
+      'izanamisia',
+    ]);
+    const half = { ...raw.holes[0], orbit: { eccentricity: 0.1, node: 20 } };
+    expect(v.safeParse(BlackHolesSchema, { ...raw, holes: [half] }).success).toBe(false);
+  });
+
   it('refuses a measurement with no value or out of order', () => {
     const with_ = (suns: object) =>
       v.safeParse(BlackHolesSchema, { ...raw, holes: [{ ...raw.holes[0], suns }] }).success;

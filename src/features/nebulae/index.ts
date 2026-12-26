@@ -6,6 +6,7 @@ import type { Model } from './scene';
 import { centred, journey, type Passage } from './journey';
 import './nebulae.css';
 export { nebulae, type Nebula } from './catalogue';
+export { centred, journey } from './journey';
 export type { Passage, Way } from './journey';
 
 function button(label: string, run: () => void) {

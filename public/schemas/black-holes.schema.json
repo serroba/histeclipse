@@ -79,6 +79,10 @@
             "minimum": -90,
             "maximum": 90
           },
+          "constellation": {
+            "type": "string",
+            "minLength": 1
+          },
           "kpc": {
             "description": "From the Sun, kiloparsecs.",
             "type": "object",
@@ -136,6 +140,79 @@
             "type": "string",
             "minLength": 1
           },
+          "star": {
+            "type": "object",
+            "properties": {
+              "suns": {
+                "description": "Its mass, in Suns.",
+                "type": "object",
+                "properties": {
+                  "best": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "low": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "high": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "kelvin": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "suns"
+            ],
+            "additionalProperties": false
+          },
+          "orbit": {
+            "type": "object",
+            "properties": {
+              "eccentricity": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "tilt": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+              },
+              "node": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
+              },
+              "periapsis": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
+              },
+              "nearestJd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "found": {
+            "description": "The year it was first seen or shown to be one.",
+            "type": "integer",
+            "minimum": 1960
+          },
           "also": {
             "description": "Its other names, with citations.",
             "type": "array",
@@ -165,6 +242,7 @@
           "kind",
           "ra",
           "dec",
+          "constellation",
           "kpc",
           "suns",
           "periodDays",

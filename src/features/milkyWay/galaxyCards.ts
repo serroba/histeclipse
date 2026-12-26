@@ -22,7 +22,8 @@ import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { BlackHole } from '../../data/blackHoles';
 import { blackHoleFacts } from './blackHoleFacts';
-import { blackHoleCard, STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
+import { moreFacts } from './blackHoleMore';
+import { blackHoleCard, STELLAR_BLACK_HOLES, type StellarBlackHole } from './galaxyBlackHoles';
 import { lightYears } from './galaxyMap';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
@@ -35,6 +36,8 @@ export interface GalaxyGoes {
   /** The whole Galaxy face on. */
   readonly faceOn: () => void;
   readonly winds: () => void;
+  /** Close up to a black hole left by a star. */
+  readonly closeUp: (key: string) => void;
   /** The list of the Galaxy's weighed black holes. */
   readonly blackHoles: () => void;
   readonly exoplanets: () => void;
@@ -247,6 +250,19 @@ function fromFile(key: string, holes: readonly BlackHole[]) {
   return { key, name: found.name, facts, links, note };
 }
 
+/** One with a card of its own, with what the file adds to it once it is here. */
+function withFile(hole: StellarBlackHole, holes: readonly BlackHole[]) {
+  const found = holes.find((each) => each.key === hole.key);
+  if (found === undefined) return hole;
+  const has = new Set(hole.links.map(({ href }) => href.toLowerCase()));
+  const more = blackHoleFacts(found).links.filter(({ href }) => !has.has(href.toLowerCase()));
+  return {
+    ...hole,
+    facts: [...hole.facts, ...moreFacts(found)],
+    links: [...hole.links, ...more],
+  };
+}
+
 /** The card a Galaxy name opens, by the name's key; none for a key it does not know. */
 export function galaxyCard(
   key: string,
@@ -256,7 +272,8 @@ export function galaxyCard(
 ): MarkerCardContent | null {
   if (key === 'centre') return centreCard(pictures, go);
   if (key === 'sun') return sunCard(go);
-  const hole = STELLAR_BLACK_HOLES.find((each) => each.key === key) ?? fromFile(key, holes);
+  const own = STELLAR_BLACK_HOLES.find((each) => each.key === key);
+  const hole = own === undefined ? fromFile(key, holes) : withFile(own, holes);
   if (hole !== undefined)
     return blackHoleCard(hole, {
       goInside: () => {
@@ -264,6 +281,7 @@ export function galaxyCard(
       },
       solarSystem: go.solarSystem,
       blackHoles: go.blackHoles,
+      closeUp: go.closeUp,
     });
   const arm = ARMS.find((each) => each.id === key);
   return arm === undefined ? null : armCard(arm, go);
