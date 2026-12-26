@@ -28,10 +28,11 @@ describe('withLayer', () => {
     expect(withLayer(projecting, 'oceanTemp', true)).toEqual(layers('orbits', 'oceanTemp'));
   });
 
-  it('keeps one map of the whole sea at a time: its heat, its temperature or its rise', () => {
+  it('keeps one map of the whole sea at a time: its heat, its temperature, its rise or its oxygen', () => {
     const rising = withLayer(layers('empires', 'oceanHeat'), 'seaTrend', true);
     expect(rising).toEqual(layers('empires', 'seaTrend'));
     expect(withLayer(rising, 'oceanTemp', true)).toEqual(layers('empires', 'oceanTemp'));
+    expect(withLayer(rising, 'oceanOxygen', true)).toEqual(layers('empires', 'oceanOxygen'));
     expect(withLayer(rising, 'futures', true)).toEqual(layers('futures'));
   });
 
