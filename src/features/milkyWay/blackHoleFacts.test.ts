@@ -39,6 +39,30 @@ describe('what is said of a black hole', () => {
     expect(said('izanamisia')['What']).not.toContain('goes round it every');
   });
 
+  it('tells where it is, how big, its star, their orbit and how it was found', () => {
+    const facts = said('gaia-bh27');
+    expect(facts['Where']).toContain('In Hercules');
+    expect(facts['Where']).toContain('left about 422 years ago');
+    expect(facts['How big']).toContain('about 26 (25 to 27) km from its middle');
+    expect(facts['How big']).toContain('about 140 km across');
+    expect(facts['Its star']).toContain('About 1.1 (1.05 to 1.15) times the Sun’s mass');
+    expect(facts['Its star']).toContain('0.73 times as wide as Earth');
+    expect(facts['Its orbit']).toContain(
+      '12 times as far apart as Earth and the Sun when nearest, and 16 times when farthest',
+    );
+    expect(facts['How it was found']).toContain('First reported in 2026');
+  });
+
+  it('gives a tight orbit in kilometres, and says nothing it cannot work out', () => {
+    expect(said('xte-j1118')['Its orbit']).toContain('stay about 1.8 million km apart');
+    expect(said('v616-mon')['How it was found']).toBe('First seen in X-rays, in 1975.');
+    // Only the least it can weigh, and none goes round one alone.
+    expect(said('hd130298')).not.toHaveProperty('Its orbit');
+    expect(said('izanamisia')).not.toHaveProperty('Its star');
+    expect(said('izanamisia')['Where']).not.toContain('light');
+    expect(said('swift-j1727')).not.toHaveProperty('Its star');
+  });
+
   it('gives both sides where teams disagree, and the other name where names clash', () => {
     expect(blackHoleFacts(hole('gaia-bh28')).note).toContain('disagree');
     expect(blackHoleFacts(hole('gaia-bh29')).note).toContain('85 to 89%');
