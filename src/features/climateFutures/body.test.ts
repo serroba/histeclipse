@@ -170,7 +170,9 @@ it('requests only sea levels and terrain on a direct Coasts link and clears a fa
     expect(refresh).toHaveBeenCalledTimes(2);
   });
   draw(state);
-  expect(fetchJson).toHaveBeenCalledTimes(2);
+  // Two files, and nothing else. Neither fits, so each is asked for again past its copy.
+  expect(new Set(fetchJson.mock.calls.map(([url]) => url)).size).toBe(2);
+  expect(fetchJson).toHaveBeenCalledTimes(4);
   expect(panel).toHaveBeenLastCalledWith(
     expect.objectContaining({
       coastFailed: true,
