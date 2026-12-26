@@ -1,4 +1,4 @@
-import { Texture, type IUniform } from 'three';
+import { Texture, type DataTexture, type IUniform } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { EarthSurfaces, surfaceUniforms } from './earthSurfaces';
@@ -211,6 +211,35 @@ describe("Earth's surfaces", () => {
     await settle();
     host.setShelf(shelf);
     expect(loads.asked).toEqual(['s', 's']);
+  });
+
+  it('tells a sea’s range from today’s coast in the shelf’s place, and gives it back (#2328)', async () => {
+    const { host, loads, uniforms, dataset } = surfaces();
+    const values = Uint8Array.from([1, 2, 3, 4, 5, 6]);
+    const reach = { values, columns: 3, rows: 2, lowest: -200 };
+    const warm = { ...pair('t1', 't2'), coldest: -15, warmest: 35, change: 'given' } as const;
+    host.setTemperature(warm);
+    host.setTemperature({ ...warm, sea: { reach, low: 6, high: 9 } });
+    const drawn = uniforms['shelfMap']?.value as DataTexture;
+    expect([...(drawn.image.data as Uint8Array)], 'the south first').toEqual([4, 5, 6, 1, 2, 3]);
+    expect(uniforms['seaRange']?.value).toMatchObject({ x: 6, y: 9 });
+    expect([uniforms['shelfActive']?.value, uniforms['seaLevel']?.value]).toEqual([1, 0]);
+    expect(dataset['seaRange']).toBe('6 9');
+
+    // The shelf goes on being asked for meanwhile, and waits.
+    host.setShelf({ url: 's', columns: 4, rows: 2, lowest: -200, highest: 55, seaLevel: -15 });
+    host.setTemperature({ ...warm, sea: { reach, low: 5.6, high: 19.2 } });
+    expect(loads.asked).not.toContain('s');
+    expect(uniforms['shelfMap']?.value, 'the same map').toBe(drawn);
+
+    host.setTemperature(null);
+    expect(dataset['seaRange']).toBe('off');
+    expect(uniforms['seaRange']?.value).toMatchObject({ x: 0, y: 0 });
+    expect(uniforms['seaLevel']?.value).toBe(-15);
+    expect(uniforms['shelfActive']?.value, 'until its own map is in').toBe(0);
+    loads.arrive('s');
+    await settle();
+    expect(uniforms['shelfActive']?.value).toBe(1);
   });
 
   it('blends sea ice by season, or as the ice age', async () => {

@@ -6,6 +6,7 @@
  */
 
 import { plainText } from '../sources/cite';
+import type { WarmSea } from '../deepTime/seaRange';
 import {
   TEMPERATURE_MODEL_LABELS,
   TEMPERATURE_MODELS,
@@ -207,6 +208,8 @@ export function createTemperatureLegend(
     onShow(show: TemperatureShow): void;
     /** A warm period's map picked, and its moment; nulls let it go. */
     onWarm(picked: string | null, ma: number | null): void;
+    /** Whether to show how far the sea could have reached then. */
+    onSea(sea: WarmSea): void;
   },
 ): TemperatureLegend {
   const heading = element('span', {});
@@ -234,9 +237,7 @@ export function createTemperatureLegend(
     { class: 'deep-coast', 'aria-label': 'Colours show' },
     ...TEMPERATURE_SHOWS.map((show) => element('option', { value: show }, SHOW_LABELS[show])),
   );
-  const warm = warmPicker((picked, ma) => {
-    handlers.onWarm(picked, ma);
-  });
+  const warm = warmPicker(handlers);
   const modelLabel = element('label', {}, 'Colour by ', modelPicker);
   const showLabel = element('label', {}, ' Colours show ', showPicker);
   modelPicker.addEventListener('change', () => {
@@ -251,6 +252,7 @@ export function createTemperatureLegend(
     'div',
     { class: 'temperature-legend', hidden: '' },
     warm.words,
+    warm.sea,
     element('p', { class: 'temperature-heading' }, heading, ' ', why),
     actual,
     change,

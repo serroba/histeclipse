@@ -36,5 +36,7 @@ describe('deepChoices', () => {
     });
     choices.onWarmPast(null, 'all');
     expect(store.get()).toMatchObject({ warmPast: null, deepScale: 'ice' });
+    choices.onWarmSea('range');
+    expect(store.get().warmSea).toBe('range');
   });
 });

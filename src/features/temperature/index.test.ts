@@ -23,6 +23,14 @@ const off: ViewState = { ...base, ma: 100, deepScale: 'all' };
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'temperature', true) };
 const cretaceous = { ma: 100, scale: 'all' } as const;
 
+/** The shelf's image needs a browser to read: two nodes stand in for it. */
+const elevations = vi.hoisted(() => ({
+  load: vi.fn(() =>
+    Promise.resolve({ values: [195, 205, 195], columns: 3, rows: 1, lowest: -200 }),
+  ),
+}));
+vi.mock('../../data/elevationImage', () => ({ loadElevationGrid: elevations.load }));
+
 /** A context that serves the site's own files and records what the feature asks of the app. */
 function fakeContext() {
   const notify = vi.fn();
@@ -70,6 +78,7 @@ describe('the temperature maps as a feature', () => {
       on.temperatureModel,
       on.temperatureShow,
       on.warmPast,
+      on.warmSea,
       on.mode,
       on.focus,
       on.boundaries,
@@ -156,6 +165,26 @@ describe('the temperature maps as a feature', () => {
       expect(away?.temperature?.warm).toMatchObject({ shown: null });
       expect(setTemperature).toHaveBeenLastCalledWith(expect.objectContaining({ change: false }));
     });
+  });
+
+  it('works out the land a higher sea could cover once asked, at the period’s moment alone (#2328)', async () => {
+    const { context, setTemperature } = fakeContext();
+    const feature = temperatureFeature.mount(context, context);
+    const picked: ViewState = { ...on, ma: 0.127, warmPast: 'lig127k:ensemble' };
+    const at = { ma: 0.127, scale: 'ice' } as const;
+    await vi.waitFor(() => {
+      expect(feature.deepBar?.(picked, at).temperature?.warm?.shown).not.toBeNull();
+    });
+    expect(elevations.load).not.toHaveBeenCalled();
+    const asked: ViewState = { ...picked, warmSea: 'range' };
+    await vi.waitFor(() => {
+      expect(feature.deepBar?.(asked, at).temperature?.warm?.seaDrawn).toBe(true);
+    });
+    const sea = expect.objectContaining({ low: 6, high: 9 }) as unknown;
+    expect(setTemperature).toHaveBeenLastCalledWith(expect.objectContaining({ sea }));
+    feature.deepBar?.({ ...asked, ma: 0.12 }, { ma: 0.12, scale: 'ice' });
+    expect(setTemperature).not.toHaveBeenLastCalledWith(expect.objectContaining({ sea }));
+    expect(elevations.load).toHaveBeenCalledTimes(1);
   });
 
   it('fetches the maps ahead while deep time plays towards the present', async () => {

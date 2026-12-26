@@ -8,6 +8,7 @@ import { EARTH_FRAGMENT_STRUCT, type AssembledParts } from './earthParts';
 import { BEND_VERTEX } from './bendShader';
 import { RELIEF } from './reliefShader';
 import { SEA_ICE } from './seaIceShader';
+import { SEA_RANGE_COLOURS } from '../deepTime/seaRange';
 import { SKETCH } from './sketchShader';
 import { TEMPERATURE_GLSL } from './temperatureShader';
 
@@ -22,6 +23,11 @@ export const EARTH_VERTEX = /* glsl */ `
 // Day side lit by the Sun, a twilight band down to about −6° (civil twilight), a dim blue night
 // side (no city lights: they would be anachronistic for most of history), and a faint warm glow
 // along the terminator. The parts features bring (#379) are called over the lit ground, in order.
+/** `#rrggbb` as the shader writes it. */
+const glsl = (hex: string): string =>
+  `vec3(${[1, 3, 5].map((at) => (parseInt(hex.slice(at, at + 2), 16) / 255).toFixed(3)).join(', ')})`;
+const SEA_RANGE_GLSL = { low: glsl(SEA_RANGE_COLOURS.low), high: glsl(SEA_RANGE_COLOURS.high) };
+
 const EARTH_HEAD = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform sampler2D dayMap;
@@ -42,6 +48,7 @@ const EARTH_HEAD = /* glsl */ `
   uniform vec2 shelfGrid;
   uniform vec2 shelfRange;
   uniform float seaLevel;
+  uniform vec2 seaRange;
   uniform sampler2D iceYounger;
   uniform sampler2D iceOlder;
   uniform float iceMix;
@@ -177,7 +184,9 @@ const EARTH_BODY = /* glsl */ `
       vec2 at = (uv * (shelfGrid - 1.0) + 0.5) / shelfGrid;
       float shelf = mix(shelfRange.x, shelfRange.y, texture2D(shelfMap, at).r);
       float inBand = step(shelfRange.x + 0.5, shelf) * step(shelf, shelfRange.y - 0.5);
-      coast = mix(height, shelf, inBand) - seaLevel;
+      // The coast by the shelf map alone: beyond its band it holds the band's end, still on the
+      // right side of any sea it is cut at. Changing map there drew false shores along its edge.
+      coast = shelf - seaLevel;
       blur = max(fwidth(coast), 1.0);
       // Shelf below today's sea level, laid bare: land, in a sandier tint so it stands out.
       float bared = (1.0 - step(0.0, shelf)) * inBand;
@@ -232,6 +241,15 @@ const EARTH_BODY = /* glsl */ `
       vec4 temp = temperatureLayer(uv, sea, data);
       float cover = smoothstep(0.0, 0.2, temp.a) * mix(1.0, step(0.999, data), sea);
       color = mix(color, temp.rgb * (1.0 - 0.3 * sea) * (1.0 - 0.55 * shore), cover);
+    }
+    if (seaRange.y > 0.0) {
+      // Land a higher sea could reach (#2328), over whatever colours it: dark where even the low
+      // end of the range covers it, light where only the high end does. The coast is today's.
+      float land = smoothstep(-blur, blur, coast);
+      float low = 1.0 - smoothstep(-blur, blur, coast - seaRange.x);
+      float high = 1.0 - smoothstep(-blur, blur, coast - seaRange.y);
+      color = mix(color, srgb(${SEA_RANGE_GLSL.high}), land * high);
+      color = mix(color, srgb(${SEA_RANGE_GLSL.low}), land * low);
     }
     color = seaIceOver(color, uv, 1.0 - smoothstep(-blur, blur, coast));
     if (iceActive > 0.5) {

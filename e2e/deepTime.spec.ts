@@ -329,6 +329,17 @@ test(
       await expect(globe).toHaveAttribute('data-temperature-change', 'given');
       await expect(page.getByTestId('warm-past')).toContainText('An analogue, not a forecast.');
     });
+    await test.step('When they ask what the sea could have covered, Then both ends of its range are told, until they turn it off (#2328)', async () => {
+      const box = page.getByRole('checkbox', { name: 'Show land the sea could have covered' });
+      await box.check();
+      await expect(globe).toHaveAttribute('data-sea-range', '5.6 19.2');
+      await expect(page).toHaveURL(/warmsea=range/);
+      await expect(page.getByTestId('sea-range-key')).toContainText('19.2 m higher');
+      await expect(page.getByTestId('sea-range')).toContainText('no precise peak can be given yet');
+      await box.uncheck();
+      await expect(globe).toHaveAttribute('data-sea-range', 'off');
+      await expect(page).not.toHaveURL(/warmsea/);
+    });
     await test.step('When they let it go, Then the models colour the globe again', async () => {
       await page.getByRole('combobox', { name: 'Past warm period' }).selectOption({ value: '' });
       await expect(globe).toHaveAttribute('data-temperature', /paleotemp/);

@@ -13,7 +13,13 @@ type Handlers = Parameters<typeof createDeepTimeBar>[0];
 /** The handlers that only change what the view shows. */
 export type Choices = Pick<
   Handlers,
-  'onCoast' | 'onSeaIce' | 'onTemperatureModel' | 'onTemperatureShow' | 'onWarmPast' | 'onSketch'
+  | 'onCoast'
+  | 'onSeaIce'
+  | 'onTemperatureModel'
+  | 'onTemperatureShow'
+  | 'onWarmPast'
+  | 'onWarmSea'
+  | 'onSketch'
 >;
 
 export function deepChoices(store: Pick<Store<ViewState>, 'set'>): Choices {
@@ -36,6 +42,9 @@ export function deepChoices(store: Pick<Store<ViewState>, 'set'>): Choices {
           ? { ...state, warmPast }
           : { ...state, warmPast, deepScale, deepWindow: null },
       );
+    },
+    onWarmSea: (warmSea) => {
+      store.set((state) => ({ ...state, warmSea }));
     },
     onSketch: (choice) => {
       store.set((state) => ({ ...state, ...choice }));
