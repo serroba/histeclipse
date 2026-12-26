@@ -24,6 +24,8 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
+  /* A small dot where it nears the Sun or another nebula, whole where there is room. */
+  transform: scale(calc(0.4 + 0.6 * var(--grown, 1)));
   border: 1px solid currentColor;
   background: radial-gradient(#fff 10%, #d688ff 24%, #6c33b092 62%, #1c093a);
   box-shadow:
