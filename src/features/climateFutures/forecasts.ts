@@ -12,6 +12,7 @@ import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
 import { planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
+import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
 import { timing } from './timing';
 
@@ -26,6 +27,26 @@ function beyondTheBar() {
       },
     },
   ]);
+}
+
+/** One place that has planned for it, wherever the pin is (#2060). */
+function oneCity(change: Change) {
+  const plan = thamesPlan((year) => {
+    change({ year });
+  });
+  return planGroup<[ClimateView]>('One city’s plan · London', [
+    {
+      root: plan.root,
+      update: ({ selection: { year, scenario, compare }, fields: { sea, seaFailed } }) => {
+        plan.update({ year, paths: compare ? [scenario, compare] : [scenario], sea, seaFailed });
+      },
+    },
+  ]);
+}
+
+/** What is told wherever the pin is, each in its own row. */
+function stories(change: Change) {
+  return { city: oneCity(change), beyond: beyondTheBar() };
 }
 
 /** The panel's pages of the bar's year and of when each level is passed. */
@@ -58,15 +79,9 @@ export function forecasts(
       },
     },
   ]);
-  const beyond = beyondTheBar();
-  const evidence = element(
-    'div',
-    { class: 'climate-timeline' },
-    clock.paths,
-    place.root,
-    world.root,
-    beyond.root,
-  );
+  const { city, beyond } = stories(change);
+  const parts = [clock.paths, place.root, city.root, world.root, beyond.root];
+  const evidence = element('div', { class: 'climate-timeline' }, ...parts);
   const paths = timing((scenario) => {
     if (current?.compare === scenario) change({ scenario, compare: current.scenario });
     else change({ scenario });
@@ -102,6 +117,7 @@ export function forecasts(
             ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
             : null,
         );
+        city.update(view);
         beyond.update(view);
         clock.pick(index, selection);
         world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);

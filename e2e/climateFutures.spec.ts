@@ -377,6 +377,27 @@ test('see the warmth come back but not the sea, past the end of the bar @mobile'
   expect(await story.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
+test('see what London means to raise by when, and go to a step’s year @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await barYear(page).fill('2045');
+  await panel.getByText('One city’s plan · London').click();
+  const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  await expect(plan.locator('[data-standing="next"]')).toContainText('2050');
+  await expect(plan).toContainText('If nothing were raised, by 2045');
+  // The plan beside the three paths the regional maps cover.
+  await expect(plan.locator('.thames-rises li')).toHaveCount(4);
+  await plan.getByRole('button', { name: /^2070/ }).click();
+  await expect(barYear(page)).toHaveValue('2070');
+  await expect(plan.locator('[data-standing="next"]')).toContainText('2090');
+  await expect(plan).toContainText('the Thames Barrier itself falls short');
+  // Nothing sticks out sideways on a phone.
+  expect(await plan.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
 test('follow 20-year warming through the gap between fixed periods @mobile', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => {

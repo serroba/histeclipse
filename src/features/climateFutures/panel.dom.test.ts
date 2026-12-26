@@ -115,7 +115,7 @@ describe('Climate futures panel', () => {
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...initial, index, selection });
     const groups = [...(find('.climate-panel')?.querySelectorAll('.plan-group') ?? [])];
-    expect(groups).toHaveLength(8);
+    expect(groups).toHaveLength(9);
     expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
     const crossed = () => find('.climate-milestone')?.textContent;
     expect(crossed()).toBe('');
