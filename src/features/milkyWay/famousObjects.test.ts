@@ -59,6 +59,21 @@ describe('the famous objects', () => {
     }
   });
 
+  it('holds the heaviest black holes claimed, and every weight where papers disagree', () => {
+    const weights = (id: string) =>
+      byId(id)
+        .estimates?.filter(({ quantity }) => quantity.startsWith('Mass of the'))
+        .flatMap(({ values }) => values.map(({ value }) => value));
+    for (const id of ['phoenix-a', 'ton-618', 'ic-1101', 'holmberg-15a', 'abell-1201', 'oj-287'])
+      expect(weights(id)?.length, id).toBeGreaterThan(1);
+    // Two that were lowered later: neither the old weight nor the new stands alone.
+    expect(weights('smss-j2157-3602')).toContain('about 21 billion Suns');
+    expect(weights('smss-j0529-4351')).toContain('about 0.8 billion Suns');
+    expect(byId('s5-0014-81').story).toContain('40 billion Suns');
+    expect(byId('cosmic-horseshoe').story).toContain('36 billion Suns');
+    expect(byId('ngc-1600').story).toContain('17 ± 1.5 billion Suns');
+  });
+
   it('is as far today as the expansion model puts its redshift, its light as old as it says', () => {
     const quasar = byId('j0313-1806');
     expect(famousDistanceMly(quasar)).toBeCloseTo(comovingDistance(7.642) * 1000, 6);

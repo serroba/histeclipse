@@ -85,7 +85,7 @@ export const LENSES: readonly FamousObject[] = [
       'Position and redshifts (0.444 for the lens, 2.379 for the galaxy behind) from [Belokurov et al. (2007)](belokurov2007Horseshoe), Table 1.',
     question: 'How heavy is a galaxy that bends light into a horseshoe?',
     story:
-      'Found in the Sloan Digital Sky Survey, a ring of light 10 arcseconds across wraps 300° of the way round a giant red galaxy ([Belokurov et al. 2007](belokurov2007Horseshoe)). The ring is so wide because the lens is so heavy: about 5.4 trillion Suns lie inside it, the heaviest galaxy lens known when it was found.',
+      'Found in the Sloan Digital Sky Survey, a ring of light 10 arcseconds across wraps 300° of the way round a giant red galaxy ([Belokurov et al. 2007](belokurov2007Horseshoe)). The ring is so wide because the lens is so heavy: about 5.4 trillion Suns lie inside it, the heaviest galaxy lens known when it was found. At its centre is one of the heaviest black holes found, about 36 billion Suns, weighed from the bent light and the motions of the galaxy’s stars together ([Melo-Carneiro et al. 2025](meloCarneiro2025Horseshoe)).',
     estimates: [
       {
         quantity: 'How much the lens magnifies the galaxy behind',
