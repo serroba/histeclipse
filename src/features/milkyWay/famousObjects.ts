@@ -12,6 +12,7 @@
 
 import { TODAY, ageAtScale, comovingDistance } from '../../astro/expansion';
 import { WIND_IDS, WINDS, type WindId } from '../../data/galaxyWinds';
+import { ACTIVE_GALAXIES } from './famousActiveGalaxies';
 import { HEAVY_BLACK_HOLES } from './famousBlackHoles';
 import { LENSES } from './famousLenses';
 import { SHOWPIECES } from './famousShowpieces';
@@ -132,6 +133,7 @@ export const FAMOUS: readonly FamousObject[] = (
     ...STRUCTURES,
     ...SHOWPIECES,
     ...HEAVY_BLACK_HOLES,
+    ...ACTIVE_GALAXIES,
     ...WIND_IDS.map(windGalaxy),
     {
       id: '3c-48',
