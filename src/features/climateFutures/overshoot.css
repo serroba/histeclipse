@@ -1,0 +1,176 @@
+/* Too warm, then back (#2061): two thermometers, and two posts standing in the sea. */
+.overshoot {
+  padding-bottom: 8px;
+}
+
+.overshoot > p,
+.overshoot > div > p {
+  margin-block: 4px;
+}
+
+.overshoot-years {
+  /* Clear of the path picker, which stays at the panel's top. */
+  scroll-margin-top: 44px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.overshoot-years .climate-pick {
+  min-width: 60px;
+}
+
+.overshoot-years output {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.overshoot-years input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  accent-color: var(--accent);
+}
+
+/* Room for the longest sentence, so that the figures stay put as the years play. */
+.overshoot-said {
+  min-height: 51px;
+}
+
+.overshoot-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.overshoot-side {
+  margin: 0;
+}
+
+.overshoot-side figcaption {
+  padding-top: 6px;
+  text-align: center;
+}
+
+.overshoot-side figcaption > * {
+  display: block;
+}
+
+.overshoot-side small {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.overshoot-gauges {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+
+.overshoot-glass,
+.overshoot-sea {
+  position: relative;
+  display: block;
+  height: 150px;
+}
+
+.overshoot-gauges > span > span {
+  position: absolute;
+}
+
+/* The tube, over its bulb: the scale's 0 is where the tube begins. */
+.overshoot-glass {
+  height: 128px;
+  margin: 6px 0 16px 5px;
+}
+
+.overshoot-glass::before {
+  content: '';
+  position: absolute;
+  inset: -6px auto -4px 0;
+  width: 12px;
+  border: 1.5px solid #c9d1e4;
+  border-radius: 6px 6px 0 0;
+}
+
+.overshoot-glass::after {
+  content: '';
+  position: absolute;
+  bottom: -17px;
+  left: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e76624;
+}
+
+/* Modelled, not measured: striped, as in the carbon budget's glass. */
+.overshoot-mercury {
+  bottom: 0;
+  left: 3px;
+  width: 6px;
+  background: repeating-linear-gradient(135deg, #e76624 0 3px, #b9501b 3px 6px);
+}
+
+.overshoot-peak {
+  left: -4px;
+  width: 20px;
+  border-top: 2px dashed #ffc6a8;
+}
+
+.overshoot-tick {
+  left: 13px;
+  width: 4px;
+  border-top: 1px solid #c9d1e4;
+}
+
+.overshoot-tick > span {
+  position: absolute;
+  left: 7px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.overshoot-water {
+  inset-inline: 0;
+  bottom: 0;
+  border-top: 2px solid #a9d0ff;
+  background: repeating-linear-gradient(135deg, #2466b0 0 6px, #205c9f 6px 12px);
+}
+
+.overshoot-post {
+  inset-block: 0;
+  left: 28%;
+  width: 9px;
+  background: #d9c8a5;
+}
+
+.overshoot-sea > .overshoot-tick {
+  left: calc(28% - 2px);
+  width: 13px;
+  border-top: 2px solid #1c1407;
+}
+
+.overshoot-sea > .overshoot-tick > span {
+  left: 17px;
+  color: #fff;
+}
+
+.overshoot-back {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 6px 0;
+}
+
+.overshoot-back > * {
+  margin: 0;
+  padding-block: 4px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.overshoot-back dt {
+  padding-right: 10px;
+  font-weight: 600;
+}

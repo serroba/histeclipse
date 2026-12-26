@@ -4,6 +4,7 @@ import { coasts } from './coasts';
 import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
+import type { OvershootSource } from './overshoot';
 import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
@@ -40,6 +41,7 @@ export interface ClimateView {
   readonly crops?: CropSource;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
+  readonly overshoot?: OvershootSource;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;

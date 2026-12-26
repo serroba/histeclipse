@@ -130,6 +130,7 @@ from histeclipse_pipeline.ocean_oxygen import fetch_ocean_oxygen
 from histeclipse_pipeline.ocean_temperature import fetch_ocean_temperature
 from histeclipse_pipeline.ohm import fetch_ohm
 from histeclipse_pipeline.oil_gas_wells import fetch_wells
+from histeclipse_pipeline.overshoot import fetch_overshoot
 from histeclipse_pipeline.ozone import fetch_ozone_history
 from histeclipse_pipeline.ozone_msr import fetch_ozone_msr
 from histeclipse_pipeline.ozone_shell import fetch_ozone_shell
@@ -1005,6 +1006,12 @@ def forcing_parts(args: Arguments) -> int:  # pragma: no cover - needs network a
 def emission_pathways(args: Arguments) -> int:  # pragma: no cover - needs a file sent on request
     """Write how much CO₂ four groups of the IPCC's pathways add by 2100 (#2062)."""
     size = write_emission_pathways(args.out, Path(".cache/ar6-scenarios"))
+    return _say(f"wrote {size} bytes to {args.out}")
+
+
+def overshoot(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write warming and the sea to 2300 on a path that goes too far and one that does not."""
+    size = fetch_overshoot(args.out, Path(".cache/overshoot"))
     return _say(f"wrote {size} bytes to {args.out}")
 
 
@@ -1934,6 +1941,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         emission_pathways,
         "write how much CO2 four groups of the IPCC's mitigation pathways add by 2100",
         "output file; the database is sent on request, and read from .cache/ar6-scenarios",
+    ),
+    "overshoot": (
+        overshoot,
+        "write warming and the sea to 2300 on a path that goes too far and back (#2061)",
+        "output JSON file (public/data/overshoot.json)",
     ),
     "co2-archive": (
         co2_archive,
