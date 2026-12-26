@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MILKY_WAY_DISTANCE } from '../../state/viewState';
 import { galaxyNames } from './galaxyPlacement';
 import {
+  haloShown,
   namedUnder,
   ringlight,
   starlight,
@@ -54,5 +55,13 @@ describe('one kind of thing at a time in the Galaxy (#2322)', () => {
     expect(starlight('arms').arms).toBe(1);
     expect(ringlight('black-holes')).toBe(1);
     expect(ringlight('arms')).toBeLessThan(1);
+  });
+
+  it('rings the stars with planets only while Planets is open, or on a wide screen', () => {
+    expect(haloShown('planets')).toBe(true);
+    for (const topic of ['rest', 'arms', 'nebulae', 'black-holes'] as const)
+      expect(haloShown(topic)).toBe(false);
+    // A wide screen has no row of topics: every kind is marked at once.
+    expect(haloShown(null)).toBe(true);
   });
 });

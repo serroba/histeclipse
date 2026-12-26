@@ -547,6 +547,11 @@
     "url": "https://doi.org/10.1051/0004-6361/202450425",
     "licence": "CC BY 4.0"
   },
+  "ballesteros2012": {
+    "name": "Ballesteros 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1209/0295-5075/97/34008"
+  },
   "bambach2006": {
     "name": "Bambach 2006",
     "kind": "paper",
@@ -3912,6 +3917,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2019-043",
     "licence": "CC BY 4.0"
+  },
+  "harreHeller2021": {
+    "name": "Harre & Heller 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/asna.202113868"
   },
   "harris2010CentaurusA": {
     "name": "Harris, Rejkuba & Harris 2010, Centaurus A",

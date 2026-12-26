@@ -168,7 +168,7 @@ export function systemMarkers(
   stars: StarPoints,
   cloud: Points,
   visit: (hip: number) => void,
-): (matrix: Matrix4 | null) => void {
+): (matrix: Matrix4 | null, halo?: boolean) => void {
   const { jump, layer } = neighbourhoodJump(host);
   layer.hidden = true;
   host.container.append(layer);
@@ -232,7 +232,9 @@ export function systemMarkers(
       button.style.setProperty('--focus', String(weight));
     }
   });
-  return (next) => {
+  return (next, halo = true) => {
+    // At rest on a phone no star is ringed (`topicLight.ts`): each is still there to be tapped.
+    layer.classList.toggle('at-rest', !halo);
     if (!next) {
       cancel?.();
       cancel = undefined;

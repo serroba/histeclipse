@@ -39,6 +39,15 @@ export function ringlight(topic: TopicShown | null): number {
   return topic === null || topic === 'rest' || topic === 'black-holes' ? 1 : 0.12;
 }
 
+/**
+ * Whether the stars with planets wear their halo (#2338). On a phone only while Planets is the
+ * open topic: at rest the stars are their own colour and light, and nothing is ringed. A wide
+ * screen has no row to open a topic from, and names every kind at once, so there they stay marked.
+ */
+export function haloShown(topic: TopicShown | null): boolean {
+  return topic === null || topic === 'planets';
+}
+
 const ALWAYS = new Set(['sun', 'centre']);
 const ARM_IDS = new Set<string>(ARMS.map(({ id }) => id));
 
