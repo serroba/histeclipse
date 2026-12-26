@@ -25,6 +25,7 @@ import {
   RGBAFormat,
   Scene,
   ShaderMaterial,
+  type Texture,
 } from 'three';
 import { nth, type Triple } from '../../closeUp/gaussians';
 import { cross, dot, MLY_PER_KPC, toFrame, unit } from '../../closeUp/pictureSpace';
@@ -48,17 +49,20 @@ function textureOf(map: TextureMap | null) {
   return texture;
 }
 
-function load(body: PreparedBody) {
-  const { grid } = body;
+function gridOf(grid: PreparedBody['grid']) {
   const density = grid
     ? new Data3DTexture(grid.data, grid.size, grid.size, grid.slices)
     : new Data3DTexture(new Uint8Array(4), 1, 1, 1);
   density.magFilter = LinearFilter;
   density.minFilter = LinearFilter;
   density.needsUpdate = true;
+  return density;
+}
+
+function load(body: PreparedBody) {
   return {
     body,
-    density,
+    density: gridOf(body.grid),
     disc: textureOf(body.disc),
     young: textureOf(body.young),
     round: textureOf(body.round),
@@ -237,15 +241,19 @@ function compositeMaterial(): ShaderMaterial {
   });
 }
 
-/** `spare`: one body's textures, given to the trace where another has no map, and never read. */
-function tracingMaterial(bodies: readonly PreparedBody[], spare: Loaded | undefined) {
+/** `blank`: what the trace reads where a body has no map. A disc with no young stars does read
+ * theirs, for how far the disc bends: it must be zero. */
+function tracingMaterial(
+  bodies: readonly PreparedBody[],
+  blank: { readonly map: Texture; readonly grid: Texture },
+) {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader: fragmentShader(bodies.map(mapsOf)),
     uniforms: {
       ...bodyUniforms(bodies.length),
-      noMap: { value: spare?.disc ?? null },
-      noGrid: { value: spare?.density ?? null },
+      noMap: { value: blank.map },
+      noGrid: { value: blank.grid },
     },
     depthTest: false,
     depthWrite: false,
@@ -290,6 +298,7 @@ export function volumePass(
   const quad = new Mesh(geometry, composite);
   quad.frustumCulled = false;
   shown.add(quad);
+  const blank = { map: textureOf(null), grid: gridOf(null) };
   let held: readonly PreparedBody[] = [];
   let loaded: Loaded[] = [];
   let material: ShaderMaterial | null = null;
@@ -311,7 +320,7 @@ export function volumePass(
     release();
     held = bodies;
     loaded = bodies.map(load);
-    material = tracingMaterial(bodies, loaded[0]);
+    material = tracingMaterial(bodies, blank);
     mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
     traced.add(mesh);
@@ -346,6 +355,8 @@ export function volumePass(
       detail.dispose();
       geometry.dispose();
       composite.dispose();
+      blank.map.dispose();
+      blank.grid.dispose();
       traced.clear();
       shown.clear();
     },

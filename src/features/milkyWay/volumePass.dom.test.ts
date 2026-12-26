@@ -179,6 +179,18 @@ describe('the pass', () => {
     }
   });
 
+  it('gives a disc with no young stars a blank map of them, not another’s: its bend is read there', () => {
+    const { pass, material } = setup();
+    // As the Sombrero is: stars and dust, no young stars apart.
+    pass.draw(seen, [prepareBody(body('m104', [30, 0, 0], { old: map(3), dust: map(1) }))], 1);
+    const uniforms = material()?.uniforms ?? {};
+    for (const name of ['noMap', 'noGrid']) {
+      const { image } = uniforms[name]?.value as DataTexture;
+      expect([...(image.data as Uint16Array)], name).toEqual([0, 0, 0, 0]);
+    }
+    pass.dispose();
+  });
+
   it('shows a stand-in only from near our line of sight', () => {
     const at = (x: number, y: number) => new Vector3(x, y, 0);
     const standIn = { onOurLine: true, frame: frame([300, 0, 0]) };
