@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import data from '../../public/data/passages.json';
+import { passagesFile } from '../util/passagesFile';
 import type { Craft } from '../data/spacecraft';
 import type { FamousEclipse } from '../data/famousEclipses';
 import { WHYS } from '../sources/content';
@@ -19,7 +19,7 @@ import {
 import { whyPassages } from './passages';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
-const { passages } = await loadPassages('passages.json', serve(data));
+const { passages } = await loadPassages('passages.json', serve(passagesFile()));
 const NOW = new Date('2026-11-11T00:00:00Z');
 const byId = (id: string): Passage => {
   const found = passages.find((passage) => passage.id === id);
@@ -232,7 +232,7 @@ describe('cachedPassages', () => {
       calls += 1;
       return failing
         ? Promise.reject(new Error('offline'))
-        : Promise.resolve(new Response(JSON.stringify(data)));
+        : Promise.resolve(new Response(JSON.stringify(passagesFile())));
     };
     const shared = cachedPassages('passages.json', fetchJson);
     await expect(shared()).rejects.toThrow('offline');
