@@ -26,9 +26,9 @@ const BERN = { latitude: 47, longitude: 7.4 } as NonNullable<ViewState['location
 
 describe('the colours of the fish landed (#2081)', () => {
   it('Given more landed, Then paler, and the same from the top of the scale', () => {
-    expect(landedColour(0)).toBe('rgb(52 26 40 / 0.62)');
-    expect(landedColour(250)).toBe('rgb(186 72 72 / 0.84)');
-    expect(landedColour(1000)).toBe('rgb(255 226 206 / 0.94)');
+    expect(landedColour(0)).toBe('rgb(52 26 40 / 0.92)');
+    expect(landedColour(250)).toBe('rgb(186 72 72 / 0.92)');
+    expect(landedColour(1000)).toBe('rgb(255 226 206 / 0.96)');
     expect(landedColour(1100)).toBe(landedColour(1000));
   });
 
@@ -66,7 +66,7 @@ describe('what is said of the fishing (#2081)', () => {
       'Antarctic Pacific: 3,000 tonnes landed in 2024, or less than 1 kg from each',
     );
     expect(placeWords(fishing, 1950, ross)).toContain('under 500 tonnes landed in 1950');
-    expect(placeWords(fishing, 2024, BERN)).toMatch(/^Not in the sea\./);
+    expect(placeWords(fishing, 2024, BERN)).toMatch(/^Not in one of FAO’s sea areas\./);
     expect(placeWords(fishing, 1949, PERU)).toBeNull();
   });
 });

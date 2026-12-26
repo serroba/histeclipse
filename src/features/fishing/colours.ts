@@ -9,13 +9,16 @@
 /** Kilograms drawn in the last colour, as is anything above it. */
 export const TOP = 1000;
 
-/** Red, green, blue and opacity, of 1, along the scale. */
+/**
+ * Red, green, blue and opacity, of 1, along the scale. Nearly solid, as the polar seas are white
+ * with ice: seen through a dark colour, the ice would pass for a large catch.
+ */
 const STOPS = [
-  [52, 26, 40, 0.62],
-  [112, 40, 56, 0.76],
-  [186, 72, 72, 0.84],
-  [238, 138, 112, 0.9],
-  [255, 226, 206, 0.94],
+  [52, 26, 40, 0.92],
+  [112, 40, 56, 0.92],
+  [186, 72, 72, 0.92],
+  [238, 138, 112, 0.94],
+  [255, 226, 206, 0.96],
 ] as const;
 
 /** The colour at `along` the scale, 0 to 1, as red, green, blue and opacity. */

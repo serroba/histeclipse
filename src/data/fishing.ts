@@ -106,5 +106,5 @@ export function landedText({ first, last, sea }: Fishing, year: number): string 
   const at = Math.max(first, Math.min(year, last));
   const [now, then] = [sea[at - first] ?? 0, sea[0] ?? 1];
   const more = at === first ? '' : `, ${(now / then).toFixed(1)} times ${String(first)}’s`;
-  return `${String(now)} million tonnes${more}`;
+  return `${now.toFixed(1)} million tonnes${more}`;
 }

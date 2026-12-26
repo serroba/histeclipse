@@ -32,12 +32,12 @@ export function fishingBrief(fishing: Fishing, year: number): Brief | null {
     drawn === top
       ? ' No other year’s is as large.'
       : drawn > top
-        ? ` The most was ${String(most)} million, in ${String(top)}.`
+        ? ` The most was ${most.toFixed(1)} million, in ${String(top)}.`
         : '';
   const stays = year > last ? ` The record ends in ${String(last)}, and stays as it was then.` : '';
   return {
-    short: `${String(sea[at] ?? 0)} million tonnes from the sea${year > last ? ` in ${String(last)}` : ''}`,
-    full: `In ${String(drawn)} the world landed ${landedText(fishing, drawn)}, of wild fish and other animals from the sea, and ${String(inland[at] ?? 0)} million from rivers and lakes.${peak}${stays}`,
+    short: `${(sea[at] ?? 0).toFixed(1)} million tonnes from the sea${year > last ? ` in ${String(last)}` : ''}`,
+    full: `In ${String(drawn)} the world landed ${landedText(fishing, drawn)}, of wild fish and other animals from the sea, and ${(inland[at] ?? 0).toFixed(1)} million from rivers and lakes.${peak}${stays}`,
   };
 }
 
@@ -53,7 +53,7 @@ export function placeWords(fishing: Fishing, year: number, place: Place): string
   if (drawn === null) return null;
   const area = fishing.areas.find(({ rings }) => within(rings, place));
   if (area === undefined)
-    return 'Not in the sea. Pick a place in it to see what is landed from there.';
+    return 'Not in one of FAO’s sea areas. Pick a place at sea to see what is landed from there.';
   const { name, landed } = area;
   const now = landed[drawn - fishing.first] ?? 0;
   const each = landedPerKm(fishing, area, drawn);
