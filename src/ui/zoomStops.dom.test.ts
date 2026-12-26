@@ -42,7 +42,7 @@ describe('the zoom rail’s stops', () => {
     // No height yet (happy-dom lays nothing out): each at its share of the track.
     expect(buttons[2]?.style.top).toBe('86%');
     buttons[1]?.click();
-    expect(onZoom).toHaveBeenCalledWith(150);
+    expect(onZoom).toHaveBeenCalledWith(expect.objectContaining({ distance: 150 }));
     stops.mark(200);
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
       'false',

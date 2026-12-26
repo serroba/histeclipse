@@ -103,12 +103,13 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   test.slow();
   const globe = page.getByTestId('globe');
   const names = page.getByTestId('galaxy-labels');
-  await page.goto('./?t=2024-05-08T12:00&cam=0,-115,360000000000000');
+  // From well above the plane: seen from near it, the arms' names lie over one another (#2331).
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000');
   await globeRendered(page);
   const overview = async () => {
     await expect(globe).toHaveAttribute('data-framed', 'earth');
     await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
-    await expect(globe).toHaveAttribute('data-target', '0.0,-115.0');
+    await expect(globe).toHaveAttribute('data-target', '45.0,143.5');
   };
   if (isMobile) {
     // A phone names the Sun and the centre alone, until a kind of thing is picked (#2322).
@@ -189,7 +190,7 @@ test('opening the Milky Way from Search zooms out to it (#2245) @mobile', async 
   await search.getByRole('searchbox').fill('The Milky Way');
   await search.getByRole('button', { name: /^The Milky Way.*Show layer/ }).click();
   const globe = page.getByTestId('globe');
-  await expect(globe).toHaveAttribute('data-distance', '3.60e+14', { timeout: 20_000 });
+  await expect(globe).toHaveAttribute('data-distance', '2.30e+14', { timeout: 20_000 });
   await expect(globe).toHaveAttribute('data-target', '20.0,-70.0');
   await expect(page.getByRole('combobox', { name: 'Pick an arm' })).toBeVisible();
 });

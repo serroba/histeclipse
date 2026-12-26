@@ -167,7 +167,12 @@ it('reserves the visible science sheet while keeping its clock anchor fixed', ()
   column.dataset['position'] = 'half';
   boxed(column, { top: 170, left: 12, width: 360, height: 180 });
   root.append(column);
+  // What fits itself to the free space hears of each change (the Galaxy's stop, #2331).
+  const heard = vi.fn();
+  root.addEventListener('free-space', heard);
   column.dispatchEvent(new Event('science-resize', { bubbles: true }));
+  root.removeEventListener('free-space', heard);
+  expect(heard).toHaveBeenCalledTimes(1);
   expect(root.style.getPropertyValue('--free-bottom')).toBe('730px');
   expect(root.style.getPropertyValue('--clock-bottom')).toBe('540px');
 });

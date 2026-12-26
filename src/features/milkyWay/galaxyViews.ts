@@ -9,7 +9,7 @@
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { apply, IDENTITY, transpose, type Matrix3, type Vector3 } from '../../astro/matrix';
 import { equatorial, KM_PER_MLY } from '../../globe/galaxyProjection';
-import type { GlobeCamera } from '../../state/viewState';
+import { MILKY_WAY_DISTANCE, type GlobeCamera } from '../../state/viewState';
 
 /** Earth radii in a light-year. */
 const RADII_PER_LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
@@ -31,11 +31,57 @@ export function cameraAlong(
   };
 }
 
-const [TOWARDS_CENTRE, , NORTH_POLE] = J2000_TO_GALACTIC;
+const [TOWARDS_CENTRE, TOWARDS_TURNING, NORTH_POLE] = J2000_TO_GALACTIC;
 
-/** The whole Galaxy face on, from above its north pole, as the rail's Milky Way stop. */
-export function faceOn(earthFixedToJ2000: Matrix3): GlobeCamera {
-  return cameraAlong(NORTH_POLE, 240_000, earthFixedToJ2000);
+/** How far the camera leans back from straight above, degrees: see `faceOn`. */
+const LEAN_DEGREES = 3;
+
+/**
+ * The whole Galaxy face on, from above its north pole, the Sun below the centre: the layout of
+ * NASA's annotated map, which most readers have seen (#2331). `distance` is in Earth radii, as
+ * `fittedDistance` gives it for the screen; `sun` is the Sun's place in the model, kpc, at the
+ * moment shown (the centre is at its origin).
+ *
+ * Far out the camera's way up is the Galaxy's pole (`globe/galaxyFrame.ts`), so straight above
+ * has no way up at all. The camera leans a few degrees back, behind the Sun: the centre is then
+ * up, and the disc is still a circle to the eye, 0.1% shorter one way than the other.
+ */
+export function faceOn(
+  earthFixedToJ2000: Matrix3,
+  distance: number = MILKY_WAY_DISTANCE,
+  sun: readonly [number, number, number] = [0, 1, 0],
+): GlobeCamera {
+  // From the Sun to the centre, in the plane: the model's −y from the Sun's place.
+  const [along, across] = [sun[1], -sun[0]];
+  const length = Math.hypot(along, across);
+  const lean = (LEAN_DEGREES * Math.PI) / 180;
+  const [up, back] = [Math.cos(lean), -Math.sin(lean) / length];
+  const part = (axis: 0 | 1 | 2): number =>
+    NORTH_POLE[axis] * up + (TOWARDS_CENTRE[axis] * along + TOWARDS_TURNING[axis] * across) * back;
+  return cameraAlong(
+    [part(0), part(1), part(2)],
+    distance / RADII_PER_LIGHT_YEAR,
+    earthFixedToJ2000,
+  );
+}
+
+/** The stop comes no farther out than twice its nearest: past it the Galaxy's names go. */
+const FARTHEST = 2 * MILKY_WAY_DISTANCE;
+
+/**
+ * How far out the Milky Way stop is on a screen, Earth radii: where the disc fills the free
+ * width or height, whichever is smaller (#2331). `MILKY_WAY_DISTANCE` fills the view's narrower
+ * side, which the lens is fixed on; with panels over part of that side the camera stands as
+ * much farther out.
+ */
+export function fittedDistance(
+  view: { readonly width: number; readonly height: number },
+  free: { readonly width: number; readonly height: number },
+): number {
+  const narrow = Math.min(view.width, view.height);
+  const room = Math.min(free.width, free.height, narrow);
+  if (!(room > 0)) return MILKY_WAY_DISTANCE;
+  return Math.min(FARTHEST, (MILKY_WAY_DISTANCE * narrow) / room);
 }
 
 /**
