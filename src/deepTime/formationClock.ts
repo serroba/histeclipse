@@ -3,8 +3,8 @@
  * three parts:
  * - log time since the Solar System's first solids, a unit each tenfold, from 10,000 years to
  *   the giant impact;
- * - Theia coming in, the last two hours before it, a unit, played at half pace with the
- *   first day after;
+ * - Theia coming in, the last two hours before it, a unit, played slower, as the first day and
+ *   a half after it is (`SLOWER`);
  * - log time since the impact, a unit each tenfold, from an hour to a hundred million years:
  *   the Moon gathering and drawing away, then Earth cooling and getting its oceans (#1731);
  * - then even time to the end of the Hadean, over `LATE_UNITS`: its last few hundred million
@@ -32,8 +32,17 @@ export const FIRST_SOLIDS_MA = 4567.3;
 const FIRST = 1e4 * YEAR;
 /** Theia coming in: how long before the impact the approach starts (#180). */
 export const APPROACH = 2 * HOUR;
-/** Played at half pace, from the approach to a day after: Theia, the strike and the debris. */
-const SLOWER_UNTIL = 86_400;
+/**
+ * How much slower it plays through the impact, until each moment, seconds after it: Theia coming
+ * in, the hours of the strike itself, slowest, for the eye to follow it, then the debris settling.
+ * Played fast, never under half pace (`FAST_LEAST`): whoever asks for that wants to get past it.
+ */
+const SLOWER: readonly (readonly [number, number])[] = [
+  [-600, 0.35],
+  [6 * HOUR, 0.1],
+  [1.5 * 86_400, 0.2],
+];
+const FAST_LEAST = 0.5;
 /** The end of the Hadean, Ma, as the site's chart has it (ICS), where the clock ends (#1731). */
 export const HADEAN_END_MA = 4031;
 
@@ -47,7 +56,7 @@ const LOG_UNTIL = 100 * MYR;
 /** How many slider units the even time after that takes, to the Hadean's end. */
 const LATE_UNITS = 2;
 
-/** Slider units a second at each pace: the whole in about a minute, 21 s or 8 s. */
+/** Slider units a second at each pace, where it is not slowed: a stretch of ten in 40, 13 or 5 s. */
 const UNITS_PER_SECOND: Readonly<Record<Pace, number>> = { slow: 0.25, normal: 0.75, fast: 2 };
 
 /** Seconds since the impact at `ma`, an impact at `impactMa`. */
@@ -94,14 +103,16 @@ export function formationScale(impactMa: number): ClockScale {
     const since = seconds + before;
     return since <= FIRST ? 0 : Math.log10(since / FIRST);
   };
-  const slowEnd = positionAt(SLOWER_UNTIL);
+  const slower = SLOWER.map(([until, share]) => [positionAt(until), share] as const);
   return {
     end,
     secondsAt,
     positionAt,
     advance(pace, seconds, position) {
-      const half = position >= approachAt && position < slowEnd ? 0.5 : 1;
-      return UNITS_PER_SECOND[pace] * half * seconds;
+      const slow =
+        position < approachAt ? 1 : (slower.find(([until]) => position < until)?.[1] ?? 1);
+      const share = pace === 'fast' ? Math.max(FAST_LEAST, slow) : slow;
+      return UNITS_PER_SECOND[pace] * share * seconds;
     },
     // A tenth of a tenfold.
     step: 0.1,

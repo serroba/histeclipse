@@ -18,6 +18,7 @@
  */
 
 import { THEIA_CHOICES, type Hit } from '../../deepTime/theia';
+import { hash, logShare, smooth } from './impactEasing';
 
 const MINUTE = 60;
 const HOUR = 3600;
@@ -104,15 +105,6 @@ export const STRIKE_ANGLE = strikeAngle();
 export function onDisc(r: number, angle: number, y = 0): Triple {
   return [r * Math.cos(angle), y, -r * Math.sin(angle)];
 }
-
-/** How far `t` is from `from` to `to`, on log time, 0 to 1. */
-function logShare(t: number, from: number, to: number): number {
-  if (t <= from) return 0;
-  if (t >= to) return 1;
-  return Math.log(t / from) / Math.log(to / from);
-}
-
-const smooth = (s: number): number => s * s * (3 - 2 * s);
 
 /** When the Moon gathers, and when the rest of the debris clears, seconds after the impact. */
 function timing(hit: Hit): { gather: readonly [number, number]; clear: readonly [number, number] } {
@@ -215,14 +207,6 @@ export interface Piece {
   readonly delay: number;
 }
 
-/** A number from 0 to 1 for `index` and `salt`, the same each time. */
-function hash(index: number, salt: number): number {
-  let h = Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
-  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
-  return ((h ^ (h >>> 15)) >>> 0) / 4_294_967_296;
-}
-
 /** The `count` pieces of debris: half inside the Roche limit, half beyond. */
 export function pieces(count: number): readonly Piece[] {
   return Array.from({ length: count }, (_, index) => {
@@ -265,21 +249,26 @@ function moonMass(seconds: number, hit: Hit): number {
   }
 }
 
-/** The Moon at `seconds` since the impact, `played` seconds of play: its place, size and heat. */
+/**
+ * The Moon at `seconds` since the impact, `played` seconds of play: its place, how far round that
+ * is (radians, every turn counted), its size and heat.
+ */
 export function moonAt(
   seconds: number,
   played: number,
   hit: Hit = CANONICAL,
-): { place: Triple; radius: number; heat: number } | null {
-  const angle = strikeAngle(hit);
+): { place: Triple; angle: number; radius: number; heat: number } | null {
+  const struck = strikeAngle(hit);
   if (hit.outcome === 'immediate') {
     // Thrown out of the arm whole within hours, out to a wide orbit; little to gather after.
     if (seconds < 3 * HOUR) return null;
     const out = smooth(logShare(seconds, 3 * HOUR, 12 * HOUR));
     const start = 2 + (IMMEDIATE_ORBIT - 2) * out;
     const r = moonOrbit(seconds, start);
+    const angle = struck + 2 + turned(r, played) + spiralled(r, start);
     return {
-      place: onDisc(r, angle + 2 + turned(r, played) + spiralled(r, start)),
+      place: onDisc(r, angle),
+      angle,
       radius: MOON_RADIUS * Math.cbrt(0.85 + 0.15 * out),
       heat: 1 - logShare(seconds, 1000 * YEAR, 1e7 * YEAR),
     };
@@ -287,8 +276,10 @@ export function moonAt(
   if (seconds < DAY) return null;
   const mass = moonMass(seconds, hit);
   const r = moonOrbit(seconds);
+  const angle = struck + Math.PI + turned(r, played) + spiralled(r, MOON_ORBIT);
   return {
-    place: onDisc(r, angle + Math.PI + turned(r, played) + spiralled(r, MOON_ORBIT)),
+    place: onDisc(r, angle),
+    angle,
     radius: MOON_RADIUS * Math.cbrt(Math.max(0.05, mass)),
     // Molten, then crusting over in its first ten million years.
     heat: 1 - logShare(seconds, 1000 * YEAR, 1e7 * YEAR),
@@ -354,11 +345,13 @@ export function pieceAt(
     const moon = moonAt(seconds, played, hit);
     const g = smooth(logShare(seconds, ...gather));
     if (moon === null || g === 0) return { place: settled, heat, opacity: 1 };
-    const place: Triple = [
-      settled[0] + (moon.place[0] - settled[0]) * g,
-      settled[1] + (moon.place[1] - settled[1]) * g,
-      settled[2] + (moon.place[2] - settled[2]) * g,
-    ];
+    // Along the orbit, so the ring closes on the Moon from both sides rather than shrinking to
+    // a smaller ring beside it.
+    const place = onDisc(
+      r + (Math.hypot(moon.place[0], moon.place[2]) - r) * g,
+      angle + (moon.angle - angle) * g,
+      piece.y * s * (1 - g),
+    );
     return g >= 1 ? null : { place, heat, opacity: 1 - g * g };
   }
   // The inner disc over a century: part falls back onto Earth, part spreads out past the Roche
