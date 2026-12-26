@@ -5,6 +5,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the First life layer marks the Apex chert, dashed, and its card quotes both sides @acceptance', async ({
   page,

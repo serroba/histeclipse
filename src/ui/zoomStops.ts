@@ -107,7 +107,7 @@ export interface ZoomStops {
 
 export function createZoomStops(
   track: HTMLElement,
-  onZoom: (distance: number) => void,
+  onZoom: (stop: PlacedStop) => void,
   onLayout?: () => void,
 ): ZoomStops {
   const touch = window.matchMedia('(pointer: coarse)');
@@ -173,7 +173,7 @@ export function createZoomStops(
           stop.label,
         );
         button.addEventListener('click', () => {
-          onZoom(stop.distance);
+          onZoom(stop);
         });
         track.append(button);
         return { stop, button };

@@ -20,6 +20,7 @@ import {
   pickView,
   viewpoints,
 } from './support';
+import { stubWikimedia } from './wikimedia';
 
 test('a newcomer starts exploring, picks a famous eclipse and looks at the sky that day @acceptance @mobile', async ({
   page,
@@ -168,6 +169,7 @@ test('arriving at Ancient Australia fits the bar to its time; a swipe slides it,
 test('from a crater’s card, a related discovery goes to the Earth when it struck, and Back returns (#731)', async ({
   page,
 }) => {
+  await stubWikimedia(page);
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   await test.step('Given Chicxulub on today’s globe', async () => {
@@ -445,7 +447,8 @@ test('zooming out from Sagittarius A* reaches the observable universe @mobile', 
   await page.goto('./?t=2024-05-08T12:00&cam=0,-115,3');
   await globeRendered(page);
   await zoomStop(page, 'Zoom to Out of the Milky Way', isMobile);
-  await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
+  // The stop is as far out as fills this screen with the Galaxy (#2331).
+  await expect(globe).toHaveAttribute('data-distance', /^(2\.[3-9]|[34]\.)\d*e\+14$/);
   await page.getByTestId('galaxy-labels').getByText('Sagittarius A*').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(globe).toHaveAttribute('data-framed', 'centre');

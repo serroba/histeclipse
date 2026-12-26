@@ -5,6 +5,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('The road to mammals marks Morganucodon, and its card gives its two jaw joints in its paper’s words @acceptance', async ({
   page,

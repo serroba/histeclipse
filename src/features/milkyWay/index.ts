@@ -38,7 +38,8 @@ import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
 import { topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
-import { faceOn, towardsCentre } from './galaxyViews';
+import { galaxyStop } from './galaxyStop';
+import { towardsCentre } from './galaxyViews';
 import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
 import { starsLayer } from './starsLayer';
 
@@ -49,7 +50,7 @@ const SYSTEM = 'system-';
 
 export const milkyWayFeature = feature({
   id: 'milkyWay',
-  needs: ['cards', 'camera'],
+  needs: ['cards', 'camera', 'zoomRail'],
   picks: 'galaxy',
   watches: (state) => [
     state.layers,
@@ -103,10 +104,18 @@ export const milkyWayFeature = feature({
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
     const fly = flier(context, () => turned);
+    // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
+    const stop = galaxyStop(context, () =>
+      last === null || turned === null ? null : { state: last, turned },
+    );
+    const faceOn = (): void => {
+      stop.keep();
+      fly(stop.faceOn)();
+    };
     const centre = centreView(context);
     const travel = galaxyTravel(
       context,
-      fly(faceOn),
+      faceOn,
       (id) => {
         describe(
           context,
@@ -119,7 +128,7 @@ export const milkyWayFeature = feature({
       },
       holes.closeUp,
     );
-    const go = ways(context, fly, travel, holes, (id) => {
+    const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
       if (last !== null) panel.update(panelView(last, picked, true));
@@ -179,14 +188,14 @@ function picks(
 /** Where a card's steps lead: about the Galaxy, in to a black hole, or home to the planets. */
 const ways = (
   context: FeatureContext<'cards' | 'camera'>,
-  fly: ReturnType<typeof flier>,
+  { fly, faceOn }: { readonly fly: ReturnType<typeof flier>; readonly faceOn: () => void },
   { goInside }: ReturnType<typeof galaxyTravel>,
   { browse, closeUp }: ReturnType<typeof blackHoleCensus>,
   pickArm: GalaxyGoes['pickArm'],
 ): GalaxyGoes => ({
   goInside,
   towardsCentre: fly(towardsCentre),
-  faceOn: fly(faceOn),
+  faceOn,
   winds: windsOpener(context),
   blackHoles: browse,
   closeUp,

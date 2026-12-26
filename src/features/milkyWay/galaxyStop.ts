@@ -1,0 +1,99 @@
+/**
+ * The zoom rail's Milky Way stop, as the Galaxy has it (#2331): how far out its disc fills this
+ * screen, and the way there, face on with the Sun below the centre. The free space is the
+ * layout's (`shell/layout.ts`): it changes as the panels do on arriving, and when a phone is
+ * turned, so the camera that arrived here follows the fit until the reader zooms for themself.
+ * Turning the view by hand stays free: only the distance is kept.
+ */
+
+import type { Matrix3 } from '../../astro/matrix';
+import { focusOf } from '../../globe/focus';
+import { MILKY_WAY_DISTANCE, type GlobeCamera, type ViewState } from '../../state/viewState';
+import type { FeatureContext } from '../feature';
+import { sunInModel } from './galaxyPlacement';
+import { faceOn, fittedDistance } from './galaxyViews';
+
+/** A fit this near the last is the same: a pixel of a panel is not worth a move. */
+const SAME = 0.005;
+/** A camera this near the stop's distance has arrived. */
+const ARRIVED = 0.01;
+/** How long an arrival may take before it counts as given up, ms: the glide is 1.2 s. */
+const GIVEN_UP_MS = 4000;
+
+/** The free space's size, px, from the layout's own variables on `globe`'s page. */
+function freeSpace(globe: HTMLElement): {
+  readonly view: { readonly width: number; readonly height: number };
+  readonly free: { readonly width: number; readonly height: number };
+} {
+  const style = getComputedStyle(globe);
+  const px = (name: string): number => Number.parseFloat(style.getPropertyValue(name)) || 0;
+  const view = { width: globe.clientWidth, height: globe.clientHeight };
+  return {
+    view,
+    free: {
+      width: view.width - px('--free-left'),
+      height: view.height - px('--free-top') - px('--free-bottom'),
+    },
+  };
+}
+
+export interface GalaxyStopView {
+  /** The face-on view from the stop, for Earth turned so. */
+  readonly faceOn: (turned: Matrix3) => GlobeCamera;
+  /** The camera is on its way to the stop: keep it fitted once there. */
+  readonly keep: () => void;
+}
+
+/**
+ * Tell the rail where the stop is, and keep it told. `now` gives the view shown and Earth's
+ * turn at its moment, null before the first.
+ */
+export function galaxyStop(
+  context: FeatureContext<'camera' | 'zoomRail'>,
+  now: () => { readonly state: ViewState; readonly turned: Matrix3 } | null,
+  page: Document = document,
+): GalaxyStopView {
+  let fitted = MILKY_WAY_DISTANCE;
+  // The arrival the camera is kept to: its distance, whether it got there, and since when.
+  let kept: { distance: number; landed: boolean; since: number } | null = null;
+  const view = (turned: Matrix3): GlobeCamera =>
+    faceOn(turned, fitted, sunInModel(now()?.state.ma ?? 0));
+  const keep = (): void => {
+    kept = { distance: fitted, landed: false, since: performance.now() };
+  };
+  function arrive(): boolean {
+    const at = now();
+    // Round another body, or on a craft, the stop zooms out as any other does.
+    if (at?.state.view !== 'free' || focusOf(at.state) !== 'earth') return false;
+    keep();
+    context.camera.setCamera(view(at.turned));
+    return true;
+  }
+  function tell(): void {
+    context.zoomRail.setGalaxyStop({ distance: fitted, arrive });
+  }
+  function fit(): void {
+    const globe = page.querySelector<HTMLElement>('[data-testid="globe"]');
+    if (globe === null) return;
+    const { view: size, free } = freeSpace(globe);
+    const next = fittedDistance(size, free);
+    if (Math.abs(next / fitted - 1) < SAME) return;
+    fitted = next;
+    tell();
+    if (kept === null) return;
+    keep();
+    context.camera.zoomTo(fitted);
+  }
+  context.camera.onCameraChange(({ distance }, focus) => {
+    if (kept === null) return;
+    const there = focus === 'earth' && Math.abs(distance / kept.distance - 1) < ARRIVED;
+    if (there) kept.landed = true;
+    // Zoomed away by hand, gone to something else, or never arrived.
+    else if (kept.landed || focus !== 'earth' || performance.now() - kept.since > GIVEN_UP_MS)
+      kept = null;
+  });
+  page.addEventListener('free-space', fit);
+  tell();
+  fit();
+  return { faceOn: view, keep };
+}

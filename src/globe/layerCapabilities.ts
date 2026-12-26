@@ -4,7 +4,7 @@
  * layers need of the globe is a capability here, not a field of `LayerCore`.
  */
 
-import type { CubeCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import type { CubeCamera, Matrix4, Scene, Vector3, WebGLRenderer } from 'three';
 import type { CraftFrame, PointFocus } from './focus';
 import type { GlobeLayer, LayerFactory, LayerHost } from './layerHost';
 import type { SunImageTextures } from './surfaces';
@@ -22,6 +22,9 @@ export interface LayerCapabilities {
   /** Hold a point where it is now, in the scene, for the camera to orbit: a constellation's
    * middle, or the black hole at the Galaxy's centre; null for none. */
   holdPoint(focus: PointFocus, at: Vector3 | null): void;
+  /** Say where the Galaxy is drawn, its model's matrix in the scene, or null for nowhere: far
+   * out, the camera's way up and the middle of its view are the Galaxy's (`galaxyFrame.ts`). */
+  frameGalaxy(matrix: Matrix4 | null): void;
   /** Draw the scene all round `camera`, from where it is, into its cube map now: the sky as seen
    * from a point, for light bent there (the black hole's, `milkyWay/lensing.ts`). */
   captureAround(camera: CubeCamera): void;
@@ -37,6 +40,7 @@ export type LayerCapability = keyof LayerCapabilities;
 const CAPABILITIES: Readonly<Record<LayerCapability, true>> = {
   holdCraft: true,
   holdPoint: true,
+  frameGalaxy: true,
   captureAround: true,
   showSunImage: true,
   earthSize: true,

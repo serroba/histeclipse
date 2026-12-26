@@ -1,4 +1,7 @@
 import { expect, test, globeRendered, collectProblems } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the globe stays quiet until a returning visitor asks for a Life question @acceptance @mobile', async ({
   page,
