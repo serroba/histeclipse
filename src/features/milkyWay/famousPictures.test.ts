@@ -54,6 +54,8 @@ describe('the famous objects’ pictures', () => {
 
   it('says where on the sky each lies, but those whose files cannot (#2037)', () => {
     expect(FAMOUS_PICTURE_IDS.filter((id) => famousPictureSky(id) === undefined)).toEqual([
+      'frb-121102',
+      'the-cliff',
       'einstein-cross',
       'ngc-6505',
       'sdp-81',

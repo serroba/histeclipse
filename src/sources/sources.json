@@ -514,6 +514,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rstb.1999.0361"
   },
+  "baggen2024Dots": {
+    "name": "Baggen et al. 2024, little red dots as stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ad90b8"
+  },
   "bahcall2005": {
     "name": "Bahcall et al. 2005",
     "kind": "paper",
@@ -928,6 +933,11 @@
     "url": "https://doi.org/10.1088/0004-637X/694/1/556",
     "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
   },
+  "blanchard2024Grb": {
+    "name": "Blanchard et al. 2024, supernova of GRB 221009A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-024-02237-4"
+  },
   "blanchon2021": {
     "name": "Blanchon, Medina-Valmaseda & Hibbert 2021",
     "kind": "paper",
@@ -1314,6 +1324,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1500470"
   },
+  "burns2023Boat": {
+    "name": "Burns et al. 2023, GRB 221009A",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/acc39c"
+  },
   "bvid": {
     "name": "Bordeaux VLBI Image Database",
     "kind": "catalogue",
@@ -1615,6 +1630,11 @@
     "name": "Charlot et al. 2020 · ICRF3",
     "kind": "catalogue",
     "url": "https://doi.org/10.1051/0004-6361/202038368"
+  },
+  "chatterjee2017Frb": {
+    "name": "Chatterjee et al. 2017, FRB 121102 pinned down",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature20797"
   },
   "chatterjeeTemplin2007": {
     "name": "Chatterjee & Templin 2007",
@@ -2152,6 +2172,11 @@
     "kind": "model",
     "url": "https://doi.org/10.3847/1538-3881/abd414",
     "licence": "NASA/JPL, public domain"
+  },
+  "deGraaff2025Cliff": {
+    "name": "de Graaff et al. 2025, The Cliff",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202554681"
   },
   "deLooze2012Sombrero": {
     "name": "De Looze et al. 2012, stars and dust in the Sombrero galaxy",
@@ -4873,6 +4898,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/386281"
   },
+  "kocevski2025Dots": {
+    "name": "Kocevski et al. 2025, 341 little red dots",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/adbc7d"
+  },
   "kocevskiEbeling2006": {
     "name": "Kocevski & Ebeling 2006, why the Local Group moves",
     "kind": "paper",
@@ -5629,6 +5659,11 @@
     "url": "https://doi.org/10.1007/s10347-020-00613-w",
     "licence": "CC BY 4.0"
   },
+  "malesani2025Grb": {
+    "name": "Malesani et al. 2025, distance of GRB 221009A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346146"
+  },
   "mann2023": {
     "name": "Mann et al. 2023",
     "kind": "paper",
@@ -5784,6 +5819,11 @@
     "name": "Mathur 2026, a probable black hole with a hot young star",
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.21116"
+  },
+  "matthee2024Dots": {
+    "name": "Matthee et al. 2024, little red dots",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ad2345"
   },
   "matthes2017": {
     "summary": "The CMIP6 solar reconstruction estimates how much energy reaches Earth from the Sun. Its historical monthly series ends in 2014.",
@@ -6042,6 +6082,11 @@
     "name": "Meyer-Berthaud & Decombeix 2007",
     "kind": "paper",
     "url": "https://doi.org/10.1038/446861a"
+  },
+  "michilli2018Frb": {
+    "name": "Michilli et al. 2018, surroundings of FRB 121102",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature25149"
   },
   "miedema2023": {
     "name": "Miedema et al. 2023",
@@ -8846,6 +8891,11 @@
     "licence": "CC BY-NC-SA 4.0",
     "nonCommercial": true
   },
+  "spitler2016Frb": {
+    "name": "Spitler et al. 2016, a repeating radio burst",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature17168"
+  },
   "sprain2019": {
     "name": "Sprain et al. 2019",
     "kind": "paper",
@@ -9185,6 +9235,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.33435",
     "licence": "CC BY 4.0"
+  },
+  "tendulkar2017Frb": {
+    "name": "Tendulkar et al. 2017, home of FRB 121102",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/834/2/L7"
   },
   "terhaar2025": {
     "name": "Terhaar et al. 2025",
