@@ -20,6 +20,7 @@ import {
   pickView,
   viewpoints,
 } from './support';
+import { stubWikimedia } from './wikimedia';
 
 test('a newcomer starts exploring, picks a famous eclipse and looks at the sky that day @acceptance @mobile', async ({
   page,
@@ -168,6 +169,7 @@ test('arriving at Ancient Australia fits the bar to its time; a swipe slides it,
 test('from a crater’s card, a related discovery goes to the Earth when it struck, and Back returns (#731)', async ({
   page,
 }) => {
+  await stubWikimedia(page);
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   await test.step('Given Chicxulub on today’s globe', async () => {

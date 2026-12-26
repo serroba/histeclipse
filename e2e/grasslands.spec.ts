@@ -7,6 +7,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the grasslands mark Pikermi, its card with the photograph cropped from its paper, and set the finds by region @acceptance', async ({
   page,

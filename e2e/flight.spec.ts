@@ -5,6 +5,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('Flight, four times marks Archaeopteryx at Solnhofen, and its card gives its wing in its paper’s words @acceptance', async ({
   page,
