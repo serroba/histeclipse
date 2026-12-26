@@ -1,7 +1,7 @@
 /**
  * Beside the globe while Ocean heat is on (#589): its own diverging legend in W/m² (never the
- * temperature legend), the three maps to pick from, what the one shown says, its caveats, and
- * whom to credit.
+ * temperature legend), the three maps to pick from, what the one shown says, the heat year by
+ * year (#527), the caveats, and whom to credit.
  */
 
 import type { OceanHeatMap } from '../../data/oceanHeat';
@@ -9,12 +9,16 @@ import type { LayerFactory } from '../../globe/layerHost';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
+import type { HeatView } from './chartModel';
+import { heatCharts } from './charts';
 import './oceanHeat.css';
 
 export interface OceanHeatView {
   readonly maps: readonly OceanHeatMap[];
   readonly shown: string;
   readonly text: string;
+  /** The heat year by year, at the depth of the map shown; null until it has loaded. */
+  readonly heat: HeatView | null;
 }
 
 /** Each map as the picker names it. */
@@ -31,6 +35,8 @@ export function oceanHeatPanel(pick: (id: string) => void): LayerFactory<OceanHe
     });
     const bound = element('span', { class: 'ocean-heat-bound' });
     const said = element('p', { class: 'ocean-heat-said', 'aria-live': 'polite' });
+    const yearly = element('p', { class: 'ocean-heat-yearly', 'aria-live': 'polite' });
+    const charts = element('div', { class: 'ocean-heat-charts' });
     const root = element(
       'section',
       { class: 'ocean-heat-panel', 'aria-label': 'Where the ocean gained heat', hidden: '' },
@@ -43,6 +49,8 @@ export function oceanHeatPanel(pick: (id: string) => void): LayerFactory<OceanHe
         bound,
       ),
       said,
+      yearly,
+      charts,
       element(
         'p',
         { class: 'ocean-heat-note' },
@@ -51,7 +59,9 @@ export function oceanHeatPanel(pick: (id: string) => void): LayerFactory<OceanHe
       element(
         'p',
         { class: 'ocean-heat-credit' },
-        ...citedText('IAP v4.2 ([Cheng et al. 2024](iap2024)), Institute of Atmospheric Physics.'),
+        ...citedText(
+          'Maps: IAP v4.2 ([Cheng et al. 2024](iap2024)), Institute of Atmospheric Physics. Charts: also [NOAA NCEI](nceiOceanHeat), [NASA CERES](ceresEbaf) and [Indicators of Global Climate Change 2025](igcc2025).',
+        ),
       ),
     );
     joinGlobePanels(host.container, root, 3);
@@ -72,6 +82,8 @@ export function oceanHeatPanel(pick: (id: string) => void): LayerFactory<OceanHe
         bound.textContent =
           map === undefined ? '' : `−${String(map.bound)} · 0 · +${String(map.bound)}`;
         said.textContent = view.text;
+        yearly.textContent = view.heat?.text ?? '';
+        charts.replaceChildren(...(view.heat === null ? [] : heatCharts(view.heat)));
       },
     };
   };

@@ -15,7 +15,7 @@ describe('the ocean heat panel', () => {
     const pick = vi.fn();
     const panel = oceanHeatPanel(pick)({ container } as unknown as LayerHost);
     const root = container.querySelector<HTMLElement>('.ocean-heat-panel');
-    panel.update({ maps, shown: '0-700m-1960-2025', text: 'Shown.' });
+    panel.update({ maps, shown: '0-700m-1960-2025', text: 'Shown.', heat: null });
     expect(root?.hidden).toBe(false);
     const picker = root?.querySelector('select');
     expect([...(picker?.options ?? [])].map((option) => option.textContent)).toEqual([
@@ -27,7 +27,7 @@ describe('the ocean heat panel', () => {
     expect(root?.textContent).toContain('−3 · 0 · +3');
     expect(root?.textContent).toContain('Heat content, not temperature.');
     const options = picker?.options[0];
-    panel.update({ maps, shown: 'gone', text: 'Again.' });
+    panel.update({ maps, shown: 'gone', text: 'Again.', heat: null });
     expect(picker?.options[0]).toBe(options);
     expect(root?.querySelector('.ocean-heat-bound')?.textContent).toBe('');
     if (picker !== undefined && picker !== null) {
