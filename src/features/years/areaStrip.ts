@@ -1,9 +1,9 @@
 /**
  * A yearly figure along the years' slider as one filled line from nothing, so its height is the
- * figure itself: the room for water behind dams, the fertiliser on the world's fields the
- * fish caught (#2081) and how much more acid the sea is (#504). A second figure can go beside it, as a line alone: the fish farmed (#2349).
- * Its caption says the figures in the year shown. Dragged along, it takes the years there, as the
- * slider does.
+ * figure itself: the room for water behind dams, the fertiliser on the world's fields, the fish
+ * caught (#2081), the land built over (#2349) and how much more acid the sea is (#504). A second
+ * figure can go beside it, as a line alone: the fish farmed (#2349). Its caption says the figures
+ * in the year shown. Dragged along, it takes the years there, as the slider does.
  */
 
 import { element } from '../../ui/dom';
@@ -33,8 +33,9 @@ export interface AreaStripView {
 
 export interface AreaRecord {
   readonly of: string;
-  /** The year of the first figure; one a year from there. */
+  /** The year of the first figure; one a year from there, or one in every `each` years. */
   readonly from: number;
+  readonly each?: number;
   readonly values: readonly number[];
   /** A second figure over the same years, and what to say of it in the year shown. */
   readonly beside?: { readonly values: readonly number[]; readonly text: string };
@@ -47,10 +48,10 @@ export function areaView(
   year: number,
   text: string,
 ): AreaStripView {
-  const { of, from, values, beside } = record;
+  const { of, from, each = 1, values, beside } = record;
   const within = (figures: readonly number[]): Figures =>
     figures.flatMap((figure, index) => {
-      const at = from + index;
+      const at = from + index * each;
       return at < shown.first || at > shown.last ? [] : [[at, figure] as const];
     });
   return {
@@ -98,7 +99,7 @@ export interface AreaStrip {
 
 /** The strip of the layer named; dragged along, `onYear` hears the year under the pointer. */
 export function createAreaStrip(
-  name: 'dams' | 'fertiliser' | 'fishing' | 'acidity',
+  name: 'dams' | 'fertiliser' | 'fishing' | 'built-up' | 'acidity',
   onYear: (year: number) => void,
   why?: HTMLElement,
 ): AreaStrip {

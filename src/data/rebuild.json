@@ -566,6 +566,11 @@
       "writes": ["a staging folder, for histeclipse-earth", "public/data/dams-world.json"],
       "fetches": ["ndownloader.figshare.com"]
     },
+    "histeclipse-pipeline built-up": {
+      "what": "write the land built or paved over by 1985 and by every fifth year to 2020, a map for each ([GISD30](gisd30), CC BY 4.0, 12 archives of 1.3 GB in all), in staging, and the world's total for each, for the site. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/built-up-world.json"],
+      "fetches": ["zenodo.org"]
+    },
     "histeclipse-pipeline fertiliser": {
       "what": "write the nitrogen and the phosphorus on the world's fields, a map of each for each year since 1961 ([Lu & Tian 2016](luTianFertiliser), CC BY 3.0), in staging, and the world's totals each year ([FAOSTAT](faostat), CC BY 4.0), for the site. Publish the staged files on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth", "public/data/fertiliser-world.json"],

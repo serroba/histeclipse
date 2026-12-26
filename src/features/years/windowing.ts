@@ -35,6 +35,7 @@ const OWN_YEARS: readonly Layer[] = [
   'fertiliser',
   'groundwater',
   'fishing',
+  'builtUp',
   'oceanAcidity',
 ];
 

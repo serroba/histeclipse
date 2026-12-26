@@ -101,6 +101,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                          |
 | Night lights         | `nightLights`              | One JSON file in `night-lights-X.Y.Z` and 33 shared WebPs, one a year. CC BY 4.0.                  |
 | Fertiliser           | `fertiliser`               | One JSON file in `fertiliser-X.Y.Z` and 106 shared WebPs, one a year for each nutrient. CC BY 3.0. |
+| Built-up land        | `builtUp`                  | One JSON file in `built-up-X.Y.Z` and 8 shared WebPs, one for every fifth year. CC BY 4.0.         |
 | Groundwater          | `groundwater`              | One JSON file in `groundwater-X.Y.Z`. CC BY 4.0.                                                   |
 | Ocean acidity        | `oceanAcidity`             | One JSON file in `ocean-acidity-X.Y.Z` and 42 shared WebPs, one a year. CC0.                       |
 | Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.                       |
@@ -181,6 +182,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline fertiliser --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/fertiliser.py) pins the maps' archive, 8.7 MB, and FAO's totals by digest: keep both in the archive. The source's files for 1900 to 1960 repeat the 1961 map made fainter, and ten squares of 2013 are broken: both are left out. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#fertiliser).
 2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `fertiliser` pin, `e2e/fixtures/fertiliser/` (the list and each nutrient's last picture) and `fertiliser-world.json` together.
 3. Run `pnpm exec vitest run src/data/fertiliser.test.ts src/features/fertiliser src/features/years` and the fertiliser case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry and its strip still works.
+
+### Updating built-up land
+
+[GISD30](https://doi.org/10.5281/zenodo.5220816), by Liu and colleagues, is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The list of years carries the credit, the licence and what was changed. The 8 pictures, for 1985 and every fifth year to 2020, are 2,684,666 bytes, 293,176 to 384,298 each, at 0.1° (about 11 km). The Built-up land layer reads them only when a reader turns it on: the manifest, the list, the year shown and the next one when it is near. That is about 0.39 GB for 1,000 openings, and 2.69 GB for 1,000 plays through every year. The world's total for each of the years stays in the viewer, in `public/data/built-up-world.json`, so what is said of a year and the strip under the years never wait for Earth.
+
+1. Run `uv run histeclipse-pipeline built-up --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`, on a Mac or another system with `bsdtar`: the archives are RARs. The [pipeline](../data-pipeline/src/histeclipse_pipeline/built_up.py) pins the 12 source archives, 1.3 GB in all, by digest: keep them in the archive. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#built-up-land).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `builtUp` pin, `e2e/fixtures/built-up/` (the list and the last year's picture) and `built-up-world.json` together: a test compares their years.
+3. Run `pnpm exec vitest run src/data/builtUp.test.ts src/features/builtUp src/features/years` and the built-up land case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry and its strip still works.
 
 ### Updating groundwater
 

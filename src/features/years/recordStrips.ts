@@ -2,12 +2,13 @@
  * The records drawn under the years' slider, each with its layer on: carbon dioxide in the air
  * (#1445), global temperature, the ice ages' chart cut to the years shown, global sea level
  * (#528), the lead in Greenland's ice (#2079), the room for water behind dams, the world's
- * fertiliser and its catch from the sea (#2081), and the sea's acidity (#504). Each loaded the first time its layer is on over
+ * fertiliser and its catch from the sea (#2081), the land built over (#2349), and the sea's acidity (#504). Each loaded the first time its layer is on over
  * the years. Past today they carry on as the emissions paths (#2180), loaded the first time the
  * years shown reach them.
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
+import { loadBuiltUpWorld } from '../../data/builtUpWorld';
 import { loadDamsWorld } from '../../data/damsWorld';
 import { loadPathways } from '../../data/emissions';
 import { loadFertiliserWorld } from '../../data/fertiliserWorld';
@@ -27,6 +28,7 @@ import type { PartContext } from '../part';
 import { acidityShown } from './acidityStrip';
 import { co2Shown, createCo2Strip } from './co2Strip';
 import { createAreaStrip } from './areaStrip';
+import { builtUpShown } from './builtUpStrip';
 import { damsShown } from './damsStrip';
 import { fertiliserShown } from './fertiliserStrip';
 import { fishingShown } from './fishingStrip';
@@ -47,6 +49,7 @@ const DRAWN_HERE: readonly Layer[] = [
   'dams',
   'fertiliser',
   'fishing',
+  'builtUp',
   'oceanAcidity',
   ...CURVES.map(({ id }) => id),
 ];
@@ -64,6 +67,7 @@ export interface RecordStrips {
   readonly dams: HTMLElement;
   readonly fertiliser: HTMLElement;
   readonly fishing: HTMLElement;
+  readonly builtUp: HTMLElement;
   readonly acidity: HTMLElement;
   /** The warming levels behind us and ahead, under the temperature (#2183). */
   readonly levels: HTMLElement;
@@ -83,12 +87,14 @@ function areaStrips(
   const dams = createAreaStrip('dams', onYear, context.why('dams', 'Dams'));
   const fertiliser = createAreaStrip('fertiliser', onYear, context.why('fertiliser', 'Fertiliser'));
   const fishing = createAreaStrip('fishing', onYear, context.why('fishing', 'Fishing'));
+  const builtUp = createAreaStrip('built-up', onYear, context.why('builtUp', 'Built-up land'));
   const acidity = createAreaStrip('acidity', onYear, context.why('oceanAcidity', 'Ocean acidity'));
   const damsWorld = once('the room behind dams', () => loadDamsWorld(base, fetchJson));
   const fertiliserWorld = once('how much fertiliser the world uses', () =>
     loadFertiliserWorld(base, fetchJson),
   );
   const landed = once('the fish landed from the sea', () => loadFishing(base, fetchJson));
+  const built = once('how much of the world is built up', () => loadBuiltUpWorld(base, fetchJson));
   const acid = once('how acid the sea has become', () => loadAcidityWorld(base, fetchJson));
   return {
     /** From the top down. */
@@ -96,12 +102,14 @@ function areaStrips(
       dams: dams.root,
       fertiliser: fertiliser.root,
       fishing: fishing.root,
+      builtUp: builtUp.root,
       acidity: acidity.root,
     },
     show(state: ViewState, shown: { readonly first: number; readonly last: number }): void {
       dams.render(damsShown(state, damsWorld, shown));
       fertiliser.render(fertiliserShown(state, fertiliserWorld, shown));
       fishing.render(fishingShown(state, landed, shown));
+      builtUp.render(builtUpShown(state, built, shown));
       acidity.render(acidityShown(state, acid, shown));
     },
   };

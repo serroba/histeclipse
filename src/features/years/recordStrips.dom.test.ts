@@ -95,6 +95,7 @@ describe('the records under the years’ slider', () => {
       strips.dams,
       strips.fertiliser,
       strips.fishing,
+      strips.builtUp,
       strips.acidity,
     ]);
     // First the years they run over, for a bar whose slider is not the years' (#2245).

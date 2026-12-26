@@ -19,6 +19,10 @@
   --beside: #7fd0ff;
 }
 
+.area-of-built-up {
+  --area: #f07446;
+}
+
 .area-strip[hidden] {
   display: none;
 }
