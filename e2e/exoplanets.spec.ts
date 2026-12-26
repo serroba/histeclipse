@@ -84,6 +84,27 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
 });
 
+test('Stars with planets are ringed on a phone only while Planets is open @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'A wide screen has no row of topics: its stars with planets stay marked');
+  // Given the Sun's neighbours, a hundred light-years out, with nothing open
+  await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000');
+  const host = page.locator('.host-star').first();
+  const ring = () => host.evaluate((star) => getComputedStyle(star, '::before').visibility);
+  // Then each star with planets is there to tap, and none is ringed
+  await expect(host).toBeVisible();
+  await expect(page.locator('.host-stars')).toHaveClass(/at-rest/);
+  expect(await ring()).toBe('hidden');
+  // When Planets is the open topic
+  await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000&topic=planets');
+  // Then each wears its halo
+  await expect(host).toBeVisible();
+  await expect(page.locator('.host-stars')).not.toHaveClass(/at-rest/);
+  expect(await ring()).toBe('visible');
+});
+
 test('reading the discovery paper keeps the planet and orbital time @mobile @acceptance', async ({
   page,
   context,

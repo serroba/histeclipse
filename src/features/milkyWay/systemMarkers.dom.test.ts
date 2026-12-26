@@ -176,3 +176,18 @@ it('retains inner systems alongside the focus band and marks hosts independent o
     expect(shown.some((t) => t.distance >= range * 0.18)).toBe(true);
   }
 });
+
+it('rings no star at rest, and each one shown while Planets is open', async () => {
+  const { frame, container, update, cloud } = setup();
+  await vi.dynamicImportSettled();
+  const layer = container.querySelector('.host-stars');
+  // A wide screen, or Planets open: marked.
+  expect(layer?.classList.contains('at-rest')).toBe(false);
+  update(cloud.matrix, false);
+  frame(100);
+  expect(layer?.classList.contains('at-rest')).toBe(true);
+  // Each is still there to be tapped.
+  expect(container.querySelectorAll('.host-star').length).toBeGreaterThan(0);
+  update(cloud.matrix, true);
+  expect(layer?.classList.contains('at-rest')).toBe(false);
+});
