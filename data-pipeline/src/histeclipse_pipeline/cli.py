@@ -647,17 +647,18 @@ def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network 
 
 
 def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Embed the passages for search by meaning (public/data), with test vectors for the site.
+    """Embed the passages for search by meaning, with test vectors for the site.
 
-    Then run Prettier on test-vectors/embedding.json, as on every file the repository keeps.
+    `pnpm passages` runs this. After pinning another model, also run Prettier on
+    test-vectors/embedding.json, as on every file the repository keeps.
     """
     lock = read_lock(Path("../models.lock.json"))
     folder = fetch_model(lock, Path(".cache/models") / lock["name"])
-    count = write_passage_vectors(
+    count, embedded = write_passage_vectors(
         Path("../public/data/passages.json"), args.out, onnx_embedder(folder), lock
     )
     write_test_vectors(folder, lock, Path("../test-vectors/embedding.json"))
-    return _say(f"embedded {count} passages into {args.out}")
+    return _say(f"embedded {embedded} of {count} passages into {args.out}")
 
 
 def spacecraft(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1700,7 +1701,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "passage-vectors": (
         passage_vectors,
         "embed the site's passages for search by meaning (bge-small-en-v1.5)",
-        "output binary file (public/data/passage-vectors.bin)",
+        "output file (src/text/passageVectors.tsv)",
     ),
     "spacecraft": (
         spacecraft,

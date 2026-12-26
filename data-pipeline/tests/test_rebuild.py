@@ -226,7 +226,13 @@ def test_the_docs_table_follows_the_map() -> None:
 
 
 def test_names_only_files_in_the_repository() -> None:
+    # What the site's build writes under public/ is served, but not kept.
+    built = {path for path, who in rebuild_map()["kept"].items() if "not in the repository" in who}
     # The pipeline's caches are not in the repository; everything the site or its tests read is.
     in_repo = ("public/", "test-vectors/", "src/")
-    missing = [path for path in _made() if path.startswith(in_repo) and not (ROOT / path).exists()]
+    missing = [
+        path
+        for path in _made()
+        if path.startswith(in_repo) and path not in built and not (ROOT / path).exists()
+    ]
     assert missing == []

@@ -1,1 +1,4 @@
 /public/data/watergap/tiles/*.bin binary
+# Written by `pnpm passages`, one passage a line so that git merges them (#2308). Folded in diffs.
+/public/data/passages.json linguist-generated
+/src/text/passageVectors.tsv linguist-generated

@@ -7,12 +7,16 @@ measured alike. Each passage is embedded as its title and text; a query, after b
 for queries. A vector is the first token's last hidden state, made unit length, then rounded to
 8 bits (x 127) for the site: 384 bytes a passage.
 
+They are kept as text, one passage a line, so that git can merge two branches that each change a
+text (#2308); the site's build packs them into the binary file it serves (``vite.vectors.ts``).
+
 Alongside, test vectors for the site: how the reference tokenizer splits awkward texts, which the
 site's own WordPiece tokenizer must match, and one query's vector, which the site's model must.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from typing import TYPE_CHECKING, TypedDict, cast
@@ -31,6 +35,8 @@ if TYPE_CHECKING:
 
 #: How far a vector's parts are stretched before rounding to 8 bits.
 SCALE = 127
+#: The parts of a passage's line: its id, its text's hash and its vector.
+ROW = 3
 
 #: Texts the site's tokenizer must split as the reference does: accents, dashes, apostrophes,
 #: numbers, words longer than the vocabulary has, Chinese, and nothing at all.
@@ -81,27 +87,33 @@ def quantised(vectors: FloatArray) -> bytes:
     return np.clip(np.rint(vectors * SCALE), -SCALE, SCALE).astype(np.int8).tobytes()
 
 
-def vectors_index(
-    passages: Sequence[dict[str, object]], passages_sha256: str, lock: Lock, dims: int
-) -> dict[str, object]:
-    """Say what the site needs to read the vectors file: whose they are, in what order."""
-    return {
-        "schemaVersion": 1,
-        "sources": ["bgeSmall"],
-        "credit": "BAAI's bge-small-en-v1.5 embedding model, run over the site's own texts",
-        "licence": "MIT",
-        "accessed": "2026-11-29",
-        "changes": (
-            "Each passage of passages.json embedded with the model at its revision and rounded to "
-            "signed bytes; the day given as accessed is the day this file was last written"
-        ),
-        "model": lock["name"],
-        "revision": lock["revision"],
-        "dims": dims,
-        "scale": SCALE,
-        "passagesSha256": passages_sha256,
-        "ids": [str(passage["id"]) for passage in passages],
-    }
+def text_hash(text: str) -> str:
+    """Say which text a vector was made from: the start of its SHA-256, as the site's build does."""
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def _made_by(lock: Lock) -> dict[str, object]:
+    return {"model": lock["name"], "revision": lock["revision"]}
+
+
+def kept_vectors(path: Path, lock: Lock) -> dict[str, str]:
+    """Read the vectors ``path`` keeps, each by its text's hash; none if of another model.
+
+    Whatever else is there is passed over, so that a file two branches clash on (it is one line a
+    passage, but git still marks lines side by side) is put right by writing it again.
+    """
+    if not path.exists():
+        return {}
+    first, *lines = path.read_text(encoding="utf-8").split("\n")
+    try:
+        made = cast("dict[str, object]", json.loads(first))
+    except ValueError:
+        return {}
+    if {**made, **_made_by(lock)} != made or made.get("scale") != SCALE:
+        return {}
+    rows = [line.split("\t") for line in lines]
+    size = len(base64.b64encode(bytes(cast("int", made["dims"]))))
+    return {row[1]: row[2] for row in rows if len(row) == ROW and len(row[2]) == size}
 
 
 def write_passage_vectors(
@@ -109,17 +121,31 @@ def write_passage_vectors(
     out: Path,
     embed: Callable[[Sequence[str]], FloatArray],
     lock: Lock,
-) -> int:
-    """Embed every passage; write ``out`` (.bin, 8-bit rows) and its index beside it (.json)."""
-    raw = passages_path.read_bytes()
-    passages = cast("list[dict[str, object]]", json.loads(raw)["passages"])
-    vectors = unit(embed([passage_text(passage) for passage in passages]))
+) -> tuple[int, int]:
+    """Write a line for each passage, in order: its id, its text's hash and its vector.
+
+    Only a new or changed text is embedded: the rest keep the vectors ``out`` has. Gives how many
+    passages there are, and how many were embedded.
+    """
+    passages = cast("list[dict[str, object]]", json.loads(passages_path.read_bytes())["passages"])
+    texts = {text_hash(text): text for text in map(passage_text, passages)}
+    vectors = {key: row for key, row in kept_vectors(out, lock).items() if key in texts}
+    fresh = [key for key in texts if key not in vectors]
+    if fresh:
+        embedded = unit(embed([texts[key] for key in fresh]))
+        vectors |= {
+            key: base64.b64encode(quantised(embedded[row : row + 1])).decode()
+            for row, key in enumerate(fresh)
+        }
+    dims = len(base64.b64decode(next(iter(vectors.values()))))
+    made = {**_made_by(lock), "dims": dims, "scale": SCALE}
+    lines = [json.dumps(made, separators=(",", ":"))]
+    for passage in passages:
+        key = text_hash(passage_text(passage))
+        lines.append(f"{passage['id']}\t{key}\t{vectors[key]}")
     out.parent.mkdir(parents=True, exist_ok=True)
-    _ = out.write_bytes(quantised(vectors))
-    dims = int(vectors.shape[1])  # pyright: ignore[reportAny]
-    index = vectors_index(passages, hashlib.sha256(raw).hexdigest(), lock, dims)
-    _ = out.with_suffix(".json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
-    return len(passages)
+    _ = out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(passages), len(fresh)
 
 
 def fetch_model(lock: Lock, folder: Path) -> Path:  # pragma: no cover - needs network access
@@ -159,9 +185,14 @@ def onnx_embedder(folder: Path) -> Callable[[Sequence[str]], FloatArray]:  # pra
 
 
 def write_test_vectors(folder: Path, lock: Lock, out: Path) -> None:  # pragma: no cover
-    """Write how the reference tokenizer splits awkward texts, and one query's vector."""
+    """Write how the reference tokenizer splits awkward texts, and one query's vector.
+
+    They follow the model alone, so they are kept until another revision is pinned.
+    """
     from tokenizers import Tokenizer  # noqa: PLC0415
 
+    if out.exists() and json.loads(out.read_bytes())["revision"] == lock["revision"]:
+        return
     tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
     query = lock["query"] + QUERY
     vector: list[float] = unit(onnx_embedder(folder)([query]))[0].tolist()  # pyright: ignore[reportAny]

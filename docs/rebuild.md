@@ -140,7 +140,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline paleodem` | write Earth's elevation for each 5 Myr step since 540 Ma (PALEOMAP PaleoDEMs) | `public/data/paleodem` | `zenodo.org` | none |
 | `histeclipse-pipeline paleotemp` | write surface temperature maps for 100 steps since 540 Ma ([Scotese 2022](https://doi.org/10.5281/zenodo.5718392)) | `public/data/paleotemp` | `zenodo.org` | none |
 | `histeclipse-pipeline paper-authors` | write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them; `pnpm papers` is the same without installing the pipeline, and what the services answered is kept in `data-pipeline/paper-records.jsonl`, so only new papers are asked for | `public/data/papers.json` | `api.crossref.org`<br>`api.datacite.org` | none |
-| `histeclipse-pipeline passage-vectors` | embed the site's passages for search by meaning (bge-small-en-v1.5) | `public/data/passage-vectors.bin`<br>`public/data/passage-vectors.json`<br>`test-vectors/embedding.json` | `huggingface.co` | none |
+| `histeclipse-pipeline passage-vectors` | embed the site's passages for search by meaning (bge-small-en-v1.5) | `src/text/passageVectors.tsv`<br>`test-vectors/embedding.json` | `huggingface.co` | none |
 | `histeclipse-pipeline periods` | write named periods by country (PeriodO, CC0; Natural Earth) | `public/data/periods.json` | `data.perio.do`<br>`naciscdn.org`<br>`perio.do`<br>`www.wikidata.org` | none |
 | `histeclipse-pipeline permafrost` | write permafrost borehole temperatures (GTN-P) and northern extent (ESA CCI) | `public/data/permafrost` | `dap.ceda.ac.uk`<br>`doi.org`<br>`doi.pangaea.de` | none |
 | `histeclipse-pipeline phanda` | write Phanerozoic GMST by stage with its percentiles (PhanDA, [Judd et al. 2024](https://doi.org/10.1126/science.adk3705)) | `public/data/phanda` | `doi.org`<br>`github.com`<br>`raw.githubusercontent.com` | none |
@@ -213,7 +213,9 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 - `public/data/humans/claims.json`: by hand
 - `public/data/humans/routes.json`: by hand
 - `public/data/humans/species.json`: by hand
-- `public/data/passages.json`: by the site, from its own texts (src/features/texts/passages.build.test.ts)
+- `public/data/passage-vectors.bin`: by the site's build, from src/text/passageVectors.tsv (vite.vectors.ts); not in the repository
+- `public/data/passage-vectors.json`: by the site's build, from src/text/passageVectors.tsv (vite.vectors.ts); not in the repository
+- `public/data/passages.json`: by the site, from its own texts, with `pnpm passages` (src/features/texts/passages.build.test.ts)
 - `public/data/planetary-boundaries.json`: by hand
 - `public/data/rain-deficits`: by the site, with `data-pipeline/.venv/bin/python scripts/atlas_deficits.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/rain-extremes`: by the site, with `data-pipeline/.venv/bin/python scripts/rain_extremes.py` from the repository root after `uv sync --locked` in `data-pipeline`

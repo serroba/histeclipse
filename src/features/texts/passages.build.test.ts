@@ -1,7 +1,8 @@
 /**
  * Writes `public/data/passages.json` from the texts it is built of, and checks the file kept in
- * the repository is what they make: after they change, rewrite it with
- * `pnpm vitest run src/features/texts/passages.build.test.ts -u`.
+ * the repository is what they make: after they change, rewrite it and the passages' vectors with
+ * `pnpm passages`. It holds one passage a line, so that git can merge two branches that each
+ * change a text (#2308).
  */
 
 import { readFileSync } from 'node:fs';
@@ -102,6 +103,12 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
   parseLife(JSON.parse(readFileSync(join(LIFE, `${group}.json`), 'utf8'))),
 );
 
+/** The file's text: its header on a line, then each passage on its own. */
+function passagesFile({ passages, ...header }: Passages): string {
+  const open = `${JSON.stringify(header).slice(0, -1)},"passages":[`;
+  return `${open}\n${passages.map((passage) => JSON.stringify(passage)).join(',\n')}\n]}\n`;
+}
+
 describe('the passages file', () => {
   it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds, the dinosaurs’ finds, the reef builders’ finds, the horses’ finds, the grasslands’ finds, the apes before Homo’s finds, the human finds and the famous objects beyond the Galaxy, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
@@ -114,7 +121,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s, the dinosaurs’, the reef builders’, the horses’, the grasslands’, the apes before Homo’s and the human finds, and the famous objects beyond the Galaxy, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from the texts of its layers, stories, finds and records, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -164,8 +171,8 @@ describe('the passages file', () => {
         ...blackHolePassages(await loadBlackHoles('black-holes.json', serve(blackHoles))),
       ],
     };
-    const text = `${JSON.stringify(built)}\n`;
-    await expect(text).toMatchFileSnapshot('../../../public/data/passages.json');
+    await expect(passagesFile(built)).toMatchFileSnapshot('../../../public/data/passages.json');
+    expect(JSON.parse(passagesFile(built))).toEqual(built);
     // And it reads back through its schema.
     await expect(loadPassages('passages.json', serve(built))).resolves.toEqual(built);
   });

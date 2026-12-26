@@ -50,7 +50,7 @@ The spacecraft model follows ESA’s [sunshade deployment](https://www.esa.int/e
 - **Its orbit.** Eccentricity from the paper. For Gaia BH1 to BH26, BH28, BH29 and BH37 the tilt, node, periapsis and date of nearest approach come from the archive's `bh_two_body_orbit`, whose dates count from J2017.5. Those of BH1 and BH2 match their discovery papers. BH27's are its paper's. The others have a tilt at most. Tilts of the X-ray ones come from [Marcel and others](https://doi.org/10.1007/s11214-026-01331-5).
 - **Found.** For X-ray ones, the year first seen, from [Corral-Santana and others](https://doi.org/10.1051/0004-6361/201527130). For the rest, the year of the paper that first reported it.
 - **On the card.** The horizon, the dark disc, the distances and the speed are worked out in `src/astro/blackHoleOrbits.ts`, and the card says so.
-- **Adding one.** Add the row and its sources, then its name in `src/astro/blackHoleNames.ts`, which links read before the file loads. Run `pnpm papers`, then rebuild the passages and their vectors.
+- **Adding one.** Add the row and its sources, then its name in `src/astro/blackHoleNames.ts`, which links read before the file loads. Run `pnpm papers`, then `pnpm passages`.
 
 The file is about 56 KB and loads only as the camera heads out to the Galaxy, on a link to one of them, or when the list is opened.
 

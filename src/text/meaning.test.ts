@@ -5,17 +5,23 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import passagesData from '../../public/data/passages.json';
-import vectorsIndex from '../../public/data/passage-vectors.json';
 import embedding from '../../test-vectors/embedding.json';
+import { keptVectors, packedVectors, staleVectors, textHash } from '../../vite.vectors.ts';
 import { fused, loadPassageVectors, searchMeaning } from './meaning';
 import { loadPassages } from './passages';
 import type { Hit } from './wordSearch';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
 const { passages } = await loadPassages('passages.json', serve(passagesData));
-const bin = new Uint8Array(
-  readFileSync(new URL('../../public/data/passage-vectors.bin', import.meta.url)),
+// As the build packs them for the site.
+const kept = readFileSync(new URL('./passageVectors.tsv', import.meta.url), 'utf8');
+const passagesFile = readFileSync(
+  new URL('../../public/data/passages.json', import.meta.url),
+  'utf8',
 );
+const packed = packedVectors(kept, passagesFile);
+const vectorsIndex: unknown = JSON.parse(packed.index);
+const bin = new Uint8Array(packed.bin);
 const served =
   (index: unknown, rows: Uint8Array<ArrayBuffer>, ok = true) =>
   (url: string) =>
@@ -29,12 +35,39 @@ const query = Float32Array.from(embedding.query.vector);
 
 describe('the passages’ meanings', () => {
   it('Given the passages file, Then the vectors were made from it, one row each, in its order', () => {
-    const file = readFileSync(new URL('../../public/data/passages.json', import.meta.url));
-    expect(
-      vectors.index.passagesSha256,
-      'the passages changed: run `uv run histeclipse-pipeline passage-vectors --out ../public/data/passage-vectors.bin` in data-pipeline',
-    ).toBe(createHash('sha256').update(file).digest('hex'));
+    expect(packed.stale, 'the passages changed: run `pnpm passages`').toEqual([]);
+    expect(vectors.index.passagesSha256).toBe(
+      createHash('sha256').update(passagesFile).digest('hex'),
+    );
     expect(vectors.index.ids).toEqual(passages.map((passage) => passage.id));
+  });
+
+  it('Given the site’s files, Then they are what the build packs of the vectors kept', () => {
+    const file = (name: string) =>
+      readFileSync(new URL(`../../public/data/${name}`, import.meta.url));
+    expect(file('passage-vectors.json').toString()).toBe(packed.index);
+    expect(file('passage-vectors.bin').equals(packed.bin)).toBe(true);
+  });
+
+  it('Given a passage changed, moved, added or dropped, Then its vector is said to be stale', () => {
+    const { rows } = keptVectors(kept);
+    const [first, second, ...rest] = passages;
+    if (first === undefined || second === undefined) throw new Error('no passages');
+    expect(staleVectors([{ ...first, text: 'Rewritten.' }, second, ...rest], rows)).toEqual([
+      first.id,
+    ]);
+    expect(staleVectors([second, first, ...rest], rows)).toEqual([second.id, first.id]);
+    expect(staleVectors([...passages, { ...first, id: 'why:new' }], rows)).toEqual(['why:new']);
+    expect(staleVectors(passages.slice(0, -1), rows)).toEqual([passages.at(-1)?.id]);
+    // Its title counts too: a passage is embedded as its title and text.
+    expect(textHash({ ...first, title: 'Another' })).not.toBe(textHash(first));
+  });
+
+  it('Given a line git has marked as clashing, Then the kept file is refused, saying where', () => {
+    const [model, one] = kept.split('\n');
+    expect(() => keptVectors(`${String(model)}\n<<<<<<< HEAD\n${String(one)}\n`)).toThrow(
+      /passageVectors\.tsv:2 is no vector.*pnpm passages/,
+    );
   });
 
   it('Given the model’s vector for a question about an eclipse over Lydia in battle, Then Thales’s eclipse is first', () => {

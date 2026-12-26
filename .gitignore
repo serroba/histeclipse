@@ -27,4 +27,8 @@ playwright-report/
 # the small vocabulary is kept in git, for the tokenizer's tests.
 public/models/**/onnx/
 
+# The passages' vectors as the site is served them, packed by vite.vectors.ts from
+# src/text/passageVectors.tsv, which git can merge (#2308).
+public/data/passage-vectors.*
+
 guide-report.local.md
