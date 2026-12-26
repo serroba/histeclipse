@@ -2370,6 +2370,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stz1196"
   },
+  "diaz2008": {
+    "name": "Diaz & Rosenberg 2008, spreading dead zones",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1156401"
+  },
   "diego2020ElGordo": {
     "name": "Diego et al. 2020, El Gordo’s lens model",
     "kind": "paper",
@@ -5570,6 +5575,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/srep11775",
     "licence": "CC BY 4.0"
+  },
+  "luTian2017": {
+    "name": "Lu & Tian 2017, fertiliser over half a century",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-9-181-2017",
+    "licence": "CC BY 3.0"
+  },
+  "luTianFertiliser": {
+    "name": "Lu & Tian’s fertiliser maps, 1961–2013",
+    "kind": "dataset",
+    "url": "https://doi.org/10.1594/PANGAEA.863323",
+    "licence": "CC BY 3.0"
   },
   "lucas2021": {
     "name": "Lucas 2021",

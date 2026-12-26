@@ -1,14 +1,15 @@
 /**
  * The records drawn under the years' slider, each with its layer on: carbon dioxide in the air
  * (#1445), global temperature, the ice ages' chart cut to the years shown, global sea level
- * (#528), the lead in Greenland's ice (#2079) and the room for water behind dams (#2081). Each
- * loaded the first time its layer is on over the years. Past today they carry on as the emissions
+ * (#528), the lead in Greenland's ice (#2079), the room for water behind dams and the world's
+ * fertiliser (#2081). Each loaded the first time its layer is on over the years. Past today they carry on as the emissions
  * paths (#2180), loaded the first time the years shown reach them.
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
 import { loadDamsWorld } from '../../data/damsWorld';
 import { loadPathways } from '../../data/emissions';
+import { loadFertiliserWorld } from '../../data/fertiliserWorld';
 import { loadHoloceneTemperature } from '../../data/holoceneTemperature';
 import { loadIceLead } from '../../data/iceLead';
 import { loadSeaPaths, loadSeaRecords } from '../../data/seaLevelYears';
@@ -21,7 +22,9 @@ import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { co2Shown, createCo2Strip } from './co2Strip';
-import { createDamsStrip, damsShown } from './damsStrip';
+import { createAreaStrip } from './areaStrip';
+import { damsShown } from './damsStrip';
+import { fertiliserShown } from './fertiliserStrip';
 import { createLeadStrip, leadShown } from './leadStrip';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
 import { temperatureShown } from './temperatureModel';
@@ -37,6 +40,7 @@ const DRAWN_HERE: readonly Layer[] = [
   'temperature',
   'ancientMining',
   'dams',
+  'fertiliser',
   ...CURVES.map(({ id }) => id),
 ];
 
@@ -51,6 +55,7 @@ export interface RecordStrips {
   readonly seaLevel: HTMLElement;
   readonly lead: HTMLElement;
   readonly dams: HTMLElement;
+  readonly fertiliser: HTMLElement;
   /** The warming levels behind us and ahead, under the temperature (#2183). */
   readonly levels: HTMLElement;
   /** All of them, one under the other, with carbon-14's among them. */
@@ -74,7 +79,8 @@ export function recordStrips(
   const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
   const seaLevel = createSeaLevelStrip(onYear, context.why('sealevel', 'Sea level'));
   const lead = createLeadStrip(onYear, context.why('ancientMining', 'Ancient mining'));
-  const dams = createDamsStrip(onYear, context.why('dams', 'Dams'));
+  const dams = createAreaStrip('dams', onYear, context.why('dams', 'Dams'));
+  const fertiliser = createAreaStrip('fertiliser', onYear, context.why('fertiliser', 'Fertiliser'));
   const atmosphere = once('the air’s carbon dioxide', () =>
     loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
   );
@@ -92,6 +98,9 @@ export function recordStrips(
   const seaAhead = once('the paths’ sea level', () => loadSeaPaths(base, fetchJson));
   const iceLead = once('the lead in Greenland’s ice', () => loadIceLead(base, fetchJson));
   const damsWorld = once('the room behind dams', () => loadDamsWorld(base, fetchJson));
+  const fertiliserWorld = once('how much fertiliser the world uses', () =>
+    loadFertiliserWorld(base, fetchJson),
+  );
   const levels = createWarmingScale(onLevels);
   // The years the curves run over, where another bar's slider takes the place of the years' own.
   const [first, last] = [element('span', {}), element('span', {})];
@@ -102,6 +111,7 @@ export function recordStrips(
     seaLevel: seaLevel.root,
     lead: lead.root,
     dams: dams.root,
+    fertiliser: fertiliser.root,
     levels: levels.root,
     stack: (radiocarbon) =>
       element(
@@ -115,6 +125,7 @@ export function recordStrips(
         co2.root,
         lead.root,
         dams.root,
+        fertiliser.root,
       ),
     show(state, shown) {
       first.textContent = formatYear(astronomicalYear(shown.first));
@@ -125,6 +136,7 @@ export function recordStrips(
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));
       lead.render(leadShown(state, iceLead, shown));
       dams.render(damsShown(state, damsWorld, shown));
+      fertiliser.render(fertiliserShown(state, fertiliserWorld, shown));
       levels.render(levelsShown(state, records, shown, crossings));
     },
   };

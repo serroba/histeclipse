@@ -5,7 +5,7 @@
  */
 
 import { HISTORY_PAINT_ORDER, type LayerFactory } from '../../globe/layerHost';
-import { coloured, type PackedMonth } from '../../globe/packedMaps';
+import { coloured, drawBetween, type PackedMonth } from '../../globe/packedMaps';
 
 /** A year's map and where it lies, in degrees; it reaches all round. */
 export interface LitYear {
@@ -72,12 +72,9 @@ export const nightLightsLayer: LayerFactory<LitYear | null> = (host) => {
           : (canvas) => {
               const context = canvas.getContext('2d');
               if (context === null) return;
-              const { width, height } = canvas;
               context.fillStyle = NIGHT;
-              context.fillRect(0, 0, width, height);
-              const top = ((90 - lit.north) / 180) * height;
-              const deep = ((lit.north - lit.south) / 180) * height;
-              context.drawImage(map, 0, top, width, deep);
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              drawBetween(canvas, map, lit);
             },
       );
     },

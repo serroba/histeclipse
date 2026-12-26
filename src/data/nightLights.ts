@@ -8,9 +8,9 @@
 import * as v from 'valibot';
 
 import type { Fetch } from '../util/fetchJson';
-import { loadImage } from '../util/loadImage';
 import { HEADER } from './header';
 import { openRelease } from './releaseFile';
+import { PICTURE, releasePicture } from './releasePicture';
 import providers from './scientificProviders.json' with { type: 'json' };
 
 const text = v.pipe(v.string(), v.minLength(1));
@@ -31,17 +31,7 @@ const IndexSchema = v.pipe(
     /** The last year the older satellites saw. */
     olderTo: whole,
     /** Each year: its picture's size and SHA-256, and how far north its lights reach. */
-    years: v.pipe(
-      v.array(
-        v.strictTuple([
-          whole,
-          v.pipe(whole, v.minValue(24), v.maxValue(1024 * 1024)),
-          v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
-          latitude,
-        ]),
-      ),
-      v.minLength(1),
-    ),
+    years: v.pipe(v.array(v.strictTuple([...PICTURE, latitude])), v.minLength(1)),
   }),
   v.check(({ north, south }) => north > south, 'north above south'),
   v.check(
@@ -71,17 +61,7 @@ export async function openNightLights(fetchJson: Fetch): Promise<NightLights> {
     async picture(year) {
       const entry = years[year - first];
       if (entry === undefined) throw new Error(`no night lights for ${String(year)}`);
-      const bytes = await read.image('webp', entry[2], entry[1]);
-      // Blob URLs keep the canvas readable without allowing remote image hosts.
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-      try {
-        const image = await loadImage(url);
-        if (image.width !== columns || image.height !== rows)
-          throw new Error('night lights have the wrong grid');
-        return image;
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      return releasePicture(read, entry, { columns, rows }, 'night lights');
     },
   };
 }

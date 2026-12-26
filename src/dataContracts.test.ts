@@ -167,6 +167,7 @@ import { FuelFieldsSchema } from './data/fuelFields';
 import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
 import { NightLightsWorldSchema } from './data/nightLightsWorld';
+import { FertiliserWorldSchema } from './data/fertiliserWorld';
 import { RomanMinesSchema } from './data/romanMines';
 import {
   HumanMadeMassSchema,
@@ -1644,6 +1645,14 @@ const CONTRACTS: readonly Contract[] = [
       'Global Dam Watch v1.0 (CC BY 4.0) added up by the year: the cubic kilometres of water that the dams known to stand at the end of each year can hold back at most, and how many they are. A dam counts from the year it was built or, where that is not known, the first year it is known to stand by, so the count jumps at 1985. `undated` has those of no known year, which no year counts. The dams themselves are on Histeclipse Earth.',
     schema: DamsWorldSchema,
     files: ['dams-world.json'],
+  },
+  {
+    id: 'fertiliser-world',
+    title: 'The nitrogen and phosphorus the world’s farms use, each year from 1961 to 2024',
+    description:
+      'FAOSTAT’s totals for the world (CC BY 4.0), in million tonnes of each nutrient itself: the FAO counts phosphorus as phosphate (P₂O₅), of which 0.4364 is phosphorus. The maps of where it goes are on Histeclipse Earth.',
+    schema: FertiliserWorldSchema,
+    files: ['fertiliser-world.json'],
   },
   {
     id: 'night-lights-world',

@@ -88,19 +88,20 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 
 [Earth](https://github.com/serroba/histeclipse-earth) publishes derived maps. This viewer owns pipeline code, small grid headers, the catalogue, tests and [pins](../src/data/scientificProviders.json). Check [#1996](https://github.com/serroba/histeclipse/issues/1996) and [#1900](https://github.com/serroba/histeclipse/issues/1900) for deployment measurements and progress.
 
-| Product              | Pin or location            | What to update                                                                            |
-| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
-| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.             |
-| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`. |
-| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.  |
-| Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                 |
-| Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.          |
-| Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
-| Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
-| Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
-| Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                 |
-| Night lights         | `nightLights`              | One JSON file in `night-lights-X.Y.Z` and 33 shared WebPs, one a year. CC BY 4.0.         |
-| Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.              |
+| Product              | Pin or location            | What to update                                                                                     |
+| -------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
+| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.                      |
+| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`.          |
+| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.           |
+| Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                          |
+| Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.                   |
+| Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                         |
+| Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.                |
+| Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.                    |
+| Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                          |
+| Night lights         | `nightLights`              | One JSON file in `night-lights-X.Y.Z` and 33 shared WebPs, one a year. CC BY 4.0.                  |
+| Fertiliser           | `fertiliser`               | One JSON file in `fertiliser-X.Y.Z` and 106 shared WebPs, one a year for each nutrient. CC BY 3.0. |
+| Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.                       |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -170,6 +171,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline night-lights --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/night_lights.py) pins each of the 33 source files, 1.05 GB in all, by digest: keep them in the archive. A new year is a new row in `PINS`. Check that it joins the years before it: the makers' faint light changes with the satellite, so the maps add up only light above 10 of 63, and the total only land above 30. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#night-lights).
 2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `nightLights` pin, `e2e/fixtures/night-lights/` (the list and the last year's picture) and `night-lights-world.json` together: a test compares their years.
 3. Run `pnpm exec vitest run src/data/nightLights.test.ts src/features/nightLights` and the night lights case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry.
+
+### Updating fertiliser
+
+[Lu & Tian's fertiliser maps](https://doi.org/10.1594/PANGAEA.863323) are [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The list of years carries the credit, the licence and what was changed. The 106 pictures, nitrogen and phosphorus for each year from 1961 to 2013, are 1,605,442 bytes in all, about 15 KB each, at half a degree. The Fertiliser layer reads them only when a reader turns it on: the manifest, the list, and the year shown and the next three of the nutrient picked. That is under 0.1 GB for 1,000 openings; 1,000 plays through every year of one nutrient are about 0.8 GB. The world's totals, FAO's own, stay in the viewer in `public/data/fertiliser-world.json`, so what is said of a year and the strip under the years never wait for Earth.
+
+1. Run `uv run histeclipse-pipeline fertiliser --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/fertiliser.py) pins the maps' archive, 8.7 MB, and FAO's totals by digest: keep both in the archive. The source's files for 1900 to 1960 repeat the 1961 map made fainter, and ten squares of 2013 are broken: both are left out. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#fertiliser).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `fertiliser` pin, `e2e/fixtures/fertiliser/` (the list and each nutrient's last picture) and `fertiliser-world.json` together.
+3. Run `pnpm exec vitest run src/data/fertiliser.test.ts src/features/fertiliser src/features/years` and the fertiliser case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry and its strip still works.
 
 ### Updating close-ups
 

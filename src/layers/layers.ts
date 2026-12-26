@@ -62,6 +62,7 @@ import { telescopes } from './telescopes';
 import { temperature } from './temperature';
 import { volcanoes } from './volcanoes';
 import { extraction } from './extraction';
+import { fertiliser } from './fertiliser';
 import { warming } from './warming';
 import { ways } from './ways';
 import type { LayerEntry } from './layer';
@@ -132,6 +133,7 @@ const ALL = [
   dams,
   oceanOxygen,
   nightLights,
+  fertiliser,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -198,6 +200,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       extraction,
       metals,
       dams,
+      fertiliser,
       nightLights,
       ancientMining,
     ],

@@ -67,6 +67,12 @@
     "manifestSha256": "86c1912b56aceaad379e02ecee8d426ae40ab32732715d1febf6632cf343a0a4",
     "sources": ["globalDamWatch", "gan2024Kakhovka"]
   },
+  "fertiliser": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "fertiliser-1.0.0",
+    "manifestSha256": "fdae81482a064d4a5f592344d5b6e0fdc876b6a7896c4f11046f7bc8158c8195",
+    "sources": ["luTianFertiliser"]
+  },
   "nightLights": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "night-lights-1.0.0",

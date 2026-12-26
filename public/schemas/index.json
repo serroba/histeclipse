@@ -371,6 +371,14 @@
       ]
     },
     {
+      "id": "fertiliser-world",
+      "title": "The nitrogen and phosphorus the world’s farms use, each year from 1961 to 2024",
+      "schema": "fertiliser-world.schema.json",
+      "files": [
+        "fertiliser-world.json"
+      ]
+    },
+    {
       "id": "figure-depths",
       "title": "How far away the constellations’ stars are",
       "schema": "figure-depths.schema.json",
