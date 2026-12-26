@@ -6,6 +6,9 @@
  * M51 and M104 reuse the existing telescope catalogue's square previews and mosaics.
  * M82, M83, M101, M106 and the Antennae were retrieved 2026-12-26 and encoded in the same way
  * (W 1280).
+ * NGC 7320 is cut from the site's own copy of Webb's picture of Stephan's Quintet
+ * (`pictures/famous/stephans-quintet.webp`, x 236–820, y 430–890), and placed by that picture's
+ * sky coordinates (`famousPictures.ts`).
  *
  * Where each lies on the sky (`sky`, #2037) is read from the AVM metadata at the start of its
  * source file (`avm:Spatial.*`, read 2026-12-21; the method and the values are on #2037): the
@@ -29,6 +32,8 @@ interface Observation {
   alt: string;
   credit: string;
   reuse?: boolean;
+  /** Cut from this larger picture of ESA/Webb's. */
+  webb?: string;
   sky?: PictureSky;
 }
 
@@ -148,6 +153,16 @@ const images = new Map<string, Observation>([
         'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: B. Whitmore (Space Telescope Science Institute) and James Long (ESA/Hubble)',
     },
   ],
+  [
+    'ngc7320',
+    {
+      key: 'weic2208a-ngc7320',
+      webb: 'weic2208a',
+      sky: { ra: 339.01531, dec: 33.94796, width: 138.8, height: 109.3, up: 62.02 },
+      alt: 'Webb view of NGC 7320, a tilted spiral so near that some of its stars show one by one, with glowing orange dust between them.',
+      credit: 'NASA, ESA, CSA, and STScI',
+    },
+  ],
 ]);
 
 /** Where a nearby galaxy's picture lies on the sky, where its file says (#2037). */
@@ -159,16 +174,17 @@ export function nearbyPictureSky(id: string): PictureSky | undefined {
 export function nearbyPicture(id: string): CardImage | undefined {
   const item = images.get(id);
   if (!item) return undefined;
-  const { key, alt, credit, reuse } = item;
+  const { key, alt, credit, reuse, webb } = item;
   const base =
     import.meta.env.BASE_URL + 'pictures/' + (reuse === true ? 'hubble' : 'galaxies') + '/' + key;
   const source = key.startsWith('eso') ? SOURCES.esoPictures.url : SOURCES.esaHubblePictures.url;
-  const change = reuse === true ? 'Preview cropped, image resized' : 'Resized';
+  const resized = reuse === true ? 'Preview cropped, image resized' : 'Resized';
+  const change = webb === undefined ? resized : 'Cropped and resized';
   return {
     src: base + '-thumb.webp',
     large: base + '.webp',
     alt,
     credit: credit + ' · CC BY 4.0 · ' + change,
-    page: source + key + '/',
+    page: webb === undefined ? source + key + '/' : `${SOURCES.esaWebbPictures.url}${webb}/`,
   };
 }

@@ -9,7 +9,8 @@
  * what papers argue for.
  *
  * NGC 7320 is no member: it is several times nearer, so from beside the group
- * it is far behind the camera. It is drawn as a flat stand-in, on our line of sight only.
+ * it is far behind the camera. With the group it is drawn as a flat stand-in, on our line of
+ * sight only; `foreground` builds it in 3D at its own distance, for a view of its own.
  *
  * Pure: no DOM.
  */
@@ -143,6 +144,20 @@ const SPIRALS = {
   ngc7320: { angle: 0, tilt: 0, farSide: 90, extent: 44, size: 512, height: 0.05, thin: 0.05 },
 } as const satisfies Partial<Record<LayerId, Spiral>>;
 
+/** NGC 7320 at its own distance: its outline in RC3 (132° east of north, 51% as wide as it is
+ * long) is that of a thin disc tilted by about 60°. Which side is nearer is not known. Webb
+ * shows its stars one by one: a disc as thick as such galaxies are would smear each along its
+ * tilt, so it is drawn thinner. */
+const FOREGROUND_DISC: Spiral = {
+  angle: 132,
+  tilt: 60,
+  farSide: 42,
+  extent: 5.6,
+  size: 768,
+  height: 0.03,
+  thin: 0.02,
+};
+
 /** A disc from its layer. Webb's infrared light passes through dust that dims visible light, and
  * its orange is dust glowing, so none of it is taken to be dimmed. */
 function spiral(
@@ -268,4 +283,17 @@ export function quintet(
       onOurLine: true,
     },
   ];
+}
+
+/** NGC 7320 alone, `whole` being where the picture would be at its distance. */
+export function foreground(
+  sheetPicture: Picture,
+  sheet: Sheet,
+  whole: PicturePlace,
+  detail = 1,
+): BodyVolume[] {
+  const layer = layerOf(sheetPicture, sheet, whole, 'ngc7320');
+  const near = towards(...NUCLEI.ngc7320, Math.hypot(...whole.centre));
+  const nucleus = brightestNear(layer.place, layer.picture, near, 8);
+  return [spiral('ngc7320', layer, nucleus, FOREGROUND_DISC, 0, detail)];
 }

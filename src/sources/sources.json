@@ -8559,6 +8559,11 @@
     "url": "https://doi.org/10.1073/pnas.1421052112",
     "licence": "free to read (PNAS open access option); no CC licence; cited only"
   },
+  "steer2017NedD": {
+    "name": "Steer et al. 2017, distances in NED",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.3847/1538-3881/153/1/37"
+  },
   "steffen2015": {
     "name": "Steffen et al. 2015, The Great Acceleration",
     "kind": "paper",

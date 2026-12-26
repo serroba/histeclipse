@@ -181,7 +181,15 @@ test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile
   await front.click();
   await expect(front).toHaveAttribute('aria-pressed', 'true');
   await views.getByRole('button', { name: 'From Earth' }).click();
-  await expect.poll(cam).toBe(fromEarth);
+  // The same place again, but for rounding: some light-years in a thousand million million.
+  const place = (at: string | null) => (at ?? '').split(',').map((n) => Number(n).toPrecision(9));
+  await expect.poll(() => place(cam())).toEqual(place(fromEarth));
+  // The one in front is a galaxy of its own, in 3D at its own distance, and leads back.
+  await page.getByRole('button', { name: 'Go to NGC 7320' }).first().click();
+  await expect(globe).toHaveAttribute('data-body-volume', 'ngc7320', { timeout: 20_000 });
+  await expect.poll(() => new URL(page.url()).searchParams.get('close')).toBe('galaxy:ngc7320');
+  await page.getByRole('button', { name: 'Go on to the other four' }).click();
+  await expect(globe).toHaveAttribute('data-body-volume', 'stephans-quintet', { timeout: 20_000 });
 });
 
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the

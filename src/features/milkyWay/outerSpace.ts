@@ -11,7 +11,7 @@ import { element } from '../../ui/dom';
 import { cmbSphere } from './cmbSphere';
 import { galaxyPoints } from './galaxyPoints';
 import { famousSky } from './famousSky';
-import { famousByKey } from './famousObjects';
+import { famousByKey, type FamousObject } from './famousObjects';
 import { cameraAlong, closeCamera, targetCamera, type Target } from './galaxyViews';
 import {
   famousClose,
@@ -22,6 +22,8 @@ import {
 import { QUINTET } from './galaxyVolumeView';
 import { pictureInView } from './pictureInView';
 import { aroundGroup, quintetControls } from './quintetControls';
+import { FOREGROUND } from './quintetDistances';
+import { sightLine } from './sightLine';
 import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourSky } from './neighbourSky';
@@ -203,45 +205,69 @@ function landmarks(
   const focus = (item: Neighbour) => {
     go({ close: neighbourClose(item), target: neighbourCloseTarget(item) });
   };
+  const visit = (item: FamousObject) => {
+    go({ close: famousClose(item), target: famousCloseTarget(item) });
+  };
+  const toGroup = sightLine('Go on to the other four', () => {
+    const item = famousByKey('famous-' + QUINTET);
+    if (item !== undefined) visit(item);
+  });
+  const toFront = () => {
+    const item = NEIGHBOURS.find(({ id }) => id === FOREGROUND);
+    if (item !== undefined) focus(item);
+  };
   const sky = neighbourSky(root, chooseLandmark(select, focus), () => {
     select(null);
     context.camera.setCamera(cameraAlong([0, 0, 1], 240000, orientation()));
   });
-  const info = nearbyControls(nearby, select, focus, (view, frame) => {
-    const item = NEIGHBOURS.find((g) => g.id === 'm51');
-    if (!item) return;
-    const target = neighbourCloseTarget(item);
-    const [x, y, z] = frame.axes[1];
-    const direction = view === 'face' ? frame.axes[2] : ([-x, -y, -z] as const);
-    const room =
-      view === 'face' && host.container.clientHeight < host.container.clientWidth * 1.35 ? 1.27 : 1;
-    const camera =
-      view === 'earth'
-        ? closeCamera(host.container.clientWidth, target)
-        : cameraAlong(direction, room * target.standOff * 1e6, IDENTITY);
-    context.camera.setCamera(camera);
-  });
+  const info = nearbyControls(
+    nearby,
+    select,
+    focus,
+    (view, frame) => {
+      const item = NEIGHBOURS.find((g) => g.id === 'm51');
+      if (!item) return;
+      const target = neighbourCloseTarget(item);
+      const [x, y, z] = frame.axes[1];
+      const direction = view === 'face' ? frame.axes[2] : ([-x, -y, -z] as const);
+      const room =
+        view === 'face' && host.container.clientHeight < host.container.clientWidth * 1.35
+          ? 1.27
+          : 1;
+      const camera =
+        view === 'earth'
+          ? closeCamera(host.container.clientWidth, target)
+          : cameraAlong(direction, room * target.standOff * 1e6, IDENTITY);
+      context.camera.setCamera(camera);
+    },
+    (item) => (item.id === FOREGROUND ? [toGroup] : []),
+  );
   const picture = pictureInView(host, invalidate, context.fetchJson);
   const famous = famousSky(
     root,
     notes,
     select,
-    (item) => {
-      go({ close: famousClose(item), target: famousCloseTarget(item) });
-    },
+    visit,
     (outflow) => {
       context.change((state) => ({ ...state, outflow }));
     },
-    quintetControls((view) => {
-      const item = famousByKey('famous-' + QUINTET);
-      if (item === undefined) return;
-      const target = famousCloseTarget(item);
-      context.camera.setCamera(
-        view === 'earth'
-          ? closeCamera(host.container.clientWidth, target)
-          : cameraAlong(aroundGroup(target, view), target.standOff * 1e6, IDENTITY),
-      );
-    }, picture.setIntruder),
+    {
+      controls: quintetControls(
+        (view) => {
+          const item = famousByKey('famous-' + QUINTET);
+          if (item === undefined) return;
+          const target = famousCloseTarget(item);
+          context.camera.setCamera(
+            view === 'earth'
+              ? closeCamera(host.container.clientWidth, target)
+              : cameraAlong(aroundGroup(target, view), target.standOff * 1e6, IDENTITY),
+          );
+        },
+        picture.setIntruder,
+        toFront,
+      ),
+      sight: sightLine('Go to NGC 7320', toFront),
+    },
   );
   return { sky, info, famous, picture };
 }

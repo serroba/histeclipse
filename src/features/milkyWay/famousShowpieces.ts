@@ -42,7 +42,7 @@ export const SHOWPIECES: readonly FamousObject[] = [
       },
     ],
     tryIt:
-      'Zoom to it and look back towards the Milky Way: NGC 7320, the galaxy in front, lies on that line, about a seventh of the way.',
+      'Zoom to it, turn it from the side, then go to NGC 7320, the galaxy in front. It is about a seventh of the way here from Earth.',
   },
   {
     id: 'hubble-ultra-deep-field',
