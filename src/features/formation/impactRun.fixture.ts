@@ -11,11 +11,20 @@ interface Written {
   /** Each keyframe's heats, 0 to 255. */
   readonly heats: readonly (readonly number[])[];
   readonly settles: readonly number[];
+  /** How big Earth's surface is drawn, Earth radii. */
+  readonly ball?: number;
 }
 
-export function writeRun({ times, kinds, frames, heats, settles }: Written): ArrayBuffer {
+export function writeRun({
+  times,
+  kinds,
+  frames,
+  heats,
+  settles,
+  ball = 0.06,
+}: Written): ArrayBuffer {
   const count = kinds.length;
-  const head = JSON.stringify({ count, times, reach: REACH, ball: 0.06, drop: 0.04 });
+  const head = JSON.stringify({ count, times, reach: REACH, ball, drop: 0.04 });
   const start = 4 + head.length;
   const pad = ' '.repeat((4 - ((start + count) % 4)) % 4);
   const text = new TextEncoder().encode(head + pad);
@@ -67,3 +76,28 @@ export const SMALL: Written = {
   heats: TIMES.map((_, k) => [0, 50 * k, 255]),
   settles: [0, 0, 3.5],
 };
+
+/** Enough particles to look at: a molten Earth, still, in a ring of Theia's droplets going round. */
+export function molten(): Written {
+  const surface = 2000;
+  const droplets = 400;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const earth = Array.from({ length: surface }, (_, k) => {
+    const y = 1 - (2 * k + 1) / surface;
+    const [x = 0, , z = 0] = round(Math.sqrt(1 - y * y), k * golden);
+    return [x, y, z];
+  }).flat();
+  const ring = (hours: number): number[] =>
+    Array.from({ length: droplets }, (_, k) =>
+      round(1.4 + 0.6 * ((k * 0.618) % 1), k * golden + hours / 2),
+    ).flat();
+  const kinds = [...Array<number>(surface).fill(4), ...Array<number>(droplets).fill(2)];
+  return {
+    times: TIMES,
+    kinds,
+    frames: TIMES.map((_, k) => [...earth, ...ring(k)]),
+    heats: TIMES.map(() => kinds.map((_, k) => 90 + (k % 100))),
+    settles: kinds.map((kind) => (kind === 2 ? 3 : 0)),
+    ball: 0.09,
+  };
+}

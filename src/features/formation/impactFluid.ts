@@ -1,8 +1,8 @@
 /**
  * The simulated impact's particles drawn as one molten body, not as dots: each is drawn as a small
  * ball into a picture of distances, the picture is smoothed where balls touch, and the smoothed
- * surface is lit and coloured by its heat (screen-space fluid rendering; van der Laan, Green &
- * Sainz 2009). Droplets apart from the rest stay droplets. Round them, a soft glow of vapour.
+ * surface is lit and coloured by its heat (screen-space fluid rendering:
+ * [van der Laan, Green & Sainz 2009](vanDerLaan2009)). Droplets apart from the rest stay droplets. Round them, a soft glow of vapour.
  *
  * Three.js glue for `impactPlayer.ts`, which adds its object to the impact's group.
  */

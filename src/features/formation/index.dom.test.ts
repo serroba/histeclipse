@@ -18,6 +18,11 @@ import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
 import { THEIA_CHOICES } from '../../deepTime/theia';
 
+// The simulated impact is fetched as the clock opens: not here, where the drawing plays.
+vi.mock('../../data/moonImpact', () => ({
+  loadMoonImpact: () => Promise.reject(new Error('not fetched in tests')),
+}));
+
 const YEAR = 365.25 * 86_400;
 const MYR = 1e6 * YEAR;
 
@@ -105,7 +110,7 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
   });
 
   it('says which impacts are simulated, and which only drawn', () => {
-    expect(formationEvent('early').drawn).toContain('was simulated for this site');
+    expect(formationEvent('early').drawn).toContain('was [simulated for this site](moonImpactRun)');
     expect(formationEvent('early', 'slow', 'synestia').drawn).toContain('turning invented');
   });
 

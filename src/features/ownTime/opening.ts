@@ -164,6 +164,7 @@ export function openClock(
       const at = zero - seconds / MYR;
       lender.lend({ when: formatMa(at), what: null, ma: at });
     },
+    holds: () => playing.holds?.() ?? null,
     onClose: () => {
       playing.end();
       guide.end();

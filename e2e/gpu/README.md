@@ -1,9 +1,10 @@
 # Focused GPU probes
 
 The required macOS GPU job runs five production smoke scenarios for the Sun, planets, sky and
-eclipse materials, then five component probes against production scene factories. The latter
-mount the Earth with the complete eclipse shader parts and carbon-14 glow, and every chapter
-of the Sun, air-shower, land and water stories. Chapters settle explicitly instead of playing
+eclipse materials, then six component probes against production scene factories. The latter
+mount the Earth with the complete eclipse shader parts and carbon-14 glow, the Moon-forming
+impact playing a small made-up run, and every chapter of the Sun, air-shower, land and water
+stories. Chapters settle explicitly instead of playing
 for seconds. Each scene gets a real WebGL renderer on the Mac runner.
 
 `index.html` and `harness.ts` are test-only Vite entry points, excluded from the production

@@ -41,6 +41,8 @@ export interface OwnTimeTools {
 export interface OwnTimePlay {
   at(seconds: number): void;
   end(): void;
+  /** What play waits for at the last moment drawn, a file on its way, in words; null to go on. */
+  holds?(): string | null;
 }
 
 export { phase, phaseAt, type EventPhase } from './phases';

@@ -20,6 +20,7 @@ import { createLinger, type Linger } from './linger';
 import { lossView, type LossGauge, type LossView } from './lossGauge';
 import { marksView } from './marks';
 import { phaseAt, type EventPhase } from './phases';
+import { playedOn, SLOWED } from './playedOn';
 import { proxyView, type ProxyChart, type ProxyView } from './proxyChart';
 import './strikeClock.css';
 
@@ -57,6 +58,8 @@ export interface StrikeClockOptions {
   readonly lingers?: readonly number[];
   /** The moment changed: `seconds` since the event. */
   onMoment(seconds: number): void;
+  /** What play waits for where it is, in words; null, or not given, to play on. */
+  holds?(): string | null;
   /** The reader closed it. */
   onClose(): void;
   /** Whether it closes as it plays to its end (#1218); else it waits there, to play again. */
@@ -164,7 +167,7 @@ function clockView(
   const foldButton = element('button', { type: 'button', class: 'strike-clock-fold' }, 'Less');
   const view = {
     when: element('p', { class: 'strike-clock-when', 'aria-live': 'polite' }),
-    slowed: element('p', { class: 'strike-clock-slowed', hidden: '' }, 'Slowed to read'),
+    slowed: element('p', { class: 'strike-clock-slowed', hidden: '' }, SLOWED),
     phaseTitle: element('h3', { class: 'strike-clock-phase' }),
     phaseText: element('p', { class: 'strike-clock-text' }),
     sources: element('p', { class: 'strike-clock-sources' }),
@@ -241,32 +244,6 @@ function showMoment(
   );
 }
 
-/** Say, or stop saying, that play has slowed to read (#1267): written only when it changes. */
-function slowed(view: Pick<ClockView, 'slowed'>, now: boolean): void {
-  if (view.slowed.hidden === now) view.slowed.hidden = !now;
-}
-
-/**
- * How far play moves from `position` in a frame `ms` after the last, at `pace`: by at most a
- * fifth of a second of play, so a hitch pauses it, never skips; at the scale's own pace there
- * (Chicxulub's slower over the approach, faster once the sky has cleared; #1187); lingering at
- * its key moments to be read, and saying so (#1267).
- */
-function playedOn(
-  view: Pick<ClockView, 'slowed' | 'linger'>,
-  scale: ClockScale,
-  [pace, ms, position]: readonly [Pace, number, number],
-): number {
-  const seconds = Math.min(0.2, ms / 1000);
-  const { delta, lingering } = view.linger.step(
-    position,
-    scale.advance(pace, seconds, position),
-    seconds,
-  );
-  slowed(view, lingering);
-  return delta;
-}
-
 export function createStrikeClock(options: StrikeClockOptions): StrikeClock {
   const scale = options.scale ?? STRIKE_SCALE;
   let position = 0;
@@ -311,7 +288,8 @@ export function createStrikeClock(options: StrikeClockOptions): StrikeClock {
 
   function tick(now: number): void {
     const gap = frames.gap(now);
-    moveTo(position + playedOn(view, scale, [speed.value as Pace, gap, position]));
+    const pace = speed.value as Pace;
+    moveTo(position + playedOn(view, scale, [pace, gap, position], options.holds?.() ?? null));
     if (position >= scale.end) {
       stop();
       if (options.closeAtEnd === true) close();

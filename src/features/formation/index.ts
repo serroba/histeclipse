@@ -43,8 +43,9 @@ import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
 import { growthLayer } from './growthLayer';
 import { impactLayer } from './impactLayer';
-import { runShare, type ImpactRun } from './impactRun';
+import { runShare } from './impactRun';
 import { impactRunOf, isSimulated } from './impactRuns';
+import { impactWait, type ImpactWait } from './impactWait';
 import { IMPACT_DISTANCE, IMPACT_VIEW, RECEDED, RECEDED_DISTANCE } from './impactModel';
 import { formationLingers, formationPhases } from './phases';
 import { temperatureCharts } from './temperatureChart';
@@ -88,7 +89,7 @@ const IMPACT_DRAWN = {
   invented:
     'the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented.',
   simulated:
-    'the impact, the classic case, was simulated for this site from published starting conditions: 100,000 particles of rock and iron, moved by their gravity, pressure and shocks, a sixth of them drawn. Its disc and Earth’s spin come out close to published studies’, but its heat is rough, and it is too coarse to trust with the clump it leaves in orbit: what becomes of one depends on how fine the simulation is, and in the finest it can be the Moon, made at once. After about ten hours the disc settling and the Moon gathering are drawn, not simulated. Should the simulation not load, a simpler drawing plays in its place.',
+    'the impact, the classic case, was [simulated for this site](moonImpactRun): 100,000 particles of rock and iron, moved by their gravity, pressure and shocks, a sixth of them drawn. Its starting conditions are those of [Kegerreis et al.](kegerreis2022), its rock and iron as [Reinhardt & Stadel](reinhardt2017) list them. Its disc and Earth’s spin come out close to published studies’, but its heat is rough, and it is too coarse to trust with the clump it leaves in orbit: what becomes of one depends on how fine the simulation is, and in the finest it can be the Moon, made at once. After about ten hours the disc settling and the Moon gathering are drawn, not simulated. Should the simulation not load in time, a simpler drawing plays in its place.',
 };
 
 /** What the clock draws to illustrate, not measure. */
@@ -213,6 +214,16 @@ export function coolingAt(
   return { surface: vented, land: landShare(answers.land, formationMa(impactMa, seconds)) };
 }
 
+/** The simulated impact of `theia`, asked for as the clock opens; `arrived` is told once it has. */
+function awaited(theia: TheiaModel, arrived: () => void): ImpactWait {
+  const wait = impactWait();
+  void impactRunOf(theia).then((run) => {
+    wait.loaded(run);
+    if (run !== null) arrived();
+  });
+  return wait;
+}
+
 /**
  * Earth and the Moon forming, for an impact as `model` dates it, Earth growing before it as
  * `growth` has it (#1219).
@@ -265,16 +276,14 @@ export function formationEvent(
         (spec) => tools.strikes.playImpact(spec),
         window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       );
-      // The impact simulated, asked for as the clock opens, to be there when Theia comes in.
-      let run: ImpactRun | null = null;
       let at: number | null = null;
-      void impactRunOf(theia).then((loaded) => {
-        run = loaded;
-        if (loaded !== null && at !== null) playing.at(at);
+      const wait = awaited(theia, () => {
+        if (at !== null) playing.at(at);
       });
       const playing: OwnTimePlay = {
         at(seconds) {
           at = seconds;
+          const run = wait.at(seconds);
           const drawn = seconds >= -APPROACH;
           frame(seconds, run !== null);
           impact.update(drawn ? { seconds, hit, run } : null);
@@ -290,6 +299,7 @@ export function formationEvent(
           const surface = coolingAt(impactMa, { cool, land, water }, seconds);
           cooling.update(surface === null || share >= 1 ? null : { ...surface, boil });
         },
+        holds: () => wait.holds(),
         end() {
           at = null;
           impact.update(null);
