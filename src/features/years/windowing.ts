@@ -27,7 +27,14 @@ const TRAVEL_LAYERS: readonly Layer[] = ['empires', 'ways'];
  * The curves that a link without years opens the bar on, as their panels always showed them over
  * their own (#2245): over the whole Holocene they would be a sliver at its end.
  */
-const OWN_YEARS: readonly Layer[] = ['warming', 'amoc', 'dams', 'nightLights', 'fertiliser'];
+const OWN_YEARS: readonly Layer[] = [
+  'warming',
+  'amoc',
+  'dams',
+  'nightLights',
+  'fertiliser',
+  'groundwater',
+];
 
 /** The layers whose colours fill the globe over the years: states' fills would hide them (#2182). */
 const FILLS_GLOBE: readonly Layer[] = ['temperature', 'futures'];

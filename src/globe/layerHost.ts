@@ -150,6 +150,8 @@ export const HISTORY_PAINT_ORDER = {
   rain: 35,
   // The fertiliser on fields (#2081): over the ground, which it dims; under the sea's.
   fertiliser: 36,
+  // The water under the ground (#2081): over the ground, a little darker; under the sea's.
+  groundwater: 36.5,
   // How fast the sea has risen since 1993 (#528): the same map all along, under the sea's monthly ones.
   seaTrend: 37,
   // Where the sea has lost oxygen since 2004 (#531): one map all along, too.
