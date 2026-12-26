@@ -30,3 +30,6 @@ guide-report.local.md
 
 # Compact generated IPCC series (scripts/ocean_ice.py)
 src/features/climateFutures/oceanSeries.json
+
+# Saved vectors, one line (vite.search.ts).
+search/vectors.json

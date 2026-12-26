@@ -3,6 +3,7 @@
   "ignore": ["eslint.boundaries.js"],
   "ignoreExportsUsedInFile": false,
   "entry": [
+    "search/sitePassages.ts",
     "public/explore/search.js",
     "e2e/timingReporter.ts",
     "e2e/gpu/harness.ts",
