@@ -153,3 +153,36 @@ it('keeps ordinary colour tiles local and disposes textures evicted during a pan
     local.mockRestore();
   }
 });
+
+it('draws a tile in the globe’s shader as it is now, with the parts built in since it arrived', async () => {
+  const earth = new Mesh(new SphereGeometry(1), new ShaderMaterial({ defines: { PALEO: '' } }));
+  const layer = createReliefTileLayer(earth, {
+    limits: { ...DESKTOP_TILES, shown: 1 },
+    pixels: () => 800,
+    requestRender: vi.fn(),
+    report: vi.fn(),
+  });
+  const local = vi.spyOn(TextureLoader.prototype, 'loadAsync').mockResolvedValue(new Texture());
+  try {
+    layer.enable(manifest, '/relief/');
+    layer.update(camera(1.2), true, 0);
+    await vi.waitFor(() => {
+      expect(earth.children).toHaveLength(1);
+    });
+    const tile = earth.children[0] as typeof earth;
+    // Without deep time's ground in its shader, the tile's heights would be drawn as colours.
+    expect(tile.material.defines).toEqual({ PALEO: '' });
+    const draw = (): void => {
+      tile.onBeforeRender(...([] as unknown as Parameters<typeof tile.onBeforeRender>));
+    };
+    const { version } = tile.material;
+    draw();
+    expect(tile.material.version, 'nothing new to build').toBe(version);
+    earth.material.fragmentShader = 'void main() { /* a layer’s part */ }';
+    draw();
+    expect(tile.material.fragmentShader).toBe(earth.material.fragmentShader);
+    expect(tile.material.version).toBeGreaterThan(version);
+  } finally {
+    local.mockRestore();
+  }
+});
