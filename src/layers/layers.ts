@@ -45,6 +45,7 @@ import { humans } from './humans';
 import { impacts } from './impacts';
 import { oceanCurrents } from './oceanCurrents';
 import { oceanHeat } from './oceanHeat';
+import { oceanOxygen } from './oceanOxygen';
 import { oceanTemp } from './oceanTemp';
 import { orbits } from './orbits';
 import { ozone } from './ozone';
@@ -128,6 +129,7 @@ const ALL = [
   rain,
   seaTrend,
   dams,
+  oceanOxygen,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -207,6 +209,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       oceanHeat,
       oceanTemp,
       seaTrend,
+      oceanOxygen,
       enso,
       amoc,
       oceanCurrents,
