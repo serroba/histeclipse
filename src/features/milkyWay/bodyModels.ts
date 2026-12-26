@@ -144,7 +144,7 @@ const QUINTET_PARTS: readonly Part[] = [
     part: 'place',
     of: 'NGC 7320',
     grade: 'imagined',
-    note: 'NGC 7320 is much nearer to us than the four ([Moles et al. 1997](moles1997Quintet)). From here it would be far behind you, so a flat stand-in shows it only along our line of sight.',
+    note: 'NGC 7320 is much nearer to us than the four ([Moles et al. 1997](moles1997Quintet)). From here it would be far behind you, so a flat stand-in shows it only along our line of sight. “Go to NGC 7320” goes to it, in 3D.',
     sources: [],
   },
 ];
@@ -202,6 +202,8 @@ export function famousBody(item: FamousObject): BodyModel {
  */
 const BUILT: Readonly<Record<string, string>> = {
   m51: 'Built in 3D from its picture, after [Nersesian et al. (2020)](nersesian2020M51): its disc turned face on at its tilt of about 33°, its older stars thinning out over roughly 1,300 light-years on either side of its middle. Young stars and dust form a thinner layer. We place the companion, NGC 5195, behind the Whirlpool and assume about 65,000 light-years between their centres. This separation is uncertain.',
+  ngc7320:
+    'Built in 3D from its layer of Webb’s picture of Stephan’s Quintet: a thin disc tilted by about 60°, as its outline in [RC3](rc3Galaxies) suggests. It is drawn thinner than such galaxies are, to keep its stars sharp, and which side is nearer is our guess. So is the light behind it, taken out where the galaxies beyond show through.',
   m104: 'Built in 3D from its picture: its stars fitted as flattened balls of light ([Cappellari 2002](cappellari2002Mge)), each taken round its axis at its tilt of about 84°, and its dust in the rings [De Looze et al. (2012)](deLooze2012Sombrero) model, as dark as the picture’s band. Its thin bright disc of stars is not modelled yet: from above, it shows as a ball ringed by dust.',
 };
 

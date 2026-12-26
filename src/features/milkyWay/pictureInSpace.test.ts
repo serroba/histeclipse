@@ -136,6 +136,7 @@ describe('the nearby galaxies’ pictures in space', () => {
       'm106',
       'm51',
       'm104',
+      'ngc7320',
       'm87',
       'ngc4038',
     ]);

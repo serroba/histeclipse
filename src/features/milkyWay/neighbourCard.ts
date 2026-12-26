@@ -17,8 +17,9 @@ function distance(item: Neighbour): string {
   return `${format(item.distanceMly)} ± ${format(item.uncertaintyMly)} ${nearby ? '' : 'million '}light-years away`;
 }
 
-/** A selection within the zoom view. Only an explicit click on a photo enlarges it. */
-export function neighbourCard(item: Neighbour): HTMLElement {
+/** A selection within the zoom view, with anything `more` there is to show of it. Only an explicit
+ * click on a photo enlarges it. */
+export function neighbourCard(item: Neighbour, ...more: readonly HTMLElement[]): HTMLElement {
   const picture = cardPicture(nearbyPicture(item.id));
   picture[0]
     ?.querySelector('figcaption')
@@ -33,6 +34,7 @@ export function neighbourCard(item: Neighbour): HTMLElement {
     element('strong', {}, distance(item)),
     ...picture,
     element('p', {}, item.detail, ' ', sourceLink(item.source, 'Read more ↗')),
+    ...more,
     element('p', {}, `About ${diameter} light-years across in visible light.`),
     element(
       'details',
