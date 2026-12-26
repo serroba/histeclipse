@@ -78,6 +78,8 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
   await page.goto(mapUrl);
   const carina = page.locator('[data-nebula="carina"]');
   await expect(carina).toBeVisible();
+  // The nebulae are all near the Sun, and none covers its name: a tap there would reach it (#2322).
+  await page.getByTestId('galaxy-labels').getByText('Sun', { exact: true }).click({ trial: true });
   const viewer = page.getByRole('dialog', { name: 'Milky Way nebulae' });
   const canvas = viewer.locator('canvas');
   const camera = () => new URL(page.url()).searchParams.get('cam')?.split(',') ?? [];
