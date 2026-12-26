@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { pathColour } from '../../data/warmingTypes';
 import json from '../../../public/data/holocene-temperature.json';
 import warmingJson from '../../../public/data/warming-series.json';
-import type { HoloceneTemperature } from '../../data/holoceneTemperature';
+import type { HoloceneTemperature, SeriesId } from '../../data/holoceneTemperature';
 import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Layer } from '../../state/viewState';
 import {
@@ -15,6 +15,7 @@ import {
   temperatureShown,
   temperatureText,
   temperatureView,
+  type TemperatureStripView,
 } from './temperatureModel';
 import { createTemperatureStrip } from './temperatureStrip';
 
@@ -23,6 +24,13 @@ const series = new Map(
   warmingJson.scenarios.map(({ name, points }) => [name, points]),
 ) as unknown as WarmingSeries;
 const noPaths = { want: vi.fn(), value: (): WarmingSeries | null => null };
+
+/** One record's range in `view`, or none. */
+const rangeOf = (
+  view: TemperatureStripView,
+  record: SeriesId,
+): TemperatureStripView['ranges'][number]['points'] =>
+  view.ranges.find(({ id }) => id === record)?.points ?? [];
 
 describe('global temperature under the years’ slider', () => {
   it('Given a year, Then it is said from the newest record that has it', () => {
@@ -37,8 +45,13 @@ describe('global temperature under the years’ slider', () => {
     expect(temperatureText(data, 1900)).toMatch(
       /^Global temperature in 1900 CE: [+−]\d\.\d\d °C, 95% range [+−]\d\.\d\d to [+−]\d\.\d\d \(measured, HadCRUT5\)$/,
     );
-    // A reconstruction keeps its short caption, with no range said yet.
-    expect(temperatureText(data, 1200)).toMatch(/°C against 1850–1900 \(PAGES 2k\)$/);
+    // A reconstruction says its own, to a tenth: it is not known more finely.
+    expect(temperatureText(data, 1200)).toMatch(
+      /^Global temperature in 1200 CE: [+−]?\d\.\d °C, 95% range −\d\.\d to \+\d\.\d \(PAGES 2k\)$/,
+    );
+    expect(temperatureText(data, -20_000)).toMatch(
+      /°C, 95% range −\d\.\d to −\d\.\d \(Osman 2021\)$/,
+    );
   });
 
   it('Given a measured year, Then its own 95% range is said and shaded, wider in the early years (#537)', () => {
@@ -48,13 +61,15 @@ describe('global temperature under the years’ slider', () => {
       return range.high - range.low;
     };
     expect(wide(1855)).toBeGreaterThan(3 * wide(2020));
-    expect(temperatureAt(data, 1200)?.range).toBeNull();
     const view = temperatureView(data, 1900, 2000, 1950);
     // The years shown, and one either side so that the shading reaches their edges.
-    expect(view.measuredRange.map(([year]) => year)).toEqual(
+    // The reconstructions' stop where measurement starts, though PAGES 2k's line runs on.
+    expect(view.ranges.map(({ id }) => id)).toEqual(['hadcrut5']);
+    const measured = rangeOf(view, 'hadcrut5');
+    expect(measured.map(([year]) => year)).toEqual(
       Array.from({ length: 103 }, (_, index) => 1899 + index),
     );
-    for (const [year, low, high] of view.measuredRange) {
+    for (const [year, low, high] of measured) {
       const said = temperatureAt(data, year)?.celsius ?? NaN;
       expect(low).toBeLessThanOrEqual(said);
       expect(high).toBeGreaterThanOrEqual(said);
@@ -62,19 +77,42 @@ describe('global temperature under the years’ slider', () => {
     // The scale holds the range, not the line alone.
     const all = temperatureView(data, 1850, 2025, 1950);
     const { low } = stripRange({ ...all, lines: all.lines.slice(-1) });
-    expect(low).toBeLessThan(Math.min(...all.measuredRange.map(([, least]) => least)));
-    // Before measurement there is none, and nothing is shaded.
-    const before = temperatureView(data, 1000, 1700, 1500);
-    expect(before.measuredRange).toEqual([]);
+    expect(low).toBeLessThan(Math.min(...rangeOf(all, 'hadcrut5').map(([, least]) => least)));
     const strip = createTemperatureStrip(vi.fn());
-    strip.render(before);
-    expect(strip.root.querySelector('.temperature-measured-range')).toBeNull();
     strip.render(view);
-    const shape = strip.root.querySelector('.temperature-measured-range');
+    const shape = strip.root.querySelector('.temperature-record-range.is-hadcrut5');
     expect(shape?.getAttribute('points')?.split(' ')).toHaveLength(206);
     // Without the measured record, no range.
     const without = { ...data, series: data.series.filter(({ id }) => id !== 'hadcrut5') };
-    expect(temperatureView(without, 1750, 2000, 1900).measuredRange).toEqual([]);
+    expect(rangeOf(temperatureView(without, 1750, 2000, 1900), 'hadcrut5')).toEqual([]);
+  });
+
+  it('Given the years before measurement, Then each reconstruction’s own range is shaded, where it has one (#537)', () => {
+    const view = temperatureView(data, -9700, 2026, 1200);
+    expect(view.ranges.map(({ id }) => id)).toEqual(['lgmr', 'pages2k', 'hadcrut5']);
+    expect(rangeOf(view, 'pages2k').at(-1)?.[0]).toBe(1850);
+    // Osman et al. measure from their bin at 1850, where every member is 0: no range, not a sure one.
+    expect(rangeOf(view, 'lgmr').at(-1)?.[0]).toBe(1650);
+    for (const { points } of view.ranges)
+      for (const [, low, high] of points) expect(high).toBeGreaterThan(low);
+    const lowest = Math.min(...rangeOf(view, 'lgmr').map(([, low]) => low));
+    expect(stripRange(view).low).toBeLessThan(lowest);
+    // Where both have the year, the caption gives the newer record's; between bins, in between.
+    const between = temperatureAt(data, -4250)?.range;
+    const [before, after] = [-4350, -4150].map((year) => temperatureAt(data, year)?.range);
+    expect(between?.low).toBeCloseTo(((before?.low ?? NaN) + (after?.low ?? NaN)) / 2);
+    // Past its last range, a record that is all there is says its temperature without one.
+    const alone = { ...data, series: data.series.filter(({ id }) => id === 'lgmr') };
+    expect(temperatureText(alone, 1800)).toMatch(/°C against 1850–1900 \(Osman 2021\)$/);
+    const strip = createTemperatureStrip(vi.fn());
+    strip.render(view);
+    expect(
+      [...strip.root.querySelectorAll('polygon')].map((part) => part.getAttribute('class')),
+    ).toEqual([
+      'temperature-record-range is-lgmr',
+      'temperature-record-range is-pages2k',
+      'temperature-record-range is-hadcrut5',
+    ]);
   });
 
   it('Given a temperature, Then it is signed to a tenth', () => {
@@ -185,7 +223,8 @@ describe('global temperature under the years’ slider', () => {
       'temperature-path is-other',
       'temperature-path is-compare',
       'temperature-path is-picked',
-      'temperature-measured-range',
+      'temperature-record-range is-pages2k',
+      'temperature-record-range is-hadcrut5',
       'temperature-line is-lgmr',
       'temperature-line is-pages2k',
       'temperature-line is-hadcrut5',
