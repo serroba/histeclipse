@@ -87,6 +87,7 @@ describe("deep time's slice", () => {
     temperatureModel: DEEP_DEFAULTS.temperatureModel,
     temperatureShow: DEEP_DEFAULTS.temperatureShow,
     warmPast: DEEP_DEFAULTS.warmPast,
+    warmSea: DEEP_DEFAULTS.warmSea,
     impact: DEEP_DEFAULTS.impact,
     land: DEEP_DEFAULTS.land,
     snowball: DEEP_DEFAULTS.snowball,

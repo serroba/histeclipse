@@ -50,6 +50,7 @@ export const temperatureFeature = feature({
     state.temperatureModel,
     state.temperatureShow,
     state.warmPast,
+    state.warmSea,
     state.mode,
     state.focus,
     state.boundaries,
@@ -58,7 +59,7 @@ export const temperatureFeature = feature({
     const chart = createChartPart(context);
     const warmPart = createWarmPart(context);
     const layer = createTemperatureLayer({
-      alongside: [warmPart.load],
+      alongside: [warmPart.load, warmPart.reach],
       dataUrl: (path) => `${context.base}data/${path}`,
       fetchJson: context.fetchJson,
       globe: context.temperatureMaps,

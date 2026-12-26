@@ -33,6 +33,7 @@ describe('the deep-time bar’s own notes', () => {
       onTemperatureShow: vi.fn(),
       onMa: vi.fn(),
       onWarmPast: vi.fn(),
+      onWarmSea: vi.fn(),
     });
     chip.render(TEMPERATURE, 0.1, 0.8);
     expect(chip.chart.hidden).toBe(true);

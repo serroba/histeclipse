@@ -46,7 +46,7 @@ const REMARKS: Readonly<Record<string, string>> = {
   mpwp: 'The air held about 400 ppm of CO₂, and the poles warmed 2.3 times as much as the world ([Haywood et al. 2020](haywood2020)).',
 };
 
-const SEA_CITED: Readonly<Record<string, string>> = {
+export const SEA_CITED: Readonly<Record<string, string>> = {
   dutton2015: '[Dutton et al. 2015](dutton2015)',
   dumitru2019: '[Dumitru et al. 2019](dumitru2019)',
 };
