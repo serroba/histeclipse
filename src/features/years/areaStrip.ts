@@ -1,8 +1,9 @@
 /**
  * A yearly figure along the years' slider as one filled line from nothing, so its height is the
  * figure itself: the room for water behind dams, the fertiliser on the world's fields and the
- * fish landed from the sea (#2081). Its caption says the figure in the year shown. Dragged along, it takes the years
- * there, as the slider does.
+ * fish caught (#2081). A second figure can go beside it, as a line alone: the fish farmed (#2349).
+ * Its caption says the figures in the year shown. Dragged along, it takes the years there, as the
+ * slider does.
  */
 
 import { element } from '../../ui/dom';
@@ -11,11 +12,15 @@ import './areaStrip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
 
+type Figures = readonly (readonly [year: number, figure: number])[];
+
 export interface AreaStripView {
   /** What is drawn, so another record over the same years is drawn anew. */
   readonly of: string;
   /** Each year's figure within the years shown, oldest first. */
-  readonly points: readonly (readonly [year: number, figure: number])[];
+  readonly points: Figures;
+  /** A second figure on the same scale, and what the caption says of it. */
+  readonly beside: { readonly points: Figures; readonly text: string } | null;
   /** The most in any year, the top of the scale whichever years are shown. */
   readonly most: number;
   readonly first: number;
@@ -26,20 +31,33 @@ export interface AreaStripView {
   readonly text: string;
 }
 
-/** What the strip shows of `values`, a figure a year from `from`, for the years shown. */
+export interface AreaRecord {
+  readonly of: string;
+  /** The year of the first figure; one a year from there. */
+  readonly from: number;
+  readonly values: readonly number[];
+  /** A second figure over the same years, and what to say of it in the year shown. */
+  readonly beside?: { readonly values: readonly number[]; readonly text: string };
+}
+
+/** What the strip shows of the record for the years shown. */
 export function areaView(
-  record: { readonly of: string; readonly from: number; readonly values: readonly number[] },
+  record: AreaRecord,
   shown: { readonly first: number; readonly last: number },
   year: number,
   text: string,
 ): AreaStripView {
-  return {
-    of: record.of,
-    points: record.values.flatMap((figure, index) => {
-      const at = record.from + index;
+  const { of, from, values, beside } = record;
+  const within = (figures: readonly number[]): Figures =>
+    figures.flatMap((figure, index) => {
+      const at = from + index;
       return at < shown.first || at > shown.last ? [] : [[at, figure] as const];
-    }),
-    most: Math.max(...record.values),
+    });
+  return {
+    of,
+    points: within(values),
+    beside: beside === undefined ? null : { points: within(beside.values), text: beside.text },
+    most: Math.max(...values, ...(beside?.values ?? [])),
     first: shown.first,
     last: shown.last,
     year,
@@ -55,17 +73,20 @@ function shape(tag: string, name: string, points: string): SVGElement {
   return node;
 }
 
-/** The figures as a filled line in a 1000 × 100 box, its foot at nothing. */
-function stripParts({ points, most, first, last }: AreaStripView): SVGElement[] {
+/** The figures as a filled line in a 1000 × 100 box, its foot at nothing; a second as a line. */
+function stripParts({ points, beside, most, first, last }: AreaStripView): SVGElement[] {
   const span = last - first || 1;
   const x = (year: number): string => (((year - first) / span) * 1000).toFixed(1);
-  const line = points
-    .map(([year, figure]) => `${x(year)},${(100 - (figure / most) * 96).toFixed(1)}`)
-    .join(' ');
+  const through = (figures: Figures): string =>
+    figures
+      .map(([year, figure]) => `${x(year)},${(100 - (figure / most) * 96).toFixed(1)}`)
+      .join(' ');
+  const line = through(points);
   const [from, to] = [x(points[0]?.[0] ?? first), x(points.at(-1)?.[0] ?? last)];
   return [
     shape('polygon', 'area-fill', `${from},100 ${line} ${to},100`),
     shape('polyline', 'area-line', line),
+    ...(beside === null ? [] : [shape('polyline', 'area-beside', through(beside.points))]),
   ];
 }
 
@@ -89,6 +110,14 @@ export function createAreaStrip(
   const cursor = element('span', { class: 'area-cursor' });
   const plot = element('div', { class: 'area-plot' }, svg, cursor);
   const label = element('span', { 'data-testid': `${name}-label` });
+  const besideLabel = element('span', { 'data-testid': `${name}-beside` });
+  // Marks as the two are drawn, one filled and one a line, so that colour alone doesn't tell them.
+  const [mark, besideMark] = [
+    element('span', { class: 'area-mark', 'aria-hidden': 'true' }),
+    element('span', { class: 'area-mark is-beside', 'aria-hidden': 'true' }),
+  ];
+  const first = element('span', { class: 'area-said' }, mark, label);
+  const second = element('span', { class: 'area-said' }, besideMark, besideLabel);
   const root = element(
     'div',
     {
@@ -98,7 +127,7 @@ export function createAreaStrip(
       hidden: '',
     },
     plot,
-    element('span', { class: 'area-caption' }, label, ...(why === undefined ? [] : [why])),
+    element('span', { class: 'area-caption' }, first, second, ...(why === undefined ? [] : [why])),
   );
   let shown: AreaStripView | null = null;
   let drawn = '';
@@ -110,8 +139,14 @@ export function createAreaStrip(
       root.hidden = empty;
       shown = empty ? null : view;
       if (view === null || empty) return;
-      label.textContent = view.text;
-      root.setAttribute('aria-label', `The years shown. ${view.text}`);
+      const { text, beside } = view;
+      label.textContent = text;
+      besideLabel.textContent = beside?.text ?? '';
+      mark.hidden = second.hidden = beside === null;
+      root.setAttribute(
+        'aria-label',
+        `The years shown. ${text}${beside === null ? '' : `; ${beside.text}`}`,
+      );
       const at = (view.year - view.first) / (view.last - view.first || 1);
       cursor.hidden = at < 0 || at > 1;
       cursor.style.left = `${String(at * 100)}%`;

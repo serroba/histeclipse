@@ -12,6 +12,7 @@
 
 .area-of-fishing {
   --area: #f0917a;
+  --beside: #7fd0ff;
 }
 
 .area-strip[hidden] {
@@ -45,6 +46,12 @@
   stroke-width: 1.5;
 }
 
+.area-chart .area-beside {
+  fill: none;
+  stroke: var(--beside);
+  stroke-width: 2;
+}
+
 .area-cursor {
   position: absolute;
   top: 0;
@@ -60,9 +67,36 @@
 
 .area-caption {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 0 8px;
   font-size: 12px;
   line-height: 1.2;
   color: var(--ink-muted);
+}
+
+/* Two figures: each is named after a mark drawn as it is, the first filled, the second a line. */
+.area-said:not([hidden]) {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.area-mark {
+  flex: none;
+  width: 12px;
+  height: 8px;
+  margin-top: 3px;
+  border-top: 1.5px solid var(--area);
+  background: color-mix(in srgb, var(--area) 35%, transparent);
+}
+
+.area-mark.is-beside {
+  height: 0;
+  margin-top: 6px;
+  border-top: 2px solid var(--beside);
+}
+
+.area-mark[hidden] {
+  display: none;
 }

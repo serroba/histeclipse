@@ -1,9 +1,12 @@
-"""The wild fish landed from each of FAO's sea areas, each year since 1950 (#2081).
+"""The wild fish landed from each of FAO's sea areas since 1950 (#2081), and the farmed (#2349).
 
 **Catch.** FAO's Global Capture Production ([FAO 2026](fishstat), CC BY 4.0), as its yearbook
-counts it: fish, crustaceans, molluscs and other water animals by live weight, without whales and
-seals, which it counts by the head, or seaweed. Countries report it themselves, and what is thrown
-back at sea is not in it. Farmed fish are not in it either.
+counts it: fish, crustaceans, molluscs and other water animals by live weight, without whales,
+seals and crocodiles, which it counts by the head, or seaweed, pearls, corals and sponges.
+Countries report it themselves, and what is thrown back at sea is not in it.
+
+**Farmed.** The same animals raised in ponds, tanks, cages and beds, from FAO's Global Aquaculture
+Production, for the whole world: most of it is inland, so it has no place in the sea areas.
 
 **Areas.** FAO's major fishing areas ([FAO 2024](faoFishingAreas), CC BY 4.0), cut to the coast and
 simplified. Lines drawn for counting, most of them straight: catch lies along the coasts and
@@ -40,6 +43,8 @@ if TYPE_CHECKING:
 
 #: The catches, shared with the Great Acceleration's curve of fish and pinned there.
 CATCHES = "fishstat/Capture_2026.1.0.zip"
+#: What farms raise, shared and pinned there too.
+FARMED = "fishstat/Aquaculture_2026.1.0.zip"
 #: The areas cut to a coarse coastline. The service stamps each answer with the time it was made,
 #: so the pin is of the rest.
 AREAS_URL = (
@@ -51,14 +56,16 @@ AREAS_SHA256 = "a61c2659c6c39b041c1aca0dcbbb0100675ecfb5b7fde50ec8595af39c7e3a92
 STAMP = re.compile(rb'"timeStamp":"[^"]*"')
 ACCESSED = "2026-12-26"
 CREDIT = (
-    "FAO, FishStat: Global Capture Production, and FAO Major Fishing Areas for Statistical "
-    "Purposes. Fisheries and Aquaculture Division, Rome, CC BY 4.0"
+    "FAO, FishStat: Global Capture Production and Global Aquaculture Production, and FAO Major "
+    "Fishing Areas for Statistical Purposes. Fisheries and Aquaculture Division, Rome, CC BY 4.0"
 )
 LICENCE = "CC BY 4.0"
 SOURCES = ["fishstat", "faoFishingAreas"]
 FIRST, LAST = 1950, 2024
-#: Groups the yearbook leaves out of the catch.
+#: Groups the yearbook leaves out, of the catch and of what is farmed.
 LEFT_OUT = frozenset({"PLANTAE AQUATICAE", "MAMMALIA"})
+#: Smaller groups it leaves out too, by the start of their names.
+LEFT_OUT_KINDS = ("Crocodiles", "Pearls", "Corals", "Sponges")
 #: Tonnes of live weight; the rest are counted by the head.
 TONNES = "Q_tlw"
 #: How far a corner strays from the line, in degrees, before it is kept.
@@ -96,17 +103,21 @@ class Areas(TypedDict):
     features: list[Feature]
 
 
-def read_catch(archive: Path) -> Catch:
-    """Add up the tonnes landed from each area in each year."""
+def read_tonnes(archive: Path, table: str) -> Catch:
+    """Add up the tonnes from each area in each year, of the animals the yearbook counts."""
     with zipfile.ZipFile(archive) as files:
 
         def rows(name: str) -> csv.DictReader[str]:
             return csv.DictReader(io.StringIO(files.read(name).decode("utf-8-sig")))
 
-        group = {row["3A_Code"]: row["Major_Group"] for row in rows("CL_FI_SPECIES_GROUPS.csv")}
+        counted = {
+            row["3A_Code"]: row["Major_Group"] not in LEFT_OUT
+            and not row["ISSCAAP_Group_En"].startswith(LEFT_OUT_KINDS)
+            for row in rows("CL_FI_SPECIES_GROUPS.csv")
+        }
         total: Catch = defaultdict(float)
-        for row in rows("Capture_Quantity.csv"):
-            if row["MEASURE"] != TONNES or group[row["SPECIES.ALPHA_3_CODE"]] in LEFT_OUT:
+        for row in rows(table):
+            if row["MEASURE"] != TONNES or not counted[row["SPECIES.ALPHA_3_CODE"]]:
                 continue
             total[row["AREA.CODE"], int(row["PERIOD"])] += float(row["VALUE"] or 0)
     return dict(total)
@@ -155,12 +166,20 @@ def areas(raw: bytes, catch: Catch) -> list[Json]:
     return made
 
 
-def fishing_file(made: list[Json], catch: Catch, codes: frozenset[str]) -> dict[str, Json]:
-    """Build the file: each sea area, and the catch from rivers and lakes beside them."""
-    inland: list[Json] = [
-        round(sum(t for (code, at), t in catch.items() if at == year and code not in codes) / 1000)
+def yearly(tonnes: Catch, without: frozenset[str]) -> list[Json]:
+    """Add up every area but those named, in thousand tonnes by the year."""
+    return [
+        round(
+            sum(t for (code, at), t in tonnes.items() if at == year and code not in without) / 1000
+        )
         for year in range(FIRST, LAST + 1)
     ]
+
+
+def fishing_file(
+    made: list[Json], catch: Catch, farmed: Catch, codes: frozenset[str]
+) -> dict[str, Json]:
+    """Build the file: each sea area, and beside them the catch inland and what is farmed."""
     return {
         **header(
             version=1,
@@ -169,7 +188,8 @@ def fishing_file(made: list[Json], catch: Catch, codes: frozenset[str]) -> dict[
             licence=LICENCE,
             accessed=ACCESSED,
             changes=(
-                "Catches added up by area, without whales, seals and seaweed, and rounded; the "
+                "Catches added up by area, and what is farmed over the world, without whales, "
+                "seals, crocodiles, seaweed, pearls, corals and sponges, and rounded; the "
                 f"outlines simplified to {TOLERANCE} degrees, islands and inlets of less than "
                 f"{LEAST_AREA} square degrees left out; names put in their spoken order"
             ),
@@ -183,7 +203,8 @@ def fishing_file(made: list[Json], catch: Catch, codes: frozenset[str]) -> dict[
         ),
         "first": FIRST,
         "last": LAST,
-        "inland": inland,
+        "inland": yearly(catch, codes),
+        "farmed": yearly(farmed, frozenset()),
         "areas": made,
     }
 
@@ -215,9 +236,11 @@ def _areas(path: Path) -> bytes:  # pragma: no cover - needs network access
 def write_fishing(out: Path, cache: Path) -> int:  # pragma: no cover - needs network access
     """Bring the catch and the areas in, checked against their pins, and write the file."""
     folder = cache / "fishing"
-    catch = read_catch(cached(*PINS[CATCHES], cache / "great-acceleration" / CATCHES))
+    pinned = cache / "great-acceleration"
+    catch = read_tonnes(cached(*PINS[CATCHES], pinned / CATCHES), "Capture_Quantity.csv")
+    farmed = read_tonnes(cached(*PINS[FARMED], pinned / FARMED), "Aquaculture_Quantity.csv")
     raw = _areas(folder / "FAO_AREAS_ERASE_LOWRES.json")
-    made = fishing_file(areas(raw, catch), catch, codes_of(raw))
+    made = fishing_file(areas(raw, catch), catch, farmed, codes_of(raw))
     out.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(made, separators=(",", ":"), ensure_ascii=False) + "\n"
     return out.write_text(body, encoding="utf-8")
