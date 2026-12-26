@@ -312,13 +312,9 @@
       "writes": ["public/data/papers.json"],
       "fetches": ["api.crossref.org", "api.datacite.org"]
     },
-    "histeclipse-pipeline passage-vectors": {
-      "what": "embed the site's passages for search by meaning (bge-small-en-v1.5)",
-      "writes": [
-        "public/data/passage-vectors.bin",
-        "public/data/passage-vectors.json",
-        "test-vectors/embedding.json"
-      ],
+    "histeclipse-pipeline embedding-vectors": {
+      "what": "write the check vectors for search by meaning (bge-small-en-v1.5)",
+      "writes": ["test-vectors/embedding.json"],
       "fetches": ["huggingface.co"]
     },
     "histeclipse-pipeline spacecraft": {
@@ -1033,6 +1029,8 @@
     "public/data/humans/routes.json": "by hand",
     "public/data/humans/species.json": "by hand",
     "public/data/humans/admixture.json": "by hand",
-    "public/data/passages.json": "by the site, from its own texts (src/features/texts/passages.build.test.ts)"
+    "public/data/passage-vectors.bin": "by the site's build, from its own texts (vite.search.ts); not in the repository",
+    "public/data/passage-vectors.json": "by the site's build, from its own texts (vite.search.ts); not in the repository",
+    "public/data/passages.json": "by the site's build, from its own texts (vite.search.ts); not in the repository"
   }
 }

@@ -144,9 +144,7 @@ from histeclipse_pipeline.paleotemp import fetch_paleotemp
 from histeclipse_pipeline.paper_authors import refresh as refresh_papers
 from histeclipse_pipeline.passage_vectors import (
     fetch_model,
-    onnx_embedder,
     read_lock,
-    write_passage_vectors,
     write_test_vectors,
 )
 from histeclipse_pipeline.periodo import fetch_periods
@@ -647,18 +645,12 @@ def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network 
     return _say("\n".join(refresh_papers(Path(__file__).parents[3])))
 
 
-def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Embed the passages for search by meaning (public/data), with test vectors for the site.
-
-    Then run Prettier on test-vectors/embedding.json, as on every file the repository keeps.
-    """
+def embedding_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the check vectors for search by meaning; then run Prettier on them."""
     lock = read_lock(Path("../models.lock.json"))
     folder = fetch_model(lock, Path(".cache/models") / lock["name"])
-    count = write_passage_vectors(
-        Path("../public/data/passages.json"), args.out, onnx_embedder(folder), lock
-    )
-    write_test_vectors(folder, lock, Path("../test-vectors/embedding.json"))
-    return _say(f"embedded {count} passages into {args.out}")
+    write_test_vectors(folder, lock, args.out)
+    return _say(f"wrote the check vectors to {args.out}")
 
 
 def spacecraft(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1705,10 +1697,10 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the authors of every paper the site cites, for search (Crossref, DataCite)",
         "output JSON file (public/data/papers.json)",
     ),
-    "passage-vectors": (
-        passage_vectors,
-        "embed the site's passages for search by meaning (bge-small-en-v1.5)",
-        "output binary file (public/data/passage-vectors.bin)",
+    "embedding-vectors": (
+        embedding_vectors,
+        "write the check vectors for search by meaning (bge-small-en-v1.5)",
+        "output JSON file (test-vectors/embedding.json)",
     ),
     "spacecraft": (
         spacecraft,

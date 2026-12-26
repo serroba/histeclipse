@@ -1,13 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import data from '../../../../public/data/passages.json';
+import saved from '../../../../search/vectors.json';
+import { passagesFile } from '../../../util/passagesFile';
 import { loadPassages, type Passage } from '../../../text/passages';
 import { buildGraph, bylines, finder, type Vertex } from './graph';
 import { branches, dates, route, surprise, similar } from './paths';
 import { journey, neighbourhood, project, timeline } from './layout';
 import { loadPassageVectors } from '../../../text/meaning';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 const { passages } = await loadPassages('passages', () =>
-  Promise.resolve(new Response(JSON.stringify(data))),
+  Promise.resolve(new Response(JSON.stringify(passagesFile()))),
 );
 const graph = buildGraph(passages);
 const find = finder(graph);
@@ -68,8 +70,12 @@ describe('Connections', () => {
     expect(journey.some((v) => v.kind === 'Author')).toBe(false);
   });
   it('uses the existing passage embeddings only for optional dotted links', async () => {
-    const vectors = await loadPassageVectors('public/data/passage-vectors.bin', (url) =>
-      Promise.resolve(new Response(new Uint8Array(readFileSync(url)))),
+    const vectors = await loadPassageVectors('vectors.bin', (url) =>
+      Promise.resolve(
+        url.endsWith('.json')
+          ? new Response(JSON.stringify(saved.index))
+          : new Response(new Uint8Array(gunzipSync(readFileSync('search/vectors.bin.gz')))),
+      ),
     );
     const more = similar(graph, passages, vectors, dinos);
     expect(more.length).toBeGreaterThan(0);
