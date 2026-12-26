@@ -7422,6 +7422,18 @@
     "url": "https://doi.org/10.1098/rsos.180154",
     "licence": "cited only"
   },
+  "parsons2021": {
+    "name": "Parsons et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-021-27328-y",
+    "licence": "CC BY 4.0"
+  },
+  "parsons2021Data": {
+    "name": "Parsons et al.’s hours of work lost to heat",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.5594470",
+    "licence": "CC BY 4.0"
+  },
   "pasachoff1996": {
     "name": "Pasachoff, Olson & Hazen 1996",
     "kind": "paper",

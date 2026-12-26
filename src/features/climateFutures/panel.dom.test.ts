@@ -58,6 +58,7 @@ const initial: ClimateView = {
   failed: false,
   picked: false,
   thames: { plan: null, failed: false },
+  heatWork: { maps: null, failed: false, at: () => null },
 };
 
 function setup() {
@@ -66,20 +67,20 @@ function setup() {
   const close = vi.fn();
   const clear = vi.fn();
   const sources = vi.fn();
-  const thames = { opened: vi.fn(), go: vi.fn() };
+  const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat: vi.fn() };
   const panel = climatePanel(
     change,
     close,
     clear,
     sources,
-    thames,
+    asks,
   )({ container } as unknown as LayerHost);
   const find = (selector: string) => container.querySelector<HTMLElement>(selector);
   const button = (name: string) =>
     [...container.querySelectorAll('button')].find((item) => item.textContent === name);
   const values = () =>
     [...container.querySelectorAll('.climate-values span')].map((entry) => entry.textContent);
-  return { panel, close, clear, change, sources, thames, find, button, values };
+  return { panel, close, clear, change, sources, asks, find, button, values };
 }
 
 /** Open the subject a part of the evidence is in, as the reader does (#2182). */
@@ -123,7 +124,7 @@ describe('Climate futures panel', () => {
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...initial, index, selection });
     const groups = [...(find('.climate-panel')?.querySelectorAll('.plan-group') ?? [])];
-    expect(groups).toHaveLength(9);
+    expect(groups).toHaveLength(10);
     expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
     const crossed = () => find('.climate-milestone')?.textContent;
     expect(crossed()).toBe('');
@@ -435,7 +436,10 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     strokeStyle: '',
   };
   const show = vi.fn((draw: HistoryPainter | null) => draw?.(canvas, false));
-  const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), { opened: vi.fn(), go: vi.fn() })({
+  const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), {
+    thames: { opened: vi.fn(), go: vi.fn() },
+    heat: vi.fn(),
+  })({
     container,
     historyPaint: () => ({ show }),
   } as unknown as LayerHost);

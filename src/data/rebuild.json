@@ -668,6 +668,11 @@
       "writes": ["public/data/thames-areas.json"],
       "fetches": ["environment.data.gov.uk"]
     },
+    "histeclipse-pipeline heat-work": {
+      "what": "write the hours of heavy work heat takes from one person a year, in 2001-2020 and 1, 2 and 3 °C warmer, and how many of them moving three hours wins back ([Parsons et al. 2021](parsons2021Data), CC BY 4.0), in staging. Publish the staged folder on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
+    },
     "histeclipse-pipeline great-acceleration": {
       "what": "write the Great Acceleration's curves, rebuilt from open sources to 2025 ([Steffen and colleagues 2015](doi:10.1177/2053019614564785); CMIP7, NOAA GML, UN DESA, HYDE, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O, NOAA NCEI, US EIA); EIA and HYDE refuse scripts, so their files are fetched in a browser",
       "writes": ["public/data/great-acceleration.json"],

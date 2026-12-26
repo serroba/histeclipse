@@ -9,6 +9,7 @@ import type { FeatureContext } from '../feature';
 import { climateFuturesFeature, showingFutures, temperatureAhead } from '.';
 import { mountFutures } from './body';
 import { climateLayer } from './climateLayer';
+import { heatWorkLayer } from './heatWorkGlobe';
 import { thamesLayer } from './thamesLayer';
 import { wholeThames } from './thamesRisk';
 import { measuredLayer } from './measuredLayer';
@@ -71,7 +72,7 @@ function fixture() {
             ? layer
             : factory === measuredLayer
               ? measured
-              : factory === thamesLayer
+              : factory === thamesLayer || factory === heatWorkLayer
                 ? vi.fn()
                 : others.shift(),
       }),

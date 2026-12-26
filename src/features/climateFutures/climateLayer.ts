@@ -102,6 +102,23 @@ function hatch(context: CanvasRenderingContext2D, map: WarmingMap, reverse: bool
   context.restore();
 }
 
+/** The countries' outlines over a map, thin enough to leave its colours alone. */
+export function outline(
+  canvas: HTMLCanvasElement,
+  countries: ReturnType<typeof countryRings>,
+): void {
+  const context = canvas.getContext('2d');
+  if (context === null) return;
+  context.save();
+  context.lineJoin = 'round';
+  context.strokeStyle = 'rgba(24, 27, 47, 0.72)';
+  context.lineWidth = canvas.width / 1360;
+  traceRings(context, countries.flat(), false, () => {
+    context.stroke();
+  });
+  context.restore();
+}
+
 function painter({ map, agreement, countries }: ClimateProjection) {
   const scale = map.variable === 'temperature' ? TEMPERATURE : RAINFALL;
   const image = raster(map, scale, (at) => warmingValueAt(map, at));
@@ -118,15 +135,7 @@ function painter({ map, agreement, countries }: ClimateProjection) {
       hatch(context, map, true);
     }
     context.restore();
-    if (countries === null) return;
-    context.save();
-    context.lineJoin = 'round';
-    context.strokeStyle = 'rgba(24, 27, 47, 0.72)';
-    context.lineWidth = canvas.width / 1360;
-    traceRings(context, countries.flat(), false, () => {
-      context.stroke();
-    });
-    context.restore();
+    if (countries !== null) outline(canvas, countries);
   };
 }
 
