@@ -1002,6 +1002,7 @@
     "public/data/world-fossils": "by the site, refreshed manually with `python3 scripts/fossil_catalogues.py` from the repository root using api.gbif.org without an account and the Life museum gallery. See [collection coverage](australian-museums.md#world-collections-and-the-gobi).",
     "public/data/famous-eclipses.json": "by hand",
     "public/data/planetary-boundaries.json": "by hand",
+    "public/data/black-holes.json": "by hand",
     "public/data/telescopes.json": "by hand",
     "public/data/humans/claims.json": "by hand",
     "public/data/humans/routes.json": "by hand",

@@ -9743,5 +9743,167 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-024-07324-0",
     "licence": "CC BY 4.0"
+  },
+  "gaiaCollaboration2026Bh": {
+    "name": "Gaia Collaboration, Mazeh et al. 2026, dormant black holes in Gaia’s fourth release",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.04279",
+    "licence": "CC BY 4.0"
+  },
+  "elBadry2026Bh27": {
+    "name": "El-Badry et al. 2026, the nearest black hole known",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.05617",
+    "licence": "CC BY 4.0"
+  },
+  "elBadry2026OpenOrbit": {
+    "name": "El-Badry et al. 2026, OpenOrbit, black holes among Gaia’s binaries",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.30798",
+    "licence": "CC BY 4.0"
+  },
+  "elBadry2026LongPeriod": {
+    "name": "El-Badry et al. 2026, twelve black holes on long orbits",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.41239",
+    "licence": "CC BY 4.0"
+  },
+  "tenachi2026": {
+    "name": "Tenachi et al. 2026, Gaia’s Eleven",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.33435",
+    "licence": "CC BY 4.0"
+  },
+  "mathur2026": {
+    "name": "Mathur 2026, a probable black hole with a hot young star",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.21116"
+  },
+  "whitaker2026": {
+    "name": "Whitaker et al. 2026, a black hole in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2606.18350"
+  },
+  "kaczmarek2026": {
+    "name": "Kaczmarek et al. 2026, black holes from Gaia’s microlensing",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.06217",
+    "licence": "CC BY 4.0"
+  },
+  "atri2020": {
+    "name": "Atri et al. 2020, how far MAXI J1820+070 is",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slaa010"
+  },
+  "baumgardtVasiliev2021": {
+    "name": "Baumgardt & Vasiliev 2021, distances to globular clusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stab1474"
+  },
+  "corralSantana2016": {
+    "name": "Corral-Santana et al. 2016, BlackCAT",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201527130"
+  },
+  "elBadry2023Bh2": {
+    "name": "El-Badry et al. 2023, Gaia BH2",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stad799"
+  },
+  "gandhi2019": {
+    "name": "Gandhi et al. 2019, Gaia distances to black holes",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stz438"
+  },
+  "giesers2018": {
+    "name": "Giesers et al. 2018, a black hole in NGC 3201",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slx203"
+  },
+  "giesers2019": {
+    "name": "Giesers et al. 2019, binaries in NGC 3201",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201936203"
+  },
+  "heida2017": {
+    "name": "Heida et al. 2017, the mass of GX 339−4",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/aa85df"
+  },
+  "macDonald2014": {
+    "name": "MacDonald et al. 2014, the mass of V4641 Sagittarii",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637x/784/1/2"
+  },
+  "mahy2022": {
+    "name": "Mahy et al. 2022, quiet companions of massive stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202243147",
+    "licence": "CC BY 4.0"
+  },
+  "marcel2026": {
+    "name": "Marcel et al. 2026, black holes that feed on stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s11214-026-01331-5",
+    "licence": "CC BY 4.0"
+  },
+  "mataSanchez2021": {
+    "name": "Mata Sánchez et al. 2021, the mass of MAXI J1305−704",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stab1714"
+  },
+  "mataSanchez2025": {
+    "name": "Mata Sánchez et al. 2025, the mass of Swift J1727.8−1613",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202451960",
+    "licence": "CC BY 4.0"
+  },
+  "picchi2020": {
+    "name": "Picchi et al. 2020, SS 433 weighed",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202037960"
+  },
+  "ramachandran2025CygX1": {
+    "name": "Ramachandran et al. 2025, Cygnus X-1’s star again",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202554184",
+    "licence": "CC BY 4.0"
+  },
+  "reidMillerJones2023": {
+    "name": "Reid & Miller-Jones 2023, how far GRS 1915+105 is",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/acfe0c",
+    "licence": "CC BY 4.0"
+  },
+  "sahu2025": {
+    "name": "Sahu et al. 2025, a black hole alone in space",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/adbe6e",
+    "licence": "CC BY 4.0"
+  },
+  "torres2019": {
+    "name": "Torres et al. 2019, a black hole in MAXI J1820+070",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab39df"
+  },
+  "torres2020": {
+    "name": "Torres et al. 2020, the mass of MAXI J1820+070",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab863a"
+  },
+  "vanGrunsven2017": {
+    "name": "van Grunsven et al. 2017, the mass of V616 Monocerotis",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stx2071"
+  },
+  "wu2016": {
+    "name": "Wu et al. 2016, the mass of Nova Muscae 1991",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-637x/825/1/46"
+  },
+  "yanesRizo2022": {
+    "name": "Yanes-Rizo et al. 2022, the mass of XTE J1859+226",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stac2719"
   }
 }

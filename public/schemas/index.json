@@ -77,6 +77,14 @@
       ]
     },
     {
+      "id": "black-holes",
+      "title": "The Milky Way’s weighed black holes",
+      "schema": "black-holes.schema.json",
+      "files": [
+        "black-holes.json"
+      ]
+    },
+    {
       "id": "calendar-babylon",
       "title": "Babylonian months",
       "schema": "calendar-babylon.schema.json",

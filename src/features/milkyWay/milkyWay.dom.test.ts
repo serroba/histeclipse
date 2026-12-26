@@ -9,6 +9,7 @@ import {
   type GlobeCamera,
   type ViewState,
 } from '../../state/viewState';
+import blackHoles from '../../../public/data/black-holes.json' with { type: 'json' };
 import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
 import depths from '../../../public/data/figure-depths.json' with { type: 'json' };
 import sky from '../../../public/data/sky.json' with { type: 'json' };
@@ -61,6 +62,44 @@ function mounted() {
 }
 
 describe('the Milky Way beside the globe', () => {
+  it('fetches the black holes when their list is opened, and goes to the one chosen', async () => {
+    const { shown, panel, context, change, show } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify(blackHoles))),
+    );
+    shown.show?.(on, JD);
+    expect(context.fetchJson).not.toHaveBeenCalled();
+    [...(panel()?.querySelectorAll('button') ?? [])]
+      .find((button) => button.textContent === 'Browse its black holes')
+      ?.click();
+    const list = document.querySelector<HTMLDialogElement>('.black-holes');
+    expect(list?.textContent).toContain('Loading…');
+    await vi.waitFor(() => {
+      expect(list?.querySelectorAll('li')).toHaveLength(82);
+    });
+    expect(context.fetchJson).toHaveBeenCalledOnce();
+    list?.querySelector<HTMLButtonElement>('li button')?.click();
+    expect(change.mock.calls.at(-1)?.[0](on).galactic).toBe('gaia-bh27');
+    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH27"]')?.click();
+    const card = show.mock.calls.at(-1)?.[0];
+    expect(card?.title).toBe('Gaia BH27');
+    // The way back to the list from a card.
+    card?.related?.[0]?.run();
+    expect(list?.open).toBe(true);
+  });
+
+  it('opens a link to a black hole, saying how its file stands if asked before it is here', async () => {
+    const { shown, context, show, notify } = mounted();
+    vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));
+    shown.show?.({ ...on, galactic: 'gaia-bh28' }, JD);
+    await vi.waitFor(() => {
+      expect(notify).toHaveBeenCalled();
+    });
+    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH28"]')?.click();
+    expect(show).not.toHaveBeenCalled();
+    expect(document.querySelector('.black-holes')?.textContent).toContain('Try again');
+  });
+
   it('compares measured radii and errors on one scale and visits the selected galaxy', () => {
     const { shown, panel, change, setCamera } = mounted();
     shown.show?.(on, JD);
