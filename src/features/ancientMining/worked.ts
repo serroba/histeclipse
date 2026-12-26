@@ -9,6 +9,7 @@
 import type { RomanMine, RomanMines } from '../../data/romanMines';
 import type { Brief } from '../../state/activeLayers';
 import type { Triple } from '../../globe/layerHost';
+import type { RingPin } from '../../globe/ringPins';
 import { astronomicalYear, formatYear } from '../../time/year';
 
 /** The years of the Roman Empire in the west: a mine with no year shows, faint, through them. */
@@ -128,18 +129,13 @@ const KNOWN: ReadonlyMap<string, string> = new Map([
   ['Aljustrel', 'Aljustrel'],
 ]);
 
-export interface NamedMine {
-  /** Its place in the file. */
-  readonly index: number;
-  readonly label: string;
-  readonly mine: RomanMine;
-}
-
 /** The well-known mines that show in `year`, best known first: they get room in that order. */
-export function namedIn({ mines: all }: Pick<RomanMines, 'mines'>, year: number): NamedMine[] {
+export function namedIn({ mines: all }: Pick<RomanMines, 'mines'>, year: number): RingPin[] {
   return [...KNOWN].flatMap(([name, label]) => {
     const index = all.findIndex((mine) => mine[2] === name);
     const mine = all[index];
-    return mine === undefined || workingIn(mine, year) === null ? [] : [{ index, label, mine }];
+    return mine === undefined || workingIn(mine, year) === null
+      ? []
+      : [{ index, label, at: [mine[0], mine[1]] }];
   });
 }

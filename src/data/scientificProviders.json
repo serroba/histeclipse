@@ -61,6 +61,12 @@
     "manifestSha256": "a385969d839feb70fdf72eee95a45a32612f8068c6d8255e9f3e31ffd298e115",
     "sources": ["obrien2026Ogim", "omara2023Ogim", "eiaInternational", "naturalEarth"]
   },
+  "dams": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "dams-1.0.0",
+    "manifestSha256": "86c1912b56aceaad379e02ecee8d426ae40ab32732715d1febf6632cf343a0a4",
+    "sources": ["globalDamWatch", "gan2024Kakhovka"]
+  },
   "mines": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "mines-1.1.0",

@@ -1614,6 +1614,11 @@
     "kind": "reference",
     "url": "https://chandra.harvard.edu/about/specs.html"
   },
+  "chao2008": {
+    "name": "Chao et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1154580"
+  },
   "chappell1996": {
     "name": "Chappell et al. 1996",
     "kind": "paper",
@@ -3258,6 +3263,12 @@
     "url": "https://doi.org/10.1111/jse.12857",
     "licence": "© Institute of Botany, Chinese Academy of Sciences; cited only"
   },
+  "gan2024Kakhovka": {
+    "name": "Gan et al. 2024, after the Kakhovka dam",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/dmp.2024.41",
+    "licence": "CC BY 4.0"
+  },
   "gandhi2019": {
     "name": "Gandhi et al. 2019, Gaia distances to black holes",
     "kind": "paper",
@@ -3629,6 +3640,11 @@
     "url": "https://research-information.bristol.ac.uk",
     "licence": "CC BY-NC-ND 4.0 (cited only)",
     "nonCommercial": true
+  },
+  "grill2019": {
+    "name": "Grill et al. 2019, the world’s free-flowing rivers",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-019-1111-9"
   },
   "grimaldi2019": {
     "name": "Grimaldi et al. 2019",

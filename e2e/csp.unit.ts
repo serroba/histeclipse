@@ -42,7 +42,9 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         closeUps: 'closeup-',
         moonImpact: 'moon-impact-',
       };
-      const own = ['currents', 'relief', 'flares', 'wells', 'mines'].includes(id) ? id + '-' : '';
+      const own = ['currents', 'relief', 'flares', 'wells', 'mines', 'dams'].includes(id)
+        ? id + '-'
+        : '';
       const prefix = named[id] ?? own;
       expect(pin.release.startsWith(prefix)).toBe(true);
       expect(pin.release.slice(prefix.length)).toMatch(/^\d+\.\d+\.\d+$/);

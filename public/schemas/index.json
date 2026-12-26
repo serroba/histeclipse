@@ -197,6 +197,14 @@
       ]
     },
     {
+      "id": "dams-world",
+      "title": "The room for water behind the world’s dams, each year from 1750 to 2023",
+      "schema": "dams-world.schema.json",
+      "files": [
+        "dams-world.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",
