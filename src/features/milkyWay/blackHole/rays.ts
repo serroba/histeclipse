@@ -12,8 +12,9 @@
 
 import { bend, CAPTURE } from '../lensing';
 
-/** Rays in the table of turns. */
-export const TURNS = 1024;
+/** Rays in the table of turns: worked out at every frame of a zoom, so no more than it takes to
+ * be exact, read between two of them, to a pixel of the sky behind. */
+export const TURNS = 192;
 /** Rays, and steps round the hole, in the table of paths; and how far round it goes, radians. */
 export const PATHS = 192;
 export const STEPS = 256;

@@ -39,6 +39,18 @@ describe('light past a black hole', () => {
     expect(table[TURNS - 1]).toBeCloseTo(0, 5);
   });
 
+  it('is exact between its rays to less than a pixel of the sky behind', () => {
+    // 1,536 pixels to a quarter turn, at the finest (`scene.ts`).
+    const pixel = Math.PI / 2 / 1536;
+    for (const r0 of [3, 26, 3000, 1e8]) {
+      const table = turnTable(r0);
+      for (let k = 0; k < TURNS - 1; k += 1) {
+        const between = ((table[k] ?? 0) + (table[k + 1] ?? 0)) / 2;
+        expect(Math.abs(between - turned(r0, rayAngle(r0, k + 0.5)))).toBeLessThan(pixel);
+      }
+    }
+  });
+
   it('spans every ray that gets away', () => {
     expect(rayAngle(26, 0) / criticalAngle(26)).toBeCloseTo(1, 3);
     expect(rayAngle(26, TURNS - 1)).toBeCloseTo(Math.PI, 9);
