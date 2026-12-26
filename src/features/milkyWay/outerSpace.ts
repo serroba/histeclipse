@@ -202,9 +202,7 @@ function landmarks(
     nearby,
     select,
     focus,
-    (view, frame) => {
-      const item = NEIGHBOURS.find((g) => g.id === 'm51');
-      if (!item) return;
+    (view, frame, item) => {
       const target = neighbourCloseTarget(item);
       const [x, y, z] = frame.axes[1];
       const direction = view === 'face' ? frame.axes[2] : ([-x, -y, -z] as const);
@@ -324,7 +322,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       const pictured = picture.draw(view, key, ageGyr);
       if (!far) {
         strip.hide();
-        info(key, closeUp, picture.whirlpoolFrame());
+        info(key, closeUp, picture.discFrame());
       }
       const ctx = begin(view);
       if (!ctx) return;

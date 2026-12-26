@@ -13,14 +13,16 @@ import { NEIGHBOURS, type Neighbour } from './neighbours';
 
 type Select = (key: string | null) => void;
 
-function angles(turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void) {
+/** Turns the camera to see a disc in `frame` from Earth, from above, or from its edge. */
+type Turn = (view: 'earth' | 'face' | 'edge', frame: Frame, item: Neighbour) => void;
+
+/** The galaxies whose discs are drawn in 3D with their arms or rings to look down on. */
+const TURNED: Readonly<Record<string, string>> = { m31: 'Andromeda views', m51: 'Whirlpool views' };
+
+function angles(turn: Turn) {
   let current: Frame | undefined;
-  const row = element('div', {
-    class: 'sky-actions whirlpool-angles',
-    hidden: '',
-    'aria-label': 'Whirlpool views',
-    role: 'group',
-  });
+  let galaxy: Neighbour | undefined;
+  const row = element('div', { class: 'sky-actions disc-angles', hidden: '', role: 'group' });
   for (const [name, label] of [
     ['earth', 'From Earth'],
     ['face', 'Face-on'],
@@ -28,12 +30,19 @@ function angles(turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void) {
   ] as const) {
     const button = element('button', { type: 'button' }, label);
     button.onclick = () => {
-      if (current) turn(name, current);
+      if (current && galaxy) turn(name, current, galaxy);
     };
     row.append(button);
   }
   return {
-    row,
+    /** The buttons, for `item`'s card: none, but for a disc to turn. */
+    rowFor(item: Neighbour): HTMLElement[] {
+      const label = TURNED[item.id];
+      if (label === undefined) return [];
+      galaxy = item;
+      row.setAttribute('aria-label', label);
+      return [row];
+    },
     show(frame: Frame | undefined) {
       if (current === frame) return;
       current = frame;
@@ -48,7 +57,7 @@ export function nearbyControls(
   root: HTMLElement,
   select: Select,
   focus: (item: Neighbour) => void,
-  turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void,
+  turn: Turn,
   more: (item: Neighbour) => readonly HTMLElement[] = () => [],
 ): (key: string | null, closeUp?: boolean, frame?: Frame) => void {
   const views = angles(turn);
@@ -95,7 +104,7 @@ export function nearbyControls(
     const chips = neighbourClose(item) === null ? null : gradeChips(neighbourBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
     detail.replaceChildren(
-      ...(item.id === 'm51' ? [views.row] : []),
+      ...views.rowFor(item),
       ...(chips === null ? [] : [chips]),
       element('div', { class: 'sky-actions' }, centre, close),
       neighbourCard(item, ...more(item)),
