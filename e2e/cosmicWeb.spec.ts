@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { test, expect } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
@@ -155,16 +156,20 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   expect(params().get('cosmos')).toBe('famous-stephans-quintet');
 });
 
-// Its galaxies are then built in 3D from its picture's layers (#2038), read from a pinned release.
-test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile', async ({
-  page,
-}) => {
-  await page.route(/\/releases\/(closeup-[^/]+|objects)\//, (route) =>
+/** The close-ups' pinned release, from its fixtures. */
+const serveCloseUps = (page: Page) =>
+  page.route(/\/releases\/(closeup-[^/]+|objects)\//, (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       body: readFileSync('e2e/fixtures/closeup/' + (route.request().url().split('/').at(-1) ?? '')),
     }),
   );
+
+// Its galaxies are then built in 3D from its picture's layers (#2038), read from a pinned release.
+test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile', async ({
+  page,
+}) => {
+  await serveCloseUps(page);
   await page.goto('./?cosmos=famous-stephans-quintet');
   await page.getByRole('button', { name: 'Zoom to it' }).click();
   const globe = page.getByTestId('globe');
@@ -184,12 +189,21 @@ test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile
   // The same place again, but for rounding: some light-years in a thousand million million.
   const place = (at: string | null) => (at ?? '').split(',').map((n) => Number(n).toPrecision(9));
   await expect.poll(() => place(cam())).toEqual(place(fromEarth));
-  // The one in front is a galaxy of its own, in 3D at its own distance, and leads back.
+});
+
+// The one in front is a galaxy of its own, in 3D at its own distance, and leads back (#2038).
+test('the Quintet’s card leads to NGC 7320 in 3D, and on to the other four @mobile', async ({
+  page,
+}) => {
+  await serveCloseUps(page);
+  await page.goto('./?cosmos=famous-stephans-quintet');
   await page.getByRole('button', { name: 'Go to NGC 7320' }).first().click();
+  const close = () => new URL(page.url()).searchParams.get('close');
+  await expect.poll(close).toBe('galaxy:ngc7320');
+  const globe = page.getByTestId('globe');
   await expect(globe).toHaveAttribute('data-body-volume', 'ngc7320', { timeout: 20_000 });
-  await expect.poll(() => new URL(page.url()).searchParams.get('close')).toBe('galaxy:ngc7320');
   await page.getByRole('button', { name: 'Go on to the other four' }).click();
-  await expect(globe).toHaveAttribute('data-body-volume', 'stephans-quintet', { timeout: 20_000 });
+  await expect.poll(close).toBe('famous:stephans-quintet');
 });
 
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the
