@@ -893,6 +893,14 @@
       ]
     },
     {
+      "id": "ocean-acidity",
+      "title": "How acid the sea’s surface is, each year from 1983 to 2024",
+      "schema": "ocean-acidity.schema.json",
+      "files": [
+        "ocean-acidity/index.json"
+      ]
+    },
+    {
       "id": "ocean-currents",
       "title": "The ocean’s currents each month since 1940",
       "schema": "ocean-currents.schema.json",

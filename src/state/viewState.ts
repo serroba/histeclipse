@@ -193,7 +193,13 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'aster
 const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates', 'rain'];
 
 /** The layers that colour the whole sea with a map of their own: one at a time, for the same reason. */
-const SEA_FILLS: readonly Layer[] = ['oceanHeat', 'oceanTemp', 'seaTrend', 'oceanOxygen'];
+const SEA_FILLS: readonly Layer[] = [
+  'oceanHeat',
+  'oceanTemp',
+  'seaTrend',
+  'oceanOxygen',
+  'oceanAcidity',
+];
 
 /** The layers with a halo round the Earth: one at a time, as both stand on the same circle (#2075). */
 const HALOS: readonly Layer[] = ['extraction', 'metals'];

@@ -118,6 +118,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   // The nutrient mapped, and the groundwater's trends or years (#2081).
   s.nutrient,
   s.groundwater,
+  // Which map of the sea's acidity (#504).
+  s.acidity,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */

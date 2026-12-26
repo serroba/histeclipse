@@ -42,6 +42,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         closeUps: 'closeup-',
         moonImpact: 'moon-impact-',
         nightLights: 'night-lights-',
+        oceanAcidity: 'ocean-acidity-',
       };
       const own = [
         'currents',
