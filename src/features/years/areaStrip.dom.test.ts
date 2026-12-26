@@ -1,0 +1,30 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from 'vitest';
+
+import { areaView, createAreaStrip } from './areaStrip';
+
+const shown = { first: 2000, last: 2010 };
+const points = (root: HTMLElement, name: string): (string | null)[] =>
+  [...root.querySelectorAll(`.${name}`)].map((each) => each.getAttribute('points'));
+
+describe('a record’s strip of one filled line', () => {
+  it('Given figures above nothing, Then one line is filled down to the strip’s foot', () => {
+    const strip = createAreaStrip('dams', vi.fn());
+    strip.render(areaView({ of: 'a', from: 2000, each: 5, values: [0, 5, 10] }, shown, 2005, 'x'));
+    expect(points(strip.root, 'area-line')).toEqual(['0.0,100.0 500.0,52.0 1000.0,4.0']);
+    expect(points(strip.root, 'area-fill')).toEqual([
+      '0.0,100 0.0,100.0 500.0,52.0 1000.0,4.0 1000.0,100',
+    ]);
+    expect(points(strip.root, 'area-zero')).toEqual([]);
+  });
+
+  it('Given a record that crosses nothing with a year missing, Then it is filled to nothing, with a gap (#506)', () => {
+    const strip = createAreaStrip('land-water', vi.fn());
+    const values = [10, 10, null, -10, -10];
+    strip.render(areaView({ of: 'b', from: 2000, values }, shown, 2001, 'x'));
+    // Nothing is half way up, marked by a line of its own; the least has room under it.
+    expect(points(strip.root, 'area-zero')).toEqual(['0,50 1000,50']);
+    expect(points(strip.root, 'area-line')).toEqual(['0.0,4.0 100.0,4.0', '300.0,96.0 400.0,96.0']);
+    expect(points(strip.root, 'area-fill')[1]).toBe('300.0,50 300.0,96.0 400.0,96.0 400.0,50');
+  });
+});

@@ -15,6 +15,8 @@ import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
 import { atYearAhead } from '../../state/yearsAhead';
+import type { GeoPoint } from '../../core/geo';
+import type { HereFact } from '../../sources/registry';
 import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { latestLevel } from '../../data/warmingCrossings';
@@ -32,7 +34,9 @@ import { loadOnce, reportAll } from '../../state/loadOnce';
 import { layerTurned, type ViewState } from '../../state/viewState';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
-import { thamesGlobe, type ThamesAsks } from './thamesGlobe';
+import type { RowAsks } from './forecasts';
+import { heatWorkGlobe } from './heatWorkGlobe';
+import { thamesGlobe } from './thamesGlobe';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
 import { loadWarmingMaps } from './warmingImages';
@@ -41,7 +45,7 @@ import './scene.css';
 
 type Context = FeatureContext<'evenLight' | 'camera'>;
 
-function controls(context: Context, thames: ThamesAsks) {
+function controls(context: Context, asks: RowAsks) {
   return context.globe.addLayer(
     climatePanel(
       ({ year, ...patch }) => {
@@ -60,7 +64,7 @@ function controls(context: Context, thames: ThamesAsks) {
       () => {
         context.change((state) => ({ ...state, why: 'futures' }));
       },
-      thames,
+      asks,
     ),
   );
 }
@@ -258,11 +262,43 @@ function climateLoads(
         ]);
 }
 
+/** The rows that have a map of their own (#2060), which takes the field's place while it shows. */
+function rowMaps(context: Context) {
+  // London's plan, on the ground close up.
+  const thames = thamesGlobe(context);
+  // The working hours heat takes, while their row is open.
+  const heat = heatWorkGlobe(context);
+  return {
+    asks: { thames: thames.asks, heat: heat.opened },
+    /** Whether a row's map is on the globe, and whether it covers the land, as the hours' does. */
+    show(
+      state: ViewState,
+      playingView: boolean,
+      ...shown: [passed: WarmingLevel | null, countries: Parameters<typeof heat.show>[2]]
+    ) {
+      const areas = thames.show(state, playingView);
+      const covers = heat.show(playingView && !areas, ...shown);
+      return { on: areas || covers, covers };
+    },
+    files: () => ({ thames: thames.file(), heatWork: heat.file() }),
+    here: heat.here,
+  };
+}
+
+/** What the map on the globe says of the place. */
+function fieldHere(map: WarmingMap, { latitude, longitude }: GeoPoint): HereFact {
+  const sample = sampleWarming(map, latitude, longitude);
+  return {
+    title: 'Climate futures',
+    text: `At ${String(map.level)}°C of global warming, the projected annual ${map.variable} change here is ${formatWarming(map.variable, sample.value)} relative to 1850–1900. ${AGREEMENT[sample.agreement]}`,
+    why: 'futures',
+  };
+}
+
 export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
-  // London's plan, on the ground close up (#2060).
-  const thames = thamesGlobe(context);
-  const panel = controls(context, thames.asks);
+  const rows = rowMaps(context);
+  const panel = controls(context, rows.asks);
   // The measured map to today and the key, while Temperature has the globe (#2181).
   const years = yearsGlobe(context);
   const loads = records(context);
@@ -291,14 +327,14 @@ export function mountFutures(context: Context): FeatureInstance {
       const data = drawn === null ? null : loads[drawn].value();
       const index = loads.index.value();
       const ahead = followed(index, state, following);
-      map = mapAt(data, following ? passedLevel(ahead) : displayedLevel(index, selection));
+      const level = displayedLevel(index, selection);
+      map = mapAt(data, following ? passedLevel(ahead) : level);
       const countries = loads.countries.value();
       const measured = years.show(state, { ahead, projected: map, countries });
-      light(shores || measured || map !== undefined);
-      // Its areas take the field's place: the river and the land show under them.
-      const areas = thames.show(state, playingView);
+      const row = rows.show(state, playingView, level, countries);
+      light([shores, measured, row.covers, map !== undefined].includes(true));
       layer.update(
-        map === undefined || areas
+        map === undefined || row.on
           ? null
           : {
               map,
@@ -324,7 +360,7 @@ export function mountFutures(context: Context): FeatureInstance {
               fields: planningFields(loads),
               shelf: loads.shelf.value(),
               coastFailed: loads.shelf.status() === 'failed',
-              thames: thames.file(),
+              ...rows.files(),
               ...loads.comparisons,
               failed: fieldFailed(loads, active, playingView),
             },
@@ -332,14 +368,11 @@ export function mountFutures(context: Context): FeatureInstance {
     },
     load: () => climateLoads(loads, drawn, playingView, shores) ?? years.load(),
     here(state) {
-      if (state.location === null || map === undefined) return years.here(state);
-      const { latitude, longitude } = state.location;
-      const sample = sampleWarming(map, latitude, longitude);
-      return {
-        title: 'Climate futures',
-        text: `At ${String(map.level)}°C of global warming, the projected annual ${map.variable} change here is ${formatWarming(map.variable, sample.value)} relative to 1850–1900. ${AGREEMENT[sample.agreement]}`,
-        why: 'futures',
-      };
+      const worked = rows.here(state.location);
+      if (worked !== null) return worked;
+      return state.location === null || map === undefined
+        ? years.here(state)
+        : fieldHere(map, state.location);
     },
   };
 }

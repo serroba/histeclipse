@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 import type { Fetch } from '../util/fetchJson';
-import type { Packed } from '../util/packedImage';
+import { cellOffset, type Packed } from '../util/packedImage';
 import { HEADER } from './header';
 import type { Nutrient } from './nutrients';
 import { openRelease } from './releaseFile';
@@ -83,13 +83,12 @@ export function byteOf(rate: number, most: number): number {
 
 /** What a picture says of a place; null at sea, off the map, or where the source has nothing. */
 export function rateAt(
-  { width, height, data }: Packed,
-  { north, south }: Pick<FertiliserMaps, 'north' | 'south'>,
+  packed: Packed,
+  edges: Pick<FertiliserMaps, 'north' | 'south'>,
   most: number,
   place: { readonly latitude: number; readonly longitude: number },
 ): number | null {
-  const row = Math.floor(((north - place.latitude) / (north - south)) * height);
-  const column = Math.floor(((place.longitude + 180) / 360) * width) % width;
-  const byte = row < 0 || row >= height ? 0 : (data[(row * width + column) * 4] ?? 0);
+  const at = cellOffset(packed, edges, place);
+  const byte = at === null ? 0 : (packed.data[at] ?? 0);
   return byte === 0 ? null : ((byte - 1) / 254) ** 2 * most;
 }

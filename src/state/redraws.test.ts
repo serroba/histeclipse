@@ -124,6 +124,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'nutrient',
       'groundwater',
       'acidity',
+      'landWater',
       // In at the Galaxy's centre the rail offers its map (#2245).
       'centre',
     ],

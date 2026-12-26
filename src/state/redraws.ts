@@ -120,6 +120,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.groundwater,
   // Which map of the sea's acidity (#504).
   s.acidity,
+  // The land's water since 2003 or year by year (#506).
+  s.landWater,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
