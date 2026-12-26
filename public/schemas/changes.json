@@ -926,6 +926,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Warming, the sea’s rise and CO₂ every five years from 2010 to 2300 on a path that goes well past 2 °C and cools again, and on one that stays lower, with how much higher the sea is left ([Nauels et al. 2026](sleipSea), CC BY 4.0) (#2061)."
+    },
+    {
+      "contract": "black-holes",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "Each black hole’s constellation, its star’s mass, surface temperature and width, the shape of their orbit and how it lies in space, and the year it was first seen or reported, each where it is known."
     }
   ]
 }

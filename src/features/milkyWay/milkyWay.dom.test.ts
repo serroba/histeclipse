@@ -83,8 +83,11 @@ describe('the Milky Way beside the globe', () => {
     document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH27"]')?.click();
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.title).toBe('Gaia BH27');
-    // The way back to the list from a card.
+    // Its close-up opens from its card.
     card?.related?.[0]?.run();
+    expect(change.mock.calls.at(-1)?.[0](on).hole).toBe('gaia-bh27');
+    // The way back to the list from a card.
+    card?.related?.[1]?.run();
     expect(list?.open).toBe(true);
   });
 

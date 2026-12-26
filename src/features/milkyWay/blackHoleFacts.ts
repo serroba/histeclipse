@@ -5,11 +5,12 @@
  * Pure: no DOM.
  */
 
-import { LY_PER_KPC } from '../../astro/milkyWay';
 import type { BlackHole, BlackHoleKind, Measured } from '../../data/blackHoles';
 import { citeHref } from '../../sources/cite';
 import { SOURCES, type SourceId } from '../../sources/registry';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { foundFact, moreFacts, whereFact } from './blackHoleMore';
+import { ly, measured, sentence } from './blackHoleWords';
 
 /** Each kind: its name, what it means, and the colour of its rings. */
 export const BLACK_HOLE_KINDS: Readonly<
@@ -31,24 +32,6 @@ export const BLACK_HOLE_KINDS: Readonly<
     colour: '#ff8df0',
   },
 };
-
-/** Light-years, to the nearest 1 below 1,000, 10 below 10,000 and 100 above. */
-function ly(kpc: number): string {
-  const all = kpc * LY_PER_KPC;
-  const step = all < 1000 ? 1 : all < 10_000 ? 10 : 100;
-  return (Math.round(all / step) * step).toLocaleString('en');
-}
-
-/** A measurement in words, each value written by `write`. */
-function measured({ best, low, high }: Measured, write: (value: number) => string): string {
-  if (best !== undefined) {
-    const range =
-      low !== undefined && high !== undefined ? ` (${write(low)} to ${write(high)})` : '';
-    return `about ${write(best)}${range}`;
-  }
-  if (low !== undefined && high !== undefined) return `${write(low)} to ${write(high)}`;
-  return low !== undefined ? `at least ${write(low)}` : `at most ${write(high ?? 0)}`;
-}
 
 /** One value, for a list: "8.9", "≥ 7.7", "2–15". */
 function brief({ best, low, high }: Measured, write: (value: number) => string): string {
@@ -91,13 +74,12 @@ export function blackHoleFacts(hole: BlackHole): Omit<MarkerCardContent, 'relate
       ['What', what(hole)],
       ['How heavy', `${sentence(measured(hole.suns, suns))} times the Sun’s mass.`],
       ['How far', `${sentence(measured(hole.kpc, ly))} light-years from the Sun.`],
+      whereFact(hole),
+      ...moreFacts(hole),
+      ...foundFact(hole),
       ...(hole.also === undefined ? [] : [['Also called', hole.also.join(' · ')] as const]),
     ],
     links: hole.sources.flatMap(sourceLink),
     ...(hole.note === undefined ? {} : { note: hole.note }),
   };
-}
-
-function sentence(words: string): string {
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }
