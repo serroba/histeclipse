@@ -57,7 +57,8 @@
  *   Humans, Caves, Impacts, Fossils, Ancient genomes) show only the records that method dated.
  *   Absent shows them all.
  *
- * What Extraction and Metals show is in `extraction.ts`, part of this one.
+ * What Extraction and Metals show is in `extraction.ts`, and what the Galaxy names on a phone in
+ * `galaxy.ts`, both part of this one.
  */
 
 import { blackHoleName } from '../../astro/blackHoleNames';
@@ -72,6 +73,7 @@ import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, named, type Params } from '../slice';
 import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
 import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
+import { GALAXY_DEFAULTS, GALAXY_PARAMS, type GalaxyState } from './galaxy';
 import { RAIN_DEFAULTS, RAIN_PARAMS, type RainState } from './rain';
 import { EXTRACTION_DEFAULTS, EXTRACTION_PARAMS, type ExtractionState } from './extraction';
 
@@ -148,7 +150,7 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
   return state.on?.kind === 'site' ? state.on.id : null;
 }
 
-export interface DisplayState extends ExtractionState, CarbonState, RainState {
+export interface DisplayState extends ExtractionState, CarbonState, RainState, GalaxyState {
   readonly climate: ClimateSelection;
   /** The same Earth camera on the globe or its equirectangular map. */
   readonly projection: 'globe' | 'map';
@@ -246,6 +248,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   ...EXTRACTION_DEFAULTS,
   ...CARBON_DEFAULTS,
   ...RAIN_DEFAULTS,
+  ...GALAXY_DEFAULTS,
   constellation: null,
   exo: null,
   cosmos: null,
@@ -265,6 +268,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   ...EXTRACTION_PARAMS,
   ...CARBON_PARAMS,
   ...RAIN_PARAMS,
+  ...GALAXY_PARAMS,
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),
