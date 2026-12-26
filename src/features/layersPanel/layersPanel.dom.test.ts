@@ -168,3 +168,34 @@ describe('the way to the curves through time (#2245)', () => {
     expect(menu.root.querySelector<HTMLElement>('.curves-list')?.hidden).toBe(false);
   });
 });
+
+describe('the signpost to Climate futures (#2286)', () => {
+  it('Given a search for the future, Then a way there and no switch: it names the year, and Layers closes', () => {
+    const onAhead = vi.fn();
+    const panel = createLayersPanel(nothing, nothing, nothing, undefined, undefined, onAhead);
+    document.body.replaceChildren(panel.button, panel.dialog);
+    panel.button.click();
+    const door = [...panel.dialog.querySelectorAll<HTMLButtonElement>('.layer-stories')].find(
+      (each) => each.textContent.includes('Climate futures'),
+    );
+    const box = panel.dialog.querySelector<HTMLInputElement>('.layers-filter');
+    if (door === undefined || box === null) throw new Error('no signpost');
+    const names = [...panel.dialog.querySelectorAll('.layer-name')].map((each) => each.textContent);
+    expect(names).not.toContain('Climate futures');
+    for (const word of ['futures', 'climate', 'emissions']) {
+      box.value = word;
+      box.dispatchEvent(new Event('input'));
+      expect(door.hidden, word).toBe(false);
+    }
+    const view = { layers: new Set<never>(), borders: 'cliopatria', present: 2100 } as const;
+    panel.render({ ...view, year: 1950, span: 'years', visible: true });
+    expect(door.textContent).toContain('Go to 2050');
+    panel.render({ ...view, year: 2070, span: 'years', visible: true });
+    expect(door.textContent).toContain('Open for 2070');
+    panel.render({ ...view, year: 2070, span: 'ice', visible: true });
+    expect(door.textContent).toContain('Go to 2050');
+    door.click();
+    expect(onAhead).toHaveBeenCalledOnce();
+    expect(panel.dialog.open).toBe(false);
+  });
+});

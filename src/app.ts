@@ -451,7 +451,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         deepTime.yearsScale,
         bodies.bar,
         waysLegend.root,
-        years.track.root,
+        ...years.rows,
         cycle.root,
         launches.root,
         eclipses.timeline,

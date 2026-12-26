@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
 import {
+  AHEAD,
   CURVES,
   FOLLOWING,
   LAYER_GROUPS,
@@ -38,6 +39,8 @@ describe('the layers', () => {
     expect(following).toEqual(['orbits', 'comets', 'heliosphere']);
     const curves = CURVES.map((choice) => choice.id);
     expect(curves).toEqual(['warming', 'amoc', 'sealevel', 'air', 'radiocarbon']);
+    const ahead = AHEAD.map((choice) => choice.id);
+    expect(ahead).toEqual(['futures']);
     const explaining = LAYERS.filter((id) => layerEntry(id).explains !== undefined);
     expect(explaining).toEqual(['carbonMade']);
     for (const id of explaining) expect(curves).toContain(layerEntry(id).explains);
@@ -51,6 +54,7 @@ describe('the layers', () => {
         ...curves,
         ...explaining,
         ...following,
+        ...ahead,
       ].sort(),
     ).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));

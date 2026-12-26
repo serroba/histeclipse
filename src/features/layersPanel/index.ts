@@ -7,6 +7,7 @@
 import { layerWhy } from '../../state/whysOnScreen';
 import type { DeepScale, Layer, ViewState } from '../../state/viewState';
 import { awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
+import { futuresOpened } from '../../state/yearsAhead';
 import { LAST_YEAR } from '../../time/present';
 import {
   absentSteps,
@@ -73,6 +74,14 @@ function present<T>(entries: Iterable<readonly [Layer, T | null]>): Map<Layer, T
   return kept;
 }
 
+/** Climate futures opened from its signpost (#2286), as a step of its own in history. */
+function aheadOpener(context: LayersPanelContext) {
+  return (): void => {
+    context.step();
+    context.store.set(futuresOpened);
+  };
+}
+
 export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
   const { store } = context;
   /** Go to a span a layer draws on, at a moment of the layer's own if it has one. */
@@ -94,18 +103,17 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
       if (list !== undefined) store.set((state) => ({ ...state, list }));
     },
     // Where its data is: a year in the years, or a span at a moment of its own (#751).
-    onGoTo: (to: GoTo) => {
-      if (to.year === undefined) {
-        goTo(to.span, to.ma);
+    onGoTo: ({ span, ma, year, years }: GoTo) => {
+      if (year === undefined) {
+        goTo(span, ma);
         return;
       }
-      const year = astronomicalYear(to.year);
       context.step();
       // Outside its record, the bar shows the years it covers (#1078).
       store.set((state) => ({
         ...state,
-        time: moveToYear(state.time, year),
-        ...(to.years === undefined ? {} : { yearsWindow: to.years }),
+        time: moveToYear(state.time, astronomicalYear(year)),
+        ...(years === undefined ? {} : { yearsWindow: years }),
       }));
     },
   };
@@ -125,6 +133,7 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
     goTo,
     (layer, label) => context.why(() => layerWhy(layer, store.get().borders), label),
     context.openStories,
+    aheadOpener(context),
   );
   // The layers the span offers, on the zoom rail (#1156): a tap turns one on or off.
   const rail = createLayerRail({ onLayer: turn });

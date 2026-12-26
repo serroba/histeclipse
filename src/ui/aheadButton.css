@@ -1,0 +1,59 @@
+/* The way into the years ahead (#2286), above the slider and drawn as the bar's other choices. */
+.ahead-way {
+  align-self: center;
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgb(143 180 255 / 0.45);
+  border-radius: 22px;
+  background: rgb(143 180 255 / 0.12);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Another bar runs the time: the years' own choices wait, as its slider does. */
+.ahead-way[hidden],
+.ahead-way:has(~ .history-track[data-lent]) {
+  display: none;
+}
+
+/* Up to today a phone's bar takes no more of the globe: the way on waits in the fold, or on a
+   phone on its side with the paths' own band. Past today the question always shows. */
+@media (max-width: 600px) {
+  .holocene-bar[data-fold='folded'] > .ahead-way[data-offer='go'] {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .ahead-way[data-offer='go'] {
+    display: none;
+  }
+}
+
+/* On a wide window it ends the presets' row, so the bar is no taller; in a font too wide for
+   that, it wraps onto a row of its own. */
+@media (min-width: 761px) and (min-height: 501px) {
+  .holocene-bar {
+    flex-flow: row wrap;
+  }
+
+  .holocene-bar > * {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .holocene-bar > .time-scale {
+    flex: 0 0 auto;
+  }
+
+  .holocene-bar > .ahead-way {
+    flex: 0 0 auto;
+    min-height: 32px;
+    margin-left: auto;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}

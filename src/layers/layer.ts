@@ -73,6 +73,11 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly explains?: string;
   /**
+   * Of the years after today (#2286): opened from the time bar once it is past today, not turned
+   * on in the Layers panel or on the zoom rail. Layers keeps a signpost to it.
+   */
+  readonly ahead?: true;
+  /**
    * Drawn by the zoom (#2245), as the asteroids are: whether on or not, it fades in and out with
    * the camera's distance, in Earth radii, and is not in the Layers panel or on the zoom rail.
    * Turned on, by a link, Explore or Search, it draws at any distance.

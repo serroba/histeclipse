@@ -15,7 +15,6 @@ import { DWARF_PLANETS } from '../astro/dwarfPlanets';
 import { MOONS } from '../astro/moonOrbits';
 import { calendarDateOf, julianDay, julianDayNumber, type JulianDay } from '../time/julianDay';
 import { astronomicalYear } from '../time/year';
-import { inYearsAhead } from './yearsAhead';
 import { DEEP_DEFAULTS, type DeepState } from './slices/deep';
 import { DISPLAY_DEFAULTS, type DisplayState } from './slices/display';
 import { HISTORY_DEFAULTS, type HistoryState } from './slices/history';
@@ -249,7 +248,7 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     ((layer === 'spacecraft' && state.on?.kind === 'craft') ||
       (layer === 'telescopes' && state.on?.kind === 'site'));
   const layers = withLayer(state.layers, layer, on);
-  const turned: ViewState = {
+  return {
     ...state,
     selection,
     on: gone ? null : state.on,
@@ -258,8 +257,6 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     // Off means gone: the zoom would draw them still (#2245).
     orbits: layer === 'orbits' ? (on ? 'zoom' : 'off') : state.orbits,
   };
-  // Climate futures is of the years ahead: from the past it goes on to them (#2182).
-  return layer === 'futures' && on ? inYearsAhead(turned) : turned;
 }
 
 /** The view with `layer` turned the other way: off if it was on, on if it was off. */

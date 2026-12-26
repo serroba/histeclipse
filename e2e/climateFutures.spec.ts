@@ -1287,9 +1287,10 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     );
     await globeRendered(page);
     await expect(panel).toContainText('2000 CE is behind us');
-    await expect(globe).toHaveAttribute('data-measured-warming', '1996-2000');
+    // What was measured is Temperature's to show (#2286).
+    await expect(globe).not.toHaveAttribute('data-measured-warming', /^\d/);
   });
-  await test.step('When the bar plays, Then the measured map gives way to the projected one, with no borders brought over it', async () => {
+  await test.step('When the bar plays past today, Then the projected map comes, with no borders brought over it', async () => {
     const play = page
       .locator('.holocene-bar')
       .getByRole('button', { name: 'Travel through the years' });
@@ -1320,6 +1321,52 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await expect(date).toHaveText(at ?? '');
     await expect(page.locator('.holocene-bar')).toBeVisible();
     await expect(page).toHaveURL(/loc=-33\.8700,151\.2100/);
+  });
+  expect(problems).toEqual([]);
+});
+
+test('go on to 2050 from the bar, ask what it could bring here, and close it again (#2286) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const date = page.locator('.hud-date');
+  const ask = page.getByRole('button', { name: /^What could \d{4} bring here\?/ });
+  await test.step('Given 1950 at Seville, Then the bar offers to go on, and asks nothing yet', async () => {
+    await page.goto('./?t=1950-07-01T12:00Z&yw=1750,2100&layers=&loc=37.4,-6&cam=37,-6,4');
+    await globeRendered(page);
+    await expect(ask).toBeHidden();
+  });
+  await test.step('When they go to 2050, Then the bar moves and nothing opens by itself', async () => {
+    await showYearControls(page);
+    await page.getByRole('button', { name: 'Go to 2050' }).click();
+    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(panel).toBeHidden();
+    await expect(ask).toBeInViewport({ ratio: 1 });
+  });
+  await test.step('When they ask, Then the evidence opens there; closed, the button is back', async () => {
+    await barYear(page).fill('2060');
+    await page.getByRole('button', { name: 'What could 2060 bring here?' }).click();
+    await expect(panel).toBeVisible();
+    await expect(ask).toBeHidden();
+    await expect(date).toHaveText('1 July 2060 CE · projected');
+    await panel.getByRole('button', { name: 'Close climate futures' }).click();
+    await expect(ask).toBeVisible();
+    await expect(date).toHaveText('1 July 2060 CE · projected');
+  });
+  await test.step('Given 1950 again, When they follow the signpost in Layers, Then it says it goes to 2050, and does', async () => {
+    await barYear(page).fill('1950');
+    await page
+      .getByRole('button', { name: /^Layers/ })
+      .first()
+      .click();
+    const layers = page.getByRole('dialog', { name: 'Layers' });
+    await layers.getByRole('searchbox', { name: 'Find a layer' }).fill('future');
+    await expect(layers.getByRole('checkbox', { name: 'Climate futures' })).toHaveCount(0);
+    await layers.getByRole('button', { name: /^Climate futures.*Go to 2050/ }).click();
+    await expect(layers).toBeHidden();
+    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(panel).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

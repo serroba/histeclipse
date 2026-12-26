@@ -9,6 +9,7 @@
 
 import type { AbsentStep } from '../../state/activeLayers';
 import {
+  aheadDoor,
   bordersSelect,
   boundaryLink,
   layerAbout,
@@ -19,6 +20,7 @@ import {
 import { TRAVEL_ADDS } from '../../ui/historyTrack';
 import { elsewhereNote, PANEL_GROUPS, layerNote } from '../../state/layerCatalog';
 import { SPAN_LABELS, type BorderSource, type Layer, type Span } from '../../state/viewState';
+import { onPaths } from '../../time/present';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { layerIcon, uiIcon } from '../../ui/icons';
@@ -62,7 +64,10 @@ export function createLayersPanel(
   why?: (layer: Layer, label: string) => HTMLElement,
   /** Open Life's Stories shelf, where the stories are offered (#2246). */
   onStories?: () => void,
+  /** Open Climate futures, in the years ahead (#2286). */
+  onAhead?: () => void,
 ): LayersPanel {
+  const signpost = aheadDoor(shut, onAhead);
   const button = element(
     'button',
     {
@@ -164,7 +169,7 @@ export function createLayersPanel(
         return item;
       }),
       ...(group.name === 'Life' ? storiesDoor(shut, onStories) : []),
-      ...(group.name === 'Climate' ? [curvesDoor(shut)] : []),
+      ...(group.name === 'Climate' ? [signpost.root, curvesDoor(shut)] : []),
     ),
   );
 
@@ -226,6 +231,7 @@ export function createLayersPanel(
     render({ layers, borders, year, present, span, visible, said, actions, travelling, absent }) {
       runs.clear();
       travelNote.hidden = travelling !== true;
+      signpost.render(span === 'years' && onPaths(year) ? year : null);
       const here = (layer: Layer): boolean => choices.get(layer)?.spans.includes(span) ?? true;
       for (const [layer, action] of actionButtons) {
         const choice = choices.get(layer);

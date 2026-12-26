@@ -9,6 +9,7 @@ import { astronomicalYear, formatYear } from '../time/year';
 import { SPAN_LABELS, type BorderSource, type Layer, type Span } from './viewState';
 
 export {
+  AHEAD,
   CARBON_LIMIT,
   CURVES,
   LAYER_GROUPS,
