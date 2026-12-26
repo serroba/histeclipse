@@ -688,7 +688,7 @@ own, but for one story that runs past the bar's end. Turned on in the past, it m
 date, the path and the bar stay in view beside the panel.
 
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
-  the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
+  the evidence for that place, year and path. It opens with a few readings. Eight subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
 - **Up to today** the globe shows the measured warming, and the panel offers the way on.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
@@ -697,6 +697,8 @@ date, the path and the bar stay in view beside the panel.
 - **Too warm, then back** (#2061) runs to 2300, so it alone has a slider of its own. It opens in
   2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
   is still higher. The bar and the globe stay where they are.
+- **One city's plan** (#2060) is London's, wherever the pin is: what is due by the bar's year, and
+  [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
   to no year.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
