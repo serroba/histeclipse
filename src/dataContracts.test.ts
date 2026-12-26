@@ -161,6 +161,7 @@ import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
 import { EmissionPathwaysSchema } from './data/emissionPathways';
 import { OvershootSchema } from './data/overshoot';
+import { ThamesAreasSchema } from './data/thamesAreas';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
@@ -1767,6 +1768,14 @@ const CONTRACTS: readonly Contract[] = [
       'Every five years from 2010 to 2300 on SSP5-3.4-OS, which goes well past 2 °C and cools again, and on SSP1-2.6, which stays lower: warming above 1850–1900 as the median and 5–95% range of 600 runs of MAGICC 7.5.3; the global sea level’s rise since 1995–2014 as the mean of ten models’ medians, with the lowest 17th and highest 83rd percentile; CO₂ in the air; and the smallest and largest amount by which any model leaves the sea higher on the first. Projections, not forecasts, from a study still in review.',
     schema: OvershootSchema,
     files: ['overshoot.json'],
+  },
+  {
+    id: 'thames-areas',
+    title: 'London’s plan for a rising sea, area by area',
+    description:
+      'The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises. An aim, not a forecast, and too coarse to place a street or a home.',
+    schema: ThamesAreasSchema,
+    files: ['thames-areas.json'],
   },
   {
     id: 'forcing-parts',

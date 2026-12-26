@@ -1424,6 +1424,14 @@
       ]
     },
     {
+      "id": "thames-areas",
+      "title": "London’s plan for a rising sea, area by area",
+      "schema": "thames-areas.schema.json",
+      "files": [
+        "thames-areas.json"
+      ]
+    },
+    {
       "id": "time-tree",
       "title": "A fossil group’s genera through time and place",
       "schema": "time-tree.schema.json",

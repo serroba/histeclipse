@@ -1,0 +1,81 @@
+import { expect, it, vi } from 'vitest';
+
+import file from '../../../public/data/thames-areas.json';
+import { defaultViewState, type ViewState } from '../../state/viewState';
+import type { FeatureContext } from '../feature';
+import { thamesGlobe } from './thamesGlobe';
+import { wholeThames } from './thamesRisk';
+
+const far = defaultViewState(new Date('2016-10-01T12:00:00Z'));
+const over: ViewState = { ...far, camera: wholeThames(true) };
+
+function setup(response: () => Promise<Response>) {
+  const update = vi.fn();
+  const refresh = vi.fn();
+  const notify = vi.fn();
+  const fetchJson = vi.fn(response);
+  const setCamera = vi.fn();
+  const globe = thamesGlobe({
+    base: '/',
+    fetchJson,
+    refresh,
+    notify,
+    camera: { setCamera },
+    globe: { addLayer: () => ({ update }) },
+  } as unknown as FeatureContext<'camera'>);
+  return { ...globe, update, refresh, notify, fetchJson, setCamera };
+}
+
+it('fetches the areas when the row is opened, and draws them only over the Thames', async () => {
+  const {
+    asks,
+    show,
+    file: loaded,
+    update,
+    refresh,
+    fetchJson,
+  } = setup(() => Promise.resolve(new Response(JSON.stringify(file))));
+  expect(show(over, true)).toBe(false);
+  expect(fetchJson).not.toHaveBeenCalled();
+  asks.opened(true);
+  asks.opened(true);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(show(far, true)).toBe(false);
+  await vi.waitFor(() => {
+    expect(loaded().plan?.areas).toHaveLength(23);
+  });
+  expect(show(far, true)).toBe(false);
+  expect(update).toHaveBeenLastCalledWith(null);
+  expect(show(over, true)).toBe(true);
+  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null });
+  const picked = loaded().plan?.areas[3];
+  asks.go(wholeThames(true), picked);
+  show(over, true);
+  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: picked });
+  // Another page of the panel, or the row shut: the climate's own map is back.
+  expect(show(over, false)).toBe(false);
+  asks.opened(false);
+  expect(show(over, true)).toBe(false);
+  expect(fetchJson).toHaveBeenCalledOnce();
+});
+
+it('takes the camera there, and offers another try when the areas do not come', async () => {
+  const {
+    asks,
+    show,
+    file: loaded,
+    notify,
+    setCamera,
+  } = setup(() => Promise.reject(new Error('offline')));
+  asks.go(wholeThames(true));
+  expect(setCamera).toHaveBeenCalledExactlyOnceWith(wholeThames(true));
+  asks.opened(true);
+  expect(show(over, true)).toBe(false);
+  await vi.waitFor(() => {
+    expect(loaded()).toEqual({ plan: null, failed: true });
+  });
+  expect(notify).toHaveBeenCalledWith(
+    expect.stringContaining('London’s plan'),
+    expect.any(Function),
+  );
+});

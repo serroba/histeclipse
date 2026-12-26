@@ -1,0 +1,63 @@
+/**
+ * The plan's areas on the globe (#2060): their file, fetched when London's row is first opened, and
+ * drawn once the camera is over the Thames. The panel holds the way there (`thamesWhere.ts`).
+ */
+
+import { loadThamesAreas, type ThamesArea, type ThamesAreas } from '../../data/thamesAreas';
+import { loadOnce } from '../../state/loadOnce';
+import type { GlobeCamera, ViewState } from '../../state/viewState';
+import type { FeatureContext } from '../feature';
+import { thamesLayer } from './thamesLayer';
+import { overThames } from './overThames';
+
+/** What the panel's row asks for. */
+export interface ThamesAsks {
+  /** The row was opened or shut. */
+  readonly opened: (open: boolean) => void;
+  /** Fly there: over one area, if given, whose name then has room before the others'. */
+  readonly go: (camera: GlobeCamera, area?: ThamesArea) => void;
+}
+
+export interface ThamesFile {
+  readonly plan: ThamesAreas | null;
+  readonly failed: boolean;
+}
+
+export function thamesGlobe(context: FeatureContext<'camera'>): {
+  readonly asks: ThamesAsks;
+  /** Draw the areas for the view, if the page they are told on is; whether they are on the globe. */
+  readonly show: (state: ViewState, told: boolean) => boolean;
+  readonly file: () => ThamesFile;
+} {
+  const layer = context.globe.addLayer(thamesLayer);
+  const areas = loadOnce({
+    fetch: () => loadThamesAreas(context.base, context.fetchJson),
+    what: 'the areas of London’s plan',
+    context,
+    retryInNotice: true,
+  });
+  let open = false;
+  let first: ThamesArea | null = null;
+  return {
+    asks: {
+      opened(now) {
+        if (now === open) return;
+        open = now;
+        context.refresh();
+      },
+      go(camera, area) {
+        first = area ?? null;
+        context.refresh();
+        context.camera.setCamera(camera);
+      },
+    },
+    show(state, told) {
+      const wanted = told && open;
+      if (wanted) areas.want();
+      const plan = wanted && overThames(state) ? areas.value() : null;
+      layer.update(plan && { plan, first });
+      return plan !== null;
+    },
+    file: () => ({ plan: areas.value(), failed: areas.status() === 'failed' }),
+  };
+}

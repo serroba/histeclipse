@@ -9377,6 +9377,42 @@
     "url": "https://doi.org/10.7554/eLife.43421",
     "licence": "CC BY 4.0"
   },
+  "te2100Areas": {
+    "name": "Thames Estuary 2100 Policy Unit boundaries",
+    "kind": "dataset",
+    "url": "https://www.data.gov.uk/dataset/e3018037-5953-40a0-8162-563f0b5bc6bd/thames-estuary-2100-policy-unit-boundaries",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Barrier": {
+    "name": "Managing future flood risk and Thames Barrier: Thames Estuary 2100",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/managing-future-flood-risk-and-thames-barrier-thames-estuary-2100",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Funding": {
+    "name": "Funding Thames Estuary 2100: costs and investment",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/funding-thames-estuary-2100-costs-and-investment",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Review2026": {
+    "name": "Thames Estuary 2100: 15-year monitoring review (2026)",
+    "kind": "reference",
+    "url": "https://www.gov.uk/government/publications/thames-estuary-2100-15-year-monitoring-review-non-technical-summary/thames-estuary-2100-15-year-monitoring-review-2026",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Updates": {
+    "name": "Major updates to Thames Estuary 2100 from 2012 to 2023",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/major-updates-to-thames-estuary-2100-from-2012-to-2023",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Why": {
+    "name": "Thames Estuary 2100: why we need it",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/thames-estuary-2100-why-we-need-it",
+    "licence": "Open Government Licence v3.0"
+  },
   "tenachi2026": {
     "name": "Tenachi et al. 2026, Gaia’s Eleven",
     "kind": "paper",

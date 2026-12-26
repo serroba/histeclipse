@@ -202,6 +202,7 @@ export const SURFACE_PRIORITY = {
   genomes: 20,
   volcanoes: 30,
   telescopes: 35,
+  thamesAreas: 36,
   glaciers: 37,
   mines: 38,
   dams: 39,

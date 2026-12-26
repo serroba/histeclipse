@@ -1,0 +1,177 @@
+/* London's plan (#2060): the steps down a line, as the river runs, and the sea they prepare for. */
+.thames-plan {
+  padding-bottom: 8px;
+}
+
+.thames-plan p {
+  margin-block: 5px;
+}
+
+.thames-plan h3 {
+  margin: 10px 0 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.thames-steps,
+.thames-rises {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thames-steps li {
+  position: relative;
+  padding: 0 0 6px 20px;
+}
+
+.thames-steps li::before {
+  content: '';
+  position: absolute;
+  inset: 16px auto -16px 5px;
+  border-left: 2px solid var(--panel-border);
+}
+
+.thames-steps li:last-child::before {
+  display: none;
+}
+
+.thames-steps li::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink-muted);
+  border-radius: 50%;
+  background: rgb(10 16 32);
+}
+
+.thames-steps [data-standing='due']::before {
+  border-color: #5aa9e6;
+}
+
+.thames-steps [data-standing='due']::after {
+  border-color: #5aa9e6;
+  background: #5aa9e6;
+}
+
+.thames-steps [data-standing='next']::after {
+  border-color: var(--accent);
+}
+
+.thames-steps p {
+  margin: 0;
+}
+
+.thames-plan .thames-year {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+button.thames-year {
+  cursor: pointer;
+}
+
+.thames-year strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+button.thames-year strong {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-muted);
+  text-underline-offset: 3px;
+}
+
+.thames-year small {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+[data-standing='next'] .thames-year small {
+  color: var(--accent);
+}
+
+.thames-rises li {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 52px;
+  gap: 1px 8px;
+  align-items: center;
+  padding-block: 4px;
+}
+
+.thames-rises strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.thames-rises small {
+  grid-column: 2 / -1;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.thames-track {
+  position: relative;
+  height: 10px;
+}
+
+.thames-track > span {
+  position: absolute;
+}
+
+/* Projected, so striped, as the sea is in the other stories; the plan's own is plain. */
+.thames-fill {
+  inset-block: 0;
+  left: 0;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(135deg, #2f7fc4 0 4px, #2767a1 4px 8px);
+}
+
+.is-plan .thames-fill {
+  background: #d9c8a5;
+}
+
+.thames-range {
+  top: 4px;
+  height: 2px;
+  background: #fff;
+}
+
+.thames-rises .is-shown > :first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.thames-plan details {
+  border-top: 1px solid var(--panel-border);
+}
+
+.thames-plan summary {
+  padding-block: 8px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.thames-plan dl {
+  margin: 4px 0;
+}
+
+.thames-plan dt {
+  font-weight: 600;
+}
+
+.thames-plan dd {
+  margin: 0 0 7px;
+}

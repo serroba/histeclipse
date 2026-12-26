@@ -28,15 +28,18 @@ export function arePackedRings(rings: unknown): rings is Rings {
   );
 }
 
-/** A ring's corners in degrees, from its first one and the steps on, in hundredths. */
-export function corners(ring: readonly number[]): number[] {
+/** A ring's corners in degrees, from its first one and the steps on, so many to the degree. */
+export function finerCorners(ring: readonly number[], perDegree: number): number[] {
   const at: [number, number] = [0, 0];
   return ring.map((step, i) => {
     const side = i % 2 === 0 ? 0 : 1;
     at[side] += step;
-    return at[side] / 100;
+    return at[side] / perDegree;
   });
 }
+
+/** The same for a ring in hundredths of a degree. */
+export const corners = (ring: readonly number[]): number[] => finerCorners(ring, 100);
 
 /** Whether the place is within the rings, and not in a hole of theirs. */
 export function within(rings: Rings, { latitude, longitude }: Place): boolean {
