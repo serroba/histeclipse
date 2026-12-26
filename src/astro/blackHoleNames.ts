@@ -42,6 +42,9 @@ const OTHERS: ReadonlyMap<string, string> = new Map([
   ['izanamisia', 'Izanamisia'],
 ]);
 
+/** How many are named here, and so weighed. */
+export const BLACK_HOLE_COUNT = GAIA_COUNT + OTHERS.size;
+
 /** The name of the black hole a star left with this key; none for a key it does not know. */
 export function blackHoleName(key: string): string | undefined {
   const number = GAIA.exec(key)?.[1];
