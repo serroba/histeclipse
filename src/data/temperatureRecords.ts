@@ -73,11 +73,36 @@ export async function loadTemperatureRecords(
 export function recordsIn(
   records: TemperatureRecords,
   at: number,
-): { readonly record: TemperatureRecord; readonly anomaly: number }[] {
+): {
+  readonly record: TemperatureRecord;
+  readonly anomaly: number;
+  /** Its own 95% range that year, where it gives one. */
+  readonly range: { readonly low: number; readonly high: number } | null;
+}[] {
   return records.series.flatMap((record) => {
     const point = record.points.find(([each]) => each === at);
-    return point === undefined ? [] : [{ record, anomaly: point[1] }];
+    if (point === undefined) return [];
+    const [, anomaly, low, high] = point;
+    return [{ record, anomaly, range: low === null || high === null ? null : { low, high } }];
   });
+}
+
+/**
+ * Each year, how far the records' own 95% ranges reach together: the lowest low and the highest
+ * high of those that give one (#537). A year no record gives a range for is left out.
+ */
+export function rangesOf(
+  records: TemperatureRecords,
+): readonly (readonly [year: number, low: number, high: number])[] {
+  const reach = new Map<number, readonly [low: number, high: number]>();
+  for (const { points } of records.series) {
+    for (const [at, , low, high] of points) {
+      if (low === null || high === null) continue;
+      const [least, most] = reach.get(at) ?? [low, high];
+      reach.set(at, [Math.min(least, low), Math.max(most, high)]);
+    }
+  }
+  return [...reach].sort(([a], [b]) => a - b).map(([at, [low, high]]) => [at, low, high]);
 }
 
 const signed = (anomaly: number): string =>
@@ -93,17 +118,33 @@ export function recordsText(records: TemperatureRecords, at: number): string {
   const values = said.map(({ anomaly }) => anomaly);
   const low = Math.min(...values);
   const high = Math.max(...values);
-  const each = said.map(({ record, anomaly }) => `${record.name} ${signed(anomaly)}`).join('; ');
+  const each = said
+    .map(({ record, anomaly, range }) => {
+      const own = range === null ? '' : ` (${signed(range.low)} to ${signed(range.high)})`;
+      return `${record.name} ${signed(anomaly)}${own}`;
+    })
+    .join('; ');
+  const ranged = said.some(({ range }) => range !== null)
+    ? ' In brackets, a record’s own 95% range, where it gives one.'
+    : '';
   const apart = said.length === 1 ? '' : ` They are ${(high - low).toFixed(2)} °C apart.`;
-  return `${String(at)}, °C above 1850–1900: ${each}.${apart}`;
+  return `${String(at)}, °C above 1850–1900: ${each}.${apart}${ranged}`;
 }
 
-/** The year in a few words, for the chart's panel: how far the records range. */
+/**
+ * The year in a few words, for the chart's panel: how far the records range, and how far their
+ * own uncertainty reaches.
+ */
 export function recordsLine(records: TemperatureRecords, at: number): string {
   const values = recordsIn(records, at).map(({ anomaly }) => anomaly);
   if (values.length === 0) return `No record for ${String(at)}.`;
   const low = Math.min(...values);
   const high = Math.max(...values);
   const range = low === high ? signed(low) : `${signed(low)} to ${signed(high)}`;
-  return `${String(at)}: ${range} °C, ${String(values.length)} record${values.length === 1 ? '' : 's'}.`;
+  const reach = rangesOf(records).find(([year]) => year === at);
+  const own =
+    reach === undefined
+      ? ''
+      : ` Their own 95% ranges: ${signed(reach[1])} to ${signed(reach[2])} °C.`;
+  return `${String(at)}: ${range} °C, ${String(values.length)} record${values.length === 1 ? '' : 's'}.${own}`;
 }

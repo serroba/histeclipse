@@ -27,6 +27,12 @@ describe('the records’ strip', () => {
     expect(root.querySelectorAll('.records-line')).toHaveLength(6);
     expect(root.querySelectorAll('.records-line.is-reanalysis')).toHaveLength(2);
     expect(root.querySelector('.records-band')).not.toBeNull();
+    // Their own ranges, behind where they spread (#537); none where none is given.
+    expect(root.querySelector('.records-ranges + .records-band')).not.toBeNull();
+    const bare = createRecordsStrip();
+    const chart = { ...recordsChart(data, SHOWN, 2020), ranges: '' };
+    bare.render({ chart, names, text: '', enso: null });
+    expect(bare.root.querySelector('.records-ranges')).toBeNull();
     expect(root.querySelectorAll('.records-cursor')).toHaveLength(1);
     expect(root.querySelectorAll('.records-key li')).toHaveLength(6);
     expect(root.textContent).toContain('In 2020.');

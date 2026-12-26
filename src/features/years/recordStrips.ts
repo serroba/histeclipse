@@ -21,7 +21,8 @@ import type { PartContext } from '../part';
 import { co2Shown, createCo2Strip } from './co2Strip';
 import { createLeadStrip, leadShown } from './leadStrip';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
-import { createTemperatureStrip, temperatureShown } from './temperatureStrip';
+import { temperatureShown } from './temperatureModel';
+import { createTemperatureStrip } from './temperatureStrip';
 import { createWarmingScale, levelsShown, type WarmingScaleActions } from './warmingScale';
 import './recordStrips.css';
 
