@@ -39,9 +39,9 @@
   },
   "closeUps": {
     "root": "https://serroba.github.io/histeclipse-universe/",
-    "release": "closeup-1.0.0",
-    "manifestSha256": "234ba48ecb86b6226fb014b8fae332043360a8dead2f200519bf60ceaff9a94e",
-    "sources": ["esaWebbPictures"]
+    "release": "closeup-1.1.0",
+    "manifestSha256": "beedf1141e2cbab5504662ecb0a6e87978719fd1678fae98bc5a987dd2ad751e",
+    "sources": ["esaWebbPictures", "allWise", "galexMast", "esaHubblePictures"]
   },
   "relief": {
     "root": "https://serroba.github.io/histeclipse-earth/",

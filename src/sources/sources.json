@@ -162,6 +162,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rstb.1998.0195"
   },
+  "allWise": {
+    "name": "WISE: the whole sky in infrared light, by way of NASA’s SkyView",
+    "kind": "imagery",
+    "url": "https://skyview.gsfc.nasa.gov/current/cgi/moreinfo.pl?survey=WISE%203.4",
+    "licence": "Public domain"
+  },
   "allenEtienne2008": {
     "name": "Allen & Etienne 2008",
     "kind": "paper",
@@ -932,6 +938,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0004-637X/694/1/556",
     "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
+  },
+  "blanaDiaz2017Andromeda": {
+    "name": "Blaña Díaz et al. 2017, Andromeda’s bulge and bar",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stw3294"
   },
   "blanchard2024Grb": {
     "name": "Blanchard et al. 2024, supernova of GRB 221009A",
@@ -1926,6 +1937,11 @@
     "url": "https://doi.org/10.1017/9781009325844.005",
     "licence": "© IPCC"
   },
+  "corbelli2010Andromeda": {
+    "name": "Corbelli et al. 2010, the warp of Andromeda’s disc",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/200913297"
+  },
   "cornell1996": {
     "name": "Cornell, Schütte & Eglington 1996",
     "kind": "paper",
@@ -2074,6 +2090,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0067-0049/183/1/67",
     "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
+  },
+  "dalcanton2023Phat": {
+    "name": "Dalcanton et al. 2023, how thick Andromeda’s disc is",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-3881/accc83"
   },
   "dallaVecchia2019": {
     "name": "Dalla Vecchia 2019",
@@ -2427,6 +2448,11 @@
     "name": "Doyle 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-042711-105313"
+  },
+  "draine2014Andromeda": {
+    "name": "Draine et al. 2014, Andromeda’s dust",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/780/2/172"
   },
   "draper1847": {
     "name": "Draper 1847",
@@ -3244,6 +3270,12 @@
     "name": "Gaia Collaboration, Sozzetti et al. (2026), Gaia Data Release 4, The Exoplanet Candidate Catalogue",
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.15775"
+  },
+  "galexMast": {
+    "name": "GALEX: the sky in ultraviolet light, by way of NASA’s SkyView",
+    "kind": "imagery",
+    "url": "https://skyview.gsfc.nasa.gov/current/cgi/moreinfo.pl?survey=GALEX%20Far%20UV",
+    "licence": "Public domain"
   },
   "galileoMoonMaps": {
     "name": "Galileo and Voyager maps of Jupiter’s moons",
@@ -9604,6 +9636,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gsf.2018.04.001",
     "licence": "CC BY-NC-ND"
+  },
+  "viaene2017Andromeda": {
+    "name": "Viaene et al. 2017, a 3D model of Andromeda’s stars and dust",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201629251"
   },
   "viglietti2021": {
     "name": "Viglietti et al. 2021",

@@ -7,12 +7,13 @@
  */
 
 import type { PicturePlace } from '../../closeUp/pictureSpace';
-import { loadCloseUpSheet, type CloseUpSheet } from '../../data/closeUpSheets';
+import { loadAndromeda, loadCloseUpSheet } from '../../data/closeUpSheets';
 import type { Frame } from '../../closeUp/volume';
 import type { Fetch } from '../../util/fetchJson';
 import type { PreparedBody } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
+import { ANDROMEDA } from './andromedaVolume';
 import { builtFromPicture } from './bodyModels';
 import type { BuildReply, GroupRequest, WorkerRequest, Pixels } from './galaxyBuild';
 import type { GalaxyPlace } from './galaxyVolumes';
@@ -148,8 +149,14 @@ export interface GroupBodies {
   leave(): void;
 }
 
-async function sheetPixels(sheet: CloseUpSheet, load: LoadPicture): Promise<Pixels> {
-  const url = URL.createObjectURL(sheet.image);
+/** Andromeda's bodies, built from its maps the first time asked for: null until then. */
+export interface MappedBodies {
+  get(galaxy: GalaxyPlace): readonly PreparedBody[] | null;
+  leave(): void;
+}
+
+async function blobPixels(image: Blob, load: LoadPicture): Promise<Pixels> {
+  const url = URL.createObjectURL(image);
   try {
     return await load(url);
   } finally {
@@ -157,21 +164,16 @@ async function sheetPixels(sheet: CloseUpSheet, load: LoadPicture): Promise<Pixe
   }
 }
 
-export function quintetBodies(
-  request: Fetch,
+/** Bodies `make` fetches and builds the first time they are asked for, `built` called once they
+ * are ready. */
+function fetchedBodies<Where>(
+  make: (where: Where) => Promise<readonly PreparedBody[]>,
   built: () => void,
-  load: LoadPicture = picturePixels,
-  build: Build = workerBuild(),
-  id: GroupRequest['id'] = QUINTET,
-): GroupBodies {
+) {
   let bodies: readonly PreparedBody[] | 'building' | 'failed' | null = null;
-  async function make(placed: PlacedPicture) {
+  async function start(where: Where) {
     try {
-      const sheet = await loadCloseUpSheet(request);
-      const { width, height, layers } = sheet;
-      const pixels = await sheetPixels(sheet, load);
-      const place = placeOf(placed);
-      bodies = await build({ id, place, pixels, sheet: { width, height, layers } });
+      bodies = await make(where);
       built();
     } catch {
       // Its picture stays, flat.
@@ -179,10 +181,10 @@ export function quintetBodies(
     }
   }
   return {
-    get(placed) {
+    get(where: Where) {
       if (bodies === null) {
         bodies = 'building';
-        void make(placed);
+        void start(where);
       }
       return typeof bodies === 'object' ? bodies : null;
     },
@@ -192,6 +194,34 @@ export function quintetBodies(
   };
 }
 
+export function quintetBodies(
+  request: Fetch,
+  built: () => void,
+  load: LoadPicture = picturePixels,
+  build: Build = workerBuild(),
+  id: GroupRequest['id'] = QUINTET,
+): GroupBodies {
+  return fetchedBodies(async (placed: PlacedPicture) => {
+    const { width, height, layers, image } = await loadCloseUpSheet(request);
+    const pixels = await blobPixels(image, load);
+    return build({ id, place: placeOf(placed), pixels, sheet: { width, height, layers } });
+  }, built);
+}
+
+export function andromedaBodies(
+  request: Fetch,
+  built: () => void,
+  load: LoadPicture = picturePixels,
+  build: Build = workerBuild(),
+): MappedBodies {
+  return fetchedBodies(async ({ ra, dec, distanceMly, positionAngle }: GalaxyPlace) => {
+    const { recipe, image } = await loadAndromeda(request);
+    const pixels = await blobPixels(image, load);
+    const galaxy = { ra, dec, distanceMly, positionAngle };
+    return build({ id: ANDROMEDA, pixels, recipe, galaxy });
+  }, built);
+}
+
 /** Which side of the Quintet NGC 7318B is on: papers disagree (`quintetVolumes.ts`). */
 export type IntruderSide = 'behind' | 'front';
 
@@ -199,7 +229,8 @@ export type IntruderSide = 'behind' | 'front';
  * how much of it shows, from 0 to 1, for its marker to give way. */
 export interface ShownInView {
   releaseStellar(): void;
-  whirlpoolFrame(): PreparedBody['frame'] | undefined;
+  /** The disc whose card offers views of it face on and edge on, once it is drawn. */
+  discFrame(): PreparedBody['frame'] | undefined;
   /** Sets NGC 7318B on one side of the rest of the Quintet. */
   setIntruder(side: IntruderSide): void;
   draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number;
@@ -231,14 +262,22 @@ function sheetAt({ distanceMly }: Pick<Neighbour, 'distanceMly'>): PlacedPicture
   return placePicture(sky, distanceMly);
 }
 
-/** The bodies of the selection: the Quintet's, NGC 7320's from the same layers, or a galaxy's from
- * its own picture. Leaving either of the first two lets it be asked for again. */
-function bodiesShown(bodiesOf: BodiesOf, group: GroupBodies, front: GroupBodies) {
+/** The bodies of the selection: the Quintet's, NGC 7320's from the same layers, Andromeda's from
+ * its maps, or a galaxy's from its own picture. Leaving any of the first three lets it be asked
+ * for again. */
+function bodiesShown(
+  bodiesOf: BodiesOf,
+  group: GroupBodies,
+  front: GroupBodies,
+  mapped: MappedBodies,
+) {
   return (shown: Shown | null, galaxy: Neighbour | undefined) => {
     if (shown?.id === QUINTET) return group.get(shown.placed);
     group.leave();
     if (shown?.id === FOREGROUND && galaxy !== undefined) return front.get(sheetAt(galaxy));
     front.leave();
+    if (shown?.id === ANDROMEDA && galaxy !== undefined) return mapped.get(galaxy);
+    mapped.leave();
     return shown !== null && 'url' in shown && galaxy !== undefined
       ? bodiesOf(galaxy, shown.url, shown.placed)
       : null;
@@ -255,13 +294,14 @@ export function shownInView(
   bodiesOf: BodiesOf = galaxyBodies(invalidate),
   group: GroupBodies = quintetBodies(request, invalidate),
   front: GroupBodies = quintetBodies(request, invalidate, undefined, undefined, FOREGROUND),
+  mapped: MappedBodies = andromedaBodies(request, invalidate),
 ): ShownInView {
   const pass = picturePass(host);
   const volume = volumePass(host);
   const stellar = stellarPass(host, invalidate);
   let frame: PreparedBody['frame'] | undefined;
   const intruder = intruderFrame();
-  const bodiesFor = bodiesShown(bodiesOf, group, front);
+  const bodiesFor = bodiesShown(bodiesOf, group, front, mapped);
   function drawStellar(view: Projection, shown: Shown) {
     const { dataset } = host.container;
     const middle = view.project(shown.placed.centre);
@@ -284,7 +324,7 @@ export function shownInView(
       frame = undefined;
       delete host.container.dataset['bodyVolume'];
     },
-    whirlpoolFrame: () => frame,
+    discFrame: () => frame,
     setIntruder(next) {
       intruder.set(next);
       host.requestRender();
@@ -296,7 +336,7 @@ export function shownInView(
         if (displayed !== null) return displayed;
       } else stellar.dispose();
       const bodies = bodiesFor(shown, galaxy);
-      frame = bodies?.find((body) => body.id === 'm51')?.frame;
+      frame = bodies?.find(({ id }) => id === 'm51' || id === ANDROMEDA)?.frame;
       if (shown === null || bodies === null) {
         delete dataset['bodyVolume'];
         return pass.draw(view, shown);
