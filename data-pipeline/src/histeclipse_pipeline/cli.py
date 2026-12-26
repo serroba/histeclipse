@@ -76,6 +76,7 @@ from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.groundwater import write_groundwater
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
+from histeclipse_pipeline.heat_work import write_heat_work
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
@@ -954,6 +955,12 @@ def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network acce
     world = Path("../public/data/fertiliser-world.json")
     size = write_fertiliser(args.out, Path(".cache"), world)
     return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
+
+
+def heat_work(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the hours of heavy work heat takes, today and in a warmer world (#2060)."""
+    size = write_heat_work(args.out, Path(".cache/heat-work"))
+    return _say(f"wrote {size} bytes of maps to {args.out}")
 
 
 def fishing(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1944,6 +1951,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "fertiliser": (
         fertiliser,
         "write a map of nitrogen and phosphorus on fields by the year since 1961 (Lu & Tian 2016)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "heat-work": (
+        heat_work,
+        "write maps of the working hours lost to heat, now and in a warmer world (Parsons 2021)",
         "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "fishing": (
