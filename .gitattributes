@@ -1,1 +1,3 @@
 /public/data/watergap/tiles/*.bin binary
+/search/vectors.bin binary
+/search/vectors.json -diff

@@ -1,13 +1,19 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import data from '../../../../public/data/passages.json';
+import saved from '../../../../search/vectors.json';
+import { passagesFile } from '../../../util/passagesFile';
 import { loadPassages, type Anchor } from '../../../text/passages';
 import { workspace } from './workspace';
 import { launchConnections } from './launcher';
 
+/** The set saved in the repository, as the build serves it once it is up to date. */
+const vectorsFile = (url: string): Response =>
+  url.endsWith('.json')
+    ? new Response(JSON.stringify(saved.index))
+    : new Response(new Uint8Array(readFileSync('search/vectors.bin')));
 const { passages } = await loadPassages('passages', () =>
-  Promise.resolve(new Response(JSON.stringify(data))),
+  Promise.resolve(new Response(JSON.stringify(passagesFile()))),
 );
 afterEach(() => {
   document.body.replaceChildren();
@@ -158,9 +164,7 @@ it('recovers from missing embeddings and never requests the query model', async 
   await vi.waitFor(() => {
     expect(read('.cx-status')).toContain('Could not load');
   });
-  const fetcher = vi.fn((url: string) =>
-    Promise.resolve(new Response(new Uint8Array(readFileSync('public/' + url)))),
-  );
+  const fetcher = vi.fn((url: string) => Promise.resolve(vectorsFile(url)));
   vi.stubGlobal('fetch', fetcher);
   control('Similar text').click();
   await vi.waitFor(() => {
@@ -350,9 +354,7 @@ it('lets readers browse with the keyboard even if drawing is unavailable', () =>
 it('loads similarities in the background and reports absent vectors on return', async () => {
   const sample = passages.filter((p) => p.id === 'why:impacts');
   const app = workspace({ base: '', passages: sample, back: vi.fn(), visit: vi.fn() });
-  const fetcher = vi.fn((url: string) =>
-    Promise.resolve(new Response(new Uint8Array(readFileSync('public/' + url)))),
-  );
+  const fetcher = vi.fn((url: string) => Promise.resolve(vectorsFile(url)));
   vi.stubGlobal('fetch', fetcher);
   app.open('');
   control('Similar text').click();

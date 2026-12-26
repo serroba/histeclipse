@@ -1,21 +1,20 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import passagesData from '../../public/data/passages.json';
-import vectorsIndex from '../../public/data/passage-vectors.json';
+import { passagesFile } from '../util/passagesFile';
+import saved from '../../search/vectors.json';
 import embedding from '../../test-vectors/embedding.json';
 import { fused, loadPassageVectors, searchMeaning } from './meaning';
 import { loadPassages } from './passages';
 import type { Hit } from './wordSearch';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
-const { passages } = await loadPassages('passages.json', serve(passagesData));
-const bin = new Uint8Array(
-  readFileSync(new URL('../../public/data/passage-vectors.bin', import.meta.url)),
-);
+const { passages } = await loadPassages('passages.json', serve(passagesFile()));
+// The set saved in the repository: the build embeds only what has changed since (vite.search.ts).
+const vectorsIndex = saved.index;
+const bin = new Uint8Array(readFileSync(new URL('../../search/vectors.bin', import.meta.url)));
 const served =
   (index: unknown, rows: Uint8Array<ArrayBuffer>, ok = true) =>
   (url: string) =>
@@ -28,15 +27,6 @@ const vectors = await loadPassageVectors('passage-vectors.bin', served(vectorsIn
 const query = Float32Array.from(embedding.query.vector);
 
 describe('the passages’ meanings', () => {
-  it('Given the passages file, Then the vectors were made from it, one row each, in its order', () => {
-    const file = readFileSync(new URL('../../public/data/passages.json', import.meta.url));
-    expect(
-      vectors.index.passagesSha256,
-      'the passages changed: run `uv run histeclipse-pipeline passage-vectors --out ../public/data/passage-vectors.bin` in data-pipeline',
-    ).toBe(createHash('sha256').update(file).digest('hex'));
-    expect(vectors.index.ids).toEqual(passages.map((passage) => passage.id));
-  });
-
   it('Given the model’s vector for a question about an eclipse over Lydia in battle, Then Thales’s eclipse is first', () => {
     const [first, ...rest] = searchMeaning(vectors, passages, query, 5);
     expect(first?.passage.id).toBe('eclipse:thales-585-bce');

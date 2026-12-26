@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import data from '../../public/data/passages.json';
+import { passagesFile } from '../util/passagesFile';
 import { loadPassages, type Passage } from './passages';
 import { indexPassages, searchWords, snippet, stem, words } from './wordSearch';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
-const { passages } = await loadPassages('passages.json', serve(data));
+const { passages } = await loadPassages('passages.json', serve(passagesFile()));
 const index = indexPassages(passages);
 const first = (query: string) => searchWords(index, query)[0]?.passage.id;
 

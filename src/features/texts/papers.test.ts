@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import data from '../../../public/data/passages.json';
+import { passagesFile } from '../../util/passagesFile';
 import { loadPassages } from '../../text/passages';
 import { parseViewState } from '../../state/url';
 import { periodAt } from '../../deepTime/periods';
 import { paperIndex } from './papers';
 
 const { passages } = await loadPassages('passages.json', () =>
-  Promise.resolve(new Response(JSON.stringify(data))),
+  Promise.resolve(new Response(JSON.stringify(passagesFile()))),
 );
 const find = paperIndex(passages).papers;
 describe('Paper destinations', () => {

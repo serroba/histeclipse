@@ -1,6 +1,6 @@
 /**
- * Search by meaning (#393): each passage's meaning as the pipeline embedded it (8 bits a part,
- * `public/data/passage-vectors.bin`), the query's as the model in the browser embeds it, and the
+ * Search by meaning (#393): each passage's meaning as the build embedded it (8 bits a part,
+ * `public/data/passage-vectors.bin`, #2308), the query's as the model in the browser embeds it, and the
  * passages ranked by how alike they are. Then word search and meaning merged into one list by
  * reciprocal rank fusion, so a name found by its words and an idea found by its meaning both
  * rise.

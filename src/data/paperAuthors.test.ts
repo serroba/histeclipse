@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import papers from '../../public/data/papers.json';
-import passageData from '../../public/data/passages.json';
+import { passagesFile } from '../util/passagesFile';
 import { spokenName, type PaperAuthors } from './paperAuthors';
 
 const DATA = papers as PaperAuthors;
-const PASSAGES: readonly { readonly id: string }[] = passageData.passages;
+const PASSAGES: readonly { readonly id: string }[] = passagesFile().passages;
 const paper = (doi: string) => DATA.papers.find((each) => each.doi === doi);
 const authors = (doi: string) =>
   paper(doi)?.authors.map((author) => spokenName(DATA.people[author] ?? ''));
