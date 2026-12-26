@@ -3,16 +3,14 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import type { LayerHost } from '../../globe/layerHost';
 import type { Lit } from '../../globe/placesLayer';
+import type { RingPin } from '../../globe/ringPins';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { FeatureContext } from '../feature';
 import { mountAncientMining } from './body';
-import { minePins } from './minePins';
-import type { NamedMine } from './worked';
 import { ancientMiningFeature } from '.';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
@@ -54,7 +52,7 @@ function mounted() {
     refresh,
     cards,
     lights: drawn.slice(0, -1),
-    named: () => names?.mock.lastCall?.[0] as readonly NamedMine[] | null | undefined,
+    named: () => names?.mock.lastCall?.[0] as readonly RingPin[] | null | undefined,
   };
 }
 
@@ -128,35 +126,5 @@ describe('the Roman mines on the globe (#2079)', () => {
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);
     expect(front.load?.()).not.toBeNull();
-  });
-});
-
-describe('the names of the well-known mines', () => {
-  it('are buttons on the mines, laid out again only when they change', () => {
-    const show =
-      vi.fn<(labels: { element: HTMLElement; point: unknown; anchor?: number }[] | null) => void>();
-    const container = document.createElement('div');
-    const layer = minePins({
-      container,
-      pickable: vi.fn(),
-      surfaceLabels: () => ({ show }),
-    } as unknown as LayerHost);
-    const named: NamedMine[] = [
-      {
-        index: 7,
-        label: 'Laurion',
-        mine: [37.71, 24.012, 'Laurion', 'Greece', [1, 2], null, null, null, null],
-      },
-    ];
-    layer.update(named);
-    layer.update([...named]);
-    expect(show).toHaveBeenCalledTimes(1);
-    const [pin] = show.mock.lastCall?.[0] ?? [];
-    expect(pin?.element.dataset['pick']).toBe('mine:7');
-    expect(pin?.element.getAttribute('aria-label')).toBe('Laurion, a Roman mine: details');
-    expect(pin?.point).toEqual({ latitude: 37.71, longitude: 24.012 });
-    expect(pin?.anchor).toBe(8.5);
-    layer.update(null);
-    expect(show.mock.lastCall?.[0]).toBeNull();
   });
 });

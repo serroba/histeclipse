@@ -14,6 +14,7 @@ import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
 import { carbonBudget } from './carbonBudget';
 import { carbonMade } from './carbonMade';
+import { dams } from './dams';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
 import { extinctions } from './extinctions';
@@ -126,6 +127,7 @@ const ALL = [
   ancientMining,
   rain,
   seaTrend,
+  dams,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -182,7 +184,18 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
   },
   {
     name: 'People',
-    layers: [empires, ways, periods, dates, genomes, humans, extraction, metals, ancientMining],
+    layers: [
+      empires,
+      ways,
+      periods,
+      dates,
+      genomes,
+      humans,
+      extraction,
+      metals,
+      dams,
+      ancientMining,
+    ],
   },
   {
     name: 'Climate',
