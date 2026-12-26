@@ -1,0 +1,62 @@
+/* What it could cost (#2060): questions to ask of a figure, and one harm at three rates. */
+.damage-costs {
+  padding-bottom: 8px;
+}
+
+.damage-costs p {
+  margin-block: 5px;
+}
+
+.damage-costs h3 {
+  margin: 10px 0 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.damage-costs dl {
+  margin: 4px 0;
+}
+
+.damage-costs dt {
+  font-weight: 600;
+}
+
+.damage-costs dd {
+  margin: 0 0 6px;
+}
+
+.cost-known {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.cost-rates {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cost-rates li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.cost-rates strong {
+  text-align: right;
+}
+
+.cost-track {
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.cost-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #5aa9e6;
+}

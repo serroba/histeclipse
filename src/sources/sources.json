@@ -3686,6 +3686,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202037813"
   },
+  "greenBook2026": {
+    "name": "The Green Book (2026)",
+    "kind": "reference",
+    "url": "https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government/the-green-book-2026",
+    "licence": "Open Government Licence v3.0"
+  },
   "greensteinMatthews1963": {
     "name": "Greenstein & Matthews 1963, the redshift of 3C 48",
     "kind": "paper",
@@ -4440,6 +4446,12 @@
     "url": "https://doi.org/10.1017/9781009157940.001",
     "licence": "© IPCC (citation only)"
   },
+  "ipccWg2Spm": {
+    "name": "IPCC AR6 · Impacts, summary for policymakers",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.001",
+    "licence": "© IPCC (citation only)"
+  },
   "irasSupplement": {
     "name": "IRAS Explanatory Supplement (Beichman et al. 1988)",
     "kind": "reference",
@@ -5091,6 +5103,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/feart.2019.00086",
     "licence": "CC BY 4.0"
+  },
+  "kotz2025Retraction": {
+    "name": "Kotz et al. (2025), retraction note",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-025-09726-0",
+    "licence": "© the authors (citation only)"
   },
   "kovaltsov2012": {
     "name": "Kovaltsov et al. 2012",

@@ -701,6 +701,8 @@ date, the path and the bar stay in view beside the panel.
   [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it. **See the
   23 areas from above** flies to the Thames, where the areas take the place of the climate's
   colours. Shut the row or zoom out, and the colours are back.
+- **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader
+  question one met elsewhere: [what it says](climate-adaptation.md#what-could-it-cost).
 - **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)
   from a year's heavy work, over four levels of warming. While the row is open its map takes the
   place of the climate's colours, at the highest level the path has passed by the bar's year.
