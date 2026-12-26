@@ -91,6 +91,15 @@ describe('the Milky Way beside the globe', () => {
     expect(list?.open).toBe(true);
   });
 
+  it('leads from a phone’s row to the list of black holes, and to a star’s planets (#2322)', () => {
+    const { shown, change } = mounted();
+    shown.show?.(off, JD);
+    shown.pick?.('black-holes');
+    expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
+    shown.pick?.('system-70890');
+    expect(change.mock.calls.at(-1)?.[0](off)).toEqual({ ...off, exo: '70890' });
+  });
+
   it('lays out the black holes’ names after the Galaxy’s own, which find room first', () => {
     mounted();
     const labels = [

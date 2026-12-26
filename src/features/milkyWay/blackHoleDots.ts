@@ -18,6 +18,7 @@ import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 import { galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
 import { spaceLabels } from './spaceLabels';
 import { taps } from './taps';
+import { ringlight, topicAt, type TopicShown } from './topicLight';
 
 type Triple = readonly [number, number, number];
 
@@ -30,6 +31,8 @@ export interface BlackHoleDotsInput {
   readonly atCentre: boolean;
   /** How much of the Galaxy had formed on the universe's clock, 0 to 1. */
   readonly formed: number;
+  /** The kind of thing named, on a phone (#2322); null or absent names them all. */
+  readonly topic?: TopicShown | null;
 }
 
 /** Scene radii from Earth where their file is asked for, a tenth of where the Galaxy shows. */
@@ -108,6 +111,16 @@ function crowding(
   });
 }
 
+/** How much of the rings shows from `distance`, and whether they are named. */
+function ringsShown({ topic, formed, atCentre }: BlackHoleDotsInput, distance: number) {
+  const open = topicAt(topic, distance);
+  const whole = distance > BEYOND ? 0 : galaxyShown(distance) * formed;
+  return {
+    opacity: whole * ringlight(open),
+    naming: whole >= 0.9 && !atCentre && (open === null || open === 'black-holes'),
+  };
+}
+
 export function blackHoleDots(
   want: () => void,
   pick: (key: string) => void,
@@ -150,7 +163,7 @@ export function blackHoleDots(
         return;
       }
       if (distance > WANTED_FROM) want();
-      const opacity = distance > BEYOND ? 0 : galaxyShown(distance) * input.formed;
+      const { opacity, naming } = ringsShown(input, distance);
       if (opacity !== shown) {
         shown = opacity;
         group.visible = opacity > 0 && placed.length > 0;
@@ -158,7 +171,7 @@ export function blackHoleDots(
         host.requestRender();
       }
       if (group.visible && drawn.grow(crowding(host, placed, input.selected))) host.requestRender();
-      name(group.visible && opacity >= 0.9 && !input.atCentre, moved);
+      name(group.visible && naming, moved);
     }
     host.afterRender(() => {
       fade(false);

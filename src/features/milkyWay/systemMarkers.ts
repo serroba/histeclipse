@@ -4,8 +4,8 @@ import type { System } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
 import { approach } from './flight';
 import { element } from '../../ui/dom';
+import { LY, WHOLE_FROM } from './topicLight';
 
-const LY = 9_460_730_472_580.8 / 6378.137;
 export const NEIGHBOURHOOD = 480 * LY;
 
 interface Target {
@@ -209,7 +209,7 @@ export function systemMarkers(
     const range = host.camera.position.length() / LY;
     layer.hidden = !!cancel || !matrix || range < 0.5 || !all.length;
     if (!matrix || layer.hidden) return;
-    const distant = range > 4000;
+    const distant = range * LY > WHOLE_FROM;
     // The catalogue loads after the galaxy. Give its labels another layout
     // pass once the jump has a real screen position.
     const wasHidden = jump.hidden === true;

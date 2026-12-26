@@ -6,6 +6,7 @@ import { nebulae } from '../nebulae';
 import { KM_PER_KPC, modelToJ2000, sunInModel } from './galaxyPlacement';
 import { nebulaPosition, nebulaMarkers, untangle } from './nebulaMarkers';
 import { nebulaFlight } from './nebulaFlight';
+import type { TopicShown } from './topicLight';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -170,4 +171,71 @@ it('opens the selected field immediately with reduced motion and releases the vi
   expect(galaxy.parent).toBe(host.scene);
   dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
   expect(document.querySelector('dialog')).toBeNull();
+});
+
+it('on a phone is a dot at its place, named and led to nowhere: bright with the nebulae open, dim with another kind (#2322)', () => {
+  const { host, galaxy, frame } = setup();
+  let topic: TopicShown | null = 'rest';
+  nebulaMarkers(
+    host,
+    galaxy,
+    () => true,
+    () => topic,
+  );
+  const layer = host.container.querySelector('.neb-map');
+  const has = (name: string) => layer?.classList.contains(name);
+  const leaders = () =>
+    [...host.container.querySelectorAll<HTMLElement>('.neb-pin i')].map((line) => line.style.width);
+  frame();
+  expect(leaders()).toEqual(['0px', '0px', '0px', '0px']);
+  expect([has('is-dots'), has('is-open'), has('is-dim')]).toEqual([true, false, false]);
+  topic = 'nebulae';
+  frame();
+  expect([has('is-dots'), has('is-open'), has('is-dim')]).toEqual([true, true, false]);
+  topic = 'arms';
+  frame();
+  expect([has('is-dots'), has('is-open'), has('is-dim')]).toEqual([true, false, true]);
+  // A wide screen has their names, at the ends of their leaders.
+  topic = null;
+  frame();
+  expect(has('is-dots')).toBe(false);
+  expect(leaders()).not.toContain('0px');
+});
+
+it('opens a nebula from its name in the row as from its pin, and leaves other taps alone', () => {
+  const { host, galaxy } = setup();
+  nebulaMarkers(host, galaxy, () => true);
+  const name = document.createElement('button');
+  host.container.append(name);
+  const reached = vi.fn();
+  host.container.parentElement?.addEventListener('click', reached, { once: true });
+  const opened = () => document.querySelector('dialog h2')?.textContent;
+  name.click();
+  expect(reached).toHaveBeenCalledOnce();
+  expect(opened()).toBeUndefined();
+  name.dataset['nebula'] = 'lagoon';
+  name.click();
+  expect(opened()).toBe('Lagoon Nebula');
+});
+
+it('on a phone opens the dot nearest the tap, whichever of those crowded there lies on top (#2322)', () => {
+  const { host, galaxy, frame } = setup();
+  nebulaMarkers(
+    host,
+    galaxy,
+    () => true,
+    () => 'rest',
+  );
+  frame();
+  const dot = (id: string) => host.container.querySelector<HTMLElement>(`[data-nebula="${id}"]`);
+  const [x = 0, y = 0] = (dot('carina')?.style.transform.match(/-?[\d.]+(?=px)/g) ?? []).map(
+    Number,
+  );
+  const opened = () => [...document.querySelectorAll('dialog h2')].at(-1)?.textContent;
+  const at = { bubbles: true, clientX: x + 1, clientY: y - 1 };
+  dot('hh47')?.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }));
+  expect(opened()).toBe('Carina Nebula');
+  // From the keyboard, the one it is on.
+  dot('hh47')?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+  expect(opened()).toBe('HH 47');
 });
