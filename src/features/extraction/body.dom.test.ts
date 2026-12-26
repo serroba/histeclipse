@@ -191,6 +191,11 @@ describe('extraction, the feature’s body (#2076)', () => {
     shown.show?.({ ...later, climate: { ...later.climate, scenario: 'SSP5-8.5' } }, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ ahead: { year: 2100, picked: 'SSP5-8.5' } });
     expect(shown.said?.()).toContain('In 2100 the Very high path gives 127.8 Gt');
+    // The clock runs on past the paths: the halo keeps their last year, and names it (#2061).
+    const late = { ...on.time, date: { ...on.time.date, year: astronomicalYear(2126) } };
+    shown.show?.({ ...on, time: late }, 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 2100, ahead: { year: 2100 } });
+    expect(shown.said?.()).toContain('In 2100 the Intermediate path');
     // Off, the chip says nothing.
     shown.show?.({ ...later, mode: 'sky' }, 0);
     expect(shown.brief?.()).toBeNull();

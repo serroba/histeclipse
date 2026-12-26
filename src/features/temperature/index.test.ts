@@ -88,6 +88,12 @@ describe('the temperature maps as a feature', () => {
       short: 'past the record',
       full: expect.stringContaining('Past today nothing is measured') as unknown,
     });
+    // The paths end in 2100: later there is no map, and the chip says why (#2061).
+    shown.show?.(year(2126), 0);
+    expect(shown.brief?.()).toMatchObject({
+      short: 'past the paths',
+      full: expect.stringContaining('The paths end in 2100') as unknown,
+    });
     // A measured year, deep time, the sky, or the layer off: nothing to say.
     for (const state of [
       year(2000),

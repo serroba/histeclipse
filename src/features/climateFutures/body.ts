@@ -15,7 +15,6 @@ import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
 import { atYearAhead } from '../../state/yearsAhead';
-import { LAST_YEAR } from '../../time/present';
 import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { latestLevel } from '../../data/warmingCrossings';
@@ -150,9 +149,9 @@ function displayedLevel(index: WarmingLevels | null, selection: ClimateShown) {
     : selection.level;
 }
 
-/** What the panel shows, at the bar's year, which past the paths' end is their last. */
+/** What the panel shows, at the bar's year. */
 function shownAt(state: ViewState): ClimateShown {
-  return { ...state.climate, year: Math.min(LAST_YEAR, state.time.date.year) };
+  return { ...state.climate, year: state.time.date.year };
 }
 
 /** Past today with Temperature on (#2181): where the bar's path stands in the bar's year. */
@@ -305,7 +304,7 @@ export function mountFutures(context: Context): FeatureInstance {
       panel.update(
         active === null
           ? showingFutures(state)
-            ? { past: selection.year }
+            ? { outside: selection.year }
             : null
           : {
               selection,

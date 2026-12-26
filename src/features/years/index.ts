@@ -27,7 +27,7 @@ import { zoomRoom, zoomTarget, type ZoomTarget } from '../../state/timeZoom';
 import { travelTrip, tripTurn } from './travelTrip';
 import { travelBrings, windowing } from './windowing';
 import { yearOfMa } from '../../data/iceSheets';
-import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../../time/present';
+import { isAhead, onPaths, LAST_YEAR, PRESENT_YEAR } from '../../time/present';
 import { createPeriodBands } from '../../ui/periodBands';
 import { levelAhead, measuredYear } from './warmingMarks';
 import { yearTicks } from './yearTicks';
@@ -334,7 +334,7 @@ export function mountYears(context: YearsContext): YearsPart {
       blank: state.layers.has('empires') ? blankText(state.layers.has('ways')) : null,
       earth: earth !== null && ahead ? EARTH_AHEAD : earth,
       brought: travelling ? tripNote : null,
-      path: ahead ? state.climate.scenario : null,
+      path: onPaths(state.time.date.year) ? state.climate.scenario : null,
       compare: state.climate.compare,
       comparable: carriesOn(state.layers),
     });

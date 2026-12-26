@@ -34,6 +34,10 @@ it('compares changes to each climate run’s own baseline and reports agreement 
   expect(cells()).toEqual(['-100%', '0%', '-100%', '0%', 'Both fall', 'Both near zero change']);
   update({ ...view, fisheries, year: 2080 }, null);
   expect(cells()).toEqual(['0%', '-65%', 'Mixed']);
+  // The series ends in 2099: 2100 is not given the last period's figures (#2061).
+  update({ ...view, fisheries, year: 2100 }, null);
+  expect(root.textContent).toContain('Choose a year from 2020 to 2099.');
+  expect(cells()).toEqual([]);
   expect(fisheries).toHaveBeenCalledOnce();
 });
 
