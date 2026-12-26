@@ -1,13 +1,15 @@
 /**
  * What the strip of global temperature under the years' slider shows, worked out apart from the
- * page (`temperatureStrip.ts` draws it): each global record in the years shown, the measured one
- * with its own 95% range (#537), the emissions paths past today, and what the caption says.
+ * page (`temperatureStrip.ts` draws it): each global record in the years shown with its own 95%
+ * range (#537), the emissions paths past today, and what the caption says.
  */
 
 import {
   completePoints,
   CORRIDOR_FROM,
   corridorOf,
+  drawnPoints,
+  rangedPoints,
   type HoloceneTemperature,
   type SeriesId,
 } from '../../data/holoceneTemperature';
@@ -41,14 +43,14 @@ type Line = readonly (readonly [year: number, celsius: number])[];
 /** What of a record is known by its range: [year, low, high], °C. */
 type Range = readonly (readonly [year: number, low: number, high: number])[];
 
-/** The record whose own 95% range is drawn and said: the measured one (#537). */
-const RANGED: SeriesId = 'hadcrut5';
-
 export interface TemperatureStripView {
   /** Each global record's [year, °C] within the years shown, oldest first. */
   readonly lines: readonly { readonly id: SeriesId; readonly points: Line }[];
-  /** The measured record's own 95% range within the years shown, oldest first. */
-  readonly measuredRange: Range;
+  /**
+   * Each record's own 95% range within the years shown (#537), in the lines' order. Those of the
+   * reconstructions stop where measurement takes over, as in the ice ages' chart (#1543).
+   */
+  readonly ranges: readonly { readonly id: SeriesId; readonly points: Range }[];
   /** The years shown, astronomical. */
   readonly first: number;
   readonly last: number;
@@ -94,8 +96,10 @@ export function temperatureAt(
   readonly celsius: number;
   readonly year: number;
   readonly record: string;
-  /** The record's own 95% range that year: the measured record's, whose years each have one. */
+  /** The record's own 95% range then, between its points as the temperature is (#537). */
   readonly range: { readonly low: number; readonly high: number } | null;
+  /** Measured, or worked out from tree rings, sediments and the like. */
+  readonly measured: boolean;
 } | null {
   for (const { id, name } of GLOBAL) {
     const series = data.series.find((each) => each.id === id);
@@ -103,16 +107,26 @@ export function temperatureAt(
     const rows = completePoints(series);
     const points = rows.map(([at, c]) => [at, c] as const);
     const latest = points.at(-1);
+    const ranged = rangedPoints(rows);
+    const measured = id === 'hadcrut5';
     const rangeIn = (at: number): { low: number; high: number } | null => {
-      const [, , low = null, high = null] = rows.find(([each]) => each === at) ?? [];
-      return id !== RANGED || low === null || high === null ? null : { low, high };
+      const low = valueAt(
+        ranged.map(([each, , least]) => [each, least]),
+        at,
+      );
+      const high = valueAt(
+        ranged.map(([each, , , most]) => [each, most]),
+        at,
+      );
+      return low === null || high === null ? null : { low, high };
     };
     // Past the latest complete year measured, that year's.
-    if (id === 'hadcrut5' && latest !== undefined && year > latest[0]) {
-      return { celsius: latest[1], year: latest[0], record: name, range: rangeIn(latest[0]) };
+    if (measured && latest !== undefined && year > latest[0]) {
+      const [at, celsius] = latest;
+      return { celsius, year: at, record: name, range: rangeIn(at), measured };
     }
     const celsius = valueAt(points, year);
-    if (celsius !== null) return { celsius, year, record: name, range: rangeIn(year) };
+    if (celsius !== null) return { celsius, year, record: name, range: rangeIn(year), measured };
   }
   return null;
 }
@@ -122,7 +136,12 @@ function hundredths(celsius: number): string {
   return `${celsius < 0 ? '−' : '+'}${Math.abs(celsius).toFixed(2)}`;
 }
 
-/** What the caption says of `year`: a measured year with its own 95% range (#537). */
+/** `celsius` to a tenth, signed: as fine as a reconstruction is, sure to a few tenths at best. */
+function tenths(celsius: number): string {
+  return celsiusText(celsius).replace(' °C', '');
+}
+
+/** What the caption says of `year`, with the record's own 95% range (#537). */
 export function temperatureText(data: HoloceneTemperature, year: number): string {
   const at = temperatureAt(data, year);
   if (at === null) return 'Global temperature: not recorded this far back.';
@@ -130,7 +149,8 @@ export function temperatureText(data: HoloceneTemperature, year: number): string
   if (at.range !== null) {
     // Short enough for a phone: the 1850–1900 level is named on the strip itself.
     const { low, high } = at.range;
-    return `Global temperature in ${when}: ${hundredths(at.celsius)} °C, 95% range ${hundredths(low)} to ${hundredths(high)} (${at.record})`;
+    const said = at.measured ? hundredths : tenths;
+    return `Global temperature in ${when}: ${said(at.celsius)} °C, 95% range ${said(low)} to ${said(high)} (${at.record})`;
   }
   return `Global temperature in ${when}: ${celsiusText(at.celsius)} against 1850–1900 (${at.record})`;
 }
@@ -156,13 +176,16 @@ export function temperaturePathText({ series, picks }: WarmingAhead, year: numbe
   return `Global temperature in ${when}, ${paths} · projected 20-year mean${said.length > 1 ? 's' : ''}`;
 }
 
-/** The measured record's own 95% range in the years `first` to `last`, one either side of them. */
-function measuredRange(data: HoloceneTemperature, first: number, last: number): Range {
-  const series = data.series.find(({ id }) => id === RANGED);
-  if (series === undefined) return [];
-  return completePoints(series).flatMap(([at, , low, high]) =>
-    low === null || high === null || at < first - 1 || at > last + 1 ? [] : [[at, low, high]],
-  );
+/** Those of `points` from `first` to `last`, and one either side so that they reach the edges. */
+function around<P extends readonly [number, ...unknown[]]>(
+  points: readonly P[],
+  first: number,
+  last: number,
+): readonly P[] {
+  const inside = points.findIndex(([at]) => at >= first);
+  if (inside < 0) return [];
+  const to = points.findIndex(([at]) => at > last);
+  return points.slice(Math.max(0, inside - 1), to < 0 ? points.length : to + 1);
 }
 
 /**
@@ -176,21 +199,23 @@ export function temperatureView(
   year: number,
   ahead: WarmingAhead | null = null,
 ): TemperatureStripView {
-  const lines = GLOBAL.flatMap(({ id }) => {
-    const series = data.series.find((each) => each.id === id);
-    if (series === undefined) return [];
-    const all = completePoints(series);
-    // One point either side of the years shown, so the line reaches their edges.
-    const inside = all.findIndex(([at]) => at >= first);
-    if (inside < 0) return [];
-    const from = Math.max(0, inside - 1);
-    const to = all.findIndex(([at]) => at > last);
-    const points = all.slice(from, to < 0 ? all.length : to + 1).map(([at, c]) => [at, c] as const);
-    return points.length < 2 ? [] : [{ id, points }];
-  }).reverse();
+  // Oldest first, so the measured line is drawn over the rest.
+  const records = GLOBAL.flatMap(
+    ({ id }) => data.series.find((each) => each.id === id) ?? [],
+  ).reverse();
+  const lines = records.flatMap((series) => {
+    const points = around(completePoints(series), first, last).map(([at, c]) => [at, c] as const);
+    return points.length < 2 ? [] : [{ id: series.id, points }];
+  });
+  const ranges = records.flatMap((series) => {
+    const points = around(rangedPoints(drawnPoints(series)), first, last).map(
+      ([at, , low, high]) => [at, low, high] as const,
+    );
+    return points.length < 2 ? [] : [{ id: series.id, points }];
+  });
   return {
     lines,
-    measuredRange: measuredRange(data, first, last),
+    ranges,
     first,
     last,
     year,
@@ -238,7 +263,7 @@ export function temperatureShown(
 export function stripRange(view: TemperatureStripView): { low: number; high: number } {
   const values = [
     ...view.lines.flatMap(({ points }) => points.map(([, c]) => c)),
-    ...view.measuredRange.flatMap(([, low, high]) => [low, high]),
+    ...view.ranges.flatMap(({ points }) => points.flatMap(([, low, high]) => [low, high])),
   ];
   const corridor = view.corridor === null ? [] : [view.corridor.low, view.corridor.high];
   const paths = view.paths === null ? [] : [view.paths.low, view.paths.high];
