@@ -1,6 +1,6 @@
 """The wild fish landed from each of FAO's sea areas, each year since 1950 (#2081).
 
-**Catch.** FAO's Global Capture Production ([FAO 2026](faoCapture), CC BY 4.0), as its yearbook
+**Catch.** FAO's Global Capture Production ([FAO 2026](fishstat), CC BY 4.0), as its yearbook
 counts it: fish, crustaceans, molluscs and other water animals by live weight, without whales and
 seals, which it counts by the head, or seaweed. Countries report it themselves, and what is thrown
 back at sea is not in it. Farmed fish are not in it either.
@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, TypedDict, cast
 
 from histeclipse_pipeline.empires import ring_area
 from histeclipse_pipeline.enso_composites import cached
+from histeclipse_pipeline.great_acceleration import PINS
 from histeclipse_pipeline.groundwater import PER_DEGREE, outline
 from histeclipse_pipeline.header import header
 
@@ -37,8 +38,8 @@ if TYPE_CHECKING:
     #: Tonnes by area and year.
     type Catch = dict[tuple[str, int], float]
 
-URL = "https://www.fao.org/fishery/static/Data/Capture_2026.1.0.zip"
-SHA256 = "f2f87586fedbd571d717bcd790b97bd36064cebda4eabac4a00fdd6d3b96f6e4"
+#: The catches, shared with the Great Acceleration's curve of fish and pinned there.
+CATCHES = "fishstat/Capture_2026.1.0.zip"
 #: The areas cut to a coarse coastline. The service stamps each answer with the time it was made,
 #: so the pin is of the rest.
 AREAS_URL = (
@@ -50,11 +51,11 @@ AREAS_SHA256 = "a61c2659c6c39b041c1aca0dcbbb0100675ecfb5b7fde50ec8595af39c7e3a92
 STAMP = re.compile(rb'"timeStamp":"[^"]*"')
 ACCESSED = "2026-12-26"
 CREDIT = (
-    "FAO (2026), Global Capture Production, FishStat; FAO (2024), FAO Major Fishing Areas for "
-    "Statistical Purposes. Fisheries and Aquaculture Division, Rome, CC BY 4.0"
+    "FAO, FishStat: Global Capture Production, and FAO Major Fishing Areas for Statistical "
+    "Purposes. Fisheries and Aquaculture Division, Rome, CC BY 4.0"
 )
 LICENCE = "CC BY 4.0"
-SOURCES = ["faoCapture", "faoFishingAreas"]
+SOURCES = ["fishstat", "faoFishingAreas"]
 FIRST, LAST = 1950, 2024
 #: Groups the yearbook leaves out of the catch.
 LEFT_OUT = frozenset({"PLANTAE AQUATICAE", "MAMMALIA"})
@@ -154,7 +155,7 @@ def areas(raw: bytes, catch: Catch) -> list[Json]:
     return made
 
 
-def fish_file(made: list[Json], catch: Catch, codes: frozenset[str]) -> dict[str, Json]:
+def fishing_file(made: list[Json], catch: Catch, codes: frozenset[str]) -> dict[str, Json]:
     """Build the file: each sea area, and the catch from rivers and lakes beside them."""
     inland: list[Json] = [
         round(sum(t for (code, at), t in catch.items() if at == year and code not in codes) / 1000)
@@ -211,12 +212,12 @@ def _areas(path: Path) -> bytes:  # pragma: no cover - needs network access
     return raw
 
 
-def write_fish_catch(out: Path, cache: Path) -> int:  # pragma: no cover - needs network access
+def write_fishing(out: Path, cache: Path) -> int:  # pragma: no cover - needs network access
     """Bring the catch and the areas in, checked against their pins, and write the file."""
-    folder = cache / "fish-catch"
-    catch = read_catch(cached(URL, SHA256, folder / "Capture_2026.1.0.zip"))
+    folder = cache / "fishing"
+    catch = read_catch(cached(*PINS[CATCHES], cache / "great-acceleration" / CATCHES))
     raw = _areas(folder / "FAO_AREAS_ERASE_LOWRES.json")
-    made = fish_file(areas(raw, catch), catch, codes_of(raw))
+    made = fishing_file(areas(raw, catch), catch, codes_of(raw))
     out.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(made, separators=(",", ":"), ensure_ascii=False) + "\n"
     return out.write_text(body, encoding="utf-8")

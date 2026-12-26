@@ -575,6 +575,11 @@
       "writes": ["a staging folder, for histeclipse-earth", "public/data/fertiliser-world.json"],
       "fetches": ["bulks-faostat.fao.org", "store.pangaea.de"]
     },
+    "histeclipse-pipeline fishing": {
+      "what": "write the wild fish landed from each of the sea's 19 areas each year since 1950 ([FAO 2026](fishstat)), with the areas' outlines ([FAO 2024](faoFishingAreas)), CC BY 4.0",
+      "writes": ["public/data/fishing.json"],
+      "fetches": ["www.fao.org"]
+    },
     "histeclipse-pipeline groundwater": {
       "what": "write how fast the world's groundwater drops or rises in each aquifer since 2000, and how deep it was each year since 1950 where wells are shared ([Jasechko et al. 2024](jasechko2024Data), CC BY 4.0), in staging. Publish the staged file on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth"],

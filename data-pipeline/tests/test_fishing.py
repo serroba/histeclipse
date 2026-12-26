@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from histeclipse_pipeline.fish_catch import (
+from histeclipse_pipeline.fishing import (
     FIRST,
     LAST,
     areas,
     codes_of,
-    fish_file,
+    fishing_file,
     plain,
     read_catch,
     sea_area,
@@ -108,11 +108,11 @@ def test_given_the_areas_then_the_file_holds_each_with_its_years_and_outline(
     assert isinstance(tonnes, list)
     assert (tonnes[0], tonnes[1], tonnes[-1], len(tonnes)) == (2000, 0, 58, LAST - FIRST + 1)
     assert rings == [[0, 0, 0, 1000, 1000, 0, 0, -1000], [400, 400, 0, 200, 200, 0, 0, -200]]
-    file = fish_file(made, catch, codes_of(raw))
+    file = fishing_file(made, catch, codes_of(raw))
     assert (file["first"], file["last"], file["sources"]) == (
         FIRST,
         LAST,
-        ["faoCapture", "faoFishingAreas"],
+        ["fishstat", "faoFishingAreas"],
     )
     inland = file["inland"]
     assert isinstance(inland, list)

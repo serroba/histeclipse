@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The wild fish landed from each part of the sea, each year from 1950 to 2024",
+  "description": "FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes. Whales, seals, seaweed and farmed fish are not in it.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "catch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sea": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outline": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "catch",
+        "sea",
+        "outline"
+      ],
+      "additionalProperties": false
+    },
+    "first": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "inland": {
+      "description": "From the world's rivers and lakes.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "areas": {
+      "description": "Each area's name, thousand square kilometres of sea, catch by the year, and outline.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "title": "name"
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "title": "sea"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "title": "catch"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "title": "outline"
+          }
+        ],
+        "minItems": 4,
+        "additionalItems": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "inland",
+    "areas"
+  ],
+  "additionalProperties": false
+}
