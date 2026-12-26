@@ -23,8 +23,9 @@ interface DensityGrid {
 
 export interface PreparedBody extends Pick<
   BodyVolume,
-  'id' | 'frame' | 'box' | 'layers' | 'focus' | 'reddening' | 'fadeRadius'
+  'id' | 'frame' | 'box' | 'layers' | 'focus' | 'reddening' | 'fadeRadius' | 'onOurLine'
 > {
+  readonly edgeLight?: number;
   readonly grid: DensityGrid | null;
   readonly extent: number;
   readonly disc: TextureMap | null;
@@ -98,13 +99,28 @@ function densityGrid(body: BodyVolume, disc?: Level, young?: Level): DensityGrid
   return { size, slices, data };
 }
 
-export function prepareBody(body: BodyVolume): PreparedBody {
-  const { id, frame, box, layers, focus, reddening, old, young, dust, bumps, round } = body;
-  const face = old ?? dust;
-  const disc = face ? pack(face.size, old?.values, dust?.values, bumps !== undefined) : null;
-  const knots = young ? pack(young.size, young.values, bumps?.values, bumps !== undefined) : null;
+/** A body's Gaussians as a table the shader reads, by radius and height. */
+function roundMap({ round, box }: BodyVolume) {
+  if (round.length === 0) return null;
   const size = 96;
-  const reach = Math.hypot(box[0], box[1]);
+  const table = roundTable(round, size, Math.hypot(box[0], box[1]), box[2]);
+  return { size, data: Uint16Array.from(table, (v) => DataUtils.toHalfFloat(v)) };
+}
+
+/** How a body is drawn, where it does not say. */
+const drawing = ({ fadeRadius = 0, onOurLine = false, edgeLight, bumps }: BodyVolume) => ({
+  fadeRadius,
+  onOurLine,
+  // The grid's bodies keep detail in their cores as longer paths through them add light.
+  edgeLight: edgeLight ?? (bumps === undefined ? 1 : 0.54),
+});
+
+export function prepareBody(body: BodyVolume): PreparedBody {
+  const { id, frame, box, layers, focus, reddening, old, young, dust, bumps } = body;
+  const face = old ?? dust;
+  const filter = bumps !== undefined;
+  const disc = face ? pack(face.size, old?.values, dust?.values, filter) : null;
+  const knots = young ? pack(young.size, young.values, bumps?.values, filter) : null;
   return {
     id,
     frame,
@@ -112,18 +128,11 @@ export function prepareBody(body: BodyVolume): PreparedBody {
     layers,
     focus,
     reddening,
-    fadeRadius: body.fadeRadius ?? 0,
+    ...drawing(body),
     extent: face?.extent ?? 1,
     disc,
     young: knots,
     grid: densityGrid(body, disc?.levels?.[2], knots?.levels?.[2]),
-    round: round.length
-      ? {
-          size,
-          data: Uint16Array.from(roundTable(round, size, reach, box[2]), (v) =>
-            DataUtils.toHalfFloat(v),
-          ),
-        }
-      : null,
+    round: roundMap(body),
   };
 }

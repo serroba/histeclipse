@@ -197,6 +197,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 ## Kept without a command
 
 - `public/data/amoc-projections.json`: by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`
+- `public/data/black-holes.json`: by hand
 - `public/data/climate-regions`: by the site, with `python3 scripts/atlas_regions.py` for the boundaries, then `data-pipeline/.venv/bin/python scripts/atlas_seasons.py` for the regional summaries from the pinned IPCC Atlas release (first run `uv sync --locked` in `data-pipeline`)
 - `public/data/coast-gauges`: by the site, with `data-pipeline/.venv/bin/python scripts/coast_gauges.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/crop-yields`: by the site, with `scripts/crop_yields.py` in the archive. See [crop yields](climate-crops.md) for the verified ISIMIP3b inputs, season windows and tile order.

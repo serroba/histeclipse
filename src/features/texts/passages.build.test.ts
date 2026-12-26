@@ -68,12 +68,14 @@ import { grassPassages } from '../grasslands/passages';
 import apeSites from '../../../public/data/apes.json';
 import { apePassages } from '../apes/passages';
 
+import blackHoles from '../../../public/data/black-holes.json';
 import humanClaims from '../../../public/data/humans/claims.json';
+import { loadBlackHoles } from '../../data/blackHoles';
 import { loadHumanClaims } from '../../data/humanClaims';
 import { humanPassages } from '../humans/passages';
 
 // From its own module, as the extinctions' are.
-import { famousPassages, windPassage } from '../milkyWay/passages';
+import { blackHolePassages, famousPassages, windPassage } from '../milkyWay/passages';
 
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
@@ -159,6 +161,7 @@ describe('the passages file', () => {
         ...humanPassages(await loadHumanClaims('claims.json', serve(humanClaims))),
         windPassage,
         ...famousPassages(),
+        ...blackHolePassages(await loadBlackHoles('black-holes.json', serve(blackHoles))),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

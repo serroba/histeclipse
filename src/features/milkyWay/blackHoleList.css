@@ -1,0 +1,162 @@
+.black-hole-name {
+  color: #cfe9f5;
+}
+
+.black-holes {
+  width: min(620px, 95vw);
+  max-height: 90dvh;
+  padding: 0 20px 16px;
+  color: var(--ink);
+  background: #0a1020;
+  border: 1px solid #303e59;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.black-holes[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.black-holes::backdrop {
+  background: rgb(0 4 16 / 75%);
+}
+
+.black-holes header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0 4px;
+}
+
+.black-holes h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.black-holes h3 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: #b9c9e3;
+}
+
+.black-holes p {
+  margin: 0 0 10px;
+  color: #c7d0e6;
+}
+
+.black-holes p a {
+  color: var(--accent);
+}
+
+.black-holes button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: 9px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.black-holes .black-holes-close {
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 50%;
+}
+
+.black-holes-order {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.black-holes-order button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.black-holes-order [aria-pressed='true'] {
+  color: #0a1020;
+  background: #cfe9f5;
+}
+
+.black-holes-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.black-holes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.black-holes li button {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 0 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  text-align: start;
+  border-color: transparent;
+  border-bottom-color: #1d2940;
+  border-radius: 0;
+}
+
+.black-holes li button:is(:hover, :focus-visible) {
+  background: #15203a;
+}
+
+.black-hole-ring {
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  border: 3px solid #ffd678;
+  border-radius: 50%;
+}
+
+[data-kind='quiet'] > .black-hole-ring {
+  border-color: #59d8ff;
+}
+
+[data-kind='xray'] > .black-hole-ring {
+  border-color: #ff9350;
+}
+
+[data-kind='lone'] > .black-hole-ring {
+  border-color: #ff8df0;
+}
+
+.black-hole-kind,
+.black-hole-distance {
+  font-size: 13px;
+  color: #b9c9e3;
+}
+
+.black-hole-kind {
+  grid-row: 2;
+  grid-column: 2;
+}
+
+.black-hole-mass,
+.black-hole-distance {
+  grid-column: 3;
+  text-align: end;
+}
+
+.black-hole-mass {
+  grid-row: 1;
+}
+
+@media (max-width: 600px) {
+  .black-holes h2 {
+    font-size: 19px;
+  }
+}

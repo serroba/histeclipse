@@ -152,6 +152,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 
 **Land that turned green again** is in both files, by the same steps. The authors count each time land turns from mine to plants or crops, so it can exceed what was cleared, and the difference between the two is not land still bare. Their own check for China found a quarter as much of it in another set of maps. A patch or a mine is drawn green once it is half or more of what was cleared there.
 
+### Updating close-ups
+
+Universe serves the layers a close-up's 3D model is built from. The first, [Stephan’s Quintet](stephans-quintet.md), is three files of 96,393 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
+
+1. Run `uv run scripts/stephans_quintet.py "$stage"` with a fresh staging directory outside `public/`. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
+2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
+3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
+
 ## Earth and ENSO
 
 [Histeclipse Earth](https://github.com/serroba/histeclipse-earth) publishes two NOAA sea surface temperature series. ERSST v6 runs from January 1854 to August 1981. OISST v2.1 takes over in September 1981. The ENSO layer requests a pinned manifest, a verified decade index and only the selected and prefetched months. It verifies the image bytes and checks the grid before painting. The layer offers a retry if a map fails. The ENSO indices, small grid headers, composites and equatorial section remain local.
