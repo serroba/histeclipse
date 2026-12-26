@@ -72,6 +72,7 @@ from histeclipse_pipeline.galactic_centre_pictures import (
 from histeclipse_pipeline.gas_flares import fetch_flares
 from histeclipse_pipeline.grasslands import fetch_grasslands
 from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
+from histeclipse_pipeline.groundwater import write_groundwater
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
@@ -959,6 +960,12 @@ def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network acce
     world = Path("../public/data/fertiliser-world.json")
     size = write_fertiliser(args.out, Path(".cache"), world)
     return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
+
+
+def groundwater(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where the world's groundwater is dropping, and how deep it was since 1950 (#2081)."""
+    size = write_groundwater(args.out, Path(".cache"))
+    return _say(f"wrote {size} bytes of aquifers and wells to {args.out}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1932,6 +1939,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         fertiliser,
         "write a map of nitrogen and phosphorus on fields by the year since 1961 (Lu & Tian 2016)",
         "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "groundwater": (
+        groundwater,
+        "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
     ),
     "gas-flares": (
         gas_flares,

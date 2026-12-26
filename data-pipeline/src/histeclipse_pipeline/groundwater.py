@@ -12,9 +12,11 @@ such as India and Iran, that the second does not.
 **Years.** The wells whose readings are shared, by the square of one degree: how much deeper or
 shallower the water was in each year since 1950 than in 2000. Wells start and stop, so a plain
 middle depth would jump as they do. Each square's years are lined up through the wells they share:
-a well's own depth and a year's own change are taken in turn, each as a middle value, until they
-settle. Where few wells link two spells of years, where they settle depends on where they start, so
-each square is worked out from two starts, and a year they put over two metres apart is left out. Four squares in five are in North America, most of the rest in Europe.
+the wells' own depths and the years' changes are found together, as those that leave the least
+difference from the readings, added up. A broken well counts for little that way. Only years that
+wells link to 2000 are kept, five or more to each link, if need be by way of other years.
+Four squares in five are
+in North America, most of the rest in Europe.
 """
 
 import csv
@@ -44,6 +46,7 @@ if TYPE_CHECKING:
 
     type Floats = npt.NDArray[np.float64]
     type Whole = npt.NDArray[np.int64]
+    type Known = npt.NDArray[np.bool_]
     #: Each reading's well, year, depth, latitude and longitude.
     type Readings = tuple[Whole, Whole, Floats, Floats, Floats]
 
@@ -72,10 +75,9 @@ TREND_COLUMNS = ("Study area", "Area (km2)", "Number of monitoring wells")
 FIRST, LAST, AGAINST = 1950, 2022, 2000
 #: Readings a well needs, wells a square needs in a year, and years a square needs.
 LEAST_READINGS, LEAST_WELLS, LEAST_YEARS = 10, 5, 20
-#: Rounds of lining up, and the change in metres that counts as settled.
-ROUNDS, SETTLED = 1000, 0.002
-#: How far apart two starts may put a year, metres.
-APART = 2
+#: Rounds of fitting, the change in metres that counts as settled, and the difference in metres
+#: below which a reading is as good as right.
+ROUNDS, SETTLED, NEAR = 500, 0.005, 0.1
 #: How far a corner strays from the line to be kept, degrees, or as a share of a small aquifer's
 #: width; places are hundredths of a degree, about a kilometre.
 TOLERANCE, SHARE, PER_DEGREE = 0.05, 0.05, 100
@@ -93,6 +95,11 @@ class Trend:
     area: float
 
 
+def whole(values: Floats | Whole | npt.NDArray[np.intp]) -> Whole:
+    """Turn numbers known to be whole into integers, to count and pick by."""
+    return np.asarray(values, dtype=np.int64)
+
+
 def read_wells(archive: Path) -> Readings:
     """Read every reading from 1950 on, as metres down to the water, more being deeper."""
     wells: dict[tuple[str, str], int] = {}
@@ -108,42 +115,48 @@ def read_wells(archive: Path) -> Readings:
                     if FIRST <= int(year) <= LAST:
                         well = wells.setdefault((name, station), len(wells))
                         rows.append((well, int(year), sign * float(level), float(lat), float(lon)))
-    made = np.array(rows, dtype=np.float64).T
-    return made[0].astype(np.int64), made[1].astype(np.int64), made[2], made[3], made[4]
+    return (
+        np.array([row[0] for row in rows], dtype=np.int64),
+        np.array([row[1] for row in rows], dtype=np.int64),
+        np.array([row[2] for row in rows], dtype=np.float64),
+        np.array([row[3] for row in rows], dtype=np.float64),
+        np.array([row[4] for row in rows], dtype=np.float64),
+    )
 
 
-def _numbers(values: Floats) -> list[float]:
-    return [float(each) for each in values]
+def _linked(seen: Floats) -> Known:
+    """Find the years that enough shared wells link to 2000, if need be by way of others."""
+    links: Known = np.greater_equal(seen.T @ seen, LEAST_WELLS)
+    reached: Known = links[:, AGAINST - FIRST]
+    while True:
+        further: Known = np.any(links[reached], axis=0)
+        if np.array_equal(further, reached):
+            return reached
+        reached = further
 
 
-def _middles(values: Floats, group: Whole, count: int) -> Floats:
-    """Find the middle value of each group; nothing for a group without any."""
-    order = np.argsort(group, kind="stable")
-    cuts = np.cumsum(np.bincount(group, minlength=count))[:-1]
-    parts = np.split(values[order], cuts)
-    return np.array([np.median(part) if len(part) else 0.0 for part in parts])
+def _fit(which: Whole, at: Whole, depth: Floats, shape: tuple[int, int]) -> Floats:
+    """Find the years' changes that leave the least difference from the readings, added up.
 
-
-def _start(which: Whole, at: Whole, depth: Floats, span: int) -> Floats:
-    """Find the years' changes that fit every reading best by least squares, to start from."""
-    count = np.bincount(which).astype(np.float64)
-    seen = np.zeros((count.size, span), dtype=np.float64)
-    seen[which, at] = 1
-    own = np.bincount(which, depth) / count
-    years = np.diag(seen.sum(axis=0)) - seen.T @ (seen / count[:, None])
-    left = np.bincount(at, depth - own[which], span)
-    return np.linalg.lstsq(years, left, rcond=None)[0].astype(np.float64)
-
-
-def _settle(which: Whole, at: Whole, depth: Floats, change: Floats) -> Floats:
-    """Take the wells' own depths and the years' changes in turn until they stay as they are."""
-    wells, span = int(which.max()) + 1, change.size
+    By least squares over and over, each reading counting for less the further off it was, down
+    to ``NEAR``. The wells' own depths are worked out of the sums, which leaves one for each year.
+    """
+    weight: Floats = np.ones(depth.size)
+    change: Floats = np.zeros(shape[1])
     for _ in range(ROUNDS):
-        own = _middles(depth - change[at], which, wells)
-        found = _middles(depth - own[which], at, span)
-        found -= float(found[AGAINST - FIRST])
-        settled = float(np.abs(found - change).max()) < SETTLED
-        change = found
+        held: Floats = np.zeros(shape)
+        held[which, at] = weight
+        count: Floats = np.sum(held, axis=1)
+        middle: Floats = np.bincount(which, weight * depth, shape[0]) / count
+        years: Floats = np.diag(np.sum(held, axis=0)) - held.T @ (held / count[:, None])
+        left: Floats = np.bincount(at, weight * (depth - middle[which]), shape[1])
+        found: Floats = np.linalg.lstsq(years, left, rcond=None)[0]
+        own: Floats = middle - (held @ found) / count
+        off: Floats = np.abs(depth - own[which] - found[at])
+        weight = 1 / np.maximum(off, NEAR)
+        moved: Floats = found - float(cast("float", found[AGAINST - FIRST]))
+        settled = np.allclose(moved, change, rtol=0, atol=SETTLED)
+        change = moved
         if settled:
             break
     return change
@@ -151,27 +164,25 @@ def _settle(which: Whole, at: Whole, depth: Floats, change: Floats) -> Floats:
 
 def lined_up(well: Whole, year: Whole, depth: Floats) -> list[int | None] | None:
     """Work out how much deeper a square's water was each year than in 2000, tenths of a metre."""
-    span = LAST - FIRST + 1
     at = year - FIRST
-    enough = np.bincount(at, minlength=span) >= LEAST_WELLS
-    if not enough[AGAINST - FIRST] or np.count_nonzero(enough) < LEAST_YEARS:
+    names, which = np.unique(well, return_inverse=True)
+    seen: Floats = np.zeros((names.size, LAST - FIRST + 1))
+    seen[which, at] = 1
+    linked = _linked(seen)
+    if np.count_nonzero(linked) < LEAST_YEARS:
         return None
-    which = np.unique(well, return_inverse=True)[1].astype(np.int64)
-    change = _settle(which, at, depth, np.zeros(span))
-    other = _settle(which, at, depth, _start(which, at, depth, span))
-    known = enough & (np.abs(change - other) <= APART)
-    if np.count_nonzero(known) < LEAST_YEARS:
-        return None
-    return [
-        round(metres * 10) if there else None
-        for metres, there in zip(_numbers(change), known.tolist(), strict=True)
-    ]
+    kept = linked[at]
+    names, which = np.unique(well[kept], return_inverse=True)
+    change = _fit(whole(which), at[kept], depth[kept], (names.size, linked.size))
+    tenths = cast("list[int]", whole(np.round(change * 10)).tolist())
+    there = cast("list[bool]", linked.tolist())
+    return [metres if known else None for metres, known in zip(tenths, there, strict=True)]
 
 
 def squares(readings: Readings) -> list[Json]:
     """Give each square's south-west corner, its wells, and its change in each year."""
     well, year, depth, lat, lon = readings
-    south, west = np.floor(lat).astype(np.int64), np.floor(lon).astype(np.int64)
+    south, west = whole(np.floor(lat)), whole(np.floor(lon))
     key = (south + 90) * 360 + west + 180
     long = np.flatnonzero(np.bincount(well)[well] >= LEAST_READINGS)
     order = long[np.argsort(key[long], kind="stable")]
@@ -258,11 +269,11 @@ def groundwater_file(found: list[Json], years: list[Json]) -> dict[str, Json]:
             licence=LICENCE,
             accessed=ACCESSED,
             changes=(
-                f"Outlines simplified: corners within {TOLERANCE} degrees of the line left out. "
-                f"Wells with {LEAST_READINGS} or more years since {FIRST} put together by the "
-                f"square of one degree, each year's change worked out through the wells the years "
-                f"share, against {AGAINST}; years with fewer than {LEAST_WELLS} wells, or whose change is "
-                f"uncertain by over {APART} metres, left out"
+                f"Outlines simplified: corners within {TOLERANCE} degrees of the line, or less for "
+                f"small aquifers, left out. Wells with {LEAST_READINGS} or more years since "
+                f"{FIRST} put together by the square of one degree, each year's change worked out "
+                f"through the wells the years share, against {AGAINST}; years with fewer than "
+                f"{LEAST_WELLS} wells, or that no wells link to {AGAINST}, left out"
             ),
             units={
                 "trend": f"metres deeper each year, {AGAINST} to {LAST}; below 0 is shallower",
