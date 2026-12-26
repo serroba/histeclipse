@@ -161,6 +161,7 @@ import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
 import { EmissionPathwaysSchema } from './data/emissionPathways';
 import { OvershootSchema } from './data/overshoot';
+import { ThamesAreasSchema } from './data/thamesAreas';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
@@ -1657,9 +1658,9 @@ const CONTRACTS: readonly Contract[] = [
   },
   {
     id: 'fishing',
-    title: 'The wild fish landed from each part of the sea, each year from 1950 to 2024',
+    title: 'The wild fish landed from each part of the sea, and the fish farmed, from 1950 to 2024',
     description:
-      'FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes. Whales, seals, seaweed and farmed fish are not in it.',
+      'FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes, and `farmed` is what the world’s farms raise, inland and at sea. Whales, seals, crocodiles, seaweed, pearls, corals and sponges are in none of them.',
     schema: FishingSchema,
     files: ['fishing.json'],
   },
@@ -1758,6 +1759,14 @@ const CONTRACTS: readonly Contract[] = [
       'Every five years from 2010 to 2300 on SSP5-3.4-OS, which goes well past 2 °C and cools again, and on SSP1-2.6, which stays lower: warming above 1850–1900 as the median and 5–95% range of 600 runs of MAGICC 7.5.3; the global sea level’s rise since 1995–2014 as the mean of ten models’ medians, with the lowest 17th and highest 83rd percentile; CO₂ in the air; and the smallest and largest amount by which any model leaves the sea higher on the first. Projections, not forecasts, from a study still in review.',
     schema: OvershootSchema,
     files: ['overshoot.json'],
+  },
+  {
+    id: 'thames-areas',
+    title: 'London’s plan for a rising sea, area by area',
+    description:
+      'The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises. An aim, not a forecast, and too coarse to place a street or a home.',
+    schema: ThamesAreasSchema,
+    files: ['thames-areas.json'],
   },
   {
     id: 'forcing-parts',

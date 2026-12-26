@@ -276,6 +276,18 @@ export async function headerTool(page: Page, name: string, exact = true): Promis
 }
 
 /**
+ * Go into the universe's story by one of its ways in: a phone keeps them behind Moments (#2336).
+ */
+export async function enterStory(page: Page, name: string): Promise<void> {
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
+  const way = clock.getByRole('button', { name, exact: true });
+  const moments = clock.getByRole('button', { name: 'Moments and sources' });
+  await expect(moments).toBeVisible();
+  if (!(await way.isVisible())) await moments.click();
+  await way.click();
+}
+
+/**
  * Source credits sit under a "Sources" toggle in the date panel: open it. In deep time on a phone
  * the panel is folded to its date, and the toggle waits behind its arrow (#2086).
  */
@@ -420,4 +432,30 @@ export async function openLifeCatalogue(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Explore', exact: true }).click();
   await page.getByRole('tab', { name: 'Life' }).click();
   await page.getByRole('button', { name: 'Life through time', exact: true }).click();
+}
+
+/** The mean colour of a part of the page as drawn, each channel 0 to 255. */
+export async function meanColour(
+  page: Page,
+  clip: { x: number; y: number; width: number; height: number },
+): Promise<{ red: number; green: number; blue: number }> {
+  const picture = await page.screenshot({ clip });
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    if (context === null) throw new Error('no 2D canvas');
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    const mean = (channel: number): number => {
+      let sum = 0;
+      for (let at = channel; at < data.length; at += 4) sum += data[at] ?? 0;
+      return sum / (data.length / 4);
+    };
+    return { red: mean(0), green: mean(1), blue: mean(2) };
+  }, picture.toString('base64'));
 }

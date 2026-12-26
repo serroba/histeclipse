@@ -45,6 +45,7 @@ year a measure says so, and offers a year it has. Its last value is never carrie
 | Sea level near the pin, and at tide gauges                      | 2050 and 2100. Near the pin also 2150             |
 | Sea level if ice sheets lose mass faster, low confidence        | 2050, 2100 and 2150, on SSP5-8.5 only             |
 | Too warm, then back: warming, sea level and CO₂ on two paths    | To 2300, on a slider of its own                   |
+| [London's plan](climate-adaptation.md) for a rising sea         | Its deadlines, 2030–2120                          |
 | Warming added by thawing permafrost, one model                  | 2050, 2100, 2200 and 2300                         |
 | Sea level once warming stops                                    | After 2,000 and 10,000 years. No date             |
 

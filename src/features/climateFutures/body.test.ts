@@ -9,6 +9,8 @@ import type { FeatureContext } from '../feature';
 import { climateFuturesFeature, showingFutures, temperatureAhead } from '.';
 import { mountFutures } from './body';
 import { climateLayer } from './climateLayer';
+import { thamesLayer } from './thamesLayer';
+import { wholeThames } from './thamesRisk';
 import { measuredLayer } from './measuredLayer';
 import { loadWarmingMaps, readGrid } from './warmingImages';
 import warming from '../../../public/data/warming/index.json';
@@ -65,11 +67,17 @@ function fixture() {
       // The map, then the panel, then the key past today, as the body adds them.
       addLayer: (factory: unknown) => ({
         update:
-          factory === climateLayer ? layer : factory === measuredLayer ? measured : others.shift(),
+          factory === climateLayer
+            ? layer
+            : factory === measuredLayer
+              ? measured
+              : factory === thamesLayer
+                ? vi.fn()
+                : others.shift(),
       }),
     },
     evenLight: { setEvenLight: light },
-  } as unknown as FeatureContext<'evenLight'>;
+  } as unknown as FeatureContext<'evenLight' | 'camera'>;
   const feature = mountFutures(context);
   const draw = (state: ViewState) => feature.show?.(state, 2451545);
   return { feature, draw, layer, measured, panel, key, light, refresh, fetchJson };
@@ -81,10 +89,17 @@ describe('Climate futures on the modern Earth', () => {
       expect(showingFutures(state)).toBe(false);
       expect(climateFuturesFeature.watches(state)).toEqual([]);
     }
-    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, on.location]);
+    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, on.location, false]);
     expect(climateFuturesFeature.watches({ ...on, location: null })).toEqual([
       on.climate,
       on.camera.target,
+      false,
+    ]);
+    // With a place pinned, coming to the Thames is a change to draw for (#2060).
+    expect(climateFuturesFeature.watches({ ...on, camera: wholeThames(true) })).toEqual([
+      on.climate,
+      on.location,
+      true,
     ]);
   });
 

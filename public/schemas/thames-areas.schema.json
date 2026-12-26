@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "London’s plan for a rising sea, area by area",
+  "description": "The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises. An aim, not a forecast, and too coarse to place a street or a home.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "perDegree": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "areas": {
+      "description": "From west to east.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tide": {
+            "description": "The risk of a flood from the sea, and from the river's own water.",
+            "enum": [
+              "lower",
+              "same",
+              "higher"
+            ],
+            "type": "string"
+          },
+          "river": {
+            "enum": [
+              "lower",
+              "same",
+              "higher"
+            ],
+            "type": "string"
+          },
+          "middle": {
+            "description": "A place inside it, for its name: latitude, then longitude.",
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "title": "latitude"
+              },
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "title": "longitude"
+              }
+            ],
+            "minItems": 2,
+            "additionalItems": false
+          },
+          "pieces": {
+            "description": "Its pieces of land, each an edge and then any holes.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 6
+              },
+              "minItems": 1
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "name",
+          "tide",
+          "river",
+          "middle",
+          "pieces"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 23,
+      "maxItems": 23
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "perDegree",
+    "areas"
+  ],
+  "additionalProperties": false
+}

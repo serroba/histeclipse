@@ -42,7 +42,16 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
     await expect(cosmic).toBeVisible({ timeout: 45_000 });
     await expect(clock).toBeVisible({ timeout: 45_000 });
     await expect(cosmic).toContainText('13.8 billion years since the Big Bang');
-    await expect(cosmic.getByRole('link', { name: 'Planck' })).toBeVisible();
+    // On a phone the age stands alone, and what measured it waits behind the arrow (#2336).
+    const more = page.getByRole('button', { name: 'More controls' });
+    const planck = cosmic.getByRole('link', { name: 'Planck' });
+    if (await more.isVisible()) {
+      await expect(planck).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Show me around' })).toBeHidden();
+      await more.click();
+      await expect(page.getByRole('button', { name: 'Show me around' })).toBeVisible();
+    }
+    await expect(planck).toBeVisible();
     await expect(date).toBeHidden();
   });
   await test.step('When they come back to Earth, Then the date and spans are back, on the same day', async () => {
@@ -55,6 +64,30 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
   });
   expect(problems).toEqual([]);
 });
+
+/** Phones smaller than the profile's own, down to a short one. */
+const SMALLER_PHONES = [
+  { width: 390, height: 844 },
+  { width: 360, height: 780 },
+  { width: 360, height: 640 },
+];
+
+/**
+ * In the page: whether the universe's age is on one line, or on two at the size kept for a font too
+ * wide to read on one (`ageFit.ts`), and whether the header and the player leave the rest.
+ */
+function foldedAtRest(): { fits: boolean; quarter: boolean } | null {
+  const hud = document.querySelector('.hud');
+  const player = document.querySelector('.cosmic-bar');
+  const age = document.querySelector('.hud-cosmic-age');
+  if (hud === null || player === null || age === null) return null;
+  const words = document.createRange();
+  words.selectNodeContents(age);
+  const lines = new Set([...words.getClientRects()].map((box) => Math.round(box.top))).size;
+  const wrapped = lines === 2 && getComputedStyle(age).fontSize === '15px';
+  const taken = hud.getBoundingClientRect().height + player.getBoundingClientRect().height;
+  return { fits: lines === 1 || wrapped, quarter: taken <= window.innerHeight / 4 };
+}
 
 test('the age, player and galaxy shortcuts change together at the Milky Way @mobile', async ({
   page,
@@ -90,6 +123,17 @@ test('the age, player and galaxy shortcuts change together at the Milky Way @mob
       }),
     )
     .toBe(true);
+  // A phone at rest leaves the Galaxy the screen (#2336): the ways into the story wait behind
+  // Moments, and at each size the age fits its line and the two panels take a quarter at most.
+  const phone = page.viewportSize();
+  if (phone !== null && phone.width <= 600) {
+    await expect(clock.getByRole('button', { name: 'Big Bang' })).toBeHidden();
+    for (const size of [phone, ...SMALLER_PHONES]) {
+      await page.setViewportSize(size);
+      await expect.poll(() => page.evaluate(foldedAtRest)).toEqual({ fits: true, quarter: true });
+    }
+    await page.setViewportSize(phone);
+  }
   await goTo(page, 'The inner planets, around the Sun');
   await expect(age).toBeHidden({ timeout: 45000 });
   await expect(clock).toBeHidden();
