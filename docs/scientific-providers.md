@@ -156,7 +156,7 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 
 ### Updating dams
 
-[Global Dam Watch v1.0](https://doi.org/10.6084/m9.figshare.25988293) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file carries the credit, the licence and what was changed. The Dams layer reads it only when a reader turns the layer on: one request of about 265 KB compressed. The world's total for each year stays in the viewer, in `public/data/dams-world.json`, so the strip under the years never waits for Earth.
+[Global Dam Watch v1.0](https://doi.org/10.6084/m9.figshare.25988293) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file carries the credit, the licence and what was changed. The Dams layer reads it only when a reader turns the layer on: one request, 267,633 bytes as Pages sent it on 26 December 2026, about 0.27 GB for 1,000 openings. The world's total for each year stays in the viewer, in `public/data/dams-world.json`, so the strip under the years never waits for Earth.
 
 1. Run `uv run histeclipse-pipeline dams --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/dams.py) pins the source, an archive of 70 MB, by digest: keep it in the archive. It corrects a few rows by their number in the database, so check each of those again in a new version. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#dams).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `dams` pin, `e2e/fixtures/dams/` and `dams-world.json` together: a test adds the dams up and compares.
