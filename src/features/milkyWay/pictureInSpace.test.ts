@@ -105,7 +105,7 @@ describe('the famous objects’ pictures in space', () => {
   });
 
   it('places each that a file or a survey can place', () => {
-    expect(placed).toHaveLength(26);
+    expect(placed).toHaveLength(30);
   });
 
   // Earendel's place is its lensing cluster's, just past the bottom of its picture of the arc.

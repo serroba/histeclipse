@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FAMOUS } from './famousObjects';
+import { CLUSTER_PICTURES } from './famousClusterPictures';
 import {
   FAMOUS_PICTURE_IDS,
   famousPicture,
@@ -11,6 +12,7 @@ import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 
 /** Those without a picture, each for its reason (see famousPictures.ts). */
 const WITHOUT = [
+  'laniakea',
   'smethurst-neville',
   'smethurst-harry',
   'shapley-supercluster',
@@ -18,6 +20,7 @@ const WITHOUT = [
   'smethurst-padma',
   'sloan-great-wall',
   'smethurst-theodore',
+  'hercules-corona-borealis-wall',
 ];
 
 const local = (path: string): Buffer =>
@@ -66,8 +69,9 @@ describe('the famous objects’ pictures', () => {
     for (const id of FAMOUS_PICTURE_IDS) {
       const sky = famousPictureSky(id);
       if (sky === undefined) continue;
-      // Pictures of single objects: at most a few arcminutes, never wider than ten.
-      expect(Math.max(sky.width, sky.height), id).toBeLessThan(600);
+      // Single objects: at most a few arcminutes, never wider than ten. Near clusters: two degrees.
+      const widest = Object.hasOwn(CLUSTER_PICTURES, id) ? 7500 : 600;
+      expect(Math.max(sky.width, sky.height), id).toBeLessThan(widest);
       expect(Math.abs(sky.up), id).toBeLessThanOrEqual(180);
     }
   });

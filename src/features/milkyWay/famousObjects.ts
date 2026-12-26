@@ -16,6 +16,7 @@ import { ACTIVE_GALAXIES } from './famousActiveGalaxies';
 import { HEAVY_BLACK_HOLES } from './famousBlackHoles';
 import { LENSES } from './famousLenses';
 import { SHOWPIECES } from './famousShowpieces';
+import { NEAR_CLUSTERS } from './famousNearClusters';
 import { STRUCTURES } from './famousStructures';
 import type { Target } from './galaxyViews';
 
@@ -131,6 +132,7 @@ export const FAMOUS: readonly FamousObject[] = (
   [
     ...LENSES,
     ...STRUCTURES,
+    ...NEAR_CLUSTERS,
     ...SHOWPIECES,
     ...HEAVY_BLACK_HOLES,
     ...ACTIVE_GALAXIES,

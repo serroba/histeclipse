@@ -922,6 +922,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1234204"
   },
+  "blakeslee2009Fornax": {
+    "name": "Blakeslee et al. 2009, Fornax Cluster distance",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/694/1/556",
+    "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "blanchon2021": {
     "name": "Blanchon, Medina-Valmaseda & Hibbert 2021",
     "kind": "paper",
@@ -1678,6 +1684,11 @@
     "url": "https://doi.org/10.1186/s12862-025-02372-0",
     "licence": "CC BY 4.0"
   },
+  "christian2020Wall": {
+    "name": "Christian 2020, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/staa1448"
+  },
   "christin2014": {
     "name": "Christin et al. 2014",
     "kind": "paper",
@@ -2397,6 +2408,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/184827"
   },
+  "drinkwater2001Fornax": {
+    "name": "Drinkwater et al. 2001, Fornax Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/319113",
+    "licence": "© 2001 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "drumheller2022": {
     "name": "Drumheller et al. 2022",
     "kind": "paper",
@@ -2466,6 +2483,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41559-022-01807-x",
     "licence": "CC BY 4.0"
+  },
+  "dupuyCourtois2023": {
+    "name": "Dupuy & Courtois 2023, Laniakea and five more superclusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346802"
   },
   "durieux2026": {
     "name": "Durieux et al. 2026",
@@ -2640,6 +2662,12 @@
     "name": "ESA: Euclid image of a bright Einstein ring around galaxy NGC 6505",
     "kind": "imagery",
     "url": "https://www.esa.int/ESA_Multimedia/Images/2025/02/Euclid_image_of_a_bright_Einstein_ring_around_galaxy_NGC_6505",
+    "licence": "CC BY-SA 3.0 IGO"
+  },
+  "esaEuclidPerseus": {
+    "name": "ESA: Euclid’s view of the Perseus cluster of galaxies",
+    "kind": "imagery",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2023/11/Euclid_s_view_of_the_Perseus_cluster_of_galaxies",
     "licence": "CC BY-SA 3.0 IGO"
   },
   "esaHipparcosCatalogue": {
@@ -3957,6 +3985,16 @@
     "kind": "catalogue",
     "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html"
   },
+  "hitomi2016Perseus": {
+    "name": "Hitomi Collaboration 2016, Perseus Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature18627"
+  },
+  "ho2022Coma": {
+    "name": "Ho et al. 2022, Coma Cluster mass",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-022-01711-1"
+  },
   "hoekzema2017": {
     "name": "Hoekzema et al. 2017",
     "kind": "paper",
@@ -4018,6 +4056,21 @@
     "url": "https://doi.org/10.26879/1110",
     "licence": "CC BY-NC-SA 4.0 (non-commercial)",
     "nonCommercial": true
+  },
+  "horvath2014Wall": {
+    "name": "Horváth et al. 2014, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201323020"
+  },
+  "horvath2015Wall": {
+    "name": "Horváth et al. 2015, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201424829"
+  },
+  "horvath2020Wall": {
+    "name": "Horváth et al. 2020, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/staa2460"
   },
   "hounslowAndrews2024": {
     "name": "Hounslow & Andrews 2024",
@@ -4155,6 +4208,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.24416/UU01-F45D44",
     "licence": "CC BY 4.0"
+  },
+  "hyeonghan2025Perseus": {
+    "name": "HyeongHan et al. 2025, Perseus Cluster merger",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-025-02530-w"
   },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",
@@ -5911,6 +5969,12 @@
     "name": "Mehrgan et al. 2019, the black hole of Holmberg 15A",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab5856"
+  },
+  "mei2007Virgo": {
+    "name": "Mei et al. 2007, Virgo Cluster in 3D",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/509598",
+    "licence": "© 2007 American Astronomical Society. All rights reserved. Measurements only"
   },
   "meijers2026": {
     "name": "Meijers et al. 2026",
@@ -9275,6 +9339,11 @@
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
   },
+  "ukwattaWozniak2016": {
+    "name": "Ukwatta & Woźniak 2016, clustering of gamma-ray bursts",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stv2350"
+  },
   "unWpp2024": {
     "name": "UN World Population Prospects 2024",
     "kind": "dataset",
@@ -9371,6 +9440,11 @@
     "name": "Vakulik et al. 2006, the Einstein Cross’s time delays",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361:20053574"
+  },
+  "valade2024Basins": {
+    "name": "Valade et al. 2024, basins of attraction",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-024-02370-0"
   },
   "valley2002": {
     "name": "Valley et al. 2002",
