@@ -95,14 +95,14 @@ const ABOUT =
 const REUSE: Readonly<Record<Reuse, string>> = {
   open: 'Its licence lets anyone reuse it, with the credit it asks.',
   source:
-    'Shown here; get it from the source. Its terms are non-commercial, or its maker states no licence.',
+    'Shown here; get it from the source. Its terms are non-commercial or do not let it be republished, or its maker states no licence.',
   unstated: 'The file does not state its licence yet. Ask its source before reusing it.',
 };
 
 /** One file a century, a step or a tile: data, not a description of it. */
 const CHUNK = /^-?\d+(?:\.\d+)?\.json$/;
 
-const RESTRICTED = /non-?commercial|\bBY-NC\b|all rights reserved/i;
+const RESTRICTED = /non-?commercial|\bBY-NC\b|all rights reserved|not for republishing/i;
 const NONE_STATED = /none stated|no licence stated/i;
 const PUBLIC = /US Government|public domain/i;
 const OPEN =
