@@ -12,21 +12,18 @@ import type { PartContext } from '../part';
 import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
+import { aheadButton } from './aheadButton';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
 import { dragYears } from './stripDrag';
 import { carriesOn, recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { layerTurned, type Layer, type ViewState } from '../../state/viewState';
-import { futuresOpened, inYearsAhead } from '../../state/yearsAhead';
-import { aheadOffer } from '../climateFutures';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
-import { createAheadButton } from '../../ui/aheadButton';
 import { blankText, createHistoryTrack, EARTH_AHEAD, trackNote } from '../../ui/historyTrack';
 import { yearPlayhead } from '../../time/yearPlay';
 import type { PlaySpeed, SpeedLevel } from '../../time/playSpeeds';
 import type { Moment } from '../../time/moment';
-import { presetWindow } from '../../state/timeAxis';
 import { zoomRoom, zoomTarget, type ZoomTarget } from '../../state/timeZoom';
 import { travelTrip, tripTurn } from './travelTrip';
 import { travelBrings, windowing } from './windowing';
@@ -140,14 +137,7 @@ export function mountYears(context: YearsContext): YearsPart {
     },
   );
   const stack = strips.stack(radiocarbonStrip.root);
-  const ahead = createAheadButton({
-    go: () => {
-      step(inYearsAhead);
-    },
-    ask: () => {
-      step(futuresOpened);
-    },
-  });
+  const ahead = aheadButton(step);
   const historyTrack = createHistoryTrack(
     {
       onYear: goToYear,
@@ -316,9 +306,7 @@ export function mountYears(context: YearsContext): YearsPart {
     if (travelling) trip.seen(state.layers);
     window.fitNew(state, historyPlaying);
     const shown = window.shown(state);
-    // Beside the industrial era's own paths: the Holocene's bar ends today.
-    const industrial = shown.first >= presetWindow('industrial', LAST_YEAR).first;
-    ahead.render(industrial ? aheadOffer(state) : null, state.time.date.year);
+    ahead.show(state, shown.first);
     const past = isAhead(state.time.date.year);
     // The year's sea and ice are a record's: past today the globe keeps today's, and says so.
     const earth = context.holoceneText();

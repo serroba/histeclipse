@@ -2,7 +2,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { CURVES, STORIES } from '../../state/layerCatalog';
+import { futuresOpened } from '../../state/yearsAhead';
 import { createCurvesMenu } from '../../ui/curvesMenu';
+import { aheadOpener } from './layerRows';
 import { createLayersPanel } from './layersPanel';
 
 const nothing = () => undefined;
@@ -171,8 +173,9 @@ describe('the way to the curves through time (#2245)', () => {
 
 describe('the signpost to Climate futures (#2286)', () => {
   it('Given a search for the future, Then a way there and no switch: it names the year, and Layers closes', () => {
-    const onAhead = vi.fn();
-    const panel = createLayersPanel(nothing, nothing, nothing, undefined, undefined, onAhead);
+    const context = { step: vi.fn(), store: { set: vi.fn() } };
+    const open = aheadOpener(context);
+    const panel = createLayersPanel(nothing, nothing, nothing, undefined, undefined, open);
     document.body.replaceChildren(panel.button, panel.dialog);
     panel.button.click();
     const door = [...panel.dialog.querySelectorAll<HTMLButtonElement>('.layer-stories')].find(
@@ -195,7 +198,9 @@ describe('the signpost to Climate futures (#2286)', () => {
     panel.render({ ...view, year: 2070, span: 'ice', visible: true });
     expect(door.textContent).toContain('Go to 2050');
     door.click();
-    expect(onAhead).toHaveBeenCalledOnce();
+    // A step of its own, then the years ahead with the panel open.
+    expect(context.step).toHaveBeenCalledOnce();
+    expect(context.store.set).toHaveBeenCalledExactlyOnceWith(futuresOpened);
     expect(panel.dialog.open).toBe(false);
   });
 });

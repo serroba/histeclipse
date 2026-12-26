@@ -1,0 +1,91 @@
+/* The way into the years ahead (#2286), above the slider and drawn as the bar's other choices.
+   Drawn 32 px tall, so the bar is hardly taller; a finger finds it within 44. */
+.ahead-way {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgb(143 180 255 / 0.45);
+  border-radius: 16px;
+  background: rgb(143 180 255 / 0.12);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ahead-way::after {
+  position: absolute;
+  inset: -6px 0;
+  content: '';
+}
+
+/* Another bar runs the time: the years' own choices wait, as its slider does. */
+.ahead-way[hidden],
+.ahead-way:has(~ .history-track[data-lent]) {
+  display: none;
+}
+
+/* On a phone on its side there is no height to spare: the paths' own band goes on past today. */
+@media (max-height: 500px) {
+  .ahead-way[data-offer='go'] {
+    display: none;
+  }
+}
+
+/* On a short phone with the bar folded, the question takes the presets' place beside the fold,
+   so the globe keeps its room (#988); while the years play, that row is the travel view's. */
+@media (max-width: 600px) and (max-height: 760px) {
+  .holocene-bar[data-fold='folded'] > .ahead-way[data-offer='ask'] {
+    order: 1;
+    grid-column: 1;
+  }
+
+  .holocene-bar[data-fold='folded']:has(> [data-offer='ask']) > .time-scale,
+  .holocene-bar:has(.history-notes:not([hidden])) > .ahead-way {
+    display: none;
+  }
+}
+
+/* On a wider window it ends the presets' row. In a font too wide for both, the presets scroll
+   sideways in what is left, rather than take the globe's room with a second row. */
+@media (min-width: 601px) and (min-height: 501px) {
+  .holocene-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
+  .holocene-bar > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .holocene-bar:where(:has(> .ahead-way:not([hidden]))) > .time-scale {
+    grid-row: 1;
+    grid-column: 1;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .holocene-bar > .ahead-way {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 0 12px;
+  }
+}
+
+/* Narrower, the presets go by their words alone, so both fit. */
+@media (min-width: 601px) and (max-width: 760px) and (min-height: 501px) {
+  .holocene-bar:where(:has(> .ahead-way:not([hidden]))) .time-option {
+    padding: 0 8px;
+    white-space: nowrap;
+
+    & > svg {
+      display: none;
+    }
+  }
+}

@@ -689,7 +689,7 @@ Layers (#2286), so no layer turned on or off moves time. The date, the path and 
 view beside the panel.
 
 - **The way in.** A button above the slider, on the industrial era's bar. Up to today it says **Go to
-  2050** (on a phone, inside **Year and speed**). Past today it asks **What could 2060 bring
+  2050** (on a phone whose bar is folded, inside **Year and speed**). Past today it asks **What could 2060 bring
   here?**, for the year shown, and opens the panel at the place in view. Nothing opens by itself, so moving the bar never covers the
   globe. Close the panel and the button is back.
 - **Layers keeps a signpost** in Climate, not a switch. It says which year it goes to, then opens

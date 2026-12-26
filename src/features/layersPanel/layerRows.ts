@@ -7,8 +7,8 @@ import { BOUNDARY_NAMES, type BoundaryId } from '../../data/planetaryBoundaries'
 import { citedText } from '../../ui/citedText';
 import { AHEAD, CURVES, LAYER_GROUPS, STORIES } from '../../state/layerCatalog';
 import { openCurves } from '../../ui/curvesMenu';
-import { BORDER_SOURCES, type BorderSource } from '../../state/viewState';
-import { FIRST_AHEAD } from '../../state/yearsAhead';
+import { BORDER_SOURCES, type BorderSource, type ViewState } from '../../state/viewState';
+import { FIRST_AHEAD, futuresOpened } from '../../state/yearsAhead';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 
@@ -127,6 +127,17 @@ export function curvesDoor(shut: () => void): HTMLElement {
     openCurves();
   });
   return button;
+}
+
+/** Climate futures opened from its signpost (#2286), as a step of its own in history. */
+export function aheadOpener(context: {
+  readonly step: () => void;
+  readonly store: { set(change: (state: ViewState) => ViewState): void };
+}): () => void {
+  return () => {
+    context.step();
+    context.store.set(futuresOpened);
+  };
 }
 
 /**

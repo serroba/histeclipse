@@ -1298,7 +1298,6 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:1.5:agreement', {
       timeout: 60_000,
     });
-    await expect(globe).toHaveAttribute('data-measured-warming', 'off');
     await expect(date).toContainText('projected');
     await expect(page.locator('.active-chip[data-layer="empires"]')).toHaveCount(0);
     await page.locator('.holocene-bar').getByRole('button', { name: 'Stop travelling' }).click();

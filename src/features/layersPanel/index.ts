@@ -7,7 +7,6 @@
 import { layerWhy } from '../../state/whysOnScreen';
 import type { DeepScale, Layer, ViewState } from '../../state/viewState';
 import { awayFromEarth, layerTurned, roundMa } from '../../state/viewState';
-import { futuresOpened } from '../../state/yearsAhead';
 import { LAST_YEAR } from '../../time/present';
 import {
   absentSteps,
@@ -22,6 +21,7 @@ import { moveToYear } from '../../time/yearInput';
 import { LISTS } from '../../state/slices/sheets';
 import { createActiveChips } from './activeChips';
 import { createLayerRail, outAt } from './layerRail';
+import { aheadOpener } from './layerRows';
 import { createLayersPanel } from './layersPanel';
 import type { Span } from '../../ui/spanSwitch';
 import type { PartContext } from '../part';
@@ -72,14 +72,6 @@ function present<T>(entries: Iterable<readonly [Layer, T | null]>): Map<Layer, T
   const kept = new Map<Layer, T>();
   for (const [layer, value] of entries) if (value !== null) kept.set(layer, value);
   return kept;
-}
-
-/** Climate futures opened from its signpost (#2286), as a step of its own in history. */
-function aheadOpener(context: LayersPanelContext) {
-  return (): void => {
-    context.step();
-    context.store.set(futuresOpened);
-  };
 }
 
 export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
