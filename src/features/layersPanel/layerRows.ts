@@ -5,9 +5,10 @@
 
 import { BOUNDARY_NAMES, type BoundaryId } from '../../data/planetaryBoundaries';
 import { citedText } from '../../ui/citedText';
-import { CURVES, LAYER_GROUPS, STORIES } from '../../state/layerCatalog';
+import { AHEAD, CURVES, LAYER_GROUPS, STORIES } from '../../state/layerCatalog';
 import { openCurves } from '../../ui/curvesMenu';
-import { BORDER_SOURCES, type BorderSource } from '../../state/viewState';
+import { BORDER_SOURCES, type BorderSource, type ViewState } from '../../state/viewState';
+import { FIRST_AHEAD, futuresOpened } from '../../state/yearsAhead';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 
@@ -126,6 +127,53 @@ export function curvesDoor(shut: () => void): HTMLElement {
     openCurves();
   });
   return button;
+}
+
+/** Climate futures opened from its signpost (#2286), as a step of its own in history. */
+export function aheadOpener(context: {
+  readonly step: () => void;
+  readonly store: { set(change: (state: ViewState) => ViewState): void };
+}): () => void {
+  return () => {
+    context.step();
+    context.store.set(futuresOpened);
+  };
+}
+
+/**
+ * A signpost to Climate futures (#2286), in Climate: not a switch, as it is of the years after
+ * today. It names the year it takes the bar to, or the one it opens for where the bar is there.
+ */
+export function aheadDoor(
+  shut: () => void,
+  open: (() => void) | undefined,
+): { readonly root: HTMLElement; render(year: number | null): void } {
+  const where = element('small');
+  const button = element(
+    'button',
+    {
+      type: 'button',
+      class: 'layer-stories',
+      'data-words': AHEAD.map(({ about }) => about).join(' '),
+    },
+    uiIcon('explore', 18),
+    element('span', {}, AHEAD.map(({ label }) => label).join(', '), where),
+    element('span', { 'aria-hidden': 'true' }, '→'),
+  );
+  button.addEventListener('click', () => {
+    shut();
+    open?.();
+  });
+  return {
+    root: button,
+    /** The year on the bar where the paths cover it; null elsewhere, from where it goes to 2050. */
+    render(year: number | null): void {
+      where.textContent =
+        year === null
+          ? `On the time bar, past today. Go to ${String(FIRST_AHEAD)}`
+          : `On the time bar, past today. Open for ${String(year)}`;
+    },
+  };
 }
 
 /**

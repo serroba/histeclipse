@@ -244,7 +244,8 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
 ];
 
 /** Whether a layer is offered in a place of its own, not in Layers (#2245). */
-function elsewhere({ story, zoom, here, header, curve, explains, follows }: LayerChoice): boolean {
+function elsewhere(choice: LayerChoice): boolean {
+  const { story, zoom, here, header, curve, explains, follows, ahead } = choice;
   return (
     story === true ||
     zoom !== undefined ||
@@ -252,7 +253,8 @@ function elsewhere({ story, zoom, here, header, curve, explains, follows }: Laye
     header === true ||
     curve === true ||
     explains !== undefined ||
-    follows !== undefined
+    follows !== undefined ||
+    ahead === true
   );
 }
 
@@ -260,7 +262,8 @@ function elsewhere({ story, zoom, here, header, curve, explains, follows }: Laye
  * What the Layers panel offers, and the zoom rail with it: every layer but the stories, which are
  * Life's (#2246), those of a scale zoomed out to, which are the zoom's, what is said of a place in
  * About here, what has a button of its own in the header, the curves under the time bar and what
- * explains one, and what the zoom draws whether on or not (#2245).
+ * explains one, what the zoom draws whether on or not (#2245), and what is of the years after today,
+ * which the time bar opens (#2286).
  */
 export const PANEL_GROUPS: readonly LayerGroup[] = LAYER_GROUPS.map((group) => ({
   ...group,
@@ -275,6 +278,11 @@ export const ZOOM_LAYERS: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) 
 /** The layers the zoom draws, whether on or not, as it does the asteroids (#2245). */
 export const FOLLOWING: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
   group.layers.filter((choice) => choice.follows !== undefined),
+);
+
+/** The layers of the years after today, which the time bar opens (#2286). */
+export const AHEAD: readonly LayerChoice[] = LAYER_GROUPS.flatMap((group) =>
+  group.layers.filter((choice) => choice.ahead === true),
 );
 
 /** The curves through time, each offered by Curves on the time bar (#2245). */

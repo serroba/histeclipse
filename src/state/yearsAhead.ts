@@ -1,13 +1,14 @@
 /**
- * The years ahead (#2182): Climate futures has no clock of its own, so turning it on in a
- * measured year takes the bar on to 2050, on the industrial era's bar, which runs to 2100.
+ * The years ahead (#2182): Climate futures has no clock of its own, so opening it in a
+ * measured year takes the bar on to 2050, on the industrial era's bar, which runs to 2100. The
+ * bar offers both steps by name (#2286): on to 2050, and then what the year could bring.
  */
 
-import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../time/present';
+import { isAhead, LAST_YEAR, onPaths, PRESENT_YEAR } from '../time/present';
 import { astronomicalYear } from '../time/year';
 import { moveToYear } from '../time/yearInput';
 import { presetWindow } from './timeAxis';
-import type { ViewState } from './viewState';
+import { layerTurned, type ViewState } from './viewState';
 
 /** Where the years ahead are met first: mid-century, by when the paths have come apart. */
 export const FIRST_AHEAD = 2050;
@@ -28,6 +29,15 @@ export function atYearAhead(state: ViewState, year = FIRST_AHEAD): ViewState {
 /** The view as it is in the years ahead, or moved to them from the past or from deep time. */
 export function inYearsAhead(state: ViewState): ViewState {
   return state.ma === null && isAhead(state.time.date.year) ? state : atYearAhead(state);
+}
+
+/**
+ * Climate futures open beside the globe (#2286), at a year the paths cover: the bar's, or 2050.
+ * It has the globe to itself, so an eclipse picked or a craft followed is let go.
+ */
+export function futuresOpened(state: ViewState): ViewState {
+  const ahead = state.ma === null && onPaths(state.time.date.year) ? state : atYearAhead(state);
+  return layerTurned({ ...ahead, selection: null, on: null, view: 'free' }, 'futures', true);
 }
 
 /**

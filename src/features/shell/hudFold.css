@@ -83,7 +83,7 @@
     margin: 2px auto;
   }
 
-  .holocene-bar[data-fold='folded'] > .timeline {
+  .holocene-bar[data-fold='folded'] > :is(.timeline, .ahead-way[data-offer='go']) {
     display: none;
   }
 
@@ -250,7 +250,7 @@
   }
   :where([id='app']:has(.globe-panels-list > :not([hidden])))
     .holocene-bar[data-fold='folded']
-    > :is(.timeline, .time-scale) {
+    > :is(.timeline, .time-scale, .ahead-way[data-offer='go']) {
     display: none;
   }
   :where([id='app']:has(.globe-panels-list > :not([hidden]))) .holocene-bar .bar-fold {
