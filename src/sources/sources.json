@@ -4477,6 +4477,18 @@
     "url": "https://doi.org/10.5281/zenodo.7369478",
     "licence": "CC BY 4.0"
   },
+  "jasechko2024": {
+    "name": "Jasechko et al. 2024, groundwater decline and recovery",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06879-8",
+    "licence": "CC BY 4.0"
+  },
+  "jasechko2024Data": {
+    "name": "Jasechko et al.’s groundwater levels and aquifers",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.10003697",
+    "licence": "CC BY 4.0"
+  },
   "jaxaMmx": {
     "name": "JAXA: Martian Moons eXploration (MMX)",
     "kind": "reference",

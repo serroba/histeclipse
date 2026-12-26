@@ -43,9 +43,16 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         moonImpact: 'moon-impact-',
         nightLights: 'night-lights-',
       };
-      const own = ['currents', 'relief', 'flares', 'wells', 'mines', 'dams', 'fertiliser'].includes(
-        id,
-      )
+      const own = [
+        'currents',
+        'relief',
+        'flares',
+        'wells',
+        'mines',
+        'dams',
+        'fertiliser',
+        'groundwater',
+      ].includes(id)
         ? id + '-'
         : '';
       const prefix = named[id] ?? own;

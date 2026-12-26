@@ -114,8 +114,9 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.metal,
   s.metalLights,
   s.metalsAs,
-  // The nutrient mapped (#2081).
+  // The nutrient mapped, and the groundwater's trends or years (#2081).
   s.nutrient,
+  s.groundwater,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */

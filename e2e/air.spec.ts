@@ -341,6 +341,50 @@ test('over the years, Fertiliser maps what goes on the fields, one nutrient at a
   expect(problems).toEqual([]);
 });
 
+test('over the years, Groundwater shows where it drops, by aquifer and year by year (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own file, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const folder = 'e2e/fixtures/groundwater/';
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: route.request().url().endsWith('/manifest.json')
+        ? readFileSync(folder + 'manifest.json')
+        : gunzipSync(readFileSync(folder + 'groundwater.json.gz')),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('groundwater-key');
+  await test.step('Given 1960 with Groundwater on, Then it says that the trends start in 2000', async () => {
+    await page.goto('./?t=1960-06-01T10:00Z&layers=groundwater&cam=38,-98,3');
+    await globeRendered(page);
+    await expect(chip).toContainText('trends start in 2000');
+    await expect(key).toContainText('trends start in 2000');
+    await expect(world).toHaveAttribute('data-groundwater', 'off');
+  });
+  await test.step('When Year by year is picked, Then that year’s squares are drawn, and the link says so', async () => {
+    await key.getByRole('button', { name: 'Year by year' }).click();
+    await expect(page).toHaveURL(/groundwater=years/);
+    await expect(world).toHaveAttribute('data-groundwater', '1960');
+    await expect(chip).toContainText('against 2000');
+  });
+  await test.step('Given a recent year, Then each aquifer is drawn by its trend', async () => {
+    await page.goto('./?t=2024-06-01T10:00Z&layers=groundwater&cam=38,-98,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-groundwater', 'trend');
+    await expect(chip).toContainText('trends since 2000');
+    await expect(key.getByRole('button', { name: 'Since 2000' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
   page,
 }) => {
