@@ -36,6 +36,7 @@ from histeclipse_pipeline.dipole import fetch_dipole
 from histeclipse_pipeline.dispersal import fetch_dispersal
 from histeclipse_pipeline.drought import fetch_drought
 from histeclipse_pipeline.earth_tiles import fetch_earth_tiles
+from histeclipse_pipeline.emission_pathways import write_emission_pathways
 from histeclipse_pipeline.empires import (
     fetch_cliopatria,
     merge_unchanged,
@@ -1001,6 +1002,12 @@ def forcing_parts(args: Arguments) -> int:  # pragma: no cover - needs network a
     return _say(f"wrote {size} bytes to {args.out}")
 
 
+def emission_pathways(args: Arguments) -> int:  # pragma: no cover - needs a file sent on request
+    """Write how much CO₂ four groups of the IPCC's pathways add by 2100 (#2062)."""
+    size = write_emission_pathways(args.out, Path(".cache/ar6-scenarios"))
+    return _say(f"wrote {size} bytes to {args.out}")
+
+
 def co2_archive(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0)."""
     count, empty = fetch_co2_archive(args.out)
@@ -1922,6 +1929,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         forcing_parts,
         "write the forcing of each gas and aerosol to 2025 and on each path to 2100",
         "output file",
+    ),
+    "emission-pathways": (
+        emission_pathways,
+        "write how much CO2 four groups of the IPCC's mitigation pathways add by 2100",
+        "output file; the database is sent on request, and read from .cache/ar6-scenarios",
     ),
     "co2-archive": (
         co2_archive,

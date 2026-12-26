@@ -4,10 +4,12 @@
  */
 
 import { loadCarbonBudget, type BudgetYear } from '../../data/carbonBudget';
-import { loadOnce } from '../../state/loadOnce';
+import { loadEmissionPathways, type EmissionPathways } from '../../data/emissionPathways';
+import { loadOnce, reportAll } from '../../state/loadOnce';
 import { CARBON_DEFAULTS } from '../../state/slices/carbon';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { budgetView } from './budgetModel';
+import { glassView } from './glassModel';
 import { carbonBudgetHere, type CarbonBudgetNeeds } from './here';
 import { mountNations } from './nations';
 import { budgetPanel } from './panel';
@@ -25,6 +27,12 @@ export function mountCarbonBudget(context: FeatureContext<CarbonBudgetNeeds>): F
     what: 'the carbon budget',
     context,
   });
+  const paths = loadOnce<EmissionPathways>({
+    fetch: () =>
+      loadEmissionPathways(`${context.base}data/emission-pathways.json`, context.fetchJson),
+    what: 'the paths ahead',
+    context,
+  });
   let on = false;
   let measure = CARBON_DEFAULTS.carbonBy;
   let tapped: string | null = null;
@@ -38,7 +46,15 @@ export function mountCarbonBudget(context: FeatureContext<CarbonBudgetNeeds>): F
       measure = state.carbonBy;
       const place = state.location;
       const at = place === null ? '' : `${String(place.latitude)},${String(place.longitude)}`;
-      const key = [on, load.status(), nations.status(measure), year, measure, at].join(':');
+      const key = [
+        on,
+        load.status(),
+        paths.status(),
+        nations.status(measure),
+        year,
+        measure,
+        at,
+      ].join(':');
       if (key === shownFor) return;
       shownFor = key;
       if (!on) {
@@ -49,6 +65,7 @@ export function mountCarbonBudget(context: FeatureContext<CarbonBudgetNeeds>): F
         return;
       }
       load.want();
+      paths.want();
       const countries = nations.show(state);
       tapped = countries?.tapped ?? null;
       const years = load.value();
@@ -60,9 +77,12 @@ export function mountCarbonBudget(context: FeatureContext<CarbonBudgetNeeds>): F
         return;
       }
       const budget = budgetView(years, year);
-      said = budget.text;
+      const ahead = paths.value();
+      const glass = ahead === null ? null : glassView(years, ahead, year);
+      said = glass?.text ?? budget.text;
       panel.update({
         budget,
+        glass,
         measure,
         nations: countries?.nations ?? '',
         tapped,
@@ -71,6 +91,6 @@ export function mountCarbonBudget(context: FeatureContext<CarbonBudgetNeeds>): F
     said: () => said,
     here: () =>
       tapped === null ? null : { title: 'Carbon budget', text: tapped, why: 'carbonBudget' },
-    load: () => load.report(on) ?? nations.load(on, measure),
+    load: () => reportAll(on, [load, paths]) ?? nations.load(on, measure),
   };
 }

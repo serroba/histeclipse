@@ -254,6 +254,14 @@
       ]
     },
     {
+      "id": "emission-pathways",
+      "title": "How much CO₂ four groups of the IPCC’s pathways add by 2100",
+      "schema": "emission-pathways.schema.json",
+      "files": [
+        "emission-pathways.json"
+      ]
+    },
+    {
       "id": "empires",
       "title": "Borders of past states and empires",
       "schema": "empires.schema.json",

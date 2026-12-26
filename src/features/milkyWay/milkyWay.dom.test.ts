@@ -93,7 +93,10 @@ describe('the Milky Way beside the globe', () => {
     vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));
     shown.show?.({ ...on, galactic: 'gaia-bh28' }, JD);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalled();
+      expect(notify).toHaveBeenCalledWith(
+        expect.stringContaining('black holes'),
+        expect.any(Function),
+      );
     });
     document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH28"]')?.click();
     expect(show).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
 /**
  * Beside the globe while the carbon budget is on (#535): what the year shown emitted, in words; a
- * bar a year, emitted above the line and where it went below; each term's value that year; and
- * where all emitted since 1850 went.
+ * bar a year, emitted above the line and where it went below; each term's value that year; where
+ * all emitted since 1850 went; and all of it as the level in a glass, past today as four (#2062).
  */
 
 import type { LayerFactory } from '../../globe/layerHost';
@@ -9,6 +9,8 @@ import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { CHART_HEIGHT, CHART_WIDTH, type BudgetView } from './budgetModel';
+import { glassPart } from './glass';
+import type { GlassView } from './glassModel';
 import type { CarbonMeasure } from '../../data/carbonMeasures';
 import type { NationsView } from './nationsModel';
 import './carbonBudget.css';
@@ -144,6 +146,8 @@ function nationsKey(view: NationsView, tapped: string | null): HTMLElement[] {
 
 export interface BudgetPanelView {
   readonly budget: BudgetView;
+  /** All emitted since 1850, as a glass; null until it has loaded, and before 1850. */
+  readonly glass: GlassView | null;
   readonly measure: CarbonMeasure;
   /** The countries' key, or what is said until their numbers have loaded. */
   readonly nations: NationsView | string;
@@ -156,6 +160,7 @@ export const budgetPanel =
   (pick: (measure: CarbonMeasure) => void): LayerFactory<BudgetPanelView | null> =>
   (host) => {
     const text = element('p', { class: 'budget-said', 'aria-live': 'polite' });
+    const glass = glassPart();
     const measures = measureSwitch(pick);
     const nations = element('div', { class: 'budget-nations' });
     const body = element('div', {});
@@ -168,6 +173,7 @@ export const budgetPanel =
         hidden: '',
       },
       text,
+      glass.root,
       measures.root,
       nations,
       body,
@@ -175,7 +181,7 @@ export const budgetPanel =
         'p',
         { class: 'budget-credit' },
         ...citedText(
-          'Chart: billion tonnes of CO₂ a year, Global Carbon Project. Countries: [Jones et al. 2023](jones2023).',
+          'Chart: billion tonnes of CO₂ a year, Global Carbon Project. Countries: [Jones et al. 2023](jones2023). Paths after 2025: our statistics from the [AR6 Scenarios Database hosted by IIASA](ar6Scenarios), © IIASA 2022.',
         ),
       ),
     );
@@ -191,8 +197,12 @@ export const budgetPanel =
             ? [shown.nations]
             : nationsKey(shown.nations, shown.tapped)),
         );
-        text.textContent = view.text;
+        const ahead = shown.glass?.text ?? null;
+        text.textContent = ahead ?? view.text;
+        glass.show(shown.glass);
         body.replaceChildren(
+          // Past the budget's years its chart stays at its last, and says so.
+          ...(ahead === null ? [] : [element('p', { class: 'budget-last' }, view.text)]),
           drawn(view),
           element(
             'p',

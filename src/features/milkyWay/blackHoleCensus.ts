@@ -36,12 +36,7 @@ export function blackHoleCensus(
   const load = loadOnce<readonly BlackHole[]>({
     fetch: () => loadBlackHoles(`${context.base}data/black-holes.json`, context.fetchJson),
     what: 'the Milky Way’s black holes',
-    context: {
-      notify: (message, retry) => {
-        context.notify(message, retry);
-      },
-      refresh: draw,
-    },
+    context: { ...context, refresh: draw },
     retryInNotice: true,
   });
   const want = () => {

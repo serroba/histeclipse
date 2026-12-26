@@ -113,7 +113,7 @@ describe('the countries on the globe', () => {
     expect(setEvenLight).toHaveBeenLastCalledWith(true, 'carbonBudget');
     expect(shown.here?.(on)).toBeNull();
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(3);
+      expect(refresh).toHaveBeenCalledTimes(4);
     });
     shown.show?.(inYear(2020, { location: BEIJING }), JD);
     expect(painted()?.length).toBeGreaterThan(180);
@@ -137,7 +137,7 @@ describe('the countries on the globe', () => {
     expect(panel().nations).toBe('Loading the countries…');
     expect(shown.load?.()).toMatchObject({ state: 'loading' });
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(4);
+      expect(refresh).toHaveBeenCalledTimes(5);
     });
     shown.show?.(warm, JD);
     expect(panel().tapped).toContain('had warmed the world by');
@@ -158,7 +158,7 @@ describe('the countries on the globe', () => {
     const shown = mountCarbonBudget(context);
     shown.show?.(inYear(2020), JD);
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(3);
+      expect(refresh).toHaveBeenCalledTimes(4);
     });
     shown.show?.(inYear(2020), JD);
     expect(drawn[0]?.at(-1)).toMatchObject({ nations: 'Could not load the countries.' });
@@ -171,7 +171,7 @@ describe('the countries on the globe', () => {
     const shown = mountCarbonBudget(context);
     shown.show?.(inYear(2020), JD);
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(3);
+      expect(refresh).toHaveBeenCalledTimes(4);
     });
     shown.show?.(inYear(2020), JD);
     expect(drawn[0]?.at(-1)).toMatchObject({ nations: 'Could not load the countries.' });
@@ -192,13 +192,25 @@ describe('the countries on the globe', () => {
       sharesTitle: '',
       text: '',
     };
-    panel.update({ budget, measure: 'warming', nations: nationsView(warming, 2024), tapped: null });
+    panel.update({
+      budget,
+      measure: 'warming',
+      nations: nationsView(warming, 2024),
+      tapped: null,
+      glass: null,
+    });
     expect(container.querySelectorAll('.budget-ramp li')).toHaveLength(6);
     expect(container.querySelector('[data-measure="warming"]')?.getAttribute('aria-pressed')).toBe(
       'true',
     );
     expect(container.querySelector('.budget-tapped')?.textContent).toContain('Tap a country');
-    panel.update({ budget, measure: 'emitted', nations: nationsView(emitted, 1700), tapped: 'X' });
+    panel.update({
+      budget,
+      measure: 'emitted',
+      nations: nationsView(emitted, 1700),
+      tapped: 'X',
+      glass: null,
+    });
     expect(container.querySelector('.budget-tapped')?.textContent).toBe('X');
     expect(container.querySelector('.budget-most')).toBeNull();
   });
