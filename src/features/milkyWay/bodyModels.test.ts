@@ -101,7 +101,7 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     for (const id of ['m31', 'm33', 'm87', 'm51', 'm104']) {
       const turned = part(neighbour(id), 'orientation');
       expect(turned?.grade, id).toBe('seen');
-      expect(turned?.note, id).toContain('by the sky coordinates its file carries');
+      expect(turned?.note, id).toContain('by the sky coordinates recorded for it');
       expect(turned?.sources, id).toEqual(['esaHubblePictures']);
     }
     // The Magellanic Clouds' pictures are not placed: their outlines turn them still.

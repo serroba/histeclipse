@@ -240,7 +240,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     method: 'Type Ia supernovae in Coma (cluster luminosity distance, excludes cluster depth)',
     distanceSource: SOURCES.scolnic2025Coma.url,
     detail:
-      'This giant elliptical in Coma harbours an enormous black hole that appears dormant today.',
+      'This giant elliptical in Coma harbours a black hole of about 21 billion Suns that appears dormant today.',
     source: `${SOURCES.nasaHubbleCaldwell.url}caldwell-35/`,
   },
 ];

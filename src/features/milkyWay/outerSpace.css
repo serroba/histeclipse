@@ -277,7 +277,9 @@
   top: 21px;
 }
 
+/* The way back into the Galaxy: above the markers of objects that fall on it, below the notes. */
 .outside-name.our-galaxy {
+  z-index: 1;
   background: rgb(7 13 27 / 72%);
 }
 
