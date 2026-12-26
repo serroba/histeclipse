@@ -276,6 +276,18 @@ export async function headerTool(page: Page, name: string, exact = true): Promis
 }
 
 /**
+ * Go into the universe's story by one of its ways in: a phone keeps them behind Moments (#2336).
+ */
+export async function enterStory(page: Page, name: string): Promise<void> {
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
+  const way = clock.getByRole('button', { name, exact: true });
+  const moments = clock.getByRole('button', { name: 'Moments and sources' });
+  await expect(moments).toBeVisible();
+  if (!(await way.isVisible())) await moments.click();
+  await way.click();
+}
+
+/**
  * Source credits sit under a "Sources" toggle in the date panel: open it. In deep time on a phone
  * the panel is folded to its date, and the toggle waits behind its arrow (#2086).
  */

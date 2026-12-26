@@ -42,7 +42,16 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
     await expect(cosmic).toBeVisible({ timeout: 45_000 });
     await expect(clock).toBeVisible({ timeout: 45_000 });
     await expect(cosmic).toContainText('13.8 billion years since the Big Bang');
-    await expect(cosmic.getByRole('link', { name: 'Planck' })).toBeVisible();
+    // On a phone the age stands alone, and what measured it waits behind the arrow (#2336).
+    const more = page.getByRole('button', { name: 'More controls' });
+    const planck = cosmic.getByRole('link', { name: 'Planck' });
+    if (await more.isVisible()) {
+      await expect(planck).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Show me around' })).toBeHidden();
+      await more.click();
+      await expect(page.getByRole('button', { name: 'Show me around' })).toBeVisible();
+    }
+    await expect(planck).toBeVisible();
     await expect(date).toBeHidden();
   });
   await test.step('When they come back to Earth, Then the date and spans are back, on the same day', async () => {

@@ -172,3 +172,37 @@
     display: none;
   }
 }
+
+/* A phone's header is the universe's age alone at rest (#2336), on one line: what measured it, and
+   what the date panel folds on a short phone (hudFold.css), wait behind the arrow beside it. */
+@media (max-width: 600px) {
+  .hud[data-shape='cosmic'] > .hud-fold {
+    position: absolute;
+    top: 40px;
+    right: 10px;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hud[data-shape='cosmic'] > .hud-fold .panel-fold-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* As tall as the arrow, and set to the width. "13.8 billion years since the Big Bang" measures
+     38px and 15.3 times its size (Inter sets small sizes wider); the panel's edges and the arrow
+     take 90px of the screen's width, and 10px are to spare for an age with wider figures. A longer
+     one, as "Around 100 million years", takes a second line. */
+  .hud[data-shape='cosmic'] .hud-cosmic-age {
+    padding: 7px 40px 7px 0;
+    font-size: clamp(12px, calc((100vw - 138px) / 15.4), 22px);
+  }
+
+  .hud[data-shape='cosmic'][data-fold='folded']
+    :is(.hud-cosmic-note, .hud-detail, .hud-actions, .viewpoints, .hud-more) {
+    display: none;
+  }
+}
