@@ -22,7 +22,7 @@ function fakeFetch(overrides = new Map<string, Response>()): Fetch & { calls: st
   const fetchJson = (url: string): Promise<Response> => {
     calls.push(url);
     const override = overrides.get(url);
-    if (override !== undefined) return Promise.resolve(override);
+    if (override !== undefined) return Promise.resolve(override.clone());
     const body = served.get(url);
     return Promise.resolve(
       body === undefined ? new Response(null, { status: 404 }) : Response.json(body),
