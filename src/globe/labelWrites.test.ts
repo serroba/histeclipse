@@ -154,6 +154,20 @@ describe('layOutSurface', () => {
     expect(beyond.element.hidden).toBe(true);
   });
 
+  it('brings a name down to its place as the camera nears the ground (#2060)', () => {
+    const over = new PerspectiveCamera(40, 1, 1e-4, 10);
+    over.position.set(1.02, 0, 0);
+    over.lookAt(0, 0, 0);
+    over.updateMatrixWorld();
+    // 4 km from under the camera: 10 pixels or so. At its full height it would be twice that.
+    const raised = name(1, 0.0007, 0);
+    raised.position.setLength(1.01);
+    layOutSurface([{ priority: 0, labels: [raised] }], over, view);
+    const on = new Vector3(1, 0.0007, 0).project(over);
+    const [, y] = /, (\d+)px/u.exec(raised.element.style.transform) ?? [];
+    expect(Math.abs(Number(y) - (1 - on.y) * 200)).toBeLessThan(1.5);
+  });
+
   it('gives room first to the slot with the lower priority, whatever the order given', () => {
     const minor = name(1, 0, 0);
     const major = name(1, 0, 0);

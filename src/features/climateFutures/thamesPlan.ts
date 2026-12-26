@@ -8,6 +8,8 @@ import { citedParagraph, citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { SeaLevels } from './seaLevel';
 import { LONGEST, rises, standings, STEPS, unraised, type Rise } from './thamesModel';
+import type { ThamesAsks } from './thamesGlobe';
+import { thamesWhere, type WhereView } from './thamesWhere';
 import './thamesPlan.css';
 
 export interface ThamesView {
@@ -16,6 +18,7 @@ export interface ThamesView {
   readonly paths: readonly ScenarioId[];
   readonly sea: SeaLevels | null;
   readonly seaFailed: boolean;
+  readonly where: WhereView;
 }
 
 /** The time bar's last year: a later step is told, not jumped to. */
@@ -189,12 +192,16 @@ function checks(): HTMLElement {
   );
 }
 
-export function thamesPlan(jump: (year: number) => void): {
+export function thamesPlan(
+  jump: (year: number) => void,
+  go: ThamesAsks['go'],
+): {
   readonly root: HTMLElement;
   update(view: ThamesView): void;
 } {
   const due = steps(jump);
   const rise = sea();
+  const where = thamesWhere(go);
   const heading = element('h3');
   const without = element('p');
   const root = element(
@@ -206,6 +213,7 @@ export function thamesPlan(jump: (year: number) => void): {
     due.root,
     heading,
     without,
+    ...where.nodes,
     ...rise.nodes,
     options(),
     limits(),
@@ -224,6 +232,7 @@ export function thamesPlan(jump: (year: number) => void): {
       heading.textContent = `If nothing were raised, by ${String(view.year)}`;
       without.textContent = unraised(view.year);
       rise.update(view);
+      where.update(view.where);
     },
   };
 }
