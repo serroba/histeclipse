@@ -22,15 +22,16 @@ interface Input {
   available: boolean;
   turned: Matrix3;
 }
-const START = 5e14;
+/** From here out, in Earth radii, the view is of the galaxies round ours. */
+export const OUTER_START = 5e14;
 export const SURVEY = 1.4e18;
 
 /** Whether a selection's view still shows it, from `distance` Earth radii out. */
 function inRange(key: string | null, distance: number): boolean {
   if (key?.startsWith('desi') === true || webbTarget(key)) return distance > SURVEY;
   // A famous object is billions of light-years out: any view beyond the Galaxy shows it (#1938).
-  if (key?.startsWith('famous-') === true) return distance > START;
-  return distance > START && distance <= SURVEY;
+  if (key?.startsWith('famous-') === true) return distance > OUTER_START;
+  return distance > OUTER_START && distance <= SURVEY;
 }
 
 /** Whether the universe's clock shows something else: its age, how the galaxies are lit, or a
@@ -67,7 +68,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
       try {
         const { outerSpace } = await import('./outerSpace');
         // The user may already be back at Earth, or have left the globe entirely.
-        if (reach() <= START) {
+        if (reach() <= OUTER_START) {
           status = 'idle';
           return;
         }
@@ -75,7 +76,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
         status = 'ready';
         host.requestRender();
       } catch {
-        if (reach() <= START) {
+        if (reach() <= OUTER_START) {
           status = 'idle';
           return;
         }
@@ -95,13 +96,13 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
         if (inRange(key, distance)) arrived = true;
         // A flight to a close-up can pass near Earth before reaching the galaxy.
         // Keep the target through that crossing. Zooming out to the survey still leaves it.
-        else if (arrived && (state.close === null || distance > START)) {
+        else if (arrived && (state.close === null || distance > OUTER_START)) {
           arrived = false;
           key = null;
           select(null);
         }
       }
-      if (distance <= START) {
+      if (distance <= OUTER_START) {
         // Retry on a fresh visit, never on each frame of the same failed one.
         if (status === 'failed') status = 'idle';
         scene?.hide();
@@ -165,9 +166,9 @@ function holdClose(host: LayerHost<'holdPoint'>, context: SpaceContext, input: I
 function enterClose(host: LayerHost, context: SpaceContext, input: Input): boolean {
   const close = input.state.close === null ? undefined : closeTarget(input.state.close);
   if (close === undefined) return false;
-  // A saved camera orbiting M51 is much closer than START, which measures Earth distances.
+  // A saved camera orbiting M51 is much closer than OUTER_START, which measures Earth distances.
   if (
-    input.state.camera.distance <= START &&
+    input.state.camera.distance <= OUTER_START &&
     (input.state.cosmos !== 'galaxy-m51' || input.state.camera.distance === DEFAULT_CAMERA.distance)
   )
     context.camera.setCamera(closeCamera(host.container.clientWidth, close));
@@ -208,9 +209,9 @@ function enter(host: LayerHost, context: SpaceContext, input: Input) {
         input.turned,
       ),
     );
-  } else if (key?.startsWith('galaxy-') === true && input.state.camera.distance <= START) {
+  } else if (key?.startsWith('galaxy-') === true && input.state.camera.distance <= OUTER_START) {
     context.camera.setCamera({ ...input.state.camera, distance: 1.6e16 });
-  } else if (input.state.camera.distance <= START) {
+  } else if (input.state.camera.distance <= OUTER_START) {
     // A link to a famous object alone, with no camera of its own, goes out to it (#1938).
     const item = famousByKey(key);
     if (item)
@@ -230,7 +231,7 @@ function selection(host: LayerHost, context: SpaceContext, shown: () => ViewStat
     const close = was !== null && closeKey(was) === cosmos ? was : null;
     const change = { cosmos, ageGyr: null, cosmicScale: 'physical' as const, close };
     const away = host.focus() !== 'earth' || (was !== null && close === null);
-    if (away && host.camera.position.length() > START) {
+    if (away && host.camera.position.length() > OUTER_START) {
       const { x, y, z } = host.camera.position;
       const camera = cameraFromPosition([x, y, z]);
       context.change((s) => ({ ...s, ...GALAXY_VIEW, ...change, camera }));

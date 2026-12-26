@@ -142,3 +142,46 @@ it('measures the Milky Way stop in the radii of the body in focus, never nearer 
   const moon = railScale('moon', 1.05, undefined, 4e14);
   expect(moon.galaxy * (moon.radiusKm / 6378.137)).toBeCloseTo(4e14, -3);
 });
+
+it('offers the way out beside − only where the next stop out is the one it leads to (#2337)', () => {
+  const { rail } = setup();
+  const go = vi.fn();
+  const way = () => rail.root.querySelector<HTMLButtonElement>('.zoom-way-out');
+  const at = (distance: number, body: 'earth' | 'moon' = 'earth') => {
+    rail.render({ body, near: 1.05, distance });
+    return way()?.hidden;
+  };
+  // With no way given, none is offered, even at the Milky Way stop.
+  expect(at(2.3e14)).toBe(true);
+  rail.setWayOut({ label: 'Beyond the Milky Way', title: 'Out', until: 5e14, go });
+  expect(way()?.hidden).toBe(false);
+  expect(way()?.textContent).toBe('Beyond the Milky Way');
+  // After −, where the keyboard finds it on the way out.
+  expect(way()?.previousElementSibling?.getAttribute('aria-label')).toBe('Zoom out');
+  // Among the stars, at 1,000 light-years, the next stop out is the Milky Way itself.
+  expect(at(1.485e12)).toBe(true);
+  // From where the Milky Way stop is marked, out to where the view is already beyond.
+  expect(at(2.3e14 * 0.7)).toBe(false);
+  expect(at(5e14)).toBe(false);
+  expect(at(5.1e14)).toBe(true);
+  expect(at(1.6e16)).toBe(true);
+  // Round the Moon the rail counts in its radii: the same place, in Earth's.
+  const moon = railScale('moon', 1.05);
+  expect(at(moon.galaxy, 'moon')).toBe(false);
+  expect(at(moon.galaxy / 100, 'moon')).toBe(true);
+  // The stop moves out on a narrow screen, and the offer with it.
+  rail.setGalaxyStop({ distance: 4.6e14, arrive: () => false });
+  expect(at(2.3e14)).toBe(true);
+  expect(at(4.6e14)).toBe(false);
+  way()?.click();
+  expect(go).toHaveBeenCalledTimes(1);
+  // On a craft the rail keeps only the way back; with no zoom, nothing.
+  rail.render({ body: 'earth', near: 1.05, distance: 4.6e14, away: true });
+  expect(way()?.hidden).toBe(true);
+  expect(at(4.6e14)).toBe(false);
+  rail.render(null);
+  expect(way()?.hidden).toBe(true);
+  expect(at(4.6e14)).toBe(false);
+  rail.setWayOut(null);
+  expect(way()?.hidden).toBe(true);
+});

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import type { Page } from '@playwright/test';
 
 import {
@@ -12,9 +14,9 @@ import {
 /** The one clock (#2182): the years' bar, on the industrial era, which runs to 2100. */
 const barYear = (page: Page) => page.getByRole('slider', { name: 'Year in the industrial era' });
 
-/** Open every subject of the evidence, which starts shut (#2182). */
+/** Open every subject of the evidence, which starts shut (#2182), but the one that takes the globe. */
 async function openEvidence(page: Page): Promise<void> {
-  const groups = page.locator('.plan-group');
+  const groups = page.locator('.plan-group:not(:has(> .heat-work))');
   await expect(groups.first()).toBeVisible();
   for (const group of await groups.all()) {
     if ((await group.getAttribute('open')) === null) await group.locator('> summary').click();
@@ -424,6 +426,57 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   await panel.getByText('One city’s plan · London').click();
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
   expect(requests).toHaveLength(1);
+});
+
+test('see the hours of work heat takes at the pin, on the map of the level passed (#2060) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  const { levels } = JSON.parse(readFileSync('e2e/fixtures/heat-work/heat-work.json', 'utf8')) as {
+    levels: { picture: [number, number, string] }[];
+  };
+  const requests: string[] = [];
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    requests.push(path);
+    const level = levels.find(({ picture }) => path.endsWith(picture[2] + '.webp'));
+    const name = level ? `${String(level.picture[0])}.webp` : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/heat-work/' + name),
+    });
+  });
+  await page.goto('./?layers=futures&cam=20,80,4&loc=28.6,77.2&climate=2:temperature:agreement');
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await barYear(page).fill('2045');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  expect(requests).toHaveLength(0);
+  const row = panel.getByText('Heat and work', { exact: true });
+  await row.click();
+  const story = panel.getByRole('region', { name: 'Heat and work' });
+  await expect(story.locator('.heat-bars strong')).toHaveText([
+    '256 hours',
+    '381 hours',
+    '544 hours',
+    '745 hours',
+  ]);
+  await expect(globe).toHaveAttribute('data-heat-work', 'on');
+  await expect(globe).toHaveAttribute('data-climate-projection', 'off');
+  // No map for 1.5°C: the study's present stays until 2°C is passed.
+  await expect(story.locator('.is-shown')).toContainText('2001–2020');
+  await barYear(page).fill('2075');
+  await expect(story.locator('.is-shown')).toContainText('2°C');
+  expect(await story.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // Shut, and the climate's own map is back.
+  await row.click();
+  await expect(globe).toHaveAttribute('data-heat-work', 'off');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:2/);
+  expect(requests).toHaveLength(6);
+  expect(problems).toEqual([]);
 });
 
 test('follow 20-year warming through the gap between fixed periods @mobile', async ({ page }) => {
@@ -1287,9 +1340,10 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     );
     await globeRendered(page);
     await expect(panel).toContainText('2000 CE is behind us');
-    await expect(globe).toHaveAttribute('data-measured-warming', '1996-2000');
+    // What was measured is Temperature's to show (#2286).
+    await expect(globe).not.toHaveAttribute('data-measured-warming', /^\d/);
   });
-  await test.step('When the bar plays, Then the measured map gives way to the projected one, with no borders brought over it', async () => {
+  await test.step('When the bar plays past today, Then the projected map comes, with no borders brought over it', async () => {
     const play = page
       .locator('.holocene-bar')
       .getByRole('button', { name: 'Travel through the years' });
@@ -1297,7 +1351,6 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:1.5:agreement', {
       timeout: 60_000,
     });
-    await expect(globe).toHaveAttribute('data-measured-warming', 'off');
     await expect(date).toContainText('projected');
     await expect(page.locator('.active-chip[data-layer="empires"]')).toHaveCount(0);
     await page.locator('.holocene-bar').getByRole('button', { name: 'Stop travelling' }).click();
@@ -1320,6 +1373,78 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await expect(date).toHaveText(at ?? '');
     await expect(page.locator('.holocene-bar')).toBeVisible();
     await expect(page).toHaveURL(/loc=-33\.8700,151\.2100/);
+  });
+  expect(problems).toEqual([]);
+});
+
+test('ask what it could cost: no single figure, and a later harm counted for less by the bar’s year (#2060) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await page.goto('./?t=2060-07-01T12:00Z&yw=1750,2100&layers=futures&loc=37.4,-6&cam=37,-6,4');
+  await globeRendered(page);
+  await panel.getByText('What could it cost?').click();
+  const story = panel.locator('.damage-costs');
+  await expect(story).toContainText('No single figure is given here');
+  await expect(story.getByRole('heading', { name: /^£100 of harm in 2060/ })).toBeVisible();
+  const counted = Number.parseInt(
+    ((await story.locator('.cost-rates strong').first().textContent()) ?? '').slice(1),
+    10,
+  );
+  // Later on the bar, the same harm counts for less today.
+  await barYear(page).fill('2090');
+  await expect(story.getByRole('heading', { name: /^£100 of harm in 2090/ })).toBeVisible();
+  const later = Number.parseInt(
+    ((await story.locator('.cost-rates strong').first().textContent()) ?? '').slice(1),
+    10,
+  );
+  expect(later).toBeLessThan(counted);
+  expect(problems).toEqual([]);
+});
+
+test('go on to 2050 from the bar, ask what it could bring here, and close it again (#2286) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const date = page.locator('.hud-date');
+  const ask = page.getByRole('button', { name: /^What could \d{4} bring here\?/ });
+  await test.step('Given 1950 at Seville, Then the bar offers to go on, and asks nothing yet', async () => {
+    await page.goto('./?t=1950-07-01T12:00Z&yw=1750,2100&layers=&loc=37.4,-6&cam=37,-6,4');
+    await globeRendered(page);
+    await expect(ask).toBeHidden();
+  });
+  await test.step('When they go to 2050, Then the bar moves and nothing opens by itself', async () => {
+    await showYearControls(page);
+    await page.getByRole('button', { name: 'Go to 2050' }).click();
+    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(panel).toBeHidden();
+    await expect(ask).toBeInViewport({ ratio: 1 });
+  });
+  await test.step('When they ask, Then the evidence opens there; closed, the button is back', async () => {
+    await barYear(page).fill('2060');
+    await page.getByRole('button', { name: 'What could 2060 bring here?' }).click();
+    await expect(panel).toBeVisible();
+    await expect(ask).toBeHidden();
+    await expect(date).toHaveText('1 July 2060 CE · projected');
+    await panel.getByRole('button', { name: 'Close climate futures' }).click();
+    await expect(ask).toBeVisible();
+    await expect(date).toHaveText('1 July 2060 CE · projected');
+  });
+  await test.step('Given 1950 again, When they follow the signpost in Layers, Then it says it goes to 2050, and does', async () => {
+    await barYear(page).fill('1950');
+    await page
+      .getByRole('button', { name: /^Layers/ })
+      .first()
+      .click();
+    const layers = page.getByRole('dialog', { name: 'Layers' });
+    await layers.getByRole('searchbox', { name: 'Find a layer' }).fill('future');
+    await expect(layers.getByRole('checkbox', { name: 'Climate futures' })).toHaveCount(0);
+    await layers.getByRole('button', { name: /^Climate futures.*Go to 2050/ }).click();
+    await expect(layers).toBeHidden();
+    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(panel).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

@@ -733,6 +733,14 @@
       ]
     },
     {
+      "id": "land-water",
+      "title": "How much water the land holds, each year from 2003 to 2025",
+      "schema": "land-water.schema.json",
+      "files": [
+        "land-water/index.json"
+      ]
+    },
+    {
       "id": "life-dated",
       "title": "When DNA dates a lineage",
       "schema": "life-dated.schema.json",
