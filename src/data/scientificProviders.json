@@ -78,5 +78,11 @@
     "release": "mine-outlines-1.1.0",
     "manifestSha256": "1140e0c55718c165c5908e6695e85e5277c399afc8caa040ca859850cd7060a5",
     "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
+  },
+  "moonImpact": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "moon-impact-1.0.0",
+    "manifestSha256": "9f6e57992db2673699583075fa688ed6ddf599225987d6b90fcf4a5013f36632",
+    "sources": ["moonImpactRun", "kegerreis2022", "reinhardt2017"]
   }
 }
