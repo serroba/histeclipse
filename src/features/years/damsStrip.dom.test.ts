@@ -1,0 +1,87 @@
+// @vitest-environment happy-dom
+import * as v from 'valibot';
+import { describe, expect, it, vi } from 'vitest';
+
+import worldJson from '../../../public/data/dams-world.json' with { type: 'json' };
+import { DamsWorldSchema } from '../../data/damsWorld';
+import type { Layer, ViewState } from '../../state/viewState';
+import { createDamsStrip, damsShown, damsText, damsView } from './damsStrip';
+
+const world = v.parse(DamsWorldSchema, worldJson);
+
+describe('the room behind dams under the years’ slider (#2081)', () => {
+  it('Given a year, Then the caption says its room, and its share of the last year’s', () => {
+    expect(damsText(world, 1960)).toBe(
+      'Room for water behind dams, 1960: 1,821 km³, 26% of 2023’s',
+    );
+    expect(damsText(world, 2023)).toBe('Room for water behind dams, 2023: 6,992 km³');
+    // Past the list, its last year's; before the record, where it starts.
+    expect(damsText(world, 2026)).toBe(damsText(world, 2023));
+    expect(damsText(world, 1700)).toBe('Room for water behind dams: added up here from 1750.');
+  });
+
+  it('Given the years shown, Then only theirs are drawn, on the scale of them all', () => {
+    const view = damsView(world, 1900, 1950, 1920);
+    expect([view.points[0]?.[0], view.points.at(-1)?.[0], view.points.length]).toEqual([
+      1900, 1950, 51,
+    ]);
+    expect(view.most).toBe(7011);
+  });
+
+  it('Given a view, Then the strip fills the room up to its line, and marks the year', () => {
+    const strip = createDamsStrip(vi.fn(), document.createElement('button'));
+    strip.render(damsView(world, 1750, 2026, 1888));
+    expect(strip.root.hidden).toBe(false);
+    expect(strip.root.getAttribute('aria-label')).toContain('Room for water behind dams, 1888');
+    expect(strip.root.querySelectorAll('.dams-area, .dams-line')).toHaveLength(2);
+    expect(strip.root.innerHTML).not.toContain('NaN');
+    const cursor = strip.root.querySelector<HTMLElement>('.dams-cursor');
+    expect(cursor?.style.left).toBe('50%');
+    // The same years again: only the mark moves.
+    const line = strip.root.querySelector('.dams-line');
+    strip.render(damsView(world, 1750, 2026, 3000));
+    expect(cursor?.hidden).toBe(true);
+    expect(strip.root.querySelector('.dams-line')).toBe(line);
+    strip.render(damsView(world, 1800, 2026, 1900));
+    expect(strip.root.querySelector('.dams-line')).not.toBe(line);
+  });
+
+  it('Given years without dams added up, or none, Then the strip is not shown', () => {
+    const strip = createDamsStrip(vi.fn());
+    strip.render(damsView(world, -9000, 1000, 500));
+    expect(strip.root.hidden).toBe(true);
+    strip.render(null);
+    expect(strip.root.hidden).toBe(true);
+  });
+
+  it('Given the strip dragged, Then it says the year under the pointer', () => {
+    const onYear = vi.fn();
+    const strip = createDamsStrip(onYear);
+    const plot = strip.root.querySelector<HTMLElement>('.dams-plot');
+    if (plot === null) throw new Error('no plot');
+    plot.setPointerCapture = vi.fn();
+    plot.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
+    plot.dispatchEvent(new PointerEvent('pointerdown', { clientX: 50 }));
+    expect(onYear).not.toHaveBeenCalled();
+    strip.render(damsView(world, 1800, 2000, 1900));
+    plot.dispatchEvent(new PointerEvent('pointerdown', { clientX: 50 }));
+    expect(onYear.mock.calls).toEqual([[1900]]);
+  });
+
+  it('Given Dams on over the years, Then the record is asked for, and only then', () => {
+    const state = {
+      layers: new Set<Layer>(['dams']),
+      mode: 'globe',
+      ma: null,
+      time: { date: { year: 1960 } },
+    } as unknown as ViewState;
+    const record = { want: vi.fn(), value: () => world };
+    const shown = { first: 1750, last: 2026 };
+    expect(damsShown({ ...state, layers: new Set() }, record, shown)).toBeNull();
+    expect(damsShown({ ...state, ma: 20 }, record, shown)).toBeNull();
+    expect(damsShown({ ...state, mode: 'sky' }, record, shown)).toBeNull();
+    expect(record.want).not.toHaveBeenCalled();
+    expect(damsShown(state, record, shown)?.points).toHaveLength(274);
+    expect(damsShown(state, { want: vi.fn(), value: () => null }, shown)).toBeNull();
+  });
+});

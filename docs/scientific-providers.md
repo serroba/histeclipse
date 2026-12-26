@@ -98,6 +98,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
 | Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
 | Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
+| Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                 |
 | Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.              |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
@@ -152,6 +153,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 **The outlines** of the 2,610 mines of 5 km² or more come from the same archive, under the same licence: 1,713,490 bytes in 71 files, about 602 KB compressed. The layer reads them only close up with **Mined land** on, and only the squares in view: a small index, then at most about 40 KB compressed for each. `uv run histeclipse-pipeline mine-outlines --out "$stage"` writes them, from [this step](../data-pipeline/src/histeclipse_pipeline/mine_outlines.py). Then follow the steps above with the `mineOutlines` pin and `e2e/fixtures/mine-outlines/`, and run `pnpm exec vitest run src/data/mineOutlines.test.ts src/features/extraction`. Without them, the lights still work.
 
 **Land that turned green again** is in both files, by the same steps. The authors count each time land turns from mine to plants or crops, so it can exceed what was cleared, and the difference between the two is not land still bare. Their own check for China found a quarter as much of it in another set of maps. A patch or a mine is drawn green once it is half or more of what was cleared there.
+
+### Updating dams
+
+[Global Dam Watch v1.0](https://doi.org/10.6084/m9.figshare.25988293) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file carries the credit, the licence and what was changed. The Dams layer reads it only when a reader turns the layer on: one request of about 265 KB compressed. The world's total for each year stays in the viewer, in `public/data/dams-world.json`, so the strip under the years never waits for Earth.
+
+1. Run `uv run histeclipse-pipeline dams --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/dams.py) pins the source, an archive of 70 MB, by digest: keep it in the archive. It corrects a few rows by their number in the database, so check each of those again in a new version. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#dams).
+2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `dams` pin, `e2e/fixtures/dams/` and `dams-world.json` together: a test adds the dams up and compares.
+3. Run `pnpm exec vitest run src/data/dams.test.ts src/features/dams src/features/years` and the dams case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's file, the layer offers a retry and its strip still works.
 
 ### Updating close-ups
 

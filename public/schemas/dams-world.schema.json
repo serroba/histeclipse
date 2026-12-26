@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The room for water behind the world’s dams, each year from 1750 to 2023",
+  "description": "Global Dam Watch v1.0 (CC BY 4.0) added up by the year: the cubic kilometres of water that the dams known to stand at the end of each year can hold back at most, and how many they are. A dam counts from the year it was built or, where that is not known, the first year it is known to stand by, so the count jumps at 1985. `undated` has those of no known year, which no year counts. The dams themselves are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "room": {
+          "description": "Cubic kilometres behind the dams known to stand at the end of each year.",
+          "type": "string",
+          "minLength": 1
+        },
+        "dams": {
+          "description": "How many they are.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "room",
+        "dams"
+      ],
+      "additionalProperties": false
+    },
+    "first": {
+      "type": "integer"
+    },
+    "last": {
+      "type": "integer"
+    },
+    "room": {
+      "description": "Cubic kilometres behind the dams known to stand at the end of each year.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "dams": {
+      "description": "How many they are.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "undated": {
+      "description": "Those of no known year, which no year above counts.",
+      "type": "object",
+      "properties": {
+        "dams": {
+          "description": "How many they are.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "room": {
+          "description": "Cubic kilometres behind the dams known to stand at the end of each year.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "dams",
+        "room"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "room",
+    "dams",
+    "undated"
+  ],
+  "additionalProperties": false
+}

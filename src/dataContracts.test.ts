@@ -165,6 +165,7 @@ import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
 import { IceLeadSchema } from './data/iceLead';
+import { DamsWorldSchema } from './data/damsWorld';
 import { RomanMinesSchema } from './data/romanMines';
 import {
   HumanMadeMassSchema,
@@ -1634,6 +1635,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where 1,388 Roman mines are, what each dug and, for 239 of them, when, from the Oxford Roman Economy Project’s database of Roman mines, version 3.0. Its page states no licence: ask Oxford before using it elsewhere. `metals` in a mine is by place in the file’s own `metals`. The years (astronomical: 1 BCE is 0) are the earliest and the latest it can have opened, then closed; null where not known.',
     schema: RomanMinesSchema,
     files: ['roman-mines.json'],
+  },
+  {
+    id: 'dams-world',
+    title: 'The room for water behind the world’s dams, each year from 1750 to 2023',
+    description:
+      'Global Dam Watch v1.0 (CC BY 4.0) added up by the year: the cubic kilometres of water that the dams known to stand at the end of each year can hold back at most, and how many they are. A dam counts from the year it was built or, where that is not known, the first year it is known to stand by, so the count jumps at 1985. `undated` has those of no known year, which no year counts. The dams themselves are on Histeclipse Earth.',
+    schema: DamsWorldSchema,
+    files: ['dams-world.json'],
   },
   {
     id: 'fuel-fields',
