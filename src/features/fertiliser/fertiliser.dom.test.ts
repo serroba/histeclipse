@@ -98,7 +98,7 @@ const inYear = (year: number, more: Partial<ViewState> = {}): ViewState => ({
 const JD = 2451545;
 
 /** Earth's release as published, or out of reach. */
-function mounted(earth = true) {
+function mounted(earth = true, travelling = () => false) {
   const update = vi.fn<(packed: PackedMonth | null) => void>();
   const setEvenLight = vi.fn();
   const change = vi.fn<(to: (state: ViewState) => ViewState) => void>();
@@ -127,7 +127,7 @@ function mounted(earth = true) {
     globe: { addLayer: () => ({ update }) },
     evenLight: { setEvenLight },
     overPage: { add: (root: HTMLElement) => added.push(root) },
-    timeline: { travelling: () => false },
+    timeline: { travelling },
     refresh: vi.fn(),
     notify: vi.fn(),
     change,
@@ -189,6 +189,27 @@ describe('fertiliser on the globe (#2081)', () => {
     await until(other, () => Boolean(shown()));
     expect(shown()?.bound).toBeCloseTo(topByte('phosphorus', 180));
     expect(feature.said?.()).toContain('phosphorus');
+  });
+
+  it('Given a year before the maps, Then the ground is left as it is', async () => {
+    const { feature, shown, until } = mounted();
+    await until(inYear(2013), () => Boolean(shown()));
+    feature.show?.(inYear(1950), JD);
+    expect(shown()).toBeNull();
+    expect(feature.brief?.()).toBeNull();
+    const location = { latitude: 34, longitude: 114 } as ViewState['location'];
+    expect(feature.here?.({ ...on, location })).toBeNull();
+  });
+
+  it('Given the years playing fast, Then the map waits its turn, and the total does not', async () => {
+    let playing = false;
+    const { feature, shown, until } = mounted(true, () => playing);
+    await until(inYear(2013), () => Boolean(shown()) && feature.brief?.() !== null);
+    playing = true;
+    feature.show?.(inYear(2013), JD);
+    feature.show?.(inYear(1950), JD);
+    expect(shown()).not.toBeNull();
+    expect(feature.brief?.()).toBeNull();
   });
 
   it('Given Earth out of reach, Then the layer offers to try again, and the total still stands', async () => {

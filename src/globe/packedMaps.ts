@@ -2,8 +2,8 @@
  * Maps packed into images, painted on the map over Earth's surface (#886, #590): each image
  * coloured once when it is shown (by `sstColours`, a blue-to-red anomaly, unless it brings its
  * own colours), then stretched over the map at each repaint. Its image covers 180°W to 180°E and
- * 90°N to 90°S, as the map does, unless it says where it ends. The sea's anomaly each month (El Niño and La Niña) and the
- * ocean's temperature at depth paint this way.
+ * 90°N to 90°S, as the map does, unless it says where it ends. The sea's anomaly each month (El
+ * Niño and La Niña), the ocean's temperature at depth and fertiliser (#2081) paint this way.
  */
 
 import { sstColours } from '../data/ensoSst';

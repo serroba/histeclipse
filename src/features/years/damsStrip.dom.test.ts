@@ -55,6 +55,14 @@ describe('the room behind dams under the years’ slider (#2081)', () => {
     expect(strip.root.hidden).toBe(true);
   });
 
+  it('Given one year alone in view, Then its mark is at the start, not off the scale', () => {
+    const strip = createAreaStrip('dams', vi.fn());
+    const view = damsView(world, 1900, 1901, 1900);
+    strip.render({ ...view, last: 1900 });
+    expect(strip.root.querySelector<HTMLElement>('.area-cursor')?.style.left).toBe('0%');
+    expect(strip.root.innerHTML).not.toMatch(/NaN|Infinity/);
+  });
+
   it('Given the strip dragged, Then it says the year under the pointer', () => {
     const onYear = vi.fn();
     const strip = createAreaStrip('dams', onYear);
