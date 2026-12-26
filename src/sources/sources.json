@@ -6099,6 +6099,13 @@
     "url": "https://doi.org/10.1038/s41559-024-02461-1",
     "licence": "CC BY 4.0"
   },
+  "moonImpactRun": {
+    "name": "The site’s simulated Moon-forming impact",
+    "kind": "dataset",
+    "url": "https://github.com/serroba/histeclipse/tree/main/research/moon-impact",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
+  },
   "moonKit": {
     "name": "NASA CGI Moon Kit",
     "kind": "imagery",
@@ -7761,6 +7768,11 @@
     "url": "https://doi.org/10.3847/1538-4357/acfe0c",
     "licence": "CC BY 4.0"
   },
+  "reinhardt2017": {
+    "name": "Reinhardt & Stadel 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stx322"
+  },
   "reisenegger2000Shapley": {
     "name": "Reisenegger et al. 2000, the Shapley Supercluster’s core",
     "kind": "paper",
@@ -9353,6 +9365,11 @@
     "name": "Valtonen et al. 2026, OJ 287’s flare of October 2022",
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2609.04998"
+  },
+  "vanDerLaan2009": {
+    "name": "van der Laan, Green & Sainz 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1145/1507149.1507164"
   },
   "vanDerMeer": {
     "name": "van der Meer et al. 2022",

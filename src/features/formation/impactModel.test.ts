@@ -95,6 +95,21 @@ describe('the canonical giant impact, drawn (#180)', () => {
     expect(shown(101 * YEAR)).toBe(0);
   });
 
+  it('closes the outer debris on the Moon along its orbit, not as a small ring beside it', () => {
+    const outer = pieces(200).filter((piece) => piece.fate === 'moon');
+    for (const seconds of [30 * DAY, 100 * DAY, 180 * DAY]) {
+      const [mx = 0, , mz = 0] = moonAt(seconds, 0)?.place ?? [];
+      const orbit = Math.hypot(mx, mz);
+      const g = Math.log(seconds / DAY) / Math.log(YEAR / DAY);
+      // What is left of each piece's distance from the Moon's orbit, eased.
+      const left = 1 - g * g * (3 - 2 * g);
+      for (const piece of outer) {
+        const [x = 0, , z = 0] = pieceAt(piece, seconds, 0)?.place ?? [];
+        expect(Math.abs(Math.hypot(x, z) - orbit)).toBeCloseTo(Math.abs(piece.r - orbit) * left, 5);
+      }
+    }
+  });
+
   it('thins the inner disc piece by piece, none piling up at the Roche limit (#1311)', () => {
     const inner = pieces(200).filter((piece) => piece.fate !== 'moon');
     for (const seconds of [10 * YEAR, 19 * YEAR, 40 * YEAR]) {
