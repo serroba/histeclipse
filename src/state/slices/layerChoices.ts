@@ -1,21 +1,29 @@
 /**
  * The one thing each of these layers lets a reader pick, gathered for `display.ts`, which they are
- * part of: what Carbon budget colours by, and the map that Rain, Fertiliser and Groundwater paint.
+ * part of: what Carbon budget colours by, and the map that Rain, Fertiliser, Groundwater and
+ * Ocean acidity paint.
  */
 
 import type { Params } from '../slice';
 import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
 import { FERTILISER_DEFAULTS, FERTILISER_PARAMS, type FertiliserState } from './fertiliser';
 import { GROUNDWATER_DEFAULTS, GROUNDWATER_PARAMS, type GroundwaterState } from './groundwater';
+import {
+  OCEAN_ACIDITY_DEFAULTS,
+  OCEAN_ACIDITY_PARAMS,
+  type OceanAcidityState,
+} from './oceanAcidity';
 import { RAIN_DEFAULTS, RAIN_PARAMS, type RainState } from './rain';
 
-export interface LayerChoices extends CarbonState, RainState, FertiliserState, GroundwaterState {}
+export interface LayerChoices
+  extends CarbonState, RainState, FertiliserState, GroundwaterState, OceanAcidityState {}
 
 export const LAYER_CHOICE_DEFAULTS: LayerChoices = {
   ...CARBON_DEFAULTS,
   ...RAIN_DEFAULTS,
   ...FERTILISER_DEFAULTS,
   ...GROUNDWATER_DEFAULTS,
+  ...OCEAN_ACIDITY_DEFAULTS,
 };
 
 export const LAYER_CHOICE_PARAMS: Params<LayerChoices> = {
@@ -23,4 +31,5 @@ export const LAYER_CHOICE_PARAMS: Params<LayerChoices> = {
   ...RAIN_PARAMS,
   ...FERTILISER_PARAMS,
   ...GROUNDWATER_PARAMS,
+  ...OCEAN_ACIDITY_PARAMS,
 };

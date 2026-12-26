@@ -1,0 +1,51 @@
+/* Which map of the sea’s acidity is shown and what its colours stand for (#504), in the time bar. */
+.acidity-key {
+  padding-block: 2px;
+}
+
+.acidity-picks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.acidity-picks button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.acidity-picks button[aria-pressed='true'] {
+  border-color: rgb(226 110 90 / 0.7);
+  background: rgb(226 110 90 / 0.16);
+  color: var(--ink);
+}
+
+.acidity-ramp {
+  display: inline-block;
+  width: 150px;
+}
+
+.acidity-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.acidity-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+@media (pointer: coarse) {
+  .acidity-picks button {
+    min-height: 40px;
+  }
+}
