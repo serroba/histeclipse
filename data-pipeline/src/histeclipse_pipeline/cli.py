@@ -124,6 +124,7 @@ from histeclipse_pipeline.nebula_stars import IMAGES as STARS_IMAGES
 from histeclipse_pipeline.nebula_stars import stars_json
 from histeclipse_pipeline.nebula_store import Remote, ensure, fetch
 from histeclipse_pipeline.nebula_store import sources as nebula_sources
+from histeclipse_pipeline.night_lights import write_night_lights
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -143,9 +144,7 @@ from histeclipse_pipeline.paleotemp import fetch_paleotemp
 from histeclipse_pipeline.paper_authors import refresh as refresh_papers
 from histeclipse_pipeline.passage_vectors import (
     fetch_model,
-    onnx_embedder,
     read_lock,
-    write_passage_vectors,
     write_test_vectors,
 )
 from histeclipse_pipeline.periodo import fetch_periods
@@ -646,18 +645,12 @@ def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network 
     return _say("\n".join(refresh_papers(Path(__file__).parents[3])))
 
 
-def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Embed the passages for search by meaning (public/data), with test vectors for the site.
-
-    Then run Prettier on test-vectors/embedding.json, as on every file the repository keeps.
-    """
+def embedding_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the check vectors for search by meaning; then run Prettier on them."""
     lock = read_lock(Path("../models.lock.json"))
     folder = fetch_model(lock, Path(".cache/models") / lock["name"])
-    count = write_passage_vectors(
-        Path("../public/data/passages.json"), args.out, onnx_embedder(folder), lock
-    )
-    write_test_vectors(folder, lock, Path("../test-vectors/embedding.json"))
-    return _say(f"embedded {count} passages into {args.out}")
+    write_test_vectors(folder, lock, args.out)
+    return _say(f"wrote the check vectors to {args.out}")
 
 
 def spacecraft(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -943,6 +936,13 @@ def dams(args: Arguments) -> int:  # pragma: no cover - needs network access
     world = Path("../public/data/dams-world.json")
     count = write_dams(args.out, Path(".cache/great-acceleration"), world)
     return _say(f"wrote {count} dams to {args.out} and the world's room to {world}")
+
+
+def night_lights(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of the lights at night for each year since 1992, and the bright land (#2081)."""
+    world = Path("../public/data/night-lights-world.json")
+    size = write_night_lights(args.out, Path(".cache/night-lights"), world)
+    return _say(f"wrote {size} bytes of maps to {args.out} and the world's bright land to {world}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1697,10 +1697,10 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the authors of every paper the site cites, for search (Crossref, DataCite)",
         "output JSON file (public/data/papers.json)",
     ),
-    "passage-vectors": (
-        passage_vectors,
-        "embed the site's passages for search by meaning (bge-small-en-v1.5)",
-        "output binary file (public/data/passage-vectors.bin)",
+    "embedding-vectors": (
+        embedding_vectors,
+        "write the check vectors for search by meaning (bge-small-en-v1.5)",
+        "output JSON file (test-vectors/embedding.json)",
     ),
     "spacecraft": (
         spacecraft,
@@ -1906,6 +1906,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         dams,
         "write the world's dams by the year they were built (Global Dam Watch v1.0, CC BY 4.0)",
         "output directory for the dams (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "night-lights": (
+        night_lights,
+        "write a map of the lights at night for each year since 1992 (Li et al. 2020, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "gas-flares": (
         gas_flares,

@@ -49,6 +49,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline dispersal` | write a dispersal model's arrival times ([Timmermann & Friedrich 2016](https://doi.org/10.1038/nature19365), CC BY-NC) | `public/data/dispersal` | `climatedata.ibs.re.kr` | none |
 | `histeclipse-pipeline drought` | write the 12-month drought index's trend since 1951 and land means (SPEIbase) | `public/data/drought` | `digital.csic.es`<br>`doi.org` | none |
 | `histeclipse-pipeline earth-tiles` | cut Earth's Blue Marble (full size and 500 m) into tiles fetched only for the view | `public/textures/earth-tiles` | nothing | none |
+| `histeclipse-pipeline embedding-vectors` | write the check vectors for search by meaning (bge-small-en-v1.5) | `test-vectors/embedding.json` | `huggingface.co` | none |
 | `histeclipse-pipeline emission-pathways` | write how much CO₂ four groups of the IPCC's mitigation pathways add by 2100, and how warm it gets: statistics only, from the [AR6 Scenarios Database hosted by IIASA](https://doi.org/10.5281/zenodo.5886911), whose own terms do not let it be republished, with the CO₂ left by the [IPCC](https://doi.org/10.1017/9781009157896.001) and by [Forster and colleagues 2026](https://doi.org/10.5194/essd-18-3889-2026); IIASA sends the database by e-mail on request, so it is read from .cache/ar6-scenarios, where the archived copy goes | `public/data/emission-pathways.json` | nothing | none |
 | `histeclipse-pipeline empires` | write simplified borders of past states, one file per century | `public/data/empires` | `github.com` | none |
 | `histeclipse-pipeline energy-imbalance` | write the Earth's energy imbalance since 2000, measured from space (CERES EBAF) | `public/data/ocean-heat` | `ceres.larc.nasa.gov`<br>`doi.org`<br>`esgf-node.ornl.gov` | none |
@@ -124,6 +125,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline nebula-pillars` | sample the Pillars of Creation's points from STScI's print model, fetched through the nebula store | `src/features/nebulae/pillars.b64` | `assets.science.nasa.gov` | none |
 | `histeclipse-pipeline nebula-sizes` | report the nebulae's data in the site, per nebula, and fail above its 100 MB budget | nothing | nothing | none |
 | `histeclipse-pipeline nebula-stars` | place 2MASS stars on the nebulae's release images, both fetched through the nebula store | `src/features/nebulae/sources.json` | `assets.science.nasa.gov` | none |
+| `histeclipse-pipeline night-lights` | write the lights at night, a map for each year since 1992 ([Li et al. 2020](harmonizedNightLights), CC BY 4.0), in staging, and the world's brightly lit land each year, for the site. Publish the staged files on histeclipse-earth | `a staging folder, for histeclipse-earth`<br>`public/data/night-lights-world.json` | `ndownloader.figshare.com` | none |
 | `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `cstr.cn`<br>`doi.org`<br>`msdc.qdio.ac.cn`<br>`www.ocean.iap.ac.cn` | none |
 | `histeclipse-pipeline ocean-deep` | write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2) | `public/data/ocean-temperature` | nothing | none |
 | `histeclipse-pipeline ocean-heat` | write ocean heat content since 1955 (IAP, NCEI) and the heat inventory ([IGCC 2025](https://doi.org/10.5281/zenodo.21494229)) | `public/data/ocean-heat` | `doi.org`<br>`www.ncei.noaa.gov`<br>`www.ocean.iap.ac.cn`<br>`zenodo.org` | none |
@@ -140,7 +142,6 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline paleodem` | write Earth's elevation for each 5 Myr step since 540 Ma (PALEOMAP PaleoDEMs) | `public/data/paleodem` | `zenodo.org` | none |
 | `histeclipse-pipeline paleotemp` | write surface temperature maps for 100 steps since 540 Ma ([Scotese 2022](https://doi.org/10.5281/zenodo.5718392)) | `public/data/paleotemp` | `zenodo.org` | none |
 | `histeclipse-pipeline paper-authors` | write the authors, title, journal and year of every paper the site cites, for search ([Crossref](crossref), and [DataCite](datacite) for what Crossref does not hold); reads the DOIs from the site's own texts and data, so it runs after them; `pnpm papers` is the same without installing the pipeline, and what the services answered is kept in `data-pipeline/paper-records.jsonl`, so only new papers are asked for | `public/data/papers.json` | `api.crossref.org`<br>`api.datacite.org` | none |
-| `histeclipse-pipeline passage-vectors` | embed the site's passages for search by meaning (bge-small-en-v1.5) | `public/data/passage-vectors.bin`<br>`public/data/passage-vectors.json`<br>`test-vectors/embedding.json` | `huggingface.co` | none |
 | `histeclipse-pipeline periods` | write named periods by country (PeriodO, CC0; Natural Earth) | `public/data/periods.json` | `data.perio.do`<br>`naciscdn.org`<br>`perio.do`<br>`www.wikidata.org` | none |
 | `histeclipse-pipeline permafrost` | write permafrost borehole temperatures (GTN-P) and northern extent (ESA CCI) | `public/data/permafrost` | `dap.ceda.ac.uk`<br>`doi.org`<br>`doi.pangaea.de` | none |
 | `histeclipse-pipeline phanda` | write Phanerozoic GMST by stage with its percentiles (PhanDA, [Judd et al. 2024](https://doi.org/10.1126/science.adk3705)) | `public/data/phanda` | `doi.org`<br>`github.com`<br>`raw.githubusercontent.com` | none |
@@ -213,7 +214,9 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 - `public/data/humans/claims.json`: by hand
 - `public/data/humans/routes.json`: by hand
 - `public/data/humans/species.json`: by hand
-- `public/data/passages.json`: by the site, from its own texts (src/features/texts/passages.build.test.ts)
+- `public/data/passage-vectors.bin`: by the site's build, from its own texts (vite.search.ts); not in the repository
+- `public/data/passage-vectors.json`: by the site's build, from its own texts (vite.search.ts); not in the repository
+- `public/data/passages.json`: by the site's build, from its own texts (vite.search.ts); not in the repository
 - `public/data/planetary-boundaries.json`: by hand
 - `public/data/rain-deficits`: by the site, with `data-pipeline/.venv/bin/python scripts/atlas_deficits.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/rain-extremes`: by the site, with `data-pipeline/.venv/bin/python scripts/rain_extremes.py` from the repository root after `uv sync --locked` in `data-pipeline`

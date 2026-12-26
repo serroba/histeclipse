@@ -28,3 +28,9 @@ playwright-report/
 public/models/**/onnx/
 
 guide-report.local.md
+
+# The search's files, written from the site's texts by the build and before the tests
+# (vite.search.ts, #2308): kept in git, they conflicted between any two pull requests.
+public/data/passages.json
+public/data/passage-vectors.json
+public/data/passage-vectors.bin

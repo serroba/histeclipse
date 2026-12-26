@@ -29,23 +29,37 @@
   stroke-width: 1.5;
 }
 
-.temperature-chart .is-lgmr {
+.temperature-chart .temperature-line.is-lgmr {
   stroke: #7fb8ff;
 }
 
-.temperature-chart .is-pages2k {
+.temperature-chart .temperature-line.is-pages2k {
   stroke: #c9a6ff;
 }
 
-.temperature-chart .is-hadcrut5 {
+.temperature-chart .temperature-line.is-hadcrut5 {
   stroke: #ff8a3d;
 }
 
-/* What the measured record gives as its own 95% range (#537), behind its line. */
-.temperature-chart .temperature-measured-range {
+/* What each record gives as its own 95% range (#537), behind the lines: the measured one strong,
+   being thin; the reconstructions' faint, being wide and lying over each other. */
+.temperature-chart .temperature-record-range {
+  fill-opacity: 0.26;
+  stroke: none;
+}
+
+.temperature-chart .temperature-record-range.is-lgmr {
+  fill: #7fb8ff;
+}
+
+.temperature-chart .temperature-record-range.is-pages2k {
+  fill: #c9a6ff;
+  fill-opacity: 0.36;
+}
+
+.temperature-chart .temperature-record-range.is-hadcrut5 {
   fill: #ff8a3d;
   fill-opacity: 0.45;
-  stroke: none;
 }
 
 /* The emissions paths past today (#2180), each in its colour: the one picked strong, with its very
@@ -87,8 +101,10 @@
   stroke-dasharray: 2 3;
 }
 
+/* Green, as in the ice ages' chart (holoceneChart.css): no record's colour, so that it is not
+   taken for one's range. */
 .temperature-chart .temperature-corridor {
-  fill: rgb(127 184 255 / 0.14);
+  fill: rgb(63 174 106 / 0.22);
 }
 
 .temperature-cursor {

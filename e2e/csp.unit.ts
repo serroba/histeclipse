@@ -41,6 +41,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         mineOutlines: 'mine-outlines-',
         closeUps: 'closeup-',
         moonImpact: 'moon-impact-',
+        nightLights: 'night-lights-',
       };
       const own = ['currents', 'relief', 'flares', 'wells', 'mines', 'dams'].includes(id)
         ? id + '-'
