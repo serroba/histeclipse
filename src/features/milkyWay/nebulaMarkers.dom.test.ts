@@ -91,6 +91,32 @@ it('projects four Galactic targets, keeps mobile labels apart and hides them in 
   expect(layer?.hidden).toBe(true);
 });
 
+it('lies under the Galaxy’s names, its dots small round the Sun and whole where there is room', () => {
+  const { host, galaxy, frame } = setup();
+  const names = document.createElement('div');
+  names.className = 'galaxy-labels';
+  host.container.append(names);
+  nebulaMarkers(host, galaxy, () => true);
+  const layer = host.container.querySelector('.neb-map');
+  expect(layer?.nextElementSibling).toBe(names);
+  const grown = (id: string) =>
+    Number(
+      host.container
+        .querySelector<HTMLElement>(`[data-nebula="${id}"]:not([hidden]) i`)
+        ?.style.getPropertyValue('--grown'),
+    );
+  // From outside the Galaxy HH 47, the nearest, falls beside the Sun; Carina stands clear of it.
+  frame();
+  expect(grown('hh47')).toBe(0);
+  expect(grown('carina')).toBe(1);
+  // Nearer, over the Sun, they draw apart.
+  const [x, y] = sunInModel(0).map((kpc) => (kpc * KM_PER_KPC) / 6378);
+  host.camera.position.set(x ?? 0, y ?? 0, 3e13);
+  host.camera.updateMatrixWorld();
+  frame();
+  expect(grown('hh47')).toBe(1);
+});
+
 it('gives crossed labels each other’s places, so no two leaders cross', () => {
   type Leader = Parameters<typeof untangle>[0][number];
   const at = (x: number, y: number, u: number, v: number) =>

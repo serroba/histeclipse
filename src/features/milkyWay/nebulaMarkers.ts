@@ -5,6 +5,7 @@ import { LY_PER_KPC } from '../../astro/milkyWay';
 import type { LayerHost } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { nebulae, openNebulae, type Nebula } from '../nebulae';
+import { ringSizes } from './blackHoleRings';
 import { sunInModel } from './galaxyPlacement';
 import { nebulaFlight } from './nebulaFlight';
 import './nebulaMarkers.css';
@@ -62,21 +63,36 @@ function pin(item: Nebula, host: LayerHost, galaxy: Group) {
 type Pin = ReturnType<typeof pin>;
 type Spot = Pin & { x: number; y: number };
 
+/** Where a place in the Galaxy's model falls on screen, CSS px; null out of view. */
+function onScreen(
+  position: Vector3,
+  { camera }: LayerHost,
+  galaxy: Group,
+  width: number,
+  height: number,
+): [number, number] | null {
+  const v = position.clone().applyMatrix4(galaxy.matrix).applyMatrix4(camera.matrixWorldInverse);
+  if (v.z >= 0) return null;
+  v.applyMatrix4(camera.projectionMatrix);
+  if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return null;
+  return [((1 + v.x) * width) / 2, ((1 - v.y) * height) / 2];
+}
+
+const SUN = new Vector3(...sunInModel(0));
+
 function project(all: Pin[], host: LayerHost, galaxy: Group, width: number, height: number) {
   const spots: Spot[] = [];
   for (const marker of all) {
-    const v = marker.position
-      .clone()
-      .applyMatrix4(galaxy.matrix)
-      .applyMatrix4(host.camera.matrixWorldInverse);
-    const behind = v.z >= 0;
-    v.applyMatrix4(host.camera.projectionMatrix);
-    marker.button.hidden = behind || Math.abs(v.x) > 1 || Math.abs(v.y) > 1;
-    if (marker.button.hidden) continue;
-    const x = ((1 + v.x) * width) / 2,
-      y = ((1 - v.y) * height) / 2;
-    spots.push({ ...marker, x, y });
+    const at = onScreen(marker.position, host, galaxy, width, height);
+    marker.button.hidden = at === null;
+    if (at !== null) spots.push({ ...marker, x: at[0], y: at[1] });
   }
+  // As the black holes' rings do, a dot shrinks where it nears another; the Sun has its room first.
+  const sun = onScreen(SUN, host, galaxy, width, height);
+  const [, ...sizes] = ringSizes([sun, ...spots.map(({ x, y }) => [x, y] as const)]);
+  spots.forEach(({ line }, index) => {
+    line.style.setProperty('--grown', (sizes[index] ?? 1).toFixed(2));
+  });
   return spots.sort((a, b) => a.y - b.y);
 }
 
@@ -174,7 +190,8 @@ export function nebulaMarkers(host: LayerHost, galaxy: Group, enabled: () => boo
     .map((item) => pin(item, host, galaxy));
   const layer = element('div', { class: 'empire-labels neb-map' }, ...all.map((m) => m.button));
   layer.hidden = true;
-  host.container.append(layer);
+  // Under the names of the Sun, the arms and the black holes, so no dot or line covers one.
+  host.container.insertBefore(layer, host.container.querySelector(':scope > .galaxy-labels'));
   host.afterRender(() => {
     layer.hidden = !enabled() || !galaxy.visible || host.camera.position.length() < 1e12;
     if (layer.hidden || host.container.classList.contains('neb-travelling')) return;
