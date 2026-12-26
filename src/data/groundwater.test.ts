@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { corners, isAquifer, isSquare, loadGroundwater, type Groundwater } from './groundwater';
+import { isAquifer, isSquare, loadGroundwater, type Groundwater } from './groundwater';
 import providers from './scientificProviders.json' with { type: 'json' };
 
 const folder = 'e2e/fixtures/groundwater/';
@@ -33,8 +33,7 @@ describe('the groundwater (#2081)', () => {
     expect(water.squares.every(({ change }) => change[50] === 0)).toBe(true);
   });
 
-  it('Given a ring packed as steps, Then its corners come back in degrees, on Earth', () => {
-    expect(corners([1000, -2000, 50, 0, -25, 125])).toEqual([10, -20, 10.5, -20, 10.25, -18.75]);
+  it('Given the outlines, Then every corner is on Earth', () => {
     const places = water.aquifers.flatMap(({ rings }) => rings.flat());
     expect(places.every((degrees) => Math.abs(degrees) <= 180)).toBe(true);
   });
@@ -49,11 +48,6 @@ describe('the groundwater (#2081)', () => {
       ['', 0.2, 3, [ring]],
       ['Here', '0.2', 3, [ring]],
       ['Here', 0.2, 0, [ring]],
-      ['Here', 0.2, 3, 'ring'],
-      ['Here', 0.2, 3, []],
-      ['Here', 0.2, 3, ['ring']],
-      ['Here', 0.2, 3, [[1000, 1000]]],
-      ['Here', 0.2, 3, [[...ring, 1]]],
       ['Here', 0.2, 3, [[...ring.slice(1), 0.5]]],
     ])
       expect(isAquifer(row)).toBe(false);

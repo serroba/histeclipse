@@ -8,12 +8,8 @@
 import type { Aquifer, Groundwater } from '../../data/groundwater';
 import type { GroundwaterView } from '../../data/groundwaterViews';
 import type { Brief } from '../../state/activeLayers';
+import { within, type Place } from '../../util/packedRings';
 import { FEW_WELLS, STEPS } from './steps';
-
-export interface Place {
-  readonly latitude: number;
-  readonly longitude: number;
-}
 
 /**
  * The year the squares are shown for: the record's last after it ends. For the trends, nothing;
@@ -87,23 +83,6 @@ export function groundwaterBrief(
   };
 }
 
-/** Whether the place is within an aquifer's rings, and not in a hole of theirs. */
-export function within({ rings }: Pick<Aquifer, 'rings'>, { latitude, longitude }: Place): boolean {
-  let inside = false;
-  for (const ring of rings)
-    for (let at = 0, from = ring.length - 2; at < ring.length; from = at, at += 2) {
-      const [y1, x1, y2, x2] = [ring[from], ring[from + 1], ring[at], ring[at + 1]].map(Number) as [
-        number,
-        number,
-        number,
-        number,
-      ];
-      const crosses = y1 > latitude !== y2 > latitude;
-      if (crosses && longitude < ((x2 - x1) * (latitude - y1)) / (y2 - y1) + x1) inside = !inside;
-    }
-  return inside;
-}
-
 const metres = (depth: number): string => {
   const size = Math.abs(depth);
   return size < 1 ? `${String(Math.round(size * 100))} cm` : `${size.toFixed(1)} m`;
@@ -133,7 +112,7 @@ export function placeWords(
   if (shown === undefined) return null;
   if (shown === null) {
     // The smallest it is in, as they come the largest first.
-    const aquifer = water.aquifers.findLast((each) => within(each, place));
+    const aquifer = water.aquifers.findLast(({ rings }) => within(rings, place));
     return aquifer === undefined
       ? 'No aquifer studied here, which does not mean there is no groundwater.'
       : aquiferWords(aquifer, water);

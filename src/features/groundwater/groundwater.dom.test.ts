@@ -12,7 +12,7 @@ import type { FeatureContext } from '../feature';
 import { mountGroundwater } from './body';
 import type { GroundwaterNeeds } from './here';
 import type { groundwaterLayer } from './paint';
-import { groundwaterBrief, placeWords, within, yearShown } from './said';
+import { groundwaterBrief, placeWords, yearShown } from './said';
 import { COLOURS, RECORD, stepOf } from './steps';
 import { groundwaterFeature } from '.';
 
@@ -100,15 +100,6 @@ describe('what is said of the groundwater (#2081)', () => {
     expect(placeWords(water, 'years', 2020, HOUSTON)).toContain('11.0 m higher than in 2000');
     expect(placeWords(water, 'years', 2000, HOUSTON)).toContain('as deep as in 2000');
     expect(placeWords(water, 'years', 2020, SAHARA)).toBe('Too few wells shared here for 2020.');
-  });
-
-  it('Given a hole in an aquifer, Then a place in it is not in the aquifer', () => {
-    const rings = [
-      [0, 0, 0, 10, 10, 10, 10, 0],
-      [4, 4, 4, 6, 6, 6, 6, 4],
-    ];
-    const at = (latitude: number, longitude: number) => within({ rings }, { latitude, longitude });
-    expect([at(2, 2), at(5, 5), at(5, 11)]).toEqual([true, false, false]);
   });
 });
 

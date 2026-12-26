@@ -8,12 +8,13 @@
 import * as v from 'valibot';
 
 import type { Fetch } from '../util/fetchJson';
+import { arePackedRings, corners, type Rings } from '../util/packedRings';
 import { HEADER } from './header';
 import { loadReleaseFile } from './releaseFile';
 import providers from './scientificProviders.json' with { type: 'json' };
 
 /** Its name, metres deeper a year, the wells that is from, and its rings, packed as steps. */
-type PackedAquifer = readonly [string, number, number, readonly (readonly number[])[]];
+type PackedAquifer = readonly [string, number, number, Rings];
 /** A square's south-west corner, its wells, and its change each year, in tenths of a metre. */
 type PackedSquare = readonly [number, number, number, readonly (number | null)[]];
 
@@ -28,15 +29,7 @@ export const isAquifer = (row: unknown): row is PackedAquifer =>
   row[0] !== '' &&
   typeof row[1] === 'number' &&
   whole(row[2], 1, 1e6) &&
-  Array.isArray(row[3]) &&
-  row[3].length > 0 &&
-  row[3].every(
-    (ring: unknown) =>
-      Array.isArray(ring) &&
-      ring.length >= 6 &&
-      ring.length % 2 === 0 &&
-      ring.every((part) => whole(part, -36000, 36000)),
-  );
+  arePackedRings(row[3]);
 
 export const isSquare = (row: unknown): row is PackedSquare =>
   Array.isArray(row) &&
@@ -77,8 +70,7 @@ export interface Aquifer {
   /** Metres deeper each year; below nothing where the water rises. */
   readonly trend: number;
   readonly wells: number;
-  /** Each a run of latitudes and longitudes, in degrees; the last corner joins the first. */
-  readonly rings: readonly (readonly number[])[];
+  readonly rings: Rings;
 }
 
 interface WellSquare {
@@ -96,16 +88,6 @@ export interface Groundwater {
   readonly against: number;
   readonly aquifers: readonly Aquifer[];
   readonly squares: readonly WellSquare[];
-}
-
-/** A ring's corners in degrees, from its first one and the steps on, in hundredths. */
-export function corners(ring: readonly number[]): number[] {
-  const at: [number, number] = [0, 0];
-  return ring.map((step, i) => {
-    const side = i % 2 === 0 ? 0 : 1;
-    at[side] += step;
-    return at[side] / 100;
-  });
 }
 
 export async function loadGroundwater(fetchJson: Fetch): Promise<Groundwater> {
