@@ -291,6 +291,31 @@ describe('the strike clock’s panel (#1173)', () => {
     expect(moments.at(-1)).toBeGreaterThan(0);
   });
 
+  it('waits where what it draws is still on its way, saying so, then plays on', () => {
+    const moments: number[] = [];
+    let held: string | null = 'Loading the picture';
+    const made = createStrikeClock({
+      title: 'The end-Permian, in its own time',
+      phases: PHASES,
+      scale: CRISIS_SCALE,
+      onMoment: (seconds) => moments.push(seconds),
+      holds: () => held,
+      onClose: vi.fn(),
+    });
+    const tag = made.root.querySelector<HTMLElement>('.strike-clock-slowed');
+    made.open(-1000 * 365.25 * 86_400);
+    const [opened] = moments;
+    frame(0);
+    frame(200);
+    expect(tag?.hidden).toBe(false);
+    expect(tag?.textContent).toBe('Loading the picture');
+    expect(moments.at(-1)).toBe(opened);
+    held = null;
+    frame(400);
+    expect(tag?.hidden).toBe(true);
+    expect(moments.at(-1)).toBeGreaterThan(opened ?? 0);
+  });
+
   it('keys its marks and colours on the globe, where it has any (#1268)', () => {
     expect(clock().made.root.querySelector('.strike-clock-legend')).toBeNull();
     const made = createStrikeClock({

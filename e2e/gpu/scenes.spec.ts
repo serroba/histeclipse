@@ -6,10 +6,13 @@ import type { Locator, Page } from '@playwright/test';
 // Use the shared network instrumentation without seeding application storage.
 test.use({ firstVisitTour: true });
 
-/** Decode a real compositor screenshot: a rendered flag alone cannot detect a blank canvas. */
-async function hasPicture(page: Page, canvas: Locator): Promise<void> {
+/**
+ * The share of the canvas that differs from its background, from a real compositor screenshot: a
+ * rendered flag alone cannot detect a blank canvas.
+ */
+async function foreground(page: Page, canvas: Locator): Promise<number> {
   const screenshot = await canvas.screenshot();
-  const fraction = await page.evaluate(async (data) => {
+  return page.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
@@ -31,7 +34,24 @@ async function hasPicture(page: Page, canvas: Locator): Promise<void> {
     }
     return foreground / (copy.width * copy.height);
   }, screenshot.toString('base64'));
-  expect(fraction, 'more than 5% of the canvas differs from its background').toBeGreaterThan(0.05);
+}
+
+async function hasPicture(page: Page, canvas: Locator): Promise<void> {
+  expect(
+    await foreground(page, canvas),
+    'more than 5% of the canvas differs from its background',
+  ).toBeGreaterThan(0.05);
+}
+
+/** What goes wrong on `page` from here on: errors, shaders' too, and requests that fail. */
+function noteProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('requestfailed', (request) => problems.push(request.url()));
+  return problems;
 }
 
 /** Sample real main-thread task time, while asserting that paused scenes stop RAF polling. */
@@ -104,6 +124,33 @@ test('air: paused at its start on an upright screen, the story comes to rest', a
   await idleSample(page);
 });
 
+test('impact: a simulated impact is drawn as one molten body, then gives way to its debris', async ({
+  page,
+}) => {
+  await countFrames(page);
+  const problems = noteProblems(page);
+  await page.goto('./e2e/gpu/index.html?scene=impact');
+  const stage = page.locator('#scene');
+  await expect(stage).toHaveAttribute('data-rendered', 'true');
+  const canvas = stage.locator('canvas').first();
+  await idleSample(page);
+  const without = await foreground(page, canvas);
+  const show = async (name: string, run: string | null): Promise<number> => {
+    await page.getByRole('button', { name, exact: true }).click();
+    if (run === null) await expect(stage).not.toHaveAttribute('data-formation-run');
+    else await expect(stage).toHaveAttribute('data-formation-run', run);
+    await idleSample(page);
+    return foreground(page, canvas);
+  };
+  // Twice as wide as the small globe hidden inside it, and its droplets round it.
+  const molten = await show('molten', 'on');
+  expect(molten).toBeGreaterThan(without + 0.05);
+  expect(await show('giving way', 'on')).toBeGreaterThan(without + 0.05);
+  // Gone once it is over, the globe alone again.
+  expect(await show('over', null)).toBeCloseTo(without, 2);
+  expect(problems).toEqual([]);
+});
+
 for (const [scene, chapters] of [
   ['earth', []],
   ['sun', ['fusion', 'escape', 'journey']],
@@ -113,12 +160,7 @@ for (const [scene, chapters] of [
 ] as const) {
   test(`${scene}: production scene materials render without shader errors`, async ({ page }) => {
     await countFrames(page);
-    const problems: string[] = [];
-    page.on('pageerror', (error) => problems.push(error.message));
-    page.on('console', (message) => {
-      if (message.type() === 'error') problems.push(message.text());
-    });
-    page.on('requestfailed', (request) => problems.push(request.url()));
+    const problems = noteProblems(page);
     await page.goto(`./e2e/gpu/index.html?scene=${scene}`);
     const stage = page.locator('#scene');
     await expect(stage).toHaveAttribute('data-rendered', 'true');
