@@ -14,6 +14,7 @@ import { isAhead, onPaths } from '../../time/present';
 import { feature } from '../feature';
 import { createChartPart } from './chartPart';
 import { createTemperatureLayer } from './temperatureLayer';
+import { createWarmPart } from './warmPart';
 
 export { chartShown, maOfChart } from './chartPart';
 
@@ -48,13 +49,16 @@ export const temperatureFeature = feature({
     state.deepScale,
     state.temperatureModel,
     state.temperatureShow,
+    state.warmPast,
     state.mode,
     state.focus,
     state.boundaries,
   ],
   mount(context) {
     const chart = createChartPart(context);
+    const warmPart = createWarmPart(context);
     const layer = createTemperatureLayer({
+      alongside: [warmPart.load],
       dataUrl: (path) => `${context.base}data/${path}`,
       fetchJson: context.fetchJson,
       globe: context.temperatureMaps,
@@ -94,6 +98,15 @@ export const temperatureFeature = feature({
           temperature: layer.view(state, at),
           temperatureDrawn: layer.drawn(state, at),
         };
+        // A warm period's map picked, at its moment, in place of the models that run on (#533).
+        const warm = warmPart.view(state, moment.ma);
+        const picked = warmPart.surface(warm);
+        if (picked !== null) {
+          context.temperatureMaps.setTemperature(picked);
+          const temperature = { ...fields.temperature, warm, changing: true, note: null };
+          return { temperature, temperatureDrawn: true };
+        }
+        fields.temperature = { ...fields.temperature, warm };
         // The measured warming in place of the models' maps, where it has the moment (#1283).
         const measured = chart.deep(state, fields, moment.storyYear ?? null);
         if (measured.surface === null) layer.show(state, at, moment.maPerSecond ?? null);

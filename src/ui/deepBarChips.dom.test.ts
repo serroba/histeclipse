@@ -15,6 +15,7 @@ const TEMPERATURE: TemperatureView = {
   readings: [],
   note: null,
   records: null,
+  warm: null,
 };
 
 describe('the deep-time bar’s own notes', () => {
@@ -31,6 +32,7 @@ describe('the deep-time bar’s own notes', () => {
       onTemperatureModel: vi.fn(),
       onTemperatureShow: vi.fn(),
       onMa: vi.fn(),
+      onWarmPast: vi.fn(),
     });
     chip.render(TEMPERATURE, 0.1, 0.8);
     expect(chip.chart.hidden).toBe(true);

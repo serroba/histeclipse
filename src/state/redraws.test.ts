@@ -65,6 +65,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'seaIce',
       'temperatureModel',
       'temperatureShow',
+      'warmPast',
       'dispersal',
       'humanSpecies',
       'impact',
