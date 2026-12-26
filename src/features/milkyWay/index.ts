@@ -83,14 +83,14 @@ export const milkyWayFeature = feature({
       if (arm !== null && last.layers.has('milkyWay') && patternsShown(last.ma ?? 0) > 0.5)
         travel.pick(arm);
     }
-    // The black holes stars left, fetched once the camera heads out to the Galaxy, or asked for.
-    const holes = blackHoleCensus(context, (key) => {
-      travel.pick(key);
-    });
     const panel = context.globe.addLayer(
-      galaxyPanel(pickArm, localGroup(context), openWinds, holes.browse),
+      galaxyPanel(pickArm, localGroup(context), openWinds, () => {
+        holes.browse();
+      }),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
+    // The black holes stars left. After the Galaxy, whose own names find room first.
+    const holes = blackHoleCensus(context, () => travel);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);

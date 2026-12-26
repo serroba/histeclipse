@@ -13,18 +13,26 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   await globeRendered(page);
   // Nothing of theirs is asked for at Earth.
   expect(asked).toHaveLength(0);
-  await page.goto('./?t=2026-12-26T12:00&cam=27.13,-167.14,3708000000000&galactic=gaia-bh28');
+  await page.goto('./?t=2026-12-26T12:00&cam=27.13,-167.14,3708000000000&galactic=gaia-bh27');
   await globeRendered(page);
-  await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh28');
+  await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
   // A tap on a ring itself, beside its name.
-  const name = page.getByTestId('black-hole-names').getByText('Gaia BH14', { exact: true });
+  const name = page
+    .getByTestId('black-hole-names')
+    .locator('button:visible:not(.is-left)')
+    .filter({ hasNotText: 'Gaia BH27' })
+    .first();
   await expect(name).toBeVisible();
+  const other = (await name.textContent()) ?? '';
   const box = await name.boundingBox();
   if (box === null) throw new Error('no name to tap beside');
   await page.mouse.click(box.x - 9, box.y + box.height / 2);
-  await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh14');
-  await page.getByRole('button', { name: 'About Gaia BH14' }).click();
-  const card = page.getByRole('dialog', { name: 'Gaia BH14' });
+  await expect(globe).toHaveAttribute(
+    'data-framed',
+    `galactic:${other.toLowerCase().replaceAll(' ', '-')}`,
+  );
+  await page.getByRole('button', { name: `About ${other}` }).click();
+  const card = page.getByRole('dialog', { name: other });
   await expect(card).toContainText('times the Sun’s mass');
   await card.getByRole('button', { name: /All the Milky Way’s black holes/ }).click();
   const list = page.getByRole('dialog', { name: 'Black holes of the Milky Way' });

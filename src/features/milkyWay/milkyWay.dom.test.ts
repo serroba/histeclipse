@@ -88,6 +88,16 @@ describe('the Milky Way beside the globe', () => {
     expect(list?.open).toBe(true);
   });
 
+  it('lays out the black holes’ names after the Galaxy’s own, which find room first', () => {
+    mounted();
+    const labels = [
+      ...document.querySelectorAll('[data-testid$="-labels"], [data-testid$="-names"]'),
+    ]
+      .map((layer) => layer.getAttribute('data-testid'))
+      .filter((id) => id === 'galaxy-labels' || id === 'black-hole-names');
+    expect(labels).toEqual(['galaxy-labels', 'black-hole-names']);
+  });
+
   it('opens a link to a black hole, saying how its file stands if asked before it is here', async () => {
     const { shown, context, show, notify } = mounted();
     vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));

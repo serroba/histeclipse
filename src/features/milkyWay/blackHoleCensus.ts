@@ -24,8 +24,11 @@ export interface BlackHoleCensus {
 
 export function blackHoleCensus(
   context: FeatureContext<'camera' | 'cards'>,
-  pick: (key: string) => void,
+  travel: () => { pick(key: string): void },
 ): BlackHoleCensus {
+  const pick = (key: string) => {
+    travel().pick(key);
+  };
   let last: CensusShown | null = null;
   let list: BlackHoleList | null = null;
   function draw(): void {
