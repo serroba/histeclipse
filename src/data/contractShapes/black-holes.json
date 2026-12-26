@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -69,6 +69,10 @@
               "minimum": -90,
               "maximum": 90
             },
+            "constellation": {
+              "type": "string",
+              "minLength": 1
+            },
             "kpc": {
               "type": "object",
               "properties": {
@@ -122,6 +126,77 @@
               "type": "string",
               "minLength": 1
             },
+            "star": {
+              "type": "object",
+              "properties": {
+                "suns": {
+                  "type": "object",
+                  "properties": {
+                    "best": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "low": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "high": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "kelvin": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "suns"
+              ],
+              "additionalProperties": false
+            },
+            "orbit": {
+              "type": "object",
+              "properties": {
+                "eccentricity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 1
+                },
+                "tilt": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "node": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 360
+                },
+                "periapsis": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 360
+                },
+                "nearestJd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "found": {
+              "type": "integer",
+              "minimum": 1960
+            },
             "also": {
               "type": "array",
               "items": {
@@ -149,6 +224,7 @@
             "kind",
             "ra",
             "dec",
+            "constellation",
             "kpc",
             "suns",
             "periodDays",
