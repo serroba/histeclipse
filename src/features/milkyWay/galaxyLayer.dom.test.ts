@@ -68,6 +68,35 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(galaxyOf(scene)?.visible).toBe(true);
   });
 
+  it('on a phone names one kind of thing at a time, the rest of the stars dimmed (#2322)', () => {
+    const { fake, scene, camera, container, frame } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    const names = () =>
+      [...container.querySelectorAll<HTMLElement>('.galaxy-space-name')]
+        .filter((label) => label.hidden === false)
+        .map((label) => label.textContent);
+    const light = () =>
+      (galaxyOf(scene)?.children ?? [])
+        .filter((child): child is Points => child instanceof Points)
+        .map((points) => (points.material as { opacity: number }).opacity);
+    const today = { ma: 0, sunKm: SUN_KM } as const;
+    layer.update({ ...today, topic: 'rest' });
+    frame();
+    expect(names()).toEqual(['Sun', 'Sagittarius A*']);
+    const [old = 0, young = 0] = light();
+    layer.update({ ...today, topic: 'arms' });
+    frame();
+    expect(names()).toContain('Outer arm');
+    expect(light()[0]).toBeLessThan(old);
+    expect(light()[1]).toBe(young);
+    // In among the stars there is one kind no longer: everything is named, and bright.
+    camera.position.set(0, 0, 2e12);
+    frame();
+    expect(names()).toContain('Gaia BH1');
+    expect(light()).toEqual([old, young]);
+  });
+
   it('shows as the camera leaves the nearby stars, names its parts, and hides the Solar System’s markers', () => {
     const { fake, scene, camera, container, laidOut, frame } = host();
     const layer = galaxyLayer(fake);

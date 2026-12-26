@@ -8,7 +8,11 @@ import { nebulae, openNebulae, type Nebula } from '../nebulae';
 import { ringSizes } from './blackHoleRings';
 import { sunInModel } from './galaxyPlacement';
 import { nebulaFlight } from './nebulaFlight';
+import { topicAt, type TopicShown } from './topicLight';
 import './nebulaMarkers.css';
+
+/** Those in the Galaxy: SN 1987A is in the Large Magellanic Cloud. */
+const mappedNebulae = nebulae.filter(({ id }) => id !== 'sn1987a');
 
 function angle(text: string) {
   const [whole = 0, minutes = 0, seconds = 0] = text.split(':').map(Number);
@@ -35,7 +39,7 @@ export function nebulaPosition(item: Nebula): Vector3 {
     .add(new Vector3(...sunInModel(0)));
 }
 
-function pin(item: Nebula, host: LayerHost, galaxy: Group) {
+function pin(item: Nebula) {
   const position = nebulaPosition(item);
   const label = element('span', {}, item.name);
   const line = element('i');
@@ -52,11 +56,6 @@ function pin(item: Nebula, host: LayerHost, galaxy: Group) {
     line,
     label,
   );
-  button.addEventListener('click', (event) => {
-    event.stopPropagation();
-    const target = position.clone().applyMatrix4(galaxy.matrix);
-    openNebulae(item, nebulaFlight(host, galaxy, target));
-  });
   return { position, button, line };
 }
 
@@ -184,18 +183,64 @@ function layout(spots: Spot[], width: number, height: number, taken: Space[]) {
   }
 }
 
-export function nebulaMarkers(host: LayerHost, galaxy: Group, enabled: () => boolean): void {
-  const all = nebulae
-    .filter((item) => item.id !== 'sn1987a')
-    .map((item) => pin(item, host, galaxy));
+/** With one kind named at a time, each is a dot at its place, named in the row (`galaxyTopics.ts`). */
+function stand(spots: Spot[]) {
+  for (const { button, line, x, y } of spots) {
+    button.style.transform =
+      'translate(' + String(x) + 'px,' + String(y) + 'px) translate(-50%,-50%)';
+    line.style.width = '0px';
+  }
+}
+
+/** The dot nearest a tap on any of them: round the Sun they lie on one another. A key's press, at
+ * no place, is on the one it is on. */
+function dotAt(dots: readonly Spot[], container: HTMLElement, event: MouseEvent) {
+  if (event.detail === 0) return undefined;
+  const { left, top } = container.getBoundingClientRect();
+  const away = ({ x, y }: Spot) => Math.hypot(x + left - event.clientX, y + top - event.clientY);
+  return dots.toSorted((a, b) => away(a) - away(b))[0]?.button;
+}
+
+/** Open a nebula from its pin, or from its name in the row. */
+function openFrom(host: LayerHost, galaxy: Group, dots: () => readonly Spot[]) {
+  host.container.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const on = event.target.closest<HTMLElement>('[data-nebula]');
+    const pin = on?.classList.contains('neb-pin') === true;
+    const id = ((pin ? dotAt(dots(), host.container, event) : undefined) ?? on)?.dataset['nebula'];
+    const item = mappedNebulae.find((nebula) => nebula.id === id);
+    if (item === undefined) return;
+    event.stopPropagation();
+    const target = nebulaPosition(item).applyMatrix4(galaxy.matrix);
+    openNebulae(item, nebulaFlight(host, galaxy, target));
+  });
+}
+
+export function nebulaMarkers(
+  host: LayerHost,
+  galaxy: Group,
+  enabled: () => boolean,
+  topic: () => TopicShown | null = () => null,
+): void {
+  const all = mappedNebulae.map(pin);
   const layer = element('div', { class: 'empire-labels neb-map' }, ...all.map((m) => m.button));
   layer.hidden = true;
   // Under the names of the Sun, the arms and the black holes, so no dot or line covers one.
   host.container.insertBefore(layer, host.container.querySelector(':scope > .galaxy-labels'));
+  let dots: readonly Spot[] = [];
+  openFrom(host, galaxy, () => dots);
   host.afterRender(() => {
-    layer.hidden = !enabled() || !galaxy.visible || host.camera.position.length() < 1e12;
+    const distance = host.camera.position.length();
+    layer.hidden = !enabled() || !galaxy.visible || distance < 1e12;
     if (layer.hidden || host.container.classList.contains('neb-travelling')) return;
     const { clientWidth: w, clientHeight: h } = host.container;
-    layout(project(all, host, galaxy, w, h), w, h, obstacles(host.container));
+    const spots = project(all, host, galaxy, w, h);
+    const one = topicAt(topic(), distance);
+    layer.classList.toggle('is-dots', one !== null);
+    layer.classList.toggle('is-open', one === 'nebulae');
+    layer.classList.toggle('is-dim', one !== null && one !== 'rest' && one !== 'nebulae');
+    dots = one === null ? [] : spots;
+    if (one === null) layout(spots, w, h, obstacles(host.container));
+    else stand(spots);
   });
 }
