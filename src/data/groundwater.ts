@@ -81,7 +81,7 @@ export interface Aquifer {
   readonly rings: readonly (readonly number[])[];
 }
 
-export interface WellSquare {
+interface WellSquare {
   /** Its south-west corner; it is a degree wide and high. */
   readonly south: number;
   readonly west: number;
