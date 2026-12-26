@@ -155,7 +155,7 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 
 ### Updating close-ups
 
-Universe serves the layers a close-up's 3D model is built from. The first, [Stephan’s Quintet](stephans-quintet.md), is three files of 96,393 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
+Universe serves the layers a close-up's 3D model is built from. The first, [Stephan’s Quintet](stephans-quintet.md), is three files of 96,393 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. NGC 7320’s own close-up reads the same three. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
 
 1. Run `uv run scripts/stephans_quintet.py "$stage"` with a fresh staging directory outside `public/`. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
 2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
@@ -199,7 +199,7 @@ The [manifest](https://serroba.github.io/histeclipse-universe/releases/1.2.0/man
 
 Zoom out in the globe’s years view through **Milky Way → Local Group → Virgo → Cosmic web → Observable universe**. The same camera turns the whole field. Select a name or pick from **Nearby galaxies** to see the measurements, uncertainties, papers and any available photographs. **Zoom to galaxy** looks back past the object towards home. The gold Milky Way label takes you back in.
 
-The [nearby landmarks](../src/features/milkyWay/neighbours.ts) are a selection of 14 galaxies, including the Magellanic Clouds, Andromeda and Triangulum. We place them in J2000 directions at independently estimated distances. At close range the ovals use approximate projected diameters, axis ratios and position angles from [RC3](https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html). Unresolved markers have a minimum screen size. The shapes are guides. The photographs show the actual observations from our own vantage point. Individual positions are suppressed in geological time.
+The [nearby landmarks](../src/features/milkyWay/neighbours.ts) are a selection of nearby galaxies, including the Magellanic Clouds, Andromeda and Triangulum. We place them in J2000 directions at independently estimated distances. At close range the ovals use approximate projected diameters, axis ratios and position angles from [RC3](https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html). Unresolved markers have a minimum screen size. The shapes are guides. The photographs show the actual observations from our own vantage point. Individual positions are suppressed in geological time.
 
 ## Coverage and the observable horizon
 

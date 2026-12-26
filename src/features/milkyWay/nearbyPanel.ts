@@ -42,12 +42,14 @@ function angles(turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void) {
   };
 }
 
-/** Fills `root`; gives what shows the selection `key`, `closeUp` while the camera turns round it. */
+/** Fills `root`; gives what shows the selection `key`, `closeUp` while the camera turns round it.
+ * `more`: what else a galaxy's card shows. */
 export function nearbyControls(
   root: HTMLElement,
   select: Select,
   focus: (item: Neighbour) => void,
   turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void,
+  more: (item: Neighbour) => readonly HTMLElement[] = () => [],
 ): (key: string | null, closeUp?: boolean, frame?: Frame) => void {
   const views = angles(turn);
   const title = element('summary', {}, 'Nearby galaxies');
@@ -96,7 +98,7 @@ export function nearbyControls(
       ...(item.id === 'm51' ? [views.row] : []),
       ...(chips === null ? [] : [chips]),
       element('div', { class: 'sky-actions' }, centre, close),
-      neighbourCard(item),
+      neighbourCard(item, ...more(item)),
     );
     controls.append(choices);
     if (root.parentElement) root.parentElement.scrollTop = 0;
