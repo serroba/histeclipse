@@ -157,7 +157,10 @@ const EARTH_BODY = /* glsl */ `
     vec3 color = mix(seaColour(min(height - seaLevel, -1.0)), land, smoothstep(-blur, blur, coast));
     // Lakes and inland seas as water, as deep as their floor shows (the Black Sea's 2 km, the
     // Caspian's), and never shallower than a lake reads: their surfaces are not in the heights.
-    color = mix(color, seaColour(min(height, -150.0)), smoothstep(0.4, 0.6, relief.lake));
+    float lake = smoothstep(0.4, 0.6, relief.lake);
+    color = mix(color, seaColour(min(height, -150.0)), lake);
+    // Water to what is drawn over them too, the temperature above all.
+    coast = mix(coast, -150.0, lake);
     // Cells six times finer than the globe's map are steeper: less is added.
     return Ground(height, coast, blur, color, relief.slope, 4.0);
   }
