@@ -1,7 +1,7 @@
 /**
  * A yearly figure along the years' slider as one filled line from nothing, so its height is the
- * figure itself: the room for water behind dams, the fertiliser on the world's fields and the
- * fish caught (#2081). A second figure can go beside it, as a line alone: the fish farmed (#2349).
+ * figure itself: the room for water behind dams, the fertiliser on the world's fields the
+ * fish caught (#2081) and how much more acid the sea is (#504). A second figure can go beside it, as a line alone: the fish farmed (#2349).
  * Its caption says the figures in the year shown. Dragged along, it takes the years there, as the
  * slider does.
  */
@@ -98,7 +98,7 @@ export interface AreaStrip {
 
 /** The strip of the layer named; dragged along, `onYear` hears the year under the pointer. */
 export function createAreaStrip(
-  name: 'dams' | 'fertiliser' | 'fishing',
+  name: 'dams' | 'fertiliser' | 'fishing' | 'acidity',
   onYear: (year: number) => void,
   why?: HTMLElement,
 ): AreaStrip {

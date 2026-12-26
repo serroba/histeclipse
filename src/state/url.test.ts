@@ -12,6 +12,7 @@ import { LINEAGE_GROUPS } from '../data/lineages';
 import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
 import { GROUNDWATER_VIEWS } from '../data/groundwaterViews';
+import { ACIDITY_MAPS } from '../data/acidityMaps';
 import { NUTRIENTS } from '../data/nutrients';
 import { RAIN_MAPS } from '../data/rainMaps';
 import { METALS } from '../data/metals';
@@ -223,6 +224,7 @@ describe('parseViewState', () => {
       rainMap: 'gpcc-1951',
       nutrient: 'nitrogen',
       groundwater: 'trend',
+      acidity: 'change',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -971,6 +973,7 @@ describe('serializeViewState', () => {
     rainMap: fc.constantFrom(...RAIN_MAPS),
     nutrient: fc.constantFrom(...NUTRIENTS),
     groundwater: fc.constantFrom(...GROUNDWATER_VIEWS),
+    acidity: fc.constantFrom(...ACIDITY_MAPS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

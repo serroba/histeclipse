@@ -5115,6 +5115,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2001JE001532"
   },
+  "kroeker2013": {
+    "name": "Kroeker et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/gcb.12179",
+    "licence": "CC BY"
+  },
   "kroger2017": {
     "name": "Kröger, Desrochers & Ernst 2017",
     "kind": "paper",
@@ -7101,7 +7107,7 @@
     "name": "OceanSODA-ETHZ v2025 (NCEI Accession 0220059)",
     "kind": "dataset",
     "url": "https://doi.org/10.25921/m5wx-ja34",
-    "licence": "None stated; NOAA NCEI gives the data freely and asks for it to be cited"
+    "licence": "CC0 1.0 in data.gov’s record of it; NOAA NCEI’s own page states none and asks for it to be cited"
   },
   "oconnor2013": {
     "name": "O’Connor et al. 2013",
