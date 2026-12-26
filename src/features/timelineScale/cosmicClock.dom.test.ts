@@ -229,6 +229,28 @@ it('folds its marks behind a button, and opens them', () => {
   });
 });
 
+it('on a phone folds its moments behind whoever goes into the story, and keeps the focus (#2336)', async () => {
+  const media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media as unknown as MediaQueryList);
+  const { clock, button } = setup();
+  await Promise.resolve();
+  const moments = button('Moments and sources');
+  moments.click();
+  button('Webb galaxies').click();
+  expect(clock.root.dataset['fold']).toBe('folded');
+  expect(moments.getAttribute('aria-label')).toBe('Moments and sources');
+  clock.stop();
+});
+
+it('on a wide screen leaves its moments open for whoever goes into the story', async () => {
+  const { clock, button } = setup();
+  await Promise.resolve();
+  button('Moments and sources').click();
+  button('Webb galaxies').click();
+  expect(clock.root.dataset['fold']).toBe('open');
+  clock.stop();
+});
+
 it('stops when asked, and asking again changes nothing', () => {
   frames();
   const { clock, button } = setup();

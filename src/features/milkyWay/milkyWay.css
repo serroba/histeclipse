@@ -273,6 +273,14 @@
   z-index: 2;
 }
 
+/* A phone on its side has the date panel down its left (hudFold.css): both go beside it (#2336). */
+@media (max-height: 500px) and (min-width: 601px) {
+  .host-jump,
+  [data-galactic='true']:not([data-extragalactic]) > .galaxy-beyond {
+    left: calc(min(340px, 45%) + 28px);
+  }
+}
+
 /* Keep the centre of the field free, including while the camera flies. */
 .galaxy-visit {
   position: fixed;
