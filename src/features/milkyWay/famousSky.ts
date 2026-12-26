@@ -60,7 +60,7 @@ function picture(id: string): HTMLElement[] {
 }
 
 /** Its card: the question it answers, what it is, how far, the figures papers disagree on. */
-function famousCard(item: FamousObject): HTMLElement {
+function famousCard(item: FamousObject, more: readonly HTMLElement[]): HTMLElement {
   const estimates = (item.estimates ?? []).map(({ quantity, values }) =>
     element(
       'div',
@@ -92,6 +92,7 @@ function famousCard(item: FamousObject): HTMLElement {
     element('p', {}, ...citedText(item.story)),
     element('p', {}, `${item.lensed ? 'The lens’s own light' : 'Its light'} ${howFar(item)}`),
     ...lensed(item),
+    ...more,
     ...estimates,
     element(
       'p',
@@ -276,14 +277,15 @@ function cardActions(
   return actions;
 }
 
-/** `focus` takes the camera to an object, for "Zoom to it". */
+/** `focus` takes the camera to an object, for "Zoom to it"; `quintet`, what else Stephan's
+ * Quintet's card shows. */
 export function famousSky(
   root: HTMLElement,
   notes: HTMLElement,
   select: Select,
   focus: (item: FamousObject) => void,
   compare: (id: WindId) => void,
-  quintet?: HTMLElement,
+  quintet?: { readonly controls: HTMLElement; readonly sight: HTMLElement },
 ): FamousSky {
   const layer = element('div', { class: 'famous-pins' });
   root.append(layer);
@@ -317,13 +319,14 @@ export function famousSky(
     }
     panel.open = true;
     const actions = cardActions(item, { select, focus, compare });
+    const group = item.id === 'stephans-quintet' ? quintet : undefined;
     const chips = gradeChips(famousBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
     card.replaceChildren(
-      ...(quintet !== undefined && item.id === 'stephans-quintet' ? [quintet] : []),
+      ...(group === undefined ? [] : [group.controls]),
       chips,
       actions,
-      famousCard(item),
+      famousCard(item, group === undefined ? [] : [group.sight]),
     );
     // The survey may load its own controls above the fold on a phone. Keep the
     // selected object and its actions in view, even if the survey is unavailable.
@@ -346,7 +349,7 @@ export function famousSky(
         chips = open(current);
       }
       if (chips !== null && chips.hidden === closeUp) chips.hidden = !closeUp;
-      if (quintet?.hidden === closeUp) quintet.hidden = !closeUp;
+      if (quintet?.controls.hidden === closeUp) quintet.controls.hidden = !closeUp;
     },
   };
 }

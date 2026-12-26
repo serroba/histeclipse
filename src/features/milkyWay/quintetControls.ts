@@ -37,7 +37,7 @@ export function aroundGroup(
 }
 
 const NOTE =
-  'Turn the view, and the five become four. NGC 7320, the blue spiral, only looks as if it belongs: [Moles et al. (1997)](moles1997Quintet) put it about 33 million light-years away, and the others about 210 million. It is drawn here as we see it from Earth, and fades as you leave our line of sight.';
+  'Turn the view, and the five become four. NGC 7320, the blue spiral, only looks as if it belongs: [Moles et al. (1997)](moles1997Quintet) put it about 33 million light-years away, and the others about 210 million. It is drawn here as we see it from Earth, and fades as you leave our line of sight. Go to it to see it where it is.';
 
 const SIDES: readonly (readonly [IntruderSide, string])[] = [
   ['behind', 'Coming in from behind'],
@@ -50,6 +50,7 @@ const DISAGREE =
 export function quintetControls(
   turn: (view: GroupView) => void,
   place: (side: IntruderSide) => void,
+  toFront: () => void,
 ): HTMLElement {
   const views = element('div', {
     class: 'sky-actions',
@@ -75,11 +76,14 @@ export function quintetControls(
     };
     return button;
   });
+  const front = element('button', { type: 'button' }, 'Go to NGC 7320');
+  front.onclick = toFront;
   return element(
     'div',
     { class: 'quintet-controls', hidden: '' },
     views,
     element('p', {}, ...citedText(NOTE)),
+    element('div', { class: 'sky-actions' }, front),
     element(
       'details',
       {},

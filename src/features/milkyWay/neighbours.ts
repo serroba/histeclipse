@@ -258,6 +258,18 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     source: messier(104),
   },
   {
+    id: 'ngc7320',
+    name: 'NGC 7320',
+    type: 'Spiral',
+    group: 'In front of Stephan’s Quintet',
+    ...geometry({ rc3: [339.0175, 33.94777778, 1.35, 0.29, 132], mpc: [13.2, 2.4] }),
+    method: 'Median and spread of 19 published estimates, all but one from how fast it spins',
+    distanceSource: SOURCES.steer2017NedD.url,
+    detail:
+      'The odd one out of Stephan’s Quintet. From Earth it seems to sit among four other galaxies, but they are several times farther away, straight behind it.',
+    source: `${SOURCES.esaWebbPictures.url}weic2208a/`,
+  },
+  {
     id: 'm87',
     name: 'Virgo A (M87)',
     type: 'Giant elliptical',
