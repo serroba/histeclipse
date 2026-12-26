@@ -162,6 +162,23 @@ const EARTH_BODY = /* glsl */ `
     return Ground(height, coast, blur, color, relief.slope, 4.0);
   }
 
+  // Whether the shelf map leaves a place to the elevation map: it writes basins the ocean does not
+  // reach as its highest land. On a steep ocean coast it says the same of real land, but there the
+  // sea is within a degree or so, about as far as the coarser map's coast can be out.
+  float closedBasin(vec2 at, float shelf) {
+    float sea = 0.0;
+    for (int i = -1; i <= 1; i++) {
+      for (int j = -1; j <= 1; j++) {
+        vec2 away = vec2(float(i), float(j)) * 0.6 / vec2(360.0, 180.0);
+        for (int k = 1; k <= 2; k++) {
+          float near = texture2D(shelfMap, at + away * float(k)).r;
+          sea = max(sea, step(mix(shelfRange.x, shelfRange.y, near), -0.5));
+        }
+      }
+    }
+    return step(shelfRange.y - 0.5, shelf) * (1.0 - sea);
+  }
+
   Ground mapGround(vec2 uv) {
     float height = paleoHeight(uv);
     // Where the coast runs comes from heights averaged over about half a degree (a tent of
@@ -187,7 +204,8 @@ const EARTH_BODY = /* glsl */ `
       float inBand = step(shelfRange.x + 0.5, shelf) * step(shelf, shelfRange.y - 0.5);
       // The coast by the shelf map alone: beyond its band it holds the band's end, still on the
       // right side of any sea it is cut at. Changing map there drew false shores along its edge.
-      coast = shelf - seaLevel;
+      // Only in a basin closed to the ocean (the Black Sea) do the map's heights decide.
+      coast = mix(shelf, min(shelf, height), closedBasin(at, shelf)) - seaLevel;
       blur = max(fwidth(coast), 1.0);
       // Shelf below today's sea level, laid bare: land, in a sandier tint so it stands out.
       float bared = (1.0 - step(0.0, shelf)) * inBand;
