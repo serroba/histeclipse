@@ -3832,6 +3832,12 @@
     "url": "https://doi.org/10.1038/s43247-025-02215-2",
     "licence": "CC BY 4.0"
   },
+  "harmonizedNightLights": {
+    "name": "Harmonised night lights, 1992–2024",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.9828827.v10",
+    "licence": "CC BY 4.0"
+  },
   "harper2014": {
     "name": "Harper, Hammarlund & Rasmussen 2014",
     "kind": "paper",
@@ -5077,6 +5083,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gr.2019.10.004"
   },
+  "kyba2017": {
+    "name": "Kyba et al. 2017, the lit Earth growing",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.1701528"
+  },
+  "kyba2023": {
+    "name": "Kyba et al. 2023, fewer stars to see",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.abq7781"
+  },
   "labandeira2002": {
     "name": "Labandeira et al. 2002",
     "kind": "paper",
@@ -5254,6 +5270,12 @@
     "name": "Li et al. 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.precamres.2007.04.021"
+  },
+  "li2020NightLights": {
+    "name": "Li et al. 2020, a harmonised record of night lights",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41597-020-0510-y",
+    "licence": "CC BY 4.0"
   },
   "li2023": {
     "name": "Li et al. 2023",

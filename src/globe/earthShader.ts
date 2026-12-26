@@ -56,7 +56,8 @@ const EARTH_HEAD = /* glsl */ `
   // show together: a seventeenth texture would pass the 16 that many GPUs allow a shader.
   uniform sampler2D overlayMap;
   uniform float empiresActive;
-  uniform float climateProjectionActive;
+  // A map painted in its own light, by day and night alike: the climate maps, the lights at night.
+  uniform float ownLight;
   uniform float iceOutlinesActive;
   // The Moon and Sun in the scene, for the Moon's shadow at any moment.
   uniform vec3 moonPosition;
@@ -294,7 +295,7 @@ const EARTH_BODY = /* glsl */ `
     // A soft falloff at the limb gives the globe depth, the same for all warming levels.
     // Where the map has no colour, as where the measured record has too few readings (#2181), the
     // ground shows.
-    if (climateProjectionActive > 0.5) {
+    if (ownLight > 0.5) {
       return mix(color, painted.rgb * mix(0.66, 1.0, smoothstep(0.2, 0.85, facing)), painted.a);
     }
     vec3 tinted = mix(color, painted.rgb * (0.45 + 0.55 * daylight), painted.a * 0.85);

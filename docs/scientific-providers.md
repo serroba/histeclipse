@@ -99,6 +99,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
 | Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
 | Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                 |
+| Night lights         | `nightLights`              | One JSON file in `night-lights-X.Y.Z` and 33 shared WebPs, one a year. CC BY 4.0.         |
 | Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.              |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
@@ -161,6 +162,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline dams --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/dams.py) pins the source, an archive of 70 MB, by digest: keep it in the archive. It corrects a few rows by their number in the database, so check each of those again in a new version. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#dams).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `dams` pin, `e2e/fixtures/dams/` and `dams-world.json` together: a test adds the dams up and compares.
 3. Run `pnpm exec vitest run src/data/dams.test.ts src/features/dams src/features/years` and the dams case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's file, the layer offers a retry and its strip still works.
+
+### Updating night lights
+
+[Li et al.'s harmonised night lights](https://doi.org/10.6084/m9.figshare.9828827.v10) are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The list of years carries the credit, the licence and what was changed. The 33 pictures, 1992 to 2024, are 6,947,288 bytes, 168,186 to 290,496 each, at 0.1° (about 11 km). The Night lights layer reads them only when a reader turns it on: the manifest, the list, the year shown and the next three. That is about 1 MB at 2020 and 0.3 GB for 1,000 openings on the last year; 1,000 plays through every year are about 7 GB. The world's brightly lit land for each year stays in the viewer, in `public/data/night-lights-world.json`.
+
+1. Run `uv run histeclipse-pipeline night-lights --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/night_lights.py) pins each of the 33 source files, 1.05 GB in all, by digest: keep them in the archive. A new year is a new row in `PINS`. Check that it joins the years before it: the makers' faint light changes with the satellite, so the maps add up only light above 10 of 63, and the total only land above 30. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#night-lights).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `nightLights` pin, `e2e/fixtures/night-lights/` (the list and the last year's picture) and `night-lights-world.json` together: a test compares their years.
+3. Run `pnpm exec vitest run src/data/nightLights.test.ts src/features/nightLights` and the night lights case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry.
 
 ### Updating close-ups
 

@@ -43,6 +43,7 @@ import { futures } from './futures';
 import { genomes } from './genomes';
 import { humans } from './humans';
 import { impacts } from './impacts';
+import { nightLights } from './nightLights';
 import { oceanCurrents } from './oceanCurrents';
 import { oceanHeat } from './oceanHeat';
 import { oceanTemp } from './oceanTemp';
@@ -128,6 +129,7 @@ const ALL = [
   rain,
   seaTrend,
   dams,
+  nightLights,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -194,6 +196,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       extraction,
       metals,
       dams,
+      nightLights,
       ancientMining,
     ],
   },
