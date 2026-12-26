@@ -42,6 +42,13 @@ it('clears stale river data when a pin changes and distinguishes missing values 
   expect(root.textContent).toContain('<0.01');
   update({ ...view, inland, year: 2020 }, null);
   expect(root.textContent).toContain('Choose a period');
+  // Averages run to 2100; the peaks are given for two periods only (#2061).
+  update({ ...view, inland, year: 2070 }, 'SSP3-7.0');
+  expect(root.textContent).toContain('Peak comparisons cover 2041–2060 and 2081–2100 only.');
+  expect(root.textContent).not.toContain('Years out of 20');
+  update({ ...view, inland, year: 2100 }, 'SSP3-7.0');
+  expect(root.textContent).toContain('Annual river peaks · 2081–2100');
+  expect(root.textContent).not.toContain('Peak comparisons cover');
   update({ ...view, inland: () => Promise.reject(new Error('offline')) }, null);
   await vi.waitFor(() => {
     expect(root.textContent).toContain('Water data unavailable');

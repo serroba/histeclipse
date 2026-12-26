@@ -25,6 +25,29 @@ Use the [IPCC assessment of vulnerability and adaptation](https://www.ipcc.ch/re
 to interpret these comparisons. The estimates use different models, units and spatial
 supports. They cannot be added together into a risk score for a household or farm.
 
+## Where each measure ends
+
+The time bar ends in 2100. Some measures end sooner, and a few are given for later. Past its last
+year a measure says so, and offers a year it has. Its last value is never carried on.
+
+| Measure                                                         | Years it has                                      |
+| --------------------------------------------------------------- | ------------------------------------------------- |
+| Heat, rain, drought and fire weather, crop yields, marine catch | 2020–2099, in periods of 20 years                 |
+| Warming curves, September Arctic sea ice, ocean surface pH      | To 2099. Warming in 2100 is the 2081–2100 average |
+| Malaria and dengue seasons                                      | 2070–2099                                         |
+| Amazon study                                                    | 2050 and 2090–2099                                |
+| Regional seasons                                                | 2021–2040, 2041–2060 and 2081–2100                |
+| River flow, soil water and recharge                             | 2021–2100, in periods of 20 years                 |
+| Yearly river peaks                                              | 2041–2060 and 2081–2100                           |
+| Half-year water supply                                          | 2071–2100                                         |
+| Winds, storms and cyclones by region                            | 2041–2060                                         |
+| Emissions, CO₂ and heating                                      | To 2100                                           |
+| Sea level near the pin, and at tide gauges                      | 2050 and 2100. Near the pin also 2150             |
+| Sea level if ice sheets lose mass faster, low confidence        | 2050, 2100 and 2150, on SSP5-8.5 only             |
+| Too warm, then back: warming, sea level and CO₂ on two paths    | To 2300, on a slider of its own                   |
+| Warming added by thawing permafrost, one model                  | 2050, 2100, 2200 and 2300                         |
+| Sea level once warming stops                                    | After 2,000 and 10,000 years. No date             |
+
 ## Habitat and biodiversity
 
 [Compare a pin in Australia](https://histeclipse.limits.world/?layers=futures&cam=-25,135,4&loc=-25,135&climate=2:temperature:agreement:timeline:SSP1-2.6:2100:SSP5-8.5).

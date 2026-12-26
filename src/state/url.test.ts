@@ -747,6 +747,17 @@ describe('parseViewState', () => {
     expect(off.state.time.date.year).toBe(2016);
   });
 
+  it.each([2126, 2150])('gives Climate futures no year of its own in %i (#2061)', (year) => {
+    const link = 'layers=futures&climate=2:temperature:agreement:timeline:SSP5-8.5';
+    const old = parseViewState(`${link}:${String(year)}`, NOW);
+    expect(old.warnings[0]).toContain('Ignored climate');
+    expect(old.state.time.date.year).toBeLessThanOrEqual(LAST_YEAR);
+    // The clock runs on, for eclipses: the panel says there that the paths have ended.
+    const bar = parseViewState(`${link}:&t=${String(year)}-07-01T12:00Z`, NOW);
+    expect(bar.warnings).toEqual([]);
+    expect(bar.state.time.date.year).toBe(year);
+  });
+
   it('reads an empty layer list as no layers', () => {
     expect(parseViewState('layers=', NOW).state.layers).toEqual(new Set());
   });
