@@ -128,6 +128,7 @@ from histeclipse_pipeline.nebula_stars import stars_json
 from histeclipse_pipeline.nebula_store import Remote, ensure, fetch
 from histeclipse_pipeline.nebula_store import sources as nebula_sources
 from histeclipse_pipeline.night_lights import write_night_lights
+from histeclipse_pipeline.ocean_acidity import write_ocean_acidity
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -966,6 +967,13 @@ def groundwater(args: Arguments) -> int:  # pragma: no cover - needs network acc
     """Write where the world's groundwater is dropping, and how deep it was since 1950 (#2081)."""
     size = write_groundwater(args.out, Path(".cache"))
     return _say(f"wrote {size} bytes of aquifers and wells to {args.out}")
+
+
+def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of how acid the sea's surface is for each year since 1983 (#504)."""
+    site = Path("../public/data/ocean-acidity")
+    size = write_ocean_acidity(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1955,6 +1963,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         groundwater,
         "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "ocean-acidity": (
+        ocean_acidity,
+        "write a map of the sea's acidity for each year since 1983 (OceanSODA-ETHZ, CC0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "gas-flares": (
         gas_flares,

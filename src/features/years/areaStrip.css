@@ -10,6 +10,10 @@
   --area: #cec44a;
 }
 
+.area-of-acidity {
+  --area: #e8785f;
+}
+
 .area-of-fishing {
   --area: #f0917a;
   --beside: #7fd0ff;

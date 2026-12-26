@@ -20,6 +20,7 @@ e2e/fixtures/wells/*.json
 e2e/fixtures/dams/*.json
 e2e/fixtures/fertiliser/*.json
 e2e/fixtures/groundwater/*.json
+e2e/fixtures/ocean-acidity/*.json
 e2e/fixtures/night-lights/*.json
 e2e/fixtures/mines/*.json
 e2e/fixtures/mine-outlines/*.json
