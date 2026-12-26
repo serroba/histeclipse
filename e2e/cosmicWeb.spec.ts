@@ -37,7 +37,7 @@ test('the cosmic web loads on demand and keeps globe navigation available during
   await expect(viewer).toBeHidden();
   await expect(explore).toBeVisible();
   await expect.poll(() => params().has('cosmos')).toBe(false);
-  await expect(page.locator('.galaxy-beyond')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Beyond the Milky Way' })).toBeVisible();
   expect(requests).toEqual([manifest, manifest]);
 });
 

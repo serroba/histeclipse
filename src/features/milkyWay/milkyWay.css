@@ -256,8 +256,7 @@
 }
 
 .galaxy-panel .galaxy-holes,
-.galaxy-panel .galaxy-winds,
-.galaxy-panel .galaxy-beyond {
+.galaxy-panel .galaxy-winds {
   display: block;
   width: 100%;
 }
@@ -267,18 +266,9 @@
   margin-top: 6px;
 }
 
-[data-galactic='true']:not([data-extragalactic]) > .galaxy-beyond {
-  display: block;
-  position: absolute;
-  bottom: calc(var(--free-bottom, 0px) + 12px);
-  left: 12px;
-  z-index: 2;
-}
-
-/* A phone on its side has the date panel down its left (hudFold.css): both go beside it (#2336). */
+/* A phone on its side has the date panel down its left (hudFold.css): it goes beside it (#2336). */
 @media (max-height: 500px) and (min-width: 601px) {
-  .host-jump,
-  [data-galactic='true']:not([data-extragalactic]) > .galaxy-beyond {
+  .host-jump {
     left: calc(min(340px, 45%) + 28px);
   }
 }
@@ -391,5 +381,15 @@
   .galaxy-visit[data-destination='sun'] {
     left: 12px;
     transform: none;
+  }
+}
+
+/* The way out is beside the zoom's − (zoomRail.css). Where a sheet takes the zoom's place under
+   a folded header (hudFold.css), the panel keeps its own (#2337). */
+@media (max-width: 760px), (max-height: 500px) and (max-width: 1024px) {
+  .galaxy-panel .galaxy-beyond {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
   }
 }

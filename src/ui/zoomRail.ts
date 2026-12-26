@@ -6,6 +6,7 @@
  * Below, a small icon draws the planets' orbits, offered wherever they can be seen.
  */
 
+import { EARTH_RADIUS_KM } from '../globe/spaceFrame';
 import { nearestDistance, type Body } from '../state/viewState';
 import { element } from './dom';
 import { markTerm } from './terms';
@@ -20,7 +21,8 @@ import {
   snappedDistance,
   stopsFor,
 } from './railScale';
-import { createZoomStops } from './zoomStops';
+import { createZoomStops, REACHED } from './zoomStops';
+import { createWayOut, type WayOut } from './zoomWayOut';
 import { railColumn, railIcons } from './zoomRailIcons';
 import './zoomRail.css';
 
@@ -57,6 +59,8 @@ export interface ZoomRail {
   setLayers(offered: boolean): void;
   /** The Milky Way stop as the Galaxy has it for this screen (#2331). */
   setGalaxyStop(stop: GalaxyStop): void;
+  /** The way on from the Milky Way stop, beside − (#2337); null for none. */
+  setWayOut(way: WayOut | null): void;
 }
 
 /** The Galaxy's say in its stop on the rail: the rail knows where the stop is, not what is there. */
@@ -149,16 +153,34 @@ export function createZoomRail(
     const trackPosition = stops.scale.toTrack(railPosition(shown, scale));
     slider.value = String(Math.round(trackPosition * 1000));
   }
+  /** The stop after the Milky Way's, in the radii of the body in focus. */
+  let pastGalaxy = Infinity;
   const placeStops = (): void => {
-    stops.place(
-      stopsFor(scale).map((stop) => ({ ...stop, at: railPosition(stop.distance, scale) })),
-    );
+    const all = stopsFor(scale);
+    pastGalaxy = all.find((stop) => stop.distance > scale.galaxy)?.distance ?? Infinity;
+    stops.place(all.map((stop) => ({ ...stop, at: railPosition(stop.distance, scale) })));
   };
   const readout = element('span', { class: 'zoom-readout', 'data-testid': 'zoom-readout' });
+  const wayOut = createWayOut();
+  /** Offer the way out where the last stop reached is the Milky Way's: the next is where it leads. */
+  function offerWayOut(): void {
+    const reached =
+      zooming && !away && shown >= scale.galaxy * REACHED && shown < pastGalaxy * REACHED;
+    wayOut.show(reached, (shown * scale.radiusKm) / EARTH_RADIUS_KM);
+  }
   const own = railIcons(handlers);
   const { orbits, spacecraft, whyHere } = own;
   const column = railColumn(own, layers);
-  const zoom = element('div', { class: 'zoom-parts' }, home, inside, zoomIn, track, zoomOut);
+  const zoom = element(
+    'div',
+    { class: 'zoom-parts' },
+    home,
+    inside,
+    zoomIn,
+    track,
+    zoomOut,
+    wayOut.button,
+  );
   const root = element(
     'div',
     { class: 'zoom-rail', role: 'group', 'aria-label': 'Zoom', hidden: '' },
@@ -230,6 +252,11 @@ export function createZoomRail(
       placeStops();
       stops.mark(shown);
       syncSlider();
+      offerWayOut();
+    },
+    setWayOut(way) {
+      wayOut.set(way);
+      offerWayOut();
     },
     setWhyHere(offered, on) {
       whyHere.hidden = !offered;
@@ -252,6 +279,7 @@ export function createZoomRail(
       sync();
       if (view === null) {
         root.removeAttribute('data-galaxies');
+        offerWayOut();
         return;
       }
       home.hidden = view.body === 'earth' && !away;
@@ -271,6 +299,7 @@ export function createZoomRail(
       );
       markTerm(readout, distanceMeaning(words));
       stops.mark(view.distance);
+      offerWayOut();
     },
   };
 }

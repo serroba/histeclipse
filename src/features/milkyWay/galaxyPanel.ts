@@ -184,7 +184,6 @@ export function galaxyPanel(
     const beyond = action('galaxy-beyond', 'Beyond the Milky Way', openCosmos);
     const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
     const holes = action('galaxy-holes', 'Browse its black holes', openBlackHoles);
-    host.container.append(beyond);
     const picture = drawn(map);
     const past = pastMarks(map);
     picture.append(past.group);
@@ -214,6 +213,8 @@ export function galaxyPanel(
       ),
       holes,
       winds,
+      // Shown where a phone's sheet takes the zoom's place, and its way out with it (#2337).
+      beyond,
     );
     joinGlobePanels(host.container, root, 6);
     host.pickable(root);
@@ -223,9 +224,6 @@ export function galaxyPanel(
     let shownFor = '';
     return {
       update(view) {
-        // The same entry travels between the layer's overview and the zoomed-out globe.
-        const parent = view === null ? host.container : root;
-        if (beyond.parentElement !== parent) parent.append(beyond);
         root.hidden = view === null;
         if (view === null) return;
         if (view.reveal === true || visiting !== view.visiting) toggle.expand(view.reveal === true);
