@@ -73,7 +73,8 @@ export function facing({ centre }: PlacedPicture, eye: Vector3): number {
   return length === 0 ? 0 : toward.dot(centre) / length;
 }
 
-function smoothstep(from: number, to: number, value: number): number {
+/** 0 below `from`, 1 above `to`, and smoothly between. */
+export function smoothstep(from: number, to: number, value: number): number {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 }
