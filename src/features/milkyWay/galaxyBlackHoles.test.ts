@@ -31,10 +31,11 @@ describe('the black holes stars left', () => {
         inside += 1;
       },
       solarSystem: () => undefined,
+      blackHoles: () => undefined,
     });
     expect(card.title).toBe('Gaia BH3');
     expect(card.links.every(({ href }) => href.startsWith('https://doi.org/'))).toBe(true);
-    card.related?.[0]?.run();
+    card.related?.[1]?.run();
     expect(inside).toBe(1);
   });
 });

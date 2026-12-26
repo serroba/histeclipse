@@ -476,6 +476,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2019.05.011"
   },
+  "atri2020": {
+    "name": "Atri et al. 2020, how far MAXI J1820+070 is",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slaa010"
+  },
   "atwood2009Lat": {
     "name": "Atwood et al. (2009), The Large Area Telescope on the Fermi Gamma-ray Space Telescope mission",
     "kind": "paper",
@@ -623,6 +628,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/feart.2021.586210",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "baumgardtVasiliev2021": {
+    "name": "Baumgardt & Vasiliev 2021, distances to globular clusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stab1474"
   },
   "baumgartner2019": {
     "name": "Baumgartner et al. 2019",
@@ -1867,6 +1877,11 @@
     "kind": "reference",
     "url": "https://news.cornell.edu/node/286125"
   },
+  "corralSantana2016": {
+    "name": "Corral-Santana et al. 2016, BlackCAT",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201527130"
+  },
   "cote2018": {
     "name": "Côté et al. 2018, the origin of r-process elements in the Milky Way",
     "kind": "paper",
@@ -2526,6 +2541,29 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stac3140"
   },
+  "elBadry2023Bh2": {
+    "name": "El-Badry et al. 2023, Gaia BH2",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stad799"
+  },
+  "elBadry2026Bh27": {
+    "name": "El-Badry et al. 2026, the nearest black hole known",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.05617",
+    "licence": "CC BY 4.0"
+  },
+  "elBadry2026LongPeriod": {
+    "name": "El-Badry et al. 2026, twelve black holes on long orbits",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.41239",
+    "licence": "CC BY 4.0"
+  },
+  "elBadry2026OpenOrbit": {
+    "name": "El-Badry et al. 2026, OpenOrbit, black holes among Gaia’s binaries",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.30798",
+    "licence": "CC BY 4.0"
+  },
   "elgin2011": {
     "name": "Elgin, Hone & Frey 2011",
     "kind": "paper",
@@ -3084,6 +3122,12 @@
     "url": "https://doi.org/10.5852/cr-palevol2021v20a5",
     "licence": "© MNHN and Académie des sciences, as printed in the PDF; cited only"
   },
+  "gaiaCollaboration2026Bh": {
+    "name": "Gaia Collaboration, Mazeh et al. 2026, dormant black holes in Gaia’s fourth release",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.04279",
+    "licence": "CC BY 4.0"
+  },
   "gaiaDr3": {
     "summary": "ESA's Gaia mission's third data release: positions, parallaxes and brightnesses for about 1.8 billion sources.",
     "name": "Gaia DR3 (Gaia Collaboration, Vallenari et al. 2023)",
@@ -3114,6 +3158,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/jse.12857",
     "licence": "© Institute of Botany, Chinese Academy of Sciences; cited only"
+  },
+  "gandhi2019": {
+    "name": "Gandhi et al. 2019, Gaia distances to black holes",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stz438"
   },
   "gao2022": {
     "name": "Gao et al. 2022",
@@ -3259,6 +3308,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/gmd-12-1443-2019",
     "licence": "CC BY 4.0"
+  },
+  "giesers2018": {
+    "name": "Giesers et al. 2018, a black hole in NGC 3201",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slx203"
+  },
+  "giesers2019": {
+    "name": "Giesers et al. 2019, binaries in NGC 3201",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201936203"
   },
   "gill2014": {
     "name": "Gill et al. 2014",
@@ -3764,6 +3823,11 @@
     "kind": "catalogue",
     "url": "https://doi.org/10.26093/cds/vizier/bg-h4/rfcc",
     "licence": "CC BY 4.0"
+  },
+  "heida2017": {
+    "name": "Heida et al. 2017, the mass of GX 339−4",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/aa85df"
   },
   "heintz2026Dla": {
     "name": "Heintz et al. 2026 (preprint)",
@@ -4396,6 +4460,12 @@
     "name": "PhanDA (Judd et al. 2024)",
     "kind": "model",
     "url": "https://doi.org/10.1126/science.adk3705"
+  },
+  "kaczmarek2026": {
+    "name": "Kaczmarek et al. 2026, black holes from Gaia’s microlensing",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.06217",
+    "licence": "CC BY 4.0"
   },
   "kadoya2020": {
     "name": "Kadoya et al. 2020",
@@ -5345,6 +5415,11 @@
     "url": "https://doi.org/10.3389/fevo.2023.1174564",
     "licence": "CC BY 4.0"
   },
+  "macDonald2014": {
+    "name": "MacDonald et al. 2014, the mass of V4641 Sagittarii",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637x/784/1/2"
+  },
   "macchiarelli2020": {
     "name": "Macchiarelli et al. 2020",
     "kind": "paper",
@@ -5420,6 +5495,12 @@
     "url": "https://doi.org/10.7717/peerj.14898",
     "licence": "CC BY 4.0"
   },
+  "mahy2022": {
+    "name": "Mahy et al. 2022, quiet companions of massive stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202243147",
+    "licence": "CC BY 4.0"
+  },
   "maillet2021": {
     "name": "Maillet et al. 2021",
     "kind": "paper",
@@ -5444,6 +5525,12 @@
     "url": "https://doi.org/10.1101/123273",
     "licence": "CC BY-NC 4.0 (preprint); non-commercial use with credit",
     "nonCommercial": true
+  },
+  "marcel2026": {
+    "name": "Marcel et al. 2026, black holes that feed on stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s11214-026-01331-5",
+    "licence": "CC BY 4.0"
   },
   "marchi2014": {
     "name": "Marchi et al. 2014",
@@ -5559,6 +5646,22 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5281/zenodo.12794253",
     "licence": "CC BY 4.0"
+  },
+  "mataSanchez2021": {
+    "name": "Mata Sánchez et al. 2021, the mass of MAXI J1305−704",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stab1714"
+  },
+  "mataSanchez2025": {
+    "name": "Mata Sánchez et al. 2025, the mass of Swift J1727.8−1613",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202451960",
+    "licence": "CC BY 4.0"
+  },
+  "mathur2026": {
+    "name": "Mathur 2026, a probable black hole with a hot young star",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.21116"
   },
   "matthes2017": {
     "summary": "The CMIP6 solar reconstruction estimates how much energy reaches Earth from the Sun. Its historical monthly series ends in 2014.",
@@ -7168,6 +7271,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aba1948"
   },
+  "picchi2020": {
+    "name": "Picchi et al. 2020, SS 433 weighed",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202037960"
+  },
   "pickford2002": {
     "name": "Pickford et al. 2002",
     "kind": "paper",
@@ -7476,6 +7584,12 @@
     "url": "https://doi.org/10.1371/journal.pone.0009769",
     "licence": "CC BY"
   },
+  "ramachandran2025CygX1": {
+    "name": "Ramachandran et al. 2025, Cygnus X-1’s star again",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202554184",
+    "licence": "CC BY 4.0"
+  },
   "ramirezChaves2016": {
     "name": "Ramírez-Chaves et al. 2016",
     "kind": "paper",
@@ -7569,6 +7683,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/ab552d",
     "licence": "© 2019 American Astronomical Society. All rights reserved. Measurements only"
+  },
+  "reidMillerJones2023": {
+    "name": "Reid & Miller-Jones 2023, how far GRS 1915+105 is",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/acfe0c",
+    "licence": "CC BY 4.0"
   },
   "reisenegger2000Shapley": {
     "name": "Reisenegger et al. 2000, the Shapley Supercluster’s core",
@@ -7849,6 +7969,12 @@
     "name": "Sahoo et al. 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature11445"
+  },
+  "sahu2025": {
+    "name": "Sahu et al. 2025, a black hole alone in space",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/adbe6e",
+    "licence": "CC BY 4.0"
   },
   "saitta2018": {
     "name": "Saitta et al. 2018",
@@ -8850,6 +8976,12 @@
     "url": "https://doi.org/10.7554/eLife.43421",
     "licence": "CC BY 4.0"
   },
+  "tenachi2026": {
+    "name": "Tenachi et al. 2026, Gaia’s Eleven",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.33435",
+    "licence": "CC BY 4.0"
+  },
   "terhaar2025": {
     "name": "Terhaar et al. 2025",
     "kind": "paper",
@@ -8939,6 +9071,16 @@
     "name": "Tornotti et al. 2025, a filament between two quasar hosts",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-024-02463-w"
+  },
+  "torres2019": {
+    "name": "Torres et al. 2019, a black hole in MAXI J1820+070",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab39df"
+  },
+  "torres2020": {
+    "name": "Torres et al. 2020, the mass of MAXI J1820+070",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab863a"
   },
   "torsvik1998": {
     "name": "Torsvik, Meert & Smethurst 1998",
@@ -9117,6 +9259,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41561-026-01940-3",
     "licence": "CC BY 4.0"
+  },
+  "vanGrunsven2017": {
+    "name": "van Grunsven et al. 2017, the mass of V616 Monocerotis",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stx2071"
   },
   "vasilyeva2026": {
     "name": "Vasilyeva 2026",
@@ -9407,6 +9554,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/TR037i003p00320"
   },
+  "whitaker2026": {
+    "name": "Whitaker et al. 2026, a black hole in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2606.18350"
+  },
   "white2018": {
     "name": "White et al. 2018",
     "kind": "paper",
@@ -9559,6 +9711,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/molbev/msn160"
   },
+  "wu2016": {
+    "name": "Wu et al. 2016, the mass of Nova Muscae 1991",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-637x/825/1/46"
+  },
   "wu2018": {
     "name": "Wu, You & Li 2018",
     "kind": "paper",
@@ -9650,6 +9807,11 @@
     "kind": "catalogue",
     "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
     "licence": "None stated"
+  },
+  "yanesRizo2022": {
+    "name": "Yanes-Rizo et al. 2022, the mass of XTE J1859+226",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stac2719"
   },
   "yang2017": {
     "name": "Yang et al. 2017",
