@@ -74,7 +74,7 @@ export function curveRows(
   follows: YearAhead | null,
 ): readonly CurveRow[] {
   return HALO_CURVES.map((id) => {
-    if (id === 'co2' || id === 'made' || id === 'forcing')
+    if (id === 'co2' || id === 'taken' || id === 'made' || id === 'forcing')
       return { id, name: HALO_NAMES[id], value: own[id] };
     const great = greats.get(id);
     const value = great === undefined ? '' : (shortValue(id, great, year, follows) ?? '–');
@@ -91,7 +91,7 @@ export function listNote(picked: HaloCurve, year: number, follows: YearAhead | n
   if (picked.id === 'forcing')
     return `${whose} Gases warm, outwards; aerosols cool, inwards. White: what is left.`;
   const band =
-    picked.id === 'co2' || picked.id === 'made' || fromZero(picked.id)
+    picked.id === 'co2' || picked.id === 'taken' || picked.id === 'made' || fromZero(picked.id)
       ? 'The band starts from zero.'
       : 'The band shows the rise since 1750.';
   return `${whose} ${band}`;

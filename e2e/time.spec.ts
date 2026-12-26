@@ -307,6 +307,14 @@ test('the halo carries another curve when picked, on its paths past today, with 
       await expect(key.getByText(name, { exact: true })).toBeVisible();
     await picker.getByRole('button', { name: /^People/ }).click();
   });
+  await test.step('When they pick All we take, Then it stays at its last year, for each person too, and names the four bands (#2080)', async () => {
+    await picker.getByRole('button', { name: /^All we take/ }).click();
+    await expect(now).toHaveText(/^2015: 89 billion tonnes taken\n12 tonnes for each person$/);
+    await expect(page).toHaveURL(/halo=taken/);
+    const key = page.locator(phone ? '.halo-bands' : '.halo-list .halo-key');
+    for (const name of ['Crops, wood, grazing', 'Fossil fuels', 'Ores'])
+      await expect(key.getByText(name, { exact: true })).toBeVisible();
+  });
   await test.step('When they pick All we’ve made, Then it is weighed against all life, says when it passed it, and lights where it stands (#2080)', async () => {
     await picker.getByRole('button', { name: /^All we’ve made/ }).click();
     await expect(now).toHaveText(

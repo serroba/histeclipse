@@ -6,8 +6,8 @@
  * without them it is the record alone. Past today it follows the path picked on the years bar
  * to the year shown (#2189). It may carry another of the Great Acceleration's curves in fossil
  * CO₂'s place (#2184), what the gases and aerosols do to the climate (#2062), or the weight of
- * everything people have made against all living things (#2080), picked from a list beside the
- * globe or over the years' track (`curvePicker.ts`). The lights are the CO₂ of what each country
+ * what people take each year, or of everything they have made against all living things (#2080),
+ * picked from a list beside the globe or over the years' track (`curvePicker.ts`). The lights are the CO₂ of what each country
  * burns, or, switched, the coal, oil and gas it digs up (#2077, `digging.ts`), or the places it
  * comes from (`places/`): the wells drilled for oil and gas, today's fields and mines as they
  * opened, or the fires at oil and gas fields. While the halo carries what people have made, they
@@ -36,6 +36,8 @@ import { MADE_KEY, MADE_KEY_PHONE } from './madeCurve';
 import { madeSources } from './madeSources';
 import { forcingSources, fuelSources, greatSources } from './sourcesCard';
 import { standBack } from './standBack';
+import { TAKEN_KEY } from './takenCurve';
+import { takenSources } from './takenLoads';
 import './extraction.css';
 
 type Needs = 'camera' | 'cards' | 'overPage';
@@ -59,13 +61,17 @@ const SIDES: Readonly<Record<FuelSide, { readonly name: string; readonly chip: s
 /** The card of the curve carried; fossil CO₂'s until another's file has loaded. */
 function sourcesOf(
   id: HaloCurveId,
-  { curves, forcing, mass, stocks }: ReturnType<typeof extractionLoads>,
+  { curves, forcing, mass, stocks, taken }: ReturnType<typeof extractionLoads>,
   side: FuelSide,
 ) {
   if (id === 'co2') return fuelSources(side);
   if (id === 'made') {
     const weighed = mass.value();
     return weighed === null ? fuelSources(side) : madeSources(weighed, stocks.value());
+  }
+  if (id === 'taken') {
+    const weighed = taken.value();
+    return weighed === null ? fuelSources(side) : takenSources(weighed);
   }
   if (id === 'forcing') {
     const parts = forcing.value();
@@ -77,10 +83,10 @@ function sourcesOf(
 
 /** What the colours mean: the halo's bands' where they need saying, then the lights'. */
 function keysOf(carried: HaloCurveId, lights: CurvePickerView['key'] = []) {
-  if (carried !== 'forcing' && carried !== 'made') return { key: lights };
-  return carried === 'made'
-    ? { key: MADE_KEY, bands: MADE_KEY_PHONE }
-    : { key: [...FORCING_KEY, ...lights], bands: FORCING_KEY };
+  if (carried === 'made') return { key: MADE_KEY, bands: MADE_KEY_PHONE };
+  if (carried !== 'forcing' && carried !== 'taken') return { key: lights };
+  const bands = carried === 'taken' ? TAKEN_KEY : FORCING_KEY;
+  return { key: [...bands, ...lights], bands };
 }
 
 /** The list and the phone's row: they pick through the link, and show sources on a card. */
@@ -116,8 +122,8 @@ function pickerFor(
 
 export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance {
   const loads = extractionLoads(context);
-  const { data, ahead, curves, forcing, mass } = loads;
-  const always = [data, ahead, curves, forcing, mass];
+  const { data, ahead, curves, forcing, mass, taken } = loads;
+  const always = [data, ahead, curves, forcing, taken, mass];
   const { curveOf, pickerView, words } = carriedCurves(loads);
   let carried: HaloCurveId = 'co2';
   let side: FuelSide = 'burned';

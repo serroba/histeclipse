@@ -805,6 +805,14 @@
       ]
     },
     {
+      "id": "materials-taken",
+      "title": "What people take from the land and the ground each year, 1900 to 2015",
+      "schema": "materials-taken.schema.json",
+      "files": [
+        "extraction/materials-taken.json"
+      ]
+    },
+    {
       "id": "minerals",
       "title": "Thirty metals and minerals the world digs, 1900 to 2025",
       "schema": "minerals.schema.json",
