@@ -49,43 +49,52 @@
   }
 }
 
-/* On a wider window it ends the presets' row. In a font too wide for both, the presets scroll
-   sideways in what is left, rather than take the globe's room with a second row. */
+/* On a wider window it sits in the bar's top corner, at the end of the presets' row: out of the
+   rows' way, so the bar is laid out as without it. The presets draw in to leave it room. */
 @media (min-width: 601px) and (min-height: 501px) {
   .holocene-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 8px;
+    position: relative;
   }
 
-  .holocene-bar > * {
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-
-  .holocene-bar:where(:has(> .ahead-way:not([hidden]))) > .time-scale {
-    grid-row: 1;
-    grid-column: 1;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .holocene-bar > .ahead-way {
-    grid-row: 1;
-    grid-column: 2;
+  .ahead-way {
+    position: absolute;
+    top: 6px;
+    right: 8px;
     padding: 0 12px;
+  }
+
+  .holocene-bar:where(:has(> .ahead-way:not([hidden])):not(:has(> .history-track[data-lent])))
+    .time-option {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+
+/* Where the bar starts its rows lower down (spanSwitch.css). */
+@media (min-width: 601px) and (min-height: 860px) {
+  .ahead-way {
+    top: 28px;
   }
 }
 
 /* Narrower, the presets go by their words alone, so both fit. */
-@media (min-width: 601px) and (max-width: 760px) and (min-height: 501px) {
-  .holocene-bar:where(:has(> .ahead-way:not([hidden]))) .time-option {
-    padding: 0 8px;
-    white-space: nowrap;
+@media (min-width: 601px) and (max-width: 820px) and (min-height: 501px) {
+  .holocene-bar:where(:has(> .ahead-way:not([hidden])):not(:has(> .history-track[data-lent])))
+    .time-option
+    > svg {
+    display: none;
+  }
+}
 
-    & > svg {
-      display: none;
-    }
+/* Narrower still, all of it draws in a little, for the wider fonts too. */
+@media (min-width: 601px) and (max-width: 700px) and (min-height: 501px) {
+  .ahead-way {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .holocene-bar:where(:has(> .ahead-way:not([hidden])):not(:has(> .history-track[data-lent])))
+    .time-option {
+    padding-inline: 4px;
   }
 }
