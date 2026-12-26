@@ -60,6 +60,11 @@
   fill: rgb(150 180 255 / 0.18);
 }
 
+/* The records' own 95% ranges (#537), behind where they spread. */
+.records-ranges {
+  fill: rgb(150 180 255 / 0.38);
+}
+
 .records-zero {
   stroke: rgb(150 180 255 / 0.5);
   stroke-dasharray: 4 4;

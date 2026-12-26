@@ -9,14 +9,15 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Layer } from '../../state/viewState';
 import {
   celsiusText,
-  createTemperatureStrip,
   stripRange,
   temperatureAt,
   temperaturePathText,
   temperatureShown,
   temperatureText,
   temperatureView,
-} from './temperatureStrip';
+} from './temperatureModel';
+import { createTemperatureStrip } from './temperatureStrip';
+
 const data = json as unknown as HoloceneTemperature;
 const series = new Map(
   warmingJson.scenarios.map(({ name, points }) => [name, points]),
@@ -34,8 +35,46 @@ describe('global temperature under the years’ slider', () => {
     expect(latest?.year).toBeLessThan(2100);
     expect(temperatureText(data, -30_000)).toMatch(/not recorded/);
     expect(temperatureText(data, 1900)).toMatch(
-      /^Global temperature in 1900 CE: [+−]?\d\.\d °C against 1850–1900 \(measured, HadCRUT5\)$/,
+      /^Global temperature in 1900 CE: [+−]\d\.\d\d °C, 95% range [+−]\d\.\d\d to [+−]\d\.\d\d \(measured, HadCRUT5\)$/,
     );
+    // A reconstruction keeps its short caption, with no range said yet.
+    expect(temperatureText(data, 1200)).toMatch(/°C against 1850–1900 \(PAGES 2k\)$/);
+  });
+
+  it('Given a measured year, Then its own 95% range is said and shaded, wider in the early years (#537)', () => {
+    const wide = (year: number): number => {
+      const range = temperatureAt(data, year)?.range ?? null;
+      if (range === null) throw new Error(`no range in ${String(year)}`);
+      return range.high - range.low;
+    };
+    expect(wide(1855)).toBeGreaterThan(3 * wide(2020));
+    expect(temperatureAt(data, 1200)?.range).toBeNull();
+    const view = temperatureView(data, 1900, 2000, 1950);
+    // The years shown, and one either side so that the shading reaches their edges.
+    expect(view.measuredRange.map(([year]) => year)).toEqual(
+      Array.from({ length: 103 }, (_, index) => 1899 + index),
+    );
+    for (const [year, low, high] of view.measuredRange) {
+      const said = temperatureAt(data, year)?.celsius ?? NaN;
+      expect(low).toBeLessThanOrEqual(said);
+      expect(high).toBeGreaterThanOrEqual(said);
+    }
+    // The scale holds the range, not the line alone.
+    const all = temperatureView(data, 1850, 2025, 1950);
+    const { low } = stripRange({ ...all, lines: all.lines.slice(-1) });
+    expect(low).toBeLessThan(Math.min(...all.measuredRange.map(([, least]) => least)));
+    // Before measurement there is none, and nothing is shaded.
+    const before = temperatureView(data, 1000, 1700, 1500);
+    expect(before.measuredRange).toEqual([]);
+    const strip = createTemperatureStrip(vi.fn());
+    strip.render(before);
+    expect(strip.root.querySelector('.temperature-measured-range')).toBeNull();
+    strip.render(view);
+    const shape = strip.root.querySelector('.temperature-measured-range');
+    expect(shape?.getAttribute('points')?.split(' ')).toHaveLength(206);
+    // Without the measured record, no range.
+    const without = { ...data, series: data.series.filter(({ id }) => id !== 'hadcrut5') };
+    expect(temperatureView(without, 1750, 2000, 1900).measuredRange).toEqual([]);
   });
 
   it('Given a temperature, Then it is signed to a tenth', () => {
@@ -146,6 +185,7 @@ describe('global temperature under the years’ slider', () => {
       'temperature-path is-other',
       'temperature-path is-compare',
       'temperature-path is-picked',
+      'temperature-measured-range',
       'temperature-line is-lgmr',
       'temperature-line is-pages2k',
       'temperature-line is-hadcrut5',

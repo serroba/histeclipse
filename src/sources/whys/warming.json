@@ -1,11 +1,12 @@
 {
   "title": "Temperature records side by side",
-  "what": "Global surface temperature since 1850, as six records measure it: four from thermometers on land and at sea (HadCRUT5, Berkeley Earth, NOAAGlobalTemp, GISTEMP) and two reanalyses, weather models fitted to the observations (ERA5, JRA-3Q, dashed). Each is put on the 1850–1900 baseline, the IPCC's pre-industrial: those that start later are shifted to the mean of the others over years they share, as AR6 does. None is picked: the band shows where they spread, wider in the early years, when fewer places were measured. HadCRUT5 leaves unmeasured regions out, so it warms a little less.",
+  "what": "Global surface temperature since 1850, as six records measure it: four from thermometers on land and at sea (HadCRUT5, Berkeley Earth, NOAAGlobalTemp, GISTEMP) and two reanalyses, weather models fitted to the observations (ERA5, JRA-3Q, dashed). Each is put on the 1850–1900 baseline, the IPCC's pre-industrial: those that start later are shifted to the mean of the others over years they share, as AR6 does. None is picked: the band shows where they spread, wider in the early years, when fewer places were measured. The fainter band behind it reaches as far as the records' own 95% ranges. HadCRUT5 leaves unmeasured regions out, so it warms a little less.",
   "sources": [
     "hadcrut5",
     "berkeleyEarth",
     "noaaGlobalTemp",
     "gistemp4",
+    "ar6Spm",
     "era5",
     "jra3q",
     "fosterRahmstorf2011",
@@ -13,5 +14,10 @@
     "cpcOni"
   ],
   "how": "Under the records, from 1950, El Niño (red) and La Niña (blue) as each of NOAA's two indices (RONI and ONI) names them, on a strip each, as in the El Niño and La Niña layer; for the year shown, the episodes each index names in it and their peaks.",
-  "others": "Much of the year-to-year swing in global temperature comes with them: the sharpest jumps, in 1998, 2016 and 2023–24, came during or just after strong El Niños, and the dips with La Niñas. [Foster and Rahmstorf (2011)](fosterRahmstorf2011) took out the estimated effect of El Niño, volcanic eruptions and the Sun from five records of 1979–2010: the warming was left at much the same rate, steadier and with less noise. The site shows the records as measured and does not adjust them: removing El Niño takes a model, and the choice of model changes the answer."
+  "others": "Much of the year-to-year swing in global temperature comes with them: the sharpest jumps, in 1998, 2016 and 2023–24, came during or just after strong El Niños, and the dips with La Niñas. [Foster and Rahmstorf (2011)](fosterRahmstorf2011) took out the estimated effect of El Niño, volcanic eruptions and the Sun from five records of 1979–2010: the warming was left at much the same rate, steadier and with less noise. The site shows the records as measured and does not adjust them: removing El Niño takes a model, and the choice of model changes the answer.",
+  "certainty": [
+    "The Earth has warmed: the IPCC put 2011–2020 at 1.09 °C above 1850–1900, with a range of 0.95 to 1.20 °C ([IPCC AR6, Summary for Policymakers, A.1.2](ar6Spm)). Even the low end of that range is close to 1 °C.",
+    "Three records say how sure they are of each year: [HadCRUT5](hadcrut5), [Berkeley Earth](berkeleyEarth) and [GISTEMP](gistemp4). [HadCRUT5](hadcrut5)'s 95% range is about ±0.15 °C in the 1850s and ±0.04 °C in the last ten years. [GISTEMP](gistemp4)'s is held at its last value after 2018. The other three files give none, so nothing is drawn for them: that does not make them surer.",
+    "The faint band is the lowest and highest those three reach, not one combined estimate. It is each year's own range. How sure the 1850–1900 mean itself is, which every record is set against, is not in it."
+  ]
 }
