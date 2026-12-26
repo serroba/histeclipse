@@ -7,7 +7,7 @@ export const oceanAcidity = layer({
   label: 'Ocean acidity',
   summary: 'How much more acid the sea has become, each year since 1983.',
   about:
-    'The sea takes up part of the carbon dioxide we put in the air, and that makes it more acid. By 2024 its surface held about 17% more hydrogen ions, which are what acidity is, than in the mid 1980s ([OceanSODA-ETHZ](oceanSodaEthz)). Corals, shellfish and some plankton then find it harder to build their shells and skeletons. Pick the change, the pH, or the aragonite saturation, which says how readily shells form. The maps are estimates between ships’ measurements. A strip under the years’ slider draws the rise.',
+    'The sea takes up part of the carbon dioxide we put in the air, and that makes it more acid. By 2024 its surface held about 17% more hydrogen ions, which are what acidity is, than in the mid 1980s ([OceanSODA-ETHZ](oceanSodaEthz)). Many of the animals and plankton that build shells and skeletons then find it harder ([Kroeker et al. 2013](kroeker2013)). Pick the change, the pH, or the aragonite saturation, which says how readily shells form. The maps are estimates between ships’ measurements. A strip under the years’ slider draws the rise.',
   spans: ['years'],
   scales: ['surface'],
   reach: 'Each year from 1983 to 2024, without most seas that freeze.',

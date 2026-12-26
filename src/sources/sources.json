@@ -5126,6 +5126,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.0405199102"
   },
+  "kroeker2013": {
+    "name": "Kroeker et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/gcb.12179",
+    "licence": "CC BY"
+  },
   "kruijer2017": {
     "name": "Kruijer et al. 2017",
     "kind": "paper",
