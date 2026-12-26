@@ -103,7 +103,7 @@ def test_given_the_areas_then_the_file_holds_each_with_its_years_and_outline(
     name, sea, tonnes, rings = made[0] if isinstance(made[0], list) else []
     assert name == "Northwest Atlantic"
     assert isinstance(sea, int)
-    # R² × 10° × sin 10°, less the two islands.
+    # By hand: the radius squared, by the ten degrees, by the sine of ten, less the two islands.
     assert sea == pytest.approx(1_181, abs=1)
     assert isinstance(tonnes, list)
     assert (tonnes[0], tonnes[1], tonnes[-1], len(tonnes)) == (2000, 0, 58, LAST - FIRST + 1)
