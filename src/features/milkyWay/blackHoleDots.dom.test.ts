@@ -6,6 +6,7 @@ import data from '../../../public/data/black-holes.json' with { type: 'json' };
 import type { BlackHole } from '../../data/blackHoles';
 import type { LayerHost } from '../../globe/layerHost';
 import { blackHoleDots, namedFrom, type BlackHoleDotsInput } from './blackHoleDots';
+import { ringSizes } from './blackHoleRings';
 
 type Triple = readonly [number, number, number];
 const holes = data.holes as readonly BlackHole[];
@@ -99,6 +100,51 @@ describe('the black holes’ rings in the Galaxy', () => {
     expect(group()?.visible).toBe(false);
     layer.update(null);
     expect(group()?.visible).toBe(false);
+  });
+
+  it('keeps rings apart: dots where they crowd, whole again as the camera nears', () => {
+    const { layer, group, from } = mounted();
+    const rings = () => {
+      const points = group()?.children[0] as Points;
+      const grown = points.geometry.getAttribute('grown');
+      return holes.filter((_, index) => grown.getX(index) > 0.99).map(({ key }) => key);
+    };
+    layer.update(seen);
+    from(3.6e14);
+    const afar = rings();
+    expect(afar.length).toBeLessThan(30);
+    expect(afar).toContain('gaia-bh1');
+    // The one picked is always whole, wherever it is.
+    const crowded = holes.find(({ key }) => !afar.includes(key))?.key ?? '';
+    layer.update({ ...seen, selected: crowded });
+    from(3.6e14);
+    expect(rings()).toContain(crowded);
+    layer.update(seen);
+    from(2e13);
+    expect(rings().length).toBeGreaterThan(afar.length);
+  });
+
+  it('shrinks a ring smoothly as it nears one served before it, and never for a dot', () => {
+    expect(ringSizes([[0, 0], [40, 0], null])).toEqual([1, 1, 1]);
+    expect(
+      ringSizes([
+        [0, 0],
+        [5, 0],
+      ]),
+    ).toEqual([1, 0]);
+    const [, half = 0] = ringSizes([
+      [0, 0],
+      [18, 0],
+    ]);
+    expect(half).toBeCloseTo(0.5);
+    // The middle one is a dot, so the third, near it alone, stays a ring.
+    expect(
+      ringSizes([
+        [0, 0],
+        [11, 0],
+        [30, 0],
+      ]),
+    ).toEqual([1, 0, 1]);
   });
 
   it('names two from afar, and a few round the camera closer in', () => {
