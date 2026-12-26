@@ -7,11 +7,25 @@ import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
+import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
 import { planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
 import { timeline } from './timeline';
 import { timing } from './timing';
+
+/** The one story that runs past the bar's end (#2061). */
+function beyondTheBar() {
+  const story = overshoot();
+  return planGroup<[ClimateView]>('Too warm, then back · to 2300', [
+    {
+      root: story.root,
+      update: (view) => {
+        story.update(view.overshoot);
+      },
+    },
+  ]);
+}
 
 /** The panel's pages of the bar's year and of when each level is passed. */
 export function forecasts(
@@ -43,12 +57,14 @@ export function forecasts(
       },
     },
   ]);
+  const beyond = beyondTheBar();
   const evidence = element(
     'div',
     { class: 'climate-timeline' },
     clock.paths,
     place.root,
     world.root,
+    beyond.root,
   );
   const paths = timing((scenario) => {
     if (current?.compare === scenario) change({ scenario, compare: current.scenario });
@@ -85,6 +101,7 @@ export function forecasts(
             ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
             : null,
         );
+        beyond.update(view);
         clock.pick(index, selection);
         world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
       }
