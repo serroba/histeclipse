@@ -1,0 +1,114 @@
+/* What is in the Galaxy, on a phone (#2322): the row over the time bar, the names over the row. */
+.galaxy-topics {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--free-bottom, 0px) + 10px);
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.galaxy-topics[hidden],
+.galaxy-topic-names[hidden] {
+  display: none;
+}
+
+/* A line each: one longer than the screen scrolls. */
+.galaxy-topic-row,
+.galaxy-topic-names {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  touch-action: pan-x;
+}
+
+.galaxy-topics button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #344461;
+  border-radius: 18px;
+  background: rgb(10 16 32 / 0.95);
+  color: var(--ink);
+  font:
+    500 12.5px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.galaxy-topics b {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.galaxy-topics button[aria-pressed='true'] {
+  border-color: #a9c8ff;
+  background: #a9c8ff;
+  color: #0a1430;
+}
+
+.galaxy-topics button[aria-pressed='true'] b {
+  color: #33466f;
+}
+
+/* Each kind's names in the colour it has in the Galaxy. */
+.galaxy-topics .galaxy-topic-names button {
+  border-color: #8a7440;
+  color: #ffd678;
+}
+
+[data-topics='nebulae'] .galaxy-topic-names button {
+  border-color: #aa77e7;
+  color: #e4baff;
+}
+
+[data-topics='planets'] .galaxy-topic-names button {
+  border-color: #3f8ea3;
+  color: #b5f3ff;
+}
+
+/* The way to the nearby systems is among the planets'. */
+[data-topics] .host-jump {
+  display: none;
+}
+
+/* The way beyond stands over the row, and gives its place to the names while a topic is open. */
+[data-galactic='true'][data-topics]:not([data-extragalactic]) > .galaxy-beyond {
+  bottom: calc(var(--free-bottom, 0px) + 54px);
+}
+
+[data-galactic='true'][data-topics]:not([data-extragalactic], [data-topics='rest'])
+  > .galaxy-beyond {
+  display: none;
+}
+
+/* The zoom rail ends over the row, its reading beside the map's button while names are there. */
+[data-topics] ~ .zoom-rail {
+  bottom: calc(var(--free-bottom, 0px) + 72px);
+}
+
+[data-topics]:not([data-topics='rest']) ~ .zoom-rail:not([data-galaxies]) {
+  bottom: calc(var(--free-bottom, 0px) + 104px);
+}
+
+[data-topics]:not([data-topics='rest']) ~ [data-galaxies] .zoom-readout {
+  transform: translate(-56px, -32px);
+}
+
+/* The whole row on the narrowest phones. */
+@media (max-width: 380px) {
+  .galaxy-topic-row,
+  .galaxy-topic-names {
+    gap: 4px;
+  }
+
+  .galaxy-topics button {
+    padding: 0 8px;
+  }
+}

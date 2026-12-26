@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Scene, Vector3, type Points } from 'three';
+import { PerspectiveCamera, Scene, Vector3, type Points, type ShaderMaterial } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import data from '../../../public/data/black-holes.json' with { type: 'json' };
@@ -169,6 +169,29 @@ describe('the black holes’ rings in the Galaxy', () => {
     const far = new Vector3(0, 0, 1e14);
     expect(namedFrom(placed, far, 'v404-cygni')[0]?.key).toBe('v404-cygni');
     expect(namedFrom(placed, far, 'gaia-bh1').map(({ key }) => key)).not.toContain('gaia-bh1');
+  });
+
+  it('on a phone is named with the black holes open alone, and dim with another kind (#2322)', () => {
+    const { layer, group, names, from } = mounted();
+    const lit = () =>
+      (group()?.children[0] as Points<never, ShaderMaterial>).material.uniforms['opacity']
+        ?.value as number | undefined;
+    layer.update({ ...seen, topic: 'rest' });
+    from(3.6e14);
+    expect(names()).toEqual([]);
+    expect(lit()).toBe(1);
+    layer.update({ ...seen, topic: 'arms' });
+    expect(names()).toEqual([]);
+    expect(lit()).toBeLessThan(0.2);
+    expect(group()?.visible).toBe(true);
+    layer.update({ ...seen, topic: 'black-holes' });
+    expect(names()).not.toEqual([]);
+    expect(lit()).toBe(1);
+    // In among the stars, those round the camera are named whatever is open.
+    layer.update({ ...seen, topic: 'arms' });
+    from(1e12);
+    expect(names()).not.toEqual([]);
+    expect(lit()).toBe(1);
   });
 
   it('holds the one picked for the camera to turn round', () => {
