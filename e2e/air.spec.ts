@@ -253,6 +253,43 @@ test('over the years, Dams lights each from the year it was built, names the lar
   expect(problems).toEqual([]);
 });
 
+test('over the years, Night lights turns the globe to night and says how much of it is lit (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const name = path.endsWith('.webp') ? '2024.webp' : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/night-lights/' + name),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  await test.step('Given 1950 with Night lights on, Then it says its maps start in 1992', async () => {
+    await page.goto('./?t=1950-06-01T10:00Z&layers=nightLights&cam=35,20,3');
+    await globeRendered(page);
+    await expect(chip).toContainText('none before 1992 CE');
+    await expect(world).not.toHaveAttribute('data-night-lights', 'on');
+  });
+  await test.step('Given 2024, Then its lights are painted, and the lit land is said', async () => {
+    await page.goto('./?t=2024-06-01T10:00Z&layers=nightLights&cam=35,20,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-night-lights', 'on');
+    await expect(chip).toContainText('3.6 million km² brightly lit');
+  });
+  await test.step('When a later year is shown, Then the lights stay as they were in 2024', async () => {
+    await page.goto('./?t=2026-06-01T10:00Z&layers=nightLights&cam=35,20,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-night-lights', 'on');
+    await expect(chip).toContainText('lights as in 2024');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
   page,
 }) => {

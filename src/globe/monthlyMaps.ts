@@ -12,13 +12,15 @@ import { errorMessage } from '../util/errors';
 import { loadImage } from '../util/loadImage';
 import type { PackedMonth } from './packedMaps';
 
-/** How many months' images are kept. */
+/** How many months' images are kept, unless a feature says fewer. */
 const KEPT = 36;
 /** How many months after the one shown are fetched ahead, so playing need not wait for them. */
 const AHEAD = 3;
 
 export interface MonthlyMapsContext<Index> {
   readonly folder: string;
+  /** How many images are kept, for maps so large that a phone could not hold many. */
+  readonly kept?: number;
   /** A provider may verify the packed image before passing it to the canvas. */
   readonly load?: (index: Index, file: string) => Promise<HTMLImageElement>;
   /**
@@ -62,11 +64,16 @@ function distinctPainter(draw: (packed: PackedMonth | null) => void) {
   };
 }
 
-function keep(kept: Map<string, PackedMonth>, file: string, packed: PackedMonth): void {
+function keep(
+  kept: Map<string, PackedMonth>,
+  most: number,
+  file: string,
+  packed: PackedMonth,
+): void {
   kept.delete(file);
   kept.set(file, packed);
   for (const old of kept.keys()) {
-    if (kept.size <= KEPT) break;
+    if (kept.size <= most) break;
     kept.delete(old);
   }
 }
@@ -87,7 +94,7 @@ export function monthlyMaps<Index>(context: MonthlyMapsContext<Index>): MonthlyM
       (image) => {
         loading.delete(file);
         const packed = { ...look, image };
-        keep(kept, file, packed);
+        keep(kept, context.kept ?? KEPT, file, packed);
         if (wanted !== file) return;
         paint(packed);
         context.arrived?.();

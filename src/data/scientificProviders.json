@@ -67,6 +67,12 @@
     "manifestSha256": "86c1912b56aceaad379e02ecee8d426ae40ab32732715d1febf6632cf343a0a4",
     "sources": ["globalDamWatch", "gan2024Kakhovka"]
   },
+  "nightLights": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "night-lights-1.0.0",
+    "manifestSha256": "a276593a0e358c27759fe6b80eefa13fa73f85f23783a98ccc0eeaa39eb5b93e",
+    "sources": ["harmonizedNightLights"]
+  },
   "mines": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "mines-1.1.0",
