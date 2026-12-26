@@ -114,6 +114,7 @@ import { SkySchema } from './data/sky';
 import { SpacecraftSchema } from './data/spacecraft';
 import { TelescopePicturesSchema } from './data/telescopePictures';
 import { GalacticCentrePicturesSchema } from './data/galacticCentrePictures';
+import { BlackHolesSchema } from './data/blackHoles';
 import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
 import { SStarsSchema } from './data/sStars';
@@ -1045,6 +1046,14 @@ const CONTRACTS: readonly Contract[] = [
       'The orbits of the 40 stars Gillessen and others (2017) fitted round the Galaxy’s black hole: each one’s elements with their errors, and the black hole’s mass and distance from the same fit.',
     schema: SStarsSchema,
     files: ['s-stars.json'],
+  },
+  {
+    id: 'black-holes',
+    title: 'The Milky Way’s weighed black holes',
+    description:
+      'The 81 black holes left by stars in our Galaxy whose masses had been measured by December 2026: each one’s place, distance, mass, orbit and partner, other names, and the papers that say so.',
+    schema: BlackHolesSchema,
+    files: ['black-holes.json'],
   },
   {
     id: 'nearby-stars',

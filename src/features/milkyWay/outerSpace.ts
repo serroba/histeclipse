@@ -28,33 +28,11 @@ import { neighbourSky } from './neighbourSky';
 import { nearbyControls } from './nearbyPanel';
 import { SURVEY, type SpaceContext } from './outerLayer';
 import { skyCoverage } from './skyCoverage';
+import { taps } from './taps';
 import { surveySky } from './surveySky';
 import './outerSpace.css';
 
 type Select = (key: string | null) => void;
-function taps(container: HTMLElement, hit: (x: number, y: number) => void) {
-  let x = 0,
-    y = 0;
-  function down(event: PointerEvent) {
-    x = event.clientX;
-    y = event.clientY;
-  }
-  function click(event: MouseEvent) {
-    if (
-      !(event.target instanceof HTMLCanvasElement) ||
-      Math.hypot(event.clientX - x, event.clientY - y) > 5
-    )
-      return;
-    const box = container.getBoundingClientRect();
-    hit(event.clientX - box.left, event.clientY - box.top);
-  }
-  container.addEventListener('pointerdown', down, true);
-  container.addEventListener('click', click, true);
-  return () => {
-    container.removeEventListener('pointerdown', down, true);
-    container.removeEventListener('click', click, true);
-  };
-}
 
 function surface(host: LayerHost) {
   const canvas = element('canvas', { 'aria-hidden': 'true' });

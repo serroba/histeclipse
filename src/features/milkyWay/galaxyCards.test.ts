@@ -9,6 +9,7 @@ function goes(): GalaxyGoes {
     towardsCentre: vi.fn(),
     faceOn: vi.fn(),
     winds: vi.fn(),
+    blackHoles: vi.fn(),
     solarSystem: vi.fn(),
     exoplanets: vi.fn(),
     pickArm: vi.fn(),

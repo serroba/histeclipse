@@ -38,3 +38,14 @@ Use the same compressed Hipparcos table as the nearby-stars pipeline. Regenerate
 For Gaia-7, 8 and 10, pscomppars (composite.csv) gives stellar masses of 1.05, 1.03 and 1.03 Suns and log luminosities of 0.03821, −0.06364 and 0.71823. Ignoring companion mass, a in AU is the cube root of stellar mass times period in years squared. At a, assuming uniform redistribution, Bond albedo 0.3 and no internal heating, 278.3 K × (0.7 L/Lsun)^0.25 / sqrt(a) gives 163, 148 and 398 K. The two palettes and procedural cloud bands are illustrations. No spatially resolved texture or measured visible spectrum is implied. See [the uncertainties of giant planet colours](https://doi.org/10.3847/1538-3881/aad59d).
 
 The spacecraft model follows ESA’s [sunshade deployment](https://www.esa.int/esatv/Videos/2013/06/Gaia_sunshade_deployment) and [scanning geometry](https://www.esa.int/media/gaia-scanning-the-sky-en-338906). The outer dimensions of the ports and the arrangement of panels are approximate.
+
+## Black holes
+
+`public/data/black-holes.json` is kept by hand: the 81 black holes left by stars in the Milky Way that had been weighed by December 2026. With Sagittarius A*, which has its own card, that makes 82. The count is this site's, from the papers named on each row. No paper publishes one list of them all.
+
+- **What gets in.** A paper gives a mass, or a least or greatest mass, and calls it a black hole. Candidates without a mass stay out, as do dark partners of hot massive stars that are not yet well weighed. Where teams disagree the row's `note` gives both sides.
+- **Names.** Different teams gave Gaia BH27 to BH37 to different objects in December 2026. The file follows [El-Badry and others](https://doi.org/10.48550/arXiv.2612.30798), with the other number under `also`. Check a new paper by Gaia source number, not by name.
+- **Values.** `best` with one standard deviation either side as `low` and `high`; `low` alone means at least, `high` alone at most. Distances of Gaia BH1 to BH26 and BH28 to BH40 are one over the paper's parallax.
+- **Adding one.** Add the row and its sources, then its name in `src/astro/blackHoleNames.ts`, which links read before the file loads. Run `pnpm papers`, then rebuild the passages and their vectors.
+
+The file is about 36 KB and loads only as the camera heads out to the Galaxy, on a link to one of them, or when the list is opened.
