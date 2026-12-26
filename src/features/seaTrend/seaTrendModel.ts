@@ -10,6 +10,7 @@ import type * as v from 'valibot';
 
 import type { SeaLevelModernSchema } from '../../data/contracts/deepSeries';
 import type { GeoPoint } from '../../state/viewState';
+import { nearestCell } from '../../util/nearestCell';
 import type { Packed } from '../../util/packedImage';
 
 type Rgb = readonly [number, number, number];
@@ -29,10 +30,6 @@ export const FALLING: Rgb = [226, 104, 158];
 const OPACITY = 235;
 
 const RADIANS = Math.PI / 180;
-/** The longest way from a place to the sea measured, in the map's cells and in km. */
-const REACH_CELLS = 4;
-const REACH_KM = 250;
-const KM_PER_DEGREE = 111.2;
 
 /** The trend at a cell, mm a year; null where there is none. */
 function trendAt({ data }: Packed, { lowest, highest }: SeaTrends, cell: number): number | null {
@@ -90,45 +87,12 @@ export function seaWords(packed: Packed, trends: SeaTrends): string {
   return `${String(Math.round(first))}–${String(Math.round(last))}: up ${trends.mean.toFixed(1)} mm a year on average, about ${String(total)} cm in all. The sea has risen on ${String(share)}% of the area measured, but not evenly.`;
 }
 
-interface Measured {
-  readonly trend: number;
-  readonly km: number;
-}
-
-/** The nearest cell with a trend within reach of a place, for a city lies on land. */
-function nearest(packed: Packed, trends: SeaTrends, place: GeoPoint): Measured | null {
-  const { width, height } = packed;
-  const [y, x] = [
-    ((90 - place.latitude) / 180) * (height - 1),
-    ((place.longitude + 180) / 360) * (width - 1),
-  ];
-  const narrowing = Math.max(0.2, Math.cos(place.latitude * RADIANS));
-  const across = Math.ceil(REACH_CELLS / narrowing);
-  let best: Measured | null = null;
-  for (let row = Math.round(y) - REACH_CELLS; row <= Math.round(y) + REACH_CELLS; row += 1) {
-    if (row < 0 || row >= height) continue;
-    for (let column = Math.round(x) - across; column <= Math.round(x) + across; column += 1) {
-      // The first and last columns are the same meridian, 180°.
-      const wrapped = (column + (width - 1)) % (width - 1);
-      const trend = trendAt(packed, trends, row * width + wrapped);
-      if (trend === null) continue;
-      const km = Math.hypot(row - y, (column - x) * narrowing) * KM_PER_DEGREE;
-      if (km <= REACH_KM && (best === null || km < best.km)) best = { trend, km };
-    }
-  }
-  return best;
-}
-
 /** How fast the sea rose at a place, or at the nearest sea measured. */
 export function placeWords(packed: Packed, trends: SeaTrends, place: GeoPoint): string {
-  const found = nearest(packed, trends, place);
-  if (found === null) return 'At the place picked: no sea measured nearby.';
-  const { trend, km } = found;
-  // A cell is about 110 km across: nearer than that is the place itself.
-  const where =
-    km < KM_PER_DEGREE
-      ? 'At the place picked'
-      : `At the nearest sea measured, about ${String(Math.round(km / 10) * 10)} km away`;
+  const found = nearestCell(packed, place);
+  const trend = found && trendAt(packed, trends, found.cell);
+  if (found === null || trend === null) return 'At the place picked: no sea measured nearby.';
+  const { where } = found;
   const [first, last] = periodOf(trends);
   const total = Math.round(Math.abs(trend * (last - first)) / 10);
   const size = `${Math.abs(trend).toFixed(1)} mm a year, about ${String(total)} cm since ${String(Math.round(first))}`;

@@ -8,12 +8,13 @@
  * made before are found by the SHA-256 of their text, in a set saved in the repository (`search/`)
  * and in this checkout's cache, which CI keeps from the last run on `main`. A saved set that is
  * behind the texts is never wrong, only slower: refresh it with `pnpm vectors:save` when the build
- * says so. If two branches refresh it, either's copy will do.
+ * says so. If two branches refresh it, either's pair of files will do.
  */
 
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { runnerImport, type Plugin } from 'vite';
 
@@ -36,6 +37,8 @@ const CACHE = 'node_modules/.cache/histeclipse/vectors';
 /** Vectors made before: the served index of their time, and each row's text, by its key. */
 interface Saved {
   readonly index: VectorsIndex;
+  /** The SHA-256 of the rows, so that they are never read with another set's texts. */
+  readonly rowsSha256: string;
   readonly texts: readonly string[];
 }
 
@@ -52,6 +55,9 @@ interface Passages {
 }
 
 type Embed = (text: string) => Promise<Float32Array>;
+
+const sha256 = (content: string | Uint8Array): string =>
+  createHash('sha256').update(content).digest('hex');
 
 /** Write a file unless it already says this. Whole or not at all: others may be reading it. */
 async function keep(path: string, content: string | Uint8Array): Promise<void> {
@@ -78,7 +84,7 @@ function indexOf(passages: Passages['passages'], passagesText: string, revision:
     revision,
     dims: DIMS,
     scale: SCALE,
-    passagesSha256: createHash('sha256').update(passagesText).digest('hex'),
+    passagesSha256: sha256(passagesText),
     ids: passages.map(({ id }) => id),
   };
 }
@@ -120,15 +126,21 @@ const passageText = ({ title, text }: { title: string; text: string }): string =
   `${title}. ${text}`;
 
 /** A text's key among saved vectors; another revision of the model shares none of them. */
-export const textKey = (revision: string, text: string): string =>
-  createHash('sha256').update(`${revision}\n${text}`).digest('hex');
+export const textKey = (revision: string, text: string): string => sha256(`${revision}\n${text}`);
 
-/** The vectors in a saved set, by their text's key; none where it is missing or cut short. */
+/**
+ * The vectors in a saved set, by their text's key; none where it is missing, or its rows are not
+ * the ones its texts were saved with. The rows are compressed not only for their size: as they
+ * were, git took them for the old `passage-vectors.bin` renamed, and merged a branch's into them.
+ */
 export async function savedRows(path: string): Promise<Map<string, Uint8Array>> {
   try {
-    const { index, texts } = JSON.parse(await readFile(`${path}.json`, 'utf8')) as Saved;
-    const rows = await readFile(`${path}.bin`);
-    if (index.dims !== DIMS || rows.length !== texts.length * DIMS) return new Map();
+    const { index, rowsSha256, texts } = JSON.parse(
+      await readFile(`${path}.json`, 'utf8'),
+    ) as Saved;
+    const rows = gunzipSync(await readFile(`${path}.bin.gz`));
+    if (index.dims !== DIMS || rows.length !== texts.length * DIMS || sha256(rows) !== rowsSha256)
+      return new Map();
     return new Map(texts.map((key, row) => [key, rows.subarray(row * DIMS, (row + 1) * DIMS)]));
   } catch {
     return new Map();
@@ -185,11 +197,15 @@ async function writeSearch(root: string, say: (message: string) => void): Promis
     say(`search: embedded ${String(made)} of ${String(texts.length)} texts in ${seconds} s`);
   }
   if (made > MANY) say('search: many texts have no saved vector: run `pnpm vectors:save`');
-  const set = { index, texts: texts.map((text) => textKey(index.revision, text)) } satisfies Saved;
+  const set = {
+    index,
+    rowsSha256: sha256(rows),
+    texts: texts.map((text) => textKey(index.revision, text)),
+  } satisfies Saved;
   const places = process.env['SAVE_VECTORS'] === '1' ? [CACHE, SAVED] : [CACHE];
   for (const place of places) {
     await keep(join(root, `${place}.json`), `${JSON.stringify(set)}\n`);
-    await keep(join(root, `${place}.bin`), rows);
+    await keep(join(root, `${place}.bin.gz`), gzipSync(rows, { level: 9 }));
   }
 }
 

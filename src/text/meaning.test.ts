@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
@@ -14,7 +15,7 @@ const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringi
 const { passages } = await loadPassages('passages.json', serve(passagesFile()));
 // The set saved in the repository: the build embeds only what has changed since (vite.search.ts).
 const vectorsIndex = saved.index;
-const bin = new Uint8Array(readFileSync(new URL('../../search/vectors.bin', import.meta.url)));
+const bin = new Uint8Array(gunzipSync(readFileSync('search/vectors.bin.gz')));
 const served =
   (index: unknown, rows: Uint8Array<ArrayBuffer>, ok = true) =>
   (url: string) =>

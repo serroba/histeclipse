@@ -63,7 +63,7 @@ Open [the field guide](https://histeclipse.limits.world/explore/) or visit `/ecl
 
 `vite.guide.ts` builds the eclipse index, individual records, `/science/delta-t/` and `/sitemap.xml`. It reads the curated records in `public/data/famous-eclipses.json`, the simulator links in `public/data/passages.json` and the same catalogues and rotation model as the globe. Keep the record IDs stable because they form the public URLs. The build rejects a missing eclipse or mismatched selection. Run `pnpm exec vitest run src/explore/eclipseGuide.test.ts` to check every link and `pnpm exec playwright test e2e/discovery.spec.ts` to check navigation without scripts.
 
-`vite.search.ts` writes the search's files from the site's texts: `public/data/passages.json` and the vectors for search by meaning. It runs before each build and dev server, and before the tests. Git ignores those files, so change a text and commit only the text. A vector is made only for a text that has none saved, in `search/` or in this checkout's cache. When the build says that many are missing, run `pnpm vectors:save` and commit `search/`. If that conflicts, keep either side.
+`vite.search.ts` writes the search's files from the site's texts: `public/data/passages.json` and the vectors for search by meaning. It runs before each build and dev server, and before the tests. Git ignores those files, so change a text and commit only the text. A vector is made only for a text that has none saved, in `search/` or in this checkout's cache. When the build says that many are missing, run `pnpm vectors:save` and commit `search/`. If that conflicts, keep both of its files from one side.
 
 ### How `src` is layered
 

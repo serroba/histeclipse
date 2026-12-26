@@ -1,7 +1,9 @@
 /// <reference types="node" />
+import { createHash } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -44,11 +46,17 @@ describe('the vectors of the site’s texts (#2308)', () => {
     expect((await savedRows('search/vectors')).size).toBe(new Set(saved.texts).size);
   });
 
-  it('Given no saved set, or one cut short, Then it holds nothing', async () => {
+  it('Given no saved set, or rows that are not its texts’, Then it holds nothing', async () => {
     expect((await savedRows(join(folder, 'none'))).size).toBe(0);
-    const short = JSON.stringify({ index: { dims: DIMS }, texts: ['a'] });
-    await writeFile(join(folder, 'short.json'), short);
-    await writeFile(join(folder, 'short.bin'), new Uint8Array(DIMS - 1));
-    expect((await savedRows(join(folder, 'short'))).size).toBe(0);
+    const path = join(folder, 'set');
+    const rows = new Uint8Array(DIMS).fill(1);
+    const rowsSha256 = createHash('sha256').update(rows).digest('hex');
+    const set = { index: { dims: DIMS }, rowsSha256, texts: ['a'] };
+    await writeFile(`${path}.json`, JSON.stringify(set));
+    await writeFile(`${path}.bin.gz`, gzipSync(rows));
+    expect([...(await savedRows(path)).keys()]).toEqual(['a']);
+    // As many rows, but another branch's.
+    await writeFile(`${path}.bin.gz`, gzipSync(new Uint8Array(DIMS).fill(2)));
+    expect((await savedRows(path)).size).toBe(0);
   });
 });

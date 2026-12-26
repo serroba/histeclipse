@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import saved from '../../../../search/vectors.json';
 import { passagesFile } from '../../../util/passagesFile';
 import { loadPassages, type Anchor } from '../../../text/passages';
@@ -11,7 +12,7 @@ import { launchConnections } from './launcher';
 const vectorsFile = (url: string): Response =>
   url.endsWith('.json')
     ? new Response(JSON.stringify(saved.index))
-    : new Response(new Uint8Array(readFileSync('search/vectors.bin')));
+    : new Response(new Uint8Array(gunzipSync(readFileSync('search/vectors.bin.gz'))));
 const { passages } = await loadPassages('passages', () =>
   Promise.resolve(new Response(JSON.stringify(passagesFile()))),
 );

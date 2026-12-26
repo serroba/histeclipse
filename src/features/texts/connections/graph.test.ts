@@ -7,6 +7,7 @@ import { branches, dates, route, surprise, similar } from './paths';
 import { journey, neighbourhood, project, timeline } from './layout';
 import { loadPassageVectors } from '../../../text/meaning';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 const { passages } = await loadPassages('passages', () =>
   Promise.resolve(new Response(JSON.stringify(passagesFile()))),
 );
@@ -73,7 +74,7 @@ describe('Connections', () => {
       Promise.resolve(
         url.endsWith('.json')
           ? new Response(JSON.stringify(saved.index))
-          : new Response(new Uint8Array(readFileSync('search/vectors.bin'))),
+          : new Response(new Uint8Array(gunzipSync(readFileSync('search/vectors.bin.gz')))),
       ),
     );
     const more = similar(graph, passages, vectors, dinos);
