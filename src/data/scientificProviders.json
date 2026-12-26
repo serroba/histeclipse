@@ -73,6 +73,12 @@
     "manifestSha256": "fdae81482a064d4a5f592344d5b6e0fdc876b6a7896c4f11046f7bc8158c8195",
     "sources": ["luTianFertiliser"]
   },
+  "builtUp": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "built-up-1.0.0",
+    "manifestSha256": "0ea93c319fdb6ff22f12ec6c173b1f9fba1f737f702d2703c49af0e60627735e",
+    "sources": ["gisd30"]
+  },
   "groundwater": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "groundwater-1.0.0",

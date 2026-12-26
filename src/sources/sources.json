@@ -547,6 +547,11 @@
     "url": "https://doi.org/10.1051/0004-6361/202450425",
     "licence": "CC BY 4.0"
   },
+  "ballesteros2012": {
+    "name": "Ballesteros 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1209/0295-5075/97/34008"
+  },
   "bambach2006": {
     "name": "Bambach 2006",
     "kind": "paper",
@@ -3517,6 +3522,12 @@
     "url": "https://doi.org/10.1371/journal.pone.0225391",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
+  "gisd30": {
+    "name": "GISD30, built and paved land, 1985–2020",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.5220816",
+    "licence": "CC BY 4.0"
+  },
   "gistemp4": {
     "name": "GISTEMP v4",
     "kind": "dataset",
@@ -3587,6 +3598,11 @@
     "name": "Gomez et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1509241112"
+  },
+  "gong2020Gaia": {
+    "name": "Gong et al. 2020, GAIA",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.rse.2019.111510"
   },
   "gosling2026": {
     "name": "ISIMIP3b global water simulations",
@@ -3901,6 +3917,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2019-043",
     "licence": "CC BY 4.0"
+  },
+  "harreHeller2021": {
+    "name": "Harre & Heller 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/asna.202113868"
   },
   "harris2010CentaurusA": {
     "name": "Harris, Rejkuba & Harris 2010, Centaurus A",
@@ -10443,6 +10464,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1602921",
     "licence": "CC BY-NC 4.0"
+  },
+  "zhang2022Gisd30": {
+    "name": "Zhang et al. 2022, GISD30",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-14-1831-2022",
+    "licence": "CC BY 4.0"
   },
   "zhao2002": {
     "name": "Zhao et al. 2002",

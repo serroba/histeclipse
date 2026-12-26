@@ -1,9 +1,8 @@
 import { PerspectiveCamera, Points, Scene, type ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { StarPoints } from '../../data/nearbyStars';
 import type { LayerHost } from '../../globe/layerHost';
-import { starsLayer, starsMatrix, starsShown } from './starsLayer';
+import { starsLayer, starsMatrix, starsShown, type LitStars } from './starsLayer';
 
 type Triple = readonly [number, number, number];
 
@@ -39,11 +38,13 @@ function host(toScene: ((km: Triple) => Triple) | null = SCALED) {
 }
 
 /** Two stars: Sirius-like, 8.6 ly along x, and a faint one 100 ly along z. */
-const STARS: StarPoints = {
+const STARS: LitStars = {
   count: 2,
   positions: new Float32Array([8.6, 0, 0, 0, 0, 100]),
   absolute: new Float32Array([1.4, 5]),
   colours: new Float32Array([0.8, 0.9, 1, 1, 0.9, 0.7]),
+  deep: new Float32Array([0.6, 0.7, 1, 1, 0.9, 0.8]),
+  light: new Float32Array([4.3, 2.5]),
 };
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -156,14 +157,54 @@ it('places hosts in the star cloud frame only while nearby navigation is availab
   await settle();
   const stars = starsOf(scene);
   expect(markers).toHaveBeenCalledWith(fake, STARS, stars);
-  expect(mark).toHaveBeenLastCalledWith(stars?.matrix);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
   layer.update({ sunKm: SUN_KM, nearby: false });
-  expect(mark).toHaveBeenLastCalledWith(null);
+  expect(mark).toHaveBeenLastCalledWith(null, true);
   expect(stars?.visible).toBe(true);
   layer.update({ sunKm: SUN_KM, nearby: true });
-  expect(mark).toHaveBeenLastCalledWith(stars?.matrix);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
   setMap(null);
   layer.update({ sunKm: SUN_KM, nearby: true });
-  expect(mark).toHaveBeenLastCalledWith(null);
+  expect(mark).toHaveBeenLastCalledWith(null, true);
   expect(stars?.visible).toBe(false);
+});
+
+it('draws by the stars’ own light out among them, and marks hosts only when asked', async () => {
+  const { fake, camera, scene, requestRender } = host();
+  const perLy = 9_460_730_472_580.8 / RADIUS;
+  camera.position.set(0, 0, 100 * perLy);
+  const mark = vi.fn();
+  const layer = starsLayer(
+    () => Promise.resolve(STARS),
+    () => mark,
+  )(fake);
+  layer.update({ sunKm: SUN_KM, nearby: true, halo: false });
+  await settle();
+  const stars = starsOf(scene);
+  const uniforms = (stars?.material as ShaderMaterial).uniforms;
+  const draw = () => {
+    (stars?.onBeforeRender as unknown as (...all: unknown[]) => void)(null, scene, camera);
+  };
+  expect(stars?.geometry.getAttribute('deep').count).toBe(2);
+  expect(stars?.geometry.getAttribute('light').array).toEqual(STARS.light);
+  // At rest on a phone: no halo, in the shader or over it.
+  expect(uniforms['halo']?.value).toBe(0);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, false);
+  // A hundred light-years out the stars are drawn by their light alone.
+  draw();
+  expect(uniforms['byLight']?.value).toBe(1);
+  expect(uniforms['crowd']?.value).toBe(0);
+  expect(uniforms['roomy']?.value).toBeGreaterThan(0);
+  // Among the planets, as seen from here; with the Galaxy whole, as before too.
+  for (const lightYears of [0.5, 100_000]) {
+    camera.position.set(0, 0, lightYears * perLy);
+    draw();
+    expect(uniforms['byLight']?.value).toBe(0);
+  }
+  // Planets opened: the halo comes, and the view is drawn again.
+  requestRender.mockClear();
+  layer.update({ sunKm: SUN_KM, nearby: true, halo: true });
+  expect(uniforms['halo']?.value).toBe(1);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
+  expect(requestRender).toHaveBeenCalled();
 });

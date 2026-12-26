@@ -65,6 +65,7 @@ import nightLights from './whys/nightLights.json' with { type: 'json' };
 import fertiliser from './whys/fertiliser.json' with { type: 'json' };
 import groundwater from './whys/groundwater.json' with { type: 'json' };
 import fishing from './whys/fishing.json' with { type: 'json' };
+import builtUp from './whys/builtUp.json' with { type: 'json' };
 import oceanCurrents from './whys/oceanCurrents.json' with { type: 'json' };
 import oceanHeat from './whys/oceanHeat.json' with { type: 'json' };
 import oceanTemp from './whys/oceanTemp.json' with { type: 'json' };
@@ -183,4 +184,5 @@ export const WHYS_CONTENT = {
   fertiliser,
   groundwater,
   fishing,
+  builtUp,
 };

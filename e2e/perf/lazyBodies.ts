@@ -37,6 +37,7 @@ const WITH_THE_SITE: Readonly<Record<string, string>> = {
   'fertiliser/here.ts': 'when the layer shows: one test, for the front and the body',
   'groundwater/here.ts': 'when the layer shows: one test, for the front and the body',
   'fishing/here.ts': 'when the layer shows: one test, for the front and the body',
+  'builtUp/here.ts': 'when the layer shows: one test, for the front and the body',
   'extraction/metals/closeUp.ts': 'which squares of outlines are in view, for the front to watch',
   'extinctions/lavaFlowsPart.ts': 'a part of the Earth shader the globe is made with',
   'extinctions/anoxicSeasPart.ts': 'a part of the Earth shader the globe is made with',

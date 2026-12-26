@@ -3,7 +3,7 @@
  * coloured once when it is shown (by `sstColours`, a blue-to-red anomaly, unless it brings its
  * own colours), then stretched over the map at each repaint. Its image covers 180°W to 180°E and
  * 90°N to 90°S, as the map does, unless it says where it ends. The sea's anomaly each month (El
- * Niño and La Niña), the ocean's temperature at depth and fertiliser (#2081) paint this way.
+ * Niño and La Niña), the ocean's temperature at depth, fertiliser (#2081) and built-up land (#2349) paint this way.
  */
 
 import { sstColours } from '../data/ensoSst';
@@ -34,6 +34,14 @@ export function drawBetween(
   canvas.getContext('2d')?.drawImage(map, 0, top, width, deep);
 }
 
+/** Lays one colour over the whole Earth. */
+function cover(canvas: HTMLCanvasElement, colour: string): void {
+  const context = canvas.getContext('2d');
+  if (context === null) return;
+  context.fillStyle = colour;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+}
+
 /** The image coloured once, at its own size, ready to stretch over Earth's. */
 export function coloured(packed: PackedMonth): HTMLCanvasElement | null {
   const kept = colouredMaps.get(packed);
@@ -60,9 +68,14 @@ function colour(packed: PackedMonth): HTMLCanvasElement | null {
 
 /**
  * A layer that paints packed maps at `order` among the history's paintings, and says on the
- * globe's container (`data-<flag>`) whether one is painted, for the browser tests.
+ * globe's container (`data-<flag>`) whether one is painted, for the browser tests. A `ground`
+ * colour is laid over the whole Earth first, where a map's own colours need a darker one.
  */
-export function packedMapLayer(order: number, flag: string): LayerFactory<PackedMonth | null> {
+export function packedMapLayer(
+  order: number,
+  flag: string,
+  ground?: string,
+): LayerFactory<PackedMonth | null> {
   return (host) => {
     const slot = host.historyPaint(order);
     let shown: PackedMonth | null = null;
@@ -76,6 +89,7 @@ export function packedMapLayer(order: number, flag: string): LayerFactory<Packed
           map === null || packed === null
             ? null
             : (canvas) => {
+                if (ground !== undefined) cover(canvas, ground);
                 drawBetween(canvas, map, packed);
               },
         );
