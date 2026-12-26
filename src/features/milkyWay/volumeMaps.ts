@@ -118,7 +118,7 @@ const drawing = ({ fadeRadius = 0, onOurLine = false, edgeLight, bumps }: BodyVo
 export function prepareBody(body: BodyVolume): PreparedBody {
   const { id, frame, box, layers, focus, reddening, old, young, dust, bumps } = body;
   const face = old ?? dust;
-  const filter = bumps !== undefined;
+  const filter = body.filtered ?? bumps !== undefined;
   const disc = face ? pack(face.size, old?.values, dust?.values, filter) : null;
   const knots = young ? pack(young.size, young.values, bumps?.values, filter) : null;
   return {
