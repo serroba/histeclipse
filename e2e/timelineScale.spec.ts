@@ -65,6 +65,26 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
   expect(problems).toEqual([]);
 });
 
+/** Phones smaller than the profile's own, down to a short one. */
+const SMALLER_PHONES = [
+  { width: 390, height: 844 },
+  { width: 360, height: 780 },
+  { width: 360, height: 640 },
+];
+
+/** In the page: the lines the universe's age takes, and whether header and player leave the rest. */
+function foldedAtRest(): { lines: number; quarter: boolean } | null {
+  const hud = document.querySelector('.hud');
+  const player = document.querySelector('.cosmic-bar');
+  const age = document.querySelector('.hud-cosmic-age');
+  if (hud === null || player === null || age === null) return null;
+  const words = document.createRange();
+  words.selectNodeContents(age);
+  const lines = new Set([...words.getClientRects()].map((box) => Math.round(box.top))).size;
+  const taken = hud.getBoundingClientRect().height + player.getBoundingClientRect().height;
+  return { lines, quarter: taken <= window.innerHeight / 4 };
+}
+
 test('the age, player and galaxy shortcuts change together at the Milky Way @mobile', async ({
   page,
 }) => {
@@ -99,6 +119,17 @@ test('the age, player and galaxy shortcuts change together at the Milky Way @mob
       }),
     )
     .toBe(true);
+  // A phone at rest leaves the Galaxy the screen (#2336): the ways into the story wait behind
+  // Moments, and at each size the age is on one line and the two panels take a quarter at most.
+  const phone = page.viewportSize();
+  if (phone !== null && phone.width <= 600) {
+    await expect(clock.getByRole('button', { name: 'Big Bang' })).toBeHidden();
+    for (const size of [phone, ...SMALLER_PHONES]) {
+      await page.setViewportSize(size);
+      await expect.poll(() => page.evaluate(foldedAtRest)).toEqual({ lines: 1, quarter: true });
+    }
+    await page.setViewportSize(phone);
+  }
   await goTo(page, 'The inner planets, around the Sun');
   await expect(age).toBeHidden({ timeout: 45000 });
   await expect(clock).toBeHidden();
