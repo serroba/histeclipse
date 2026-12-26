@@ -109,8 +109,8 @@ describe('the layers', () => {
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
     // IPCC futures, extraction (#2076), the metals (#2075), ice and snow (#529), the carbon
     // budget (#535), ancient mining (#2079), rain, drought and heat (#530), sea level rise (#528),
-    // the dams (#2081) and the ocean's oxygen (#531).
-    expect(LAYERS.slice(-27)).toEqual([
+    // the dams (#2081), the ocean's oxygen (#531) and the night lights (#2081).
+    expect(LAYERS.slice(-28)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -138,6 +138,7 @@ describe('the layers', () => {
       'seaTrend',
       'dams',
       'oceanOxygen',
+      'nightLights',
     ]);
   });
 });
