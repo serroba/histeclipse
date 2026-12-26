@@ -169,6 +169,7 @@ import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
 import { NightLightsWorldSchema } from './data/nightLightsWorld';
 import { FertiliserWorldSchema } from './data/fertiliserWorld';
+import { LandWaterWorldSchema } from './data/landWater';
 import { AcidityWorldSchema } from './data/oceanAcidity';
 import { FishingSchema } from './data/fishing';
 import { BuiltUpWorldSchema } from './data/builtUpWorld';
@@ -1681,6 +1682,14 @@ const CONTRACTS: readonly Contract[] = [
       'OceanSODA-ETHZ v2025 averaged over the sea by area, over the squares of one degree known in every month of every year, which leaves out most seas that freeze: aragonite saturation, pH, and the change in hydrogen ions in percent against 1983 to 1987. `scales` says how to read the one map kept beside it, `2024.webp`: red is aragonite saturation, green pH and blue the change, each from its scale’s least at byte 1 to its most at 255, and 0 is land or unknown. The other years’ maps are on Histeclipse Earth.',
     schema: AcidityWorldSchema,
     files: ['ocean-acidity/index.json'],
+  },
+  {
+    id: 'land-water',
+    title: 'How much water the land holds, each year from 2003 to 2025',
+    description:
+      'COST-G GravIS RL02 (CC BY 4.0), the water on and under all land but Greenland and Antarctica as the GRACE and GRACE-FO satellites weigh it: `total`, each year from `first` in cubic kilometres against the mean of April 2002 to March 2020, its seasons taken out, null where too few months were measured. `area` is the land mapped, in million square kilometres, and `drying` and `wetting` the percent of it with a clear loss or gain. `scale` says how to read the map kept beside it, `trend.webp`: red is the change in centimetres of water a year, from the scale’s least at byte 1 to its most at 255, with 0 for sea or unknown, and green is 255 where the change is clear and 1 where it is not. The yearly maps are on Histeclipse Earth.',
+    schema: LandWaterWorldSchema,
+    files: ['land-water/index.json'],
   },
   {
     id: 'night-lights-world',

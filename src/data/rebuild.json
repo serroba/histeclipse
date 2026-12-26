@@ -586,6 +586,11 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": ["zenodo.org"]
     },
+    "histeclipse-pipeline land-water": {
+      "what": "write how much water the land holds, a map for each year since 2003 ([COST-G GravIS RL02](costgTws), CC BY 4.0), in staging, and the land's total and its trend's map, for the site. GFZ adds each month to the same file, so build from the archived copy. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/land-water"],
+      "fetches": ["isdc-data.gfz.de"]
+    },
     "histeclipse-pipeline ocean-acidity": {
       "what": "write how acid the sea's surface is, a map for each year since 1983 ([OceanSODA-ETHZ](oceanSodaEthz), CC0), in staging, and the world's curve and the last map, for the site. Publish the staged files on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth", "public/data/ocean-acidity"],

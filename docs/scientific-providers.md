@@ -103,6 +103,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Fertiliser           | `fertiliser`               | One JSON file in `fertiliser-X.Y.Z` and 106 shared WebPs, one a year for each nutrient. CC BY 3.0. |
 | Built-up land        | `builtUp`                  | One JSON file in `built-up-X.Y.Z` and 8 shared WebPs, one for every fifth year. CC BY 4.0.         |
 | Groundwater          | `groundwater`              | One JSON file in `groundwater-X.Y.Z`. CC BY 4.0.                                                   |
+| Land water           | `landWater`                | One JSON file in `land-water-X.Y.Z` and 21 shared WebPs, one a year but 2017 and 2018. CC BY 4.0.  |
 | Ocean acidity        | `oceanAcidity`             | One JSON file in `ocean-acidity-X.Y.Z` and 42 shared WebPs, one a year. CC0.                       |
 | Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.                       |
 
@@ -198,6 +199,14 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline groundwater --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/groundwater.py) pins the three archives it reads by digest: keep them in the archive. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#groundwater).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `groundwater` pin and `e2e/fixtures/groundwater/` together.
 3. Run `pnpm exec vitest run src/data/groundwater.test.ts src/features/groundwater` and the groundwater case in `e2e/air.spec.ts`. Roll back by restoring the previous pin and fixtures. Without Earth's file, the layer offers a retry.
+
+### Updating land water
+
+[COST-G GravIS RL02](https://doi.org/10.5880/COST-G.GRAVIS_02_L3_TWS) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), stated in the file itself. The list of years carries the credit, the licence and what was changed. The 21 pictures, one for each year from 2003 to 2025 but 2017 and 2018, are 115,342 bytes in all, about 5 KB each, at one degree. The Land water layer asks Earth for nothing until a reader picks "Year by year": then it reads the manifest, the list, and the year shown and the next three. That is about 0.03 GB for 1,000 openings; 1,000 plays through every year are about 0.12 GB. The land's total and the map of the change since 2003 stay in the viewer in `public/data/land-water/`, 9 KB: the change is what the layer opens on, and it stands in when Earth cannot be reached.
+
+1. Run `uv run histeclipse-pipeline land-water --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/land_water.py) pins the source, 541 MB, by digest. GFZ writes each new month into the same file, so its address soon gives other bytes: build from the archived copy, in `.cache/land-water/`. To add a year, archive the new file, then change the digest and `LAST`. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#land-water).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `landWater` pin, `e2e/fixtures/land-water/` (the list and the last picture) and `public/data/land-water/` together. The contract, the texts and the key name the last year.
+3. Run `pnpm exec vitest run src/data/landWater.test.ts src/features/landWater src/features/years` and `e2e/landWater.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's two files.
 
 ### Updating ocean acidity
 
