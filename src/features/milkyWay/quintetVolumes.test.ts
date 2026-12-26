@@ -3,7 +3,14 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { MLY_PER_KPC, type Picture, type PicturePlace } from '../../closeUp/pictureSpace';
 import type { BodyVolume } from '../../closeUp/volume';
 import type { SheetLayer } from '../../data/closeUpSheets';
-import { frameFurther, INTRUDER_ID, INTRUDER_KPC, layerOf, quintet } from './quintetVolumes';
+import {
+  foreground,
+  frameFurther,
+  INTRUDER_ID,
+  INTRUDER_KPC,
+  layerOf,
+  quintet,
+} from './quintetVolumes';
 
 const data = JSON.parse(readFileSync('e2e/fixtures/closeup/stephans-quintet.json', 'utf8')) as {
   picture: { width: number; height: number };
@@ -72,6 +79,21 @@ function glows(): Picture {
 
 const length = (a: readonly number[], b: readonly number[]) =>
   Math.hypot(...a.map((value, axis) => value - (b[axis] ?? 0)));
+
+describe('NGC 7320 in 3D, at its own distance', () => {
+  it('is one thin disc, tilted by 60°, with its nucleus at its middle', () => {
+    const [body, ...others] = foreground(glows(), sheet, whole, 1 / BY);
+    if (body === undefined) throw new Error('No body');
+    expect(others).toEqual([]);
+    expect(body.id).toBe('ngc7320');
+    // Seen from any side: no stand-in.
+    expect(body.onOurLine).not.toBe(true);
+    const { centre, axes } = body.frame;
+    const [x, y, z] = axes[2];
+    const cosine = (centre[0] * x + centre[1] * y + centre[2] * z) / length(centre, [0, 0, 0]);
+    expect(Math.abs(cosine)).toBeCloseTo(Math.cos(60 * DEG), 1);
+  });
+});
 
 describe('the Quintet in 3D', () => {
   let bodies: BodyVolume[];

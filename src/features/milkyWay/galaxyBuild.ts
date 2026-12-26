@@ -12,7 +12,7 @@ import { linearPicture, type Picture, type PicturePlace } from '../../closeUp/pi
 import type { BodyVolume } from '../../closeUp/volume';
 import { prepareBody, type PreparedBody } from './volumeMaps';
 import { sombrero, whirlpool, type GalaxyPlace } from './galaxyVolumes';
-import { quintet, type Sheet } from './quintetVolumes';
+import { foreground, quintet, type Sheet } from './quintetVolumes';
 
 /** A picture's pixels as a canvas gives them: sRGB bytes, RGBA, row by row from the top. */
 export interface Pixels {
@@ -36,9 +36,10 @@ export interface BuildRequest {
   readonly galaxy: GalaxyPlace;
 }
 
-/** A group's build: its picture's layers side by side, and where the whole picture is. */
+/** A build from Stephan's Quintet's picture, its layers side by side: the group, or NGC 7320 in
+ * front of it; and where the whole picture is, at that distance. */
 export interface GroupRequest {
-  readonly id: 'stephans-quintet';
+  readonly id: 'stephans-quintet' | 'ngc7320';
   readonly pixels: Pixels;
   readonly place: PicturePlace;
   readonly sheet: Sheet;
@@ -72,7 +73,10 @@ function volumesOf(
   request: BuildRequest | GroupRequest,
   recipes: Readonly<Record<string, Recipe>>,
 ): ((picture: Picture) => BodyVolume[] | Promise<BodyVolume[]>) | undefined {
-  if ('sheet' in request) return (picture) => quintet(picture, request.sheet, request.place);
+  if ('sheet' in request) {
+    const build = request.id === 'ngc7320' ? foreground : quintet;
+    return (picture) => build(picture, request.sheet, request.place);
+  }
   const recipe = recipes[request.id];
   return recipe && ((picture) => recipe(picture, request.place, request.galaxy, noPause));
 }
