@@ -374,6 +374,18 @@
     "url": "https://doi.org/10.5285/3f415b44b4334725bfcc572c9246aa60",
     "licence": "CC BY 4.0"
   },
+  "ar6Mitigation": {
+    "name": "IPCC AR6 WGIII chapter 3, Mitigation pathways",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157926.005",
+    "licence": "© IPCC"
+  },
+  "ar6Scenarios": {
+    "name": "AR6 Scenarios Database hosted by IIASA",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.5886911",
+    "licence": "IIASA’s own terms (https://data.ece.iiasa.ac.at/ar6/#/license): statistics may be shown with the citation; the database is not for republishing"
+  },
   "ar6SeaLevel": {
     "name": "IPCC AR6 global mean sea level",
     "kind": "dataset",

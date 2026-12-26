@@ -158,6 +158,7 @@ import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
+import { EmissionPathwaysSchema } from './data/emissionPathways';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
@@ -1686,6 +1687,14 @@ const CONTRACTS: readonly Contract[] = [
       'Six of the Great Acceleration’s curves on each of the five emissions paths the IPCC leads with, 2015 to 2100, in the units of the measured curves they carry on: population, GDP and city dwellers from the SSPs, methane, nitrous oxide and ocean acidification from CMIP6 and the IPCC. Projections, not measurements.',
     schema: CurvePathsSchema,
     files: ['great-acceleration-paths.json'],
+  },
+  {
+    id: 'emission-pathways',
+    title: 'How much CO₂ four groups of the IPCC’s pathways add by 2100',
+    description:
+      'Statistics over the runs of four of the categories the IPCC’s Working Group III sorted its pathways into by warming, for each year from 2020 to 2100: the median and 5–95% range of all CO₂ added since the start of 2020, in gigatonnes, and the median warming above 1850–1900; the year half the runs reach net zero CO₂; and the CO₂ left for an even chance of staying below 1.5 and 2 °C. Projections, not forecasts, and no run’s own data.',
+    schema: EmissionPathwaysSchema,
+    files: ['emission-pathways.json'],
   },
   {
     id: 'forcing-parts',

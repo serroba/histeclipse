@@ -235,6 +235,14 @@ test('over the years, the Carbon budget charts what is emitted and where it goes
     await expect(panel.locator('.budget-tapped')).toContainText('had warmed the world by');
     await expect(page).toHaveURL(/carbon=warming/);
   });
+  await test.step('Given 2060, Then four glasses, and the one tapped says when it reaches net zero (#2062)', async () => {
+    await page.goto('./?t=2060-06-01T00:00&layers=carbonBudget');
+    await expect(panel.locator('.budget-said')).toHaveText(/^By 2060: 2,990 to 4,110 billion/);
+    await expect(panel.locator('button.glass-one')).toHaveCount(4);
+    await panel.getByRole('button', { name: 'and back' }).click();
+    await expect(panel.locator('.glass-about')).toContainText('Net zero in about 2058');
+    await expect(panel.locator('.glass-about')).toBeInViewport();
+  });
   await test.step('Given 2023 without it, Then no panel', async () => {
     await page.goto('./?t=2023-06-01T00:00');
     await globeRendered(page);
