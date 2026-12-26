@@ -9,6 +9,7 @@ import { formatMa } from '../time/format';
 import type { PolarityScale } from '../data/polarity';
 import type { SeaIceModel } from '../data/seaIce';
 import type { CoastSource } from '../deepTime/coastline';
+import type { WarmSea } from '../deepTime/seaRange';
 import {
   type CoastlineView,
   type IceView,
@@ -141,6 +142,7 @@ export function createDeepTimeBar(
     onTemperatureShow(show: TemperatureShow): void;
     /** A warm period's map picked, and the scale to read its moment on; null lets it go (#533). */
     onWarmPast(picked: string | null, scale: DeepScale): void;
+    onWarmSea(warmSea: WarmSea): void;
     onSketch(choice: Partial<SketchChoices>): void;
   } & Omit<MilestoneHandlers, 'onMa'>,
   chips: readonly DeepChip[] = [],

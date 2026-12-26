@@ -16,6 +16,14 @@ describe('the fish landed from each part of the sea (#2081)', () => {
     expect([fishing.sea.at(-1), fishing.inland.at(-1)]).toEqual([79.6, 12.3]);
   });
 
+  it('Given what farms raise (#2349), Then it draws level with all the wild catch in 2021', () => {
+    const over = fishing.farmed.map((raised, at) => raised > (fishing.wild[at] ?? 0));
+    expect(over.indexOf(true)).toBe(2021 - fishing.first);
+    expect(over.slice(2021 - fishing.first)).not.toContain(false);
+    expect([fishing.farmed[0], fishing.wild[0]]).toEqual([0.6, 18.7]);
+    expect([fishing.farmed.at(-1), fishing.wild.at(-1)]).toEqual([102.7, 91.9]);
+  });
+
   it('Given the areas, Then they cover the sea once: its places are each in one, land in none', () => {
     const at = (latitude: number, longitude: number) =>
       fishing.areas.flatMap(({ name, rings }) =>
@@ -54,6 +62,7 @@ describe('the fish landed from each part of the sea (#2081)', () => {
     const ring = [[0, 0, 100, 0, 0, 100]];
     expect(v.is(FishingSchema, wrong([name, sea, landed, ring]))).toBe(true);
     expect(v.is(FishingSchema, wrong([name, sea, landed.slice(1), ring]))).toBe(false);
+    expect(v.is(FishingSchema, { ...file, farmed: file.farmed.slice(1) })).toBe(false);
     expect(v.is(FishingSchema, wrong([name, sea, landed, [[0, 0, 99999, 0, 0, 1]]]))).toBe(false);
   });
 });

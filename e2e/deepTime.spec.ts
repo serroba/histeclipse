@@ -7,6 +7,7 @@ import {
   expect,
   globeRendered,
   GPU,
+  meanColour,
   openSources,
   pickSpan,
   showDeepDetails,
@@ -310,6 +311,30 @@ test(
 );
 
 test(
+  'a sea closed to the ocean stays water through the ice ages (#2328)',
+  GPU,
+  async ({ page }) => {
+    const problems = collectProblems(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await test.step('Given the globe over the Black Sea, 21,000 years ago', async () => {
+      await page.goto('./?ma=0.021&scale=ice&cam=43,34,2');
+      await globeRendered(page);
+      await expect(page.getByTestId('globe')).toHaveAttribute('data-shelf', /shelf\/today\.png/);
+    });
+    await test.step('Then its middle is blue, not the green of land', async () => {
+      const middle = { x: 620, y: 233, width: 40, height: 20 };
+      await expect
+        .poll(async () => {
+          const { green, blue } = await meanColour(page, middle);
+          return blue - green;
+        })
+        .toBeGreaterThan(20);
+    });
+    expect(problems).toEqual([]);
+  },
+);
+
+test(
   'a past warm period colours the globe at its moment, as an analogue (#533)',
   GPU,
   async ({ page }) => {
@@ -328,6 +353,17 @@ test(
       await expect(globe).toHaveAttribute('data-temperature', /warmpast\/mpwp\/pliomip2\.png/);
       await expect(globe).toHaveAttribute('data-temperature-change', 'given');
       await expect(page.getByTestId('warm-past')).toContainText('An analogue, not a forecast.');
+    });
+    await test.step('When they ask what the sea could have covered, Then both ends of its range are told, until they turn it off (#2328)', async () => {
+      const box = page.getByRole('checkbox', { name: 'Show land the sea could have covered' });
+      await box.check();
+      await expect(globe).toHaveAttribute('data-sea-range', '5.6 19.2');
+      await expect(page).toHaveURL(/warmsea=range/);
+      await expect(page.getByTestId('sea-range-key')).toContainText('19.2 m higher');
+      await expect(page.getByTestId('sea-range')).toContainText('no precise peak can be given yet');
+      await box.uncheck();
+      await expect(globe).toHaveAttribute('data-sea-range', 'off');
+      await expect(page).not.toHaveURL(/warmsea/);
     });
     await test.step('When they let it go, Then the models colour the globe again', async () => {
       await page.getByRole('combobox', { name: 'Past warm period' }).selectOption({ value: '' });

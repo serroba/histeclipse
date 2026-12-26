@@ -24,7 +24,7 @@ export function yearDrawn(
 export function fishingBrief(fishing: Fishing, year: number): Brief | null {
   const drawn = yearDrawn(fishing, year);
   if (drawn === null) return null;
-  const { first, last, sea, inland } = fishing;
+  const { first, last, sea, inland, wild, farmed } = fishing;
   const at = drawn - first;
   const most = Math.max(...sea);
   const top = first + sea.indexOf(most);
@@ -34,10 +34,13 @@ export function fishingBrief(fishing: Fishing, year: number): Brief | null {
       : drawn > top
         ? ` The most was ${most.toFixed(1)} million, in ${String(top)}.`
         : '';
+  const raised = farmed[at] ?? 0;
+  const over = raised > (wild[at] ?? 0) ? ', more than all that was caught wild' : '';
+  const farms = ` Farms raised another ${raised.toFixed(1)} million tonnes${over}.`;
   const stays = year > last ? ` The record ends in ${String(last)}, and stays as it was then.` : '';
   return {
     short: `${(sea[at] ?? 0).toFixed(1)} million tonnes from the sea${year > last ? ` in ${String(last)}` : ''}`,
-    full: `In ${String(drawn)} the world landed ${landedText(fishing, drawn)}, of wild fish and other animals from the sea, and ${(inland[at] ?? 0).toFixed(1)} million from rivers and lakes.${peak}${stays}`,
+    full: `In ${String(drawn)} the world landed ${landedText(fishing, drawn)}, of wild fish and other animals from the sea, and ${(inland[at] ?? 0).toFixed(1)} million from rivers and lakes.${peak}${farms}${stays}`,
   };
 }
 

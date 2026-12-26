@@ -34,6 +34,7 @@
  */
 
 import { comparisonParam, type Comparison } from '../comparison';
+import { WARM_SEAS, type WarmSea } from '../../deepTime/seaRange';
 import { COAST_SOURCES, DEFAULT_COAST, type CoastSource } from '../../deepTime/coastline';
 import { DEFAULT_SEA_ICE_MODEL, SEA_ICE_MODELS, type SeaIceModel } from '../../data/seaIce';
 import { DEEP_SCALES, EARTH_AGE_MA, roundMa, type DeepScale } from '../../deepTime/scale';
@@ -121,6 +122,8 @@ export interface DeepState {
   readonly temperatureShow: TemperatureShow;
   /** The map of a past warm period picked (#533), as `mpwp:pliomip2`; null for none. */
   readonly warmPast: string | null;
+  /** Whether it shows how far the sea could have reached then (#2328). */
+  readonly warmSea: WarmSea;
   /** Before the reconstructions: which hypotheses the sketched surface follows. */
   readonly impact: ImpactModel;
   /** How fast Earth grew before the impact (#1219). */
@@ -151,6 +154,7 @@ export const DEEP_DEFAULTS: DeepState = {
   temperatureModel: DEFAULT_TEMPERATURE_MODEL,
   temperatureShow: DEFAULT_TEMPERATURE_SHOW,
   warmPast: null,
+  warmSea: 'off',
   impact: DEFAULT_IMPACT_MODEL,
   growth: DEFAULT_GROWTH_MODEL,
   theia: DEFAULT_THEIA_MODEL,
@@ -207,6 +211,7 @@ export const DEEP_PARAMS: Params<DeepState> = {
     },
     format: (picked) => picked,
   },
+  warmSea: choice('warmsea', WARM_SEAS, DEEP_DEFAULTS.warmSea),
   impact: choice('impact', IMPACT_MODELS, DEEP_DEFAULTS.impact),
   growth: choice('growth', GROWTH_MODELS, DEEP_DEFAULTS.growth),
   theia: choice('theia', THEIA_MODELS, DEEP_DEFAULTS.theia),

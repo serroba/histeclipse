@@ -7,7 +7,7 @@ export const fishing = layer({
   label: 'Fishing',
   summary: 'How much wild fish comes out of each part of the sea, each year since 1950.',
   about:
-    'How many kilograms of fish, shellfish and other wild animals were landed from each square kilometre of sea, in each of the 19 areas FAO counts by ([FAO 2026](fishstat)). The world’s catch grew from 17 million tonnes in 1950 to 86 million in 1996, and has not been as large since. In 1950 most came from the North Atlantic and the Northwest Pacific; by 2024 two thirds came from other waters. A strip under the years’ slider draws the world’s catch.',
+    'How many kilograms of fish, shellfish and other wild animals were landed from each square kilometre of sea, in each of the 19 areas FAO counts by ([FAO 2026](fishstat)). The world’s catch grew from 17 million tonnes in 1950 to 86 million in 1996, and has not been as large since. In 1950 most came from the North Atlantic and the Northwest Pacific; by 2024 two thirds came from other waters. A strip under the years’ slider draws the world’s whole wild catch beside what is farmed, which drew level with it in 2021.',
   spans: ['years'],
   scales: ['surface'],
   reach: 'Each year from 1950 to 2024.',

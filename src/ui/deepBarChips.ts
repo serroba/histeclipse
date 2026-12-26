@@ -13,6 +13,7 @@ import type { SeaLevelIndex } from '../data/seaLevel';
 import type { TemperatureModel, TemperatureShow } from '../deepTime/temperatureModels';
 import { createDeepAirNote } from './deepAirNote';
 import { createSeaLevelChart } from './seaLevelChart';
+import type { WarmSea } from '../deepTime/seaRange';
 import { warmScale } from '../deepTime/warmPast';
 import { createTemperatureChart } from './temperatureChart';
 import { createTemperatureLegend, type TemperatureView } from './temperatureLegend';
@@ -63,6 +64,7 @@ export function createTemperatureChip(
     onTemperatureModel(model: TemperatureModel): void;
     onTemperatureShow(show: TemperatureShow): void;
     onWarmPast(picked: string | null, scale: DeepScale): void;
+    onWarmSea(warmSea: WarmSea): void;
     /** A moment picked on the chart. */
     onMa(ma: number, joined: boolean): void;
   },
@@ -82,6 +84,9 @@ export function createTemperatureChip(
     onWarm: (picked, ma) => {
       if (ma !== null) handlers.onMa(ma, true);
       handlers.onWarmPast(picked, warmScale(ma ?? 0));
+    },
+    onSea: (warmSea) => {
+      handlers.onWarmSea(warmSea);
     },
   });
   return {

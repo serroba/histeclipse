@@ -11,6 +11,7 @@ import { createFade, type Fade } from './fade';
 import { inOrder } from './loadOrder';
 import { createMapCache, type MapCache } from './mapCache';
 import { PaleoDetail } from './paleoDetail';
+import { ShelfPart } from './shelfPart';
 import { sketchTexture } from './sketchShader';
 import { levelForShare } from '../deepTime/landScheme';
 import type {
@@ -36,6 +37,8 @@ export function surfaceUniforms(): Record<string, IUniform> {
     shelfGrid: { value: new Vector2(3601, 1801) },
     shelfRange: { value: new Vector2(-200, 55) },
     seaLevel: { value: 0 },
+    // How far a higher sea reaches: its low and high ends (#2328), or both 0 for none.
+    seaRange: { value: new Vector2(0, 0) },
     seaIceTodayMost: { value: null as Texture | null },
     seaIceTodayYearRound: { value: null as Texture | null },
     seaIcePastMost: { value: null as Texture | null },
@@ -116,11 +119,22 @@ export class EarthSurfaces {
   #unchartedFade: Fade | null = null;
   #uncharted = false;
   #sketchShown = false;
+  readonly #shelf: ShelfPart;
 
   constructor(host: SurfaceHost) {
     this.#host = host;
     this.#maps = createMapCache((url) => host.load(url));
     this.#detail = new PaleoDetail(host);
+    this.#shelf = new ShelfPart({
+      host,
+      detail: this.#detail,
+      off: () => {
+        this.#off('shelf', 'shelfActive', 'shelf');
+      },
+      load: (url, show) => {
+        this.#showMaps('shelf', [url], show);
+      },
+    });
   }
 
   /** True while deep time's elevation maps are shown instead of today's Earth. */
@@ -140,12 +154,18 @@ export class EarthSurfaces {
 
   /**
    * True while deep time draws today's ground under the sea of the moment (the ice ages), where
-   * the relief tiles serve close up (#1016): not over another age's elevation maps, nor a sketch.
+   * the relief tiles serve close up (#1016): not over another age's elevation maps, a sketch or a sea's range.
    */
   get todaysGround(): boolean {
     const { uniforms } = this.#host;
     const on = (name: string): boolean => Number(uniforms[name]?.value) > 0.5;
-    return this.#deepTime && on('paleoActive') && on('shelfActive') && !this.#uncharted;
+    return (
+      this.#deepTime &&
+      on('paleoActive') &&
+      on('shelfActive') &&
+      !this.#uncharted &&
+      !this.#shelf.ranged
+    );
   }
 
   /**
@@ -198,6 +218,7 @@ export class EarthSurfaces {
   /** Colour the deep-time surface by temperature; null shows relief alone. */
   setTemperature(surface: TemperatureSurface | null): void {
     this.#detail.cover('temperature', surface !== null);
+    this.#shelf.setSeaRange(surface?.sea ?? null);
     if (surface === null) {
       this.#off('temperature', 'tempActive', 'temperature');
       return;
@@ -219,26 +240,7 @@ export class EarthSurfaces {
 
   /** Draw coastlines at a past sea level from today's shelves; null uses the elevation maps'. */
   setShelf(surface: ShelfSurface | null): void {
-    const { uniforms, dataset } = this.#host;
-    // The shelf and native relief share a texture unit. Drop any pending shelf
-    // when it leaves, so a late response cannot replace the new terrain.
-    this.#detail.cover('shelf', surface !== null);
-    if (surface === null) {
-      this.#off('shelf', 'shelfActive', 'shelf');
-      return;
-    }
-    uniforms['seaLevel'] = { value: surface.seaLevel };
-    dataset['seaLevel'] = surface.seaLevel.toFixed(1);
-    this.#showMaps('shelf', [surface.url], ([map]) => {
-      this.#set({
-        shelfMap: map,
-        shelfGrid: new Vector2(surface.columns, surface.rows),
-        shelfRange: new Vector2(surface.lowest, surface.highest),
-        shelfActive: 1,
-      });
-      dataset['shelf'] = surface.url;
-    });
-    this.#host.invalidate();
+    this.#shelf.setShelf(surface);
   }
 
   /** Draw ice sheets over the surface; null draws none. */

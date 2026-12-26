@@ -1,20 +1,29 @@
 /**
- * The world's wild catch from the sea along the years' slider (#2081), with Fishing on: FAO's
- * count, area by area, added up.
+ * The world's wild catch along the years' slider, with Fishing on (#2081), and beside it what the
+ * world's farms raise (#2349). Most of that is raised inland, so the wild catch counts rivers and
+ * lakes here too, which the map of the sea leaves out.
  *
  * Pure.
  */
 
-import { landedText, type Fishing } from '../../data/fishing';
+import type { Fishing } from '../../data/fishing';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { areaView, type AreaStripView } from './areaStrip';
 
-/** What the caption says of `year`: past the record's last year, that year's. */
-export function fishingText(fishing: Fishing, year: number): string {
-  const { first, last } = fishing;
-  if (year < first) return `World’s catch from the sea: counted here from ${String(first)}.`;
-  return `World’s catch from the sea, ${String(Math.min(year, last))}: ${landedText(fishing, year)}`;
+/** What the caption says of the two in `year`: past the record's last year, that year's. */
+export function fishingText(
+  { first, last, wild, farmed }: Fishing,
+  year: number,
+): readonly [wild: string, farmed: string] {
+  const name = 'Caught wild, sea and inland';
+  if (year < first) return [name, `farmed: both counted from ${String(first)}`];
+  const at = Math.min(year, last) - first;
+  const [caught, raised] = [wild, farmed].map((figures) => (figures[at] ?? 0).toFixed(1));
+  return [
+    `${name}, ${String(first + at)}: ${String(caught)} million tonnes`,
+    `farmed: ${String(raised)} million`,
+  ];
 }
 
 /** What the strip shows for the view: with Fishing on, on Earth's globe in the years. */
@@ -28,6 +37,8 @@ export function fishingShown(
   const fishing = record.value();
   if (fishing === null) return null;
   const { year } = state.time.date;
-  const drawn = { of: 'fishing', from: fishing.first, values: fishing.sea };
-  return areaView(drawn, shown, year, fishingText(fishing, year));
+  const { first, wild, farmed } = fishing;
+  const [caught, raised] = fishingText(fishing, year);
+  const beside = { values: farmed, text: raised };
+  return areaView({ of: 'fishing', from: first, values: wild, beside }, shown, year, caught);
 }
