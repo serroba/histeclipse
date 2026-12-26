@@ -37,12 +37,16 @@ function mapAt(
 }
 
 /** Andromeda from its maps' `pixels`, as `recipe` says, where the catalogue has it. */
-export function andromeda(pixels: Pixels, recipe: AndromedaRecipe, galaxy: GalaxyPlace) {
+export function andromeda(
+  pixels: Pixels,
+  recipe: AndromedaRecipe,
+  galaxy: GalaxyPlace,
+): BodyVolume {
   const { angle, tilt, extent, heights, light, bulge, dustDepth, reddening } = recipe;
   const [old, young, dust] = recipe.maps;
   if (pixels.width < dust.x + pixels.height) throw new Error('Andromeda’s maps are cut short');
   const centre = towards(galaxy.ra, galaxy.dec, galaxy.distanceMly);
-  const body: BodyVolume = {
+  return {
     id: ANDROMEDA,
     frame: discFrame(centre, angle, tilt, angle + 90),
     old: mapAt(pixels, old, extent, light.old),
@@ -65,5 +69,4 @@ export function andromeda(pixels: Pixels, recipe: AndromedaRecipe, galaxy: Galax
     // Seen this steeply its light adds up past white: exposed less, as a photograph would be.
     edgeLight: 0.65,
   };
-  return body;
 }

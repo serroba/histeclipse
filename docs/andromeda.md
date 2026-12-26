@@ -76,7 +76,7 @@ from a tilt of 77.5°, stretching it 4.6 times across.
 - **Chosen**: young stars give 35% of the outer disc’s green light. The bulge’s
   middle is dimmed, as it is far too bright to show beside the disc. The view is
   exposed less the closer it is to edge on.
-- **At its limit**: Viaene et al. call Andromeda about the limiting case for
+- **At its limit**: [Viaene et al. (2017)](https://doi.org/10.1051/0004-6361/201629251) call Andromeda about the limiting case for
   turning a disc face on. From above, clouds smear into streaks.
 - **Not drawn**: the bulge’s 13.8° turn from the disc and its possible bar
   ([Blaña Díaz et al. 2017](https://doi.org/10.1093/mnras/stw3294)), and the

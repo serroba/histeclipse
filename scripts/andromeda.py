@@ -10,12 +10,13 @@ says how to fetch them, describes the result and how it is published. It uses no
 takes about a minute.
 
 It follows the model of Viaene et al. (2017): the bulge is taken out of the infrared light, and
-what is left of each map is turned face on by the disc's tilt. Colours, and how deep the dust
-is, are fitted so that the model seen from Earth looks like the picture.
+what is left of each map is turned face on by the disc's tilt. Colours are the picture's. How
+deep the dust is comes from Draine et al. (2014).
 """
 
 import hashlib
 import io
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -186,7 +187,7 @@ def seen_from(maps, bulge, dust_scale, along, across, tilt=TILT, turn=0.0, steps
         at = [(v + EXTENT) / (2 * EXTENT) * SIZE - 0.5 for v in (y, x)]
         return ndimage.map_coordinates(maps[name], at, order=1)
 
-    for start, end in zip(ends[:-1], ends[1:], strict=True):
+    for start, end in itertools.pairwise(ends):
         t0, t1 = middle + start, middle + end
         t, length = (t0 + t1) / 2, end - start
         x, y, z = along, across * c + t * s, across * s - t * c
