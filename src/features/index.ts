@@ -52,6 +52,7 @@ import { nightLightsFeature } from './nightLights';
 import { fertiliserFeature } from './fertiliser';
 import { groundwaterFeature } from './groundwater';
 import { fishingFeature } from './fishing';
+import { builtUpFeature } from './builtUp';
 import { frozenFeature } from './frozen';
 import { warmingFeature } from './warming';
 import { telescopesFeature } from './telescopes';
@@ -139,6 +140,7 @@ export const FEATURES: readonly Feature[] = [
   fertiliserFeature,
   groundwaterFeature,
   fishingFeature,
+  builtUpFeature,
   climateFuturesFeature,
   oceanHeatFeature,
   oceanTempFeature,

@@ -954,6 +954,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The 23 areas of London’s plan for a rising sea, Thames Estuary 2100, their edges simplified to 60 m, and what the plan means for the risk of flooding in each ([Environment Agency](te2100Areas), Open Government Licence v3.0) (#2060)."
+    },
+    {
+      "contract": "built-up-world",
+      "date": "2026-12-27",
+      "version": 1,
+      "kind": "additive",
+      "what": "The land built or paved over in the whole world by 1985 and by every fifth year to 2020, in thousand square kilometres, added up from [GISD30](gisd30) (CC BY 4.0) (#2349)."
     }
   ]
 }

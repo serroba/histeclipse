@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The land built or paved over, by 1985 and by every fifth year to 2020",
+  "description": "GISD30 (CC BY 4.0) added up: the thousands of square kilometres of the world’s land built or paved over by each of `years`, from satellite pictures at 30 metres. What is once built is taken to stay built. The maps themselves are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "string",
+      "minLength": 1
+    },
+    "years": {
+      "description": "The years counted, each five after the one before.",
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2
+    },
+    "built": {
+      "description": "Thousands of square kilometres built or paved over by each year.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "years",
+    "built"
+  ],
+  "additionalProperties": false
+}

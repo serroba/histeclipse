@@ -170,6 +170,7 @@ import { DamsWorldSchema } from './data/damsWorld';
 import { NightLightsWorldSchema } from './data/nightLightsWorld';
 import { FertiliserWorldSchema } from './data/fertiliserWorld';
 import { FishingSchema } from './data/fishing';
+import { BuiltUpWorldSchema } from './data/builtUpWorld';
 import { RomanMinesSchema } from './data/romanMines';
 import {
   HumanMadeMassSchema,
@@ -1647,6 +1648,14 @@ const CONTRACTS: readonly Contract[] = [
       'Global Dam Watch v1.0 (CC BY 4.0) added up by the year: the cubic kilometres of water that the dams known to stand at the end of each year can hold back at most, and how many they are. A dam counts from the year it was built or, where that is not known, the first year it is known to stand by, so the count jumps at 1985. `undated` has those of no known year, which no year counts. The dams themselves are on Histeclipse Earth.',
     schema: DamsWorldSchema,
     files: ['dams-world.json'],
+  },
+  {
+    id: 'built-up-world',
+    title: 'The land built or paved over, by 1985 and by every fifth year to 2020',
+    description:
+      'GISD30 (CC BY 4.0) added up: the thousands of square kilometres of the world’s land built or paved over by each of `years`, from satellite pictures at 30 metres. What is once built is taken to stay built. The maps themselves are on Histeclipse Earth.',
+    schema: BuiltUpWorldSchema,
+    files: ['built-up-world.json'],
   },
   {
     id: 'fertiliser-world',

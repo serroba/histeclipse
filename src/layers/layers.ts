@@ -65,6 +65,7 @@ import { extraction } from './extraction';
 import { fertiliser } from './fertiliser';
 import { groundwater } from './groundwater';
 import { fishing } from './fishing';
+import { builtUp } from './builtUp';
 import { warming } from './warming';
 import { ways } from './ways';
 import type { LayerEntry } from './layer';
@@ -138,6 +139,7 @@ const ALL = [
   fertiliser,
   groundwater,
   fishing,
+  builtUp,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -207,6 +209,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       groundwater,
       fertiliser,
       fishing,
+      builtUp,
       nightLights,
       ancientMining,
     ],

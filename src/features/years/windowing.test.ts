@@ -183,6 +183,7 @@ describe('the Years bar’s window (#749)', () => {
     expect(travelBrings(new Set(['fertiliser'] as const))).toEqual([]);
     expect(travelBrings(new Set(['groundwater'] as const))).toEqual([]);
     expect(travelBrings(new Set(['fishing'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['builtUp'] as const))).toEqual([]);
     expect(travelBrings(new Set(['rocks', 'warming'] as const))).toEqual([]);
     // Whose mines they were is worth seeing beside the lead they left (#2079).
     expect(travelBrings(new Set(['ancientMining'] as const))).toEqual(['empires', 'ways']);

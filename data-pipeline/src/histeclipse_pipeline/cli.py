@@ -14,6 +14,7 @@ from histeclipse_pipeline.archaeoglobe import fetch_ways
 from histeclipse_pipeline.asteroids import fetch_asteroids
 from histeclipse_pipeline.atmosphere import fetch_atmosphere
 from histeclipse_pipeline.australian_fossils import write_australian_fossils
+from histeclipse_pipeline.built_up import write_built_up
 from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
@@ -947,6 +948,13 @@ def night_lights(args: Arguments) -> int:  # pragma: no cover - needs network ac
     world = Path("../public/data/night-lights-world.json")
     size = write_night_lights(args.out, Path(".cache/night-lights"), world)
     return _say(f"wrote {size} bytes of maps to {args.out} and the world's bright land to {world}")
+
+
+def built_up(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of the land built over by each fifth year since 1985, and the world's (#2349)."""
+    world = Path("../public/data/built-up-world.json")
+    size = write_built_up(args.out, Path(".cache/built-up"), world)
+    return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
 
 
 def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1939,6 +1947,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "night-lights": (
         night_lights,
         "write a map of the lights at night for each year since 1992 (Li et al. 2020, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "built-up": (
+        built_up,
+        "write a map of the land built over by every fifth year since 1985 (GISD30, CC BY 4.0)",
         "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "fertiliser": (

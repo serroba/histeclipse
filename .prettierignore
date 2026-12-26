@@ -18,6 +18,7 @@ e2e/fixtures/relief/*.json
 e2e/fixtures/flares/*.json
 e2e/fixtures/wells/*.json
 e2e/fixtures/dams/*.json
+e2e/fixtures/built-up/*.json
 e2e/fixtures/fertiliser/*.json
 e2e/fixtures/groundwater/*.json
 e2e/fixtures/night-lights/*.json

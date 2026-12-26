@@ -341,6 +341,48 @@ test('over the years, Fertiliser maps what goes on the fields, one nutrient at a
   expect(problems).toEqual([]);
 });
 
+test('over the years, Built-up land maps the ground under buildings and roads (#2349) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const name = path.endsWith('.webp') ? '2020.webp' : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/built-up/' + name),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('built-up-key');
+  const total = page.getByTestId('built-up-label');
+  await test.step('Given 2020 with Built-up land on, Then it is mapped, keyed and added up', async () => {
+    await page.goto('./?t=2020-06-01T10:00Z&layers=builtUp&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-built-up', 'on');
+    await expect(chip).toContainText('million km²');
+    await expect(key).toContainText('by 2020');
+    await expect(page.getByTestId('built-up-strip')).toBeVisible();
+    await expect(total).toContainText('by 2020: 1.');
+  });
+  await test.step('When a later year is shown, Then the last map stays, and says so', async () => {
+    await page.goto('./?t=2026-06-01T10:00Z&layers=builtUp&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-built-up', 'on');
+    await expect(chip).toContainText('map as in 2020');
+  });
+  await test.step('When a year before the maps is shown, Then the ground is as it was', async () => {
+    await page.goto('./?t=1960-06-01T10:00Z&layers=builtUp&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-built-up', 'off');
+    await expect(key).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Fishing colours each part of the sea by what is landed from it (#2081) @acceptance @mobile', async ({
   page,
 }) => {
