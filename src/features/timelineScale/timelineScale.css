@@ -138,6 +138,13 @@
   color: var(--ink-muted);
 }
 
+/* What `ageFit.ts` measures the age's width with: in the line's font, and never seen. */
+.hud-cosmic-age-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .cosmic-fold {
   display: none;
 }
@@ -192,13 +199,12 @@
     clip-path: inset(50%);
   }
 
-  /* As tall as the arrow, and set to the width. "13.8 billion years since the Big Bang" measures
-     38px and 15.3 times its size (Inter sets small sizes wider); the panel's edges and the arrow
-     take 90px of the screen's width, and 10px are to spare for an age with wider figures. A longer
-     one, as "Around 100 million years", takes a second line. */
+  /* As tall as the arrow, and on one line: `ageFit.ts` measures the size that fits the width in
+     the phone's own font. The figures are all one width, so the line holds still as they change. */
   .hud[data-shape='cosmic'] .hud-cosmic-age {
     padding: 7px 40px 7px 0;
-    font-size: clamp(12px, calc((100vw - 138px) / 15.4), 22px);
+    font-size: var(--age-size, 15px);
+    font-variant-numeric: tabular-nums;
   }
 
   .hud[data-shape='cosmic'][data-fold='folded']
