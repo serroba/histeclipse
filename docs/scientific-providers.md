@@ -154,11 +154,11 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 
 ### Updating close-ups
 
-Universe serves the layers a close-up's 3D model is built from. The first, [Stephan’s Quintet](stephans-quintet.md), is three files of 96,393 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. NGC 7320’s own close-up reads the same three. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
+Universe serves the layers a close-up's 3D model is built from. [Andromeda](andromeda.md) is three files of 69,230 bytes, read when a reader chooses **Zoom to galaxy**. Its colours come from the Digitized Sky Survey, for non-profit use only. [Stephan’s Quintet](stephans-quintet.md) is three files of 96,525 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. NGC 7320’s own close-up reads the same three. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
 
-1. Run `uv run scripts/stephans_quintet.py "$stage"` with a fresh staging directory outside `public/`. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
+1. Run `uv run scripts/stephans_quintet.py "$stage"`, then `uv run scripts/andromeda.py <inputs> "$stage"`, with a fresh staging directory outside `public/`. One pin serves every close-up, so a new release carries the earlier ones. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
 2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
-3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
+3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet and Andromeda cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
 
 ## Earth and ENSO
 

@@ -10,6 +10,8 @@
 
 import { linearPicture, type Picture, type PicturePlace } from '../../closeUp/pictureSpace';
 import type { BodyVolume } from '../../closeUp/volume';
+import type { AndromedaRecipe } from '../../data/closeUpSheets';
+import { andromeda } from './andromedaVolume';
 import { prepareBody, type PreparedBody } from './volumeMaps';
 import { sombrero, whirlpool, type GalaxyPlace } from './galaxyVolumes';
 import { foreground, quintet, type Sheet } from './quintetVolumes';
@@ -45,8 +47,19 @@ export interface GroupRequest {
   readonly sheet: Sheet;
 }
 
+/** A build of Andromeda, from maps of it already turned face on. */
+export interface MapsRequest {
+  readonly id: 'm31';
+  readonly pixels: Pixels;
+  readonly recipe: AndromedaRecipe;
+  readonly galaxy: GalaxyPlace;
+}
+
 export type WorkerRequest =
-  GroupRequest | BuildRequest | (Omit<BuildRequest, 'pixels'> & { readonly url: string });
+  | MapsRequest
+  | GroupRequest
+  | BuildRequest
+  | (Omit<BuildRequest, 'pixels'> & { readonly url: string });
 
 /** What a build gives back: the bodies, or why there are none. */
 export type BuildReply = { readonly bodies: readonly PreparedBody[] } | { readonly error: string };
@@ -81,18 +94,27 @@ function volumesOf(
   return recipe && ((picture) => recipe(picture, request.place, request.galaxy, noPause));
 }
 
+/** The bodies `request` builds: Andromeda from its maps, any other from its picture's light. */
+async function built(
+  request: BuildRequest | GroupRequest | MapsRequest,
+  recipes: Readonly<Record<string, Recipe>>,
+): Promise<BodyVolume[] | undefined> {
+  if ('recipe' in request) return [andromeda(request.pixels, request.recipe, request.galaxy)];
+  const { width, height, rgba } = request.pixels;
+  return volumesOf(request, recipes)?.(linearPicture(rgba, width, height));
+}
+
 /** What `request` builds by its galaxy's recipe in `recipes`, or as a group, and the buffers to
  * hand over. */
 export async function answer(
-  request: BuildRequest | GroupRequest,
+  request: BuildRequest | GroupRequest | MapsRequest,
   recipes: Readonly<Record<string, Recipe>> = RECIPES,
 ): Promise<{ readonly reply: BuildReply; readonly transfer: ArrayBuffer[] }> {
-  const volumes = volumesOf(request, recipes);
-  if (volumes === undefined) return { reply: { error: `No body for ${request.id}` }, transfer: [] };
   try {
-    const { width, height, rgba } = request.pixels;
-    const picture = linearPicture(rgba, width, height);
-    const bodies = (await volumes(picture)).map(prepareBody);
+    const volumes = await built(request, recipes);
+    if (volumes === undefined)
+      return { reply: { error: `No body for ${request.id}` }, transfer: [] };
+    const bodies = volumes.map(prepareBody);
     return { reply: { bodies }, transfer: buffersOf(bodies) };
   } catch (error) {
     return { reply: { error: String(error) }, transfer: [] };

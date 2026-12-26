@@ -1,4 +1,5 @@
 {
+  "allWise": "image or texture",
   "almaObservatory": "maker's web page or document",
   "amBirdLikeDinosaurs": "museum collection record or institutional research account, not a journal article",
   "amMcGrathsFlat": "museum collection record or institutional research account, not a journal article",
@@ -77,6 +78,7 @@
   "fedorowski1997": "Acta Palaeontologica Polonica 42(3) (1997), with no DOI in Crossref; linked to the journal’s article page.",
   "fishstat": "maker's web page or document",
   "fra2025": "FAO's data platform; the assessment's country data have no DOI",
+  "galexMast": "image or texture",
   "galileoMoonMaps": "image or texture",
   "gbif": "website of a data network; a GBIF download DOI would name the exact records (#1401)",
   "gcat": "catalogue kept on its maker's website, updated in place; no DOI issued",

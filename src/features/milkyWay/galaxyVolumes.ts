@@ -56,7 +56,8 @@ export interface GalaxyPlace {
 /** A body's light, `steps` of it at a time, to let the page draw between. */
 export type Pause = () => Promise<void>;
 
-function towards(ra: number, dec: number, distanceMly: number): Triple {
+/** Where a sky place is, that far off. */
+export function towards(ra: number, dec: number, distanceMly: number): Triple {
   return [
     distanceMly * Math.cos(dec * DEG) * Math.cos(ra * DEG),
     distanceMly * Math.cos(dec * DEG) * Math.sin(ra * DEG),
@@ -64,7 +65,7 @@ function towards(ra: number, dec: number, distanceMly: number): Triple {
   ];
 }
 
-const exponential = (height: number): Profile => ({ kind: 'exponential', height });
+export const exponential = (height: number): Profile => ({ kind: 'exponential', height });
 
 /** Megaparsecs, from millions of light-years. */
 const megaparsecs = (mly: number) => mly / (MLY_PER_KPC * 1000);

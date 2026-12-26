@@ -206,6 +206,23 @@ test('the Quintet’s card leads to NGC 7320 in 3D, and on to the other four @mo
   await expect.poll(close).toBe('famous:stephans-quintet');
 });
 
+// Andromeda is built from maps of it already turned face on, from the same pinned release (#2038).
+test('Andromeda turns in 3D, from Earth’s view to face-on @mobile', async ({ page }) => {
+  await serveCloseUps(page);
+  await page.goto('./?cosmos=galaxy-m31');
+  await page.getByRole('button', { name: 'Zoom to galaxy' }).click();
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'm31', { timeout: 20_000 });
+  const cam = () => new URL(page.url()).searchParams.get('cam');
+  await expect.poll(cam).not.toBeNull();
+  const fromEarth = cam();
+  const views = page.getByRole('group', { name: 'Andromeda views' });
+  await views.getByRole('button', { name: 'Face-on' }).click();
+  await expect.poll(cam).not.toBe(fromEarth);
+  await expect(globe).toHaveAttribute('data-body-volume', 'm31');
+  await expect(page.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
+});
+
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the
 // Whirlpool's from the sky coordinates its file carries, its card saying how each part of it is
 // known (#2037). The Whirlpool's picture is then built into a body in 3D (#2038), drawn in its
