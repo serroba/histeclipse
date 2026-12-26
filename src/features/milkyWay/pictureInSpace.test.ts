@@ -127,7 +127,18 @@ describe('the nearby galaxies’ pictures in space', () => {
   });
 
   it('places those beyond the Magellanic Clouds that have pictures', () => {
-    expect(placed.map(({ item }) => item.id)).toEqual(['m31', 'm33', 'm51', 'm104', 'm87']);
+    expect(placed.map(({ item }) => item.id)).toEqual([
+      'm31',
+      'm33',
+      'm82',
+      'm83',
+      'm101',
+      'm106',
+      'm51',
+      'm104',
+      'm87',
+      'ngc4038',
+    ]);
   });
 
   it.each(placed)('shows $item.name in its own picture', ({ item, picture }) => {
