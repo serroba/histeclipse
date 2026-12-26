@@ -84,6 +84,8 @@ def test_the_file_counts_hectares_and_names_the_countries_with_the_most(tmp_path
         [-23.11, -68.11, 250, 0, 50, 0, 0, 50, 0, 0, 0, 50],
         [-17.6, 177.9, 0, 4, 2],
     ]
+    # What turned green again, in the cells' order, from the first step any did.
+    assert made["cellsRegrown"] == [[7, 10], []]
     assert made["countries"] == [
         {
             "code": "CHL",

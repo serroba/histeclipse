@@ -114,6 +114,7 @@ import { SkySchema } from './data/sky';
 import { SpacecraftSchema } from './data/spacecraft';
 import { TelescopePicturesSchema } from './data/telescopePictures';
 import { GalacticCentrePicturesSchema } from './data/galacticCentrePictures';
+import { BlackHolesSchema } from './data/blackHoles';
 import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
 import { SStarsSchema } from './data/sStars';
@@ -158,11 +159,20 @@ import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
+import { EmissionPathwaysSchema } from './data/emissionPathways';
+import { OvershootSchema } from './data/overshoot';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
 import { IceLeadSchema } from './data/iceLead';
+import { DamsWorldSchema } from './data/damsWorld';
 import { RomanMinesSchema } from './data/romanMines';
+import {
+  HumanMadeMassSchema,
+  MaterialStocksByCountrySchema,
+  MaterialStocksSchema,
+} from './data/materialStocks';
+import { MaterialsTakenSchema } from './data/materialsTaken';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
@@ -1041,6 +1051,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['s-stars.json'],
   },
   {
+    id: 'black-holes',
+    title: 'The Milky Way’s weighed black holes',
+    description:
+      'The 81 black holes left by stars in our Galaxy whose masses had been measured by December 2026: each one’s place, distance, mass, orbit and partner, other names, and the papers that say so.',
+    schema: BlackHolesSchema,
+    files: ['black-holes.json'],
+  },
+  {
     id: 'nearby-stars',
     title: 'The stars round the Sun in 3D',
     description:
@@ -1619,6 +1637,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['roman-mines.json'],
   },
   {
+    id: 'dams-world',
+    title: 'The room for water behind the world’s dams, each year from 1750 to 2023',
+    description:
+      'Global Dam Watch v1.0 (CC BY 4.0) added up by the year: the cubic kilometres of water that the dams known to stand at the end of each year can hold back at most, and how many they are. A dam counts from the year it was built or, where that is not known, the first year it is known to stand by, so the count jumps at 1985. `undated` has those of no known year, which no year counts. The dams themselves are on Histeclipse Earth.',
+    schema: DamsWorldSchema,
+    files: ['dams-world.json'],
+  },
+  {
     id: 'fuel-fields',
     title: 'Today’s oil and gas fields and coal mines, and when each opened',
     description:
@@ -1643,6 +1669,38 @@ const CONTRACTS: readonly Contract[] = [
     files: ['extraction/minerals-by-country.json'],
   },
   {
+    id: 'material-stocks',
+    title: 'The weight of all that is built and in use, 1900 to 2016',
+    description:
+      'The world’s homes, other buildings, roads, other works, machines and goods in use at the end of each year, in gigatonnes, by use and by material; what was put to use and what was retired in the year; and the sand and gravel in it all. A model’s estimates ([Wiedenhofer et al. 2024](matStocks)); its note says how far human-made-mass.json, another study of much the same, is from it.',
+    schema: MaterialStocksSchema,
+    files: ['extraction/material-stocks.json'],
+  },
+  {
+    id: 'material-stocks-by-country',
+    title: 'What each country has built and still uses, 1900 to 2016',
+    description:
+      'The weight of the buildings, the infrastructure, and the machines and goods in use in each of 173 countries at the end of each year, in megatonnes, with the metal in them and the tonnes for each person in 2016 ([Wiedenhofer et al. 2024](matStocks)). A model’s estimates, for today’s borders throughout; its note says how they compare with other studies.',
+    schema: MaterialStocksByCountrySchema,
+    files: ['extraction/material-stocks-by-country.json'],
+  },
+  {
+    id: 'materials-taken',
+    title: 'What people take from the land and the ground each year, 1900 to 2015',
+    description:
+      'The weight of the world’s biomass, fossil fuels, ores and other minerals taken for use each year, in gigatonnes, with the total and the tonnes for each person ([Krausmann et al. 2018](krausmannFlows)), rounded to three figures. Estimates: `within` is how far off the total may be, in per cent, in the first year and the last. Its page states no licence: ask its authors before using it elsewhere.',
+    schema: MaterialsTakenSchema,
+    files: ['extraction/materials-taken.json'],
+  },
+  {
+    id: 'human-made-mass',
+    title: 'Human-made mass against all living things, 1900 to 2037',
+    description:
+      'The weight of everything people have made and still use, by six materials, and of what they have thrown away, in gigatonnes, estimated to 2015 and projected to 2037; the mass of all living things, dry and wet, with its standard deviation; and the years they cross ([Elhacham et al. 2020](anthropogenicMass)): 2020, give or take six, for the dry mass.',
+    schema: HumanMadeMassSchema,
+    files: ['extraction/human-made-mass.json'],
+  },
+  {
     id: 'great-acceleration',
     title: 'The Great Acceleration’s 24 curves, rebuilt from open sources',
     description:
@@ -1657,6 +1715,22 @@ const CONTRACTS: readonly Contract[] = [
       'Six of the Great Acceleration’s curves on each of the five emissions paths the IPCC leads with, 2015 to 2100, in the units of the measured curves they carry on: population, GDP and city dwellers from the SSPs, methane, nitrous oxide and ocean acidification from CMIP6 and the IPCC. Projections, not measurements.',
     schema: CurvePathsSchema,
     files: ['great-acceleration-paths.json'],
+  },
+  {
+    id: 'emission-pathways',
+    title: 'How much CO₂ four groups of the IPCC’s pathways add by 2100',
+    description:
+      'Statistics over the runs of four of the categories the IPCC’s Working Group III sorted its pathways into by warming, for each year from 2020 to 2100: the median and 5–95% range of all CO₂ added since the start of 2020, in gigatonnes, and the median warming above 1850–1900; the year half the runs reach net zero CO₂; and the CO₂ left for an even chance of staying below 1.5 and 2 °C. Projections, not forecasts, and no run’s own data.',
+    schema: EmissionPathwaysSchema,
+    files: ['emission-pathways.json'],
+  },
+  {
+    id: 'overshoot',
+    title: 'Warming and the sea to 2300 on a path that goes too far and back',
+    description:
+      'Every five years from 2010 to 2300 on SSP5-3.4-OS, which goes well past 2 °C and cools again, and on SSP1-2.6, which stays lower: warming above 1850–1900 as the median and 5–95% range of 600 runs of MAGICC 7.5.3; the global sea level’s rise since 1995–2014 as the mean of ten models’ medians, with the lowest 17th and highest 83rd percentile; CO₂ in the air; and the smallest and largest amount by which any model leaves the sea higher on the first. Projections, not forecasts, from a study still in review.',
+    schema: OvershootSchema,
+    files: ['overshoot.json'],
   },
   {
     id: 'forcing-parts',

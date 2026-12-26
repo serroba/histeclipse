@@ -140,9 +140,15 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     'true',
   );
   await expect(panel).toContainText('No crossing of 1.5°C');
-  // The bar plays it: the panel has no Play and no slider of its own.
-  await expect(panel.getByRole('slider')).toHaveCount(0);
-  await expect(panel.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
+  // The bar plays it: only the story that runs past the bar's end has a Play and a slider (#2061).
+  const own = panel.locator('.overshoot');
+  for (const control of [
+    panel.getByRole('slider'),
+    panel.getByRole('button', { name: 'Play', exact: true }),
+  ]) {
+    await expect(control).toHaveCount(1);
+    await expect(own.and(control.locator('xpath=ancestor::section[1]'))).toHaveCount(1);
+  }
   await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP5-8.5');
   await panel.getByRole('button', { name: /4°C.*2075/ }).click();
   await expect(slider).toHaveValue('2085');
@@ -327,6 +333,48 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   await expect(later.getByRole('slider')).toHaveCount(0);
   await expect(barYear(page)).toHaveValue('2050');
   expect(requests).toHaveLength(3);
+});
+
+test('past the paths’ last year, say that they have ended and offer the way back', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=-34,151,4&t=2126-07-01T12:00Z');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const globe = page.getByTestId('globe');
+  await expect(panel).toContainText('The paths end in 2100');
+  await expect(page.locator('.hud-date')).toHaveText('1 July 2126 CE');
+  await expect(globe).not.toHaveAttribute('data-climate-projection', /./);
+  await panel.getByRole('button', { name: 'Go to 2100' }).click();
+  await expect(page.locator('.hud-date')).toHaveText('1 July 2100 CE · projected');
+  await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:2:agreement');
+});
+
+test('see the warmth come back but not the sea, past the end of the bar @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/data/overshoot.json')) requests.push(request.url());
+  });
+  await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  const bar = await barYear(page).inputValue();
+  expect(requests).toHaveLength(0);
+  await panel.getByText('Too warm, then back · to 2300').click();
+  const story = panel.getByRole('region', { name: 'Too warm, then back' });
+  const said = story.locator('.overshoot-said');
+  await expect(said).toContainText('2150: both paths are 1.5 °C warmer');
+  await expect(said).toContainText('still 16 cm higher');
+  await story.getByRole('slider').fill('2060');
+  await expect(said).toContainText('2.5 °C warmer than 1850–1900, the other 1.8 °C');
+  await story.getByRole('button', { name: 'Play' }).click();
+  await expect(said).toContainText('2300: both paths are', { timeout: 30_000 });
+  expect(requests).toHaveLength(1);
+  // The slider is the story's own: the bar has not moved.
+  await expect(barYear(page)).toHaveValue(bar);
+  // Nothing sticks out sideways on a phone.
+  expect(await story.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
 test('follow 20-year warming through the gap between fixed periods @mobile', async ({ page }) => {

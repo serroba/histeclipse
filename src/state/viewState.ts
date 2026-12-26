@@ -186,7 +186,10 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'aster
  * Radiocarbon dates shade squares in oranges and pinks that read as ways of life or as states'
  * fills (#163).
  */
-const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates'];
+const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates', 'rain'];
+
+/** The layers that colour the whole sea with a map of their own: one at a time, for the same reason. */
+const SEA_FILLS: readonly Layer[] = ['oceanHeat', 'oceanTemp', 'seaTrend'];
 
 /** The layers with a halo round the Earth: one at a time, as both stand on the same circle (#2075). */
 const HALOS: readonly Layer[] = ['extraction', 'metals'];
@@ -195,21 +198,20 @@ const HALOS: readonly Layer[] = ['extraction', 'metals'];
 const PROJECTION_CONFLICTS: readonly Layer[] = [
   ...GROUND_FILLS,
   'ozone',
-  'oceanHeat',
-  'oceanTemp',
+  ...SEA_FILLS,
   'enso',
   'amoc',
   'empires',
 ];
 
-/** The layers with one turned on or off; a ground fill or a halo turned on turns the others off. */
+/** The layers with one turned on or off; a ground fill, a sea fill or a halo turned on turns the others off. */
 export function withLayer(layers: ReadonlySet<Layer>, layer: Layer, on: boolean): Set<Layer> {
   const next = new Set(layers);
   if (!on) {
     next.delete(layer);
     return next;
   }
-  for (const alone of [GROUND_FILLS, HALOS]) {
+  for (const alone of [GROUND_FILLS, SEA_FILLS, HALOS]) {
     if (alone.includes(layer)) for (const other of alone) next.delete(other);
   }
   if (layer === 'futures') {

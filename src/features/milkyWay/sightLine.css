@@ -1,0 +1,45 @@
+.sight-line {
+  margin: 10px 0;
+
+  & svg {
+    display: block;
+    width: 100%;
+    margin-block: 6px;
+  }
+
+  & text {
+    fill: currentcolor;
+    font-size: 10px;
+    text-anchor: middle;
+  }
+
+  & .beside {
+    text-anchor: start;
+  }
+
+  & .axis {
+    stroke: #6d88a5;
+  }
+
+  & .earth {
+    fill: #6fb7ff;
+  }
+
+  & .front {
+    fill: #98dfff;
+  }
+
+  & .group {
+    fill: #ffdaa3;
+  }
+
+  & .map {
+    fill: none;
+    stroke: #ffdaa3;
+    stroke-width: 1.4;
+  }
+
+  & figcaption {
+    font-size: 12px;
+  }
+}

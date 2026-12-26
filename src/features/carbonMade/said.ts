@@ -1,5 +1,5 @@
 /**
- * What the Layers panel says of where carbon-14 is made (#269): the field and Sun it is drawn
+ * What the time bar says of where carbon-14 is made (#269): the field and Sun it is drawn
  * for, and how the field of the moment shown compares with today's. Pure.
  */
 

@@ -1,0 +1,185 @@
+/* A black hole's close-up (stage.ts): the view fills the screen, words float on it. The way in
+   and out is the nebulae's (nebulae.css), which draws it by these names. */
+.hole-stage {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  overflow: hidden;
+  color: var(--ink);
+  background: #000;
+  font: 14px/1.5 system-ui;
+}
+.hole-stage::backdrop {
+  background: transparent;
+}
+.hole-field {
+  display: grid;
+  place-items: center;
+}
+.hole-stage :is(header, footer) {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.hole-stage :is(header, footer) > * {
+  pointer-events: auto;
+}
+.hole-stage header {
+  top: 14px;
+  justify-content: space-between;
+}
+.hole-stage footer {
+  bottom: 14px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.hole-stage :is(header, footer) button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 14px;
+  color: inherit;
+  background: #0b1424c4;
+  border: 1px solid #314663;
+  border-radius: 12px;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Under the pointer, and not left lit by a tap; the view shown is lit brighter. */
+@media (hover: hover) {
+  .hole-stage :is(header, footer) button:hover {
+    border-color: #5f7ea6;
+  }
+}
+.hole-stage nav button[aria-pressed='true'] {
+  color: #b0edff;
+  border-color: #82dbff;
+  background: #142e45;
+}
+.hole-stage nav,
+.hole-zoom,
+.hole-clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hole-clock {
+  margin-right: auto;
+}
+.hole-scale,
+.hole-day {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #050a14a6;
+  color: #c4d5ec;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.hole-panel {
+  position: absolute;
+  left: 16px;
+  top: 74px;
+  width: min(30vw, 350px);
+  max-height: calc(100% - 160px);
+  overflow: auto;
+  padding: 16px 18px;
+  border: 1px solid #24334f;
+  border-radius: 18px;
+  background: #0a1323cc;
+}
+.hole-panel h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.hole-panel p {
+  margin: 6px 0;
+}
+.hole-tag {
+  position: absolute;
+  left: 14px;
+  top: -10px;
+  color: #dbecff;
+  font-size: 12px;
+  text-shadow:
+    0 0 4px #000,
+    0 0 4px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hole-tag[hidden] {
+  display: none;
+}
+.hole-stage.neb-passage {
+  background: transparent;
+  isolation: isolate;
+}
+/* It opens as a round window, soft at its edge. The field is dark to its sides, unlike a cloud,
+   so the circle is held within them until it is well open. */
+.hole-stage.neb-passage .neb-field {
+  mask-image:
+    radial-gradient(
+      circle closest-side,
+      #000 calc(var(--neb-open, 0) * 300% - 60%),
+      transparent max(100%, calc(var(--neb-open, 0) * 300% - 20%))
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--neb-edge),
+      #000 calc(100% - var(--neb-edge)),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      #000 var(--neb-edge),
+      #000 calc(100% - var(--neb-edge)),
+      transparent
+    );
+}
+.hole-stage.neb-passage :is(header, footer, .hole-panel, .hole-tag) {
+  opacity: var(--neb-ui, 0);
+}
+@media (max-width: 760px) {
+  .hole-stage header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+  .hole-stage footer {
+    left: 8px;
+    right: 8px;
+    bottom: calc(31dvh + 16px);
+    gap: 6px;
+  }
+  .hole-stage nav {
+    flex: 1 1 100%;
+  }
+  .hole-stage nav button {
+    flex: 1;
+    padding: 4px;
+  }
+  .hole-panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 31dvh;
+    padding: 12px 14px;
+  }
+}
+.hole-panel h2:focus {
+  outline: none;
+}

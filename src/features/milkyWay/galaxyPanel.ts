@@ -177,11 +177,13 @@ export function galaxyPanel(
   pick: (arm: string | null) => void,
   openCosmos: () => void,
   openWinds: () => void,
+  openBlackHoles: () => void,
 ): LayerFactory<GalaxyView | null> {
   return (host) => {
     const map = galaxyMap();
     const beyond = action('galaxy-beyond', 'Beyond the Milky Way', openCosmos);
     const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
+    const holes = action('galaxy-holes', 'Browse its black holes', openBlackHoles);
     host.container.append(beyond);
     const picture = drawn(map);
     const past = pastMarks(map);
@@ -210,6 +212,7 @@ export function galaxyPanel(
           'Arms: [Reid et al. 2019](reid2019); dashed where carried on, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015). From the north Galactic pole, turning clockwise.',
         ),
       ),
+      holes,
       winds,
     );
     joinGlobePanels(host.container, root, 6);

@@ -891,6 +891,55 @@
       "version": 1,
       "kind": "additive",
       "what": "Lead in Greenland’s ice since 1100 BCE, from two ice cores in 25-year steps, as how many times each core’s natural level (Arctic Data Center, CC BY 4.0 and CC0) (#2079)."
+    },
+    {
+      "contract": "material-stocks",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The weight of the world’s buildings, roads, machines and goods in use each year from 1900 to 2016, by use and by material, with what was added and retired and the sand and gravel in them ([Wiedenhofer et al. 2024](matStocks), CC BY 4.0) (#2080)."
+    },
+    {
+      "contract": "material-stocks-by-country",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The same in each of 173 countries: buildings, infrastructure, machines and goods, and the metal in them, each year from 1900 to 2016 ([Wiedenhofer et al. 2024](matStocks), CC BY 4.0) (#2080)."
+    },
+    {
+      "contract": "human-made-mass",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The weight of all human-made things from 1900, projected to 2037, against that of all living things, and the years they cross ([Elhacham et al. 2020](anthropogenicMass), MIT) (#2080)."
+    },
+    {
+      "contract": "emission-pathways",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "How much CO₂ four groups of the IPCC’s mitigation pathways add each year from 2020 to 2100, as medians and 5–95% ranges, with their warming, the year of net zero CO₂, and the CO₂ left for 1.5 and 2 °C (#2062)."
+    },
+    {
+      "contract": "overshoot",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "Warming, the sea’s rise and CO₂ every five years from 2010 to 2300 on a path that goes well past 2 °C and cools again, and on one that stays lower, with how much higher the sea is left ([Nauels et al. 2026](sleipSea), CC BY 4.0) (#2061)."
+    },
+    {
+      "contract": "black-holes",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "Each black hole’s constellation, its star’s mass, surface temperature and width, the shape of their orbit and how it lies in space, and the year it was first seen or reported, each where it is known."
+    },
+    {
+      "contract": "materials-taken",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The weight of the biomass, fossil fuels, ores and other minerals the world takes for use each year from 1900 to 2015 ([Krausmann et al. 2018](krausmannFlows)), rounded. No licence is stated for them (#2080)."
     }
   ]
 }

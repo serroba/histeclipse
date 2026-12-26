@@ -116,24 +116,24 @@
   gap: 6px;
 }
 
-.whirlpool-angles[hidden],
-.whirlpool-angles:not([hidden]) ~ .sky-actions > button:first-child,
+.disc-angles[hidden],
+.disc-angles:not([hidden]) ~ .sky-actions > button:first-child,
 [data-body-volume='m51'] .outside-name.selected {
   display: none;
 }
 
-.sky-notes .whirlpool-angles button {
+.sky-notes .disc-angles button {
   padding-inline: 3px;
   white-space: nowrap;
   font-size: 12px;
 }
 
 @media (orientation: landscape) and (height <= 500px) {
-  .sky-notes:has(.whirlpool-angles:not([hidden])) {
+  .sky-notes:has(.disc-angles:not([hidden])) {
     max-height: 164px;
   }
 
-  .sky-nearby[open]:has(.whirlpool-angles:not([hidden])) {
+  .sky-nearby[open]:has(.disc-angles:not([hidden])) {
     width: clamp(240px, 32vw, 284px);
   }
 }
@@ -277,7 +277,9 @@
   top: 21px;
 }
 
+/* The way back into the Galaxy: above the markers of objects that fall on it, below the notes. */
 .outside-name.our-galaxy {
+  z-index: 1;
   background: rgb(7 13 27 / 72%);
 }
 
@@ -299,7 +301,7 @@
     gap: 2px;
   }
 
-  .sky-notes:has(.whirlpool-angles:not([hidden])) {
+  .sky-notes:has(.disc-angles:not([hidden])) {
     max-height: 110px;
   }
 }

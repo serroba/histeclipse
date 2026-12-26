@@ -83,20 +83,30 @@ function openGroup(part: HTMLElement | null): void {
 }
 
 describe('Climate futures panel', () => {
-  it('has no clock: in a measured year it says so and offers the years ahead (#2182)', () => {
+  it('has no clock but one story’s own: in a measured year it says so and offers the years ahead (#2182)', () => {
     const { panel, find, button, change } = setup();
-    panel.update({ past: 2000 });
+    panel.update({ outside: 2000 });
     expect(find('.climate-panel')?.hidden).toBe(false);
     expect(find('.climate-ahead-years')?.hidden).toBe(true);
     expect(find('.climate-past')?.textContent).toContain('2000 CE is behind us');
     button('Go to 2050')?.click();
     expect(change).toHaveBeenCalledExactlyOnceWith({ year: 2050 });
+    // Past the paths' end, their last year is offered, not carried on (#2061).
+    panel.update({ outside: 2126 });
+    expect(find('.climate-ahead-years')?.hidden).toBe(true);
+    expect(find('.climate-past')?.textContent).toContain(
+      'The paths end in 2100, so there is no map or estimate here for 2126 CE.',
+    );
+    button('Go to 2100')?.click();
+    expect(change).toHaveBeenLastCalledWith({ year: 2100 });
     const index = levels as unknown as WarmingLevels;
     panel.update({ ...initial, index, selection: { ...DEFAULT_CLIMATE, page: 'timeline' } });
     expect(find('.climate-past')?.hidden).toBe(true);
     expect(find('.climate-ahead-years')?.hidden).toBe(false);
-    expect(find('.climate-panel input[type=range]')).toBeNull();
-    expect(button('Play')).toBeUndefined();
+    // Only the story that runs past the bar's end has one (#2061).
+    expect(find('.climate-panel input[type=range]')?.closest('.overshoot')).toBeTruthy();
+    expect(find('.climate-panel')?.querySelectorAll('input[type=range]')).toHaveLength(1);
+    expect(button('Play')?.closest('.overshoot')).toBeTruthy();
   });
 
   it('starts short: the evidence is shut by subject, and catches up when opened (#2182)', () => {
@@ -105,7 +115,7 @@ describe('Climate futures panel', () => {
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...initial, index, selection });
     const groups = [...(find('.climate-panel')?.querySelectorAll('.plan-group') ?? [])];
-    expect(groups).toHaveLength(7);
+    expect(groups).toHaveLength(8);
     expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
     const crossed = () => find('.climate-milestone')?.textContent;
     expect(crossed()).toBe('');

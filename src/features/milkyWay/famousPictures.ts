@@ -7,15 +7,29 @@
  * DR18 (CC BY), each cropped round its object and served by the site: a square of 320 a side and
  * a copy at most 1600 a side, WebP at quality 80. Issue #1991 keeps the crop script and the
  * SHA-256 of each file fetched. Left without one: the Shapley Supercluster (ESA's picture is not
- * openly licensed), the Boötes Void (an emptiness, nothing to photograph) and the Sloan Great
- * Wall (too large for any picture; only maps of the survey show it). For the four
+ * openly licensed), the Boötes Void (an emptiness, nothing to photograph), and Laniakea, the Sloan
+ * Great Wall and the Hercules–Corona Borealis Great Wall (too large for any picture). For the four
  * galaxies in Smethurst et al., a broadband portrait cannot show the measured wind.
  * Their cards open the scale drawing from the spectra instead (windComparison.ts).
  *
+ * The heaviest black holes' galaxies (famousBlackHoles.ts), retrieved 2026-12-26: cutouts of the
+ * DESI Legacy Surveys (release 10; release 9 for IC 1101, whose colours release 10 lacks), of
+ * SDSS DR18 for OJ 287, whose middle is overexposed in the Legacy Surveys, and of the infrared
+ * unWISE sky (seven years of NEOWISE) for S5 0014+81, north of the others' reach, and
+ * SMSS J2157−3602, which the Legacy Surveys show without all their colours.
+ * Their crops and the SHA-256 of each file are in the pull request that added them.
+ *
+ * The active galaxies (famousActiveGalaxies.ts), retrieved 2026-12-26: Hubble for Perseus A,
+ * Chandra's X-rays for Cygnus A, SDSS DR18 for Markarian 421 and 501, and infrared unWISE for
+ * BL Lacertae, outside the others' reach.
+ *
  * Where each served picture lies on the sky (#2037), `sky`: worked out from the sky coordinates
  * its source file carries (its AVM metadata, Spatial.*: a reference point, a scale and a turn,
- * as FITS gives them), with the crop on #1991 applied; for the two SDSS cutouts, from what was
- * asked of the survey: 1,024 pixels a side at 0.396″, north up. Checked by marking, through
+ * as FITS gives them), with the crop on #1991 applied; for the survey cutouts, from what was
+ * asked of the survey: 1,024 pixels a side, north up, at 0.396″ a pixel from SDSS and for
+ * NGC 1600, 0.262″ from the Legacy Surveys otherwise, 0.55″ from unWISE, and 0.15″ and 0.25″ from SDSS for
+ * Markarian 421 and 501. Cygnus A's file gives its east-west scale without the minus sign; its place
+ * and turn were checked against Chandra's own map of the sky. Checked by marking, through
  * it, the five galaxies of Stephan’s Quintet and each object’s own place on its picture: the
  * Cartwheel’s core, the Cosmic Horseshoe’s lens, the Twin Quasar, the middles of Abell 1689 and
  * El Gordo. Left without one: the Einstein Cross, NGC 6505, SDP.81, SN Refsdal and APM
@@ -27,57 +41,31 @@
 
 import type { CardImage } from '../../data/pictures';
 import { FIELD_PICTURES } from '../../data/observedFields';
-
-interface Licence {
-  readonly name: string;
-  readonly url: string;
-}
-
-const CC_BY: Licence = { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
-/** SDSS's image-use policy says CC BY without a version. */
-const SDSS_CC_BY: Licence = {
-  name: 'CC BY',
-  url: 'https://www.sdss.org/collaboration/image-use-policy/',
-};
-const CC_BY_SA_IGO: Licence = {
-  name: 'CC BY-SA 3.0 IGO',
-  url: 'https://creativecommons.org/licenses/by-sa/3.0/igo/',
-};
-
-/** Where a picture lies on the sky: its centre (degrees, ICRS), its width and height
- * (arcseconds) and which way its top points (degrees east of north). */
-export interface PictureSky {
-  readonly ra: number;
-  readonly dec: number;
-  readonly width: number;
-  readonly height: number;
-  readonly up: number;
-}
-
-interface FamousPicture {
-  /** Its page in the archive it is from. */
-  readonly page: string;
-  readonly credit: string;
-  readonly licence: Licence;
-  /** What it shows, in the site's own words. */
-  readonly alt: string;
-  /** Drawn, not seen. */
-  readonly art?: true;
-  /** Only resized, not cropped. */
-  readonly whole?: true;
-  /** Where it lies on the sky, where its file says. */
-  readonly sky?: PictureSky;
-}
-
-const hubble = (id: string) => `https://esahubble.org/images/${id}/`;
-const webb = (id: string) => `https://esawebb.org/images/${id}/`;
-const eso = (id: string) => `https://www.eso.org/public/images/${id}/`;
-const noirlab = (id: string) => `https://noirlab.edu/public/images/${id}/`;
-const sdss = (ra: number, dec: number) =>
-  `https://skyserver.sdss.org/dr18/VisualTools/navi?ra=${String(ra)}&dec=${String(dec)}`;
-const SDSS_CREDIT = 'Sloan Digital Sky Survey';
+import { BURST_PICTURES } from './famousBurstPictures';
+import { CLUSTER_PICTURES } from './famousClusterPictures';
+import {
+  CC_BY,
+  CC_BY_SA_IGO,
+  CHANDRA_FREE,
+  eso,
+  type FamousPicture,
+  hubble,
+  legacy,
+  LEGACY_CREDIT,
+  type Licence,
+  noirlab,
+  type PictureSky,
+  sdss,
+  SDSS_CC_BY,
+  SDSS_CREDIT,
+  square,
+  UNWISE_CREDIT,
+  webb,
+} from './famousPictureSources';
 
 const PICTURES: Readonly<Record<string, FamousPicture>> = {
+  ...CLUSTER_PICTURES,
+  ...BURST_PICTURES,
   'einstein-cross': {
     page: hubble('opo9020a'),
     credit: 'NASA & ESA',
@@ -232,6 +220,97 @@ const PICTURES: Readonly<Record<string, FamousPicture>> = {
     alt: 'Webb: the galaxies of El Gordo in infrared light, with arcs of galaxies behind it bent by its mass.',
     whole: true,
     sky: { ra: 15.73067, dec: -49.26039, width: 132.7, height: 132.7, up: 5.2 },
+  },
+  'ngc-1600': {
+    page: legacy(67.91612, -5.08627),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the smooth, pale glow of the galaxy NGC 1600, with two small galaxies beside it.',
+    sky: square(67.91612, -5.08627, 405.5),
+  },
+  'holmberg-15a': {
+    page: legacy(10.46029, -9.30313),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the wide, soft glow of the galaxy Holmberg 15A among the small galaxies of its cluster.',
+    sky: square(10.46029, -9.30313, 268.3),
+  },
+  'ic-1101': {
+    page: legacy(227.73375, 5.74479, 'ls-dr9'),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the long, faint glow of the giant galaxy IC 1101, with many small galaxies round it.',
+    sky: square(227.73375, 5.74479, 155.6),
+  },
+  'abell-1201': {
+    page: legacy(168.22709, 13.43591),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the yellow central galaxy of the cluster Abell 1201, among smaller ones.',
+    sky: square(168.22709, 13.43591, 268.3),
+  },
+  'oj-287': {
+    page: sdss(133.70365, 20.10851),
+    credit: SDSS_CREDIT,
+    licence: SDSS_CC_BY,
+    alt: 'A survey picture: OJ 287, a bright point that looks like a star.',
+    sky: square(133.70365, 20.10851, 405.5),
+  },
+  's5-0014-81': {
+    page: legacy(4.28531, 81.58559, 'unwise-neo7'),
+    credit: UNWISE_CREDIT,
+    licence: CC_BY,
+    alt: 'An infrared survey picture in false colour: S5 0014+81, a small orange point among white stars.',
+    sky: square(4.28531, 81.58559, 563.2),
+  },
+  'smss-j0529-4351': {
+    page: legacy(82.31585, -43.86445),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: SMSS J0529−4351, a white point like a star, left of a much brighter star.',
+    sky: square(82.31585, -43.86445, 268.3),
+  },
+  'smss-j2157-3602': {
+    page: legacy(329.36762, -36.03754, 'unwise-neo7'),
+    credit: UNWISE_CREDIT,
+    licence: CC_BY,
+    alt: 'An infrared survey picture in false colour: SMSS J2157−3602, a small orange point among white stars.',
+    sky: square(329.36762, -36.03754, 563.2),
+  },
+  'perseus-a': {
+    page: hubble('heic0817a'),
+    credit: 'NASA, ESA and Andy Fabian (University of Cambridge, UK)',
+    licence: CC_BY,
+    alt: 'Hubble: the bright, hazy galaxy Perseus A with thin red threads of gas reaching out all round it.',
+    sky: { ra: 49.95162, dec: 41.51139, width: 231.3, height: 179.2, up: -8.5 },
+  },
+  'markarian-421': {
+    page: sdss(166.11381, 38.20883),
+    credit: SDSS_CREDIT,
+    licence: SDSS_CC_BY,
+    alt: 'A survey picture: Markarian 421, a blue-white point in a soft yellow galaxy, with a small galaxy beside it.',
+    sky: square(166.11381, 38.20883, 153.6),
+  },
+  'markarian-501': {
+    page: sdss(253.46757, 39.76017),
+    credit: SDSS_CREDIT,
+    licence: SDSS_CC_BY,
+    alt: 'A survey picture: Markarian 501, a wide, oval yellow galaxy with a bright centre.',
+    sky: square(253.46757, 39.76017, 256),
+  },
+  'cygnus-a': {
+    page: 'https://chandra.si.edu/photo/2015/iyl/more.html',
+    credit: 'NASA/CXC/SAO',
+    licence: CHANDRA_FREE,
+    alt: 'Chandra’s X-rays, in blue: a glowing oval round a bright centre, with bright spots at both ends where the jets stop.',
+    sky: { ra: 299.86715, dec: 40.7345, width: 162.5, height: 130.8, up: 11.97 },
+  },
+  'bl-lacertae': {
+    page: legacy(330.68038, 42.27777, 'unwise-neo7'),
+    credit: UNWISE_CREDIT,
+    licence: CC_BY,
+    alt: 'An infrared survey picture in false colour: BL Lacertae, a bright orange point among many white stars.',
+    sky: square(330.68038, 42.27777, 563.2),
   },
   'gaia-bh1': {
     page: noirlab('noirlab2227a'),

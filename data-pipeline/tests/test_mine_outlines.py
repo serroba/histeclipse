@@ -65,7 +65,7 @@ def _archive(path: Path) -> Path:
     rows = [
         ["7", "Chile", "-22.3", "-68.9", "124", *first],
         ["8", "Chile", "-22.3", "-68.9", "4.9", *first],
-        ["9", "Chile", "-22.5", "-68.5", "200", *first],
+        ["9", "Chile", "-22.5", "-68.5", "200", *first[:-1], "0.5"],
     ]
     with zipfile.ZipFile(path, "w") as zipped:
         zipped.writestr(TABLE, "\ufeff" + "\n".join(",".join(row) for row in [fields, *rows]))
@@ -87,8 +87,8 @@ def test_each_large_mine_has_its_own_shape_and_years_the_largest_first(tmp_path:
     assert made["licence"] == "CC BY-SA 4.0"
     assert (made["square"], made["perDegree"], made["ends"]) == ("s40w080", 2000, list(ENDS))
     assert made["mines"] == [
-        [9, 19800, [200, *[0] * 7], [[-45200, -137200, 400, 0, 0, 400, -400, 0]]],
-        [7, 12200, [200, *[0] * 7], [[-44700, -137900, 200, 0, 0, 200, -200, 0]]],
+        [9, 19800, [200, *[0] * 7], [*[0] * 7, 50], [[-45200, -137200, 400, 0, 0, 400, -400, 0]]],
+        [7, 12200, [200, *[0] * 7], [0] * 8, [[-44700, -137900, 200, 0, 0, 200, -200, 0]]],
     ]
     assert json.dumps(made).isascii()
 

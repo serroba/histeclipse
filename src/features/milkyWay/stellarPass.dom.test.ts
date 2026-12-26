@@ -119,22 +119,22 @@ it('ignores late messages after leaving and handles unavailable WebGL', () => {
 it('switches from the image to the model, then releases it on leaving M51', () => {
   const { host, view, send } = setup();
   const legacy = vi.fn(() => null);
-  const shown = shownInView(host, vi.fn(), legacy);
+  const shown = shownInView(host, vi.fn(), vi.fn(), legacy);
   const selection = { id: 'm51', placed, url: '/m51.webp' };
   const galaxy = NEIGHBOURS.find((g) => g.id === 'm51');
   const near = { ...view, project: () => ({ x: 195, y: 422, scale: 1e5 }) };
   const hidden = { ...view, project: () => null };
   expect(shown.draw(hidden, selection, galaxy)).toBe(0);
-  expect(shown.whirlpoolFrame()).toBeUndefined();
+  expect(shown.discFrame()).toBeUndefined();
   send({ field });
   expect(shown.draw(near, selection, galaxy)).toBe(1);
-  expect(shown.whirlpoolFrame()?.axes).toHaveLength(3);
+  expect(shown.discFrame()?.axes).toHaveLength(3);
   expect(host.container.dataset['bodyVolume']).toBe('m51');
   expect(shown.draw(hidden, selection, galaxy)).toBe(0);
   expect(host.container.dataset['bodyVolume']).toBeUndefined();
   expect(legacy).not.toHaveBeenCalled();
   shown.releaseStellar();
-  expect(shown.whirlpoolFrame()).toBeUndefined();
+  expect(shown.discFrame()).toBeUndefined();
   expect(host.container.dataset['stellarCount']).toBeUndefined();
   shown.dispose();
 });

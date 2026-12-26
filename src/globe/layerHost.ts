@@ -146,6 +146,10 @@ export const HISTORY_PAINT_ORDER = {
   ways: 10,
   dates: 20,
   frozenGround: 30,
+  // Where rain, drought and extreme days have changed (#530): over the ground, under the sea's.
+  rain: 35,
+  // How fast the sea has risen since 1993 (#528): the same map all along, under the sea's monthly ones.
+  seaTrend: 37,
   // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,
@@ -188,6 +192,7 @@ export const SURFACE_PRIORITY = {
   telescopes: 35,
   glaciers: 37,
   mines: 38,
+  dams: 39,
   impacts: 40,
   extinctions: 45,
   boreholes: 46,

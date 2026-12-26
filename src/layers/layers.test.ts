@@ -38,8 +38,20 @@ describe('the layers', () => {
     expect(following).toEqual(['orbits', 'comets', 'heliosphere']);
     const curves = CURVES.map((choice) => choice.id);
     expect(curves).toEqual(['warming', 'amoc', 'sealevel', 'air', 'radiocarbon']);
+    const explaining = LAYERS.filter((id) => layerEntry(id).explains !== undefined);
+    expect(explaining).toEqual(['carbonMade']);
+    for (const id of explaining) expect(curves).toContain(layerEntry(id).explains);
     expect(
-      [...panel, ...stories, ...zoomed, ...here, ...header, ...curves, ...following].sort(),
+      [
+        ...panel,
+        ...stories,
+        ...zoomed,
+        ...here,
+        ...header,
+        ...curves,
+        ...explaining,
+        ...following,
+      ].sort(),
     ).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
   });
@@ -96,8 +108,8 @@ describe('the layers', () => {
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
     // IPCC futures, extraction (#2076), the metals (#2075), ice and snow (#529), the carbon
-    // budget (#535) and ancient mining (#2079).
-    expect(LAYERS.slice(-23)).toEqual([
+    // budget (#535), ancient mining (#2079), rain, drought and heat (#530) and sea level rise (#528).
+    expect(LAYERS.slice(-26)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -121,6 +133,9 @@ describe('the layers', () => {
       'frozen',
       'carbonBudget',
       'ancientMining',
+      'rain',
+      'seaTrend',
+      'dams',
     ]);
   });
 });

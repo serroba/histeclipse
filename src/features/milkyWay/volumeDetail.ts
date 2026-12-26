@@ -7,7 +7,8 @@ import { STEPS } from './volumeShader';
 
 type Trace = (target: WebGLRenderTarget, steps: number) => void;
 interface Detail {
-  draw(view: Projection, weight: number, whirlpool: boolean, trace: Trace): Texture;
+  /** `heavy`: too much to trace sharply on every frame of a moving view. */
+  draw(view: Projection, weight: number, heavy: boolean, trace: Trace): Texture;
   reset(): void;
   dispose(): void;
 }
@@ -71,20 +72,20 @@ export function volumeDetail(redraw: () => void): Detail {
       redraw();
     }, 150);
   }
-  function draw(view: Projection, weight: number, whirlpool: boolean, trace: Trace) {
+  function draw(view: Projection, weight: number, heavy: boolean, trace: Trace) {
     const level = Math.min(view.width, view.height) <= 740 ? PHONE : LARGE;
     if (!last || fade !== weight || !sameView(last, view)) {
       reset();
       last = view;
       fade = weight;
-      if (whirlpool) moving(view, trace, level);
+      if (heavy) moving(view, trace, level);
       else {
         fit(preview, view, 400_000);
         trace(preview, 48);
       }
       return preview.texture;
     }
-    if (!whirlpool || timer !== undefined) return preview.texture;
+    if (!heavy || timer !== undefined) return preview.texture;
     if (!row) {
       fit(detail, view, level.still);
       detail.scissorTest = true;

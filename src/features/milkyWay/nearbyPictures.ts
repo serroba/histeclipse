@@ -4,18 +4,23 @@
  * frame. Encode with cwebp -q 76 -resize 300 0 for previews and -q 74 -resize W 0
  * for details (M31 1280, M33 920, M87 1100, the Magellanic Clouds 760).
  * M51 and M104 reuse the existing telescope catalogue's square previews and mosaics.
+ * M82, M83, M101, M106 and the Antennae were retrieved 2026-12-26 and encoded in the same way
+ * (W 1280).
+ * NGC 7320 is cut from the site's own copy of Webb's picture of Stephan's Quintet
+ * (`pictures/famous/stephans-quintet.webp`, x 236–820, y 430–890), and placed by that picture's
+ * sky coordinates (`famousPictures.ts`).
  *
  * Where each lies on the sky (`sky`, #2037) is read from the AVM metadata at the start of its
  * source file (`avm:Spatial.*`, read 2026-12-21; the method and the values are on #2037): the
  * middle of the whole frame each copy keeps, its width and height in arcseconds, and the
  * position angle of its top, east of north. Checked by marking each galaxy's RC3 place through
  * it on its picture: on the core of M31, M51 and M104, on M33's nucleus, and 6″ from M87's, as
- * far as RC3's own place for it is. The Magellanic Clouds are not placed: they lie inside the
+ * far as RC3's own place for it is; and on the cores of M82, M83, M101, M106 and NGC 4038. The Magellanic Clouds are not placed: they lie inside the
  * Milky Way's own view, where the scene beyond the Galaxy is not drawn.
  */
 import { SOURCES } from '../../sources/registry';
 import type { CardImage } from '../../data/pictures';
-import type { PictureSky } from './famousPictures';
+import type { PictureSky } from './famousPictureSources';
 
 export const nearbyPictureLicence = {
   label: 'Licence ↗',
@@ -27,6 +32,8 @@ interface Observation {
   alt: string;
   credit: string;
   reuse?: boolean;
+  /** Cut from this larger picture of ESA/Webb's. */
+  webb?: string;
   sky?: PictureSky;
 }
 
@@ -96,6 +103,66 @@ const images = new Map<string, Observation>([
       reuse: true,
     },
   ],
+  [
+    'm82',
+    {
+      key: 'heic0604a',
+      sky: { ra: 148.97918, dec: 69.68171, width: 474.7, height: 370.1, up: -50.1 },
+      alt: 'Hubble view of the Cigar Galaxy. Red plumes of gas stream out above and below its bright, dusty disc.',
+      credit:
+        'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF)',
+    },
+  ],
+  [
+    'm83',
+    {
+      key: 'heic1403a',
+      sky: { ra: 204.25155, dec: -29.86318, width: 451.5, height: 293.7, up: 84.68 },
+      alt: 'Hubble view of the Southern Pinwheel. Pink clouds and blue star clusters line its winding arms.',
+      credit:
+        'NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgement: William Blair (Johns Hopkins University)',
+    },
+  ],
+  [
+    'm101',
+    {
+      key: 'heic0602a',
+      sky: { ra: 210.7987, dec: 54.35053, width: 791.9, height: 619.1, up: 3.54 },
+      alt: 'Hubble mosaic of the Pinwheel Galaxy, seen face-on. Blue knots of young stars dot its wide, open arms.',
+      credit:
+        'European Space Agency & NASA. Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF',
+    },
+  ],
+  [
+    'm106',
+    {
+      key: 'heic1302a',
+      sky: { ra: 184.73693, dec: 47.30114, width: 395.7, height: 309.0, up: 34.39 },
+      alt: 'Hubble and ground-based view of M106. Two extra arms of red gas rise across its tilted disc of stars.',
+      credit:
+        'NASA, ESA, the Hubble Heritage Team (STScI/AURA), and R. Gendler (for the Hubble Heritage Team). Acknowledgment: J. GaBany',
+    },
+  ],
+  [
+    'ngc4038',
+    {
+      key: 'heic0615a',
+      sky: { ra: 180.47032, dec: -18.88048, width: 196.4, height: 194.8, up: 30.62 },
+      alt: 'Hubble view of the Antennae: the cores of two colliding galaxies, joined by dust and pink clouds of new stars.',
+      credit:
+        'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: B. Whitmore (Space Telescope Science Institute) and James Long (ESA/Hubble)',
+    },
+  ],
+  [
+    'ngc7320',
+    {
+      key: 'weic2208a-ngc7320',
+      webb: 'weic2208a',
+      sky: { ra: 339.01531, dec: 33.94796, width: 138.8, height: 109.3, up: 62.02 },
+      alt: 'Webb view of NGC 7320, a tilted spiral so near that some of its stars show one by one, with glowing orange dust between them.',
+      credit: 'NASA, ESA, CSA, and STScI',
+    },
+  ],
 ]);
 
 /** Where a nearby galaxy's picture lies on the sky, where its file says (#2037). */
@@ -107,16 +174,17 @@ export function nearbyPictureSky(id: string): PictureSky | undefined {
 export function nearbyPicture(id: string): CardImage | undefined {
   const item = images.get(id);
   if (!item) return undefined;
-  const { key, alt, credit, reuse } = item;
+  const { key, alt, credit, reuse, webb } = item;
   const base =
     import.meta.env.BASE_URL + 'pictures/' + (reuse === true ? 'hubble' : 'galaxies') + '/' + key;
   const source = key.startsWith('eso') ? SOURCES.esoPictures.url : SOURCES.esaHubblePictures.url;
-  const change = reuse === true ? 'Preview cropped, image resized' : 'Resized';
+  const resized = reuse === true ? 'Preview cropped, image resized' : 'Resized';
+  const change = webb === undefined ? resized : 'Cropped and resized';
   return {
     src: base + '-thumb.webp',
     large: base + '.webp',
     alt,
     credit: credit + ' · CC BY 4.0 · ' + change,
-    page: source + key + '/',
+    page: webb === undefined ? source + key + '/' : `${SOURCES.esaWebbPictures.url}${webb}/`,
   };
 }

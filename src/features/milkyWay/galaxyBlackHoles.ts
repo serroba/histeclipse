@@ -1,12 +1,12 @@
 /**
- * The Milky Way's own black holes beside Sagittarius A* (#1938): three left by dead stars, each
- * named in the Galaxy at its measured place from the Sun, with a card of what was measured and
- * by whom, every estimate where the papers differ.
+ * Three of the Milky Way's black holes left by dead stars (#1938), each named in the Galaxy at
+ * its measured place from the Sun, with a card of what was measured and by whom, every estimate
+ * where the papers differ. The rest are in a file loaded out there (`data/blackHoles.ts`), their
+ * cards made from it.
  *
  * Pure: no DOM.
  */
 
-import { STELLAR_NAMES } from '../../astro/milkyWay';
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { famousPicture } from './famousPictures';
@@ -32,14 +32,14 @@ const doi = (label: string, path: string) => ({ label, href: `https://doi.org/${
 export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
   {
     key: 'gaia-bh1',
-    name: STELLAR_NAMES['gaia-bh1'],
+    name: 'Gaia BH1',
     ra: 262.17120816,
     dec: -0.58109202,
-    kpc: 0.48,
+    kpc: 0.473,
     facts: [
       [
         'What',
-        'The nearest black hole known: about 1,570 light-years away, in Ophiuchus. A star much like the Sun goes round it every 186 days.',
+        'A black hole about 1,540 light-years away, in Ophiuchus. A star much like the Sun goes round it every 185 days. It was the nearest known when it was found, in 2022. Gaia’s fourth release has since shown six nearer ones, the nearest Gaia BH27, about 420 light-years away.',
       ],
       [
         'How it was found',
@@ -47,11 +47,11 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
       ],
       [
         'How heavy: estimates differ',
-        '9.62 ± 0.18 Suns, from Gaia’s orbit with the star’s speeds (El-Badry and others, 2023) · 11.4, +1.5 or −1.3, from a second team’s own speeds alone, or 9.3 with both teams’ together (Chakrabarti and others, 2023)',
+        '8.69 ± 0.20 Suns, from Gaia’s fourth release ([Gaia Collaboration, 2026](gaiaCollaboration2026Bh)) · 9.90, +1.10 or −0.83, from the same release, worked out by another team ([El-Badry and others, 2026](elBadry2026OpenOrbit)) · 9.62 ± 0.18, from Gaia’s third release: its orbit with the star’s speeds (El-Badry and others, 2023) · 11.4, +1.5 or −1.3, from a second team’s own speeds alone, or 9.3 with both teams’ together (Chakrabarti and others, 2023)',
       ],
       [
         'How far',
-        '480 parsecs from Gaia’s parallax (El-Badry and others); 468 ± 4 with Gaia’s known bias taken out (Chakrabarti and others).',
+        '473 ± 3 parsecs from the parallax in Gaia’s fourth release; 480 from its third (El-Badry and others), or 468 ± 4 with its known bias taken out (Chakrabarti and others).',
       ],
     ],
     links: [
@@ -64,22 +64,26 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
         '10.3847/1538-3881/accf21',
       ),
     ],
-    note: 'It takes in no gas, so it gives off no X-rays: found only by the pull on its star. Placed at 480 parsecs.',
+    note: 'It takes in no gas, so it gives off no X-rays: found only by the pull on its star. Placed at 473 parsecs.',
   },
   {
     key: 'gaia-bh3',
-    name: STELLAR_NAMES['gaia-bh3'],
+    name: 'Gaia BH3',
     ra: 294.8278625,
     dec: 14.9309796,
-    kpc: 0.59,
+    kpc: 0.583,
     facts: [
       [
         'What',
-        'The heaviest black hole known that a star left in our Galaxy: 32.70 ± 0.82 Suns, about 1,920 light-years away, in Aquila. An old giant star goes round it every 11.6 years.',
+        'A black hole of about 31 Suns, some 1,900 light-years away, in Aquila. An old giant star goes round it every 12 years. When it was found, in 2024, it was the heaviest known that a star left in our Galaxy. Gaia BH15, of 37.4 ± 1.7 Suns, has since passed it.',
       ],
       [
         'How it was found',
         'In Gaia’s data being readied for its fourth release, from the star’s wobble, checked with Gaia’s own measures of its speed (Gaia Collaboration, Panuzzo and others, 2024).',
+      ],
+      [
+        'How heavy: estimates differ',
+        '31.11, +0.62 or −0.60 Suns, from Gaia’s fourth release ([Gaia Collaboration, 2026](gaiaCollaboration2026Bh)) · 32.26, +0.49 or −0.52, from the same release, worked out by another team ([El-Badry and others, 2026](elBadry2026OpenOrbit)) · 32.70 ± 0.82, when it was found (Gaia Collaboration, Panuzzo and others, 2024)',
       ],
       [
         'Why so heavy',
@@ -96,11 +100,11 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
         '10.1051/0004-6361/202450425',
       ),
     ],
-    note: 'Placed at 590 parsecs, from Gaia’s parallax. Like Gaia BH1, it takes in no gas and gives off no X-rays.',
+    note: 'Placed at 583 parsecs, from the parallax in Gaia’s fourth release. Like Gaia BH1, it takes in no gas and gives off no X-rays.',
   },
   {
     key: 'cygnus-x1',
-    name: STELLAR_NAMES['cygnus-x1'],
+    name: 'Cygnus X-1',
     ra: 299.59029,
     dec: 35.20158,
     kpc: 2.22,
@@ -115,7 +119,7 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
       ],
       [
         'How heavy: estimates differ',
-        '14.8 ± 1.0 Suns, at the nearer distance (Orosz and others, 2011) · 21.2 ± 2.2, at the farther one (Miller-Jones and others, 2021): a farther star is brighter and heavier, and so must its partner be',
+        '14.8 ± 1.0 Suns, at the nearer distance (Orosz and others, 2011) · 21.2 ± 2.2, at the farther one (Miller-Jones and others, 2021): a farther star is brighter and heavier, and so must its partner be · 12.7 to 17.8, from a new look at the star’s light ([Ramachandran and others, 2025](ramachandran2025CygX1))',
       ],
       [
         'How fast it spins',
@@ -134,7 +138,10 @@ export const STELLAR_BLACK_HOLES: readonly StellarBlackHole[] = [
 ];
 
 /** Where a black hole lies in the Galaxy model, kpc, from the Sun's place `sun` in it. */
-export function blackHoleAt(hole: StellarBlackHole, sun: Triple): Triple {
+export function blackHoleAt(
+  hole: Pick<StellarBlackHole, 'ra' | 'dec' | 'kpc'>,
+  sun: Triple,
+): Triple {
   const ra = (hole.ra * Math.PI) / 180;
   const dec = (hole.dec * Math.PI) / 180;
   const [x, y, z] = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
@@ -149,6 +156,10 @@ export function blackHoleAt(hole: StellarBlackHole, sun: Triple): Triple {
 export interface BlackHoleGoes {
   readonly goInside: () => void;
   readonly solarSystem: () => void;
+  /** Close up to this one, `key`. */
+  readonly closeUp: (key: string) => void;
+  /** The list of them all. */
+  readonly blackHoles: () => void;
 }
 
 /** Its picture, if it has one: the card takes none rather than an empty one. */
@@ -157,15 +168,30 @@ function picture(key: string): Pick<MarkerCardContent, 'image'> {
   return image ? { image } : {};
 }
 
-/** The card a stellar black hole's name opens. */
-export function blackHoleCard(hole: StellarBlackHole, go: BlackHoleGoes): MarkerCardContent {
+/** The card a stellar black hole's name opens: one of these three, or one from the file. */
+export function blackHoleCard(
+  hole: Omit<StellarBlackHole, 'ra' | 'dec' | 'kpc'>,
+  go: BlackHoleGoes,
+): MarkerCardContent {
   return {
     title: hole.name,
     facts: hole.facts,
     links: hole.links,
     ...picture(hole.key),
-    note: `${hole.note} Drawn as a point: a black hole of its mass is under 200 km across.`,
+    note: `${hole.note} Drawn as a ring: a black hole of its mass is under 300 km across.`.trim(),
     related: [
+      {
+        label: 'Go in to the black hole',
+        explain: 'Close up, bending the light behind it',
+        run: () => {
+          go.closeUp(hole.key);
+        },
+      },
+      {
+        label: 'All the Milky Way’s black holes',
+        explain: 'Every one weighed: the nearest, the heaviest, or by kind',
+        run: go.blackHoles,
+      },
       {
         label: 'Go in to Sagittarius A*',
         explain: 'The Galaxy’s own giant, 4 million Suns, its stars going round it',

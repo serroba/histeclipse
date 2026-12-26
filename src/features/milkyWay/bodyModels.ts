@@ -36,6 +36,7 @@ const SHAPES: Partial<Record<FamousKind, string>> = {
   'black-hole':
     'The black hole is far too small for any telescope to show here: anything drawn at its place is for looks.',
   structure: 'Only how far across it is, is given: the dashed circle round it is not its shape.',
+  burst: 'A burst is a flash, not a body with a shape: anything drawn at its place is for looks.',
   field:
     'The marker stands for the whole line of sight: its galaxies lie at every distance along it, not in one place.',
 };
@@ -87,13 +88,13 @@ function surface(picture: CardImage, drawn: boolean): Part {
     : { part: 'surface', grade: 'seen', note: picture.alt, sources };
 }
 
-/** A picture placed in space by the sky coordinates its file carries (#2037). */
+/** A picture placed in space by the sky coordinates its file or its survey gives (#2037). */
 function placedBy(picture: CardImage): Part {
   const archive = sourceAt(picture.page);
   return {
     part: 'orientation',
     grade: 'seen',
-    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates its file carries.',
+    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates recorded for it.',
     sources: archive === undefined ? [] : [archive],
   };
 }
@@ -125,10 +126,43 @@ const GLOW: Part = {
   sources: [],
 };
 
+/** Stephan's Quintet, built in 3D from its picture (#2038), as `quintetVolumes.ts` builds it. */
+const QUINTET_PARTS: readonly Part[] = [
+  {
+    part: 'shape',
+    grade: 'modelled',
+    note: 'Built in 3D from its picture, its light separated into a layer for each galaxy. NGC 7318B and NGC 7319 are discs, tilted by about 52° and 41° as their outlines suggest ([Sulentic et al. 2001](sulentic2001Quintet); [RC3](rc3Galaxies)). NGC 7318A and NGC 7317 are balls of stars. How thick each is, which side of NGC 7319 is nearer, and which galaxy overlapping light belongs to, are our estimates.',
+    sources: ['esaWebbPictures'],
+  },
+  {
+    part: 'place',
+    of: 'the four, one behind another',
+    grade: 'imagined',
+    note: 'How far apart the four lie along our line of sight has not been measured. NGC 7318B is set about 65,000 light-years from the middle of the group: behind it, as [Moles et al. (1997)](moles1997Quintet) have it coming in, or in front, as [Iglesias-Páramo et al. (2012)](iglesiasParamo2012Quintet) assume. The gap is what it would cross in some 20 million years at its speed.',
+    sources: [],
+  },
+  {
+    part: 'place',
+    of: 'NGC 7320',
+    grade: 'imagined',
+    note: 'NGC 7320 is much nearer to us than the four ([Moles et al. 1997](moles1997Quintet)). From here it would be far behind you, so a flat stand-in shows it only along our line of sight. “Go to NGC 7320” goes to it, in 3D.',
+    sources: [],
+  },
+];
+
 export function famousBody(item: FamousObject): BodyModel {
   const picture = famousPicture(item.id);
   const parts: Part[] = [
-    { part: 'shape', grade: 'imagined', note: SHAPES[item.kind] ?? FLAT, sources: [] },
+    ...(item.id === 'stephans-quintet'
+      ? QUINTET_PARTS
+      : [
+          {
+            part: 'shape',
+            grade: 'imagined',
+            note: SHAPES[item.kind] ?? FLAT,
+            sources: [],
+          } satisfies Part,
+        ]),
     {
       part: 'place',
       grade: 'workedOut',
@@ -169,8 +203,44 @@ export function famousBody(item: FamousObject): BodyModel {
  */
 const BUILT: Readonly<Record<string, string>> = {
   m51: 'Built in 3D from its picture, after [Nersesian et al. (2020)](nersesian2020M51): its disc turned face on at its tilt of about 33°, its older stars thinning out over roughly 1,300 light-years on either side of its middle. Young stars and dust form a thinner layer. We place the companion, NGC 5195, behind the Whirlpool and assume about 65,000 light-years between their centres. This separation is uncertain.',
+  ngc7320:
+    'Built in 3D from its layer of Webb’s picture of Stephan’s Quintet: a thin disc tilted by about 60°, as its outline in [RC3](rc3Galaxies) suggests. It is drawn thinner than such galaxies are, to keep its stars sharp, and which side is nearer is our guess. So is the light behind it, taken out where the galaxies beyond show through.',
   m104: 'Built in 3D from its picture: its stars fitted as flattened balls of light ([Cappellari 2002](cappellari2002Mge)), each taken round its axis at its tilt of about 84°, and its dust in the rings [De Looze et al. (2012)](deLooze2012Sombrero) model, as dark as the picture’s band. Its thin bright disc of stars is not modelled yet: from above, it shows as a ball ringed by dust.',
 };
+
+/** Andromeda, built from maps of it in light no eye sees (#2038), as `scripts/andromeda.py` and
+ * `andromedaVolume.ts` build it. */
+const ANDROMEDA_PARTS: readonly Part[] = [
+  {
+    part: 'shape',
+    grade: 'modelled',
+    note: 'Built in 3D after [Viaene et al. (2017)](viaene2017Andromeda): older stars mapped in infrared light, young stars in ultraviolet, and dust by its own glow, each turned face on round a flattened bulge. We see it tilted by about 77°, nearly edge on, which its modellers call about the limit for this. So from above, clouds smear into streaks. The dust is as dark in the main ring as [Draine et al. (2014)](draine2014Andromeda) measure. How bright the young stars are beside the old is our choice.',
+    sources: ['allWise', 'galexMast'],
+  },
+  {
+    part: 'shape',
+    of: 'the disc’s layers',
+    grade: 'modelled',
+    note: 'Its older stars thin out over about 1,750 light-years on either side, as [Viaene et al. (2017)](viaene2017Andromeda) model it. [Dalcanton et al. (2023)](dalcanton2023Phat) measure about 2,500, and find the dust far thinner than the stars. We draw the dust and young stars over about 330, which is our estimate.',
+    sources: [],
+  },
+  {
+    part: 'shape',
+    of: 'the parts left out',
+    grade: 'imagined',
+    note: 'Its bulge is turned a little from its disc and may hold a bar ([Blaña Díaz et al. 2017](blanaDiaz2017Andromeda)). Its outer disc bends, from about 80,000 light-years out ([Corbelli et al. 2010](corbelli2010Andromeda)). Here the bulge is straight and the disc flat, fading out before the bend. Its companion M32 is taken out.',
+    sources: [],
+  },
+  {
+    part: 'surface',
+    of: 'the 3D view',
+    grade: 'workedOut',
+    note: 'The maps are of light no eye sees, so the stars take their colours from a photograph of the whole galaxy, by ESA/Hubble and the Digitized Sky Survey 2 (acknowledgment: Davide De Martin). The bulge’s middle is dimmed: it is far too bright to show beside the disc.',
+    sources: ['esaHubblePictures'],
+    error:
+      'Rough: the photograph was brightened to be looked at, so its colours are truer than its brightness.',
+  },
+];
 
 /** Whether a nearby galaxy is built in 3D from its picture. */
 export const builtFromPicture = (id: string): boolean => Object.hasOwn(BUILT, id);
@@ -180,14 +250,18 @@ export function neighbourBody(item: Neighbour): BodyModel {
   const picture = nearbyPicture(item.id);
   const rc3 = citation('rc3Galaxies');
   const parts: Part[] = [
-    {
-      part: 'shape',
-      grade: builtFromPicture(item.id) ? 'modelled' : 'imagined',
-      note:
-        BUILT[item.id] ??
-        'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
-      sources: [],
-    },
+    ...(item.id === 'm31'
+      ? ANDROMEDA_PARTS
+      : [
+          {
+            part: 'shape',
+            grade: builtFromPicture(item.id) ? 'modelled' : 'imagined',
+            note:
+              BUILT[item.id] ??
+              'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
+            sources: [],
+          } satisfies Part,
+        ]),
     {
       part: 'place',
       grade: 'workedOut',

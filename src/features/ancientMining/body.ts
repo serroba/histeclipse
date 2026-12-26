@@ -9,9 +9,9 @@ import type { Brief } from '../../state/activeLayers';
 import { loadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { placesLayer } from '../../globe/placesLayer';
+import { ringPins } from '../../globe/ringPins';
 import { travelPace, type FeatureContext, type FeatureInstance } from '../feature';
 import { mineCard } from './mineCard';
-import { minePins } from './minePins';
 import { mineNear } from './near';
 import {
   countIn,
@@ -23,13 +23,15 @@ import {
   minesSaid,
   namedIn,
 } from './worked';
-import './mines.css';
 
 /** The file, and its mines by the colour they are drawn in. */
 interface Mines {
   readonly file: RomanMines;
   readonly by: ReturnType<typeof grouped>;
 }
+
+/** The well-known ones' names. */
+const minePins = ringPins({ kind: 'mine', priority: 'mines', what: 'a Roman mine' });
 
 export function mountAncientMining(context: FeatureContext<'cards' | 'timeline'>): FeatureInstance {
   const load = loadOnce<Mines>({

@@ -3,15 +3,30 @@
  */
 
 import { FIRST_AHEAD } from '../../state/yearsAhead';
+import { LAST_YEAR } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
+import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
 import { planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
 import { timeline } from './timeline';
 import { timing } from './timing';
+
+/** The one story that runs past the bar's end (#2061). */
+function beyondTheBar() {
+  const story = overshoot();
+  return planGroup<[ClimateView]>('Too warm, then back · to 2300', [
+    {
+      root: story.root,
+      update: (view) => {
+        story.update(view.overshoot);
+      },
+    },
+  ]);
+}
 
 /** The panel's pages of the bar's year and of when each level is passed. */
 export function forecasts(
@@ -43,12 +58,14 @@ export function forecasts(
       },
     },
   ]);
+  const beyond = beyondTheBar();
   const evidence = element(
     'div',
     { class: 'climate-timeline' },
     clock.paths,
     place.root,
     world.root,
+    beyond.root,
   );
   const paths = timing((scenario) => {
     if (current?.compare === scenario) change({ scenario, compare: current.scenario });
@@ -85,6 +102,7 @@ export function forecasts(
             ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
             : null,
         );
+        beyond.update(view);
         clock.pick(index, selection);
         world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
       }
@@ -92,27 +110,41 @@ export function forecasts(
   };
 }
 
-/** In a measured year there is no path to show: what the globe has, and the way on. */
-export function pastNotice(change: Change): {
+/** What is said of a year no path covers, and the year the button goes on to. */
+function outsideWords(year: number): { readonly said: string; readonly to: number } {
+  if (year > LAST_YEAR) {
+    return {
+      said: `The paths end in ${String(LAST_YEAR)}, so there is no map or estimate here for ${formatYear(astronomicalYear(year))}. Go back to their last year to see how they end.`,
+      to: LAST_YEAR,
+    };
+  }
+  return {
+    said: `${formatYear(astronomicalYear(year))} is behind us: the globe shows what was measured, where there is a record. The paths begin after today. Drag or play the bar past it, or go straight there.`,
+    to: FIRST_AHEAD,
+  };
+}
+
+/** In a measured year, or past the paths' end (#2061): why nothing is shown, and the way on. */
+export function outsideNotice(change: Change): {
   readonly root: HTMLElement;
   update(year: number | null): void;
 } {
   const said = element('p');
-  const go = element(
-    'button',
-    { type: 'button', class: 'climate-pick' },
-    `Go to ${String(FIRST_AHEAD)}`,
-  );
+  const go = element('button', { type: 'button', class: 'climate-pick' });
+  let to = FIRST_AHEAD;
   go.addEventListener('click', () => {
-    change({ year: FIRST_AHEAD });
+    change({ year: to });
   });
   const root = element('div', { class: 'climate-past', hidden: '' }, said, go);
   return {
     root,
     update(year: number | null) {
       root.hidden = year === null;
-      if (year !== null)
-        said.textContent = `${formatYear(astronomicalYear(year))} is behind us: the globe shows what was measured, where there is a record. The paths begin after today. Drag or play the bar past it, or go straight there.`;
+      if (year === null) return;
+      const words = outsideWords(year);
+      to = words.to;
+      said.textContent = words.said;
+      go.textContent = `Go to ${String(to)}`;
     },
   };
 }

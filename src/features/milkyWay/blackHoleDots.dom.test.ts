@@ -1,0 +1,197 @@
+// @vitest-environment happy-dom
+import { PerspectiveCamera, Scene, Vector3, type Points } from 'three';
+import { describe, expect, it, vi } from 'vitest';
+
+import data from '../../../public/data/black-holes.json' with { type: 'json' };
+import type { BlackHole } from '../../data/blackHoles';
+import type { LayerHost } from '../../globe/layerHost';
+import { blackHoleDots, namedFrom, type BlackHoleDotsInput } from './blackHoleDots';
+import { ringSizes } from './blackHoleRings';
+
+type Triple = readonly [number, number, number];
+const holes = data.holes as readonly BlackHole[];
+const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
+const seen: BlackHoleDotsInput = {
+  ma: 0,
+  sunKm: SUN_KM,
+  holes,
+  selected: null,
+  atCentre: false,
+  formed: 1,
+};
+
+function mounted() {
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(35, 1, 1e-4, 2e15);
+  const container = document.createElement('div');
+  const canvas = document.createElement('canvas');
+  container.append(canvas);
+  document.body.replaceChildren(container);
+  Object.defineProperty(container, 'clientWidth', { value: 800 });
+  Object.defineProperty(container, 'clientHeight', { value: 800 });
+  const hooks: (() => void)[] = [];
+  const holdPoint = vi.fn();
+  const want = vi.fn();
+  const pick = vi.fn<(key: string) => void>();
+  const host = {
+    scene,
+    camera,
+    container,
+    holdPoint,
+    pickable: vi.fn(),
+    afterRender: (place: () => void) => {
+      hooks.push(place);
+    },
+    layOutNames: vi.fn(),
+    requestRender: vi.fn(),
+    spaceToScene: () => (km: Triple) => km.map((each) => each / 6378.137) as unknown as Triple,
+  } as unknown as LayerHost<'holdPoint'>;
+  const layer = blackHoleDots(want, pick)(host);
+  const group = () => scene.getObjectByName('black-holes');
+  const names = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-testid="black-hole-names"] button')]
+      .filter((label) => label.hidden === false)
+      .map((label) => label.textContent);
+  /** Look at the origin from `z` radii out. */
+  const from = (z: number) => {
+    camera.position.set(0, 0, z);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld(true);
+    for (const hook of hooks) hook();
+  };
+  const tap = (x: number, y: number) => {
+    const at = { bubbles: true, clientX: x, clientY: y };
+    canvas.dispatchEvent(new MouseEvent('pointerdown', at));
+    canvas.dispatchEvent(new MouseEvent('click', at));
+  };
+  return { layer, group, names, from, tap, want, pick, holdPoint, camera };
+}
+
+/** Where the scene has a black hole, as the layer holds it when picked. */
+function sceneOf(key: string): Vector3 {
+  const { layer, holdPoint } = mounted();
+  layer.update({ ...seen, selected: key });
+  return holdPoint.mock.calls[0]?.[1] as Vector3;
+}
+
+describe('the black holes’ rings in the Galaxy', () => {
+  it('asks for the file only as the camera heads out past the nearby stars', () => {
+    const { layer, from, want } = mounted();
+    layer.update({ ...seen, holes: null });
+    from(3);
+    expect(want).not.toHaveBeenCalled();
+    from(2e9);
+    expect(want).toHaveBeenCalled();
+  });
+
+  it('draws one for each at the Galaxy’s scale, none near Earth, in deep time or beyond', () => {
+    const { layer, group, from } = mounted();
+    from(1e13);
+    layer.update(seen);
+    expect(group()?.visible).toBe(true);
+    const points = group()?.children[0] as Points;
+    expect(points.geometry.getAttribute('position').count).toBe(81);
+    from(3);
+    expect(group()?.visible).toBe(false);
+    from(1e15);
+    expect(group()?.visible).toBe(false);
+    from(1e13);
+    layer.update({ ...seen, ma: 66 });
+    expect(group()?.visible).toBe(false);
+    layer.update(null);
+    expect(group()?.visible).toBe(false);
+  });
+
+  it('keeps rings apart: dots where they crowd, whole again as the camera nears', () => {
+    const { layer, group, from } = mounted();
+    const rings = () => {
+      const points = group()?.children[0] as Points;
+      const grown = points.geometry.getAttribute('grown');
+      return holes.filter((_, index) => grown.getX(index) > 0.99).map(({ key }) => key);
+    };
+    layer.update(seen);
+    from(3.6e14);
+    const afar = rings();
+    expect(afar.length).toBeLessThan(30);
+    expect(afar).toContain('gaia-bh1');
+    // The one picked is always whole, wherever it is.
+    const crowded = holes.find(({ key }) => !afar.includes(key))?.key ?? '';
+    layer.update({ ...seen, selected: crowded });
+    from(3.6e14);
+    expect(rings()).toContain(crowded);
+    layer.update(seen);
+    from(2e13);
+    expect(rings().length).toBeGreaterThan(afar.length);
+  });
+
+  it('shrinks a ring smoothly as it nears one served before it, and never for a dot', () => {
+    expect(ringSizes([[0, 0], [40, 0], null])).toEqual([1, 1, 1]);
+    expect(
+      ringSizes([
+        [0, 0],
+        [5, 0],
+      ]),
+    ).toEqual([1, 0]);
+    const [, half = 0] = ringSizes([
+      [0, 0],
+      [18, 0],
+    ]);
+    expect(half).toBeCloseTo(0.5);
+    // The middle one is a dot, so the third, near it alone, stays a ring.
+    expect(
+      ringSizes([
+        [0, 0],
+        [11, 0],
+        [30, 0],
+      ]),
+    ).toEqual([1, 0, 1]);
+  });
+
+  it('names two from afar, and a few round the camera closer in', () => {
+    const { layer, names, from } = mounted();
+    layer.update(seen);
+    from(3.6e14);
+    expect(names().sort()).toEqual(['Gaia BH15', 'Gaia BH27']);
+    from(2e12);
+    expect(names().length).toBeGreaterThan(5);
+    expect(names().length).toBeLessThanOrEqual(12);
+    layer.update({ ...seen, atCentre: true });
+    expect(names()).toEqual([]);
+  });
+
+  it('names the one picked first, and leaves the Galaxy’s own names to it', () => {
+    const placed = holes.map(({ key, name }) => ({
+      key,
+      name,
+      at: [0, 0, 0] as const,
+      scene: new Vector3(),
+    }));
+    const far = new Vector3(0, 0, 1e14);
+    expect(namedFrom(placed, far, 'v404-cygni')[0]?.key).toBe('v404-cygni');
+    expect(namedFrom(placed, far, 'gaia-bh1').map(({ key }) => key)).not.toContain('gaia-bh1');
+  });
+
+  it('holds the one picked for the camera to turn round', () => {
+    const { layer, holdPoint } = mounted();
+    layer.update({ ...seen, selected: 'gaia-bh21' });
+    expect(holdPoint).toHaveBeenCalledWith('galactic:gaia-bh21', expect.anything());
+    // 0.199 kiloparsecs, in Earth radii.
+    expect((holdPoint.mock.calls[0]?.[1] as Vector3).length() / 4.838e12).toBeCloseTo(0.199, 3);
+  });
+
+  it('picks the ring a tap falls on, named or not, and nothing where there is none', () => {
+    const { layer, from, tap, pick, camera } = mounted();
+    layer.update(seen);
+    from(2e14);
+    const on = sceneOf('bw-circini').project(camera);
+    const [x, y] = [(on.x + 1) * 400, (1 - on.y) * 400];
+    tap(x + 5, y);
+    expect(pick).toHaveBeenCalledWith('bw-circini');
+    pick.mockClear();
+    tap(x + 60, y + 60);
+    expect(pick).not.toHaveBeenCalled();
+    layer.dispose?.();
+    tap(x, y);
+    expect(pick).not.toHaveBeenCalled();
+  });
+});

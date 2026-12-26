@@ -23,7 +23,7 @@ import type { LayerFactory, Triple } from './layerHost';
 /** Places lit alike. The places are laid out again only when the list is another. */
 export interface Lit {
   readonly at: readonly (readonly [number, number, ...unknown[]])[];
-  /** Each place's light, 0 to 1, in the places' order. */
+  /** Each place's light, in the places' order: none at 0, full at 1, and only wider past it. */
   readonly light: Float32Array<ArrayBuffer>;
   /** Linear red, green and blue. */
   readonly tint: Triple;

@@ -54,6 +54,14 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(famous('j0313-1806'), 'orientation')).toBeUndefined();
   });
 
+  it('says of the Quintet what is built, and that no one has measured the depths in it (#2038)', () => {
+    const parts = famous('stephans-quintet')?.parts ?? [];
+    expect(parts.filter((p) => p.part === 'shape').map((p) => p.grade)).toEqual(['modelled']);
+    const apart = parts.filter((p) => p.part === 'place' && p.of !== undefined);
+    expect(apart.map((p) => p.grade)).toEqual(['imagined', 'imagined']);
+    expect(apart[0]?.note).toContain('has not been measured');
+  });
+
   it('gives no surface where no picture is free to use', () => {
     expect(part(famous('shapley-supercluster'), 'surface')).toBeUndefined();
   });
@@ -101,7 +109,7 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     for (const id of ['m31', 'm33', 'm87', 'm51', 'm104']) {
       const turned = part(neighbour(id), 'orientation');
       expect(turned?.grade, id).toBe('seen');
-      expect(turned?.note, id).toContain('by the sky coordinates its file carries');
+      expect(turned?.note, id).toContain('by the sky coordinates recorded for it');
       expect(turned?.sources, id).toEqual(['esaHubblePictures']);
     }
     // The Magellanic Clouds' pictures are not placed: their outlines turn them still.
@@ -117,9 +125,25 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(neighbour('m51'), 'surface')?.grade).toBe('seen');
   });
 
-  it('claims no measured depth for any of them, modelling only the two built from pictures', () => {
+  it('says how Andromeda is modelled, where papers differ, and what is left out (#2038)', () => {
+    const andromeda = neighbour('m31');
+    expect(part(andromeda, 'shape')?.sources).toEqual(['allWise', 'galexMast']);
+    const layers = part(andromeda, 'shape', 'the disc’s layers')?.note;
+    expect(layers).toContain('about 1,750 light-years');
+    expect(layers).toContain('about 2,500');
+    expect(part(andromeda, 'shape', 'the parts left out')?.grade).toBe('imagined');
+    expect(part(andromeda, 'surface', 'the 3D view')?.sources).toEqual(['esaHubblePictures']);
+  });
+
+  it('claims no measured depth for any of them, modelling only those built from pictures', () => {
     for (const body of [...FAMOUS_BODIES, ...NEIGHBOUR_BODIES]) {
-      const built = body.id === 'galaxy-m51' || body.id === 'galaxy-m104';
+      const built = [
+        'galaxy-m31',
+        'galaxy-m51',
+        'galaxy-m104',
+        'galaxy-ngc7320',
+        'famous-stephans-quintet',
+      ].includes(body.id);
       expect(part(body, 'shape')?.grade, body.name).toBe(built ? 'modelled' : 'imagined');
     }
     expect(part(neighbour('m104'), 'shape')?.note).toContain('not modelled yet');

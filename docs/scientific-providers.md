@@ -98,6 +98,8 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
 | Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
 | Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
+| Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                 |
+| Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.              |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -142,13 +144,39 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 
 ### Updating mined land
 
-[Xu, Zhou and Xiao's data set](https://doi.org/10.5281/zenodo.22922125) is marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), but part of its outlines come from [Maus et al.](https://doi.org/10.1594/PANGAEA.942325), which are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Our file is therefore CC BY-SA 4.0. It carries the credit, the licence and what was changed. The Metals layer reads it only when a reader picks **Mined land**: one request of about 168 KB compressed.
+[Xu, Zhou and Xiao's data set](https://doi.org/10.5281/zenodo.22922125) is marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), but part of its outlines come from [Maus et al.](https://doi.org/10.1594/PANGAEA.942325), which are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Our file is therefore CC BY-SA 4.0. It carries the credit, the licence and what was changed. The Metals layer reads it only when a reader picks **Mined land**: one request of about 233 KB compressed.
 
 1. Run `uv run histeclipse-pipeline mined-land --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/mined_land.py) pins the source, an archive of 89 MB, by digest: keep it in the archive. Only version 3 of the data set and later have the areas by year. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#mined-land).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `mines` pin and `e2e/fixtures/mines/` together.
 3. Run `pnpm exec vitest run src/data/minedLand.test.ts src/features/extraction` and the mined land case in `e2e/time.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the file, the layer offers a retry and its other lights still work.
 
-**The outlines** of the 2,610 mines of 5 km² or more come from the same archive, under the same licence: 1,635,076 bytes in 71 files, about 564 KB compressed. The layer reads them only close up with **Mined land** on, and only the squares in view: a small index, then at most about 40 KB compressed for each. `uv run histeclipse-pipeline mine-outlines --out "$stage"` writes them, from [this step](../data-pipeline/src/histeclipse_pipeline/mine_outlines.py). Then follow the steps above with the `mineOutlines` pin and `e2e/fixtures/mine-outlines/`, and run `pnpm exec vitest run src/data/mineOutlines.test.ts src/features/extraction`. Without them, the lights still work.
+**The outlines** of the 2,610 mines of 5 km² or more come from the same archive, under the same licence: 1,713,490 bytes in 71 files, about 602 KB compressed. The layer reads them only close up with **Mined land** on, and only the squares in view: a small index, then at most about 40 KB compressed for each. `uv run histeclipse-pipeline mine-outlines --out "$stage"` writes them, from [this step](../data-pipeline/src/histeclipse_pipeline/mine_outlines.py). Then follow the steps above with the `mineOutlines` pin and `e2e/fixtures/mine-outlines/`, and run `pnpm exec vitest run src/data/mineOutlines.test.ts src/features/extraction`. Without them, the lights still work.
+
+**Land that turned green again** is in both files, by the same steps. The authors count each time land turns from mine to plants or crops, so it can exceed what was cleared, and the difference between the two is not land still bare. Their own check for China found a quarter as much of it in another set of maps. A patch or a mine is drawn green once it is half or more of what was cleared there.
+
+### Updating dams
+
+[Global Dam Watch v1.0](https://doi.org/10.6084/m9.figshare.25988293) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file carries the credit, the licence and what was changed. The Dams layer reads it only when a reader turns the layer on: one request, 267,633 bytes as Pages sent it on 26 December 2026, about 0.27 GB for 1,000 openings. The world's total for each year stays in the viewer, in `public/data/dams-world.json`, so the strip under the years never waits for Earth.
+
+1. Run `uv run histeclipse-pipeline dams --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/dams.py) pins the source, an archive of 70 MB, by digest: keep it in the archive. It corrects a few rows by their number in the database, so check each of those again in a new version. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#dams).
+2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `dams` pin, `e2e/fixtures/dams/` and `dams-world.json` together: a test adds the dams up and compares.
+3. Run `pnpm exec vitest run src/data/dams.test.ts src/features/dams src/features/years` and the dams case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's file, the layer offers a retry and its strip still works.
+
+### Updating close-ups
+
+Universe serves the layers a close-up's 3D model is built from. [Andromeda](andromeda.md) is three files of 69,230 bytes, read when a reader chooses **Zoom to galaxy**. Its colours come from the Digitized Sky Survey, for non-profit use only. [Stephan’s Quintet](stephans-quintet.md) is three files of 96,525 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. NGC 7320’s own close-up reads the same three. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
+
+1. Run `uv run scripts/stephans_quintet.py "$stage"`, then `uv run scripts/andromeda.py <inputs> "$stage"`, with a fresh staging directory outside `public/`. One pin serves every close-up, so a new release carries the earlier ones. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
+2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
+3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet and Andromeda cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
+
+### Updating the Moon-forming impact
+
+The run is our own, so there is nothing to download. Its setup follows [Kegerreis et al. (2022)](https://doi.org/10.3847/2041-8213/ac8d96) and its materials [Reinhardt & Stadel (2017)](https://doi.org/10.1093/mnras/stx322). `moon-impact.json` carries the credit, the limits and the digest of `canonical.bin`. The Moon's formation clock reads both as it opens for the canonical case: 4,789,853 bytes as Pages sent the run on 26 December 2026, about 4.8 GB for 1,000 openings. Ordinary startup asks for neither.
+
+1. Run and export the simulation as [its guide](../research/moon-impact/README.md) says, in a fresh staging directory. Read the disc, its iron and Earth's spin from `look.py` before going on, and update the numbers in the guide and in `src/sources/whys/formation.json`. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#the-moon-forming-impact).
+2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `moonImpact` pin and `e2e/fixtures/moon-impact/` together.
+3. Run `pnpm exec vitest run src/data/moonImpact.test.ts src/features/formation`, the impact scene in [e2e/gpu](../e2e/gpu/README.md), and `e2e/formation.spec.ts`, which asks Earth for nothing. Watch the clock itself once, with the real file. Roll back by restoring the previous pin and fixtures. Without the file, the clock plays a simpler drawing.
 
 ## Earth and ENSO
 
@@ -180,7 +208,7 @@ The [manifest](https://serroba.github.io/histeclipse-universe/releases/1.2.0/man
 
 Zoom out in the globe’s years view through **Milky Way → Local Group → Virgo → Cosmic web → Observable universe**. The same camera turns the whole field. Select a name or pick from **Nearby galaxies** to see the measurements, uncertainties, papers and any available photographs. **Zoom to galaxy** looks back past the object towards home. The gold Milky Way label takes you back in.
 
-The [nearby landmarks](../src/features/milkyWay/neighbours.ts) are a selection of 14 galaxies, including the Magellanic Clouds, Andromeda and Triangulum. We place them in J2000 directions at independently estimated distances. At close range the ovals use approximate projected diameters, axis ratios and position angles from [RC3](https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html). Unresolved markers have a minimum screen size. The shapes are guides. The photographs show the actual observations from our own vantage point. Individual positions are suppressed in geological time.
+The [nearby landmarks](../src/features/milkyWay/neighbours.ts) are a selection of nearby galaxies, including the Magellanic Clouds, Andromeda and Triangulum. We place them in J2000 directions at independently estimated distances. At close range the ovals use approximate projected diameters, axis ratios and position angles from [RC3](https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html). Unresolved markers have a minimum screen size. The shapes are guides. The photographs show the actual observations from our own vantage point. Individual positions are suppressed in geological time.
 
 ## Coverage and the observable horizon
 

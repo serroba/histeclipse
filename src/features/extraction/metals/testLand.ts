@@ -10,7 +10,7 @@ import type { MineSquare } from '../../../data/mineOutlines';
 /** Land cleared by 1990 and by 2005 in one cell, and with no known year in it and in another. */
 export function testLand(): MinedLand {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     sources: ['xu2026MinedLand'],
     credit: 'A test.',
     licence: 'CC BY-SA 4.0',
@@ -24,7 +24,7 @@ export function testLand(): MinedLand {
     outlines: 11_000,
     undated: 3000,
     cleared: [125, 0, 0, 7875, 0, 0, 0, 0],
-    regrown: [0, 0, 0, 0, 0, 0, 0, 100],
+    regrown: [0, 0, 0, 100, 0, 0, 0, 5000],
     countries: [
       {
         code: 'CHN',
@@ -46,6 +46,8 @@ export function testLand(): MinedLand {
       [40, 110, 1000, 0, 125, 0, 0, 7875],
       [-23, -68, 2000],
     ],
+    // By 2005 little of the first is green again, and by 2022 most.
+    cellsRegrown: [[3, 100, 0, 0, 0, 5000], []],
   };
 }
 
@@ -56,7 +58,7 @@ export function testLand(): MinedLand {
  */
 export function testSquare(square = 's40w080'): MineSquare {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     sources: ['xu2026MinedLand'],
     credit: 'A test.',
     licence: 'CC BY-SA 4.0',
@@ -68,18 +70,25 @@ export function testSquare(square = 's40w080'): MineSquare {
     perDegree: 2000,
     first: 1985,
     ends: [1990, 1995, 2000, 2005, 2010, 2015, 2020, 2022],
-    columns: ['number', 'undated', 'cleared', 'rings'],
+    columns: ['number', 'undated', 'cleared', 'regrown', 'rings'],
     mines: [
       [
         1,
         1000,
         [1000, 0, 0, 2000, 0, 0, 0, 0],
+        [0, 0, 0, 900, 0, 0, 600, 0],
         [
           [-46000, -138000, 0, 1000, 1000, 0, 0, -1000],
           [-45750, -137750, 0, 500, 500, 0, 0, -500],
         ],
       ],
-      [2, 900, [0, 0, 0, 100, 0, 0, 0, 0], [[-46000, -136000, 0, 500, 500, 0]]],
+      [
+        2,
+        900,
+        [0, 0, 0, 100, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 100],
+        [[-46000, -136000, 0, 500, 500, 0]],
+      ],
     ],
   };
 }

@@ -1,32 +1,38 @@
-/* The well-known Roman mines' names on the globe (#2079), each beside a ring round its mine. */
-.empire-label.mine-pin {
+/* Names on the globe that open a card (#2079, #2081), each beside a ring round its place. */
+.empire-label.ring-pin {
+  --ring: #ffd9a8;
+
   padding: 2px 4px;
   border: 0;
   background: none;
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #ffd9a8;
+  color: var(--ring);
   cursor: pointer;
   pointer-events: auto;
 }
 
-.empire-label.mine-pin::before {
+.empire-label.ring-pin::before {
   content: '';
   display: inline-block;
   box-sizing: border-box;
   width: 9px;
   height: 9px;
   margin-right: 5px;
-  border: 1px solid #ffd9a8;
+  border: 1px solid var(--ring);
   border-radius: 50%;
 }
 
-.empire-label.mine-pin:focus-visible {
+.empire-label.ring-pin:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.empire-label.mine-pin[hidden] {
+.empire-label.ring-pin[hidden] {
   display: none;
+}
+
+.empire-label.dam-pin {
+  --ring: #a9dcff;
 }

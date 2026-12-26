@@ -4,6 +4,7 @@ import { coasts } from './coasts';
 import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
+import type { OvershootSource } from './overshoot';
 import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
@@ -13,7 +14,7 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Pathways } from '../../data/emissions';
 import { crossingText, latestLevel } from '../../data/warmingCrossings';
 import { coordinates } from './coordinates';
-import { forecasts, pastNotice } from './forecasts';
+import { forecasts, outsideNotice } from './forecasts';
 import { gridSize } from './placePlan';
 import type { LocalFields } from './readings';
 import type { GeoPoint } from '../../core/geo';
@@ -40,6 +41,7 @@ export interface ClimateView {
   readonly crops?: CropSource;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
+  readonly overshoot?: OvershootSource;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;
@@ -264,8 +266,8 @@ function mapFields(change: Change) {
     },
   };
 }
-/** What the panel is given: a year ahead to show the evidence of, or one behind us. */
-export type PanelView = ClimateView | { readonly past: number };
+/** What the panel is given: a year to show the evidence of, or one no path covers. */
+export type PanelView = ClimateView | { readonly outside: number };
 
 export function climatePanel(
   change: Change,
@@ -284,7 +286,7 @@ export function climatePanel(
     const nav = pages(change);
     const amoc = amocOutlook();
     const coast = coasts(host, change);
-    const past = pastNotice(change);
+    const outside = outsideNotice(change);
     const projections = forecasts(change, clearPlace);
     const options = agreementControls(agreement, showSources);
     const evidence = element(
@@ -304,7 +306,7 @@ export function climatePanel(
       'section',
       { class: 'climate-panel', 'aria-label': 'Climate futures', hidden: '' },
       heading(close),
-      past.root,
+      outside.root,
       evidence,
     );
     joinGlobePanels(host.container, root, 0);
@@ -325,10 +327,10 @@ export function climatePanel(
     }
     return {
       update(given) {
-        const view = given === null || 'past' in given ? null : given;
+        const view = given === null || 'outside' in given ? null : given;
         amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
-        past.update(given !== null && 'past' in given ? given.past : null);
+        outside.update(given !== null && 'outside' in given ? given.outside : null);
         root.hidden = given === null;
         evidence.hidden = view === null;
         if (view === null) delete root.dataset['page'];

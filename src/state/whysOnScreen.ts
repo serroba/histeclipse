@@ -61,7 +61,8 @@ export function onScreen(scene: Scene): WhyId[] {
 function whysOf(layer: Layer, scene: Scene): WhyId[] {
   if (layer === 'eclipses') return scene.eclipse && scene.span === 'years' ? ['eclipses'] : [];
   if (layer === 'empires' && scene.borders === 'both') return ['empires-cliopatria', 'empires-ohm'];
-  // The lights stay fossil CO₂'s whatever the halo carries.
+  // What people have made has lights of its own (#2080); under any other curve they stay the fuel's.
+  if (layer === 'extraction' && scene.halo === 'made') return ['haloCurves'];
   if (layer === 'extraction' && scene.halo !== 'co2') return ['extraction', 'haloCurves'];
   return [layerWhy(layer, scene.borders)];
 }

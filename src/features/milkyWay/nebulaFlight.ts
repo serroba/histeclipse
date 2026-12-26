@@ -11,10 +11,11 @@ function ease(t: number) {
 // still update with the clock, and the globe's camera and URL never change.
 function travel(host: LayerHost, galaxy: Group, target: Vector3) {
   const moving = new Group();
-  const stars = host.scene.getObjectByName('nearby-stars');
+  const others = ['nearby-stars', 'black-holes'].flatMap(
+    (name) => host.scene.getObjectByName(name) ?? [],
+  );
   host.scene.add(moving);
-  moving.add(galaxy);
-  if (stars) moving.add(stars);
+  moving.add(galaxy, ...others);
   const eye = host.camera.position.clone();
   const ray = target.clone().sub(eye);
   const forward = host.camera.getWorldDirection(new Vector3()).multiplyScalar(ray.length());

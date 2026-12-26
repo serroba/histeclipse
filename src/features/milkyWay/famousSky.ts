@@ -15,6 +15,7 @@ import { famousBody } from './bodyModels';
 import { gradeChips } from './gradeChips';
 import { famousPicture, famousPictureLicence } from './famousPictures';
 import { lensDrawing } from './lensDrawing';
+import type { NameBox } from './neighbourSky';
 import {
   FAMOUS,
   FAMOUS_KINDS,
@@ -29,14 +30,16 @@ type Select = (key: string | null) => void;
 
 const EDGE = 12;
 
-function billions(gyr: number): string {
-  return gyr.toLocaleString('en-US', { maximumSignificantDigits: 2 });
+/** Billions, as words: in millions where there is less than one. */
+function amount(billions: number): string {
+  const [value, unit] = billions < 1 ? [billions * 1000, 'million'] : [billions, 'billion'];
+  return `${value.toLocaleString('en-US', { maximumSignificantDigits: 2 })} ${unit}`;
 }
 
 /** When its light set out, and how far it is now. */
 function howFar(item: Pick<FamousObject, 'redshift'>): string {
   const distance = famousDistanceMly(item) / 1000;
-  return `set out ${billions(lookbackGyr(item))} billion years ago. Space has stretched since, so it is now about ${billions(distance)} billion light-years away.`;
+  return `set out ${amount(lookbackGyr(item))} years ago. Space has stretched since, so it is now about ${amount(distance)} light-years away.`;
 }
 
 /** For a lens: the drawing of its images, and how far behind it lies what it bends. */
@@ -60,7 +63,7 @@ function picture(id: string): HTMLElement[] {
 }
 
 /** Its card: the question it answers, what it is, how far, the figures papers disagree on. */
-function famousCard(item: FamousObject): HTMLElement {
+function famousCard(item: FamousObject, more: readonly HTMLElement[]): HTMLElement {
   const estimates = (item.estimates ?? []).map(({ quantity, values }) =>
     element(
       'div',
@@ -92,6 +95,7 @@ function famousCard(item: FamousObject): HTMLElement {
     element('p', {}, ...citedText(item.story)),
     element('p', {}, `${item.lensed ? 'The lens’s own light' : 'Its light'} ${howFar(item)}`),
     ...lensed(item),
+    ...more,
     ...estimates,
     element(
       'p',
@@ -188,6 +192,34 @@ function size(
   extent.style.transform = `translate(${String(Math.round(p.x - radius))}px,${String(Math.round(p.y - radius))}px)`;
 }
 
+interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Whether `title` fits under a marker at `p`: on screen, and clear of the markers `placed` so
+ * far and of the nearby galaxies' `names`. */
+function roomForName(
+  title: string,
+  p: Spot,
+  view: Projection,
+  placed: readonly Spot[],
+  names: readonly NameBox[],
+): boolean {
+  // Half its width, at about 6 px a letter: measuring it would lay the page out on every frame.
+  const half = 3 * title.length + 4;
+  return (
+    p.x < view.width - 150 &&
+    !placed.some((q) => Math.abs(q.x - p.x) < 122 && Math.abs(q.y - p.y) < 30) &&
+    !names.some(
+      (name) =>
+        Math.abs(name.y - (p.y + 20)) < 22 &&
+        name.x < p.x + half &&
+        name.x + name.width > p.x - half,
+    )
+  );
+}
+
 /** Lay the pins out: those in range and on screen, never two on one spot, names where they fit.
  * The selected one gives way, `pictured` (0 to 1), as its picture in space takes over (#2037). */
 function place(
@@ -196,8 +228,9 @@ function place(
   rangeMly: number,
   key: string | null,
   pictured: number,
+  names: readonly NameBox[],
 ) {
-  const placed: { x: number; y: number }[] = [];
+  const placed: Spot[] = [];
   // The selected one first, so it always shows.
   const order = pins
     .slice()
@@ -214,11 +247,10 @@ function place(
       continue;
     if (!selected && placed.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 20)) continue;
     size(one, view, p);
-    const label =
-      selected ||
-      (p.x < view.width - 150 &&
-        !placed.some((q) => Math.abs(q.x - p.x) < 122 && Math.abs(q.y - p.y) < 30));
-    button.toggleAttribute('data-label', label);
+    button.toggleAttribute(
+      'data-label',
+      selected || roomForName(item.name, p, view, placed, names),
+    );
     button.style.transform = `translate(${String(Math.round(p.x - 12))}px,${String(Math.round(p.y - 12))}px)`;
     const shown = selected ? 1 - pictured : 1;
     button.style.opacity = shown < 1 ? String(shown) : '';
@@ -230,26 +262,63 @@ function place(
 export interface FamousSky {
   /** Places the markers for this frame, `formed` (0 to 1) as bright as the universe's clock
    * allows (#1950): none before galaxies formed; the selected one `pictured` (0 to 1) as far
-   * gone as its picture in space has taken over (#2037). */
+   * gone as its picture in space has taken over (#2037). Their names keep clear of `names`,
+   * the nearby galaxies' own. */
   draw(
     view: Projection,
     rangeMly: number,
     key: string | null,
     formed?: number,
     pictured?: number,
+    names?: readonly NameBox[],
   ): void;
   /** Opens the card of the object `key` selects, or closes it; `closeUp`, turning round it
    * (#2036), the card shows how each part of it is known (#2037). */
   show(key: string | null, closeUp?: boolean): void;
 }
 
-/** `focus` takes the camera to an object, for "Zoom to it". */
+/** The buttons of an object's card. */
+function cardActions(
+  item: FamousObject,
+  {
+    select,
+    focus,
+    compare,
+  }: {
+    select: Select;
+    focus: (item: FamousObject) => void;
+    compare: (id: WindId) => void;
+  },
+): HTMLElement {
+  const zoom = element('button', { type: 'button' }, 'Zoom to it');
+  zoom.onclick = () => {
+    focus(item);
+  };
+  const clear = element('button', { type: 'button' }, 'Clear selection');
+  clear.onclick = () => {
+    select(null);
+  };
+  const actions = element('div', { class: 'sky-actions' }, zoom, clear);
+  const { wind } = item;
+  if (wind) {
+    const button = element('button', { type: 'button' }, 'Compare winds');
+    button.onclick = () => {
+      compare(wind);
+    };
+    actions.prepend(button);
+  }
+  return actions;
+}
+
+/** `focus` takes the camera to an object, for "Zoom to it"; `quintet`, what else Stephan's
+ * Quintet's card shows. */
 export function famousSky(
   root: HTMLElement,
   notes: HTMLElement,
   select: Select,
   focus: (item: FamousObject) => void,
   compare: (id: WindId) => void,
+  quintet?: { readonly controls: HTMLElement; readonly sight: HTMLElement },
 ): FamousSky {
   const layer = element('div', { class: 'famous-pins' });
   root.append(layer);
@@ -282,26 +351,16 @@ export function famousSky(
       return null;
     }
     panel.open = true;
-    const zoom = element('button', { type: 'button' }, 'Zoom to it');
-    zoom.onclick = () => {
-      focus(item);
-    };
-    const clear = element('button', { type: 'button' }, 'Clear selection');
-    clear.onclick = () => {
-      select(null);
-    };
-    const actions = element('div', { class: 'sky-actions' }, zoom, clear);
-    const { wind } = item;
-    if (wind) {
-      const button = element('button', { type: 'button' }, 'Compare winds');
-      button.onclick = () => {
-        compare(wind);
-      };
-      actions.prepend(button);
-    }
+    const actions = cardActions(item, { select, focus, compare });
+    const group = item.id === 'stephans-quintet' ? quintet : undefined;
     const chips = gradeChips(famousBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
-    card.replaceChildren(chips, actions, famousCard(item));
+    card.replaceChildren(
+      ...(group === undefined ? [] : [group.controls]),
+      chips,
+      actions,
+      famousCard(item, group === undefined ? [] : [group.sight]),
+    );
     // The survey may load its own controls above the fold on a phone. Keep the
     // selected object and its actions in view, even if the survey is unavailable.
     notes.prepend(panel);
@@ -311,11 +370,11 @@ export function famousSky(
   let previous: string | null | undefined;
   let chips: HTMLElement | null = null;
   return {
-    draw(view, rangeMly, current, formed = 1, pictured = 0) {
+    draw(view, rangeMly, current, formed = 1, pictured = 0, names = []) {
       layer.hidden = formed <= 0;
       // By style object, as the CSP asks.
       layer.style.opacity = String(formed);
-      place(pins, view, rangeMly, current, pictured);
+      place(pins, view, rangeMly, current, pictured, names);
     },
     show(current, closeUp = false) {
       if (current !== previous) {
@@ -323,6 +382,7 @@ export function famousSky(
         chips = open(current);
       }
       if (chips !== null && chips.hidden === closeUp) chips.hidden = !closeUp;
+      if (quintet?.controls.hidden === closeUp) quintet.controls.hidden = !closeUp;
     },
   };
 }

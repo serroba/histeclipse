@@ -1,0 +1,69 @@
+/* Sea level rise's panel (#528), in the column beside the globe (ui/globePanels). */
+.sea-trend-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.88);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Taller than its room, it scrolls by itself, from its top: the column keeps to its foot. */
+.sea-trend-panel:not(.is-folded) {
+  min-height: 140px;
+  overflow-y: auto;
+}
+
+.sea-trend-panel[hidden] {
+  display: none;
+}
+
+.sea-trend-panel p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Beside the button that folds the panel. */
+.sea-trend-panel .sea-trend-title {
+  margin: 0 32px 4px 0;
+  font-weight: 600;
+}
+
+/* Where it fell, a colour apart; then the scale of the rise. */
+.sea-trend-legend {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 3px 8px;
+  margin: 8px 0;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.sea-trend-fell,
+.sea-trend-scale {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.sea-trend-scale {
+  position: relative;
+}
+
+.sea-trend-average {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #fff;
+}
+
+.sea-trend-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sea-trend-panel .sea-trend-note {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}

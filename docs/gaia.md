@@ -38,3 +38,41 @@ Use the same compressed Hipparcos table as the nearby-stars pipeline. Regenerate
 For Gaia-7, 8 and 10, pscomppars (composite.csv) gives stellar masses of 1.05, 1.03 and 1.03 Suns and log luminosities of 0.03821, −0.06364 and 0.71823. Ignoring companion mass, a in AU is the cube root of stellar mass times period in years squared. At a, assuming uniform redistribution, Bond albedo 0.3 and no internal heating, 278.3 K × (0.7 L/Lsun)^0.25 / sqrt(a) gives 163, 148 and 398 K. The two palettes and procedural cloud bands are illustrations. No spatially resolved texture or measured visible spectrum is implied. See [the uncertainties of giant planet colours](https://doi.org/10.3847/1538-3881/aad59d).
 
 The spacecraft model follows ESA’s [sunshade deployment](https://www.esa.int/esatv/Videos/2013/06/Gaia_sunshade_deployment) and [scanning geometry](https://www.esa.int/media/gaia-scanning-the-sky-en-338906). The outer dimensions of the ports and the arrangement of panels are approximate.
+
+## Black holes
+
+`public/data/black-holes.json` is kept by hand: the 81 black holes left by stars in the Milky Way that had been weighed by December 2026. With Sagittarius A*, which has its own card, that makes 82. The count is this site's, from the papers named on each row. No paper publishes one list of them all.
+
+- **What gets in.** A paper gives a mass, or a least or greatest mass, and calls it a black hole. Candidates without a mass stay out, as do dark partners of hot massive stars that are not yet well weighed. Where teams disagree the row's `note` gives both sides.
+- **Names.** Different teams gave Gaia BH27 to BH37 to different objects in December 2026. The file follows [El-Badry and others](https://doi.org/10.48550/arXiv.2612.30798), with the other number under `also`. Check a new paper by Gaia source number, not by name.
+- **Values.** `best` with one standard deviation either side as `low` and `high`; `low` alone means at least, `high` alone at most. Distances of Gaia BH1 to BH26 and BH28 to BH40 are one over the paper's parallax.
+- **Its star.** Mass from the paper. Surface temperature from the paper where it gives one, else the Gaia DR4 archive's `teff_gspphot`. Width worked out from the star's own light: the paper's absolute magnitude with dust taken out, the temperature, and the bolometric correction of [Andrae and others](https://doi.org/10.1051/0004-6361/201732516). Above 8,600 K that correction is a rough value read between a few usual ones for hot stars, so those widths are rough. BH21 and BH41 to BH47 use the paper's surface gravity and mass, or a white dwarf's usual width for its mass. BH27 and BH15 use the paper's own. The archive's `radius_gspphot` disagreed with several papers, so it is used only for BH4, BH45, BH48 and BH49. BH52 has none: the archive's does not fit the turnoff star its paper describes.
+- **Its orbit.** Eccentricity from the paper. For Gaia BH1 to BH26, BH28, BH29 and BH37 the tilt, node, periapsis and date of nearest approach come from the archive's `bh_two_body_orbit`, whose dates count from J2017.5. Those of BH1 and BH2 match their discovery papers. BH27's are its paper's. The others have a tilt at most. Tilts of the X-ray ones come from [Marcel and others](https://doi.org/10.1007/s11214-026-01331-5).
+- **Found.** For X-ray ones, the year first seen, from [Corral-Santana and others](https://doi.org/10.1051/0004-6361/201527130). For the rest, the year of the paper that first reported it.
+- **On the card.** The horizon, the dark disc, the distances and the speed are worked out in `src/astro/blackHoleOrbits.ts`, and the card says so.
+- **Adding one.** Add the row and its sources, then its name in `src/astro/blackHoleNames.ts`, which links read before the file loads. Run `pnpm papers`, then rebuild the passages and their vectors.
+
+The file is about 56 KB and loads only as the camera heads out to the Galaxy, on a link to one of them, or when the list is opened.
+
+### Close up
+
+`hole=<key>` in a link opens a black hole's close-up, for example
+`?galactic=gaia-bh1&hole=gaia-bh1`. One zoom goes from its star's orbit down to its dark disc, typically
+two million times nearer. The code is in `src/features/milkyWay/blackHole/` and loads on the first
+visit. It fetches nothing: everything comes from `black-holes.json` and the Galaxy's model.
+
+- **Its light.** One shader pass follows each pixel's ray past a black hole that does not spin.
+  Tables of how far rays turn (`rays.ts`) are worked out again as the camera zooms, much as
+  [Bruneton (2020)](https://doi.org/10.48550/arXiv.2010.08735) does.
+- **Its star.** Its width comes from its light where that is measured. A star that feeds the black
+  hole is as wide as the pull on it allows ([Eggleton 1983](https://doi.org/10.1086/160960)).
+  Otherwise it is as wide as stars of its mass are.
+- **Its orbit.** 30 lie in space as measured, the star where it is on the day shown. For the rest
+  the direction on the sky is not measured, so one is picked. **From Earth** shows only for the 30.
+- **Its gas.** Only those seen in X-rays have a disc, drawn as in an outburst. The gas is brighter
+  on the side coming towards you. Its colours stand in for heat, for the real glow is mostly X-rays.
+- **The sky behind.** The band is the Galaxy's model from the black hole's own place. The single
+  stars are not real ones.
+
+`parts.ts` grades each of these as Seen, Worked out, Modelled or Imagined, and the page shows the
+grades as chips.

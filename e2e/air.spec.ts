@@ -3,6 +3,9 @@
  * its level at the moment shown against 1750's, and a small chart along the slider.
  */
 
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+
 import {
   collectProblems,
   expect,
@@ -209,6 +212,47 @@ test('in Roman years, Ancient mining lights Rome’s mines, and a named one says
   expect(problems).toEqual([]);
 });
 
+test('over the years, Dams lights each from the year it was built, names the largest, and draws the room behind them all (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own file, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\/dams-/, async (route) => {
+    const manifest = route.request().url().endsWith('/manifest.json');
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: manifest
+        ? readFileSync('e2e/fixtures/dams/manifest.json')
+        : gunzipSync(readFileSync('e2e/fixtures/dams/dams.json.gz')),
+    });
+  });
+  const label = page.getByTestId('dams-label');
+  const kariba = page.getByRole('button', { name: 'Kariba, a dam: details' });
+  await test.step('Given 1950 over southern Africa with Dams on, Then Kariba is not there yet', async () => {
+    await page.goto('./?t=1950-06-01T10:00Z&layers=dams&cam=-10,30,3');
+    await globeRendered(page);
+    await expect(label).toHaveText('Room for water behind dams, 1950: 536 km³, 8% of 2023’s');
+    await expect(page.locator('.dam-pin').first()).toBeAttached();
+    await expect(kariba).toHaveCount(0);
+  });
+  await test.step('Given 1970, Then it is, and there is six times the room', async () => {
+    await page.goto('./?t=1970-06-01T10:00Z&layers=dams&cam=-10,30,3');
+    await globeRendered(page);
+    await expect(label).toHaveText('Room for water behind dams, 1970: 3,311 km³, 47% of 2023’s');
+    await expect(kariba).toBeVisible();
+  });
+  await test.step('When Kariba is tapped, Then its card gives its river, its year and its room', async () => {
+    await kariba.click();
+    const card = page.getByRole('dialog', { name: 'Kariba' });
+    await expect(card).toContainText('A dam in Zimbabwe and Zambia');
+    await expect(card).toContainText('Zambezi');
+    await expect(card).toContainText('1959 CE');
+    await expect(card).toContainText('185 km³');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
   page,
 }) => {
@@ -234,6 +278,14 @@ test('over the years, the Carbon budget charts what is emitted and where it goes
     await panel.getByRole('button', { name: 'Warming caused' }).click();
     await expect(panel.locator('.budget-tapped')).toContainText('had warmed the world by');
     await expect(page).toHaveURL(/carbon=warming/);
+  });
+  await test.step('Given 2060, Then four glasses, and the one tapped says when it reaches net zero (#2062)', async () => {
+    await page.goto('./?t=2060-06-01T00:00&layers=carbonBudget');
+    await expect(panel.locator('.budget-said')).toHaveText(/^By 2060: 2,990 to 4,110 billion/);
+    await expect(panel.locator('button.glass-one')).toHaveCount(4);
+    await panel.getByRole('button', { name: 'and back' }).click();
+    await expect(panel.locator('.glass-about')).toContainText('Net zero in about 2058');
+    await expect(panel.locator('.glass-about')).toBeInViewport();
   });
   await test.step('Given 2023 without it, Then no panel', async () => {
     await page.goto('./?t=2023-06-01T00:00');

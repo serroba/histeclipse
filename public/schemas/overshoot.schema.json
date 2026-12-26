@@ -1,0 +1,326 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Warming and the sea to 2300 on a path that goes too far and back",
+  "description": "Every five years from 2010 to 2300 on SSP5-3.4-OS, which goes well past 2 °C and cools again, and on SSP1-2.6, which stays lower: warming above 1850–1900 as the median and 5–95% range of 600 runs of MAGICC 7.5.3; the global sea level’s rise since 1995–2014 as the mean of ten models’ medians, with the lowest 17th and highest 83rd percentile; CO₂ in the air; and the smallest and largest amount by which any model leaves the sea higher on the first. Projections, not forecasts, from a study still in review.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "first": {
+      "const": 2010
+    },
+    "last": {
+      "const": 2300
+    },
+    "step": {
+      "const": 5
+    },
+    "runs": {
+      "description": "How many runs the warming rests on, and how many models the sea does.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "models": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "far": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The scenario's name.",
+              "type": "string",
+              "minLength": 1
+            },
+            "warming": {
+              "description": "The median and the 5–95% range over the runs.",
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "best": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "high": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "low",
+                "best",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "sea": {
+              "description": "The mean of the models' medians, from their lowest 17th to their highest 83rd percentile.",
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "best": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "high": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "low",
+                "best",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "co2": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "warming",
+            "sea",
+            "co2"
+          ],
+          "additionalProperties": false
+        },
+        "lower": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The scenario's name.",
+              "type": "string",
+              "minLength": 1
+            },
+            "warming": {
+              "description": "The median and the 5–95% range over the runs.",
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "best": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "high": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "low",
+                "best",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "sea": {
+              "description": "The mean of the models' medians, from their lowest 17th to their highest 83rd percentile.",
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "best": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "high": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "low",
+                "best",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "co2": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "warming",
+            "sea",
+            "co2"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "far",
+        "lower"
+      ],
+      "additionalProperties": false
+    },
+    "gap": {
+      "description": "How much higher the sea is on the far path, in metres.",
+      "type": "object",
+      "properties": {
+        "shared": {
+          "description": "Every model driven by the same temperatures, the ones in this file.",
+          "type": "object",
+          "properties": {
+            "low": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "high": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "low",
+            "high"
+          ],
+          "additionalProperties": false
+        },
+        "own": {
+          "description": "Each model driven by those of its own climate model.",
+          "type": "object",
+          "properties": {
+            "low": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "high": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "low",
+            "high"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "shared",
+        "own"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "step",
+    "runs",
+    "models",
+    "paths",
+    "gap"
+  ],
+  "additionalProperties": false
+}

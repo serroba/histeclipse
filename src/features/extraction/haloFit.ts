@@ -8,7 +8,15 @@
 
 import type { HaloDrawing } from './curve';
 import { valueAt } from './model';
-import { angleOf, BASE, haloFrame, LEAST_REACH, LEAST_RECORD_REACH, MOST_REACH } from './haloShape';
+import {
+  angleOf,
+  BASE,
+  haloFrame,
+  INNERMOST,
+  LEAST_REACH,
+  LEAST_RECORD_REACH,
+  MOST_REACH,
+} from './haloShape';
 
 /** The screen the halo is fitted to, in pixels, and how many make an Earth radius there. */
 export interface Screen {
@@ -29,6 +37,8 @@ export interface HaloProfile {
   readonly points: readonly (readonly [angle: number, share: number])[];
   /** How many times the record's most the most of all is: 1 with no paths. */
   readonly times: number;
+  /** How far bands run inwards from the circle (#2062), as a share of the most of all. */
+  readonly depth: number;
 }
 
 /** A year that reaches less than this share of the most does not decide the fit. */
@@ -37,17 +47,21 @@ const SMALL_SHARE = 0.05;
 /** The profile of the record and the paths ahead, on a wide or a tall screen. */
 export function haloProfile(curve: HaloDrawing, tall: boolean): HaloProfile {
   const frame = haloFrame(curve, tall, 1);
-  const { totals, paths } = curve;
+  const { totals, paths, split, lines = [] } = curve;
   const points: (readonly [number, number])[] = [];
   for (let year = frame.first; year <= frame.last; year += 1) {
     const most = paths.reduce(
       (top, path) => Math.max(top, path.values[year - path.first] ?? 0),
-      valueAt(totals, year - curve.first),
+      Math.max(
+        valueAt(totals, year - curve.first),
+        split === undefined ? 0 : valueAt(split.crest.values, year - split.crest.first),
+        ...lines.map(({ first, values }) => valueAt(values, year - first)),
+      ),
     );
     const share = most * frame.scale;
     if (share >= SMALL_SHARE) points.push([angleOf(frame, year), share]);
   }
-  return { points, times: 1 / frame.recordReach };
+  return { points, times: 1 / frame.recordReach, depth: (split?.depth ?? 0) * frame.scale };
 }
 
 /** The least the most of all may reach: on a wide screen, for the record to stay readable. */
@@ -78,7 +92,12 @@ function roomToReach(screen: Screen, profile: HaloProfile): number {
       across > 0 ? (along > 0 ? upperRight : right) / across : left / Math.max(-across, 1e-9),
       along > 0 ? up / along : down / Math.max(-along, 1e-9),
     );
-    reach = Math.min(reach, Math.max(0, room - BASE) / share);
+    // The circle stands at BASE, or as far out as the bands inside it need.
+    reach = Math.min(
+      reach,
+      Math.max(0, room - BASE) / share,
+      Math.max(0, room - INNERMOST) / (share + profile.depth),
+    );
   }
   return reach;
 }

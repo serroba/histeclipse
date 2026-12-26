@@ -69,7 +69,7 @@ describe('the grade chips of a close-up (#2037)', () => {
     expect(angle.getAttribute('aria-expanded')).toBe('true');
     expect(note.hidden).toBe(false);
     expect(note.textContent).toContain('Angle: Seen, imaged, or measured directly.');
-    expect(note.textContent).toContain('by the sky coordinates its file carries');
+    expect(note.textContent).toContain('by the sky coordinates recorded for it');
     const source = note.querySelector<HTMLAnchorElement>('a');
     expect(source?.href).toMatch(/^https:\/\//);
     expect(source?.rel).toBe('noopener noreferrer');

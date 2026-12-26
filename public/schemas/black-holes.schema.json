@@ -1,0 +1,267 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The Milky Way’s weighed black holes",
+  "description": "The 81 black holes left by stars in our Galaxy whose masses had been measured by December 2026: each one’s place, distance, mass, orbit and partner, other names, and the papers that say so.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "holes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "Its key in a link: `galactic=gaia-bh27`.",
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "description": "Quiet, with a star going round it; feeding on its star, seen in X-rays; or alone.",
+            "enum": [
+              "quiet",
+              "xray",
+              "lone"
+            ],
+            "type": "string"
+          },
+          "ra": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 360
+          },
+          "dec": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "constellation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kpc": {
+            "description": "From the Sun, kiloparsecs.",
+            "type": "object",
+            "properties": {
+              "best": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "low": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "high": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "suns": {
+            "description": "Its mass, in Suns.",
+            "type": "object",
+            "properties": {
+              "best": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "low": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "high": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "periodDays": {
+            "description": "How long the two take to go round each other; null for one alone.",
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "partner": {
+            "description": "What goes round it, where the papers say.",
+            "type": "string",
+            "minLength": 1
+          },
+          "star": {
+            "type": "object",
+            "properties": {
+              "suns": {
+                "description": "Its mass, in Suns.",
+                "type": "object",
+                "properties": {
+                  "best": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "low": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "high": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "kelvin": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "suns"
+            ],
+            "additionalProperties": false
+          },
+          "orbit": {
+            "type": "object",
+            "properties": {
+              "eccentricity": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "tilt": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+              },
+              "node": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
+              },
+              "periapsis": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
+              },
+              "nearestJd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "found": {
+            "description": "The year it was first seen or shown to be one.",
+            "type": "integer",
+            "minimum": 1960
+          },
+          "also": {
+            "description": "Its other names, with citations.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "note": {
+            "description": "What to know of it, with citations.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "kind",
+          "ra",
+          "dec",
+          "constellation",
+          "kpc",
+          "suns",
+          "periodDays",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "holes"
+  ],
+  "additionalProperties": false
+}

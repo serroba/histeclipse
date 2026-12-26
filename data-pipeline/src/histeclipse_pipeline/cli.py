@@ -29,6 +29,7 @@ from histeclipse_pipeline.cryosphere import (
     fetch_snow_cover,
 )
 from histeclipse_pipeline.curve_paths import fetch_curve_paths
+from histeclipse_pipeline.dams import write_dams
 from histeclipse_pipeline.deep_air import fetch_deep_air
 from histeclipse_pipeline.delta_t import delta_t_table, write_delta_t_table
 from histeclipse_pipeline.dinosaurs import fetch_dinosaurs
@@ -36,6 +37,7 @@ from histeclipse_pipeline.dipole import fetch_dipole
 from histeclipse_pipeline.dispersal import fetch_dispersal
 from histeclipse_pipeline.drought import fetch_drought
 from histeclipse_pipeline.earth_tiles import fetch_earth_tiles
+from histeclipse_pipeline.emission_pathways import write_emission_pathways
 from histeclipse_pipeline.empires import (
     fetch_cliopatria,
     merge_unchanged,
@@ -100,6 +102,8 @@ from histeclipse_pipeline.lunar import find_lunar_eclipses
 from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table, write_table
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
+from histeclipse_pipeline.material_stocks import fetch_material_stocks
+from histeclipse_pipeline.materials_taken import write_materials_taken
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.mine_outlines import build_outlines
 from histeclipse_pipeline.mined_land import fetch_archive, fetch_mined_land
@@ -128,6 +132,7 @@ from histeclipse_pipeline.ocean_oxygen import fetch_ocean_oxygen
 from histeclipse_pipeline.ocean_temperature import fetch_ocean_temperature
 from histeclipse_pipeline.ohm import fetch_ohm
 from histeclipse_pipeline.oil_gas_wells import fetch_wells
+from histeclipse_pipeline.overshoot import fetch_overshoot
 from histeclipse_pipeline.ozone import fetch_ozone_history
 from histeclipse_pipeline.ozone_msr import fetch_ozone_msr
 from histeclipse_pipeline.ozone_shell import fetch_ozone_shell
@@ -933,6 +938,13 @@ def roman_mines(args: Arguments) -> int:  # pragma: no cover - needs network acc
     return _say(f"wrote {mines} mines to {args.out}")
 
 
+def dams(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the world's dams by the year they were built, and the room behind them (#2081)."""
+    world = Path("../public/data/dams-world.json")
+    count = write_dams(args.out, Path(".cache/great-acceleration"), world)
+    return _say(f"wrote {count} dams to {args.out} and the world's room to {world}")
+
+
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write where oil fields and gas plants burn off gas, each year since 2012 (#2077)."""
     count = fetch_flares(
@@ -965,6 +977,18 @@ def mine_outlines(args: Arguments) -> int:  # pragma: no cover - needs network a
     return _say(f"wrote {mines} mines in {squares} squares to {args.out}")
 
 
+def material_stocks(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write what the world has built and still uses, by weight, and all living things (#2080)."""
+    countries, year = fetch_material_stocks(args.out, Path(".cache/material-stocks"))
+    return _say(f"wrote {countries} countries, and lines that cross in {year}, to {args.out}")
+
+
+def materials_taken(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much people take from the land and the ground each year since 1900 (#2080)."""
+    years = write_materials_taken(args.out, Path(".cache/material-stocks/krausmann-2018"))
+    return _say(f"wrote {years} years to {args.out}")
+
+
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the metals and minerals the world digs, and who dug them of late (#2075)."""
     materials, countries = fetch_minerals(args.out, Path(".cache/minerals"))
@@ -991,6 +1015,18 @@ def curve_paths(args: Arguments) -> int:  # pragma: no cover - needs network acc
 def forcing_parts(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write what each gas and aerosol does to the climate, on each path to 2100 (#2062)."""
     size = fetch_forcing_parts(args.out, Path(".cache/forcing-parts"))
+    return _say(f"wrote {size} bytes to {args.out}")
+
+
+def emission_pathways(args: Arguments) -> int:  # pragma: no cover - needs a file sent on request
+    """Write how much CO₂ four groups of the IPCC's pathways add by 2100 (#2062)."""
+    size = write_emission_pathways(args.out, Path(".cache/ar6-scenarios"))
+    return _say(f"wrote {size} bytes to {args.out}")
+
+
+def overshoot(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write warming and the sea to 2300 on a path that goes too far and one that does not."""
+    size = fetch_overshoot(args.out, Path(".cache/overshoot"))
     return _say(f"wrote {size} bytes to {args.out}")
 
 
@@ -1866,6 +1902,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the mines of the Roman Empire, from the Oxford Roman Economy Project",
         "output file",
     ),
+    "dams": (
+        dams,
+        "write the world's dams by the year they were built (Global Dam Watch v1.0, CC BY 4.0)",
+        "output directory for the dams (a staging folder: Histeclipse Earth serves the file)",
+    ),
     "gas-flares": (
         gas_flares,
         "write where oil and gas fields burn off gas each year since 2012 (Zhizhin et al. 2026)",
@@ -1885,6 +1926,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         mine_outlines,
         "write the outlines of the world's largest mines, to draw close up (CC BY-SA 4.0)",
         "output directory (a staging folder: Histeclipse Earth serves the files)",
+    ),
+    "material-stocks": (
+        material_stocks,
+        "write the weight of all that is built and in use since 1900, and of all living things",
+        "output directory (public/data/extraction)",
+    ),
+    "materials-taken": (
+        materials_taken,
+        "write how much people take from the land and the ground each year, 1900 to 2015",
+        "output file",
     ),
     "minerals": (
         minerals,
@@ -1910,6 +1961,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         forcing_parts,
         "write the forcing of each gas and aerosol to 2025 and on each path to 2100",
         "output file",
+    ),
+    "emission-pathways": (
+        emission_pathways,
+        "write how much CO2 four groups of the IPCC's mitigation pathways add by 2100",
+        "output file; the database is sent on request, and read from .cache/ar6-scenarios",
+    ),
+    "overshoot": (
+        overshoot,
+        "write warming and the sea to 2300 on a path that goes too far and back (#2061)",
+        "output JSON file (public/data/overshoot.json)",
     ),
     "co2-archive": (
         co2_archive,

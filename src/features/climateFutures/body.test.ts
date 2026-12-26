@@ -170,7 +170,9 @@ it('requests only sea levels and terrain on a direct Coasts link and clears a fa
     expect(refresh).toHaveBeenCalledTimes(2);
   });
   draw(state);
-  expect(fetchJson).toHaveBeenCalledTimes(2);
+  // Two files, and nothing else. Neither fits, so each is asked for again past its copy.
+  expect(new Set(fetchJson.mock.calls.map(([url]) => url)).size).toBe(2);
+  expect(fetchJson).toHaveBeenCalledTimes(4);
   expect(panel).toHaveBeenLastCalledWith(
     expect.objectContaining({
       coastFailed: true,
@@ -194,6 +196,7 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
   it('has the globe only past today, over the years, while the panel is shut', () => {
     expect(temperatureAhead(year(2060), 2026)).toBe(true);
     expect(temperatureAhead(year(2026), 2026)).toBe(false);
+    expect([2100, 2101].map((at) => temperatureAhead(year(at), 2026))).toEqual([true, false]);
     expect(temperatureAhead({ ...year(2060), ma: 0 }, 2026)).toBe(false);
     expect(temperatureAhead({ ...year(2060), mode: 'sky' }, 2026)).toBe(false);
     expect(temperatureAhead({ ...year(2060), layers: new Set() }, 2026)).toBe(false);
@@ -243,6 +246,20 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     // Another path, the same year: a higher level's map.
     draw({ ...ahead, climate: { ...ahead.climate, scenario: 'SSP5-8.5' } });
     expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[3] }));
+
+    // It holds to the paths' last year, and is not carried on past it (#2061).
+    draw(year(2100));
+    expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[1] }));
+    for (const past of [2101, 2126, 2150]) {
+      draw(year(past));
+      expect(layer).toHaveBeenLastCalledWith(null);
+      expect(key).toHaveBeenLastCalledWith(null);
+      expect(light).toHaveBeenLastCalledWith(false, 'futures');
+      expect(feature.here?.(year(past))).toBeNull();
+      draw(year(past, 'futures'));
+      expect(layer).toHaveBeenLastCalledWith(null);
+      expect(panel).toHaveBeenLastCalledWith({ outside: past });
+    }
   });
 
   it('to today shows the five years’ mean that hold the year, then holds the latest until a level is passed', async () => {
@@ -342,9 +359,10 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     draw(at(2070));
     expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[1] }));
     expect(selection()).toBe(2070);
-    // Past the paths' end, their last year.
+    // Past the paths' end, no map and no evidence: the panel says they have ended (#2061).
     draw(at(2400));
-    expect(selection()).toBe(2100);
+    expect(layer).toHaveBeenLastCalledWith(null);
+    expect(panel).toHaveBeenLastCalledWith({ outside: 2400 });
 
     // In a measured year the panel says so, and the globe has the measured map and its key.
     await vi.waitFor(() => {
@@ -354,7 +372,7 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
       );
     });
     expect(layer).toHaveBeenLastCalledWith(null);
-    expect(panel).toHaveBeenLastCalledWith({ past: 2000 });
+    expect(panel).toHaveBeenLastCalledWith({ outside: 2000 });
     expect(key).toHaveBeenLastCalledWith(expect.objectContaining({ ahead: null, year: 2000 }));
   });
 });

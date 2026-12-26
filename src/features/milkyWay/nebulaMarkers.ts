@@ -91,7 +91,7 @@ function obstacles(container: HTMLElement): Space[] {
   const origin = container.getBoundingClientRect();
   const taken: Space[] = [];
   for (const node of container.ownerDocument.querySelectorAll(
-    '.galaxy-space-name, .hud, .bottom, .host-jump, .zoom-stop',
+    '.galaxy-space-name, .black-hole-name, .hud, .bottom, .host-jump, .zoom-stop',
   )) {
     const box = node.getBoundingClientRect();
     if (!box.width || !box.height) continue;
@@ -129,19 +129,42 @@ function room(spot: Spot, width: number, height: number, taken: Space[]) {
   };
 }
 
+interface Leader {
+  spot: Spot;
+  place: Space;
+}
+const lead = ({ x, y }: Spot, place: Space) => Math.hypot(x - place.x, y - place.y);
+
+/** Two labels change places while that shortens their leaders, after which none cross. */
+export function untangle(leaders: Leader[]): void {
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const a of leaders)
+      for (const b of leaders) {
+        const now = lead(a.spot, a.place) + lead(b.spot, b.place);
+        if (lead(a.spot, b.place) + lead(b.spot, a.place) > now - 0.5) continue;
+        [a.place, b.place] = [b.place, a.place];
+        changed = true;
+      }
+  }
+}
+
 /** Only the labels move apart. The glowing ends of their leaders stay on the sight lines. */
 function layout(spots: Spot[], width: number, height: number, taken: Space[]) {
   for (const { x, y } of spots) taken.push({ x, y, w: 10, h: 10 });
-  for (const spot of spots) {
-    const { button, line, x, y } = spot;
+  const leaders = spots.map((spot) => {
     const place = room(spot, width, height, taken);
     taken.push(place);
-    const dx = x - place.x,
-      dy = y - place.y;
-    button.style.transform =
+    return { spot, place };
+  });
+  untangle(leaders);
+  for (const { spot, place } of leaders) {
+    const dx = spot.x - place.x,
+      dy = spot.y - place.y;
+    spot.button.style.transform =
       'translate(' + String(place.x) + 'px,' + String(place.y) + 'px) translate(-50%,-50%)';
-    line.style.width = String(Math.hypot(dx, dy)) + 'px';
-    line.style.transform = 'rotate(' + String(Math.atan2(dy, dx)) + 'rad)';
+    spot.line.style.width = String(Math.hypot(dx, dy)) + 'px';
+    spot.line.style.transform = 'rotate(' + String(Math.atan2(dy, dx)) + 'rad)';
   }
 }
 

@@ -24,17 +24,22 @@ describe('the black holes stars left', () => {
     expect(longitude).toBeCloseTo(71.3, 0);
   });
 
-  it('opens a card with its sources and a way in to Sagittarius A*', () => {
+  it('opens a card with its sources and the ways in to it and to Sagittarius A*', () => {
     let inside = 0;
+    const close: string[] = [];
     const card = blackHoleCard(hole('gaia-bh3'), {
       goInside: () => {
         inside += 1;
       },
       solarSystem: () => undefined,
+      blackHoles: () => undefined,
+      closeUp: (key) => close.push(key),
     });
     expect(card.title).toBe('Gaia BH3');
     expect(card.links.every(({ href }) => href.startsWith('https://doi.org/'))).toBe(true);
     card.related?.[0]?.run();
+    expect(close).toEqual(['gaia-bh3']);
+    card.related?.[2]?.run();
     expect(inside).toBe(1);
   });
 });

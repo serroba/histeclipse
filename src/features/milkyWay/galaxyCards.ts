@@ -20,7 +20,10 @@ import {
 } from '../../astro/milkyWay';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { MarkerCardContent } from '../../ui/markerCard';
-import { blackHoleCard, STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
+import type { BlackHole } from '../../data/blackHoles';
+import { blackHoleFacts } from './blackHoleFacts';
+import { moreFacts } from './blackHoleMore';
+import { blackHoleCard, STELLAR_BLACK_HOLES, type StellarBlackHole } from './galaxyBlackHoles';
 import { lightYears } from './galaxyMap';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
@@ -33,6 +36,10 @@ export interface GalaxyGoes {
   /** The whole Galaxy face on. */
   readonly faceOn: () => void;
   readonly winds: () => void;
+  /** Close up to a black hole left by a star. */
+  readonly closeUp: (key: string) => void;
+  /** The list of the Galaxy's weighed black holes. */
+  readonly blackHoles: () => void;
   readonly exoplanets: () => void;
   /** Back to the Solar System, the planets' orbits in view. */
   readonly solarSystem: () => void;
@@ -53,9 +60,25 @@ function faceOnStep(go: GalaxyGoes) {
   };
 }
 
+/** The first picture on the card itself, the rest to page through, once they have loaded. */
+function shadowPictures(pictures: CraftPictureSet | undefined) {
+  if (pictures === undefined) return {};
+  const shadow = pictures.pictures[0];
+  if (shadow === undefined) return { pictures };
+  const { thumb: src, page, large, alt, credit } = shadow;
+  return { image: { src, page, large, alt, credit }, pictures };
+}
+
+function othersStep(go: GalaxyGoes) {
+  return {
+    label: 'All the Milky Way’s black holes',
+    explain: 'The 81 others weighed, each left by a star',
+    run: go.blackHoles,
+  };
+}
+
 /** Sagittarius A*: what it is, how it was found and weighed, and its shadow in pictures. */
 function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): MarkerCardContent {
-  const shadow = pictures?.pictures[0];
   return {
     title: 'Sagittarius A*, the Milky Way’s black hole',
     facts: [
@@ -91,18 +114,7 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
         '10.1051/0004-6361/202037813',
       ),
     ],
-    ...(shadow === undefined
-      ? {}
-      : {
-          image: {
-            src: shadow.thumb,
-            page: shadow.page,
-            large: shadow.large,
-            alt: shadow.alt,
-            credit: shadow.credit,
-          },
-        }),
-    ...(pictures === undefined ? {} : { pictures }),
+    ...shadowPictures(pictures),
     note: 'In the Galaxy drawn here the black hole is a point: its shadow is less than half the Earth–Sun distance across, far too small to see at this scale. Go in to it to see it to scale, with its stars. The pictures are the evidence.',
     related: [
       {
@@ -131,6 +143,7 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
           'Compare the reach of winds in four other spiral galaxies with the distance from here to the Sun',
         run: go.winds,
       },
+      othersStep(go),
     ],
   };
 }
@@ -229,21 +242,46 @@ function armCard(arm: Arm, go: GalaxyGoes): MarkerCardContent {
   };
 }
 
+/** One of the file's, as a card is made from it. */
+function fromFile(key: string, holes: readonly BlackHole[]) {
+  const found = holes.find((each) => each.key === key);
+  if (found === undefined) return undefined;
+  const { facts, links, note = '' } = blackHoleFacts(found);
+  return { key, name: found.name, facts, links, note };
+}
+
+/** One with a card of its own, with what the file adds to it once it is here. */
+function withFile(hole: StellarBlackHole, holes: readonly BlackHole[]) {
+  const found = holes.find((each) => each.key === hole.key);
+  if (found === undefined) return hole;
+  const has = new Set(hole.links.map(({ href }) => href.toLowerCase()));
+  const more = blackHoleFacts(found).links.filter(({ href }) => !has.has(href.toLowerCase()));
+  return {
+    ...hole,
+    facts: [...hole.facts, ...moreFacts(found)],
+    links: [...hole.links, ...more],
+  };
+}
+
 /** The card a Galaxy name opens, by the name's key; none for a key it does not know. */
 export function galaxyCard(
   key: string,
   pictures: CraftPictureSet | undefined,
   go: GalaxyGoes,
+  holes: readonly BlackHole[] = [],
 ): MarkerCardContent | null {
   if (key === 'centre') return centreCard(pictures, go);
   if (key === 'sun') return sunCard(go);
-  const hole = STELLAR_BLACK_HOLES.find((each) => each.key === key);
+  const own = STELLAR_BLACK_HOLES.find((each) => each.key === key);
+  const hole = own === undefined ? fromFile(key, holes) : withFile(own, holes);
   if (hole !== undefined)
     return blackHoleCard(hole, {
       goInside: () => {
         go.goInside();
       },
       solarSystem: go.solarSystem,
+      blackHoles: go.blackHoles,
+      closeUp: go.closeUp,
     });
   const arm = ARMS.find((each) => each.id === key);
   return arm === undefined ? null : armCard(arm, go);

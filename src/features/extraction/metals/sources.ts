@@ -85,7 +85,7 @@ const LAND: readonly Fact[] = [
   ],
   [
     'Close up',
-    'The outlines of the 2,610 mines of 5 km² or more, which hold 68% of the land, as they were by about 2020. We left out bends of less than 60 m and holes under 5 hectares. Each is filled the more of its land had been cleared by the year shown, and is blue where most has no known year. The year is of the whole mine: the outline does not grow.',
+    'The outlines of the 2,610 mines of 5 km² or more, which hold 68% of the land, as they were by about 2020. We left out bends of less than 60 m and holes under 5 hectares. Each is filled the more of its land had been cleared by the year shown, green where half or more of that was seen green again, and blue where most has no known year. The year is of the whole mine: the outline does not grow.',
   ],
   [
     'Their dates',
@@ -93,7 +93,11 @@ const LAND: readonly Fact[] = [
   ],
   [
     'What they leave out',
-    'Land cleared, grown over and cleared again counts each time. Small mines, and those deep underground, can be missing. Of the land in the outlines, 29,300 km² turned green again at some time by 2022: plants came back, which does not mean the place is as it was.',
+    'Land cleared, grown over and cleared again counts each time. Small mines, and those deep underground, can be missing.',
+  ],
+  [
+    'Green again',
+    'A patch or a mine is green once the land seen to turn back to plants or crops is half or more of what was cleared there: 29,300 km² in the world by 2022. It says what covers the ground, planted or grown by itself, not that the place is as it was, and some of it was cleared again since. It is much less sure than the clearing: for China, another set of maps found a quarter as much land green again, 791 km² and not 3,059, from 2001 to 2022.',
   ],
   [
     'Sharing them',

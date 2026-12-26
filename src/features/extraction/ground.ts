@@ -1,7 +1,7 @@
 /**
  * Extraction's lights on the ground, whichever side of the fuel they show: the CO₂ of what each
  * country burns, or, switched, the coal, oil and gas it digs up, or the places it comes from
- * (#2077). One side is lit at a time.
+ * (#2077); or where what people have made stands (#2080). One side is lit at a time.
  */
 
 import type { Brief } from '../../state/activeLayers';
@@ -20,6 +20,9 @@ interface Told {
   readonly brief: Brief | null;
 }
 
+/** What the lights show: a side of the fuel, or where what people have made stands (#2080). */
+export type LightsSide = FuelSide | 'built';
+
 /** A side that is fetched the first time the reader asks for it. */
 export interface Side {
   readonly load: Pick<LoadOnce<unknown>, 'want' | 'report'>;
@@ -33,14 +36,14 @@ const NOTHING: Told = { note: '', key: [], said: '', brief: null };
 
 export function ground(
   burned: ReturnType<typeof lightsLayer>,
-  sides: Readonly<Record<Exclude<FuelSide, 'burned'>, Side>>,
+  sides: Readonly<Record<Exclude<LightsSide, 'burned'>, Side>>,
 ): {
   /** Fetch what a side needs, the first time it is asked for. */
-  want(side: FuelSide): void;
+  want(side: LightsSide): void;
   /** How a side's files stand; none where it needs no more than the record. */
-  loads(side: FuelSide): readonly Side['load'][];
+  loads(side: LightsSide): readonly Side['load'][];
   /** Light one side in a year, and say what the lights are; `ahead` where the year is past today. */
-  light(side: FuelSide, extraction: Extraction, year: number, ahead: boolean): Told;
+  light(side: LightsSide, extraction: Extraction, year: number, ahead: boolean): Told;
   clear(): void;
 } {
   const all = Object.values(sides);

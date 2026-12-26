@@ -350,6 +350,9 @@ describe('ice-age feature integration, without a DOM or WebGL', () => {
     const h = harness();
     h.part.bar(deep, 0.03);
     await h.resolve('icesheets/index.json', { broken: true });
+    // It is asked for once more, past the browser's copy, before it is said to have failed.
+    expect(h.context.notify).not.toHaveBeenCalled();
+    await h.resolve('icesheets/index.json', { broken: true });
     expect(h.context.notify).toHaveBeenCalledWith(expect.stringContaining('catalog schema'));
     const withLayer = { ...deep, layers: new Set(['sealevel' as const]) };
     h.part.bar(withLayer, 0.03);

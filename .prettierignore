@@ -17,8 +17,11 @@ e2e/fixtures/currents/*.json
 e2e/fixtures/relief/*.json
 e2e/fixtures/flares/*.json
 e2e/fixtures/wells/*.json
+e2e/fixtures/dams/*.json
 e2e/fixtures/mines/*.json
 e2e/fixtures/mine-outlines/*.json
+e2e/fixtures/moon-impact/*.json
+e2e/fixtures/closeup/*.json
 
 guide-report.local.md
 

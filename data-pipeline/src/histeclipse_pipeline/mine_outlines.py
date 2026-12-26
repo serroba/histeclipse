@@ -6,7 +6,8 @@ told there. Only mines of 5 square kilometres or more are kept: they are 2,610 o
 68% of the land, and a smaller one is a speck even from the closest view.
 
 **What an outline is.** All the land a mine is thought to have taken by about 2020, not what it
-had taken in any earlier year. What of it was seen cleared in each step is given beside it.
+had taken in any earlier year. What of it was seen cleared in each step is given beside it, and
+what was seen to turn green again (#2268), which ``mined_land.py`` tells the limits of.
 
 **Simplified.** Corners less than 60 metres from the line are left out, and so are holes smaller
 than 5 hectares. The closest view of the globe shows some 40 metres to a dot of the screen.
@@ -128,7 +129,7 @@ def outlines_file(square: str, outlines: Iterable[Outline]) -> dict[str, Json]:
     ordered = sorted(outlines, key=lambda each: (-each.mine.area, each.number))
     return {
         **header(
-            version=1,
+            version=2,
             sources=[source for source in SOURCES if source != "naturalEarth"],
             credit=CREDIT,
             licence=LICENCE,
@@ -142,24 +143,28 @@ def outlines_file(square: str, outlines: Iterable[Outline]) -> dict[str, Json]:
             units={
                 "undated": "hectares",
                 "cleared": "hectares",
+                "regrown": "hectares",
                 "rings": f"1/{PER_DEGREE} degree",
             },
         ),
         "note": (
             "An outline is the land a mine had taken by about 2020, not in any earlier year. Its "
             "first ring is its edge, the rest holes. A ring is a latitude and a longitude, then "
-            "the steps to each next corner. Undated land was never seen to be cleared."
+            "the steps to each next corner. Undated land was never seen to be cleared. Regrown is "
+            "land seen to turn from mine to plants or crops, each time it does: what covers the "
+            "ground, not a mine put right, and far less sure than the clearing."
         ),
         "square": square,
         "perDegree": PER_DEGREE,
         "first": FIRST_YEAR,
         "ends": list(ENDS),
-        "columns": ["number", "undated", "cleared", "rings"],
+        "columns": ["number", "undated", "cleared", "regrown", "rings"],
         "mines": [
             [
                 each.number,
                 round(each.mine.undated * HECTARES),
                 [round(area * HECTARES) for area in each.mine.cleared],
+                [round(area * HECTARES) for area in each.mine.regrown],
                 [packed(ring) for ring in simpler(each.rings)],
             ]
             for each in ordered

@@ -9,7 +9,8 @@
 
 import type { CloseTarget } from '../../state/slices/display';
 import { type FamousObject, famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
-import { famousPicture, famousPictureSky, type PictureSky } from './famousPictures';
+import { famousPicture, famousPictureSky } from './famousPictures';
+import type { PictureSky } from './famousPictureSources';
 import type { Target } from './galaxyViews';
 import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';

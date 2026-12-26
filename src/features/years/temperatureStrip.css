@@ -41,6 +41,13 @@
   stroke: #ff8a3d;
 }
 
+/* What the measured record gives as its own 95% range (#537), behind its line. */
+.temperature-chart .temperature-measured-range {
+  fill: #ff8a3d;
+  fill-opacity: 0.45;
+  stroke: none;
+}
+
 /* The emissions paths past today (#2180), each in its colour: the one picked strong, with its very
    likely range shaded; the one compared with it dashed; the rest thin. */
 .temperature-chart .temperature-path.is-other {

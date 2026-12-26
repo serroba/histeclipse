@@ -175,6 +175,11 @@ Rules:
   curves stay. Layers and the zoom rail do not offer them; one row in Layers' Climate group, found by
   any curve's name, opens **Curves**. Links, chips, Explore and Search keep working. A layer says it
   is a curve in its own file (`curve` in `src/layers`).
+- **What explains a curve is linked from it (#2245).** Where cosmic rays make carbon-14 is why its
+  curve rises and falls, so the curve asks **Where is it made?**, which turns the glow over Earth on
+  and off. While it is on, a line in the time bar says what is drawn and opens **How is it made?**,
+  over the ice ages too, where the curve is not drawn. Layers and the zoom rail do not offer it. A
+  layer names the curve it explains in its own file (`explains` in `src/layers`).
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
@@ -185,6 +190,9 @@ Rules:
 Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as it does from
 the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
 with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
+
+**Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
+out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
 
 Tap the name next to **Back** for details. **Back** retraces the journey one stop at a time,
 including the viewing angle and distance. Browser Back also returns to the previous view.
@@ -665,13 +673,19 @@ URL locally to check the tab handoff independently of the external archive.
 ## 20. From the past into the years ahead (#2176, #2182)
 
 One bar runs from 1750 to 2100, with today as the hinge. **Climate futures** has no clock of its
-own. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
+own, but for one story that runs past the bar's end. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
 date, the path and the bar stay in view beside the panel.
 
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
   the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
 - **Up to today** the globe shows the measured warming, and the panel offers the way on.
+- **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
+  panel carries their last year on: the panel says so and offers 2100. [Where each measure
+  ends](climate-impacts.md#where-each-measure-ends) lists the rest.
+- **Too warm, then back** (#2061) runs to 2300, so it alone has a slider of its own. It opens in
+  2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
+  is still higher. The bar and the globe stay where they are.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
   to no year.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how

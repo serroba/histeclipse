@@ -1,44 +1,60 @@
 /**
  * The GPU's half of a body in 3D (#2038): each pixel's ray stepped through each body's light and
- * dust as `closeUp/volume.ts` steps it on the CPU, so the tests that check one check both. Bodies
- * are traced farthest first, each one's light dimmed by the dust of those in front of it.
+ * dust as `closeUp/volume.ts` steps it on the CPU, so the tests that check one check both. Each
+ * body keeps its own slot, and only the maps it has are declared, as phones allow 16 in all; they
+ * are laid over each other farthest first, each dimmed by the dust of those in front of it.
  */
 
 /** Steps along each ray through each body. */
 export const STEPS = 144;
 
+/** Which maps a body has. */
+export interface BodyMaps {
+  readonly disc: boolean;
+  readonly young: boolean;
+  readonly round: boolean;
+  readonly density: boolean;
+}
+
 /** The uniforms of body `index`, named as `volumePass.ts` sets them. */
-function bodyUniforms(index: number): string {
+function bodyUniforms(maps: BodyMaps, index: number): string {
+  const n = String(index);
   return `
+${maps.density ? `uniform highp sampler3D density${n};` : ''}
+${maps.disc ? `uniform sampler2D disc${n};` : ''}
+${maps.young ? `uniform sampler2D young${n};` : ''}
+${maps.round ? `uniform sampler2D round${n};` : ''}
+uniform float strength${n};
 uniform vec3 eye${String(index)};
 uniform mat3 turn${String(index)};
 uniform vec3 box${String(index)};
 uniform float focus${String(index)};
-uniform highp sampler3D density${String(index)};
 uniform float hasGrid${String(index)};
-uniform sampler2D disc${String(index)};
-uniform sampler2D young${String(index)};
 uniform float extent${String(index)};
 uniform float hasDisc${String(index)};
-uniform sampler2D round${String(index)};
 uniform vec2 roundReach${String(index)};
 uniform float hasRound${String(index)};
 uniform float fadeRadius${String(index)};
+uniform float edgeLight${String(index)};
 uniform vec4 layers${String(index)};
 uniform vec3 reddening${String(index)};
 `;
 }
 
-/** Traces body `index`, its light added to what came through from behind it. */
-function bodyTrace(index: number): string {
+/** Traces body `index`: its own light, and how much gets through it from behind. */
+function bodyTrace(maps: BodyMaps, index: number): string {
+  const n = String(index);
+  const map = (name: 'disc' | 'young' | 'round') => (maps[name] ? name + n : 'noMap');
   return `
-  {
+  own[${n}] = vec3(0.0);
+  through[${n}] = vec3(1.0);
+  if (strength${n} > 0.0) {
     Body body = Body(eye${String(index)}, normalize(turn${String(index)} * vec3(ndc, 1.0)), box${String(index)}, focus${String(index)},
       extent${String(index)}, hasDisc${String(index)}, roundReach${String(index)}, hasRound${String(index)}, layers${String(index)},
-      reddening${String(index)},fadeRadius${String(index)},hasGrid${String(index)});
-    vec3 through = vec3(1.0);
-    vec3 own = trace(body, density${String(index)}, disc${String(index)}, young${String(index)}, round${String(index)}, through);
-    light = own + through * light;
+      reddening${String(index)},fadeRadius${String(index)},hasGrid${String(index)},edgeLight${String(index)});
+    vec3 past = vec3(1.0);
+    own[${n}] = strength${n} * trace(body, ${maps.density ? `density${n}` : 'noGrid'}, ${map('disc')}, ${map('young')}, ${map('round')}, past);
+    through[${n}] = mix(vec3(1.0), past, strength${n});
   }`;
 }
 
@@ -47,6 +63,8 @@ precision highp float;
 varying vec2 ndc;
 uniform float fade;
 uniform int raySteps;
+uniform sampler2D noMap;
+uniform highp sampler3D noGrid;
 
 struct Body {
   vec3 eye;
@@ -61,6 +79,7 @@ struct Body {
   vec3 reddening;
   float fadeRadius;
   float hasGrid;
+  float edgeLight;
 };
 
 // How much of a layer lies below height z: an exponential of height 'size', or a slab that thick.
@@ -156,9 +175,8 @@ vec3 trace(Body body, highp sampler3D density, sampler2D disc, sampler2D young, 
     through *= exp(-tau);
     t0 = t1;
   }
-  // Keep detail in the core as longer paths through M51 increase surface brightness.
-  if (body.hasGrid > 0.5)
-    light *= mix(0.54,1.0,smoothstep(0.0,0.74,abs(body.direction.z)));
+  // Keep detail in the core as longer paths through a disc increase its surface brightness.
+  light *= mix(body.edgeLight, 1.0, smoothstep(0.0, 0.74, abs(body.direction.z)));
   return light;
 }
 
@@ -178,14 +196,21 @@ void main() {
 }
 `;
 
-/** The fragment shader for `count` bodies, farthest first. */
-export function fragmentShader(count: number): string {
-  const bodies = Array.from({ length: count }, (_, index) => index);
+/** The fragment shader for `bodies`, each with the maps it has. */
+export function fragmentShader(bodies: readonly BodyMaps[]): string {
+  const count = String(bodies.length);
   return `${bodies.map(bodyUniforms).join('')}
 ${common}
+uniform int order[${count}];
 void main() {
-  vec3 light = vec3(0.0);
+  vec3 own[${count}];
+  vec3 through[${count}];
   ${bodies.map(bodyTrace).join('')}
+  vec3 light = vec3(0.0);
+  for (int place = 0; place < ${count}; place++) {
+    int body = order[place];
+    light = own[body] + through[body] * light;
+  }
   vec3 shown = encode(light) * fade;
   gl_FragColor = vec4(shown, max(shown.r, max(shown.g, shown.b)));
 }

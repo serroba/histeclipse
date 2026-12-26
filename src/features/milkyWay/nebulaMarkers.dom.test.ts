@@ -4,7 +4,7 @@ import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import type { LayerHost } from '../../globe/layerHost';
 import { nebulae } from '../nebulae';
 import { KM_PER_KPC, modelToJ2000, sunInModel } from './galaxyPlacement';
-import { nebulaPosition, nebulaMarkers } from './nebulaMarkers';
+import { nebulaPosition, nebulaMarkers, untangle } from './nebulaMarkers';
 import { nebulaFlight } from './nebulaFlight';
 
 afterEach(() => {
@@ -89,6 +89,15 @@ it('projects four Galactic targets, keeps mobile labels apart and hides them in 
   enabled = false;
   frame();
   expect(layer?.hidden).toBe(true);
+});
+
+it('gives crossed labels each other’s places, so no two leaders cross', () => {
+  type Leader = Parameters<typeof untangle>[0][number];
+  const at = (x: number, y: number, u: number, v: number) =>
+    ({ spot: { x, y }, place: { x: u, y: v, w: 50, h: 16 } }) as Leader;
+  const leaders = [at(100, 100, 0, 200), at(100, 120, 0, 40)];
+  untangle(leaders);
+  expect(leaders.map(({ place }) => place.y)).toEqual([40, 200]);
 });
 
 it.each(['inside', 'ended'])(

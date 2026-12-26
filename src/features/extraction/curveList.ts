@@ -8,7 +8,7 @@
 
 import { HALO_CURVES, HALO_NAMES, type HaloCurveId } from '../../data/haloCurves';
 import { pathColour, SCENARIO_LABELS } from '../../data/warmingTypes';
-import type { HaloCurve, HaloDrawing } from './curve';
+import { cssOf, type HaloCurve, type HaloDrawing } from './curve';
 import { fromZero, shortValue, type GreatCurve, type GreatId } from './greatCurve';
 import { heldYear } from './model';
 import type { YearAhead } from './paths';
@@ -24,10 +24,13 @@ export interface SparkLine {
   readonly colour: string | null;
 }
 
-/** A curve's shape: its paths ahead, then its record over them. */
+/** A curve's shape: what it is measured against and its paths ahead, then its record over them. */
 export function sparkLines(curve: HaloDrawing): readonly SparkLine[] {
-  const { paths, totals, opens, closes, first } = curve;
-  const every = [...totals, ...paths.flatMap((path) => path.values)];
+  const { paths, opens, closes, first } = curve;
+  // Of the gases and aerosols (#2062), what is left of the two.
+  const totals = curve.split?.net ?? curve.totals;
+  const against = (curve.lines ?? []).filter(({ name }) => name !== null);
+  const every = [...totals, ...[...paths, ...against].flatMap(({ values }) => values)];
   const least = Math.min(0, ...every);
   const most = Math.max(...every);
   const across = (year: number) => ((year - opens) / (closes - opens)) * SPARK.width;
@@ -43,6 +46,10 @@ export function sparkLines(curve: HaloDrawing): readonly SparkLine[] {
       )
       .join('L');
   return [
+    ...against.map(({ first: from, values, tint }) => ({
+      d: `M${line(from, values)}`,
+      colour: cssOf(tint),
+    })),
     ...paths.map((path) => ({
       d: `M${line(path.first, path.values)}`,
       colour: pathColour(path.id),
@@ -59,17 +66,18 @@ export interface CurveRow<Id extends string = HaloCurveId> {
   readonly value: string;
 }
 
-/** The rows, in their one order; `co2` is fossil CO₂'s value, `greats` the others' once loaded. */
+/** The rows, in their one order: `own` the values said elsewhere, `greats` the others' once loaded. */
 export function curveRows(
-  co2: string,
+  own: Readonly<Record<Exclude<HaloCurveId, GreatId>, string>>,
   greats: ReadonlyMap<GreatId, GreatCurve>,
   year: number,
   follows: YearAhead | null,
 ): readonly CurveRow[] {
   return HALO_CURVES.map((id) => {
-    const great = id === 'co2' ? undefined : greats.get(id);
-    const value =
-      id === 'co2' ? co2 : great === undefined ? '' : (shortValue(id, great, year, follows) ?? '–');
+    if (id === 'co2' || id === 'taken' || id === 'made' || id === 'forcing')
+      return { id, name: HALO_NAMES[id], value: own[id] };
+    const great = greats.get(id);
+    const value = great === undefined ? '' : (shortValue(id, great, year, follows) ?? '–');
     return { id, name: HALO_NAMES[id], value };
   });
 }
@@ -80,8 +88,10 @@ export function listNote(picked: HaloCurve, year: number, follows: YearAhead | n
     follows === null
       ? `${String(heldYear({ first: picked.opens, last: picked.last }, year))}, from the record.`
       : `${String(follows.year)}, ${SCENARIO_LABELS[follows.picked]} path: a scenario, not a forecast.`;
+  if (picked.id === 'forcing')
+    return `${whose} Gases warm, outwards; aerosols cool, inwards. White: what is left.`;
   const band =
-    picked.id === 'co2' || fromZero(picked.id)
+    picked.id === 'co2' || picked.id === 'taken' || picked.id === 'made' || fromZero(picked.id)
       ? 'The band starts from zero.'
       : 'The band shows the rise since 1750.';
   return `${whose} ${band}`;

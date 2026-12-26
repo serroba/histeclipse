@@ -1,0 +1,194 @@
+/**
+ * The Milky Way's weighed black holes in the Galaxy in 3D: a small ring at each one's place, its
+ * colour its kind, a dot where they crowd (`blackHoleRings.ts`). Two are named from afar, the
+ * nearest and the heaviest, beside those the Galaxy always names (`galaxyPlacement.ts`); closer
+ * in, those round the camera are named, a few at a time. A tap on one picks it, named or not.
+ *
+ * They stand where they are from the Sun today, so in deep time they are not shown. Their file is
+ * asked for as the camera heads out past the nearby stars, before the Galaxy shows.
+ */
+
+import { Group, Vector3 } from 'three';
+
+import type { BlackHole } from '../../data/blackHoles';
+import { needing } from '../../globe/layerCapabilities';
+import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost';
+import { GALAXY_ONLY, type Placed, rings, sizesByRank } from './blackHoleRings';
+import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
+import { galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
+import { spaceLabels } from './spaceLabels';
+import { taps } from './taps';
+
+type Triple = readonly [number, number, number];
+
+export interface BlackHoleDotsInput {
+  readonly ma: number;
+  readonly sunKm: Triple;
+  readonly holes: readonly BlackHole[] | null;
+  readonly selected: string | null;
+  /** The camera is at Sagittarius A*, where nothing else is named. */
+  readonly atCentre: boolean;
+  /** How much of the Galaxy had formed on the universe's clock, 0 to 1. */
+  readonly formed: number;
+}
+
+/** Scene radii from Earth where their file is asked for, a tenth of where the Galaxy shows. */
+const WANTED_FROM = 1e9;
+/** And past which the Galaxy gives way to its neighbours (`galaxyLayer.ts`). */
+const BEYOND = 5e14;
+/** How near a ring a tap must fall, CSS px. */
+const TAP = 22;
+/** Named from any distance: the nearest, and the heaviest weighed closely. */
+const NAMED_AFAR = ['gaia-bh27', 'gaia-bh15'];
+/** Within this of the camera, scene radii (some 6,700 light-years), a ring is named... */
+const NAMED_WITHIN = 1e13;
+/** ...the nearest first, this many at most. */
+const NAMED_MOST = 10;
+/** The Galaxy names these itself. */
+const NAMED_ALREADY = new Set(STELLAR_BLACK_HOLES.map(({ key }) => key));
+
+/** Which to name with the camera at `eye`: the one picked, those round about, the two from afar. */
+export function namedFrom(
+  placed: readonly (Placed & { readonly scene: Vector3 })[],
+  eye: Vector3,
+  selected: string | null,
+): Placed[] {
+  const near = placed
+    .map((hole) => ({ hole, away: hole.scene.distanceTo(eye) }))
+    .filter(({ hole, away }) => away < NAMED_WITHIN && !NAMED_ALREADY.has(hole.key))
+    .sort((a, b) => a.away - b.away)
+    .slice(0, NAMED_MOST)
+    .map(({ hole }) => hole.key);
+  const keys = [
+    ...(selected === null || NAMED_ALREADY.has(selected) ? [] : [selected]),
+    ...near,
+    ...NAMED_AFAR,
+  ];
+  return [...new Set(keys)].flatMap((key) => placed.find((hole) => hole.key === key) ?? []);
+}
+
+/** Where a point falls on screen, CSS px; null behind the camera, where it would project to its
+ * mirror image. */
+function onScreen(host: LayerHost, scene: Vector3): readonly [number, number] | null {
+  if (scene.clone().applyMatrix4(host.camera.matrixWorldInverse).z >= 0) return null;
+  const { clientWidth, clientHeight } = host.container;
+  const on = scene.clone().project(host.camera);
+  return [((on.x + 1) / 2) * clientWidth, ((1 - on.y) / 2) * clientHeight];
+}
+
+/** The ring nearest a tap, within reach of a finger; none if the tap fell on none. */
+function tapped(
+  host: LayerHost,
+  placed: readonly { readonly key: string; readonly scene: Vector3 }[],
+  x: number,
+  y: number,
+): string | null {
+  let best: { key: string; away: number } | null = null;
+  for (const { key, scene } of placed) {
+    const on = onScreen(host, scene);
+    if (on === null) continue;
+    const away = Math.hypot(on[0] - x, on[1] - y);
+    if (away <= TAP && away < (best?.away ?? Infinity)) best = { key, away };
+  }
+  return best?.key ?? null;
+}
+
+/** Rings where there is room, dots where they crowd: whole for the one picked, then those always
+ * named. */
+function crowding(
+  host: LayerHost,
+  placed: readonly (Placed & { readonly scene: Vector3 })[],
+  selected: string | null,
+): number[] {
+  const rank = (key: string) =>
+    key === selected ? 0 : NAMED_ALREADY.has(key) ? 1 : NAMED_AFAR.includes(key) ? 2 : 3;
+  return sizesByRank(placed, rank, (index) => {
+    const hole = placed[index];
+    return hole === undefined ? null : onScreen(host, hole.scene);
+  });
+}
+
+export function blackHoleDots(
+  want: () => void,
+  pick: (key: string) => void,
+): LayerFactory<BlackHoleDotsInput | null, 'holdPoint'> {
+  return needing(['holdPoint'], (host): GlobeLayer<BlackHoleDotsInput | null> => {
+    const group = new Group();
+    group.name = 'black-holes';
+    group.matrixAutoUpdate = false;
+    group.visible = false;
+    group.layers.enable(GALAXY_ONLY);
+    const drawn = rings(group);
+    host.scene.add(group);
+    const labels = spaceLabels(host, {
+      className: 'galaxy-labels',
+      labelClass: 'black-hole-name',
+      testId: 'black-hole-names',
+      pickPrefix: 'galaxy',
+    });
+    let input: BlackHoleDotsInput | null = null;
+    let from: readonly BlackHole[] | null = null;
+    let placed: (Placed & { scene: Vector3 })[] = [];
+    let shown = -1;
+    let named = '';
+
+    /** Named again only when which ones change, not at every frame of a flight. */
+    function name(on: boolean, moved: boolean): void {
+      const names = on ? namedFrom(placed, host.camera.position, input?.selected ?? null) : [];
+      const now = names.map(({ key }) => key).join();
+      if (now === named && !moved) return;
+      named = now;
+      labels.show(names.length === 0 ? null : names, group.matrix);
+    }
+
+    function fade(moved: boolean): void {
+      const distance = host.camera.position.length();
+      if (input?.ma !== 0) {
+        group.visible = false;
+        shown = -1;
+        name(false, false);
+        return;
+      }
+      if (distance > WANTED_FROM) want();
+      const opacity = distance > BEYOND ? 0 : galaxyShown(distance) * input.formed;
+      if (opacity !== shown) {
+        shown = opacity;
+        group.visible = opacity > 0 && placed.length > 0;
+        drawn.opacity.value = opacity;
+        host.requestRender();
+      }
+      if (group.visible && drawn.grow(crowding(host, placed, input.selected))) host.requestRender();
+      name(group.visible && opacity >= 0.9 && !input.atCentre, moved);
+    }
+    host.afterRender(() => {
+      fade(false);
+    });
+    const detach = taps(host.container, (x, y) => {
+      if (!group.visible || input?.atCentre === true) return;
+      const key = tapped(host, placed, x, y);
+      if (key !== null) pick(key);
+    });
+
+    return {
+      update(next) {
+        const toScene = host.spaceToScene();
+        input = toScene === null ? null : next;
+        if (toScene !== null && next !== null) {
+          group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
+          group.matrixWorldNeedsUpdate = true;
+          if (next.holes !== null && next.holes !== from) {
+            from = next.holes;
+            placed = drawn.place(from).map((hole) => ({ ...hole, scene: new Vector3() }));
+          }
+          for (const { at, scene } of placed) scene.set(...at).applyMatrix4(group.matrix);
+          // The Galaxy's guide lets go of it (`armView.ts`), as of its arms and its own names.
+          const held = placed.find(({ key }) => key === next.selected);
+          if (held !== undefined) host.holdPoint(`galactic:${held.key}`, held.scene.clone());
+        }
+        shown = -1;
+        fade(true);
+      },
+      dispose: detach,
+    };
+  });
+}

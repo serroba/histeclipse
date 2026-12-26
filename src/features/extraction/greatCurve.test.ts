@@ -2,9 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import record from '../../../public/data/great-acceleration.json';
 import ahead from '../../../public/data/great-acceleration-paths.json';
-import { HALO_CURVES, type HaloCurveId } from '../../data/haloCurves';
+import { HALO_CURVES } from '../../data/haloCurves';
 import type { HaloCurve } from './curve';
-import { greatCurve, greatSaid, shortValue, standsWords, type GreatCurve } from './greatCurve';
+import {
+  greatCurve,
+  greatSaid,
+  shortValue,
+  standsWords,
+  type GreatCurve,
+  type GreatId,
+} from './greatCurve';
 import { loadGreats } from './greats';
 import { haloMarks } from './haloMarks';
 import { angleOf, BASE, haloBands, haloFrame, haloLines, haloPaths, polar } from './haloShape';
@@ -13,26 +20,27 @@ const greats = await loadGreats('/', (url) =>
   Promise.resolve(new Response(JSON.stringify(url.includes('paths') ? ahead : record))),
 );
 
-function great(id: HaloCurveId): GreatCurve {
-  const found = id === 'co2' ? undefined : greats.get(id);
+function great(id: GreatId): GreatCurve {
+  const found = greats.get(id);
   if (found === undefined) throw new Error(`no ${id}`);
   return found;
 }
 
 const people = great('population');
-const curve = (id: Exclude<HaloCurveId, 'co2'>, picked: 'SSP2-4.5' | null = null) =>
-  greatCurve(id, great(id), picked);
+const curve = (id: GreatId, picked: 'SSP2-4.5' | null = null) => greatCurve(id, great(id), picked);
 /** How far out a mark stands. */
 const out = (at: readonly number[] = []) => Math.hypot(at[0] ?? 0, at[1] ?? 0);
 
 describe('six more curves for the halo (#2184)', () => {
-  it('loads each one’s record with its paths: every curve the halo names but fossil CO₂', () => {
-    expect([...greats.keys()].sort()).toEqual(HALO_CURVES.filter((id) => id !== 'co2').sort());
+  it('loads each one’s record with its paths: every curve the halo names but those of files of their own', () => {
+    expect([...greats.keys()].sort()).toEqual(
+      HALO_CURVES.filter((id) => !['co2', 'taken', 'made', 'forcing'].includes(id)).sort(),
+    );
   });
 
   it('says each one’s value in its own words, from the record and past today from the path', () => {
     const year = { year: 2050, picked: 'SSP2-4.5' as const };
-    const said = (id: Exclude<HaloCurveId, 'co2'>) => [
+    const said = (id: GreatId) => [
       shortValue(id, great(id), 1990, null),
       shortValue(id, great(id), 2050, year),
     ];

@@ -32,7 +32,10 @@ Check redistribution rights before adding files. The existing IAP temperature ma
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | [GEOMAGIA50](https://geomagia.gfz-potsdam.de/) (GFZ Potsdam) | It states no licence. It asks to be cited as GEOMAGIA50, with [Brown et al. 2015](https://doi.org/10.1186/s40623-015-0232-0) for its archaeological and volcanic data, and its disclaimer gives the data as-is. | The archaeomagnetism card (#1490) | An open licence, or GFZ's written permission, would let its sites be drawn on the globe. |
 
-One source is bundled although its page states no licence: the Oxford Roman Economy Project's [database of Roman mines](https://oxrep.site.ox.ac.uk/mines-database), in `roman-mines.json`. The maintainer chose to use it with the credit the project asks for (#2079). histeclipse can't pass on rights to it, so ask Oxford before you use the file elsewhere.
+Two sources are bundled although their pages state no licence. The maintainer chose to use both with credit. histeclipse can't pass on rights to them, so ask their makers before you use the files elsewhere.
+
+- **Roman mines:** the Oxford Roman Economy Project's [database](https://oxrep.site.ox.ac.uk/mines-database), in `roman-mines.json`, with the credit the project asks for (#2079).
+- **What people take each year:** the [online data](https://boku.ac.at/wiso/isec/data-download) of [Krausmann et al. 2018](https://doi.org/10.1016/j.gloenvcha.2018.07.003) at BOKU University, Vienna, in `extraction/materials-taken.json`, rounded (#2080). To withdraw it, remove the file, its contract, and the `taken` curve in `src/data/haloCurves.ts` and `src/features/extraction/`.
 
 ## Reading a table
 

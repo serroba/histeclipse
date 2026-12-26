@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { LINEAGE_GROUPS } from '../data/lineages';
 import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
+import { RAIN_MAPS } from '../data/rainMaps';
 import { METALS } from '../data/metals';
 import { SEA_ICE_MODELS } from '../data/seaIce';
 import { COAST_SOURCES } from '../deepTime/coastline';
@@ -216,6 +217,7 @@ describe('parseViewState', () => {
       metalLights: 'countries',
       metalsAs: 'globe',
       carbonBy: 'emitted',
+      rainMap: 'gpcc-1951',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -237,6 +239,7 @@ describe('parseViewState', () => {
       galaxies: 'formed',
       epoch: null,
       galactic: null,
+      hole: null,
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -748,6 +751,17 @@ describe('parseViewState', () => {
     expect(off.state.time.date.year).toBe(2016);
   });
 
+  it.each([2126, 2150])('gives Climate futures no year of its own in %i (#2061)', (year) => {
+    const link = 'layers=futures&climate=2:temperature:agreement:timeline:SSP5-8.5';
+    const old = parseViewState(`${link}:${String(year)}`, NOW);
+    expect(old.warnings[0]).toContain('Ignored climate');
+    expect(old.state.time.date.year).toBeLessThanOrEqual(LAST_YEAR);
+    // The clock runs on, for eclipses: the panel says there that the paths have ended.
+    const bar = parseViewState(`${link}:&t=${String(year)}-07-01T12:00Z`, NOW);
+    expect(bar.warnings).toEqual([]);
+    expect(bar.state.time.date.year).toBe(year);
+  });
+
   it('reads an empty layer list as no layers', () => {
     expect(parseViewState('layers=', NOW).state.layers).toEqual(new Set());
   });
@@ -947,6 +961,7 @@ describe('serializeViewState', () => {
     metalLights: fc.constantFrom(...METAL_LIGHTS),
     metalsAs: fc.constantFrom(...METALS_AS),
     carbonBy: fc.constantFrom(...CARBON_MEASURES),
+    rainMap: fc.constantFrom(...RAIN_MAPS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),
@@ -984,6 +999,7 @@ describe('serializeViewState', () => {
     epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
+    hole: fc.option(fc.constantFrom('gaia-bh1', 'v404-cygni'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),

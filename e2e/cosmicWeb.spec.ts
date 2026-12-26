@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { test, expect } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
@@ -131,6 +132,8 @@ for (const [cosmos, card, reads] of [
 test('zooming to a famous object turns round its picture in space, and Back returns @mobile', async ({
   page,
 }) => {
+  // Without its layers the group is not built in 3D: its flat picture stays.
+  await page.route('**/releases/closeup-*/**', (route) => route.abort());
   await page.goto('./?cosmos=famous-stephans-quintet');
   const params = () => new URL(page.url()).searchParams;
   const distance = () => Number(params().get('cam')?.split(',')[2]);
@@ -142,6 +145,8 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect.poll(distance).toBeLessThan(1e16);
   const globe = page.getByTestId('globe');
   await expect(globe).toHaveAttribute('data-picture-in-space', 'stephans-quintet');
+  await expect(globe).not.toHaveAttribute('data-body-volume');
+  await expect(page.getByRole('group', { name: 'Quintet views' })).toBeHidden();
   await expect(page.locator('.famous-pin[aria-pressed="true"]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
   await page.goBack();
@@ -149,6 +154,75 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect(globe).toHaveAttribute('data-framed', 'earth');
   await expect(globe).not.toHaveAttribute('data-picture-in-space');
   expect(params().get('cosmos')).toBe('famous-stephans-quintet');
+});
+
+/** The close-ups' pinned release, from its fixtures. */
+const serveCloseUps = (page: Page) =>
+  page.route(/\/releases\/(closeup-[^/]+|objects)\//, (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/closeup/' + (route.request().url().split('/').at(-1) ?? '')),
+    }),
+  );
+
+// Its galaxies are then built in 3D from its picture's layers (#2038), read from a pinned release.
+test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile', async ({
+  page,
+}) => {
+  // Some 20 s on CI's phone: a slower machine there ran out of the usual 30.
+  test.slow();
+  await serveCloseUps(page);
+  await page.goto('./?cosmos=famous-stephans-quintet');
+  await page.getByRole('button', { name: 'Zoom to it' }).click();
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'stephans-quintet', { timeout: 20_000 });
+  const views = page.getByRole('group', { name: 'Quintet views' });
+  const cam = () => new URL(page.url()).searchParams.get('cam');
+  await expect.poll(cam).not.toBeNull();
+  const fromEarth = cam();
+  await views.getByRole('button', { name: 'From the side' }).click();
+  await expect.poll(cam).not.toBe(fromEarth);
+  await expect(globe).toHaveAttribute('data-body-volume', 'stephans-quintet');
+  await page.getByText('Where is NGC 7318B? Papers disagree').click();
+  const front = page.getByRole('button', { name: 'Already in front' });
+  await front.click();
+  await expect(front).toHaveAttribute('aria-pressed', 'true');
+  await views.getByRole('button', { name: 'From Earth' }).click();
+  // The same place again, but for rounding: some light-years in a thousand million million.
+  const place = (at: string | null) => (at ?? '').split(',').map((n) => Number(n).toPrecision(9));
+  await expect.poll(() => place(cam())).toEqual(place(fromEarth));
+});
+
+// The one in front is a galaxy of its own, in 3D at its own distance, and leads back (#2038).
+test('the Quintet’s card leads to NGC 7320 in 3D, and on to the other four @mobile', async ({
+  page,
+}) => {
+  await serveCloseUps(page);
+  await page.goto('./?cosmos=famous-stephans-quintet');
+  await page.getByRole('button', { name: 'Go to NGC 7320' }).first().click();
+  const close = () => new URL(page.url()).searchParams.get('close');
+  await expect.poll(close).toBe('galaxy:ngc7320');
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'ngc7320', { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Go on to the other four' }).click();
+  await expect.poll(close).toBe('famous:stephans-quintet');
+});
+
+// Andromeda is built from maps of it already turned face on, from the same pinned release (#2038).
+test('Andromeda turns in 3D, from Earth’s view to face-on @mobile', async ({ page }) => {
+  await serveCloseUps(page);
+  await page.goto('./?cosmos=galaxy-m31');
+  await page.getByRole('button', { name: 'Zoom to galaxy' }).click();
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'm31', { timeout: 20_000 });
+  const cam = () => new URL(page.url()).searchParams.get('cam');
+  await expect.poll(cam).not.toBeNull();
+  const fromEarth = cam();
+  const views = page.getByRole('group', { name: 'Andromeda views' });
+  await views.getByRole('button', { name: 'Face-on' }).click();
+  await expect.poll(cam).not.toBe(fromEarth);
+  await expect(globe).toHaveAttribute('data-body-volume', 'm31');
+  await expect(page.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
 });
 
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the

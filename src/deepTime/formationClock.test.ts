@@ -70,11 +70,19 @@ describe('the formation clock (#1218)', () => {
     expect(EARLY.advance('normal', 1, 0)).toBeLessThan(EARLY.advance('fast', 1, 0));
   });
 
-  it('plays at half pace from Theia coming in to a day after the impact (#180)', () => {
+  it('slows as Theia comes in, most through the strike, until the debris settles (#180)', () => {
     const full = EARLY.advance('normal', 1, 0);
-    expect(EARLY.advance('normal', 1, EARLY.positionAt(-APPROACH))).toBeCloseTo(full / 2);
-    expect(EARLY.advance('normal', 1, EARLY.positionAt(3600))).toBeCloseTo(full / 2);
-    expect(EARLY.advance('normal', 1, EARLY.positionAt(2 * 86_400))).toBe(full);
+    const pace = (seconds: number): number =>
+      EARLY.advance('normal', 1, EARLY.positionAt(seconds)) / full;
+    expect(pace(-APPROACH - 86_400)).toBe(1);
+    expect(pace(-APPROACH)).toBeCloseTo(0.35);
+    expect(pace(0)).toBeCloseTo(0.1);
+    expect(pace(5 * 3600)).toBeCloseTo(0.1);
+    expect(pace(12 * 3600)).toBeCloseTo(0.2);
+    expect(pace(2 * 86_400)).toBe(1);
+    // Played fast, no slower than half pace.
+    const fast = EARLY.advance('fast', 1, 0);
+    expect(EARLY.advance('fast', 1, EARLY.positionAt(3600))).toBeCloseTo(fast / 2);
   });
 
   it('turns seconds since the impact into deep time’s moment and back', () => {

@@ -20,8 +20,14 @@ const year = v.pipe(v.number(), v.integer());
 const hectares = v.pipe(v.number(), v.integer(), v.minValue(0));
 const steps = v.pipe(v.array(hectares), v.length(STEPS));
 
+/** The first step's place in the list, and what grew back in it and each after; empty for none. */
+const isRegrown = (row: unknown): row is readonly number[] =>
+  Array.isArray(row) &&
+  row.every((each) => Number.isInteger(each) && each >= 0) &&
+  (row.length === 0 || (row.length > 1 && (row[0] as number) + row.length - 1 <= STEPS));
+
 const MinedLandSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   ...HEADER,
   units: v.literal('hectares'),
   note: text,
@@ -64,6 +70,8 @@ const MinedLandSchema = v.strictObject({
     v.array(v.custom<DatedCell>((row) => isDatedCell(row, STEPS), 'not a cell of land')),
     v.minLength(1),
   ),
+  /** What of each cell's land turned green again, in the cells' order. */
+  cellsRegrown: v.array(v.custom<readonly number[]>(isRegrown, 'not land that grew back')),
 });
 
 export type MinedLand = v.InferOutput<typeof MinedLandSchema>;

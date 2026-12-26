@@ -25,14 +25,16 @@ import {
   RGBAFormat,
   Scene,
   ShaderMaterial,
+  type Texture,
 } from 'three';
 import { nth, type Triple } from '../../closeUp/gaussians';
-import { cross, dot, MLY_PER_KPC, toFrame } from '../../closeUp/pictureSpace';
+import { cross, dot, MLY_PER_KPC, toFrame, unit } from '../../closeUp/pictureSpace';
 import type { Frame } from '../../closeUp/volume';
+import { smoothstep } from './pictureInSpace';
 import type { PreparedBody, TextureMap } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import { compositeShader, fragmentShader, vertexShader } from './volumeShader';
+import { type BodyMaps, compositeShader, fragmentShader, vertexShader } from './volumeShader';
 import { volumeDetail } from './volumeDetail';
 
 function textureOf(map: TextureMap | null) {
@@ -47,23 +49,50 @@ function textureOf(map: TextureMap | null) {
   return texture;
 }
 
-function load(body: PreparedBody) {
-  const { grid } = body;
+function gridOf(grid: PreparedBody['grid']) {
   const density = grid
     ? new Data3DTexture(grid.data, grid.size, grid.size, grid.slices)
     : new Data3DTexture(new Uint8Array(4), 1, 1, 1);
   density.magFilter = LinearFilter;
   density.minFilter = LinearFilter;
   density.needsUpdate = true;
+  return density;
+}
+
+function load(body: PreparedBody) {
   return {
     body,
-    density,
+    density: gridOf(body.grid),
     disc: textureOf(body.disc),
     young: textureOf(body.young),
     round: textureOf(body.round),
   };
 }
 type Loaded = ReturnType<typeof load>;
+
+/** Which maps each body has, for the shader to declare no others. */
+const mapsOf = ({ disc, young, round, grid }: PreparedBody): BodyMaps => ({
+  disc: disc !== null,
+  young: young !== null,
+  round: round !== null,
+  density: grid !== null,
+});
+
+/** A stand-in is whole within the first of these angles of our line of sight, gone by the second. */
+const ON_LINE_DEGREES = [5, 20] as const;
+
+/** How much of `body` shows to a camera at `eye`: all of it, but for one that is only a stand-in
+ * for what Earth sees there. */
+export function strengthOf(
+  { onOurLine, frame }: Pick<PreparedBody, 'onOurLine' | 'frame'>,
+  eye: { readonly x: number; readonly y: number; readonly z: number },
+): number {
+  if (onOurLine !== true) return 1;
+  const [x, y, z] = frame.centre;
+  const ahead = unit([x - eye.x, y - eye.y, z - eye.z]);
+  const angle = Math.acos(Math.min(1, Math.max(-1, dot(ahead, unit(frame.centre)))));
+  return 1 - smoothstep(ON_LINE_DEGREES[0], ON_LINE_DEGREES[1], (angle * 180) / Math.PI);
+}
 
 /**
  * Where the camera is in `frame` (kpc), and the 3×3 matrix (column by column) that takes a
@@ -98,6 +127,7 @@ function bodyUniforms(count: number) {
   const uniforms: Record<string, { value: unknown }> = {
     fade: { value: 0 },
     raySteps: { value: 48 },
+    order: { value: Array.from({ length: count }, (_, index) => index) },
   };
   for (let index = 0; index < count; index++)
     for (const name of [
@@ -109,12 +139,14 @@ function bodyUniforms(count: number) {
       'young',
       'extent',
       'hasDisc',
+      'strength',
       'density',
       'hasGrid',
       'round',
       'roundReach',
       'hasRound',
       'fadeRadius',
+      'edgeLight',
       'layers',
       'reddening',
     ])
@@ -128,14 +160,16 @@ function setBody(
   index: number,
   loaded: Loaded,
   view: Projection,
+  frame: Frame,
 ) {
   const { body } = loaded;
-  const ray = rays(view, body.frame);
+  const ray = rays(view, frame);
   const set = (name: string, value: unknown) => {
     const uniform = uniforms[name + String(index)];
     if (uniform !== undefined) uniform.value = value;
   };
   const dust = body.layers.dust;
+  set('strength', strengthOf({ onOurLine: body.onOurLine ?? false, frame }, view.eye));
   set('eye', ray.eye);
   set('turn', ray.turn);
   set('box', body.box);
@@ -152,6 +186,7 @@ function setBody(
   const height = (profile: PreparedBody['layers']['old']) =>
     profile.kind === 'slab' ? profile.thickness : profile.height;
   set('fadeRadius', body.fadeRadius ?? 0);
+  set('edgeLight', body.edgeLight ?? 1);
   set('layers', [
     height(body.layers.old),
     height(body.layers.young),
@@ -172,18 +207,20 @@ const quadGeometry = () => {
 };
 
 export interface VolumePass {
-  /** Draws `bodies` over this frame as `view` sees them, faded by `weight`. */
-  draw(view: Projection, bodies: readonly PreparedBody[], weight: number): void;
+  /** Draws `bodies` over this frame as `view` sees them, faded by `weight`; one with a frame in
+   * `moved`, by its id, there instead of in its own. */
+  draw(
+    view: Projection,
+    bodies: readonly PreparedBody[],
+    weight: number,
+    moved?: ReadonlyMap<string, Frame>,
+  ): void;
   dispose(): void;
 }
 
 /** How far a body is from the camera, Mly. */
-const away = (body: PreparedBody, view: Projection) =>
-  Math.hypot(
-    body.frame.centre[0] - view.eye.x,
-    body.frame.centre[1] - view.eye.y,
-    body.frame.centre[2] - view.eye.z,
-  );
+const away = ({ centre }: Frame, { eye }: Projection) =>
+  Math.hypot(centre[0] - eye.x, centre[1] - eye.y, centre[2] - eye.z);
 
 /** Lays the traced image over the frame. */
 function compositeMaterial(): ShaderMaterial {
@@ -204,16 +241,49 @@ function compositeMaterial(): ShaderMaterial {
   });
 }
 
-function tracingMaterial(count: number) {
+/** `blank`: what the trace reads where a body has no map. A disc with no young stars does read
+ * theirs, for how far the disc bends: it must be zero. */
+function tracingMaterial(
+  bodies: readonly PreparedBody[],
+  blank: { readonly map: Texture; readonly grid: Texture },
+) {
   return new ShaderMaterial({
     vertexShader,
-    fragmentShader: fragmentShader(count),
-    uniforms: bodyUniforms(count),
+    fragmentShader: fragmentShader(bodies.map(mapsOf)),
+    uniforms: {
+      ...bodyUniforms(bodies.length),
+      noMap: { value: blank.map },
+      noGrid: { value: blank.grid },
+    },
     depthTest: false,
     depthWrite: false,
     blending: NoBlending,
   });
 }
+
+/** Sets every body for this frame, each in its slot, and the order to lay them down: farthest first. */
+function setBodies(
+  uniforms: Record<string, { value: unknown }>,
+  loaded: readonly Loaded[],
+  view: Projection,
+  moved: ReadonlyMap<string, Frame> | undefined,
+) {
+  const distances = loaded.map((item, index) => {
+    const frame = moved?.get(item.body.id) ?? item.body.frame;
+    setBody(uniforms, index, item, view, frame);
+    return away(frame, view);
+  });
+  const order = uniforms['order'];
+  if (order === undefined) return;
+  order.value = distances
+    .map((_, index) => index)
+    .sort((a, b) => nth(distances, b) - nth(distances, a));
+}
+
+/** Several bodies, or one with a grid to stand in for it, are too much to trace sharply while the
+ * view moves. */
+const heavy = (bodies: readonly PreparedBody[]) =>
+  bodies.length > 1 || bodies.some(({ id, grid }) => id === 'm51' || grid !== null);
 
 export function volumePass(
   host: Pick<LayerHost, 'drawOver' | 'renderToTexture' | 'container' | 'requestRender'>,
@@ -229,10 +299,12 @@ export function volumePass(
   const quad = new Mesh(geometry, composite);
   quad.frustumCulled = false;
   shown.add(quad);
+  const blank = { map: textureOf(null), grid: gridOf(null) };
   let held: readonly PreparedBody[] = [];
   let loaded: Loaded[] = [];
   let material: ShaderMaterial | null = null;
   let mesh: Mesh | null = null;
+  let movedBefore: ReadonlyMap<string, Frame> | undefined;
 
   function release() {
     detail.reset();
@@ -249,14 +321,14 @@ export function volumePass(
     release();
     held = bodies;
     loaded = bodies.map(load);
-    material = tracingMaterial(bodies.length);
+    material = tracingMaterial(bodies, blank);
     mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
     traced.add(mesh);
   }
 
   return {
-    draw(view, bodies, weight) {
+    draw(view, bodies, weight, moved) {
       if (weight <= 0) {
         detail.reset();
         return;
@@ -264,22 +336,17 @@ export function volumePass(
       hold(bodies);
       if (material === null) return;
       const uniforms = material.uniforms as Record<string, { value: unknown }>;
-      const farFirst = loaded.slice().sort((a, b) => away(b.body, view) - away(a.body, view));
-      farFirst.forEach((body, index) => {
-        setBody(uniforms, index, body, view);
-      });
+      // A body moved while the camera is still has to be traced again.
+      if (moved !== movedBefore) detail.reset();
+      movedBefore = moved;
+      setBodies(uniforms, loaded, view, moved);
       const fade = uniforms['fade'];
       if (fade !== undefined) fade.value = weight;
-      const image = detail.draw(
-        view,
-        weight,
-        bodies.some((body) => body.id === 'm51'),
-        (target, steps) => {
-          const count = uniforms['raySteps'];
-          if (count) count.value = steps;
-          host.renderToTexture(target, traced, camera);
-        },
-      );
+      const image = detail.draw(view, weight, heavy(bodies), (target, steps) => {
+        const count = uniforms['raySteps'];
+        if (count) count.value = steps;
+        host.renderToTexture(target, traced, camera);
+      });
       const sampler = composite.uniforms['image'];
       if (sampler) sampler.value = image;
       host.drawOver(shown, camera);
@@ -289,6 +356,8 @@ export function volumePass(
       detail.dispose();
       geometry.dispose();
       composite.dispose();
+      blank.map.dispose();
+      blank.grid.dispose();
       traced.clear();
       shown.clear();
     },

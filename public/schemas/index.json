@@ -77,6 +77,14 @@
       ]
     },
     {
+      "id": "black-holes",
+      "title": "The Milky Way’s weighed black holes",
+      "schema": "black-holes.schema.json",
+      "files": [
+        "black-holes.json"
+      ]
+    },
+    {
       "id": "calendar-babylon",
       "title": "Babylonian months",
       "schema": "calendar-babylon.schema.json",
@@ -189,6 +197,14 @@
       ]
     },
     {
+      "id": "dams-world",
+      "title": "The room for water behind the world’s dams, each year from 1750 to 2023",
+      "schema": "dams-world.schema.json",
+      "files": [
+        "dams-world.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",
@@ -243,6 +259,14 @@
       "files": [
         "lunar/index.json",
         "solar/index.json"
+      ]
+    },
+    {
+      "id": "emission-pathways",
+      "title": "How much CO₂ four groups of the IPCC’s pathways add by 2100",
+      "schema": "emission-pathways.schema.json",
+      "files": [
+        "emission-pathways.json"
       ]
     },
     {
@@ -581,6 +605,14 @@
       ]
     },
     {
+      "id": "human-made-mass",
+      "title": "Human-made mass against all living things, 1900 to 2037",
+      "schema": "human-made-mass.schema.json",
+      "files": [
+        "extraction/human-made-mass.json"
+      ]
+    },
+    {
       "id": "humans-admixture",
       "title": "Interbreeding among human groups",
       "schema": "humans-admixture.schema.json",
@@ -765,6 +797,30 @@
       ]
     },
     {
+      "id": "material-stocks",
+      "title": "The weight of all that is built and in use, 1900 to 2016",
+      "schema": "material-stocks.schema.json",
+      "files": [
+        "extraction/material-stocks.json"
+      ]
+    },
+    {
+      "id": "material-stocks-by-country",
+      "title": "What each country has built and still uses, 1900 to 2016",
+      "schema": "material-stocks-by-country.schema.json",
+      "files": [
+        "extraction/material-stocks-by-country.json"
+      ]
+    },
+    {
+      "id": "materials-taken",
+      "title": "What people take from the land and the ground each year, 1900 to 2015",
+      "schema": "materials-taken.schema.json",
+      "files": [
+        "extraction/materials-taken.json"
+      ]
+    },
+    {
       "id": "minerals",
       "title": "Thirty metals and minerals the world digs, 1900 to 2025",
       "schema": "minerals.schema.json",
@@ -877,6 +933,14 @@
         "ohm/-4000.json",
         "ohm/0.json",
         "ohm/2100.json"
+      ]
+    },
+    {
+      "id": "overshoot",
+      "title": "Warming and the sea to 2300 on a path that goes too far and back",
+      "schema": "overshoot.schema.json",
+      "files": [
+        "overshoot.json"
       ]
     },
     {

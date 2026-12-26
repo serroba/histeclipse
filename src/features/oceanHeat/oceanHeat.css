@@ -8,12 +8,19 @@
   font-size: 12px;
 }
 
+/* Taller than its room, it scrolls by itself, from its top: the column keeps to its foot. */
+.ocean-heat-panel:not(.is-folded) {
+  min-height: 160px;
+  overflow-y: auto;
+}
+
 .ocean-heat-panel[hidden] {
   display: none;
 }
 
 .ocean-heat-title,
 .ocean-heat-said,
+.ocean-heat-yearly,
 .ocean-heat-note,
 .ocean-heat-credit {
   margin: 0 0 4px;
@@ -50,6 +57,129 @@
   height: 8px;
   border-radius: 4px;
   background: linear-gradient(to right, rgb(40 80 200), rgb(235 230 220) 50%, rgb(190 40 20));
+}
+
+/* The heat year by year (#527): two charts on the same years, then where it went. */
+.ocean-heat-charts figure {
+  margin: 6px 0;
+}
+
+.ocean-heat-charts figcaption {
+  margin-bottom: 2px;
+  color: var(--ink-muted);
+}
+
+.ocean-heat-chart {
+  display: block;
+  width: 100%;
+  height: 60px;
+}
+
+.ocean-heat-chart.is-imbalance {
+  height: 32px;
+}
+
+.ocean-heat-line {
+  fill: none;
+  stroke: var(--record);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ocean-heat-range {
+  fill: var(--record);
+  opacity: 0.25;
+}
+
+.ocean-heat-bars {
+  fill: var(--record);
+}
+
+.ocean-heat-zero {
+  stroke: rgb(150 180 255 / 0.5);
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.ocean-heat-cursor {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* One colour a record or a part, in its chart and its key. */
+.ocean-heat-charts .is-iap {
+  --record: #ffb75e;
+}
+
+.ocean-heat-charts .is-ncei {
+  --record: #7fb3ff;
+}
+
+.ocean-heat-charts .is-space {
+  --record: #ef8a7a;
+}
+
+.ocean-heat-charts .is-ocean {
+  --record: #4c8fe0;
+}
+
+.ocean-heat-charts .is-land {
+  --record: #5fb878;
+}
+
+.ocean-heat-charts .is-ice {
+  --record: #e4f1ff;
+}
+
+.ocean-heat-charts .is-air {
+  --record: #c9a3e6;
+}
+
+.ocean-heat-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 1px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.ocean-heat-key strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ocean-heat-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: var(--record);
+}
+
+.ocean-heat-years {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.ocean-heat-split {
+  display: flex;
+  height: 10px;
+  margin: 3px 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ocean-heat-split span {
+  flex-basis: 0;
+  background: var(--record);
 }
 
 .ocean-heat-note,

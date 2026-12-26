@@ -1,0 +1,3067 @@
+{
+ "schemaVersion": 1,
+ "sources": [
+  "atri2020",
+  "baumgardtVasiliev2021",
+  "chakrabarti2023Bh1",
+  "corralSantana2016",
+  "elBadry2023Bh1",
+  "elBadry2023Bh2",
+  "elBadry2026Bh27",
+  "elBadry2026LongPeriod",
+  "elBadry2026OpenOrbit",
+  "gaiaCollaboration2026Bh",
+  "gandhi2019",
+  "giesers2018",
+  "giesers2019",
+  "heida2017",
+  "kaczmarek2026",
+  "macDonald2014",
+  "mahy2022",
+  "marcel2026",
+  "mataSanchez2021",
+  "mataSanchez2025",
+  "mathur2026",
+  "millerJones2021CygX1",
+  "panuzzo2024Bh3",
+  "picchi2020",
+  "ramachandran2025CygX1",
+  "reidMillerJones2023",
+  "sahu2025",
+  "tenachi2026",
+  "torres2019",
+  "torres2020",
+  "vanGrunsven2017",
+  "whitaker2026",
+  "wu2016",
+  "yanesRizo2022"
+ ],
+ "credit": "Compiled by hand for histeclipse from the papers that weighed each black hole, each with the sources it rests on. Data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC)",
+ "licence": "CC BY 4.0 (Gaia Collaboration and the later Gaia DR4 papers that state it); CC BY-NC 3.0 IGO (Gaia archive positions); facts cited with credit from the rest, none stated",
+ "accessed": "2026-12-26",
+ "changes": "Each black hole’s place, distance, mass and orbit taken from the paper named, one standard deviation either side where it gives one; distances of Gaia BH1 to BH26, BH28 to BH40 and the one without a number worked out here as one over the parallax the paper gives; Sagittarius A* is not in this file, but has a card of its own. Star and orbit: masses and eccentricities from the papers; tilts, nodes and dates of nearest approach of the orbits of Gaia BH1 to BH26, BH28, BH29 and BH37 from the Gaia DR4 archive; surface temperatures from the papers, else the archive’s; widths worked out here from each star’s own light and temperature, or from its gravity and mass, else the archive’s. Constellations worked out here from the places",
+ "units": {
+  "ra": "degrees, J2000 or Gaia’s epoch",
+  "dec": "degrees, J2000 or Gaia’s epoch",
+  "kpc": "kiloparsecs from the Sun",
+  "suns": "masses of the Sun",
+  "periodDays": "days",
+  "star.suns": "masses of the Sun",
+  "star.kelvin": "kelvins, at the surface",
+  "star.width": "widths of the Sun",
+  "orbit.eccentricity": "0 for a circle, towards 1 for a long ellipse",
+  "orbit.tilt": "degrees between the orbit and the plane of the sky",
+  "orbit.node": "degrees from north through east to where the star crosses the plane of the sky moving away",
+  "orbit.periapsis": "degrees along the orbit from the node to where the two are nearest",
+  "orbit.nearestJd": "Julian day the two were nearest",
+  "found": "the year it was first seen, or first shown to be a black hole"
+ },
+ "holes": [
+  {
+   "key": "gaia-bh1",
+   "name": "Gaia BH1",
+   "kind": "quiet",
+   "ra": 262.1712,
+   "dec": -0.5811,
+   "constellation": "Ophiuchus",
+   "kpc": {
+    "best": 0.473,
+    "low": 0.47,
+    "high": 0.476
+   },
+   "suns": {
+    "best": 8.69,
+    "low": 8.49,
+    "high": 8.89
+   },
+   "periodDays": 185.425,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.93,
+     "low": 0.85,
+     "high": 1.01
+    },
+    "kelvin": 5940,
+    "width": 0.93
+   },
+   "orbit": {
+    "eccentricity": 0.432,
+    "tilt": 124.7,
+    "node": 95.0,
+    "periapsis": 15.4,
+    "nearestJd": 2457946.47
+   },
+   "found": 2022,
+   "sources": [
+    "gaiaCollaboration2026Bh",
+    "elBadry2023Bh1",
+    "chakrabarti2023Bh1"
+   ]
+  },
+  {
+   "key": "gaia-bh2",
+   "name": "Gaia BH2",
+   "kind": "quiet",
+   "ra": 207.56971,
+   "dec": -59.23901,
+   "constellation": "Centaurus",
+   "kpc": {
+    "best": 1.18,
+    "low": 1.17,
+    "high": 1.19
+   },
+   "suns": {
+    "best": 8.89,
+    "low": 8.74,
+    "high": 9.04
+   },
+   "periodDays": 1276.85,
+   "partner": "a star about as heavy as the Sun",
+   "star": {
+    "suns": {
+     "best": 0.97,
+     "low": 0.91,
+     "high": 1.03
+    },
+    "kelvin": 4830,
+    "width": 6.6
+   },
+   "orbit": {
+    "eccentricity": 0.517,
+    "tilt": 34.6,
+    "node": 267.6,
+    "periapsis": 130.5,
+    "nearestJd": 2457437.72
+   },
+   "found": 2023,
+   "sources": [
+    "gaiaCollaboration2026Bh",
+    "elBadry2023Bh2"
+   ]
+  },
+  {
+   "key": "gaia-bh3",
+   "name": "Gaia BH3",
+   "kind": "quiet",
+   "ra": 294.82785,
+   "dec": 14.93092,
+   "constellation": "Aquila",
+   "kpc": {
+    "best": 0.583,
+    "low": 0.579,
+    "high": 0.587
+   },
+   "suns": {
+    "best": 31.11,
+    "low": 30.51,
+    "high": 31.73
+   },
+   "periodDays": 4399.63,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.81,
+     "low": 0.76,
+     "high": 0.86
+    },
+    "kelvin": 5190,
+    "width": 4.8
+   },
+   "orbit": {
+    "eccentricity": 0.739,
+    "tilt": 110.3,
+    "node": 136.4,
+    "periapsis": 78.1,
+    "nearestJd": 2458177.73
+   },
+   "found": 2024,
+   "sources": [
+    "gaiaCollaboration2026Bh",
+    "panuzzo2024Bh3"
+   ]
+  },
+  {
+   "key": "gaia-bh4",
+   "name": "Gaia BH4",
+   "kind": "quiet",
+   "ra": 199.56075,
+   "dec": -49.6459,
+   "constellation": "Centaurus",
+   "kpc": {
+    "best": 0.754,
+    "low": 0.743,
+    "high": 0.764
+   },
+   "suns": {
+    "best": 8.89,
+    "low": 8.61,
+    "high": 9.6
+   },
+   "periodDays": 1.877802,
+   "partner": "a star of 1.1 Suns",
+   "star": {
+    "suns": {
+     "best": 1.12,
+     "low": 1.09,
+     "high": 1.14
+    },
+    "kelvin": 5750,
+    "width": 1.3
+   },
+   "orbit": {
+    "eccentricity": 0.031,
+    "tilt": 97.9,
+    "node": 343.4,
+    "periapsis": 232.4,
+    "nearestJd": 2457936.63
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh5",
+   "name": "Gaia BH5",
+   "kind": "quiet",
+   "ra": 83.29966,
+   "dec": 57.20568,
+   "constellation": "Camelopardalis",
+   "kpc": {
+    "best": 1.42,
+    "low": 1.3,
+    "high": 1.57
+   },
+   "suns": {
+    "best": 12.84,
+    "low": 8.04,
+    "high": 20.42
+   },
+   "periodDays": 1174.0,
+   "partner": "a star of 0.7 Suns",
+   "star": {
+    "suns": {
+     "best": 0.71,
+     "low": 0.71,
+     "high": 0.72
+    },
+    "kelvin": 4620,
+    "width": 1.3
+   },
+   "orbit": {
+    "eccentricity": 0.79,
+    "tilt": 147.3,
+    "node": 100.5,
+    "periapsis": 101.1,
+    "nearestJd": 2458209.04
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh6",
+   "name": "Gaia BH6",
+   "kind": "quiet",
+   "ra": 72.54241,
+   "dec": 65.93427,
+   "constellation": "Camelopardalis",
+   "kpc": {
+    "best": 0.799,
+    "low": 0.787,
+    "high": 0.812
+   },
+   "suns": {
+    "best": 9.8,
+    "low": 8.23,
+    "high": 11.47
+   },
+   "periodDays": 2951.0,
+   "partner": "a hot, stripped star",
+   "star": {
+    "suns": {
+     "best": 0.45,
+     "low": 0.35,
+     "high": 0.55
+    },
+    "kelvin": 18900,
+    "width": 0.23
+   },
+   "orbit": {
+    "eccentricity": 0.49,
+    "tilt": 141.2,
+    "node": 87.3,
+    "periapsis": 95.1,
+    "nearestJd": 2457049.88
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh7",
+   "name": "Gaia BH7",
+   "kind": "quiet",
+   "ra": 90.62837,
+   "dec": 71.24869,
+   "constellation": "Camelopardalis",
+   "kpc": {
+    "best": 2.12,
+    "low": 2.03,
+    "high": 2.22
+   },
+   "suns": {
+    "best": 14.3,
+    "low": 12.73,
+    "high": 16.22
+   },
+   "periodDays": 1821.0,
+   "partner": "a star of 1.1 Suns",
+   "star": {
+    "suns": {
+     "best": 1.11,
+     "low": 1.03,
+     "high": 1.2
+    },
+    "kelvin": 6620,
+    "width": 1.5
+   },
+   "orbit": {
+    "eccentricity": 0.19,
+    "tilt": 107.0,
+    "node": 28.0,
+    "periapsis": 34.6,
+    "nearestJd": 2457139.69
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh8",
+   "name": "Gaia BH8",
+   "kind": "quiet",
+   "ra": 312.3822,
+   "dec": 28.38937,
+   "constellation": "Vulpecula",
+   "kpc": {
+    "best": 1.52,
+    "low": 1.49,
+    "high": 1.56
+   },
+   "suns": {
+    "best": 11.01,
+    "low": 10.4,
+    "high": 11.65
+   },
+   "periodDays": 1828.0,
+   "partner": "a star of 1.3 Suns",
+   "star": {
+    "suns": {
+     "best": 1.31,
+     "low": 1.23,
+     "high": 1.39
+    },
+    "kelvin": 6410,
+    "width": 1.7
+   },
+   "orbit": {
+    "eccentricity": 0.48,
+    "tilt": 118.5,
+    "node": 164.2,
+    "periapsis": 290.6,
+    "nearestJd": 2457916.1
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh9",
+   "name": "Gaia BH9",
+   "kind": "quiet",
+   "ra": 323.78054,
+   "dec": 43.51108,
+   "constellation": "Cygnus",
+   "kpc": {
+    "best": 2.63,
+    "low": 2.39,
+    "high": 2.93
+   },
+   "suns": {
+    "best": 10.23,
+    "low": 7.91,
+    "high": 13.62
+   },
+   "periodDays": 1333.3,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.92,
+     "low": 0.86,
+     "high": 0.99
+    },
+    "kelvin": 5270,
+    "width": 1.8
+   },
+   "orbit": {
+    "eccentricity": 0.64,
+    "tilt": 154.0,
+    "node": 2.3,
+    "periapsis": 148.5,
+    "nearestJd": 2457333.96
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh10",
+   "name": "Gaia BH10",
+   "kind": "quiet",
+   "ra": 297.72719,
+   "dec": 35.6969,
+   "constellation": "Cygnus",
+   "kpc": {
+    "best": 2.28,
+    "low": 2.13,
+    "high": 2.44
+   },
+   "suns": {
+    "best": 8.88,
+    "low": 7.38,
+    "high": 10.85
+   },
+   "periodDays": 1820.0,
+   "partner": "a hot, stripped star",
+   "star": {
+    "suns": {
+     "best": 0.45,
+     "low": 0.35,
+     "high": 0.55
+    },
+    "kelvin": 15000,
+    "width": 0.37
+   },
+   "orbit": {
+    "eccentricity": 0.15,
+    "tilt": 71.6,
+    "node": 39.7,
+    "periapsis": 194.2,
+    "nearestJd": 2458200.02
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh11",
+   "name": "Gaia BH11",
+   "kind": "quiet",
+   "ra": 298.50726,
+   "dec": 43.11638,
+   "constellation": "Cygnus",
+   "kpc": {
+    "best": 1.14,
+    "low": 1.11,
+    "high": 1.17
+   },
+   "suns": {
+    "best": 7.87,
+    "low": 6.95,
+    "high": 8.92
+   },
+   "periodDays": 164.13,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.94,
+     "low": 0.93,
+     "high": 0.98
+    },
+    "kelvin": 5590,
+    "width": 0.89
+   },
+   "orbit": {
+    "eccentricity": 0.66,
+    "tilt": 25.8,
+    "node": 117.6,
+    "periapsis": 10.6,
+    "nearestJd": 2457931.38
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh12",
+   "name": "Gaia BH12",
+   "kind": "quiet",
+   "ra": 97.00115,
+   "dec": -28.05122,
+   "constellation": "Canis Major",
+   "kpc": {
+    "best": 0.55,
+    "low": 0.549,
+    "high": 0.552
+   },
+   "suns": {
+    "best": 9.4,
+    "low": 8.99,
+    "high": 9.82
+   },
+   "periodDays": 1790.3,
+   "partner": "a star of 1.1 Suns",
+   "star": {
+    "suns": {
+     "best": 1.15,
+     "low": 1.06,
+     "high": 1.24
+    },
+    "kelvin": 6280,
+    "width": 1.5
+   },
+   "orbit": {
+    "eccentricity": 0.426,
+    "tilt": 87.2,
+    "node": 55.1,
+    "periapsis": 97.5,
+    "nearestJd": 2457462.42
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh13",
+   "name": "Gaia BH13",
+   "kind": "quiet",
+   "ra": 87.12688,
+   "dec": 34.60511,
+   "constellation": "Auriga",
+   "kpc": {
+    "best": 2.16,
+    "low": 1.98,
+    "high": 2.37
+   },
+   "suns": {
+    "best": 6.03,
+    "low": 4.93,
+    "high": 7.57
+   },
+   "periodDays": 1147.0,
+   "partner": "a star of 1.4 Suns",
+   "star": {
+    "suns": {
+     "best": 1.42,
+     "low": 1.34,
+     "high": 1.51
+    },
+    "kelvin": 7130,
+    "width": 1.6
+   },
+   "orbit": {
+    "eccentricity": 0.19,
+    "tilt": 98.2,
+    "node": 138.0,
+    "periapsis": 162.0,
+    "nearestJd": 2457571.04
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh14",
+   "name": "Gaia BH14",
+   "kind": "quiet",
+   "ra": 278.96456,
+   "dec": -14.05277,
+   "constellation": "Scutum",
+   "kpc": {
+    "best": 1.8,
+    "low": 1.74,
+    "high": 1.87
+   },
+   "suns": {
+    "best": 9.74,
+    "low": 9.01,
+    "high": 10.57
+   },
+   "periodDays": 1237.0,
+   "partner": "a star of 2.0 Suns",
+   "star": {
+    "suns": {
+     "best": 2.03,
+     "low": 1.96,
+     "high": 2.13
+    },
+    "kelvin": 8500,
+    "width": 2.0
+   },
+   "orbit": {
+    "eccentricity": 0.21,
+    "tilt": 163.1,
+    "node": 75.8,
+    "periapsis": 261.7,
+    "nearestJd": 2458550.68
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh15",
+   "name": "Gaia BH15",
+   "kind": "quiet",
+   "ra": 270.82126,
+   "dec": -17.47512,
+   "constellation": "Sagittarius",
+   "kpc": {
+    "best": 2.71,
+    "low": 2.6,
+    "high": 2.83
+   },
+   "suns": {
+    "best": 37.4,
+    "low": 35.7,
+    "high": 39.1
+   },
+   "periodDays": 2620.7,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.8,
+     "low": 0.7,
+     "high": 0.9
+    },
+    "kelvin": 4430,
+    "width": 49.0
+   },
+   "orbit": {
+    "eccentricity": 0.49,
+    "tilt": 103.5,
+    "node": 58.2,
+    "periapsis": 19.2,
+    "nearestJd": 2458839.66
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ],
+   "note": "The heaviest in the Galaxy left by a star and weighed this closely. Three found from orbits longer than Gaia has watched, Gaia BH49, BH50 and BH52, may match it, but their masses are far less certain."
+  },
+  {
+   "key": "gaia-bh16",
+   "name": "Gaia BH16",
+   "kind": "quiet",
+   "ra": 298.17786,
+   "dec": -0.23204,
+   "constellation": "Aquila",
+   "kpc": {
+    "best": 0.81,
+    "low": 0.799,
+    "high": 0.82
+   },
+   "suns": {
+    "best": 7.59,
+    "low": 6.71,
+    "high": 8.57
+   },
+   "periodDays": 925.48,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.91,
+     "low": 0.86,
+     "high": 0.96
+    },
+    "kelvin": 5980,
+    "width": 1.2
+   },
+   "orbit": {
+    "eccentricity": 0.9,
+    "tilt": 110.3,
+    "node": 174.0,
+    "periapsis": 29.2,
+    "nearestJd": 2458026.66
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh17",
+   "name": "Gaia BH17",
+   "kind": "quiet",
+   "ra": 285.45537,
+   "dec": 6.67671,
+   "constellation": "Aquila",
+   "kpc": {
+    "best": 0.781,
+    "low": 0.775,
+    "high": 0.786
+   },
+   "suns": {
+    "best": 7.82,
+    "low": 6.53,
+    "high": 9.29
+   },
+   "periodDays": 21.6491217,
+   "partner": "a star of 2.2 Suns",
+   "star": {
+    "suns": {
+     "best": 2.18,
+     "low": 2.16,
+     "high": 2.38
+    },
+    "kelvin": 8330,
+    "width": 2.1
+   },
+   "orbit": {
+    "eccentricity": 0.002,
+    "tilt": 116.7,
+    "node": 275.6,
+    "periapsis": 148.2,
+    "nearestJd": 2457936.33
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh18",
+   "name": "Gaia BH18",
+   "kind": "quiet",
+   "ra": 5.39312,
+   "dec": -80.90726,
+   "constellation": "Hydrus",
+   "kpc": {
+    "best": 1.11,
+    "low": 1.1,
+    "high": 1.12
+   },
+   "suns": {
+    "best": 17.23,
+    "low": 16.55,
+    "high": 17.94
+   },
+   "periodDays": 1902.0,
+   "partner": "a star about as heavy as the Sun",
+   "star": {
+    "suns": {
+     "best": 1.01,
+     "low": 0.93,
+     "high": 1.09
+    },
+    "kelvin": 5950,
+    "width": 1.2
+   },
+   "orbit": {
+    "eccentricity": 0.06,
+    "tilt": 120.5,
+    "node": 162.6,
+    "periapsis": 303.0,
+    "nearestJd": 2458277.14
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh19",
+   "name": "Gaia BH19",
+   "kind": "quiet",
+   "ra": 77.42034,
+   "dec": -73.49397,
+   "constellation": "Mensa",
+   "kpc": {
+    "best": 1.22,
+    "low": 1.18,
+    "high": 1.26
+   },
+   "suns": {
+    "best": 7.05,
+    "low": 6.39,
+    "high": 7.81
+   },
+   "periodDays": 621.99,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.86,
+     "low": 0.84,
+     "high": 0.93
+    },
+    "kelvin": 5430,
+    "width": 0.82
+   },
+   "orbit": {
+    "eccentricity": 0.04,
+    "tilt": 50.6,
+    "node": 179.2,
+    "periapsis": 128.7,
+    "nearestJd": 2458050.15
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh20",
+   "name": "Gaia BH20",
+   "kind": "quiet",
+   "ra": 88.60394,
+   "dec": -48.53242,
+   "constellation": "Pictor",
+   "kpc": {
+    "best": 1.2,
+    "low": 1.16,
+    "high": 1.24
+   },
+   "suns": {
+    "best": 7.82,
+    "low": 7.11,
+    "high": 8.63
+   },
+   "periodDays": 585.95,
+   "partner": "a star of 0.7 Suns",
+   "star": {
+    "suns": {
+     "best": 0.71,
+     "low": 0.71,
+     "high": 0.74
+    },
+    "kelvin": 5470,
+    "width": 0.67
+   },
+   "orbit": {
+    "eccentricity": 0.43,
+    "tilt": 65.6,
+    "node": 12.3,
+    "periapsis": 301.0,
+    "nearestJd": 2457645.13
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh21",
+   "name": "Gaia BH21",
+   "kind": "quiet",
+   "ra": 32.14816,
+   "dec": -37.37585,
+   "constellation": "Fornax",
+   "kpc": {
+    "best": 0.199,
+    "low": 0.195,
+    "high": 0.204
+   },
+   "suns": {
+    "best": 10.24,
+    "low": 9.51,
+    "high": 11.03
+   },
+   "periodDays": 172.78,
+   "partner": "a white dwarf (the core left by a star like the Sun)",
+   "star": {
+    "suns": {
+     "best": 0.37,
+     "low": 0.34,
+     "high": 0.4
+    },
+    "kelvin": 8600,
+    "width": 0.019
+   },
+   "orbit": {
+    "eccentricity": 0.03,
+    "tilt": 160.2,
+    "node": 58.9,
+    "periapsis": 47.5,
+    "nearestJd": 2457887.26
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ],
+   "note": "The first found with a white dwarf going round it."
+  },
+  {
+   "key": "gaia-bh22",
+   "name": "Gaia BH22",
+   "kind": "quiet",
+   "ra": 123.10185,
+   "dec": -56.87996,
+   "constellation": "Carina",
+   "kpc": {
+    "best": 0.958,
+    "low": 0.948,
+    "high": 0.968
+   },
+   "suns": {
+    "best": 12.14,
+    "low": 10.36,
+    "high": 14.14
+   },
+   "periodDays": 104.2,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.93,
+     "low": 0.86,
+     "high": 0.98
+    },
+    "kelvin": 6200,
+    "width": 1.1
+   },
+   "orbit": {
+    "eccentricity": 0.71,
+    "tilt": 75.2,
+    "node": 23.1,
+    "periapsis": 279.3,
+    "nearestJd": 2457915.41
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh23",
+   "name": "Gaia BH23",
+   "kind": "quiet",
+   "ra": 177.90173,
+   "dec": -49.36666,
+   "constellation": "Centaurus",
+   "kpc": {
+    "best": 1.37,
+    "low": 1.29,
+    "high": 1.46
+   },
+   "suns": {
+    "best": 7.49,
+    "low": 5.71,
+    "high": 9.59
+   },
+   "periodDays": 2144.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.83,
+     "low": 0.8,
+     "high": 0.86
+    },
+    "kelvin": 5040,
+    "width": 0.78
+   },
+   "orbit": {
+    "eccentricity": 0.85,
+    "tilt": 53.8,
+    "node": 97.9,
+    "periapsis": 48.2,
+    "nearestJd": 2457376.98
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh24",
+   "name": "Gaia BH24",
+   "kind": "quiet",
+   "ra": 114.34413,
+   "dec": -28.9184,
+   "constellation": "Puppis",
+   "kpc": {
+    "best": 1.51,
+    "low": 1.45,
+    "high": 1.57
+   },
+   "suns": {
+    "best": 9.16,
+    "low": 8.03,
+    "high": 10.51
+   },
+   "periodDays": 2117.0,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.86,
+     "low": 0.79,
+     "high": 0.93
+    },
+    "kelvin": 5760,
+    "width": 0.87
+   },
+   "orbit": {
+    "eccentricity": 0.76,
+    "tilt": 24.7,
+    "node": 62.1,
+    "periapsis": 257.6,
+    "nearestJd": 2458690.72
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh25",
+   "name": "Gaia BH25",
+   "kind": "quiet",
+   "ra": 189.23202,
+   "dec": -71.69299,
+   "constellation": "Musca",
+   "kpc": {
+    "best": 1.45,
+    "low": 1.41,
+    "high": 1.49
+   },
+   "suns": {
+    "best": 7.37,
+    "low": 6.76,
+    "high": 8.04
+   },
+   "periodDays": 1397.0,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.92,
+     "low": 0.84,
+     "high": 1.26
+    },
+    "kelvin": 5970,
+    "width": 1.3
+   },
+   "orbit": {
+    "eccentricity": 0.32,
+    "tilt": 86.7,
+    "node": 98.8,
+    "periapsis": 187.6,
+    "nearestJd": 2458427.2
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh26",
+   "name": "Gaia BH26",
+   "kind": "quiet",
+   "ra": 306.62395,
+   "dec": -8.8344,
+   "constellation": "Capricornus",
+   "kpc": {
+    "best": 0.295,
+    "low": 0.294,
+    "high": 0.296
+   },
+   "suns": {
+    "best": 8.13,
+    "low": 7.34,
+    "high": 9.0
+   },
+   "periodDays": 1984.4,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.83,
+     "low": 0.81,
+     "high": 0.85
+    },
+    "kelvin": 5070,
+    "width": 0.81
+   },
+   "orbit": {
+    "eccentricity": 0.34,
+    "tilt": 53.1,
+    "node": 2.2,
+    "periapsis": 355.3,
+    "nearestJd": 2458013.62
+   },
+   "found": 2026,
+   "sources": [
+    "gaiaCollaboration2026Bh"
+   ]
+  },
+  {
+   "key": "gaia-bh27",
+   "name": "Gaia BH27",
+   "kind": "quiet",
+   "ra": 264.28528,
+   "dec": 24.33983,
+   "constellation": "Hercules",
+   "kpc": {
+    "best": 0.1294,
+    "low": 0.1281,
+    "high": 0.1307
+   },
+   "suns": {
+    "best": 8.88,
+    "low": 8.62,
+    "high": 9.14
+   },
+   "periodDays": 5945,
+   "partner": "a white dwarf (the core left by a star like the Sun)",
+   "star": {
+    "suns": {
+     "best": 1.1,
+     "low": 1.05,
+     "high": 1.15
+    },
+    "kelvin": 16300,
+    "width": 0.0067
+   },
+   "orbit": {
+    "eccentricity": 0.13,
+    "tilt": 52.6,
+    "node": 201.9,
+    "periapsis": 237.6,
+    "nearestJd": 2457104
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026Bh27"
+   ],
+   "note": "The nearest black hole known. Its orbit takes longer than Gaia had watched, so older pictures of the sky were needed to trace it."
+  },
+  {
+   "key": "gaia-bh28",
+   "name": "Gaia BH28",
+   "kind": "quiet",
+   "ra": 286.06395,
+   "dec": -4.61594,
+   "constellation": "Aquila",
+   "kpc": {
+    "best": 1.88,
+    "low": 1.84,
+    "high": 1.93
+   },
+   "suns": {
+    "best": 8.77,
+    "low": 7.9,
+    "high": 9.73
+   },
+   "periodDays": 83.662,
+   "partner": "a star of 1.4 Suns",
+   "star": {
+    "suns": {
+     "best": 1.43,
+     "low": 1.01,
+     "high": 2.13
+    },
+    "kelvin": 4870,
+    "width": 9.8
+   },
+   "orbit": {
+    "eccentricity": 0.028,
+    "tilt": 31.1,
+    "node": 153.7,
+    "periapsis": 249.3,
+    "nearestJd": 2457972.55
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH33 in [Tenachi and others](tenachi2026)"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026",
+    "gaiaCollaboration2026Bh"
+   ],
+   "note": "The papers disagree. The [Gaia Collaboration](gaiaCollaboration2026Bh) listed it only as a weak candidate, saying the star’s speeds do not fit the orbit. Two later teams, working from the same release, find that they do ([El-Badry and others](elBadry2026OpenOrbit), [Tenachi and others](tenachi2026))."
+  },
+  {
+   "key": "gaia-bh29",
+   "name": "Gaia BH29",
+   "kind": "quiet",
+   "ra": 355.7518,
+   "dec": 75.25038,
+   "constellation": "Cepheus",
+   "kpc": {
+    "best": 1.85,
+    "low": 1.82,
+    "high": 1.87
+   },
+   "suns": {
+    "best": 8.32,
+    "low": 7.69,
+    "high": 9.0
+   },
+   "periodDays": 141.51,
+   "partner": "a star of 4.4 Suns",
+   "star": {
+    "suns": {
+     "best": 4.4,
+     "low": 3.79,
+     "high": 5.11
+    },
+    "kelvin": 16100,
+    "width": 2.9
+   },
+   "orbit": {
+    "eccentricity": 0.368,
+    "tilt": 27.0,
+    "node": 166.7,
+    "periapsis": 186.2,
+    "nearestJd": 2457991.39
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "gaiaCollaboration2026Bh",
+    "mathur2026"
+   ],
+   "note": "Probable, not certain. The [Gaia Collaboration](gaiaCollaboration2026Bh) listed it as a candidate. A study of the star itself puts the chance that its partner is a black hole at 85 to 89% ([Mathur](mathur2026))."
+  },
+  {
+   "key": "gaia-bh30",
+   "name": "Gaia BH30",
+   "kind": "quiet",
+   "ra": 185.85406,
+   "dec": -65.55178,
+   "constellation": "Musca",
+   "kpc": {
+    "best": 2.62,
+    "low": 2.53,
+    "high": 2.71
+   },
+   "suns": {
+    "best": 8.33,
+    "low": 7.66,
+    "high": 9.02
+   },
+   "periodDays": 480.5,
+   "partner": "a star of 1.9 Suns",
+   "star": {
+    "suns": {
+     "best": 1.94,
+     "low": 1.78,
+     "high": 2.13
+    },
+    "kelvin": 7630,
+    "width": 2.7
+   },
+   "orbit": {
+    "eccentricity": 0.442
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH34 in [Tenachi and others](tenachi2026)"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh31",
+   "name": "Gaia BH31",
+   "kind": "quiet",
+   "ra": 285.21233,
+   "dec": 29.98798,
+   "constellation": "Lyra",
+   "kpc": {
+    "best": 5.88,
+    "low": 5.41,
+    "high": 6.45
+   },
+   "suns": {
+    "best": 11.8,
+    "low": 9.7,
+    "high": 14.7
+   },
+   "periodDays": 602.9,
+   "partner": "a star about as heavy as the Sun",
+   "star": {
+    "suns": {
+     "best": 0.97,
+     "low": 0.85,
+     "high": 1.25
+    },
+    "kelvin": 4830,
+    "width": 10.0
+   },
+   "orbit": {
+    "eccentricity": 0.534
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH29 in [Tenachi and others](tenachi2026)"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh32",
+   "name": "Gaia BH32",
+   "kind": "quiet",
+   "ra": 329.93599,
+   "dec": 43.56832,
+   "constellation": "Lacerta",
+   "kpc": {
+    "best": 2.05,
+    "low": 1.94,
+    "high": 2.17
+   },
+   "suns": {
+    "best": 9.6,
+    "low": 8.4,
+    "high": 11.0
+   },
+   "periodDays": 684.5,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.86,
+     "low": 0.83,
+     "high": 0.91
+    },
+    "kelvin": 4910,
+    "width": 2.2
+   },
+   "orbit": {
+    "eccentricity": 0.616
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH30 in [Tenachi and others](tenachi2026)"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh33",
+   "name": "Gaia BH33",
+   "kind": "quiet",
+   "ra": 257.85561,
+   "dec": -48.71502,
+   "constellation": "Ara",
+   "kpc": {
+    "best": 2.22,
+    "low": 1.94,
+    "high": 2.59
+   },
+   "suns": {
+    "best": 7.9,
+    "low": 5.7,
+    "high": 11.8
+   },
+   "periodDays": 965.0,
+   "partner": "a star about as heavy as the Sun",
+   "star": {
+    "suns": {
+     "best": 0.98,
+     "low": 0.89,
+     "high": 1.1
+    },
+    "kelvin": 5680,
+    "width": 1.2
+   },
+   "orbit": {
+    "eccentricity": 0.146
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026OpenOrbit"
+   ]
+  },
+  {
+   "key": "gaia-bh34",
+   "name": "Gaia BH34",
+   "kind": "quiet",
+   "ra": 155.03257,
+   "dec": -59.81581,
+   "constellation": "Carina",
+   "kpc": {
+    "best": 4.98,
+    "low": 4.44,
+    "high": 5.65
+   },
+   "suns": {
+    "best": 13.1,
+    "low": 10.3,
+    "high": 17.2
+   },
+   "periodDays": 1071.6,
+   "partner": "a star of 2.7 Suns",
+   "star": {
+    "suns": {
+     "best": 2.66,
+     "low": 2.42,
+     "high": 2.91
+    },
+    "kelvin": 8510,
+    "width": 4.4
+   },
+   "orbit": {
+    "eccentricity": 0.622
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH35 in [Tenachi and others](tenachi2026)"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh35",
+   "name": "Gaia BH35",
+   "kind": "quiet",
+   "ra": 289.45566,
+   "dec": 31.58764,
+   "constellation": "Lyra",
+   "kpc": {
+    "best": 1.85,
+    "low": 1.73,
+    "high": 1.98
+   },
+   "suns": {
+    "best": 12.2,
+    "low": 9.4,
+    "high": 18.0
+   },
+   "periodDays": 1293.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.8,
+     "low": 0.75,
+     "high": 0.85
+    },
+    "kelvin": 5770,
+    "width": 0.79
+   },
+   "orbit": {
+    "eccentricity": 0.849
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026OpenOrbit"
+   ]
+  },
+  {
+   "key": "gaia-bh36",
+   "name": "Gaia BH36",
+   "kind": "quiet",
+   "ra": 300.06743,
+   "dec": 19.48485,
+   "constellation": "Sagitta",
+   "kpc": {
+    "best": 2.27,
+    "low": 2.15,
+    "high": 2.42
+   },
+   "suns": {
+    "best": 8.3,
+    "low": 6.9,
+    "high": 11.7
+   },
+   "periodDays": 1739.5,
+   "partner": "a star of 1.3 Suns",
+   "star": {
+    "suns": {
+     "best": 1.28,
+     "low": 1.13,
+     "high": 1.39
+    },
+    "kelvin": 6370,
+    "width": 1.6
+   },
+   "orbit": {
+    "eccentricity": 0.928
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh37",
+   "name": "Gaia BH37",
+   "kind": "quiet",
+   "ra": 337.98447,
+   "dec": 58.42819,
+   "constellation": "Cepheus",
+   "kpc": {
+    "best": 2.58,
+    "low": 2.54,
+    "high": 2.62
+   },
+   "suns": {
+    "best": 7.87,
+    "low": 7.25,
+    "high": 8.42
+   },
+   "periodDays": 2381.0,
+   "partner": "a star of 6.1 Suns",
+   "star": {
+    "suns": {
+     "best": 6.14,
+     "low": 5.25,
+     "high": 6.94
+    },
+    "kelvin": 20800,
+    "width": 3.3
+   },
+   "orbit": {
+    "eccentricity": 0.471,
+    "tilt": 53.3,
+    "node": 170.1,
+    "periapsis": 131.3,
+    "nearestJd": 2458663.87
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "gaiaCollaboration2026Bh"
+   ],
+   "note": "The [Gaia Collaboration](gaiaCollaboration2026Bh) listed it as a candidate, less sure than its first 26. [El-Badry and others](elBadry2026OpenOrbit) count it as a black hole."
+  },
+  {
+   "key": "gaia-bh38",
+   "name": "Gaia BH38",
+   "kind": "quiet",
+   "ra": 277.26834,
+   "dec": 7.77018,
+   "constellation": "Ophiuchus",
+   "kpc": {
+    "best": 0.377,
+    "low": 0.376,
+    "high": 0.379
+   },
+   "suns": {
+    "best": 9.44,
+    "low": 9.01,
+    "high": 9.91
+   },
+   "periodDays": 1.312553,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.9,
+     "low": 0.85,
+     "high": 0.95
+    },
+    "kelvin": 5780,
+    "width": 0.78
+   },
+   "orbit": {
+    "eccentricity": 0.013
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH27 in [Tenachi and others](tenachi2026), who also name it Djoua"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh39",
+   "name": "Gaia BH39",
+   "kind": "quiet",
+   "ra": 151.44568,
+   "dec": -52.57613,
+   "constellation": "Vela",
+   "kpc": {
+    "best": 2.07,
+    "low": 1.97,
+    "high": 2.17
+   },
+   "suns": {
+    "best": 13.7,
+    "low": 11.7,
+    "high": 16.0
+   },
+   "periodDays": 59.599,
+   "partner": "a star of 1.1 Suns",
+   "star": {
+    "suns": {
+     "best": 1.09,
+     "low": 0.96,
+     "high": 1.21
+    },
+    "kelvin": 5130,
+    "width": 2.6
+   },
+   "orbit": {
+    "eccentricity": 0.475
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026OpenOrbit"
+   ]
+  },
+  {
+   "key": "gaia-bh40",
+   "name": "Gaia BH40",
+   "kind": "quiet",
+   "ra": 217.33711,
+   "dec": -63.81944,
+   "constellation": "Centaurus",
+   "kpc": {
+    "best": 1.98,
+    "low": 1.93,
+    "high": 2.04
+   },
+   "suns": {
+    "best": 8.6,
+    "low": 7.5,
+    "high": 9.8
+   },
+   "periodDays": 1989.0,
+   "partner": "a star of 1.3 Suns",
+   "star": {
+    "suns": {
+     "best": 1.28,
+     "low": 1.02,
+     "high": 1.55
+    },
+    "kelvin": 4900,
+    "width": 5.6
+   },
+   "orbit": {
+    "eccentricity": 0.966
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH31 in [Tenachi and others](tenachi2026)"
+   ],
+   "sources": [
+    "elBadry2026OpenOrbit",
+    "tenachi2026"
+   ]
+  },
+  {
+   "key": "gaia-bh41",
+   "name": "Gaia BH41",
+   "kind": "quiet",
+   "ra": 261.04612,
+   "dec": 25.31281,
+   "constellation": "Hercules",
+   "kpc": {
+    "best": 2.12,
+    "low": 2.01,
+    "high": 2.24
+   },
+   "suns": {
+    "best": 31.8,
+    "low": 26.5,
+    "high": 38.4
+   },
+   "periodDays": 7260.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.79,
+     "low": 0.75,
+     "high": 0.87
+    },
+    "kelvin": 6350,
+    "width": 0.94
+   },
+   "orbit": {
+    "eccentricity": 0.15,
+    "tilt": 49.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh42",
+   "name": "Gaia BH42",
+   "kind": "quiet",
+   "ra": 65.02108,
+   "dec": -49.30975,
+   "constellation": "Dorado",
+   "kpc": {
+    "best": 1.07,
+    "low": 1.01,
+    "high": 1.14
+   },
+   "suns": {
+    "best": 17.2,
+    "low": 13.7,
+    "high": 24.4
+   },
+   "periodDays": 1689.0,
+   "partner": "a star of 0.6 Suns",
+   "star": {
+    "suns": {
+     "best": 0.58,
+     "low": 0.57,
+     "high": 0.59
+    },
+    "kelvin": 5060,
+    "width": 0.5
+   },
+   "orbit": {
+    "eccentricity": 0.85,
+    "tilt": 35.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh43",
+   "name": "Gaia BH43",
+   "kind": "quiet",
+   "ra": 330.62771,
+   "dec": 77.02469,
+   "constellation": "Cepheus",
+   "kpc": {
+    "best": 1.3,
+    "low": 1.2,
+    "high": 1.43
+   },
+   "suns": {
+    "best": 6.9,
+    "low": 5.2,
+    "high": 9.7
+   },
+   "periodDays": 2732.0,
+   "partner": "a star of 0.9 Suns",
+   "star": {
+    "suns": {
+     "best": 0.92,
+     "low": 0.86,
+     "high": 0.98
+    },
+    "kelvin": 5440,
+    "width": 0.84
+   },
+   "orbit": {
+    "eccentricity": 0.56,
+    "tilt": 148.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh44",
+   "name": "Gaia BH44",
+   "kind": "quiet",
+   "ra": 91.96883,
+   "dec": -7.59964,
+   "constellation": "Monoceros",
+   "kpc": {
+    "best": 0.167,
+    "low": 0.155,
+    "high": 0.181
+   },
+   "suns": {
+    "best": 9.3,
+    "low": 7.5,
+    "high": 11.7
+   },
+   "periodDays": 3442.0,
+   "partner": "a white dwarf (the core left by a star like the Sun)",
+   "star": {
+    "suns": {
+     "best": 0.66,
+     "low": 0.59,
+     "high": 0.73
+    },
+    "kelvin": 6080,
+    "width": 0.012
+   },
+   "orbit": {
+    "eccentricity": 0.29,
+    "tilt": 96.3
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh45",
+   "name": "Gaia BH45",
+   "kind": "quiet",
+   "ra": 118.28304,
+   "dec": -18.32197,
+   "constellation": "Puppis",
+   "kpc": {
+    "best": 2.43,
+    "low": 2.24,
+    "high": 2.65
+   },
+   "suns": {
+    "best": 6.9,
+    "low": 5.3,
+    "high": 9.5
+   },
+   "periodDays": 5346.0,
+   "partner": "a star of 1.1 Suns",
+   "star": {
+    "suns": {
+     "best": 1.11,
+     "low": 1.01,
+     "high": 1.19
+    },
+    "kelvin": 6340,
+    "width": 1.1
+   },
+   "orbit": {
+    "eccentricity": 0.53,
+    "tilt": 107.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh46",
+   "name": "Gaia BH46",
+   "kind": "quiet",
+   "ra": 85.30196,
+   "dec": -10.51719,
+   "constellation": "Orion",
+   "kpc": {
+    "best": 0.418,
+    "low": 0.353,
+    "high": 0.514
+   },
+   "suns": {
+    "best": 18.1,
+    "low": 10.7,
+    "high": 33.8
+   },
+   "periodDays": 2537.0,
+   "partner": "a white dwarf (the core left by a star like the Sun)",
+   "star": {
+    "suns": {
+     "best": 0.5,
+     "low": 0.43,
+     "high": 0.57
+    },
+    "kelvin": 10900,
+    "width": 0.014
+   },
+   "orbit": {
+    "eccentricity": 0.42,
+    "tilt": 117.1
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh47",
+   "name": "Gaia BH47",
+   "kind": "quiet",
+   "ra": 115.38525,
+   "dec": -25.04878,
+   "constellation": "Puppis",
+   "kpc": {
+    "best": 1.99,
+    "low": 1.69,
+    "high": 2.41
+   },
+   "suns": {
+    "best": 16.5,
+    "low": 10.3,
+    "high": 29.3
+   },
+   "periodDays": 3969.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.77,
+     "low": 0.71,
+     "high": 0.87
+    },
+    "kelvin": 4340,
+    "width": 0.72
+   },
+   "orbit": {
+    "eccentricity": 0.48,
+    "tilt": 52.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh48",
+   "name": "Gaia BH48",
+   "kind": "quiet",
+   "ra": 239.23854,
+   "dec": 37.69989,
+   "constellation": "Corona Borealis",
+   "kpc": {
+    "best": 4.09,
+    "low": 3.61,
+    "high": 4.71
+   },
+   "suns": {
+    "best": 12.2,
+    "low": 8.0,
+    "high": 19.9
+   },
+   "periodDays": 9659.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.84,
+     "low": 0.79,
+     "high": 0.97
+    },
+    "kelvin": 6600,
+    "width": 1.3
+   },
+   "orbit": {
+    "eccentricity": 0.81,
+    "tilt": 39.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh49",
+   "name": "Gaia BH49",
+   "kind": "quiet",
+   "ra": 257.41596,
+   "dec": -7.2585,
+   "constellation": "Ophiuchus",
+   "kpc": {
+    "best": 1.93,
+    "low": 1.67,
+    "high": 2.28
+   },
+   "suns": {
+    "best": 38.1,
+    "low": 24.2,
+    "high": 63.6
+   },
+   "periodDays": 4828.0,
+   "partner": "a star of 0.6 Suns",
+   "star": {
+    "suns": {
+     "best": 0.64,
+     "low": 0.6,
+     "high": 0.71
+    },
+    "kelvin": 5370,
+    "width": 0.7
+   },
+   "orbit": {
+    "eccentricity": 0.61,
+    "tilt": 92.2
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ],
+   "note": "Its mass is far from certain: the orbit is longer than Gaia has watched and its distance is poorly known."
+  },
+  {
+   "key": "gaia-bh50",
+   "name": "Gaia BH50",
+   "kind": "quiet",
+   "ra": 323.32317,
+   "dec": 25.92592,
+   "constellation": "Pegasus",
+   "kpc": {
+    "best": 9.28,
+    "low": 7.28,
+    "high": 11.84
+   },
+   "suns": {
+    "best": 36.4,
+    "low": 18.0,
+    "high": 78.1
+   },
+   "periodDays": 2249.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.81,
+     "low": 0.77,
+     "high": 0.85
+    },
+    "kelvin": 5240,
+    "width": 3.8
+   },
+   "orbit": {
+    "eccentricity": 0.3,
+    "tilt": 46.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ],
+   "note": "Its mass is far from certain: the orbit is longer than Gaia has watched and its distance is poorly known."
+  },
+  {
+   "key": "gaia-bh51",
+   "name": "Gaia BH51",
+   "kind": "quiet",
+   "ra": 261.20717,
+   "dec": 35.287,
+   "constellation": "Hercules",
+   "kpc": {
+    "best": 9.15,
+    "low": 8.18,
+    "high": 10.3
+   },
+   "suns": {
+    "best": 21.0,
+    "low": 14.3,
+    "high": 32.0
+   },
+   "periodDays": 4396.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.83,
+     "low": 0.8,
+     "high": 0.86
+    },
+    "kelvin": 5150,
+    "width": 9.6
+   },
+   "orbit": {
+    "eccentricity": 0.24,
+    "tilt": 147.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ]
+  },
+  {
+   "key": "gaia-bh52",
+   "name": "Gaia BH52",
+   "kind": "quiet",
+   "ra": 283.85196,
+   "dec": -16.82617,
+   "constellation": "Sagittarius",
+   "kpc": {
+    "best": 3.77,
+    "low": 3.17,
+    "high": 4.29
+   },
+   "suns": {
+    "best": 41.4,
+    "low": 19.9,
+    "high": 161.9
+   },
+   "periodDays": 1643.0,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.81,
+     "low": 0.77,
+     "high": 0.85
+    },
+    "kelvin": 6340
+   },
+   "orbit": {
+    "eccentricity": 0.85,
+    "tilt": 139.0
+   },
+   "found": 2026,
+   "sources": [
+    "elBadry2026LongPeriod"
+   ],
+   "note": "Its mass is far from certain: the orbit is longer than Gaia has watched and its distance is poorly known."
+  },
+  {
+   "key": "gaia-dr4-4072369144058313216",
+   "name": "Gaia DR4 4072369144058313216",
+   "kind": "quiet",
+   "ra": 282.51103,
+   "dec": -26.2364,
+   "constellation": "Sagittarius",
+   "kpc": {
+    "best": 1.54
+   },
+   "suns": {
+    "best": 11.4,
+    "low": 9.2,
+    "high": 16.0
+   },
+   "periodDays": 3.961,
+   "partner": "a star a little hotter than the Sun",
+   "star": {
+    "suns": {
+     "best": 0.89
+    },
+    "kelvin": 6350,
+    "width": 2.4
+   },
+   "orbit": {
+    "eccentricity": 0.03,
+    "tilt": 66
+   },
+   "found": 2026,
+   "also": [
+    "Gaia BH32 in [Tenachi and others](tenachi2026), a number another team gave to a different black hole"
+   ],
+   "sources": [
+    "tenachi2026",
+    "elBadry2026LongPeriod"
+   ],
+   "note": "It has no agreed number yet, so it is shown by its star’s number in Gaia’s catalogue. [El-Badry and others](elBadry2026LongPeriod) checked it and call it convincing."
+  },
+  {
+   "key": "ngc3201-12560",
+   "name": "NGC 3201 #12560",
+   "kind": "quiet",
+   "ra": 154.40454,
+   "dec": -46.41537,
+   "constellation": "Vela",
+   "kpc": {
+    "best": 4.74,
+    "low": 4.7,
+    "high": 4.78
+   },
+   "suns": {
+    "low": 4.53
+   },
+   "periodDays": 167.01,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.81,
+     "low": 0.76,
+     "high": 0.86
+    }
+   },
+   "orbit": {
+    "eccentricity": 0.61
+   },
+   "found": 2018,
+   "sources": [
+    "giesers2019",
+    "giesers2018",
+    "baumgardtVasiliev2021"
+   ],
+   "note": "In the globular cluster NGC 3201. The speed of its star gives only the least it can weigh: tilted away from us, the orbit would hide a heavier one. The first found in 2018, from the star’s speed alone."
+  },
+  {
+   "key": "ngc3201-21859",
+   "name": "NGC 3201 #21859",
+   "kind": "quiet",
+   "ra": 154.41347,
+   "dec": -46.40691,
+   "constellation": "Vela",
+   "kpc": {
+    "best": 4.74,
+    "low": 4.7,
+    "high": 4.78
+   },
+   "suns": {
+    "low": 7.68
+   },
+   "periodDays": 2.2422,
+   "partner": "a star of 0.6 Suns",
+   "star": {
+    "suns": {
+     "best": 0.61,
+     "low": 0.56,
+     "high": 0.66
+    }
+   },
+   "orbit": {
+    "eccentricity": 0.07
+   },
+   "found": 2019,
+   "sources": [
+    "giesers2019",
+    "baumgardtVasiliev2021"
+   ],
+   "note": "In the globular cluster NGC 3201. The speed of its star gives only the least it can weigh: tilted away from us, the orbit would hide a heavier one."
+  },
+  {
+   "key": "hd130298",
+   "name": "HD 130298",
+   "kind": "quiet",
+   "ra": 222.39064,
+   "dec": -56.42736,
+   "constellation": "Circinus",
+   "kpc": {
+    "best": 2.43,
+    "low": 2.35,
+    "high": 2.51
+   },
+   "suns": {
+    "low": 7.7
+   },
+   "periodDays": 14.62959,
+   "partner": "a hot blue star of about 24 Suns",
+   "star": {
+    "suns": {
+     "best": 24.2,
+     "low": 20.4,
+     "high": 28.0
+    },
+    "kelvin": 37200,
+    "width": 10
+   },
+   "orbit": {
+    "eccentricity": 0.457
+   },
+   "found": 2022,
+   "sources": [
+    "mahy2022"
+   ],
+   "note": "The speed of its star gives only the least it can weigh: tilted away from us, the orbit would hide a heavier one. Its finders say all points to a quiet black hole, and ask for more observations to confirm it."
+  },
+  {
+   "key": "omega-centauri-bh2",
+   "name": "oMEGACat BH-2",
+   "kind": "quiet",
+   "ra": 201.70477,
+   "dec": -47.4809,
+   "constellation": "Centaurus",
+   "kpc": {
+    "best": 5.43,
+    "low": 5.38,
+    "high": 5.48
+   },
+   "suns": {
+    "best": 4.46,
+    "low": 3.45,
+    "high": 5.68
+   },
+   "periodDays": 34334,
+   "partner": "a star of 0.8 Suns",
+   "star": {
+    "suns": {
+     "best": 0.8
+    }
+   },
+   "orbit": {
+    "eccentricity": 0.72
+   },
+   "found": 2026,
+   "sources": [
+    "whitaker2026",
+    "baumgardtVasiliev2021"
+   ],
+   "note": "In Omega Centauri, the Galaxy’s heaviest globular cluster, found in 23 years of pictures from the Hubble and Webb telescopes. Its orbit takes about 94 years, between 52 and 157, most of it not yet seen."
+  },
+  {
+   "key": "cygnus-x1",
+   "name": "Cygnus X-1",
+   "kind": "xray",
+   "ra": 299.59029,
+   "dec": 35.20158,
+   "constellation": "Cygnus",
+   "kpc": {
+    "best": 2.22,
+    "low": 2.05,
+    "high": 2.4
+   },
+   "suns": {
+    "best": 21.2,
+    "low": 19.0,
+    "high": 23.4
+   },
+   "periodDays": 5.6,
+   "partner": "a massive blue star",
+   "star": {
+    "suns": {
+     "best": 41,
+     "low": 34,
+     "high": 48
+    }
+   },
+   "orbit": {
+    "tilt": 27.5
+   },
+   "sources": [
+    "marcel2026",
+    "millerJones2021CygX1",
+    "ramachandran2025CygX1"
+   ]
+  },
+  {
+   "key": "ss433",
+   "name": "SS 433",
+   "kind": "xray",
+   "ra": 287.95651,
+   "dec": 4.98269,
+   "constellation": "Aquila",
+   "kpc": {
+    "best": 4.5
+   },
+   "suns": {
+    "best": 4.2,
+    "low": 3.8,
+    "high": 4.6
+   },
+   "periodDays": 13.08,
+   "partner": "a massive star of about 11 Suns",
+   "star": {
+    "suns": {
+     "best": 11.3,
+     "low": 10.7,
+     "high": 11.9
+    }
+   },
+   "orbit": {
+    "tilt": 80
+   },
+   "sources": [
+    "marcel2026",
+    "picchi2020"
+   ]
+  },
+  {
+   "key": "v4641-sgr",
+   "name": "V4641 Sagittarii",
+   "kind": "xray",
+   "ra": 274.83992,
+   "dec": -25.40697,
+   "constellation": "Sagittarius",
+   "kpc": {
+    "best": 4.7
+   },
+   "suns": {
+    "best": 6.4,
+    "low": 5.8,
+    "high": 7.0
+   },
+   "periodDays": 2.82,
+   "partner": "a star of 2.9 Suns",
+   "star": {
+    "suns": {
+     "best": 2.9,
+     "low": 2.5,
+     "high": 3.3
+    }
+   },
+   "orbit": {
+    "tilt": 72
+   },
+   "found": 1999,
+   "also": [
+    "SAX J1819.3−2525"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "macDonald2014"
+   ],
+   "note": "Its mass was worked out for a distance of 6.2 kiloparsecs ([MacDonald and others](macDonald2014)). Gaia has since put it nearer, at 4.7, so the mass needs working out again."
+  },
+  {
+   "key": "4u1543-475",
+   "name": "4U 1543−475",
+   "kind": "xray",
+   "ra": 236.78467,
+   "dec": -47.66967,
+   "constellation": "Lupus",
+   "kpc": {
+    "low": 6.1,
+    "high": 12.4
+   },
+   "suns": {
+    "best": 9.4,
+    "low": 7.4,
+    "high": 11.4
+   },
+   "periodDays": 1.12,
+   "partner": "a star of 2.7 Suns",
+   "star": {
+    "suns": {
+     "best": 2.7,
+     "low": 1.7,
+     "high": 3.7
+    }
+   },
+   "orbit": {
+    "tilt": 20.7
+   },
+   "found": 1971,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "gandhi2019"
+   ]
+  },
+  {
+   "key": "gro-j1655-40",
+   "name": "GRO J1655−40",
+   "kind": "xray",
+   "ra": 253.50058,
+   "dec": -39.84581,
+   "constellation": "Scorpius",
+   "kpc": {
+    "best": 3.2,
+    "low": 3.0,
+    "high": 3.4
+   },
+   "suns": {
+    "best": 6,
+    "low": 5.6,
+    "high": 6.4
+   },
+   "periodDays": 2.62,
+   "partner": "a star of 2.5 Suns",
+   "star": {
+    "suns": {
+     "best": 2.5,
+     "low": 2.3,
+     "high": 2.7
+    }
+   },
+   "orbit": {
+    "tilt": 69
+   },
+   "found": 1994,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "gro-j0422",
+   "name": "GRO J0422+32",
+   "kind": "xray",
+   "ra": 65.42829,
+   "dec": 32.90753,
+   "constellation": "Perseus",
+   "kpc": {
+    "best": 2.5,
+    "low": 2.2,
+    "high": 2.8
+   },
+   "suns": {
+    "low": 2,
+    "high": 15
+   },
+   "periodDays": 0.21,
+   "star": {
+    "suns": {
+     "low": 0.2,
+     "high": 2.4
+    }
+   },
+   "orbit": {
+    "tilt": 30.0
+   },
+   "found": 1992,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ],
+   "note": "Its mass is poorly known: the lowest values would make it a neutron star."
+  },
+  {
+   "key": "gu-muscae",
+   "name": "Nova Muscae 1991",
+   "kind": "xray",
+   "ra": 171.61104,
+   "dec": -68.67579,
+   "constellation": "Musca",
+   "kpc": {
+    "best": 5,
+    "low": 4.3,
+    "high": 5.7
+   },
+   "suns": {
+    "low": 9.6,
+    "high": 13.1
+   },
+   "periodDays": 0.43,
+   "star": {
+    "suns": {
+     "low": 0.78,
+     "high": 1.07
+    }
+   },
+   "orbit": {
+    "tilt": 42.9
+   },
+   "found": 1991,
+   "also": [
+    "GRS 1124−684",
+    "GU Muscae"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "wu2016"
+   ]
+  },
+  {
+   "key": "gx-339-4",
+   "name": "GX 339−4",
+   "kind": "xray",
+   "ra": 255.70583,
+   "dec": -48.78983,
+   "constellation": "Ara",
+   "kpc": {
+    "low": 5
+   },
+   "suns": {
+    "low": 2.3,
+    "high": 9.5
+   },
+   "periodDays": 1.76,
+   "star": {
+    "suns": {
+     "low": 0.4,
+     "high": 1.7
+    }
+   },
+   "orbit": {
+    "tilt": 57.5
+   },
+   "found": 1972,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "heida2017"
+   ],
+   "note": "Its distance is known only as at least 5 kiloparsecs, and it is drawn there."
+  },
+  {
+   "key": "bw-circini",
+   "name": "BW Circini",
+   "kind": "xray",
+   "ra": 209.54042,
+   "dec": -64.73494,
+   "constellation": "Circinus",
+   "kpc": {
+    "best": 25
+   },
+   "suns": {
+    "high": 7.0
+   },
+   "periodDays": 2.55,
+   "star": {
+    "suns": {
+     "high": 0.9
+    }
+   },
+   "found": 1987,
+   "also": [
+    "GS 1354−64"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ],
+   "note": "Its distance, about 25 kiloparsecs, is a rough estimate. If right, it is among the farthest known in the Galaxy."
+  },
+  {
+   "key": "swift-j1727",
+   "name": "Swift J1727.8−1613",
+   "kind": "xray",
+   "ra": 261.93046,
+   "dec": -16.20534,
+   "constellation": "Ophiuchus",
+   "kpc": {
+    "best": 3.4,
+    "low": 3.1,
+    "high": 3.7
+   },
+   "suns": {
+    "low": 3.1
+   },
+   "periodDays": 0.45,
+   "found": 2023,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "mataSanchez2025"
+   ]
+  },
+  {
+   "key": "xte-j1650-500",
+   "name": "XTE J1650−500",
+   "kind": "xray",
+   "ra": 252.50408,
+   "dec": -49.96211,
+   "constellation": "Ara",
+   "kpc": {
+    "best": 2.6,
+    "low": 1.9,
+    "high": 3.3
+   },
+   "suns": {
+    "low": 4,
+    "high": 7.3
+   },
+   "periodDays": 0.32,
+   "found": 2001,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "v404-cygni",
+   "name": "V404 Cygni",
+   "kind": "xray",
+   "ra": 306.01592,
+   "dec": 33.86719,
+   "constellation": "Cygnus",
+   "kpc": {
+    "best": 2.39,
+    "low": 2.25,
+    "high": 2.53
+   },
+   "suns": {
+    "low": 8.4,
+    "high": 9.2
+   },
+   "periodDays": 6.47,
+   "partner": "a star of 0.6 Suns",
+   "star": {
+    "suns": {
+     "low": 0.56,
+     "high": 0.62
+    }
+   },
+   "orbit": {
+    "tilt": 68.0
+   },
+   "found": 1989,
+   "also": [
+    "GS 2023+338"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "maxi-j1820",
+   "name": "MAXI J1820+070",
+   "kind": "xray",
+   "ra": 275.09142,
+   "dec": 7.18533,
+   "constellation": "Ophiuchus",
+   "kpc": {
+    "best": 3,
+    "low": 2.7,
+    "high": 3.3
+   },
+   "suns": {
+    "low": 5.73,
+    "high": 10.5
+   },
+   "periodDays": 0.69,
+   "partner": "a star of about half a Sun",
+   "star": {
+    "suns": {
+     "low": 0.28,
+     "high": 0.77
+    }
+   },
+   "orbit": {
+    "tilt": 73.5
+   },
+   "found": 2018,
+   "sources": [
+    "marcel2026",
+    "atri2020",
+    "torres2019",
+    "torres2020"
+   ]
+  },
+  {
+   "key": "xte-j1859",
+   "name": "XTE J1859+226",
+   "kind": "xray",
+   "ra": 284.67325,
+   "dec": 22.65817,
+   "constellation": "Vulpecula",
+   "kpc": {
+    "best": 12.5,
+    "low": 11.0,
+    "high": 14.0
+   },
+   "suns": {
+    "best": 7.8,
+    "low": 5.9,
+    "high": 9.7
+   },
+   "periodDays": 0.27,
+   "partner": "a star of 0.5 Suns",
+   "star": {
+    "suns": {
+     "best": 0.5,
+     "low": 0.3,
+     "high": 0.7
+    }
+   },
+   "orbit": {
+    "tilt": 67
+   },
+   "found": 1999,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "yanesRizo2022"
+   ]
+  },
+  {
+   "key": "grs-1915",
+   "name": "GRS 1915+105",
+   "kind": "xray",
+   "ra": 288.79813,
+   "dec": 10.94578,
+   "constellation": "Aquila",
+   "kpc": {
+    "best": 9.4,
+    "low": 8.0,
+    "high": 10.8
+   },
+   "suns": {
+    "best": 12.4,
+    "low": 10.4,
+    "high": 14.4
+   },
+   "periodDays": 33.83,
+   "partner": "a star of about half a Sun",
+   "star": {
+    "suns": {
+     "best": 0.5
+    }
+   },
+   "orbit": {
+    "tilt": 60
+   },
+   "found": 1992,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "reidMillerJones2023"
+   ]
+  },
+  {
+   "key": "v616-mon",
+   "name": "V616 Monocerotis",
+   "kind": "xray",
+   "ra": 95.68542,
+   "dec": -0.34576,
+   "constellation": "Monoceros",
+   "kpc": {
+    "best": 1.1,
+    "low": 1.0,
+    "high": 1.2
+   },
+   "suns": {
+    "best": 5.9,
+    "low": 5.6,
+    "high": 6.2
+   },
+   "periodDays": 0.32,
+   "partner": "a star of 0.5 Suns",
+   "star": {
+    "suns": {
+     "best": 0.49,
+     "low": 0.47,
+     "high": 0.51
+    }
+   },
+   "orbit": {
+    "tilt": 54.1
+   },
+   "found": 1975,
+   "also": [
+    "A 0620−00"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016",
+    "vanGrunsven2017"
+   ]
+  },
+  {
+   "key": "maxi-j1305-704",
+   "name": "MAXI J1305−704",
+   "kind": "xray",
+   "ra": 196.73042,
+   "dec": -70.45142,
+   "constellation": "Musca",
+   "kpc": {
+    "low": 6.1,
+    "high": 9.3
+   },
+   "suns": {
+    "low": 7.9,
+    "high": 10.5
+   },
+   "periodDays": 0.4,
+   "partner": "a star of 0.4 Suns",
+   "star": {
+    "suns": {
+     "best": 0.4,
+     "low": 0.2,
+     "high": 0.6
+    }
+   },
+   "orbit": {
+    "tilt": 71.0
+   },
+   "found": 2012,
+   "sources": [
+    "marcel2026",
+    "mataSanchez2021"
+   ]
+  },
+  {
+   "key": "nova-oph-1977",
+   "name": "Nova Ophiuchi 1977",
+   "kind": "xray",
+   "ra": 257.0605,
+   "dec": -25.09171,
+   "constellation": "Ophiuchus",
+   "kpc": {
+    "best": 8.6,
+    "low": 6.5,
+    "high": 10.7
+   },
+   "suns": {
+    "low": 4.9,
+    "high": 7.9
+   },
+   "periodDays": 0.52,
+   "star": {
+    "suns": {
+     "high": 0.4
+    }
+   },
+   "orbit": {
+    "tilt": 64.0
+   },
+   "found": 1977,
+   "also": [
+    "H 1705−250"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "xte-j1550-564",
+   "name": "XTE J1550−564",
+   "kind": "xray",
+   "ra": 237.74458,
+   "dec": -56.47644,
+   "constellation": "Norma",
+   "kpc": {
+    "best": 4.5,
+    "low": 4.0,
+    "high": 5.0
+   },
+   "suns": {
+    "low": 7.8,
+    "high": 15.6
+   },
+   "periodDays": 1.54,
+   "partner": "a star of about a third of a Sun",
+   "star": {
+    "suns": {
+     "low": 0.23,
+     "high": 0.47
+    }
+   },
+   "orbit": {
+    "tilt": 74.7
+   },
+   "found": 1998,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "gs-2000",
+   "name": "GS 2000+25",
+   "kind": "xray",
+   "ra": 300.70617,
+   "dec": 25.23649,
+   "constellation": "Vulpecula",
+   "kpc": {
+    "best": 2.7,
+    "low": 2.0,
+    "high": 3.4
+   },
+   "suns": {
+    "low": 5.5,
+    "high": 8.8
+   },
+   "periodDays": 0.34,
+   "partner": "a star of about a quarter of a Sun",
+   "star": {
+    "suns": {
+     "low": 0.22,
+     "high": 0.35
+    }
+   },
+   "orbit": {
+    "tilt": 57.0
+   },
+   "found": 1988,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "grs-1009-45",
+   "name": "Nova Velorum 1993",
+   "kind": "xray",
+   "ra": 153.40142,
+   "dec": -45.07542,
+   "constellation": "Vela",
+   "kpc": {
+    "best": 3.8,
+    "low": 3.5,
+    "high": 4.1
+   },
+   "suns": {
+    "low": 4.4
+   },
+   "periodDays": 0.28,
+   "star": {
+    "suns": {
+     "low": 0.24
+    }
+   },
+   "orbit": {
+    "tilt": 58.5
+   },
+   "found": 1993,
+   "also": [
+    "GRS 1009−45"
+   ],
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "xte-j1118",
+   "name": "XTE J1118+480",
+   "kind": "xray",
+   "ra": 169.54496,
+   "dec": 48.03678,
+   "constellation": "Ursa Major",
+   "kpc": {
+    "best": 1.7,
+    "low": 1.6,
+    "high": 1.8
+   },
+   "suns": {
+    "low": 6.9,
+    "high": 8.2
+   },
+   "periodDays": 0.17,
+   "partner": "a star of a fifth of a Sun",
+   "star": {
+    "suns": {
+     "low": 0.17,
+     "high": 0.2
+    }
+   },
+   "orbit": {
+    "tilt": 73.5
+   },
+   "found": 2000,
+   "sources": [
+    "marcel2026",
+    "corralSantana2016"
+   ]
+  },
+  {
+   "key": "ogle-2011-blg-0462",
+   "name": "OGLE-2011-BLG-0462",
+   "kind": "lone",
+   "ra": 267.91753,
+   "dec": -29.89069,
+   "constellation": "Sagittarius",
+   "kpc": {
+    "best": 1.52,
+    "low": 1.37,
+    "high": 1.67
+   },
+   "suns": {
+    "best": 7.15,
+    "low": 6.32,
+    "high": 7.98
+   },
+   "periodDays": null,
+   "sources": [
+    "sahu2025"
+   ],
+   "note": "The first black hole found alone in space: in 2011 it passed before a far star, and its gravity bent and brightened the star’s light."
+  },
+  {
+   "key": "izanamisia",
+   "name": "Izanamisia",
+   "kind": "lone",
+   "ra": 281.48821,
+   "dec": 16.96681,
+   "constellation": "Hercules",
+   "kpc": {
+    "best": 1.51,
+    "low": 1.22,
+    "high": 1.91
+   },
+   "suns": {
+    "best": 5.44,
+    "low": 4.74,
+    "high": 6.26
+   },
+   "periodDays": null,
+   "found": 2026,
+   "also": [
+    "GaiaDR4-ULENS-0826"
+   ],
+   "sources": [
+    "kaczmarek2026"
+   ],
+   "note": "The second found alone, from Gaia’s own watch on a far star as this one passed before it."
+  }
+ ]
+}

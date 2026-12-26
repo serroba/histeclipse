@@ -37,12 +37,15 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       expect(url.protocol).toBe('https:');
       expect(pin.root).toBe(url.origin + url.pathname);
       expect(pin.root).toMatch(/^https:\/\/[a-z0-9.-]+\/(?:[a-z0-9-]+\/)*$/);
-      const prefix =
-        id === 'mineOutlines'
-          ? 'mine-outlines-'
-          : ['currents', 'relief', 'flares', 'wells', 'mines'].includes(id)
-            ? id + '-'
-            : '';
+      const named: Record<string, string> = {
+        mineOutlines: 'mine-outlines-',
+        closeUps: 'closeup-',
+        moonImpact: 'moon-impact-',
+      };
+      const own = ['currents', 'relief', 'flares', 'wells', 'mines', 'dams'].includes(id)
+        ? id + '-'
+        : '';
+      const prefix = named[id] ?? own;
       expect(pin.release.startsWith(prefix)).toBe(true);
       expect(pin.release.slice(prefix.length)).toMatch(/^\d+\.\d+\.\d+$/);
       expect(pin.manifestSha256).toMatch(/^[0-9a-f]{64}$/);

@@ -40,6 +40,7 @@ function mounted(failing = '') {
     lights: [] as unknown[],
     unknown: [] as unknown[],
     cleared: [] as unknown[],
+    regrown: [] as unknown[],
     outlines: [] as unknown[],
     picker: [] as unknown[],
     cubes: [] as unknown[],
@@ -112,7 +113,7 @@ describe('metals, the feature’s body (#2075)', () => {
   it('draws, says and fetches nothing while its layer is off', () => {
     const { shown, drawn, fetched } = mounted();
     shown.show?.(off, 0);
-    expect(Object.values(drawn)).toEqual(Array.from({ length: 7 }, () => [null]));
+    expect(Object.values(drawn)).toEqual(Array.from({ length: 8 }, () => [null]));
     expect(shown.said?.()).toBeNull();
     expect(shown.brief?.()).toBeNull();
     expect(fetched).toEqual([]);
@@ -235,7 +236,7 @@ describe('metals, the feature’s body (#2075)', () => {
       note: 'Tonnes a year in 2022. Lights: 80 km² cleared for mines of every kind, 1985 to 2022. Zoom in for the largest mines’ outlines. Mines named: those that reported the most ore.',
     });
     expect(shown.said?.()).toMatch(
-      /copper\..* Most of it: China 82%, Chile 18%\. Of the mines that report their ore, the most: /,
+      /copper\..* Most of it: China 82%, Chile 18%\. Seen green again .* km²\. Of the mines that report their ore, the most: /,
     );
     expect(shown.brief?.()).toBeNull();
     choices.sources();

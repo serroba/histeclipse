@@ -68,6 +68,11 @@ export interface LayerEntry<Id extends string = string> {
    */
   readonly curve?: true;
   /**
+   * What explains a curve (#2245), offered on that curve's own strip: it is not in the Layers
+   * panel or on the zoom rail.
+   */
+  readonly explains?: string;
+  /**
    * Drawn by the zoom (#2245), as the asteroids are: whether on or not, it fades in and out with
    * the camera's distance, in Earth radii, and is not in the Layers panel or on the zoom rail.
    * Turned on, by a link, Explore or Search, it draws at any distance.

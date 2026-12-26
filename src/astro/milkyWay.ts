@@ -15,6 +15,8 @@
  * Pure: no DOM.
  */
 
+import { blackHoleName } from './blackHoleNames';
+
 /** The Sun's distance from the Galactic centre, kpc: the arms were fitted assuming it. */
 export const R0_KPC = 8.15;
 /** The Sun's height above the Galaxy's midplane, pc, and its 1σ uncertainty. */
@@ -260,15 +262,8 @@ export function orbitsSince(ma: number): number {
   return sunAngleBack(ma) / 360;
 }
 
-/** Labels shared by the point in focus, the rail and the cards. */
-export const STELLAR_NAMES = {
-  'gaia-bh1': 'Gaia BH1',
-  'gaia-bh3': 'Gaia BH3',
-  'cygnus-x1': 'Cygnus X-1',
-} as const;
-
+/** The name of a spiral arm or a black hole a star left: the point in focus, the rail, the cards. */
 export function galacticName(id: string | null): string | undefined {
-  if (id !== null && Object.hasOwn(STELLAR_NAMES, id))
-    return STELLAR_NAMES[id as keyof typeof STELLAR_NAMES];
-  return ARMS.find((arm) => arm.id === id)?.name;
+  if (id === null) return undefined;
+  return blackHoleName(id) ?? ARMS.find((arm) => arm.id === id)?.name;
 }

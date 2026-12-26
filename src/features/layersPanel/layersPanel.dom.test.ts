@@ -157,7 +157,8 @@ describe('the way to the curves through time (#2245)', () => {
     const box = panel.dialog.querySelector<HTMLInputElement>('.layers-filter');
     if (door === undefined || box === null) throw new Error('no way to the curves');
     expect(door.closest('fieldset')?.querySelector('legend')?.textContent).toBe('Climate');
-    for (const { label } of CURVES) {
+    // And by what explains one, offered on its strip.
+    for (const label of [...CURVES.map((curve) => curve.label), 'Carbon-14 made in the sky']) {
       box.value = label;
       box.dispatchEvent(new Event('input'));
       expect(door.hidden, label).toBe(false);

@@ -28,6 +28,12 @@ export interface PickedFrom<Id extends string> {
   readonly choices: readonly { readonly id: Id; readonly name: string }[];
 }
 
+/** A colour, and what it is of. */
+interface KeyColour {
+  readonly name: string;
+  readonly colour: string;
+}
+
 export interface CurvePickerView<Id extends string = HaloCurveId, Side extends string = FuelSide> {
   readonly picked: Id;
   readonly rows: readonly CurveRow<Id>[];
@@ -37,7 +43,9 @@ export interface CurvePickerView<Id extends string = HaloCurveId, Side extends s
   /** Which side of the lights' switch is on; without one, the switch is not offered. */
   readonly side?: Side;
   /** What the lights' colours mean, after the note; none where it is not said. */
-  readonly key?: readonly { readonly name: string; readonly colour: string }[];
+  readonly key?: readonly KeyColour[];
+  /** What the halo's own bands are, on a phone, which has no note to say it (#2062). */
+  readonly bands?: readonly KeyColour[];
   /** Whether the list offers its door, if it has one. */
   readonly door?: boolean;
 }
@@ -162,6 +170,23 @@ function oneButton<Side extends string>({ sides, pick }: LightsSwitch<Side>): Sw
   };
 }
 
+/** What the colours mean: a dot of each, and its word. */
+function keyOf() {
+  const root = element('span', { class: 'halo-key' });
+  return {
+    root,
+    update({ key = [] }: Pick<CurvePickerView, 'key'>): void {
+      root.replaceChildren(
+        ...key.map(({ name, colour }) => {
+          const each = element('span', {}, name);
+          each.style.setProperty('--fuel', colour);
+          return each;
+        }),
+      );
+    },
+  };
+}
+
 /** One way of picking: shown or not, and what it shows. */
 interface Way<Id extends string, Side extends string> {
   readonly root: HTMLElement;
@@ -179,7 +204,7 @@ function list<Id extends string, Side extends string>(
     return { spark, value, button: choice(id, choices, name, spark, value) };
   });
   const note = element('span');
-  const key = element('span', { class: 'halo-key' });
+  const key = keyOf();
   const door = doorButton(choices);
   const lights = choices.lights === undefined ? null : everySide(choices.lights);
   let drawn: CurvePickerView<Id>['sparks'] | null = null;
@@ -187,7 +212,7 @@ function list<Id extends string, Side extends string>(
     root: element(
       'section',
       {
-        class: 'halo-list',
+        class: `halo-list is-${from.testId}-list`,
         'aria-label': from.title,
         'data-testid': `${from.testId}-list`,
         hidden: '',
@@ -196,18 +221,12 @@ function list<Id extends string, Side extends string>(
       ...rows.map(({ button }) => button),
       ...(door === null ? [] : [door]),
       ...(lights === null ? [] : [lights.root]),
-      element('p', { class: 'halo-note' }, note, ' ', key, sourcesButton(choices)),
+      element('p', { class: 'halo-note' }, note, ' ', key.root, sourcesButton(choices)),
     ),
     buttons: rows.map(({ button }) => button),
     update(view) {
       note.textContent = view.note;
-      key.replaceChildren(
-        ...(view.key ?? []).map(({ name, colour }) => {
-          const each = element('span', {}, name);
-          each.style.setProperty('--fuel', colour);
-          return each;
-        }),
-      );
+      key.update(view);
       if (door !== null) door.hidden = view.door !== true;
       lights?.update(view.side);
       view.rows.forEach((row, i) => {
@@ -271,13 +290,18 @@ export function curvePicker<Id extends string, Side extends string = FuelSide>(
   return (host) => {
     const beside = list(from, choices);
     const row = chips(from, choices);
+    // Over the phone's row, the ways of life's key's class so the bar folds and hides it too.
+    const bands = keyOf();
+    const over = element('div', { class: 'ways-legend halo-bands', hidden: '' }, bands.root);
     joinGlobePanels(host.container, beside.root, ORDER);
+    overYears(over);
     overYears(row.root);
     let phone = false;
     let shown: CurvePickerView<Id, Side> | null = null;
     function show(): void {
       beside.root.hidden = shown === null || phone;
       row.root.hidden = shown === null || !phone;
+      over.hidden = !phone || shown?.bands === undefined;
       if (shown === null) return;
       const { picked } = shown;
       const way = phone ? row : beside;
@@ -285,6 +309,7 @@ export function curvePicker<Id extends string, Side extends string = FuelSide>(
         button.setAttribute('aria-pressed', String(button.dataset['curve'] === picked));
       });
       way.update(shown);
+      bands.update({ key: shown.bands ?? [] });
     }
     responsiveSheet((mobile) => {
       phone = mobile;
@@ -298,6 +323,7 @@ export function curvePicker<Id extends string, Side extends string = FuelSide>(
       },
       dispose() {
         beside.root.remove();
+        over.remove();
         row.root.remove();
       },
     };

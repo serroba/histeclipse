@@ -16,6 +16,7 @@ import caves from './whys/caves.json' with { type: 'json' };
 import cores from './whys/cores.json' with { type: 'json' };
 import carbonMade from './whys/carbonMade.json' with { type: 'json' };
 import closeUp from './whys/close-up.json' with { type: 'json' };
+import dams from './whys/dams.json' with { type: 'json' };
 import dates from './whys/dates.json' with { type: 'json' };
 import dating from './whys/dating.json' with { type: 'json' };
 import deepEvidence from './whys/deep-evidence.json' with { type: 'json' };
@@ -81,6 +82,8 @@ import extraction from './whys/extraction.json' with { type: 'json' };
 import metals from './whys/metals.json' with { type: 'json' };
 import haloCurves from './whys/haloCurves.json' with { type: 'json' };
 import carbonBudget from './whys/carbonBudget.json' with { type: 'json' };
+import rain from './whys/rain.json' with { type: 'json' };
+import seaTrend from './whys/seaTrend.json' with { type: 'json' };
 import frozen from './whys/frozen.json' with { type: 'json' };
 import warming from './whys/warming.json' with { type: 'json' };
 import futures from './whys/futures.json' with { type: 'json' };
@@ -134,9 +137,11 @@ export const WHYS_CONTENT = {
   warming,
   frozen,
   carbonBudget,
+  rain,
   futures,
   oceanHeat,
   oceanTemp,
+  seaTrend,
   enso,
   amoc,
   oceanCurrents,
@@ -165,4 +170,5 @@ export const WHYS_CONTENT = {
   apes,
   haloCurves,
   ancientMining,
+  dams,
 };

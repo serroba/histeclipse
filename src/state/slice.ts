@@ -48,6 +48,22 @@ export function choiceOrNull<const T extends string>(
   return { key, parse: (raw) => oneOf(raw, options, key), format: (value) => value };
 }
 
+/** The id of something `nameOf` knows, or null (none) and left out of links. */
+export function named(
+  key: string,
+  nameOf: (id: string) => string | undefined,
+  what: string,
+): Param<string | null> {
+  return {
+    key,
+    parse(raw) {
+      if (nameOf(raw) === undefined) throw new Error(`expected ${what}`);
+      return raw;
+    },
+    format: (id) => id,
+  };
+}
+
 /** Reads a field's parameter, or keeps the fallback when the link lacks it or it cannot be read. */
 export type Reader = <T>(key: string, parse: (raw: string) => T, fallback: T) => T;
 

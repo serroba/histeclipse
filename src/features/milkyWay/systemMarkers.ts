@@ -53,6 +53,29 @@ function viewport(container: HTMLElement, width: number, height: number) {
   };
 }
 
+/** The names already on screen, of black holes, arms and constellations: a system gives way. */
+const NAMES = '.black-hole-name, .galaxy-space-name, .figure-space-name';
+/** The room a system's dot takes, CSS px from its star. */
+const DOT = { left: 10, right: 10, half: 8 };
+/** And with its name to the right: its padding, and 7 px a letter at the most. */
+const withName = (label: string) => ({ left: 10, right: 24 + 7 * label.length, half: 13 });
+
+/** Whether a dot, or a dot and its name, would lie over a name already there. */
+function namesUnder(container: HTMLElement) {
+  const origin = container.getBoundingClientRect();
+  const boxes = [...container.querySelectorAll(NAMES)]
+    .map((name) => name.getBoundingClientRect())
+    .filter(({ width }) => width > 0);
+  return (x: number, y: number, { left, right, half }: typeof DOT) => {
+    const u = x + origin.left,
+      v = y + origin.top;
+    return boxes.some(
+      (box) =>
+        u + right > box.left && u - left < box.right && v + half > box.top && v - half < box.bottom,
+    );
+  };
+}
+
 // Alternate depth bands so the focus never consumes the entire hit-target budget.
 function focusOrder(all: Target[], range: number) {
   const start = all.findIndex((t) => t.distance >= range * 0.18);
@@ -82,6 +105,7 @@ function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number)
     height = container.clientHeight;
   const [maxNames, maxSpots] = width < 650 ? ([5, 18] as const) : ([13, 65] as const);
   const free = viewport(container, width, height);
+  const covers = namesUnder(container);
   const spots: Spot[] = [];
   const point = new Vector3();
   let names = 0;
@@ -93,13 +117,14 @@ function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number)
     point.applyMatrix4(camera.projectionMatrix);
     const x = ((1 + point.x) * width) / 2,
       y = ((1 - point.y) * height) / 2;
-    if (!free(x, y)) continue;
+    if (!free(x, y) || covers(x, y, DOT)) continue;
 
     if (spots.some((s) => Math.abs(y - s.y) < 36 && x > s.x - 38 && x < s.x + (s.named ? 166 : 38)))
       continue;
     const named =
       names < maxNames &&
       x < width - 176 &&
+      !covers(x, y, withName(target.label)) &&
       !spots.some((s) => Math.abs(y - s.y) < 38 && x < s.x && x > s.x - 166);
     if (named) names++;
     spots.push({ target, x, y, named });
@@ -189,12 +214,7 @@ export function systemMarkers(
     // pass once the jump has a real screen position.
     const wasHidden = jump.hidden === true;
     jump.hidden = !distant;
-    if (distant) {
-      const sun = new Vector3().applyMatrix4(matrix).project(host.camera);
-      jump.style.left = String(50 + 50 * sun.x) + '%';
-      jump.style.top = String(50 - 50 * sun.y) + '%';
-      if (wasHidden) host.requestRender();
-    }
+    if (distant && wasHidden) host.requestRender();
     const spots = distant ? [] : project(host, matrix, all, range);
     const ids = new Set(spots.map((s) => s.target.hip));
     for (const [hip, button] of shown) {

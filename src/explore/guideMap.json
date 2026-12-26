@@ -21,6 +21,7 @@
       "sealevel",
       "frozen",
       "carbonBudget",
+      "rain",
       "temperature",
       "industrial",
       "warming",
@@ -29,6 +30,7 @@
       "ozone",
       "oceanHeat",
       "oceanTemp",
+      "seaTrend",
       "oceanCurrents",
       "enso",
       "amoc"
@@ -65,6 +67,7 @@
       "extraction",
       "metals",
       "ancientMining",
+      "dams",
       "haloCurves",
       "dates"
     ],

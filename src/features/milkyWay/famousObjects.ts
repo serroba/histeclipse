@@ -12,19 +12,24 @@
 
 import { TODAY, ageAtScale, comovingDistance } from '../../astro/expansion';
 import { WIND_IDS, WINDS, type WindId } from '../../data/galaxyWinds';
+import { ACTIVE_GALAXIES } from './famousActiveGalaxies';
+import { HEAVY_BLACK_HOLES } from './famousBlackHoles';
+import { BURSTS } from './famousBursts';
 import { LENSES } from './famousLenses';
 import { SHOWPIECES } from './famousShowpieces';
+import { NEAR_CLUSTERS } from './famousNearClusters';
 import { STRUCTURES } from './famousStructures';
 import type { Target } from './galaxyViews';
 
 /** What it is, each drawn with its own marker and named in the legend. */
 export type FamousKind =
-  'black-hole' | 'quasar' | 'lens' | 'cluster' | 'structure' | 'galaxy' | 'field';
+  'black-hole' | 'quasar' | 'lens' | 'cluster' | 'structure' | 'galaxy' | 'burst' | 'field';
 
 export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning: string }>> = {
   'black-hole': {
     label: 'Black hole',
-    meaning: 'A black hole weighed from the gas or stars moving round it.',
+    meaning:
+      'A giant black hole at the heart of a galaxy. Its card says how it was weighed, or guessed at.',
   },
   quasar: {
     label: 'Quasar',
@@ -48,6 +53,11 @@ export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning:
   galaxy: {
     label: 'Galaxy or group',
     meaning: 'A galaxy or small group of galaxies with a remarkable shape or an active centre.',
+  },
+  burst: {
+    label: 'Cosmic burst',
+    meaning:
+      'A brief flash of radio waves or gamma rays from another galaxy. The marker shows where it came from.',
   },
   field: {
     label: 'Deep field',
@@ -128,7 +138,11 @@ export const FAMOUS: readonly FamousObject[] = (
   [
     ...LENSES,
     ...STRUCTURES,
+    ...NEAR_CLUSTERS,
+    ...BURSTS,
     ...SHOWPIECES,
+    ...HEAVY_BLACK_HOLES,
+    ...ACTIVE_GALAXIES,
     ...WIND_IDS.map(windGalaxy),
     {
       id: '3c-48',
@@ -225,7 +239,7 @@ export const FAMOUS: readonly FamousObject[] = (
         },
       ],
       tryIt:
-        'Zoom to it, then pick Phoenix A from the list: the two heaviest black holes here, guessed at in different ways.',
+        'Zoom to it, then pick Phoenix A from the list: two of the heaviest black holes here, guessed at in different ways.',
     },
     {
       id: 'apm-08279-5255',
