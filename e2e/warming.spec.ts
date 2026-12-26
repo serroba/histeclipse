@@ -17,7 +17,10 @@ test('temperature records show side by side under the time bar, and stay while t
     await expect(records.locator('.records-line')).toHaveCount(6);
     await expect(records.locator('.records-line.is-reanalysis')).toHaveCount(2);
     await expect(records.locator('.records-cursor')).toHaveCount(1);
-    await expect(records).toContainText(/2016: \+\d\.\d\d to \+\d\.\d\d °C, 6 records\./);
+    await expect(records).toContainText(
+      /2016: \+\d\.\d\d to \+\d\.\d\d °C, 6 records\. Their own 95% ranges: \+\d\.\d\d to \+\d\.\d\d °C\./,
+    );
+    await expect(records.locator('.records-ranges')).toHaveCount(1);
   });
   await test.step('And as ozone’s slider takes the place of the years’, the years they run over are said', async () => {
     await expect(page.locator('#history-track .history-slider')).toBeHidden();

@@ -11,7 +11,7 @@ import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import { element } from '../../ui/dom';
-import { celsiusText } from './temperatureStrip';
+import { celsiusText } from './temperatureModel';
 import {
   aheadLevelText,
   behindText,

@@ -65,6 +65,27 @@ describe('the records chart', () => {
     expect(recordsChart(RECORDS, ALL, 2000).cursorX).toBeNull();
     const empty = recordsChart({ ...RECORDS, spread: [] }, ALL, 1950);
     expect(empty.band).toBe('');
+    // These records give no range of their own.
+    expect(empty.ranges).toBe('');
+  });
+
+  it('Given a record with its own 95% range, Then a band as far as it reaches (#537)', () => {
+    const [first] = RECORDS.series;
+    const ranged: TemperatureRecords = {
+      ...RECORDS,
+      series: [
+        {
+          ...first,
+          points: [
+            [1850, 0, -0.6, 0.6],
+            [1950, 0.6, 0, 1.2],
+          ],
+        },
+      ],
+    };
+    expect(recordsChart(ranged, ALL, 1900).ranges).toBe(
+      'M0.0,150.0L1000.0,75.0L1000.0,225.0L0.0,300.0Z',
+    );
   });
 
   it('Given other years on the slider, Then each year lies under its place there (#2245)', () => {
