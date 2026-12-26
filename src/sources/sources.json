@@ -636,6 +636,12 @@
     "url": "https://doi.org/10.1016/j.physletb.2019.05.013",
     "licence": "CC BY 4.0"
   },
+  "beaton2019M101": {
+    "name": "Beaton et al. 2019, Pinwheel Galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ab4263",
+    "licence": "© 2019 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "beaudet2020": {
     "name": "Beaudet et al. 2020",
     "kind": "paper",
@@ -1988,6 +1994,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba0099",
     "licence": "CC BY 4.0"
+  },
+  "dalcanton2009Angst": {
+    "name": "Dalcanton et al. 2009, ACS Nearby Galaxy Survey Treasury",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0067-0049/183/1/67",
+    "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
   },
   "dallaVecchia2019": {
     "name": "Dalla Vecchia 2019",
@@ -7547,6 +7559,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab4a11"
   },
+  "reid2019Ngc4258": {
+    "name": "Reid, Pesce & Riess 2019, NGC 4258",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab552d",
+    "licence": "© 2019 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "reisenegger2000Shapley": {
     "name": "Reisenegger et al. 2000, the Shapley Supercluster’s core",
     "kind": "paper",
@@ -8063,6 +8081,12 @@
     "name": "Schweizer et al. 1987, Hoag’s Object",
     "kind": "paper",
     "url": "https://doi.org/10.1086/165562"
+  },
+  "schweizer2008Antennae": {
+    "name": "Schweizer et al. 2008, the Antennae",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-6256/136/4/1482",
+    "licence": "© 2008 American Astronomical Society. All rights reserved. Measurements only"
   },
   "scienceMuseumHerschel": {
     "name": "Science Museum Group: the 40-foot’s mirror",
@@ -8846,6 +8870,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-017-02532-x",
     "licence": "CC BY 4.0"
+  },
+  "thim2003M83": {
+    "name": "Thim et al. 2003, Southern Pinwheel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/374888",
+    "licence": "© 2003 American Astronomical Society. All rights reserved. Measurements only"
   },
   "thomas2016Ngc1600": {
     "name": "Thomas et al. 2016, the black hole of NGC 1600",
