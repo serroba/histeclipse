@@ -14,11 +14,13 @@ import type { PreparedBody } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { builtFromPicture } from './bodyModels';
-import type { BuildReply, WorkerRequest, Pixels } from './galaxyBuild';
+import type { BuildReply, GroupRequest, WorkerRequest, Pixels } from './galaxyBuild';
 import type { GalaxyPlace } from './galaxyVolumes';
 import type { Neighbour } from './neighbours';
-import { pictureWeight, type PlacedPicture } from './pictureInSpace';
+import { famousPictureSky } from './famousPictures';
+import { pictureWeight, placePicture, type PlacedPicture } from './pictureInSpace';
 import { picturePass, type Shown } from './picturePass';
+import { FOREGROUND } from './quintetDistances';
 import { frameFurther, INTRUDER_ID, INTRUDER_KPC } from './quintetVolumes';
 import { stellarPass } from './stellarPass';
 import { volumePass } from './volumePass';
@@ -138,7 +140,8 @@ export function galaxyBodies(
 /** The famous object built in 3D from layers of its picture (#2038). */
 export const QUINTET = 'stephans-quintet';
 
-/** The Quintet's bodies, built the first time asked for: null until then. */
+/** What its picture's layers build, the group or NGC 7320, the first time asked for: null until
+ * then. */
 export interface GroupBodies {
   get(placed: PlacedPicture): readonly PreparedBody[] | null;
   /** Try again next time, if it failed: its layers may not have come. */
@@ -159,6 +162,7 @@ export function quintetBodies(
   built: () => void,
   load: LoadPicture = picturePixels,
   build: Build = workerBuild(),
+  id: GroupRequest['id'] = QUINTET,
 ): GroupBodies {
   let bodies: readonly PreparedBody[] | 'building' | 'failed' | null = null;
   async function make(placed: PlacedPicture) {
@@ -167,7 +171,7 @@ export function quintetBodies(
       const { width, height, layers } = sheet;
       const pixels = await sheetPixels(sheet, load);
       const place = placeOf(placed);
-      bodies = await build({ id: QUINTET, place, pixels, sheet: { width, height, layers } });
+      bodies = await build({ id, place, pixels, sheet: { width, height, layers } });
       built();
     } catch {
       // Its picture stays, flat.
@@ -219,6 +223,28 @@ function intruderFrame() {
   };
 }
 
+/** Where the Quintet's whole picture would be at `galaxy`'s distance, for its layer to be cut
+ * from. */
+function sheetAt({ distanceMly }: Pick<Neighbour, 'distanceMly'>): PlacedPicture {
+  const sky = famousPictureSky(QUINTET);
+  if (sky === undefined) throw new Error('The Quintet’s picture has no place on the sky');
+  return placePicture(sky, distanceMly);
+}
+
+/** The bodies of the selection: the Quintet's, NGC 7320's from the same layers, or a galaxy's from
+ * its own picture. Leaving either of the first two lets it be asked for again. */
+function bodiesShown(bodiesOf: BodiesOf, group: GroupBodies, front: GroupBodies) {
+  return (shown: Shown | null, galaxy: Neighbour | undefined) => {
+    if (shown?.id === QUINTET) return group.get(shown.placed);
+    group.leave();
+    if (shown?.id === FOREGROUND && galaxy !== undefined) return front.get(sheetAt(galaxy));
+    front.leave();
+    return shown !== null && 'url' in shown && galaxy !== undefined
+      ? bodiesOf(galaxy, shown.url, shown.placed)
+      : null;
+  };
+}
+
 export function shownInView(
   host: Pick<
     LayerHost,
@@ -228,19 +254,14 @@ export function shownInView(
   request: Fetch,
   bodiesOf: BodiesOf = galaxyBodies(invalidate),
   group: GroupBodies = quintetBodies(request, invalidate),
+  front: GroupBodies = quintetBodies(request, invalidate, undefined, undefined, FOREGROUND),
 ): ShownInView {
   const pass = picturePass(host);
   const volume = volumePass(host);
   const stellar = stellarPass(host, invalidate);
   let frame: PreparedBody['frame'] | undefined;
   const intruder = intruderFrame();
-  function bodiesFor(shown: Shown | null, galaxy: Neighbour | undefined) {
-    if (shown?.id === QUINTET) return group.get(shown.placed);
-    group.leave();
-    return shown !== null && 'url' in shown && galaxy !== undefined
-      ? bodiesOf(galaxy, shown.url, shown.placed)
-      : null;
-  }
+  const bodiesFor = bodiesShown(bodiesOf, group, front);
   function drawStellar(view: Projection, shown: Shown) {
     const { dataset } = host.container;
     const middle = view.project(shown.placed.centre);

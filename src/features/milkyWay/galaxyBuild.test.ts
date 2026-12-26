@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { BodyVolume, FaceMap } from '../../closeUp/volume';
 import { prepareBody } from './volumeMaps';
 import { builtFromPicture } from './bodyModels';
+import { FOREGROUND } from './quintetDistances';
 import { answer, buffersOf, RECIPES, type BuildRequest, type Recipe } from './galaxyBuild';
 import { NEIGHBOURS } from './neighbours';
 
@@ -48,8 +49,10 @@ const request = (id: string): BuildRequest => ({
 });
 
 describe('the galaxies built from their pictures', () => {
+  // NGC 7320 is built from Stephan's Quintet's layers, by the same worker.
   it('are those whose cards say so', () => {
-    for (const { id } of NEIGHBOURS) expect(id in RECIPES, id).toBe(builtFromPicture(id));
+    for (const { id } of NEIGHBOURS)
+      expect(id in RECIPES || id === FOREGROUND, id).toBe(builtFromPicture(id));
   });
 });
 
