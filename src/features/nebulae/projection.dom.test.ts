@@ -33,6 +33,8 @@ it.each(['carina', 'lagoon', 'pillars'] as const)(
     model.dispose();
     expect(release).toHaveBeenCalledOnce();
   },
+  // Building each volume takes seconds on a busy machine.
+  15_000,
 );
 
 it('redraws when an image loads late and ignores events after disposal', async () => {

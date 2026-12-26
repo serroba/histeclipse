@@ -670,13 +670,16 @@ URL locally to check the tab handoff independently of the external archive.
 ## 20. From the past into the years ahead (#2176, #2182)
 
 One bar runs from 1750 to 2100, with today as the hinge. **Climate futures** has no clock of its
-own. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
+own, but for one story that runs past the bar's end. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
 date, the path and the bar stay in view beside the panel.
 
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
   the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
 - **Up to today** the globe shows the measured warming, and the panel offers the way on.
+- **Too warm, then back** (#2061) runs to 2300, so it alone has a slider of its own. It opens in
+  2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
+  is still higher. The bar and the globe stay where they are.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
   to no year.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how

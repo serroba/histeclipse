@@ -6508,6 +6508,12 @@
     "url": "https://www.naturalearthdata.com",
     "licence": "Public domain"
   },
+  "nauels2026": {
+    "name": "Nauels et al. 2026 (sea level emulators compared, in review)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/egusphere-2026-3874",
+    "licence": "CC BY 4.0"
+  },
   "nceiOceanHeat": {
     "name": "NOAA NCEI ocean heat content (Levitus et al.)",
     "kind": "dataset",
@@ -8503,6 +8509,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2000JE001247"
   },
+  "sleipMagicc": {
+    "name": "SLEIP temperatures from MAGICC 7.5.3 to 2300",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.25335066",
+    "licence": "CC BY 4.0"
+  },
+  "sleipSea": {
+    "name": "SLEIP sea level projections, CMIP6 paths to 2300",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.25384416",
+    "licence": "CC BY 4.0"
+  },
   "slotznick2022": {
     "name": "Slotznick et al. 2022",
     "kind": "paper",
@@ -8553,6 +8571,12 @@
     "name": "Smith et al. 2024",
     "kind": "paper",
     "url": "https://doi.org/10.1007/s12549-024-00633-2",
+    "licence": "CC BY 4.0"
+  },
+  "smith2026Overshoot": {
+    "name": "Smith et al. 2026 (overshoot to 2300 in two Earth system models)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/esd-17-893-2026",
     "licence": "CC BY 4.0"
   },
   "smithRabensteinOKeefe2024": {

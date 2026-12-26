@@ -160,6 +160,7 @@ import { HeliosphereSchema } from './astro/heliosphere';
 import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
 import { EmissionPathwaysSchema } from './data/emissionPathways';
+import { OvershootSchema } from './data/overshoot';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
@@ -1704,6 +1705,14 @@ const CONTRACTS: readonly Contract[] = [
       'Statistics over the runs of four of the categories the IPCC’s Working Group III sorted its pathways into by warming, for each year from 2020 to 2100: the median and 5–95% range of all CO₂ added since the start of 2020, in gigatonnes, and the median warming above 1850–1900; the year half the runs reach net zero CO₂; and the CO₂ left for an even chance of staying below 1.5 and 2 °C. Projections, not forecasts, and no run’s own data.',
     schema: EmissionPathwaysSchema,
     files: ['emission-pathways.json'],
+  },
+  {
+    id: 'overshoot',
+    title: 'Warming and the sea to 2300 on a path that goes too far and back',
+    description:
+      'Every five years from 2010 to 2300 on SSP5-3.4-OS, which goes well past 2 °C and cools again, and on SSP1-2.6, which stays lower: warming above 1850–1900 as the median and 5–95% range of 600 runs of MAGICC 7.5.3; the global sea level’s rise since 1995–2014 as the mean of ten models’ medians, with the lowest 17th and highest 83rd percentile; CO₂ in the air; and the smallest and largest amount by which any model leaves the sea higher on the first. Projections, not forecasts, from a study still in review.',
+    schema: OvershootSchema,
+    files: ['overshoot.json'],
   },
   {
     id: 'forcing-parts',
