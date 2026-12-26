@@ -335,6 +335,20 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   expect(requests).toHaveLength(3);
 });
 
+test('past the paths’ last year, say that they have ended and offer the way back', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=-34,151,4&t=2126-07-01T12:00Z');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const globe = page.getByTestId('globe');
+  await expect(panel).toContainText('The paths end in 2100');
+  await expect(page.locator('.hud-date')).toHaveText('1 July 2126 CE');
+  await expect(globe).not.toHaveAttribute('data-climate-projection', /./);
+  await panel.getByRole('button', { name: 'Go to 2100' }).click();
+  await expect(page.locator('.hud-date')).toHaveText('1 July 2100 CE · projected');
+  await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:2:agreement');
+});
+
 test('see the warmth come back but not the sea, past the end of the bar @mobile', async ({
   page,
 }) => {

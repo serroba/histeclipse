@@ -10,7 +10,7 @@
 
 import type { Brief } from '../../state/activeLayers';
 import type { ViewState } from '../../state/viewState';
-import { isAhead } from '../../time/present';
+import { isAhead, onPaths } from '../../time/present';
 import { feature } from '../feature';
 import { createChartPart } from './chartPart';
 import { createTemperatureLayer } from './temperatureLayer';
@@ -21,6 +21,12 @@ export { chartShown, maOfChart } from './chartPart';
 const PAST_THE_RECORD: Brief = {
   short: 'past the record',
   full: 'Past today nothing is measured. The globe shows the IPCC’s projected change in temperature at the highest level of global warming the path picked has passed by this year, or the latest measured map until it passes the first. The key beside the globe says which.',
+};
+
+/** Past the paths' end (#2061), which the clock runs on beyond. */
+const PAST_THE_PATHS: Brief = {
+  short: 'past the paths',
+  full: 'The paths end in 2100. No map is given for later years, so the globe is left uncoloured.',
 };
 
 /** Whether the layer is on over the years past today, where the globe's map is a projection. */
@@ -63,15 +69,19 @@ export const temperatureFeature = feature({
       },
     });
     let on = false;
-    let ahead = false;
+    let brief: Brief | null = null;
     return {
       load: () => layer.load(on),
-      brief: () => (ahead ? PAST_THE_RECORD : null),
+      brief: () => brief,
       playAxis: (state) => chart.playAxis(state),
       storyDate: () => chart.storyDate(),
       show(state) {
         chart.show(state);
-        ahead = pastToday(state);
+        brief = pastToday(state)
+          ? onPaths(state.time.date.year)
+            ? PAST_THE_RECORD
+            : PAST_THE_PATHS
+          : null;
       },
       deepBar(state, moment) {
         on = state.layers.has('temperature');
