@@ -933,6 +933,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Each black hole’s constellation, its star’s mass, surface temperature and width, the shape of their orbit and how it lies in space, and the year it was first seen or reported, each where it is known."
+    },
+    {
+      "contract": "materials-taken",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "The weight of the biomass, fossil fuels, ores and other minerals the world takes for use each year from 1900 to 2015 ([Krausmann et al. 2018](krausmannFlows)), rounded. No licence is stated for them (#2080)."
     }
   ]
 }

@@ -15,7 +15,7 @@ import { forcingCurve, forcingShort, type ForcingParts } from './forcingCurve';
 import { greatCurve, greatSaid } from './greatCurve';
 import { loadGreats, type Greats } from './greats';
 import { kept } from './kept';
-import { madeLoads, madeWhile, type MadeLoads } from './madeLoads';
+import { madeLoads, madeWhile, type MadeLoads, type OwnShown } from './madeLoads';
 import { co2Short, ExtractionSchema, heldYear, saidWords, type Extraction } from './model';
 import {
   pathFollowed,
@@ -26,6 +26,8 @@ import {
   type PathAhead,
   type YearAhead,
 } from './paths';
+import type { MaterialsTaken } from './takenCurve';
+import { takenLoad, takenWhile } from './takenLoads';
 
 /** The feature's files, each fetched once when first wanted. */
 interface ExtractionLoads extends MadeLoads {
@@ -34,6 +36,8 @@ interface ExtractionLoads extends MadeLoads {
   readonly curves: LoadOnce<Greats>;
   /** What the gases and aerosols do, by cause (#2062). */
   readonly forcing: LoadOnce<ForcingParts>;
+  /** What people take each year (#2080). */
+  readonly taken: LoadOnce<MaterialsTaken>;
 }
 
 export function extractionLoads(
@@ -71,7 +75,7 @@ export function extractionLoads(
     what: 'what gases and aerosols do',
     context,
   });
-  return { data, ahead, curves, forcing, ...madeLoads(context) };
+  return { data, ahead, curves, forcing, taken: takenLoad(context), ...madeLoads(context) };
 }
 
 /** No paths, or no curves: not yet loaded, or failed. */
@@ -81,12 +85,14 @@ const NO_GREATS: Greats = new Map();
 /** The curves' small drawings, those loaded. */
 function sparksOf(
   co2: HaloCurve,
+  taken: HaloCurve | null,
   made: HaloCurve | null,
   forcing: HaloCurve | null,
   greats: Greats,
   picked: YearAhead['picked'] | null,
 ) {
   const sparks = new Map<HaloCurveId, readonly SparkLine[]>([['co2', sparkLines(co2)]]);
+  if (taken !== null) sparks.set('taken', sparkLines(taken));
   // Over the same years as the others', for their shapes to be told apart.
   if (made !== null)
     sparks.set('made', sparkLines({ ...made, opens: co2.opens, closes: co2.closes }));
@@ -127,13 +133,37 @@ const noteOf = (curve: HaloCurve | null, ...when: [number, YearAhead | null]): s
 const waiting = (load: LoadOnce<unknown>): string =>
   load.status() === 'failed' ? 'Could not load the curve.' : 'Loading the curve…';
 
+/** Fossil CO₂'s year in words, and its paths. */
+function fuelSaid(
+  extraction: Extraction,
+  paths: readonly PathAhead[],
+  shown: number,
+  follows: YearAhead | null,
+): string {
+  const followed = pathFollowed(paths, follows);
+  return [
+    saidWords(extraction, heldYear(extraction, shown)),
+    followed === null ? '' : pathNowSaid(followed.path, followed.year),
+    pathsSaid(paths),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** The curves on none of the paths, each with words of its own (#2080). */
+type OwnId = 'taken' | 'made';
+const isOwn = (id: HaloCurveId): id is OwnId => id === 'taken' || id === 'made';
+
 export function carriedCurves(loads: ExtractionLoads): CarriedCurves {
-  const { ahead, curves, forcing, mass } = loads;
+  const { ahead, curves, forcing } = loads;
   const co2Curve = kept(fuelCurve);
   const pickedCurve = kept(greatCurve);
   const drawings = kept(sparksOf);
   const forcingLaid = kept(forcingCurve);
-  const made = madeWhile(loads);
+  const owns: Readonly<Record<OwnId, OwnShown>> = {
+    taken: takenWhile(loads.taken),
+    made: madeWhile(loads),
+  };
   const byCause = (): HaloCurve | null => {
     const parts = forcing.value();
     return parts === null ? null : forcingLaid(parts);
@@ -146,7 +176,7 @@ export function carriedCurves(loads: ExtractionLoads): CarriedCurves {
     follows: YearAhead | null,
   ): HaloCurve | null {
     if (carried === 'forcing') return byCause();
-    if (carried === 'made') return made.curve();
+    if (isOwn(carried)) return owns[carried].curve();
     if (carried !== 'co2') {
       const great = curves.value()?.get(carried);
       return great === undefined ? null : pickedCurve(carried, great, follows?.picked ?? null);
@@ -171,16 +201,18 @@ export function carriedCurves(loads: ExtractionLoads): CarriedCurves {
     const heat = byCause();
     const own = {
       co2,
-      made: made.short(shown),
+      taken: owns.taken.short(shown),
+      made: owns.made.short(shown),
       forcing: heat === null ? '' : forcingShort(heat, shown, follows),
     };
     return {
       picked: carried,
       rows: curveRows(own, greats, shown, follows),
-      note: carried === 'made' ? made.note(shown) : noteOf(curve, shown, follows),
+      note: isOwn(carried) ? owns[carried].note(shown) : noteOf(curve, shown, follows),
       sparks: drawings(
         co2Curve(extraction, paths),
-        made.curve(),
+        owns.taken.curve(),
+        owns.made.curve(),
         heat,
         greats,
         follows?.picked ?? null,
@@ -196,20 +228,15 @@ export function carriedCurves(loads: ExtractionLoads): CarriedCurves {
     shown: number,
     follows: YearAhead | null,
   ): string {
-    if (carried !== 'co2') {
-      if (curve !== null)
-        return carried === 'made' ? made.said(shown) : greatSaid(curve, shown, follows);
-      return waiting(carried === 'made' ? mass : carried === 'forcing' ? forcing : curves);
+    if (isOwn(carried)) {
+      const { load, said } = owns[carried];
+      return curve === null ? waiting(load) : said(shown);
     }
-    const paths = ahead.value() ?? NO_PATHS;
-    const followed = pathFollowed(paths, follows);
-    return [
-      saidWords(extraction, heldYear(extraction, shown)),
-      followed === null ? '' : pathNowSaid(followed.path, followed.year),
-      pathsSaid(paths),
-    ]
-      .filter(Boolean)
-      .join(' ');
+    if (carried !== 'co2') {
+      if (curve !== null) return greatSaid(curve, shown, follows);
+      return waiting(carried === 'forcing' ? forcing : curves);
+    }
+    return fuelSaid(extraction, ahead.value() ?? NO_PATHS, shown, follows);
   }
 
   return { curveOf, pickerView, words };

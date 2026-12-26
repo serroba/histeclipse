@@ -1,0 +1,182 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "What people take from the land and the ground each year, 1900 to 2015",
+  "description": "The weight of the world’s biomass, fossil fuels, ores and other minerals taken for use each year, in gigatonnes, with the total and the tonnes for each person ([Krausmann et al. 2018](krausmannFlows)), rounded to three figures. Estimates: `within` is how far off the total may be, in per cent, in the first year and the last. Its page states no licence: ask its authors before using it elsewhere.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "const": "none stated"
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "taken": {
+          "const": "Gt/yr"
+        },
+        "eachPerson": {
+          "description": "The total over the people alive, as its authors count them.",
+          "const": "t/yr"
+        },
+        "within": {
+          "description": "How far off the total may be either way, by its authors' reckoning, in those two years.",
+          "const": "%"
+        }
+      },
+      "required": [
+        "taken",
+        "eachPerson",
+        "within"
+      ],
+      "additionalProperties": false
+    },
+    "note": {
+      "description": "What the figures count, and that no licence is stated for them.",
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "description": "The first and last years of every list.",
+      "const": 1900
+    },
+    "last": {
+      "const": 2015
+    },
+    "within": {
+      "description": "How far off the total may be either way, by its authors' reckoning, in those two years.",
+      "type": "object",
+      "properties": {
+        "first": {
+          "description": "The first and last years of every list.",
+          "type": "number",
+          "minimum": 0
+        },
+        "last": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "first",
+        "last"
+      ],
+      "additionalProperties": false
+    },
+    "total": {
+      "description": "All that was taken in the year.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 116,
+      "maxItems": 116
+    },
+    "of": {
+      "description": "The same, by what it is; the four sum to the total.",
+      "type": "object",
+      "properties": {
+        "biomass": {
+          "description": "Crops, what is left of them and used, wood, and what farm animals graze.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 116,
+          "maxItems": 116
+        },
+        "fossil": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 116,
+          "maxItems": 116
+        },
+        "ores": {
+          "description": "With the rock their metal is in.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 116,
+          "maxItems": 116
+        },
+        "minerals": {
+          "description": "Sand, gravel, stone, clay, limestone and other minerals.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 116,
+          "maxItems": 116
+        }
+      },
+      "required": [
+        "biomass",
+        "fossil",
+        "ores",
+        "minerals"
+      ],
+      "additionalProperties": false
+    },
+    "eachPerson": {
+      "description": "The total over the people alive, as its authors count them.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 116,
+      "maxItems": 116
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "note",
+    "first",
+    "last",
+    "within",
+    "total",
+    "of",
+    "eachPerson"
+  ],
+  "additionalProperties": false
+}

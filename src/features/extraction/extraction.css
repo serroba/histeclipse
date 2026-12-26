@@ -124,8 +124,8 @@
   cursor: pointer;
 }
 
-/* In a window as short as a laptop's, nine rows, the lights and the note do not fit (#2080): the
-   fossil CO₂ keeps its row, and the others stand in pairs, name over value, drawing beside it. */
+/* In a window as short as a laptop's, ten rows, the lights and the note do not fit (#2080): the
+   curves stand in pairs, name over value, drawing beside it. */
 @media (max-height: 880px) {
   .is-halo-list {
     grid-template-columns: 1fr 1fr;
@@ -136,7 +136,7 @@
     grid-column: 1 / -1;
   }
 
-  .is-halo-list > [data-curve]:not([data-curve='co2']) {
+  .is-halo-list > [data-curve] {
     position: relative;
     grid-column: auto;
     grid-template-columns: 1fr;
@@ -145,7 +145,7 @@
     line-height: 1.25;
   }
 
-  .is-halo-list > [data-curve]:not([data-curve='co2']) > .halo-spark {
+  .is-halo-list > [data-curve] > .halo-spark {
     position: absolute;
     right: 6px;
     bottom: 1px;
@@ -153,7 +153,7 @@
     height: 15px;
   }
 
-  .is-halo-list > [data-curve]:not([data-curve='co2']) > .halo-value {
+  .is-halo-list > [data-curve] > .halo-value {
     text-align: left;
   }
 }

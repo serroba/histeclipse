@@ -7,14 +7,17 @@ import parts from '../../../public/data/forcing-parts.json';
 import older from '../../../public/data/extraction/fuel-dug-before-1980.json';
 import recent from '../../../public/data/extraction/fuel-dug.json';
 import mass from '../../../public/data/extraction/human-made-mass.json';
+import taken from '../../../public/data/extraction/materials-taken.json';
 import stocks from '../../../public/data/extraction/material-stocks.json';
 import stocksByCountry from '../../../public/data/extraction/material-stocks-by-country.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 
 import { loadFlares } from '../../data/gasFlares';
 import { loadWells } from '../../data/oilGasWells';
+import { SOURCES } from '../../sources/registry';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
 import { curvePicker, type CurveChoices } from './curvePicker';
@@ -40,6 +43,7 @@ const FILES: readonly (readonly [string, unknown])[] = [
   ['great-acceleration-paths', ahead],
   ['great-acceleration', record],
   ['human-made-mass', mass],
+  ['materials-taken', taken],
   ['material-stocks-by-country', stocksByCountry],
   ['material-stocks', stocks],
 ];
@@ -136,10 +140,11 @@ describe('extraction, the feature’s body (#2076)', () => {
       '/data/great-acceleration.json',
       '/data/great-acceleration-paths.json',
       '/data/forcing-parts.json',
+      '/data/extraction/materials-taken.json',
       '/data/extraction/human-made-mass.json',
     ]);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.(on, 0);
     expect(shown.load?.()).toBeNull();
@@ -166,7 +171,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(on, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     // At a year of the record nothing is followed.
     shown.show?.(on, 0);
@@ -216,7 +221,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(on, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(4);
+      expect(fake.refresh).toHaveBeenCalledTimes(5);
     });
     shown.show?.(on, 0);
     // The lights are on at once; the halo waits, and the chip still says loading.
@@ -225,7 +230,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.load?.()).toEqual({ state: 'loading' });
     release(new Response(JSON.stringify(pathways)));
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.(on, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 1753 });
@@ -236,7 +241,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(on, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.(on, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ year: 1753, curve: { paths: [] } });
@@ -267,7 +272,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     });
     shown.show?.(at(4.5), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.(at(4.5), 0);
     const halo = fake.drawn.halo.at(-1) as { stand: { from: number; tell(times: number): void } };
@@ -285,7 +290,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const people: ViewState = { ...on, halo: 'population' };
     shown.show?.(people, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.(people, 0);
     expect(fake.drawn.lights.at(-1)).toMatchObject({ year: 1753 });
@@ -317,7 +322,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     // Until its file has loaded, the card is fossil CO₂'s, and nothing is said of a year.
     expect(sources().title).toBe('Fossil CO₂: sources');
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     const time = { ...on.time, date: { ...on.time.date, year: astronomicalYear(2060) } };
     const later = { ...forcing, time, climate: { ...on.climate, scenario: 'SSP3-7.0' as const } };
@@ -351,7 +356,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const forcing: ViewState = { ...on, halo: 'forcing' };
     shown.show?.(forcing, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.(forcing, 0);
     expect(fake.drawn.halo.at(-1)).toBeNull();
@@ -374,7 +379,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     };
     shown.show?.(inYear(2000, 'co2'), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     expect(fake.fetched.filter((url) => url.includes('material-stocks'))).toEqual([]);
     shown.show?.(inYear(2000), 0);
@@ -385,7 +390,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.load?.()).toEqual({ state: 'loading' });
     expect(card().facts).toHaveLength(3);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.(inYear(2000), 0);
     expect(shown.load?.()).toBeNull();
@@ -417,13 +422,51 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.picker.at(-1)).toMatchObject({ side: 'burned' });
   });
 
+  it('carries all we take, over the fuel’s lights, with its key and sources (#2080)', async () => {
+    const fake = fakeContext();
+    const shown = mountExtraction(fake.context);
+    const inYear = (year: number, halo: ViewState['halo'] = 'taken'): ViewState => ({
+      ...on,
+      halo,
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(year) } },
+    });
+    const card = () => {
+      const [, choices] = vi.mocked(curvePicker).mock.lastCall ?? [];
+      (choices as CurveChoices).sources();
+      return fake.cardShown.mock.lastCall?.[0] as MarkerCardContent;
+    };
+    shown.show?.(inYear(2000), 0);
+    // Until its file has loaded, the card is fossil CO₂'s.
+    expect(card().title).toBe('Fossil CO₂: sources');
+    expect(fake.drawn.halo.at(-1)).toBeNull();
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
+    });
+    shown.show?.(inYear(2026), 0);
+    expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'taken', totals: taken.total } });
+    expect(fake.drawn.built.at(-1)).toBeNull();
+    expect(fake.drawn.lights.at(-1)).not.toBeNull();
+    const view = fake.drawn.picker.at(-1) as {
+      rows: { id: string; value: string }[];
+      bands: unknown[];
+    };
+    expect(view).toMatchObject({ picked: 'taken', side: 'burned' });
+    expect(view.bands).toHaveLength(4);
+    expect(view.rows[1]).toMatchObject({ id: 'taken', value: '89 Gt in 2015' });
+    expect(shown.said?.()).toContain('all that people take from the land and the ground');
+    expect(card().title).toBe('All we take: sources');
+    const { name: label, url: href } = SOURCES.krausmannFlows;
+    expect(card().links).toEqual([{ label, href }]);
+    expect(card().note).toContain('state no licence');
+  });
+
   it('says so where the weight of what we’ve made, or where it stands, could not be loaded', async () => {
     const made: ViewState = { ...on, halo: 'made' };
     const none = fakeContext({ noMass: true });
     const without = mountExtraction(none.context);
     without.show?.(made, 0);
     await vi.waitFor(() => {
-      expect(none.refresh).toHaveBeenCalledTimes(6);
+      expect(none.refresh).toHaveBeenCalledTimes(7);
     });
     without.show?.(made, 0);
     expect(none.drawn.halo.at(-1)).toBeNull();
@@ -432,7 +475,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.(made, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.(made, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'made' } });
@@ -450,7 +493,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     });
     shown.show?.(inYear(1950, 'burned'), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     expect(fake.fetched.filter((url) => url.includes('fuel-dug'))).toEqual([]);
     shown.show?.(inYear(1950, 'dug'), 0);
@@ -459,7 +502,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.dug.at(-1)).toBeNull();
     expect(shown.load?.()).toEqual({ state: 'loading' });
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.(inYear(1950, 'dug'), 0);
     expect(shown.load?.()).toBeNull();
@@ -485,7 +528,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.({ ...on, fuel: 'dug' }, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.({ ...on, fuel: 'dug' }, 0);
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
@@ -508,14 +551,14 @@ describe('extraction, the feature’s body (#2076)', () => {
     };
     shown.show?.(inYear(1960, 'burned'), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     expect(fake.fetched.filter((url) => url.includes('fuel-fields'))).toEqual([]);
     shown.show?.(inYear(1960, 'fields'), 0);
     expect(shown.load?.()).toEqual({ state: 'loading' });
     expect(fake.drawn.oil.at(-1)).toBeNull();
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.(inYear(1960, 'fields'), 0);
     expect((['yearless', 'coal', 'oil', 'gas'] as const).map(light)).toEqual([
@@ -562,7 +605,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     });
     shown.show?.(inYear(2024, 'burned'), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     expect(loadFlares).not.toHaveBeenCalled();
     shown.show?.(inYear(2024, 'places'), 0);
@@ -570,7 +613,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.lights.at(-1)).toBeNull();
     expect(fake.drawn.fires.at(-1)).toBeNull();
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.(inYear(2024, 'places'), 0);
     const { at, light } = fake.drawn.fires.at(-1) as { at: unknown[]; light: Float32Array };
@@ -605,14 +648,14 @@ describe('extraction, the feature’s body (#2076)', () => {
       (fake.drawn[layer].at(-1) as { light: Float32Array } | null)?.light;
     shown.show?.(inYear(1915, 'burned'), 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     expect(loadWells).not.toHaveBeenCalled();
     shown.show?.(inYear(1915, 'wells'), 0);
     expect(shown.load?.()).toEqual({ state: 'loading' });
     expect(fake.drawn.dated.at(-1)).toBeNull();
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(6);
+      expect(fake.refresh).toHaveBeenCalledTimes(7);
     });
     shown.show?.(inYear(1915, 'wells'), 0);
     expect([...(lit('dated') ?? [])]).toEqual([0.25, 0]);
@@ -646,7 +689,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     const shown = mountExtraction(fake.context);
     shown.show?.({ ...on, halo: 'ch4' }, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     shown.show?.({ ...on, halo: 'ch4' }, 0);
     expect(fake.drawn.halo.at(-1)).toBeNull();
@@ -678,7 +721,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     );
     shown.show?.({ ...on, halo: 'gdp' }, 0);
     await vi.waitFor(() => {
-      expect(fake.refresh).toHaveBeenCalledTimes(5);
+      expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
     choices?.sources();
     expect(fake.cardShown).toHaveBeenLastCalledWith(

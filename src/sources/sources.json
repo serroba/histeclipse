@@ -4909,6 +4909,12 @@
     "url": "https://doi.org/10.1038/s41597-021-01009-3",
     "licence": "CC BY 4.0"
   },
+  "krausmannFlows": {
+    "name": "Krausmann et al. 2018, online data",
+    "kind": "dataset",
+    "url": "https://boku.ac.at/wiso/isec/data-download",
+    "licence": "None stated"
+  },
   "kravchinsky2012": {
     "name": "Kravchinsky 2012",
     "kind": "paper",
