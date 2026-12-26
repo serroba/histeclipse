@@ -245,6 +245,21 @@
   transform: rotate(-25deg);
 }
 
+/* A burst: eight rays from a point. */
+:is(.famous-pin, .famous-mark)[data-kind='burst'] {
+  --famous: #ff8f8f;
+}
+
+.famous-pin[data-kind='burst']::before,
+.famous-mark[data-kind='burst'] {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 2px, transparent 3px),
+    repeating-conic-gradient(from -8deg, var(--famous) 0 16deg, transparent 16deg 45deg);
+}
+
 /* A deep field: a small square window on the sky. */
 :is(.famous-pin, .famous-mark)[data-kind='field'] {
   --famous: #f2f2f2;

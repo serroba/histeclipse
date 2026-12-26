@@ -41,6 +41,7 @@
 
 import type { CardImage } from '../../data/pictures';
 import { FIELD_PICTURES } from '../../data/observedFields';
+import { BURST_PICTURES } from './famousBurstPictures';
 import { CLUSTER_PICTURES } from './famousClusterPictures';
 import {
   CC_BY,
@@ -64,6 +65,7 @@ import {
 
 const PICTURES: Readonly<Record<string, FamousPicture>> = {
   ...CLUSTER_PICTURES,
+  ...BURST_PICTURES,
   'einstein-cross': {
     page: hubble('opo9020a'),
     credit: 'NASA & ESA',

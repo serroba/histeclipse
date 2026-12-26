@@ -36,6 +36,7 @@ const SHAPES: Partial<Record<FamousKind, string>> = {
   'black-hole':
     'The black hole is far too small for any telescope to show here: anything drawn at its place is for looks.',
   structure: 'Only how far across it is, is given: the dashed circle round it is not its shape.',
+  burst: 'A burst is a flash, not a body with a shape: anything drawn at its place is for looks.',
   field:
     'The marker stands for the whole line of sight: its galaxies lie at every distance along it, not in one place.',
 };
