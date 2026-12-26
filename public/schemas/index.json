@@ -869,6 +869,14 @@
       ]
     },
     {
+      "id": "night-lights-world",
+      "title": "The land brightly lit at night, each year from 1992 to 2024",
+      "schema": "night-lights-world.schema.json",
+      "files": [
+        "night-lights-world.json"
+      ]
+    },
+    {
       "id": "ocean-currents",
       "title": "The ocean’s currents each month since 1940",
       "schema": "ocean-currents.schema.json",

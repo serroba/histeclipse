@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The land brightly lit at night, each year from 1992 to 2024",
+  "description": "The harmonised night lights of 1992 to 2024 (CC BY 4.0) added up by the year: the thousands of square kilometres brighter than 30 of 63, where the makers find the years compare best. `north` is the latitude of the northernmost light on each year’s map: those of 1997 to 2002 stop short of cities, so their totals are a little low. The maps themselves are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "bright": {
+          "description": "Thousands of square kilometres lit brighter than 30 of 63, in each year.",
+          "type": "string",
+          "minLength": 1
+        },
+        "north": {
+          "description": "The latitude of the northernmost light on each year's map: some stop short of cities.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "bright",
+        "north"
+      ],
+      "additionalProperties": false
+    },
+    "first": {
+      "type": "integer"
+    },
+    "last": {
+      "type": "integer"
+    },
+    "bright": {
+      "description": "Thousands of square kilometres lit brighter than 30 of 63, in each year.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "north": {
+      "description": "The latitude of the northernmost light on each year's map: some stop short of cities.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 90
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "bright",
+    "north"
+  ],
+  "additionalProperties": false
+}

@@ -21,6 +21,10 @@ PUBLISHED = Path(__file__).parents[2] / "public" / "schemas"
 DATA = Path(__file__).parents[2] / "public" / "data"
 
 
+#: The files the site's build writes, not in the repository (#2308); the site's tests check them.
+BUILT = frozenset({"passages.json", "passage-vectors.json"})
+
+
 class Listed(TypedDict):
     """One contract in ``public/schemas/index.json``.
 

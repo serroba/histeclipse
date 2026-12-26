@@ -194,6 +194,14 @@ with its measured span traced in gold. Drag to orbit the selection and pinch to 
 The names of the Sun, the arms and the black holes lie over the nebulae's dots and lines. A
 nebula's dot shrinks where it nears the Sun or another nebula, and grows back closer in.
 
+On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
+Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**
+and **Planets**. Tapping one brightens that kind, dims the rest and lines up its names over the
+row, in the place of **Beyond the Milky Way**. Tapping it again closes it. Every dot stays
+tappable throughout. Opening a kind moves neither the camera nor the time. Tapping a name goes
+there. **Planets** starts with **Nearby systems**, and **All 82** opens the list of black holes.
+The address keeps the kind open (for example, `?topic=nebulae`). Wide screens name them all.
+
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
 
