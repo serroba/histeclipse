@@ -112,8 +112,11 @@ export interface BodyVolume {
   readonly box: Triple;
   /** How close to its centre the steps along a ray crowd together. */
   readonly focus: number;
+  /** Its maps have fine detail that long, grazing steps would miss: they are read coarser there,
+   * and a coarse grid of the body stands in while the view moves. Always so with `bumps`. */
+  readonly filtered?: boolean;
   /** How bright it is seen edge on, for what its long paths would add up to; 1 if not given. For a
-   * body whose dust is not drawn, which would dim it there. */
+   * body whose dust is not drawn, which would dim it there, or one too bright to show. */
   readonly edgeLight?: number;
   /** A stand-in for a body really much nearer or farther, only seen here from Earth: it fades as
    * the view turns off our line of sight. */
