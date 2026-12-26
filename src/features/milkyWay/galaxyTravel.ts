@@ -1,3 +1,4 @@
+import { blackHoleName } from '../../astro/blackHoleNames';
 import { ARMS, galacticName, type Arm } from '../../astro/milkyWay';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
 import { GALAXY_VIEW } from '../../state/slices/display';
@@ -31,10 +32,15 @@ function destination(state: ViewState): string | null {
   return state.galactic ?? (state.centre !== null && (state.ma ?? 0) === 0 ? 'centre' : null);
 }
 
-function visitControls(context: FeatureContext, describe: (id: string) => void) {
+function visitControls(
+  context: FeatureContext,
+  describe: (id: string) => void,
+  closeUp: (id: string) => void,
+) {
   const back = element('button', { type: 'button' }, '← Back');
   const about = element('button', { type: 'button', 'aria-haspopup': 'dialog' });
-  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, about);
+  const inside = element('button', { type: 'button' }, 'Go in');
+  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, about, inside);
   const controls = context.globe.addLayer<string | null>(({ container }) => {
     container.append(bar);
     return {
@@ -47,6 +53,11 @@ function visitControls(context: FeatureContext, describe: (id: string) => void) 
         about.setAttribute('aria-label', 'About ' + name);
         about.onclick = () => {
           describe(id);
+        };
+        inside.hidden = blackHoleName(id) === undefined;
+        inside.setAttribute('aria-label', 'Go in to ' + name);
+        inside.onclick = () => {
+          closeUp(id);
         };
       },
     };
@@ -111,12 +122,13 @@ export function galaxyTravel(
   context: FeatureContext<'camera'>,
   overview: () => void,
   describe: (id: string) => void,
+  closeUp: (id: string) => void,
 ): {
   show(state: ViewState): void;
   readonly goInside: (centre?: 'sgra' | 'eht') => void;
   pick(id: string): void;
 } {
-  const { back, controls } = visitControls(context, describe);
+  const { back, controls } = visitControls(context, describe, closeUp);
   let active: string | null = null;
   // Capture at the moment of the tap. Dragging and zooming do not redraw the feature.
   const trail: { id: string; stop: Stop }[] = [];

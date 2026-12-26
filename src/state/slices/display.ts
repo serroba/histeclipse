@@ -49,6 +49,7 @@
  *   `famous:stephans-quintet`, a famous object, or `galaxy:m31`, a nearby galaxy. It selects the
  *   body too, as `cosmos` would, and the camera (`cam`) is then about it. Absent orbits Earth.
  * - `galactic` holds a spiral arm or stellar black hole in focus, for example `perseus`.
+ * - `hole` holds a black hole left by a star, seen close up, for example `gaia-bh1`.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
@@ -59,6 +60,7 @@
  * What Extraction and Metals show is in `extraction.ts`, part of this one.
  */
 
+import { blackHoleName } from '../../astro/blackHoleNames';
 import { galacticName } from '../../astro/milkyWay';
 import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
@@ -67,7 +69,7 @@ import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
 import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
 import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
-import { choice, type Params } from '../slice';
+import { choice, named, type Params } from '../slice';
 import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
 import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
 import { RAIN_DEFAULTS, RAIN_PARAMS, type RainState } from './rain';
@@ -190,6 +192,8 @@ export interface DisplayState extends ExtractionState, CarbonState, RainState {
   readonly centre: Centre | null;
   /** A spiral arm or a stellar black hole in the Milky Way. */
   readonly galactic: string | null;
+  /** A black hole left by a star, seen close up; null for none. */
+  readonly hole: string | null;
   /** A body beyond the Galaxy gone to, which the camera turns round; null orbits Earth. */
   readonly close: CloseTarget | null;
 }
@@ -250,6 +254,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   galaxies: 'formed',
   epoch: null,
   galactic: null,
+  hole: null,
   centre: null,
   close: null,
 };
@@ -361,15 +366,8 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
     },
     format: (age) => (age === null ? null : String(age)),
   },
-  galactic: {
-    key: 'galactic',
-    parse: (raw) => {
-      if (galacticName(raw) === undefined)
-        throw new Error('expected a spiral arm or a stellar black hole');
-      return raw;
-    },
-    format: (id) => id,
-  },
+  galactic: named('galactic', galacticName, 'a spiral arm or a stellar black hole'),
+  hole: named('hole', blackHoleName, 'a black hole left by a star, such as gaia-bh1'),
   centre: {
     key: 'centre',
     parse: (raw) => {

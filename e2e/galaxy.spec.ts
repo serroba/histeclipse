@@ -42,6 +42,60 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   expect(asked).toHaveLength(1);
 });
 
+test('go in to a black hole from the Galaxy, down to its bent light, and back out @mobile', async ({
+  page,
+}) => {
+  // Its bent light is drawn by the GPU, in software on CI: slow.
+  test.slow();
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?t=2026-12-26T12:00&cam=27.13,-167.14,3708000000000&galactic=gaia-bh1');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Go in to Gaia BH1', exact: true }).click();
+  const stage = page.getByRole('dialog', { name: 'Gaia BH1, close up' });
+  await expect(stage.getByTestId('hole-scale')).toHaveText(/4\.5 Earth–Sun distances/);
+  await expect(page).toHaveURL(/hole=gaia-bh1/);
+  await stage.getByRole('button', { name: 'The black hole', exact: true }).click();
+  await expect(stage.getByTestId('hole-scale')).toHaveText(/580 km/);
+  // Its middle is black, and light shows round it: sampled in the redraw, before WebGL clears.
+  const light = await stage.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+    const sample = document.createElement('canvas');
+    sample.width = canvas.width;
+    sample.height = canvas.height;
+    const context = sample.getContext('2d');
+    if (context === null) throw new Error('no sample');
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    await new Promise((drawn) => requestAnimationFrame(drawn));
+    context.drawImage(canvas, 0, 0);
+    // The black hole stands off the middle, clear of the words (`scene.ts`).
+    const upright = canvas.clientWidth <= 760;
+    const x = canvas.width * (upright ? 0.5 : 0.6);
+    const y = canvas.height * (upright ? 0.37 : 0.5);
+    const side = Math.min(canvas.width, canvas.height);
+    const peak = (cx: number, cy: number, half: number) =>
+      Math.max(
+        ...context
+          .getImageData(cx - half, cy - half, 2 * half, 2 * half)
+          .data.filter((_, index) => index % 4 !== 3),
+      );
+    return {
+      middle: peak(Math.round(x), Math.round(y), Math.round(side * 0.05)),
+      round: peak(Math.round(x), Math.round(y - side * 0.25), Math.round(side * 0.1)),
+    };
+  });
+  expect(light.middle).toBeLessThan(10);
+  expect(light.round).toBeGreaterThan(60);
+  await stage.getByRole('button', { name: /^Shape/ }).click();
+  await expect(stage).toContainText('for a black hole that does not spin');
+  await stage.getByRole('button', { name: '← Milky Way' }).click();
+  await expect(stage).toBeHidden();
+  await expect(page).not.toHaveURL(/hole=/);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'galactic:gaia-bh1');
+  await page.goBack();
+  await expect(stage).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
 }) => {
