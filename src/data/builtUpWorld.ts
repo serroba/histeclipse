@@ -27,7 +27,7 @@ export const BuiltUpWorldSchema = v.pipe(
   }),
   v.check(({ years, built }) => built.length === years.length, 'a figure for each year'),
   v.check(
-    ({ years }) => years.every((year, at) => year === (years[0] ?? 0) + at * STEP),
+    ({ years }) => years.every((year, at) => at === 0 || year - STEP === years[at - 1]),
     'a year in every five',
   ),
 );

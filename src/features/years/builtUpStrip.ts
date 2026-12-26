@@ -31,7 +31,7 @@ export function builtUpShown(
   if (world === null) return null;
   const { year } = state.time.date;
   return areaView(
-    { of: 'built-up', from: world.years[0] ?? 0, each: STEP, values: world.built },
+    { of: 'built-up', from: Math.min(...world.years), each: STEP, values: world.built },
     shown,
     year,
     builtUpText(world, year),

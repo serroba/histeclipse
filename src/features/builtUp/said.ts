@@ -14,7 +14,7 @@ export function builtUpBrief(world: BuiltUpWorld, year: number): Brief | null {
   if (counted === null) return null;
   const much = builtText(world, counted);
   const full = `By ${String(counted)}, ${much.replace('km²', 'km² of the world was built or paved over')}.`;
-  if (year <= (world.years.at(-1) ?? year)) return { short: much.split(',')[0] ?? much, full };
+  if (year <= Math.max(...world.years)) return { short: much.replace(/,.*/, ''), full };
   return {
     short: `map as in ${String(counted)}`,
     full: `${full} The maps end there, and stay as they were then.`,

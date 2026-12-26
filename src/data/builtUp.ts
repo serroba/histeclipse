@@ -30,7 +30,8 @@ const IndexSchema = v.pipe(
   }),
   v.check(({ north, south }) => north > south, 'north above south'),
   v.check(
-    ({ years }) => years.every(([year], at) => at === 0 || year > (years[at - 1]?.[0] ?? year)),
+    ({ years }) =>
+      years.every(([year], at) => years.slice(0, at).every(([before]) => before < year)),
     'the years in order',
   ),
 );
