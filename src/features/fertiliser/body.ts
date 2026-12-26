@@ -23,21 +23,29 @@ import { fertiliserBrief, placeWords, yearMapped } from './said';
 /** Each map is about two megabytes once coloured: enough of them to step back and forth. */
 const KEPT = 12;
 
-export function mountFertiliser(context: FeatureContext<FertiliserNeeds>): FeatureInstance {
-  const world = loadOnce<FertiliserWorld>({
+/** The world's totals, the site's own, and Earth's list of the maps: each asked for once. */
+const loads = (context: FeatureContext<FertiliserNeeds>) => ({
+  world: loadOnce<FertiliserWorld>({
     fetch: () => loadFertiliserWorld(context.base, context.fetchJson),
     what: 'how much fertiliser the world uses',
     context,
-  });
-  const index = loadOnce<FertiliserMaps>({
+  }),
+  index: loadOnce<FertiliserMaps>({
     fetch: () => openFertiliser(context.fetchJson),
     what: 'the maps of fertiliser',
     context,
-  });
+  }),
+});
+
+export function mountFertiliser(context: FeatureContext<FertiliserNeeds>): FeatureInstance {
+  const { world, index } = loads(context);
   const key = fertiliserKey(context);
   let on = false;
   let year = 0;
   let nutrient: Nutrient = FERTILISER_DEFAULTS.nutrient;
+  const painted = context.globe.addLayer(
+    packedMapLayer(HISTORY_PAINT_ORDER.fertiliser, 'fertiliser'),
+  );
   const maps = monthlyMaps<FertiliserMaps>({
     folder: '',
     kept: KEPT,
@@ -51,15 +59,16 @@ export function mountFertiliser(context: FeatureContext<FertiliserNeeds>): Featu
       const [of, at] = file.split(' ');
       return held.picture(of === 'phosphorus' ? of : 'nitrogen', Number(at));
     },
-    look: ({ north, south, most }) => ({
-      bound: topByte(nutrient, most(nutrient)),
+    look: (held) => ({
+      bound: topByte(nutrient, held.most(nutrient)),
       colours: fertiliserColours,
-      north,
-      south,
+      north: held.north,
+      south: held.south,
     }),
     map: 'the map of fertiliser',
-    paint: context.globe.addLayer(packedMapLayer(HISTORY_PAINT_ORDER.fertiliser, 'fertiliser'))
-      .update,
+    paint: (packed) => {
+      painted.update(packed);
+    },
     notify: (message) => {
       context.notify(message);
     },

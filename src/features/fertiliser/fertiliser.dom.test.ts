@@ -218,7 +218,7 @@ describe('fertiliser’s key (#2081)', () => {
     const key = fertiliserKey({
       ...context,
       overPage: { add: (each: HTMLElement) => (root = each) },
-    } as unknown as FeatureContext<'overPage'>);
+    });
     key.show('phosphorus', 2013);
     const buttons = [...(root?.querySelectorAll('button') ?? [])];
     expect(buttons.map((each) => [each.textContent, each.getAttribute('aria-pressed')])).toEqual([
