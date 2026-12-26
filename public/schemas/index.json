@@ -420,7 +420,7 @@
     },
     {
       "id": "fishing",
-      "title": "The wild fish landed from each part of the sea, each year from 1950 to 2024",
+      "title": "The wild fish landed from each part of the sea, and the fish farmed, from 1950 to 2024",
       "schema": "fishing.schema.json",
       "files": [
         "fishing.json"
@@ -1413,6 +1413,14 @@
       "schema": "tetrapods.schema.json",
       "files": [
         "tetrapods.json"
+      ]
+    },
+    {
+      "id": "thames-areas",
+      "title": "London’s plan for a rising sea, area by area",
+      "schema": "thames-areas.schema.json",
+      "files": [
+        "thames-areas.json"
       ]
     },
     {

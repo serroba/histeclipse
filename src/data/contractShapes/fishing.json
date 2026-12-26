@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -68,6 +68,13 @@
           "minimum": 0
         }
       },
+      "farmed": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
       "areas": {
         "type": "array",
         "items": {
@@ -115,6 +122,7 @@
       "first",
       "last",
       "inland",
+      "farmed",
       "areas"
     ],
     "additionalProperties": false

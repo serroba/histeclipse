@@ -32,6 +32,7 @@ const WITH_THE_SITE: Readonly<Record<string, string>> = {
   'rain/here.ts': 'when the layer shows: one test, for the front and the body',
   'seaTrend/here.ts': 'when the layer shows: one test, for the front and the body',
   'oceanOxygen/here.ts': 'when the layer shows: one test, for the front and the body',
+  'climateFutures/overThames.ts': 'when its areas show: one test, for the front and the body',
   'fertiliser/here.ts': 'when the layer shows: one test, for the front and the body',
   'groundwater/here.ts': 'when the layer shows: one test, for the front and the body',
   'fishing/here.ts': 'when the layer shows: one test, for the front and the body',

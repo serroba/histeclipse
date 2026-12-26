@@ -62,6 +62,8 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     root.style.setProperty('--free-top', `${String(insets.top)}px`);
     root.style.setProperty('--free-bottom', `${String(insets.bottom)}px`);
     root.style.setProperty('--free-left', `${String(left)}px`);
+    // For what fits itself to the free space (the Galaxy's stop, #2331).
+    root.dispatchEvent(new Event('free-space', { bubbles: true }));
     const free = window.innerHeight - insets.top - insets.bottom;
     zoomRail.classList.toggle('is-cramped', free < ZOOM_RAIL_ROOM);
     // Deep time's sheet stops short of the date panel where the two share columns (#237).

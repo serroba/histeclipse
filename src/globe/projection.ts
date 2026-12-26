@@ -20,8 +20,13 @@ export interface Projection {
   readonly insets: Insets;
   /** The field of view on the narrower side, before widening for an attached view. */
   readonly narrowFov: number;
+  /** The view's size as last measured, px. */
+  readonly size: { readonly width: number; readonly height: number };
   setFov(narrowFov: number, free: boolean): void;
   setInsets(next: Partial<Insets>, free: boolean): void;
+  /** Move what is drawn `x` px left and `y` px up, beyond what the insets ask (#2331): the
+   * Galaxy's centre into the middle, though the camera looks at Earth. */
+  setShift(x: number, y: number): void;
   resize(free: boolean): void;
 }
 
@@ -59,6 +64,7 @@ export function createProjection(
   // The field asked for last, free or not: the camera's pose sets it every frame, and reading
   // the container's size forces a layout, so an unchanged one is left as it is (#783).
   let applied: { fov: number; free: boolean } | null = null;
+  let shift = { x: 0, y: 0 };
 
   function applyFov(free: boolean): void {
     const size = { width: container.clientWidth, height: container.clientHeight };
@@ -67,13 +73,22 @@ export function createProjection(
     invalidate();
   }
 
+  // The view's size as last read: reading it forces a layout (#783), and the shift moves by frames.
+  let measured = { width: 0, height: 0 };
+
+  function offset(): void {
+    // Shift the projection so the globe sits centred in the space the panels leave free.
+    const x = (insets.right - insets.left) / 2 + shift.x;
+    const y = (insets.bottom - insets.top) / 2 + shift.y;
+    const { width, height } = measured;
+    camera.setViewOffset(width, height, x, y, width, height);
+  }
+
   function resize(free: boolean): void {
     applied = { fov: narrowFov, free };
-    const { clientWidth, clientHeight } = container;
-    // Shift the projection so the globe sits centred in the space the panels leave free.
-    const [x, y] = [(insets.right - insets.left) / 2, (insets.bottom - insets.top) / 2];
-    camera.setViewOffset(clientWidth, clientHeight, x, y, clientWidth, clientHeight);
-    camera.aspect = clientWidth / Math.max(clientHeight, 1);
+    measured = { width: container.clientWidth, height: container.clientHeight };
+    offset();
+    camera.aspect = measured.width / Math.max(measured.height, 1);
     // Fix the field of view on the narrower side, so a camera distance frames the globe the
     // same way on a portrait phone as on a landscape laptop (and shared links look alike).
     applyFov(free);
@@ -86,6 +101,9 @@ export function createProjection(
     get narrowFov() {
       return narrowFov;
     },
+    get size() {
+      return measured;
+    },
     setFov(next, free) {
       if (applied?.fov === next && applied.free === free) return;
       applied = { fov: next, free };
@@ -96,6 +114,16 @@ export function createProjection(
       const was = JSON.stringify(insets);
       insets = { ...insets, ...next };
       if (JSON.stringify(insets) !== was) resize(free);
+    },
+    setShift(x, y) {
+      const still = Math.abs(x - shift.x) < 0.25 && Math.abs(y - shift.y) < 0.25;
+      const home = x === 0 && y === 0 && (shift.x !== 0 || shift.y !== 0);
+      // A quarter of a pixel is not seen; home is home exactly.
+      if (still && !home) return;
+      shift = { x, y };
+      offset();
+      camera.updateProjectionMatrix();
+      invalidate();
     },
     resize,
   };

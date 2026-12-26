@@ -1,12 +1,13 @@
 // Deep time: Pangaea, milestones, temperature, sea level, the ice ages and the sketched eons.
 
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 
 import {
   collectProblems,
   expect,
   globeRendered,
   GPU,
+  meanColour,
   openSources,
   pickSpan,
   showDeepDetails,
@@ -25,25 +26,6 @@ async function bandNames(bar: Locator): Promise<string[]> {
     .evaluateAll((bands) =>
       bands.map((band) => (band.getAttribute('aria-label') ?? '').split(',')[0] ?? ''),
     );
-}
-
-/** How much bluer than green a picture is, its bytes' means apart. */
-async function blueOverGreen(page: Page, picture: Buffer): Promise<number> {
-  return page.evaluate(async (base64) => {
-    const image = new Image();
-    image.src = `data:image/png;base64,${base64}`;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const context = canvas.getContext('2d');
-    if (context === null) throw new Error('no 2D canvas');
-    context.drawImage(image, 0, 0);
-    const { data } = context.getImageData(0, 0, image.width, image.height);
-    let apart = 0;
-    for (let at = 0; at < data.length; at += 4) apart += (data[at + 2] ?? 0) - (data[at + 1] ?? 0);
-    return apart / (data.length / 4);
-  }, picture.toString('base64'));
 }
 
 test('Back steps through deep time: milestones and layers, and its layers stay on in the years', async ({
@@ -342,7 +324,10 @@ test(
     await test.step('Then its middle is blue, not the green of land', async () => {
       const middle = { x: 620, y: 233, width: 40, height: 20 };
       await expect
-        .poll(async () => blueOverGreen(page, await page.screenshot({ clip: middle })))
+        .poll(async () => {
+          const { green, blue } = await meanColour(page, middle);
+          return blue - green;
+        })
         .toBeGreaterThan(20);
     });
     expect(problems).toEqual([]);

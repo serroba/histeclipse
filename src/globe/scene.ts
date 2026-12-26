@@ -347,6 +347,10 @@ export function createGlobe(
     requestBody,
     holdCraft: frames.hold,
     holdPoint: frames.holdPoint,
+    frameGalaxy: (matrix) => {
+      rig.galaxy.place(matrix);
+      invalidate();
+    },
     captureAround: capturing(renderer, scene),
     holdToSun: space.holdToSun,
     spaceToScene: () => space.spaceToScene(),

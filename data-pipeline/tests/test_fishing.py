@@ -13,7 +13,7 @@ from histeclipse_pipeline.fishing import (
     codes_of,
     fishing_file,
     plain,
-    read_catch,
+    read_tonnes,
     sea_area,
     unstamped,
 )
@@ -22,8 +22,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 SPECIES = (
-    "\ufeff3A_Code,Name_En,Major_Group\n"
-    "COD,Cod,PISCES\nWEE,Kelp,PLANTAE AQUATICAE\nWHA,Whale,MAMMALIA\n"
+    "\ufeff3A_Code,Name_En,Major_Group,ISSCAAP_Group_En\n"
+    'COD,Cod,PISCES,"Cods, hakes, haddocks"\nWEE,Kelp,PLANTAE AQUATICAE,Brown seaweeds\n'
+    'WHA,Whale,MAMMALIA,Sperm-whales\nPRL,Pearls,MOLLUSCA,"Pearls, mother-of-pearl, shells"\n'
 )
 CATCH = (
     "COUNTRY.UN_CODE,SPECIES.ALPHA_3_CODE,AREA.CODE,MEASURE,PERIOD,VALUE,STATUS\n"
@@ -34,6 +35,14 @@ CATCH = (
     "008,COD,04,Q_tlw,1951,,A\n"
     "008,WEE,21,Q_tlw,1950,900000,A\n"
     "008,WHA,21,Q_no_1,1950,300,A\n"
+    "008,PRL,21,Q_tlw,1950,8000,A\n"
+)
+RAISED = (
+    "COUNTRY.UN_CODE,SPECIES.ALPHA_3_CODE,AREA.CODE,ENVIRONMENT.ALPHA_2_CODE,MEASURE,PERIOD,VALUE\n"
+    "004,COD,04,IN,Q_tlw,1950,2000\n"
+    "004,COD,21,MA,Q_tlw,1950,1000\n"
+    "004,WEE,21,MA,Q_tlw,1950,5000\n"
+    "004,COD,04,IN,Q_tlw,2024,9000\n"
 )
 
 
@@ -67,12 +76,13 @@ def archive(tmp_path: Path) -> Path:
     with zipfile.ZipFile(path, "w") as files:
         files.writestr("CL_FI_SPECIES_GROUPS.csv", SPECIES)
         files.writestr("Capture_Quantity.csv", CATCH)
+        files.writestr("Aquaculture_Quantity.csv", RAISED)
     return path
 
 
 def test_given_the_archive_then_animals_add_up_and_whales_and_weed_do_not(archive: Path) -> None:
-    """Countries' catches add up by area and year; heads and seaweed are left out."""
-    assert read_catch(archive) == {
+    """Countries' catches add up by area and year; heads, seaweed and pearls are left out."""
+    assert read_tonnes(archive, "Capture_Quantity.csv") == {
         ("21", 1950): 2_000_000,
         ("21", 2024): 58_000,
         ("04", 1950): 7_000,
@@ -97,7 +107,7 @@ def test_given_the_areas_then_the_file_holds_each_with_its_years_and_outline(
     archive: Path,
 ) -> None:
     """Islets go; the rest is packed as steps, and inland waters are kept apart."""
-    catch, raw = read_catch(archive), service()
+    catch, raw = read_tonnes(archive, "Capture_Quantity.csv"), service()
     made = areas(raw, catch)
     assert len(made) == 1
     name, sea, tonnes, rings = made[0] if isinstance(made[0], list) else []
@@ -108,7 +118,8 @@ def test_given_the_areas_then_the_file_holds_each_with_its_years_and_outline(
     assert isinstance(tonnes, list)
     assert (tonnes[0], tonnes[1], tonnes[-1], len(tonnes)) == (2000, 0, 58, LAST - FIRST + 1)
     assert rings == [[0, 0, 0, 1000, 1000, 0, 0, -1000], [400, 400, 0, 200, 200, 0, 0, -200]]
-    file = fishing_file(made, catch, codes_of(raw))
+    farmed = read_tonnes(archive, "Aquaculture_Quantity.csv")
+    file = fishing_file(made, catch, farmed, codes_of(raw))
     assert (file["first"], file["last"], file["sources"]) == (
         FIRST,
         LAST,
@@ -117,6 +128,10 @@ def test_given_the_areas_then_the_file_holds_each_with_its_years_and_outline(
     inland = file["inland"]
     assert isinstance(inland, list)
     assert inland[:2] == [7, 0]
+    # What is farmed is the whole world's, inland and at sea.
+    raised = file["farmed"]
+    assert isinstance(raised, list)
+    assert (raised[0], raised[1], raised[-1]) == (3, 0, 9)
 
 
 def test_given_the_same_areas_at_another_time_then_the_pin_holds() -> None:

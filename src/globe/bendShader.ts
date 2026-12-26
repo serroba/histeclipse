@@ -1,14 +1,10 @@
 /**
- * Open the graticule along the meridian opposite the camera. Shrinking the
- * angles by k and increasing the radius by 1/k leaves the point below the
- * camera fixed, at the same scale. At k=0 the limit is a tangent plane.
- * Keep geographic normals for sunlight and every layer that samples Earth.
+ * Where a place shows on the globe as it opens into a map, in eye space: its longitude and
+ * latitude from the middle one, in radians, and how far above the ground it is. For whatever is
+ * drawn on the ground itself to follow it.
  */
-export const BEND_VERTEX = /* glsl */ `
+export const UNROLL = /* glsl */ `
   uniform vec4 earthFold; // flat fraction, central longitude, latitude, altitude
-  uniform vec4 dayRect;
-  varying vec2 sourceUv;
-  varying vec3 vNormal;
 
   vec3 unroll(vec2 angles, float lift) {
     float k = 1.0 - earthFold.x;
@@ -25,6 +21,19 @@ export const BEND_VERTEX = /* glsl */ `
       lift - earthFold.w - (2.0 * halfRise * halfRise + cos(k * lat) * around) / k
     );
   }
+`;
+
+/**
+ * Open the graticule along the meridian opposite the camera. Shrinking the
+ * angles by k and increasing the radius by 1/k leaves the point below the
+ * camera fixed, at the same scale. At k=0 the limit is a tangent plane.
+ * Keep geographic normals for sunlight and every layer that samples Earth.
+ */
+export const BEND_VERTEX = /* glsl */ `
+  ${UNROLL}
+  uniform vec4 dayRect;
+  varying vec2 sourceUv;
+  varying vec3 vNormal;
 
   void main() {
     sourceUv = uv;

@@ -55,6 +55,16 @@ export interface ZoomRail {
   setWhyHere(offered: boolean, on: boolean): void;
   /** Whether the span offers layers on the rail (#1156). */
   setLayers(offered: boolean): void;
+  /** The Milky Way stop as the Galaxy has it for this screen (#2331). */
+  setGalaxyStop(stop: GalaxyStop): void;
+}
+
+/** The Galaxy's say in its stop on the rail: the rail knows where the stop is, not what is there. */
+export interface GalaxyStop {
+  /** How far out the whole disc fills the screen, Earth radii. */
+  readonly distance: number;
+  /** Go to the Galaxy's own view from there; false leaves the rail to zoom as to any stop. */
+  arrive(): boolean;
 }
 
 export function createZoomRail(
@@ -76,6 +86,7 @@ export function createZoomRail(
 ): ZoomRail {
   let scale = railScale('earth', nearestDistance('earth', true));
   let shown = 3;
+  let galaxyStop: GalaxyStop | null = null;
   const home = element(
     'button',
     {
@@ -124,8 +135,9 @@ export function createZoomRail(
   // The stops for the body in focus, drawn again when it changes, kept apart (#980).
   const stops = createZoomStops(
     track,
-    (distance) => {
-      handlers.onZoom(distance);
+    (stop) => {
+      const galaxy = stop.distance === scale.galaxy && galaxyStop?.arrive() === true;
+      if (!galaxy) handlers.onZoom(stop.distance);
     },
     syncSlider,
   );
@@ -210,6 +222,15 @@ export function createZoomRail(
       layered = offered;
       sync();
     },
+    setGalaxyStop(stop) {
+      const moved = stop.distance !== galaxyStop?.distance;
+      galaxyStop = stop;
+      if (!moved) return;
+      scale = railScale(scale.body, scale.near, scale.point, stop.distance);
+      placeStops();
+      stops.mark(shown);
+      syncSlider();
+    },
     setWhyHere(offered, on) {
       whyHere.hidden = !offered;
       whyHere.setAttribute('aria-pressed', String(on));
@@ -236,7 +257,7 @@ export function createZoomRail(
       home.hidden = view.body === 'earth' && !away;
       inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
       if (view.body !== scale.body || view.near !== scale.near || view.point !== scale.point) {
-        scale = railScale(view.body, view.near, view.point);
+        scale = railScale(view.body, view.near, view.point, galaxyStop?.distance);
         placeStops();
       }
       shown = view.distance;

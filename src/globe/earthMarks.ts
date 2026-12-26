@@ -17,6 +17,8 @@ import {
   Vector3,
 } from 'three';
 import type { GeoPoint } from '../state/viewState';
+import { closeUp } from './closeUp';
+import { bendOf } from './earthBend';
 import { geoToVector } from './geo';
 import { labelTexture } from './labelTexture';
 
@@ -36,6 +38,15 @@ export class PlacePin {
   constructor(dataset: DOMStringMap) {
     this.#dataset = dataset;
     this.mesh.visible = false;
+    // The same size on screen from close up as from a little way off.
+    this.mesh.onBeforeRender = (_renderer, _scene, camera) => {
+      const share = closeUp(camera);
+      this.mesh.scale.setScalar(share);
+      // On the opening map the fold has placed it (`earthFold.ts`).
+      if (bendOf(camera) === undefined)
+        this.mesh.position.copy(this.#anchor).multiplyScalar(1 + (PIN_HEIGHT - 1) * share);
+      this.mesh.updateMatrixWorld();
+    };
   }
 
   /** Stand on `place`, or take the pin away. */
@@ -43,7 +54,9 @@ export class PlacePin {
     this.mesh.visible = place !== null;
     if (place !== null) {
       this.#anchor.set(...geoToVector(place));
-      this.mesh.position.copy(this.#anchor).multiplyScalar(PIN_HEIGHT);
+      this.mesh.position
+        .copy(this.#anchor)
+        .multiplyScalar(1 + (PIN_HEIGHT - 1) * this.mesh.scale.x);
     }
     this.#dataset['location'] =
       place === null ? '' : `${place.latitude.toFixed(2)},${place.longitude.toFixed(2)}`;

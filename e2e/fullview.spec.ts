@@ -14,6 +14,9 @@ import {
   test,
   viewpoints,
 } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('in deep time a tap on the globe clears the panels, and the strip says when @mobile', async ({
   page,

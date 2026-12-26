@@ -940,6 +940,20 @@
       "version": 1,
       "kind": "additive",
       "what": "The weight of the biomass, fossil fuels, ores and other minerals the world takes for use each year from 1900 to 2015 ([Krausmann et al. 2018](krausmannFlows)), rounded. No licence is stated for them (#2080)."
+    },
+    {
+      "contract": "fishing",
+      "date": "2026-12-27",
+      "version": 1,
+      "kind": "additive",
+      "what": "`farmed`: what the world’s farms raise each year, inland and at sea, in thousand tonnes (#2349). Pearls, corals and sponges are now left out of the catch, as FAO’s yearbook does, which takes 14 thousand tonnes at most off an area’s year and 23 off the rivers’ and lakes’."
+    },
+    {
+      "contract": "thames-areas",
+      "date": "2026-12-27",
+      "version": 1,
+      "kind": "additive",
+      "what": "The 23 areas of London’s plan for a rising sea, Thames Estuary 2100, their edges simplified to 60 m, and what the plan means for the risk of flooding in each ([Environment Agency](te2100Areas), Open Government Licence v3.0) (#2060)."
     }
   ]
 }

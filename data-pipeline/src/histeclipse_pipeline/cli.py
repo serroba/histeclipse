@@ -202,6 +202,7 @@ from histeclipse_pipeline.synapsids import fetch_synapsids
 from histeclipse_pipeline.telescope_pictures import fetch_pictures as fetch_telescope_pictures
 from histeclipse_pipeline.temperature_records import fetch_temperature_records
 from histeclipse_pipeline.tetrapods import fetch_tetrapods
+from histeclipse_pipeline.thames_areas import fetch_areas
 from histeclipse_pipeline.time_tree import fetch_time_trees
 from histeclipse_pipeline.timezones import fetch_timezones
 from histeclipse_pipeline.tree_of_life import fetch_tree_of_life
@@ -956,7 +957,7 @@ def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network acce
 
 
 def fishing(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write the wild fish landed from each of FAO's sea areas, each year since 1950 (#2081)."""
+    """Write the wild fish landed from each of FAO's sea areas, and the farmed (#2081, #2349)."""
     size = write_fishing(args.out, Path(".cache"))
     return _say(f"wrote {size} bytes of catches and sea areas to {args.out}")
 
@@ -1049,6 +1050,12 @@ def emission_pathways(args: Arguments) -> int:  # pragma: no cover - needs a fil
 def overshoot(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write warming and the sea to 2300 on a path that goes too far and one that does not."""
     size = fetch_overshoot(args.out, Path(".cache/overshoot"))
+    return _say(f"wrote {size} bytes to {args.out}")
+
+
+def thames_areas(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write London's plan for a rising sea, area by area (Open Government Licence)."""
+    size = fetch_areas(args.out, Path(".cache/thames-areas"))
     return _say(f"wrote {size} bytes to {args.out}")
 
 
@@ -1941,7 +1948,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "fishing": (
         fishing,
-        "write the wild fish landed from each sea area each year since 1950 (FAO)",
+        "write the wild fish landed from each sea area, and the fish farmed, since 1950 (FAO)",
         "output file, public/data/fishing.json",
     ),
     "groundwater": (
@@ -2013,6 +2020,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         overshoot,
         "write warming and the sea to 2300 on a path that goes too far and back (#2061)",
         "output JSON file (public/data/overshoot.json)",
+    ),
+    "thames-areas": (
+        thames_areas,
+        "write the 23 areas of London's plan for a rising sea, Thames Estuary 2100 (#2060)",
+        "output JSON file (public/data/thames-areas.json)",
     ),
     "co2-archive": (
         co2_archive,

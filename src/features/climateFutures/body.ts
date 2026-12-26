@@ -32,15 +32,16 @@ import { loadOnce, reportAll } from '../../state/loadOnce';
 import { layerTurned, type ViewState } from '../../state/viewState';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
+import { thamesGlobe, type ThamesAsks } from './thamesGlobe';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
 import { loadWarmingMaps } from './warmingImages';
 import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
 
-type Context = FeatureContext<'evenLight'>;
+type Context = FeatureContext<'evenLight' | 'camera'>;
 
-function controls(context: Context) {
+function controls(context: Context, thames: ThamesAsks) {
   return context.globe.addLayer(
     climatePanel(
       ({ year, ...patch }) => {
@@ -59,6 +60,7 @@ function controls(context: Context) {
       () => {
         context.change((state) => ({ ...state, why: 'futures' }));
       },
+      thames,
     ),
   );
 }
@@ -258,7 +260,9 @@ function climateLoads(
 
 export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
-  const panel = controls(context);
+  // London's plan, on the ground close up (#2060).
+  const thames = thamesGlobe(context);
+  const panel = controls(context, thames.asks);
   // The measured map to today and the key, while Temperature has the globe (#2181).
   const years = yearsGlobe(context);
   const loads = records(context);
@@ -291,8 +295,10 @@ export function mountFutures(context: Context): FeatureInstance {
       const countries = loads.countries.value();
       const measured = years.show(state, { ahead, projected: map, countries });
       light(shores || measured || map !== undefined);
+      // Its areas take the field's place: the river and the land show under them.
+      const areas = thames.show(state, playingView);
       layer.update(
-        map === undefined
+        map === undefined || areas
           ? null
           : {
               map,
@@ -318,6 +324,7 @@ export function mountFutures(context: Context): FeatureInstance {
               fields: planningFields(loads),
               shelf: loads.shelf.value(),
               coastFailed: loads.shelf.status() === 'failed',
+              thames: thames.file(),
               ...loads.comparisons,
               failed: fieldFailed(loads, active, playingView),
             },

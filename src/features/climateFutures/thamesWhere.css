@@ -1,0 +1,67 @@
+/* Where London's plan protects more or less (#2060): its colours, as the globe has them. */
+.thames-plan .thames-see {
+  width: 100%;
+  margin-block: 4px;
+}
+
+.thames-areas summary {
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.thames-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.thames-what {
+  display: block;
+  padding-left: 18px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.thames-areas ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.thames-areas li button {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* The names over the ground let a tap through to it, to pin the place. */
+.thames-name {
+  padding-left: 12px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.thames-name::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%);
+  content: '';
+  transform: translateY(-50%);
+}

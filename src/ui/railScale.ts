@@ -36,7 +36,13 @@ const SOLAR_SHARE = 0.5;
 const GALAXY_SHARE = 0.58;
 
 /** The rail for `body`, over the distances the camera allows round it, from `near` on this device. */
-export function railScale(body: Body, near: number, point?: string): RailScale {
+export function railScale(
+  body: Body,
+  near: number,
+  point?: string,
+  /** Earth radii at the Milky Way stop on this screen (#2331); its nearest unless said. */
+  milkyWay: number = MILKY_WAY_DISTANCE,
+): RailScale {
   const radius = BODY_RADIUS[body];
   return {
     body,
@@ -44,7 +50,7 @@ export function railScale(body: Body, near: number, point?: string): RailScale {
     radiusKm: radius * EARTH_RADIUS_KM,
     near,
     solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
-    galaxy: milkyWayDistance(body),
+    galaxy: Math.max(milkyWay, MILKY_WAY_DISTANCE) / radius,
     // The scene caps the distance at the same number of Earth radii, whatever the body.
     far: Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
   };
@@ -93,15 +99,6 @@ const SATURN_KM = 300_000 * EARTH_RADIUS_KM;
  * rail crowd the others off their places.
  */
 const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
-/**
- * Far enough to see the whole Milky Way from outside it, about 240,000 light-years: the camera
- * turns about the body in focus, and the Galaxy's far edge lies some 76,000 light-years beyond
- * it, past the centre 26,600 light-years away, which the view's height must take in.
- */
-function milkyWayDistance(body: Body): number {
-  return MILKY_WAY_DISTANCE / BODY_RADIUS[body];
-}
-
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function atMilkyWayOrBeyond(body: Body, distance: number): boolean {
   return wholeGalaxy(distance * BODY_RADIUS[body]);
