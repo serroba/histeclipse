@@ -148,6 +148,8 @@ export const HISTORY_PAINT_ORDER = {
   frozenGround: 30,
   // Where rain, drought and extreme days have changed (#530): over the ground, under the sea's.
   rain: 35,
+  // How much water the land holds (#506): over the ground, under the sea's.
+  landWater: 35.5,
   // The fertiliser on fields (#2081): over the ground, which it dims; under the sea's.
   fertiliser: 36,
   // The water under the ground (#2081): over the ground, a little darker; under the sea's.

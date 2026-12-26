@@ -110,8 +110,9 @@ describe('the layers', () => {
     // IPCC futures, extraction (#2076), the metals (#2075), ice and snow (#529), the carbon
     // budget (#535), ancient mining (#2079), rain, drought and heat (#530), sea level rise (#528),
     // the dams (#2081), the ocean's oxygen (#531), the night lights, the fertiliser, the
-    // groundwater and the fishing (#2081), the ocean's acidity (#504), the built-up land (#2349).
-    expect(LAYERS.slice(-33)).toEqual([
+    // groundwater and the fishing (#2081), the ocean's acidity (#504), the built-up land (#2349),
+    // the land's water (#506).
+    expect(LAYERS.slice(-34)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -145,6 +146,7 @@ describe('the layers', () => {
       'fishing',
       'oceanAcidity',
       'builtUp',
+      'landWater',
     ]);
   });
 });

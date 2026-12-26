@@ -190,7 +190,7 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'aster
  * Radiocarbon dates shade squares in oranges and pinks that read as ways of life or as states'
  * fills (#163).
  */
-const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates', 'rain'];
+const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates', 'rain', 'landWater'];
 
 /** The layers that colour the whole sea with a map of their own: one at a time, for the same reason. */
 const SEA_FILLS: readonly Layer[] = [

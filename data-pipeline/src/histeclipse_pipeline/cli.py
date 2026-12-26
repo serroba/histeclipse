@@ -90,6 +90,7 @@ from histeclipse_pipeline.impact_pictures import fetch_impact_pictures
 from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
+from histeclipse_pipeline.land_water import write_land_water
 from histeclipse_pipeline.lava_skin import fetch_lava_skin
 from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
@@ -982,6 +983,13 @@ def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network a
     site = Path("../public/data/ocean-acidity")
     size = write_ocean_acidity(args.out, Path(".cache"), site)
     return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
+
+
+def land_water(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much water the land holds, a map for each year since 2003, and its trend (#506)."""
+    site = Path("../public/data/land-water")
+    size = write_land_water(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the total and trend to {site}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1976,6 +1984,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         groundwater,
         "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "land-water": (
+        land_water,
+        "write how much water the land holds, each year since 2003 (COST-G GravIS RL02, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "ocean-acidity": (
         ocean_acidity,
