@@ -17,6 +17,9 @@ import {
 import { HistoryLayers } from './historyLayers';
 import { createPaintSlots, type PaintSlot, type PaintSlots } from './paintSlots';
 
+/** The parts that keep their own light by day and by night, over the ground's. */
+const OWN_LIGHT = [HISTORY_PAINT_ORDER.climateProjection, HISTORY_PAINT_ORDER.nightLights];
+
 export class EarthOverlays {
   /** The painted map, which the Earth's shader samples as `overlayMap`. */
   readonly texture: CanvasTexture;
@@ -47,8 +50,8 @@ export class EarthOverlays {
     this.texture.colorSpace = SRGBColorSpace;
     this.history = createPaintSlots<HistoryPainter>(() => {
       const statesOver = this.history.shows(HISTORY_PAINT_ORDER.states);
-      this.#uniforms()['climateProjectionActive'] = {
-        value: this.history.shows(HISTORY_PAINT_ORDER.climateProjection) ? 1 : 0,
+      this.#uniforms()['ownLight'] = {
+        value: OWN_LIGHT.some((order) => this.history.shows(order)) ? 1 : 0,
       };
       const layers = this.history.shown().map(({ order, painter }) => ({
         order,

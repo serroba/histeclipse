@@ -566,6 +566,11 @@
       "writes": ["a staging folder, for histeclipse-earth", "public/data/dams-world.json"],
       "fetches": ["ndownloader.figshare.com"]
     },
+    "histeclipse-pipeline night-lights": {
+      "what": "write the lights at night, a map for each year since 1992 ([Li et al. 2020](harmonizedNightLights), CC BY 4.0), in staging, and the world's brightly lit land each year, for the site. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/night-lights-world.json"],
+      "fetches": ["ndownloader.figshare.com"]
+    },
     "histeclipse-pipeline roman-mines": {
       "what": "write the mines of the Roman Empire, from the Oxford Roman Economy Project's database ([Wilson 2025](oxrepMines2025), no licence stated)",
       "writes": ["public/data/roman-mines.json"],

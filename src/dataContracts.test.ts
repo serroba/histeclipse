@@ -166,6 +166,7 @@ import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
 import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
+import { NightLightsWorldSchema } from './data/nightLightsWorld';
 import { RomanMinesSchema } from './data/romanMines';
 import {
   HumanMadeMassSchema,
@@ -1643,6 +1644,14 @@ const CONTRACTS: readonly Contract[] = [
       'Global Dam Watch v1.0 (CC BY 4.0) added up by the year: the cubic kilometres of water that the dams known to stand at the end of each year can hold back at most, and how many they are. A dam counts from the year it was built or, where that is not known, the first year it is known to stand by, so the count jumps at 1985. `undated` has those of no known year, which no year counts. The dams themselves are on Histeclipse Earth.',
     schema: DamsWorldSchema,
     files: ['dams-world.json'],
+  },
+  {
+    id: 'night-lights-world',
+    title: 'The land brightly lit at night, each year from 1992 to 2024',
+    description:
+      'The harmonised night lights of 1992 to 2024 (CC BY 4.0) added up by the year: the thousands of square kilometres brighter than 30 of 63, where the makers find the years compare best. `north` is the latitude of the northernmost light on each year’s map: those of 1997 to 2002 stop short of cities, so their totals are a little low. The maps themselves are on Histeclipse Earth.',
+    schema: NightLightsWorldSchema,
+    files: ['night-lights-world.json'],
   },
   {
     id: 'fuel-fields',
