@@ -38,7 +38,7 @@ export interface OwnTimeTools {
 }
 
 /** An event drawing on its clock: shown at a moment, and taken away. */
-interface OwnTimePlay {
+export interface OwnTimePlay {
   at(seconds: number): void;
   end(): void;
 }

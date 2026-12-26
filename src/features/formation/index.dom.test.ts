@@ -104,6 +104,11 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
     expect(watch.mock.calls.map((call) => call[1] as number)).toEqual([4530, 4568]);
   });
 
+  it('says which impacts are simulated, and which only drawn', () => {
+    expect(formationEvent('early').drawn).toContain('was simulated for this site');
+    expect(formationEvent('early', 'slow', 'synestia').drawn).toContain('turning invented');
+  });
+
   it('dates the clock by the impact model, and maps its moments onto deep time', () => {
     const early = formationEvent('early');
     const young = formationEvent('young');
@@ -148,7 +153,11 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
     played.at(-2 * MYR);
     played.at(-3600);
     played.at(0);
-    expect(update).toHaveBeenLastCalledWith({ seconds: 0, hit: THEIA_CHOICES.canonical.hit });
+    expect(update).toHaveBeenLastCalledWith({
+      seconds: 0,
+      hit: THEIA_CHOICES.canonical.hit,
+      run: null,
+    });
     expect(disc).toHaveBeenLastCalledWith(null);
     // Drawn back once more as Theia comes in, not each moment.
     expect(zoomTo).toHaveBeenCalledTimes(2);
@@ -199,6 +208,47 @@ describe('the water arriving on the clock (#1731)', () => {
     expect(standOff(3600)).toBe(22);
     expect(standOff(1e5 * YEAR)).toBe(64);
     expect(standOff(COOLING_CLOSE)).toBe(COOLING_DISTANCE);
+    // Closer to a simulated impact: closest for the strike, then back with the debris.
+    expect(standOff(-7200, true)).toBe(15);
+    expect(standOff(3600, true)).toBe(9);
+    expect(standOff(6 * 3600, true)).toBe(13);
+    expect(standOff(86_400, true)).toBe(22);
+  });
+
+  it('plays the impact as simulated once it has loaded, the globe out of sight inside it', async () => {
+    vi.resetModules();
+    const { readImpactRun } = await import('./impactRun');
+    const { SMALL, writeRun } = await import('./impactRun.fixture');
+    const run = readImpactRun(writeRun(SMALL));
+    vi.doMock('./impactRuns', () => ({
+      impactRunOf: () => Promise.resolve(run),
+      isSimulated: () => true,
+    }));
+    const { formationEvent: event } = await import('.');
+    const { growthLayer } = await import('./growthLayer');
+    const { impactLayer } = await import('./impactLayer');
+    const sized = vi.fn();
+    const impact = vi.fn();
+    const zoomTo = vi.fn();
+    const on = document.createElement('div');
+    const playing = event('early').play({
+      strikes: { on, zoomTo, flyTo: vi.fn(), playImpact: vi.fn() },
+      layer: (factory: object) => ({
+        update: factory === growthLayer ? sized : factory === impactLayer ? impact : vi.fn(),
+      }),
+    } as unknown as Parameters<ReturnType<typeof event>['play']>[0]);
+    // Loaded with the clock held still: drawn at once, not at the next moment.
+    playing.at(1800);
+    expect(impact).toHaveBeenLastCalledWith(expect.objectContaining({ run: null }));
+    await Promise.resolve();
+    expect(impact).toHaveBeenLastCalledWith(expect.objectContaining({ seconds: 1800, run }));
+    expect(sized).toHaveBeenLastCalledWith(0.5);
+    expect(zoomTo).toHaveBeenLastCalledWith(9);
+    // As it gives way, the globe is back whole.
+    playing.at(2.8 * 3600);
+    expect(sized).toHaveBeenLastCalledWith(null);
+    playing.end();
+    vi.doUnmock('./impactRuns');
   });
 
   it('plays the delivered water’s icy strikes as the clock passes them, once the ocean is there', () => {

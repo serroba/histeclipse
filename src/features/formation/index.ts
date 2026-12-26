@@ -31,7 +31,7 @@ import {
 } from '../../deepTime/sketch';
 import { EARTH_AGE_MA, type ViewState } from '../../state/viewState';
 import type { Capabilities } from '../feature';
-import type { OwnTimeEvent } from '../ownTime';
+import type { OwnTimeEvent, OwnTimePlay, OwnTimeTools } from '../ownTime';
 import { DEFAULT_THEIA_MODEL, THEIA_CHOICES, type TheiaModel } from '../../deepTime/theia';
 import { COOLING_CHOICES, DEFAULT_COOLING_MODEL, type CoolingModel } from '../../deepTime/cooling';
 import { DEFAULT_GROWTH_MODEL, earthRadius, type GrowthModel } from '../../deepTime/growth';
@@ -43,6 +43,8 @@ import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
 import { growthLayer } from './growthLayer';
 import { impactLayer } from './impactLayer';
+import { runShare, type ImpactRun } from './impactRun';
+import { impactRunOf, isSimulated } from './impactRuns';
 import { IMPACT_DISTANCE, IMPACT_VIEW, RECEDED, RECEDED_DISTANCE } from './impactModel';
 import { formationLingers, formationPhases } from './phases';
 import { temperatureCharts } from './temperatureChart';
@@ -68,17 +70,71 @@ export const COOLING_CLOSE = 3e5 * YEAR;
 /** How far out it stands then, Earth radii: the surface filling the view, the globe's edge in it. */
 export const COOLING_DISTANCE = 3.4;
 
+/**
+ * How far out it stands while a simulated impact plays, Earth radii, until each moment, seconds
+ * after the impact: Theia coming in; the strike close to; then back as the debris spreads.
+ */
+const CLOSER: readonly (readonly [number, number])[] = [
+  [-3000, 15],
+  [3 * 3600, 9],
+  [9 * 3600, 13],
+];
+
+/** The globe's size inside a simulated Earth, Earth radii: too small to show through it. */
+const HIDDEN = 0.5;
+
+/** How the impact is drawn, by whether it was simulated. */
+const IMPACT_DRAWN = {
+  invented:
+    'the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented.',
+  simulated:
+    'the impact, the classic case, was simulated for this site from published starting conditions: 100,000 particles of rock and iron, moved by their gravity, pressure and shocks, a sixth of them drawn. Its disc and Earth’s spin come out close to published studies’, but its heat is rough, and it is too coarse to trust with the clump it leaves in orbit: what becomes of one depends on how fine the simulation is, and in the finest it can be the Moon, made at once. After about ten hours the disc settling and the Moon gathering are drawn, not simulated. Should the simulation not load, a simpler drawing plays in its place.',
+};
+
 /** What the clock draws to illustrate, not measure. */
-const DRAWN =
-  'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so. Where the water is Earth’s own, steam vents from the melt in plumes; where delivered, icy bodies land on the ocean in puffs of steam, as many as drawn, not counted. Two impacts boil the ocean away, at invented dates, each played over a few seconds as the clock passes it. The clock slows at its key moments to be read; the slider and dates keep their true scale.';
+const drawnText = (simulated: boolean): string =>
+  `Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; ${IMPACT_DRAWN[simulated ? 'simulated' : 'invented']} The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so. Where the water is Earth’s own, steam vents from the melt in plumes; where delivered, icy bodies land on the ocean in puffs of steam, as many as drawn, not counted. Two impacts boil the ocean away, at invented dates, each played over a few seconds as the clock passes it. The clock slows at its key moments to be read; the slider and dates keep their true scale.`;
 
 /**
  * Where the camera stands, Earth radii, `seconds` after the impact: close enough to see the Moon
  * gather; back again once it has drawn away; then in close to Earth to watch it cool (#1730).
  */
-export function standOff(seconds: number): number {
+export function standOff(seconds: number, simulated = false): number {
+  if (simulated) {
+    const near = CLOSER.find(([until]) => seconds < until);
+    if (near !== undefined) return near[1];
+  }
   if (seconds < RECEDED) return IMPACT_DISTANCE;
   return seconds < COOLING_CLOSE ? RECEDED_DISTANCE : COOLING_DISTANCE;
+}
+
+/** Marks `on` with what plays; call what it returns to take the marks away. */
+function marked(on: HTMLElement, marks: Readonly<Record<string, string>>): () => void {
+  Object.assign(on.dataset, marks);
+  return () => {
+    for (const name of Object.keys(marks)) Reflect.deleteProperty(on.dataset, name);
+  };
+}
+
+/** Moves the camera as the clock goes: called with each moment, and whether it is simulated. */
+function framing(
+  camera: Pick<OwnTimeTools['strikes'], 'zoomTo' | 'flyTo'>,
+): (seconds: number, simulated: boolean) => void {
+  // Drawn back once, as Theia comes in, to see the Moon's orbit whole.
+  let framed = false;
+  let standing: number | null = null;
+  // Opened before it, stood back so Earth is seen to grow against a still frame (#1219).
+  let opened = false;
+  return (seconds, simulated) => {
+    if (!opened && seconds < -APPROACH) camera.zoomTo(GROWTH_DISTANCE);
+    opened = true;
+    if (seconds < -APPROACH) return;
+    if (!framed) camera.flyTo(IMPACT_VIEW);
+    framed = true;
+    const distance = standOff(seconds, simulated);
+    if (distance !== standing) camera.zoomTo(distance);
+    standing = distance;
+  };
 }
 
 /** Once the ocean has first rained out, Ma, for an impact at `impactMa` freezing as `cool` has it. */
@@ -183,7 +239,7 @@ export function formationEvent(
     lingers: formationLingers(phases, icy),
     scale: formationScale(impactMa),
     offer: 'Watch Earth and the Moon form',
-    drawn: DRAWN,
+    drawn: drawnText(isSimulated(theia)),
     // Its zero, the impact: the header counts from it, not from where play started.
     ma: impactMa,
     deep: {
@@ -191,20 +247,17 @@ export function formationEvent(
       secondsAt: (ma) => formationSeconds(impactMa, ma),
     },
     play(tools) {
-      const on = tools.strikes.on;
-      on.dataset['formationClock'] = model;
-      on.dataset['formationGrowth'] = growth;
-      on.dataset['formationTheia'] = theia;
-      on.dataset['formationCooling'] = cool;
+      const unmark = marked(tools.strikes.on, {
+        formationClock: model,
+        formationGrowth: growth,
+        formationTheia: theia,
+        formationCooling: cool,
+      });
       const impact = tools.layer(impactLayer);
       const size = tools.layer(growthLayer);
       const disc = tools.layer(discLayer);
       const cooling = tools.layer(coolingSkin);
-      // Drawn back once, as Theia comes in, to see the Moon's orbit whole.
-      let framed = false;
-      let standing: number | null = null;
-      // Opened before it, stood back so Earth is seen to grow against a still frame (#1219).
-      let opened = false;
+      const frame = framing(tools.strikes);
       const strikes = icyStrikes(
         impactMa,
         cool,
@@ -212,37 +265,41 @@ export function formationEvent(
         (spec) => tools.strikes.playImpact(spec),
         window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       );
-      return {
+      // The impact simulated, asked for as the clock opens, to be there when Theia comes in.
+      let run: ImpactRun | null = null;
+      let at: number | null = null;
+      void impactRunOf(theia).then((loaded) => {
+        run = loaded;
+        if (loaded !== null && at !== null) playing.at(at);
+      });
+      const playing: OwnTimePlay = {
         at(seconds) {
-          if (!opened && seconds < -APPROACH) tools.strikes.zoomTo(GROWTH_DISTANCE);
-          opened = true;
+          at = seconds;
           const drawn = seconds >= -APPROACH;
-          if (drawn && !framed) tools.strikes.flyTo(IMPACT_VIEW);
-          framed ||= drawn;
-          const distance = standOff(seconds);
-          if (drawn && distance !== standing) tools.strikes.zoomTo(distance);
-          if (drawn) standing = distance;
-          impact.update(drawn ? { seconds, hit } : null);
-          // The proto-Earth's size until Theia strikes; whole after.
+          frame(seconds, run !== null);
+          impact.update(drawn ? { seconds, hit, run } : null);
+          const share = run === null ? 0 : runShare(run, seconds);
+          // The proto-Earth's size until Theia strikes; whole after. While the impact plays as
+          // simulated, the globe is kept out of sight inside the simulated Earth.
           const myr = before + seconds / MYR;
-          size.update(seconds < 0 ? earthRadius(growth, myr, hit.protoEarth) : null);
+          const whole = seconds < 0 ? earthRadius(growth, myr, hit.protoEarth) : null;
+          size.update(share >= 1 ? HIDDEN : whole);
           // The disc round it until Theia comes in.
           disc.update(drawn ? null : { myr, growth });
           const boil = strikes(seconds);
           const surface = coolingAt(impactMa, { cool, land, water }, seconds);
-          cooling.update(surface === null ? null : { ...surface, boil });
+          cooling.update(surface === null || share >= 1 ? null : { ...surface, boil });
         },
         end() {
+          at = null;
           impact.update(null);
           size.update(null);
           disc.update(null);
           cooling.update(null);
-          delete on.dataset['formationClock'];
-          delete on.dataset['formationGrowth'];
-          delete on.dataset['formationTheia'];
-          delete on.dataset['formationCooling'];
+          unmark();
         },
       };
+      return playing;
     },
   };
 }
