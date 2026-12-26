@@ -170,6 +170,8 @@ export const HISTORY_PAINT_ORDER = {
   // The lights at night (#2081): over the ground and the sea, which they darken; under the climate's.
   nightLights: 58,
   climateProjection: 60,
+  // The working hours heat takes (#2060), in the projected changes' place.
+  heatWork: 61,
   states: 100,
 } as const;
 

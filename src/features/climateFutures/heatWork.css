@@ -1,0 +1,142 @@
+/* Heat and work (#2060): the hours heat takes at a place, a bar for each level of warming. */
+.heat-work {
+  padding-bottom: 8px;
+}
+
+.heat-work p {
+  margin-block: 5px;
+}
+
+.heat-work h3 {
+  margin: 10px 0 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.heat-bars {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.heat-bars li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+  gap: 1px 8px;
+  align-items: center;
+  padding-block: 4px;
+}
+
+.heat-bars li > :first-child {
+  white-space: nowrap;
+}
+
+.heat-bars strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.heat-bars small {
+  grid-column: 2 / -1;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.heat-bars .is-shown > :first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.heat-track {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+
+.heat-lost {
+  background: #ec7c5c;
+}
+
+/* Projected, so striped, as in the other stories. */
+.is-projected .heat-lost {
+  background: repeating-linear-gradient(135deg, #ec7c5c 0 4px, #c05c42 4px 8px);
+}
+
+.heat-won {
+  box-sizing: border-box;
+  border: 1px solid #f9cd8c;
+  border-radius: 0 3px 3px 0;
+}
+
+.heat-key > span {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  margin-right: 5px;
+}
+
+.heat-key > .heat-won {
+  margin-left: 10px;
+}
+
+.heat-ramp {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.heat-scale {
+  margin-block: 6px 10px;
+}
+
+.heat-scale > div:last-child {
+  position: relative;
+  height: 15px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.heat-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.heat-scale span:first-child {
+  transform: none;
+}
+
+.heat-scale span:last-child {
+  transform: translateX(-100%);
+}
+
+.heat-work details {
+  border-top: 1px solid var(--panel-border);
+}
+
+.heat-work summary {
+  padding-block: 8px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.heat-world {
+  width: 100%;
+  margin-block: 2px 6px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.heat-world th,
+.heat-world td {
+  padding: 3px 0;
+  text-align: right;
+}
+
+.heat-world th:first-child {
+  text-align: left;
+}
+
+.heat-world thead {
+  color: var(--ink-muted);
+  font-size: 11px;
+}

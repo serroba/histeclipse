@@ -688,7 +688,7 @@ own, but for one story that runs past the bar's end. Turned on in the past, it m
 date, the path and the bar stay in view beside the panel.
 
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
-  the evidence for that place, year and path. It opens with a few readings. Eight subjects, from
+  the evidence for that place, year and path. It opens with a few readings. Its subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
 - **Up to today** the globe shows the measured warming, and the panel offers the way on.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
@@ -701,6 +701,9 @@ date, the path and the bar stay in view beside the panel.
   [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it. **See the
   23 areas from above** flies to the Thames, where the areas take the place of the climate's
   colours. Shut the row or zoom out, and the colours are back.
+- **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)
+  from a year's heavy work, over four levels of warming. While the row is open its map takes the
+  place of the climate's colours, at the highest level the path has passed by the bar's year.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
   to no year.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
