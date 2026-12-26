@@ -134,6 +134,31 @@ it('keeps the sky clear behind the HUD, the timeline and the Sun label', async (
   expect(visit).not.toHaveBeenCalled();
 });
 
+it('gives way to the names of black holes and arms already there', async () => {
+  const { container, frame } = setup();
+  await vi.dynamicImportSettled();
+  const places = (selector: string) =>
+    [...container.querySelectorAll<HTMLElement>(selector)].map(
+      ({ style }) => style.transform.match(/[\d.]+/g)?.map(Number) ?? [],
+    );
+  frame(480);
+  // A name just right of one system's star, where that system's own name was.
+  const [x = 0, y = 0] = places('.host-star.named')[0] ?? [];
+  const box = new DOMRect(x + 30, y - 8, 60, 16);
+  const name = document.createElement('button');
+  name.className = 'space-name black-hole-name';
+  name.getBoundingClientRect = () => box;
+  container.append(name);
+  frame(480);
+  expect(places('.host-star.named').length).toBeGreaterThan(0);
+  for (const [u = 0, v = 0] of places('.host-star.named'))
+    expect(u + 160 > box.left && u < box.right && v + 13 > box.top && v - 13 < box.bottom).toBe(
+      false,
+    );
+  // The system itself is still there to tap.
+  expect(places('.host-star')).toContainEqual([x, y]);
+});
+
 it('retains inner systems alongside the focus band and marks hosts independent of label collisions', async () => {
   const { container, cloud, frame } = setup();
   await vi.dynamicImportSettled();

@@ -91,7 +91,7 @@ function obstacles(container: HTMLElement): Space[] {
   const origin = container.getBoundingClientRect();
   const taken: Space[] = [];
   for (const node of container.ownerDocument.querySelectorAll(
-    '.galaxy-space-name, .hud, .bottom, .host-jump, .zoom-stop',
+    '.galaxy-space-name, .black-hole-name, .hud, .bottom, .host-jump, .zoom-stop',
   )) {
     const box = node.getBoundingClientRect();
     if (!box.width || !box.height) continue;
