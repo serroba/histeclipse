@@ -100,8 +100,8 @@ export const milkyWayFeature = feature({
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
-    const holes = blackHoleCensus(context, () => travel);
-    const topics = topicsOnPhones(context);
+    // And the Galaxy's drawer on a phone (#2333): their list is in it there.
+    const { holes, topics } = listedHoles(context, () => travel);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
@@ -151,7 +151,7 @@ export const milkyWayFeature = feature({
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const space = topics(state, galaxyAt(state, sunKm));
+        const space = topics.show(state, galaxyAt(state, sunKm));
         galaxy.update(space);
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
@@ -166,6 +166,22 @@ export const milkyWayFeature = feature({
     };
   },
 });
+
+/** The black holes stars left, and the phone's drawer that lists them. */
+function listedHoles(
+  context: FeatureContext<'camera' | 'cards'>,
+  travel: () => { pick(key: string): void },
+) {
+  const holes = blackHoleCensus(context, travel, () => topics);
+  const topics: ReturnType<typeof topicsOnPhones> = topicsOnPhones(
+    context,
+    (key) => {
+      travel().pick(key);
+    },
+    holes.listed,
+  );
+  return { holes, topics };
+}
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */
 function picks(

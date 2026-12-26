@@ -1,25 +1,50 @@
-/* What is in the Galaxy, on a phone (#2322): the row over the time bar, the names over the row. */
-.galaxy-topics {
+/*
+ * The Galaxy's drawer, on a phone (#2333): the row of topics over the time bar is its handle, and
+ * the open topic's key, words and list hang under the row.
+ */
+.galaxy-drawer {
   position: absolute;
   right: 12px;
-  bottom: calc(var(--free-bottom, 0px) + 10px);
+  /* Over the clock, or over the panels' sheet where a layer has one (`shell/layout.ts`). */
+  bottom: calc(var(--under-drawer, 0px) + 10px);
   left: 12px;
   z-index: 2;
   display: flex;
-  flex-direction: column-reverse;
-  gap: 8px;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--under-drawer, 0px) - var(--hud-bottom, 0px) - 28px);
   pointer-events: none;
 }
 
-.galaxy-topics[hidden],
-.galaxy-topic-names[hidden] {
+.galaxy-drawer[hidden],
+.galaxy-drawer-body[hidden] {
   display: none;
 }
 
-/* A line each: one longer than the screen scrolls. */
-.galaxy-topic-row,
-.galaxy-topic-names {
+/* Open, it is a sheet: half the screen, or most of it. */
+.galaxy-drawer:not([data-position='map']) {
+  height: 48dvh;
+  padding: 8px 9px 0;
+  overflow: hidden;
+  border: 1px solid #24344c;
+  border-radius: 19px;
+  background: rgb(9 16 32 / 96%);
+  pointer-events: auto;
+}
+
+.galaxy-drawer[data-position='full'] {
+  height: 85dvh;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .galaxy-drawer:not([data-position='map'], [data-sheet='dragging']) {
+    transition: height 180ms ease-out;
+  }
+}
+
+/* One line: longer than the screen, it scrolls. Pulled up or down, it moves the drawer. */
+.galaxy-topic-row {
   display: flex;
+  flex: none;
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -27,7 +52,7 @@
   touch-action: pan-x;
 }
 
-.galaxy-topics button {
+.galaxy-topic-row button {
   flex: none;
   min-height: 36px;
   padding: 0 10px;
@@ -42,35 +67,97 @@
   cursor: pointer;
 }
 
-.galaxy-topics b {
+.galaxy-topic-row b {
   color: var(--ink-muted);
   font-weight: 500;
 }
 
-.galaxy-topics button[aria-pressed='true'] {
+.galaxy-topic-row button[aria-pressed='true'] {
   border-color: #a9c8ff;
   background: #a9c8ff;
   color: #0a1430;
 }
 
-.galaxy-topics button[aria-pressed='true'] b {
+.galaxy-topic-row button[aria-pressed='true'] b {
   color: #33466f;
 }
 
-/* Each kind's names in the colour it has in the Galaxy. */
-.galaxy-topics .galaxy-topic-names button {
-  border-color: #8a7440;
-  color: #ffd678;
+.galaxy-drawer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--ink);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
 }
 
-[data-topics='nebulae'] .galaxy-topic-names button {
-  border-color: #aa77e7;
-  color: #e4baff;
+.galaxy-drawer-body header {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 0 2px 4px;
 }
 
-[data-topics='planets'] .galaxy-topic-names button {
-  border-color: #3f8ea3;
-  color: #b5f3ff;
+.galaxy-drawer-body h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+
+.galaxy-drawer-body header button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: 550 13px/1.2 system-ui;
+  cursor: pointer;
+}
+
+.galaxy-drawer-body .galaxy-drawer-close {
+  font-size: 22px;
+}
+
+.galaxy-drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 4px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.galaxy-drawer-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+
+.galaxy-drawer-key li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.galaxy-drawer-key .galaxy-row-mark {
+  flex: none;
+}
+
+.galaxy-drawer-said {
+  margin: 0 0 4px;
+  color: #c7d0e6;
+}
+
+.galaxy-drawer-said a {
+  color: var(--accent);
 }
 
 /* The way to the nearby systems is among the planets'. */
@@ -88,27 +175,22 @@
   display: none;
 }
 
-/* The zoom rail ends over the row, its reading beside the map's button while names are there. */
+/* The zoom rail ends over the row, and over the drawer when a topic is open. */
 [data-topics] ~ .zoom-rail {
   bottom: calc(var(--free-bottom, 0px) + 72px);
 }
 
-[data-topics]:not([data-topics='rest']) ~ .zoom-rail:not([data-galaxies]) {
-  bottom: calc(var(--free-bottom, 0px) + 104px);
-}
-
-[data-topics]:not([data-topics='rest']) ~ [data-galaxies] .zoom-readout {
-  transform: translate(-56px, -32px);
+[data-topics]:not([data-topics='rest']) ~ .zoom-rail {
+  bottom: calc(var(--free-bottom, 0px) + 16px);
 }
 
 /* The whole row on the narrowest phones. */
 @media (max-width: 380px) {
-  .galaxy-topic-row,
-  .galaxy-topic-names {
+  .galaxy-topic-row {
     gap: 4px;
   }
 
-  .galaxy-topics button {
+  .galaxy-topic-row button {
     padding: 0 8px;
   }
 }

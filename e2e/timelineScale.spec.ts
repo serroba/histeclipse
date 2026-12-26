@@ -113,7 +113,7 @@ test('the age, player and galaxy shortcuts change together at the Milky Way @mob
         const player = document.querySelector('.cosmic-bar')?.getBoundingClientRect();
         if (!player) return false;
         const topics = document
-          .querySelector('.galaxy-topics:not([hidden])')
+          .querySelector('.galaxy-drawer:not([hidden])')
           ?.getBoundingClientRect();
         const box = label.getBoundingClientRect();
         if (box.left >= player.right) return Math.abs(box.bottom - player.bottom) < 2;

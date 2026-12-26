@@ -11,6 +11,7 @@ import type { FeatureContext } from '../feature';
 import { blackHoleDoor } from './blackHoleDoor';
 import { blackHoleDots, type BlackHoleDotsInput } from './blackHoleDots';
 import { blackHoleList, type BlackHoleList } from './blackHoleList';
+import type { HolesListed } from './galaxyTopics';
 
 type CensusShown = Omit<BlackHoleDotsInput, 'holes'>;
 
@@ -19,6 +20,8 @@ export interface BlackHoleCensus {
   readonly all: () => readonly BlackHole[];
   /** Open the list, asking for the file if it has not come. */
   readonly browse: () => void;
+  /** Those loaded and how the file stands, asking for it: for a list kept elsewhere. */
+  readonly listed: () => HolesListed;
   /** Go in to one, or none, on Julian day `jd`. */
   readonly visit: (key: string | null, jd: number) => void;
   /** Go in to one from the Galaxy. */
@@ -30,6 +33,8 @@ export interface BlackHoleCensus {
 export function blackHoleCensus(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
+  /** A phone's drawer (`galaxyTopics.ts`), which lists them in the list's place when it is up. */
+  drawer: () => { browse(): boolean; refill(): void } | null = () => null,
 ): BlackHoleCensus {
   const pick = (key: string) => {
     travel().pick(key);
@@ -43,6 +48,7 @@ export function blackHoleCensus(
     const hole = holes?.find(({ key }) => key === visited?.key);
     door.update(hole && visited ? { hole, jd: visited.jd } : null);
     if (list?.isOpen() === true) list.show(holes, load.report(true));
+    drawer()?.refill();
   }
   const load = loadOnce<readonly BlackHole[]>({
     fetch: () => loadBlackHoles(`${context.base}data/black-holes.json`, context.fetchJson),
@@ -76,8 +82,13 @@ export function blackHoleCensus(
       draw();
     },
     all: () => load.value() ?? [],
+    listed() {
+      load.want();
+      return { holes: load.value(), load: load.report(true) };
+    },
     browse(): void {
       load.want();
+      if (drawer()?.browse() === true) return;
       list ??= blackHoleList(pick);
       list.show(load.value(), load.report(true));
     },
