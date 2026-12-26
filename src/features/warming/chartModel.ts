@@ -1,13 +1,13 @@
 /**
  * The records' chart (#526), worked out apart from the page: every record as a line on one axis
  * of °C above 1850–1900 (one quantity, so one axis), the band between the lowest and highest of
- * them each year, and the year shown; under it, from 1950, each ENSO index's El Niño and La Niña
+ * them each year, a fainter one as far as their own 95% ranges reach (#537), and the year shown; under it, from 1950, each ENSO index's El Niño and La Niña
  * episodes (#890), on the same years. They are the years the slider shows (#2245): what falls
  * outside them is cut off where it is drawn.
  */
 
 import type { Enso } from '../../data/enso';
-import type { TemperatureRecords } from '../../data/temperatureRecords';
+import { rangesOf, type TemperatureRecords } from '../../data/temperatureRecords';
 import { episodeStrips, type EpisodeStrip } from '../../ui/ensoStrips';
 
 export const CHART_WIDTH = 1000;
@@ -21,6 +21,8 @@ export interface RecordsChart {
   readonly lines: readonly { readonly id: string; readonly kind: string; readonly d: string }[];
   /** The spread's band, as an SVG path. */
   readonly band: string;
+  /** How far the records' own 95% ranges reach, as an SVG path; empty where none gives one. */
+  readonly ranges: string;
   /** Where the zero line (the 1850–1900 mean) is, and the year shown (null outside). */
   readonly zeroY: number;
   readonly cursorX: number | null;
@@ -47,13 +49,17 @@ export function recordsChart(
       .join(''),
   }));
   const start = records.spread[0]?.[0] ?? records.lastYear;
-  const top = records.spread.map(([at, , high]) => point(at, high));
-  const bottom = records.spread.map(([at, low]) => point(at, low)).reverse();
+  const shape = (rows: readonly (readonly [at: number, low: number, high: number])[]): string => {
+    const top = rows.map(([at, , high]) => point(at, high));
+    const bottom = rows.map(([at, low]) => point(at, low)).reverse();
+    return top.length === 0 ? '' : `M${[...top, ...bottom].join('L')}Z`;
+  };
   return {
     first,
     last,
     lines,
-    band: top.length === 0 ? '' : `M${[...top, ...bottom].join('L')}Z`,
+    band: shape(records.spread.map(([at, low, high]) => [at, low, high])),
+    ranges: shape(rangesOf(records)),
     zeroY: y(0),
     // Marked where the records have a year to read, and the slider shows it.
     cursorX:

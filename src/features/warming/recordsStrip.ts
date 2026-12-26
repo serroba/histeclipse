@@ -1,7 +1,7 @@
 /**
  * Under the years' slider while Temperature records is on (#526, #2245): every record of global
  * surface temperature since 1850 on one chart, each year under its place on the slider, with the
- * band where they spread, the 1850–1900 mean and the year shown marked; under it, from 1950, El
+ * band where they spread, a fainter one as far as their own uncertainty reaches (#537), the 1850–1900 mean and the year shown marked; under it, from 1950, El
  * Niño and La Niña by each of NOAA's indices (#890). Below, each record's colour and that year's
  * range; folded, what El Niño or La Niña was on and whom to credit (each in full in the Why).
  */
@@ -31,6 +31,7 @@ function drawn(chart: RecordsChart): SVGSVGElement {
   });
   const zero = String(chart.zeroY);
   root.append(
+    ...(chart.ranges === '' ? [] : [svg('path', { d: chart.ranges, class: 'records-ranges' })]),
     svg('path', { d: chart.band, class: 'records-band' }),
     svg('line', { x1: '0', x2: String(CHART_WIDTH), y1: zero, y2: zero, class: 'records-zero' }),
     ...chart.lines.map((line) =>
@@ -83,7 +84,7 @@ export function createRecordsStrip(): RecordsStrip {
       element(
         'p',
         { class: 'records-credit' },
-        'Met Office; Berkeley Earth; NOAA NCEI; NASA GISS; Copernicus C3S (ERA5); JMA (JRA-3Q). Shaded: where they spread. Under it, El Niño (red) and La Niña (blue) by NOAA’s indices.',
+        'Met Office; Berkeley Earth; NOAA NCEI; NASA GISS; Copernicus C3S (ERA5); JMA (JRA-3Q). Shaded: where they spread; fainter, as far as their own 95% ranges reach, where they give one. Under it, El Niño (red) and La Niña (blue) by NOAA’s indices.',
       ),
     ),
   );
