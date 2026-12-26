@@ -5,6 +5,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the Four-limbed animals layer marks Tiktaalik, and its card quotes the paper @acceptance', async ({
   page,

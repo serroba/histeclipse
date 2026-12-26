@@ -66,6 +66,7 @@ import { fertiliser } from './fertiliser';
 import { groundwater } from './groundwater';
 import { fishing } from './fishing';
 import { builtUp } from './builtUp';
+import { oceanAcidity } from './oceanAcidity';
 import { warming } from './warming';
 import { ways } from './ways';
 import type { LayerEntry } from './layer';
@@ -140,6 +141,7 @@ const ALL = [
   groundwater,
   fishing,
   builtUp,
+  oceanAcidity,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -225,6 +227,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       oceanTemp,
       seaTrend,
       oceanOxygen,
+      oceanAcidity,
       enso,
       amoc,
       oceanCurrents,

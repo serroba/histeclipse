@@ -47,13 +47,15 @@ function mounted() {
           requestRender: () => undefined,
           spaceToScene: () => null,
           holdPoint: () => undefined,
+          frameGalaxy: () => undefined,
         } as unknown as LayerHost),
     },
     notify,
     refresh: vi.fn(),
     change,
     cards: { show, open: () => false },
-    camera: { setCamera, onCameraChange: vi.fn() },
+    camera: { setCamera, onCameraChange: vi.fn(), zoomTo: vi.fn() },
+    zoomRail: { setGalaxyStop: vi.fn() },
   } as unknown as FeatureContext<Capability>;
   const shown = milkyWayFeature.mount(context, context);
   const panel = () => container.querySelector<HTMLElement>('.galaxy-panel');
@@ -402,7 +404,7 @@ describe('the Milky Way beside the globe', () => {
     expect(current.galactic).toBeNull();
     expect(current.camera.distance).toBeGreaterThan(1e13);
     centre?.related?.[3]?.run();
-    expect(current.camera.distance).toBeGreaterThan(3e14);
+    expect(current.camera.distance).toBeGreaterThan(2e14);
     change.mockClear();
     shown.pick?.('nowhere');
     expect(change).not.toHaveBeenCalled();
@@ -419,7 +421,7 @@ describe('returning from a galactic visit', () => {
       shown.show?.(current, JD);
     });
     shown.show?.(current, JD);
-    const move = vi.mocked(context.camera.onCameraChange).mock.calls[0]?.[0];
+    const move = vi.mocked(context.camera.onCameraChange).mock.calls.at(-1)?.[0];
     if (!move) throw new Error('No camera listener');
     return {
       zoom: (distance: number) => {
@@ -448,7 +450,7 @@ describe('returning from a galactic visit', () => {
     const { state, back } = journey({ ...off, galactic: 'local' });
     back();
     expect(state().galactic).toBeNull();
-    expect(state().camera.distance).toBeGreaterThan(3e14);
+    expect(state().camera.distance).toBeGreaterThan(2e14);
   });
 
   it('converts solar radii when zooming out and frames the Galaxy after a visit from near Earth', async () => {
@@ -460,7 +462,7 @@ describe('returning from a galactic visit', () => {
     zoom(4e12);
     await Promise.resolve();
     expect(state().focus).toBe('earth');
-    expect(state().camera.distance).toBeGreaterThan(3e14);
+    expect(state().camera.distance).toBeGreaterThan(2e14);
   });
 
   it('hides visit controls on a spacecraft and releases it for a visit to nearby systems', () => {

@@ -105,3 +105,40 @@ it('reports the active arm as the distance reference after switching between arm
     expect(rail.root.querySelector('.zoom-readout')?.textContent).not.toContain(point);
   }
 });
+
+it('puts the Milky Way stop where the Galaxy says, and lets the Galaxy take the way there (#2331)', () => {
+  const { rail, onZoom } = setup();
+  const stop = () =>
+    [...rail.root.querySelectorAll<HTMLButtonElement>('.zoom-stop')].find(
+      (button) => button.textContent === 'Milky Way',
+    );
+  // Until the Galaxy says, the stop is at its nearest and zooms as any other.
+  stop()?.click();
+  expect(onZoom).toHaveBeenLastCalledWith(2.3e14);
+  const arrive = vi.fn(() => true);
+  rail.setGalaxyStop({ distance: 4e14, arrive });
+  expect(railScale('earth', 1.05, undefined, 4e14).galaxy).toBe(4e14);
+  stop()?.click();
+  expect(arrive).toHaveBeenCalledTimes(1);
+  expect(onZoom).toHaveBeenCalledTimes(1);
+  // The stop is marked from where the Galaxy fills this screen.
+  rail.render({ body: 'earth', near: 1.05, distance: 4e14 });
+  expect(stop()?.getAttribute('aria-pressed')).toBe('true');
+  // The Galaxy leaves it to the rail: round another body, say.
+  arrive.mockReturnValue(false);
+  stop()?.click();
+  expect(onZoom).toHaveBeenLastCalledWith(4e14);
+  // Told the same again, the rail keeps its stops; other stops are the rail's own.
+  const before = stop();
+  rail.setGalaxyStop({ distance: 4e14, arrive });
+  expect(stop()).toBe(before);
+  rail.root.querySelector<HTMLButtonElement>('.zoom-stop')?.click();
+  expect(onZoom).toHaveBeenLastCalledWith(3);
+  expect(arrive).toHaveBeenCalledTimes(2);
+});
+
+it('measures the Milky Way stop in the radii of the body in focus, never nearer than its nearest', () => {
+  expect(railScale('earth', 1.05, undefined, 1e14).galaxy).toBe(2.3e14);
+  const moon = railScale('moon', 1.05, undefined, 4e14);
+  expect(moon.galaxy * (moon.radiusKm / 6378.137)).toBeCloseTo(4e14, -3);
+});

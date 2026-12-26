@@ -32,6 +32,7 @@
       "oceanTemp",
       "seaTrend",
       "oceanOxygen",
+      "oceanAcidity",
       "oceanCurrents",
       "enso",
       "amoc"

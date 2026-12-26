@@ -85,6 +85,12 @@
     "manifestSha256": "f6adb0593f744c5ce7a687a8e2d6a5c4445ad398d228f1a9d06fda482bed2bdc",
     "sources": ["jasechko2024Data", "jasechko2024"]
   },
+  "oceanAcidity": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "ocean-acidity-1.0.0",
+    "manifestSha256": "01ae05275ae1df1efeab8d866a059466e7a8d83dbd72eaf5b4a847a5051965f0",
+    "sources": ["oceanSodaEthz"]
+  },
   "nightLights": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "night-lights-1.0.0",

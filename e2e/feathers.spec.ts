@@ -4,6 +4,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the Berlin Archaeopteryx has a credited photograph and an optional museum cast @acceptance @mobile', async ({
   page,

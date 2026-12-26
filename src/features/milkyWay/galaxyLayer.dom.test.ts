@@ -17,11 +17,13 @@ function host(
   const hooks: (() => void)[] = [];
   const laidOut: { scene: ThreeVector }[][] = [];
   const requestRender = vi.fn();
+  const frameGalaxy = vi.fn();
   const fake = {
     scene,
     camera,
     container,
     holdPoint: vi.fn(),
+    frameGalaxy,
     pickable: vi.fn(),
     afterRender: (place: () => void) => hooks.push(place),
     layOutNames: (names: { scene: ThreeVector }[]) => {
@@ -29,9 +31,10 @@ function host(
     },
     requestRender,
     spaceToScene: () => toScene,
-  } as unknown as LayerHost<'holdPoint'>;
+  } as unknown as LayerHost<'holdPoint' | 'frameGalaxy'>;
   return {
     fake,
+    frameGalaxy,
     scene,
     camera,
     container,

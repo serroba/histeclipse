@@ -74,12 +74,15 @@ describe('the records under the years’ slider', () => {
     expect(fetched).not.toContain('the room behind dams');
     strips.show({ ...state, layers: new Set<Layer>(['dams']) }, shown);
     expect(fetchJson).toHaveBeenCalledWith('/data/dams-world.json');
-    expect(strips.areas.dams.hidden).toBe(true);
-    expect(strips.areas.fertiliser.hidden).toBe(true);
+    expect(strips.dams.hidden).toBe(true);
+    expect(strips.fertiliser.hidden).toBe(true);
     expect(fetchJson).not.toHaveBeenCalledWith('/data/fishing.json');
     strips.show({ ...state, layers: new Set<Layer>(['fishing']) }, shown);
     expect(fetchJson).toHaveBeenCalledWith('/data/fishing.json');
-    expect(strips.areas.fishing.hidden).toBe(true);
+    expect(strips.fishing.hidden).toBe(true);
+    strips.show({ ...state, layers: new Set<Layer>(['oceanAcidity']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/ocean-acidity/index.json');
+    expect(strips.acidity.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
     const [years, ...stacked] = strips.stack(radiocarbon).children;
     expect(stacked).toEqual([
@@ -89,10 +92,11 @@ describe('the records under the years’ slider', () => {
       radiocarbon,
       strips.co2,
       strips.lead,
-      strips.areas.dams,
-      strips.areas.fertiliser,
-      strips.areas.fishing,
-      strips.areas.builtUp,
+      strips.dams,
+      strips.fertiliser,
+      strips.fishing,
+      strips.builtUp,
+      strips.acidity,
     ]);
     // First the years they run over, for a bar whose slider is not the years' (#2245).
     expect((years as HTMLElement).hidden).toBe(false);

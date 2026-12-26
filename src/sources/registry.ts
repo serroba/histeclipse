@@ -115,6 +115,7 @@ export const WHY_IDS = [
   'oceanTemp',
   'seaTrend',
   'oceanOxygen',
+  'oceanAcidity',
   'enso',
   'amoc',
   'oceanCurrents',

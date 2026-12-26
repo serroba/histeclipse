@@ -144,8 +144,12 @@ export interface ViewState extends DisplayState, HistoryState, DeepState, Sheets
 // A link names any distance in the range; the scene then holds it to what the device allows.
 export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 2.6e20 } as const;
 
-/** Earth radii at the Milky Way stop, far enough to frame the whole Galaxy. */
-export const MILKY_WAY_DISTANCE = 3.6e14;
+/**
+ * Earth radii at the Milky Way stop at its nearest, about 155,000 light-years: seen face on from
+ * there the Galaxy's disc, 100,000 light-years across, spans 0.89 of the view's narrower side.
+ * A screen with panels over part of that side stands farther out (`milkyWay/galaxyViews.ts`).
+ */
+export const MILKY_WAY_DISTANCE = 2.3e14;
 
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function wholeGalaxy(distanceEarthRadii: number): boolean {
@@ -189,7 +193,13 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'aster
 const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates', 'rain'];
 
 /** The layers that colour the whole sea with a map of their own: one at a time, for the same reason. */
-const SEA_FILLS: readonly Layer[] = ['oceanHeat', 'oceanTemp', 'seaTrend', 'oceanOxygen'];
+const SEA_FILLS: readonly Layer[] = [
+  'oceanHeat',
+  'oceanTemp',
+  'seaTrend',
+  'oceanOxygen',
+  'oceanAcidity',
+];
 
 /** The layers with a halo round the Earth: one at a time, as both stand on the same circle (#2075). */
 const HALOS: readonly Layer[] = ['extraction', 'metals'];

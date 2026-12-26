@@ -55,7 +55,7 @@ const GRAVITY_R0_KPC = 8.178;
 function faceOnStep(go: GalaxyGoes) {
   return {
     label: 'The Galaxy face on',
-    explain: 'From above its north pole, 240,000 light-years out',
+    explain: 'From above its north pole, the Sun below the centre',
     run: go.faceOn,
   };
 }

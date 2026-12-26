@@ -169,6 +169,7 @@ import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
 import { NightLightsWorldSchema } from './data/nightLightsWorld';
 import { FertiliserWorldSchema } from './data/fertiliserWorld';
+import { AcidityWorldSchema } from './data/oceanAcidity';
 import { FishingSchema } from './data/fishing';
 import { BuiltUpWorldSchema } from './data/builtUpWorld';
 import { RomanMinesSchema } from './data/romanMines';
@@ -1672,6 +1673,14 @@ const CONTRACTS: readonly Contract[] = [
       'FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes, and `farmed` is what the world’s farms raise, inland and at sea. Whales, seals, crocodiles, seaweed, pearls, corals and sponges are in none of them.',
     schema: FishingSchema,
     files: ['fishing.json'],
+  },
+  {
+    id: 'ocean-acidity',
+    title: 'How acid the sea’s surface is, each year from 1983 to 2024',
+    description:
+      'OceanSODA-ETHZ v2025 averaged over the sea by area, over the squares of one degree known in every month of every year, which leaves out most seas that freeze: aragonite saturation, pH, and the change in hydrogen ions in percent against 1983 to 1987. `scales` says how to read the one map kept beside it, `2024.webp`: red is aragonite saturation, green pH and blue the change, each from its scale’s least at byte 1 to its most at 255, and 0 is land or unknown. The other years’ maps are on Histeclipse Earth.',
+    schema: AcidityWorldSchema,
+    files: ['ocean-acidity/index.json'],
   },
   {
     id: 'night-lights-world',
