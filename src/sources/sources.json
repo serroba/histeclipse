@@ -2410,6 +2410,11 @@
     "url": "https://doi.org/10.1038/nature21377",
     "licence": "all rights reserved (Springer Nature); cited only"
   },
+  "doll2014": {
+    "name": "Döll et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/2014WR015595"
+  },
   "donnan2026PanZ14": {
     "name": "Donnan et al. 2026",
     "kind": "paper",
@@ -5011,6 +5016,11 @@
     "name": "Komossa et al. 2023, the flare OJ 287 did not make",
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnrasl/slad016"
+  },
+  "konikow2011": {
+    "name": "Konikow 2011, groundwater lost since 1900",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2011GL048604"
   },
   "kono2024": {
     "name": "Kono 2024",
@@ -9806,6 +9816,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1089/ast.2017.1734",
     "licence": "CC BY 4.0"
+  },
+  "wada2010": {
+    "name": "Wada et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2010GL044571"
   },
   "waite2017": {
     "name": "Waite et al. 2017",
