@@ -43,10 +43,14 @@ describe('what is said of the fishing (#2081)', () => {
     expect(fishing).toMatchObject(RECORD);
     expect(fishingBrief(fishing, 1970)).toEqual({
       short: '58.2 million tonnes from the sea',
-      full: 'In 1970 the world landed 58.2 million tonnes, 3.5 times 1950’s, of wild fish and other animals from the sea, and 4.6 million from rivers and lakes.',
+      full: 'In 1970 the world landed 58.2 million tonnes, 3.5 times 1950’s, of wild fish and other animals from the sea, and 4.6 million from rivers and lakes. Farms raised another 2.6 million tonnes.',
     });
-    expect(fishingBrief(fishing, 1996)?.full).toMatch(/lakes\. No other year’s is as large\.$/);
-    expect(fishingBrief(fishing, 2024)?.full).toMatch(/The most was 86\.4 million, in 1996\.$/);
+    expect(fishingBrief(fishing, 1996)?.full).toMatch(
+      /lakes\. No other year’s is as large\. Farms raised another 26\.7 million tonnes\.$/,
+    );
+    expect(fishingBrief(fishing, 2024)?.full).toMatch(
+      /The most was 86\.4 million, in 1996\. Farms raised another 102\.7 million tonnes, more than all that was caught wild\.$/,
+    );
     expect(fishingBrief(fishing, 2026)).toMatchObject({
       short: '79.6 million tonnes from the sea in 2024',
       full: expect.stringMatching(

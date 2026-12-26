@@ -6824,6 +6824,11 @@
     "url": "https://doi.org/10.5194/egusphere-2026-3874",
     "licence": "CC BY 4.0"
   },
+  "naylor2021": {
+    "name": "Naylor et al. 2021, twenty years of farming fish",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-021-03308-6"
+  },
   "nceiOceanHeat": {
     "name": "NOAA NCEI ocean heat content (Levitus et al.)",
     "kind": "dataset",
