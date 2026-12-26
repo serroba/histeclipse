@@ -1377,6 +1377,32 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
   expect(problems).toEqual([]);
 });
 
+test('ask what it could cost: no single figure, and a later harm counted for less by the bar’s year (#2060) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await page.goto('./?t=2060-07-01T12:00Z&yw=1750,2100&layers=futures&loc=37.4,-6&cam=37,-6,4');
+  await globeRendered(page);
+  await panel.getByText('What could it cost?').click();
+  const story = panel.locator('.damage-costs');
+  await expect(story).toContainText('No single figure is given here');
+  await expect(story.getByRole('heading', { name: /^£100 of harm in 2060/ })).toBeVisible();
+  const counted = Number.parseInt(
+    ((await story.locator('.cost-rates strong').first().textContent()) ?? '').slice(1),
+    10,
+  );
+  // Later on the bar, the same harm counts for less today.
+  await barYear(page).fill('2090');
+  await expect(story.getByRole('heading', { name: /^£100 of harm in 2090/ })).toBeVisible();
+  const later = Number.parseInt(
+    ((await story.locator('.cost-rates strong').first().textContent()) ?? '').slice(1),
+    10,
+  );
+  expect(later).toBeLessThan(counted);
+  expect(problems).toEqual([]);
+});
+
 test('from how warm it is now to what 2°C could mean here in one tap, and back (#2183) @mobile', async ({
   page,
 }) => {
