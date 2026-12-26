@@ -27,10 +27,12 @@ import {
   type ViewState,
 } from '../../state/viewState';
 import { starColor } from '../../sky/starColor';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
 import { galaxyTravel } from './galaxyTravel';
 import { centreView } from './centreView';
 import { figureView } from './figureView';
+import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
@@ -72,9 +74,7 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const openWinds = () => {
-      context.change((state) => ({ ...state, outflow: 'padma' }));
-    };
+    const openWinds = windsOpener(context);
     const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
@@ -83,29 +83,40 @@ export const milkyWayFeature = feature({
       if (arm !== null && last.layers.has('milkyWay') && patternsShown(last.ma ?? 0) > 0.5)
         travel.pick(arm);
     }
-    const panel = context.globe.addLayer(galaxyPanel(pickArm, localGroup(context), openWinds));
+    const panel = context.globe.addLayer(
+      galaxyPanel(pickArm, localGroup(context), openWinds, () => {
+        holes.browse();
+      }),
+    );
     const galaxy = context.globe.addLayer(galaxyLayer);
+    // The black holes stars left. After the Galaxy, whose own names find room first.
+    const holes = blackHoleCensus(context, () => travel);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
     const fly = flier(context, () => turned);
     const centre = centreView(context);
     const travel = galaxyTravel(context, fly(faceOn), (id) => {
-      describe(context, id, go, centre, () => last !== null && last.centre !== null);
+      describe(
+        context,
+        (pictures) => galaxyCard(id, pictures, go, holes.all()),
+        id === 'centre' ? centre : null,
+        () => last !== null && last.centre !== null,
+        // A link's black hole asked about before the file is here: the list says how it stands.
+        holes.browse,
+      );
     });
     const go: GalaxyGoes = {
       goInside: travel.goInside,
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
       winds: openWinds,
+      blackHoles: holes.browse,
       exoplanets: neighbourhood(context),
       solarSystem: solarSystem(context),
       pickArm: (id) => {
         picked = id;
-        context.change((state) => ({
-          ...state,
-          layers: withLayer(state.layers, 'milkyWay', true),
-        }));
+        context.change(withPanel);
         if (last !== null) panel.update(panelView(last, picked, true));
       },
     };
@@ -125,16 +136,11 @@ export const milkyWayFeature = feature({
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const globe = state.mode === 'globe';
-        const ma = state.ma ?? 0;
-        const nearby = canVisit(state) && ma === 0;
-        const atCentre = state.centre !== null && ma === 0;
-        const selected = state.galactic;
-        // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
-        const formed = galaxiesShown(state.ageGyr ?? TODAY);
-        galaxy.update(globe ? { ma, sunKm, selected, atCentre, nebulae: nearby, formed } : null);
+        const space = galaxyAt(state, sunKm);
+        galaxy.update(space);
+        holes.show(space);
         outer.update({ state, turned, available: outerAvailable(state) });
-        stars.update(globe && ma === 0 ? { sunKm, nearby } : null);
+        stars.update(space?.ma === 0 ? { sunKm, nearby: space.nebulae } : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm);
       },
@@ -154,22 +160,51 @@ export const milkyWayFeature = feature({
   },
 });
 
+function windsOpener(context: FeatureContext<'cards'>) {
+  return () => {
+    context.change((state) => ({ ...state, outflow: 'padma' }));
+  };
+}
+
+/** The layer on, whose panel has the map of the arms. */
+const withPanel = (state: ViewState): ViewState => ({
+  ...state,
+  layers: withLayer(state.layers, 'milkyWay', true),
+});
+
+/** The Galaxy round the globe at the moment shown; null on the flat map. */
+function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) {
+  if (state.mode !== 'globe') return null;
+  const ma = state.ma ?? 0;
+  return {
+    ma,
+    sunKm,
+    selected: state.galactic,
+    atCentre: state.centre !== null && ma === 0,
+    nebulae: canVisit(state) && ma === 0,
+    // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
+    formed: galaxiesShown(state.ageGyr ?? TODAY),
+  };
+}
+
+/** Open a card, with the black hole's pictures once they load if it is `centre`'s. */
 function describe(
   context: FeatureContext<'cards'>,
-  id: string,
-  go: GalaxyGoes,
-  centre: ReturnType<typeof centreView>,
+  card: (pictures?: CraftPictureSet) => MarkerCardContent | null,
+  centre: ReturnType<typeof centreView> | null,
   atCentre: () => boolean,
+  none: () => void,
 ) {
   const show = (set?: CraftPictureSet) => {
-    const card = galaxyCard(id, set, go);
-    if (card !== null) context.cards.show(card);
+    const content = card(set);
+    if (content === null) none();
+    else context.cards.show(content);
   };
-  if (id === 'centre')
+  if (centre === null) show();
+  else
     void centre.evidence().then((pictures) => {
       if (atCentre()) show(pictures);
     });
-  else show();
 }
 
 function panelView(state: ViewState, picked: string | null, reveal = false) {

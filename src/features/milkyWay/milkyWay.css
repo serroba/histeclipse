@@ -239,6 +239,7 @@
   background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
 }
 
+.galaxy-holes,
 .galaxy-winds,
 .galaxy-beyond {
   display: none;
@@ -249,12 +250,14 @@
   background: rgb(10 16 32 / 0.95);
 }
 
+.galaxy-panel .galaxy-holes,
 .galaxy-panel .galaxy-winds,
 .galaxy-panel .galaxy-beyond {
   display: block;
   width: 100%;
 }
 
+.galaxy-holes,
 .galaxy-winds {
   margin-top: 6px;
 }
@@ -350,7 +353,7 @@
 
   :where(.globe-panels[data-position='half'])
     .galaxy-toggle[aria-expanded='false']
-    ~ :is(.galaxy-winds, .galaxy-beyond) {
+    ~ :is(.galaxy-holes, .galaxy-winds, .galaxy-beyond) {
     display: inline-block;
     vertical-align: middle;
     width: 50%;
