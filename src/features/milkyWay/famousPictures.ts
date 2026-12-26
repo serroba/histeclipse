@@ -12,10 +12,18 @@
  * galaxies in Smethurst et al., a broadband portrait cannot show the measured wind.
  * Their cards open the scale drawing from the spectra instead (windComparison.ts).
  *
+ * The heaviest black holes' galaxies (famousBlackHoles.ts), retrieved 2026-12-26: cutouts of the
+ * DESI Legacy Surveys (release 10; release 9 for IC 1101, whose colours release 10 lacks), of
+ * SDSS DR18 for OJ 287, whose middle is overexposed in the Legacy Surveys, and of the infrared
+ * unWISE sky (seven years of NEOWISE) for S5 0014+81, north of the others' reach, and
+ * SMSS J2157−3602, which the Legacy Surveys show without all their colours.
+ * Their crops and the SHA-256 of each file are in the pull request that added them.
+ *
  * Where each served picture lies on the sky (#2037), `sky`: worked out from the sky coordinates
  * its source file carries (its AVM metadata, Spatial.*: a reference point, a scale and a turn,
- * as FITS gives them), with the crop on #1991 applied; for the two SDSS cutouts, from what was
- * asked of the survey: 1,024 pixels a side at 0.396″, north up. Checked by marking, through
+ * as FITS gives them), with the crop on #1991 applied; for the survey cutouts, from what was
+ * asked of the survey: 1,024 pixels a side, north up, at 0.396″ a pixel from SDSS and for
+ * NGC 1600, 0.262″ from the Legacy Surveys otherwise and 0.55″ from unWISE. Checked by marking, through
  * it, the five galaxies of Stephan’s Quintet and each object’s own place on its picture: the
  * Cartwheel’s core, the Cosmic Horseshoe’s lens, the Twin Quasar, the middles of Abell 1689 and
  * El Gordo. Left without one: the Einstein Cross, NGC 6505, SDP.81, SN Refsdal and APM
@@ -76,6 +84,19 @@ const noirlab = (id: string) => `https://noirlab.edu/public/images/${id}/`;
 const sdss = (ra: number, dec: number) =>
   `https://skyserver.sdss.org/dr18/VisualTools/navi?ra=${String(ra)}&dec=${String(dec)}`;
 const SDSS_CREDIT = 'Sloan Digital Sky Survey';
+/** The Legacy Surveys ask for these words unaltered. */
+const LEGACY_CREDIT = 'Legacy Surveys / D. Lang (Perimeter Institute)';
+const UNWISE_CREDIT = 'unWISE / NASA/JPL-Caltech / D. Lang (Perimeter Institute)';
+const legacy = (ra: number, dec: number, layer = 'ls-dr10') =>
+  `https://www.legacysurvey.org/viewer?ra=${String(ra)}&dec=${String(dec)}&layer=${layer}&zoom=14`;
+/** A square cut from a survey round a place, north up. */
+const square = (ra: number, dec: number, side: number): PictureSky => ({
+  ra,
+  dec,
+  width: side,
+  height: side,
+  up: 0,
+});
 
 const PICTURES: Readonly<Record<string, FamousPicture>> = {
   'einstein-cross': {
@@ -232,6 +253,62 @@ const PICTURES: Readonly<Record<string, FamousPicture>> = {
     alt: 'Webb: the galaxies of El Gordo in infrared light, with arcs of galaxies behind it bent by its mass.',
     whole: true,
     sky: { ra: 15.73067, dec: -49.26039, width: 132.7, height: 132.7, up: 5.2 },
+  },
+  'ngc-1600': {
+    page: legacy(67.91612, -5.08627),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the smooth, pale glow of the galaxy NGC 1600, with two small galaxies beside it.',
+    sky: square(67.91612, -5.08627, 405.5),
+  },
+  'holmberg-15a': {
+    page: legacy(10.46029, -9.30313),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the wide, soft glow of the galaxy Holmberg 15A among the small galaxies of its cluster.',
+    sky: square(10.46029, -9.30313, 268.3),
+  },
+  'ic-1101': {
+    page: legacy(227.73375, 5.74479, 'ls-dr9'),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the long, faint glow of the giant galaxy IC 1101, with many small galaxies round it.',
+    sky: square(227.73375, 5.74479, 155.6),
+  },
+  'abell-1201': {
+    page: legacy(168.22709, 13.43591),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: the yellow central galaxy of the cluster Abell 1201, among smaller ones.',
+    sky: square(168.22709, 13.43591, 268.3),
+  },
+  'oj-287': {
+    page: sdss(133.70365, 20.10851),
+    credit: SDSS_CREDIT,
+    licence: SDSS_CC_BY,
+    alt: 'A survey picture: OJ 287, a bright point that looks like a star.',
+    sky: square(133.70365, 20.10851, 405.5),
+  },
+  's5-0014-81': {
+    page: legacy(4.28531, 81.58559, 'unwise-neo7'),
+    credit: UNWISE_CREDIT,
+    licence: CC_BY,
+    alt: 'An infrared survey picture in false colour: S5 0014+81, a small orange point among white stars.',
+    sky: square(4.28531, 81.58559, 563.2),
+  },
+  'smss-j0529-4351': {
+    page: legacy(82.31585, -43.86445),
+    credit: LEGACY_CREDIT,
+    licence: CC_BY,
+    alt: 'A survey picture: SMSS J0529−4351, a white point like a star, left of a much brighter star.',
+    sky: square(82.31585, -43.86445, 268.3),
+  },
+  'smss-j2157-3602': {
+    page: legacy(329.36762, -36.03754, 'unwise-neo7'),
+    credit: UNWISE_CREDIT,
+    licence: CC_BY,
+    alt: 'An infrared survey picture in false colour: SMSS J2157−3602, a small orange point among white stars.',
+    sky: square(329.36762, -36.03754, 563.2),
   },
   'gaia-bh1': {
     page: noirlab('noirlab2227a'),

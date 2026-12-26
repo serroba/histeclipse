@@ -1,11 +1,21 @@
 // @vitest-environment happy-dom
-import { Matrix4, Vector3 } from 'three';
+import { type BufferGeometry, Matrix4, type Mesh, type ShaderMaterial, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { prepareBody, type PreparedBody } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import type { BuildReply, BuildRequest, WorkerRequest, Pixels } from './galaxyBuild';
-import { galaxyBodies, picturePixels, shownInView, workerBuild } from './galaxyVolumeView';
+import {
+  galaxyBodies,
+  type GroupBodies,
+  picturePixels,
+  QUINTET,
+  quintetBodies,
+  shownInView,
+  workerBuild,
+} from './galaxyVolumeView';
+import { INTRUDER_ID } from './quintetVolumes';
+import { readFileSync } from 'node:fs';
 import { NEIGHBOURS } from './neighbours';
 import { placePicture } from './pictureInSpace';
 import type { Shown } from './picturePass';
@@ -97,7 +107,8 @@ describe('building a body', () => {
       id: 'm51',
       galaxy: { ra, dec, distanceMly, positionAngle },
     });
-    expect(Object.keys(build.mock.lastCall?.[0].galaxy ?? {})).toHaveLength(4);
+    const sent = build.mock.lastCall?.[0];
+    expect(Object.keys(sent !== undefined && 'galaxy' in sent ? sent.galaxy : {})).toHaveLength(4);
     // A galaxy with no body is not built.
     expect(bodies(galaxy('m31'), '/m31.webp', placed)).toBeNull();
     expect(load).toHaveBeenCalledOnce();
@@ -115,6 +126,43 @@ describe('building a body', () => {
     await settle();
     expect(bodies(galaxy('m51'), '/m51.webp', placed)).toBeNull();
     expect(ready).not.toHaveBeenCalled();
+  });
+
+  const fixture = (url: string) =>
+    Promise.resolve(
+      new Response(
+        new Uint8Array(readFileSync('e2e/fixtures/closeup/' + url.slice(url.lastIndexOf('/') + 1))),
+      ),
+    );
+
+  it('builds the Quintet once, from its layers', async () => {
+    const ready = vi.fn();
+    const build = vi.fn<(request: WorkerRequest) => Promise<PreparedBody[]>>(() =>
+      Promise.resolve([built]),
+    );
+    const group = quintetBodies(fixture, ready, () => Promise.resolve(pixels()), build);
+    expect(group.get(placed)).toBeNull();
+    expect(group.get(placed)).toBeNull();
+    await vi.waitFor(() => {
+      expect(ready).toHaveBeenCalledOnce();
+    });
+    expect(group.get(placed)).toEqual([built]);
+    expect(build).toHaveBeenCalledOnce();
+    expect(build.mock.lastCall?.[0]).toMatchObject({ id: QUINTET, sheet: { width: 1600 } });
+    group.leave();
+    expect(group.get(placed)).toEqual([built]);
+  });
+
+  it('keeps the Quintet flat when its layers do not come, and asks again on the next visit', async () => {
+    const request = vi.fn(() => Promise.reject(new Error('offline')));
+    const group = quintetBodies(request, vi.fn(), vi.fn(), vi.fn());
+    group.get(placed);
+    await settle();
+    expect(group.get(placed)).toBeNull();
+    expect(request).toHaveBeenCalledOnce();
+    group.leave();
+    group.get(placed);
+    expect(request).toHaveBeenCalledTimes(2);
   });
 
   it('cannot read a picture without a canvas', async () => {
@@ -197,7 +245,10 @@ describe('building in a worker', () => {
 });
 
 describe('showing the selection', () => {
-  function setup(bodies: readonly PreparedBody[] | null) {
+  function setup(
+    bodies: readonly PreparedBody[] | null,
+    group: GroupBodies = { get: () => null, leave: vi.fn() },
+  ) {
     const host = {
       drawOver: vi.fn<LayerHost['drawOver']>(),
       renderToTexture: vi.fn<LayerHost['renderToTexture']>(),
@@ -205,7 +256,7 @@ describe('showing the selection', () => {
       maxAnisotropy: 1,
       container: document.createElement('div'),
     };
-    const shown = shownInView(host, vi.fn(), () => bodies);
+    const shown = shownInView(host, vi.fn(), vi.fn(), () => bodies, group);
     const view = (pixels: number): Projection => ({
       width: 900,
       height: 600,
@@ -219,6 +270,29 @@ describe('showing the selection', () => {
     return { host, shown, view };
   }
   const selection: Shown = { id: 'galaxy-m51', placed, url: '/m51.webp' };
+
+  it('draws the Quintet’s bodies, and moves only NGC 7318B when asked', () => {
+    const intruder = { ...built, id: INTRUDER_ID };
+    const { host, shown, view } = setup(null, { get: () => [built, intruder], leave: vi.fn() });
+    const quintet: Shown = { id: QUINTET, placed, url: '/quintet.webp' };
+    const eyes = () => {
+      const scene = host.renderToTexture.mock.lastCall?.[1];
+      const { uniforms } = (scene?.children[0] as Mesh<BufferGeometry, ShaderMaterial>).material;
+      return [uniforms['eye0']?.value, uniforms['eye1']?.value] as unknown[];
+    };
+    expect(shown.draw(view(1e6), quintet, undefined)).toBe(1);
+    expect(host.container.dataset['bodyVolume']).toBe(QUINTET);
+    const [still, before] = eyes();
+    shown.setIntruder('front');
+    expect(host.requestRender).toHaveBeenCalled();
+    shown.draw(view(1e6), quintet, undefined);
+    expect(eyes()[0]).toEqual(still);
+    expect(eyes()[1]).not.toEqual(before);
+    shown.setIntruder('behind');
+    shown.draw(view(1e6), quintet, undefined);
+    expect(eyes()[1]).toEqual(before);
+    shown.dispose();
+  });
 
   it('draws a built body in place of the picture, round from every side', () => {
     const { host, shown, view } = setup([built]);

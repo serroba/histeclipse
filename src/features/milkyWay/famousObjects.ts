@@ -12,6 +12,7 @@
 
 import { TODAY, ageAtScale, comovingDistance } from '../../astro/expansion';
 import { WIND_IDS, WINDS, type WindId } from '../../data/galaxyWinds';
+import { HEAVY_BLACK_HOLES } from './famousBlackHoles';
 import { LENSES } from './famousLenses';
 import { SHOWPIECES } from './famousShowpieces';
 import { STRUCTURES } from './famousStructures';
@@ -24,7 +25,8 @@ export type FamousKind =
 export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning: string }>> = {
   'black-hole': {
     label: 'Black hole',
-    meaning: 'A black hole weighed from the gas or stars moving round it.',
+    meaning:
+      'A giant black hole at the heart of a galaxy. Its card says how it was weighed, or guessed at.',
   },
   quasar: {
     label: 'Quasar',
@@ -129,6 +131,7 @@ export const FAMOUS: readonly FamousObject[] = (
     ...LENSES,
     ...STRUCTURES,
     ...SHOWPIECES,
+    ...HEAVY_BLACK_HOLES,
     ...WIND_IDS.map(windGalaxy),
     {
       id: '3c-48',
@@ -225,7 +228,7 @@ export const FAMOUS: readonly FamousObject[] = (
         },
       ],
       tryIt:
-        'Zoom to it, then pick Phoenix A from the list: the two heaviest black holes here, guessed at in different ways.',
+        'Zoom to it, then pick Phoenix A from the list: two of the heaviest black holes here, guessed at in different ways.',
     },
     {
       id: 'apm-08279-5255',

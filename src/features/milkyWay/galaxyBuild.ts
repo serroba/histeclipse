@@ -8,9 +8,11 @@
  * Pure: no DOM.
  */
 
-import { linearPicture, type PicturePlace } from '../../closeUp/pictureSpace';
+import { linearPicture, type Picture, type PicturePlace } from '../../closeUp/pictureSpace';
+import type { BodyVolume } from '../../closeUp/volume';
 import { prepareBody, type PreparedBody } from './volumeMaps';
 import { sombrero, whirlpool, type GalaxyPlace } from './galaxyVolumes';
+import { quintet, type Sheet } from './quintetVolumes';
 
 /** A picture's pixels as a canvas gives them: sRGB bytes, RGBA, row by row from the top. */
 export interface Pixels {
@@ -34,8 +36,16 @@ export interface BuildRequest {
   readonly galaxy: GalaxyPlace;
 }
 
+/** A group's build: its picture's layers side by side, and where the whole picture is. */
+export interface GroupRequest {
+  readonly id: 'stephans-quintet';
+  readonly pixels: Pixels;
+  readonly place: PicturePlace;
+  readonly sheet: Sheet;
+}
+
 export type WorkerRequest =
-  BuildRequest | (Omit<BuildRequest, 'pixels'> & { readonly url: string });
+  GroupRequest | BuildRequest | (Omit<BuildRequest, 'pixels'> & { readonly url: string });
 
 /** What a build gives back: the bodies, or why there are none. */
 export type BuildReply = { readonly bodies: readonly PreparedBody[] } | { readonly error: string };
@@ -57,17 +67,28 @@ export function buffersOf(bodies: readonly PreparedBody[]): ArrayBuffer[] {
 /** No need to let the page draw between stages: the worker is not the page. */
 const noPause = () => Promise.resolve();
 
-/** What `request` builds by its galaxy's recipe in `recipes`, and the buffers to hand over. */
+/** How `request` is built from its picture; undefined where there is no recipe for it. */
+function volumesOf(
+  request: BuildRequest | GroupRequest,
+  recipes: Readonly<Record<string, Recipe>>,
+): ((picture: Picture) => BodyVolume[] | Promise<BodyVolume[]>) | undefined {
+  if ('sheet' in request) return (picture) => quintet(picture, request.sheet, request.place);
+  const recipe = recipes[request.id];
+  return recipe && ((picture) => recipe(picture, request.place, request.galaxy, noPause));
+}
+
+/** What `request` builds by its galaxy's recipe in `recipes`, or as a group, and the buffers to
+ * hand over. */
 export async function answer(
-  request: BuildRequest,
+  request: BuildRequest | GroupRequest,
   recipes: Readonly<Record<string, Recipe>> = RECIPES,
 ): Promise<{ readonly reply: BuildReply; readonly transfer: ArrayBuffer[] }> {
-  const recipe = recipes[request.id];
-  if (recipe === undefined) return { reply: { error: `No body for ${request.id}` }, transfer: [] };
+  const volumes = volumesOf(request, recipes);
+  if (volumes === undefined) return { reply: { error: `No body for ${request.id}` }, transfer: [] };
   try {
     const { width, height, rgba } = request.pixels;
     const picture = linearPicture(rgba, width, height);
-    const bodies = (await recipe(picture, request.place, request.galaxy, noPause)).map(prepareBody);
+    const bodies = (await volumes(picture)).map(prepareBody);
     return { reply: { bodies }, transfer: buffersOf(bodies) };
   } catch (error) {
     return { reply: { error: String(error) }, transfer: [] };

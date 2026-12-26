@@ -87,13 +87,13 @@ function surface(picture: CardImage, drawn: boolean): Part {
     : { part: 'surface', grade: 'seen', note: picture.alt, sources };
 }
 
-/** A picture placed in space by the sky coordinates its file carries (#2037). */
+/** A picture placed in space by the sky coordinates its file or its survey gives (#2037). */
 function placedBy(picture: CardImage): Part {
   const archive = sourceAt(picture.page);
   return {
     part: 'orientation',
     grade: 'seen',
-    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates its file carries.',
+    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates recorded for it.',
     sources: archive === undefined ? [] : [archive],
   };
 }
@@ -125,10 +125,43 @@ const GLOW: Part = {
   sources: [],
 };
 
+/** Stephan's Quintet, built in 3D from its picture (#2038), as `quintetVolumes.ts` builds it. */
+const QUINTET_PARTS: readonly Part[] = [
+  {
+    part: 'shape',
+    grade: 'modelled',
+    note: 'Built in 3D from its picture, its light separated into a layer for each galaxy. NGC 7318B and NGC 7319 are discs, tilted by about 52° and 41° as their outlines suggest ([Sulentic et al. 2001](sulentic2001Quintet); [RC3](rc3Galaxies)). NGC 7318A and NGC 7317 are balls of stars. How thick each is, which side of NGC 7319 is nearer, and which galaxy overlapping light belongs to, are our estimates.',
+    sources: ['esaWebbPictures'],
+  },
+  {
+    part: 'place',
+    of: 'the four, one behind another',
+    grade: 'imagined',
+    note: 'How far apart the four lie along our line of sight has not been measured. NGC 7318B is set about 65,000 light-years from the middle of the group: behind it, as [Moles et al. (1997)](moles1997Quintet) have it coming in, or in front, as [Iglesias-Páramo et al. (2012)](iglesiasParamo2012Quintet) assume. The gap is what it would cross in some 20 million years at its speed.',
+    sources: [],
+  },
+  {
+    part: 'place',
+    of: 'NGC 7320',
+    grade: 'imagined',
+    note: 'NGC 7320 is much nearer to us than the four ([Moles et al. 1997](moles1997Quintet)). From here it would be far behind you, so a flat stand-in shows it only along our line of sight.',
+    sources: [],
+  },
+];
+
 export function famousBody(item: FamousObject): BodyModel {
   const picture = famousPicture(item.id);
   const parts: Part[] = [
-    { part: 'shape', grade: 'imagined', note: SHAPES[item.kind] ?? FLAT, sources: [] },
+    ...(item.id === 'stephans-quintet'
+      ? QUINTET_PARTS
+      : [
+          {
+            part: 'shape',
+            grade: 'imagined',
+            note: SHAPES[item.kind] ?? FLAT,
+            sources: [],
+          } satisfies Part,
+        ]),
     {
       part: 'place',
       grade: 'workedOut',

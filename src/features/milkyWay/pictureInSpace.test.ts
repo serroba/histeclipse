@@ -104,8 +104,8 @@ describe('the famous objects’ pictures in space', () => {
     return sky === undefined ? [] : [{ item, picture: placePicture(sky, 1) }];
   });
 
-  it('places thirteen', () => {
-    expect(placed).toHaveLength(13);
+  it('places each that a file or a survey can place', () => {
+    expect(placed).toHaveLength(21);
   });
 
   // Earendel's place is its lensing cluster's, just past the bottom of its picture of the arc.
@@ -127,7 +127,18 @@ describe('the nearby galaxies’ pictures in space', () => {
   });
 
   it('places those beyond the Magellanic Clouds that have pictures', () => {
-    expect(placed.map(({ item }) => item.id)).toEqual(['m31', 'm33', 'm51', 'm104', 'm87']);
+    expect(placed.map(({ item }) => item.id)).toEqual([
+      'm31',
+      'm33',
+      'm82',
+      'm83',
+      'm101',
+      'm106',
+      'm51',
+      'm104',
+      'm87',
+      'ngc4038',
+    ]);
   });
 
   it.each(placed)('shows $item.name in its own picture', ({ item, picture }) => {

@@ -41,6 +41,8 @@ export interface DiscRecipe {
    * `bulgeRadius` its half-light radius, kpc. */
   readonly bulge?: readonly Gaussian[];
   readonly bulgeRadius?: number;
+  /** Take no light to be dimmed by dust: for a picture in light that dust lets through. */
+  readonly clear?: boolean;
   /** The light of a body behind the disc as seen from Earth through point `world`, per unit
    * area on the sky (RGB). */
   readonly behind?: (world: Triple) => Triple;
@@ -228,12 +230,17 @@ function texel(
   round: Float32Array,
   behind: Triple,
   at: number,
-  context: { through: (tau: number) => number; mu: number; reddening: Triple },
+  context: {
+    through: (tau: number) => number;
+    mu: number;
+    reddening: Triple;
+    clear: boolean;
+  },
 ) {
-  const { through, mu, reddening } = context;
+  const { through, mu, reddening, clear } = context;
   const green = nth(seen, at + 1);
   const roundGreen = nth(round, at + 1);
-  const dark = roundGreen > 1e-5 && green < roundGreen;
+  const dark = !clear && roundGreen > 1e-5 && green < roundGreen;
   // How sure it is that a darker texel is darkened by dust, by how much redder it is.
   const redness = dark ? redder(seen, round, at) : 0;
   const dusty = Math.min(1, Math.max(0, (redness - 0.02) / 0.18));
@@ -273,7 +280,12 @@ export function discFromPicture(
     Math.max(1, Math.round((recipe.smoothing / (2 * extent)) * size)),
   );
   const reddening = measuredReddening(seen, round, size);
-  const context = { through: throughTable(recipe, mu), mu, reddening };
+  const context = {
+    through: throughTable(recipe, mu),
+    mu,
+    reddening,
+    clear: recipe.clear ?? false,
+  };
   const old = new Float32Array(size * size * 3);
   const young = new Float32Array(size * size * 3);
   const dust = new Float32Array(size * size);

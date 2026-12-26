@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How much CO₂ four groups of the IPCC’s pathways add by 2100",
+  "description": "Statistics over the runs of four of the categories the IPCC’s Working Group III sorted its pathways into by warming, for each year from 2020 to 2100: the median and 5–95% range of all CO₂ added since the start of 2020, in gigatonnes, and the median warming above 1850–1900; the year half the runs reach net zero CO₂; and the CO₂ left for an even chance of staying below 1.5 and 2 °C. Projections, not forecasts, and no run’s own data.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "range": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "type": "integer",
+      "minimum": 2020,
+      "maximum": 2100
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 2020,
+      "maximum": 2100
+    },
+    "left": {
+      "description": "CO₂ left for an even chance of staying below each warming, from the start of a year.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "The registry id of its source.",
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2100
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "below": {
+            "type": "object",
+            "properties": {
+              "2": {
+                "type": "number"
+              },
+              "1.5": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "2",
+              "1.5"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "source",
+          "from",
+          "unit",
+          "below"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The IPCC's category.",
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C6"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "description": "The IPCC's rule for the category, in plain words.",
+            "type": "string",
+            "minLength": 1
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "netZero": {
+            "description": "The year half the runs have reached net zero CO₂, or null; and how many ever do.",
+            "type": "object",
+            "properties": {
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 2020,
+                    "maximum": 2100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "runs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "year",
+              "runs"
+            ],
+            "additionalProperties": false
+          },
+          "added": {
+            "description": "All CO₂ added since the start of `first`, by the end of each year: median and range.",
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "best": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "high": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "low",
+              "best",
+              "high"
+            ],
+            "additionalProperties": false
+          },
+          "warming": {
+            "description": "The median warming each year.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rule",
+          "runs",
+          "netZero",
+          "added",
+          "warming"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "range",
+    "first",
+    "last",
+    "left",
+    "groups"
+  ],
+  "additionalProperties": false
+}

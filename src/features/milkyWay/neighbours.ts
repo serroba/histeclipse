@@ -155,6 +155,18 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     source: SOURCES.esoPictures.url + 'potw1017a/',
   },
   {
+    id: 'm82',
+    name: 'Cigar (M82)',
+    type: 'Starburst galaxy',
+    group: 'M81 Group',
+    ...geometry({ rc3: [148.975, 69.6825, 2.05, 0.42, 65], mpc: [3.53, 0.068] }),
+    method: 'Tip of the red giant branch (measurement error only)',
+    distanceSource: SOURCES.dalcanton2009Angst.url,
+    detail:
+      'M82 is pulled at by its neighbour M81. Round its centre stars are born ten times faster than in our whole galaxy, and they blow a wind of gas out of it.',
+    source: messier(82),
+  },
+  {
     id: 'm81',
     name: 'Bode’s Galaxy (M81)',
     type: 'Spiral',
@@ -176,6 +188,47 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     detail:
       'A dark belt of dust crosses Centaurus A. A supermassive black hole at its centre powers two jets.',
     source: SOURCES.nasaHubbleCentaurusA.url,
+  },
+  {
+    id: 'm83',
+    name: 'Southern Pinwheel (M83)',
+    type: 'Barred spiral',
+    group: 'M83 Group',
+    ...geometry({ rc3: [204.25125, -29.86777778, 2.11, 0.05, null], mpc: [4.5, 0.3] }),
+    method: 'Cepheid variables',
+    distanceSource: SOURCES.thim2003M83.url,
+    detail: 'Hubble’s picture shows bubbles blown by nearly 300 exploded stars among its arms.',
+    source: messier(83),
+  },
+  {
+    id: 'm101',
+    name: 'Pinwheel (M101)',
+    type: 'Spiral',
+    group: 'M101 Group',
+    ...geometry({
+      rc3: [210.80208333, 54.34861111, 2.46, 0.03, null],
+      mpc: [6.52, Math.hypot(0.12, 0.15)],
+    }),
+    method: 'Tip of the red giant branch',
+    distanceSource: SOURCES.beaton2019M101.url,
+    detail:
+      'A giant spiral that we see face-on. Its arms are sprinkled with large clouds of gas where stars are being born.',
+    source: messier(101),
+  },
+  {
+    id: 'm106',
+    name: 'M106 (NGC 4258)',
+    type: 'Spiral',
+    group: 'M106 Group',
+    ...geometry({
+      rc3: [184.74125, 47.30444444, 2.27, 0.41, 150],
+      mpc: [7.576, Math.hypot(0.082, 0.076)],
+    }),
+    method: 'Water masers going round its central black hole',
+    distanceSource: SOURCES.reid2019Ngc4258.url,
+    detail:
+      'M106 has two arms of stars and two more of hot gas, which astronomers put down to the giant black hole at its centre.',
+    source: messier(106),
   },
   {
     id: 'm51',
@@ -217,6 +270,18 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     source: messier(87),
   },
   {
+    id: 'ngc4038',
+    name: 'Antennae (NGC 4038 and 4039)',
+    type: 'Merging spirals',
+    group: 'NGC 4038 Group',
+    ...geometry({ rc3: [180.47041667, -18.865, 1.72, 0.23, 80], mpc: [22, 3] }),
+    method: 'Three methods, among them the Type Ia supernova 2007sr',
+    distanceSource: SOURCES.schweizer2008Antennae.url,
+    detail:
+      'Two spirals in the middle of a crash, which has set off a burst of new stars. Long streamers of stars trail from them like an insect’s antennae. Its size and place here are those of NGC 4038, the northern one.',
+    source: `${SOURCES.nasaHubbleCaldwell.url}caldwell-60-61/`,
+  },
+  {
     id: 'ngc4993',
     name: 'NGC 4993',
     type: 'Lenticular',
@@ -240,7 +305,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     method: 'Type Ia supernovae in Coma (cluster luminosity distance, excludes cluster depth)',
     distanceSource: SOURCES.scolnic2025Coma.url,
     detail:
-      'This giant elliptical in Coma harbours an enormous black hole that appears dormant today.',
+      'This giant elliptical in Coma harbours a black hole of about 21 billion Suns that appears dormant today.',
     source: `${SOURCES.nasaHubbleCaldwell.url}caldwell-35/`,
   },
 ];

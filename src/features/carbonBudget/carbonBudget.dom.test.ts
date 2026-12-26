@@ -93,7 +93,12 @@ describe('the chart of the carbon budget (#535)', () => {
   it('Given a view, Then the panel draws it, and goes with the layer', () => {
     const container = document.createElement('div');
     const pick = vi.fn();
-    const rest = { measure: 'emitted', nations: 'Loading the countries…', tapped: null } as const;
+    const rest = {
+      measure: 'emitted',
+      nations: 'Loading the countries…',
+      tapped: null,
+      glass: null,
+    } as const;
     const panel = budgetPanel(pick)({ container } as unknown as LayerHost);
     panel.update({ ...rest, budget: budgetView(years, 2023) });
     const root = container.querySelector<HTMLElement>('.budget-panel');
@@ -131,7 +136,7 @@ describe('the carbon budget as a feature', () => {
     shown.show?.(inYear(2020), JD);
     expect(shown.said?.()).toBe('Loading the carbon budget…');
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(3);
+      expect(refresh).toHaveBeenCalledTimes(4);
     });
     shown.show?.(inYear(2020), JD);
     expect(shown.said?.()).toMatch(/^In 2020: people emitted/);

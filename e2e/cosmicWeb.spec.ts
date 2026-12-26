@@ -131,6 +131,8 @@ for (const [cosmos, card, reads] of [
 test('zooming to a famous object turns round its picture in space, and Back returns @mobile', async ({
   page,
 }) => {
+  // Without its layers the group is not built in 3D: its flat picture stays.
+  await page.route('**/releases/closeup-*/**', (route) => route.abort());
   await page.goto('./?cosmos=famous-stephans-quintet');
   const params = () => new URL(page.url()).searchParams;
   const distance = () => Number(params().get('cam')?.split(',')[2]);
@@ -142,6 +144,8 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect.poll(distance).toBeLessThan(1e16);
   const globe = page.getByTestId('globe');
   await expect(globe).toHaveAttribute('data-picture-in-space', 'stephans-quintet');
+  await expect(globe).not.toHaveAttribute('data-body-volume');
+  await expect(page.getByRole('group', { name: 'Quintet views' })).toBeHidden();
   await expect(page.locator('.famous-pin[aria-pressed="true"]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
   await page.goBack();
@@ -149,6 +153,35 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect(globe).toHaveAttribute('data-framed', 'earth');
   await expect(globe).not.toHaveAttribute('data-picture-in-space');
   expect(params().get('cosmos')).toBe('famous-stephans-quintet');
+});
+
+// Its galaxies are then built in 3D from its picture's layers (#2038), read from a pinned release.
+test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile', async ({
+  page,
+}) => {
+  await page.route(/\/releases\/(closeup-[^/]+|objects)\//, (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/closeup/' + (route.request().url().split('/').at(-1) ?? '')),
+    }),
+  );
+  await page.goto('./?cosmos=famous-stephans-quintet');
+  await page.getByRole('button', { name: 'Zoom to it' }).click();
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'stephans-quintet', { timeout: 20_000 });
+  const views = page.getByRole('group', { name: 'Quintet views' });
+  const cam = () => new URL(page.url()).searchParams.get('cam');
+  await expect.poll(cam).not.toBeNull();
+  const fromEarth = cam();
+  await views.getByRole('button', { name: 'From the side' }).click();
+  await expect.poll(cam).not.toBe(fromEarth);
+  await expect(globe).toHaveAttribute('data-body-volume', 'stephans-quintet');
+  await page.getByText('Where is NGC 7318B? Papers disagree').click();
+  const front = page.getByRole('button', { name: 'Already in front' });
+  await front.click();
+  await expect(front).toHaveAttribute('aria-pressed', 'true');
+  await views.getByRole('button', { name: 'From Earth' }).click();
+  await expect.poll(cam).toBe(fromEarth);
 });
 
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the

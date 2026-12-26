@@ -912,6 +912,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The weight of all human-made things from 1900, projected to 2037, against that of all living things, and the years they cross ([Elhacham et al. 2020](anthropogenicMass), MIT) (#2080)."
+    },
+    {
+      "contract": "emission-pathways",
+      "date": "2026-12-26",
+      "version": 1,
+      "kind": "additive",
+      "what": "How much CO₂ four groups of the IPCC’s mitigation pathways add each year from 2020 to 2100, as medians and 5–95% ranges, with their warming, the year of net zero CO₂, and the CO₂ left for 1.5 and 2 °C (#2062)."
     }
   ]
 }
