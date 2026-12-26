@@ -57,6 +57,8 @@ export const milkyWayFeature = feature({
     state.culture,
     state.constellation,
     state.galactic,
+    // A black hole a star left, close up over it all.
+    state.hole,
     state.centre,
     // A body beyond the Galaxy gone to, held for the camera to turn round (#2036).
     state.close,
@@ -96,30 +98,26 @@ export const milkyWayFeature = feature({
     const stars = nearbyLayer(context);
     const fly = flier(context, () => turned);
     const centre = centreView(context);
-    const travel = galaxyTravel(context, fly(faceOn), (id) => {
-      describe(
-        context,
-        (pictures) => galaxyCard(id, pictures, go, holes.all()),
-        id === 'centre' ? centre : null,
-        () => last !== null && last.centre !== null,
-        // A link's black hole asked about before the file is here: the list says how it stands.
-        holes.browse,
-      );
-    });
-    const go: GalaxyGoes = {
-      goInside: travel.goInside,
-      towardsCentre: fly(towardsCentre),
-      faceOn: fly(faceOn),
-      winds: openWinds,
-      blackHoles: holes.browse,
-      exoplanets: neighbourhood(context),
-      solarSystem: solarSystem(context),
-      pickArm: (id) => {
-        picked = id;
-        context.change(withPanel);
-        if (last !== null) panel.update(panelView(last, picked, true));
+    const travel = galaxyTravel(
+      context,
+      fly(faceOn),
+      (id) => {
+        describe(
+          context,
+          (pictures) => galaxyCard(id, pictures, go, holes.all()),
+          id === 'centre' ? centre : null,
+          () => last !== null && last.centre !== null,
+          // A link's black hole asked about before the file is here: the list says how it stands.
+          holes.browse,
+        );
       },
-    };
+      holes.closeUp,
+    );
+    const go = ways(context, fly, travel, holes, (id) => {
+      picked = id;
+      context.change(withPanel);
+      if (last !== null) panel.update(panelView(last, picked, true));
+    });
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
     const figures = figureView(context, fly);
 
@@ -139,6 +137,7 @@ export const milkyWayFeature = feature({
         const space = galaxyAt(state, sunKm);
         galaxy.update(space);
         holes.show(space);
+        holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(space?.ma === 0 ? { sunKm, nearby: space.nebulae } : null);
         figures.show(state, sunKm, before === null);
@@ -158,6 +157,25 @@ export const milkyWayFeature = feature({
       },
     };
   },
+});
+
+/** Where a card's steps lead: about the Galaxy, in to a black hole, or home to the planets. */
+const ways = (
+  context: FeatureContext<'cards' | 'camera'>,
+  fly: ReturnType<typeof flier>,
+  { goInside }: ReturnType<typeof galaxyTravel>,
+  { browse, closeUp }: ReturnType<typeof blackHoleCensus>,
+  pickArm: GalaxyGoes['pickArm'],
+): GalaxyGoes => ({
+  goInside,
+  towardsCentre: fly(towardsCentre),
+  faceOn: fly(faceOn),
+  winds: windsOpener(context),
+  blackHoles: browse,
+  closeUp,
+  exoplanets: neighbourhood(context),
+  solarSystem: solarSystem(context),
+  pickArm,
 });
 
 function windsOpener(context: FeatureContext<'cards'>) {

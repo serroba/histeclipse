@@ -53,3 +53,26 @@ The spacecraft model follows ESA’s [sunshade deployment](https://www.esa.int/e
 - **Adding one.** Add the row and its sources, then its name in `src/astro/blackHoleNames.ts`, which links read before the file loads. Run `pnpm papers`, then rebuild the passages and their vectors.
 
 The file is about 56 KB and loads only as the camera heads out to the Galaxy, on a link to one of them, or when the list is opened.
+
+### Close up
+
+`hole=<key>` in a link opens a black hole's close-up, for example
+`?galactic=gaia-bh1&hole=gaia-bh1`. One zoom goes from its star's orbit down to its dark disc, typically
+two million times nearer. The code is in `src/features/milkyWay/blackHole/` and loads on the first
+visit. It fetches nothing: everything comes from `black-holes.json` and the Galaxy's model.
+
+- **Its light.** One shader pass follows each pixel's ray past a black hole that does not spin.
+  Tables of how far rays turn (`rays.ts`) are worked out again as the camera zooms, much as
+  [Bruneton (2020)](https://doi.org/10.48550/arXiv.2010.08735) does.
+- **Its star.** Its width comes from its light where that is measured. A star that feeds the black
+  hole is as wide as the pull on it allows ([Eggleton 1983](https://doi.org/10.1086/160960)).
+  Otherwise it is as wide as stars of its mass are.
+- **Its orbit.** 30 lie in space as measured, the star where it is on the day shown. For the rest
+  the direction on the sky is not measured, so one is picked. **From Earth** shows only for the 30.
+- **Its gas.** Only those seen in X-rays have a disc, drawn as in an outburst. The gas is brighter
+  on the side coming towards you. Its colours stand in for heat, for the real glow is mostly X-rays.
+- **The sky behind.** The band is the Galaxy's model from the black hole's own place. The single
+  stars are not real ones.
+
+`parts.ts` grades each of these as Seen, Worked out, Modelled or Imagined, and the page shows the
+grades as chips.

@@ -1253,6 +1253,11 @@
     "url": "https://doi.org/10.1016/j.banm.2019.12.017",
     "licence": "CC BY-NC 4.0 (the author’s manuscript in HAL)"
   },
+  "bruneton2020BlackHole": {
+    "name": "Bruneton 2020, drawing black holes in real time",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2010.08735"
+  },
   "brusatte2008": {
     "name": "Brusatte et al. 2008",
     "kind": "paper",
@@ -2521,6 +2526,11 @@
     "name": "Egami et al. 2005, the z ∼ 7 galaxy with Spitzer",
     "kind": "paper",
     "url": "https://doi.org/10.1086/427550"
+  },
+  "eggleton1983Roche": {
+    "name": "Eggleton 1983, how wide a star in a pair can be",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/160960"
   },
   "ehtM872019": {
     "name": "Event Horizon Telescope Collaboration 2019, M87",

@@ -156,6 +156,8 @@ export function blackHoleAt(
 export interface BlackHoleGoes {
   readonly goInside: () => void;
   readonly solarSystem: () => void;
+  /** Close up to this one, `key`. */
+  readonly closeUp: (key: string) => void;
   /** The list of them all. */
   readonly blackHoles: () => void;
 }
@@ -178,6 +180,13 @@ export function blackHoleCard(
     ...picture(hole.key),
     note: `${hole.note} Drawn as a ring: a black hole of its mass is under 300 km across.`.trim(),
     related: [
+      {
+        label: 'Go in to the black hole',
+        explain: 'Close up, bending the light behind it',
+        run: () => {
+          go.closeUp(hole.key);
+        },
+      },
       {
         label: 'All the Milky Way’s black holes',
         explain: 'Every one weighed: the nearest, the heaviest, or by kind',

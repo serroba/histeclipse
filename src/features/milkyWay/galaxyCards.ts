@@ -36,6 +36,8 @@ export interface GalaxyGoes {
   /** The whole Galaxy face on. */
   readonly faceOn: () => void;
   readonly winds: () => void;
+  /** Close up to a black hole left by a star. */
+  readonly closeUp: (key: string) => void;
   /** The list of the Galaxy's weighed black holes. */
   readonly blackHoles: () => void;
   readonly exoplanets: () => void;
@@ -279,6 +281,7 @@ export function galaxyCard(
       },
       solarSystem: go.solarSystem,
       blackHoles: go.blackHoles,
+      closeUp: go.closeUp,
     });
   const arm = ARMS.find((each) => each.id === key);
   return arm === undefined ? null : armCard(arm, go);

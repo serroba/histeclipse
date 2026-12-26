@@ -61,7 +61,7 @@ export function bend(r0: number, psi: number): number | null {
   for (let k = 0; k < MOST; k += 1) {
     const h = stepAt(u);
     // Heading out so steeply it would be gone within the step: gone, nearly straight.
-    if (w < 0 && u + h * w <= 0) return swept + u / -w;
+    if (w < 0 && u + h * w <= 0) return swept + Math.atan2(u, -w);
     const [k1u, k1w] = [w, slope(u)];
     const [k2u, k2w] = [w + (h / 2) * k1w, slope(u + (h / 2) * k1u)];
     const [k3u, k3w] = [w + (h / 2) * k2w, slope(u + (h / 2) * k2u)];
