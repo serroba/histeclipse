@@ -8358,6 +8358,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/1971040a0"
   },
+  "schmidtko2017": {
+    "name": "Schmidtko et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature21399"
+  },
   "schmitt1968BlLac": {
     "name": "Schmitt 1968, BL Lacertae",
     "kind": "paper",
@@ -8546,6 +8551,12 @@
     "name": "Shapley 1930, a cloud of galaxies in Centaurus",
     "kind": "paper",
     "url": "https://ui.adsabs.harvard.edu/abs/1930BHarO.874....9S"
+  },
+  "sharp2023": {
+    "name": "Sharp et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-15-4481-2023",
+    "licence": "CC BY 4.0"
   },
   "shaw2022": {
     "name": "IPCC AR6 · Asia",

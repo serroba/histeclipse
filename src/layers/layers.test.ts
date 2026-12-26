@@ -108,8 +108,9 @@ describe('the layers', () => {
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
     // IPCC futures, extraction (#2076), the metals (#2075), ice and snow (#529), the carbon
-    // budget (#535), ancient mining (#2079), rain, drought and heat (#530) and sea level rise (#528).
-    expect(LAYERS.slice(-25)).toEqual([
+    // budget (#535), ancient mining (#2079), rain, drought and heat (#530),
+    // sea level rise (#528) and the ocean's oxygen (#531).
+    expect(LAYERS.slice(-26)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -135,6 +136,7 @@ describe('the layers', () => {
       'ancientMining',
       'rain',
       'seaTrend',
+      'oceanOxygen',
     ]);
   });
 });
