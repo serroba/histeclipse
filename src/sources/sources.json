@@ -1614,6 +1614,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1006/icar.1998.6007"
   },
+  "chandanpurkar2025": {
+    "name": "Chandanpurkar et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.adx0298",
+    "licence": "CC BY"
+  },
   "chandraCxc": {
     "name": "Chandra X-ray Center (Smithsonian Astrophysical Observatory)",
     "kind": "reference",
@@ -1962,6 +1968,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201527130"
   },
+  "costgTws": {
+    "name": "COST-G GravIS RL02 Terrestrial Water Storage Anomalies",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5880/COST-G.GRAVIS_02_L3_TWS",
+    "licence": "CC BY 4.0"
+  },
   "cote2018": {
     "name": "Côté et al. 2018, the origin of r-process elements in the Milky Way",
     "kind": "paper",
@@ -2078,6 +2090,12 @@
     "name": "Daeschler et al. 2006",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature04639"
+  },
+  "dahle2025": {
+    "name": "Dahle et al. 2025, GravIS",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-17-611-2025",
+    "licence": "CC BY 4.0"
   },
   "dai2023": {
     "name": "Dai et al. 2023",
@@ -8240,6 +8258,12 @@
     "name": "Robertson et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1002/jgrg.20018"
+  },
+  "rodell2018": {
+    "name": "Rodell et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-018-0123-1",
+    "licence": "none open printed; cited only"
   },
   "roodt2019": {
     "name": "Roodt et al. 2019",
