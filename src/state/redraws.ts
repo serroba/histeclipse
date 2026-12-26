@@ -115,6 +115,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.metal,
   s.metalLights,
   s.metalsAs,
+  // The nutrient mapped (#2081).
+  s.nutrient,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
@@ -123,6 +125,8 @@ export const HISTORY: Watch = (s) => [
   s.layers,
   s.location,
   s.yearsWindow,
+  // The nutrient whose total the strip draws (#2081).
+  s.nutrient,
   // The path picked for the years past today (#2179), wherever it was picked, and the one
   // compared with it on the strips (#2180).
   s.climate.scenario,

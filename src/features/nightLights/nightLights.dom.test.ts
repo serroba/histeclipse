@@ -197,6 +197,13 @@ describe('night lights on the globe (#2081)', () => {
     expect(feature.said?.()).toBeNull();
   });
 
+  it('Given a year before the maps, Then the day comes back', async () => {
+    const { feature, shown, until } = mounted();
+    await until(2024, () => shown()?.map !== undefined);
+    feature.show?.(inYear(1980), JD);
+    expect(shown()).toBeNull();
+  });
+
   it('Given a year whose picture is not the one listed, Then none is drawn, and it can be tried again', async () => {
     const { feature, shown, until, notify } = mounted();
     await until(2010, () => feature.load?.()?.state === 'failed');

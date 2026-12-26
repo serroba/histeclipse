@@ -100,7 +100,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
     watch: EARTH_LAYERS,
     fields: ['layers', 'mode', 'borders', 'ma', 'deepScale', 'location'],
   },
-  history: { watch: HISTORY, fields: ['layers', 'location', 'yearsWindow'] },
+  history: { watch: HISTORY, fields: ['layers', 'location', 'yearsWindow', 'nutrient'] },
   'the eclipse picked': { watch: SELECTION, fields: ['selection', 'layers', 'location', 'seenIn'] },
   'the view switch': { watch: VIEW_SWITCH, fields: ['view', 'mode', 'focus', 'ma'] },
   'the Layers panel': {
@@ -121,6 +121,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'metal',
       'metalLights',
       'metalsAs',
+      'nutrient',
       // In at the Galaxy's centre the rail offers its map (#2245).
       'centre',
     ],

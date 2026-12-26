@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import worldJson from '../../../public/data/dams-world.json' with { type: 'json' };
 import { DamsWorldSchema } from '../../data/damsWorld';
 import type { Layer, ViewState } from '../../state/viewState';
-import { createDamsStrip, damsShown, damsText, damsView } from './damsStrip';
+import { createAreaStrip } from './areaStrip';
+import { damsShown, damsText, damsView } from './damsStrip';
 
 const world = v.parse(DamsWorldSchema, worldJson);
 
@@ -29,35 +30,43 @@ describe('the room behind dams under the years’ slider (#2081)', () => {
   });
 
   it('Given a view, Then the strip fills the room up to its line, and marks the year', () => {
-    const strip = createDamsStrip(vi.fn(), document.createElement('button'));
+    const strip = createAreaStrip('dams', vi.fn(), document.createElement('button'));
     strip.render(damsView(world, 1750, 2026, 1888));
     expect(strip.root.hidden).toBe(false);
     expect(strip.root.getAttribute('aria-label')).toContain('Room for water behind dams, 1888');
-    expect(strip.root.querySelectorAll('.dams-area, .dams-line')).toHaveLength(2);
+    expect(strip.root.querySelectorAll('.area-fill, .area-line')).toHaveLength(2);
     expect(strip.root.innerHTML).not.toContain('NaN');
-    const cursor = strip.root.querySelector<HTMLElement>('.dams-cursor');
+    const cursor = strip.root.querySelector<HTMLElement>('.area-cursor');
     expect(cursor?.style.left).toBe('50%');
     // The same years again: only the mark moves.
-    const line = strip.root.querySelector('.dams-line');
+    const line = strip.root.querySelector('.area-line');
     strip.render(damsView(world, 1750, 2026, 3000));
     expect(cursor?.hidden).toBe(true);
-    expect(strip.root.querySelector('.dams-line')).toBe(line);
+    expect(strip.root.querySelector('.area-line')).toBe(line);
     strip.render(damsView(world, 1800, 2026, 1900));
-    expect(strip.root.querySelector('.dams-line')).not.toBe(line);
+    expect(strip.root.querySelector('.area-line')).not.toBe(line);
   });
 
   it('Given years without dams added up, or none, Then the strip is not shown', () => {
-    const strip = createDamsStrip(vi.fn());
+    const strip = createAreaStrip('dams', vi.fn());
     strip.render(damsView(world, -9000, 1000, 500));
     expect(strip.root.hidden).toBe(true);
     strip.render(null);
     expect(strip.root.hidden).toBe(true);
   });
 
+  it('Given one year alone in view, Then its mark is at the start, not off the scale', () => {
+    const strip = createAreaStrip('dams', vi.fn());
+    const view = damsView(world, 1900, 1901, 1900);
+    strip.render({ ...view, last: 1900 });
+    expect(strip.root.querySelector<HTMLElement>('.area-cursor')?.style.left).toBe('0%');
+    expect(strip.root.innerHTML).not.toMatch(/NaN|Infinity/);
+  });
+
   it('Given the strip dragged, Then it says the year under the pointer', () => {
     const onYear = vi.fn();
-    const strip = createDamsStrip(onYear);
-    const plot = strip.root.querySelector<HTMLElement>('.dams-plot');
+    const strip = createAreaStrip('dams', onYear);
+    const plot = strip.root.querySelector<HTMLElement>('.area-plot');
     if (plot === null) throw new Error('no plot');
     plot.setPointerCapture = vi.fn();
     plot.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
