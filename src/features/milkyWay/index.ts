@@ -41,6 +41,8 @@ import { windComparison } from './windComparison';
 import { faceOn, towardsCentre } from './galaxyViews';
 import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
 import { starsLayer } from './starsLayer';
+import { starLight } from './starLight';
+import { haloShown } from './topicLight';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
 const SOLAR_SYSTEM = 3_750_000;
@@ -145,7 +147,9 @@ export const milkyWayFeature = feature({
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
-        stars.update(space?.ma === 0 ? { sunKm, nearby: space.nebulae } : null);
+        stars.update(
+          space?.ma === 0 ? { sunKm, nearby: space.nebulae, halo: haloShown(space.topic) } : null,
+        );
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm);
       },
@@ -258,7 +262,7 @@ function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
     starsLayer(
       () =>
         loadNearbyStars(`${context.base}data/nearby-stars.json`, context.fetchJson).then(
-          (all) => starPoints(all, starColor),
+          (all) => ({ ...starPoints(all, starColor), ...starLight(all.stars) }),
           () => null,
         ),
       (host, points, cloud) =>

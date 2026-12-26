@@ -201,14 +201,16 @@
   content: '';
   display: block;
   margin: auto;
-  width: 8px;
-  height: 8px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: 1px solid #7ae6ff;
-  background: radial-gradient(#fff 20%, #61d6ff42 45%);
-  box-shadow: 0 0 10px #51daffba;
-  opacity: calc(0.54 + 0.46 * var(--focus, 1));
-  transform: scale(calc(0.7 + 0.4 * var(--focus, 1)));
+  opacity: calc(0.5 + 0.4 * var(--focus, 1));
+}
+
+/* At rest on a phone nothing is ringed (#2338): a star is its own colour and light. */
+.host-stars.at-rest .host-star:not(:hover, :focus-visible)::before {
+  visibility: hidden;
 }
 
 .host-star span {

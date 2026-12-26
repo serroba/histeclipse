@@ -1,16 +1,22 @@
 /**
  * The stars round the Sun in 3D (`data/nearbyStars.ts`): the Hipparcos stars whose distances are
  * known, each at its place in space, so going out past the Solar System on the way to the Galaxy
- * passes among them, not through black. Each is drawn as bright as it would look from where the
- * camera is (its absolute magnitude and its distance from the camera), so from near the Sun they
- * make the sky as seen from Earth, and moving out, the near ones pass by and brighten while the
- * far ones gather round the Sun. They are today's stars: in deep time, where they were then is not
+ * passes among them, not through black. Near the Sun each is drawn as bright as it would look from
+ * where the camera is (its absolute magnitude and its distance from the camera), so they make the
+ * sky as seen from Earth. Farther out each is drawn as what was measured of it: its colour its
+ * temperature, its size and glow the light it gives off (`starLight.ts`, #2338), the one drawing
+ * passing into the other on the way. They are today's stars: in deep time, where they were then is not
  * known well enough, so they are not shown.
  */
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
 import type { StarPoints } from '../../data/nearbyStars';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
+import { crowding, lightBlend, roominess, type StarLight } from './starLight';
+import { FRAGMENT, VERTEX } from './starsShader';
+
+/** The stars with what the view from outside draws of each: its colour and its light. */
+export type LitStars = StarPoints & StarLight;
 
 type Triple = readonly [number, number, number];
 
@@ -18,6 +24,7 @@ type Triple = readonly [number, number, number];
 const KM_PER_LY = 9_460_730_472_580.8;
 /** Kilometres in an Earth radius, the scene's unit. */
 const KM_PER_RADIUS = 6378.137;
+const RADII_PER_LY = KM_PER_LY / KM_PER_RADIUS;
 
 /** Scene radii from Earth where the stars start to show (about 43 AU), and are all shown (210). */
 const SHOWS_FROM = 1e6;
@@ -55,84 +62,35 @@ export function starsMatrix(toScene: (km: Triple) => Triple, sunKm: Triple): num
   return [...axis(0), ...axis(1), ...axis(2), ...origin, 1];
 }
 
-const VERTEX = /* glsl */ `
-  #include <common>
-  #include <logdepthbuf_pars_vertex>
-  attribute float absolute;
-  attribute float planetHost;
-  attribute vec3 colour;
-  uniform float radiiPerLy;
-  uniform float faintest;
-  uniform float opacity;
-  uniform float pixelRatio;
-  varying vec3 vColour;
-  varying float vAlpha;
-  void main() {
-    vec4 eye = modelViewMatrix * vec4(position, 1.0);
-    // Its V magnitude seen from the camera: absolute at 10 parsecs, 32.6 light-years.
-    float lightYears = max(length(eye.xyz) / radiiPerLy, 1e-4);
-    // log10 by log2: GLSL ES has no log10.
-    float seen = absolute + 5.0 * 0.30103 * log2(lightYears / 32.615638);
-    float bright = faintest - seen;
-    vColour = colour;
-    // Extend the faint tail by one magnitude among the nearby systems.
-    // Keep the bright stars and the sky at the Solar System unchanged.
-    float rangeLy = length(cameraPosition) / radiiPerLy;
-    float extra = smoothstep(1.0, 10.0, rangeLy);
-    vAlpha = clamp((bright + extra) / (2.5 + extra), 0.0, 1.0) * opacity;
-    gl_PointSize = clamp(1.2 + 0.7 * bright, 1.0, 7.0) * pixelRatio;
-    // A map of the enclosed catalogue, fading continuously into the galaxy.
-    // Keep real positions, even when a ring or name has no room on screen.
-    float radial = length(position) / max(1.,rangeLy);
-    float local = extra * (1.-smoothstep(1800.,4600.,rangeLy));
-    float depth = local * (1.-smoothstep(.75,1.65,radial));
-    float density = mix(.42,.15,smoothstep(100.,1500.,rangeLy));
-    float focus = 1.-smoothstep(.05,.55,abs(radial-.32));
-    float host = planetHost * depth;
-    // Faint background context persists while travelling through the neighbourhood.
-    float context = local * (1.-smoothstep(120.,500.,length(position)));
-    vColour = mix(colour,vec3(.37,.84,1.),host);
-    vAlpha = max(vAlpha, opacity * max(.19*context,depth * mix(density,.62+.28*focus,planetHost)));
-    gl_PointSize = max(gl_PointSize, pixelRatio * max(context*1.4,depth * (1.65+planetHost*(1.5+focus))));
-    gl_Position = projectionMatrix * eye;
-    if (vAlpha <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    #include <logdepthbuf_vertex>
-  }
-`;
-
-const FRAGMENT = /* glsl */ `
-  #include <logdepthbuf_pars_fragment>
-  varying vec3 vColour;
-  varying float vAlpha;
-  void main() {
-    #include <logdepthbuf_fragment>
-    vec2 off = gl_PointCoord - vec2(0.5);
-    float soft = 1.0 - smoothstep(0.15, 0.5, length(off));
-    gl_FragColor = vec4(vColour * vAlpha * soft, 1.0);
-  }
-`;
-
 /** The stars in space: their Sun's J2000 km from Earth at the moment, or null for none. */
 export interface StarsInput {
   readonly sunKm: Triple;
   readonly nearby?: boolean;
+  /** Whether the stars with planets are marked: each a thin halo (`topicLight.ts`). */
+  readonly halo?: boolean;
 }
 
 /** The stars' points, for these stars, ready to place. */
-function starCloud(stars: StarPoints) {
+function starCloud(stars: LitStars) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(stars.positions, 3));
   geometry.setAttribute('planetHost', new BufferAttribute(new Float32Array(stars.count), 1));
   geometry.setAttribute('absolute', new BufferAttribute(stars.absolute, 1));
   geometry.setAttribute('colour', new BufferAttribute(stars.colours, 3));
+  geometry.setAttribute('deep', new BufferAttribute(stars.deep, 3));
+  geometry.setAttribute('light', new BufferAttribute(stars.light, 1));
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: {
-      radiiPerLy: { value: KM_PER_LY / KM_PER_RADIUS },
+      radiiPerLy: { value: RADII_PER_LY },
       faintest: { value: FAINTEST },
       opacity: { value: 0 },
       pixelRatio: { value: Math.min(globalThis.devicePixelRatio || 1, 2) },
+      byLight: { value: 0 },
+      crowd: { value: 0 },
+      roomy: { value: 0 },
+      halo: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
@@ -144,7 +102,16 @@ function starCloud(stars: StarPoints) {
   points.visible = false;
   points.matrixAutoUpdate = false;
   points.layers.enable(GALAXY_ONLY);
-  return { points, opacity: material.uniforms['opacity'] as { value: number } };
+  const uniform = (name: string) => material.uniforms[name] as { value: number };
+  const [byLight, crowd, roomy] = [uniform('byLight'), uniform('crowd'), uniform('roomy')];
+  // How far out the camera is, as each frame is drawn: three numbers, none worked out per star.
+  points.onBeforeRender = (_renderer, _scene, camera) => {
+    const lightYears = camera.position.length() / RADII_PER_LY;
+    byLight.value = lightBlend(lightYears);
+    crowd.value = crowding(lightYears);
+    roomy.value = roominess(lightYears);
+  };
+  return { points, opacity: uniform('opacity'), halo: uniform('halo') };
 }
 
 /**
@@ -152,12 +119,12 @@ function starCloud(stars: StarPoints) {
  * them (resolving null if they cannot be had: then none are drawn).
  */
 export function starsLayer(
-  want: () => Promise<StarPoints | null>,
+  want: () => Promise<LitStars | null>,
   markers?: (
     host: LayerHost,
     stars: StarPoints,
     cloud: Points,
-  ) => (matrix: Points['matrix'] | null) => void,
+  ) => (matrix: Points['matrix'] | null, halo: boolean) => void,
 ): LayerFactory<StarsInput | null> {
   return (host) => {
     let cloud: ReturnType<typeof starCloud> | null = null;
@@ -170,13 +137,18 @@ export function starsLayer(
     function place(): void {
       const toScene = host.spaceToScene();
       placed = cloud !== null && input !== null && toScene !== null;
+      const halo = input?.halo !== false;
       if (cloud === null || input === null || toScene === null) {
-        mark?.(null);
+        mark?.(null, halo);
         return;
       }
       cloud.points.matrix.fromArray(starsMatrix(toScene, input.sunKm));
       cloud.points.matrixWorldNeedsUpdate = true;
-      mark?.(input.nearby === true ? cloud.points.matrix : null);
+      if (cloud.halo.value !== Number(halo)) {
+        cloud.halo.value = Number(halo);
+        host.requestRender();
+      }
+      mark?.(input.nearby === true ? cloud.points.matrix : null, halo);
     }
 
     function fade(): void {
