@@ -8,7 +8,7 @@
  */
 
 import { pathColour } from '../../data/warmingTypes';
-import type { HaloDrawing } from './curve';
+import { cssOf, type HaloDrawing } from './curve';
 import { angleOf, polar, type HaloFrame } from './haloShape';
 import { heldYear, valueAt } from './model';
 import { pathEnd, pathFollowed, type PathAhead, type YearAhead } from './paths';
@@ -72,6 +72,32 @@ function pathMarks(curve: HaloDrawing, frame: HaloFrame): readonly HaloMark[] {
   }));
 }
 
+/** Where a line is named, radians: at the top, where the bands are low or have not begun. */
+const LINE_NAMED_AT = Math.PI / 2;
+
+/** Each line over the bands that has a name (#2080), named in its colour, half way in to the circle. */
+function lineMarks({ lines = [] }: HaloDrawing, frame: HaloFrame): readonly HaloMark[] {
+  const { first: from, last: to, turn } = frame;
+  const part = (LINE_NAMED_AT - turn.first) / (turn.last - turn.first);
+  const year = Math.round(from + part * (to - from));
+  return lines.flatMap(({ name, first, values, tint }) =>
+    name === null
+      ? []
+      : [
+          {
+            text: name,
+            at: polar(
+              frame.base + (valueAt(values, year - first) * frame.scale) / 2,
+              angleOf(frame, year),
+            ),
+            kind: 'is-line',
+            colour: cssOf(tint),
+            shifts: true,
+          },
+        ],
+  );
+}
+
 /** How far the bands inside the circle run at their most (#2062): the years stand clear of them. */
 function depthOf({ split }: HaloDrawing, { scale }: HaloFrame): number {
   return (split?.depth ?? 0) * scale;
@@ -119,6 +145,19 @@ function nowMark(
   };
 }
 
+/** The halfway year, or the other a curve marks, once it has come. */
+function halfMark(curve: HaloDrawing, frame: HaloFrame, held: number): HaloMark | null {
+  const { totals, halfway: half } = curve;
+  if (half === null || held < half) return null;
+  const top = frame.base + valueAt(totals, half - curve.first) * frame.scale + 0.05;
+  return {
+    text: curve.halfWords?.(half) ?? `Half of it all since ${String(half)}`,
+    at: polar(Math.max(top, frame.base + frame.recordReach * 0.6), angleOf(frame, half)),
+    kind: 'is-half',
+    clears: curve.paths.length === 0,
+  };
+}
+
 /**
  * What the halo names at `year`, the most wanted first: the year's figure at the band's tip, each
  * fuel in its band, the halfway year once it has come, the paths ahead, and the years. Past today
@@ -132,9 +171,11 @@ export function haloMarks(
   ahead: YearAhead | null = null,
 ): readonly HaloMark[] {
   const held = heldYear(curve, year);
-  const { totals, halfway: half } = curve;
   const { scale } = frame;
   const marks: HaloMark[] = [nowMark(curve, frame, year, ahead)];
+  const half = halfMark(curve, frame, held);
+  // When a curve passed what it is measured against matters more than its bands' names (#2080).
+  if (half !== null && curve.lines !== undefined) marks.push({ ...half, shifts: true });
   // Each fuel named in the middle of its band, a little before the year shown.
   const back = Math.max(0, held - curve.first - 6);
   const named = angleOf(frame, curve.first + back);
@@ -145,17 +186,8 @@ export function haloMarks(
       marks.push({ text: name, at: polar((low + high) / 2, named), kind: 'is-fuel' });
     low = high;
   }
-  if (half !== null && held >= half) {
-    const angle = angleOf(frame, half);
-    const top = frame.base + valueAt(totals, half - curve.first) * scale + 0.05;
-    marks.push({
-      text: curve.halfWords?.(half) ?? `Half of it all since ${String(half)}`,
-      at: polar(Math.max(top, frame.base + frame.recordReach * 0.6), angle),
-      kind: 'is-half',
-      clears: curve.paths.length === 0,
-    });
-  }
-  marks.push(...pathMarks(curve, frame));
+  if (half !== null && curve.lines === undefined) marks.push(half);
+  marks.push(...lineMarks(curve, frame), ...pathMarks(curve, frame));
   for (const tick of TICKS) {
     if (tick < frame.first || tick > frame.last) continue;
     // The last year stands where the paths' names do: a little past the end, and free to shift.

@@ -32,9 +32,9 @@ const curve = (id: GreatId, picked: 'SSP2-4.5' | null = null) => greatCurve(id, 
 const out = (at: readonly number[] = []) => Math.hypot(at[0] ?? 0, at[1] ?? 0);
 
 describe('six more curves for the halo (#2184)', () => {
-  it('loads each one’s record with its paths: every curve the halo names but fossil CO₂ and the forcing', () => {
+  it('loads each one’s record with its paths: every curve the halo names but those of files of their own', () => {
     expect([...greats.keys()].sort()).toEqual(
-      HALO_CURVES.filter((id) => id !== 'co2' && id !== 'forcing').sort(),
+      HALO_CURVES.filter((id) => !['co2', 'made', 'forcing'].includes(id)).sort(),
     );
   });
 

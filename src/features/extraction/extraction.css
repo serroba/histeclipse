@@ -43,6 +43,7 @@
   font-size: 0.72rem;
   font-style: italic;
   color: rgb(255 255 255 / 85%);
+  white-space: pre;
 }
 
 .extraction-name.is-tick {
@@ -75,7 +76,8 @@
   content: '';
 }
 
-/* A path ahead (#2178), named at its end in its line's colour. */
+/* A path ahead (#2178), named at its end in its line's colour; a line over the bands (#2080). */
+.extraction-name.is-line,
 .extraction-name.is-path {
   font-size: 0.72rem;
   font-weight: 600;
@@ -84,7 +86,7 @@
 /* What the halo carries (#2184): the list beside the globe. */
 .halo-list {
   display: grid;
-  /* No spare height in a 1280×800 window: eight curves, the lights and the note just fit. */
+  /* No spare height in a 1280×800 window: see the pairs below. */
   padding: 6px 8px;
   border: 1px solid var(--panel-border);
   border-radius: 12px;
@@ -120,6 +122,40 @@
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* In a window as short as a laptop's, nine rows, the lights and the note do not fit (#2080): the
+   fossil CO₂ keeps its row, and the others stand in pairs, name over value, drawing beside it. */
+@media (max-height: 880px) {
+  .is-halo-list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2px;
+  }
+
+  .is-halo-list > * {
+    grid-column: 1 / -1;
+  }
+
+  .is-halo-list > [data-curve]:not([data-curve='co2']) {
+    position: relative;
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    gap: 0;
+    min-height: 34px;
+    line-height: 1.25;
+  }
+
+  .is-halo-list > [data-curve]:not([data-curve='co2']) > .halo-spark {
+    position: absolute;
+    right: 6px;
+    bottom: 1px;
+    width: 40px;
+    height: 15px;
+  }
+
+  .is-halo-list > [data-curve]:not([data-curve='co2']) > .halo-value {
+    text-align: left;
+  }
 }
 
 .halo-list > [data-curve]:hover {

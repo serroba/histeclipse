@@ -56,6 +56,23 @@ interface HaloSplit {
   readonly ahead: ReadonlyMap<ScenarioId, PathBands>;
 }
 
+/**
+ * A line over the bands (#2080), a value a year on their scale: what they are measured against,
+ * or another study's figures.
+ */
+export interface HaloLine {
+  /** Named beside it, in its colour; none where the key says what it is. */
+  readonly name: string | null;
+  readonly first: number;
+  readonly values: readonly number[];
+  /** Its colour on the page. */
+  readonly tint: Tint;
+}
+
+/** A colour of the page as a style says it. */
+export const cssOf = (tint: Tint): string =>
+  `rgb(${tint.map((part) => String(Math.round(part * 255))).join(' ')})`;
+
 /** What the halo draws, whatever it is of: the metals' halo (#2075) is drawn from one too. */
 export interface HaloDrawing {
   /** The record's first and last years. */
@@ -67,9 +84,16 @@ export interface HaloDrawing {
   readonly bands: readonly HaloBand[];
   /** The bands' sum, each year. */
   readonly totals: readonly number[];
-  /** The year by which half of it all had come, for a yearly amount that adds up. */
+  /** The first year its source projects, where the bands run on past what was counted (#2080). */
+  readonly projectedFrom?: number;
+  /** Lines over the bands (#2080). */
+  readonly lines?: readonly HaloLine[];
+  /**
+   * The year marked across the bands once it has come: that by which half of it all had, for a
+   * yearly amount that adds up.
+   */
   readonly halfway: number | null;
-  /** How the halfway year is said, where it is not half of it all. */
+  /** How that year is said, where it is not half of it all. */
   readonly halfWords?: (year: number) => string;
   /** The paths ahead, lowest emissions first; none until loaded. */
   readonly paths: readonly PathAhead[];

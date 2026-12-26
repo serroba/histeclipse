@@ -66,8 +66,9 @@ export interface HaloFrame {
 export function haloFrame(curve: HaloDrawing, tall: boolean, reach: number): HaloFrame {
   const most = Math.max(...curve.totals, 1);
   const ahead = curve.paths.reduce((top, path) => Math.max(top, ...path.values), 0);
-  const { split } = curve;
-  const scale = reach / Math.max(most, ahead, ...(split?.crest.values ?? []));
+  const { split, lines = [] } = curve;
+  const over = lines.reduce((top, { values }) => Math.max(top, ...values), 0);
+  const scale = reach / Math.max(most, ahead, over, ...(split?.crest.values ?? []));
   return {
     turn: haloTurn(tall),
     tall,
@@ -147,10 +148,31 @@ export function stacked(stack: Stack, frame: HaloFrame, from: number, to: number
   return { positions, colours };
 }
 
-/** The bands that add up, drawn from the first year to `year`. */
+/** Triangles of several drawings as one, the last over the others. */
+export function joined(...parts: readonly Triangles[]): Triangles {
+  return {
+    positions: parts.flatMap(({ positions }) => positions),
+    colours: parts.flatMap(({ colours }) => colours),
+  };
+}
+
+/** How much of its colour a band keeps where it is no record's: a path's, or a projection's. */
+export const NOT_RECORD_KEEPS = 0.6;
+/** And every other year of a projection's (#2080), whose stripes tell it from a count. */
+const STRIPE_KEEPS = 0.38;
+
+/** The bands that add up, drawn from the first year to `year`: striped once they are projected. */
 export function haloBands(curve: HaloDrawing, frame: HaloFrame, year: number): Triangles {
-  const { first, bands } = curve;
-  return stacked({ first, bands, way: 1, keeps: 1 }, frame, first, heldYear(curve, year));
+  const { first, bands, projectedFrom = Infinity } = curve;
+  const held = heldYear(curve, year);
+  const counted = Math.min(held, projectedFrom - 1);
+  const record = stacked({ first, bands, way: 1, keeps: 1 }, frame, first, counted);
+  if (counted === held) return record;
+  const projected = Array.from({ length: held - counted }, (_, i) => {
+    const keeps = i % 2 === 0 ? NOT_RECORD_KEEPS : STRIPE_KEEPS;
+    return stacked({ first, bands, way: 1, keeps }, frame, counted + i, counted + i + 1);
+  });
+  return joined(record, ...projected);
 }
 
 /** The halo's lines: the circle under it all, and the way the record's total goes after `year`. */

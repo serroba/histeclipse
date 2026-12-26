@@ -12,7 +12,7 @@ import type { InferOutput } from 'valibot';
 
 import type { ForcingPartsSchema } from '../../data/forcingParts';
 import { SCENARIO_LABELS, SCENARIOS, type ScenarioId } from '../../data/warmingTypes';
-import type { HaloBand, HaloCurve, PathBands } from './curve';
+import { cssOf, type HaloBand, type HaloCurve, type PathBands } from './curve';
 import { asLight } from './haloShape';
 import { heldYear, valueAt, type Tint } from './model';
 import { NOT_A_FORECAST, pathFollowed, type PathAhead, type YearAhead } from './paths';
@@ -44,7 +44,7 @@ const INNER_EDGE = 0.8;
 /** What each colour means, for the list's key. */
 export const FORCING_KEY = [...GASES, AEROSOLS].map(({ name, tint }) => ({
   name,
-  colour: `rgb(${tint.map((part) => String(Math.round(part * 255))).join(' ')})`,
+  colour: cssOf(tint),
 }));
 
 /** A part's causes summed, each year. */

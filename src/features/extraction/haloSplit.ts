@@ -9,52 +9,36 @@
 
 import type { HaloDrawing } from './curve';
 import {
-  angleOf,
   haloBands,
   haloPaths,
-  OVER_BANDS,
-  polar,
+  joined,
+  NOT_RECORD_KEEPS,
   stacked,
   type HaloFrame,
   type Triangles,
 } from './haloShape';
-import { heldYear, valueAt } from './model';
+import { overLines, ribbon } from './haloOver';
+import { heldYear, type Tint } from './model';
 import { pathFollowed, type YearAhead } from './paths';
 
-/** Half the width of the line of what is left, Earth radii. */
-const LINE_HALF_WIDTH = 0.006;
-/** How much of their colours the bands of a path keep. */
-const PATH_KEEPS = 0.6;
-
-/** Triangles of several drawings as one, the last over the others. */
-function joined(...parts: readonly Triangles[]): Triangles {
-  return {
-    positions: parts.flatMap(({ positions }) => positions),
-    colours: parts.flatMap(({ colours }) => colours),
-  };
-}
+const WHITE: Tint = [1, 1, 1];
 
 /** What is left each year to `year`, as a white line over the bands. */
 function leftLine(curve: HaloDrawing, frame: HaloFrame, year: number): Triangles {
-  const net = curve.split?.net ?? [];
-  const positions: number[] = [];
-  for (let i = 0; i < heldYear(curve, year) - curve.first; i += 1) {
-    const at = (index: number, side: 1 | -1) => {
-      const radius = frame.base + valueAt(net, index) * frame.scale + side * LINE_HALF_WIDTH;
-      const [x, y] = polar(radius, angleOf(frame, curve.first + index));
-      return [x, y, OVER_BANDS];
-    };
-    positions.push(
-      ...[at(i, -1), at(i + 1, -1), at(i + 1, 1), at(i, -1), at(i + 1, 1), at(i, 1)].flat(),
-    );
-  }
-  return { positions, colours: positions.map(() => 1) };
+  const { first, split } = curve;
+  return ribbon(
+    { first, values: split?.net ?? [], light: WHITE },
+    frame,
+    first,
+    heldYear(curve, year),
+  );
 }
 
 /** All that is drawn of the record to `year`: its bands, and of a split curve all its parts. */
 export function haloRecord(curve: HaloDrawing, frame: HaloFrame, year: number): Triangles {
   const out = haloBands(curve, frame, year);
-  if (curve.split === undefined) return out;
+  if (curve.split === undefined)
+    return curve.lines === undefined ? out : joined(out, overLines(curve, frame, year));
   const { first } = curve;
   const inward = stacked(
     { first, bands: [curve.split.inward], way: -1, keeps: 1 },
@@ -79,6 +63,6 @@ export function haloAhead(
   if (followed === null || own === undefined) return lines;
   const { first, bands, inward } = own;
   const drawn = (each: typeof bands, way: 1 | -1) =>
-    stacked({ first, bands: each, way, keeps: PATH_KEEPS }, frame, last + 1, followed.year);
+    stacked({ first, bands: each, way, keeps: NOT_RECORD_KEEPS }, frame, last + 1, followed.year);
   return joined(drawn(bands, 1), drawn([inward], -1), lines);
 }
