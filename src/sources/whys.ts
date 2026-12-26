@@ -16,6 +16,7 @@ import caves from './whys/caves.json' with { type: 'json' };
 import cores from './whys/cores.json' with { type: 'json' };
 import carbonMade from './whys/carbonMade.json' with { type: 'json' };
 import closeUp from './whys/close-up.json' with { type: 'json' };
+import dams from './whys/dams.json' with { type: 'json' };
 import dates from './whys/dates.json' with { type: 'json' };
 import dating from './whys/dating.json' with { type: 'json' };
 import deepEvidence from './whys/deep-evidence.json' with { type: 'json' };
@@ -169,4 +170,5 @@ export const WHYS_CONTENT = {
   apes,
   haloCurves,
   ancientMining,
+  dams,
 };

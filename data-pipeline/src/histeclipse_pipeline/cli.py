@@ -29,6 +29,7 @@ from histeclipse_pipeline.cryosphere import (
     fetch_snow_cover,
 )
 from histeclipse_pipeline.curve_paths import fetch_curve_paths
+from histeclipse_pipeline.dams import write_dams
 from histeclipse_pipeline.deep_air import fetch_deep_air
 from histeclipse_pipeline.delta_t import delta_t_table, write_delta_t_table
 from histeclipse_pipeline.dinosaurs import fetch_dinosaurs
@@ -935,6 +936,13 @@ def roman_mines(args: Arguments) -> int:  # pragma: no cover - needs network acc
     """Write the mines of the Roman Empire, from Oxford's database (#2079)."""
     mines = write_roman_mines(args.out, Path(".cache/ancient-mining/roman-mines"))
     return _say(f"wrote {mines} mines to {args.out}")
+
+
+def dams(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the world's dams by the year they were built, and the room behind them (#2081)."""
+    world = Path("../public/data/dams-world.json")
+    count = write_dams(args.out, Path(".cache/great-acceleration"), world)
+    return _say(f"wrote {count} dams to {args.out} and the world's room to {world}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1893,6 +1901,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         roman_mines,
         "write the mines of the Roman Empire, from the Oxford Roman Economy Project",
         "output file",
+    ),
+    "dams": (
+        dams,
+        "write the world's dams by the year they were built (Global Dam Watch v1.0, CC BY 4.0)",
+        "output directory for the dams (a staging folder: Histeclipse Earth serves the file)",
     ),
     "gas-flares": (
         gas_flares,
