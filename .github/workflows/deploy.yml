@@ -117,7 +117,8 @@ jobs:
           fetch-depth: 0
       # What to drop: each file under public/ that changed since the last deploy that passed
       # (a later one that failed may not have purged its own), and what the build writes outside
-      # public/ and assets/ (the pages and the data catalogue). Hashed assets/ never need it.
+      # public/ and assets/ (the pages and the data catalogue) or under public/ but not in git (the
+      # search's files, #2308). Hashed assets/ never need it.
       # Without a last good deploy in the history, or with very many changes, the whole host.
       - name: List what changed
         env:
@@ -138,7 +139,8 @@ jobs:
             exit 0
           fi
           {
-            printf '%s\n' '' index.html explore/ data/ data/index.html data/catalog.json data/data.css
+            printf '%s\n' '' index.html explore/ data/ data/index.html data/catalog.json data/data.css \
+              data/passages.json data/passage-vectors.json data/passage-vectors.bin
             git diff --name-only --no-renames "$previous" "$EXPECTED_VERSION" -- public/ | sed 's#^public/##'
           } | sort -u | sed "s#^#https://$HOST/#" > purge-urls
           count=$(wc -l < purge-urls)

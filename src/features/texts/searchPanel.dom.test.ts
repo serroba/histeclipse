@@ -5,13 +5,13 @@ import { SOURCES } from '../../sources/registry';
 import credits from '../../../public/data/papers.json';
 import { loadPaperAuthors, type PaperAuthors } from '../../data/paperAuthors';
 import type { Discover } from '../../explore/discoveries';
-import data from '../../../public/data/passages.json';
+import { passagesFile } from '../../util/passagesFile';
 import { loadPassages, type Anchor } from '../../text/passages';
 import { indexPassages, type Hit, type WordIndex } from '../../text/wordSearch';
 import { createSearchPanel, type MeaningSearch } from './searchPanel';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
-const { passages } = await loadPassages('passages.json', serve(data));
+const { passages } = await loadPassages('passages.json', serve(passagesFile()));
 const index = indexPassages(passages);
 
 /** Let the loads, and what waits on them, settle. */

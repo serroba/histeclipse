@@ -48,6 +48,7 @@ Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI in
 
 Open every pull request so that it merges itself once it is ready, and stay with it until it merges or is closed.
 
+- **When you change a text**, commit only the text. The build and the tests write the search's files (`public/data/passages.json` and `passage-vectors.*`) and git ignores them: never commit them. Leave `search/vectors.*` alone unless the build asks for `pnpm vectors:save`.
 - **When you cite a new paper**, run `pnpm papers` and commit what it writes. The pre-push hook and CI refuse a cited DOI whose authors search does not have. Never edit `public/data/papers.json` by hand or pick a side in its conflicts: run the command.
 - **Before you push**, run `pnpm check`, commit, and check that `git status --short` prints nothing.
 - **Turn on auto-merge when you open it**: `gh pr merge <number> --auto --squash`. `main` needs the "CI OK" check to pass and every review thread to be resolved. It needs no approving review, and the branch need not be up to date with `main`. Never merge with `--admin`.

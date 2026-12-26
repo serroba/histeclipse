@@ -92,6 +92,14 @@ jobs:
         with:
           path: public/models/*/onnx
           key: models-${{ hashFiles('models.lock.json') }}
+      # The vectors of the site's texts (#2308), from the last run on main: the build then embeds
+      # only the texts changed here. Each is found by the hash of its text, so an old set is never
+      # wrong, only slower. Without one, the set saved in search/ serves.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/histeclipse
+          key: vectors-${{ github.run_id }}
+          restore-keys: vectors-
       - run: python -m unittest discover -s .github/scripts -p 'test_*.py'
       - run: pnpm format:check
       - run: pnpm lint
@@ -164,6 +172,11 @@ jobs:
         with:
           path: public/models/*/onnx
           key: models-${{ hashFiles('models.lock.json') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/histeclipse
+          key: vectors-${{ github.run_id }}
+          restore-keys: vectors-
       - id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       # Linux acceptance uses only the headless shell. Keep this cache separate
@@ -242,6 +255,11 @@ jobs:
         with:
           path: public/models/*/onnx
           key: models-${{ hashFiles('models.lock.json') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/histeclipse
+          key: vectors-${{ github.run_id }}
+          restore-keys: vectors-
       - run: pnpm exec playwright install chromium
       - run: pnpm test:e2e --project=desktop --grep @gpu-core
       - run: pnpm exec playwright test --config playwright.gpu.config.ts

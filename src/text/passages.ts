@@ -8,9 +8,9 @@
  * link, read by the same parser as every other (`state/url.ts`). A passage may have many anchors:
  * a record naming an eclipse and a city, a reading disputed between two dates.
  *
- * The passages are written once into `public/data/passages.json` (the texts feature's
- * `passages.build.test.ts`, which also gathers the features' own, #1210), the
- * one file every reader of them loads, and the one the pipeline embeds for search by meaning.
+ * The build writes the passages into `public/data/passages.json` (`vite.search.ts`, from
+ * `search/sitePassages.ts`, which also gathers the features' own, #1210), the one file every
+ * reader of them loads, and embeds them for search by meaning.
  */
 
 import * as v from 'valibot';
