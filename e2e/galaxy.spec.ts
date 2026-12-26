@@ -98,6 +98,7 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
 
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
+  isMobile,
 }) => {
   test.slow();
   const globe = page.getByTestId('globe');
@@ -109,7 +110,17 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
     await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
     await expect(globe).toHaveAttribute('data-target', '0.0,-115.0');
   };
-  await names.getByText('Outer arm', { exact: true }).click();
+  if (isMobile) {
+    // A phone names the Sun and the centre alone, until a kind of thing is picked (#2322).
+    await expect(names.locator('button:visible')).toHaveText(['Sun', 'Sagittarius A*']);
+    const arms = page.getByRole('button', { name: /^Arms/ });
+    await arms.click();
+    await expect(page).toHaveURL(/topic=arms/);
+    await expect(names.getByText('Outer arm', { exact: true })).toBeVisible();
+    await overview();
+    // The last of a line longer than the screen: scrolled to, as a finger would.
+    await page.getByRole('button', { name: 'Outer arm', exact: true }).last().click();
+  } else await names.getByText('Outer arm', { exact: true }).click();
   await expect(globe).toHaveAttribute('data-framed', 'galactic:outer');
   expect(Number(await globe.getAttribute('data-distance'))).toBeLessThan(3.6e14);
   await expect(page).toHaveURL(/galactic=outer/);

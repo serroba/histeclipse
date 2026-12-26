@@ -36,6 +36,7 @@ import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
+import { topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
 import { faceOn, towardsCentre } from './galaxyViews';
 import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
@@ -43,6 +44,8 @@ import { starsLayer } from './starsLayer';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
 const SOLAR_SYSTEM = 3_750_000;
+/** What the pick of a star with planets starts with, before its Hipparcos number. */
+const SYSTEM = 'system-';
 
 export const milkyWayFeature = feature({
   id: 'milkyWay',
@@ -70,6 +73,8 @@ export const milkyWayFeature = feature({
     // …and as we observe them, on the past light cone (#1953).
     state.galaxies,
     state.epoch,
+    // What a phone names in the whole Galaxy (#2322).
+    state.topic,
   ],
   mount(context) {
     let picked: string | null = null;
@@ -93,6 +98,7 @@ export const milkyWayFeature = feature({
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     const holes = blackHoleCensus(context, () => travel);
+    const topics = topicsOnPhones(context);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
@@ -134,7 +140,7 @@ export const milkyWayFeature = feature({
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const space = galaxyAt(state, sunKm);
+        const space = topics(state, galaxyAt(state, sunKm));
         galaxy.update(space);
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
@@ -143,21 +149,32 @@ export const milkyWayFeature = feature({
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm);
       },
-      pick(id) {
-        if (id === 'nearby') {
-          go.exoplanets();
-          return;
-        }
-        // A figure's name, or a name among the black hole's stars.
-        if (id === 'figure' || id.startsWith('centre-')) {
-          (id === 'figure' ? figures : centre).pick();
-          return;
-        }
-        travel.pick(id);
-      },
+      pick: picks(context, { go, holes, figures, centre, travel }),
     };
   },
 });
+
+/** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */
+function picks(
+  context: FeatureContext<'cards'>,
+  to: {
+    readonly go: Pick<GalaxyGoes, 'exoplanets'>;
+    readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
+    readonly figures: Pick<ReturnType<typeof figureView>, 'pick'>;
+    readonly centre: Pick<ReturnType<typeof centreView>, 'pick'>;
+    readonly travel: Pick<ReturnType<typeof galaxyTravel>, 'pick'>;
+  },
+) {
+  return (id: string): void => {
+    if (id === 'nearby') to.go.exoplanets();
+    else if (id === 'black-holes') to.holes.browse();
+    else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
+    // A figure's name, or a name among the black hole's stars.
+    else if (id === 'figure') to.figures.pick();
+    else if (id.startsWith('centre-')) to.centre.pick();
+    else to.travel.pick(id);
+  };
+}
 
 /** Where a card's steps lead: about the Galaxy, in to a black hole, or home to the planets. */
 const ways = (
@@ -246,11 +263,17 @@ function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
         ),
       (host, points, cloud) =>
         systemMarkers(host, points, cloud, (hip) => {
-          context.change((state) => ({ ...state, exo: String(hip) }));
+          openSystem(context, String(hip));
         }),
     ),
   );
 }
+
+/** A star's planets, by its Hipparcos number. */
+function openSystem(context: FeatureContext<'cards'>, exo: string) {
+  context.change((state) => ({ ...state, exo }));
+}
+
 /**
  * Fly about Earth to a view of the Galaxy from wherever the camera is, with Earth as `turned`
  * gives it: back about Earth from a body beyond the Galaxy turned round (#2036), too.

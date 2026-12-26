@@ -34,6 +34,7 @@ import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { nebulaMarkers } from './nebulaMarkers';
 import { centreGlow } from './galaxyGlow';
 import { spaceLabels } from './spaceLabels';
+import { namedUnder, starlight, topicAt, type TopicShown } from './topicLight';
 import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
 
 type Triple = readonly [number, number, number];
@@ -50,6 +51,8 @@ export interface GalaxyInput {
   /** How much of the Galaxy had formed on the universe's clock, 0 to 1 (#1950): its drawing
    * fades with it, while the view out here stays the Galaxy's, the planets left behind. */
   readonly formed?: number;
+  /** The kind of thing named, on a phone (#2322); null or absent names them all. */
+  readonly topic?: TopicShown | null;
 }
 
 /** How much of the Galaxy had formed: all of it unless the universe's clock says otherwise. */
@@ -147,8 +150,13 @@ function galacticView(host: LayerHost) {
   };
 }
 
-function namesInView({ ma, selected }: GalaxyInput) {
-  const names = galaxyNames(ma, patternsShown(ma) > 0.5);
+/** The names while `shown` of the Galaxy is: none until it is all but whole in view. */
+function namesInView(input: GalaxyInput | null, shown: number, topic: TopicShown | null) {
+  if (input === null || shown < 0.9 || input.atCentre === true) return null;
+  const { ma, selected } = input;
+  const names = galaxyNames(ma, patternsShown(ma) > 0.5).filter(({ key }) =>
+    namedUnder(topic, key),
+  );
   // The gold arc marks a selected arm. A stellar black hole needs its label at the centre.
   if (selected === null || selected === undefined) return names;
   if (ARMS.some((arm) => arm.id === selected)) return names.filter((name) => name.key !== selected);
@@ -186,10 +194,12 @@ export const galaxyLayer = needing(['holdPoint'], (host): GlobeLayer<GalaxyInput
     host,
     group,
     () => input?.nebulae === true && host.camera.position.length() <= 5e14,
+    () => input?.topic ?? null,
   );
   let placedMa: number | null = null;
   let shown = -1;
   let beyond = false;
+  let topic: TopicShown | null = null;
 
   /** How much shows at this camera, the patterns as far as their time allows; the names. */
   function fade(): void {
@@ -197,8 +207,11 @@ export const galaxyLayer = needing(['holdPoint'], (host): GlobeLayer<GalaxyInput
     const base = input === null ? 0 : galaxyShown(distance);
     const far = base > 0 && distance > 5e14;
     const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) * formedOf(input);
-    if (now === shown && far === beyond) return;
+    const open = topicAt(input?.topic, distance);
+    if (now === shown && far === beyond && open === topic) return;
     beyond = far;
+    topic = open;
+    const light = starlight(open);
     shown = now;
     // A deep-time scrub changes the age even at Earth scale. Only position
     // the stars when they enter view, using the latest age on that frame.
@@ -210,15 +223,11 @@ export const galaxyLayer = needing(['holdPoint'], (host): GlobeLayer<GalaxyInput
     }
     group.visible = now > 0;
     galactic(base >= 0.9);
-    old.material.opacity = now;
-    glow.material.opacity = now * 0.8;
+    old.material.opacity = now * light.old;
+    glow.material.opacity = now * 0.8 * light.old;
     glow.visible = input?.atCentre !== true;
-    patterns.material.opacity = now * (input === null ? 0 : patternsShown(input.ma));
-    // Named once all but whole in view.
-    labels.show(
-      input === null || far || now < 0.9 || input.atCentre === true ? null : namesInView(input),
-      group.matrix,
-    );
+    patterns.material.opacity = now * light.arms * (input === null ? 0 : patternsShown(input.ma));
+    labels.show(far ? null : namesInView(input, now, open), group.matrix);
     host.requestRender();
   }
 

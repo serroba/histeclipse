@@ -142,7 +142,7 @@ test('over the years, Temperature draws the ice ages’ chart under the slider, 
     await expect(label).toHaveText(
       /^Global temperature in 20\d\d CE: \+1\.\d\d °C, 95% range \+1\.\d\d to \+1\.\d\d \(measured, HadCRUT5\)$/,
     );
-    await expect(strip.locator('.temperature-measured-range')).toHaveCount(1);
+    await expect(strip.locator('.temperature-record-range.is-hadcrut5')).toHaveCount(1);
     await expect(strip.locator('.temperature-corridor')).toHaveCount(0);
   });
   await test.step('When dragged to its left edge, Then the year goes to the years’ first, before measurement', async () => {
@@ -152,12 +152,17 @@ test('over the years, Temperature draws the ice ages’ chart under the slider, 
     await page.mouse.down();
     await page.mouse.move(box.x + 1, box.y + box.height / 2, { steps: 4 });
     await page.mouse.up();
-    await expect(label).toHaveText(/^Global temperature in 17\d\d CE: .* \(PAGES 2k\)$/);
+    await expect(label).toHaveText(
+      /^Global temperature in 17\d\d CE: .* °C, 95% range .* to .* \(PAGES 2k\)$/,
+    );
   });
   await test.step('Given the Holocene, Then the corridor shows and Osman 2021 says the year', async () => {
     await page.goto('./?t=-3000-06-01T12:00&layers=temperature');
     await globeRendered(page);
-    await expect(label).toHaveText(/^Global temperature in 3001 BCE: .* \(Osman 2021\)$/);
+    await expect(label).toHaveText(
+      /^Global temperature in 3001 BCE: .* °C, 95% range .* to .* \(Osman 2021\)$/,
+    );
+    await expect(strip.locator('.temperature-record-range.is-lgmr')).toHaveCount(1);
     await expect(strip.locator('.temperature-corridor')).toHaveCount(1);
   });
   await test.step('Given the years without Temperature, Then no strip', async () => {
