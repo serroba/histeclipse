@@ -17,7 +17,7 @@
  */
 import { SOURCES } from '../../sources/registry';
 import type { CardImage } from '../../data/pictures';
-import type { PictureSky } from './famousPictures';
+import type { PictureSky } from './famousPictureSources';
 
 export const nearbyPictureLicence = {
   label: 'Licence ↗',
