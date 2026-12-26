@@ -5,6 +5,7 @@
 
 import type { Groundwater } from '../../data/groundwater';
 import { HISTORY_PAINT_ORDER, type LayerFactory } from '../../globe/layerHost';
+import { traceRings } from '../../util/packedRings';
 import { COLOURS, FEW_WELLS, stepOf } from './steps';
 
 /** What is painted: the aquifers' trends, or the squares in a year. */
@@ -20,21 +21,11 @@ const SOLID = 0.88;
 const PALE = 0.45;
 
 function paintAquifers(context: CanvasRenderingContext2D, { aquifers }: Groundwater): void {
-  const { width, height } = context.canvas;
   // The largest first, so a small one within it is not hidden.
   for (const { rings, trend, wells } of aquifers) {
     context.globalAlpha = wells < FEW_WELLS ? PALE : SOLID;
     context.fillStyle = COLOURS[stepOf(trend, 'trend')];
-    context.beginPath();
-    for (const ring of rings) {
-      for (let at = 0; at < ring.length; at += 2) {
-        const x = ((Number(ring[at + 1]) + 180) / 360) * width;
-        const y = ((90 - Number(ring[at])) / 180) * height;
-        if (at === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.closePath();
-    }
+    traceRings(context, rings);
     // Even-odd: a ring within another is a hole.
     context.fill('evenodd');
   }
