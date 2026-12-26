@@ -25,7 +25,7 @@ import { formatMa } from '../../time/format';
 import type { StoryDate } from '../../deepTime/storyDate';
 import { errorMessage } from '../../util/errors';
 import { SCENARIO_LABELS, type ScenarioId } from '../../data/warmingTypes';
-import { isAhead } from '../../time/present';
+import { onPaths } from '../../time/present';
 import './moment.css';
 
 /** What the moment asks of the rest of the page. */
@@ -107,9 +107,10 @@ export function mountMoment(context: MomentContext): MomentPart {
       showDeepTimeText(state.ma);
       return;
     }
-    const ahead = isAhead(state.time.date.year);
+    const ahead = onPaths(state.time.date.year);
     showPath(state);
     // Said in the date itself, which stays while the years play: nothing past today is a record.
+    // Past the paths' end the date is the clock's alone (#2061).
     dateText.textContent = ahead ? `${formatDate(state.time)} · projected` : formatDate(state.time);
     timeText.textContent = formatTimeOfDay(state.time);
     const seconds = context.deltaT().seconds(universal);
