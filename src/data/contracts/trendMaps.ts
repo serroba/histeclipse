@@ -1,7 +1,7 @@
 /**
  * Contracts of four sets of trend maps the site serves (#1320): drought, climate extremes and
- * precipitation, which Rain, drought and heat draws (#530), and the ocean's oxygen, which nothing
- * reads yet. Each index gives the grid, how an image's channels
+ * precipitation, which Rain, drought and heat draws (#530), and the ocean's oxygen, which Ocean
+ * oxygen draws (#531). Each index gives the grid, how an image's channels
  * hold a trend and its significance (`encoding`), the maps with their bounds, and the curves or
  * inventories beside them. These schemas are their first statement of shape:
  * `dataContracts.test.ts` holds the served files to them and publishes them.
