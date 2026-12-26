@@ -379,15 +379,11 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     expect(layer).toHaveBeenLastCalledWith(null);
     expect(panel).toHaveBeenLastCalledWith({ outside: 2400 });
 
-    // In a measured year the panel says so, and the globe has the measured map and its key.
-    await vi.waitFor(() => {
-      draw(at(2000));
-      expect(measured).toHaveBeenLastCalledWith(
-        expect.objectContaining({ map: expect.objectContaining({ to: 2000 }) as unknown }),
-      );
-    });
+    // In a measured year the panel says so, and what was measured is Temperature's (#2286).
+    draw(at(2000));
+    expect(measured).toHaveBeenLastCalledWith(null);
     expect(layer).toHaveBeenLastCalledWith(null);
     expect(panel).toHaveBeenLastCalledWith({ outside: 2000 });
-    expect(key).toHaveBeenLastCalledWith(expect.objectContaining({ ahead: null, year: 2000 }));
+    expect(key).toHaveBeenLastCalledWith(null);
   });
 });

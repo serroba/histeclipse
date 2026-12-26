@@ -144,7 +144,7 @@ function outsideWords(year: number): { readonly said: string; readonly to: numbe
     };
   }
   return {
-    said: `${formatYear(astronomicalYear(year))} is behind us: the globe shows what was measured, where there is a record. The paths begin after today. Drag or play the bar past it, or go straight there.`,
+    said: `${formatYear(astronomicalYear(year))} is behind us, and the paths begin after today. Drag or play the bar past it, or go straight there. Temperature, in Layers, shows what was measured.`,
     to: FIRST_AHEAD,
   };
 }

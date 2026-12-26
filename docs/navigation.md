@@ -684,13 +684,22 @@ URL locally to check the tab handoff independently of the external archive.
 ## 20. From the past into the years ahead (#2176, #2182)
 
 One bar runs from 1750 to 2100, with today as the hinge. **Climate futures** has no clock of its
-own, but for one story that runs past the bar's end. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
-date, the path and the bar stay in view beside the panel.
+own, but for one story that runs past the bar's end. It is opened from the bar, not switched on in
+Layers (#2286), so no layer turned on or off moves time. The date, the path and the bar stay in
+view beside the panel.
+
+- **The way in.** A button above the slider, on the industrial era's bar. Up to today it says **Go to
+  2050** (on a phone whose bar is folded, inside **Year and speed**). Past today it asks **What could 2060 bring
+  here?**, for the year shown, and opens the panel at the place in view. Nothing opens by itself, so moving the bar never covers the
+  globe. Close the panel and the button is back.
+- **Layers keeps a signpost** in Climate, not a switch. It says which year it goes to, then opens
+  the panel there. Explore, Search and links open it as before, from the past at 2050.
 
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
   the evidence for that place, year and path. It opens with a few readings. Eight subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
-- **Up to today** the globe shows the measured warming, and the panel offers the way on.
+- **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
+  measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
   panel carries their last year on: the panel says so and offers 2100. [Where each measure
   ends](climate-impacts.md#where-each-measure-ends) lists the rest.

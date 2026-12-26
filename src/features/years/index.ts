@@ -12,6 +12,7 @@ import type { PartContext } from '../part';
 import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
+import { aheadButton } from './aheadButton';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
 import { dragYears } from './stripDrag';
 import { carriesOn, recordStrips } from './recordStrips';
@@ -51,6 +52,8 @@ export interface YearsContext extends PartContext {
 }
 
 export interface YearsPart {
+  /** In the bar: the way into the years ahead (#2286), above the track. */
+  readonly rows: readonly HTMLElement[];
   readonly track: { readonly root: HTMLElement; readonly extras: HTMLElement };
   /** The track, the bands and the strip, as the view has them. */
   readonly show: (state: ViewState) => void;
@@ -134,6 +137,7 @@ export function mountYears(context: YearsContext): YearsPart {
     },
   );
   const stack = strips.stack(radiocarbonStrip.root);
+  const ahead = aheadButton(step);
   const historyTrack = createHistoryTrack(
     {
       onYear: goToYear,
@@ -302,7 +306,8 @@ export function mountYears(context: YearsContext): YearsPart {
     if (travelling) trip.seen(state.layers);
     window.fitNew(state, historyPlaying);
     const shown = window.shown(state);
-    const ahead = isAhead(state.time.date.year);
+    ahead.show(state, shown.first);
+    const past = isAhead(state.time.date.year);
     // The year's sea and ice are a record's: past today the globe keeps today's, and says so.
     const earth = context.holoceneText();
     showRadiocarbon(state);
@@ -329,10 +334,10 @@ export function mountYears(context: YearsContext): YearsPart {
         travelling,
         brings: travelBrings(state.layers).length > 0,
         from: historyPlaying ? playedFrom : null,
-        ahead,
+        ahead: past,
       }),
       blank: state.layers.has('empires') ? blankText(state.layers.has('ways')) : null,
-      earth: earth !== null && ahead ? EARTH_AHEAD : earth,
+      earth: earth !== null && past ? EARTH_AHEAD : earth,
       brought: travelling ? tripNote : null,
       path: onPaths(state.time.date.year) ? state.climate.scenario : null,
       compare: state.climate.compare,
@@ -350,6 +355,7 @@ export function mountYears(context: YearsContext): YearsPart {
 
   return {
     track: historyTrack,
+    rows: [ahead.root, historyTrack.root],
     show: showHistory,
     stop: stopHistory,
     setTravel,
