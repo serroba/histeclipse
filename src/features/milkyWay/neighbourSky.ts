@@ -54,17 +54,19 @@ function paint(
   ctx.restore();
 }
 
-interface Box {
-  x: number;
-  y: number;
-  width: number;
+/** Where a name is laid out, in pixels: its left end, its middle's height and its width. */
+export interface NameBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
 }
+
 function label(
   button: HTMLButtonElement,
   point: Point,
   radius: number,
   view: Projection,
-  used: Box[],
+  used: NameBox[],
 ) {
   const { width, height } = view;
   const w = button.offsetWidth;
@@ -91,7 +93,7 @@ function showHome(
   origin: Point | null,
   ctx: Pen,
   view: Projection,
-  used: Box[],
+  used: NameBox[],
 ) {
   local.style.visibility = 'hidden';
   if (!origin) return;
@@ -113,14 +115,23 @@ function onScreen(point: Point | null, view: Projection): point is Point {
   return !!point && point.x >= 0 && point.x <= view.width && point.y >= 0 && point.y <= view.height;
 }
 
+interface NeighbourSky {
+  /** Paints the galaxies and lays out their names, which it returns. */
+  draw: (
+    ctx: Pen,
+    view: Projection,
+    distance: number,
+    key: string | null,
+    pictured?: number,
+  ) => readonly NameBox[];
+  hit: (x: number, y: number) => boolean;
+}
+
 export function neighbourSky(
   root: HTMLElement,
   select: (key: string | null) => void,
   back: () => void,
-): {
-  draw(ctx: Pen, view: Projection, distance: number, key: string | null, pictured?: number): void;
-  hit: (x: number, y: number) => boolean;
-} {
+): NeighbourSky {
   function name(title: string, action: () => void) {
     const button = element('button', { type: 'button', class: 'outside-name' }, title);
     button.onclick = action;
@@ -137,9 +148,9 @@ export function neighbourSky(
     }),
   }));
   let hits: { x: number; y: number; radius: number; button: HTMLButtonElement }[] = [];
-  function draw(ctx: Pen, view: Projection, distance: number, key: string | null, pictured = 0) {
+  const draw: NeighbourSky['draw'] = (ctx, view, distance, key, pictured = 0) => {
     const rangeMly = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
-    const used: Box[] = [];
+    const used: NameBox[] = [];
     hits = [];
     const origin = view.project(home);
     showHome(local, origin, ctx, view, used);
@@ -179,7 +190,8 @@ export function neighbourSky(
       else delete button.dataset['facts'];
       label(button, point, radius, view, used);
     }
-  }
+    return used;
+  };
   function hit(x: number, y: number) {
     let found: (typeof hits)[number] | undefined;
     let nearest = Infinity;
