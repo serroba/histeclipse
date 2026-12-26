@@ -51,6 +51,9 @@ export function mostCrowded(
   return crowded;
 }
 
+/** A stop is reached, and marked, from this share of its distance on the way out. */
+export const REACHED = 0.7;
+
 interface Anchor {
   rail: number;
   track: number;
@@ -181,7 +184,7 @@ export function createZoomStops(
       layOut();
     },
     mark(distance) {
-      const reached = shown.filter(({ stop }) => distance >= stop.distance * 0.7).at(-1);
+      const reached = shown.filter(({ stop }) => distance >= stop.distance * REACHED).at(-1);
       if (reached?.button.getAttribute('aria-pressed') === 'true') return;
       for (const entry of shown)
         entry.button.setAttribute('aria-pressed', String(entry === reached));

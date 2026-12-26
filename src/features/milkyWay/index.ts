@@ -11,7 +11,7 @@
 import { ARMS } from '../../astro/milkyWay';
 import { patternsShown } from '../../astro/galaxyModel';
 import { GALAXY_VIEW } from '../../state/slices/display';
-import { outerLayer } from './outerLayer';
+import { OUTER_START, outerLayer } from './outerLayer';
 import { TODAY } from '../../astro/expansion';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
@@ -360,8 +360,12 @@ function solarSystem(context: FeatureContext<'camera' | 'cards'>) {
   };
 }
 
-function localGroup(context: FeatureContext<'camera' | 'cards'>) {
-  return () => {
+/**
+ * The way on from the Galaxy, to the Local Group: given to the zoom, which has it beside its −
+ * until the view is among the galaxies (#2337), and returned for the panel's own.
+ */
+function localGroup(context: FeatureContext<'camera' | 'cards' | 'zoomRail'>) {
+  const go = (): void => {
     context.change((state) => {
       const camera = { ...state.camera, distance: 1.6e16 };
       // Let the app release an attached viewpoint or another body before flying.
@@ -378,4 +382,11 @@ function localGroup(context: FeatureContext<'camera' | 'cards'>) {
       };
     });
   };
+  context.zoomRail.setWayOut({
+    label: 'Beyond the Milky Way',
+    title: 'Out to the Local Group, including Andromeda',
+    until: OUTER_START,
+    go,
+  });
+  return go;
 }
