@@ -9,7 +9,7 @@
 
 import { Vector3 } from 'three';
 import { NARROW_SIDE_FOV_DEGREES } from '../../globe/projection';
-import type { PictureSky } from './famousPictures';
+import type { PictureSky } from './famousPictureSources';
 
 const DEG = Math.PI / 180;
 const ARCSEC = DEG / 3600;
