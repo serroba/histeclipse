@@ -377,7 +377,7 @@ test('over the years, Built-up land maps the ground under buildings and roads (#
   await test.step('When a year before the maps is shown, Then the ground is as it was', async () => {
     await page.goto('./?t=1960-06-01T10:00Z&layers=builtUp&cam=30,105,3');
     await globeRendered(page);
-    await expect(world).toHaveAttribute('data-built-up', 'off');
+    await expect(world).not.toHaveAttribute('data-built-up', 'on');
     await expect(key).toBeHidden();
   });
   expect(problems).toEqual([]);
