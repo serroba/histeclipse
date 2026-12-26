@@ -47,6 +47,30 @@ describe('the room behind dams under the years’ slider (#2081)', () => {
     expect(strip.root.querySelector('.area-line')).not.toBe(line);
   });
 
+  it('Given a second figure beside the first, Then it is a line, and both are marked and said', () => {
+    const strip = createAreaStrip('fishing', vi.fn());
+    const view = damsView(world, 1900, 2000, 1950);
+    const marks = () =>
+      strip.root.querySelectorAll('.area-said:not([hidden]) .area-mark:not([hidden])');
+    strip.render(view);
+    expect([marks().length, strip.root.querySelector('.area-beside')]).toEqual([0, null]);
+    const beside = {
+      points: [
+        [1900, 0],
+        [2000, view.most],
+      ] as const,
+      text: 'farmed: 3',
+    };
+    strip.render({ ...view, of: 'both', text: 'wild: 2', beside });
+    expect(marks()).toHaveLength(2);
+    expect(strip.root.querySelector('.area-beside')?.getAttribute('points')).toBe(
+      '0.0,100.0 1000.0,4.0',
+    );
+    expect(strip.root.getAttribute('aria-label')).toBe('The years shown. wild: 2; farmed: 3');
+    strip.render(view);
+    expect(marks()).toHaveLength(0);
+  });
+
   it('Given years without dams added up, or none, Then the strip is not shown', () => {
     const strip = createAreaStrip('dams', vi.fn());
     strip.render(damsView(world, -9000, 1000, 500));

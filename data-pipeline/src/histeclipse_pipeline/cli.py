@@ -956,7 +956,7 @@ def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network acce
 
 
 def fishing(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write the wild fish landed from each of FAO's sea areas, each year since 1950 (#2081)."""
+    """Write the wild fish landed from each of FAO's sea areas, and the farmed (#2081, #2349)."""
     size = write_fishing(args.out, Path(".cache"))
     return _say(f"wrote {size} bytes of catches and sea areas to {args.out}")
 
@@ -1941,7 +1941,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "fishing": (
         fishing,
-        "write the wild fish landed from each sea area each year since 1950 (FAO)",
+        "write the wild fish landed from each sea area, and the fish farmed, since 1950 (FAO)",
         "output file, public/data/fishing.json",
     ),
     "groundwater": (

@@ -572,7 +572,7 @@
       "fetches": ["bulks-faostat.fao.org", "store.pangaea.de"]
     },
     "histeclipse-pipeline fishing": {
-      "what": "write the wild fish landed from each of the sea's 19 areas each year since 1950 ([FAO 2026](fishstat)), with the areas' outlines ([FAO 2024](faoFishingAreas)), CC BY 4.0",
+      "what": "write the wild fish landed from each of the sea's 19 areas and the fish the world farms, each year since 1950 ([FAO 2026](fishstat)), with the areas' outlines ([FAO 2024](faoFishingAreas)), CC BY 4.0",
       "writes": ["public/data/fishing.json"],
       "fetches": ["www.fao.org"]
     },

@@ -1657,9 +1657,9 @@ const CONTRACTS: readonly Contract[] = [
   },
   {
     id: 'fishing',
-    title: 'The wild fish landed from each part of the sea, each year from 1950 to 2024',
+    title: 'The wild fish landed from each part of the sea, and the fish farmed, from 1950 to 2024',
     description:
-      'FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes. Whales, seals, seaweed and farmed fish are not in it.',
+      'FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes, and `farmed` is what the world’s farms raise, inland and at sea. Whales, seals, crocodiles, seaweed, pearls, corals and sponges are in none of them.',
     schema: FishingSchema,
     files: ['fishing.json'],
   },

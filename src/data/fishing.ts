@@ -1,7 +1,7 @@
 /**
- * The wild fish landed from each of FAO's sea areas, each year since 1950 (#2081,
- * `public/data/fishing.json`), written by the pipeline's `fishing` command from
- * [FAO's catches](fishstat) and [its fishing areas](faoFishingAreas), CC BY 4.0. The catches
+ * The wild fish landed from each of FAO's sea areas, each year since 1950 (#2081), and the fish
+ * the world farms (#2349), `public/data/fishing.json`: written by the pipeline's `fishing`
+ * command from [FAO's catches and farms](fishstat) and [its fishing areas](faoFishingAreas), CC BY 4.0. The catches
  * projected for the climate's futures are another file, `fishCatch.ts`.
  */
 
@@ -27,6 +27,8 @@ export const FishingSchema = v.pipe(
     last: year,
     /** From the world's rivers and lakes. */
     inland: catches,
+    /** Raised on the world's farms, inland and at sea. */
+    farmed: catches,
     /** Each area's name, thousand square kilometres of sea, catch by the year, and outline. */
     areas: v.pipe(
       v.array(
@@ -41,8 +43,8 @@ export const FishingSchema = v.pipe(
     ),
   }),
   v.check(
-    ({ first, last, inland, areas }) =>
-      [inland, ...areas.map(([, , landed]) => landed)].every(
+    ({ first, last, inland, farmed, areas }) =>
+      [inland, farmed, ...areas.map(([, , landed]) => landed)].every(
         (each) => each.length === last - first + 1,
       ),
     'a catch for each year',
@@ -66,13 +68,19 @@ export interface Fishing {
   /** Million tonnes from all the sea, and from rivers and lakes, by the year. */
   readonly sea: readonly number[];
   readonly inland: readonly number[];
+  /** Million tonnes caught wild, sea and inland together, and raised on farms, by the year. */
+  readonly wild: readonly number[];
+  readonly farmed: readonly number[];
 }
 
 const millions = (thousands: number): number => Math.round(thousands / 100) / 10;
 
 /** What is worked out of the file, for the globe and the strip under the years. */
 function fishingOf(file: v.InferOutput<typeof FishingSchema>): Fishing {
-  const { first, last, areas, inland } = file;
+  const { first, last, areas, inland, farmed } = file;
+  const sea = inland.map((_, at) =>
+    areas.reduce((sum, [, , landed]) => sum + (landed[at] ?? 0), 0),
+  );
   return {
     first,
     last,
@@ -82,10 +90,10 @@ function fishingOf(file: v.InferOutput<typeof FishingSchema>): Fishing {
       landed: landed.map((thousands) => thousands * 1000),
       rings: rings.map(corners),
     })),
-    sea: inland.map((_, at) =>
-      millions(areas.reduce((sum, [, , landed]) => sum + (landed[at] ?? 0), 0)),
-    ),
+    sea: sea.map(millions),
     inland: inland.map(millions),
+    wild: inland.map((thousands, at) => millions(thousands + (sea[at] ?? 0))),
+    farmed: farmed.map(millions),
   };
 }
 
