@@ -8,6 +8,7 @@ import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
+import { heatWork } from './heatWork';
 import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
 import { planGroup } from './planGroup';
@@ -28,6 +29,32 @@ function beyondTheBar() {
       },
     },
   ]);
+}
+
+/** What the rows that draw on the globe ask of it. */
+export interface RowAsks {
+  readonly thames: ThamesAsks;
+  /** Heat and work was opened or shut. */
+  readonly heat: (open: boolean) => void;
+}
+
+/** What heat does to work, at the place and across the world (#2060). */
+function heatAndWork(opened: RowAsks['heat']) {
+  const story = heatWork();
+  const group = planGroup<[ClimateView]>('Heat and work', [
+    {
+      root: story.root,
+      update: ({ selection, index, heatWork: file, point, picked }) => {
+        const { year, scenario } = selection;
+        const passed = index === null ? null : latestLevel(index, scenario, year);
+        story.update({ file, year, passed, point, picked });
+      },
+    },
+  ]);
+  group.root.addEventListener('toggle', () => {
+    opened(group.root.open);
+  });
+  return group;
 }
 
 /** One place that has planned for it, wherever the pin is (#2060). */
@@ -52,16 +79,20 @@ function oneCity(change: Change, thames: ThamesAsks) {
   return group;
 }
 
-/** What is told wherever the pin is, each in its own row. */
-function stories(change: Change, thames: ThamesAsks) {
-  return { city: oneCity(change, thames), beyond: beyondTheBar() };
+/** The stories told beside the place's own evidence, each in its own row. */
+function stories(change: Change, asks: RowAsks) {
+  return {
+    work: heatAndWork(asks.heat),
+    city: oneCity(change, asks.thames),
+    beyond: beyondTheBar(),
+  };
 }
 
 /** The panel's pages of the bar's year and of when each level is passed. */
 export function forecasts(
   change: Change,
   clearPlace: () => void,
-  thames: ThamesAsks,
+  asks: RowAsks,
 ): { readonly nodes: readonly HTMLElement[]; update(view: ClimateView): void } {
   let current: ClimateShown | null = null;
   const place = placePlan(
@@ -88,8 +119,8 @@ export function forecasts(
       },
     },
   ]);
-  const { city, beyond } = stories(change, thames);
-  const parts = [clock.paths, place.root, city.root, world.root, beyond.root];
+  const { work, city, beyond } = stories(change, asks);
+  const parts = [clock.paths, place.root, work.root, city.root, world.root, beyond.root];
   const evidence = element('div', { class: 'climate-timeline' }, ...parts);
   const paths = timing((scenario) => {
     if (current?.compare === scenario) change({ scenario, compare: current.scenario });
@@ -126,6 +157,7 @@ export function forecasts(
             ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
             : null,
         );
+        work.update(view);
         city.update(view);
         beyond.update(view);
         clock.pick(index, selection);

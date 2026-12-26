@@ -5,7 +5,8 @@ import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
 import type { OvershootSource } from './overshoot';
-import type { ThamesAsks, ThamesFile } from './thamesGlobe';
+import type { HeatWorkFile } from './heatWorkGlobe';
+import type { ThamesFile } from './thamesGlobe';
 import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
@@ -15,7 +16,7 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Pathways } from '../../data/emissions';
 import { crossingText, latestLevel } from '../../data/warmingCrossings';
 import { coordinates } from './coordinates';
-import { forecasts, outsideNotice } from './forecasts';
+import { forecasts, outsideNotice, type RowAsks } from './forecasts';
 import { gridSize } from './placePlan';
 import type { LocalFields } from './readings';
 import type { GeoPoint } from '../../core/geo';
@@ -44,6 +45,7 @@ export interface ClimateView {
   readonly gauges?: Gauges;
   readonly overshoot?: OvershootSource;
   readonly thames: ThamesFile;
+  readonly heatWork: HeatWorkFile;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;
@@ -276,7 +278,7 @@ export function climatePanel(
   close: () => void,
   clearPlace: () => void,
   showSources: () => void,
-  thames: ThamesAsks,
+  asks: RowAsks,
 ): LayerFactory<PanelView | null> {
   return (host) => {
     const fields = mapFields(change);
@@ -290,7 +292,7 @@ export function climatePanel(
     const amoc = amocOutlook();
     const coast = coasts(host, change);
     const outside = outsideNotice(change);
-    const projections = forecasts(change, clearPlace, thames);
+    const projections = forecasts(change, clearPlace, asks);
     const options = agreementControls(agreement, showSources);
     const evidence = element(
       'div',

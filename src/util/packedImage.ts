@@ -10,6 +10,20 @@ export interface Packed {
   readonly data: Uint8ClampedArray;
 }
 
+/**
+ * Where a place's bytes begin in a map of the whole way round between two latitudes, whose image
+ * has a cell for each pixel; null off the map.
+ */
+export function cellOffset(
+  { width, height }: Packed,
+  { north, south }: { readonly north: number; readonly south: number },
+  place: { readonly latitude: number; readonly longitude: number },
+): number | null {
+  const row = Math.floor(((north - place.latitude) / (north - south)) * height);
+  const column = Math.floor(((place.longitude + 180) / 360) * width) % width;
+  return row < 0 || row >= height ? null : (row * width + column) * 4;
+}
+
 function drawing(width: number, height: number): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
   canvas.width = width;
