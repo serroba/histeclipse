@@ -61,6 +61,21 @@ export interface DisplayOptions {
   readonly firstVisitTour: boolean;
 }
 
+/**
+ * Keep the Moon's formation clock from fetching its simulated impact, 4.8 MB on Histeclipse
+ * Earth: it plays the drawing instead, as when the file fails to load. The simulated one is drawn
+ * from a small made-up run in e2e/gpu.
+ */
+export async function withoutSimulatedImpact(page: Page): Promise<void> {
+  await page.route(/histeclipse-earth\/releases\/moon-impact-/, (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: '{}',
+    }),
+  );
+}
+
 /** The pixel density of the phone the mobile project emulates (playwright.config.ts). */
 const PHONE_DENSITY = devices['Pixel 7'].deviceScaleFactor;
 

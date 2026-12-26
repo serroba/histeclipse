@@ -40,6 +40,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       const named: Record<string, string> = {
         mineOutlines: 'mine-outlines-',
         closeUps: 'closeup-',
+        moonImpact: 'moon-impact-',
       };
       const own = ['currents', 'relief', 'flares', 'wells', 'mines'].includes(id) ? id + '-' : '';
       const prefix = named[id] ?? own;

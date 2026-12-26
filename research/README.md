@@ -21,4 +21,6 @@ The papers themselves are not here: most are copyrighted, so only their citation
 | `grasslands`    | Grasses and grasslands        | #1781 |
 | `apes`          | Our ape ancestors before Homo | #1786 |
 
+[moon-impact](moon-impact/README.md) is not a story's notes but a simulation: the giant impact the Moon's formation clock plays.
+
 How a story is researched: [docs/find-stories.md](../docs/find-stories.md).

@@ -38,17 +38,23 @@ import {
   strikeAngle,
   THEIA_RADIUS,
   theiaAt,
-  type Piece,
+  type PieceMoment,
+  type TheiaMoment,
 } from './impactModel';
 import { glowColour, moonColour } from './heatColour';
 import type { Hit } from '../../deepTime/theia';
 import { innerDisc } from './innerDisc';
+import { impactPlayer } from './impactPlayer';
+import type { ImpactRun } from './impactRun';
 
 /** Pieces of debris drawn: fewer on a phone. */
 const PIECES = 800;
 const PHONE_PIECES = 300;
 /** A piece's size, Earth radii. */
 const PIECE_SIZE = 0.22;
+/** Most pixels a simulated impact's surface is worked out at: fewer on a phone. */
+const RUN_PIXELS = 1_600_000;
+const PHONE_RUN_PIXELS = 700_000;
 /** How far round from the reader the strike is turned: towards the limb, where the arm shows. */
 const STRIKE_TURN = 0.5;
 
@@ -146,28 +152,23 @@ function makeDrawing(count: number): Drawing {
 }
 
 /** Place each piece of debris at `seconds`, its colour dimmed as it fades. */
-function placeDebris(
-  debris: Drawing['debris'],
-  made: readonly Piece[],
-  { seconds, hit }: ImpactMoment,
-  played: number,
-): number {
+function placeDebris(debris: Drawing['debris'], made: readonly (PieceMoment | null)[]): number {
   const positions = debris.geometry.getAttribute('position') as BufferAttribute;
   const colours = debris.geometry.getAttribute('color') as BufferAttribute;
   let shown = 0;
-  made.forEach((piece, index) => {
-    const at = pieceAt(piece, seconds, played, hit);
+  for (let index = 0; index < positions.count; index += 1) {
+    const at = made[index] ?? null;
     if (at === null) {
       // Out of sight, at the centre inside Earth.
       positions.setXYZ(index, 0, 0, 0);
       colours.setXYZ(index, 0, 0, 0);
-      return;
+      continue;
     }
     shown += 1;
     const [r, g, b] = glowColour(at.heat);
     positions.setXYZ(index, ...at.place);
     colours.setXYZ(index, r * at.opacity, g * at.opacity, b * at.opacity);
-  });
+  }
   positions.needsUpdate = true;
   colours.needsUpdate = true;
   return shown;
@@ -183,6 +184,42 @@ function stage(seconds: number): string {
 export interface ImpactMoment {
   readonly seconds: number;
   readonly hit: Hit;
+  /** The impact simulated, once it has loaded: played in place of the illustration. */
+  readonly run?: ImpactRun | null;
+}
+
+/** Draw Theia at `body`, or not at all. */
+function placeTheia({ theia }: Drawing, body: TheiaMoment | null): void {
+  theia.visible = body !== null;
+  if (body === null) return;
+  theia.position.set(...body.center);
+  theia.scale.setScalar(body.scale);
+  if (theia.material.uniforms['opacity'] !== undefined)
+    theia.material.uniforms['opacity'].value = body.opacity;
+}
+
+/** Draw the strike's flash as `light` has it, or not at all. */
+function placeFlash({ flash }: Drawing, light: ReturnType<typeof flashAt>): void {
+  flash.visible = light !== null;
+  if (light === null) return;
+  flash.position.set(...light.place);
+  flash.scale.setScalar(light.size);
+  flash.material.opacity = light.glow;
+}
+
+/** Draw the Moon gathered so far, or not at all. */
+function placeMoon(drawing: Drawing, gathered: ReturnType<typeof moonAt>): void {
+  const { moon, moonGlow } = drawing;
+  moon.visible = gathered !== null;
+  moonGlow.visible = gathered !== null && gathered.heat > 0;
+  if (gathered === null) return;
+  moon.position.set(...gathered.place);
+  moon.scale.setScalar(gathered.radius);
+  drawing.moonColour.setRGB(...moonColour(gathered.heat));
+  moonGlow.position.copy(moon.position);
+  moonGlow.scale.setScalar(gathered.radius * 4);
+  moonGlow.material.color.setRGB(...glowColour(gathered.heat));
+  moonGlow.material.opacity = 0.6 * gathered.heat;
 }
 
 export const impactLayer: LayerFactory<ImpactMoment | null> = (host) => {
@@ -190,8 +227,8 @@ export const impactLayer: LayerFactory<ImpactMoment | null> = (host) => {
   const phone = window.matchMedia('(pointer: coarse)').matches;
   const made = pieces(phone ? PHONE_PIECES : PIECES);
   const drawing = makeDrawing(made.length);
-  const { group, theia, moon, moonGlow, flash, debris } = drawing;
-  const shade = drawing.moonColour;
+  const { group, debris } = drawing;
+  const player = impactPlayer(group, made.length, phone ? PHONE_RUN_PIXELS : RUN_PIXELS);
   const sheet = innerDisc(host);
   group.add(sheet.group);
   host.spinAxis.add(group);
@@ -213,6 +250,7 @@ export const impactLayer: LayerFactory<ImpactMoment | null> = (host) => {
       if (moment === null) {
         group.visible = false;
         sheet.update(null);
+        delete host.container.dataset['formationRun'];
         last = null;
         host.requestRender();
         return;
@@ -226,43 +264,24 @@ export const impactLayer: LayerFactory<ImpactMoment | null> = (host) => {
       if (last !== null && !lessMotion.matches) played += Math.min(0.2, (now - last) / 1000);
       last = now;
 
-      const body = theiaAt(seconds, hit);
-      theia.visible = body !== null;
-      if (body !== null) {
-        theia.position.set(...body.center);
-        theia.scale.setScalar(body.scale);
-        if (theia.material.uniforms['opacity'] !== undefined)
-          theia.material.uniforms['opacity'].value = body.opacity;
-      }
-
-      const light = flashAt(seconds, hit);
-      flash.visible = light !== null;
-      if (light !== null) {
-        flash.position.set(...light.place);
-        flash.scale.setScalar(light.size);
-        flash.material.opacity = light.glow;
-      }
-
-      const shown = placeDebris(debris, made, moment, played);
-      debris.visible = shown > 0;
-
-      const gathered = moonAt(seconds, played, hit);
-      sheet.update(moment, gathered?.place ?? null);
-      moon.visible = gathered !== null;
-      moonGlow.visible = gathered !== null && gathered.heat > 0;
-      if (gathered !== null) {
-        moon.position.set(...gathered.place);
-        moon.scale.setScalar(gathered.radius);
-        shade.setRGB(...moonColour(gathered.heat));
-        moonGlow.position.copy(moon.position);
-        moonGlow.scale.setScalar(gathered.radius * 4);
-        moonGlow.material.color.setRGB(...glowColour(gathered.heat));
-        moonGlow.material.opacity = 0.6 * gathered.heat;
-      }
+      const run = player.at(moment.run ?? null, seconds, hit, played);
+      host.container.dataset['formationRun'] = run.share > 0 ? 'on' : 'off';
+      const drawn = run.share === 0;
+      placeTheia(drawing, drawn ? theiaAt(seconds, hit) : null);
+      placeFlash(drawing, drawn ? flashAt(seconds, hit) : null);
+      debris.visible =
+        placeDebris(
+          debris,
+          run.debris ?? made.map((piece) => pieceAt(piece, seconds, played, hit)),
+        ) > 0;
+      const gathered = drawn ? moonAt(seconds, played, hit) : null;
+      sheet.update(moment, gathered?.place ?? null, 1 - run.share);
+      placeMoon(drawing, gathered);
       host.requestRender();
     },
     dispose() {
       sheet.dispose();
+      player.dispose();
       drawing.dispose();
     },
   };
