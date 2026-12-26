@@ -5,9 +5,9 @@
  */
 
 import { OvershootSchema, type Overshoot } from '../../data/overshoot';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { getJson, type Fetch } from '../../util/fetchJson';
-import { report } from './oceanChanges';
 import { DEGREES, METRES, overshootView, type Side, type Tick } from './overshootModel';
 import { once } from './regional';
 import './overshoot.css';
@@ -78,28 +78,25 @@ function figure(side: Side): HTMLElement {
   );
 }
 
-function lasting() {
-  const study = () => report('https://doi.org/10.5194/esd-17-893-2026', 'Smith et al. 2026');
-  return [
-    element('dt', {}, 'Atlantic current'),
-    element('dd', {}, 'takes over a century to recover in one of two models · ', study()),
-    element('dt', {}, 'Oxygen in the ocean'),
-    element('dd', {}, 'keeps falling to 2300 in both models · ', study()),
-  ];
+/** What two models of the whole Earth find, whatever the year. */
+function lasting(): HTMLElement[] {
+  const rows = [
+    ['Atlantic current', 'takes over a century to recover in one of two models'],
+    ['Oxygen in the ocean', 'keeps falling to 2300 in both models'],
+  ] as const;
+  return rows.flatMap(([name, what]) => [
+    element('dt', {}, name),
+    element('dd', {}, ...citedText(`${what} · [Smith et al. 2026](smith2026Overshoot)`)),
+  ]);
 }
 
 function sources(): HTMLElement {
   return element(
     'p',
     { class: 'climate-fine' },
-    'These models were made for a warming world, and few have been tried on a cooling one: take this as a first estimate. The study behind it is still in review. ',
-    report('https://doi.org/10.5281/zenodo.25384416', 'Sea level'),
-    ' · ',
-    report('https://doi.org/10.5281/zenodo.25335066', 'Warming'),
-    ' · ',
-    report('https://doi.org/10.5194/egusphere-2026-3874', 'Nauels et al. 2026, in review'),
-    ' · ',
-    report('https://doi.org/10.5281/zenodo.4589727', 'CO₂, RCMIP'),
+    ...citedText(
+      'These models were made for a warming world, and few have been tried on a cooling one: take this as a first estimate. The study behind it is still in review. [Sea level](sleipSea) · [Warming](sleipMagicc) · [Nauels et al. 2026, in review](nauels2026) · [CO₂, RCMIP](rcmip)',
+    ),
   );
 }
 

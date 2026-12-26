@@ -39,6 +39,13 @@ it('opens where both are equally warm again, and follows its own slider', async 
   expect(slider.value).toBe('2150');
   expect(root.textContent).toContain('both paths are 1.5 °C warmer');
   expect(root.querySelectorAll('.overshoot-peak')).toHaveLength(2);
+  expect([...new Set([...root.querySelectorAll('a')].map(({ href }) => href))]).toEqual([
+    'https://doi.org/10.5194/esd-17-893-2026',
+    'https://doi.org/10.5281/zenodo.25384416',
+    'https://doi.org/10.5281/zenodo.25335066',
+    'https://doi.org/10.5194/egusphere-2026-3874',
+    'https://doi.org/10.5281/zenodo.4589727',
+  ]);
   slider.value = '2050';
   slider.dispatchEvent(new Event('input'));
   expect(root.querySelector('output')?.textContent).toBe('2050');
