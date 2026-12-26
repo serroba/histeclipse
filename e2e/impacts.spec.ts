@@ -15,6 +15,9 @@ import {
   turnOnLayer,
   test,
 } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the Impact craters layer marks craters to open, each with its details and source @acceptance', async ({
   page,
