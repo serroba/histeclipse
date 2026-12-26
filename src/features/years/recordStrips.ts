@@ -73,6 +73,40 @@ export interface RecordStrips {
   show(state: ViewState, shown: { readonly first: number; readonly last: number }): void;
 }
 
+/** The strips of one filled line each: what dams hold, the fields' fertiliser, the catch, the sea's acidity. */
+function areaStrips(
+  context: Pick<PartContext, 'base' | 'fetchJson' | 'why'>,
+  once: <T>(what: string, fetch: () => Promise<T>) => LoadOnce<T>,
+  onYear: (year: number) => void,
+) {
+  const { base, fetchJson } = context;
+  const dams = createAreaStrip('dams', onYear, context.why('dams', 'Dams'));
+  const fertiliser = createAreaStrip('fertiliser', onYear, context.why('fertiliser', 'Fertiliser'));
+  const fishing = createAreaStrip('fishing', onYear, context.why('fishing', 'Fishing'));
+  const acidity = createAreaStrip('acidity', onYear, context.why('oceanAcidity', 'Ocean acidity'));
+  const damsWorld = once('the room behind dams', () => loadDamsWorld(base, fetchJson));
+  const fertiliserWorld = once('how much fertiliser the world uses', () =>
+    loadFertiliserWorld(base, fetchJson),
+  );
+  const landed = once('the fish landed from the sea', () => loadFishing(base, fetchJson));
+  const acid = once('how acid the sea has become', () => loadAcidityWorld(base, fetchJson));
+  return {
+    /** From the top down. */
+    roots: {
+      dams: dams.root,
+      fertiliser: fertiliser.root,
+      fishing: fishing.root,
+      acidity: acidity.root,
+    },
+    show(state: ViewState, shown: { readonly first: number; readonly last: number }): void {
+      dams.render(damsShown(state, damsWorld, shown));
+      fertiliser.render(fertiliserShown(state, fertiliserWorld, shown));
+      fishing.render(fishingShown(state, landed, shown));
+      acidity.render(acidityShown(state, acid, shown));
+    },
+  };
+}
+
 /**
  * The strips, each record loaded by `once` when first wanted; dragged along either, the years go
  * to the year `onYear` hears.
@@ -88,10 +122,7 @@ export function recordStrips(
   const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
   const seaLevel = createSeaLevelStrip(onYear, context.why('sealevel', 'Sea level'));
   const lead = createLeadStrip(onYear, context.why('ancientMining', 'Ancient mining'));
-  const dams = createAreaStrip('dams', onYear, context.why('dams', 'Dams'));
-  const fertiliser = createAreaStrip('fertiliser', onYear, context.why('fertiliser', 'Fertiliser'));
-  const fishing = createAreaStrip('fishing', onYear, context.why('fishing', 'Fishing'));
-  const acidity = createAreaStrip('acidity', onYear, context.why('oceanAcidity', 'Ocean acidity'));
+  const areas = areaStrips(context, once, onYear);
   const atmosphere = once('the air’s carbon dioxide', () =>
     loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
   );
@@ -108,12 +139,6 @@ export function recordStrips(
   const seaRecords = once('sea level over the years', () => loadSeaRecords(base, fetchJson));
   const seaAhead = once('the paths’ sea level', () => loadSeaPaths(base, fetchJson));
   const iceLead = once('the lead in Greenland’s ice', () => loadIceLead(base, fetchJson));
-  const damsWorld = once('the room behind dams', () => loadDamsWorld(base, fetchJson));
-  const fertiliserWorld = once('how much fertiliser the world uses', () =>
-    loadFertiliserWorld(base, fetchJson),
-  );
-  const landed = once('the fish landed from the sea', () => loadFishing(base, fetchJson));
-  const acid = once('how acid the sea has become', () => loadAcidityWorld(base, fetchJson));
   const levels = createWarmingScale(onLevels);
   // The years the curves run over, where another bar's slider takes the place of the years' own.
   const [first, last] = [element('span', {}), element('span', {})];
@@ -123,10 +148,7 @@ export function recordStrips(
     temperature: temperature.root,
     seaLevel: seaLevel.root,
     lead: lead.root,
-    dams: dams.root,
-    fertiliser: fertiliser.root,
-    fishing: fishing.root,
-    acidity: acidity.root,
+    ...areas.roots,
     levels: levels.root,
     stack: (radiocarbon) =>
       element(
@@ -139,10 +161,7 @@ export function recordStrips(
         radiocarbon,
         co2.root,
         lead.root,
-        dams.root,
-        fertiliser.root,
-        fishing.root,
-        acidity.root,
+        ...Object.values(areas.roots),
       ),
     show(state, shown) {
       first.textContent = formatYear(astronomicalYear(shown.first));
@@ -152,10 +171,7 @@ export function recordStrips(
       temperature.render(temperatureShown(state, records, shown, warming));
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));
       lead.render(leadShown(state, iceLead, shown));
-      dams.render(damsShown(state, damsWorld, shown));
-      fertiliser.render(fertiliserShown(state, fertiliserWorld, shown));
-      fishing.render(fishingShown(state, landed, shown));
-      acidity.render(acidityShown(state, acid, shown));
+      areas.show(state, shown);
       levels.render(levelsShown(state, records, shown, crossings));
     },
   };

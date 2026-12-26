@@ -1,8 +1,9 @@
 """How acid the sea's surface is, a map for each year since 1983 (#504).
 
 From [OceanSODA-ETHZ](oceanSodaEthz), CC0: the sea's pH and aragonite saturation each month,
-on a grid of one degree. Ships' measurements are few, so the makers fill the gaps with statistical models
-trained on them ([Gregor & Gruber 2021](oceanSodaEthz)): a map is an estimate, not a reading.
+on a grid of one degree. Ships' measurements are few, so the makers fill the gaps with
+statistical models trained on them ([Gregor & Gruber 2021](oceanSodaEthz)): a map is an
+estimate, not a reading.
 
 A year here is the mean of its twelve months, and a cell without all twelve, as where the sea is
 under ice for part of the year, is left out. Acidity is the hydrogen ions themselves: pH is their

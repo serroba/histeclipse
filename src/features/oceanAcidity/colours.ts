@@ -10,7 +10,7 @@ import { CHANNEL, valueOf, type AcidityScales } from '../../data/oceanAcidity';
 import { colourAlong, type Rgba } from '../../util/colourScale';
 
 /** What the first and the last colour stand for; what lies beyond takes the colour of that end. */
-export const ENDS: Readonly<Record<AcidityMap, readonly [number, number]>> = {
+const ENDS: Readonly<Record<AcidityMap, readonly [number, number]>> = {
   change: [-10, 30],
   ph: [8.2, 7.9],
   aragonite: [5, 1],

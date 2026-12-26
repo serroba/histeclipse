@@ -28,7 +28,7 @@ export function changeWords(change: number): string {
 }
 
 /** The world's figures in a year of its record; past its end, its last year's. */
-export function worldIn(world: AcidityWorld, year: number) {
+function worldIn(world: AcidityWorld, year: number) {
   const at = yearMapped(world, year);
   if (at === null) return null;
   const [change, ph, aragonite] = [world.change, world.ph, world.aragonite].map(
