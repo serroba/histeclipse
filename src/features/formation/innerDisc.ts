@@ -71,6 +71,8 @@ export interface InnerDisc {
   update(
     moment: { readonly seconds: number; readonly hit: Hit } | null,
     moon?: Triple | null,
+    /** How much of it is seen, 0 to 1, while a simulated impact gives way to it. */
+    share?: number,
   ): void;
   dispose(): void;
 }
@@ -133,9 +135,11 @@ export function innerDisc(
 
   return {
     group,
-    update(moment, moonPlace = null) {
+    update(moment, moonPlace = null, share = 1) {
       moon = moonPlace;
-      const seen = moment === null ? null : innerDiscAt(moment.seconds, moment.hit);
+      const whole = moment === null ? null : innerDiscAt(moment.seconds, moment.hit);
+      const seen =
+        whole === null || share <= 0 ? null : { ...whole, opacity: whole.opacity * share };
       group.visible = seen !== null;
       if (name.hidden === (seen !== null)) name.hidden = seen === null;
       if (seen === null) return;

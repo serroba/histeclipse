@@ -332,8 +332,8 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
         view,
         key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null,
       );
-      sky.draw(ctx, view, distance, key, pictured);
-      famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed, pictured);
+      const names = sky.draw(ctx, view, distance, key, pictured);
+      famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed, pictured, names);
     },
     before,
     hide,

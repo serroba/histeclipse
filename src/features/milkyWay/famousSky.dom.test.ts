@@ -28,7 +28,7 @@ function fixture() {
   const view = (
     at: (index: number) => { x: number; y: number } | null = (i) => ({ x: 40 + 40 * i, y: 300 }),
   ): Projection => ({
-    width: 2000,
+    width: 80 + 40 * FAMOUS.length,
     height: 600,
     matrix: new Matrix4(),
     eye: new Vector3(),
@@ -80,6 +80,14 @@ describe('famous objects on the sky', () => {
     expect(chips()).toBeNull();
   });
 
+  it('says in millions how far the nearest are, and in billions the rest', () => {
+    const { sky, notes } = fixture();
+    sky.show('famous-virgo-cluster');
+    expect(notes.textContent).toContain('it is now about 54 million light-years away');
+    sky.show('famous-ton-618');
+    expect(notes.textContent).toMatch(/it is now about [\d.]+ billion light-years away/);
+  });
+
   it('returns from the galaxy to its own wind measurement', () => {
     const { sky, notes, compare } = fixture();
     sky.show('famous-smethurst-neville');
@@ -94,7 +102,7 @@ describe('famous objects on the sky', () => {
 
   it('marks each in range with its kind, and none while the view is still among nearby galaxies', () => {
     const { sky, pin, view } = fixture();
-    sky.draw(view(), 100, null);
+    sky.draw(view(), 10, null);
     expect(pin(first.name).hidden).toBe(true);
     sky.draw(view(), 1e6, null);
     for (const item of FAMOUS) {
@@ -133,6 +141,20 @@ describe('famous objects on the sky', () => {
     expect(pin(first.name).hidden).toBe(true);
   });
 
+  it('keeps its name, not its marker, clear of a nearby galaxy’s name', () => {
+    const { sky, pin, view } = fixture();
+    const at = view(() => ({ x: 300, y: 300 }));
+    const labelled = () => pin(first.name).hasAttribute('data-label');
+    sky.draw(at, 1e6, null, 1, 0, [{ x: 250, y: 280, width: 96 }]);
+    expect(labelled()).toBe(true);
+    sky.draw(at, 1e6, null, 1, 0, [{ x: 250, y: 317, width: 96 }]);
+    expect(labelled()).toBe(false);
+    expect(pin(first.name).hidden).toBe(false);
+    // The selected one is always named.
+    sky.draw(at, 1e6, famousKey(first), 1, 0, [{ x: 250, y: 317, width: 96 }]);
+    expect(labelled()).toBe(true);
+  });
+
   it('flies to an object from its marker or from the list', () => {
     const { notes, sky, pin, view, select, focus } = fixture();
     sky.draw(view(), 1e6, null);
@@ -163,7 +185,7 @@ describe('famous objects on the sky', () => {
     const card = notes.querySelector('.famous-card');
     expect(card?.textContent).toContain(first.question);
     expect(card?.textContent).toContain('Try it: ');
-    expect(card?.textContent).toMatch(/now about [\d.]+ billion light-years away/);
+    expect(card?.textContent).toMatch(/now about [\d.]+ million light-years away/);
     const [zoom, clear] = notes.querySelectorAll<HTMLButtonElement>('.sky-actions button');
     zoom?.click();
     expect(focus).toHaveBeenCalledWith(first);

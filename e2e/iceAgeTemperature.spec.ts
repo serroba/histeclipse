@@ -140,8 +140,9 @@ test('over the years, Temperature draws the ice ages’ chart under the slider, 
     await globeRendered(page);
     await expect(strip).toBeVisible();
     await expect(label).toHaveText(
-      /^Global temperature in 20\d\d CE: \+1\.\d °C against 1850–1900 \(measured, HadCRUT5\)$/,
+      /^Global temperature in 20\d\d CE: \+1\.\d\d °C, 95% range \+1\.\d\d to \+1\.\d\d \(measured, HadCRUT5\)$/,
     );
+    await expect(strip.locator('.temperature-measured-range')).toHaveCount(1);
     await expect(strip.locator('.temperature-corridor')).toHaveCount(0);
   });
   await test.step('When dragged to its left edge, Then the year goes to the years’ first, before measurement', async () => {

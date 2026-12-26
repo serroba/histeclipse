@@ -169,6 +169,8 @@ const serveCloseUps = (page: Page) =>
 test('Stephan’s Quintet turns in 3D, and shows both sides of a dispute @mobile', async ({
   page,
 }) => {
+  // Some 20 s on CI's phone: a slower machine there ran out of the usual 30.
+  test.slow();
   await serveCloseUps(page);
   await page.goto('./?cosmos=famous-stephans-quintet');
   await page.getByRole('button', { name: 'Zoom to it' }).click();

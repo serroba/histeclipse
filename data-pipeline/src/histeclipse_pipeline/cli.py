@@ -102,6 +102,7 @@ from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table,
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.material_stocks import fetch_material_stocks
+from histeclipse_pipeline.materials_taken import write_materials_taken
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.mine_outlines import build_outlines
 from histeclipse_pipeline.mined_land import fetch_archive, fetch_mined_land
@@ -972,6 +973,12 @@ def material_stocks(args: Arguments) -> int:  # pragma: no cover - needs network
     """Write what the world has built and still uses, by weight, and all living things (#2080)."""
     countries, year = fetch_material_stocks(args.out, Path(".cache/material-stocks"))
     return _say(f"wrote {countries} countries, and lines that cross in {year}, to {args.out}")
+
+
+def materials_taken(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much people take from the land and the ground each year since 1900 (#2080)."""
+    years = write_materials_taken(args.out, Path(".cache/material-stocks/krausmann-2018"))
+    return _say(f"wrote {years} years to {args.out}")
 
 
 def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1911,6 +1918,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         material_stocks,
         "write the weight of all that is built and in use since 1900, and of all living things",
         "output directory (public/data/extraction)",
+    ),
+    "materials-taken": (
+        materials_taken,
+        "write how much people take from the land and the ground each year, 1900 to 2015",
+        "output file",
     ),
     "minerals": (
         minerals,

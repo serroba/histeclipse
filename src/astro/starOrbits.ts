@@ -129,11 +129,18 @@ export function orbitPath(
 const SGR_A = { ra: 266.416_837, dec: -29.007_811 } as const;
 
 /**
- * The sky's axes at Sagittarius A* in J2000: north, east, and away from Earth, unit vectors; the
- * columns that carry a point on the sky's axes to J2000.
+ * The sky's axes towards `ra`, `dec` (J2000, degrees): north, east, and away from Earth, unit
+ * vectors; the columns that carry a point on the sky's axes to J2000. Sagittarius A*'s if not
+ * given.
  */
-export function skyAxes(): readonly [Triple, Triple, Triple] {
-  const [alpha, delta] = [SGR_A.ra * RADIANS, SGR_A.dec * RADIANS];
+export function skyAxes({
+  ra,
+  dec,
+}: {
+  readonly ra: number;
+  readonly dec: number;
+} = SGR_A): readonly [Triple, Triple, Triple] {
+  const [alpha, delta] = [ra * RADIANS, dec * RADIANS];
   const away: Triple = [
     Math.cos(delta) * Math.cos(alpha),
     Math.cos(delta) * Math.sin(alpha),

@@ -97,6 +97,7 @@ SHOWN: tuple[tuple[str, str], ...] = (
     ("public/data/great-acceleration-paths.json", "why:haloCurves"),
     ("public/data/extraction/human-made-mass.json", "why:haloCurves"),
     ("public/data/extraction/material-stocks", "why:haloCurves"),
+    ("public/data/extraction/materials-taken.json", "why:haloCurves"),
     ("public/data/ssp-pathways/", "why:futures"),
     ("public/data/forcing-parts.json", "why:futures"),
     ("public/data/sealevel-projections/", "why:futures"),

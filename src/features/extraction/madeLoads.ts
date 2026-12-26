@@ -53,15 +53,16 @@ export function madeLoads(
   return { mass, stocks };
 }
 
-/** What is shown of them: nothing, or no words, until the first has loaded. */
-interface MadeShown {
+/** What is shown of a curve with words of its own: nothing, or no words, until it has loaded. */
+export interface OwnShown {
+  readonly load: LoadOnce<unknown>;
   readonly curve: () => HaloCurve | null;
   readonly short: (year: number) => string;
   readonly note: (year: number) => string;
   readonly said: (year: number) => string;
 }
 
-export function madeWhile({ mass, stocks }: MadeLoads): MadeShown {
+export function madeWhile({ mass, stocks }: MadeLoads): OwnShown {
   const laid = kept(madeCurve);
   const world = () => stocks.value()?.world ?? null;
   const once = <T>(show: (weighed: HumanMadeMass) => T, before: T): T => {
@@ -69,6 +70,7 @@ export function madeWhile({ mass, stocks }: MadeLoads): MadeShown {
     return weighed === null ? before : show(weighed);
   };
   return {
+    load: mass,
     curve: () => once<HaloCurve | null>((weighed) => laid(weighed, world()), null),
     short: (year: number) => once((weighed) => madeShort(weighed, year), ''),
     note: (year: number) => once((weighed) => madeNote(weighed, year), ''),

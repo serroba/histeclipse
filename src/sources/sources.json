@@ -520,6 +520,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rstb.1999.0361"
   },
+  "baggen2024Dots": {
+    "name": "Baggen et al. 2024, little red dots as stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ad90b8"
+  },
   "bahcall2005": {
     "name": "Bahcall et al. 2005",
     "kind": "paper",
@@ -928,10 +933,21 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1234204"
   },
+  "blakeslee2009Fornax": {
+    "name": "Blakeslee et al. 2009, Fornax Cluster distance",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/694/1/556",
+    "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "blanaDiaz2017Andromeda": {
     "name": "Blaña Díaz et al. 2017, Andromeda’s bulge and bar",
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stw3294"
+  },
+  "blanchard2024Grb": {
+    "name": "Blanchard et al. 2024, supernova of GRB 221009A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-024-02237-4"
   },
   "blanchon2021": {
     "name": "Blanchon, Medina-Valmaseda & Hibbert 2021",
@@ -1264,6 +1280,11 @@
     "url": "https://doi.org/10.1016/j.banm.2019.12.017",
     "licence": "CC BY-NC 4.0 (the author’s manuscript in HAL)"
   },
+  "bruneton2020BlackHole": {
+    "name": "Bruneton 2020, drawing black holes in real time",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2010.08735"
+  },
   "brusatte2008": {
     "name": "Brusatte et al. 2008",
     "kind": "paper",
@@ -1313,6 +1334,11 @@
     "name": "Burgess & Bowring 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1500470"
+  },
+  "burns2023Boat": {
+    "name": "Burns et al. 2023, GRB 221009A",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/acc39c"
   },
   "bvid": {
     "name": "Bordeaux VLBI Image Database",
@@ -1616,6 +1642,11 @@
     "kind": "catalogue",
     "url": "https://doi.org/10.1051/0004-6361/202038368"
   },
+  "chatterjee2017Frb": {
+    "name": "Chatterjee et al. 2017, FRB 121102 pinned down",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature20797"
+  },
   "chatterjeeTemplin2007": {
     "name": "Chatterjee & Templin 2007",
     "kind": "paper",
@@ -1683,6 +1714,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1186/s12862-025-02372-0",
     "licence": "CC BY 4.0"
+  },
+  "christian2020Wall": {
+    "name": "Christian 2020, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/staa1448"
   },
   "christin2014": {
     "name": "Christin et al. 2014",
@@ -2158,6 +2194,11 @@
     "url": "https://doi.org/10.3847/1538-3881/abd414",
     "licence": "NASA/JPL, public domain"
   },
+  "deGraaff2025Cliff": {
+    "name": "de Graaff et al. 2025, The Cliff",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202554681"
+  },
   "deLooze2012Sombrero": {
     "name": "De Looze et al. 2012, stars and dust in the Sombrero galaxy",
     "kind": "paper",
@@ -2418,6 +2459,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/184827"
   },
+  "drinkwater2001Fornax": {
+    "name": "Drinkwater et al. 2001, Fornax Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/319113",
+    "licence": "© 2001 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "drumheller2022": {
     "name": "Drumheller et al. 2022",
     "kind": "paper",
@@ -2488,6 +2535,11 @@
     "url": "https://doi.org/10.1038/s41559-022-01807-x",
     "licence": "CC BY 4.0"
   },
+  "dupuyCourtois2023": {
+    "name": "Dupuy & Courtois 2023, Laniakea and five more superclusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346802"
+  },
   "durieux2026": {
     "name": "Durieux et al. 2026",
     "kind": "paper",
@@ -2547,6 +2599,11 @@
     "name": "Egami et al. 2005, the z ∼ 7 galaxy with Spitzer",
     "kind": "paper",
     "url": "https://doi.org/10.1086/427550"
+  },
+  "eggleton1983Roche": {
+    "name": "Eggleton 1983, how wide a star in a pair can be",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/160960"
   },
   "ehtM872019": {
     "name": "Event Horizon Telescope Collaboration 2019, M87",
@@ -2656,6 +2713,12 @@
     "name": "ESA: Euclid image of a bright Einstein ring around galaxy NGC 6505",
     "kind": "imagery",
     "url": "https://www.esa.int/ESA_Multimedia/Images/2025/02/Euclid_image_of_a_bright_Einstein_ring_around_galaxy_NGC_6505",
+    "licence": "CC BY-SA 3.0 IGO"
+  },
+  "esaEuclidPerseus": {
+    "name": "ESA: Euclid’s view of the Perseus cluster of galaxies",
+    "kind": "imagery",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2023/11/Euclid_s_view_of_the_Perseus_cluster_of_galaxies",
     "licence": "CC BY-SA 3.0 IGO"
   },
   "esaHipparcosCatalogue": {
@@ -3979,6 +4042,16 @@
     "kind": "catalogue",
     "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html"
   },
+  "hitomi2016Perseus": {
+    "name": "Hitomi Collaboration 2016, Perseus Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature18627"
+  },
+  "ho2022Coma": {
+    "name": "Ho et al. 2022, Coma Cluster mass",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-022-01711-1"
+  },
   "hoekzema2017": {
     "name": "Hoekzema et al. 2017",
     "kind": "paper",
@@ -4040,6 +4113,21 @@
     "url": "https://doi.org/10.26879/1110",
     "licence": "CC BY-NC-SA 4.0 (non-commercial)",
     "nonCommercial": true
+  },
+  "horvath2014Wall": {
+    "name": "Horváth et al. 2014, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201323020"
+  },
+  "horvath2015Wall": {
+    "name": "Horváth et al. 2015, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201424829"
+  },
+  "horvath2020Wall": {
+    "name": "Horváth et al. 2020, Hercules–Corona Borealis Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/staa2460"
   },
   "hounslowAndrews2024": {
     "name": "Hounslow & Andrews 2024",
@@ -4177,6 +4265,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.24416/UU01-F45D44",
     "licence": "CC BY 4.0"
+  },
+  "hyeonghan2025Perseus": {
+    "name": "HyeongHan et al. 2025, Perseus Cluster merger",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-025-02530-w"
   },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",
@@ -4837,6 +4930,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/386281"
   },
+  "kocevski2025Dots": {
+    "name": "Kocevski et al. 2025, 341 little red dots",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/adbc7d"
+  },
   "kocevskiEbeling2006": {
     "name": "Kocevski & Ebeling 2006, why the Local Group moves",
     "kind": "paper",
@@ -4930,6 +5028,12 @@
     "kind": "model",
     "url": "https://doi.org/10.1038/s41597-021-01009-3",
     "licence": "CC BY 4.0"
+  },
+  "krausmannFlows": {
+    "name": "Krausmann et al. 2018, online data",
+    "kind": "dataset",
+    "url": "https://boku.ac.at/wiso/isec/data-download",
+    "licence": "None stated"
   },
   "kravchinsky2012": {
     "name": "Kravchinsky 2012",
@@ -5587,6 +5691,11 @@
     "url": "https://doi.org/10.1007/s10347-020-00613-w",
     "licence": "CC BY 4.0"
   },
+  "malesani2025Grb": {
+    "name": "Malesani et al. 2025, distance of GRB 221009A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346146"
+  },
   "mann2023": {
     "name": "Mann et al. 2023",
     "kind": "paper",
@@ -5742,6 +5851,11 @@
     "name": "Mathur 2026, a probable black hole with a hot young star",
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.21116"
+  },
+  "matthee2024Dots": {
+    "name": "Matthee et al. 2024, little red dots",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ad2345"
   },
   "matthes2017": {
     "summary": "The CMIP6 solar reconstruction estimates how much energy reaches Earth from the Sun. Its historical monthly series ends in 2014.",
@@ -5928,6 +6042,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab5856"
   },
+  "mei2007Virgo": {
+    "name": "Mei et al. 2007, Virgo Cluster in 3D",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/509598",
+    "licence": "© 2007 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "meijers2026": {
     "name": "Meijers et al. 2026",
     "kind": "paper",
@@ -5994,6 +6114,11 @@
     "name": "Meyer-Berthaud & Decombeix 2007",
     "kind": "paper",
     "url": "https://doi.org/10.1038/446861a"
+  },
+  "michilli2018Frb": {
+    "name": "Michilli et al. 2018, surroundings of FRB 121102",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature25149"
   },
   "miedema2023": {
     "name": "Miedema et al. 2023",
@@ -6130,6 +6255,13 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41559-024-02461-1",
     "licence": "CC BY 4.0"
+  },
+  "moonImpactRun": {
+    "name": "The site’s simulated Moon-forming impact",
+    "kind": "dataset",
+    "url": "https://github.com/serroba/histeclipse/tree/main/research/moon-impact",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "moonKit": {
     "name": "NASA CGI Moon Kit",
@@ -7793,6 +7925,11 @@
     "url": "https://doi.org/10.3847/1538-4357/acfe0c",
     "licence": "CC BY 4.0"
   },
+  "reinhardt2017": {
+    "name": "Reinhardt & Stadel 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stx322"
+  },
   "reisenegger2000Shapley": {
     "name": "Reisenegger et al. 2000, the Shapley Supercluster’s core",
     "kind": "paper",
@@ -8786,6 +8923,11 @@
     "licence": "CC BY-NC-SA 4.0",
     "nonCommercial": true
   },
+  "spitler2016Frb": {
+    "name": "Spitler et al. 2016, a repeating radio burst",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature17168"
+  },
   "sprain2019": {
     "name": "Sprain et al. 2019",
     "kind": "paper",
@@ -9126,6 +9268,11 @@
     "url": "https://doi.org/10.48550/arXiv.2612.33435",
     "licence": "CC BY 4.0"
   },
+  "tendulkar2017Frb": {
+    "name": "Tendulkar et al. 2017, home of FRB 121102",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/834/2/L7"
+  },
   "terhaar2025": {
     "name": "Terhaar et al. 2025",
     "kind": "paper",
@@ -9279,6 +9426,11 @@
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
   },
+  "ukwattaWozniak2016": {
+    "name": "Ukwatta & Woźniak 2016, clustering of gamma-ray bursts",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stv2350"
+  },
   "unWpp2024": {
     "name": "UN World Population Prospects 2024",
     "kind": "dataset",
@@ -9376,6 +9528,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361:20053574"
   },
+  "valade2024Basins": {
+    "name": "Valade et al. 2024, basins of attraction",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-024-02370-0"
+  },
   "valley2002": {
     "name": "Valley et al. 2002",
     "kind": "paper",
@@ -9385,6 +9542,11 @@
     "name": "Valtonen et al. 2026, OJ 287’s flare of October 2022",
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2609.04998"
+  },
+  "vanDerLaan2009": {
+    "name": "van der Laan, Green & Sainz 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1145/1507149.1507164"
   },
   "vanDerMeer": {
     "name": "van der Meer et al. 2022",

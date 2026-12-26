@@ -7,8 +7,8 @@
  * DR18 (CC BY), each cropped round its object and served by the site: a square of 320 a side and
  * a copy at most 1600 a side, WebP at quality 80. Issue #1991 keeps the crop script and the
  * SHA-256 of each file fetched. Left without one: the Shapley Supercluster (ESA's picture is not
- * openly licensed), the Boötes Void (an emptiness, nothing to photograph) and the Sloan Great
- * Wall (too large for any picture; only maps of the survey show it). For the four
+ * openly licensed), the Boötes Void (an emptiness, nothing to photograph), and Laniakea, the Sloan
+ * Great Wall and the Hercules–Corona Borealis Great Wall (too large for any picture). For the four
  * galaxies in Smethurst et al., a broadband portrait cannot show the measured wind.
  * Their cards open the scale drawing from the spectra instead (windComparison.ts).
  *
@@ -41,6 +41,8 @@
 
 import type { CardImage } from '../../data/pictures';
 import { FIELD_PICTURES } from '../../data/observedFields';
+import { BURST_PICTURES } from './famousBurstPictures';
+import { CLUSTER_PICTURES } from './famousClusterPictures';
 import {
   CC_BY,
   CC_BY_SA_IGO,
@@ -62,6 +64,8 @@ import {
 } from './famousPictureSources';
 
 const PICTURES: Readonly<Record<string, FamousPicture>> = {
+  ...CLUSTER_PICTURES,
+  ...BURST_PICTURES,
   'einstein-cross': {
     page: hubble('opo9020a'),
     credit: 'NASA & ESA',

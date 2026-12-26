@@ -171,6 +171,7 @@ import {
   MaterialStocksByCountrySchema,
   MaterialStocksSchema,
 } from './data/materialStocks';
+import { MaterialsTakenSchema } from './data/materialsTaken';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
 import { ClusterSchema } from './features/nebulae/cluster';
@@ -1673,6 +1674,14 @@ const CONTRACTS: readonly Contract[] = [
       'The weight of the buildings, the infrastructure, and the machines and goods in use in each of 173 countries at the end of each year, in megatonnes, with the metal in them and the tonnes for each person in 2016 ([Wiedenhofer et al. 2024](matStocks)). A model’s estimates, for today’s borders throughout; its note says how they compare with other studies.',
     schema: MaterialStocksByCountrySchema,
     files: ['extraction/material-stocks-by-country.json'],
+  },
+  {
+    id: 'materials-taken',
+    title: 'What people take from the land and the ground each year, 1900 to 2015',
+    description:
+      'The weight of the world’s biomass, fossil fuels, ores and other minerals taken for use each year, in gigatonnes, with the total and the tonnes for each person ([Krausmann et al. 2018](krausmannFlows)), rounded to three figures. Estimates: `within` is how far off the total may be, in per cent, in the first year and the last. Its page states no licence: ask its authors before using it elsewhere.',
+    schema: MaterialsTakenSchema,
+    files: ['extraction/materials-taken.json'],
   },
   {
     id: 'human-made-mass',

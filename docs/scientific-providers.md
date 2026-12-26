@@ -98,6 +98,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
 | Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
 | Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
+| Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.              |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -159,6 +160,14 @@ Universe serves the layers a close-up's 3D model is built from. [Andromeda](andr
 1. Run `uv run scripts/stephans_quintet.py "$stage"`, then `uv run scripts/andromeda.py <inputs> "$stage"`, with a fresh staging directory outside `public/`. One pin serves every close-up, so a new release carries the earlier ones. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
 2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
 3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet and Andromeda cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
+
+### Updating the Moon-forming impact
+
+The run is our own, so there is nothing to download. Its setup follows [Kegerreis et al. (2022)](https://doi.org/10.3847/2041-8213/ac8d96) and its materials [Reinhardt & Stadel (2017)](https://doi.org/10.1093/mnras/stx322). `moon-impact.json` carries the credit, the limits and the digest of `canonical.bin`. The Moon's formation clock reads both as it opens for the canonical case: 4,789,853 bytes as Pages sent the run on 26 December 2026, about 4.8 GB for 1,000 openings. Ordinary startup asks for neither.
+
+1. Run and export the simulation as [its guide](../research/moon-impact/README.md) says, in a fresh staging directory. Read the disc, its iron and Earth's spin from `look.py` before going on, and update the numbers in the guide and in `src/sources/whys/formation.json`. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#the-moon-forming-impact).
+2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `moonImpact` pin and `e2e/fixtures/moon-impact/` together.
+3. Run `pnpm exec vitest run src/data/moonImpact.test.ts src/features/formation`, the impact scene in [e2e/gpu](../e2e/gpu/README.md), and `e2e/formation.spec.ts`, which asks Earth for nothing. Watch the clock itself once, with the real file. Roll back by restoring the previous pin and fixtures. Without the file, the clock plays a simpler drawing.
 
 ## Earth and ENSO
 

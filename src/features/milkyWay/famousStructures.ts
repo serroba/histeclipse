@@ -50,6 +50,46 @@ export const STRUCTURES: readonly FamousObject[] = [
       'Pick the Shapley Supercluster from the list: it lies beyond the Great Attractor, in much the same part of the sky, and pulls on us too.',
   },
   {
+    id: 'laniakea',
+    name: 'Laniakea',
+    kind: 'structure',
+    ra: 202.5,
+    dec: -47.75,
+    redshift: 0.0164,
+    diameterMly: mlyFromMpcOverH(120),
+    measured:
+      'Centre, the middle of the region its galaxies flow to (supergalactic −4,700, 1,300, −500 km/s, turned into right ascension, declination and redshift for this site), and extent, 12,000 km/s of expansion, from [Tully et al. (2014)](tully2014Laniakea). The circle is 580 million light-years across at this site’s expansion rate, and 520 million at theirs.',
+    question: 'What is the Milky Way’s largest address?',
+    story:
+      'Take away the expansion of space, and galaxies still drift, pulled by the mass around them. [Tully et al. (2014)](tully2014Laniakea) mapped that drift and drew a border where it parts, like the ridge between two rivers. Everything inside flows to one region, near the Norma and Centaurus clusters: about 100,000 trillion Suns, ourselves near the edge. They named it Laniakea, from the Hawaiian for heaven and spacious.',
+    estimates: [
+      {
+        quantity: 'Whether it is a basin of its own',
+        values: [
+          {
+            value: 'yes, and it is ours',
+            method: 'from the motions of some 8,000 galaxies',
+            source: '[Tully et al. 2014](tully2014Laniakea)',
+          },
+          {
+            value: 'yes or no, by the method',
+            method:
+              'from a larger catalogue of distances: it shows with galaxies taken singly, and joins the Shapley Supercluster’s basin with galaxies taken in groups',
+            source: '[Dupuy & Courtois 2023](dupuyCourtois2023)',
+          },
+          {
+            value: 'likely, but only about 40% likely to be ours',
+            method:
+              'from many trial maps fitted to 38,000 groups of galaxies; we more probably belong to Shapley’s basin',
+            source: '[Valade et al. 2024](valade2024Basins)',
+          },
+        ],
+      },
+    ],
+    tryIt:
+      'Zoom to it and out until the dashed circle shows: the Milky Way lies just inside it. The real border is not round.',
+  },
+  {
     id: 'shapley-supercluster',
     name: 'Shapley Supercluster',
     kind: 'structure',
@@ -120,6 +160,49 @@ export const STRUCTURES: readonly FamousObject[] = [
     ],
     tryIt:
       'Zoom to it and out until the dashed circle shows: it is as long as the circle is wide, a chain, not a disc.',
+  },
+  {
+    id: 'hercules-corona-borealis-wall',
+    name: 'Hercules–Corona Borealis Great Wall',
+    kind: 'structure',
+    ra: 250,
+    dec: 30,
+    redshift: 1.85,
+    diameterMly: 6520,
+    measured:
+      'Redshift, the middle of 1.6 to 2.1, and size, 2,000 to 3,000 megaparsecs, from [Horváth et al. (2015)](horvath2015Wall); the circle is the smaller, 6.5 billion light-years. They give no centre, only that it covers all of Hercules and Corona Borealis and half of Boötes, Draco and Lyra: this site puts its marker by eye between the first two.',
+    question: 'What is the biggest thing anyone claims to have found?',
+    story:
+      'Gamma-ray bursts mark where massive stars die, so they trace where matter is. Of 31 bursts with redshifts between 1.6 and 2.1, 14 lay in one eighth of the sky ([Horváth et al. 2014](horvath2014Wall)). If they trace one structure, it is the largest known, and larger than the standard picture of the universe leads us to expect. It rests on a few dozen bursts, and whether it is there at all is argued.',
+    estimates: [
+      {
+        quantity: 'Whether it is there',
+        values: [
+          {
+            value: 'yes',
+            method: 'more bursts than chance would put there, in a larger sample too',
+            source: '[Horváth et al. 2015](horvath2015Wall)',
+          },
+          {
+            value: 'little evidence',
+            method: 'other tests of clustering, on bursts from three satellites',
+            source: '[Ukwatta & Woźniak 2016](ukwattaWozniak2016)',
+          },
+          {
+            value: 'chance can explain it',
+            method: 'the first tests, run again on made-up skies with no structure in them',
+            source: '[Christian 2020](christian2020Wall)',
+          },
+          {
+            value: 'it may be, but we cannot tell yet',
+            method: 'more bursts again; to be sure takes a new satellite',
+            source: '[Horváth et al. 2020](horvath2020Wall)',
+          },
+        ],
+      },
+    ],
+    tryIt:
+      'Zoom to it and out until the dashed circle shows, then pick the Sloan Great Wall: that one is mapped galaxy by galaxy, this one is not.',
   },
   {
     id: 'abell-2218',

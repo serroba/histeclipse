@@ -25,7 +25,12 @@ function great(id: 'gdp' | 'ch4' | 'population'): GreatCurve {
 const co2 = fuelCurve(testExtraction(), testPaths());
 const follows = { year: 2050, picked: 'SSP2-4.5' as const };
 
-const own = { co2: '37.0 Gt a year', made: '1.5 trillion t', forcing: '+3.10 W/m²' };
+const own = {
+  co2: '37.0 Gt a year',
+  taken: '89 Gt in 2015',
+  made: '1.5 trillion t',
+  forcing: '+3.10 W/m²',
+};
 
 const view = (over: Partial<CurvePickerView> = {}): CurvePickerView => ({
   picked: 'co2',
@@ -87,7 +92,7 @@ describe('picking what the halo carries (#2184)', () => {
     expect(rows[0]?.querySelectorAll('path')).toHaveLength(3);
     expect(rows[0]?.querySelector('path:last-child')?.getAttribute('class')).toBe('is-record');
     expect(pressed(list())).toEqual(['co2']);
-    (rows[2] as HTMLElement).click();
+    (rows[3] as HTMLElement).click();
     expect(pick).toHaveBeenCalledWith('forcing');
     list()?.querySelector<HTMLElement>('.halo-sources')?.click();
     expect(sources).toHaveBeenCalledTimes(1);
@@ -152,9 +157,10 @@ describe('picking what the halo carries (#2184)', () => {
 describe('the list of curves (#2184)', () => {
   it('shows a dash before a record starts, and nothing for a curve not yet loaded', () => {
     const values = (rows: ReturnType<typeof curveRows>) => rows.map(({ value }) => value);
-    expect(values(curveRows(own, greats, 1800, null))[5]).toBe('–');
+    expect(values(curveRows(own, greats, 1800, null))[6]).toBe('–');
     expect(values(curveRows(own, new Map(), 1800, null))).toEqual([
       own.co2,
+      own.taken,
       own.made,
       own.forcing,
       ...['', '', '', '', '', ''],

@@ -599,6 +599,11 @@
       ],
       "fetches": ["raw.githubusercontent.com", "zenodo.org"]
     },
+    "histeclipse-pipeline materials-taken": {
+      "what": "write how much people take from the land and the ground each year, 1900 to 2015 ([Krausmann et al. 2018](krausmannFlows), no licence stated)",
+      "writes": ["public/data/extraction/materials-taken.json"],
+      "fetches": ["boku.ac.at"]
+    },
     "histeclipse-pipeline minerals": {
       "what": "write the world's production of thirty metals and minerals since 1900, and who dug them in 2024 and 2025 (US Geological Survey: [Data Series 140](usgsDs140) and the Mineral Commodity Summaries, [2022](usgsMcs2022) to [2026](usgsMcs2026)); reads the countries' names and places from the site's fossil CO2 file, so it runs after it",
       "writes": [
