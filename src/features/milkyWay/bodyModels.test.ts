@@ -54,6 +54,14 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(famous('j0313-1806'), 'orientation')).toBeUndefined();
   });
 
+  it('says of the Quintet what is built, and that no one has measured the depths in it (#2038)', () => {
+    const parts = famous('stephans-quintet')?.parts ?? [];
+    expect(parts.filter((p) => p.part === 'shape').map((p) => p.grade)).toEqual(['modelled']);
+    const apart = parts.filter((p) => p.part === 'place' && p.of !== undefined);
+    expect(apart.map((p) => p.grade)).toEqual(['imagined', 'imagined']);
+    expect(apart[0]?.note).toContain('has not been measured');
+  });
+
   it('gives no surface where no picture is free to use', () => {
     expect(part(famous('shapley-supercluster'), 'surface')).toBeUndefined();
   });
@@ -117,9 +125,9 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(neighbour('m51'), 'surface')?.grade).toBe('seen');
   });
 
-  it('claims no measured depth for any of them, modelling only the two built from pictures', () => {
+  it('claims no measured depth for any of them, modelling only those built from pictures', () => {
     for (const body of [...FAMOUS_BODIES, ...NEIGHBOUR_BODIES]) {
-      const built = body.id === 'galaxy-m51' || body.id === 'galaxy-m104';
+      const built = ['galaxy-m51', 'galaxy-m104', 'famous-stephans-quintet'].includes(body.id);
       expect(part(body, 'shape')?.grade, body.name).toBe(built ? 'modelled' : 'imagined');
     }
     expect(part(neighbour('m104'), 'shape')?.note).toContain('not modelled yet');

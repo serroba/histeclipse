@@ -4177,6 +4177,11 @@
     "url": "https://doi.org/10.5281/zenodo.21494229",
     "licence": "CC BY 4.0"
   },
+  "iglesiasParamo2012Quintet": {
+    "name": "Iglesias-Páramo et al. 2012, the Quintet’s shock in three dimensions",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201118055"
+  },
   "ikiSrg": {
     "name": "IKI: Spektr-RG",
     "kind": "reference",
