@@ -19,7 +19,7 @@ import type { Brief } from '../../state/activeLayers';
 import { reportAll } from '../../state/loadOnce';
 import { FUEL_SIDES, type FuelSide } from '../../state/slices/extraction';
 import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
-import { isAhead } from '../../time/present';
+import { isAhead, LAST_YEAR } from '../../time/present';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { building } from './building';
 import { carriedCurves, extractionLoads } from './carried';
@@ -182,7 +182,8 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
         said = data.status() === 'failed' ? 'Could not load the record.' : 'Loading the record…';
         return;
       }
-      const shown = state.time.date.year;
+      // Past the paths' end the halo stays at their last year, and names it (#2061).
+      const shown = Math.min(LAST_YEAR, state.time.date.year);
       // Past today the year is no record's: the halo follows the path picked on the bar.
       const follows = isAhead(shown) ? { year: shown, picked: state.climate.scenario } : null;
       const told = lit.light(lightsNow(), extraction, shown, follows !== null);

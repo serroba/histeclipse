@@ -19,11 +19,17 @@
  * SMSS J2157−3602, which the Legacy Surveys show without all their colours.
  * Their crops and the SHA-256 of each file are in the pull request that added them.
  *
+ * The active galaxies (famousActiveGalaxies.ts), retrieved 2026-12-26: Hubble for Perseus A,
+ * Chandra's X-rays for Cygnus A, SDSS DR18 for Markarian 421 and 501, and infrared unWISE for
+ * BL Lacertae, outside the others' reach.
+ *
  * Where each served picture lies on the sky (#2037), `sky`: worked out from the sky coordinates
  * its source file carries (its AVM metadata, Spatial.*: a reference point, a scale and a turn,
  * as FITS gives them), with the crop on #1991 applied; for the survey cutouts, from what was
  * asked of the survey: 1,024 pixels a side, north up, at 0.396″ a pixel from SDSS and for
- * NGC 1600, 0.262″ from the Legacy Surveys otherwise and 0.55″ from unWISE. Checked by marking, through
+ * NGC 1600, 0.262″ from the Legacy Surveys otherwise, 0.55″ from unWISE, and 0.15″ and 0.25″ from SDSS for
+ * Markarian 421 and 501. Cygnus A's file gives its east-west scale without the minus sign; its place
+ * and turn were checked against Chandra's own map of the sky. Checked by marking, through
  * it, the five galaxies of Stephan’s Quintet and each object’s own place on its picture: the
  * Cartwheel’s core, the Cosmic Horseshoe’s lens, the Twin Quasar, the middles of Abell 1689 and
  * El Gordo. Left without one: the Einstein Cross, NGC 6505, SDP.81, SN Refsdal and APM
@@ -35,68 +41,25 @@
 
 import type { CardImage } from '../../data/pictures';
 import { FIELD_PICTURES } from '../../data/observedFields';
-
-interface Licence {
-  readonly name: string;
-  readonly url: string;
-}
-
-const CC_BY: Licence = { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
-/** SDSS's image-use policy says CC BY without a version. */
-const SDSS_CC_BY: Licence = {
-  name: 'CC BY',
-  url: 'https://www.sdss.org/collaboration/image-use-policy/',
-};
-const CC_BY_SA_IGO: Licence = {
-  name: 'CC BY-SA 3.0 IGO',
-  url: 'https://creativecommons.org/licenses/by-sa/3.0/igo/',
-};
-
-/** Where a picture lies on the sky: its centre (degrees, ICRS), its width and height
- * (arcseconds) and which way its top points (degrees east of north). */
-export interface PictureSky {
-  readonly ra: number;
-  readonly dec: number;
-  readonly width: number;
-  readonly height: number;
-  readonly up: number;
-}
-
-interface FamousPicture {
-  /** Its page in the archive it is from. */
-  readonly page: string;
-  readonly credit: string;
-  readonly licence: Licence;
-  /** What it shows, in the site's own words. */
-  readonly alt: string;
-  /** Drawn, not seen. */
-  readonly art?: true;
-  /** Only resized, not cropped. */
-  readonly whole?: true;
-  /** Where it lies on the sky, where its file says. */
-  readonly sky?: PictureSky;
-}
-
-const hubble = (id: string) => `https://esahubble.org/images/${id}/`;
-const webb = (id: string) => `https://esawebb.org/images/${id}/`;
-const eso = (id: string) => `https://www.eso.org/public/images/${id}/`;
-const noirlab = (id: string) => `https://noirlab.edu/public/images/${id}/`;
-const sdss = (ra: number, dec: number) =>
-  `https://skyserver.sdss.org/dr18/VisualTools/navi?ra=${String(ra)}&dec=${String(dec)}`;
-const SDSS_CREDIT = 'Sloan Digital Sky Survey';
-/** The Legacy Surveys ask for these words unaltered. */
-const LEGACY_CREDIT = 'Legacy Surveys / D. Lang (Perimeter Institute)';
-const UNWISE_CREDIT = 'unWISE / NASA/JPL-Caltech / D. Lang (Perimeter Institute)';
-const legacy = (ra: number, dec: number, layer = 'ls-dr10') =>
-  `https://www.legacysurvey.org/viewer?ra=${String(ra)}&dec=${String(dec)}&layer=${layer}&zoom=14`;
-/** A square cut from a survey round a place, north up. */
-const square = (ra: number, dec: number, side: number): PictureSky => ({
-  ra,
-  dec,
-  width: side,
-  height: side,
-  up: 0,
-});
+import {
+  CC_BY,
+  CC_BY_SA_IGO,
+  CHANDRA_FREE,
+  eso,
+  type FamousPicture,
+  hubble,
+  legacy,
+  LEGACY_CREDIT,
+  type Licence,
+  noirlab,
+  type PictureSky,
+  sdss,
+  SDSS_CC_BY,
+  SDSS_CREDIT,
+  square,
+  UNWISE_CREDIT,
+  webb,
+} from './famousPictureSources';
 
 const PICTURES: Readonly<Record<string, FamousPicture>> = {
   'einstein-cross': {
@@ -309,6 +272,41 @@ const PICTURES: Readonly<Record<string, FamousPicture>> = {
     licence: CC_BY,
     alt: 'An infrared survey picture in false colour: SMSS J2157−3602, a small orange point among white stars.',
     sky: square(329.36762, -36.03754, 563.2),
+  },
+  'perseus-a': {
+    page: hubble('heic0817a'),
+    credit: 'NASA, ESA and Andy Fabian (University of Cambridge, UK)',
+    licence: CC_BY,
+    alt: 'Hubble: the bright, hazy galaxy Perseus A with thin red threads of gas reaching out all round it.',
+    sky: { ra: 49.95162, dec: 41.51139, width: 231.3, height: 179.2, up: -8.5 },
+  },
+  'markarian-421': {
+    page: sdss(166.11381, 38.20883),
+    credit: SDSS_CREDIT,
+    licence: SDSS_CC_BY,
+    alt: 'A survey picture: Markarian 421, a blue-white point in a soft yellow galaxy, with a small galaxy beside it.',
+    sky: square(166.11381, 38.20883, 153.6),
+  },
+  'markarian-501': {
+    page: sdss(253.46757, 39.76017),
+    credit: SDSS_CREDIT,
+    licence: SDSS_CC_BY,
+    alt: 'A survey picture: Markarian 501, a wide, oval yellow galaxy with a bright centre.',
+    sky: square(253.46757, 39.76017, 256),
+  },
+  'cygnus-a': {
+    page: 'https://chandra.si.edu/photo/2015/iyl/more.html',
+    credit: 'NASA/CXC/SAO',
+    licence: CHANDRA_FREE,
+    alt: 'Chandra’s X-rays, in blue: a glowing oval round a bright centre, with bright spots at both ends where the jets stop.',
+    sky: { ra: 299.86715, dec: 40.7345, width: 162.5, height: 130.8, up: 11.97 },
+  },
+  'bl-lacertae': {
+    page: legacy(330.68038, 42.27777, 'unwise-neo7'),
+    credit: UNWISE_CREDIT,
+    licence: CC_BY,
+    alt: 'An infrared survey picture in false colour: BL Lacertae, a bright orange point among many white stars.',
+    sky: square(330.68038, 42.27777, 563.2),
   },
   'gaia-bh1': {
     page: noirlab('noirlab2227a'),

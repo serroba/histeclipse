@@ -677,6 +677,9 @@ date, the path and the bar stay in view beside the panel.
   the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
 - **Up to today** the globe shows the measured warming, and the panel offers the way on.
+- **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
+  panel carries their last year on: the panel says so and offers 2100. [Where each measure
+  ends](climate-impacts.md#where-each-measure-ends) lists the rest.
 - **Too warm, then back** (#2061) runs to 2300, so it alone has a slider of its own. It opens in
   2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
   is still higher. The bar and the globe stay where they are.

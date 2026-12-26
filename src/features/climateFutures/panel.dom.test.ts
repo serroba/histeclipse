@@ -85,12 +85,20 @@ function openGroup(part: HTMLElement | null): void {
 describe('Climate futures panel', () => {
   it('has no clock but one story’s own: in a measured year it says so and offers the years ahead (#2182)', () => {
     const { panel, find, button, change } = setup();
-    panel.update({ past: 2000 });
+    panel.update({ outside: 2000 });
     expect(find('.climate-panel')?.hidden).toBe(false);
     expect(find('.climate-ahead-years')?.hidden).toBe(true);
     expect(find('.climate-past')?.textContent).toContain('2000 CE is behind us');
     button('Go to 2050')?.click();
     expect(change).toHaveBeenCalledExactlyOnceWith({ year: 2050 });
+    // Past the paths' end, their last year is offered, not carried on (#2061).
+    panel.update({ outside: 2126 });
+    expect(find('.climate-ahead-years')?.hidden).toBe(true);
+    expect(find('.climate-past')?.textContent).toContain(
+      'The paths end in 2100, so there is no map or estimate here for 2126 CE.',
+    );
+    button('Go to 2100')?.click();
+    expect(change).toHaveBeenLastCalledWith({ year: 2100 });
     const index = levels as unknown as WarmingLevels;
     panel.update({ ...initial, index, selection: { ...DEFAULT_CLIMATE, page: 'timeline' } });
     expect(find('.climate-past')?.hidden).toBe(true);
