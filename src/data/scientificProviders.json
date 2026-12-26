@@ -37,6 +37,12 @@
     "manifestSha256": "dd1a66043e3191732a0bc7fa520812efd910f57238d0a44e55e42057be1bc9f5",
     "sources": ["iapCurrents"]
   },
+  "closeUps": {
+    "root": "https://serroba.github.io/histeclipse-universe/",
+    "release": "closeup-1.0.0",
+    "manifestSha256": "234ba48ecb86b6226fb014b8fae332043360a8dead2f200519bf60ceaff9a94e",
+    "sources": ["esaWebbPictures"]
+  },
   "relief": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "relief-1.0.0",

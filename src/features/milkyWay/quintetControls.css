@@ -1,0 +1,25 @@
+.quintet-controls p {
+  margin: 6px 0;
+}
+
+/* Said only of what is drawn: until the group is built, and if it cannot be, its flat picture stays. */
+:not([data-body-volume='stephans-quintet']) > .outside-sky .quintet-controls {
+  display: none;
+}
+
+/* The way in has been taken: these buttons, "From Earth" first, stand for "Zoom to it". */
+:where([data-body-volume='stephans-quintet'])
+  .quintet-controls:not([hidden])
+  ~ .sky-actions
+  > button:first-child {
+  display: none;
+}
+
+.sky-notes .quintet-controls button {
+  padding-inline: 4px;
+  font-size: 12px;
+}
+
+.quintet-controls button[aria-pressed='true'] {
+  border-color: currentcolor;
+}

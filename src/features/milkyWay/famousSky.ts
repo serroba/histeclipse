@@ -243,6 +243,39 @@ export interface FamousSky {
   show(key: string | null, closeUp?: boolean): void;
 }
 
+/** The buttons of an object's card. */
+function cardActions(
+  item: FamousObject,
+  {
+    select,
+    focus,
+    compare,
+  }: {
+    select: Select;
+    focus: (item: FamousObject) => void;
+    compare: (id: WindId) => void;
+  },
+): HTMLElement {
+  const zoom = element('button', { type: 'button' }, 'Zoom to it');
+  zoom.onclick = () => {
+    focus(item);
+  };
+  const clear = element('button', { type: 'button' }, 'Clear selection');
+  clear.onclick = () => {
+    select(null);
+  };
+  const actions = element('div', { class: 'sky-actions' }, zoom, clear);
+  const { wind } = item;
+  if (wind) {
+    const button = element('button', { type: 'button' }, 'Compare winds');
+    button.onclick = () => {
+      compare(wind);
+    };
+    actions.prepend(button);
+  }
+  return actions;
+}
+
 /** `focus` takes the camera to an object, for "Zoom to it". */
 export function famousSky(
   root: HTMLElement,
@@ -250,6 +283,7 @@ export function famousSky(
   select: Select,
   focus: (item: FamousObject) => void,
   compare: (id: WindId) => void,
+  quintet?: HTMLElement,
 ): FamousSky {
   const layer = element('div', { class: 'famous-pins' });
   root.append(layer);
@@ -282,26 +316,15 @@ export function famousSky(
       return null;
     }
     panel.open = true;
-    const zoom = element('button', { type: 'button' }, 'Zoom to it');
-    zoom.onclick = () => {
-      focus(item);
-    };
-    const clear = element('button', { type: 'button' }, 'Clear selection');
-    clear.onclick = () => {
-      select(null);
-    };
-    const actions = element('div', { class: 'sky-actions' }, zoom, clear);
-    const { wind } = item;
-    if (wind) {
-      const button = element('button', { type: 'button' }, 'Compare winds');
-      button.onclick = () => {
-        compare(wind);
-      };
-      actions.prepend(button);
-    }
+    const actions = cardActions(item, { select, focus, compare });
     const chips = gradeChips(famousBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
-    card.replaceChildren(chips, actions, famousCard(item));
+    card.replaceChildren(
+      ...(quintet !== undefined && item.id === 'stephans-quintet' ? [quintet] : []),
+      chips,
+      actions,
+      famousCard(item),
+    );
     // The survey may load its own controls above the fold on a phone. Keep the
     // selected object and its actions in view, even if the survey is unavailable.
     notes.prepend(panel);
@@ -323,6 +346,7 @@ export function famousSky(
         chips = open(current);
       }
       if (chips !== null && chips.hidden === closeUp) chips.hidden = !closeUp;
+      if (quintet?.hidden === closeUp) quintet.hidden = !closeUp;
     },
   };
 }

@@ -7,6 +7,9 @@
  */
 
 import type { PicturePlace } from '../../closeUp/pictureSpace';
+import { loadCloseUpSheet, type CloseUpSheet } from '../../data/closeUpSheets';
+import type { Frame } from '../../closeUp/volume';
+import type { Fetch } from '../../util/fetchJson';
 import type { PreparedBody } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
@@ -16,6 +19,7 @@ import type { GalaxyPlace } from './galaxyVolumes';
 import type { Neighbour } from './neighbours';
 import { pictureWeight, type PlacedPicture } from './pictureInSpace';
 import { picturePass, type Shown } from './picturePass';
+import { frameFurther, INTRUDER_ID, INTRUDER_KPC } from './quintetVolumes';
 import { stellarPass } from './stellarPass';
 import { volumePass } from './volumePass';
 
@@ -131,13 +135,88 @@ export function galaxyBodies(
   };
 }
 
+/** The famous object built in 3D from layers of its picture (#2038). */
+export const QUINTET = 'stephans-quintet';
+
+/** The Quintet's bodies, built the first time asked for: null until then. */
+export interface GroupBodies {
+  get(placed: PlacedPicture): readonly PreparedBody[] | null;
+  /** Try again next time, if it failed: its layers may not have come. */
+  leave(): void;
+}
+
+async function sheetPixels(sheet: CloseUpSheet, load: LoadPicture): Promise<Pixels> {
+  const url = URL.createObjectURL(sheet.image);
+  try {
+    return await load(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function quintetBodies(
+  request: Fetch,
+  built: () => void,
+  load: LoadPicture = picturePixels,
+  build: Build = workerBuild(),
+): GroupBodies {
+  let bodies: readonly PreparedBody[] | 'building' | 'failed' | null = null;
+  async function make(placed: PlacedPicture) {
+    try {
+      const sheet = await loadCloseUpSheet(request);
+      const { width, height, layers } = sheet;
+      const pixels = await sheetPixels(sheet, load);
+      const place = placeOf(placed);
+      bodies = await build({ id: QUINTET, place, pixels, sheet: { width, height, layers } });
+      built();
+    } catch {
+      // Its picture stays, flat.
+      bodies = 'failed';
+    }
+  }
+  return {
+    get(placed) {
+      if (bodies === null) {
+        bodies = 'building';
+        void make(placed);
+      }
+      return typeof bodies === 'object' ? bodies : null;
+    },
+    leave() {
+      if (bodies === 'failed') bodies = null;
+    },
+  };
+}
+
+/** Which side of the Quintet NGC 7318B is on: papers disagree (`quintetVolumes.ts`). */
+export type IntruderSide = 'behind' | 'front';
+
 /** Draws the selected object, as a body once one is built and otherwise as its picture; gives
  * how much of it shows, from 0 to 1, for its marker to give way. */
 export interface ShownInView {
   releaseStellar(): void;
   whirlpoolFrame(): PreparedBody['frame'] | undefined;
+  /** Sets NGC 7318B on one side of the rest of the Quintet. */
+  setIntruder(side: IntruderSide): void;
   draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number;
   dispose(): void;
+}
+
+/** NGC 7318B's frame, where it is set away from where it was built: one for each time it is. */
+function intruderFrame() {
+  let side: IntruderSide = 'behind';
+  let moved: ReadonlyMap<string, Frame> | undefined;
+  return {
+    set(next: IntruderSide) {
+      side = next;
+    },
+    moved(bodies: readonly PreparedBody[]) {
+      const body = side === 'front' ? bodies.find(({ id }) => id === INTRUDER_ID) : undefined;
+      if (body === undefined) moved = undefined;
+      else moved ??= new Map([[body.id, frameFurther(body.frame, -2 * INTRUDER_KPC)]]);
+      return moved;
+    },
+  };
 }
 
 export function shownInView(
@@ -146,12 +225,22 @@ export function shownInView(
     'drawOver' | 'renderToTexture' | 'requestRender' | 'maxAnisotropy' | 'container'
   >,
   invalidate: () => void,
+  request: Fetch,
   bodiesOf: BodiesOf = galaxyBodies(invalidate),
+  group: GroupBodies = quintetBodies(request, invalidate),
 ): ShownInView {
   const pass = picturePass(host);
   const volume = volumePass(host);
   const stellar = stellarPass(host, invalidate);
   let frame: PreparedBody['frame'] | undefined;
+  const intruder = intruderFrame();
+  function bodiesFor(shown: Shown | null, galaxy: Neighbour | undefined) {
+    if (shown?.id === QUINTET) return group.get(shown.placed);
+    group.leave();
+    return shown !== null && 'url' in shown && galaxy !== undefined
+      ? bodiesOf(galaxy, shown.url, shown.placed)
+      : null;
+  }
   function drawStellar(view: Projection, shown: Shown) {
     const { dataset } = host.container;
     const middle = view.project(shown.placed.centre);
@@ -175,16 +264,17 @@ export function shownInView(
       delete host.container.dataset['bodyVolume'];
     },
     whirlpoolFrame: () => frame,
+    setIntruder(next) {
+      intruder.set(next);
+      host.requestRender();
+    },
     draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number {
       const { dataset } = host.container;
       if (shown?.id === 'm51' && galaxy?.id === 'm51') {
         const displayed = drawStellar(view, shown);
         if (displayed !== null) return displayed;
       } else stellar.dispose();
-      const bodies =
-        shown !== null && 'url' in shown && galaxy !== undefined
-          ? bodiesOf(galaxy, shown.url, shown.placed)
-          : null;
+      const bodies = bodiesFor(shown, galaxy);
       frame = bodies?.find((body) => body.id === 'm51')?.frame;
       if (shown === null || bodies === null) {
         delete dataset['bodyVolume'];
@@ -195,7 +285,7 @@ export function shownInView(
       const size = middle === null ? 0 : middle.scale * view.stretch * shown.placed.extentMly;
       // Unlike a flat picture, a body does not fade as it turns: it is round all the way.
       const weight = pictureWeight(size, 1);
-      volume.draw(view, bodies, weight);
+      volume.draw(view, bodies, weight, intruder.moved(bodies));
       if (weight > 0) dataset['bodyVolume'] = shown.id;
       else delete dataset['bodyVolume'];
       return weight;

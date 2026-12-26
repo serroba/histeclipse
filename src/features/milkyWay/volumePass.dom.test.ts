@@ -12,7 +12,7 @@ import { MLY_PER_KPC, toFrame, unit } from '../../closeUp/pictureSpace';
 import type { BodyVolume, FaceMap } from '../../closeUp/volume';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import { bodyReachMly, rays, volumePass } from './volumePass';
+import { bodyReachMly, rays, strengthOf, volumePass } from './volumePass';
 import { prepareBody } from './volumeMaps';
 import { fragmentShader, STEPS } from './volumeShader';
 
@@ -140,11 +140,13 @@ describe('the pass', () => {
     expect(drawOver).toHaveBeenCalledOnce();
     const uniforms = material()?.uniforms ?? {};
     expect(uniforms['fade']?.value).toBe(0.5);
+    // Each keeps its slot; the far one, second, is laid down first.
+    expect(uniforms['order']?.value).toEqual([1, 0]);
     // The far one, dust and no stars mapped, still has its disc: its dust.
-    expect(uniforms['hasDisc0']?.value).toBe(1);
-    expect(uniforms['hasRound0']?.value).toBe(0);
-    expect(uniforms['hasRound1']?.value).toBe(1);
-    expect(uniforms['layers1']?.value).toEqual([0.4, 0.2, 0.02, 1]);
+    expect(uniforms['hasDisc1']?.value).toBe(1);
+    expect(uniforms['hasRound1']?.value).toBe(0);
+    expect(uniforms['hasRound0']?.value).toBe(1);
+    expect(uniforms['layers0']?.value).toEqual([0.4, 0.2, 0.02, 1]);
     const disc = uniforms['disc0']?.value as DataTexture;
     expect(disc.image.width).toBe(2);
     const target = renderToTexture.mock.lastCall?.[0];
@@ -156,6 +158,36 @@ describe('the pass', () => {
     pass.draw(seen, [prepareBody(body('bare', [30, 0, 0], { round: [] }))], 1);
     expect(material()?.uniforms['hasDisc0']?.value).toBe(0);
     pass.dispose();
+  });
+
+  it('traces a body again where it is moved to, and puts it in its new order', () => {
+    vi.useFakeTimers();
+    const { pass, material } = setup();
+    try {
+      const bodies = [near, far].map(prepareBody);
+      pass.draw(seen, bodies, 1);
+      const before = material()?.uniforms['eye1']?.value as Triple;
+      pass.draw(seen, bodies, 1, new Map([['far', frame([29.95, 0, 0])]]));
+      const uniforms = material()?.uniforms ?? {};
+      expect(uniforms['order']?.value).toEqual([0, 1]);
+      expect(uniforms['eye1']?.value).not.toEqual(before);
+      // Traced as a moving view is, though the camera is still.
+      expect(uniforms['raySteps']?.value).toBe(28);
+    } finally {
+      pass.dispose();
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows a stand-in only from near our line of sight', () => {
+    const at = (x: number, y: number) => new Vector3(x, y, 0);
+    const standIn = { onOurLine: true, frame: frame([300, 0, 0]) };
+    expect(strengthOf(standIn, at(299, 0))).toBe(1);
+    const half = strengthOf(standIn, at(300 - Math.cos(0.218), Math.sin(0.218)));
+    expect(half).toBeCloseTo(0.5, 1);
+    expect(strengthOf(standIn, at(300, 1))).toBe(0);
+    expect(strengthOf(standIn, at(301, 0))).toBe(0);
+    expect(strengthOf({ ...standIn, onOurLine: false }, at(300, 1))).toBe(1);
   });
 
   it('binds the worker grid while moving and uses the filtered textures when still', () => {
@@ -202,8 +234,18 @@ describe('the pass', () => {
 
 describe('the shader', () => {
   it('has each body’s uniforms and steps', () => {
-    const source = fragmentShader(2);
+    const all = { disc: true, young: true, round: true, density: true };
+    const source = fragmentShader([all, all]);
     expect(source).toContain('uniform vec3 eye1;');
     expect(source).toContain(`index < ${String(STEPS)}`);
+  });
+
+  it('declares only the maps its bodies have: the Quintet’s six stay within the 16 every phone allows', () => {
+    const disc = { disc: true, young: true, round: false, density: false };
+    const spiral = { ...disc, round: true };
+    const ball = { disc: false, young: false, round: true, density: false };
+    const source = fragmentShader([spiral, spiral, ball, ball, disc, disc]);
+    expect(source).not.toContain('uniform sampler2D disc2;');
+    expect(source.match(/uniform (highp )?sampler[23]D \w+;/g)?.length).toBeLessThanOrEqual(16);
   });
 });

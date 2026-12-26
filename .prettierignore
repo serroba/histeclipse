@@ -19,6 +19,7 @@ e2e/fixtures/flares/*.json
 e2e/fixtures/wells/*.json
 e2e/fixtures/mines/*.json
 e2e/fixtures/mine-outlines/*.json
+e2e/fixtures/closeup/*.json
 
 guide-report.local.md
 
