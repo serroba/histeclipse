@@ -1,4 +1,4 @@
-# Adapting: London's plan, and heat and work
+# Adapting: London's plan, heat and work, and what it could cost
 
 ## One place's plan: London and the Thames
 
@@ -70,3 +70,23 @@ Earth: see [Updating heat and work](scientific-providers.md#updating-heat-and-wo
   to be added to another study's damages.
 - **Left out** — Work in the sun, the harm to those who do not slow down, and any other way to
   adapt. The study gives no range for a place, so the panel says how unsure it is in words.
+
+## What could it cost?
+
+**What could it cost?** explains why the site gives no single figure for the harm to the world's
+economy, and what to ask of one met elsewhere (#2060). Its words are in
+`src/features/climateFutures/damageCosts.ts`. It has no data file.
+
+- **What the IPCC could say** — Paragraph B.4.6 of the
+  [summary for policymakers](https://doi.org/10.1017/9781009325844.001), with its own confidence.
+  The wording is the published one, not the final draft's.
+- **Four questions** — Less than what, in whose prices, in what kind of world, and what is left out.
+- **Discounting** — £100 of harm in the bar's year, as counted today at 1%, 3% and 5% a year. It is
+  a sum, not an estimate of harm. The rate stays the same every year. The UK Treasury's
+  [Green Book](https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government/the-green-book-2026)
+  takes 3% for 30 years, 2.5% to year 75 and 2.25% after. Check it when a new edition is out: it was
+  3.5% before 2026.
+- **The withdrawn study** — [Kotz et al. 2024](https://doi.org/10.1038/s41586-024-07219-0), withdrawn by its authors on
+  3 December 2025. See the [retraction note](https://doi.org/10.1038/s41586-025-09726-0). If a revised version passes peer
+  review, say so here and in the panel.
+- **Left out** — Any figure for the world, a country or a place, and the social cost of carbon.
