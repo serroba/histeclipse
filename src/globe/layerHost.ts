@@ -156,6 +156,8 @@ export const HISTORY_PAINT_ORDER = {
   seaTrend: 37,
   // Where the sea has lost oxygen since 2004 (#531): one map all along, too.
   oceanOxygen: 38,
+  // The fish landed from each part of it (#2081).
+  fishing: 39,
   // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,

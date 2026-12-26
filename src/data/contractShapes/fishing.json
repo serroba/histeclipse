@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "catch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sea": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outline": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "catch",
+          "sea",
+          "outline"
+        ],
+        "additionalProperties": false
+      },
+      "first": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100
+      },
+      "last": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100
+      },
+      "inland": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "areas": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          ],
+          "minItems": 4,
+          "additionalItems": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "first",
+      "last",
+      "inland",
+      "areas"
+    ],
+    "additionalProperties": false
+  }
+}

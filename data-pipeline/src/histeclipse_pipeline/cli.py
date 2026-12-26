@@ -60,6 +60,7 @@ from histeclipse_pipeline.figure_depths import fetch_figure_depths
 from histeclipse_pipeline.find_figures import write_find_figures
 from histeclipse_pipeline.first_animals import fetch_first_animals
 from histeclipse_pipeline.first_life import write_first_life
+from histeclipse_pipeline.fishing import write_fishing
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
@@ -952,6 +953,12 @@ def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network acce
     world = Path("../public/data/fertiliser-world.json")
     size = write_fertiliser(args.out, Path(".cache"), world)
     return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
+
+
+def fishing(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the wild fish landed from each of FAO's sea areas, each year since 1950 (#2081)."""
+    size = write_fishing(args.out, Path(".cache"))
+    return _say(f"wrote {size} bytes of catches and sea areas to {args.out}")
 
 
 def groundwater(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1931,6 +1938,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         fertiliser,
         "write a map of nitrogen and phosphorus on fields by the year since 1961 (Lu & Tian 2016)",
         "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "fishing": (
+        fishing,
+        "write the wild fish landed from each sea area each year since 1950 (FAO)",
+        "output file, public/data/fishing.json",
     ),
     "groundwater": (
         groundwater,

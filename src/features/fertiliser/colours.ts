@@ -8,28 +8,25 @@
 
 import { byteOf } from '../../data/fertiliser';
 import type { Nutrient } from '../../data/nutrients';
+import { colourAlong, type Rgba } from '../../util/colourScale';
 
 /** Kilograms a year on a hectare of fields drawn in the last colour, as is anything above it. */
 export const TOP: Readonly<Record<Nutrient, number>> = { nitrogen: 400, phosphorus: 60 };
 
 /** Red, green, blue and opacity, of 255, along the scale. */
-const STOPS = [
+const STOPS: readonly Rgba[] = [
   [36, 58, 34, 205],
   [66, 96, 40, 230],
   [126, 146, 46, 240],
   [208, 198, 74, 248],
   [255, 241, 196, 255],
-] as const;
+];
 /** Land with none: dimmed to about half as bright, its shape still showing. */
 const NONE = [16, 20, 28, 205] as const;
 
 /** The colour at `along` the scale, 0 to 1: as the square root of the rate, as pictures keep it. */
 export function scaleColour(along: number): readonly number[] {
-  const at = Math.min(1, Math.max(0, along)) * (STOPS.length - 1);
-  const [low, high] = [STOPS[Math.floor(at)] ?? STOPS[0], STOPS[Math.ceil(at)] ?? STOPS[4]];
-  return low.map((part, i) =>
-    Math.round(part + (at - Math.floor(at)) * ((high[i] ?? part) - part)),
-  );
+  return colourAlong(STOPS, along).map(Math.round);
 }
 
 /** The byte drawn in the last colour, for `packedMaps`' bound. */

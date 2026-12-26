@@ -341,6 +341,31 @@ test('over the years, Fertiliser maps what goes on the fields, one nutrient at a
   expect(problems).toEqual([]);
 });
 
+test('over the years, Fishing colours each part of the sea by what is landed from it (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('fishing-key');
+  await test.step('Given 1950 with Fishing on, Then the year’s catch is drawn and said, on the globe and the strip', async () => {
+    await page.goto('./?t=1950-06-01T10:00Z&layers=fishing&cam=45,-40,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fishing', '1950');
+    await expect(chip).toContainText('16.8 million tonnes');
+    await expect(key).toContainText('kg of fish a year');
+    await expect(page.getByTestId('fishing-label')).toContainText('1950: 16.8 million tonnes');
+  });
+  await test.step('Given a year past the record, Then its last year stays, and says so', async () => {
+    await page.goto('./?t=2026-06-01T10:00Z&layers=fishing&cam=45,-40,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fishing', '2024');
+    await expect(key).toContainText('as in 2024');
+    await expect(chip).toContainText('in 2024');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, Groundwater shows where it drops, by aquifer and year by year (#2081) @acceptance @mobile', async ({
   page,
 }) => {

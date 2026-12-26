@@ -34,6 +34,7 @@ const OWN_YEARS: readonly Layer[] = [
   'nightLights',
   'fertiliser',
   'groundwater',
+  'fishing',
 ];
 
 /** The layers whose colours fill the globe over the years: states' fills would hide them (#2182). */

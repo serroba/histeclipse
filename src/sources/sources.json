@@ -2965,6 +2965,17 @@
     "url": "https://doi.org/10.1093/emph/eoae017",
     "licence": "CC BY 4.0"
   },
+  "faoFishingAreas": {
+    "name": "FAO Major Fishing Areas",
+    "kind": "dataset",
+    "url": "https://www.fao.org/fishery/geonetwork?uuid=ac02a460-da52-11dc-9d70-0017f293bd28",
+    "licence": "CC BY 4.0"
+  },
+  "faoStocks2025": {
+    "name": "FAO 2025, the state of the world’s fish stocks",
+    "kind": "paper",
+    "url": "https://doi.org/10.4060/cd5538en"
+  },
   "faostat": {
     "name": "FAOSTAT · fertilisers by nutrient, forestry production, land use",
     "kind": "dataset",
@@ -4275,6 +4286,11 @@
     "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/species.json",
     "licence": "Non-commercial use with credit",
     "nonCommercial": true
+  },
+  "hutchings1994": {
+    "name": "Hutchings & Myers 1994",
+    "kind": "paper",
+    "url": "https://doi.org/10.1139/f94-214"
   },
   "huttenlocker2014": {
     "name": "Huttenlocker 2014",
@@ -7398,6 +7414,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/0016-7037(56)90036-9"
   },
+  "pauly2016": {
+    "name": "Pauly & Zeller 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ncomms10244",
+    "licence": "CC BY 4.0"
+  },
   "pbdb": {
     "name": "Paleobiology Database",
     "kind": "dataset",
@@ -9853,6 +9875,11 @@
     "name": "Waters et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aad2622"
+  },
+  "watson2001Catch": {
+    "name": "Watson & Pauly 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/35107050"
   },
   "watson2019Strontium": {
     "name": "Watson et al. 2019, strontium in AT 2017gfo",

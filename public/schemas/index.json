@@ -419,6 +419,14 @@
       ]
     },
     {
+      "id": "fishing",
+      "title": "The wild fish landed from each part of the sea, each year from 1950 to 2024",
+      "schema": "fishing.schema.json",
+      "files": [
+        "fishing.json"
+      ]
+    },
+    {
       "id": "flight",
       "title": "Places of Flight, four times’ finds",
       "schema": "flight.schema.json",
