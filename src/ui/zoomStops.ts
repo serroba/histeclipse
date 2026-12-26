@@ -33,17 +33,19 @@ export function spreadTops(tops: readonly number[], gap: number, height: number)
 
 /**
  * Of places along the track (nearest first), the one between the nearest neighbours: never the
- * first or the last, which say where the track begins and ends. -1 with none between.
+ * first or the last, which say where the track begins and ends, nor any of `keep`. -1 with none
+ * between.
  */
 export function mostCrowded(
   places: readonly number[],
-  keep = -1,
+  keep: number | readonly number[] = -1,
   priorities: readonly number[] = [],
 ): number {
+  const kept = typeof keep === 'number' ? [keep] : keep;
   let crowded = -1;
   let narrowest = Infinity;
   for (let k = 1; k < places.length - 1; k += 1) {
-    if (k === keep) continue;
+    if (kept.includes(k)) continue;
     // All rail positions are fractions, so smaller priorities yield first.
     const span = (priorities[k] ?? 0) + (places[k + 1] ?? 0) - (places[k - 1] ?? 0);
     if (span < narrowest) [crowded, narrowest] = [k, span];
@@ -90,6 +92,25 @@ interface StopButton {
   readonly button: HTMLButtonElement;
 }
 
+/**
+ * The stops whose names fit `room`: both ends, the stop the view is at and the next one out
+ * (#1915), then the rest by their priority and their room. Where even those are too many, the
+ * next one out gives way before the others.
+ */
+function thinned(shown: readonly StopButton[], room: number): StopButton[] {
+  const named = [...shown];
+  while (room >= 3 && named.length > room) {
+    const at = named.findIndex(({ button }) => button.getAttribute('aria-pressed') === 'true');
+    const places = named.map(({ stop }) => stop.at);
+    const priorities = named.map(({ stop }) => stop.priority ?? 0);
+    const beside = mostCrowded(places, [at, at + 1], priorities);
+    const left = beside === -1 ? mostCrowded(places, at, priorities) : beside;
+    if (left === -1) break;
+    named.splice(left, 1);
+  }
+  return named;
+}
+
 function labelTops(named: StopButton[], height: number, gap: number, first: number): number[] {
   // Until the track is measured, each label sits at its share of the track.
   if (height === 0) return [];
@@ -127,15 +148,7 @@ export function createZoomStops(
     const gap = touch.matches ? 44 : 28;
     const first = touch.matches ? 16 : 0;
     const room = touch.matches ? 1 + Math.floor((height - first) / gap) : Math.floor(height / gap);
-    const named = [...shown];
-    while (room >= 3 && named.length > room) {
-      const left = mostCrowded(
-        named.map(({ stop }) => stop.at),
-        named.findIndex(({ button }) => button.getAttribute('aria-pressed') === 'true'),
-        named.map(({ stop }) => stop.priority ?? 0),
-      );
-      named.splice(left, 1);
-    }
+    const named = thinned(shown, room);
     for (const entry of shown) entry.button.hidden = !named.includes(entry);
     const tops = labelTops(named, height, gap, first);
     // When the names still won't fit, keep them available to screen readers without

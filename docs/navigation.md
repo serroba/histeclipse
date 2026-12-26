@@ -210,6 +210,11 @@ including the viewing angle and distance. Browser Back also returns to the previ
 Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
 Galaxy when opening a shared close-up directly.
 
+Between the **Kuiper belt** and the **Milky Way**, the zoom rail stops at **Nearby stars**, 100
+light-years out, where the stars measured one by one fill the view. One tap goes from the Solar
+System to the stars round the Sun, and one more to the Galaxy: on a phone the rail always names
+the stop the view is at and the next one out.
+
 **Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
 is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out
 is the Milky Way itself, and the button is not there.

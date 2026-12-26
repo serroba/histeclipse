@@ -99,6 +99,13 @@ const SATURN_KM = 300_000 * EARTH_RADIUS_KM;
  * rail crowd the others off their places.
  */
 const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
+/** Kilometres in a light-year: light's speed for a Julian year. */
+const LIGHT_YEAR_KM = 9_460_730_472_580.8;
+/**
+ * Among the stars round the Sun (#2337): 100 light-years out, where the stars measured one by one
+ * fill the view, each drawn by its own light (`features/milkyWay/starsLayer.ts`).
+ */
+const NEARBY_STARS_KM = 100 * LIGHT_YEAR_KM;
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function atMilkyWayOrBeyond(body: Body, distance: number): boolean {
   return wholeGalaxy(distance * BODY_RADIUS[body]);
@@ -131,6 +138,12 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
       distance: radii(KUIPER_BELT_KM),
       label: 'Kuiper belt',
       title: 'Out to Neptune and the Kuiper belt',
+    },
+    {
+      // No priority: on a short rail it is named from the stop before it, as the next one out.
+      distance: radii(NEARBY_STARS_KM),
+      label: 'Nearby stars',
+      title: 'The stars round the Sun, 100 light-years out',
     },
     {
       distance: scale.galaxy,
@@ -198,8 +211,6 @@ export function distanceAt(position: number, { near, solar, galaxy, far }: RailS
 }
 
 const AU_KM = 149_597_870.7;
-/** Kilometres in a light-year: light's speed for a Julian year. */
-const LIGHT_YEAR_KM = 9_460_730_472_580.8;
 /** Past this many AU the readout counts in light-years: a sixth of one. */
 const LIGHT_YEARS_FROM_AU = 10_000;
 /** What the readout's units mean, on a tap (#1571). */
