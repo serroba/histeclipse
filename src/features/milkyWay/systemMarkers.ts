@@ -189,12 +189,7 @@ export function systemMarkers(
     // pass once the jump has a real screen position.
     const wasHidden = jump.hidden === true;
     jump.hidden = !distant;
-    if (distant) {
-      const sun = new Vector3().applyMatrix4(matrix).project(host.camera);
-      jump.style.left = String(50 + 50 * sun.x) + '%';
-      jump.style.top = String(50 - 50 * sun.y) + '%';
-      if (wasHidden) host.requestRender();
-    }
+    if (distant && wasHidden) host.requestRender();
     const spots = distant ? [] : project(host, matrix, all, range);
     const ids = new Set(spots.map((s) => s.target.hip));
     for (const [hip, button] of shown) {

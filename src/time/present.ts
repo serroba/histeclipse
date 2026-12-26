@@ -11,3 +11,11 @@ export const LAST_YEAR = Math.max(2100, PRESENT_YEAR);
 export function isAhead(year: number, present = PRESENT_YEAR): boolean {
   return year > present;
 }
+
+/**
+ * Whether the emissions paths cover a year (#2061): past today, to the last year they are given.
+ * The clock itself runs on, for eclipses, and there no path has anything to say.
+ */
+export function onPaths(year: number, present = PRESENT_YEAR): boolean {
+  return isAhead(year, present) && year <= LAST_YEAR;
+}

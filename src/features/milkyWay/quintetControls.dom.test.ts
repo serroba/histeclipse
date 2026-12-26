@@ -14,7 +14,10 @@ describe('the Quintet’s controls', () => {
   it('turn the view, and set NGC 7318B on either side', () => {
     const turn = vi.fn();
     const place = vi.fn();
-    const root = quintetControls(turn, place);
+    const toFront = vi.fn();
+    const root = quintetControls(turn, place, toFront);
+    press(root, 'Go to NGC 7320');
+    expect(toFront).toHaveBeenCalledOnce();
     press(root, 'From the side');
     press(root, 'From Earth');
     expect(turn.mock.calls).toEqual([['side'], ['earth']]);
@@ -28,7 +31,9 @@ describe('the Quintet’s controls', () => {
   });
 
   it('cite every side of the dispute', () => {
-    const links = [...quintetControls(vi.fn(), vi.fn()).querySelectorAll('a')].map((a) => a.href);
+    const links = [...quintetControls(vi.fn(), vi.fn(), vi.fn()).querySelectorAll('a')].map(
+      (a) => a.href,
+    );
     expect(new Set(links).size).toBe(3);
   });
 

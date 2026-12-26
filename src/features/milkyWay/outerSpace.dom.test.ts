@@ -234,6 +234,19 @@ it('selects, focuses and clears a nearby galaxy inline, with a way back to the M
   expect(setCamera).toHaveBeenCalledTimes(3);
 });
 
+it('leads from NGC 7320 on to the Quintet behind it, and back (#2038)', () => {
+  const { container, draw, change } = setup();
+  const press = (name: string) => {
+    const buttons = [...container.querySelectorAll('button')];
+    buttons.find((button) => button.textContent === name)?.click();
+    return change.mock.lastCall?.[0](defaultViewState(new Date('2026-06-01T12:00:00Z'))).close;
+  };
+  draw('galaxy-ngc7320');
+  expect(press('Go on to the other four')).toEqual({ kind: 'famous', id: 'stephans-quintet' });
+  draw('famous-stephans-quintet');
+  expect(press('Go to NGC 7320')).toEqual({ kind: 'galaxy', id: 'ngc7320' });
+});
+
 it('shows in a nearby galaxy’s card how each part is known while the camera turns round it (#2037)', () => {
   const { container, draw } = setup();
   const chips = () => container.querySelector<HTMLElement>('.sky-nearby .grade-chips');

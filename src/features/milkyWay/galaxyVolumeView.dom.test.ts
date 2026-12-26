@@ -14,6 +14,7 @@ import {
   shownInView,
   workerBuild,
 } from './galaxyVolumeView';
+import { FOREGROUND } from './quintetDistances';
 import { INTRUDER_ID } from './quintetVolumes';
 import { readFileSync } from 'node:fs';
 import { NEIGHBOURS } from './neighbours';
@@ -248,6 +249,7 @@ describe('showing the selection', () => {
   function setup(
     bodies: readonly PreparedBody[] | null,
     group: GroupBodies = { get: () => null, leave: vi.fn() },
+    front: GroupBodies = { get: () => null, leave: vi.fn() },
   ) {
     const host = {
       drawOver: vi.fn<LayerHost['drawOver']>(),
@@ -256,7 +258,7 @@ describe('showing the selection', () => {
       maxAnisotropy: 1,
       container: document.createElement('div'),
     };
-    const shown = shownInView(host, vi.fn(), vi.fn(), () => bodies, group);
+    const shown = shownInView(host, vi.fn(), vi.fn(), () => bodies, group, front);
     const view = (pixels: number): Projection => ({
       width: 900,
       height: 600,
@@ -291,6 +293,20 @@ describe('showing the selection', () => {
     shown.setIntruder('behind');
     shown.draw(view(1e6), quintet, undefined);
     expect(eyes()[1]).toEqual(before);
+    shown.dispose();
+  });
+
+  it('builds NGC 7320 from the Quintet’s layers, at its own distance', () => {
+    const get = vi.fn<GroupBodies['get']>(() => [built]);
+    const leave = vi.fn();
+    const { host, shown, view } = setup(null, undefined, { get, leave });
+    const front: Shown = { id: FOREGROUND, placed, url: '/ngc7320.webp' };
+    expect(shown.draw(view(1e6), front, galaxy(FOREGROUND))).toBe(1);
+    expect(host.container.dataset['bodyVolume']).toBe(FOREGROUND);
+    expect(get.mock.lastCall?.[0].centre.length()).toBeCloseTo(galaxy(FOREGROUND).distanceMly);
+    expect(leave).not.toHaveBeenCalled();
+    shown.draw(view(1e6), selection, galaxy('m51'));
+    expect(leave).toHaveBeenCalled();
     shown.dispose();
   });
 

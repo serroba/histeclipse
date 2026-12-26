@@ -8,13 +8,13 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it.each(['m31', 'm33', 'lmc', 'smc', 'm87', 'm51', 'm104'])(
+it.each(['m31', 'm33', 'lmc', 'smc', 'm87', 'm51', 'm104', 'ngc7320'])(
   'keeps both sizes of %s local and credits its exact telescope page',
   (id) => {
     const image = nearbyPicture(id);
     if (image?.large === undefined) throw new Error('Missing galaxy image');
     expect(image.page).toMatch(
-      /^https:\/\/(www\.eso\.org\/public|esahubble\.org)\/images\/[a-z0-9]+\/$/,
+      /^https:\/\/(www\.eso\.org\/public|esahubble\.org|esawebb\.org)\/images\/[a-z0-9]+\/$/,
     );
     expect(image.credit).toContain('CC BY 4.0');
     expect(nearbyPictureLicence.href).toBe('https://creativecommons.org/licenses/by/4.0/');

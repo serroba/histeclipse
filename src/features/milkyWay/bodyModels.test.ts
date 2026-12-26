@@ -127,7 +127,12 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
 
   it('claims no measured depth for any of them, modelling only those built from pictures', () => {
     for (const body of [...FAMOUS_BODIES, ...NEIGHBOUR_BODIES]) {
-      const built = ['galaxy-m51', 'galaxy-m104', 'famous-stephans-quintet'].includes(body.id);
+      const built = [
+        'galaxy-m51',
+        'galaxy-m104',
+        'galaxy-ngc7320',
+        'famous-stephans-quintet',
+      ].includes(body.id);
       expect(part(body, 'shape')?.grade, body.name).toBe(built ? 'modelled' : 'imagined');
     }
     expect(part(neighbour('m104'), 'shape')?.note).toContain('not modelled yet');
