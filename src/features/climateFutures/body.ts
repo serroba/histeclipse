@@ -4,6 +4,7 @@ import { loadElevationGrid } from '../../data/elevationImage';
 import { loadShelf } from '../../data/shelf';
 import { inlandSource } from './inlandSource';
 import { gaugeSource } from './gauges';
+import { overshootSource } from './overshoot';
 import { fireSource } from './fireOutlook';
 import { rainfallSource } from './rainfall';
 import { deficitSource } from './deficits';
@@ -99,6 +100,7 @@ function records(context: Context) {
       crops: cropSource(base, fetchJson),
       inland: inlandSource(base, fetchJson),
       gauges: gaugeSource(base, fetchJson),
+      overshoot: overshootSource(base, fetchJson),
     },
     temperature: field('temperature'),
     precipitation: field('precipitation'),
