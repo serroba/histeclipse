@@ -13,7 +13,7 @@ import { loadImage } from '../../util/loadImage';
 import type { FeatureContext } from '../feature';
 import { mountNightLights } from './body';
 import { lightColours, nightLightsLayer, type LitYear } from './lights';
-import { lightsBrief, lightsSaid, yearLit } from './said';
+import { lightsBrief, yearLit } from './said';
 import { nightLightsFeature } from '.';
 
 vi.mock('../../util/loadImage', () => ({ loadImage: vi.fn() }));
@@ -46,10 +46,10 @@ describe('what is said of a year’s lights (#2081)', () => {
   it('Given a year, Then the lit land is said, and against the first year', () => {
     expect(lightsBrief(world, 2024)).toEqual({
       short: '3.6 million km² brightly lit',
-      full: 'In 2024 3.6 million km² of the world was brightly lit at night, 3.1 times as much as in 1992.',
+      full: 'In 2024, 3.6 million km² of the world was brightly lit at night, 3.1 times as much as in 1992.',
     });
     expect(lightsBrief(world, 1992)?.full).toBe(
-      'In 1992 1.2 million km² of the world was brightly lit at night.',
+      'In 1992, 1.2 million km² of the world was brightly lit at night.',
     );
     expect(lightsBrief(world, 1993)?.full).toContain('about as much as in 1992');
   });
@@ -73,9 +73,8 @@ describe('what is said of a year’s lights (#2081)', () => {
       2024,
     ]);
     expect(lightsBrief(world, 2026)?.short).toBe('lights as in 2024');
-    expect(lightsSaid(world, 2026)).toMatch(/^Night lights\. The maps end in 2024, when 3\.6 /);
+    expect(lightsBrief(world, 2026)?.full).toMatch(/^The maps .* end in 2024, when 3\.6 /);
     expect(lightsBrief(world, 1991)).toBeNull();
-    expect(lightsSaid(world, 1991)).toBeNull();
   });
 });
 

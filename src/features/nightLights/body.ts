@@ -11,7 +11,7 @@ import { loadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { travelPace, type FeatureContext, type FeatureInstance } from '../feature';
 import { lightColours, nightLightsLayer } from './lights';
-import { lightsBrief, lightsSaid, yearLit } from './said';
+import { lightsBrief, yearLit } from './said';
 
 /** Each map is twenty megabytes once coloured: the one shown, and those fetched ahead. */
 const KEPT = 4;
@@ -55,6 +55,10 @@ export function mountNightLights(context: FeatureContext<'timeline'>): FeatureIn
   });
   let on = false;
   let year = 0;
+  const told = () => {
+    const totals = world.value();
+    return on && totals !== null ? lightsBrief(totals, year) : null;
+  };
 
   return {
     show(state: ViewState) {
@@ -64,14 +68,8 @@ export function mountNightLights(context: FeatureContext<'timeline'>): FeatureIn
       if (on && !pace.due(context.timeline.travelling())) return;
       maps.show(on, year);
     },
-    said() {
-      const totals = world.value();
-      return on && totals !== null ? lightsSaid(totals, year) : null;
-    },
-    brief() {
-      const totals = world.value();
-      return on && totals !== null ? lightsBrief(totals, year) : null;
-    },
+    said: () => told()?.full ?? null,
+    brief: told,
     load: () => index.report(on) ?? world.report(on) ?? maps.report(on),
   };
 }

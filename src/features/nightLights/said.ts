@@ -45,22 +45,16 @@ export function lightsBrief(world: NightLightsWorld, year: number): Brief | null
   if (year > last)
     return {
       short: `lights as in ${String(last)}`,
-      full: `The maps end in ${String(last)}, when ${lit(world, last)}. The lights stay as they were then.`,
+      full: `The maps of the lights at night end in ${String(last)}, when ${lit(world, last)}. The lights stay as they were then.`,
     };
   const [much, stop] = [
     `${area(world.bright[held - first] ?? 0)} brightly lit`,
     stopsAt(world, held),
   ];
-  const said = `In ${String(held)} ${lit(world, held)}.`;
+  const said = `In ${String(held)}, ${lit(world, held)}.`;
   if (stop === null) return { short: much, full: said };
   return {
     short: `${much}, no map past ${stop}° N`,
     full: `${said} This year’s map stops at ${stop}° north: the lights beyond are missing from it, not out.`,
   };
-}
-
-/** The same for a reader who cannot see the globe. */
-export function lightsSaid(world: NightLightsWorld, year: number): string | null {
-  const brief = lightsBrief(world, year);
-  return brief === null ? null : `Night lights. ${brief.full}`;
 }
