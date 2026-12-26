@@ -77,6 +77,7 @@ from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.groundwater import write_groundwater
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
+from histeclipse_pipeline.heat_work import write_heat_work
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
@@ -90,6 +91,7 @@ from histeclipse_pipeline.impact_pictures import fetch_impact_pictures
 from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
+from histeclipse_pipeline.land_water import write_land_water
 from histeclipse_pipeline.lava_skin import fetch_lava_skin
 from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
@@ -965,6 +967,12 @@ def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network acce
     return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
 
 
+def heat_work(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the hours of heavy work heat takes, today and in a warmer world (#2060)."""
+    size = write_heat_work(args.out, Path(".cache/heat-work"))
+    return _say(f"wrote {size} bytes of maps to {args.out}")
+
+
 def fishing(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the wild fish landed from each of FAO's sea areas, and the farmed (#2081, #2349)."""
     size = write_fishing(args.out, Path(".cache"))
@@ -982,6 +990,13 @@ def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network a
     site = Path("../public/data/ocean-acidity")
     size = write_ocean_acidity(args.out, Path(".cache"), site)
     return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
+
+
+def land_water(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much water the land holds, a map for each year since 2003, and its trend (#506)."""
+    site = Path("../public/data/land-water")
+    size = write_land_water(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the total and trend to {site}")
 
 
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1967,6 +1982,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write a map of nitrogen and phosphorus on fields by the year since 1961 (Lu & Tian 2016)",
         "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
+    "heat-work": (
+        heat_work,
+        "write maps of the working hours lost to heat, now and in a warmer world (Parsons 2021)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
     "fishing": (
         fishing,
         "write the wild fish landed from each sea area, and the fish farmed, since 1950 (FAO)",
@@ -1976,6 +1996,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         groundwater,
         "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "land-water": (
+        land_water,
+        "write how much water the land holds, each year since 2003 (COST-G GravIS RL02, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "ocean-acidity": (
         ocean_acidity,

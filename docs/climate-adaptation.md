@@ -1,4 +1,6 @@
-# One place's plan: London and the Thames
+# Adapting: London's plan, and heat and work
+
+## One place's plan: London and the Thames
 
 [Climate futures](climate-impacts.md) compares paths that cut emissions. **One city's plan ·
 London** shows the other half: what a place does about the change that still comes (#2060). It is
@@ -26,7 +28,7 @@ The facts are written by hand from the plan's own pages, in
 - **Left out** — Any estimate for a home, a street or a borough, and any date for flooding in the
   areas where risk is accepted: the plan has not published them.
 
-## Updating the areas
+### Updating the areas
 
 ```sh
 uv run histeclipse-pipeline thames-areas
@@ -37,8 +39,34 @@ latitude and longitude, simplifies the edges to 60 m and leaves out land under 5
 writes `public/data/thames-areas.json`: 16 KB, 5 KB compressed. The raw file is in the archive,
 under `thames-areas/`. Never read a street or a home from these edges.
 
-## When to check again
+### When to check again
 
 Check the pages again when the plan is next reviewed, in full by 2030. The last check was the
 [15-year review](https://www.gov.uk/government/publications/thames-estuary-2100-15-year-monitoring-review-non-technical-summary/thames-estuary-2100-15-year-monitoring-review-2026)
 of August 2026.
+
+## Heat and work
+
+**Heat and work** shows how many hours a year heat and humidity take from one person doing heavy
+work, and how many of them an earlier start wins back. It is one study:
+[Parsons et al. 2021](https://doi.org/10.1038/s41467-021-27328-y), with
+[its data](https://doi.org/10.5281/zenodo.5594470), CC BY 4.0. Its words are in
+`src/features/climateFutures/heatWork.ts` and `heatWorkModel.ts`. Its maps are on Histeclipse
+Earth: see [Updating heat and work](scientific-providers.md#updating-heat-and-work).
+
+- **What is counted** — Twelve hours of work on every day of the year, in the shade, without
+  cooling. The hours are worked out from the weather and a rule for how much people slow down.
+  They are not counted at work.
+- **For one person** — The map shows the hours one person would lose there, not the total for the
+  people who live there. The study's own map by population mostly shows where people live.
+- **Levels** — The study counts from 2001–2020, which was 0.99°C warmer than 1850–1900. Its steps
+  of 1, 2 and 3°C are shown as about 2, 3 and 4°C. Its step of 4°C, about 5°C, is left out, as no
+  other map here goes that far. It has no map for 1.5°C, so 2001–2020 stays until 2°C is passed.
+- **An earlier start** — Moving the three hottest hours of work to the three coolest. The study
+  gives this for the world. The site works it out for each place the same way: three times the
+  hottest hour, less the three coolest. On the study's totals that gives its own 30% and 22%.
+- **Money** — For the world alone, in 2017 international dollars (purchasing power parity). Workers
+  and earnings stay as they are today, and nothing is discounted. It is not a forecast, and never
+  to be added to another study's damages.
+- **Left out** — Work in the sun, the harm to those who do not slow down, and any other way to
+  adapt. The study gives no range for a place, so the panel says how unsure it is in words.

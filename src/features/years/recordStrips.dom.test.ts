@@ -83,6 +83,9 @@ describe('the records under the years’ slider', () => {
     strips.show({ ...state, layers: new Set<Layer>(['oceanAcidity']) }, shown);
     expect(fetchJson).toHaveBeenCalledWith('/data/ocean-acidity/index.json');
     expect(strips.acidity.hidden).toBe(true);
+    strips.show({ ...state, layers: new Set<Layer>(['landWater']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/land-water/index.json');
+    expect(strips.landWater.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
     const [years, ...stacked] = strips.stack(radiocarbon).children;
     expect(stacked).toEqual([
@@ -97,6 +100,7 @@ describe('the records under the years’ slider', () => {
       strips.fishing,
       strips.builtUp,
       strips.acidity,
+      strips.landWater,
     ]);
     // First the years they run over, for a bar whose slider is not the years' (#2245).
     expect((years as HTMLElement).hidden).toBe(false);

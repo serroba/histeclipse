@@ -85,6 +85,18 @@
     "manifestSha256": "f6adb0593f744c5ce7a687a8e2d6a5c4445ad398d228f1a9d06fda482bed2bdc",
     "sources": ["jasechko2024Data", "jasechko2024"]
   },
+  "landWater": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "land-water-1.0.0",
+    "manifestSha256": "83cc8c4788887a994ae3cf819b399112fe9bc765413c14ccfda988204335398b",
+    "sources": ["costgTws"]
+  },
+  "heatWork": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "heat-work-1.0.0",
+    "manifestSha256": "0e66eb3b79fa5964e61a94cd4e2bf39c613d1e99f3899d61a2957eb8c7401d18",
+    "sources": ["parsons2021Data", "parsons2021", "naturalEarth"]
+  },
   "oceanAcidity": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "ocean-acidity-1.0.0",

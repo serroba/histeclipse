@@ -586,6 +586,11 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": ["zenodo.org"]
     },
+    "histeclipse-pipeline land-water": {
+      "what": "write how much water the land holds, a map for each year since 2003 ([COST-G GravIS RL02](costgTws), CC BY 4.0), in staging, and the land's total and its trend's map, for the site. GFZ adds each month to the same file, so build from the archived copy. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/land-water"],
+      "fetches": ["isdc-data.gfz.de"]
+    },
     "histeclipse-pipeline ocean-acidity": {
       "what": "write how acid the sea's surface is, a map for each year since 1983 ([OceanSODA-ETHZ](oceanSodaEthz), CC0), in staging, and the world's curve and the last map, for the site. Publish the staged files on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth", "public/data/ocean-acidity"],
@@ -667,6 +672,11 @@
       "what": "write the 23 areas of London's plan for a rising sea, Thames Estuary 2100, and what it means for the risk of flooding in each ([Environment Agency](te2100Areas), Open Government Licence v3.0)",
       "writes": ["public/data/thames-areas.json"],
       "fetches": ["environment.data.gov.uk"]
+    },
+    "histeclipse-pipeline heat-work": {
+      "what": "write the hours of heavy work heat takes from one person a year, in 2001-2020 and 1, 2 and 3 °C warmer, and how many of them moving three hours wins back ([Parsons et al. 2021](parsons2021Data), CC BY 4.0), in staging. Publish the staged folder on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
     },
     "histeclipse-pipeline great-acceleration": {
       "what": "write the Great Acceleration's curves, rebuilt from open sources to 2025 ([Steffen and colleagues 2015](doi:10.1177/2053019614564785); CMIP7, NOAA GML, UN DESA, HYDE, Maddison Project, World Bank, FAO, Global Dam Watch, RivR2O, NOAA NCEI, US EIA); EIA and HYDE refuse scripts, so their files are fetched in a browser",

@@ -134,10 +134,7 @@ export const DEEP_PAINT_ORDER = {
   routes: 20,
 } as const;
 
-/**
- * Paints a layer's part of the history map; `statesOver` when the states are drawn on top (their
- * own painter ignores it).
- */
+/** Paints a layer's part of the history map; `statesOver` when the states are drawn on top. */
 export type HistoryPainter = (canvas: HTMLCanvasElement, statesOver: boolean) => void;
 
 /** The order the history map's parts are painted in, lower first; the states go over them all. */
@@ -148,6 +145,8 @@ export const HISTORY_PAINT_ORDER = {
   frozenGround: 30,
   // Where rain, drought and extreme days have changed (#530): over the ground, under the sea's.
   rain: 35,
+  // How much water the land holds (#506): over the ground, under the sea's.
+  landWater: 35.5,
   // The fertiliser on fields (#2081): over the ground, which it dims; under the sea's.
   fertiliser: 36,
   // The water under the ground (#2081): over the ground, a little darker; under the sea's.
@@ -174,6 +173,8 @@ export const HISTORY_PAINT_ORDER = {
   // The lights at night (#2081): over the ground and the sea, which they darken; under the climate's.
   nightLights: 58,
   climateProjection: 60,
+  // The working hours heat takes (#2060), in the projected changes' place.
+  heatWork: 61,
   states: 100,
 } as const;
 
