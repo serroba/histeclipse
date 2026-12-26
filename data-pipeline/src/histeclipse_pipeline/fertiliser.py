@@ -41,6 +41,8 @@ if TYPE_CHECKING:
 
 URL = "https://store.pangaea.de/Publications/Lu_Tian_2016/Lu-Tian_2016.zip"
 SHA256 = "8ff1f0f0a75fe7d98a8c557e3cb13301c6884fd80bd04ea85e3adb4d2594fd3c"
+#: FAO's world totals (https://bulks-faostat.fao.org/production/), shared with the Great
+#: Acceleration's fertiliser and pinned there.
 FAO = "faostat/Inputs_FertilizersNutrient_E_All_Data_Normalized.zip"
 ACCESSED = "2026-12-26"
 CREDIT = (

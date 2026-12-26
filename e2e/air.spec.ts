@@ -290,6 +290,57 @@ test('over the years, Night lights turns the globe to night and says how much of
   expect(problems).toEqual([]);
 });
 
+test('over the years, Fertiliser maps what goes on the fields, one nutrient at a time (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  const list = JSON.parse(readFileSync('e2e/fixtures/fertiliser/fertiliser.json', 'utf8')) as {
+    nutrients: { phosphorus: { years: [number, number, string][] } };
+  };
+  const phosphorus = list.nutrients.phosphorus.years.at(-1)?.[2] ?? '';
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const picture = `${path.includes(phosphorus) ? 'phosphorus' : 'nitrogen'}-2013.webp`;
+    const name = path.endsWith('.webp') ? picture : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/fertiliser/' + name),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('fertiliser-key');
+  await test.step('Given 2013 with Fertiliser on, Then nitrogen is mapped, keyed and added up', async () => {
+    await page.goto('./?t=2013-06-01T10:00Z&layers=fertiliser&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('106.9 million t of nitrogen');
+    await expect(key.getByRole('button', { name: 'Nitrogen' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByTestId('fertiliser-strip')).toBeVisible();
+    await expect(page.getByTestId('fertiliser-label')).toContainText('2013: 106.9 million tonnes');
+  });
+  await test.step('When phosphorus is picked, Then its map and total take nitrogen’s place, and the link says so', async () => {
+    await key.getByRole('button', { name: 'Phosphorus' }).click();
+    await expect(page).toHaveURL(/nutrient=phosphorus/);
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('19.3 million t of phosphorus');
+    await expect(page.getByTestId('fertiliser-label')).toContainText('19.3 million tonnes');
+  });
+  await test.step('When a later year is shown, Then the map stays and the total goes on', async () => {
+    await page.goto('./?t=2024-06-01T10:00Z&layers=fertiliser&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('nitrogen, map as in 2013');
+    await expect(page.getByTestId('fertiliser-label')).toContainText('115.2 million tonnes');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
   page,
 }) => {
