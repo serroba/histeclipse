@@ -698,7 +698,9 @@ date, the path and the bar stay in view beside the panel.
   2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
   is still higher. The bar and the globe stay where they are.
 - **One city's plan** (#2060) is London's, wherever the pin is: what is due by the bar's year, and
-  [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it.
+  [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it. **See the
+  23 areas from above** flies to the Thames, where the areas take the place of the climate's
+  colours. Shut the row or zoom out, and the colours are back.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
   to no year.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how

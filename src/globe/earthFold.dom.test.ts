@@ -45,13 +45,15 @@ function setup(reduced = false) {
   const atmosphere = new Object3D();
   const pin = new Object3D();
   const tile = new Object3D();
+  const unrolling = new Object3D();
   const shell = new Object3D();
   const moon = new Object3D();
   const off = new Object3D();
   off.visible = false;
   pin.position.set(1, 0, 0);
   tile.userData['earthTile'] = true;
-  earth.add(tile, shell, pin);
+  unrolling.userData['unrolls'] = true;
+  earth.add(tile, unrolling, shell, pin);
   stage.scene.add(earth, atmosphere, moon, off);
   const place = vi.fn<(camera: GlobeCamera) => void>();
   const control = installEarthFold(stage, {
@@ -83,6 +85,7 @@ function setup(reduced = false) {
     fold,
     pin,
     tile,
+    unrolling,
     shell,
     moon,
     atmosphere,
@@ -99,6 +102,7 @@ it('holds the site steady, reverses mid-flight, and restores the sphere and shel
   w.control.change(1, false);
   w.render.mockImplementationOnce(() => {
     expect(w.tile.visible).toBe(true);
+    expect(w.unrolling.visible).toBe(true);
     expect(w.pin.visible).toBe(true);
     expect(w.pin.position.x).toBeCloseTo(1.004);
     expect([w.moon, w.atmosphere, w.shell].every((o) => !o.visible)).toBe(true);

@@ -398,6 +398,34 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   expect(await plan.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
+test('fly to the areas London protects more or less, and see where the pin is @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/thames-areas.json')) requests.push(request.url());
+  });
+  await page.goto('./?layers=futures&cam=51,0,4&loc=51.522,0.58&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await expect(panel.getByText('One city’s plan · London')).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await panel.getByText('One city’s plan · London').click();
+  const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  await expect(plan).toContainText('Your pin is in Canvey Island: the same risk as today.');
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
+  await plan.getByRole('button', { name: 'See the 23 areas from above' }).click();
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(1);
+  await expect(page.locator('.thames-name:visible').first()).toBeVisible();
+  await plan.getByText('Less risk than today').click();
+  await plan.getByRole('button', { name: 'Greenwich' }).click();
+  await expect(page.locator('.thames-name', { hasText: 'Greenwich' })).toBeVisible();
+  // Shut, and the climate's own map is back.
+  await panel.getByText('One city’s plan · London').click();
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+});
+
 test('follow 20-year warming through the gap between fixed periods @mobile', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => {

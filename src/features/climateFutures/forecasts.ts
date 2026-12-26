@@ -12,6 +12,7 @@ import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
 import { planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
+import type { ThamesAsks } from './thamesGlobe';
 import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
 import { timing } from './timing';
@@ -30,29 +31,37 @@ function beyondTheBar() {
 }
 
 /** One place that has planned for it, wherever the pin is (#2060). */
-function oneCity(change: Change) {
+function oneCity(change: Change, thames: ThamesAsks) {
   const plan = thamesPlan((year) => {
     change({ year });
-  });
-  return planGroup<[ClimateView]>('One city’s plan · London', [
+  }, thames.go);
+  const group = planGroup<[ClimateView]>('One city’s plan · London', [
     {
       root: plan.root,
-      update: ({ selection: { year, scenario, compare }, fields: { sea, seaFailed } }) => {
-        plan.update({ year, paths: compare ? [scenario, compare] : [scenario], sea, seaFailed });
+      update: ({ selection, fields: { sea, seaFailed }, thames: file, picked, point }) => {
+        const { year, scenario, compare } = selection;
+        const paths = compare ? [scenario, compare] : [scenario];
+        const where = { file, pin: picked ? point : null };
+        plan.update({ year, paths, sea, seaFailed, where });
       },
     },
   ]);
+  group.root.addEventListener('toggle', () => {
+    thames.opened(group.root.open);
+  });
+  return group;
 }
 
 /** What is told wherever the pin is, each in its own row. */
-function stories(change: Change) {
-  return { city: oneCity(change), beyond: beyondTheBar() };
+function stories(change: Change, thames: ThamesAsks) {
+  return { city: oneCity(change, thames), beyond: beyondTheBar() };
 }
 
 /** The panel's pages of the bar's year and of when each level is passed. */
 export function forecasts(
   change: Change,
   clearPlace: () => void,
+  thames: ThamesAsks,
 ): { readonly nodes: readonly HTMLElement[]; update(view: ClimateView): void } {
   let current: ClimateShown | null = null;
   const place = placePlan(
@@ -79,7 +88,7 @@ export function forecasts(
       },
     },
   ]);
-  const { city, beyond } = stories(change);
+  const { city, beyond } = stories(change, thames);
   const parts = [clock.paths, place.root, city.root, world.root, beyond.root];
   const evidence = element('div', { class: 'climate-timeline' }, ...parts);
   const paths = timing((scenario) => {

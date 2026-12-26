@@ -25,7 +25,7 @@ describe('a square’s mines, as they are drawn (#2078)', () => {
 
   it('puts every corner on the ground where it is, and knows its mine', () => {
     expect(shape.corners).toHaveLength(3 * 11);
-    expect([...shape.mines]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]);
+    expect([...shape.of]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]);
     const [x = 0, y = 0, z = 0] = shape.corners;
     expect(Math.hypot(x, y, z)).toBeCloseTo(1);
     expect((Math.asin(y) * 180) / Math.PI).toBeCloseTo(-23);
