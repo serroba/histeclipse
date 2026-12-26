@@ -172,84 +172,89 @@ function galaxyLabels(host: LayerHost) {
   });
 }
 
-export const galaxyLayer = needing(['holdPoint'], (host): GlobeLayer<GalaxyInput | null> => {
-  const model = galaxyModel();
-  const all = new Float32Array(model.count * 3);
-  const old = cloud(model, (kind) => !PATTERNS.has(kind), false);
-  const patterns = cloud(model, (kind) => PATTERNS.has(kind), true);
-  const group = new Group();
-  group.name = 'galaxy';
-  group.matrixAutoUpdate = false;
-  group.visible = false;
-  const glow = centreGlow();
-  group.add(old.points, patterns.points, glow);
-  for (const object of [group, old.points, patterns.points, glow])
-    object.layers.enable(GALAXY_ONLY);
-  host.scene.add(group);
-  const guide = galacticGuide(host, group);
-  const labels = galaxyLabels(host);
-  const galactic = galacticView(host);
-  let input: GalaxyInput | null = null;
-  nebulaMarkers(
-    host,
-    group,
-    () => input?.nebulae === true && host.camera.position.length() <= 5e14,
-    () => input?.topic ?? null,
-  );
-  let placedMa: number | null = null;
-  let shown = -1;
-  let beyond = false;
-  let topic: TopicShown | null = null;
+export const galaxyLayer = needing(
+  ['holdPoint', 'frameGalaxy'],
+  (host): GlobeLayer<GalaxyInput | null> => {
+    const model = galaxyModel();
+    const all = new Float32Array(model.count * 3);
+    const old = cloud(model, (kind) => !PATTERNS.has(kind), false);
+    const patterns = cloud(model, (kind) => PATTERNS.has(kind), true);
+    const group = new Group();
+    group.name = 'galaxy';
+    group.matrixAutoUpdate = false;
+    group.visible = false;
+    const glow = centreGlow();
+    group.add(old.points, patterns.points, glow);
+    for (const object of [group, old.points, patterns.points, glow])
+      object.layers.enable(GALAXY_ONLY);
+    host.scene.add(group);
+    const guide = galacticGuide(host, group);
+    const labels = galaxyLabels(host);
+    const galactic = galacticView(host);
+    let input: GalaxyInput | null = null;
+    nebulaMarkers(
+      host,
+      group,
+      () => input?.nebulae === true && host.camera.position.length() <= 5e14,
+      () => input?.topic ?? null,
+    );
+    let placedMa: number | null = null;
+    let shown = -1;
+    let beyond = false;
+    let topic: TopicShown | null = null;
 
-  /** How much shows at this camera, the patterns as far as their time allows; the names. */
-  function fade(): void {
-    const distance = host.camera.position.length();
-    const base = input === null ? 0 : galaxyShown(distance);
-    const far = base > 0 && distance > 5e14;
-    const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) * formedOf(input);
-    const open = topicAt(input?.topic, distance);
-    if (now === shown && far === beyond && open === topic) return;
-    beyond = far;
-    topic = open;
-    const light = starlight(open);
-    shown = now;
-    // A deep-time scrub changes the age even at Earth scale. Only position
-    // the stars when they enter view, using the latest age on that frame.
-    if (now > 0 && input && placedMa !== input.ma) {
-      placedMa = input.ma;
-      positionsAt(model, input.ma, all);
-      old.place(all);
-      patterns.place(all);
-    }
-    group.visible = now > 0;
-    galactic(base >= 0.9);
-    old.material.opacity = now * light.old;
-    glow.material.opacity = now * 0.8 * light.old;
-    glow.visible = input?.atCentre !== true;
-    patterns.material.opacity = now * light.arms * (input === null ? 0 : patternsShown(input.ma));
-    labels.show(far ? null : namesInView(input, now, open), group.matrix);
-    host.requestRender();
-  }
-
-  host.afterRender(fade);
-
-  return {
-    update(next) {
-      const toScene = host.spaceToScene();
-      if (next === null || toScene === null) {
-        guide(null, 0);
-        input = null;
-        group.visible = false;
-        shown = -1;
-        labels.show(null, group.matrix);
-        return;
+    /** How much shows at this camera, the patterns as far as their time allows; the names. */
+    function fade(): void {
+      const distance = host.camera.position.length();
+      const base = input === null ? 0 : galaxyShown(distance);
+      const far = base > 0 && distance > 5e14;
+      const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) * formedOf(input);
+      const open = topicAt(input?.topic, distance);
+      if (now === shown && far === beyond && open === topic) return;
+      beyond = far;
+      topic = open;
+      const light = starlight(open);
+      shown = now;
+      // A deep-time scrub changes the age even at Earth scale. Only position
+      // the stars when they enter view, using the latest age on that frame.
+      if (now > 0 && input && placedMa !== input.ma) {
+        placedMa = input.ma;
+        positionsAt(model, input.ma, all);
+        old.place(all);
+        patterns.place(all);
       }
-      input = next;
-      group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
-      group.matrixWorldNeedsUpdate = true;
-      guide(next.selected ?? null, next.ma);
-      if (shown !== 0) shown = -1;
-      fade();
-    },
-  };
-});
+      group.visible = now > 0;
+      galactic(base >= 0.9);
+      old.material.opacity = now * light.old;
+      glow.material.opacity = now * 0.8 * light.old;
+      glow.visible = input?.atCentre !== true;
+      patterns.material.opacity = now * light.arms * (input === null ? 0 : patternsShown(input.ma));
+      labels.show(far ? null : namesInView(input, now, open), group.matrix);
+      host.requestRender();
+    }
+
+    host.afterRender(fade);
+
+    return {
+      update(next) {
+        const toScene = host.spaceToScene();
+        if (next === null || toScene === null) {
+          guide(null, 0);
+          input = null;
+          host.frameGalaxy(null);
+          group.visible = false;
+          shown = -1;
+          labels.show(null, group.matrix);
+          return;
+        }
+        input = next;
+        group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
+        group.matrixWorldNeedsUpdate = true;
+        host.frameGalaxy(group.matrix);
+        guide(next.selected ?? null, next.ma);
+        if (shown !== 0) shown = -1;
+        fade();
+      },
+    };
+  },
+);

@@ -24,6 +24,7 @@ import {
   type GeoPoint,
   type GlobeCamera,
   type Viewpoint,
+  wholeGalaxy,
 } from '../state/viewState';
 import type { Matrix3 } from '../astro/matrix';
 import { NARROW_SIDE_FOV_DEGREES } from './projection';
@@ -304,4 +305,23 @@ export function turned(turn: Matrix3, position: Vector3): Vector3 {
     row1[0] * x + row1[1] * y + row1[2] * z,
     row2[0] * x + row2[1] * y + row2[2] * z,
   );
+}
+
+/**
+ * At the Milky Way stop, a camera about the black hole or a place in the Galaxy turns about
+ * Earth again, keeping its viewing direction and the zoom in progress: a normal focus flight
+ * would take it all the way back to Earth's surface. Whether it did.
+ */
+export function backToEarth(
+  focus: Focus,
+  camera: PerspectiveCamera,
+  controls: Pick<OrbitLike, 'target'>,
+  lookTarget: Vector3,
+): boolean {
+  const held = focus === 'centre' || focus.startsWith('galactic:');
+  if (!held || !wholeGalaxy(camera.position.distanceTo(controls.target))) return false;
+  camera.position.sub(controls.target);
+  controls.target.set(0, 0, 0);
+  lookTarget.copy(controls.target);
+  return true;
 }

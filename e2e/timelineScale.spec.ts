@@ -59,7 +59,7 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
 test('the age, player and galaxy shortcuts change together at the Milky Way @mobile', async ({
   page,
 }) => {
-  await page.goto('./?cam=20,0,3.59e14');
+  await page.goto('./?cam=20,0,2.29e14');
   await globeRendered(page);
   const age = page.locator('.hud-cosmic');
   const clock = page.getByRole('group', { name: 'The universe’s clock' });

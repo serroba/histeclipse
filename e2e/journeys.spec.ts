@@ -445,7 +445,8 @@ test('zooming out from Sagittarius A* reaches the observable universe @mobile', 
   await page.goto('./?t=2024-05-08T12:00&cam=0,-115,3');
   await globeRendered(page);
   await zoomStop(page, 'Zoom to Out of the Milky Way', isMobile);
-  await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
+  // The stop is as far out as fills this screen with the Galaxy (#2331).
+  await expect(globe).toHaveAttribute('data-distance', /^(2\.[3-9]|[34]\.)\d*e\+14$/);
   await page.getByTestId('galaxy-labels').getByText('Sagittarius A*').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(globe).toHaveAttribute('data-framed', 'centre');

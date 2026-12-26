@@ -6,11 +6,13 @@ import {
   cameraAlong,
   closeCamera,
   faceOn,
+  fittedDistance,
   targetCamera,
   targetKm,
   towardsCentre,
 } from './galaxyViews';
 import { KM_PER_MLY } from '../../globe/galaxyProjection';
+import { MILKY_WAY_DISTANCE } from '../../state/viewState';
 
 const RADII_PER_LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
 
@@ -25,11 +27,71 @@ describe('the views the Galaxy’s cards go to', () => {
     expect(turned.target.longitude).toBeCloseTo(-90);
   });
 
-  it('looks on the Galaxy face on from its north pole, as the rail’s stop does', () => {
+  /** Where a view's camera is from Earth, a unit vector in J2000 (Earth not turned). */
+  const from = (view: { target: { latitude: number; longitude: number } }) => {
+    const lat = (view.target.latitude * Math.PI) / 180;
+    const lon = (view.target.longitude * Math.PI) / 180;
+    return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+  };
+  const along = (a: readonly number[], b: readonly number[]) =>
+    a.reduce((sum, x, k) => sum + x * (b[k] ?? 0), 0);
+
+  it('looks on the Galaxy face on from its north, the Sun below the centre (#2331)', () => {
+    const [centre, turning, pole] = J2000_TO_GALACTIC;
     const view = faceOn(IDENTITY);
-    // The north Galactic pole: declination 27.13°.
-    expect(view.target.latitude).toBeCloseTo(27.13, 2);
-    expect(view.distance).toBeCloseTo(240_000 * RADII_PER_LIGHT_YEAR, -3);
+    // Within 3° of straight above, leaning back behind the Sun and to neither side: with the
+    // Galaxy's pole the way up, the centre is then above the Sun on the screen.
+    expect(along(from(view), pole)).toBeCloseTo(Math.cos((3 * Math.PI) / 180), 6);
+    expect(along(from(view), centre)).toBeCloseTo(-Math.sin((3 * Math.PI) / 180), 6);
+    expect(along(from(view), turning)).toBeCloseTo(0, 6);
+    // At the stop's nearest unless the screen asks for more.
+    expect(view.distance).toBeCloseTo(MILKY_WAY_DISTANCE, -3);
+    expect(faceOn(IDENTITY, 3e14).distance).toBeCloseTo(3e14, -3);
+  });
+
+  it('leans back from the centre wherever the Sun was in deep time', () => {
+    const [centre, turning] = J2000_TO_GALACTIC;
+    // A quarter of the way round: the Sun on the model's +x, the centre along −x from it,
+    // which from the Sun is the way it does not turn towards.
+    const view = faceOn(IDENTITY, MILKY_WAY_DISTANCE, [8, 0, 0]);
+    expect(along(from(view), turning)).toBeCloseTo(Math.sin((3 * Math.PI) / 180), 6);
+    expect(along(from(view), centre)).toBeCloseTo(0, 6);
+  });
+
+  it('stands as far out as fills the free width or height, whichever is smaller', () => {
+    // A phone upright: the free height is more than the width, so the width is filled, at
+    // the stop's nearest, about 155,000 light-years.
+    const phone = { width: 409, height: 879 };
+    expect(fittedDistance(phone, { width: 409, height: 599 })).toBe(MILKY_WAY_DISTANCE);
+    expect(MILKY_WAY_DISTANCE / RADII_PER_LIGHT_YEAR).toBeCloseTo(155_000, -3);
+    // The disc, 100,000 light-years across, then spans 0.89 of it at the lens's 40°.
+    const seen = 2 * Math.tan((20 * Math.PI) / 180) * (MILKY_WAY_DISTANCE / RADII_PER_LIGHT_YEAR);
+    expect(100_000 / seen).toBeCloseTo(0.886, 3);
+    // A short phone, and one on its side: the free height is the smaller, and the camera
+    // stands as much farther out as the height is less than the screen's narrower side.
+    expect(fittedDistance({ width: 360, height: 640 }, { width: 360, height: 300 })).toBeCloseTo(
+      (MILKY_WAY_DISTANCE * 360) / 300,
+      -3,
+    );
+    expect(fittedDistance({ width: 844, height: 390 }, { width: 488, height: 220 })).toBeCloseTo(
+      (MILKY_WAY_DISTANCE * 390) / 220,
+      -3,
+    );
+    // A wide screen with a panel at the bottom.
+    expect(fittedDistance({ width: 1280, height: 720 }, { width: 1280, height: 594 })).toBeCloseTo(
+      (MILKY_WAY_DISTANCE * 720) / 594,
+      -3,
+    );
+  });
+
+  it('never comes nearer than the stop’s nearest, nor farther than the Galaxy’s names reach', () => {
+    const screen = { width: 800, height: 600 };
+    expect(fittedDistance(screen, { width: 900, height: 900 })).toBe(MILKY_WAY_DISTANCE);
+    expect(fittedDistance(screen, { width: 800, height: 100 })).toBe(2 * MILKY_WAY_DISTANCE);
+    // Nothing measured yet: the nearest.
+    expect(fittedDistance({ width: 0, height: 0 }, { width: 0, height: 0 })).toBe(
+      MILKY_WAY_DISTANCE,
+    );
   });
 
   it('looks towards the centre from behind the Sun, raised above the plane', () => {

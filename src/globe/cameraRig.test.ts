@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { BODY_RADIUS } from './bodyRadius';
@@ -755,5 +755,56 @@ describe('the field of view', () => {
     const open = verticalFov(40, size, { top: 0, bottom: 0, right: 0, left: 0 }, false);
     const beside = verticalFov(40, size, { top: 0, bottom: 0, right: 0, left: 400 }, false);
     expect(beside).toBeGreaterThan(open);
+  });
+});
+
+describe('the Galaxy seen whole (#2331)', () => {
+  // Its north pole along +x, its centre 4 × 10¹³ radii from Earth along −z.
+  const galaxy = new Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, -4e13, 0, 0, 0, 1);
+
+  it('Given a glide from Earth to a far view, Then the camera turns and pulls back in the same frames', () => {
+    const { rig, camera } = setUp();
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+    const from = camera.position.clone().normalize();
+    rig.glideTo({ target: { latitude: 60, longitude: 90 }, distance: 2.3e14 });
+    const start = performance.now();
+    rig.step(start);
+    rig.step(start + 450);
+    // Half way through the turn: off where it started, and already far from Earth.
+    const turned = camera.position.clone().normalize().angleTo(from);
+    expect(turned).toBeGreaterThan(0.3);
+    expect(turned).toBeLessThan(1.5);
+    expect(camera.position.length()).toBeGreaterThan(1000);
+    expect(camera.position.length()).toBeLessThan(1e14);
+    settle(rig);
+    expect(camera.position.length()).toBeCloseTo(2.3e14, -4);
+  });
+
+  it('Given the Galaxy drawn and the camera above it, Then the view is moved onto its centre; near Earth it is not', () => {
+    const { rig, camera } = setUp();
+    rig.resize();
+    rig.galaxy.place(galaxy);
+    // Above the pole, leaning back from the centre: longitude 0 is the scene's +z here.
+    rig.place({ target: { latitude: 0, longitude: 87 }, distance: 2.3e14 });
+    rig.step(performance.now());
+    const { offsetX = 0, offsetY = 0 } = camera.view ?? {};
+    expect(Math.hypot(offsetX, offsetY)).toBeGreaterThan(5);
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+    rig.step(performance.now());
+    expect(camera.view).toMatchObject({ offsetX: 0, offsetY: 0 });
+    rig.galaxy.place(null);
+    rig.place({ target: { latitude: 0, longitude: 87 }, distance: 2.3e14 });
+    rig.step(performance.now());
+    expect(camera.view).toMatchObject({ offsetX: 0, offsetY: 0 });
+  });
+
+  it('Given a flight from another body back to a far view of Earth, Then it lands the Galaxy’s way up', () => {
+    const { rig, camera } = setUp({ focus: 'moon' });
+    rig.galaxy.place(galaxy);
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 5 });
+    rig.setFocus('earth');
+    rig.glideTo({ target: { latitude: 0, longitude: 87 }, distance: 2.3e14 });
+    settle(rig);
+    expect(camera.up.x).toBeCloseTo(1, 3);
   });
 });
