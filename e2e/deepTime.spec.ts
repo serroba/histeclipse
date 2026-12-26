@@ -15,6 +15,7 @@ import {
   turnOnLayer,
   test,
   spanPreset,
+  withoutSimulatedImpact,
 } from './support';
 
 /** The period bands' names, as their labels say them: on a phone the bands show symbols. */
@@ -588,6 +589,7 @@ test('in the Hadean the water arrives as icy impactors by default, and the hypot
 }) => {
   // Deep time plays and impacts play out: slow on a phone drawn in software.
   test.slow();
+  await withoutSimulatedImpact(page);
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const rail = page.getByRole('group', { name: 'Hypotheses' });

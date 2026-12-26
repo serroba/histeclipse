@@ -6,6 +6,8 @@ import { Group, PerspectiveCamera, type BufferGeometry } from 'three';
 import type { LayerHost } from '../../globe/layerHost';
 import { impactLayer } from './impactLayer';
 import { CANONICAL } from './impactModel';
+import { readImpactRun } from './impactRun';
+import { SMALL, writeRun } from './impactRun.fixture';
 
 /** The canonical hit at `seconds` since it. */
 const at = (seconds: number) => ({ seconds, hit: CANONICAL });
@@ -89,6 +91,34 @@ describe('the giant impact on the globe (#180)', () => {
     expect(moon.scale.x).toBeCloseTo(0.273);
     made.update(at(2e7 * YEAR));
     expect(moonGlow.visible).toBe(false);
+  });
+
+  it('plays a simulated impact in place of the illustration, then follows its debris on', () => {
+    const { made, group, theia, flash, moon, container, lit } = layer();
+    // Its last three hours are the run's; it gives way over the last of them.
+    const run = readImpactRun(writeRun(SMALL));
+    const playing = (seconds: number) => ({ ...at(seconds), run });
+    made.update(playing(10 * 60));
+    const fluid = group.children.at(-1);
+    expect(container.dataset['formationRun']).toBe('on');
+    expect(fluid?.visible).toBe(true);
+    expect(theia.visible).toBe(false);
+    expect(flash.visible).toBe(false);
+    expect(lit()).toBe(0);
+    // Giving way: the pieces it leaves in orbit fade in where they are.
+    made.update(playing(2.8 * HOUR));
+    expect(container.dataset['formationRun']).toBe('on');
+    expect(lit()).toBe(1);
+    made.update(playing(4 * HOUR));
+    expect(container.dataset['formationRun']).toBe('off');
+    expect(fluid?.visible).toBe(false);
+    expect(lit()).toBe(1);
+    made.update(playing(YEAR));
+    expect(moon.visible).toBe(true);
+    // A scenario without one is drawn as before.
+    made.update(at(10 * 60));
+    expect(flash.visible).toBe(true);
+    expect(group.children).not.toContain(fluid);
   });
 
   it('draws fewer pieces on a phone', () => {
