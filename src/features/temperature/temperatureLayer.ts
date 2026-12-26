@@ -45,6 +45,8 @@ export interface TemperatureLayerContext {
   readonly notify: (message: string) => void;
   /** A model's maps arrived: draw again. */
   readonly arrived: () => void;
+  /** What else the layer loads, for its chip. */
+  readonly alongside?: readonly LoadOnce<unknown>[];
   /** Milliseconds, for how fast the moment moves; `performance.now` unless a test sets it. */
   readonly clock?: () => number;
 }
@@ -172,7 +174,8 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
   }
 
   return {
-    load: (on) => reportAll(on, [...Object.values(loads), stages, isotopes]),
+    load: (on) =>
+      reportAll(on, [...Object.values(loads), stages, isotopes, ...(context.alongside ?? [])]),
     view(state, moment) {
       const { temperatureModel: wanted, temperatureShow: show } = state;
       if (!state.layers.has('temperature')) {
@@ -185,6 +188,7 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
           readings: [],
           note: null,
           records: null,
+          warm: null,
         };
       }
       const all = indexes();
@@ -212,6 +216,7 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
         readings,
         note,
         records: moment.ice ? null : deepRecords(all),
+        warm: null,
       };
     },
 

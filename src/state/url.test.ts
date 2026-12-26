@@ -262,6 +262,7 @@ describe('parseViewState', () => {
       seaIce: 'mpi-esm1-2-lr',
       temperatureModel: 'krapp',
       temperatureShow: 'change',
+      warmPast: null,
       impact: 'early',
       growth: 'slow',
       theia: 'canonical',
@@ -399,6 +400,8 @@ describe('parseViewState', () => {
     expect(parseViewState('temp=cesm', NOW).state.temperatureModel).toBe('cesm');
     expect(parseViewState('tshow=actual', NOW).state.temperatureShow).toBe('actual');
     expect(parseViewState('tshow=nowhere', NOW).state.temperatureShow).toBe('change');
+    expect(parseViewState('warm=mpwp:cesm2', NOW).state.warmPast).toBe('mpwp:cesm2');
+    expect(parseViewState('warm=eocene:cesm2', NOW).state.warmPast).toBeNull();
     const sketch = parseViewState(
       'impact=young&land=flooded&snowball=slush&water=delivered',
       NOW,
@@ -1042,6 +1045,7 @@ describe('serializeViewState', () => {
     seaIce: fc.constantFrom(...SEA_ICE_MODELS),
     temperatureModel: fc.constantFrom(...TEMPERATURE_MODELS),
     temperatureShow: fc.constantFrom(...TEMPERATURE_SHOWS),
+    warmPast: fc.constantFrom(null, 'mpwp:pliomip2', 'lig127k:ensemble-jja'),
     impact: fc.constantFrom(...IMPACT_MODELS),
     growth: fc.constantFrom(...GROWTH_MODELS),
     theia: fc.constantFrom(...THEIA_MODELS),

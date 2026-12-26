@@ -58,8 +58,11 @@ export interface TemperatureSurface {
   /** °C that bytes 0 and 255 stand for. */
   readonly coldest: number;
   readonly warmest: number;
-  /** Colour the change from today, which Krapp's maps carry beside each moment's (#457). */
-  readonly change: boolean;
+  /**
+   * Colour the change from today, which Krapp's maps carry beside each moment's (#457); or
+   * `given`, where the map is itself a change (#533).
+   */
+  readonly change: boolean | 'given';
 }
 
 /** On the ice-age scale: today's coasts and shelves, cut at the sea level of the moment. */

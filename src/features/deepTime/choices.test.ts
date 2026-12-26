@@ -24,4 +24,17 @@ describe('deepChoices', () => {
     expect(state.temperatureShow).toBe('actual');
     expect(state.snowball).toBe('slush');
   });
+
+  it('picks a warm period’s map on its scale, the whole bar shown, and lets it go', () => {
+    const { store, choices } = fresh();
+    store.set((state) => ({ ...state, deepWindow: { oldest: 124, youngest: 76 } }));
+    choices.onWarmPast('lig127k:ensemble', 'ice');
+    expect(store.get()).toMatchObject({
+      warmPast: 'lig127k:ensemble',
+      deepScale: 'ice',
+      deepWindow: null,
+    });
+    choices.onWarmPast(null, 'all');
+    expect(store.get()).toMatchObject({ warmPast: null, deepScale: 'ice' });
+  });
 });
