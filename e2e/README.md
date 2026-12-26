@@ -118,6 +118,7 @@ The reference journeys of #724 (`navigation.spec.ts`; human origins is a journey
 | `oceanHeat.spec.ts`   | Where the ocean gained heat: IAP's trend maps, and the heat by year (#589, #527)                                                                             |
 | `rain.spec.ts`        | Rain, drought and heat: the trend maps, the one picked kept in the link, and the trend at a place (#530)                                                     |
 | `seaTrend.spec.ts`    | Sea level rise: how fast the sea has risen since 1993, place by place (#528)                                                                                 |
+| `oceanOxygen.spec.ts` | Ocean oxygen: where the sea has lost it since 2004, by depth and at a place (#531)                                                                           |
 | `enso.spec.ts`        | El Niño and La Niña: NOAA's two indices side by side, and where they disagree (#886)                                                                         |
 | `amoc.spec.ts`        | The AMOC: each source on its own scale, the dispute said, the array's line (#925)                                                                            |
 | `oceanTemp.spec.ts`   | Ocean temperature: the month at 100 m, and at another depth picked (#590)                                                                                    |
