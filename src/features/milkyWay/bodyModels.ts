@@ -87,13 +87,13 @@ function surface(picture: CardImage, drawn: boolean): Part {
     : { part: 'surface', grade: 'seen', note: picture.alt, sources };
 }
 
-/** A picture placed in space by the sky coordinates its file carries (#2037). */
+/** A picture placed in space by the sky coordinates its file or its survey gives (#2037). */
 function placedBy(picture: CardImage): Part {
   const archive = sourceAt(picture.page);
   return {
     part: 'orientation',
     grade: 'seen',
-    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates its file carries.',
+    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates recorded for it.',
     sources: archive === undefined ? [] : [archive],
   };
 }

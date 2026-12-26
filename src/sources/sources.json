@@ -2247,6 +2247,11 @@
     "url": "https://doi.org/10.1051/0004-6361/202348636",
     "licence": "CC BY 4.0"
   },
+  "dey2018Oj287": {
+    "name": "Dey et al. 2018, OJ 287 as two black holes",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/aadd95"
+  },
   "dhuime2012": {
     "name": "Dhuime et al. 2012",
     "kind": "paper",
@@ -2374,6 +2379,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.7717/peerj.11866",
     "licence": "CC BY 4.0"
+  },
+  "dullo2017Ic1101": {
+    "name": "Dullo et al. 2017, the wide core of IC 1101",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stx1635"
   },
   "dumitru2019": {
     "name": "Dumitru et al. 2019",
@@ -3275,6 +3285,11 @@
     "name": "GGF100k",
     "kind": "dataset",
     "url": "https://doi.org/10.1029/2018GC007966"
+  },
+  "ghisellini2009S50014": {
+    "name": "Ghisellini et al. 2009, the blazar S5 0014+813",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1745-3933.2009.00716.x"
   },
   "gidden2019": {
     "name": "Gidden et al. 2019",
@@ -4748,6 +4763,11 @@
     "url": "https://doi.org/10.1130/B37245.1",
     "licence": "CC BY 4.0"
   },
+  "komossa2023Oj287": {
+    "name": "Komossa et al. 2023, the flare OJ 287 did not make",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slad016"
+  },
   "kono2024": {
     "name": "Kono 2024",
     "kind": "paper",
@@ -4910,6 +4930,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/1475-7516/2015/02/038"
   },
+  "lai2023J2157": {
+    "name": "Lai et al. 2023, J2157−3602 weighed again",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stad651"
+  },
   "lainey2024": {
     "name": "Lainey et al. 2024",
     "kind": "paper",
@@ -5007,6 +5032,12 @@
     "url": "https://doi.org/10.1017/9781009157896.006",
     "licence": "© IPCC (the report; its figures’ data are CC BY 4.0)"
   },
+  "legacySurveysViewer": {
+    "name": "DESI Legacy Imaging Surveys: sky viewer image cutouts",
+    "kind": "imagery",
+    "url": "https://www.legacysurvey.org/viewer",
+    "licence": "CC BY 4.0"
+  },
   "leinfelder1997": {
     "name": "Leinfelder 1997",
     "kind": "paper",
@@ -5093,6 +5124,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2020JE006711",
     "licence": "CC BY 4.0"
+  },
+  "liepold2025Holm15A": {
+    "name": "Liepold et al. 2025, Holmberg 15A’s black hole weighed again",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ada4b0"
   },
   "lima2014": {
     "name": "Lima et al. 2014",
@@ -5790,6 +5826,11 @@
     "kind": "paper",
     "url": "https://search.worldcat.org/search?q=Meeus+Astronomical+Algorithms+2nd+edition"
   },
+  "mehrgan2019Holm15A": {
+    "name": "Mehrgan et al. 2019, the black hole of Holmberg 15A",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ab5856"
+  },
   "meijers2026": {
     "name": "Meijers et al. 2026",
     "kind": "paper",
@@ -5807,6 +5848,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202450810",
     "licence": "CC BY 4.0"
+  },
+  "meloCarneiro2025Horseshoe": {
+    "name": "Melo-Carneiro et al. 2025, the Cosmic Horseshoe’s black hole",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/staf1036"
   },
   "menanteau2012ElGordo": {
     "name": "Menanteau et al. 2012, El Gordo",
@@ -6561,6 +6607,11 @@
     "url": "https://doi.org/10.1007/s00114-009-0637-3",
     "licence": "CC BY-NC"
   },
+  "nightingale2023Abell1201": {
+    "name": "Nightingale et al. 2023, a black hole weighed by lensing in Abell 1201",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stad587"
+  },
   "nimmo2017": {
     "name": "Nimmo et al. 2017",
     "kind": "paper",
@@ -6785,6 +6836,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1161925",
     "licence": "all rights reserved (AAAS); cited only"
+  },
+  "onken2020J2157": {
+    "name": "Onken et al. 2020, the quasar J2157−3602",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/staa1635"
   },
   "onnxRuntime": {
     "name": "ONNX Runtime Web",
@@ -7365,6 +7421,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-021-03393-7",
     "licence": "all rights reserved; cited only"
+  },
+  "pozoNunez2026Disks": {
+    "name": "Pozo Nuñez et al. 2026, the discs of two quasars",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2609.00278"
   },
   "prabhat2021": {
     "name": "Prabhat et al. 2021",
@@ -8442,6 +8503,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/let.12058"
   },
+  "smith2017Abell1201": {
+    "name": "Smith et al. 2017, the stars’ motions in Abell 1201’s central galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stx1573"
+  },
   "smith2018Ashfall": {
     "name": "Smith et al. 2018, Ashfall",
     "kind": "paper",
@@ -8913,6 +8979,11 @@
     "url": "https://doi.org/10.1038/s41467-017-02532-x",
     "licence": "CC BY 4.0"
   },
+  "thomas2016Ngc1600": {
+    "name": "Thomas et al. 2016, the black hole of NGC 1600",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature17197"
+  },
   "thomasson1979": {
     "name": "Thomasson 1979",
     "kind": "paper",
@@ -9130,6 +9201,11 @@
     "name": "Valley et al. 2002",
     "kind": "paper",
     "url": "https://doi.org/10.1130/0091-7613(2002)030<0351:ACEE>2.0.CO;2"
+  },
+  "valtonen2026Oj287": {
+    "name": "Valtonen et al. 2026, OJ 287’s flare of October 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2609.04998"
   },
   "vanDerMeer": {
     "name": "van der Meer et al. 2022",
@@ -9553,6 +9629,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.4435/BSPI.2012.21",
     "licence": "none printed; cited only"
+  },
+  "wolf2024J0529": {
+    "name": "Wolf et al. 2024, the quasar J0529−4351",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-024-02195-x"
   },
   "wolpoff2006": {
     "name": "Wolpoff et al. 2006",
