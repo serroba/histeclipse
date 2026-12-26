@@ -16,7 +16,6 @@ import { TODAY } from '../../astro/expansion';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
-import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { JulianDay } from '../../time/julianDay';
 import { formatMa } from '../../time/format';
@@ -26,7 +25,6 @@ import {
   type GlobeCamera,
   type ViewState,
 } from '../../state/viewState';
-import { starColor } from '../../sky/starColor';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
 import { galaxyTravel } from './galaxyTravel';
@@ -40,9 +38,8 @@ import { topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
 import { towardsCentre } from './galaxyViews';
-import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
-import { starsLayer } from './starsLayer';
-import { starLight } from './starLight';
+import { nearbyLayer, openSystem } from './nearbyLayer';
+import { NEIGHBOURHOOD } from './systemMarkers';
 import { haloShown } from './topicLight';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
@@ -280,27 +277,6 @@ function panelView(state: ViewState, picked: string | null, reveal = false) {
     visiting: state.galactic ?? state.centre ?? state.focus,
     past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) },
   };
-}
-
-function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
-  return context.globe.addLayer(
-    starsLayer(
-      () =>
-        loadNearbyStars(`${context.base}data/nearby-stars.json`, context.fetchJson).then(
-          (all) => ({ ...starPoints(all, starColor), ...starLight(all.stars) }),
-          () => null,
-        ),
-      (host, points, cloud) =>
-        systemMarkers(host, points, cloud, (hip) => {
-          openSystem(context, String(hip));
-        }),
-    ),
-  );
-}
-
-/** A star's planets, by its Hipparcos number. */
-function openSystem(context: FeatureContext<'cards'>, exo: string) {
-  context.change((state) => ({ ...state, exo }));
 }
 
 /**
