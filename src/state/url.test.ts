@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { LINEAGE_GROUPS } from '../data/lineages';
 import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
+import { GROUNDWATER_VIEWS } from '../data/groundwaterViews';
 import { NUTRIENTS } from '../data/nutrients';
 import { RAIN_MAPS } from '../data/rainMaps';
 import { METALS } from '../data/metals';
@@ -220,6 +221,7 @@ describe('parseViewState', () => {
       carbonBy: 'emitted',
       rainMap: 'gpcc-1951',
       nutrient: 'nitrogen',
+      groundwater: 'trend',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -962,6 +964,7 @@ describe('serializeViewState', () => {
     carbonBy: fc.constantFrom(...CARBON_MEASURES),
     rainMap: fc.constantFrom(...RAIN_MAPS),
     nutrient: fc.constantFrom(...NUTRIENTS),
+    groundwater: fc.constantFrom(...GROUNDWATER_VIEWS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

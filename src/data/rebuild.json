@@ -575,6 +575,11 @@
       "writes": ["a staging folder, for histeclipse-earth", "public/data/fertiliser-world.json"],
       "fetches": ["bulks-faostat.fao.org", "store.pangaea.de"]
     },
+    "histeclipse-pipeline groundwater": {
+      "what": "write how fast the world's groundwater drops or rises in each aquifer since 2000, and how deep it was each year since 1950 where wells are shared ([Jasechko et al. 2024](jasechko2024Data), CC BY 4.0), in staging. Publish the staged file on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth"],
+      "fetches": ["zenodo.org"]
+    },
     "histeclipse-pipeline night-lights": {
       "what": "write the lights at night, a map for each year since 1992 ([Li et al. 2020](harmonizedNightLights), CC BY 4.0), in staging, and the world's brightly lit land each year, for the site. Publish the staged files on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth", "public/data/night-lights-world.json"],
