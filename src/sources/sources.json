@@ -61,6 +61,12 @@
     "url": "https://doi.org/10.1103/PhysRevX.9.031040",
     "licence": "CC BY 4.0"
   },
+  "abdo2011Mrk421": {
+    "name": "Abdo et al. 2011, Markarian 421",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/736/2/131",
+    "licence": "© 2011 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "abramovMojzsis2009": {
     "name": "Abramov & Mojzsis 2009",
     "kind": "paper",
@@ -123,6 +129,12 @@
     "kind": "catalogue",
     "url": "https://doi.org/10.15468/q3cw6r",
     "licence": "CC BY 4.0"
+  },
+  "albert2007Mrk501": {
+    "name": "Albert et al. 2007, Markarian 501",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/521382",
+    "licence": "© 2007 American Astronomical Society. All rights reserved. Measurements only"
   },
   "alegret2021": {
     "name": "Alegret et al. 2021",
@@ -1565,6 +1577,12 @@
     "kind": "reference",
     "url": "https://chandra.si.edu/about/"
   },
+  "chandraCygnusA": {
+    "name": "Chandra X-ray Center, Cygnus A",
+    "kind": "imagery",
+    "url": "https://chandra.si.edu/photo/2015/iyl/more.html",
+    "licence": "No copyright claimed by NASA/SAO; credit asked for"
+  },
   "chandraSpecs": {
     "name": "Chandra X-ray Center: Chandra’s specifications and spacecraft",
     "kind": "reference",
@@ -2269,6 +2287,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1216066"
   },
+  "diGesu2022Mrk421": {
+    "name": "Di Gesu et al. 2022, Markarian 421",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ac913a",
+    "licence": "© 2022 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "dialynas2017": {
     "name": "Dialynas et al. 2017",
     "kind": "paper",
@@ -2781,6 +2805,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-022-04528-0",
     "licence": "all rights reserved (Springer Nature); read as the accepted manuscript; cited only"
+  },
+  "fabian2003Perseus": {
+    "name": "Fabian et al. 2003, Perseus Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1046/j.1365-8711.2003.06902.x",
+    "licence": "© 2003 Royal Astronomical Society. Measurements only"
+  },
+  "fabian2008Ngc1275": {
+    "name": "Fabian et al. 2008, NGC 1275",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature07169",
+    "licence": "© 2008 Springer Nature. Measurements only"
   },
   "faithSurovell2009": {
     "name": "Faith & Surovell 2009",
@@ -4398,6 +4434,12 @@
     "url": "https://doi.org/10.5281/zenodo.16640595",
     "licence": "CC BY 4.0"
   },
+  "jorstad2022BlLac": {
+    "name": "Jorstad et al. 2022, BL Lacertae",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-022-05038-9",
+    "licence": "© 2022 Springer Nature. Measurements only"
+  },
   "joseph2012": {
     "name": "Joseph et al. 2012",
     "kind": "paper",
@@ -5201,6 +5243,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1711128115",
     "licence": "PNAS licence; all rights reserved; cited only"
+  },
+  "liodakis2022Mrk501": {
+    "name": "Liodakis et al. 2022, Markarian 501",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-022-05338-0",
+    "licence": "© 2022 Springer Nature. Measurements only"
   },
   "lisiecki2005": {
     "name": "Lisiecki & Raymo 2005, LR04",
@@ -6379,6 +6427,11 @@
     "kind": "catalogue",
     "url": "https://ned.ipac.caltech.edu/"
   },
+  "nasaIxpeBlLacertae": {
+    "name": "NASA IXPE, BL Lacertae",
+    "kind": "reference",
+    "url": "https://www.nasa.gov/missions/ixpe/nasas-ixpe-reveals-x-ray-generating-particles-in-black-hole-jets/"
+  },
   "nasaMimas": {
     "name": "NASA: Mimas",
     "kind": "reference",
@@ -7549,6 +7602,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/G38284.1"
   },
+  "punch1992Mrk421": {
+    "name": "Punch et al. 1992, Markarian 421",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/358477a0",
+    "licence": "© 1992 Springer Nature. Measurements only"
+  },
   "qiao2022": {
     "name": "Qiao et al. 2022",
     "kind": "paper",
@@ -7560,6 +7619,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.3929/ethz-b-000583391",
     "licence": "CC BY 4.0"
+  },
+  "quinn1996Mrk501": {
+    "name": "Quinn et al. 1996, Markarian 501",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/309878",
+    "licence": "© 1996 American Astronomical Society. All rights reserved. Measurements only"
   },
   "qvarnstrom2018": {
     "name": "Qvarnström et al. 2018",
@@ -8099,6 +8164,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/B31107.1"
   },
+  "scharwachter2013Ngc1275": {
+    "name": "Scharwächter et al. 2013, NGC 1275",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/sts502",
+    "licence": "© 2013 Royal Astronomical Society. Measurements only"
+  },
   "scheibnerSpeijer2008": {
     "name": "Scheibner & Speijer 2008",
     "kind": "paper",
@@ -8149,6 +8220,12 @@
     "name": "Schmidt 1963",
     "kind": "paper",
     "url": "https://doi.org/10.1038/1971040a0"
+  },
+  "schmitt1968BlLac": {
+    "name": "Schmitt 1968, BL Lacertae",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/218663a0",
+    "licence": "© 1968 Springer Nature. Measurements only"
   },
   "schneider2015Thaw": {
     "name": "Schneider von Deimling et al. 2015 (warming from newly thawed permafrost)",
@@ -8947,6 +9024,12 @@
     "name": "Tabor et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2019GL085572"
+  },
+  "tadhunter2003CygnusA": {
+    "name": "Tadhunter et al. 2003, Cygnus A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1046/j.1365-8711.2003.06588.x",
+    "licence": "© 2003 Royal Astronomical Society. Measurements only"
   },
   "tamura2015Sdp81": {
     "name": "Tamura et al. 2015, SDP.81’s lens",
