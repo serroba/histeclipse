@@ -150,6 +150,8 @@ export const HISTORY_PAINT_ORDER = {
   rain: 35,
   // How fast the sea has risen since 1993 (#528): the same map all along, under the sea's monthly ones.
   seaTrend: 37,
+  // Where the sea has lost oxygen since 2004 (#531): one map all along, too.
+  oceanOxygen: 38,
   // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,
