@@ -191,6 +191,9 @@ Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as 
 the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
 with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
 
+The names of the Sun, the arms and the black holes lie over the nebulae's dots and lines. A
+nebula's dot shrinks where it nears the Sun or another nebula, and grows back closer in.
+
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
 
