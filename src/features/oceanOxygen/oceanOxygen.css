@@ -1,0 +1,74 @@
+/* Ocean oxygen's panel (#531), in the column beside the globe (ui/globePanels). */
+.ocean-oxygen-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgb(10 16 32 / 0.88);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Taller than its room, it scrolls by itself, from its top: the column keeps to its foot. */
+.ocean-oxygen-panel:not(.is-folded) {
+  min-height: 140px;
+  overflow-y: auto;
+}
+
+.ocean-oxygen-panel[hidden] {
+  display: none;
+}
+
+.ocean-oxygen-panel p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Beside the button that folds the panel. */
+.ocean-oxygen-panel .ocean-oxygen-title {
+  margin: 0 32px 4px 0;
+  font-weight: 600;
+}
+
+.ocean-oxygen-legend {
+  margin: 8px 0;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.ocean-oxygen-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.ocean-oxygen-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+
+.ocean-oxygen-panel .ocean-oxygen-by {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.ocean-oxygen-depths {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 2px 0 0;
+}
+
+.ocean-oxygen-depths dt {
+  color: var(--ink-muted);
+}
+
+.ocean-oxygen-depths dd {
+  margin: 0;
+}
+
+.ocean-oxygen-panel .ocean-oxygen-note {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
