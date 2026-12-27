@@ -1,3 +1,4 @@
+import { citedText } from '../../ui/citedText';
 import { iceCommitment } from './iceCommitment';
 import { iceStory } from './iceStory';
 import type { GeoPoint } from '../../core/geo';
@@ -61,15 +62,7 @@ function horizonNote() {
     'p',
     { class: 'climate-fine' },
     'The bar ends in 2100; the sea goes on rising. Median and likely range in 2150, in cm vs 1995–2014. Nearby ocean values describe changes in water level. Flooding also depends on terrain and defences. ',
-    element(
-      'a',
-      {
-        href: 'https://doi.org/10.5281/zenodo.5914709',
-        target: '_blank',
-        rel: 'noopener noreferrer',
-      },
-      'IPCC AR6',
-    ),
+    ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
   );
 }
 

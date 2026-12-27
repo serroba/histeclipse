@@ -2,18 +2,20 @@
 import { expect, it } from 'vitest';
 import { coral } from './coral';
 
-it('pairs global reef declines with their confidence and keeps the evidence separate', () => {
+it('attributes the decline estimates to the earlier 1.5°C report', () => {
   const root = coral();
   const [low, high] = root.querySelectorAll('button');
   const result = root.querySelector('[aria-live]');
   expect(low?.getAttribute('aria-pressed')).toBe('true');
   expect(result?.textContent).toContain('70–90% further decline');
-  expect(result?.textContent).toContain('1.5°C (high confidence)');
+  expect(result?.textContent).toContain('at 1.5°C.');
+  expect(root.textContent).toContain('IPCC 1.5°C report (2018)');
   high?.click();
   expect(high?.getAttribute('aria-pressed')).toBe('true');
   expect(low?.getAttribute('aria-pressed')).toBe('false');
   expect(result?.textContent).toContain('More than 99%');
-  expect(result?.textContent).toContain('2°C (very high confidence)');
+  expect(result?.textContent).toContain('at 2°C.');
+  expect(result?.textContent).not.toContain('confidence');
   expect(result?.textContent).not.toContain('70–90%');
   expect(root.textContent).toContain('six years');
   expect(root.querySelector('a[href$="corrigendum"]')).toBeTruthy();
