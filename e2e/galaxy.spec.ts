@@ -236,6 +236,56 @@ test('inside the Galaxy a phone’s drawer asks “Where am I?”, and Stars is 
   expect(problems).toEqual([]);
 });
 
+test('on a wide screen the Galaxy’s side panel holds what a phone’s drawer holds (#2333)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has the same in its drawer.');
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'The Milky Way', exact: true });
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000&layers=milkyWay');
+  await globeRendered(page);
+  await test.step('Given the map of the Galaxy, Then the panel opens on “Where am I?”', async () => {
+    await expect(panel.getByRole('heading', { name: 'Where am I?' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Where am I?' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(panel.locator('.galaxy-said')).toContainText('26,600 light-years');
+    // The old buttons are lines of its topics now.
+    await expect(page.getByRole('button', { name: 'Browse its black holes' })).toHaveCount(0);
+  });
+  await test.step('When a topic is picked by keyboard, Then its key, list and sources show, and nothing moves', async () => {
+    // Where the camera looks from and when; its distance to the last few metres wavers.
+    const at = (): string => {
+      const link = new URL(page.url()).searchParams;
+      const [lat, lon, far] = (link.get('cam') ?? '').split(',');
+      return [lat, lon, Number(far).toPrecision(9), link.get('t')].join();
+    };
+    const before = at();
+    await panel.getByRole('button', { name: 'Black holes', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(panel.getByRole('heading', { name: 'Black holes' })).toBeVisible();
+    await expect(page).toHaveURL(/topic=black-holes/);
+    await expect(panel.locator('[data-pick="galaxy:winds"]')).toBeVisible();
+    await expect(panel.locator('[data-hole]')).toHaveCount(82);
+    await expect(panel.getByRole('link', { name: /El-Badry/ }).first()).toBeAttached();
+    expect(at()).toBe(before);
+    // The panel stays within the screen, under the header: its list scrolls inside it.
+    const box = await panel.boundingBox();
+    const size = page.viewportSize();
+    expect(box?.y ?? -1).toBeGreaterThan(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size?.height ?? 0);
+    await expect(panel.getByRole('button', { name: 'Stars', exact: true })).toBeInViewport();
+  });
+  await test.step('When a line is picked, Then it goes there', async () => {
+    await panel.locator('[data-hole="gaia-bh27"]').click();
+    await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('the Galaxy’s map is offered on the zoom rail out at the Galaxy, not in Layers (#2245) @mobile', async ({
   page,
 }) => {
