@@ -282,7 +282,7 @@ describe('Climate futures panel', () => {
     button('Done')?.click();
     expect(change).toHaveBeenLastCalledWith({ compare: null });
     panel.update({ ...view, selection: { ...selection, compare: null, scenario: 'SSP5-8.5' } });
-    button('Compare')?.click();
+    button('Compare two paths')?.click();
     expect(change).toHaveBeenLastCalledWith({ compare: 'SSP1-2.6' });
   });
   it('compares the pinned point across scenarios without inventing readings before 1.5°C', () => {

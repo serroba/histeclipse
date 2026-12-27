@@ -27,6 +27,32 @@
 .plan-compare thead th:nth-child(2) {
   color: var(--accent);
 }
+
+/* Beside the globe the bar's picker is always in view, and the path is picked there alone
+   (#2390): here it is named while two paths are compared, and otherwise only the way to compare
+   them is left. On a phone the bar's picker is folded away while a panel is open, so the sheet
+   keeps this one. The sheet and the bar's fold share a breakpoint (mobileSheet.ts, hudFold.css). */
+.globe-panels:not([data-position]) .path-first select,
+.globe-panels:not([data-position]) .path-first:where(.scenario-choices:not(.is-pair) *),
+.globe-panels[data-position] .path-name {
+  display: none;
+}
+
+.globe-panels:not([data-position]) .scenario-choices:not(.is-pair) {
+  grid-template-columns: auto;
+  justify-content: start;
+}
+
+/* The name stands where the phone's picker does, on the line of the picker beside it. */
+.path-name {
+  display: block;
+  margin-top: 2px;
+  padding-block: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .scenario-choices.is-pair > div:last-of-type,
 .plan-compare thead th:last-child {
   color: #81dbec;

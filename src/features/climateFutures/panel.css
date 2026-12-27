@@ -5,7 +5,9 @@
   overscroll-behavior: contain;
   touch-action: pan-y;
   cursor: auto;
-  padding: 4px 12px 6px;
+  /* Named, so that what sticks at the panel's top can stand flush with it (timeline.css). */
+  --panel-pad-top: 4px;
+  padding: var(--panel-pad-top) 12px 6px;
   border: 1px solid var(--panel-border);
   border-radius: 14px;
   background: rgb(10 16 32 / 0.96);
@@ -235,6 +237,7 @@
 
 @media (max-width: 600px), (max-height: 740px) {
   .climate-panel {
+    --panel-pad-top: 2px;
     padding: 2px 8px;
   }
 
