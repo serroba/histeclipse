@@ -1,6 +1,7 @@
 /* London's plan's dates under the years' slider (#2397): inset like the slider's thumb, so each
    stop sits under its year. As tall as the ages' bands, whose place it takes. */
-.plan-stops {
+.plan-stops,
+.map-stops {
   position: relative;
   height: 22px;
   margin: 0 9px;
@@ -10,18 +11,23 @@
    phone the estuary keeps its room. The years' round marks stay over the slider. */
 .history-track[data-plan] .period-bands,
 .history-track[data-plan] .period-ticks,
-.history-track[data-plan] .period-bracket {
+.history-track[data-plan] .period-bracket,
+.history-track[data-stops] .period-bands,
+.history-track[data-stops] .period-ticks,
+.history-track[data-stops] .period-bracket {
   display: none;
 }
 
 .plan-stops[hidden],
+.map-stops[hidden],
 .plan-stop[hidden] {
   display: none;
 }
 
 /* A stop: a dot under the track's line, with its year under it. A finger has 24 px of its
    width; of its height, the row's 22 and the slider's own room above it. */
-.plan-stop {
+.plan-stop,
+.map-stop {
   position: absolute;
   top: 0;
   display: flex;
@@ -43,7 +49,8 @@
   transform: translateX(-50%);
 }
 
-.plan-stop::before {
+.plan-stop::before,
+.map-stop::before {
   content: '';
   box-sizing: border-box;
   width: 9px;
@@ -84,4 +91,37 @@
 
 .plan-stop.is-end::before {
   content: none;
+}
+
+/* The stops of the map on the globe (#2403), in the plan's row and hand: where the path picked
+   passes each warming level, or the Coasts' two mapped years (mapStops.ts). The one whose map
+   the globe shows is marked. Its name keeps its weight, so that its width is its measure. */
+.map-stop[aria-current='true'] {
+  color: var(--accent);
+}
+
+.map-stop[aria-current='true']::before {
+  background: currentcolor;
+}
+
+/* A stop is as wide to a finger as its neighbours leave it (mapStops.ts), so its name may be
+   wider than it is: the name runs past it, and is no part of what a tap finds. */
+.map-stop {
+  width: 24px;
+  min-width: 0;
+}
+
+.map-stop-name {
+  pointer-events: none;
+}
+
+/* Where a name has no room beside its neighbours', the stop keeps its dot. */
+.map-stop.is-bare .map-stop-name {
+  display: none;
+}
+
+/* A stop at the track's end: its dot on the last year, its name ending with it. */
+.map-stop.is-end {
+  align-items: flex-end;
+  transform: translateX(calc(-100% + 4.5px));
 }

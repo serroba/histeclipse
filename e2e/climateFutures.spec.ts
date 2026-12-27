@@ -98,6 +98,35 @@ test('the bar names the map on the globe, and picks another (#2403) @acceptance 
   await expect(coasts).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('the bar marks where the globe’s map changes, and a stop goes to its year (#2403) @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=51.5,0.1,3&t=2040-06-01T12:00Z&yw=1750,2100');
+  const globe = page.getByTestId('globe');
+  const stops = page.getByTestId('map-stops');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  // Where the path picked passes each level, in the place of the ages' bands: no taller a bar.
+  await expect(stops).toHaveAccessibleName('When the Intermediate path passes each warming level');
+  await expect(stops.getByRole('button')).toHaveCount(2);
+  await expect(page.locator('.history-lane .period-bands')).toBeHidden();
+  expect((await stops.boundingBox())?.height).toBe(22);
+  const first = stops.getByRole('button', { name: /^1\.5°C.*around 2031/ });
+  const second = stops.getByRole('button', { name: /^2°C.*around 2053/ });
+  await expect(first).toHaveAttribute('aria-current', 'true');
+  await second.click();
+  await expect(barYear(page)).toHaveValue('2053');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:2/);
+  await expect(second).toHaveAttribute('aria-current', 'true');
+  // Each stop is found by its own tap, close as they are on a phone.
+  await first.click();
+  await expect(barYear(page)).toHaveValue('2031');
+  // The Coasts' map has a regional map for two years: those are its stops.
+  await pickMap(page, 'Coasts');
+  await expect(stops).toHaveAccessibleName('Years with a regional map of the sea’s rise');
+  await stops.getByRole('button', { name: /^2100/ }).click();
+  await expect(barYear(page)).toHaveValue('2100');
+});
+
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
 }) => {
