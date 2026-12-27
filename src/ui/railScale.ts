@@ -140,8 +140,10 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
       title: 'Out to Neptune and the Kuiper belt',
     },
     {
-      // No priority: on a short rail it is named from the stop before it, as the next one out.
+      // Before the Solar System's other stops, after the galaxies': a phone's short rail names it
+      // from the stop before it, as the next one out.
       distance: radii(NEARBY_STARS_KM),
+      priority: 0.5,
       label: 'Nearby stars',
       title: 'The stars round the Sun, 100 light-years out',
     },
