@@ -69,7 +69,7 @@ function sea() {
         'p',
         { class: 'climate-fine' },
         ...citedText(
-          'Bars: the middle estimate, with the likely range as a line, at the nearest [IPCC](garner2021) sea point to the river’s mouth. The plan counts from [1981–2000](te2100Review2026) and the paths from 1995–2014, so they are close but not exactly alike.',
+          'Bars show the middle estimate and lines show the [likely range](foxKemper2021) at the nearest [IPCC](garner2021) sea point to the river’s mouth. The plan counts from [1981–2000](te2100Review2026) and the paths from 1995–2014, so they are close but not exactly alike.',
         ),
       ),
     ],

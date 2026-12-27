@@ -1,3 +1,4 @@
+import { citedText } from '../../ui/citedText';
 import { iceCommitment } from './iceCommitment';
 import { nearCoast } from './nearCoast';
 import { SCENARIO_LABELS } from '../../data/warmingTypes';
@@ -102,15 +103,7 @@ function layout(pick: ReturnType<typeof controls>) {
         {},
         'We use today’s ETOPO1 coast as a proxy for 1995–2014. Regional changes include modelled land movement but cannot capture local subsidence at a building. The line follows ocean-connected terrain on a 0.1° grid with heights rounded to metres. Interpolation between nodes cannot resolve small shifts. The two outlines often overlap. ',
       ),
-      element(
-        'a',
-        {
-          href: 'https://doi.org/10.5281/zenodo.5914709',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        'IPCC AR6 sea level',
-      ),
+      ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
     ),
   );
   return { pin, path, value, key, root, nearby };

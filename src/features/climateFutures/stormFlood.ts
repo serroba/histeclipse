@@ -1,3 +1,4 @@
+import { citedText } from '../../ui/citedText';
 import { coastFrequency } from './coastFrequency';
 import { coordinates } from './coordinates';
 import type { ScenarioId } from '../../data/warmingTypes';
@@ -78,15 +79,7 @@ export function stormFlood(jump: (year: number) => void): {
       'p',
       { class: 'climate-fine' },
       'Median sea-level change and likely range in cm from 1995–2014 at the nearest covered 1° grid point within 125 km. The distance is to the sample. An inland pin can have a nearby sample without coastal exposure. Map rounding adds about 2 cm of uncertainty. Surge height and flood depth at the pin are unavailable. Tides, terrain and defences matter. ',
-      element(
-        'a',
-        {
-          href: 'https://doi.org/10.5281/zenodo.5914709',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        'IPCC AR6 · Sea level',
-      ),
+      ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
     ),
     worldwide.root,
   );
