@@ -1059,6 +1059,13 @@
       "version": 2,
       "kind": "breaking",
       "what": "Its robustness masks are lossless WebP instead of greyscale PNG, with the same numbers, so each mask's name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off; the maps themselves stay PNG (#1996)."
+    },
+    {
+      "contract": "thames-areas",
+      "date": "2026-12-28",
+      "version": 1,
+      "kind": "additive",
+      "what": "Each area gains raiseBy: the years by which its own page of the plan asks the owners of its tidal defences to raise them where required, 2040 downstream of the Thames Barrier and 2050 upstream of it, both in the two areas the barrier stands between, and none in the three whose defences are kept as they are ([Environment Agency](te2100Units), Open Government Licence v3.0) (#2396)."
     }
   ]
 }

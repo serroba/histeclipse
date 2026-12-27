@@ -685,7 +685,7 @@
       "fetches": ["zenodo.org"]
     },
     "histeclipse-pipeline thames-areas": {
-      "what": "write the 23 areas of London's plan for a rising sea, Thames Estuary 2100, and what it means for the risk of flooding in each ([Environment Agency](te2100Areas), Open Government Licence v3.0)",
+      "what": "write the 23 areas of London's plan for a rising sea, Thames Estuary 2100, and what it means for the risk of flooding in each ([Environment Agency](te2100Areas), Open Government Licence v3.0), with the years by which each area's defences are to be raised, kept in the command as read from [each area's page](te2100Units)",
       "writes": ["public/data/thames-areas.json"],
       "fetches": ["environment.data.gov.uk"]
     },

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 1,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -75,6 +75,17 @@
               ],
               "type": "string"
             },
+            "raiseBy": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  2040,
+                  2050
+                ],
+                "type": "number"
+              },
+              "maxItems": 2
+            },
             "middle": {
               "type": "array",
               "items": [
@@ -112,6 +123,7 @@
             "name",
             "tide",
             "river",
+            "raiseBy",
             "middle",
             "pieces"
           ],

@@ -6,6 +6,7 @@ import pytest
 
 from histeclipse_pipeline.thames_areas import (
     AREAS,
+    RAISE_BY,
     from_grid,
     middle,
     thames_areas,
@@ -48,10 +49,17 @@ def feature(name: str, policy: str, *pieces: list[list[Point]]) -> dict[str, Jso
 
 def source() -> dict[str, Json]:
     """The plan's areas in a row down the river, the last three of other kinds."""
-    plain = [feature(f"Area {i}", "P4", [box(520000 + 3000 * i, 180000, 2000)]) for i in range(20)]
+    others = [
+        name for name in RAISE_BY if name not in {"Twickenham", "Hadleigh Marshes", "Richmond"}
+    ]
+    plain = [
+        feature(name, "P4", [box(520000 + 3000 * i, 180000, 2000)]) for i, name in enumerate(others)
+    ]
     split = feature("Twickenham ", "P5/P3", [box(510000, 170000, 200)], [box(512000, 170000, 3000)])
-    marsh = feature("Marsh", "P3", [box(590000, 180000, 4000), box(591000, 181000, 1000)])
-    islet = feature("City", "P5", [box(505000, 180000, 2000)], [box(509000, 180000, 100)])
+    marsh = feature(
+        "Hadleigh Marshes", "P3", [box(590000, 180000, 4000), box(591000, 181000, 1000)]
+    )
+    islet = feature("Richmond", "P5", [box(505000, 180000, 2000)], [box(509000, 180000, 100)])
     return {"features": [*plain, marsh, split, islet]}
 
 
@@ -81,7 +89,11 @@ def test_the_areas_run_from_west_to_east_each_with_what_the_plan_means_for_it() 
     areas = thames_areas(source(), "2026-12-26")["areas"]
     assert isinstance(areas, list)
     rows = [row for row in areas if isinstance(row, dict)]
-    assert [rows[0]["name"], rows[1]["name"], rows[-1]["name"]] == ["City", "Twickenham", "Marsh"]
+    assert [rows[0]["name"], rows[1]["name"], rows[-1]["name"]] == [
+        "Richmond",
+        "Twickenham",
+        "Hadleigh Marshes",
+    ]
     assert [(row["tide"], row["river"]) for row in (rows[0], rows[1], rows[2], rows[-1])] == [
         ("lower", "lower"),
         ("lower", "higher"),
@@ -96,6 +108,30 @@ def test_the_areas_run_from_west_to_east_each_with_what_the_plan_means_for_it() 
     assert len(pieces[2][0]) == 2
 
 
+def test_each_area_has_the_years_its_own_page_asks_for_its_defences_to_be_raised_by() -> None:
+    areas = thames_areas(source(), "2026-12-28")["areas"]
+    assert isinstance(areas, list)
+    by = {row["name"]: row["raiseBy"] for row in areas if isinstance(row, dict)}
+    # Upstream of the barrier, downstream, astride it, and where the defences stay as they are.
+    assert [by[name] for name in ("Richmond", "Thamesmead", "Greenwich", "Hadleigh Marshes")] == [
+        [2050],
+        [2040],
+        [2040, 2050],
+        [],
+    ]
+    assert by["Royal Docks"] == by["Greenwich"]
+    # As the pages were read: 11 downstream, 7 upstream, 2 on both sides and 3 with no date.
+    told = sorted(RAISE_BY.values())
+    assert len(RAISE_BY) == AREAS
+    assert [told.count(years) for years in ((2040,), (2050,), (2040, 2050), ())] == [11, 7, 2, 3]
+
+
+def test_an_area_whose_page_was_not_read_is_refused() -> None:
+    unread = feature("Sheppey", "P4", [box(520000, 180000, 2000)])
+    with pytest.raises(ValueError, match="no page of the plan was read for Sheppey"):
+        _ = thames_areas({"features": [unread]}, "")
+
+
 def test_the_file_keeps_its_contract(tmp_path: Path) -> None:
     zipped = tmp_path / "areas.zip"
     with zipfile.ZipFile(zipped, "w") as archive:
@@ -107,4 +143,6 @@ def test_the_file_keeps_its_contract(tmp_path: Path) -> None:
 
 def test_another_number_of_areas_is_another_plan() -> None:
     with pytest.raises(ValueError, match=f"has {AREAS} areas, not 1"):
-        _ = thames_areas({"features": [feature("One", "P4", [box(520000, 180000, 2000)])]}, "")
+        _ = thames_areas(
+            {"features": [feature("Greenwich", "P4", [box(520000, 180000, 2000)])]}, ""
+        )
