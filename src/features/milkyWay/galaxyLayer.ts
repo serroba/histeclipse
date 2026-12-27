@@ -16,6 +16,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
+  type Material,
   NormalBlending,
   Points,
   PointsMaterial,
@@ -33,6 +34,7 @@ import { galacticGuide } from './armView';
 import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { nebulaMarkers } from './nebulaMarkers';
 import { centreGlow } from './galaxyGlow';
+import { greyed } from './knownGrey';
 import { ruledLabels, type RuledName } from './nameBoard';
 import { namedUnder, starlight, topicAt, type TopicShown } from './topicLight';
 import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
@@ -53,6 +55,8 @@ export interface GalaxyInput {
   readonly formed?: number;
   /** The kind of thing named, on a phone (#2322); null or absent names them all. */
   readonly topic?: TopicShown | null;
+  /** Colour says how we know it (#2339): the model, which this is, in grey. */
+  readonly known?: boolean;
 }
 
 /** How much of the Galaxy had formed: all of it unless the universe's clock says otherwise. */
@@ -150,6 +154,23 @@ function galacticView(host: LayerHost) {
   };
 }
 
+/**
+ * The model's look while colour says how we know it (#2339): grey, the patterns one grey drawn
+ * over itself, for their light adds up to white; and the mark of the measured stars standing out
+ * on it (`measuredMark.css`).
+ */
+function knownLook(host: LayerHost, old: Material, patterns: Material, glow: Material) {
+  const grey = greyed([
+    { material: old, kept: 0.6 },
+    { material: patterns, flat: 0.55 },
+    { material: glow, kept: 0.35 },
+  ]);
+  return (known: boolean): void => {
+    grey(known);
+    host.container.toggleAttribute('data-known', known);
+  };
+}
+
 /** What kind of thing one of the Galaxy's own names is, for the rule (`nameRule.ts`). */
 function kindOf(key: string): RuledName['kind'] {
   if (key === 'sun' || key === 'centre') return key;
@@ -204,6 +225,7 @@ export const galaxyLayer = needing(
     group.visible = false;
     const glow = centreGlow();
     group.add(old.points, patterns.points, glow);
+    const known = knownLook(host, old.material, patterns.material, glow.material);
     for (const object of [group, old.points, patterns.points, glow])
       object.layers.enable(GALAXY_ONLY);
     host.scene.add(group);
@@ -267,6 +289,7 @@ export const galaxyLayer = needing(
           return;
         }
         input = next;
+        known(next.known === true);
         group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
         group.matrixWorldNeedsUpdate = true;
         host.frameGalaxy(group.matrix);
