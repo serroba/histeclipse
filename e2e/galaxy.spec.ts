@@ -98,7 +98,6 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
 
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
-  isMobile,
 }) => {
   test.slow();
   const globe = page.getByTestId('globe');

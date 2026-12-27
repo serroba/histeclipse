@@ -168,7 +168,7 @@ for (const [width, height] of WIDE) {
       await topic('Arms').click();
       await nebulae().toBe('away');
       await expect
-        .poll(async () => (await named(page)).some((name) => /arm$/.test(name)))
+        .poll(async () => (await named(page)).some((name) => name.endsWith('arm')))
         .toBe(true);
       await expect(panel.locator('.galaxy-drawer-key li').first()).toBeVisible();
       await expect(panel.locator('.galaxy-drawer-list li button').first()).toBeVisible();

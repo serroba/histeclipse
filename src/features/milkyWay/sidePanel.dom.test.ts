@@ -72,7 +72,7 @@ function mounted() {
       [...container.querySelectorAll('.galaxy-panel-topics [aria-pressed="true"]')].map(
         ({ textContent }) => textContent,
       ),
-    from(distance: number) {
+    from: (distance: number): void => {
       camera.position.z = distance;
       for (const hook of hooks) hook();
     },
