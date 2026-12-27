@@ -227,6 +227,22 @@ describe('the camera rig', () => {
     expect(camera.position.length()).toBeCloseTo(1.05);
   });
 
+  it('says whether a glide is still going, until it lands or the reader grabs the globe (#2239)', () => {
+    const { rig, controls } = setUp();
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 4.5 });
+    const out = rig.zoomTo(7.2);
+    rig.step(0);
+    rig.step(600);
+    expect(out()).toBe(true);
+    controls.emit('start');
+    expect(out()).toBe(false);
+    const again = rig.zoomTo(7.2);
+    const replaced = rig.zoomTo(6);
+    expect([again(), replaced()]).toEqual([false, true]);
+    settle(rig);
+    expect(replaced()).toBe(false);
+  });
+
   it('Given a place, When the globe flies to it, Then it faces the camera at the same distance', () => {
     const { rig, camera } = setUp();
     rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
