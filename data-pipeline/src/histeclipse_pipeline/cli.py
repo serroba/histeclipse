@@ -65,6 +65,7 @@ from histeclipse_pipeline.fishing import write_fishing
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
+from histeclipse_pipeline.forest_loss import write_forest_loss
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.fuel_fields import write_fuel_fields
@@ -991,6 +992,13 @@ def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network a
     site = Path("../public/data/ocean-acidity")
     size = write_ocean_acidity(args.out, Path(".cache"), site)
     return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
+
+
+def forest_loss(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where forest was lost each year since 2001, since then, and its main cause (#503)."""
+    site = Path("../public/data/forest-loss")
+    size = write_forest_loss(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and two maps to {site}")
 
 
 def haze(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -2004,6 +2012,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         groundwater,
         "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "forest-loss": (
+        forest_loss,
+        "write where forest was lost, each year since 2001 (Global Forest Change, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "haze": (
         haze,

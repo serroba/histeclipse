@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Where forest was lost from 2001 to 2025, and what cleared it",
+  "description": "How to read the two maps kept beside it, on squares of a quarter degree. `lost.webp`: the share of the forest of 2000 lost from `first` to `last`, from Global Forest Change v1.13 (CC BY 4.0), as ((byte - 1) / 252) squared, with 0 where under 5% of the square was forest in 2000. `cause.webp`: red is 30 times the number of the cause that leads in most of the square’s kilometres with loss, from Sims et al. (CC BY 4.0): 1 permanent agriculture, 2 hard commodities, 3 shifting cultivation, 4 logging, 5 wildfire, 6 settlements and infrastructure, 7 other natural disturbances, and 0 where none is known or under 1% of the forest was lost; green over 248 is the share of those kilometres it leads in. The yearly maps are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "lost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cause": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "lost",
+        "cause"
+      ],
+      "additionalProperties": false
+    },
+    "north": {
+      "const": 90
+    },
+    "south": {
+      "const": -90
+    },
+    "columns": {
+      "const": 1440
+    },
+    "rows": {
+      "const": 720
+    },
+    "first": {
+      "description": "The first and the last year whose loss is counted.",
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "north",
+    "south",
+    "columns",
+    "rows",
+    "first",
+    "last"
+  ],
+  "additionalProperties": false
+}
