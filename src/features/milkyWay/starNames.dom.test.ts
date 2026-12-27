@@ -72,7 +72,7 @@ it('offers the brightest of the stars within reach, and none from outside their 
     ['Alpha Centauri', 'star', -1],
     ['Vega', 'star', -2],
   ]);
-  expect(near[0]?.at.length() / LY).toBeCloseTo(8.6, 1);
+  expect((near[0]?.at.length() ?? 0) / LY).toBeCloseTo(8.6, 1);
   // From 1,000 light-years Sirius is one point with the Sun: the far star alone is named.
   expect(offered(all, scale, 1000).map(({ name }) => name)).toEqual(['Far']);
   expect(offered(all, scale, 30_000)).toEqual([]);
