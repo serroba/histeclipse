@@ -1,14 +1,18 @@
-import { SEGMENTS } from './transfer';
+import { NECK, SEGMENTS } from './transfer';
 
 /** Orbit-scale light for V616. Work in the rotating frame of transfer.ts. Use linear light
  * throughout, including the soft scatter around the three brightest parts of the picture. */
 export const STREAM = /* glsl */ `
 #ifdef V616
   #define N ${String(SEGMENTS)}
+  #define NECK ${String(NECK)}
   uniform vec2 trail[N+1];
   uniform float orbitLine;
   uniform float mu;
   uniform float surface;
+  uniform float pull;
+  uniform float pace;
+  uniform float when[N+1];
   uniform float flow;
   uniform float separation;
 
@@ -45,23 +49,31 @@ export const STREAM = /* glsl */ `
     float cells = plasma(6.0*u + 0.34*grain(u*9.0) + vec3(0,0,flow*0.04));
     float fine = plasma(32.0*u + cells*2.8 + flow*0.09);
     float fire = 0.56*cells + 0.44*fine + 0.09*grain(u*186.0);
-    float hot = smoothstep(0.27,0.84,fire) * (0.53+0.47*sqrt(angle));
+    // Where the pull is weak the surface is cooler and dimmer: its light goes as the pull to the
+    // power 0.415 ([van Grunsven et al.](vanGrunsven2017)), down to nothing at the tip.
+    float dim = pow(min(length(normalAt(p))/pull,1.4),0.415);
+    float hot = smoothstep(0.27,0.84,fire) * (0.53+0.47*sqrt(angle)) * dim;
     vec3 colour = mix(vec3(0.43,0.023,0.003),vec3(1.8,0.43,0.037),hot);
     colour += vec3(1.25,0.89,0.44)*pow(hot,3.0);
-    // A narrow incandescent limb, and a bright throat where the gas leaves.
-    return colour + vec3(1.0,0.43,0.095)*(pow(1.0-angle,5.0) + 1.8*pow(max(0.0,-u.x),9.0));
+    // A narrow incandescent limb, gone before the neck.
+    float limb = pow(1.0-angle,5.0)*smoothstep(0.02,0.13,p.x-trail[0].x);
+    return (colour + vec3(1.0,0.43,0.095)*limb) * mix(0.45,1.0,min(dim,1.0));
   }
   // Restrict the ray to the star's side of L1. Find its deepest point, then bisect
   // back towards the eye to find the visible surface. Return the distance for occlusion.
-  float companion(vec3 origin, vec3 ray, inout vec3 light) {
+  // Where the stream is drawn, the surface gives way to it through the neck.
+  float companion(vec3 origin, vec3 ray, bool streaming, inout vec3 light) {
     vec3 to = donor-origin;
     float centre = dot(to,ray);
     float r = length(cross(to,ray));
     if (centre < 0.0 || r > 1.25) return 1e5;
-    light += vec3(0.086,0.014,0.002)*exp(-max(0.0,r-0.19)*9.0);
-    if (r > 0.34) return 1e5;
+    // No part of the star is farther from its middle than its tip. Look no farther: past its
+    // outer side the turning frame would show a second surface that is not there.
     float tip = trail[0].x;
-    float start = max(0.0,centre-0.28), end = centre+0.28;
+    float reach = 1.0-tip;
+    light += vec3(0.086,0.014,0.002)*exp(-max(0.0,r-0.71*reach)*9.0);
+    if (r > reach) return 1e5;
+    float start = max(0.0,centre-reach), end = centre+reach;
     if (ray.x > 0.0) start = max(start,(tip-origin.x)/ray.x);
     if (ray.x < 0.0) end = min(end,(tip-origin.x)/ray.x);
     if (start >= end) return 1e5;
@@ -76,8 +88,11 @@ export const STREAM = /* glsl */ `
     if(depth < 0.0) {
       float gap = -depth/max(0.32,length(normalAt(p)));
       float wisps = plasma(normalize(p-donor)*16.0+flow*0.13);
-      float fringe = smoothstep(0.0,0.075,p.x-tip)*(1.0-smoothstep(0.195,0.256,r));
+      float fringe = smoothstep(0.0,0.075,p.x-tip)*(1.0-smoothstep(0.73*reach,0.955*reach,r));
       light += vec3(1.4,0.28,0.021)*exp(-gap*(156.0-125.0*wisps))*wisps*fringe;
+      // Soften the outline over the width of a pixel.
+      float over = -depth/max(0.05,length(normalAt(p)))/max(1e-6,pixel*hi);
+      if(over<1.0) light=mix(photosphere(p,ray),light,max(over,1.0-smoothstep(0.0,0.05,p.x-tip)));
       return 1e5;
     }
     lo=start;
@@ -86,39 +101,74 @@ export const STREAM = /* glsl */ `
       if(potential(origin+ray*t)>0.0) hi=t;
       else lo=t;
     }
-    light = photosphere(origin+hi*ray,ray);
-    return hi;
+    p = origin+hi*ray;
+    float whole = streaming
+      ? max(smoothstep(0.0,0.046,p.x-tip),smoothstep(0.55,0.9,abs(ray.x))) : 1.0;
+    light = mix(light,photosphere(p,ray),whole);
+    return hi + 0.12*smoothstep(0.0,0.2,1.0-whole);
   }
 
-  // Shearing eddies. Use a periodic direction around each ring to avoid a seam at 2π.
-  vec3 rings(vec2 point, float r) {
+  // The disc is made of narrow rings, each turning whole at the speed gravity gives it there:
+  // the nearer the hole, the faster. So nothing winds up, however long the clock runs. The
+  // frame turns with the star, once an orbit. Use a direction round each ring, with no seam at 2π.
+  float ringlet(vec2 point, float k, float fine, float cells) {
+    float radial = k/fine;
+    float rate = pace*exp(-1.5*radial) - 1.0;
+    float turn = radial*2.8 - rate*flow;
+    vec2 at = mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*point*cells;
+    vec2 i = floor(at), f = fract(at);
+    f = f*f*(3.0-2.0*f);
+    float eddies = mix(
+      mix(seed(vec3(i,k)),seed(vec3(i+vec2(1,0),k)),f.x),
+      mix(seed(vec3(i+vec2(0,1),k)),seed(vec3(i+1.0,k)),f.x),f.y);
+    // What passes too fast to follow is smeared into an even ring, as an eye would see it.
+    float smear = rate*cells*0.01;
+    return mix(mix(0.5,seed(vec3(k,cells,7.0)),0.6),eddies,1.0/(1.0+smear*smear));
+  }
+  // Rings finer than a pixel, even out. A pixel covers this much of the radius's logarithm: blur.
+  float swept(vec2 point, float radial, float blur, float fine, float cells) {
+    float k = floor(radial*fine), f = fract(radial*fine);
+    float even = blur*fine*1.4;
+    return mix(0.5,
+      mix(ringlet(point,k,fine,cells),ringlet(point,k+1.0,fine,cells),f*f*(3.0-2.0*f)),
+      1.0/(1.0+even*even));
+  }
+  float eddies(vec2 point, float radial, float blur, float fine, float cells) {
+    return swept(point,radial,blur,fine,cells)*0.42
+      + swept(point,radial,blur,fine*2.17,cells*2.17)*0.28
+      + swept(point,radial,blur,fine*4.38,cells*4.38)*0.19
+      + swept(point,radial,blur,fine*9.2,cells*9.2)*0.11;
+  }
+  vec3 rings(vec2 point, float r, float blur) {
     float radial = log(max(0.00001,r));
-    // Advect fine structure from ring to ring without winding it up indefinitely.
-    float turn = radial*2.8 - flow*1.6 + 0.35*sin(radial*7.0-flow*1.2);
-    vec2 around = mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*point;
-    float billow = plasma(vec3(around*3.0,radial*6.0));
-    float band = plasma(vec3(around*5.0,radial*36.0+billow*3.1));
-    float threads = grain(vec3(around*9.0,radial*150.0+band*2.0));
+    float billow = eddies(point,radial,blur,6.0,3.0);
+    float band = eddies(point,radial+billow*0.086,blur,36.0,5.0);
+    float threads = swept(point,radial+band*0.013,blur,150.0,9.0);
     float lit = 0.07 + 3.45*pow(0.46*billow+0.37*band+0.17*threads,3.1);
     vec3 tint = mix(vec3(0.17,0.43,0.98),vec3(0.27,0.13,0.56),smoothstep(0.22,0.8,r));
     tint = mix(tint,vec3(0.71,0.17,0.12),smoothstep(0.67,1.0,r));
-    float edge = 1.0-smoothstep(0.87,1.02,r+0.062*(billow-0.5));
-    vec3 colour = (tint + vec3(0.21,0.33,0.64)*pow(max(0.0,1.0-r),4.0))*lit;
-    // A bright wake swept round the rim from the point of impact.
+    // The rim swells where the stream lands, and the swelling is carried round with the gas.
     vec2 spot = normalize(trail[N]);
     float arc = atan(dot(point,vec2(-spot.y,spot.x)),dot(point,spot));
-    float wake = exp(-abs(arc)*1.9)*smoothstep(-0.10,0.06,arc);
-    colour += vec3(2.4,0.93,0.44)*wake*lit*exp(-abs(r-0.94+0.05*arc+0.06*(band-0.5))*22.0);
+    float swell = exp(-arc*arc*(arc<0.0 ? 90.0 : 5.0));
+    float edge = 1.0-smoothstep(0.87,1.02,r+0.062*(billow-0.5)*(1.0-swell)-0.085*swell);
+    vec3 colour = (tint + vec3(0.21,0.33,0.64)*pow(max(0.0,1.0-r),4.0))*lit;
+    // A bright wake swept round the rim from the point of impact.
+    float wake = exp(-max(0.0,arc)*1.7)*smoothstep(-0.16,0.05,arc);
+    float ridge = (r-0.985+0.07*arc+0.05*(band-0.5)*smoothstep(0.0,0.5,arc))*13.0;
+    colour += vec3(2.4,0.93,0.44)*wake*mix(0.42,lit,smoothstep(0.0,0.6,arc))*exp(-ridge*ridge);
     return edge*colour;
   }
 
-  // The distance of this sight line from the ballistic stream and the distance along it.
+  // The gas from the neck to the rim: the light along this sight line, by how near it passes the
+  // middle of the stream. The first piece lies inside the star, and widens as the star does.
   vec3 ribbon(vec3 origin, vec3 ray, float until) {
-    float best=1.0, along=0.0;
+    float best=1.0, along=0.0, since=0.0, inside=0.0;
     vec3 side = vec3(0);
-    for(int i=0;i<N;i++) {
-      vec3 a=vec3(trail[i],0.0)-origin;
-      vec3 d=vec3(trail[i+1]-trail[i],0.0);
+    for(int i=-1;i<N;i++) {
+      vec3 first=i<0 ? vec3(trail[0].x+0.07,0,0) : vec3(trail[i],0.0);
+      vec3 a=first-origin;
+      vec3 d=vec3(trail[i+1],0.0)-first;
       vec3 across=d-ray*dot(d,ray);
       float t=clamp(-dot(a,across)/max(1e-10,dot(across,across)),0.0,1.0);
       vec3 at=a+t*d;
@@ -126,29 +176,52 @@ export const STREAM = /* glsl */ `
       vec3 off=at-depth*ray;
       if(depth>0.0 && depth<until && dot(off,off)<best) {
         best=dot(off,off);
-        along=(float(i)+t)/float(N);
         side=off;
+        inside=i<0 ? 1.0-t : 0.0;
+        along=i<0 ? 0.0 : (float(i)+t)/float(N);
+        // The gas gains speed evenly with distance, so time runs as a logarithm of it.
+        float head=float(i)+0.14;
+        since=i<0 ? 0.0 : mix(when[i],when[i+1],log(1.0+t/head)/log(1.0+1.0/head));
       }
     }
-    if(best>0.012) return vec3(0);
-    float radius = 0.014+0.032*exp(-along*11.0)+0.005*along;
-    float distance_ = sqrt(best)/radius;
-    float strands=plasma(side*137.0+vec3(1,0,0)*(along*3.7-flow*4.5));
-    float ripple = grain(side*240.0+vec3(0,1,0)*(along*6.0-flow*7.0));
-    float core=exp(-distance_*distance_*1.7);
-    vec3 filament=vec3(1.4,0.56,0.18)*(0.22+4.8*strands*strands*ripple)*core;
-    float pulse=0.5+0.5*cos(25.0*along-18.0*flow);
-    filament+=vec3(0.94,0.56,0.31)*core*pow(pulse,4.0);
-    return filament + vec3(1.4,0.24,0.04)*exp(-distance_*0.87)*strands*strands;
+    if(best>0.02) return vec3(0);
+    float width_=NECK*mix(1.0,0.72,smoothstep(0.0,0.3,along));
+    // The star's own surface opens from the neck at this slope.
+    width_=sqrt(width_*width_+0.0107*inside*inside);
+    float off_=sqrt(best)/width_;
+    // Full to its edge at the neck, as the star is, and softer as it falls free.
+    float body=exp(-pow(off_,mix(3.4,2.0,smoothstep(0.0,0.3,along)))*mix(0.9,1.5,smoothstep(0.0,0.3,along)));
+    // Mark the gas by when it left the star: the marks draw apart as it speeds up. At the neck
+    // it barely moves, and they are too close to tell apart.
+    float left=since-flow;
+    float apart=smoothstep(0.03,0.36,along);
+    float strands=mix(0.5,plasma(side*96.0+vec3(1,0,0)*left*5.0),apart);
+    float clump=mix(0.5,grain(vec3(left*6.5,2.3,5.1))*0.7+grain(vec3(left*15.0,7.7,1.4))*0.3,apart);
+    // It leaves as cool as the star's tip, and brightens as it falls.
+    float glow=mix(0.55,0.78,smoothstep(0.0,0.8,along))*(0.25+1.5*clump);
+    vec3 tint=mix(vec3(1.0,0.27,0.045),vec3(1.35,0.52,0.17),smoothstep(0.05,0.9,along));
+    vec3 lit=tint*glow*body*(0.2+1.6*smoothstep(0.22,0.78,strands));
+    // Brighter threads near the middle, and a thin haze about it.
+    lit+=vec3(1.0,0.66,0.34)*pow(body,2.0)*glow*apart*pow(strands,3.0)*3.4;
+    lit+=vec3(0.26,0.052,0.010)*exp(-off_*1.05)*(0.45+0.55*along)*mix(1.0,0.6+0.8*strands,apart);
+    return lit*(1.0-smoothstep(0.0,0.6,inside));
   }
 
-  void binary(vec3 from,vec3 way,inout vec3 seen) {
+  mat3 turning() {
     vec3 axis=normalize(star);
     vec3 up=vec3(0,1,0);
-    mat3 frame=mat3(axis,cross(up,axis),up);
+    return mat3(axis,cross(up,axis),up);
+  }
+  // The same star from close to the hole, along a ray already bent by it.
+  void donorSeen(vec3 from,vec3 way,inout vec3 seen) {
+    mat3 frame=turning();
+    companion(from*frame/separation,way*frame,false,seen);
+  }
+  void binary(vec3 from,vec3 way,inout vec3 seen) {
+    mat3 frame=turning();
     vec3 origin=from*frame/separation, ray=way*frame;
     float centre=length(cross(origin,ray));
-    float starDepth=companion(origin,ray,seen);
+    float starDepth=companion(origin,ray,true,seen);
     float depth=starDepth;
     float rim=disc.y/separation;
     float meet=-origin.z/ray.z;
@@ -159,7 +232,8 @@ export const STREAM = /* glsl */ `
       float width_=max(pixel*meet/max(0.15,abs(ray.z)),0.0001);
       seen += vec3(0.10,0.17,0.27)*orbitLine*(1.0-smoothstep(0.0,width_,abs(length(p)-1.0)));
       if(r<1.1) {
-        vec3 discLight=rings(normalize(p),r);
+        float blur=pixel*meet/(rim*max(0.1,abs(ray.z))*max(0.0001,r));
+        vec3 discLight=rings(normalize(p),r,blur);
         seen=seen*smoothstep(0.81,1.02,r)+discLight;
         if(r<0.98) depth=meet+0.025;
       }
@@ -169,10 +243,16 @@ export const STREAM = /* glsl */ `
       seen+=vec3(0.35,0.56,1.0)*(0.13*exp(-centre*8.0)+2.7*exp(-centre*45.0));
     if(length(cross(vec3(0.56,0.08,0)-origin,ray))<0.32)
       seen+=ribbon(origin,ray,depth);
+    // The hot spot: drawn out along the rim, the way the disc carries the gas it is given.
     vec3 spot=vec3(trail[N],0)-origin;
     if(dot(spot,ray)>0.0 && dot(spot,ray)<starDepth) {
-      float d=length(cross(spot,ray));
-      seen+=vec3(1.0,0.56,0.25)*(0.51*exp(-d*16.0)+3.7*exp(-d*63.0));
+      vec3 away_=vec3(-trail[N].y,trail[N].x,0)*0.17-vec3(trail[N],0)*0.03;
+      vec3 across=away_-ray*dot(away_,ray);
+      vec3 off=spot-ray*dot(spot,ray);
+      float t=clamp(-dot(off,across)/max(1e-10,dot(across,across)),0.0,1.0);
+      float d=length(off+t*across);
+      seen+=vec3(1.0,0.56,0.25)*(0.51*exp(-length(off)*16.0)
+        + (1.9*exp(-d*d*4800.0)+0.8*exp(-d*46.0))*exp(-t*2.0));
     }
   }
 #endif

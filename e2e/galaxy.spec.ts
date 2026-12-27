@@ -107,7 +107,7 @@ test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', asyn
   await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
   await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await stage.getByRole('button', { name: 'Donor star', exact: true }).click();
-  await expect(stage.getByText(/The companion star has 0.49 solar masses/)).toBeVisible();
+  await expect(stage.getByText(/The companion star has 0.34 solar masses/)).toBeVisible();
   await expect(stage.getByText(/5.9 solar masses · 35 km/)).toBeVisible();
   await stage.locator('summary').click();
   await expect(stage.getByRole('button', { name: 'Donor star', exact: true })).toBeVisible();

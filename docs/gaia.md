@@ -45,7 +45,7 @@ The spacecraft model follows ESA’s [sunshade deployment](https://www.esa.int/e
 
 - **What gets in.** A paper gives a mass, or a least or greatest mass, and calls it a black hole. Candidates without a mass stay out, as do dark partners of hot massive stars that are not yet well weighed. Where teams disagree the row's `note` gives both sides.
 - **Names.** Different teams gave Gaia BH27 to BH37 to different objects in December 2026. The file follows [El-Badry and others](https://doi.org/10.48550/arXiv.2612.30798), with the other number under `also`. Check a new paper by Gaia source number, not by name.
-- **Values.** `best` with one standard deviation either side as `low` and `high`; `low` alone means at least, `high` alone at most. Distances of Gaia BH1 to BH26 and BH28 to BH40 are one over the paper's parallax.
+- **Values.** `best` with one standard deviation either side as `low` and `high`; `low` alone means at least, `high` alone at most. Distances of Gaia BH1 to BH26 and BH28 to BH40 are one over the paper's parallax. That of V616 Monocerotis is one over its parallax in the DR4 archive (source 3118721026600835328, 0.6726 ± 0.0813 mas) less the archive's [`tentative_parallax_bias`](https://www.cosmos.esa.int/web/gaia/dr4-parallax-bias-correction) (−0.0609 mas). Gaia has no orbit for it: its star's loop is about 0.02 mas across on the sky.
 - **Its star.** Mass from the paper. Surface temperature from the paper where it gives one, else the Gaia DR4 archive's `teff_gspphot`. Width worked out from the star's own light: the paper's absolute magnitude with dust taken out, the temperature, and the bolometric correction of [Andrae and others](https://doi.org/10.1051/0004-6361/201732516). Above 8,600 K that correction is a rough value read between a few usual ones for hot stars, so those widths are rough. BH21 and BH41 to BH47 use the paper's surface gravity and mass, or a white dwarf's usual width for its mass. BH27 and BH15 use the paper's own. The archive's `radius_gspphot` disagreed with several papers, so it is used only for BH4, BH45, BH48 and BH49. BH52 has none: the archive's does not fit the turnoff star its paper describes.
 - **Its orbit.** Eccentricity from the paper. For Gaia BH1 to BH26, BH28, BH29 and BH37 the tilt, node, periapsis and date of nearest approach come from the archive's `bh_two_body_orbit`, whose dates count from J2017.5. Those of BH1 and BH2 match their discovery papers. BH27's are its paper's. The others have a tilt at most. Tilts of the X-ray ones come from [Marcel and others](https://doi.org/10.1007/s11214-026-01331-5).
 - **Found.** For X-ray ones, the year first seen, from [Corral-Santana and others](https://doi.org/10.1051/0004-6361/201527130). For the rest, the year of the paper that first reported it.
@@ -67,6 +67,12 @@ visit. It fetches nothing: everything comes from `black-holes.json` and the Gala
 - **Its star.** Its width comes from its light where that is measured. A star that feeds the black
   hole is as wide as the pull on it allows ([Eggleton 1983](https://doi.org/10.1086/160960)).
   Otherwise it is as wide as stars of its mass are.
+- **Gas falling in.** V616 Monocerotis (A0620−00) also shows its stream. `transfer.ts` works out the
+  path and the time the gas takes, under the pull of both bodies in the frame turning with them.
+  `streamShader.ts` moves the streaks by those times, and turns each narrow ring of the disc at its
+  own Kepler speed. The star brims a little over its limit, so its tip opens into a smooth neck
+  (`NECK`, an estimate). Its surface dims with its gravity, to the power 0.415, as in
+  [van Grunsven and others](https://doi.org/10.1093/mnras/stx2071), who also give its mass.
 - **Its orbit.** 30 lie in space as measured, the star where it is on the day shown. For the rest
   the direction on the sky is not measured, so one is picked. **From Earth** shows only for the 30.
 - **Its gas.** Only those seen in X-rays have a disc, drawn as in an outburst. The gas is brighter
