@@ -763,6 +763,10 @@ view beside the panel.
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
   A table names a path as the bar does, with its code small under it (#2418): "Very high" over
   SSP5-8.5. So a column is known by either, and a reader meets the codes the papers use.
+- **Which map.** The line over the years begins with the maps there are (#2403): **Warming**,
+  **Rain**, **Coasts** and **Work hours**. The one on the globe is marked. A tap on another puts
+  it there, and the panel turns to its page. A phone has them in a list on the colours' own line,
+  so its bar is no taller. While London's plan is on the estuary, the line is the plan's.
 - **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
   measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the

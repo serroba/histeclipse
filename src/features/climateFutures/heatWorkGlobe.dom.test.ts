@@ -97,6 +97,26 @@ it('reads the maps when the row is opened, and shows the highest level passed', 
   expect(globe.here(land)).toBeNull();
 });
 
+it('is asked for from the bar as from its row, which hears of it (#2403)', () => {
+  const { globe, refresh } = setup();
+  const hear = vi.fn();
+  // Before the row is there to hear, the pick still asks.
+  globe.pick(true);
+  expect(refresh).toHaveBeenCalledOnce();
+  globe.show(true, 2, null);
+  expect(globe.wanted()).toBe(true);
+  globe.follow(hear);
+  globe.pick(false);
+  expect(hear).toHaveBeenCalledExactlyOnceWith(false);
+  expect(refresh).toHaveBeenCalledTimes(2);
+  globe.show(true, 2, null);
+  expect(globe.wanted()).toBe(false);
+  // Asked for on another page of the panel: not wanted there.
+  globe.pick(true);
+  globe.show(false, 2, null);
+  expect(globe.wanted()).toBe(false);
+});
+
 it('draws the countries over the map once they are here', async () => {
   const { globe, show } = setup();
   const drawBetween = vi.spyOn(packedMaps, 'drawBetween').mockReturnValue();

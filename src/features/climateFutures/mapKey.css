@@ -54,3 +54,69 @@
   height: 10px;
   border-radius: 3px;
 }
+
+/* The maps there are (#2403), at the head of the line: the one on the globe is marked. */
+.futures-picks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.futures-picks button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.futures-picks button:hover {
+  color: var(--ink);
+}
+
+.futures-picks button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(255 183 94 / 0.16);
+  color: var(--ink);
+}
+
+/* A phone has them in a list, on the colours' own line: the bar is no taller for the maps. The
+   list is a little taller than its line, and reaches into the 2 px above and below it, which are
+   the key's own edge and the gap to its next line. */
+.futures-pick {
+  display: none;
+  min-height: 26px;
+  margin-block: -2px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: rgb(255 183 94 / 0.16);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.futures-pick option {
+  background: #10162a;
+}
+
+@media (max-width: 600px) {
+  .futures-picks {
+    display: none;
+  }
+
+  .futures-pick {
+    display: block;
+  }
+}
+
+/* The shore's line, as the globe draws it. */
+.futures-shore {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+}

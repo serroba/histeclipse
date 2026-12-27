@@ -138,12 +138,11 @@ describe('Climate futures on the modern Earth', () => {
     draw(on);
     expect(layer).toHaveBeenLastCalledWith({ map: temperature, agreement: true, countries: [] });
     // The key over the years' track is of the map drawn, with its hatching (#2392).
-    expect(overTrack).toHaveBeenLastCalledWith({
-      map: 'field',
-      variable: 'temperature',
-      level: 2,
-      hatched: true,
-    });
+    // With the map picked, for the row of maps at its head (#2403).
+    expect(overTrack).toHaveBeenLastCalledWith(
+      { map: 'field', variable: 'temperature', level: 2, hatched: true },
+      'warming',
+    );
     expect(panel).toHaveBeenLastCalledWith(
       expect.objectContaining({ data: [temperature], picked: true }),
     );
@@ -153,7 +152,7 @@ describe('Climate futures on the modern Earth', () => {
     expect(light).toHaveBeenCalledExactlyOnceWith(true, 'futures');
     draw(off);
     expect(layer).toHaveBeenLastCalledWith(null);
-    expect(overTrack).toHaveBeenLastCalledWith(null);
+    expect(overTrack).toHaveBeenLastCalledWith(null, null);
     expect(panel).toHaveBeenLastCalledWith(null);
     expect(light).toHaveBeenLastCalledWith(false, 'futures');
     expect(feature.here?.(on)).toBeNull();
@@ -270,7 +269,7 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     );
     expect(panel).toHaveBeenLastCalledWith(null);
     // One key at a time: this map's is beside the globe, so none is over the track (#2392).
-    expect(overTrack).toHaveBeenLastCalledWith(null);
+    expect(overTrack).toHaveBeenLastCalledWith(null, null);
     expect(light).toHaveBeenLastCalledWith(true, 'futures');
     expect(feature.here?.(ahead)).toMatchObject({
       text: expect.stringContaining('At 2°C of global warming') as unknown,
@@ -374,7 +373,10 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     );
     expect(key).toHaveBeenLastCalledWith(null);
     // One key at a time: the panel's map has the line over the years' track (#2392).
-    expect(overTrack).toHaveBeenLastCalledWith(expect.objectContaining({ map: 'field', level: 2 }));
+    expect(overTrack).toHaveBeenLastCalledWith(
+      expect.objectContaining({ map: 'field', level: 2 }),
+      'warming',
+    );
   });
 
   it('keeps the bar’s year: a choice of year moves it, and the globe and evidence follow (#2182)', async () => {

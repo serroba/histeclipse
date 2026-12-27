@@ -68,7 +68,8 @@ function setup() {
   const clear = vi.fn();
   const sources = vi.fn();
   const plan = { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() };
-  const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat: vi.fn(), plan };
+  const heat = { opened: vi.fn(), follow: vi.fn<(hear: (on: boolean) => void) => void>() };
+  const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat, plan };
   const panel = climatePanel(
     change,
     close,
@@ -133,6 +134,19 @@ describe('Climate futures panel', () => {
     expect(crossed()).toContain('1.5°C');
     panel.update({ ...initial, index, selection: { ...selection, year: 2060 } });
     expect(crossed()).toContain('2°C');
+  });
+
+  it('tells the globe when Heat and work opens, and opens and shuts with the bar’s pick (#2403)', () => {
+    const { asks, find } = setup();
+    const row = find('.heat-work')?.closest<HTMLDetailsElement>('.plan-group');
+    if (!row) throw new Error('No row for heat and work');
+    openGroup(row);
+    expect(asks.heat.opened).toHaveBeenLastCalledWith(true);
+    const hear = asks.heat.follow.mock.calls[0]?.[0];
+    hear?.(false);
+    expect(row.open).toBe(false);
+    hear?.(true);
+    expect(row.open).toBe(true);
   });
 
   it('carries the latest crossing back to the map and keeps the selected level before the first', () => {
@@ -508,7 +522,7 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
   const show = vi.fn((draw: HistoryPainter | null) => draw?.(canvas, false));
   const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), {
     thames: { opened: vi.fn(), go: vi.fn() },
-    heat: vi.fn(),
+    heat: { opened: vi.fn(), follow: vi.fn() },
     plan: { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() },
   })({
     container,
