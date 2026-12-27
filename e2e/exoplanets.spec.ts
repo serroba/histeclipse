@@ -55,10 +55,10 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
 }) => {
   test.slow();
   await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
-  // On a phone it is among the planets, in the row of what is in the Galaxy (#2322).
+  // On a phone it is among the planets, in the Galaxy's drawer (#2333).
   if (isMobile) await page.getByRole('button', { name: 'Planets', exact: true }).click();
   const nearby = isMobile
-    ? page.getByRole('button', { name: 'Nearby systems ›' })
+    ? page.locator('.galaxy-drawer [data-pick="galaxy:nearby"]')
     : page.locator('.host-jump');
   await expect(nearby).toBeVisible();
   await nearby.click();

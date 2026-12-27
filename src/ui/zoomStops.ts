@@ -121,8 +121,51 @@ function labelTops(named: StopButton[], height: number, gap: number, first: numb
   );
 }
 
+/** A name as it is drawn: its centre from the track's top and its width, px. */
+export interface DrawnName {
+  readonly top: number;
+  readonly width: number;
+}
+
+/** Where the distance is written: px from the track's top, and from the names' edge. */
+export interface ReadingPlace {
+  readonly top: number;
+  readonly inset: number;
+}
+
+/**
+ * The distance's place for a knob `knob` px down the track (#2337): on the knob's line, beside
+ * it. Where a name is within `reach` of that line the two would overlap, so the distance takes
+ * the name's line, on its far side.
+ */
+export function readingPlace(
+  knob: number,
+  names: readonly DrawnName[],
+  reach: number,
+): ReadingPlace {
+  let nearest: DrawnName | undefined;
+  for (const name of names) {
+    const apart = Math.abs(name.top - knob);
+    if (apart <= reach && (nearest === undefined || apart < Math.abs(nearest.top - knob)))
+      nearest = name;
+  }
+  return nearest === undefined
+    ? { top: knob, inset: 0 }
+    : { top: nearest.top, inset: nearest.width + 4 };
+}
+
+/** The names as placed. Measured once for the lot: nothing is read as the knob moves. */
+function drawnNames(named: readonly StopButton[], tops: readonly number[]): DrawnName[] {
+  return named.flatMap(({ button }, k) => {
+    const top = tops.at(k);
+    return top === undefined ? [] : [{ top, width: button.offsetWidth }];
+  });
+}
+
 export interface ZoomStops {
   readonly scale: ReturnType<typeof trackScale>;
+  /** Where the distance goes for a knob at `track`, 0–1 down the track as it is drawn. */
+  reading(track: number): ReadingPlace;
   /** Draw these stops, for the body in focus. */
   place(stops: readonly PlacedStop[]): void;
   /** Mark the stop the view is at, or has passed on the way out. */
@@ -138,6 +181,8 @@ export function createZoomStops(
   const compact = window.matchMedia('(max-width: 600px) and (pointer: coarse)');
   let scale = trackScale([]);
   let shown: StopButton[] = [];
+  let drawn: DrawnName[] = [];
+  let tall = 0;
   /** Lay the labels out for the track's height: spread where they would overlap. */
   function layOut(): void {
     const height = track.clientHeight;
@@ -166,6 +211,8 @@ export function createZoomStops(
       button.style.top = top === undefined ? `${String(stop.at * 100)}%` : `${String(top)}px`;
     }
     scale = trackScale(anchors);
+    tall = height;
+    drawn = crowded ? [] : drawnNames(named, tops);
     onLayout?.();
   }
   touch.addEventListener('change', layOut);
@@ -174,6 +221,11 @@ export function createZoomStops(
   return {
     get scale() {
       return scale;
+    },
+    reading(trackPosition) {
+      const knob = Math.max(0, Math.min(1, trackPosition)) * tall;
+      // A name's box is 28px tall and the distance up to two lines: nearer than this they touch.
+      return readingPlace(knob, drawn, touch.matches ? 28 : 18);
     },
     place(stops) {
       for (const { button } of shown) button.remove();

@@ -196,11 +196,15 @@ nebula's dot shrinks where it nears the Sun or another nebula, and grows back cl
 
 On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
 Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**
-and **Planets**. Tapping one brightens that kind, dims the rest and lines up its names over the
-row. Tapping it again closes it. Every dot stays
-tappable throughout. Opening a kind moves neither the camera nor the time. Tapping a name goes
-there. **Planets** starts with **Nearby systems**, and **All 82** opens the list of black holes.
-The address keeps the kind open (for example, `?topic=nebulae`). Wide screens name them all.
+and **Planets**. The row is the handle of the Galaxy's drawer, the site's bottom sheet. Tapping a
+topic brightens that kind, dims the rest and opens the drawer at half height, with the Galaxy
+framed in the space left over it. The drawer gives the topic's key, one sentence on what the
+pattern means, and its list, the nearest to the Sun first. **Expand**, or a pull up on the row,
+gives the list most of the screen: all 82 black holes, in the order picked, or every star with
+planets. Tapping the topic again, the drawer's **×**, a pull down or Escape closes it. Every dot
+stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
+goes there. **Planets** starts with **Nearby systems**. The address keeps the topic open (for
+example, `?topic=nebulae`), and such a link opens the drawer on it. Wide screens name them all.
 
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
@@ -214,6 +218,10 @@ Between the **Kuiper belt** and the **Milky Way**, the zoom rail stops at **Near
 light-years out, where the stars measured one by one fill the view. One tap goes from the Solar
 System to the stars round the Sun, and one more to the Galaxy: on a phone the rail always names
 the stop the view is at and the next one out.
+
+The distance is written beside the zoom rail's knob, on its line. Where the knob is at a stop, the
+distance is on the far side of the stop's name. When a phone's names fade, it stays, right beside
+the knob.
 
 **Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
 is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out

@@ -158,6 +158,24 @@ describe('the Milky Way stop, as the Galaxy has it (#2331)', () => {
     expect(zoomTo).not.toHaveBeenCalled();
   });
 
+  it('Given a new fit still on its way, When the reader goes to Earth, Then a later fit leaves the camera alone', () => {
+    const element = globe(844, 390, 0, 100);
+    const { told, zoomTo, moved } = mounted();
+    const first = told()?.distance ?? 0;
+    told()?.arrive();
+    moved(first);
+    element.style.setProperty('--free-bottom', '170px');
+    resized();
+    expect(zoomTo).toHaveBeenCalledTimes(1);
+    // On its way to the new fit, then the Earth stop is pressed: the camera glides in.
+    moved(first * 1.1);
+    moved(first * 0.8);
+    moved(first * 0.1);
+    element.style.setProperty('--free-bottom', '100px');
+    resized();
+    expect(zoomTo).toHaveBeenCalledTimes(1);
+  });
+
   it('Given a link opened at the stop, Then the camera stays as the link has it whatever the panels do', () => {
     const element = globe(844, 390, 0, 100);
     const { zoomTo, setCamera, moved } = mounted();
