@@ -1,21 +1,33 @@
 /**
- * What the whole Galaxy names on a phone (#2322): part of how things are shown (`display.ts`).
+ * What the whole Galaxy names on a phone (#2322), and what its colours say (#2339): part of how
+ * things are shown (`display.ts`).
  * In a link, `topic` is the kind of thing: `black-holes`, `nebulae`, `arms`, `planets` or `stars`
  * (#2333). Absent
  * names the Sun and Sagittarius A* alone. A wide screen names every kind at once, whatever it says.
+ * `colour=known` colours the Galaxy by how we know it: the stars measured one by one keep their
+ * colour and the model is grey. Absent, colour is starlight.
  */
 
-import { choiceOrNull, type Params } from '../slice';
+import { choice, choiceOrNull, type Params } from '../slice';
 
 /** The kinds of thing in the Galaxy a phone names one at a time. */
 export const GALAXY_TOPICS = ['black-holes', 'nebulae', 'arms', 'planets', 'stars'] as const;
 export type GalaxyTopic = (typeof GALAXY_TOPICS)[number];
 
+/** What colour says in the Galaxy: its starlight, or how each part of it is known. */
+export const COLOUR_BYS = ['light', 'known'] as const;
+type ColourBy = (typeof COLOUR_BYS)[number];
+
 export interface GalaxyState {
   /** The kind named in the whole Galaxy on a phone; null for the Sun and the centre alone. */
   readonly topic: GalaxyTopic | null;
+  /** What colour says: `known` leaves the measured stars in colour and turns the model grey. */
+  readonly colourBy: ColourBy;
 }
 
-export const GALAXY_DEFAULTS: GalaxyState = { topic: null };
+export const GALAXY_DEFAULTS: GalaxyState = { topic: null, colourBy: 'light' };
 
-export const GALAXY_PARAMS: Params<GalaxyState> = { topic: choiceOrNull('topic', GALAXY_TOPICS) };
+export const GALAXY_PARAMS: Params<GalaxyState> = {
+  topic: choiceOrNull('topic', GALAXY_TOPICS),
+  colourBy: choice('colour', COLOUR_BYS, GALAXY_DEFAULTS.colourBy),
+};

@@ -170,6 +170,8 @@ import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
 import { NightLightsWorldSchema } from './data/nightLightsWorld';
 import { FertiliserWorldSchema } from './data/fertiliserWorld';
+import { FarmlandSchema } from './data/farmland';
+import { ForestLossSchema } from './data/forestLoss';
 import { HazeWorldSchema } from './data/haze';
 import { LandWaterWorldSchema } from './data/landWater';
 import { AcidityWorldSchema } from './data/oceanAcidity';
@@ -1692,6 +1694,22 @@ const CONTRACTS: readonly Contract[] = [
       'OceanSODA-ETHZ v2025 averaged over the sea by area, over the squares of one degree known in every month of every year, which leaves out most seas that freeze: aragonite saturation, pH, and the change in hydrogen ions in percent against 1983 to 1987. `scales` says how to read the one map kept beside it, `2024.webp`: red is aragonite saturation, green pH and blue the change, each from its scale’s least at byte 1 to its most at 255, and 0 is land or unknown. The other years’ maps are on Histeclipse Earth.',
     schema: AcidityWorldSchema,
     files: ['ocean-acidity/index.json'],
+  },
+  {
+    id: 'farmland',
+    title: 'How much land was cropped and grazed, 10,000 BCE to 2023',
+    description:
+      'The world’s cropland and grazing land in millions of square kilometres, for each of `years`, as astronomical years (10,000 BCE is -9999), added up from [HYDE 3.3](hyde33), CC BY 3.0. It is a reconstruction: from 1960 it follows what countries report to the FAO, and before that it is worked out from estimates of how many people lived where and how much land each needed ([Klein Goldewijk et al. 2017](doi:10.5194/essd-9-927-2017)). `land` is all the land counted, which leaves out Antarctica. Beside it, `2023.webp` maps the last year on squares of a quarter degree: red is the share of the land cropped and green the share grazed, each as ((byte - 1) / 252) squared, with 0 where there is no land. The maps of the `mapped` years are on Histeclipse Earth.',
+    schema: FarmlandSchema,
+    files: ['farmland/index.json'],
+  },
+  {
+    id: 'forest-loss',
+    title: 'Where forest was lost from 2001 to 2025, and what cleared it',
+    description:
+      'How to read the two maps kept beside it, on squares of a quarter degree. `lost.webp`: the share of the forest of 2000 lost from `first` to `last`, from Global Forest Change v1.13 (CC BY 4.0), as ((byte - 1) / 252) squared, with 0 where under 5% of the square was forest in 2000. `cause.webp`: red is 30 times the number of the cause that leads in most of the square’s kilometres with loss, from [Sims et al.](doi:10.1088/1748-9326/add606) (CC BY 4.0): 1 permanent agriculture, 2 hard commodities, 3 shifting cultivation, 4 logging, 5 wildfire, 6 settlements and infrastructure, 7 other natural disturbances, and 0 where none is known or under 1% of the forest was lost; green over 248 is the share of those kilometres it leads in. The yearly maps are on Histeclipse Earth.',
+    schema: ForestLossSchema,
+    files: ['forest-loss/index.json'],
   },
   {
     id: 'haze',

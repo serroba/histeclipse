@@ -47,6 +47,8 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         oceanAcidity: 'ocean-acidity-',
         landWater: 'land-water-',
         haze: 'haze-',
+        forestLoss: 'forest-loss-',
+        farmland: 'farmland-',
       };
       const own = [
         'currents',

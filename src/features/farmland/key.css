@@ -1,0 +1,65 @@
+/* Which farmland is shown and what its colours stand for (#503), in the time bar. */
+.farmland-key {
+  padding-block: 2px;
+}
+
+.farmland-picks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.farmland-picks button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.farmland-picks button[aria-pressed='true'] {
+  border-color: rgb(226 180 80 / 0.7);
+  background: rgb(226 180 80 / 0.16);
+  color: var(--ink);
+}
+
+.farmland-ramp {
+  display: inline-block;
+  width: 116px;
+}
+
+.farmland-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.farmland-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.farmland-ramps {
+  display: inline-flex;
+  gap: 12px;
+}
+
+.farmland-use {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.farmland-key [hidden] {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .farmland-picks button {
+    min-height: 40px;
+  }
+}

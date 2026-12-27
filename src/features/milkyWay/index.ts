@@ -18,7 +18,6 @@ import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { JulianDay } from '../../time/julianDay';
-import { formatMa } from '../../time/format';
 import {
   momentJulianDay,
   withLayer,
@@ -33,7 +32,7 @@ import { figureView } from './figureView';
 import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
-import { galaxyPanel } from './galaxyPanel';
+import { panelBeside } from './sidePanel';
 import { topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
@@ -41,7 +40,7 @@ import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
 import { starsIn } from './starsLayer';
-import { haloShown } from './topicLight';
+import { haloShown, knownAt } from './topicLight';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
 const SOLAR_SYSTEM = 3_750_000;
@@ -75,31 +74,40 @@ export const milkyWayFeature = feature({
     state.galaxies,
     state.epoch,
     // What a phone names in the whole Galaxy (#2322).
+    // …and what its colours say (#2339).
     state.topic,
+    state.colourBy,
   ],
   mount(context) {
     let picked: string | null = null;
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const openWinds = windsOpener(context);
     const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
       if (last === null) return;
-      panel.update(panelView(last, picked));
+      showPanel(last);
       if (arm !== null && last.layers.has('milkyWay') && patternsShown(last.ma ?? 0) > 0.5)
         travel.pick(arm);
     }
-    const panel = context.globe.addLayer(
-      galaxyPanel(pickArm, localGroup(context), openWinds, () => {
-        holes.browse();
-      }),
+    // On a wide screen; a phone has the same in its drawer (#2333).
+    const showPanel = panelBeside(
+      context,
+      { pickArm, travel: () => travel, beyond: localGroup(context) },
+      () => ({ phone: topics.phone(), picked, ...holes.listed() }),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     // And the Galaxy's drawer on a phone (#2333): their list is in it there.
-    const { holes, topics } = listedHoles(context, () => travel, pickArm);
+    const { holes, topics } = listedHoles(
+      context,
+      () => travel,
+      pickArm,
+      () => {
+        if (last !== null) showPanel(last);
+      },
+    );
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
@@ -131,7 +139,7 @@ export const milkyWayFeature = feature({
     const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
-      if (last !== null) panel.update(panelView(last, picked, true));
+      if (last !== null) showPanel(last);
     });
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
     const figures = figureView(context, fly);
@@ -145,12 +153,11 @@ export const milkyWayFeature = feature({
         travel.show(state);
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
-        const map = panelView(state, picked);
-        panel.update(topics.phone() ? null : map);
+        const map = showPanel(state);
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const space = topics.show(state, galaxyAt(state, sunKm), map);
+        const space = knownAt(topics.show(state, galaxyAt(state, sunKm), map));
         galaxy.update(space);
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
@@ -169,8 +176,16 @@ function listedHoles(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
   pickArm: (arm: string | null) => void,
+  panel: () => void,
 ) {
-  const holes = blackHoleCensus(context, travel, () => topics);
+  // Their file come, or failed: the drawer's list says so, and the side panel's.
+  const holes = blackHoleCensus(context, travel, () => ({
+    browse: topics.browse,
+    refill() {
+      topics.refill();
+      panel();
+    },
+  }));
   const topics: ReturnType<typeof topicsOnPhones> = topicsOnPhones(
     context,
     {
@@ -246,6 +261,7 @@ function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) 
     ma,
     sunKm,
     selected: state.galactic,
+    known: state.colourBy === 'known',
     atCentre: state.centre !== null && ma === 0,
     nebulae: canVisit(state) && ma === 0,
     // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
@@ -271,17 +287,6 @@ function describe(
     void centre.evidence().then((pictures) => {
       if (atCentre()) show(pictures);
     });
-}
-
-function panelView(state: ViewState, picked: string | null, reveal = false) {
-  if (!state.layers.has('milkyWay') || state.mode !== 'globe') return null;
-  const { ma } = state;
-  return {
-    picked,
-    reveal,
-    visiting: state.galactic ?? state.centre ?? state.focus,
-    past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) },
-  };
 }
 
 /**

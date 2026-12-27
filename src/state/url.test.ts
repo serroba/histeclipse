@@ -13,6 +13,8 @@ import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
 import { GROUNDWATER_VIEWS } from '../data/groundwaterViews';
 import { ACIDITY_MAPS } from '../data/acidityMaps';
+import { FARMLAND_VIEWS } from '../data/farmlandViews';
+import { FOREST_VIEWS } from '../data/forestLossViews';
 import { HAZE_VIEWS } from '../data/hazeViews';
 import { LAND_WATER_VIEWS } from '../data/landWaterViews';
 import { NUTRIENTS } from '../data/nutrients';
@@ -30,7 +32,7 @@ import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
-import { GALAXY_TOPICS } from './slices/galaxy';
+import { COLOUR_BYS, GALAXY_TOPICS } from './slices/galaxy';
 import { FUEL_SIDES, METAL_LIGHTS, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
 import { LAST_YEAR } from '../time/present';
@@ -229,6 +231,8 @@ describe('parseViewState', () => {
       acidity: 'change',
       landWater: 'trend',
       haze: 'average',
+      forest: 'lost',
+      farmland: 'both',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -252,6 +256,7 @@ describe('parseViewState', () => {
       galactic: null,
       hole: null,
       topic: null,
+      colourBy: 'light',
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -980,6 +985,8 @@ describe('serializeViewState', () => {
     acidity: fc.constantFrom(...ACIDITY_MAPS),
     landWater: fc.constantFrom(...LAND_WATER_VIEWS),
     haze: fc.constantFrom(...HAZE_VIEWS),
+    forest: fc.constantFrom(...FOREST_VIEWS),
+    farmland: fc.constantFrom(...FARMLAND_VIEWS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),
@@ -1019,6 +1026,7 @@ describe('serializeViewState', () => {
     galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
     hole: fc.option(fc.constantFrom('gaia-bh1', 'v404-cygni'), { nil: null }),
     topic: fc.constantFrom(null, ...GALAXY_TOPICS),
+    colourBy: fc.constantFrom(...COLOUR_BYS),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),

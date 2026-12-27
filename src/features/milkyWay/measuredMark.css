@@ -44,3 +44,11 @@
 .measured-words[hidden] {
   display: none;
 }
+
+/* While colour says how we know it (#2339) the model is grey, and this is the part in colour:
+   its patch is filled to its edge and its colour deepened, to be found on the grey. */
+[data-known] .measured-ring {
+  border-color: rgb(255 255 255 / 0.95);
+  background: rgb(var(--measured-colour, 0 0 0) / var(--measured-light, 0));
+  filter: saturate(3);
+}

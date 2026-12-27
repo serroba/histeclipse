@@ -371,6 +371,14 @@
       ]
     },
     {
+      "id": "farmland",
+      "title": "How much land was cropped and grazed, 10,000 BCE to 2023",
+      "schema": "farmland.schema.json",
+      "files": [
+        "farmland/index.json"
+      ]
+    },
+    {
       "id": "feathers",
       "title": "Places of the feathered finds",
       "schema": "feathers.schema.json",
@@ -456,6 +464,14 @@
       "schema": "forcing-parts.schema.json",
       "files": [
         "forcing-parts.json"
+      ]
+    },
+    {
+      "id": "forest-loss",
+      "title": "Where forest was lost from 2001 to 2025, and what cleared it",
+      "schema": "forest-loss.schema.json",
+      "files": [
+        "forest-loss/index.json"
       ]
     },
     {

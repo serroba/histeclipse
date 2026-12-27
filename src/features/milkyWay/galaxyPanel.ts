@@ -1,15 +1,13 @@
 /**
- * Beside the globe while the Milky Way layer is on: our Galaxy face on (`galaxyMap.ts`), the Sun
- * marked, and what the Sun's place is in words. A tap on an arm, or its name picked from the
- * menu, picks it and says how far its shape is measured; another tap lets it go. Whom to credit is under it; the
- * layer's Why says more.
+ * Our Galaxy face on (`galaxyMap.ts`), the Sun marked, and what the Sun's place is in words: the
+ * "Where am I?" of the side panel (`sidePanel.ts`) and of a phone's drawer. A tap on an arm, or
+ * its name picked from the menu, picks it and says how far its shape is measured; another tap
+ * lets it go. Whom to credit is under it; the layer's Why says more.
  */
 
 import type { Point } from '../../astro/milkyWay';
-import type { LayerFactory } from '../../globe/layerHost';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
-import { joinGlobePanels } from '../../ui/globePanels';
 import {
   armText,
   galaxyMap,
@@ -95,7 +93,6 @@ function drawn(map: GalaxyMap): SVGSVGElement {
 /** The arm picked, if any; and in deep time, the moment shown, in Ma and in words. */
 export interface GalaxyView {
   readonly picked: string | null;
-  readonly reveal?: boolean;
   readonly visiting: string;
   readonly past: { readonly ma: number; readonly when: string } | null;
 }
@@ -123,28 +120,6 @@ function pastMarks(map: GalaxyMap) {
       label.setAttribute('y', (y + 12).toFixed(1));
     },
   };
-}
-
-function action(style: string, label: string, open: () => void) {
-  const button = element('button', { type: 'button', class: `galaxy-pick ${style}` }, label);
-  button.addEventListener('click', open);
-  return button;
-}
-
-function mapToggle() {
-  const button = element(
-    'button',
-    { type: 'button', class: 'galaxy-toggle', 'aria-expanded': 'false' },
-    'Map',
-  );
-  function expand(open: boolean) {
-    button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Hide map' : 'Map';
-  }
-  button.addEventListener('click', () => {
-    expand(button.getAttribute('aria-expanded') !== 'true');
-  });
-  return { button, expand };
 }
 
 function bindMap(
@@ -228,44 +203,5 @@ export function galaxyMapParts(pick: (arm: string | null) => void): {
             ? sunText()
             : thenText(view.past.ma, view.past.when);
     },
-  };
-}
-
-/** The panel, made with what a tap on an arm does; null takes it away. */
-export function galaxyPanel(
-  pick: (arm: string | null) => void,
-  openCosmos: () => void,
-  openWinds: () => void,
-  openBlackHoles: () => void,
-): LayerFactory<GalaxyView | null> {
-  return (host) => {
-    const beyond = action('galaxy-beyond', 'Beyond the Milky Way', openCosmos);
-    const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
-    const holes = action('galaxy-holes', 'Browse its black holes', openBlackHoles);
-    const view = galaxyMapParts(pick);
-    const toggle = mapToggle();
-    const root = element(
-      'section',
-      { class: 'galaxy-panel galaxy-where', 'aria-label': 'The Milky Way', hidden: '' },
-      view.menu,
-      toggle.button,
-      ...view.rest,
-      holes,
-      winds,
-      // Shown where a phone's sheet takes the zoom's place, and its way out with it (#2337).
-      beyond,
-    );
-    joinGlobePanels(host.container, root, 6);
-    host.pickable(root);
-    let visiting: string | null = null;
-    return {
-      update(next) {
-        root.hidden = next === null;
-        if (next === null) return;
-        if (next.reveal === true || visiting !== next.visiting) toggle.expand(next.reveal === true);
-        visiting = next.visiting;
-        view.update(root, next);
-      },
-    };
   };
 }

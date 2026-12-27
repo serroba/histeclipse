@@ -3,14 +3,16 @@
  * (#1445), global temperature, the ice ages' chart cut to the years shown, global sea level
  * (#528), the lead in Greenland's ice (#2079), the room for water behind dams, the world's
  * fertiliser and its catch from the sea (#2081), the land built over (#2349), the sea's acidity
- * (#504), the water on land (#506) and the haze (#507). Each loaded the first time its layer is on over the years. Past today they carry on as the emissions paths (#2180), loaded the first time the
- * years shown reach them.
+ * (#504), the water on land (#506), the haze (#507) and the land farmed (#503). Each loaded the
+ * first time its layer is on over the years. Past today they carry on as the emissions paths
+ * (#2180), loaded the first time the years shown reach them.
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
 import { loadBuiltUpWorld } from '../../data/builtUpWorld';
 import { loadDamsWorld } from '../../data/damsWorld';
 import { loadPathways } from '../../data/emissions';
+import { loadFarmland } from '../../data/farmland';
 import { loadFertiliserWorld } from '../../data/fertiliserWorld';
 import { loadFishing } from '../../data/fishing';
 import { loadHazeWorld } from '../../data/haze';
@@ -32,6 +34,7 @@ import { co2Shown, createCo2Strip } from './co2Strip';
 import { createAreaStrip } from './areaStrip';
 import { builtUpShown } from './builtUpStrip';
 import { damsShown } from './damsStrip';
+import { farmlandShown } from './farmlandStrip';
 import { fertiliserShown } from './fertiliserStrip';
 import { fishingShown } from './fishingStrip';
 import { hazeShown } from './hazeStrip';
@@ -57,6 +60,7 @@ const DRAWN_HERE: readonly Layer[] = [
   'oceanAcidity',
   'landWater',
   'haze',
+  'farmland',
   ...CURVES.map(({ id }) => id),
 ];
 
@@ -77,6 +81,7 @@ export interface RecordStrips {
   readonly acidity: HTMLElement;
   readonly landWater: HTMLElement;
   readonly haze: HTMLElement;
+  readonly farmland: HTMLElement;
   /** The warming levels behind us and ahead, under the temperature (#2183). */
   readonly levels: HTMLElement;
   /** All of them, one under the other, with carbon-14's among them. */
@@ -99,6 +104,7 @@ function areaStrips(
   const acidity = createAreaStrip('acidity', onYear, context.why('oceanAcidity', 'Ocean acidity'));
   const landWater = createAreaStrip('land-water', onYear, context.why('landWater', 'Land water'));
   const haze = createAreaStrip('haze', onYear, context.why('haze', 'Haze and dust'));
+  const farmland = createAreaStrip('farmland', onYear, context.why('farmland', 'Farmland'));
   const damsWorld = once('the room behind dams', () => loadDamsWorld(base, fetchJson));
   const fertiliserWorld = once('how much fertiliser the world uses', () =>
     loadFertiliserWorld(base, fetchJson),
@@ -108,6 +114,7 @@ function areaStrips(
   const acid = once('how acid the sea has become', () => loadAcidityWorld(base, fetchJson));
   const water = once('how much water the land holds', () => loadLandWaterWorld(base, fetchJson));
   const hazy = once('how hazy the air is', () => loadHazeWorld(base, fetchJson));
+  const farmed = once('how much land was farmed', () => loadFarmland(base, fetchJson));
   return {
     /** From the top down. */
     roots: {
@@ -118,6 +125,7 @@ function areaStrips(
       acidity: acidity.root,
       landWater: landWater.root,
       haze: haze.root,
+      farmland: farmland.root,
     },
     show(state: ViewState, shown: { readonly first: number; readonly last: number }): void {
       dams.render(damsShown(state, damsWorld, shown));
@@ -127,6 +135,7 @@ function areaStrips(
       acidity.render(acidityShown(state, acid, shown));
       landWater.render(landWaterShown(state, water, shown));
       haze.render(hazeShown(state, hazy, shown));
+      farmland.render(farmlandShown(state, farmed, shown));
     },
   };
 }

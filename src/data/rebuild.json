@@ -586,6 +586,16 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": ["zenodo.org"]
     },
+    "histeclipse-pipeline farmland": {
+      "what": "write how much land was cropped and grazed, 60 maps from 10,000 BCE to 2020 ([HYDE 3.3](hyde33), CC BY 3.0), in staging, and the world's totals and the map of 2023 for the site. It brings in 974 MB. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/farmland"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline forest-loss": {
+      "what": "write where forest was lost, a map for each year since 2001 ([Global Forest Change](globalForestChange), CC BY 4.0), in staging, and the two maps of all of it and of [its causes](forestLossDrivers) for the site. It brings in 9.5 GB, a tile at a time. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/forest-loss"],
+      "fetches": ["storage.googleapis.com", "zenodo.org"]
+    },
     "histeclipse-pipeline haze": {
       "what": "write how hazy the air is, a map for each year since 2003 ([CAMS global reanalysis](camsEac4Monthly), CC BY 4.0; needs ~/.cdsapirc), in staging, and the two curves, the average and the change, for the site. Publish the staged files on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth", "public/data/haze"],

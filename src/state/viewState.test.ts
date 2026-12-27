@@ -44,6 +44,20 @@ describe('withLayer', () => {
     expect([...withLayer(layers('dates', 'genomes'), 'rocks', true)]).toEqual(['genomes', 'rocks']);
   });
 
+  it('keeps forest loss, which colours the ground, from the other maps that do (#503)', () => {
+    const forest = withLayer(layers('empires', 'rain', 'oceanTemp'), 'forestLoss', true);
+    expect(forest).toEqual(layers('empires', 'oceanTemp', 'forestLoss'));
+    expect(withLayer(forest, 'haze', true)).toEqual(layers('empires', 'haze'));
+  });
+
+  it('keeps farmland, which colours the ground, from the other maps that do (#503)', () => {
+    const farmed = withLayer(layers('empires', 'ways', 'oceanTemp'), 'farmland', true);
+    expect(farmed).toEqual(layers('empires', 'oceanTemp', 'farmland'));
+    expect(withLayer(farmed, 'forestLoss', true)).toEqual(
+      layers('empires', 'oceanTemp', 'forestLoss'),
+    );
+  });
+
   it('keeps the haze, which covers land and sea, apart from the maps of either (#507)', () => {
     const hazy = withLayer(layers('empires', 'rain', 'oceanTemp'), 'haze', true);
     expect(hazy).toEqual(layers('empires', 'haze'));

@@ -52,6 +52,7 @@
   touch-action: pan-x;
 }
 
+.galaxy-panel-topics button,
 .galaxy-topic-row button {
   flex: none;
   min-height: 36px;
@@ -72,6 +73,7 @@
   font-weight: 500;
 }
 
+.galaxy-panel-topics button[aria-pressed='true'],
 .galaxy-topic-row button[aria-pressed='true'] {
   border-color: #a9c8ff;
   background: #a9c8ff;
@@ -234,4 +236,45 @@
 .galaxy-drawer-where .galaxy-map {
   width: min(260px, 100%);
   max-height: 34dvh;
+}
+
+/* The side panel on a wide screen holds what the drawer holds: its row wraps, and there is
+   nothing to expand or close. */
+.galaxy-panel-topics {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.galaxy-panel-topics button {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.galaxy-panel .galaxy-drawer-body {
+  font-size: 13px;
+}
+
+.galaxy-panel .galaxy-drawer-body header button {
+  display: none;
+}
+
+/* As tall as the column's room and no taller: the list scrolls inside it, under its row. */
+.galaxy-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: min(220px, 100%);
+}
+
+/* The way in among the Sun's neighbours is a line of the panel. */
+[data-galaxy-panel] .host-jump {
+  display: none;
+}
+
+/* With the panel's room the map comes first, and the words under it. */
+.galaxy-panel .galaxy-drawer-where .galaxy-said {
+  order: 0;
 }

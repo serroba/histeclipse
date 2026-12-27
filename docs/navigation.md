@@ -212,8 +212,11 @@ example, `?topic=nebulae`), and such a link opens the drawer on it. Wide screens
 Inside the Galaxy, in among its stars or in deep time, a phone's row is one question: **Where am
 I?** It opens the Galaxy face on in the drawer, with the Sun's place in words, the arms to pick by
 name, and in deep time where the Sun was then. Out at the whole Galaxy, **Map of the Galaxy** on
-the zoom opens the same map in a topic's place. On a phone the drawer holds what the Galaxy's side
-panel holds on a wide screen.
+the zoom opens the same map in a topic's place.
+
+On a wide screen the same contents fill the Galaxy's side panel, which **Map of the Galaxy** opens:
+a row of **Where am I?** and the five topics, with the one picked under it. Picking one there moves
+neither the camera nor the time, and the names in the picture stay as they are.
 
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.

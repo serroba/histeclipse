@@ -55,6 +55,7 @@ from histeclipse_pipeline.eruptions import fetch_eruptions
 from histeclipse_pipeline.extinctions import fetch_extinctions
 from histeclipse_pipeline.extraction import fetch_extraction
 from histeclipse_pipeline.extremes import fetch_extremes
+from histeclipse_pipeline.farmland import write_farmland
 from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.fertiliser import write_fertiliser
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
@@ -65,6 +66,7 @@ from histeclipse_pipeline.fishing import write_fishing
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
+from histeclipse_pipeline.forest_loss import write_forest_loss
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.fuel_fields import write_fuel_fields
@@ -992,6 +994,20 @@ def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network a
     site = Path("../public/data/ocean-acidity")
     size = write_ocean_acidity(args.out, Path(".cache"), site)
     return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
+
+
+def forest_loss(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where forest was lost each year since 2001, since then, and its main cause (#503)."""
+    site = Path("../public/data/forest-loss")
+    size = write_forest_loss(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and two maps to {site}")
+
+
+def farmland(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much land was cropped and grazed, 10,000 BCE to 2023 (#503)."""
+    site = Path("../public/data/farmland")
+    size = write_farmland(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the totals to {site}")
 
 
 def haze(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -2011,6 +2027,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         groundwater,
         "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "forest-loss": (
+        forest_loss,
+        "write where forest was lost, each year since 2001 (Global Forest Change, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "farmland": (
+        farmland,
+        "write how much land was cropped and grazed, 10,000 BCE to 2023 (HYDE 3.3, CC BY 3.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "haze": (
         haze,
