@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 2,
+  "version": 2,
+  "lines": 3,
   "shape": {
     "type": "object",
     "properties": {
@@ -339,7 +339,7 @@
             },
             "file": {
               "type": "string",
-              "pattern": "^\\d+\\.png$"
+              "pattern": "^\\d+\\.(?:png|webp)$"
             },
             "mean": {
               "type": "number",

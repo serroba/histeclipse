@@ -3,9 +3,9 @@
 Scotese & Wright (2018), *PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for the
 Phanerozoic* (doi:10.5281/zenodo.5460860, CC BY 4.0): elevation and ocean depth every
 5 million years from 540 Ma to today. The 0.1° grids (NetCDF-4) are smoothed and halved to
-0.2°, five times finer than the 1° set, and each becomes one greyscale PNG the globe colours
-in its shader. The Life map uses a single preview sheet while scrubbing and can also load
-a shaded WebP at the original 0.1° spacing.
+0.2°, five times finer than the 1° set, and each becomes one greyscale image (a lossless
+WebP) the globe colours in its shader. The Life map uses a single preview sheet while
+scrubbing and can also load a shaded WebP at the original 0.1° spacing.
 
 Elevations are packed into a byte so the GPU can blend neighbouring pixels: 0 to 127 for the
 sea floor (deepest first), 128 to 255 for land, each scaled linearly. A byte step is about
@@ -35,7 +35,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
-from histeclipse_pipeline.raster import image, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -208,14 +208,14 @@ def read_archive(data: bytes) -> Iterator[Grid]:
 
 
 def file_name(ma: int) -> str:
-    """Name the image for a time step, e.g. ``250.png``."""
-    return f"{ma}.png"
+    """Name the image for a time step, e.g. ``250.webp``."""
+    return f"{ma}.webp"
 
 
 def index_file(frames: list[tuple[int, float]]) -> dict[str, Json]:
     """Build the manifest the web app reads: credit, encoding, grid shape and time steps."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["paleodem"],
         "credit": CREDIT,
         "source": ZENODO_RECORD,
@@ -309,7 +309,7 @@ def write_paleodem(grids: Iterable[Grid], folder: Path) -> int:
         repaired = repair(grid.heights)
         native_relief(repaired).save(detail / f"{grid.ma}.webp", "WEBP", quality=93, method=4)
         heights = halve(repaired)
-        _ = (folder / file_name(grid.ma)).write_bytes(to_png(heights))
+        _ = (folder / file_name(grid.ma)).write_bytes(as_webp(to_png(heights)))
         frames.append((grid.ma, land_fraction(heights)))
     # A partial archive cannot supply a preview for every position on the slider.
     if [ma for ma, _ in frames] == list(_SCRUB_AGES):

@@ -21,7 +21,7 @@ function setup() {
   );
   const capture = vi.fn(),
     refresh = vi.fn();
-  const detail = mapDetail(canvas, (ma) => '/maps/' + String(ma) + '.png', { capture }, refresh);
+  const detail = mapDetail(canvas, (ma) => '/maps/' + String(ma) + '.webp', { capture }, refresh);
   return { canvas, decode, capture, refresh, ...detail };
 }
 it('only upgrades a settled magnified map and reuses the decoded image', async () => {

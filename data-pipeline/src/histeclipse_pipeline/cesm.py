@@ -202,7 +202,7 @@ def write_cesm(maps: list[tuple[int, Grid]], model_means: list[float], folder: P
         _ = (folder / f"{ma}.png").write_bytes(to_png(field))
         frames.append({"ma": ma, "file": f"{ma}.png", "mean": round(mean, 1)})
     index: dict[str, Json] = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["cesm"],
         "credit": CREDIT,
         "source": SOURCE,

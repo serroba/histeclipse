@@ -12,7 +12,7 @@ repeated lines about once a decade, and since the mid 2010s by a few Deep Argo f
 the rest from climate models' covariances. The maps show IAP's reconstruction, not measurements
 at each place, and say so.
 
-The maps sit beside the monthly ones (``deep/<depth>/YYYY.png`` under the same folder) with an
+The maps sit beside the monthly ones (``deep/<depth>/YYYY.webp`` under the same folder) with an
 index of their own (``deep.json``), so either pipeline can be run without the other.
 """
 
@@ -36,7 +36,7 @@ from histeclipse_pipeline.ocean_temperature import (
 )
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
 from histeclipse_pipeline.precipitation import masked
-from histeclipse_pipeline.raster import anomaly_channels, image, nodes, raster
+from histeclipse_pipeline.raster import anomaly_channels, as_webp, image, nodes, raster
 from histeclipse_pipeline.water_cycle import Trend, to_nodes, to_png
 
 if TYPE_CHECKING:
@@ -66,7 +66,7 @@ _MISSING_FROM = 900.0
 
 
 #: How the index's images hold their numbers (#1319): a year's anomaly at each deep level.
-RASTER = raster(image("deep/<id>/YYYY.png", nodes(), anomaly_channels(), of="depths"))
+RASTER = raster(image("deep/<id>/YYYY.webp", nodes(), anomaly_channels(), of="depths"))
 
 
 @dataclass(frozen=True)
@@ -164,7 +164,7 @@ def baseline(found: Years, name: str) -> Grid:
 def deep_index(first: int, last: int, accessed: str) -> dict[str, Json]:
     """Build the deep maps' manifest."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["iap2024"],
         "credit": CREDIT,
         "source": SOURCE,
@@ -179,7 +179,7 @@ def deep_index(first: int, last: int, accessed: str) -> dict[str, Json]:
         "baseline": f"{BASE[0]}\N{EN DASH}{BASE[1]}, the mean of its yearly means",
         "encoding": "R anomaly from -bound to +bound; G zero; B data; A data",
         "raster": RASTER,
-        "files": "deep/<depth>/YYYY.png",
+        "files": "deep/<depth>/YYYY.webp",
         "first": first,
         "last": last,
         "columns": COLUMNS,
@@ -206,7 +206,7 @@ def write_deep(found: Years, folder: Path, accessed: str) -> dict[str, Json]:
             regridded: Grid = to_nodes(anomaly[None], found.latitude, found.longitude)[0]  # pyright: ignore[reportAny]
             nodes = rounded(regridded, step)
             png = to_png(Trend(nodes, np.isfinite(nodes)), bound)
-            _ = (place / f"{year:04d}.png").write_bytes(png)
+            _ = (place / f"{year:04d}.webp").write_bytes(as_webp(png))
     index = deep_index(years[0], years[-1], accessed)
     _ = (folder / "deep.json").write_text(
         json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n"

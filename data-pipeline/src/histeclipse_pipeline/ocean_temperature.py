@@ -44,7 +44,7 @@ from histeclipse_pipeline.enso_sst import sha256_of
 from histeclipse_pipeline.netcdf3 import read_netcdf3
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
 from histeclipse_pipeline.precipitation import masked
-from histeclipse_pipeline.raster import anomaly_channels, image, nodes, raster, section
+from histeclipse_pipeline.raster import anomaly_channels, as_webp, image, nodes, raster, section
 from histeclipse_pipeline.sky import Json
 from histeclipse_pipeline.water_cycle import Trend, to_nodes, to_png
 
@@ -92,9 +92,9 @@ _MONTH_FILE = re.compile(r"year_(\d{4})_month_(\d{2})\.nc$")
 #: How the index's images hold their numbers (#1319): a month's anomaly at each depth, each by
 #: its depth's bound, and the equatorial section by the section's.
 RASTER = raster(
-    image("<id>/YYYY-MM.png", nodes(), anomaly_channels(), of="depths"),
+    image("<id>/YYYY-MM.webp", nodes(), anomaly_channels(), of="depths"),
     image(
-        "section/YYYY-MM.png",
+        "section/YYYY-MM.webp",
         section("section.levels", 160, 120.0, 280.0),
         anomaly_channels(b_constant=True),
         of="section",
@@ -237,11 +237,12 @@ def write_month(month: Month, usual: Normals, folder: Path) -> None:
         nodes = rounded(regridded, step)
         place = folder / name
         place.mkdir(parents=True, exist_ok=True)
-        _ = (place / f"{stamp}.png").write_bytes(to_png(Trend(nodes, np.isfinite(nodes)), bound))
+        png = to_png(Trend(nodes, np.isfinite(nodes)), bound)
+        _ = (place / f"{stamp}.webp").write_bytes(as_webp(png))
     section = rounded(month.section - usual.mean("section", month.month), SECTION_STEP)
     place = folder / "section"
     place.mkdir(parents=True, exist_ok=True)
-    _ = (place / f"{stamp}.png").write_bytes(pack(section, SECTION_BOUND))
+    _ = (place / f"{stamp}.webp").write_bytes(as_webp(pack(section, SECTION_BOUND)))
 
 
 def index_file(
@@ -250,7 +251,7 @@ def index_file(
     """Build the manifest: credit, baseline, the depths and their bounds, and the section."""
     levels: list[float] = depths.tolist()  # pyright: ignore[reportAny]
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["iap2024"],
         "credit": CREDIT,
         "source": SOURCE,
@@ -268,7 +269,7 @@ def index_file(
             "A data"
         ),
         "raster": RASTER,
-        "files": "<depth>/YYYY-MM.png and section/YYYY-MM.png",
+        "files": "<depth>/YYYY-MM.webp and section/YYYY-MM.webp",
         "first": month_text(*first),
         "last": month_text(*last),
         "columns": COLUMNS,

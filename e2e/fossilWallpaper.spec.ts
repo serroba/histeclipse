@@ -177,7 +177,7 @@ test('terrain pixels follow a reversal while every new elevation grid is held ba
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route('**/paleodem/*.png', async (route) => {
+  await page.route(/\/paleodem\/\d+\.webp$/, async (route) => {
     await held;
     await route.continue();
   });

@@ -72,7 +72,7 @@ test('scrubbing retains visible terrain until the latest grid arrives on map and
     const held = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const url = '**/paleodem/' + String(blocked) + '.png';
+    const url = '**/paleodem/' + String(blocked) + '.webp';
     await page.route(url, async (route) => {
       await held;
       await route.continue();
