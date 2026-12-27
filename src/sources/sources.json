@@ -3148,6 +3148,18 @@
     "url": "https://doi.org/10.1016/j.cub.2018.04.027",
     "licence": "© 2018 Elsevier Ltd.; cited only"
   },
+  "forestExtentGrid": {
+    "name": "Forest of 2000 on a quarter degree (Kim, Ng & Wallace)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.21921989",
+    "licence": "CC BY 4.0"
+  },
+  "forestLossDrivers": {
+    "name": "Global drivers of forest loss at 1 km (v1.3)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.19485190",
+    "licence": "CC BY 4.0"
+  },
   "fornai2021": {
     "name": "Fornai et al. 2021",
     "kind": "paper",
@@ -3576,6 +3588,12 @@
     "url": "https://doi.org/10.6084/m9.figshare.25988293",
     "licence": "CC BY 4.0"
   },
+  "globalForestChange": {
+    "name": "Global Forest Change 2000–2025 (v1.13)",
+    "kind": "dataset",
+    "url": "https://glad.earthengine.app/view/global-forest-change",
+    "licence": "CC BY 4.0"
+  },
   "gobaiO2": {
     "name": "GOBAI-O₂ ocean oxygen (Sharp et al.)",
     "kind": "dataset",
@@ -3918,6 +3936,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.18739/A2Z31NR00",
     "licence": "CC0 1.0"
+  },
+  "hansen2013": {
+    "name": "Hansen et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1244693"
   },
   "harcourtSmith2010": {
     "name": "Harcourt-Smith 2010",
@@ -8902,6 +8925,12 @@
     "name": "Sigl et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature14565"
+  },
+  "sims2025": {
+    "name": "Sims et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1748-9326/add606",
+    "licence": "CC BY 4.0"
   },
   "sinet2025": {
     "name": "Sinet et al. 2025 (ice-sheet meltwater and AMOC resilience)",
