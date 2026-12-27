@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { starPoints, type NearbyStars } from '../../data/nearbyStars';
 import { namedStars, type StarNames } from '../../data/starNames';
 import { starColor } from '../../sky/starColor';
+import sources from '../../sources/sources.json' with { type: 'json' };
 import {
   absoluteOf,
+  GROUPS_SOURCES,
   groupNumber,
   groupOf,
   groupSaid,
@@ -15,8 +17,8 @@ import {
   starGroups,
 } from './starGroups';
 
-const read = <T>(name: string): T =>
-  JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as T;
+const read = (name: string): unknown =>
+  JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8'));
 
 /** The group of that name, or a test that names none fails where it asks. */
 function group(id: string) {
@@ -72,9 +74,9 @@ describe('a star’s group by its colour and its light', () => {
 });
 
 describe('the groups in the site’s own file of stars', () => {
-  const file = read<NearbyStars>('nearby-stars');
+  const file = read('nearby-stars') as NearbyStars;
   const groups = starGroups(file.stars);
-  const named = namedStars(read<StarNames>('star-names'), file.stars.length);
+  const named = namedStars(read('star-names') as StarNames, file.stars.length);
   const found = groupsFound(groups, starPoints(file, starColor), named);
   const of = (id: string) => found[STAR_GROUPS.indexOf(group(id))];
 
@@ -144,6 +146,16 @@ describe('a group’s sentence where the file is another', () => {
       { index: 1, hip: 3, name: 'None', bayer: null, shown: 'None' },
       { index: 5, hip: 2, name: 'Far', bayer: null, shown: 'Far' },
     ]);
-    expect(found[0]).toEqual({ count: 1, farthest: expect.closeTo(32.6, 1), names: ['One'] });
+    expect(found[0]?.count).toBe(1);
+    expect(found[0]?.farthest).toBeCloseTo(32.6, 1);
+    expect(found[0]?.names).toEqual(['One']);
+  });
+});
+
+describe('whom the kinds are credited to', () => {
+  it('names papers the registry of sources has', () => {
+    const cited = [...GROUPS_SOURCES.matchAll(/\]\((\w+)\)/g)].map(([, id]) => id);
+    expect(cited).toEqual(['pecautMamajek2013', 'perryman1995', 'henry2006']);
+    for (const id of cited) expect(Object.keys(sources)).toContain(id);
   });
 });
