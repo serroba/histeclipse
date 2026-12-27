@@ -29,7 +29,7 @@ async function onScreen(page: Page): Promise<{ names: Shown[]; controls: Shown[]
         '.space-name, .space-marker span, .neb-pin span, .host-star span, .measured-words',
       ).filter(({ name }) => name !== ''),
       controls: seen(
-        '.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail :is(button, input, .zoom-readout)',
+        '.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail :is(button, input, .zoom-reading)',
       ),
     };
   });
@@ -72,6 +72,37 @@ for (const ly of STEPS) {
       }
     }).toPass({ timeout: 10_000 });
     expect(problems).toEqual([]);
+  });
+}
+
+// Where `main` had a name under the distance on the two smaller phones (#2431).
+for (const [width, height] of [
+  [320, 568],
+  [360, 640],
+  [409, 879],
+] as const) {
+  test(`at ${String(width)} × ${String(height)} no name lies under the distance beside the zoom’s knob, about 2,500 light-years out (#2431) @mobile`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'The sizes are phones’');
+    await page.setViewportSize({ width, height });
+    for (const ly of [2500, 3200]) {
+      const distance = String(Math.round(ly * LIGHT_YEAR));
+      await page.goto(`./?t=2026-12-18T05:45Z&cam=20,300,${distance}`);
+      await globeRendered(page);
+      await expect(page.locator('.space-name', { hasText: 'Sun' })).toBeVisible();
+      // The distance moves to the knob once the stops' names have faded.
+      await expect(page.locator('[data-labels-idle]')).toHaveCount(1);
+      await expect(async () => {
+        const { names, controls } = await onScreen(page);
+        const written = controls.find(({ name }) => name.endsWith(' light-years'));
+        if (written === undefined) throw new Error('No distance beside the knob');
+        expect(names.length).toBeGreaterThan(1);
+        const under = names.filter((name) => touching(name, written));
+        expect(under.map(({ name }) => name)).toEqual([]);
+      }).toPass({ timeout: 10_000 });
+    }
   });
 }
 
