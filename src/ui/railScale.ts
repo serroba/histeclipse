@@ -76,9 +76,14 @@ export function fromWords(body: Body): string {
   return body === 'sun' || body === 'moon' ? `from the ${NAMES[body]}` : `from ${NAMES[body]}`;
 }
 
+/** A stop is reached, and marked, from this share of its distance on the way out. */
+export const REACHED = 0.7;
+
 export interface ZoomStop {
   /** Distance from the body's centre, in its radii. */
   readonly distance: number;
+  /** Marked from here on the way out; `REACHED` of its distance unless said. */
+  readonly reached?: number;
   readonly priority?: number;
   readonly label: string;
   readonly compactLabel?: string;
@@ -99,6 +104,16 @@ const SATURN_KM = 300_000 * EARTH_RADIUS_KM;
  * rail crowd the others off their places.
  */
 const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
+/**
+ * From how far the view counts as at the Milky Way's stop, in the body's radii. Panels can put the
+ * stop itself twice as far out as another screen's (#2331): a link from there still shows the
+ * Galaxy whole, short of this screen's stop, and is at it all the same (#2429).
+ */
+export function galaxyReached(scale: RailScale): number {
+  const whole = MILKY_WAY_DISTANCE / BODY_RADIUS[scale.body];
+  // A hair under, for the camera's roundoff.
+  return Math.min(scale.galaxy * REACHED, whole * (1 - 1e-9));
+}
 /** Kilometres in a light-year: light's speed for a Julian year. */
 const LIGHT_YEAR_KM = 9_460_730_472_580.8;
 /**
@@ -149,6 +164,7 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
     },
     {
       distance: scale.galaxy,
+      reached: galaxyReached(scale),
       priority: 2,
       label: 'Milky Way',
       title: 'Out of the Milky Way, our Galaxy',

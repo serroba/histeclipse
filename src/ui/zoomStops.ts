@@ -6,10 +6,13 @@
  */
 
 import { element } from './dom';
+import { REACHED } from './railScale';
 
 /** A stop as the rail gives it: its distance and words, and its place along the track (0–1). */
 export interface PlacedStop {
   readonly distance: number;
+  /** Marked from here on the way out; `REACHED` of its distance unless said. */
+  readonly reached?: number;
   readonly priority?: number;
   readonly label: string;
   readonly compactLabel?: string;
@@ -52,9 +55,6 @@ export function mostCrowded(
   }
   return crowded;
 }
-
-/** A stop is reached, and marked, from this share of its distance on the way out. */
-export const REACHED = 0.7;
 
 interface Anchor {
   rail: number;
@@ -249,7 +249,9 @@ export function createZoomStops(
       layOut();
     },
     mark(distance) {
-      const reached = shown.filter(({ stop }) => distance >= stop.distance * REACHED).at(-1);
+      const reached = shown
+        .filter(({ stop }) => distance >= (stop.reached ?? stop.distance * REACHED))
+        .at(-1);
       if (reached?.button.getAttribute('aria-pressed') === 'true') return;
       for (const entry of shown)
         entry.button.setAttribute('aria-pressed', String(entry === reached));

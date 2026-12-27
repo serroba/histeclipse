@@ -94,6 +94,28 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [1024, 768],
+  [1280, 800],
+] as const) {
+  test(`at ${String(width)} × ${String(height)} a link to the whole Galaxy from another screen is at the Milky Way stop, with the way out (#2429)`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'These are a wide screen’s sizes');
+    await page.setViewportSize({ width, height });
+    // The stop as a phone has it: at 1024 × 768 the panels put this screen's own farther out.
+    await page.goto('./?t=2026-12-26T12:00&cam=27.13,-167.14,230000000000000');
+    await globeRendered(page);
+    await expect(page.getByTestId('zoom-readout')).toHaveText('160,000 light-years');
+    await expect(page.locator('.zoom-stop[aria-pressed="true"]')).toHaveText('Milky Way');
+    await expect(page.getByRole('button', { name: 'Beyond the Milky Way' })).toBeVisible();
+    const boxes = await parts(page);
+    expect(Object.keys(boxes)).toEqual(expect.arrayContaining(['wayOut', 'distance', 'zoomOut']));
+    expect(overlaps(boxes)).toEqual([]);
+  });
+}
+
 test('the way out of the Milky Way shows only where the next stop out is the Local Group (#2337) @mobile', async ({
   page,
 }) => {

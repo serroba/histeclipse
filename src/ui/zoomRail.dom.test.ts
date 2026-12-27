@@ -169,9 +169,14 @@ it('offers the way out beside − only where the next stop out is the one it lea
   const moon = railScale('moon', 1.05);
   expect(at(moon.galaxy, 'moon')).toBe(false);
   expect(at(moon.galaxy / 100, 'moon')).toBe(true);
-  // The stop moves out on a narrow screen, and the offer with it.
+  // The stop moves out where panels leave less room, and the offer with it, but never past where
+  // the Galaxy is whole: a link from another screen shows it so, short of this one's stop (#2429).
   rail.setGalaxyStop({ distance: 4.6e14, arrive: () => false });
-  expect(at(2.3e14)).toBe(true);
+  const marked = () => rail.root.querySelector('.zoom-stop[aria-pressed="true"]')?.textContent;
+  expect(at(2.2e14)).toBe(true);
+  expect(marked()).toBe('Nearby stars');
+  expect(at(2.3e14)).toBe(false);
+  expect(marked()).toBe('Milky Way');
   expect(at(4.6e14)).toBe(false);
   way()?.click();
   expect(go).toHaveBeenCalledTimes(1);
