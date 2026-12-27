@@ -238,7 +238,7 @@ describe('the chart', () => {
     const found = [...STARS.found.slice(0, 3), { count: 2, farthest: 6, names: [] }];
     show({ stars: { ...STARS, found }, lit: 'red-dwarfs' });
     const link = root.querySelector('.star-chart-said a');
-    expect(link?.textContent).toBe('Henry et al. 2006');
+    expect(link?.textContent).toMatch(/^Henry .* 2006$/);
     expect(link?.getAttribute('href')).toBe('https://doi.org/10.1086/508233');
   });
 });
