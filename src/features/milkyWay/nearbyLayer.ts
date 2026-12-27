@@ -4,11 +4,13 @@
  */
 
 import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
+import { loadStarNames, namedStars } from '../../data/starNames';
 import type { GlobeLayer } from '../../globe/layerHost';
 import { starColor } from '../../sky/starColor';
 import type { FeatureContext } from '../feature';
 import { measuredMark } from './measuredMark';
 import { starLight } from './starLight';
+import { starNames } from './starNames';
 import { starsLayer, type StarsInput } from './starsLayer';
 import { systemMarkers } from './systemMarkers';
 
@@ -23,10 +25,22 @@ export function nearbyLayer(
           (all) => ({ ...starPoints(all, starColor), ...starLight(all.stars) }),
           () => null,
         ),
-      (host, points, cloud) =>
-        systemMarkers(host, points, cloud, (hip) => {
+      (host, points, cloud) => {
+        const systems = systemMarkers(host, points, cloud, (hip) => {
           openSystem(context, String(hip));
-        }),
+        });
+        const names = starNames(
+          host,
+          points,
+          loadStarNames(`${context.base}data/star-names.json`, context.fetchJson).then((file) =>
+            namedStars(file, points.count),
+          ),
+        );
+        return (matrix, halo) => {
+          systems(matrix, halo);
+          names(matrix);
+        };
+      },
       measuredMark,
     ),
   );
