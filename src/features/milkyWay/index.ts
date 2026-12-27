@@ -41,7 +41,7 @@ import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
 import { starsIn } from './starsLayer';
-import { haloShown } from './topicLight';
+import { haloShown, knownAt } from './topicLight';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
 const SOLAR_SYSTEM = 3_750_000;
@@ -75,7 +75,9 @@ export const milkyWayFeature = feature({
     state.galaxies,
     state.epoch,
     // What a phone names in the whole Galaxy (#2322).
+    // …and what its colours say (#2339).
     state.topic,
+    state.colourBy,
   ],
   mount(context) {
     let picked: string | null = null;
@@ -156,7 +158,7 @@ export const milkyWayFeature = feature({
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const space = topics.show(state, galaxyAt(state, sunKm), map);
+        const space = knownAt(topics.show(state, galaxyAt(state, sunKm), map));
         galaxy.update(space);
         here.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
@@ -266,6 +268,7 @@ function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) 
     ma,
     sunKm,
     selected: state.galactic,
+    known: state.colourBy === 'known',
     atCentre: state.centre !== null && ma === 0,
     nebulae: canVisit(state) && ma === 0,
     // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
