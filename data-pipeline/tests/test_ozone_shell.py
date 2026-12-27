@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import math
@@ -17,6 +18,7 @@ from PIL import Image
 from histeclipse_pipeline.ozone_shell import (
     COLUMNS,
     LEVELS,
+    PICTURE_DAYS,
     PINS,
     ROWS,
     YEARS,
@@ -28,11 +30,13 @@ from histeclipse_pipeline.ozone_shell import (
     height_km,
     index_file,
     partial_pressure,
+    pictures,
     read_season,
     request,
     surface,
-    to_png,
+    to_pixels,
 )
+from histeclipse_pipeline.raster import decode, scale_of
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -217,41 +221,64 @@ def test_total_ozone_is_in_dobson_units_and_the_hole_s_area_is_the_south_under_2
     assert below_mkm2(units) == areas
 
 
-def test_a_season_is_packed_as_one_image_its_days_one_under_the_other() -> None:
+def test_a_season_is_packed_with_its_heights_and_ozone_day_after_day() -> None:
     made = season(2)
     lower, upper = surface(partial_pressure(made.ozone, LEVEL_ARRAY), LEVEL_ARRAY)
-    with Image.open(io.BytesIO(to_png(lower, upper, dobson(made.column)))) as image:
-        assert image.mode == "RGB"
-        assert image.size == (COLUMNS, 2 * ROWS)
-        pixels = np.asarray(image)
-    red, green, blue = (int(value) for value in pixels[30, 0])  # pyright: ignore[reportAny]
+    pixels = to_pixels(lower, upper, dobson(made.column))
+    assert pixels.shape == (2, ROWS, COLUMNS, 3)
+    red, green, blue = (int(value) for value in pixels[0, 30, 0])  # pyright: ignore[reportAny]
     assert 10 + red * 0.1 == pytest.approx(float(lower[0, 30, 0]), abs=0.05)  # pyright: ignore[reportAny]
     assert 10 + green * 0.1 == pytest.approx(float(upper[0, 30, 0]), abs=0.05)  # pyright: ignore[reportAny]
     assert 100 + blue * 2 == 300
-    # In the hole: no surface, its total ozone still there. The second day follows the first.
-    assert pixels[ROWS - 1, 0].tolist() == [0, 0, 25]  # pyright: ignore[reportAny]
-    assert pixels[ROWS + 30, 0].tolist() == [red, green, blue]  # pyright: ignore[reportAny]
+    # In the hole: no surface, its total ozone still there.
+    assert pixels[0, ROWS - 1, 0].tolist() == [0, 0, 25]  # pyright: ignore[reportAny]
 
 
-def test_the_seasons_are_written_with_an_index_that_credits_them(tmp_path: Path) -> None:
-    count = build([season(2), season(3, year=2007)], tmp_path / "ozone")
-    assert count == 2
-    index = json.loads((tmp_path / "ozone" / "shell.json").read_text())  # pyright: ignore[reportAny]
+def test_a_season_is_split_into_pictures_whose_days_are_one_under_the_other_unchanged() -> None:
+    noise = np.random.default_rng(7).integers(0, 256, (184, ROWS, COLUMNS, 3), dtype=np.uint8)
+    halves = pictures(date(2006, 7, 1), noise)
+    assert [(each.first, each.days) for each in halves] == [
+        (date(2006, 7, 1), 92),
+        (date(2006, 10, 1), 92),
+    ]
+    for number, half in enumerate(halves):
+        with Image.open(io.BytesIO(half.body)) as image:
+            assert image.format == "WEBP"
+            assert image.size == (COLUMNS, PICTURE_DAYS * ROWS)
+            days = noise[number * PICTURE_DAYS :][:PICTURE_DAYS]
+            assert np.array_equal(np.asarray(image), days.reshape(-1, COLUMNS, 3))
+    assert [each.days for each in pictures(date(2006, 7, 1), noise[:93])] == [92, 1]
+
+
+def test_the_pictures_are_listed_for_earth_and_the_seasons_indexed_for_the_site(
+    tmp_path: Path,
+) -> None:
+    out, site = tmp_path / "stage", tmp_path / "ozone"
+    assert build([season(2), season(3, year=2007)], out, site) == 2
+    index = json.loads((site / "shell.json").read_text())  # pyright: ignore[reportAny]
     assert index == json.loads(json.dumps(index_file(index["seasons"])))  # pyright: ignore[reportAny]
-    assert index["licence"] == "CC BY 4.0"
-    assert (
-        "Inness et al. 2019, Atmos. Chem. Phys. 19, 3515, doi:10.5194/acp-19-3515-2019"
-        in (index["credit"])
-    )
-    assert "Copernicus Atmosphere Monitoring Service" in index["credit"]
     assert index["surfaceMPa"] == 12.0
     assert index["grid"] == {"rows": 61, "columns": 120, "stepDeg": 3.0, "north": 90.0, "west": 0.0}
+    assert index["pictureDays"] == 92
     first, second = index["seasons"]  # pyright: ignore[reportAny]
-    assert first["year"] == 2006
-    assert first["file"] == "shell-2006.png"
-    assert first["first"] == "2006-07-01"
-    assert first["days"] == 2
+    assert (first["year"], first["first"], first["days"]) == (2006, "2006-07-01", 2)
     assert len(first["belowMkm2"]) == 2  # pyright: ignore[reportAny]
     assert second["days"] == 3
-    with Image.open(tmp_path / "ozone" / "shell-2007.png") as image:
-        assert image.size == (COLUMNS, 3 * ROWS)
+
+    listed = json.loads((out / "ozone.json").read_text())  # pyright: ignore[reportAny]
+    for held in (index, listed):  # pyright: ignore[reportAny]
+        assert held["licence"] == "CC BY 4.0"
+        assert "doi:10.5194/acp-19-3515-2019" in held["credit"]
+        assert "Contains modified Copernicus Atmosphere Monitoring Service" in held["credit"]
+        assert "neither the European Commission nor ECMWF is responsible" in held["credit"]
+    kind = listed["raster"]["images"][0]  # pyright: ignore[reportAny]
+    assert [each["first"] for each in listed["pictures"]] == ["2006-07-01", "2007-07-01"]  # pyright: ignore[reportAny]
+    for each in listed["pictures"]:  # pyright: ignore[reportAny]
+        body = (out / f"{each['first']}.webp").read_bytes()
+        assert (len(body), hashlib.sha256(body).hexdigest()) == (each["bytes"], each["sha256"])
+        # Read back by the list's own description alone (#1319).
+        read = decode(body, kind, scale_of(each, listed))  # pyright: ignore[reportAny]
+        assert read["B"].shape == (each["days"] * ROWS, COLUMNS)
+        assert read["B"][30, 0] == pytest.approx(300)
+        assert np.isnan(read["R"][ROWS - 1, 0])  # pyright: ignore[reportAny]
+        assert 10 < read["R"][30, 0] < read["G"][30, 0] < 40

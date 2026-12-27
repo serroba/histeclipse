@@ -971,8 +971,8 @@
       "account": "Copernicus Climate Data Store: an account, the dataset's licence accepted, and its key in ~/.cdsapirc"
     },
     "histeclipse-pipeline ozone-shell": {
-      "what": "write the ozone layer as a surface, July to December 2003-2025 (CAMS; needs ~/.cdsapirc)",
-      "writes": ["public/data/ozone"],
+      "what": "write the ozone layer as a surface, July to December 2003-2025 ([CAMS global reanalysis](camsEac4), CC BY 4.0; needs ~/.cdsapirc), two pictures a year, in staging, and their index for the site. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/ozone"],
       "fetches": ["ads.atmosphere.copernicus.eu", "doi.org"],
       "account": "Copernicus Atmosphere Data Store: an account, its terms accepted, and the key in ~/.cdsapirc"
     },

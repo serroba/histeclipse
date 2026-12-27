@@ -1413,8 +1413,9 @@ def ozone_msr(args: Arguments) -> int:  # pragma: no cover - needs network acces
 
 def ozone_shell(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the ozone layer as a surface, each day from July to December (CAMS, Copernicus)."""
-    seasons = fetch_ozone_shell(args.out, args.kernels.parent / "ozone-shell")
-    return _say(f"wrote {seasons} seasons of the ozone layer's surface to {args.out}")
+    site = Path("../public/data/ozone")
+    seasons = fetch_ozone_shell(args.out, args.kernels.parent / "ozone-shell", site)
+    return _say(f"wrote {seasons} seasons' pictures to {args.out}, and their index to {site}")
 
 
 def ocean_oxygen(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -2341,7 +2342,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "ozone-shell": (
         ozone_shell,
         "write the ozone layer as a surface, July to December 2003-2025 (CAMS; needs ~/.cdsapirc)",
-        "output directory (public/data/ozone)",
+        "output directory for the pictures (a staging folder: Histeclipse Earth serves them)",
     ),
     "ocean-oxygen": (
         ocean_oxygen,
