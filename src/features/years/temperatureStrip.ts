@@ -6,7 +6,7 @@
  * years shown and the line's own range, so the industrial era's rise fills it. Dragged along, it
  * takes the years there, as the slider does. Its caption says the year's temperature, and which
  * record says it. Past today it carries on as the emissions paths (#2180), each a 20-year mean:
- * the picked one with its very likely range shaded, and the caption names the path. Each record
+ * both selected paths with their ranges shaded, and the caption names the path. Each record
  * has its own 95% range shaded behind it and said (#537).
  */
 
@@ -42,20 +42,18 @@ function svgNode(tag: string, attributes: Readonly<Record<string, string>>): SVG
   return node;
 }
 
-/** The paths under the records: the picked path's range, then each path's line in its colour. */
+/** The paths under the records: the selected ranges, then each path's line in its colour. */
 function pathParts(paths: StripPaths, scale: ReturnType<typeof scales>): SVGElement[] {
-  const { lines, range } = pathPoints(paths, scale);
-  const picked = lines.find(({ role }) => role === 'picked');
+  const { lines, bands } = pathPoints(paths, scale);
   return [
-    ...(range === '' || picked === undefined
-      ? []
-      : [
-          svgNode('polygon', {
-            class: 'temperature-range',
-            points: range,
-            fill: pathColour(picked.id),
-          }),
-        ]),
+    ...bands.map(({ id, points }) =>
+      svgNode('polygon', {
+        class: 'temperature-range',
+        'data-path': id,
+        points,
+        fill: pathColour(id),
+      }),
+    ),
     ...lines.map(({ id, role, drawn }) =>
       svgNode('polyline', {
         class: `temperature-path is-${role}`,

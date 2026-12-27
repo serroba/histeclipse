@@ -31,8 +31,11 @@ export interface PathLine {
 export interface StripPaths {
   /** In the order drawn: the rest, the one compared, then the one picked, on top. */
   readonly lines: readonly PathLine[];
-  /** The picked path's range, [year, low, high], where the source gives one. */
-  readonly range: readonly (readonly [year: number, low: number, high: number])[];
+  /** Bands for the paths being read, behind all five lines. */
+  readonly bands: readonly {
+    readonly id: ScenarioId;
+    readonly bounds: readonly (readonly [year: number, low: number, high: number])[];
+  }[];
   /** The least and most any path reaches in the years shown, ranges included. */
   readonly low: number;
   readonly high: number;
@@ -69,16 +72,20 @@ function stripPaths(
   const reached = paths.flatMap(({ rows }) =>
     rows.flatMap(([, value, low = value, high = value]) => [value, low, high]),
   );
-  const followed = paths.find(({ role }) => role === 'picked')?.rows ?? [];
   return {
     lines: paths.map(({ id, role, rows }) => ({
       id,
       role,
       points: rows.map(([year, value]) => [year, value] as const),
     })),
-    range: followed.flatMap(([year, , low, high]) =>
-      low === undefined || high === undefined ? [] : [[year, low, high] as const],
-    ),
+    bands: paths.flatMap(({ id, role, rows }) => {
+      if (role === 'other') return [];
+      const bounds = rows.flatMap(([year, , low, high]) =>
+        low === undefined || high === undefined ? [] : [[year, low, high] as const],
+      );
+      // Never bridge a missing estimate or infer bounds from other scenarios.
+      return bounds.length === rows.length ? [{ id, bounds }] : [];
+    }),
     low: Math.min(...reached),
     high: Math.max(...reached),
     key: `${picked}:${compare ?? ''}`,
@@ -140,14 +147,14 @@ export interface StripScale {
   readonly y: (value: number) => number;
 }
 
-/** The paths' lines and the picked path's range as SVG points, on a strip's scale. */
+/** The paths' lines and their bands as SVG points, on a strip's scale. */
 export function pathPoints(
   paths: StripPaths,
   { x, y }: StripScale,
 ): {
   readonly lines: readonly (PathLine & { readonly drawn: string })[];
   /** The range as a closed shape: along its top, and back along its bottom. Empty with none. */
-  readonly range: string;
+  readonly bands: readonly { readonly id: ScenarioId; readonly points: string }[];
 } {
   const spot = (year: number, value: number): string =>
     `${x(year).toFixed(1)},${y(value).toFixed(1)}`;
@@ -156,9 +163,12 @@ export function pathPoints(
       ...line,
       drawn: line.points.map(([year, value]) => spot(year, value)).join(' '),
     })),
-    range: [
-      ...paths.range.map(([year, , high]) => spot(year, high)),
-      ...paths.range.toReversed().map(([year, low]) => spot(year, low)),
-    ].join(' '),
+    bands: paths.bands.map(({ id, bounds }) => ({
+      id,
+      points: [
+        ...bounds.map(([year, , high]) => spot(year, high)),
+        ...bounds.toReversed().map(([year, low]) => spot(year, low)),
+      ].join(' '),
+    })),
   };
 }

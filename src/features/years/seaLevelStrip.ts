@@ -203,11 +203,16 @@ function stripParts(view: SeaLevelStripView): SVGElement[] {
     svgNode('line', { class: 'sea-level-zero', x1: '0', x2: '1000', y1: zero, y2: zero }),
   ];
   if (view.paths !== null) {
-    const { lines, range } = pathPoints(view.paths, { x, y });
-    const picked = lines.find(({ role }) => role === 'picked');
-    if (picked !== undefined) {
-      const fill = pathColour(picked.id);
-      parts.push(svgNode('polygon', { class: 'sea-level-range', points: range, fill }));
+    const { lines, bands } = pathPoints(view.paths, { x, y });
+    for (const { id, points } of bands) {
+      parts.push(
+        svgNode('polygon', {
+          class: 'sea-level-range',
+          'data-path': id,
+          points,
+          fill: pathColour(id),
+        }),
+      );
     }
     for (const { id, role, drawn } of lines) {
       parts.push(
