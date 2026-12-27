@@ -67,6 +67,7 @@ import { groundwater } from './groundwater';
 import { fishing } from './fishing';
 import { oceanAcidity } from './oceanAcidity';
 import { haze } from './haze';
+import { farmland } from './farmland';
 import { forestLoss } from './forestLoss';
 import { landWater } from './landWater';
 import { builtUp } from './builtUp';
@@ -148,6 +149,7 @@ const ALL = [
   landWater,
   haze,
   forestLoss,
+  farmland,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -218,6 +220,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       fertiliser,
       fishing,
       builtUp,
+      farmland,
       forestLoss,
       nightLights,
       ancientMining,

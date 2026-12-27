@@ -40,6 +40,7 @@ import { galaxyStop } from './galaxyStop';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
+import { COLOUR_PICK, colouredBy } from './starColours';
 import { starsIn } from './starsLayer';
 import { haloShown, knownAt } from './topicLight';
 
@@ -160,7 +161,7 @@ export const milkyWayFeature = feature({
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const space = knownAt(topics.show(state, galaxyAt(state, sunKm), map));
         galaxy.update(space);
-        here.show(space);
+        holes.show(here.update(space));
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(space?.ma === 0 ? starsIn(sunKm, space, haloShown(space.topic)) : null);
@@ -198,11 +199,7 @@ function listedHoles(
     () => ({ ...holes.listed(), here: here.shown() }),
   );
   const here = galaxyHere(context, () => topics, holes.all);
-  const show = (space: Parameters<typeof holes.show>[0] & Parameters<typeof here.update>[0]) => {
-    here.update(space);
-    holes.show(space);
-  };
-  return { holes, topics, here: { stars: here.stars, show } };
+  return { holes, topics, here };
 }
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */
@@ -217,7 +214,8 @@ function picks(
   },
 ) {
   return (id: string): void => {
-    if (id === 'nearby') to.go.exoplanets();
+    if (id.startsWith(COLOUR_PICK)) context.change(colouredBy(id));
+    else if (id === 'nearby') to.go.exoplanets();
     else if (id === 'winds') to.go.winds();
     else if (id === 'black-holes') to.holes.browse();
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));

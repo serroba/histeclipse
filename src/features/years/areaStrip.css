@@ -23,6 +23,11 @@
   --beside: #b9c7ff;
 }
 
+.area-of-farmland {
+  --area: #f0be50;
+  --beside: #4fc9bd;
+}
+
 .area-of-fishing {
   --area: #f0917a;
   --beside: #7fd0ff;

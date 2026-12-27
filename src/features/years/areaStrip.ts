@@ -47,8 +47,11 @@ export interface AreaStripView {
 
 export interface AreaRecord {
   readonly of: string;
-  /** The year of the first figure; one a year from there, or one in every `each` years. */
-  readonly from: number;
+  /**
+   * The year of the first figure; one a year from there, or one in every `each` years. Or the
+   * year of each, where they are not evenly apart: the line then runs on between them (#503).
+   */
+  readonly from: number | readonly number[];
   readonly each?: number;
   /** Null where a year has no figure. */
   readonly values: readonly (number | null)[];
@@ -66,11 +69,18 @@ export function areaView(
   text: string,
 ): AreaStripView {
   const { of, from, each = 1, values, beside, limits = null } = record;
+  const listed = typeof from === 'number' ? null : from;
+  const yearOf = (index: number): number =>
+    typeof from === 'number' ? from + index * each : (from[index] ?? Infinity);
+  const isShown = (index: number): boolean =>
+    listed === null
+      ? yearOf(index) >= shown.first && yearOf(index) <= shown.last
+      : // Of years listed, the one either side too: the line runs out of the box towards it.
+        yearOf(index + 1) > shown.first && (index === 0 || yearOf(index - 1) < shown.last);
   const within = (figures: readonly (number | null)[]): Figures =>
-    figures.flatMap((figure, index) => {
-      const at = from + index * each;
-      return figure === null || at < shown.first || at > shown.last ? [] : [[at, figure] as const];
-    });
+    figures.flatMap((figure, index) =>
+      figure === null || !isShown(index) ? [] : [[yearOf(index), figure] as const],
+    );
   const known = values.filter((figure) => figure !== null);
   return {
     of,
@@ -79,7 +89,7 @@ export function areaView(
     limits,
     most: Math.max(...known, ...(beside?.values ?? []), limits?.own ?? 0, limits?.beside ?? 0),
     least: Math.min(0, ...known),
-    each,
+    each: listed === null ? each : Infinity,
     first: shown.first,
     last: shown.last,
     year,
@@ -150,7 +160,8 @@ export interface AreaStrip {
 
 /** The strip of the layer named; dragged along, `onYear` hears the year under the pointer. */
 export function createAreaStrip(
-  name: 'dams' | 'fertiliser' | 'fishing' | 'built-up' | 'acidity' | 'land-water' | 'haze',
+  name:
+    'dams' | 'fertiliser' | 'fishing' | 'built-up' | 'acidity' | 'land-water' | 'haze' | 'farmland',
   onYear: (year: number) => void,
   why?: HTMLElement,
 ): AreaStrip {

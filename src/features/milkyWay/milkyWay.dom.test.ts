@@ -490,10 +490,27 @@ describe('returning from a galactic visit', () => {
     expect(state().camera.distance).toBeGreaterThan(off.camera.distance);
   });
 
+  it('colours by how we know it from the side panel’s Stars, and back, the camera unmoved (#2339)', () => {
+    const { state, shown } = journey({ ...on, topic: 'stars' });
+    const pressed = () =>
+      document.querySelector('.galaxy-panel .star-colours [aria-pressed="true"]')?.textContent;
+    expect(pressed()).toBe('True colours');
+    // Each button is a pick, as a line of a list is.
+    shown.pick?.('colour-known');
+    expect(state()).toEqual({ ...on, topic: 'stars', colourBy: 'known' });
+    expect(pressed()).toBe('How we know it');
+    expect(document.querySelector('.galaxy-panel .galaxy-drawer-key')?.textContent).toContain(
+      'Modelled',
+    );
+    shown.pick?.('colour-light');
+    expect(state()).toEqual({ ...on, topic: 'stars' });
+    expect(pressed()).toBe('True colours');
+  });
+
   it('opens a topic in the side panel, and the map again, without moving the camera or the time', () => {
     const { state } = journey(on);
     const pressed = (): string[] =>
-      [...document.querySelectorAll('.galaxy-panel [aria-pressed="true"]')].map(
+      [...document.querySelectorAll('.galaxy-panel-topics [aria-pressed="true"]')].map(
         (button) => button.textContent,
       );
     expect(pressed()).toEqual(['Where am I?']);

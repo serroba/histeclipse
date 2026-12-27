@@ -104,6 +104,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Built-up land        | `builtUp`                  | One JSON file in `built-up-X.Y.Z` and 8 shared WebPs, one for every fifth year. CC BY 4.0.         |
 | Groundwater          | `groundwater`              | One JSON file in `groundwater-X.Y.Z`. CC BY 4.0.                                                   |
 | Land water           | `landWater`                | One JSON file in `land-water-X.Y.Z` and 21 shared WebPs, one a year but 2017 and 2018. CC BY 4.0.  |
+| Farmland             | `farmland`                 | One JSON file in `farmland-X.Y.Z` and 60 shared WebPs, 10,000 BCE to 2020. CC BY 3.0.              |
 | Forest loss          | `forestLoss`               | One JSON file in `forest-loss-X.Y.Z` and 25 shared WebPs, one a year. CC BY 4.0.                   |
 | Haze and dust        | `haze`                     | One JSON file in `haze-X.Y.Z` and 23 shared WebPs, one a year. CC BY 4.0.                          |
 | Heat and work        | `heatWork`                 | One JSON file in `heat-work-X.Y.Z` and four shared WebPs, one a level of warming. CC BY 4.0.       |
@@ -202,6 +203,16 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline groundwater --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/groundwater.py) pins the three archives it reads by digest: keep them in the archive. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#groundwater).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `groundwater` pin and `e2e/fixtures/groundwater/` together.
 3. Run `pnpm exec vitest run src/data/groundwater.test.ts src/features/groundwater` and the groundwater case in `e2e/air.spec.ts`. Roll back by restoring the previous pin and fixtures. Without Earth's file, the layer offers a retry.
+
+### Updating farmland
+
+[HYDE 3.3](https://doi.org/10.24416/UU01-94FNH0), Utrecht University, is [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as its files state. Its own site refuses scripts, so the pipeline reads [the unmodified copy](https://doi.org/10.5281/zenodo.23208896) of its baseline on Zenodo, whose record says CC BY 4.0: keep to the makers' own statement. They ask for [Klein Goldewijk et al. (2017)](https://doi.org/10.5194/essd-9-927-2017): the list of years carries all three DOIs, and the Earth publisher refuses it without them. The 60 pictures to 2020 go to Earth: 8,206,300 bytes in all, 9 to 216 KB each, at a quarter degree. The Farmland layer asks Earth for nothing from 2023 on: that map is the viewer's own, and stands in when Earth is out of reach. Earlier than that, it reads the manifest, the list, and the map shown and the next three. That is about 0.5 GB for 1,000 openings in the past; 1,000 plays through all of it are about 8.2 GB. The world's totals and the map of 2023 stay in the viewer in `public/data/farmland/`, 219 KB.
+
+1. Run `uv run histeclipse-pipeline farmland --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/farmland.py) reads two files, 974 MB, pinned by their SHA-256. Keep them in the archive.
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `farmland` pin, `e2e/fixtures/farmland/` (the list and the picture of 1700) and `public/data/farmland/` together. The contract, the texts and the layer's reach name the last year.
+3. Run `pnpm exec vitest run src/data/farmland.test.ts src/features/farmland src/features/years` and `e2e/farmland.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's two files.
+
+HYDE 3.5, which the viewer's Great Acceleration curves use, has newer totals: do not expect the two to agree to the last decimal.
 
 ### Updating forest loss
 

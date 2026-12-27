@@ -13,6 +13,7 @@ import { galaxyMapParts, type GalaxyView } from './galaxyPanel';
 import { rowButton, rowList } from './galaxyRows';
 import type { DrawerShown } from './galaxyTopics';
 import { hereBody, type GalaxyFound } from './hereBody';
+import { colourSwitch } from './starColours';
 
 /** What the body's own buttons do. */
 export interface BodyDoes {
@@ -109,7 +110,9 @@ export function drawerBody(does: BodyDoes): {
   const said = element('p', { class: 'galaxy-drawer-said' });
   const list = element('div', { class: 'galaxy-drawer-list galaxy-rows' });
   const sources = element('p', { class: 'galaxy-drawer-sources' });
-  const topical = element('div', {}, key, said, list, sources);
+  // What the colours say, in Stars: its key and its words go by the choice (`starColours.ts`).
+  const colours = colourSwitch();
+  const topical = element('div', {}, colours.root, key, said, list, sources);
   const where = whereParts(does.pickArm);
   const here = hereBody(does.choose);
   const holes = blackHoleRows(does.pickHole);
@@ -135,15 +138,16 @@ export function drawerBody(does: BodyDoes): {
     root,
     picks: scroll,
     size,
-    fill(topic, { holes: all, load, want }) {
+    fill(topic, { holes: all, load, want, colourBy }) {
       if (topic.rows === null && all === null) want?.();
+      const told = colours.tell(topic, colourBy);
       if (turnTo(topical, topic.id, topic.label)) {
-        key.replaceChildren(...keyOf(topic));
         list.replaceChildren(...listOf(topic, holes));
         sources.replaceChildren(...citedText(topic.sources));
       }
       const more = topic.rows === null && all !== null ? [' ', halfWithin(all)] : [];
-      said.replaceChildren(...citedText(topic.said), ...more);
+      key.replaceChildren(...keyOf(told));
+      said.replaceChildren(...citedText(told.said), ...more);
       if (topic.rows === null) holes.fill(all, load);
     },
     where(view) {

@@ -14,7 +14,7 @@
 import type { BlackHole } from '../../data/blackHoles';
 import type { LayerFactory } from '../../globe/layerHost';
 import type { LayerLoad } from '../../state/activeLayers';
-import type { GalaxyTopic } from '../../state/slices/galaxy';
+import type { ColourBy, GalaxyTopic } from '../../state/slices/galaxy';
 import { scaleOf } from '../../state/viewScale';
 import { withLayer, type ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -39,6 +39,8 @@ export interface DrawerShown {
   readonly load: LayerLoad | null;
   /** Ask for the black holes' file: only once their list is on screen. */
   readonly want?: () => void;
+  /** What the colours say (#2339): the Stars topic has the switch. Absent, their starlight. */
+  readonly colourBy?: ColourBy;
   /**
    * "Where am I?", the map: its `view` while it is open, and whether the camera is `inside` the
    * Galaxy, where the row is that one question.
@@ -311,7 +313,7 @@ function onPhone(
   state: ViewState,
   space: GalaxyInput,
   map: GalaxyView | null,
-): Pick<DrawerShown, 'topic' | 'where'> | null {
+): Pick<DrawerShown, 'topic' | 'where' | 'colourBy'> | null {
   if ((space.formed ?? 1) < 0.9) return null;
   const whole = space.nebulae === true && state.close === null;
   const topic = whole ? (state.topic ?? 'rest') : null;
@@ -319,7 +321,8 @@ function onPhone(
   // only once asked for, as an arm's card does.
   const asked = state.galactic === null || map !== null;
   const inside = asked && insideGalaxy(state);
-  return topic === null && !inside ? null : { topic, where: { inside, view: map } };
+  if (topic === null && !inside) return null;
+  return { topic, where: { inside, view: map }, colourBy: state.colourBy };
 }
 
 /**
@@ -373,7 +376,7 @@ export function topicsOnPhones(
       height,
     ),
   );
-  let shown: Pick<DrawerShown, 'topic' | 'where'> | null = null;
+  let shown: Pick<DrawerShown, 'topic' | 'where' | 'colourBy'> | null = null;
   const tell = (): void => {
     drawer.update(shown === null ? null : { ...shown, ...listed() });
   };

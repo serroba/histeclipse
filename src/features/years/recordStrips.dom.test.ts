@@ -105,6 +105,7 @@ describe('the records under the years’ slider', () => {
       strips.acidity,
       strips.landWater,
       strips.haze,
+      strips.farmland,
     ]);
     // First the years they run over, for a bar whose slider is not the years' (#2245).
     expect((years as HTMLElement).hidden).toBe(false);

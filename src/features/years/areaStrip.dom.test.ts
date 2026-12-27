@@ -29,6 +29,16 @@ describe('a record’s strip of one filled line', () => {
     expect(points(strip.root, 'area-limit')).toEqual([]);
   });
 
+  it('Given years not evenly apart, Then the line runs through them all, and out of the box to the next (#503)', () => {
+    const strip = createAreaStrip('farmland', vi.fn());
+    const record = { of: 'd', from: [-9999, 1000, 2000, 2004, 2020], values: [0, 2, 4, 6, 10] };
+    strip.render(areaView(record, shown, 2001, 'x'));
+    // The one before 2000 is out of reach, as 2000 starts the box; 2020 is past its end.
+    expect(points(strip.root, 'area-line')).toEqual(['0.0,61.6 400.0,42.4 2000.0,4.0']);
+    strip.render(areaView(record, { first: -9999, last: 2020 }, 2001, 'y'));
+    expect(points(strip.root, 'area-line')[0]?.split(' ')).toHaveLength(5);
+  });
+
   it('Given limits, Then each is a line across on the same scale, and has room when above it all (#507)', () => {
     const strip = createAreaStrip('haze', vi.fn());
     const record = {

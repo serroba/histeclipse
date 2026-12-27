@@ -31,8 +31,8 @@ export function galaxyHere(
   readonly stars: (points: StarPoints) => void;
   /** What the drawer lists; null for nothing. */
   readonly shown: () => HereShown | null;
-  /** The Galaxy as it is shown now; null where it is not. */
-  readonly update: (space: Space | null) => void;
+  /** The Galaxy as it is shown now, null where it is not: given back, for who shows it next. */
+  readonly update: <Shown extends Space | null>(space: Shown) => Shown;
 } {
   let found: GalaxyFound | null = null;
   let stars: StarPoints | null = null;
@@ -83,6 +83,7 @@ export function galaxyHere(
       // A topic opened, or the Galaxy left: what was found is not what is looked at.
       if (space?.topic !== 'rest') found = null;
       tell();
+      return space;
     },
   };
 }
