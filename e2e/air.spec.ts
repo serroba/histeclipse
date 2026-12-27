@@ -480,8 +480,18 @@ test('over the years, the Carbon budget charts what is emitted and where it goes
     await expect(panel.locator('.budget-tapped')).toContainText('had warmed the world by');
     await expect(page).toHaveURL(/carbon=warming/);
   });
-  await test.step('Given 2060, Then four glasses, and the one tapped says when it reaches net zero (#2062)', async () => {
+  expect(problems).toEqual([]);
+});
+
+// Its own test: four loads of the page in one ran to the 30 s limit on CI (#2196).
+test('in years to come, the Carbon budget draws each path’s glass, and off, it has no panel (#2062) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('budget-panel');
+  await test.step('Given 2060, Then four glasses, and the one tapped says when it reaches net zero', async () => {
     await page.goto('./?t=2060-06-01T00:00&layers=carbonBudget');
+    await globeRendered(page);
     await expect(panel.locator('.budget-said')).toHaveText(/^By 2060: 2,990 to 4,110 billion/);
     await expect(panel.locator('button.glass-one')).toHaveCount(4);
     await panel.getByRole('button', { name: 'and back' }).click();
