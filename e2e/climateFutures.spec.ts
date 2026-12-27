@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { Page } from '@playwright/test';
 
+import { serveGround } from './groundRelease';
 import {
   collectProblems,
   expect,
@@ -407,6 +408,7 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   page.on('request', (request) => {
     if (request.url().endsWith('/thames-areas.json')) requests.push(request.url());
   });
+  await serveGround(page, true);
   await page.goto('./?layers=futures&cam=51,0,4&loc=51.522,0.58&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await panel.getByRole('button', { name: /^In \d{4}$/ }).click();

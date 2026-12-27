@@ -49,6 +49,12 @@
     "manifestSha256": "2e1f8efbccb3adb737b771c7e96e0c23aa6b678aad06fb88d06e57bdede857cb",
     "sources": ["etopo2022", "naturalEarth"]
   },
+  "ground": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "ground-1.0.0",
+    "manifestSha256": "c0798d34ef9bb3eb7b4646667bdb3c23b973cc0ccc78cf981aee433b5ae6965b",
+    "sources": ["blueMarble"]
+  },
   "flares": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "flares-1.0.0",
