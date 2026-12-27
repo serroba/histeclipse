@@ -169,7 +169,7 @@ function mounted(earth = { up: true }, travelling = () => false) {
       expect(ready()).toBe(true);
     });
   const shown = () => update.mock.lastCall?.[0] ?? null;
-  const hereText = () => feature.here?.({ ...on, location })?.text;
+  const hereText = () => [feature.here?.({ ...on, location }) ?? []].flat()[0]?.text;
   return { feature, context, asked, setEvenLight, change, shown, until, hereText, key: added[0] };
 }
 

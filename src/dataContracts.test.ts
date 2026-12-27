@@ -1698,7 +1698,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'forest-loss',
     title: 'Where forest was lost from 2001 to 2025, and what cleared it',
     description:
-      'How to read the two maps kept beside it, on squares of a quarter degree. `lost.webp`: the share of the forest of 2000 lost from `first` to `last`, from Global Forest Change v1.13 (CC BY 4.0), as ((byte - 1) / 252) squared, with 0 where under 5% of the square was forest in 2000. `cause.webp`: red is 30 times the number of the cause that leads in most of the square’s kilometres with loss, from Sims et al. (CC BY 4.0): 1 permanent agriculture, 2 hard commodities, 3 shifting cultivation, 4 logging, 5 wildfire, 6 settlements and infrastructure, 7 other natural disturbances, and 0 where none is known or under 1% of the forest was lost; green over 248 is the share of those kilometres it leads in. The yearly maps are on Histeclipse Earth.',
+      'How to read the two maps kept beside it, on squares of a quarter degree. `lost.webp`: the share of the forest of 2000 lost from `first` to `last`, from Global Forest Change v1.13 (CC BY 4.0), as ((byte - 1) / 252) squared, with 0 where under 5% of the square was forest in 2000. `cause.webp`: red is 30 times the number of the cause that leads in most of the square’s kilometres with loss, from [Sims et al.](doi:10.1088/1748-9326/add606) (CC BY 4.0): 1 permanent agriculture, 2 hard commodities, 3 shifting cultivation, 4 logging, 5 wildfire, 6 settlements and infrastructure, 7 other natural disturbances, and 0 where none is known or under 1% of the forest was lost; green over 248 is the share of those kilometres it leads in. The yearly maps are on Histeclipse Earth.',
     schema: ForestLossSchema,
     files: ['forest-loss/index.json'],
   },
