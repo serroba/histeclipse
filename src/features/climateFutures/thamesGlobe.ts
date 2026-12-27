@@ -53,7 +53,8 @@ export function thamesGlobe(context: FeatureContext<'camera'>): {
       },
     },
     show(state, told) {
-      const wanted = told && open;
+      // The row is open, or the plan is followed on the estuary (#2395).
+      const wanted = told && (open || state.planStep !== null);
       // A place beside the areas offers the plan with them as the card's picture (#2394).
       if (wanted || (told && besideThames(state.location ?? state.camera.target))) areas.want();
       const plan = wanted && overThames(state) ? areas.value() : null;

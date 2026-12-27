@@ -571,11 +571,146 @@ test('the stories have a shelf, and a place by the Thames offers London’s plan
   // The picture's areas are fetched once, and the globe keeps the climate's own map.
   expect(requests).toHaveLength(1);
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
-  await offer.click();
+  // There the estuary is at hand: the card says that it plays the plan on it (#2395).
+  await expect(offer).toContainText('Play its 6 steps on the estuary');
+});
+
+/** London's plan followed on the estuary (#2395): the step view, and what it is checked by. */
+function planSteps(page: Page) {
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const steps = panel.getByRole('region', { name: 'London’s plan, one step at a time' });
+  const link = (rest: string) =>
+    `./?layers=futures&loc=51.5,0.1&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:&${rest}`;
+  return {
+    panel,
+    steps,
+    at: steps.locator('.plan-step-at'),
+    next: steps.getByRole('button', { name: 'Next', exact: true }),
+    areas: page.locator('[data-thames-areas="on"]'),
+    /** Open a pin by the Thames: from afar in a year, or on the estuary at a step of the plan. */
+    open: async (rest: string) => {
+      // Close up, the ground's finer levels are Histeclipse Earth's: the tests ask nothing of it.
+      await serveGround(page, true);
+      await page.goto(link(rest));
+    },
+    /** On a phone: whether the sheet leaves the globe half the screen, with nothing in it to scroll. */
+    room: () =>
+      page.evaluate(() => {
+        const sheet = document.querySelector('.globe-panels');
+        if (sheet === null) throw new Error('No sheet');
+        const inside = [sheet, ...sheet.querySelectorAll('.globe-panels-list, .climate-panel')];
+        return {
+          half: sheet.getBoundingClientRect().top >= window.innerHeight / 2,
+          scrolls: inside.some((node) => node.scrollHeight > node.clientHeight + 1),
+        };
+      }),
+  };
+}
+
+test('play London’s plan on the estuary, a step at a time (#2395) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  const problems = collectProblems(page);
+  const phone = info.project.name === 'mobile';
+  const { panel, steps, at, next, areas, open, room } = planSteps(page);
+  await open('cam=51.5,0.1,4&t=2028-06-01T12:00Z');
+  // By the Thames the place's card for the plan plays it: the globe goes to the estuary, the
+  // bar to the first step still to come, and the link has the step.
+  await panel.locator('.story-card.is-offer').click();
+  await expect(at).toHaveText('2030Step 1 of 6');
+  await expect(steps.locator('.plan-step-what')).toHaveText(
+    'Every option for the barrier is weighed again.',
+  );
+  await expect(barYear(page)).toHaveValue('2030');
+  await expect(page).toHaveURL(/plan=london:1/);
+  await expect(areas).toHaveCount(1);
+  // The panel is the plan's: its heading with Leave, and the year's evidence out of the way.
+  await expect(steps.getByRole('heading', { name: 'London’s plan' })).toBeVisible();
+  await expect(steps.getByRole('button', { name: 'Leave London’s plan' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Climate futures' })).toBeHidden();
+  await expect(panel.locator('.climate-ahead-years')).toBeHidden();
+  // The areas' colours are named: in the step on a phone, with the map beside the globe.
+  if (phone) await expect(steps.locator('.plan-step-key')).toContainText('less risk');
+  else await expect(page.getByTestId('futures-key')).toContainText('London’s plan');
+  // On a phone the estuary keeps half the screen, and Next is there without scrolling.
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(barYear(page)).toHaveValue('2040');
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  expect(problems).toEqual([]);
+});
+
+test('a link opens London’s plan on its step, which goes on to the last, and to the whole plan (#2395) @mobile', async ({
+  page,
+}, info) => {
+  const phone = info.project.name === 'mobile';
+  // With less motion asked for, the view cuts to the estuary: no flight to wait for.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { panel, steps, at, next, areas, open, room } = planSteps(page);
+  await open('cam=51.49,0.2,1.045&t=2070-06-01T12:00Z&plan=london:4');
+  await expect(at).toHaveText('2070Step 4 of 6');
+  await expect(areas).toHaveCount(1);
+  await next.click();
+  await expect(at).toHaveText('2090Step 5 of 6');
+  await expect(barYear(page)).toHaveValue('2090');
+  // The last step is past the bar's end: it is told, and the bar stays.
+  await next.click();
+  await expect(at).toHaveText('2120Step 6 of 6 · the years’ bar stays at 2100');
+  await expect(barYear(page)).toHaveValue('2100');
+  await expect(next).toBeDisabled();
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  await steps.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(at).toHaveText('2090Step 5 of 6');
+  // The whole plan: the year's evidence is back, with the plan's row open at its name, and
+  // the estuary still on the globe.
+  await steps.getByRole('button', { name: 'The whole plan' }).click();
+  await expect(steps).toBeHidden();
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
-  await expect(plan.locator('p').first()).toBeInViewport({ ratio: 1 });
   await expect(storyRow(panel, 'One city’s plan · London')).toBeInViewport({ ratio: 0.95 });
-  expect(requests).toHaveLength(1);
+  await expect(plan).toContainText('Tap a year to go there.');
+  await expect(barYear(page)).toHaveValue('2090');
+  await expect(page).not.toHaveURL(/plan=/);
+  await expect(areas).toHaveCount(1);
+  // From the row the plan is played on from the bar's year, and left for it.
+  await plan.getByRole('button', { name: 'Play the plan’s 6 steps on the estuary' }).click();
+  await expect(at).toHaveText('2120Step 6 of 6 · the years’ bar stays at 2100');
+  await steps.getByRole('button', { name: 'Leave London’s plan' }).click();
+  await expect(steps).toBeHidden();
+  await expect(barYear(page)).toHaveValue('2090');
+  await expect(plan).toBeVisible();
+});
+
+test('leaving London’s plan, by Leave or the browser’s Back, puts back the year and the view (#2395) @mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { panel, steps, at, areas, open } = planSteps(page);
+  await open('cam=51.5,0.1,4&t=2035-06-01T12:00Z');
+  await panel.locator('.story-card.is-offer').click();
+  // 2030's step has come by 2035: the first still to come is 2040's.
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(areas).toHaveCount(1);
+  // The link takes the estuary within half a second (urlSync.ts): the reader's pause, here.
+  await expect(page).toHaveURL(/cam=51\.4900,0\.2000,1\.0\d+.*plan=london:2/);
+  // Going there was one step in the browser's history: Back leaves, and Forward returns.
+  await page.goBack();
+  await expect(steps).toBeHidden();
+  await expect(barYear(page)).toHaveValue('2035');
+  await expect(areas).toHaveCount(0);
+  await page.goForward();
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(areas).toHaveCount(1);
+  // Leave: the year and the view from before Play, and the panel as it was.
+  await steps.getByRole('button', { name: 'Leave London’s plan' }).click();
+  await expect(steps).toBeHidden();
+  await expect(barYear(page)).toHaveValue('2035');
+  await expect(page).toHaveURL(/cam=51\.5000,0\.1000,4\.00/);
+  await expect(page).not.toHaveURL(/plan=/);
+  await expect(areas).toHaveCount(0);
+  await expect(panel.getByRole('heading', { name: 'Climate futures' })).toBeVisible();
+  await expect(panel.locator('.story-card.is-offer')).toBeVisible();
 });
 
 test('fly to the areas London protects more or less, and see where the pin is @mobile', async ({

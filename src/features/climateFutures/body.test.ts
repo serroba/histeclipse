@@ -97,18 +97,18 @@ describe('Climate futures on the modern Earth', () => {
       expect(showingFutures(state)).toBe(false);
       expect(climateFuturesFeature.watches(state)).toEqual([]);
     }
-    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, on.location, false]);
+    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, null, on.location, false]);
     expect(climateFuturesFeature.watches({ ...on, location: null })).toEqual([
       on.climate,
+      null,
       on.camera.target,
       false,
     ]);
-    // With a place pinned, coming to the Thames is a change to draw for (#2060).
-    expect(climateFuturesFeature.watches({ ...on, camera: wholeThames(true) })).toEqual([
-      on.climate,
-      on.location,
-      true,
-    ]);
+    // With a place pinned, coming to the Thames is a change to draw for (#2060), and so is a
+    // step of London's plan (#2395).
+    expect(
+      climateFuturesFeature.watches({ ...on, camera: wholeThames(true), planStep: 2 }),
+    ).toEqual([on.climate, 2, on.location, true]);
   });
 
   it('keeps a late rainfall response from replacing the selected temperature map', async () => {

@@ -107,3 +107,29 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
     return `${field}:${page}:${scenario}:${compare === null ? '' : ':' + compare}`;
   },
 };
+
+/** How many steps London's plan has (#2395): the plan's own, held to its list by a test. */
+export const LONDON_STEPS = 6;
+
+/**
+ * The step of London's plan followed on the estuary (#2395), from 0; null while it is not
+ * followed. Example link setting: plan=london:3, its third step. The city is named, so that
+ * another's plan can be told from it.
+ */
+export const PLAN_PARAM: Param<number | null> = {
+  key: 'plan',
+  parse(raw) {
+    const [city, step, extra] = raw.split(':');
+    const number = Number(step);
+    if (
+      city !== 'london' ||
+      extra !== undefined ||
+      !Number.isInteger(number) ||
+      number < 1 ||
+      number > LONDON_STEPS
+    )
+      throw new Error('expected a step of London’s plan, such as london:3');
+    return number - 1;
+  },
+  format: (step) => (step === null ? null : `london:${String(step + 1)}`),
+};

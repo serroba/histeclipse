@@ -82,3 +82,15 @@
   height: auto;
   margin-bottom: 4px;
 }
+
+/* What the place's card does: it plays the plan on the estuary (#2395). */
+.story-card .story-does {
+  margin-top: 2px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.story-does::before {
+  content: '▶ ';
+  font-size: 9px;
+}

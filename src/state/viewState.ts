@@ -265,6 +265,8 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     on: gone ? null : state.on,
     layers,
     metalsAs: layers.has('metals') ? state.metalsAs : 'globe',
+    // Climate futures off lets go of the step of London's plan that was followed (#2395).
+    planStep: layers.has('futures') ? state.planStep : null,
     // Off means gone: the zoom would draw them still (#2245).
     orbits: layer === 'orbits' ? (on ? 'zoom' : 'off') : state.orbits,
   };

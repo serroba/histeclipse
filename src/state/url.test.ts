@@ -219,6 +219,7 @@ describe('parseViewState', () => {
         scenario: 'SSP2-4.5',
         compare: null,
       },
+      planStep: null,
       halo: 'co2',
       fuel: 'burned',
       metal: 'copper',
@@ -744,6 +745,22 @@ describe('parseViewState', () => {
     expect(warnings[0]).toContain('Ignored climate');
   });
 
+  it('keeps the step of London’s plan that is followed, and explains one it does not have (#2395)', () => {
+    const open = (plan: string) =>
+      parseViewState(`layers=futures&t=2050-06-01T12:00Z&plan=${plan}`, NOW);
+    expect(open('london:3').state.planStep).toBe(2);
+    expect(open('london:6').state.planStep).toBe(5);
+    expect(serializeViewState(open('london:1').state)).toContain('plan=london:1');
+    // Not followed, the link says nothing of it.
+    expect(serializeViewState(parseViewState('layers=futures', NOW).state)).not.toContain('plan=');
+    for (const wrong of ['london:0', 'london:7', 'london:2.5', 'london', 'paris:2', 'london:2:1']) {
+      const { state, warnings } = open(wrong);
+      expect(state.planStep, wrong).toBeNull();
+      expect(warnings[0], wrong).toContain('Ignored plan');
+      expect(warnings[0], wrong).toContain('such as london:3');
+    }
+  });
+
   it('opens the bar at the year of a link from when Climate futures had its own clock (#2182)', () => {
     const open = (climate: string, rest = '&t=2016-10-01T12:00Z') =>
       parseViewState(`layers=futures&climate=${climate}${rest}`, NOW).state;
@@ -974,6 +991,7 @@ describe('serializeViewState', () => {
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
+    planStep: fc.option(fc.integer({ min: 0, max: 5 })),
     halo: fc.constantFrom(...HALO_CURVES),
     fuel: fc.constantFrom(...FUEL_SIDES),
     metal: fc.constantFrom(...METALS),

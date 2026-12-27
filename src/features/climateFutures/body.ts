@@ -15,20 +15,13 @@ import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
 import { atYearAhead } from '../../state/yearsAhead';
-import type { GeoPoint } from '../../core/geo';
-import type { HereFact } from '../../sources/registry';
 import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { latestLevel } from '../../data/warmingCrossings';
 import { aheadAt, type Ahead } from './ahead';
 import { yearsGlobe } from './yearsGlobe';
 import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
-import {
-  formatWarming,
-  loadWarmingLevels,
-  sampleWarming,
-  type WarmingMap,
-} from '../../data/warmingLevels';
+import { loadWarmingLevels, type WarmingMap } from '../../data/warmingLevels';
 import type { WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
 import { loadOnce, reportAll } from '../../state/loadOnce';
 import { layerTurned, type ViewState } from '../../state/viewState';
@@ -37,9 +30,11 @@ import { loadSeaLevels } from './seaLevel';
 import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
 import { futuresKey, mapShown } from './mapKey';
+import { planPlay } from './planPlay';
 import { thamesGlobe } from './thamesGlobe';
 import { climateLayer } from './climateLayer';
-import { AGREEMENT, climatePanel } from './panel';
+import { climatePanel, type ClimateView, type PanelView } from './panel';
+import { fieldHere } from './fieldHere';
 import { loadWarmingMaps } from './warmingImages';
 import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
@@ -270,7 +265,7 @@ function rowMaps(context: Context) {
   // The working hours heat takes, while their row is open.
   const heat = heatWorkGlobe(context);
   return {
-    asks: { thames: thames.asks, heat: heat.opened },
+    asks: { thames: thames.asks, heat: heat.opened, plan: planPlay(context, thames.asks.go) },
     /** Whether a row's map is on the globe, and whether it covers the land, as the hours' does. */
     show(
       state: ViewState,
@@ -286,13 +281,31 @@ function rowMaps(context: Context) {
   };
 }
 
-/** What the map on the globe says of the place. */
-function fieldHere(map: WarmingMap, { latitude, longitude }: GeoPoint): HereFact {
-  const sample = sampleWarming(map, latitude, longitude);
+/** The year's evidence for the panel; in a year no path covers, that it is one. */
+function panelView(
+  state: ViewState,
+  loads: ReturnType<typeof records>,
+  shown: Pick<ClimateView, 'selection' | 'data' | 'thames' | 'heatWork'> & {
+    /** The field the year's path shows; none in a year no path covers. */
+    readonly active: WarmingVariable | null;
+    readonly planning: boolean;
+  },
+): PanelView | null {
+  const { active, planning, ...view } = shown;
+  if (active === null) return showingFutures(state) ? { outside: view.selection.year } : null;
   return {
-    title: 'Climate futures',
-    text: `At ${String(map.level)}°C of global warming, the projected annual ${map.variable} change here is ${formatWarming(map.variable, sample.value)} relative to 1850–1900. ${AGREEMENT[sample.agreement]}`,
-    why: 'futures',
+    ...view,
+    failed: fieldFailed(loads, active, planning),
+    index: loads.index.value(),
+    warming: loads.warming.value(),
+    pathways: loads.pathways.value(),
+    emissionsFailed: loads.pathways.status() === 'failed',
+    point: state.location ?? state.camera.target,
+    picked: state.location !== null,
+    fields: planningFields(loads),
+    shelf: loads.shelf.value(),
+    coastFailed: loads.shelf.status() === 'failed',
+    ...loads.comparisons,
   };
 }
 
@@ -318,12 +331,13 @@ export function mountFutures(context: Context): FeatureInstance {
   let shores = false;
   return {
     show(state) {
-      const { location, camera } = state;
       const selection = shownAt(state);
       active = projecting(state) ? selection.variable : null;
       const following = temperatureAhead(state);
       drawn = following ? 'temperature' : active;
-      playingView = active !== null && selection.page === 'timeline';
+      // London's plan followed on the estuary (#2395) is told with the year's evidence.
+      const step = active === null ? null : state.planStep;
+      playingView = step !== null || (active !== null && selection.page === 'timeline');
       shores = active !== null && selection.page === 'coasts';
       requestShown(loads, state, drawn, playingView);
       const data = drawn === null ? null : loads[drawn].value();
@@ -348,26 +362,15 @@ export function mountFutures(context: Context): FeatureInstance {
             },
       );
       panel.update(
-        active === null
-          ? showingFutures(state)
-            ? { outside: selection.year }
-            : null
-          : {
-              selection,
-              index,
-              warming: loads.warming.value(),
-              pathways: loads.pathways.value(),
-              emissionsFailed: loads.pathways.status() === 'failed',
-              data,
-              point: location ?? camera.target,
-              picked: location !== null,
-              fields: planningFields(loads),
-              shelf: loads.shelf.value(),
-              coastFailed: loads.shelf.status() === 'failed',
+        step !== null
+          ? { step }
+          : panelView(state, loads, {
               ...rows.files(),
-              ...loads.comparisons,
-              failed: fieldFailed(loads, active, playingView),
-            },
+              selection,
+              data,
+              active,
+              planning: playingView,
+            }),
       );
     },
     load: () => climateLoads(loads, drawn, playingView, shores) ?? years.load(),

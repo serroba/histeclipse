@@ -12,7 +12,8 @@ const view = {
 
 it('follows the bar’s year, goes to a step’s, and says what is not known', () => {
   const jump = vi.fn();
-  const plan = thamesPlan(jump, vi.fn());
+  const play = vi.fn();
+  const plan = thamesPlan(jump, vi.fn(), play);
   const { root } = plan;
   plan.update(view);
   const rows = [...root.querySelectorAll<HTMLElement>('.thames-steps > li')];
@@ -25,8 +26,13 @@ it('follows the bar’s year, goes to a step’s, and says what is not known', (
     'later',
   ]);
   expect(rows[3]?.textContent).toContain('2070Next');
-  // The way to the plan's map comes first, before anything to scroll past (#2391).
-  expect(root.firstElementChild?.textContent).toBe('See the plan’s 23 areas from above');
+  // The ways to the estuary come first, before anything to scroll past (#2391): a step at a
+  // time (#2395), or with the whole plan here.
+  const [follow, see] = root.children;
+  expect(follow?.textContent).toBe('Play the plan’s 6 steps on the estuary');
+  expect(see?.textContent).toBe('See the plan’s 23 areas from above');
+  (follow as HTMLButtonElement).click();
+  expect(play).toHaveBeenCalledOnce();
   expect(root.textContent).toContain('If nothing were raised, by 2055');
   expect(root.textContent).toContain('Loading the paths’ sea levels');
   const years = [...root.querySelectorAll<HTMLButtonElement>('button.thames-year')];

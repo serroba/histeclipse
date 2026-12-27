@@ -32,6 +32,7 @@ import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
+import { planSteps } from './planSteps';
 import './panel.css';
 
 export interface ClimateView {
@@ -270,8 +271,25 @@ function mapFields(change: Change) {
     },
   };
 }
-/** What the panel is given: a year to show the evidence of, or one no path covers. */
-export type PanelView = ClimateView | { readonly outside: number };
+/**
+ * What the panel is given: a year to show the evidence of, one no path covers, or the step of
+ * London's plan that is followed (#2395).
+ */
+export type PanelView = ClimateView | { readonly outside: number } | { readonly step: number };
+
+/** What the panel is given, told apart. */
+function sorted(given: PanelView | null): {
+  readonly view: ClimateView | null;
+  /** The year no path covers. */
+  readonly year: number | null;
+  readonly step: number | null;
+} {
+  const none = { view: null, year: null, step: null };
+  if (given === null) return none;
+  if ('outside' in given) return { ...none, year: given.outside };
+  if ('step' in given) return { ...none, step: given.step };
+  return { ...none, view: given };
+}
 
 export function climatePanel(
   change: Change,
@@ -293,6 +311,8 @@ export function climatePanel(
     const coast = coasts(host, change);
     const outside = outsideNotice(change);
     const projections = forecasts(change, clearPlace, asks);
+    const head = heading(close);
+    const steps = planSteps(asks.plan, projections.wholePlan);
     const options = agreementControls(agreement, showSources);
     const evidence = element(
       'div',
@@ -310,7 +330,8 @@ export function climatePanel(
     const root = element(
       'section',
       { class: 'climate-panel', 'aria-label': 'Climate futures', hidden: '' },
-      heading(close),
+      head,
+      steps.root,
       outside.root,
       evidence,
     );
@@ -332,14 +353,17 @@ export function climatePanel(
     }
     return {
       update(given) {
-        const view = given === null || 'outside' in given ? null : given;
+        const { view, year, step } = sorted(given);
         amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
-        outside.update(given !== null && 'outside' in given ? given.outside : null);
+        outside.update(year);
         root.hidden = given === null;
         evidence.hidden = view === null;
         if (view === null) delete root.dataset['page'];
         else show(view);
+        // The plan followed has the panel to itself, under its own heading (#2395).
+        head.hidden = step !== null;
+        steps.update(step, view !== null);
       },
       dispose() {
         coast.update(null);

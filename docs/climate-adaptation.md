@@ -11,7 +11,8 @@ The facts are written by hand from the plan's own pages, in
 `src/features/climateFutures/thamesModel.ts` and `thamesPlan.ts`. The 23 areas are a data file.
 
 - **Steps** — The plan's deadlines. They follow the time bar, not the path picked. The plan says
-  faster or slower rise can move them, but not by how much, so the site doesn't either.
+  faster or slower rise can move them, but not by how much, so the site doesn't either. Played on
+  the estuary (#2395), they are told one at a time, in the same words and at the same years.
 - **Baseline** — The defences kept in repair and never raised. Each deadline is when the plan
   expects a part of them to stop giving the protection required.
 - **The sea it prepares for** — 1.15 m by 2100, from 1981–2000, on the highest of the UK's 2018

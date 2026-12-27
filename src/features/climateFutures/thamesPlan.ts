@@ -195,6 +195,8 @@ function checks(): HTMLElement {
 export function thamesPlan(
   jump: (year: number) => void,
   go: ThamesAsks['go'],
+  /** Follow the plan one step at a time, on the estuary (#2395). */
+  play: () => void,
 ): {
   readonly root: HTMLElement;
   update(view: ThamesView): void;
@@ -204,10 +206,18 @@ export function thamesPlan(
   const where = thamesWhere(go);
   const heading = element('h3');
   const without = element('p');
+  const follow = element(
+    'button',
+    { type: 'button', class: 'climate-pick thames-see thames-play' },
+    `Play the plan’s ${String(STEPS.length)} steps on the estuary`,
+  );
+  follow.addEventListener('click', play);
   const root = element(
     'section',
     { class: 'thames-plan', 'aria-label': 'London’s plan for a rising sea' },
-    // First, so the estuary can be on the globe while its plan is read.
+    // First, so the estuary can be on the globe while its plan is read: a step at a time, or
+    // with all of it here.
+    follow,
     where.see,
     citedParagraph(
       'Walls and a great barrier keep the tide out of London, but they were built for a lower sea. This is [the plan to adapt them](te2100Barrier), with its own dates. Tap a year to go there.',
