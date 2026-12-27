@@ -37,6 +37,22 @@ it('comes to the top when opened by its name, and brings the name back when shut
   expect(shown).toHaveBeenLastCalledWith({ block: 'nearest' });
 });
 
+it('opens from its card as from its name: drawn, and at the top, even when open already (#2394)', () => {
+  const { group, name, update } = setup();
+  const shown = vi.spyOn(name, 'scrollIntoView').mockImplementation(() => undefined);
+  group.update(2050);
+  group.show();
+  expect(group.root.open).toBe(true);
+  expect(update).toHaveBeenCalledExactlyOnceWith(2050);
+  expect(shown).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
+  // Scrolled away from and asked for again, it comes back to the top and stays open.
+  group.show();
+  expect(group.root.open).toBe(true);
+  expect(shown).toHaveBeenCalledTimes(2);
+  expect(shown).toHaveBeenLastCalledWith({ block: 'start' });
+  expect(update).toHaveBeenCalledOnce();
+});
+
 it('leaves the panel where it is when a group is opened or shut by something else', () => {
   const { name, toggle } = setup();
   const shown = vi.spyOn(name, 'scrollIntoView').mockImplementation(() => undefined);

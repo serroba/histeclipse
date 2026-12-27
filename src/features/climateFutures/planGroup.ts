@@ -17,7 +17,12 @@ export interface PlanPart<Args extends readonly unknown[]> {
 export function planGroup<Args extends readonly unknown[]>(
   title: string,
   parts: readonly PlanPart<Args>[],
-): { readonly root: HTMLDetailsElement; update(...args: Args): void } {
+): {
+  readonly root: HTMLDetailsElement;
+  update(...args: Args): void;
+  /** Open it with its name at the top of the panel, as a tap on its name does. */
+  readonly show: () => void;
+} {
   const name = element('summary', {}, title);
   const root = element('details', { class: 'plan-group' }, name, ...parts.map((part) => part.root));
   let latest: Args | null = null;
@@ -43,6 +48,15 @@ export function planGroup<Args extends readonly unknown[]>(
     update(...args) {
       latest = args;
       render();
+    },
+    show: () => {
+      if (root.open) {
+        name.scrollIntoView({ block: 'start' });
+        return;
+      }
+      // Its evidence is drawn as it opens, and then its name comes to the top.
+      byName = true;
+      root.open = true;
     },
   };
 }

@@ -35,7 +35,7 @@ it('fetches the areas when the row is opened, and draws them only over the Thame
     refresh,
     fetchJson,
   } = setup(() => Promise.resolve(new Response(JSON.stringify(file))));
-  expect(show(over, true)).toBe(false);
+  expect(show(far, true)).toBe(false);
   expect(fetchJson).not.toHaveBeenCalled();
   asks.opened(true);
   asks.opened(true);
@@ -55,6 +55,33 @@ it('fetches the areas when the row is opened, and draws them only over the Thame
   // Another page of the panel, or the row shut: the climate's own map is back.
   expect(show(over, false)).toBe(false);
   asks.opened(false);
+  expect(show(over, true)).toBe(false);
+  expect(fetchJson).toHaveBeenCalledOnce();
+});
+
+it('fetches the areas for a place beside them, for its card’s picture, and draws nothing (#2394)', async () => {
+  const {
+    show,
+    file: loaded,
+    update,
+    fetchJson,
+  } = setup(() => Promise.resolve(new Response(JSON.stringify(file))));
+  const pinned: ViewState = { ...far, location: { latitude: 51.5, longitude: 0.1 } };
+  // Another page of the panel tells nothing of the place.
+  expect(show(pinned, false)).toBe(false);
+  expect(show({ ...far, location: { latitude: 48.9, longitude: 2.3 } }, true)).toBe(false);
+  // Cambridge is in the south-east of England, and not by the Thames.
+  expect(show({ ...far, location: { latitude: 52.2, longitude: 0.12 } }, true)).toBe(false);
+  expect(fetchJson).not.toHaveBeenCalled();
+  expect(show(pinned, true)).toBe(false);
+  expect(fetchJson).toHaveBeenCalledOnce();
+  await vi.waitFor(() => {
+    expect(loaded().plan?.areas).toHaveLength(23);
+  });
+  // The row is shut: the globe keeps the climate's own map, even from over the Thames.
+  expect(show({ ...over, location: pinned.location }, true)).toBe(false);
+  expect(update).toHaveBeenLastCalledWith(null);
+  // With nothing pinned, the place is the middle of the view.
   expect(show(over, true)).toBe(false);
   expect(fetchJson).toHaveBeenCalledOnce();
 });

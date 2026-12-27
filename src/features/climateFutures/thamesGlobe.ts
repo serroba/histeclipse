@@ -1,6 +1,7 @@
 /**
- * The plan's areas on the globe (#2060): their file, fetched when London's row is first opened, and
- * drawn once the camera is over the Thames. The panel holds the way there (`thamesWhere.ts`).
+ * The plan's areas on the globe (#2060): their file, fetched when London's row is first opened or
+ * the place is beside them, and drawn once the camera is over the Thames. The panel holds the
+ * way there (`thamesWhere.ts`).
  */
 
 import { loadThamesAreas, type ThamesArea, type ThamesAreas } from '../../data/thamesAreas';
@@ -8,7 +9,7 @@ import { loadOnce } from '../../state/loadOnce';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
 import { thamesLayer } from './thamesLayer';
-import { overThames } from './overThames';
+import { besideThames, overThames } from './overThames';
 
 /** What the panel's row asks for. */
 export interface ThamesAsks {
@@ -53,7 +54,8 @@ export function thamesGlobe(context: FeatureContext<'camera'>): {
     },
     show(state, told) {
       const wanted = told && open;
-      if (wanted) areas.want();
+      // A place beside the areas offers the plan with them as the card's picture (#2394).
+      if (wanted || (told && besideThames(state.location ?? state.camera.target))) areas.want();
       const plan = wanted && overThames(state) ? areas.value() : null;
       layer.update(plan && { plan, first });
       return plan !== null;

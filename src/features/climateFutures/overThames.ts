@@ -18,6 +18,18 @@ export const byThames = ({ latitude, longitude }: GeoPoint): boolean =>
   Math.abs(latitude - MIDDLE.latitude) < BY.latitude &&
   Math.abs(longitude - MIDDLE.longitude) < BY.longitude;
 
+/** The areas' own reach, from Twickenham to Southend. */
+export const REACH = { south: 51.42, north: 51.57, west: -0.35, east: 0.8 };
+/** Degrees from them that are still beside them: some 20 km, a town or two away. */
+const BESIDE = 0.25;
+
+/** Whether a place is in or beside the plan's areas, where the plan is the place's to offer (#2394). */
+export const besideThames = ({ latitude, longitude }: GeoPoint): boolean =>
+  latitude > REACH.south - BESIDE &&
+  latitude < REACH.north + BESIDE &&
+  longitude > REACH.west - BESIDE &&
+  longitude < REACH.east + BESIDE;
+
 /** Whether the camera is close over the Thames. */
 export const overThames = ({ camera }: Pick<ViewState, 'camera'>): boolean =>
   camera.distance < CLOSE && byThames(camera.target);
