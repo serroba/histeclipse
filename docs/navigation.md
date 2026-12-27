@@ -29,6 +29,13 @@ Keep the map, time and selection in place while the reader changes how much evid
 The date stays at the top. Its chevron reveals the other controls. Deep-time charts and the
 globe's science panels share three positions.
 
+While a science panel is open, the date is one line (#2406), so the globe keeps the room. A
+measured date keeps its day and time. Past today the line says the year, "projected" and the
+path, as in "2050 CE · projected" with "Intermediate path" beside it. The path goes under the
+year, whole, only where the phone's own font leaves no room beside it. The day, the time of
+day, the calendar and ΔT wait behind the chevron. This is one rule for every layer's panel: a
+layer adds nothing to the folded line.
+
 - **Map** leaves the handle and any active clock in reach.
 - **Half view** puts the evidence beside the visible globe so the reader can compare them.
 - **Expanded** gives the evidence the available space below the header.

@@ -2021,3 +2021,81 @@ test('on a wide screen the panel runs down beside the years’ bar, and never ov
   await expect.poll(overBar).toBeGreaterThanOrEqual(0);
   expect((await edges(panel)).right).toBeGreaterThan((await edges(bar)).left);
 });
+
+test('on a phone an open panel leaves the date one line: the year, projected and the path (#2406) @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'the phone’s date panel');
+  const problems = collectProblems(page);
+  const hud = page.locator('.hud');
+  const fold = hud.locator('.hud-fold');
+  const day = hud.locator('.hud-day');
+  const time = hud.locator('.hud-time');
+  const path = hud.locator('.hud-path');
+  const aside = hud.locator('.hud-aside');
+  /** Where the path and the fold's button are, by this machine's own font. */
+  const shape = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector('.hud');
+      const box = (part: string) => panel?.querySelector(part)?.getBoundingClientRect();
+      const [date, name, button] = [box('.hud-when'), box('.hud-path'), box('.hud-fold')];
+      if (!panel || !date || !name || !button) throw new Error('not laid out');
+      const whole = panel.getBoundingClientRect();
+      return {
+        // Room on the date's line, with some to spare for the space between the two.
+        fits: date.right + name.width + 16 <= button.left,
+        beside: name.top < date.bottom && name.bottom > date.top,
+        under: name.top >= date.bottom - 1 && name.height < 24,
+        clear: name.right <= button.left || name.top >= button.bottom,
+        inside: button.top >= whole.top && button.bottom <= whole.bottom,
+        height: whole.height,
+      };
+    });
+  await test.step('Given Climate futures in 2050 on the intermediate path', async () => {
+    await page.goto(
+      './?layers=futures&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:&t=2050-06-01T12:00Z',
+    );
+    await globeRendered(page);
+    await expect(page.getByRole('region', { name: 'Climate futures' })).toBeVisible();
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  });
+  let folded = 0;
+  await test.step('Then the date keeps the year, projected and the path, clear of the fold’s button', async () => {
+    await expect(hud.locator('.hud-date')).toHaveText('1 June 2050 CE · projected');
+    await expect(day).toBeHidden();
+    await expect(time).toBeHidden();
+    await expect(aside).toBeHidden();
+    await expect(path).toBeVisible();
+    await expect(path).toHaveText('Intermediate path');
+    const now = await shape();
+    // Beside the year where there is room; whole on a line under it where there is not.
+    if (now.fits) expect(now.beside).toBe(true);
+    expect(now.beside || now.under).toBe(true);
+    expect(now).toMatchObject({ clear: true, inside: true });
+    folded = now.height;
+  });
+  await test.step('When they ask for more controls, Then the day, the time and ΔT are back', async () => {
+    await fold.tap();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect(day).toBeVisible();
+    await expect(time).toBeVisible();
+    await expect(aside).toContainText('ΔT');
+    await expect(aside).toBeVisible();
+    expect((await shape()).height).toBeGreaterThan(folded);
+    await fold.tap();
+    await expect(time).toBeHidden();
+  });
+  await test.step('And in a measured year the date and its time have the line', async () => {
+    await page.goto(
+      './?layers=futures&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:&t=1990-06-01T12:00Z',
+    );
+    await globeRendered(page);
+    await expect(page.getByRole('region', { name: 'Climate futures' })).toBeVisible();
+    await expect(hud.locator('.hud-date')).toHaveText('1 June 1990 CE');
+    await expect(day).toBeVisible();
+    await expect(time).toHaveText('12:00 UT');
+    await expect(time).toBeVisible();
+    await expect(hud.locator('.hud-detail')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
