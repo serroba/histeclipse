@@ -12,7 +12,11 @@ import { NEIGHBOURHOOD, systemMarkers, targets } from './systemMarkers';
 // The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
 // enough for a choice, and a kind's names are drawn the frame after it offers them.
 let clock = 0;
-const late = () => vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+const late = () => {
+  // From the real clock on: the board has already chosen once by it, however slow the machine.
+  clock = Math.max(clock, performance.now());
+  return vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+};
 
 const stars = starPoints(nearby as unknown as NearbyStars, () => [1, 1, 1]);
 const ly = NEIGHBOURHOOD / 480;
