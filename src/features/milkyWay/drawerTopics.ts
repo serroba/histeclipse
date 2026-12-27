@@ -112,10 +112,9 @@ function systemRow(system: (typeof systems)[number], name = system.name): Galaxy
 }
 
 function systemRows(): RowGroup[] {
-  const known = KNOWN_SYSTEMS.flatMap(({ hip, name }) => {
-    const system = systems.find((each) => each.hip === hip);
-    return system === undefined ? [] : [systemRow(system, name)];
-  });
+  const known = KNOWN_SYSTEMS.flatMap(({ hip, name }) =>
+    systems.filter((each) => each.hip === hip).map((system) => systemRow(system, name)),
+  );
   const all = [...systems].sort((a, b) => b.parallax - a.parallax).map((each) => systemRow(each));
   return [
     {

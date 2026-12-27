@@ -167,7 +167,7 @@ function bindMap(
   });
   for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
     group.addEventListener('click', () => {
-      choose(group.dataset['arm'] ?? '');
+      choose(String(group.dataset['arm']));
     });
   }
 }
@@ -182,7 +182,9 @@ const CREDIT =
  * screen, and the Galaxy's drawer on a phone, as "Where am I?" (#2333).
  */
 export function galaxyMapParts(pick: (arm: string | null) => void): {
-  readonly parts: readonly (HTMLElement | SVGSVGElement)[];
+  /** The arms by name, then the map, the words and the credit. */
+  readonly menu: HTMLElement;
+  readonly rest: readonly (HTMLElement | SVGSVGElement)[];
   /** Draw `view` again if it changed, marking deep time on `root`. */
   update(root: HTMLElement, view: GalaxyView): void;
 } {
@@ -204,7 +206,8 @@ export function galaxyMapParts(pick: (arm: string | null) => void): {
   bindMap(picture, menu, pick, () => picked);
   let shownFor = '';
   return {
-    parts: [menu, picture, said, credit],
+    menu,
+    rest: [picture, said, credit],
     update(root, view) {
       const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;
       if (key === shownFor) return;
@@ -240,14 +243,13 @@ export function galaxyPanel(
     const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
     const holes = action('galaxy-holes', 'Browse its black holes', openBlackHoles);
     const view = galaxyMapParts(pick);
-    const [menu, ...rest] = view.parts;
     const toggle = mapToggle();
     const root = element(
       'section',
       { class: 'galaxy-panel galaxy-where', 'aria-label': 'The Milky Way', hidden: '' },
-      ...(menu === undefined ? [] : [menu]),
+      view.menu,
       toggle.button,
-      ...rest,
+      ...view.rest,
       holes,
       winds,
       // Shown where a phone's sheet takes the zoom's place, and its way out with it (#2337).

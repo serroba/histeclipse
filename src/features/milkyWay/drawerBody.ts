@@ -39,7 +39,8 @@ function whereParts(pickArm: (arm: string | null) => void) {
   const root = element(
     'div',
     { class: 'galaxy-where galaxy-drawer-where galaxy-rows', hidden: '' },
-    ...map.parts,
+    map.menu,
+    ...map.rest,
     element('h3', {}, 'From here'),
     rowList([
       rowButton({

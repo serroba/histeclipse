@@ -238,6 +238,11 @@ describe('the Galaxy’s drawer (#2333)', () => {
     menu.value = 'perseus';
     menu.dispatchEvent(new Event('change'));
     expect(pickArm).toHaveBeenCalledWith('perseus');
+    // ...or by a tap on it in the map.
+    body()
+      ?.querySelector('.galaxy-arm[data-arm="outer"]')
+      ?.dispatchEvent(new Event('click', { bubbles: true }));
+    expect(pickArm).toHaveBeenLastCalledWith('outer');
     // In deep time, where the Sun was then.
     drawer.update(inside(true, { ma: 100, when: '100 million years ago' }));
     expect(body()?.querySelector('.galaxy-drawer-where')?.classList.contains('is-past')).toBe(true);
@@ -301,6 +306,34 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(choose).toHaveBeenLastCalledWith('black-holes');
     expect(sheet.style.height).toBe('');
     choose.mockClear();
+
+    // Inside the Galaxy the pull up asks where, and a pull down shuts the map.
+    const map = vi.fn<(open: boolean) => void>();
+    const view = { picked: null, visiting: 'earth', past: null };
+    const inside = galaxyDrawer(does({ map }))(host);
+    inside.update({ ...shows(null), where: { inside: true, view: null } });
+    const asked = [...container.querySelectorAll<HTMLElement>('.galaxy-topic-row')].at(-1);
+    if (asked === undefined) throw new Error('no row');
+    asked.setPointerCapture = vi.fn();
+    vi.spyOn(asked, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 340, 40));
+    const drag = (from: number, to: number): void => {
+      for (const [type, y] of [
+        ['pointerdown', from],
+        ['pointermove', (from + to) / 2],
+        ['pointermove', to],
+        ['pointerup', to],
+      ] as const) {
+        const event = new PointerEvent(type, { clientY: y, isPrimary: true, pointerId: 1 });
+        Object.defineProperty(event, 'timeStamp', { value: (t += 400) });
+        asked.dispatchEvent(event);
+      }
+    };
+    drag(700, 300);
+    expect(map).toHaveBeenLastCalledWith(true);
+    inside.update({ ...shows(null), where: { inside: true, view } });
+    drag(400, 780);
+    expect(map).toHaveBeenLastCalledWith(false);
+    inside.update(null);
 
     drawer.update(shows('arms'));
     tall.mockReturnValue(new DOMRect(0, 0, 340, 384));
@@ -416,6 +449,31 @@ describe('the drawer on phones alone', () => {
       topic: null,
       layers: new Set(['milkyWay']),
     });
+    // Shut again, the layer goes off and the topic stays as it was.
+    const view = { picked: null, visiting: 'earth', past: null };
+    topics(among, space, view);
+    topic('Where am I?')?.click();
+    expect(change.mock.calls.at(-1)?.[0]({ ...mapped, topic: 'arms' })).toEqual({
+      ...outside,
+      topic: 'arms',
+    });
+    // On a visit to an arm the foot of the screen is the way back's, until the map is asked for.
+    const visiting = { ...among, galactic: 'perseus' };
+    const unsaid = { ma: 0, sunKm: space.sunKm, nebulae: false };
+    topics(visiting, unsaid);
+    expect(root()?.hidden).toBe(true);
+    topics(visiting, unsaid, view);
+    expect(root()?.dataset['position']).toBe('half');
+    // A topic shut leaves the layers alone, and Escape at rest does nothing.
+    topics({ ...outside, topic: 'arms' }, space);
+    at.from(MILKY_WAY_DISTANCE);
+    change.mockClear();
+    topic('Arms')?.click();
+    expect(change.mock.calls.at(-1)?.[0](mapped)).toEqual({ ...mapped, topic: null });
+    topics(outside, space);
+    change.mockClear();
+    root()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(change).not.toHaveBeenCalled();
     // Not beside Earth, nor out beyond the Galaxy.
     for (const distance of [3, 1e15]) {
       topics({ ...outside, camera: { ...outside.camera, distance } }, { ...space, nebulae: false });

@@ -84,6 +84,9 @@ interface RowMarked {
   readonly where: boolean;
 }
 
+/** No drawer: nothing of the Galaxy to ask about. */
+const NONE: RowMarked = { topic: null, inside: false, where: false };
+
 /** The row of topics, the drawer's handle: a tap opens one, or closes the one open. */
 function topicRow(marked: () => RowMarked, does: Pick<DrawerDoes, 'choose' | 'map'>) {
   const buttons = DRAWER_TOPICS.map((topic) => {
@@ -171,14 +174,14 @@ export function galaxyDrawer(
 ): LayerFactory<DrawerShown | null> {
   return (host) => {
     let input: DrawerShown | null = null;
-    let at: RowMarked | null = null;
+    let at = NONE;
     let last: GalaxyTopic = 'black-holes';
-    const open = (): boolean => at !== null && (at.where || (at.topic ?? 'rest') !== 'rest');
+    const open = (): boolean => at.where || (at.topic !== null && at.topic !== 'rest');
     const close = (): void => {
-      if (at?.where === true) does.map(false);
+      if (at.where) does.map(false);
       else does.choose(null);
     };
-    const row = topicRow(() => at ?? { topic: null, inside: false, where: false }, does);
+    const row = topicRow(() => at, does);
     const body = drawerBody({
       close,
       resize: () => {
@@ -204,12 +207,11 @@ export function galaxyDrawer(
       }
       height.open = where;
       if (open()) show();
-      else if (at?.inside === true) does.map(true);
+      else if (at.inside) does.map(true);
       else does.choose(last);
     }
     /** The drawer at its height, with the open topic's words or the map. */
     function show(): void {
-      if (at === null) return;
       root.dataset['position'] = open() ? height.open : 'map';
       body.root.hidden = !open();
       body.size.textContent = height.open === 'full' ? 'Half view' : 'Expand';
@@ -219,7 +221,7 @@ export function galaxyDrawer(
         body.where(view);
         return;
       }
-      const topic = DRAWER_TOPICS.find(({ id }) => id === at?.topic);
+      const topic = DRAWER_TOPICS.find(({ id }) => id === at.topic);
       if (topic === undefined || input === null) return;
       last = topic.id;
       body.fill(topic, input);
@@ -230,11 +232,10 @@ export function galaxyDrawer(
      */
     function place(): void {
       const now = placed(input, host.camera.position.length());
-      if (now?.topic === at?.topic && now?.inside === at?.inside && now?.where === at?.where)
-        return;
+      if (now.topic === at.topic && now.inside === at.inside && now.where === at.where) return;
       at = now;
-      root.hidden = now === null;
-      height.shown = now !== null && !now.inside;
+      root.hidden = now === NONE;
+      height.shown = now.topic !== null;
       makeRoom(host.container, now);
       show();
     }
@@ -254,20 +255,18 @@ export function galaxyDrawer(
 }
 
 /** What else stands there makes room by what is open: the way beyond, and the zoom rail. */
-function makeRoom(container: HTMLElement, now: RowMarked | null): void {
-  if (now === null) delete container.dataset['topics'];
+function makeRoom(container: HTMLElement, now: RowMarked): void {
+  if (now === NONE) delete container.dataset['topics'];
   else container.dataset['topics'] = now.where ? 'where' : (now.topic ?? 'rest');
 }
 
-/** What the row shows with the camera `distance` from Earth; null where there is no drawer. */
-function placed(input: DrawerShown | null, distance: number): RowMarked | null {
+/** What the row shows with the camera `distance` from Earth; `NONE` where there is no drawer. */
+function placed(input: DrawerShown | null, distance: number): RowMarked {
   const topic = topicAt(input?.topic, distance);
-  const where = input?.where ?? null;
-  if (topic === null)
-    return where?.inside === true
-      ? { topic: null, inside: true, where: where.view !== null }
-      : null;
-  return { topic, inside: false, where: topic === 'rest' && (where?.view ?? null) !== null };
+  const where = input?.where;
+  const inside = topic === null && where?.inside === true;
+  if (topic === null && !inside) return NONE;
+  return { topic, inside, where: (inside || topic === 'rest') && (where?.view ?? null) !== null };
 }
 
 /** What the phone's drawer is told of the black holes: those loaded, and how the file stands. */
