@@ -50,13 +50,15 @@ function key(plan: ThamesAreas, go: ThamesAsks['go']): HTMLElement[] {
 }
 
 export function thamesWhere(go: ThamesAsks['go']): {
+  /** The way to the areas on the globe: the plan puts it first (#2391). */
+  readonly see: HTMLElement;
   readonly nodes: readonly HTMLElement[];
   readonly update: (view: WhereView) => void;
 } {
   const see = element(
     'button',
     { type: 'button', class: 'climate-pick thames-see' },
-    'See the 23 areas from above',
+    'See the plan’s 23 areas from above',
   );
   see.addEventListener('click', () => {
     go(wholeThames(window.innerWidth > window.innerHeight));
@@ -66,12 +68,12 @@ export function thamesWhere(go: ThamesAsks['go']): {
   const pin = element('p', { role: 'status' });
   let listed: ThamesAreas | null = null;
   return {
+    see,
     nodes: [
       element('h3', {}, 'Is every place protected alike?'),
       citedParagraph(
         'No. The plan sets [an aim for each of 23 areas](te2100Areas): how the risk of flooding should compare with today’s as the sea rises.',
       ),
-      see,
       pin,
       status,
       areas,
