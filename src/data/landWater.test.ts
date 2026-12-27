@@ -11,7 +11,6 @@ import {
   loadLandWaterWorld,
   openLandWater,
   trendMap,
-  valueOf,
   waterAt,
 } from './landWater';
 import providers from './scientificProviders.json' with { type: 'json' };
@@ -62,29 +61,15 @@ describe('the yearly maps of the land’s water on Histeclipse Earth (#506)', ()
 });
 
 describe('what a picture says of a place (#506)', () => {
-  // Two by two squares: sea, then the least, the middle and the most; only the last is clear.
-  const packed = {
-    width: 2,
-    height: 2,
-    data: new Uint8ClampedArray(
-      [
-        [0, 0],
-        [1, 1],
-        [128, 1],
-        [255, 255],
-      ].flatMap(([red = 0, green = 0]) => [red, green, 0, 255]),
-    ),
-  };
-  const at = (latitude: number, longitude: number) =>
-    waterAt(packed, [-15, 5], { latitude, longitude });
-
   it('gives the water there and whether it is clear, and nothing at sea', () => {
-    expect(at(45, -90)).toBeNull();
-    expect(at(45, 90)).toEqual({ centimetres: -15, clear: false });
-    expect(at(-90, 90)).toEqual({ centimetres: 5, clear: true });
-    // The far side of 180 degrees east is the first column again.
-    expect(at(-45, 180)).toEqual(at(-45, -90));
-    expect(valueOf(128, [-15, 5])).toBe(-5);
+    const of = (red: number, green: number) =>
+      waterAt(
+        { width: 1, height: 1, data: new Uint8ClampedArray([red, green, 0, 255]) },
+        [-15, 5],
+        { latitude: 0, longitude: 0 },
+      );
+    expect(of(0, 0)).toBeNull();
+    expect(of(255, 255)).toEqual({ centimetres: 5, clear: true });
   });
 });
 

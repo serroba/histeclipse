@@ -169,6 +169,7 @@ import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
 import { NightLightsWorldSchema } from './data/nightLightsWorld';
 import { FertiliserWorldSchema } from './data/fertiliserWorld';
+import { HazeWorldSchema } from './data/haze';
 import { LandWaterWorldSchema } from './data/landWater';
 import { AcidityWorldSchema } from './data/oceanAcidity';
 import { FishingSchema } from './data/fishing';
@@ -1682,6 +1683,14 @@ const CONTRACTS: readonly Contract[] = [
       'OceanSODA-ETHZ v2025 averaged over the sea by area, over the squares of one degree known in every month of every year, which leaves out most seas that freeze: aragonite saturation, pH, and the change in hydrogen ions in percent against 1983 to 1987. `scales` says how to read the one map kept beside it, `2024.webp`: red is aragonite saturation, green pH and blue the change, each from its scale’s least at byte 1 to its most at 255, and 0 is land or unknown. The other years’ maps are on Histeclipse Earth.',
     schema: AcidityWorldSchema,
     files: ['ocean-acidity/index.json'],
+  },
+  {
+    id: 'haze',
+    title: 'How hazy the air is, each year from 2003 to 2025',
+    description:
+      'CAMS global reanalysis EAC4 (CC BY 4.0), aerosol optical depth at 550 nm, each year averaged from its twelve months, from `first` to `last`: `difference`, the mean from the equator to 60 degrees north less that to 60 degrees south, and `southAsia`, the mean from 5 to 40 degrees north and 65 to 100 east, the two figures the planetary boundary for aerosols is measured by. `clearing` and `thickening` are the percent of the Earth where the air has clearly cleared or grown hazier. `scales` says how to read the two maps kept beside it: `average.webp`, whose bytes run from the scale’s least at 1 to its most at 255, with 0 for unknown, and `change.webp`, whose red is the change in ten years on its own scale, and green 255 where the change is clear and 1 where it is not. The yearly maps are on Histeclipse Earth.',
+    schema: HazeWorldSchema,
+    files: ['haze/index.json'],
   },
   {
     id: 'land-water',

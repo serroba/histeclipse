@@ -9,6 +9,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import type { Packed } from '../util/packedImage';
+import { SCALE, squareAt } from './degreeMaps';
 import { HEADER } from './header';
 import { openRelease } from './releaseFile';
 import { PICTURE, releasePicture } from './releasePicture';
@@ -25,10 +26,7 @@ const GRID = {
   columns: v.literal(360),
   rows: v.literal(180),
   /** What the least and most bytes, 1 and 255, stand for. */
-  scale: v.pipe(
-    v.strictTuple([v.pipe(v.number(), v.title('least')), v.pipe(v.number(), v.title('most'))]),
-    v.check(([least, most]) => least < most, 'the least below the most'),
-  ),
+  scale: SCALE,
 };
 
 const IndexSchema = v.strictObject({
@@ -89,25 +87,14 @@ export async function openLandWater(fetchJson: Fetch): Promise<LandWaterMaps> {
   };
 }
 
-/** What a byte from 1 to 255 stands for on its scale. */
-export function valueOf(byte: number, [least, most]: LandWaterScale): number {
-  return least + ((byte - 1) / 254) * (most - least);
-}
-
-/** The trend's picture has a second byte: this where the trend is clear, 1 where it is not. */
-export const CLEAR = 255;
-
 /** What a picture says of a place; null at sea, and in Greenland and Antarctica. */
 export function waterAt(
-  { width, height, data }: Packed,
+  packed: Packed,
   scale: LandWaterScale,
   place: { readonly latitude: number; readonly longitude: number },
 ): { readonly centimetres: number; readonly clear: boolean } | null {
-  const row = Math.min(height - 1, Math.floor(((90 - place.latitude) / 180) * height));
-  const column = Math.floor(((place.longitude + 180) / 360) * width) % width;
-  const at = (row * width + column) * 4;
-  const byte = data[at] ?? 0;
-  return byte === 0 ? null : { centimetres: valueOf(byte, scale), clear: data[at + 1] === CLEAR };
+  const square = squareAt(packed, scale, place);
+  return square === null ? null : { centimetres: square.value, clear: square.clear };
 }
 
 /** "about 3,700", to the hundred, as the makers' own correction moves it by more than that. */

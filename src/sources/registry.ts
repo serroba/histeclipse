@@ -111,6 +111,7 @@ export const WHY_IDS = [
   'carbonBudget',
   'rain',
   'landWater',
+  'haze',
   'futures',
   'oceanHeat',
   'oceanTemp',

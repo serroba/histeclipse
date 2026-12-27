@@ -66,6 +66,7 @@ import { fertiliser } from './fertiliser';
 import { groundwater } from './groundwater';
 import { fishing } from './fishing';
 import { oceanAcidity } from './oceanAcidity';
+import { haze } from './haze';
 import { landWater } from './landWater';
 import { builtUp } from './builtUp';
 import { warming } from './warming';
@@ -144,6 +145,7 @@ const ALL = [
   oceanAcidity,
   builtUp,
   landWater,
+  haze,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -236,6 +238,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       temperature,
       rain,
       landWater,
+      haze,
       sealevel,
       frozen,
       carbonBudget,

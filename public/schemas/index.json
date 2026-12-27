@@ -565,6 +565,14 @@
       ]
     },
     {
+      "id": "haze",
+      "title": "How hazy the air is, each year from 2003 to 2025",
+      "schema": "haze.schema.json",
+      "files": [
+        "haze/index.json"
+      ]
+    },
+    {
       "id": "heat-exposure",
       "title": "Heat exposure by location",
       "schema": "heat-exposure.schema.json",
