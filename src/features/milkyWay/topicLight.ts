@@ -25,6 +25,17 @@ export function topicAt(topic: TopicShown | null | undefined, distance: number):
   return distance > WHOLE_FROM && distance <= WHOLE_TO ? (topic ?? null) : null;
 }
 
+/**
+ * The Galaxy as its picture is drawn while colour says how we know it (#2339). The black holes,
+ * the nebulae and the arms have their own colours only while their own topic is open, so that a
+ * colour never says two things at once: at rest the picture is that of Stars, which marks none.
+ */
+export function knownAt<
+  Space extends { readonly topic: TopicShown | null; readonly known: boolean },
+>(space: Space | null): Space | null {
+  return space?.known === true && space.topic === 'rest' ? { ...space, topic: 'stars' } : space;
+}
+
 /** How bright the stars are left: the old ones, and the young ones along the arms. */
 export function starlight(topic: TopicShown | null): {
   readonly old: number;
