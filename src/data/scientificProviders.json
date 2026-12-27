@@ -85,6 +85,12 @@
     "manifestSha256": "f6adb0593f744c5ce7a687a8e2d6a5c4445ad398d228f1a9d06fda482bed2bdc",
     "sources": ["jasechko2024Data", "jasechko2024"]
   },
+  "forestLoss": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "forest-loss-1.0.0",
+    "manifestSha256": "959b02b8e5dea3593456e4e3f2e422b8e4d7d9f08f565f660366b73abb4dd064",
+    "sources": ["globalForestChange", "forestExtentGrid", "forestLossDrivers"]
+  },
   "haze": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "haze-1.0.0",

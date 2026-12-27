@@ -104,6 +104,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Built-up land        | `builtUp`                  | One JSON file in `built-up-X.Y.Z` and 8 shared WebPs, one for every fifth year. CC BY 4.0.         |
 | Groundwater          | `groundwater`              | One JSON file in `groundwater-X.Y.Z`. CC BY 4.0.                                                   |
 | Land water           | `landWater`                | One JSON file in `land-water-X.Y.Z` and 21 shared WebPs, one a year but 2017 and 2018. CC BY 4.0.  |
+| Forest loss          | `forestLoss`               | One JSON file in `forest-loss-X.Y.Z` and 25 shared WebPs, one a year. CC BY 4.0.                   |
 | Haze and dust        | `haze`                     | One JSON file in `haze-X.Y.Z` and 23 shared WebPs, one a year. CC BY 4.0.                          |
 | Heat and work        | `heatWork`                 | One JSON file in `heat-work-X.Y.Z` and four shared WebPs, one a level of warming. CC BY 4.0.       |
 | Ocean acidity        | `oceanAcidity`             | One JSON file in `ocean-acidity-X.Y.Z` and 42 shared WebPs, one a year. CC0.                       |
@@ -201,6 +202,16 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 1. Run `uv run histeclipse-pipeline groundwater --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/groundwater.py) pins the three archives it reads by digest: keep them in the archive. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#groundwater).
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `groundwater` pin and `e2e/fixtures/groundwater/` together.
 3. Run `pnpm exec vitest run src/data/groundwater.test.ts src/features/groundwater` and the groundwater case in `e2e/air.spec.ts`. Roll back by restoring the previous pin and fixtures. Without Earth's file, the layer offers a retry.
+
+### Updating forest loss
+
+[Global Forest Change 2000–2025, v1.13](https://glad.earthengine.app/view/global-forest-change) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its makers ask for the credit "Hansen/UMD/Google/USGS/NASA" and for [Hansen et al. (2013)](https://doi.org/10.1126/science.1244693): the list of years carries both, and the Earth publisher refuses it without them. [The forest of 2000](https://doi.org/10.5281/zenodo.21921989) and [the causes](https://doi.org/10.5281/zenodo.19485190) are CC BY 4.0 too. The 25 yearly pictures go to Earth: 1,485,998 bytes in all, about 60 KB each, at a quarter degree. The layer asks Earth for nothing until a reader picks "Year by year": then it reads the manifest, the list, and the year shown and the next three. That is about 0.25 GB for 1,000 openings; 1,000 plays through every year are about 1.5 GB. The map of all the years and that of the causes stay with the viewer in `public/data/forest-loss/`, 159 KB: the first is what the layer opens on, and it stands in for a year's when Earth is out of reach.
+
+1. Run `uv run histeclipse-pipeline forest-loss --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/forest_loss.py) reads 280 tiles, 9.2 GB in all, one at a time, and keeps only each tile's counts in `.cache/forest/`. The tiles have no published SHA-256, so the counts are pinned by a digest. Keep the tiles in the archive.
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `forestLoss` pin, `e2e/fixtures/forest-loss/` (the list and the last picture) and `public/data/forest-loss/` together. The contract, the texts and the layer's reach name the last year.
+3. Run `pnpm exec vitest run src/data/forestLoss.test.ts src/features/forestLoss` and `e2e/forestLoss.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's three files.
+
+Give no areas: the makers ask that none be worked out by counting the map's points.
 
 ### Updating haze
 
