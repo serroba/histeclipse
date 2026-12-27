@@ -215,10 +215,11 @@ describe('the distance’s place beside the knob (#2337)', () => {
   });
 
   it('Given two names in reach, Then the nearer one’s line', () => {
-    expect(readingPlace(30, [names[0] ?? names[2], { top: 50, width: 70 }], 28)).toEqual({
-      top: 16,
-      inset: 50,
-    });
+    const two = [
+      { top: 16, width: 46 },
+      { top: 50, width: 70 },
+    ];
+    expect(readingPlace(30, two, 28)).toEqual({ top: 16, inset: 50 });
   });
 
   it('Given names laid out, Then the knob’s share of the track is read in pixels', () => {
