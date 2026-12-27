@@ -35,6 +35,8 @@ it('loads once on opening and reads the latest comparison even after a move', as
   await vi.waitFor(() => {
     expect(root.textContent).toContain('1.617');
   });
+  expect(root.textContent).toContain('Intermediate SSP2-4.5');
+  expect(root.textContent).toContain('Very high SSP5-8.5');
   expect(root.textContent).toContain('7.914–7.948');
   update({ year: 2100, scenario: 'SSP1-2.6' }, null);
   expect(root.textContent).toContain('unavailable in 2100');

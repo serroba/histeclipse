@@ -1,5 +1,6 @@
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import { pathName } from './pathName';
 
 // AR6 WGI §9.6.4.2. Network medians, not station lookups.
 function frequency(scenario: ScenarioId, year: number) {
@@ -66,7 +67,7 @@ export function coastFrequency(): {
       heading.textContent = 'Worldwide tide gauges · ' + String(year);
       rows.replaceChildren(
         ...scenarios.flatMap((id) => [
-          element('dt', {}, id),
+          element('dt', {}, ...pathName(id)),
           element('dd', {}, frequency(id, year)),
         ]),
       );

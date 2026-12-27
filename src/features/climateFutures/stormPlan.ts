@@ -3,6 +3,7 @@ import { cycloneContext, globalCyclones } from './cyclones';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { insideWrapped } from '../../util/polygons';
+import { pathNames } from './otherPaths';
 import type { PlaceView } from './readings';
 import { once, type Area } from './regional';
 import { regionalWinds } from './winds';
@@ -24,8 +25,7 @@ function timing(view: View, second: ScenarioId | null, jump: (year: number) => v
     });
     box.append(String(view.year) + ' is outside this assessment. ', jumpTo);
   }
-  if (missing.length)
-    box.append(element('p', {}, 'Assessment unavailable for ' + missing.join(' and ') + '.'));
+  if (missing.length) box.append(element('p', {}, `No assessment on ${pathNames(missing)}.`));
   return box;
 }
 

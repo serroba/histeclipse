@@ -1,5 +1,6 @@
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import { pathName } from './pathName';
 
 // IPCC AR6 WGI Ch. 9 (executive summary and §9.2.1), WGII Ch. 3 (Fig. 3.5).
 // Each row has its own period, baseline, uncertainty convention and coverage.
@@ -31,7 +32,7 @@ export function estimates(label: string, paths: ScenarioId[], values: Row): HTML
         element(
           'div',
           {},
-          element('small', {}, id),
+          element('small', {}, ...pathName(id)),
           element('strong', {}, values[id] ?? 'Unavailable'),
         ),
       ),

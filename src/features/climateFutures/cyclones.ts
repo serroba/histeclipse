@@ -1,5 +1,6 @@
 import { element } from '../../ui/dom';
 import type { PlaceView } from './readings';
+import { pathName } from './pathName';
 
 /** AR6 WGI 12.4.1–7. Keep coastal findings narrower than the Atlas polygons. */
 const coasts: Readonly<Record<string, string>> = {
@@ -62,15 +63,16 @@ export function cycloneContext(id: string): HTMLElement {
 
 type Path = Pick<PlaceView, 'scenario' | 'level'>;
 function benchmark({ scenario, level }: Path) {
-  if (level === null) return element('p', {}, scenario + ' · No warming milestone reached yet.');
-  if (level === 3) return element('p', {}, scenario + ' · No 3°C estimate in this table.');
+  const name = pathName(scenario);
+  if (level === null) return element('p', {}, ...name, ' · No warming milestone reached yet.');
+  if (level === 3) return element('p', {}, ...name, ' · No 3°C estimate in this table.');
   // Table 11.2 gives relative changes, not percentage points or storm counts.
   const values = { 1.5: [11, 10], 2: [14, 13], 4: [28, 20] } as const;
   const [rain, share] = values[level];
   return element(
     'p',
     {},
-    element('strong', {}, scenario + ' · ' + String(level) + '°C'),
+    element('strong', {}, ...name, ' · ' + String(level) + '°C'),
     element('br'),
     'Rain rate +' + String(rain) + '% · Category 4–5 share +' + String(share) + '%',
   );
