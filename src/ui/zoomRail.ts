@@ -16,12 +16,14 @@ import {
   distanceMeaning,
   distanceText,
   fromWords,
+  galaxyReached,
   railPosition,
   railScale,
+  REACHED,
   snappedDistance,
   stopsFor,
 } from './railScale';
-import { createZoomStops, REACHED } from './zoomStops';
+import { createZoomStops } from './zoomStops';
 import { createWayOut, type WayOut } from './zoomWayOut';
 import { railColumn, railIcons } from './zoomRailIcons';
 import './zoomRail.css';
@@ -177,7 +179,7 @@ export function createZoomRail(
   /** Offer the way out where the last stop reached is the Milky Way's: the next is where it leads. */
   function offerWayOut(): void {
     const reached =
-      zooming && !away && shown >= scale.galaxy * REACHED && shown < pastGalaxy * REACHED;
+      zooming && !away && shown >= galaxyReached(scale) && shown < pastGalaxy * REACHED;
     wayOut.show(reached, (shown * scale.radiusKm) / EARTH_RADIUS_KM);
   }
   const own = railIcons(handlers);
