@@ -26,7 +26,8 @@ describe('the emissions paths on the records’ strips (#2180)', () => {
       expect(points[0]?.[0]).toBe(2015);
       expect(points.at(-1)?.[0]).toBe(2099);
     }
-    expect(paths?.range[0]).toEqual([2015, 1.01, 1.19]);
+    expect(paths?.bands.map(({ id }) => id)).toEqual(['SSP5-8.5', 'SSP2-4.5']);
+    expect(paths?.bands[1]?.bounds[0]).toEqual([2015, 1.01, 1.19]);
     // The scale's ends are the lowest and highest any path's range reaches, not the picked one's.
     expect(paths?.low).toBe(1.0);
     expect(paths?.high).toBeGreaterThan(5.5);
@@ -38,7 +39,7 @@ describe('the emissions paths on the records’ strips (#2180)', () => {
 
   it('Given CO₂, Then the paths run to 2100 with no range, the Very high path the highest', () => {
     const paths = co2Paths(pathways, 1750, 2100, picks);
-    expect(paths?.range).toEqual([]);
+    expect(paths?.bands).toEqual([]);
     expect(paths?.lines.at(-1)?.points.at(-1)?.[0]).toBe(2100);
     const highest = paths?.lines.find(({ id }) => id === 'SSP5-8.5')?.points.at(-1)?.[1];
     expect(paths?.high).toBe(highest);
@@ -86,9 +87,14 @@ describe('the emissions paths on the records’ strips (#2180)', () => {
             ],
           },
         ],
-        range: [
-          [2015, 0.5, 1.5],
-          [2016, 1.5, 2.5],
+        bands: [
+          {
+            id: 'SSP2-4.5',
+            bounds: [
+              [2015, 0.5, 1.5],
+              [2016, 1.5, 2.5],
+            ],
+          },
         ],
         low: 0.5,
         high: 2.5,
@@ -97,7 +103,7 @@ describe('the emissions paths on the records’ strips (#2180)', () => {
       scale,
     );
     expect(drawn.lines[0]?.drawn).toBe('15.0,9.0 16.0,8.0');
-    expect(drawn.range).toBe('15.0,8.5 16.0,7.5 16.0,8.5 15.0,9.5');
-    expect(pathPoints({ lines: [], range: [], low: 0, high: 0, key: '' }, scale).range).toBe('');
+    expect(drawn.bands[0]?.points).toBe('15.0,8.5 16.0,7.5 16.0,8.5 15.0,9.5');
+    expect(pathPoints({ lines: [], bands: [], low: 0, high: 0, key: '' }, scale).bands).toEqual([]);
   });
 });

@@ -207,16 +207,17 @@ describe('global temperature under the years’ slider', () => {
     expect(temperatureView(data, 1750, 2100, 2000, ahead).text).toMatch(/\(measured, HadCRUT5\)$/);
   });
 
-  it('Given the paths, Then the scale holds every path’s range, and they are drawn under the records with the picked one’s range shaded (#2180)', () => {
+  it('Given the paths, Then the scale holds every path’s range, and they are drawn under the records with both selected ranges shaded (#2180)', () => {
     const picks = { picked: 'SSP1-2.6', compare: 'SSP3-7.0' } as const;
     const view = temperatureView(data, 1750, 2100, 2050, { series, picks });
     // The Very high path's 95th percentile is the top, whichever path is picked.
     expect(stripRange(view).high).toBeGreaterThan(5.5);
-    expect(view.paths?.range).toHaveLength(85);
+    expect(view.paths?.bands[0]?.bounds).toHaveLength(85);
     const strip = createTemperatureStrip(vi.fn());
     strip.render(view);
     const drawn = [...strip.root.querySelectorAll('polygon, polyline')];
     expect(drawn.map((part) => part.getAttribute('class'))).toEqual([
+      'temperature-range',
       'temperature-range',
       'temperature-path is-other',
       'temperature-path is-other',
@@ -229,10 +230,12 @@ describe('global temperature under the years’ slider', () => {
       'temperature-line is-pages2k',
       'temperature-line is-hadcrut5',
     ]);
-    expect(drawn[0]?.getAttribute('fill')).toBe(pathColour('SSP1-2.6'));
+    expect(drawn[0]?.getAttribute('fill')).toBe(pathColour('SSP3-7.0'));
+    expect(drawn[1]?.getAttribute('fill')).toBe(pathColour('SSP1-2.6'));
+    expect(drawn[0]?.getAttribute('points')).not.toBe(drawn[1]?.getAttribute('points'));
     expect(drawn[0]?.getAttribute('points')?.split(' ')).toHaveLength(170);
-    expect(drawn[5]?.getAttribute('data-path')).toBe('SSP1-2.6');
-    expect(drawn[5]?.getAttribute('stroke')).toBe(pathColour('SSP1-2.6'));
+    expect(drawn[6]?.getAttribute('data-path')).toBe('SSP1-2.6');
+    expect(drawn[6]?.getAttribute('stroke')).toBe(pathColour('SSP1-2.6'));
     // The scale's upper mark is the highest line, a path's.
     expect(strip.root.querySelector('.temperature-tick.is-high')?.textContent).toMatch(
       /^\+4\.\d °C$/,
@@ -249,6 +252,7 @@ describe('global temperature under the years’ slider', () => {
     );
     expect(strip.root.querySelector('.is-picked')?.getAttribute('data-path')).toBe('SSP5-8.5');
     expect(strip.root.querySelector('.is-compare')).toBeNull();
+    expect(strip.root.querySelectorAll('.temperature-range')).toHaveLength(1);
   });
 
   it('Given a view, Then the strip draws the lines, the level and the cursor; dragged, it says the year', () => {

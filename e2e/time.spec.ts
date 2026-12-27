@@ -631,6 +631,8 @@ test('past today the temperature and CO₂ strips carry on as the paths, with a 
   await test.step('When they compare with the Very high path, Then both strips draw it beside the first and say its figure too', async () => {
     await showYearControls(page);
     await page.getByTestId('history-compare').selectOption({ label: 'vs Very high' });
+    await expect(strip.locator('.temperature-range')).toHaveCount(2);
+    await expect(strip.locator('.temperature-range[data-path="SSP5-8.5"]')).toHaveCount(1);
     await expect(strip.locator('.temperature-path.is-compare')).toHaveAttribute(
       'data-path',
       'SSP5-8.5',
