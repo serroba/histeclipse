@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   collectProblems,
@@ -1496,4 +1496,44 @@ test('from how warm it is now to what 2°C could mean here in one tap, and back 
     await expect(globe).toHaveAttribute('data-measured-warming', '1991-1995');
   });
   expect(problems).toEqual([]);
+});
+
+test('on a wide screen the panel runs down beside the years’ bar, and never over it (#2389)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'a wide screen');
+  const edges = async (of: Locator) => {
+    const box = await of.boundingBox();
+    if (box === null) throw new Error('not drawn');
+    return { top: box.y, right: box.x + box.width, bottom: box.y + box.height, left: box.x };
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./?layers=futures&cam=51,0,4&loc=51.5,0&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const bar = page.locator('.holocene-bar');
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  // The bar stops short of the panel's columns, so the panel takes the room beside it.
+  await expect
+    .poll(async () => {
+      const at = await edges(panel);
+      return at.bottom - at.top;
+    })
+    .toBeGreaterThanOrEqual(600);
+  expect((await edges(panel)).right).toBeLessThan((await edges(bar)).left);
+  expect((await edges(panel)).top).toBeGreaterThanOrEqual(
+    (await edges(page.locator('.hud'))).bottom,
+  );
+  // Moved over the bar by its grip, it stands on the bar: it never covers it.
+  const overBar = async () => (await edges(bar)).top - (await edges(panel)).bottom;
+  await page.locator('.globe-panels-grip').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(overBar).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(overBar).toBeLessThan(0);
+  // Narrower, the bar reaches under the panel, which stops over it.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(overBar).toBeGreaterThanOrEqual(0);
+  expect((await edges(panel)).right).toBeGreaterThan((await edges(bar)).left);
 });
