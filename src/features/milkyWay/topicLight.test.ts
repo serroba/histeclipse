@@ -5,7 +5,6 @@ import { galaxyNames } from './galaxyPlacement';
 import {
   haloShown,
   namedUnder,
-  ringlight,
   starlight,
   topicAt,
   WHOLE_FROM,
@@ -45,16 +44,12 @@ describe('one kind of thing at a time in the Galaxy (#2322)', () => {
   });
 
   it('dims the rest, and nothing with none open', () => {
-    for (const topic of [null, 'rest'] as const) {
+    for (const topic of [null, 'rest'] as const)
       expect(starlight(topic)).toEqual({ old: 1, arms: 1 });
-      expect(ringlight(topic)).toBe(1);
-    }
     expect(starlight('nebulae').old).toBeLessThan(1);
     expect(starlight('nebulae').arms).toBeLessThan(1);
     expect(starlight('arms').old).toBeLessThan(1);
     expect(starlight('arms').arms).toBe(1);
-    expect(ringlight('black-holes')).toBe(1);
-    expect(ringlight('arms')).toBeLessThan(1);
   });
 
   it('rings the stars with planets only while Planets is open, or on a wide screen', () => {

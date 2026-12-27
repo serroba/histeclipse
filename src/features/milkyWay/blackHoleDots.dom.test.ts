@@ -1,5 +1,12 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Scene, Vector3, type Points, type ShaderMaterial } from 'three';
+import {
+  type BufferGeometry,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+  type Points,
+  type ShaderMaterial,
+} from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import data from '../../../public/data/black-holes.json' with { type: 'json' };
@@ -7,6 +14,7 @@ import type { BlackHole } from '../../data/blackHoles';
 import type { LayerHost } from '../../globe/layerHost';
 import { blackHoleDots, namedFrom, type BlackHoleDotsInput } from './blackHoleDots';
 import { ringSizes } from './blackHoleRings';
+import { GLINT } from './topicMarks';
 
 type Triple = readonly [number, number, number];
 const holes = data.holes as readonly BlackHole[];
@@ -171,27 +179,72 @@ describe('the black holes’ rings in the Galaxy', () => {
     expect(namedFrom(placed, far, 'gaia-bh1').map(({ key }) => key)).not.toContain('gaia-bh1');
   });
 
-  it('on a phone is named with the black holes open alone, and dim with another kind (#2322)', () => {
+  it('on a phone is a glint at rest, a ring with the black holes open, and away with another kind (#2332)', () => {
     const { layer, group, names, from } = mounted();
-    const lit = () =>
-      (group()?.children[0] as Points<never, ShaderMaterial>).material.uniforms['opacity']
-        ?.value as number | undefined;
+    const points = () => group()?.children[0] as Points<BufferGeometry, ShaderMaterial>;
+    const uniform = (name: string) => points().material.uniforms[name]?.value as number;
+    const grown = () => [...(points().geometry.getAttribute('grown').array as Float32Array)];
     layer.update({ ...seen, topic: 'rest' });
     from(3.6e14);
+    // At rest: every one a glint, none a ring, none named.
     expect(names()).toEqual([]);
-    expect(lit()).toBe(1);
+    expect(group()?.visible).toBe(true);
+    expect(uniform('opacity')).toBe(1);
+    expect(uniform('dot')).toBe(GLINT);
+    expect(grown().every((size) => size === 0)).toBe(true);
+    // Another kind's topic takes them away.
     layer.update({ ...seen, topic: 'arms' });
     expect(names()).toEqual([]);
-    expect(lit()).toBeLessThan(0.2);
-    expect(group()?.visible).toBe(true);
+    expect(group()?.visible).toBe(false);
+    expect(document.body.firstElementChild?.getAttribute('data-black-holes')).toBe('hidden');
+    // Near Earth the page says nothing of them.
+    from(3);
+    expect(document.body.firstElementChild?.hasAttribute('data-black-holes')).toBe(false);
+    from(3.6e14);
+    // Their own draws their rings and names them.
     layer.update({ ...seen, topic: 'black-holes' });
     expect(names()).not.toEqual([]);
-    expect(lit()).toBe(1);
-    // In among the stars, those round the camera are named whatever is open.
+    expect(group()?.visible).toBe(true);
+    expect(uniform('dot')).toBeGreaterThan(GLINT);
+    expect(grown().some((size) => size === 1)).toBe(true);
+    // In among the stars, those round the camera are ringed and named whatever is open.
     layer.update({ ...seen, topic: 'arms' });
     from(1e12);
     expect(names()).not.toEqual([]);
-    expect(lit()).toBe(1);
+    expect(uniform('opacity')).toBe(1);
+    expect(uniform('others')).toBe(1);
+  });
+
+  it('keeps the ring and the name of the one picked, whatever is open (#2332)', () => {
+    const { layer, group, names, from } = mounted();
+    const points = () => group()?.children[0] as Points<BufferGeometry, ShaderMaterial>;
+    const rings = () =>
+      [...(points().geometry.getAttribute('grown').array as Float32Array)].filter(
+        (size) => size === 1,
+      ).length;
+    for (const topic of ['rest', 'nebulae'] as const) {
+      layer.update({ ...seen, selected: 'gaia-bh21', topic });
+      from(3.6e14);
+      expect(names()).toEqual(['Gaia BH21']);
+      expect(group()?.visible).toBe(true);
+      expect(rings()).toBe(1);
+      // The glints stay at rest; with another kind open the picked one is alone.
+      expect(points().material.uniforms['others']?.value).toBe(topic === 'rest' ? 1 : 0);
+    }
+  });
+
+  it('is there to tap as a ring, and not as a glint (#2332)', () => {
+    const { layer, from, tap, pick, camera } = mounted();
+    layer.update({ ...seen, topic: 'rest' });
+    from(2e14);
+    const on = sceneOf('bw-circini').project(camera);
+    const [x, y] = [(on.x + 1) * 400, (1 - on.y) * 400];
+    tap(x + 5, y);
+    expect(pick).not.toHaveBeenCalled();
+    layer.update({ ...seen, topic: 'black-holes' });
+    from(2e14);
+    tap(x + 5, y);
+    expect(pick).toHaveBeenCalledWith('bw-circini');
   });
 
   it('holds the one picked for the camera to turn round', () => {

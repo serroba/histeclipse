@@ -2,7 +2,7 @@
  * One kind of thing at a time in the whole Galaxy (#2322). On a phone the names of its arms, its
  * black holes, its nebulae and its planets together cover the Galaxy and one another. So at rest
  * only the Sun and Sagittarius A* are named; a topic picked from the row (`galaxyTopics.ts`) names
- * its own kind and dims the rest. Every dot stays where it is, to be tapped, whatever is open.
+ * its own kind and dims the rest. How each kind is marked is in `topicMarks.ts`.
  *
  * Pure.
  */
@@ -32,11 +32,6 @@ export function starlight(topic: TopicShown | null): {
 } {
   if (topic === null || topic === 'rest') return { old: 1, arms: 1 };
   return topic === 'arms' ? { old: 0.4, arms: 1 } : { old: 0.4, arms: 0.4 };
-}
-
-/** How bright the black holes' rings are left. */
-export function ringlight(topic: TopicShown | null): number {
-  return topic === null || topic === 'rest' || topic === 'black-holes' ? 1 : 0.12;
 }
 
 /**
