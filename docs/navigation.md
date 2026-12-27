@@ -195,16 +195,24 @@ The names of the Sun, the arms and the black holes lie over the nebulae's dots a
 nebula's dot shrinks where it nears the Sun or another nebula, and grows back closer in.
 
 On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
-Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**
-and **Planets**. The row is the handle of the Galaxy's drawer, the site's bottom sheet. Tapping a
+Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**,
+**Planets** and **Stars**. The row is the handle of the Galaxy's drawer, the site's bottom sheet. Tapping a
 topic brightens that kind, dims the rest and opens the drawer at half height, with the Galaxy
 framed in the space left over it. The drawer gives the topic's key, one sentence on what the
 pattern means, and its list, the nearest to the Sun first. **Expand**, or a pull up on the row,
 gives the list most of the screen: all 82 black holes, in the order picked, or every star with
 planets. Tapping the topic again, the drawer's **×**, a pull down or Escape closes it. Every dot
 stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
-goes there. **Planets** starts with **Nearby systems**. The address keeps the topic open (for
+goes there. **Planets** starts with **Nearby systems**, and **Black holes** with **Compare black
+hole winds**. **Stars** says which of the starlight is a model and which is measured star by star.
+Each topic ends with whom to credit. The address keeps the topic open (for
 example, `?topic=nebulae`), and such a link opens the drawer on it. Wide screens name them all.
+
+Inside the Galaxy, in among its stars or in deep time, a phone's row is one question: **Where am
+I?** It opens the Galaxy face on in the drawer, with the Sun's place in words, the arms to pick by
+name, and in deep time where the Sun was then. Out at the whole Galaxy, **Map of the Galaxy** on
+the zoom opens the same map in a topic's place. On a phone the drawer holds what the Galaxy's side
+panel holds on a wide screen.
 
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.

@@ -90,3 +90,28 @@
 .galaxy-row-first {
   grid-row: 1;
 }
+
+/* The model's starlight, as its points are coloured (`galaxyLayer.ts`), and the Sun. */
+:is([data-kind='old'], [data-kind='bulge'], [data-kind='young'], [data-kind='sun'])
+  > .galaxy-row-mark {
+  border: none;
+  background: #fff7e7;
+}
+
+[data-kind='bulge'] > .galaxy-row-mark {
+  background: #ffddb3;
+}
+
+[data-kind='young'] > .galaxy-row-mark {
+  background: #cfe2ff;
+}
+
+[data-kind='sun'] > .galaxy-row-mark {
+  background: #ffcf4a;
+}
+
+/* The part measured star by star: its outline (`measuredMark.css`). */
+[data-kind='measured'] > .galaxy-row-mark {
+  border-width: 1.5px;
+  border-color: #fff;
+}

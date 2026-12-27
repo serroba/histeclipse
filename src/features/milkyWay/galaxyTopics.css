@@ -192,3 +192,46 @@
     padding: 0 8px;
   }
 }
+
+/* Inside the Galaxy the row is one question; over the whole of it, its topics. */
+.galaxy-topic-row button[hidden],
+.galaxy-drawer-where[hidden] {
+  display: none;
+}
+
+/* Whom to credit, at the foot of a topic. */
+.galaxy-drawer-sources {
+  margin: 12px 0 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.galaxy-drawer-sources a,
+.galaxy-drawer-where a {
+  color: var(--accent);
+}
+
+/* "Where am I?": the Galaxy face on, with the Sun's place in words under it. */
+.galaxy-drawer-where .galaxy-pick {
+  display: block;
+  width: 100%;
+  order: -2;
+  min-height: 40px;
+  margin: 0 0 8px;
+}
+
+/* The words first: at half height the map may run under the fold. */
+.galaxy-drawer-where:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.galaxy-drawer-where .galaxy-said {
+  order: -1;
+  margin: 0 0 8px;
+}
+
+.galaxy-drawer-where .galaxy-map {
+  width: min(260px, 100%);
+  max-height: 34dvh;
+}

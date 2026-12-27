@@ -23,6 +23,7 @@ import { nebulae } from '../nebulae';
 import { BLACK_HOLE_KINDS } from './blackHoleFacts';
 import { BLACK_HOLES_SAID } from './blackHoleList';
 import type { GalaxyRow } from './galaxyRows';
+import { MEASURED_REACH } from './measuredPart';
 
 /** With Sagittarius A*, the one no star left. */
 const HOLES = BLACK_HOLE_COUNT + 1;
@@ -133,6 +134,41 @@ function systemRows(): RowGroup[] {
   ];
 }
 
+/** Where the Sun is, and the way in among its neighbours: the stars measured one by one. */
+function starRows(): RowGroup[] {
+  return [
+    {
+      heading: 'Start here',
+      rows: [
+        {
+          name: 'The Sun',
+          kind: 'sun',
+          note: 'One star of the disc, in the Local arm',
+          first: `${hundreds(Math.hypot(SUN[0], SUN[1]) * LY_PER_KPC)} light-years`,
+          second: 'from the centre',
+          to: { 'data-pick': 'galaxy:sun' },
+        },
+        {
+          name: 'Nearby stars',
+          kind: 'measured',
+          note: 'Go in among the stars measured one by one',
+          first: `${hundreds(MEASURED_REACH)} light-years`,
+          second: 'is as far as they reach',
+          to: { 'data-pick': 'galaxy:nearby' },
+        },
+      ],
+    },
+  ];
+}
+
+/** A row at the top of Black holes: the centre's winds beside other galaxies' (`windComparison.ts`). */
+export const WINDS_ROW: GalaxyRow = {
+  name: 'Compare black hole winds',
+  kind: 'giant',
+  note: 'How far four other galaxies’ winds would reach across ours',
+  to: { 'data-pick': 'galaxy:winds' },
+};
+
 /** A colour of the key and what it stands for. */
 interface KeyEntry {
   readonly kind: string;
@@ -147,6 +183,8 @@ export interface DrawerTopic {
   readonly key: readonly KeyEntry[];
   /** What the pattern means, with whom to credit where it cites (`citedText`). */
   readonly said: string;
+  /** Whom to credit, at the foot of the topic (`citedText`). */
+  readonly sources: string;
   /** Its list, made when it is first opened; none for the black holes, whose file comes later. */
   readonly rows: (() => RowGroup[]) | null;
 }
@@ -167,6 +205,8 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
       })),
     ],
     said: BLACK_HOLES_SAID,
+    sources:
+      'Each black hole’s card names the papers its mass and its distance are from. Those found by Gaia: [Gaia Collaboration 2026](gaiaCollaboration2026Bh).',
     rows: null,
   },
   {
@@ -175,6 +215,7 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
     count: NEBULAE.length,
     key: [{ kind: 'nebula', text: 'A cloud of gas and dust a telescope has pictured' }],
     said: `Clouds of gas and dust to go in to, each built from a telescope’s picture. All ${String(NEBULAE.length)} are on the Sun’s side of the Galaxy, within ${farthest(NEBULAE.map((nebula) => nebula.distance))} light-years.`,
+    sources: 'Each nebula credits its telescope and its picture where it is gone in to.',
     rows: nebulaRows,
   },
   {
@@ -183,6 +224,8 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
     count: ARMS.length,
     key: [{ kind: 'arm', text: 'An arm, where its young stars’ distances are measured' }],
     said: 'The arms are traced by the parallaxes of young stars ([Reid et al. 2019](reid2019)). None is mapped beyond the centre.',
+    sources:
+      'Arms: [Reid et al. 2019](reid2019); carried on past where they are measured, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015).',
     rows: armRows,
   },
   {
@@ -190,7 +233,23 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
     label: 'Planets',
     key: [{ kind: 'planets', text: 'A star with planets found round it' }],
     said: `Each ring is a star with planets found round it. All ${systems.length.toLocaleString('en')} listed here are within ${farthest(systems.map((system) => starLy(system.parallax)))} light-years of the Sun, so in the whole Galaxy they crowd into one spot.`,
+    sources:
+      'Planets: [NASA Exoplanet Archive](nasaExoplanetArchive). Their stars’ distances: [Hipparcos](hipparcos).',
     rows: systemRows,
+  },
+  {
+    id: 'stars',
+    label: 'Stars',
+    key: [
+      { kind: 'old', text: 'Old stars of the discs' },
+      { kind: 'bulge', text: 'The oldest, in the bulge and the bar' },
+      { kind: 'young', text: 'Young stars along the arms' },
+      { kind: 'measured', text: 'Measured star by star' },
+    ],
+    said: `Nearly all of this starlight is a model: points placed where the discs, the bulge, the bar and the arms are measured to be. Only the stars within ${hundreds(MEASURED_REACH)} light-years of the Sun are measured one by one, a speck from out here.`,
+    sources:
+      'Measured stars: [Hipparcos](hipparcos). Arms: [Reid et al. 2019](reid2019). Bar: [Wegg et al. 2015](wegg2015).',
+    rows: starRows,
   },
 ];
 
