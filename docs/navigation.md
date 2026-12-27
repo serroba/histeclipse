@@ -191,8 +191,9 @@ Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as 
 the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
 with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
 
-The names of the Sun, the arms and the black holes lie over the nebulae's dots and lines. A
-nebula's dot shrinks where it nears the Sun or another nebula, and grows back closer in.
+The names of the Sun, the arms and the black holes lie over the nebulae's lines, and none goes on
+a nebula's dot: where the dots leave a name no room, it waits for a closer view. A nebula's dot
+shrinks where it nears the Sun or another nebula, and grows back closer in.
 
 On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
 Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**,
@@ -219,6 +220,10 @@ neither the camera nor the time, and the names in the picture stay as they are.
 
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
+
+A link to a black hole needs the black holes' file for its place. If the file does not load, the
+notice says so with **Try again**, and the view lets go of the black hole so that Earth is not
+shown under its name. Once the file comes, the view goes to the black hole that was asked for.
 
 Tap the name next to **Back** for details. **Back** retraces the journey one stop at a time,
 including the viewing angle and distance. Browser Back also returns to the previous view.

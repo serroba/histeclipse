@@ -45,7 +45,9 @@ export function nebulaPosition(item: Nebula): Vector3 {
 function pin(item: Nebula) {
   const position = nebulaPosition(item);
   const label = element('span', {}, item.name);
-  const line = element('i');
+  // The dot's own box at the leader's end, for the names laid out round it (`nameBoard.ts`): the
+  // dot is drawn by the line's `::after`, which has no box to read.
+  const line = element('i', {}, element('b'));
   const title = item.name + ' · ' + item.distance.toLocaleString('en-US') + ' ly';
   const button = element(
     'button',

@@ -42,6 +42,14 @@
   height: 1px;
   background: rgb(228 186 255 / 0.45);
 }
+/* Where the dot is, read by the names' rule and never drawn. */
+.neb-pin i b {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+}
 .neb-pin span {
   pointer-events: auto;
   display: block;
