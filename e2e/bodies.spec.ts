@@ -1,5 +1,6 @@
 // The Sun, the Moon and the planets: far out, up close, and the Sun's kinds of light.
 
+import { serveGround } from './groundRelease';
 import {
   collectProblems,
   expect,
@@ -563,6 +564,7 @@ test('the camera follows the distance slider during a drag, even beside a stop',
   page,
 }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 664 });
+  await serveGround(page, true);
   await page.route('**/histeclipse-universe/**', (route) => route.abort());
   await page.goto('./?t=2026-11-20T09:43Z');
   await globeRendered(page);

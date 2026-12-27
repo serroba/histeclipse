@@ -2,7 +2,8 @@
  * The manifest of Earth's tiles (`public/textures/earth-tiles/manifest.json`), written by the
  * pipeline's `earth-tiles` command (#568): the levels of the pyramid there are, each with the
  * maps it was cut from, pinned by checksum, and where a tile's file is. Level 4 is the full Blue
- * Marble (1.85 km a pixel), level 5 NASA's 500 m map halved (0.93 km, #569).
+ * Marble (1.85 km a pixel), level 5 NASA's 500 m map halved (0.93 km, #569), whose
+ * tiles Histeclipse Earth keeps (`earthGround.ts`, #1996).
  */
 
 import * as v from 'valibot';
