@@ -11,9 +11,11 @@ import type { ClimateView } from './panel';
 import { damageCosts } from './damageCosts';
 import { heatWork } from './heatWork';
 import { overshoot } from './overshoot';
+import { besideThames } from './overThames';
 import { placePlan } from './placePlan';
 import { namesUnder, planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
+import { storyShelf, type Story } from './storyShelf';
 import type { ThamesAsks } from './thamesGlobe';
 import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
@@ -103,8 +105,39 @@ function stories(change: Change, asks: RowAsks) {
   };
 }
 
+/** The stories' cards (#2394): each asks what its row answers, and opens it. */
+function shelfOf({ work, city, cost, beyond }: ReturnType<typeof stories>) {
+  const london: Story = {
+    name: 'One city’s plan · London',
+    asks: 'How will one city keep the sea out?',
+    open: city.show,
+  };
+  return storyShelf(
+    [
+      { name: 'Heat and work', asks: 'How much work does the heat take?', open: work.show },
+      london,
+      {
+        name: 'What could it cost?',
+        asks: 'Why is there no one figure for the harm?',
+        open: cost.show,
+      },
+      {
+        name: 'Too warm, then back · to 2300',
+        asks: 'If it cools again, what comes back?',
+        open: beyond.show,
+      },
+    ],
+    london,
+  );
+}
+
 /** The place's rows, and what they ask for: each a change to what is shown now. */
-function thePlace(change: Change, clearPlace: () => void, shown: () => ClimateShown | null) {
+function thePlace(
+  change: Change,
+  clearPlace: () => void,
+  shown: () => ClimateShown | null,
+  shelf: Pick<ReturnType<typeof storyShelf>, 'offer' | 'root'>,
+) {
   return placePlan(
     (variable) => {
       change({ variable });
@@ -124,6 +157,7 @@ function thePlace(change: Change, clearPlace: () => void, shown: () => ClimateSh
     (from, to) => {
       change(shown()?.compare === from ? { compare: to } : { scenario: to });
     },
+    { offer: shelf.offer, shelf: shelf.root },
   );
 }
 
@@ -134,7 +168,10 @@ export function forecasts(
   asks: RowAsks,
 ): { readonly nodes: readonly HTMLElement[]; update(view: ClimateView): void } {
   let current: ClimateShown | null = null;
-  const place = thePlace(change, clearPlace, () => current);
+  const told = stories(change, asks);
+  const { work, city, cost, beyond } = told;
+  const shelf = shelfOf(told);
+  const place = thePlace(change, clearPlace, () => current, shelf);
   const clock = timeline(change);
   const world = planGroup<Parameters<typeof clock.update>>('The world’s warming and emissions', [
     {
@@ -144,7 +181,6 @@ export function forecasts(
       },
     },
   ]);
-  const { work, city, cost, beyond } = stories(change, asks);
   const parts = [clock.paths, place.root, work.root, city.root, cost.root, world.root, beyond.root];
   const evidence = element('div', { class: 'climate-timeline' }, ...parts);
   namesUnder(evidence, clock.paths);
@@ -183,6 +219,7 @@ export function forecasts(
             ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
             : null,
         );
+        shelf.update({ beside: besideThames(view.point), plan: view.thames.plan });
         work.update(view);
         city.update(view);
         cost.update(view);

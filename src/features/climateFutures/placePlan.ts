@@ -175,6 +175,8 @@ export function placePlan(
   swap: () => void,
   compareFoodPaths: () => void,
   replace: Replace,
+  /** What the stories put at the place's top, and under its readings (#2394). */
+  stories: { readonly offer: HTMLElement; readonly shelf: HTMLElement },
 ): LocationOutlook {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
@@ -197,9 +199,11 @@ export function placePlan(
     'section',
     { class: 'place-plan', 'aria-label': 'Location outlook' },
     heading.root,
+    stories.offer,
     note,
     single,
     compare.root,
+    stories.shelf,
     ...groups.map((group) => group.root),
   );
   return {

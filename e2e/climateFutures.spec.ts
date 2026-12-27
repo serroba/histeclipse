@@ -58,6 +58,10 @@ async function pathPicker(page: Page): Promise<Locator> {
     : page.getByTestId('history-path');
 }
 
+/** A story's row, by its name: its card on the shelf says the same (#2394). */
+const storyRow = (panel: Locator, name: string): Locator =>
+  panel.locator('.plan-group > summary', { hasText: name });
+
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
 }) => {
@@ -447,7 +451,7 @@ test('see the warmth come back but not the sea, past the end of the bar @mobile'
   await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
   const bar = await barYear(page).inputValue();
   expect(requests).toHaveLength(0);
-  await panel.getByText('Too warm, then back · to 2300').click();
+  await storyRow(panel, 'Too warm, then back · to 2300').click();
   const story = panel.getByRole('region', { name: 'Too warm, then back' });
   const said = story.locator('.overshoot-said');
   await expect(said).toContainText('2150: both paths are 1.5 °C warmer');
@@ -470,7 +474,7 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
   await barYear(page).fill('2045');
-  await panel.getByText('One city’s plan · London').click();
+  await storyRow(panel, 'One city’s plan · London').click();
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
   // Opened by its name, the plan starts at the top of the panel (#2388).
   await expect(plan.locator('p').first()).toBeInViewport({ ratio: 1 });
@@ -503,13 +507,75 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
     }, top);
   };
   await plan.getByText('Is it on track?').scrollIntoViewIfNeeded();
-  // All of it, to a fraction of a pixel: flush with the panel's edge, it shares that edge's
-  // rounding.
-  await expect(name).toBeInViewport({ ratio: 0.99 });
+  // All of it, to a pixel: flush with the panel's edge, it shares that edge's rounding, and
+  // half a pixel is a sixtieth of a name this tall. Where it sits is measured next.
+  await expect(name).toBeInViewport({ ratio: 0.95 });
   expect(Math.abs(await under())).toBeLessThan(1);
   await name.click();
   await expect(plan).toBeHidden();
-  await expect(panel.getByText('One city’s plan · London')).toBeInViewport({ ratio: 1 });
+  await expect(storyRow(panel, 'One city’s plan · London')).toBeInViewport({ ratio: 1 });
+});
+
+test('the stories have a shelf, and a place by the Thames offers London’s plan itself (#2394) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  // Beside the globe, the size the card is promised at: a laptop's panel is a few lines tall.
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1440, height: 900 });
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/thames-areas.json')) requests.push(request.url());
+  });
+  const at = (place: string) =>
+    `./?layers=futures&cam=${place},4&loc=${place}&t=2050-06-01T12:00Z&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:`;
+  await page.goto(at('30,10'));
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const shelf = panel.getByRole('region', { name: 'Stories' });
+  const offer = panel.locator('.story-card.is-offer');
+  // Away from London the four stories are on the shelf, the plan among them, each with what it
+  // answers; the place offers none of them as its own.
+  const cards = shelf.getByRole('button');
+  await expect(cards).toHaveText([
+    /^Heat and work.*How much work does the heat take\?$/,
+    /^One city’s plan · London.*How will one city keep the sea out\?$/,
+    /^What could it cost\?.*Why is there no one figure for the harm\?$/,
+    /^Too warm, then back · to 2300.*If it cools again, what comes back\?$/,
+  ]);
+  await expect(offer).toBeHidden();
+  expect(requests).toHaveLength(0);
+  // The shelf comes right under the place's readings, before any of the evidence's rows.
+  const tops = await panel.evaluate((node) => {
+    const top = (selector: string) =>
+      node.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
+    return { readings: top('.plan-fields'), shelf: top('.story-shelf'), rows: top('.plan-group') };
+  });
+  expect(tops.shelf).toBeGreaterThan(tops.readings);
+  expect(tops.shelf).toBeLessThan(tops.rows);
+  // No card is cut off sideways, on a phone either.
+  expect(await shelf.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // A card opens what its row opens, with the row's name at the top of what is read.
+  await cards.filter({ hasText: 'What could it cost?' }).click();
+  await expect(panel.locator('.damage-costs')).toContainText('No single figure is given here');
+  await expect(storyRow(panel, 'What could it cost?')).toBeInViewport({ ratio: 0.95 });
+
+  // With the pin at London, the plan's card is in view as the panel opens, with the plan's
+  // areas as its picture, and says that it is one city's.
+  await page.goto(at('51.5,0.1'));
+  await expect(offer).toBeInViewport({ ratio: 0.99 });
+  await expect(offer).toContainText('One city’s plan · London');
+  await expect(offer).toContainText('where one city has planned for a rising sea');
+  await expect(offer.locator('.thames-picture path')).toHaveCount(23);
+  await expect(offer.locator('.thames-picture')).toBeInViewport({ ratio: 0.99 });
+  // It is offered once: the shelf keeps the other three.
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ hasText: 'London' })).toHaveCount(0);
+  // The picture's areas are fetched once, and the globe keeps the climate's own map.
+  expect(requests).toHaveLength(1);
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
+  await offer.click();
+  const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  await expect(plan.locator('p').first()).toBeInViewport({ ratio: 1 });
+  await expect(storyRow(panel, 'One city’s plan · London')).toBeInViewport({ ratio: 0.95 });
+  expect(requests).toHaveLength(1);
 });
 
 test('fly to the areas London protects more or less, and see where the pin is @mobile', async ({
@@ -523,9 +589,11 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   await page.goto('./?layers=futures&cam=51,0,4&loc=51.522,0.58&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
-  await expect(panel.getByText('One city’s plan · London')).toBeVisible();
-  expect(requests).toHaveLength(0);
-  await panel.getByText('One city’s plan · London').click();
+  // The pin is in the plan's areas: the place offers the plan, with the areas as its picture
+  // (#2394). They are fetched for that, once, and the globe keeps the climate's own map.
+  await expect(panel.locator('.story-card.is-offer .thames-picture')).toBeVisible();
+  expect(requests).toHaveLength(1);
+  await storyRow(panel, 'One city’s plan · London').click();
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
   await expect(plan).toContainText('Your pin is in Canvey Island: the same risk as today.');
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
@@ -541,7 +609,7 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   await plan.getByRole('button', { name: 'Greenwich' }).click();
   await expect(page.locator('.thames-name', { hasText: 'Greenwich' })).toBeVisible();
   // Shut, and the climate's own map is back.
-  await panel.getByText('One city’s plan · London').click();
+  await storyRow(panel, 'One city’s plan · London').click();
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
   expect(requests).toHaveLength(1);
 });
@@ -573,7 +641,7 @@ test('see the hours of work heat takes at the pin, on the map of the level passe
   await barYear(page).fill('2045');
   await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
   expect(requests).toHaveLength(0);
-  const row = panel.getByText('Heat and work', { exact: true });
+  const row = storyRow(panel, 'Heat and work');
   await row.click();
   const story = panel.getByRole('region', { name: 'Heat and work' });
   await expect(story.locator('.heat-bars strong')).toHaveText([
@@ -1528,7 +1596,7 @@ test('ask what it could cost: no single figure, and a later harm counted for les
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await page.goto('./?t=2060-07-01T12:00Z&yw=1750,2100&layers=futures&loc=37.4,-6&cam=37,-6,4');
   await globeRendered(page);
-  await panel.getByText('What could it cost?').click();
+  await storyRow(panel, 'What could it cost?').click();
   const story = panel.locator('.damage-costs');
   await expect(story).toContainText('No single figure is given here');
   await expect(story.getByRole('heading', { name: /^£100 of harm in 2060/ })).toBeVisible();
