@@ -46,6 +46,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         builtUp: 'built-up-',
         oceanAcidity: 'ocean-acidity-',
         landWater: 'land-water-',
+        haze: 'haze-',
       };
       const own = [
         'currents',

@@ -586,6 +586,12 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": ["zenodo.org"]
     },
+    "histeclipse-pipeline haze": {
+      "what": "write how hazy the air is, a map for each year since 2003 ([CAMS global reanalysis](camsEac4Monthly), CC BY 4.0; needs ~/.cdsapirc), in staging, and the two curves, the average and the change, for the site. Publish the staged files on histeclipse-earth",
+      "writes": ["a staging folder, for histeclipse-earth", "public/data/haze"],
+      "fetches": ["ads.atmosphere.copernicus.eu"],
+      "account": "Copernicus Atmosphere Data Store: an account, its terms accepted, and the key in ~/.cdsapirc"
+    },
     "histeclipse-pipeline land-water": {
       "what": "write how much water the land holds, a map for each year since 2003 ([COST-G GravIS RL02](costgTws), CC BY 4.0), in staging, and the land's total and its trend's map, for the site. GFZ adds each month to the same file, so build from the archived copy. Publish the staged files on histeclipse-earth",
       "writes": ["a staging folder, for histeclipse-earth", "public/data/land-water"],

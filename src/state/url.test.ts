@@ -13,6 +13,7 @@ import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
 import { GROUNDWATER_VIEWS } from '../data/groundwaterViews';
 import { ACIDITY_MAPS } from '../data/acidityMaps';
+import { HAZE_VIEWS } from '../data/hazeViews';
 import { LAND_WATER_VIEWS } from '../data/landWaterViews';
 import { NUTRIENTS } from '../data/nutrients';
 import { RAIN_MAPS } from '../data/rainMaps';
@@ -227,6 +228,7 @@ describe('parseViewState', () => {
       groundwater: 'trend',
       acidity: 'change',
       landWater: 'trend',
+      haze: 'average',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -977,6 +979,7 @@ describe('serializeViewState', () => {
     groundwater: fc.constantFrom(...GROUNDWATER_VIEWS),
     acidity: fc.constantFrom(...ACIDITY_MAPS),
     landWater: fc.constantFrom(...LAND_WATER_VIEWS),
+    haze: fc.constantFrom(...HAZE_VIEWS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

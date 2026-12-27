@@ -44,6 +44,14 @@ describe('withLayer', () => {
     expect([...withLayer(layers('dates', 'genomes'), 'rocks', true)]).toEqual(['genomes', 'rocks']);
   });
 
+  it('keeps the haze, which covers land and sea, apart from the maps of either (#507)', () => {
+    const hazy = withLayer(layers('empires', 'rain', 'oceanTemp'), 'haze', true);
+    expect(hazy).toEqual(layers('empires', 'haze'));
+    expect(withLayer(hazy, 'rain', true)).toEqual(layers('empires', 'rain'));
+    expect(withLayer(hazy, 'oceanTemp', true)).toEqual(layers('empires', 'oceanTemp'));
+    expect(withLayer(hazy, 'futures', true)).toEqual(layers('futures'));
+  });
+
   it('keeps one halo round the Earth at a time: fossil CO₂’s or a metal’s (#2075)', () => {
     const metals = withLayer(layers('empires', 'extraction'), 'metals', true);
     expect(metals).toEqual(layers('empires', 'metals'));

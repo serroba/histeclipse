@@ -5,7 +5,8 @@
  * Pure.
  */
 
-import { CLEAR, valueOf, type LandWaterScale } from '../../data/landWater';
+import { CLEAR, valueOf } from '../../data/degreeMaps';
+import type { LandWaterScale } from '../../data/landWater';
 import type { LandWaterView } from '../../data/landWaterViews';
 import { shadedTrendColours, WATER_SCALE } from '../../data/trendColours';
 
