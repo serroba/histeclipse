@@ -21,11 +21,12 @@ import { element } from '../../ui/dom';
 import { dragSheet, type SheetPosition } from '../../ui/mobileSheet';
 import type { FeatureContext } from '../feature';
 import { drawerBody } from './drawerBody';
-import { DRAWER_TOPICS, type DrawerTopic } from './drawerTopics';
+import { DRAWER_TOPICS } from './drawerTopics';
 import type { GalaxyInput } from './galaxyLayer';
 import type { GalaxyView } from './galaxyPanel';
 import type { HereShown } from './galaxyHere';
 import { topicAt, WHOLE_TO, type TopicShown } from './topicLight';
+import { NONE, topicRow, type RowMarked } from './topicRow';
 import './galaxyTopics.css';
 
 /** Where the names of every kind at once do not fit: phones held upright. */
@@ -56,87 +57,12 @@ export interface DrawerAt {
   shown: boolean;
 }
 
-function topicButton({ id, label, count }: DrawerTopic): HTMLButtonElement {
-  return element(
-    'button',
-    { type: 'button', 'data-topic': id, 'aria-pressed': 'false' },
-    label,
-    ...(count === undefined ? [] : [' ', element('b', {}, String(count))]),
-  );
-}
-
 /** The heights the drawer stops at, px: the row alone, half the screen, and most of it. */
 function stops(root: HTMLElement, row: HTMLElement): Record<SheetPosition, number> {
   const map = row.getBoundingClientRect().height;
   const room = Number.parseFloat(getComputedStyle(root).maxHeight) || Infinity;
   const full = Math.max(map, Math.min(window.innerHeight * 0.85, room));
   return { map, half: Math.max(map, Math.min(window.innerHeight * 0.48, full)), full };
-}
-
-/** Bring a topic's button into the row's view, where the row is wider than the screen. */
-function keepInView(row: HTMLElement, button: HTMLElement | undefined): void {
-  if (button === undefined) return;
-  const left = button.offsetLeft - 8;
-  const right = button.offsetLeft + button.offsetWidth + 8;
-  if (left < row.scrollLeft) row.scrollLeft = left;
-  else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
-}
-
-/** What the row shows: a topic, none (`rest`), or the map; `inside` the Galaxy, the map alone. */
-interface RowMarked {
-  readonly topic: TopicShown | null;
-  readonly inside: boolean;
-  readonly where: boolean;
-  /** What a tap found is listed (#2334). */
-  readonly here: boolean;
-}
-
-/** No drawer: nothing of the Galaxy to ask about. */
-const NONE: RowMarked = { topic: null, inside: false, where: false, here: false };
-
-/** The row of topics, the drawer's handle: a tap opens one, or closes the one open. */
-function topicRow(marked: () => RowMarked, does: Pick<DrawerDoes, 'choose' | 'map'>) {
-  const buttons = DRAWER_TOPICS.map((topic) => {
-    const button = topicButton(topic);
-    button.addEventListener('click', () => {
-      does.choose(marked().topic === topic.id ? null : topic.id);
-    });
-    return button;
-  });
-  // Inside the Galaxy there is no pattern to pick a kind from: the one thing to ask is where.
-  const where = element(
-    'button',
-    { type: 'button', 'data-topic': 'where', 'aria-pressed': 'false', hidden: '' },
-    'Where am I?',
-  );
-  where.addEventListener('click', () => {
-    does.map(!marked().where);
-  });
-  const root = element(
-    'div',
-    { class: 'galaxy-topic-row', role: 'group', 'aria-label': 'What to see in the Galaxy' },
-    ...buttons,
-    where,
-  );
-  return {
-    root,
-    /** Mark the one open, and bring it into view. */
-    mark({ topic, inside, where: open }: RowMarked): void {
-      for (const button of buttons) {
-        const pressed = String(button.dataset['topic'] === topic);
-        button.hidden = inside;
-        button.setAttribute('aria-pressed', pressed);
-        button.setAttribute('aria-expanded', pressed);
-      }
-      where.hidden = !inside;
-      where.setAttribute('aria-pressed', String(open));
-      where.setAttribute('aria-expanded', String(open));
-      keepInView(
-        root,
-        buttons.find((button) => button.dataset['topic'] === topic),
-      );
-    },
-  };
 }
 
 /** Pull the drawer by its row, close it with Escape, and tell the layout how tall it stands. */
