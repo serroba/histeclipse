@@ -108,8 +108,14 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
   },
 };
 
-/** How many steps London's plan has (#2395): the plan's own, held to its list by a test. */
-export const LONDON_STEPS = 6;
+/**
+ * The dates of the steps of London's plan (#2395): the plan's own, held to its list by a test.
+ * The years' bar marks them while the plan is followed (#2397).
+ */
+export const LONDON_YEARS = [2030, 2040, 2050, 2070, 2090, 2120] as const;
+
+/** How many steps the plan has: what a link can name. */
+export const LONDON_STEPS = LONDON_YEARS.length;
 
 /**
  * The step of London's plan followed on the estuary (#2395), from 0; null while it is not

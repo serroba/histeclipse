@@ -771,8 +771,13 @@ view beside the panel.
   walls it is about stay bright and the others go fainter, with what happens to those walls said
   beside them. A colour still means the area's aim. The Thames Barrier is marked and named, in
   the plan's colour at a step about it. The last, 2120, is past the bar's end, which stays at 2100.
-  **Leave**, or the browser's Back, puts back the year and the view from before. **The whole
-  plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
+  The bar tells the same time (#2397): it shows the years from today to 2100, and the plan's
+  dates are stops under its slider, the step's own marked. A tap on a stop goes to its step, and
+  the end of the track says that 2120 follows. Dragged or played, the bar moves freely, and the
+  panel tells the last step due by its year. On a phone the stops' years are written short
+  (’40), or left to their dots on the narrowest. The stops take the place of the ages' bands, so
+  the bar is no taller. **Leave**, or the browser's Back, puts back the year, the years shown and
+  the view from before. **The whole plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
   place's own card for the plan plays it.
 - **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader
   question one met elsewhere: [what it says](climate-adaptation.md#what-could-it-cost).

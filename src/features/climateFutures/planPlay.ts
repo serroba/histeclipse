@@ -3,12 +3,17 @@
  * and to the first step still to come; a step moves the bar's year; Leave puts back the year
  * and the view from before Play. Going there and coming away are steps in the browser's
  * history, so its Back leaves too (`urlSync.ts`); the steps between are not.
+ *
+ * The bar and the plan tell one time (#2397). Play shows the years ahead alone on the bar, so
+ * that the plan's dates have room on its track; and a year the bar is moved to, by a drag or by
+ * the years playing, is told as the last step due by it.
  */
 
-import { atYearAhead } from '../../state/yearsAhead';
+import { atStep, stepDue } from '../../state/londonPlan';
 import { DEFAULT_CAMERA, type GlobeCamera, type ViewState } from '../../state/viewState';
-import { LAST_YEAR } from '../../time/present';
-import type { FeatureContext } from '../feature';
+import type { YearsWindow } from '../../state/yearsWindow';
+import { LAST_YEAR, PRESENT_YEAR } from '../../time/present';
+import type { FeatureContext, FeatureCore } from '../feature';
 import { MIDDLE } from './overThames';
 import { STEPS } from './thamesModel';
 import { wholeThames } from './thamesRisk';
@@ -31,14 +36,35 @@ export function firstToCome(year: number): number {
   return next === -1 ? STEPS.length - 1 : next;
 }
 
-/** The year the bar stands at for a step: its own, or the bar's last for one past its end. */
-export function barYear(step: number): number {
-  return Math.min(STEPS[step]?.year ?? LAST_YEAR, LAST_YEAR);
-}
+/** The years the bar shows while the plan plays: from today to its end, the plan's own stretch. */
+export const PLAN_YEARS: YearsWindow = { first: PRESENT_YEAR, last: LAST_YEAR };
 
-/** The view at a step of the plan. */
-export function atStep(state: ViewState, step: number): ViewState {
-  return { ...atYearAhead(state, barYear(step)), planStep: step };
+/**
+ * The step follows the bar's year (#2397). `seen` is told each view as it is shown: where the
+ * year moved under a step that stayed, the plan goes to the last step due by the year. A step
+ * taken (Next, a stop on the bar, a link) moves the year itself, and is left as it is.
+ */
+export function planFollows(
+  context: Pick<FeatureCore, 'change'>,
+  later: (run: () => void) => void = queueMicrotask,
+): { seen(state: Pick<ViewState, 'planStep' | 'time'>): void } {
+  let last: { readonly step: number | null; readonly year: number } | null = null;
+  return {
+    seen(state) {
+      const now = { step: state.planStep, year: state.time.date.year };
+      const moved = last !== null && last.step === now.step && last.year !== now.year;
+      last = now;
+      if (!moved || now.step === null || stepDue(now.year) === now.step) return;
+      // Once every listener has this view: a change made inside it would reach later ones first.
+      later(() => {
+        context.change((current) =>
+          current.planStep === null
+            ? current
+            : { ...current, planStep: stepDue(current.time.date.year) },
+        );
+      });
+    },
+  };
 }
 
 /** What Play left, to put back. */
@@ -66,7 +92,8 @@ export function planPlay(
     play() {
       context.change((state) => {
         before = { time: state.time, yearsWindow: state.yearsWindow, camera: state.camera };
-        return atStep(state, firstToCome(state.time.date.year));
+        const first = atStep(state, firstToCome(state.time.date.year));
+        return { ...first, yearsWindow: PLAN_YEARS };
       });
       go(wholeThames(wide()));
     },

@@ -142,6 +142,8 @@ export const HISTORY: Watch = (s) => [
   // compared with it on the strips (#2180).
   s.climate.scenario,
   s.climate.compare,
+  // The step of London's plan whose stop the track marks (#2397).
+  s.planStep,
 ];
 
 /** The path the years past today follow (#2179), as the date line names it. */
