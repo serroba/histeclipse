@@ -53,6 +53,7 @@ export interface Drawn {
   readonly star: Placed | null;
   /** How far the star reaches from its middle, CSS px. */
   readonly starPx: number;
+  readonly spot: Placed | null;
   readonly hole: Placed;
   /** How wide the dark disc is, CSS px; and how far across the screen's shorter side is, radii. */
   readonly shadowPx: number;
@@ -89,8 +90,9 @@ function heatRamp(): DataTexture {
 }
 
 function rayMaterial(space: HoleSpace, sky: unknown) {
-  const { star, disc } = space;
+  const { star, disc, stream } = space;
   return new ShaderMaterial({
+    defines: stream ? { V616: 1 } : {},
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     depthTest: false,
@@ -112,6 +114,14 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
       starColour: { value: new Vector3(...heatColor(star?.kelvin ?? 5772, 0.7)) },
       disc: { value: disc === null ? new Vector2() : new Vector2(disc.inner, disc.outer) },
       hottest: { value: HOTTEST },
+      ...(stream && {
+        orbitLine: { value: 0 },
+        mu: { value: stream.fraction },
+        trail: { value: stream.path },
+        surface: { value: stream.surface },
+        flow: { value: 0 },
+        separation: { value: space.orbit?.a },
+      }),
     },
   });
 }
@@ -193,6 +203,30 @@ function fadeLine(line: Line<BufferGeometry, LineBasicMaterial>, a: number, away
   line.visible = near > 0;
 }
 
+/** Shift the frame towards the donor by its projected distance, easing back to centre
+ * when the hole fills the screen. The orbit view stays centred throughout a turn. */
+function framePair(
+  camera: PerspectiveCamera,
+  canvas: HTMLCanvasElement,
+  at: Vector3,
+  follow: number,
+): void {
+  const { clientWidth: w, clientHeight: h } = canvas;
+  const eye = camera.position;
+  const right = new Vector3(eye.z, 0, -eye.x).normalize();
+  const shift = (-0.44 * at.dot(right)) / Math.max(0.5, 1 - at.dot(eye));
+  const x = (follow * Math.max(-0.255, Math.min(0.255, shift))) / Math.max(1, at.length());
+  camera.setViewOffset(w, h, -x * Math.min(w, h), w <= 760 ? 0.026 * h : -0.01 * h, w, h);
+}
+
+function impactPoint(star: Vector3, impact: Float32Array | undefined): Vector3 | null {
+  if (!impact) return null;
+  return star
+    .clone()
+    .multiplyScalar(impact[0] ?? 0)
+    .addScaledVector(new Vector3(star.z, 0, -star.x), impact[1] ?? 0);
+}
+
 /** The pass and the orbit's line, drawn from `view` with the star at a place on the stage. */
 function picture(renderer: WebGLRenderer, space: HoleSpace) {
   const canvas = renderer.domElement;
@@ -202,7 +236,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
   screen.frustumCulled = false;
   const scene = new Scene();
   scene.add(screen);
-  const line = orbitLine(space);
+  const line = space.stream ? null : orbitLine(space);
   if (line !== null) {
     line.renderOrder = 1;
     scene.add(line);
@@ -216,15 +250,18 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
       if (uniform !== undefined) uniform.value = value;
     }
   };
-  function draw(view: View, star: Vector3): Drawn {
+  const impact = space.stream?.path.slice(-2);
+  function draw(view: View, star: Vector3, flow: number): Drawn {
     const { away } = view;
     const eye = eyeOf(view);
     // The camera stands one length from the hole, whatever the zoom: numbers stay small.
     camera.position.copy(eye);
+    const { clientWidth: wide, clientHeight: high } = canvas;
+    const at = star.clone().divideScalar(away);
+    if (space.stream) framePair(camera, canvas, at, view.follow ?? 0);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
-    const { clientWidth: wide, clientHeight: high } = canvas;
     const perPixel = (2 * Math.tan(ACROSS / 2)) / Math.max(1, Math.min(wide, high));
     const critical = criticalAngle(away);
     set({
@@ -235,13 +272,18 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
       critical,
       pixel: perPixel / renderer.getPixelRatio(),
       close_: away < CLOSE,
+      flow,
+      orbitLine: 1 - (view.follow ?? 0),
       star,
     });
     follow(away);
-    if (line !== null && space.orbit !== null) fadeLine(line, space.orbit.a, away);
+    if (line !== null && space.orbit !== null) {
+      fadeLine(line, space.orbit.a, away);
+    }
     renderer.render(scene, camera);
-    const at = star.clone().divideScalar(away);
+    const spot = impactPoint(at, impact);
     return {
+      spot: spot && placedAt(spot, camera, canvas),
       view,
       star: space.star === null ? null : placedAt(at, camera, canvas),
       starPx: (space.star?.radius ?? 0) / away / eye.distanceTo(at) / perPixel,
@@ -275,9 +317,13 @@ export function holeScene(
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   const canvas = renderer.domElement;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', 'Drag or use the arrow keys to turn the view');
   host.append(canvas);
   const shown = picture(renderer, space);
   const star = new Vector3();
+  let start: number | undefined;
+  let phase = 0;
   let pulled = 1;
   let asked = 0;
   function ask(): void {
@@ -285,7 +331,13 @@ export function holeScene(
     asked = requestAnimationFrame(() => {
       asked = 0;
       const view = look.view();
-      drawn(shown.draw({ ...view, away: view.away * pulled }, star));
+      const fit = Math.min(
+        1.23,
+        Math.max(1, (canvas.clientWidth / Math.max(1, canvas.clientHeight)) * 0.86),
+      );
+      const extra = (view.follow ?? 0) * Math.min(1, view.away / (space.orbit?.a ?? 1));
+      const away = (view.away * pulled) / (1 + (fit - 1) * extra);
+      drawn(shown.draw({ ...view, away }, star, phase));
     });
   }
   const look = controls(canvas, first, nearestView(space), ask);
@@ -300,10 +352,18 @@ export function holeScene(
   return {
     time(jd) {
       if (space.orbit === null) return;
-      star.set(...space.orbit.at(jd));
+      if (space.stream) {
+        start ??= jd;
+        const next = ((jd - start) / space.orbit.periodDays) * 2 * Math.PI;
+        look.track(next - phase);
+        phase = next;
+        star.set(...space.orbit.point(Math.PI + phase));
+      } else star.set(...space.orbit.at(jd));
       ask();
     },
-    go: look.go,
+    go(view) {
+      look.go({ ...view, round: view.round - (view.follow ?? 0) * phase });
+    },
     zoom: look.zoom,
     pull(t) {
       pulled = 1 + 2 * (1 - t);

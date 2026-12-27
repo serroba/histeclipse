@@ -34,7 +34,7 @@ export const BLACK_HOLE_KINDS: Readonly<
 };
 
 /** One value, for a list: "8.9", "≥ 7.7", "2–15". */
-function brief({ best, low, high }: Measured, write: (value: number) => string): string {
+export function brief({ best, low, high }: Measured, write: (value: number) => string): string {
   if (best !== undefined) return write(best);
   if (low !== undefined && high !== undefined) return `${write(low)}–${write(high)}`;
   return low !== undefined ? `≥ ${write(low)}` : `≤ ${write(high ?? 0)}`;
@@ -51,7 +51,10 @@ function period(days: number): string {
   return `${String(Number((days / 365.25).toPrecision(2)))} years`;
 }
 
-function what({ kind, partner, periodDays }: BlackHole): string {
+function what({ key, kind, partner, periodDays }: BlackHole): string {
+  if (key === 'v616-mon') {
+    return 'A star orbits the black hole every 7 hours 45 minutes. A stream of gas leaves the star and hits the disc around the black hole. Astronomers detected a hot spot where they meet.';
+  }
   const { label, means } = BLACK_HOLE_KINDS[kind];
   const star = partner ?? 'a star';
   const round =

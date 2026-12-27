@@ -87,4 +87,15 @@ test('from 20 light-years the bright stars near the Sun carry the names the IAU 
   await expect(stars.filter({ hasText: 'Alpha Centauri' })).toBeVisible({ timeout: 25_000 });
   await expect(stars.filter({ hasText: 'Procyon' })).toBeVisible();
   await expect(page.locator('.space-name', { hasText: 'Rigil Kentaurus' })).toHaveCount(0);
+  const here = page.url();
+  await stars.filter({ hasText: 'Alpha Centauri' }).click();
+  const card = page.getByRole('dialog', { name: 'Alpha Centauri' });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Rigil Kentaurus');
+  await expect(card).toContainText('Toliman');
+  await expect(card).toContainText('solar masses');
+  await expect(card.locator('.star-diameters i')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  expect(page.url()).toBe(here);
 });

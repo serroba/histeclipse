@@ -70,6 +70,8 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   expect(store.get().exo).toBe('7599~star');
   expect(stage.textContent).toContain('5911 K');
   expect(stage.textContent).toContain('1.109 × Sun');
+  expect(stage.textContent).toContain('1.06 solar masses');
+  expect(stage.textContent).toContain('1,540,000 km');
   expect(labels.hidden).toBe(true);
   stage.querySelector<HTMLButtonElement>('nav button')?.click();
   tick();

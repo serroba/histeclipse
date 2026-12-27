@@ -249,3 +249,53 @@ describe('the way in', () => {
     expect(left).toHaveBeenCalledOnce();
   });
 });
+
+describe('following the gas from V616 Monocerotis', () => {
+  it('holds the stream in frame when scrubbing, then lets the star orbit and zooms to the shadow', () => {
+    const { stage, press, scale, close } = open('v616-mon');
+    const slider = stage.querySelector('input');
+    if (!slider) throw new Error('no orbital time');
+    expect(stage.textContent).toContain('5.9 solar masses · 35 km across the horizon');
+    expect(stage.textContent).toContain('0.49 solar masses');
+    expect(stage.textContent).toContain('same volume as the model star');
+    const left = () => stage.querySelector<HTMLElement>('.donor')?.style.left;
+    const start = left();
+    expect(start).toBeTruthy();
+    expect(stage.querySelector('.spot')?.hasAttribute('hidden')).toBe(false);
+    expect(stage.querySelector('.hole-clock button')?.textContent).toBe('Play');
+    slider.value = '160';
+    slider.dispatchEvent(new Event('input'));
+    vi.advanceTimersToNextFrame();
+    expect(stage.querySelector('.hole-day')?.textContent).toBe('2:40 / 7:45');
+    expect(parseFloat(left() ?? '')).toBeCloseTo(parseFloat(start ?? ''), 4);
+    expect(press('Orbit').getAttribute('aria-pressed')).toBe('true');
+    expect(stage.querySelector('.spot')?.hasAttribute('hidden')).toBe(true);
+    press('Shadow');
+    expect(scale()).toMatch(/550 km/);
+    press('Gas stream');
+    expect(stage.querySelector('.hole-day')?.textContent).toBe('2:40 / 7:45');
+    press('Activity of the hot spot · Seen');
+    expect(stage.querySelector('.grade-note')?.textContent).toContain('hydrogen');
+    close();
+  });
+
+  it('animates unless reduced motion is requested, pauses and stops on exit', () => {
+    still = false;
+    const { stage, press, close } = open('v616-mon');
+    const time = () => stage.querySelector('.hole-day')?.textContent;
+    vi.advanceTimersByTime(1200);
+    press('Pause');
+    const paused = time();
+    expect(paused).not.toBe('0:00 / 7:45');
+    vi.advanceTimersByTime(500);
+    expect(time()).toBe(paused);
+    press('Play');
+    press('Orbit');
+    vi.advanceTimersByTime(1600);
+    expect(time()).not.toBe(paused);
+    close();
+    const count = gpu.draw.mock.calls.length;
+    vi.advanceTimersByTime(300);
+    expect(gpu.draw).toHaveBeenCalledTimes(count);
+  });
+});

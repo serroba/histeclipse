@@ -138,7 +138,7 @@ export function blackHoleRows(choose: (key: string) => void): BlackHoleRows {
     const button = rowButton({
       name: row.name,
       kind: row.kind,
-      note: LABELS[row.kind],
+      note: row.key === 'v616-mon' ? 'A0620−00 · Follow the gas stream' : LABELS[row.kind],
       first: row.mass,
       second: row.distance,
     });

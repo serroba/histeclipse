@@ -3646,6 +3646,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.rse.2019.111510"
   },
+  "gonzalez2010V616": {
+    "name": "González Hernández & Casares 2010, the hot spot in A0620−00",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201014088"
+  },
   "gosling2026": {
     "name": "ISIMIP3b global water simulations",
     "kind": "dataset",

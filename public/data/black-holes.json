@@ -14,6 +14,7 @@
   "gandhi2019",
   "giesers2018",
   "giesers2019",
+  "gonzalez2010V616",
   "heida2017",
   "kaczmarek2026",
   "macDonald2014",
@@ -38,7 +39,7 @@
  ],
  "credit": "Compiled by hand for histeclipse from the papers that weighed each black hole, each with the sources it rests on. Data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC)",
  "licence": "CC BY 4.0 (Gaia Collaboration and the later Gaia DR4 papers that state it); CC BY-NC 3.0 IGO (Gaia archive positions); facts cited with credit from the rest, none stated",
- "accessed": "2026-12-26",
+ "accessed": "2026-12-28",
  "changes": "Each black hole’s place, distance, mass and orbit taken from the paper named, one standard deviation either side where it gives one; distances of Gaia BH1 to BH26, BH28 to BH40 and the one without a number worked out here as one over the parallax the paper gives; Sagittarius A* is not in this file, but has a card of its own. Star and orbit: masses and eccentricities from the papers; tilts, nodes and dates of nearest approach of the orbits of Gaia BH1 to BH26, BH28, BH29 and BH37 from the Gaia DR4 archive; surface temperatures from the papers, else the archive’s; widths worked out here from each star’s own light and temperature, or from its gravity and mass, else the archive’s. Constellations worked out here from the places",
  "units": {
   "ra": "degrees, J2000 or Gaia’s epoch",
@@ -2792,7 +2793,7 @@
     "low": 5.6,
     "high": 6.2
    },
-   "periodDays": 0.32,
+   "periodDays": 0.32301405,
    "partner": "a star of 0.5 Suns",
    "star": {
     "suns": {
@@ -2806,12 +2807,13 @@
    },
    "found": 1975,
    "also": [
-    "A 0620−00"
+    "A0620-00"
    ],
    "sources": [
     "marcel2026",
     "corralSantana2016",
-    "vanGrunsven2017"
+    "vanGrunsven2017",
+    "gonzalez2010V616"
    ]
   },
   {

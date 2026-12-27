@@ -11,11 +11,12 @@ import { element } from '../../../ui/dom';
 import { animationLoop } from '../../../util/animationLoop';
 import { journey, type Passage } from '../../nebulae';
 import { gradeChips } from '../gradeChips';
+import { binaryClock, binaryLabels } from './binaryPanel';
 import { holeBody } from './parts';
 import { type Drawn, holeScene, type HoleScene, type Placed } from './scene';
 import { holeSpace, type HoleSpace } from './space';
-import { besideView, earthView, orbitView, type View } from './views';
-import { long, story } from './words';
+import { besideView, earthView, orbitView, streamView, type View } from './views';
+import { companion, dimensions, long, story } from './words';
 import './stage.css';
 
 export interface HoleVisit {
@@ -49,7 +50,8 @@ function panel(space: HoleSpace): HTMLElement {
     'section',
     { class: 'hole-panel' },
     element('h2', { tabindex: '-1', autofocus: '' }, space.hole.name),
-    ...story(space).map((words) => element('p', {}, words)),
+    element('p', { class: 'hole-dimensions' }, dimensions(space)),
+    ...[companion(space), ...story(space)].filter(Boolean).map((words) => element('p', {}, words)),
     gradeChips(holeBody(space)),
   );
 }
@@ -102,11 +104,13 @@ function clock(space: HoleSpace, start: number, moved: (jd: number) => void) {
 
 /** The views to jump to, the one the camera is nearest marked. */
 function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () => number) {
+  const follow = streamView(space);
   const whole = orbitView(space);
   const beside = besideView(space);
   const go = (view: View) => () => scene()?.go(view);
-  const hole = button('The black hole', go(beside));
-  const orbit = whole === null ? null : button('The orbit', go(whole));
+  const stream = follow && button('Gas stream', go(follow));
+  const hole = button(follow ? 'Shadow' : 'The black hole', go(beside));
+  const orbit = whole === null ? null : button(follow ? 'Orbit' : 'The orbit', go(whole));
   // Which way Earth lies means something only for an orbit placed in space.
   const earth =
     space.orbit?.known === 'whole'
@@ -116,14 +120,35 @@ function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () =>
     node: element(
       'nav',
       { 'aria-label': 'Views' },
-      ...[orbit, hole, earth].filter((each) => each !== null),
+      ...[stream, orbit, hole, earth].filter((each) => each !== null),
     ),
-    mark(now: number) {
+    mark({ away: now, follow = 0 }: View) {
       const near = whole === null || now < Math.sqrt(whole.away * beside.away);
       hole.setAttribute('aria-pressed', String(near));
-      orbit?.setAttribute('aria-pressed', String(!near));
+      stream?.setAttribute('aria-pressed', String(!near && follow > 0.5));
+      orbit?.setAttribute('aria-pressed', String(!near && follow <= 0.5));
+      return near;
     },
   };
+}
+
+function footer(
+  clock: HTMLElement | null,
+  views: HTMLElement,
+  scene: () => HoleScene | undefined,
+): HTMLElement {
+  return element(
+    'footer',
+    {},
+    ...(clock ? [clock] : []),
+    element(
+      'div',
+      { class: 'hole-zoom' },
+      button('−', () => scene()?.zoom(1 / STEP), 'Zoom out'),
+      button('+', () => scene()?.zoom(STEP), 'Zoom in'),
+    ),
+    views,
+  );
 }
 
 /** Open it; the function given back closes it at once, with no way out flown. */
@@ -131,6 +156,8 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const space = holeSpace(hole);
   const name = `${hole.name}, close up`;
   const dialog = element('dialog', { class: 'hole-stage', 'aria-label': name });
+  const guide = space.stream ? binaryLabels(space) : null;
+  if (guide) dialog.classList.add('binary-stage');
   const field = element('div', { class: 'neb-field hole-field' });
   const scale = element('p', { class: 'hole-scale', 'data-testid': 'hole-scale' });
   const [star, dark] = [tag('Its star'), tag('The black hole')];
@@ -142,13 +169,17 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     () => scene,
     () => away,
   );
-  const time = clock(space, jd, (now) => scene?.time(now));
+  const advance = (now: number) => scene?.time(now);
+  const binary = guide && space.orbit && binaryClock(space.orbit.periodDays, jd, advance);
+  const time = binary ?? clock(space, jd, advance);
   function drawn(now: Drawn): void {
     away = now.view.away;
-    star.put(now.star, true, now.starPx);
-    dark.put(now.hole, now.shadowPx < TOO_SMALL);
-    scale.textContent = `Across this view: ${long(now.across * space.horizonKm)}`;
-    views.mark(away);
+    const near = views.mark(now.view);
+    star.put(now.star, !guide, now.starPx);
+    dark.put(now.hole, !guide && now.shadowPx < TOO_SMALL);
+    const words = `Across this view: ${long(now.across * space.horizonKm)}`;
+    if (scale.textContent !== words) scale.textContent = words;
+    guide?.draw(now, near);
   }
   const trip = journey(dialog, passage(dialog, field), () => {
     const shown = scene;
@@ -166,19 +197,8 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
       }),
       scale,
     ),
-    panel(space),
-    element(
-      'footer',
-      {},
-      ...(space.orbit === null ? [] : [time.node]),
-      element(
-        'div',
-        { class: 'hole-zoom' },
-        button('−', () => scene?.zoom(1 / STEP), 'Zoom out'),
-        button('+', () => scene?.zoom(STEP), 'Zoom in'),
-      ),
-      views.node,
-    ),
+    ...(guide ? [guide.node, guide.panel] : [panel(space)]),
+    footer(space.orbit ? time.node : null, views.node, () => scene),
   );
   dialog.addEventListener('keydown', (event) => {
     event.stopPropagation();
@@ -197,8 +217,10 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   document.body.append(dialog);
   dialog.showModal();
   try {
-    scene = holeScene(field, space, orbitView(space) ?? besideView(space), drawn);
+    const first = streamView(space) ?? orbitView(space) ?? besideView(space);
+    scene = holeScene(field, space, first, drawn);
     scene.time(jd);
+    binary?.begin();
   } catch {
     field.textContent = 'The close-up needs WebGL, which did not start here.';
   }

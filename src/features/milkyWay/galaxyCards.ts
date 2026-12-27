@@ -7,6 +7,8 @@
  * Pure: no DOM.
  */
 
+import { SUN_RADIUS_KM } from '../../astro/stellarSize';
+import { SOURCES } from '../../sources/registry';
 import { ARM_PATTERN_SPEED } from '../../astro/galaxyModel';
 import {
   ARMS,
@@ -94,6 +96,7 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
         'How we know',
         'Stars at the centre go round it, followed in infrared light since the 1990s. S2 goes round once every 16 years, passing within 20 billion km of it: only millions of Suns’ mass, in a space smaller than the Solar System, can swing it so. For finding it, Reinhard Genzel and Andrea Ghez shared the 2020 Nobel Prize in Physics.',
       ],
+      ['Event horizon', 'About 24 million km across for this mass if the black hole has no spin.'],
       [
         'Its shadow',
         'In 2017 eight radio telescopes across Earth, linked as the Event Horizon Telescope, saw a ring of light 52 millionths of an arcsecond across round a dark centre: some 60 million km wide, as a black hole of its mass should look.',
@@ -155,6 +158,8 @@ function sunCard(go: GalaxyGoes): MarkerCardContent {
   return {
     title: 'The Sun in the Milky Way',
     facts: [
+      ['Mass', '1 solar mass'],
+      ['Diameter', (2 * SUN_RADIUS_KM).toLocaleString('en') + ' km (IAU reference value)'],
       [
         'Where',
         `${lightYears(R0_KPC)} light-years from the centre, in the Local arm, between the Sagittarius–Carina and Perseus arms.`,
@@ -168,7 +173,10 @@ function sunCard(go: GalaxyGoes): MarkerCardContent {
         `At ${String(SUN_SPEED_KM_S)} km/s, once in about ${String(Math.round(galacticYearMyr()))} million years: some 20 times since it formed.`,
       ],
     ],
-    links: [doi('Reid and others 2019', '10.3847/1538-4357/ab4a11')],
+    links: [
+      doi('Reid and others 2019', '10.3847/1538-4357/ab4a11'),
+      { label: SOURCES.prsa2016.name, href: SOURCES.prsa2016.url },
+    ],
     note: 'The stars drawn round it out to some 1,600 light-years are Hipparcos stars at their measured distances; beyond, the Galaxy is a model of where its stars are, not the stars themselves.',
     related: [
       {
