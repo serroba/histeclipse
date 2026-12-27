@@ -82,7 +82,7 @@ test('the observable horizon keeps its scale and distant objects if the survey f
     });
   });
   await page.goto('./?cam=-33.9,151.2,2.6e20');
-  await expect(page.locator('.zoom-readout')).toContainText('92.4');
+  await expect(page.locator('.zoom-reading')).toContainText('92.4');
   await expect(page.locator('.distant-pin')).toHaveCount(16);
   await expect(page.locator('.sky-survey [role=alert]')).toBeVisible();
   await page.locator('.sky-survey > summary').click();

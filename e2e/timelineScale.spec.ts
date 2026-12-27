@@ -105,21 +105,22 @@ test('the age, player and galaxy shortcuts change together at the Milky Way @mob
   await expect(clock).toBeVisible();
   await expect(shortcuts).toHaveCount(1);
   await expect(shortcuts).toHaveAttribute('data-layer', 'milkyWay');
-  // Beside the player on a wide screen, just over it on a narrow one. A phone has the Galaxy's
-  // topics between the two (#2322): the reading stands clear of them, on the line over them.
+  // The distance is beside the zoom's knob (#2337), clear of the player and of the Galaxy's topics.
   await expect
     .poll(() =>
       page.getByTestId('zoom-readout').evaluate((label) => {
+        const track = document.querySelector('.zoom-track')?.getBoundingClientRect();
+        const slider = document.querySelector<HTMLInputElement>('.zoom-slider');
         const player = document.querySelector('.cosmic-bar')?.getBoundingClientRect();
-        if (!player) return false;
-        const topics = document
-          .querySelector('.galaxy-drawer:not([hidden])')
-          ?.getBoundingClientRect();
+        if (!track || !slider || !player) return false;
         const box = label.getBoundingClientRect();
-        if (box.left >= player.right) return Math.abs(box.bottom - player.bottom) < 2;
-        if (topics === undefined || topics.height === 0)
-          return box.bottom <= player.top && player.top - box.bottom <= 10;
-        return box.bottom <= topics.top && topics.top - box.bottom < 40;
+        const knob = track.top + (Number(slider.value) / 1000) * track.height;
+        return (
+          box.height > 0 &&
+          Math.abs((box.top + box.bottom) / 2 - knob) <= 30 &&
+          box.right <= track.left &&
+          box.bottom <= player.top
+        );
       }),
     )
     .toBe(true);

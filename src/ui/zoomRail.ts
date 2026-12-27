@@ -135,7 +135,8 @@ export function createZoomRail(
     'aria-label': 'Distance',
     'aria-orientation': 'vertical',
   });
-  const track = element('div', { class: 'zoom-track' }, slider);
+  const readout = element('span', { class: 'zoom-reading', 'data-testid': 'zoom-readout' });
+  const track = element('div', { class: 'zoom-track' }, slider, readout);
   // The stops for the body in focus, drawn again when it changes, kept apart (#980).
   const stops = createZoomStops(
     track,
@@ -148,10 +149,22 @@ export function createZoomRail(
   // Highlighting a different label can rearrange the track. Keep its scale until release.
   let drag: { scale: typeof stops.scale; moved: boolean } | undefined;
   function syncSlider() {
-    if (drag) return;
-    root.toggleAttribute('data-galaxies', atMilkyWayOrBeyond(scale.body, shown));
-    const trackPosition = stops.scale.toTrack(railPosition(shown, scale));
-    slider.value = String(Math.round(trackPosition * 1000));
+    if (!drag) {
+      root.toggleAttribute('data-galaxies', atMilkyWayOrBeyond(scale.body, shown));
+      const trackPosition = stops.scale.toTrack(railPosition(shown, scale));
+      slider.value = String(Math.round(trackPosition * 1000));
+    }
+    placeReading();
+  }
+  // Beside the knob (#2337), wherever it is drawn: mid-drag too, when the slider keeps its own.
+  let readingAt = '';
+  function placeReading(): void {
+    const { top, inset } = stops.reading(Number(slider.value) / 1000);
+    const at = `${String(Math.round(top))} ${String(inset)}`;
+    if (at === readingAt) return;
+    readingAt = at;
+    readout.style.top = `${String(Math.round(top))}px`;
+    readout.style.setProperty('--name-width', `${String(inset)}px`);
   }
   /** The stop after the Milky Way's, in the radii of the body in focus. */
   let pastGalaxy = Infinity;
@@ -160,7 +173,6 @@ export function createZoomRail(
     pastGalaxy = all.find((stop) => stop.distance > scale.galaxy)?.distance ?? Infinity;
     stops.place(all.map((stop) => ({ ...stop, at: railPosition(stop.distance, scale) })));
   };
-  const readout = element('span', { class: 'zoom-readout', 'data-testid': 'zoom-readout' });
   const wayOut = createWayOut();
   /** Offer the way out where the last stop reached is the Milky Way's: the next is where it leads. */
   function offerWayOut(): void {
@@ -186,7 +198,6 @@ export function createZoomRail(
     { class: 'zoom-rail', role: 'group', 'aria-label': 'Zoom', hidden: '' },
     zoom,
     column.root,
-    readout,
   );
   // Zooming, or away from the bodies, with only the way back; shown while either part offers some.
   let [zooming, away, layered] = [false, false, false];
