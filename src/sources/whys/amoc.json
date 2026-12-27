@@ -12,5 +12,8 @@
     "terhaar2025",
     "kilbourne2022",
     "fu2025osnap"
+  ],
+  "certainty": [
+    "The records use different clues and scales. Check each row before comparing widths. In the [projection](ar6Amoc) the band spans one standard deviation either side of the model mean. Its width cannot tell us the chance of collapse ([IPCC AR6, Chapter 9](foxKemper2021))."
   ]
 }
