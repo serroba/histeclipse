@@ -166,8 +166,7 @@ export const HISTORY_PAINT_ORDER = {
   oceanTemp: 43,
   enso: 45,
   amoc: 47,
-  // The haze in the air (#507): over land and sea alike, under the ozone hole.
-  haze: 48,
+  haze: 48, // The haze in the air (#507): over land and sea alike, under the ozone hole.
   // The ozone hole as a cap round the South Pole (#722): over the land's colours, under states.
   ozone: 50,
   // On present-day geography: each country's carbon (#535), projected annual changes.
