@@ -11,7 +11,7 @@
   "elBadry2026LongPeriod",
   "elBadry2026OpenOrbit",
   "gaiaCollaboration2026Bh",
-  "gaiaDr4Release",
+  "gaiaDr4Catalogue",
   "gandhi2019",
   "giesers2018",
   "giesers2019",
@@ -2816,9 +2816,9 @@
     "corralSantana2016",
     "vanGrunsven2017",
     "gonzalez2010V616",
-    "gaiaDr4Release"
+    "gaiaDr4Catalogue"
    ],
-   "note": "Its distance comes from [Gaia’s fourth release](gaiaDr4Release): the star’s tiny yearly shift against the sky as Earth goes round the Sun, with a known error taken out. Earlier work put it nearer, 3,300 to 3,900 light-years away ([Marcel and others](marcel2026)). Gaia cannot weigh the pair, because the star’s loop is too small for it to see. The star’s mass comes from its speed and its changing light, seen from the ground ([van Grunsven and others](vanGrunsven2017)). A later review lists it as 0.49 Suns ([Marcel and others](marcel2026))."
+   "note": "Its distance comes from [Gaia’s fourth release](gaiaDr4Catalogue): the star’s tiny yearly shift against the sky as Earth goes round the Sun, with a known error taken out. Earlier work put it nearer, 3,300 to 3,900 light-years away ([Marcel and others](marcel2026)). Gaia cannot weigh the pair, because the star’s loop is too small for it to see. The star’s mass comes from its speed and its changing light, seen from the ground ([van Grunsven and others](vanGrunsven2017)). A later review lists it as 0.49 Suns ([Marcel and others](marcel2026))."
   },
   {
    "key": "maxi-j1305-704",

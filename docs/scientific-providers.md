@@ -282,6 +282,14 @@ Universe serves the layers a close-up's 3D model is built from. [Andromeda](andr
 2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
 3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet and Andromeda cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
 
+### Updating Gaia's stars
+
+Universe serves a sample of the bright stars [Gaia](gaia.md#the-stars-seen-from-outside) measured within 10,000 light-years: 249,775 stars in six files of 2,005,006 bytes, about 2 GB for 1,000 readers who go out to the Galaxy. The viewer asks for them once the camera has stayed a second between 3,000 and 404,000 light-years from Earth, never at startup. The data are ESA's, [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/): non-commercial use, credit ESA/Gaia/DPAC.
+
+1. Follow the [Universe publisher](https://github.com/serroba/histeclipse-universe#the-milky-ways-bright-stars), `scripts/gaia.py`. The raw tables and their checksums are in the archive, under `gaia-dr4/bright-stars`. Give a changed file a new `milkyway-<version>`.
+2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `milkyWay` pin.
+3. Run `pnpm exec vitest run src/data/gaiaStars.test.ts src/features/milkyWay e2e/csp.unit.ts`. Local browser tests are answered with nothing for these files (`e2e/support.ts`), so look at the Galaxy once with the real ones. Roll back by restoring the previous pin. Without the files, the Hipparcos stars and their smaller outline stay.
+
 ### Updating the Moon-forming impact
 
 The run is our own, so there is nothing to download. Its setup follows [Kegerreis et al. (2022)](https://doi.org/10.3847/2041-8213/ac8d96) and its materials [Reinhardt & Stadel (2017)](https://doi.org/10.1093/mnras/stx322). `moon-impact.json` carries the credit, the limits and the digest of `canonical.bin`. The Moon's formation clock reads both as it opens for the canonical case: 4,789,853 bytes as Pages sent the run on 26 December 2026, about 4.8 GB for 1,000 openings. Ordinary startup asks for neither.

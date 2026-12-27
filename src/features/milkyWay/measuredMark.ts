@@ -27,6 +27,9 @@ export interface MeasuredMark {
   place(matrix: readonly number[] | null): void;
   /** The stars, once their file has arrived: their colour fills the patch. */
   stars(stars: { readonly positions: ArrayLike<number>; readonly deep: ArrayLike<number> }): void;
+  /** Stars drawn one by one even from outside, out to `lightYears`: the outline is theirs, and
+   * they fill it themselves. The patch is left for the view where colour says how we know. */
+  drawn(lightYears: number): void;
 }
 
 const WORDS = 'Measured star by star';
@@ -47,10 +50,14 @@ function elements(container: HTMLElement) {
   return { part, ring, words };
 }
 
-/** The names shown in `container`, as boxes in its own px. */
+/** What the words keep clear of: every name, and the zoom's stops and distance, which lie over
+ * them (#2431). */
+const IN_THE_WAY = '.space-name:not([hidden]), .zoom-rail :is(button, .zoom-reading)';
+
+/** What is in the way in `container`, as boxes in its own px. */
 function namesShown(container: HTMLElement, origin: DOMRect): Box[] {
   const boxes: Box[] = [];
-  for (const name of container.querySelectorAll('.space-name:not([hidden])')) {
+  for (const name of container.ownerDocument.querySelectorAll(IN_THE_WAY)) {
     const { left, top, width, height } = name.getBoundingClientRect();
     if (width > 0 && height > 0)
       boxes.push({ x: left - origin.left, y: top - origin.top, w: width, h: height });
@@ -65,6 +72,15 @@ function insets(container: HTMLElement) {
   return { top: px('--free-top'), bottom: px('--free-bottom') };
 }
 
+/** Give the patch the average of the stars' own colours. */
+function fill(part: HTMLElement, deep: ArrayLike<number>): void {
+  const colour = patchColour(deep);
+  if (colour === null) return;
+  const channels = colour.map((channel) => String(Math.round(channel * 255))).join(' ');
+  part.style.setProperty('--measured-colour', channels);
+  part.style.setProperty('--measured-light', '0.6');
+}
+
 export function measuredMark(
   host: Pick<LayerHost, 'camera' | 'container' | 'afterRender'>,
 ): MeasuredMark {
@@ -74,6 +90,7 @@ export function measuredMark(
   const ahead = new Vector3();
   let at: { readonly radiiPerLy: number } | null = null;
   let reach = MEASURED_REACH;
+  let theirs = false;
   let waiting = false;
   let out = true;
   const hide = (now: boolean): void => {
@@ -86,7 +103,7 @@ export function measuredMark(
   function shown(): number {
     if (at === null) return 0;
     const { camera } = host;
-    const now = markShown(camera.position.length() / at.radiiPerLy);
+    const now = markShown(camera.position.length() / at.radiiPerLy, reach);
     // Behind the camera it has no place on screen.
     const inFront = seen.copy(sun).sub(camera.position).dot(camera.getWorldDirection(ahead)) > 0;
     return inFront ? now : 0;
@@ -143,13 +160,14 @@ export function measuredMark(
       sun.fromArray(matrix, 12);
       at = { radiiPerLy: Math.hypot(...matrix.slice(0, 3)) };
     },
+    drawn(lightYears) {
+      reach = lightYears;
+      theirs = true;
+      part.dataset['drawn'] = '';
+    },
     stars({ positions, deep }) {
-      reach = measuredReach(positions);
-      const colour = patchColour(deep);
-      if (colour === null) return;
-      const channels = colour.map((channel) => String(Math.round(channel * 255))).join(' ');
-      part.style.setProperty('--measured-colour', channels);
-      part.style.setProperty('--measured-light', '0.6');
+      if (!theirs) reach = measuredReach(positions);
+      fill(part, deep);
     },
   };
 }

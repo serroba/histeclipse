@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  GAIA_REACH,
   markShown,
   MEASURED_REACH,
   measuredReach,
@@ -67,6 +68,15 @@ describe('how much of the mark shows', () => {
   });
 });
 
+describe('the mark of stars that reach farther', () => {
+  it('comes in once they no longer fill the view, and is whole at the Milky Way stop', () => {
+    expect(markShown(28_000, GAIA_REACH)).toBe(0);
+    expect(markShown(50_000, GAIA_REACH)).toBeGreaterThan(0);
+    expect(markShown(155_000, GAIA_REACH)).toBe(1);
+    expect(markShown(404_000, GAIA_REACH)).toBe(0);
+  });
+});
+
 describe('the outline’s size on screen', () => {
   it('is the stars’ true reach as the camera sees it', () => {
     // A 35° camera on a view 879 px tall: 1,623 light-years from 155,000 away.
@@ -118,6 +128,20 @@ describe('where the words go', () => {
   it('stays inside the room the panels leave, at the edges and the bottom', () => {
     expect(wordsPlace({ x: 400, y: 725, radius: 6 }, size, room, [])).toEqual({ x: 285, y: 711 });
     expect(wordsPlace({ x: 5, y: 100, radius: 300 }, size, room, [])).toEqual({ x: 4, y: 404 });
+  });
+
+  it('goes to a corner of a wide outline, or farther out, where the near places are taken', () => {
+    const wide = { x: 200, y: 500, radius: 40 };
+    const near = [
+      { x: 100, y: 540, w: 90, h: 60 },
+      { x: 100, y: 400, w: 200, h: 60 },
+      { x: 0, y: 480, w: 400, h: 40 },
+    ];
+    expect(wordsPlace(wide, size, room, near)).toEqual({ x: 200, y: 544 });
+    const under = [...near, { x: 100, y: 540, w: 300, h: 60 }];
+    const at = wordsPlace(wide, size, room, under);
+    expect(at).not.toBeNull();
+    for (const box of under) expect(overlaps(at, box)).toBe(false);
   });
 
   it('is left out where every place is taken', () => {
