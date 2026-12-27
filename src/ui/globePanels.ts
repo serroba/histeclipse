@@ -70,6 +70,14 @@ function foldColumn(column: HTMLElement, handle: HTMLElement, folded: boolean): 
   handle.setAttribute('aria-label', folded ? GRIP_LABEL.folded : GRIP_LABEL.open);
 }
 
+/**
+ * The column is somewhere else, or newly there: what it stands on depends on what is under its
+ * columns (#2389), which the page knows (shell/layout.ts).
+ */
+function placed(column: HTMLElement): void {
+  column.dispatchEvent(new Event('panels-placed', { bubbles: true }));
+}
+
 /** The grip that moves `column`, and folds it when tapped. */
 function grip(column: HTMLElement): HTMLElement {
   const handle = element(
@@ -93,6 +101,7 @@ function grip(column: HTMLElement): HTMLElement {
     );
     column.classList.toggle('is-moved', at.x !== 0 || at.y !== 0);
     column.style.translate = `${String(at.x)}px ${String(at.y)}px`;
+    placed(column);
   };
   handle.addEventListener('pointerdown', (event) => {
     held = { pointer: { x: event.clientX, y: event.clientY }, from: at };
@@ -188,6 +197,23 @@ export function foldable(panel: HTMLElement, storage: Storage | null = pageStora
   panel.prepend(button);
 }
 
+/**
+ * Beside the globe, tell the page when the column shows, goes or changes width. Its height
+ * changes with every row opened in it, and says nothing new.
+ */
+function tellShown(column: HTMLElement): () => void {
+  let width = -1;
+  const observer = new ResizeObserver(() => {
+    if (column.offsetWidth === width) return;
+    width = column.offsetWidth;
+    placed(column);
+  });
+  observer.observe(column);
+  return () => {
+    observer.disconnect();
+  };
+}
+
 /** Put `panel` in the column inside `container` (made the first time), at `order`. */
 export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, order: number): void {
   let list = container.querySelector<HTMLElement>(':scope > .globe-panels > .globe-panels-list');
@@ -199,7 +225,7 @@ export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, orde
     const body = list;
     body.id = 'science-panels';
     responsiveSheet((mobile) => {
-      if (!mobile) return () => undefined;
+      if (!mobile) return tellShown(column);
       const offset = column.style.translate;
       column.style.removeProperty('translate');
       const folded = column.classList.contains('is-folded');
