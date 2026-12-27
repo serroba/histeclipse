@@ -83,6 +83,13 @@
     max-width: none;
   }
 
+  /* Past the Galaxy the panel of galaxies stands there (`milkyWay/outerSpace.css`): a notice goes
+     to the free space's top instead, so that both can be read and pressed (#2430). */
+  .globe[data-extragalactic] ~ .notices {
+    top: calc(max(var(--free-top, 0px), var(--story-bottom, 0px)) + 8px);
+    bottom: auto;
+  }
+
   .notice-retry {
     min-height: 44px;
     margin: -12px 0;

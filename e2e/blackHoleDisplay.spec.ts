@@ -111,3 +111,47 @@ test('on a wide screen no name in the Galaxy lies on a nebula’s dot, but the S
     }
   }).toPass({ timeout: 10_000 });
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [409, 879],
+  [1280, 800],
+] as const) {
+  test(`at ${String(width)} × ${String(height)} past the Galaxy a notice and the panel of galaxies are clear of each other, and both can be pressed (#2430) @mobile`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile !== width < 600, 'Each size on its own kind of device');
+    await page.setViewportSize({ width, height });
+    await page.route(/data\/black-holes\.json/, (route) =>
+      route.fulfill({ status: 503, body: 'down' }),
+    );
+    await page.goto('./?t=2026-12-26T12:00&cam=20,0,16000000000000000');
+    await globeRendered(page);
+    const notice = page.getByRole('status').getByRole('listitem');
+    const panel = page.getByRole('region', { name: 'Galaxies', exact: true });
+    const clear = async () => {
+      const [told] = await boxes(page, '.notices li');
+      const others = await boxes(page, '.sky-notes, .hud, .bottom, .zoom-step');
+      if (told === undefined) throw new Error('No notice on screen');
+      expect(others.length).toBeGreaterThanOrEqual(5);
+      expect(others.filter((other) => touching(told, other))).toEqual([]);
+      expect(told[0]).toBeGreaterThanOrEqual(0);
+      expect(told[2]).toBeLessThanOrEqual(width);
+    };
+    await expect(notice).toHaveCount(1, { timeout: 20_000 });
+    await expect(panel).toBeVisible();
+    await expect(clear).toPass({ timeout: 5000 });
+    expect(await buttonsOnTop(page)).toEqual([true, true]);
+    // The panel opens and shuts with the notice up: at its tallest it is clear of it too.
+    for (const name of ['Nearby galaxies', 'Famous objects']) {
+      const heading = panel.locator('summary', { hasText: name });
+      await heading.click();
+      await expect(heading.locator('..')).toHaveAttribute('open');
+      await expect(clear).toPass({ timeout: 5000 });
+      await heading.click();
+    }
+    await notice.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(notice).toHaveCount(0);
+  });
+}
