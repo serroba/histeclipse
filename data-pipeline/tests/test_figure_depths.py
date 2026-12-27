@@ -64,3 +64,5 @@ def test_gives_every_figure_star_its_depth_by_both_numbers() -> None:
     result = manifest(rows)
     assert result["columns"] == ["hip", "hr", "ra", "dec", "vmag", "parallax", "parallaxError"]
     assert result["sources"] == ["esaHipparcosCatalogue", "hipparcos"]
+    assert result["licence"] == "CC BY-NC 3.0 IGO"
+    assert str(result["credit"]).startswith("ESA: ")

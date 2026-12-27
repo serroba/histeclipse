@@ -40,6 +40,7 @@ import { galaxyStop } from './galaxyStop';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
+import { starsIn } from './starsLayer';
 import { haloShown } from './topicLight';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
@@ -153,9 +154,7 @@ export const milkyWayFeature = feature({
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
-        stars.update(
-          space?.ma === 0 ? { sunKm, nearby: space.nebulae, halo: haloShown(space.topic) } : null,
-        );
+        stars.update(space?.ma === 0 ? starsIn(sunKm, space, haloShown(space.topic)) : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm);
       },

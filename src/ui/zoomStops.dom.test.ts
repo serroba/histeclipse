@@ -156,6 +156,34 @@ describe('the zoom rail’s stops', () => {
     expect(visible()).toEqual(['Earth', 'Moon', 'Cosmic web']);
   });
 
+  it('keeps the next stop out beside the current one, before the stops that matter more (#1915, #2337)', () => {
+    const track = document.createElement('div');
+    // Room for five names of nine.
+    Object.defineProperty(track, 'clientHeight', { value: 150 });
+    const stops = createZoomStops(track, vi.fn());
+    stops.place([
+      ...STOPS.map((stop, k) => ({ ...stop, at: 0.1 * (k + 1), ...(k === 2 && { priority: 3 }) })),
+      { distance: 3.75e6, at: 0.47, label: 'Kuiper belt', title: 'Kuiper belt' },
+      { distance: 1.5e11, at: 0.55, label: 'Nearby stars', title: 'Stars', priority: 1 },
+      { distance: 2.3e14, at: 0.58, label: 'Milky Way', title: 'Galaxy', priority: 2 },
+      { distance: 3.3e19, at: 0.9, label: 'Cosmic web', title: 'Survey', priority: 2 },
+      { distance: 2.6e20, at: 1, label: 'Universe', title: 'Horizon' },
+    ]);
+    const visible = (): (string | null)[] =>
+      [...track.querySelectorAll('.zoom-stop:not([hidden])')].map((button) => button.textContent);
+    // From the Solar System, one tap to the stars round the Sun…
+    stops.mark(3.75e6);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Kuiper belt', 'Nearby stars', 'Universe']);
+    // …and from there one more to the Galaxy.
+    stops.mark(1.5e11);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Nearby stars', 'Milky Way', 'Universe']);
+    // At the last stop but one, the next is the end, which is kept anyway.
+    stops.mark(3.3e19);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Milky Way', 'Cosmic web', 'Universe']);
+    expect(mostCrowded([0, 0.2, 0.3, 0.4, 1], [2, 3])).toBe(1);
+    expect(mostCrowded([0, 0.3, 0.4, 1], [1, 2])).toBe(-1);
+  });
+
   it('Given places along the track, Then the most crowded is the one between the nearest neighbours', () => {
     expect(mostCrowded([0.05, 0.45, 0.86, 0.99])).toBe(2);
     expect(mostCrowded([0.05, 0.4, 0.6, 0.7, 0.8, 1])).toBe(3);

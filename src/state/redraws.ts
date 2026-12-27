@@ -122,6 +122,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.acidity,
   // The land's water since 2003 or year by year (#506).
   s.landWater,
+  // The haze on average, since 2003 or year by year (#507).
+  s.haze,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */

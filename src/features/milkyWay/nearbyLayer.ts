@@ -7,6 +7,7 @@ import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
 import type { GlobeLayer } from '../../globe/layerHost';
 import { starColor } from '../../sky/starColor';
 import type { FeatureContext } from '../feature';
+import { measuredMark } from './measuredMark';
 import { starLight } from './starLight';
 import { starsLayer, type StarsInput } from './starsLayer';
 import { systemMarkers } from './systemMarkers';
@@ -26,6 +27,7 @@ export function nearbyLayer(
         systemMarkers(host, points, cloud, (hip) => {
           openSystem(context, String(hip));
         }),
+      measuredMark,
     ),
   );
 }

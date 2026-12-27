@@ -54,6 +54,10 @@ export const VERTEX = /* glsl */ `
     float open = clamp(light / mix(4.0, 3.0, roomy), mix(0.4, 0.6, roomy), 1.0);
     float dust = 0.2 + 0.8 * smoothstep(4.6, 7.2, light);
     float lightAlpha = mix(open, dust, crowded) * lit;
+    // Past 3,000 light-years they draw closer together with the square of the distance: each
+    // is drawn that much fainter, so the whole cloud keeps its light and its colours and does
+    // not run into one white blot on the way to being a patch (#2340).
+    lightAlpha *= min(1.0, 9.0e6 / (rangeLy * rangeLy));
     // And where few do, each has room to be larger: the same steps of light, a larger scale.
     float alone = light * mix(0.55, 1.0 + 1.2 * roomy, near);
     float lightSize = mix(alone, max(1.0, 1.2 + 0.9 * (light - 4.5)), crowded);

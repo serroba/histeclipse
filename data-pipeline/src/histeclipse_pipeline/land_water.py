@@ -134,7 +134,8 @@ def packed(values: Grid, scale: tuple[float, float]) -> npt.NDArray[np.uint8]:
     return np.roll(steps, columns // 2, axis=1).astype(np.uint8)
 
 
-def _picture(bands: Sequence[npt.NDArray[np.uint8]]) -> bytes:
+def picture(bands: Sequence[npt.NDArray[np.uint8]]) -> bytes:
+    """Make a picture of three bands of bytes, none of them changed by it."""
     out = io.BytesIO()
     image = Image.merge("RGB", [Image.fromarray(band) for band in bands])
     image.save(out, "WEBP", lossless=True, quality=100, method=6)
@@ -146,7 +147,7 @@ def yearly_pictures(maps: Grid, years: Sequence[int]) -> dict[int, bytes]:
     made: dict[int, bytes] = {}
     for at, year in enumerate(years):
         band = packed(cast("Grid", maps[at]), YEARLY)
-        made[year] = _picture([band, band, band])
+        made[year] = picture([band, band, band])
     return made
 
 
@@ -154,7 +155,7 @@ def trend_picture(slope: Grid, clear: Flags) -> bytes:
     """Make the trend's picture: red the trend, green 255 where it is clear and 1 where not."""
     band = packed(slope, TREND)
     sure = packed(np.where(np.isfinite(slope), clear.astype(np.float64), np.nan), (0, 1))
-    return _picture([band, sure, np.zeros_like(band)])
+    return picture([band, sure, np.zeros_like(band)])
 
 
 def area(known: Flags) -> Grid:
