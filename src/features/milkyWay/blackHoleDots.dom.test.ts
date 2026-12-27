@@ -196,6 +196,11 @@ describe('the black holes’ rings in the Galaxy', () => {
     layer.update({ ...seen, topic: 'arms' });
     expect(names()).toEqual([]);
     expect(group()?.visible).toBe(false);
+    expect(document.body.firstElementChild?.getAttribute('data-black-holes')).toBe('hidden');
+    // Near Earth the page says nothing of them.
+    from(3);
+    expect(document.body.firstElementChild?.hasAttribute('data-black-holes')).toBe(false);
+    from(3.6e14);
     // Their own draws their rings and names them.
     layer.update({ ...seen, topic: 'black-holes' });
     expect(names()).not.toEqual([]);

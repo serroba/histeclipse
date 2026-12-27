@@ -145,6 +145,12 @@ function mark(drawn: Rings, marks: Marks, sizes: readonly number[]): boolean {
   return drawn.grow(sizes) || !same;
 }
 
+/** For a reader of the page, and its tests: how they are marked, while the Galaxy shows them. */
+function said(host: LayerHost, marks: Marks | null): void {
+  if (marks === null) delete host.container.dataset['blackHoles'];
+  else host.container.dataset['blackHoles'] = marks;
+}
+
 /** Their group in the scene, their rings in it, and their names over it. */
 function mount(host: LayerHost) {
   const group = new Group();
@@ -194,14 +200,14 @@ export function blackHoleDots(
         group.visible = false;
         shown = -1;
         name(false, false);
+        said(host, null);
         return;
       }
       if (distance > WANTED_FROM) want();
       const { selected } = input;
       const { whole, naming, ...now } = ringsShown(input, distance);
       marks = now.marks;
-      // For a reader of the page, and its tests: how they are marked now.
-      host.container.dataset['blackHoles'] = marks;
+      said(host, whole > 0 && placed.length > 0 ? marks : null);
       // With another kind's topic open, only the one picked is left to draw.
       const picked = placed.some(({ key }) => key === selected);
       const opacity = marks === 'hidden' && !picked ? 0 : whole;
