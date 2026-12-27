@@ -16,7 +16,7 @@ export type GalaxyTopic = (typeof GALAXY_TOPICS)[number];
 
 /** What colour says in the Galaxy: its starlight, or how each part of it is known. */
 export const COLOUR_BYS = ['light', 'known'] as const;
-type ColourBy = (typeof COLOUR_BYS)[number];
+export type ColourBy = (typeof COLOUR_BYS)[number];
 
 export interface GalaxyState {
   /** The kind named in the whole Galaxy on a phone; null for the Sun and the centre alone. */

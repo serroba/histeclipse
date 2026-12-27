@@ -185,6 +185,36 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(picks()[5]).toBe('galaxy:system-70890');
   });
 
+  it('has the switch for what the colours say in Stars, its key and its words by the choice (#2339)', () => {
+    const { host, body, lines } = globe();
+    const drawer = galaxyDrawer(does())(host);
+    const colours = () => body()?.querySelector<HTMLElement>('.star-colours');
+    const pressed = () => colours()?.querySelector('[aria-pressed="true"]')?.textContent;
+    const key = () =>
+      [...(body()?.querySelectorAll('.galaxy-drawer-key li') ?? [])].map(
+        (line) => line.textContent,
+      );
+    drawer.update(shows('stars'));
+    expect(colours()?.hidden).toBe(false);
+    expect(pressed()).toBe('True colours');
+    expect(key()).toHaveLength(4);
+    // The same topic, told by the other choice: two lines of key, the list as it was.
+    drawer.update({ ...shows('stars'), colourBy: 'known' });
+    expect(pressed()).toBe('How we know it');
+    expect(key()).toEqual([
+      'Seen: stars measured one by one',
+      'Modelled: placed by measured shapes',
+    ]);
+    expect(body()?.querySelector('.galaxy-drawer-said')?.textContent).toContain(
+      'In grey, the model',
+    );
+    expect(lines().map((line) => line.dataset['pick'])).toEqual(['galaxy:sun', 'galaxy:nearby']);
+    // Another topic has no switch, and its own key whatever the choice.
+    drawer.update({ ...shows('arms'), colourBy: 'known' });
+    expect(colours()?.hidden).toBe(true);
+    expect(key()).toHaveLength(1);
+  });
+
   it('has Stars as a topic, and whom to credit at the foot of each', () => {
     const { host, body, lines } = globe();
     const drawer = galaxyDrawer(does())(host);
@@ -416,6 +446,18 @@ describe('the drawer on phones alone', () => {
     expect(refresh).toHaveBeenCalledOnce();
     expect(topics({ ...outside, topic: 'arms' }, space)?.topic).toBe('arms');
     expect(root()?.hidden).toBe(false);
+  });
+
+  it('tells the drawer what the colours say, as the link has it (#2339)', () => {
+    const { topics, body } = mounted(true);
+    topics({ ...outside, topic: 'stars', colourBy: 'known' }, space);
+    expect(body()?.querySelector('.star-colours [aria-pressed="true"]')?.textContent).toBe(
+      'How we know it',
+    );
+    topics({ ...outside, topic: 'stars' }, space);
+    expect(body()?.querySelector('.star-colours [aria-pressed="true"]')?.textContent).toBe(
+      'True colours',
+    );
   });
 
   it('opens a topic without moving the camera or the time', () => {
