@@ -123,3 +123,16 @@
   color: var(--ink-muted);
   font-size: 11px;
 }
+
+.frozen-ranges summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding-block: 8px;
+}
+.frozen-ranges .frozen-chart {
+  height: 64px;
+}
+.frozen-band {
+  fill: var(--record);
+  fill-opacity: 0.28;
+}
