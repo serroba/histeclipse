@@ -45,6 +45,7 @@ const STARS: LitStars = {
   colours: new Float32Array([0.8, 0.9, 1, 1, 0.9, 0.7]),
   deep: new Float32Array([0.6, 0.7, 1, 1, 0.9, 0.8]),
   light: new Float32Array([4.3, 2.5]),
+  groups: new Float32Array([0, 1]),
 };
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];

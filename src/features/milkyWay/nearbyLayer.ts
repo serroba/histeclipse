@@ -3,13 +3,11 @@
  * way to one's planets.
  */
 
-import { loadNearbyStars, starPoints, type StarPoints } from '../../data/nearbyStars';
-import { loadStarNames, namedStars } from '../../data/starNames';
+import type { StarPoints } from '../../data/nearbyStars';
 import type { GlobeLayer } from '../../globe/layerHost';
-import { starColor } from '../../sky/starColor';
 import type { FeatureContext } from '../feature';
 import { measuredMark } from './measuredMark';
-import { starLight } from './starLight';
+import type { StarFile } from './starFile';
 import { starNames } from './starNames';
 import { starsLayer, type StarsInput } from './starsLayer';
 import { systemMarkers } from './systemMarkers';
@@ -17,30 +15,22 @@ import { systemMarkers } from './systemMarkers';
 /**
  * The stars round the Sun, fetched once the camera heads out to them, and those with planets.
  * `got` is told of them when they come: a tap on the Galaxy finds them too (`galaxyHere.ts`).
+ * Their `file` is the one their chart is drawn from (`starFile.ts`).
  */
 export function nearbyLayer(
   context: FeatureContext<'camera' | 'cards'>,
   got: (points: StarPoints) => void,
+  file: StarFile,
 ): GlobeLayer<StarsInput | null> {
   return context.globe.addLayer(
     starsLayer(
-      () =>
-        loadNearbyStars(`${context.base}data/nearby-stars.json`, context.fetchJson).then(
-          (all) => ({ ...starPoints(all, starColor), ...starLight(all.stars) }),
-          () => null,
-        ),
+      file.stars,
       (host, points, cloud) => {
         got(points);
         const systems = systemMarkers(host, points, cloud, (hip) => {
           openSystem(context, String(hip));
         });
-        const names = starNames(
-          host,
-          points,
-          loadStarNames(`${context.base}data/star-names.json`, context.fetchJson).then((file) =>
-            namedStars(file, points.count),
-          ),
-        );
+        const names = starNames(host, points, file.names(points.count));
         return (matrix, halo) => {
           systems(matrix, halo);
           names(matrix);

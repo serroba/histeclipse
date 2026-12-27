@@ -17,7 +17,11 @@ import { crowding, lightBlend, roominess, type StarLight } from './starLight';
 import { FRAGMENT, VERTEX } from './starsShader';
 
 /** The stars with what the view from outside draws of each: its colour and its light. */
-export type LitStars = StarPoints & StarLight;
+export type LitStars = StarPoints &
+  StarLight & {
+    /** Each star's group on the chart (`starGroups.ts`): 1 to 4, or 0 for none. */
+    readonly groups: Float32Array;
+  };
 
 type Triple = readonly [number, number, number];
 
@@ -71,16 +75,19 @@ export interface StarsInput {
   readonly halo?: boolean;
   /** Whether the part they are of the Galaxy is marked from outside (`measuredMark.ts`). */
   readonly measured?: boolean;
+  /** The kind of star lit, picked from the chart (#2341): its number, or 0 for none. */
+  readonly lit?: number;
 }
 
 /** The stars for the Galaxy shown today: named with its nebulae, and marked from outside as the
  * part measured star by star unless the camera is at its centre. */
 export function starsIn(
   sunKm: Triple,
-  galaxy: { readonly nebulae: boolean; readonly atCentre: boolean },
+  galaxy: { readonly nebulae: boolean; readonly atCentre: boolean; readonly lit?: number },
   halo: boolean,
 ): StarsInput {
-  return { sunKm, nearby: galaxy.nebulae, halo, measured: !galaxy.atCentre };
+  const { nebulae: nearby, atCentre, lit = 0 } = galaxy;
+  return { sunKm, nearby, halo, measured: !atCentre, lit };
 }
 
 /** The stars' points, for these stars, ready to place. */
@@ -92,6 +99,7 @@ function starCloud(stars: LitStars) {
   geometry.setAttribute('colour', new BufferAttribute(stars.colours, 3));
   geometry.setAttribute('deep', new BufferAttribute(stars.deep, 3));
   geometry.setAttribute('light', new BufferAttribute(stars.light, 1));
+  geometry.setAttribute('kind', new BufferAttribute(stars.groups, 1));
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -104,6 +112,7 @@ function starCloud(stars: LitStars) {
       crowd: { value: 0 },
       roomy: { value: 0 },
       halo: { value: 0 },
+      lit: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
@@ -124,7 +133,7 @@ function starCloud(stars: LitStars) {
     crowd.value = crowding(lightYears);
     roomy.value = roominess(lightYears);
   };
-  return { points, opacity: uniform('opacity'), halo: uniform('halo') };
+  return { points, opacity: uniform('opacity'), halo: uniform('halo'), lit: uniform('lit') };
 }
 
 /**
@@ -162,8 +171,10 @@ export function starsLayer(
       }
       cloud.points.matrix.fromArray(matrix);
       cloud.points.matrixWorldNeedsUpdate = true;
-      if (cloud.halo.value !== Number(halo)) {
+      const lit = input.lit ?? 0;
+      if (cloud.halo.value !== Number(halo) || cloud.lit.value !== lit) {
         cloud.halo.value = Number(halo);
+        cloud.lit.value = lit;
         host.requestRender();
       }
       mark?.(input.nearby === true ? cloud.points.matrix : null, halo);

@@ -4,7 +4,8 @@
  * seen from here; out among the stars each is its own colour and the light it gives off (#2338).
  *
  * By light, the part of space in view round the Sun is drawn in full, and the stars far behind it
- * small and dim, so the near ones are not lost in a wall of far ones. Brightness goes into opacity
+ * small and dim, so the near ones are not lost in a wall of far ones. A kind of star picked from
+ * the chart (#2341, `starGroups.ts`) is lit and the rest dimmed, by one number. Brightness goes into opacity
  * before it goes into area, sizes are clamped, and only the brightest glow: as Gaia Sky and
  * Celestia keep thousands of stars from running into one white blob.
  */
@@ -15,6 +16,7 @@ export const VERTEX = /* glsl */ `
   attribute float absolute;
   attribute float light;
   attribute float planetHost;
+  attribute float kind;
   attribute vec3 colour;
   attribute vec3 deep;
   uniform float radiiPerLy;
@@ -25,6 +27,7 @@ export const VERTEX = /* glsl */ `
   uniform float crowd;
   uniform float roomy;
   uniform float halo;
+  uniform float lit;
   varying vec3 vColour;
   varying float vAlpha;
   varying float vCore;
@@ -47,13 +50,13 @@ export const VERTEX = /* glsl */ `
     float radial = length(position) / max(1.0, rangeLy);
     float near = 1.0 - smoothstep(0.75, 1.65, radial);
     float behind = 0.3 * (1.0 - smoothstep(4.0, 12.0, radial));
-    float lit = max(near, behind);
+    float inView = max(near, behind);
     // Where thousands share the view, most are dust and only those that give off the most
     // light stand out: brightness goes into opacity before it goes into area.
     float crowded = crowd * near;
     float open = clamp(light / mix(4.0, 3.0, roomy), mix(0.4, 0.6, roomy), 1.0);
     float dust = 0.2 + 0.8 * smoothstep(4.6, 7.2, light);
-    float lightAlpha = mix(open, dust, crowded) * lit;
+    float lightAlpha = mix(open, dust, crowded) * inView;
     // Past 3,000 light-years they draw closer together with the square of the distance: each
     // is drawn that much fainter, so the whole cloud keeps its light and its colours and does
     // not run into one white blot on the way to being a patch (#2340).
@@ -65,11 +68,19 @@ export const VERTEX = /* glsl */ `
     float host = planetHost * halo * near;
     lightAlpha = max(lightAlpha, 0.85 * host);
     lightSize = max(lightSize, 2.4 * host);
+    // A kind of star picked from the chart (#2341): its stars are lit, each large enough to
+    // find, and the rest dimmed. One number says which; with none picked nothing changes.
+    float picked = step(0.5, lit);
+    float mine = picked * (1.0 - step(0.5, abs(kind - lit)));
+    lightAlpha = max(lightAlpha, 0.7 * mine * inView);
+    lightSize = max(lightSize, 2.2 * mine);
+    lightAlpha *= 1.0 - 0.88 * picked * (1.0 - mine);
 
     vColour = mix(colour, deep, byLight);
     vAlpha = mix(seenAlpha, lightAlpha, byLight) * opacity;
     // Only the stars that give off the most light glow: a skirt round the core, in their colour.
     float skirt = 1.5 * byLight * near * smoothstep(3.0, 6.5, light) * (1.0 - 0.5 * crowded);
+    skirt *= 1.0 - picked * (1.0 - mine);
     vCore = 1.0 / (1.0 + skirt);
     gl_PointSize = mix(seenSize, lightSize, byLight) * (1.0 + skirt) * pixelRatio;
     gl_Position = projectionMatrix * eye;
