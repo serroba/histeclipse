@@ -31,6 +31,7 @@ import { centreView } from './centreView';
 import { figureView } from './figureView';
 import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
+import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { panelBeside } from './sidePanel';
 import { topicsOnPhones } from './galaxyTopics';
@@ -101,7 +102,7 @@ export const milkyWayFeature = feature({
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     // And the Galaxy's drawer on a phone (#2333): their list is in it there.
-    const { holes, topics } = listedHoles(
+    const { holes, topics, here } = listedHoles(
       context,
       () => travel,
       pickArm,
@@ -111,7 +112,7 @@ export const milkyWayFeature = feature({
     );
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
-    const stars = nearbyLayer(context);
+    const stars = nearbyLayer(context, here.stars);
     const fly = flier(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
     const stop = galaxyStop(context, () =>
@@ -160,7 +161,7 @@ export const milkyWayFeature = feature({
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const space = knownAt(topics.show(state, galaxyAt(state, sunKm), map));
         galaxy.update(space);
-        holes.show(space);
+        holes.show(here.update(space));
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(space?.ma === 0 ? starsIn(sunKm, space, haloShown(space.topic)) : null);
@@ -172,7 +173,7 @@ export const milkyWayFeature = feature({
   },
 });
 
-/** The black holes stars left, and the phone's drawer that lists them. */
+/** The black holes stars left, the phone's drawer that lists them, and what a tap finds (#2334). */
 function listedHoles(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
@@ -195,9 +196,10 @@ function listedHoles(
       },
       pickArm,
     },
-    holes.listed,
+    () => ({ ...holes.listed(), here: here.shown() }),
   );
-  return { holes, topics };
+  const here = galaxyHere(context, () => topics, holes.all);
+  return { holes, topics, here };
 }
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */

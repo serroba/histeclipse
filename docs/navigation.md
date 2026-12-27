@@ -209,6 +209,16 @@ hole winds**. **Stars** says which of the starlight is a model and which is meas
 Each topic ends with whom to credit. The address keeps the topic open (for
 example, `?topic=nebulae`), and such a link opens the drawer on it. Wide screens name them all.
 
+A tap on the whole Galaxy itself, on a phone, asks what is there. The dots are a few pixels wide
+and lie on one another, so the tap searches a patch about a finger wide round itself. The drawer
+opens on **Here**: the stars, the black holes, the nebulae, the stars with planets and the arms in
+the patch, each kind with how many there are and its best known first, and a last line that opens
+the kind's topic. A ring on the Galaxy shows the patch, and stays on it as the Galaxy moves up to
+make room. One thing alone under the finger opens at once. A tap on empty space closes the drawer
+back to its row. A drag still turns the Galaxy, and a tap on a name is still that name's. With
+**Black holes** open, a tap on a ring picks that black hole. Nothing needs the tap: every kind is
+in the row of topics.
+
 Inside the Galaxy, in among its stars or in deep time, a phone's row is one question: **Where am
 I?** It opens the Galaxy face on in the drawer, with the Sun's place in words, the arms to pick by
 name, and in deep time where the Sun was then. Out at the whole Galaxy, **Map of the Galaxy** on

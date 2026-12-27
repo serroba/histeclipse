@@ -552,3 +552,78 @@ describe('the drawer on phones alone', () => {
     expect(drawer.browse()).toBe(false);
   });
 });
+
+describe('“Here” in the drawer: what a tap on the Galaxy found (#2334)', () => {
+  const line = (name: string) => ({ name, kind: 'quiet', to: { 'data-pick': `galaxy:${name}` } });
+  const found = (...names: string[]): NonNullable<DrawerShown['here']>['found'] => ({
+    at: [100, 100],
+    radius: 24,
+    groups: [{ kind: 'black-holes', count: names.length, members: names.map(line) }],
+    total: names.length,
+    only: null,
+  });
+  const names = (container: HTMLElement) =>
+    [...container.querySelectorAll('.galaxy-here li strong')].map((each) => each.textContent);
+
+  it('opens at half height under its own title, with no topic marked, and shuts by its own way', () => {
+    const { host, container, root, body, topic } = globe();
+    const choose = vi.fn<(topic: GalaxyTopic | null) => void>();
+    const close = vi.fn();
+    const drawer = galaxyDrawer(does({ choose }))(host);
+    drawer.update(shows('rest'));
+    expect(root()?.dataset['position']).toBe('map');
+    drawer.update({ ...shows('rest'), here: { found: found('Gaia BH1', 'Gaia BH2'), close } });
+    expect(root()?.dataset['position']).toBe('half');
+    expect(body()?.hidden).toBe(false);
+    expect(body()?.querySelector('h2')?.textContent).toBe('Here');
+    expect(container.dataset['topics']).toBe('here');
+    expect(container.querySelector<HTMLElement>('.galaxy-here')?.hidden).toBe(false);
+    expect(container.querySelector('.galaxy-here h3')?.textContent).toBe('2 black holes');
+    expect(names(container)).toEqual(['Gaia BH1', 'Gaia BH2', 'All black holes']);
+    expect(topic('Black holes')?.getAttribute('aria-pressed')).toBe('false');
+
+    // Another tap, another patch: listed in the first one's place.
+    drawer.update({ ...shows('rest'), here: { found: found('Cygnus X-1'), close } });
+    expect(names(container)).toEqual(['Cygnus X-1', 'All black holes']);
+
+    // Its close button and Escape shut what was found, not a topic.
+    body()?.querySelector<HTMLButtonElement>('.galaxy-drawer-close')?.click();
+    root()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(choose).not.toHaveBeenCalled();
+    // The last line of a kind opens its topic, where the whole list is.
+    container.querySelector<HTMLButtonElement>('[data-here-all="black-holes"]')?.click();
+    expect(choose).toHaveBeenLastCalledWith('black-holes');
+
+    drawer.update(shows('rest'));
+    expect(root()?.dataset['position']).toBe('map');
+    expect(body()?.hidden).toBe(true);
+    expect(container.dataset['topics']).toBe('rest');
+  });
+
+  it('takes the map’s place, gives way to a topic, and is not there in among the stars', () => {
+    const at = globe();
+    const { host, container, root, body } = at;
+    const here = { found: found('Gaia BH1', 'Gaia BH2'), close: vi.fn() };
+    const view = { picked: null, visiting: 'earth', past: null };
+    const drawer = galaxyDrawer(does())(host);
+    drawer.update({ ...shows('rest'), where: { inside: false, view }, here });
+    expect(body()?.querySelector('h2')?.textContent).toBe('Here');
+    expect(container.dataset['topics']).toBe('here');
+    expect(container.querySelector<HTMLElement>('.galaxy-where')?.hidden).toBe(true);
+    // The map again once what was found is shut.
+    drawer.update({ ...shows('rest'), where: { inside: false, view } });
+    expect(body()?.querySelector('h2')?.textContent).toBe('Where am I?');
+    expect(container.querySelector<HTMLElement>('.galaxy-here')?.hidden).toBe(true);
+
+    drawer.update({ ...shows('nebulae'), here });
+    expect(body()?.querySelector('h2')?.textContent).toBe('Nebulae');
+    expect(container.dataset['topics']).toBe('nebulae');
+    expect(container.querySelector<HTMLElement>('.galaxy-here')?.hidden).toBe(true);
+
+    drawer.update({ ...shows('rest'), here });
+    expect(body()?.querySelector('h2')?.textContent).toBe('Here');
+    at.from(1e12);
+    expect(root()?.hidden).toBe(true);
+  });
+});

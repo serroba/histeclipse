@@ -63,6 +63,7 @@ function galaxyPanel(does: PanelDoes): LayerFactory<PanelShown | null> {
       resize: () => undefined,
       pickHole: does.pickHole,
       pickArm: does.pickArm,
+      choose: does.choose,
     });
     body.root.hidden = false;
     // The id is the drawer's, which its row names as what it opens.

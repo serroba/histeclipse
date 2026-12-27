@@ -24,6 +24,7 @@ import { drawerBody } from './drawerBody';
 import { DRAWER_TOPICS, type DrawerTopic } from './drawerTopics';
 import type { GalaxyInput } from './galaxyLayer';
 import type { GalaxyView } from './galaxyPanel';
+import type { HereShown } from './galaxyHere';
 import { topicAt, WHOLE_TO, type TopicShown } from './topicLight';
 import './galaxyTopics.css';
 
@@ -45,6 +46,8 @@ export interface DrawerShown {
    * Galaxy, where the row is that one question.
    */
   readonly where?: { readonly inside: boolean; readonly view: GalaxyView | null } | null;
+  /** What a tap on the Galaxy found (#2334): listed while no topic is open. */
+  readonly here?: HereShown | null;
 }
 
 /** How tall an open drawer is, kept from one topic to the next, and whether it is on screen. */
@@ -84,10 +87,12 @@ interface RowMarked {
   readonly topic: TopicShown | null;
   readonly inside: boolean;
   readonly where: boolean;
+  /** What a tap found is listed (#2334). */
+  readonly here: boolean;
 }
 
 /** No drawer: nothing of the Galaxy to ask about. */
-const NONE: RowMarked = { topic: null, inside: false, where: false };
+const NONE: RowMarked = { topic: null, inside: false, where: false, here: false };
 
 /** The row of topics, the drawer's handle: a tap opens one, or closes the one open. */
 function topicRow(marked: () => RowMarked, does: Pick<DrawerDoes, 'choose' | 'map'>) {
@@ -169,6 +174,24 @@ export interface DrawerDoes {
   readonly map: (open: boolean) => void;
 }
 
+/** The open body's words: what a tap found, the map, or a topic's list, whose id it gives. */
+function filled(
+  body: ReturnType<typeof drawerBody>,
+  at: RowMarked,
+  input: DrawerShown | null,
+): GalaxyTopic | null {
+  const found = input?.here?.found;
+  if (at.here && found !== undefined) body.here(found);
+  else if (at.where && input?.where?.view) body.where(input.where.view);
+  else {
+    const topic = DRAWER_TOPICS.find(({ id }) => id === at.topic);
+    if (topic === undefined || input === null) return null;
+    body.fill(topic, input);
+    return topic.id;
+  }
+  return null;
+}
+
 /** The drawer, made with what its buttons do; null takes it away. */
 export function galaxyDrawer(
   does: DrawerDoes,
@@ -178,9 +201,10 @@ export function galaxyDrawer(
     let input: DrawerShown | null = null;
     let at = NONE;
     let last: GalaxyTopic = 'black-holes';
-    const open = (): boolean => at.where || (at.topic !== null && at.topic !== 'rest');
+    const open = (): boolean => at.where || at.here || (at.topic !== null && at.topic !== 'rest');
     const close = (): void => {
-      if (at.where) does.map(false);
+      if (at.here) input?.here?.close();
+      else if (at.where) does.map(false);
       else does.choose(null);
     };
     const row = topicRow(() => at, does);
@@ -218,15 +242,7 @@ export function galaxyDrawer(
       body.root.hidden = !open();
       body.size.textContent = height.open === 'full' ? 'Half view' : 'Expand';
       row.mark(at);
-      const view = input?.where?.view ?? null;
-      if (at.where && view !== null) {
-        body.where(view);
-        return;
-      }
-      const topic = DRAWER_TOPICS.find(({ id }) => id === at.topic);
-      if (topic === undefined || input === null) return;
-      last = topic.id;
-      body.fill(topic, input);
+      last = filled(body, at, input) ?? last;
     }
     /**
      * Shown while the Galaxy is seen as a whole, and inside it for the map: laid out again only
@@ -234,7 +250,7 @@ export function galaxyDrawer(
      */
     function place(): void {
       const now = placed(input, host.camera.position.length());
-      if (now.topic === at.topic && now.inside === at.inside && now.where === at.where) return;
+      if (!(Object.keys(now) as (keyof RowMarked)[]).some((key) => now[key] !== at[key])) return;
       at = now;
       root.hidden = now === NONE;
       height.shown = now.topic !== null;
@@ -259,7 +275,8 @@ export function galaxyDrawer(
 /** What else stands there makes room by what is open: the way beyond, and the zoom rail. */
 function makeRoom(container: HTMLElement, now: RowMarked): void {
   if (now === NONE) delete container.dataset['topics'];
-  else container.dataset['topics'] = now.where ? 'where' : (now.topic ?? 'rest');
+  else
+    container.dataset['topics'] = now.here ? 'here' : now.where ? 'where' : (now.topic ?? 'rest');
 }
 
 /** What the row shows with the camera `distance` from Earth; `NONE` where there is no drawer. */
@@ -268,11 +285,14 @@ function placed(input: DrawerShown | null, distance: number): RowMarked {
   const where = input?.where;
   const inside = topic === null && where?.inside === true;
   if (topic === null && !inside) return NONE;
-  return { topic, inside, where: (inside || topic === 'rest') && (where?.view ?? null) !== null };
+  // What a tap found takes the map's place, as a topic does.
+  const here = topic === 'rest' && (input?.here ?? null) !== null;
+  const map = !here && (inside || topic === 'rest') && (where?.view ?? null) !== null;
+  return { topic, inside, where: map, here };
 }
 
 /** What the phone's drawer is told of the black holes: those loaded, and how the file stands. */
-export type HolesListed = Pick<DrawerShown, 'holes' | 'load' | 'want'>;
+export type HolesListed = Pick<DrawerShown, 'holes' | 'load' | 'want' | 'here'>;
 
 /** Whether the camera is in the Galaxy, past the Solar System and not yet beyond the whole. */
 function insideGalaxy(state: ViewState): boolean {
