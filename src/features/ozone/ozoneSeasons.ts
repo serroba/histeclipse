@@ -64,12 +64,12 @@ export interface OzoneSeasons {
    * The surface on a date once its picture has come, `'coming'` until then, `'failed'` if it
    * cannot be fetched (it is not asked for again until `retry`); null outside every season.
    */
-  day(
+  readonly day: (
     shell: OzoneShell,
     date: { readonly year: number; readonly month: number; readonly day: number },
-  ): ShellDay | 'coming' | 'failed' | null;
+  ) => ShellDay | 'coming' | 'failed' | null;
   /** Forget what failed, so it is asked for again when next shown. */
-  retry(): void;
+  readonly retry: () => void;
 }
 
 /**
