@@ -7,6 +7,11 @@ it('reports the worldwide median rate at the selected snapshot and keeps coverag
   const rows = () => Array.from(root.querySelectorAll('dd'), (e) => e.textContent);
   update(2050, ['SSP1-2.6', 'SSP5-8.5']);
   expect(rows()).toEqual(['19× · about once every 5 years', '30× · about once every 3 years']);
+  // Each rate is labelled with its path's name and code (#2418).
+  expect(Array.from(root.querySelectorAll('dt'), (e) => e.textContent)).toEqual([
+    'Low SSP1-2.6',
+    'Very high SSP5-8.5',
+  ]);
   update(2100, ['SSP2-4.5', 'SSP5-8.5']);
   expect(rows()).toEqual(['325× · 3.3 times per year', '532× · 5.3 times per year']);
   update(2099, ['SSP3-7.0', 'SSP2-4.5']);

@@ -5,6 +5,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { coordinates } from './coordinates';
 import './exposure.css';
+import { pathHeads } from './pathName';
 
 const labels = [
   'Days ≥35°C',
@@ -69,9 +70,7 @@ function table(
 ) {
   const scenarios = second ? [first, second] : [first];
   const columns = [sample(null, 1995), ...scenarios.map((id) => sample(id, start))];
-  const headings = [config.firstColumn, '1995–2014', ...scenarios].map((label) =>
-    element('th', { scope: 'col' }, label),
-  );
+  const headings = pathHeads([config.firstColumn, '1995–2014'], scenarios);
   const rows = config.labels.map((label, i) =>
     element(
       'tr',

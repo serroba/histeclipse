@@ -11,6 +11,7 @@ import {
 } from './readings';
 import { seaLevelAt } from './seaLevel';
 import './compare.css';
+import { pathName } from './pathName';
 
 function readings(view: PlaceView) {
   const { level, fields, point, scenario, year } = view;
@@ -144,8 +145,8 @@ export function comparisonTable(
     root,
     update(first, second) {
       method.update(first);
-      left.textContent = first.scenario;
-      right.textContent = second.scenario;
+      left.replaceChildren(...pathName(first.scenario));
+      right.replaceChildren(...pathName(second.scenario));
       const a = readings(first);
       const b = readings(second);
       for (const item of rows) item.update(a, b, first.variable);

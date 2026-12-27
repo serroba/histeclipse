@@ -5,6 +5,7 @@ import { coordinates } from './coordinates';
 import { foodPlan } from './foodPlan';
 import type { Replace } from './otherPaths';
 import { report } from './oceanChanges';
+import { pathHeads } from './pathName';
 
 type Driver = 'GFDL-ESM4' | 'IPSL-CM6A-LR';
 interface CatchSample {
@@ -54,15 +55,7 @@ function summary(data: CatchSample, start: number, paths: ScenarioId[]) {
   return element(
     'table',
     { 'aria-label': 'Change in marine catch' },
-    element(
-      'thead',
-      {},
-      element(
-        'tr',
-        {},
-        ...['Climate model', ...paths].map((name) => element('th', { scope: 'col' }, name)),
-      ),
-    ),
+    element('thead', {}, element('tr', {}, ...pathHeads(['Climate model'], paths))),
     element('tbody', {}, ...rows),
   );
 }

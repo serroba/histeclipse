@@ -21,7 +21,7 @@ it('separates pH in the selected year from late-century warming', async () => {
   late?.click();
   expect(jump).toHaveBeenLastCalledWith(2050);
   expect(root.textContent).toContain('7.689–7.728');
-  expect(root.textContent).toContain('SSP1-1.9Unavailable');
+  expect(root.textContent).toContain('Very low SSP1-1.9Unavailable');
   expect(root.textContent).toContain('+2.89 (2.01–4.07)');
   update({ year: 2100, scenario: 'SSP2-4.5' }, null);
   expect(root.textContent).toContain('unavailable in 2100');

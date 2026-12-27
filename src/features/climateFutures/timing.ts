@@ -3,6 +3,7 @@ import type { WarmingLevels } from '../../data/warmingLevels';
 import type { WarmingLevel } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { scenariosAt, type ScenarioId } from './scenarios';
+import { pathName } from './pathName';
 import './timing.css';
 
 type Path = ReturnType<typeof scenariosAt>[number];
@@ -117,7 +118,7 @@ export function timing(select: (id: ScenarioId) => void): Timing {
         }
         row.update(path, path.id === scenario);
         if (path.id === scenario) {
-          name.textContent = path.id;
+          name.replaceChildren(...pathName(path.id));
           emissions.textContent = path.emissions;
           range.textContent = path.range;
         }

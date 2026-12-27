@@ -8,6 +8,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import type { ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import './assessed.css';
+import { pathName } from './pathName';
 
 type Estimate = readonly [best: number, low: number, high: number];
 const PERIODS = [2021, 2041, 2081] as const;
@@ -150,8 +151,12 @@ export function assessedWarming(jump: (year: number) => void): {
       const current = ([0, 1, 2] as const).find(
         (i) => year >= PERIODS[i] && year < PERIODS[i] + 20,
       );
-      const names = compare ? scenario + ' and ' + compare : scenario;
-      legend.textContent = 'Fixed periods · ' + names + ' · best estimate and very likely range';
+      legend.replaceChildren(
+        'Fixed periods · ',
+        ...pathName(scenario),
+        ...(compare ? [' and ', ...pathName(compare)] : []),
+        ' · best estimate and very likely range',
+      );
       chart.update(data, selection);
       if (data && year < 2100) {
         dates.textContent = String(year) + ' · 20-year mean';

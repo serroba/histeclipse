@@ -36,7 +36,7 @@ it('keeps crop selection while the timeline and paths change', async () => {
   expect([...root.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual([
     'Water',
     '1995–2014',
-    'SSP1-2.6',
+    'Low SSP1-2.6',
   ]);
   expect(root.textContent).toContain('0.00');
   expect(root.textContent).toContain('+2.00');

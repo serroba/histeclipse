@@ -8,6 +8,7 @@ import { getJson, type Fetch } from '../../util/fetchJson';
 import { coordinates } from './coordinates';
 import type { PlaceView } from './readings';
 import { once } from './regional';
+import { pathName } from './pathName';
 
 type Gauge = v.InferOutput<typeof CoastGaugesSchema>['gauges'][number];
 export type Gauges = () => Promise<readonly Gauge[]>;
@@ -83,7 +84,7 @@ function recordsAt(records: readonly Gauge[], point: GeoPoint, paths: ScenarioId
         'dl',
         {},
         ...paths.flatMap((path) => [
-          element('dt', {}, path),
+          element('dt', {}, ...pathName(path)),
           element('dd', {}, projection(g, path, year)),
         ]),
       ),

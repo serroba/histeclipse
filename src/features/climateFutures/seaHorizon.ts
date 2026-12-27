@@ -7,6 +7,7 @@ import { element } from '../../ui/dom';
 import { seaReading, type PlaceView } from './readings';
 import { seaLevelAt, type SeaLevels } from './seaLevel';
 import './seaHorizon.css';
+import { pathName } from './pathName';
 
 /** As far as the projections of sea level go. */
 const YEAR = 2150;
@@ -19,7 +20,7 @@ function column() {
   return {
     root,
     update(data: SeaLevels, id: ScenarioId, point: GeoPoint, year: number, pending: boolean) {
-      name.textContent = id;
+      name.replaceChildren(...pathName(id));
       const curve = data.index.curves.find(
         (row) => row.scenario === id && row.confidence === 'medium',
       );

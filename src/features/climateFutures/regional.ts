@@ -4,6 +4,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { insideWrapped, type Ring } from '../../util/polygons';
 import './regional.css';
+import { pathName } from './pathName';
 
 const STARTS = [2021, 2041, 2081] as const;
 const SEASONS = ['Annual', 'Dec–Feb', 'Mar–May', 'Jun–Aug', 'Sep–Nov'] as const;
@@ -71,7 +72,7 @@ function column(rows: readonly Projection[], name: ScenarioId, start: number, se
   return element(
     'div',
     {},
-    element('strong', {}, name),
+    element('strong', {}, ...pathName(name)),
     metric(row?.temperature ?? null, true),
     metric(row?.precipitation ?? null, false),
   );

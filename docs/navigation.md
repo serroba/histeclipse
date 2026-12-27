@@ -761,6 +761,8 @@ view beside the panel.
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
   the evidence for that place, year and path. It opens with a few readings. Its subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
+  A table names a path as the bar does, with its code small under it (#2418): "Very high" over
+  SSP5-8.5. So a column is known by either, and a reader meets the codes the papers use.
 - **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
   measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
