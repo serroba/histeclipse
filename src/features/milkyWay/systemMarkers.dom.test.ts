@@ -69,9 +69,9 @@ it('resolves the Sun’s neighbourhood into separated labels, including on a pho
   expect(render).toHaveBeenCalledOnce();
   expect(container.querySelector<HTMLButtonElement>('.host-jump')?.hidden).toBe(false);
   // From 20 light-years the rule names the stars with a name of their own (`nameRule.ts`).
-  late();
+  const clockSet = late();
   frame(20);
-  vi.mocked(performance.now).mockRestore();
+  clockSet.mockRestore();
   const names = [...container.querySelectorAll<HTMLButtonElement>('.host-star-name')];
   expect(names.map(({ textContent }) => textContent)).toContain('Proxima Cen');
   expect(names.length).toBeLessThanOrEqual(12);
@@ -156,7 +156,11 @@ it('gives its name way to the names of black holes and arms already there, its d
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(16);
   const places = (selector: string) =>
     [...container.querySelectorAll<HTMLElement>(selector)].map(
-      ({ style }) => style.transform.match(/[\d.]+/g)?.map(Number).slice(0, 2) ?? [],
+      ({ style }) =>
+        style.transform
+          .match(/[\d.]+/g)
+          ?.map(Number)
+          .slice(0, 2) ?? [],
     );
   frame(20);
   /** Whether a system's dot is at a place, to the pixel a name is put at. */

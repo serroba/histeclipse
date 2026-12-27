@@ -21,7 +21,7 @@ import {
   apparentRadiusPixels,
   type Box,
   hiddenBehind,
-  mergeMarkers,
+  mergeSeen,
   MOON_RADIUS_EARTH_RADII,
   SUN_RADIUS_EARTH_RADII,
   type ScreenDisc,
@@ -36,9 +36,6 @@ const LABEL_MAX_RADIUS_PIXELS = 60;
 const OCCLUDING_RADIUS_PIXELS = 10;
 /** Markers closer than this on screen (pixels) are shown as one. */
 const MERGE_PIXELS = 40;
-/** Past this far from Earth, Earth radii (two thirds of a light-year), the camera is out among
- * the stars, where the Solar System is one point. */
-const AMONG_STARS = 1e9;
 /** At most this many names from each layer on Earth's surface while the globe turns (#631). */
 const TURNING_NAMES = 30;
 
@@ -244,14 +241,8 @@ export class ScreenLabels {
     const behind = new Set(
       [...hiddenBehind(onScreen.discs, OCCLUDING_RADIUS_PIXELS)].filter((name) => name !== 'Earth'),
     );
-    // From among the stars the Sun leads, and names the point the whole Solar System is (#2335).
-    const far = this.#world.camera.position.length() > AMONG_STARS;
-    const seen = onScreen.markers.filter(({ name }) => !behind.has(name));
-    const labels = mergeMarkers(
-      far ? seen.toSorted((a, b) => Number(b.name === 'Sun') - Number(a.name === 'Sun')) : seen,
-      MERGE_PIXELS,
-      far ? 'Sun' : null,
-    );
+    const far = this.#world.camera.position.length();
+    const labels = mergeSeen(onScreen.markers, behind, MERGE_PIXELS, far);
     this.#nameBoxes = [];
     const shown = new Set<HTMLElement>();
     for (const { marker, name, x, y, radius } of onScreen.markers) {

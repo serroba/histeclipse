@@ -133,6 +133,13 @@ function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number)
   return spots;
 }
 
+/** The stars' names go in the stars' own layer, so a tap on one is a tap on its star. */
+const NAMES_IN = {
+  className: 'host-stars',
+  labelClass: 'host-star-name',
+  testId: 'host-star-names',
+};
+
 /** How near the middle of the view's depth a star is, 0 to 1: those are the ones looked at. */
 const focus = (target: Target, range: number) =>
   Math.max(0, 1 - Math.abs(target.distance / range - 0.32) / 0.55);
@@ -217,12 +224,7 @@ export function systemMarkers(
   let matrix: Matrix4 | null = null;
   let all: Target[] = [];
   let known: Target[] = [];
-  const names = nameSource(host, {
-    className: 'host-stars',
-    labelClass: 'host-star-name',
-    testId: 'host-star-names',
-    layer,
-  });
+  const names = nameSource(host, { ...NAMES_IN, layer });
   const shown = new Map<number, HTMLButtonElement>();
   void import('../../data/planetarySystems')
     .then(({ systems }) => {

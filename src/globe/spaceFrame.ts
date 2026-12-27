@@ -126,6 +126,26 @@ export function mergeMarkers(
   return labels;
 }
 
+/** Past this far from Earth, Earth radii (two thirds of a light-year), the camera is out among
+ * the stars, where the Solar System is one point. */
+const AMONG_STARS = 1e9;
+
+/**
+ * The labels of the markers not in `behind`, merged, from `distance` Earth radii out. From among
+ * the stars the Sun leads, and names the point the whole Solar System is (#2335).
+ */
+export function mergeSeen(
+  markers: readonly ScreenMarker[],
+  behind: ReadonlySet<string>,
+  mergePixels: number,
+  distance: number,
+): ReadonlyMap<string, string | null> {
+  const seen = markers.filter(({ name }) => !behind.has(name));
+  if (distance <= AMONG_STARS) return mergeMarkers(seen, mergePixels);
+  const sunFirst = seen.toSorted((a, b) => Number(b.name === 'Sun') - Number(a.name === 'Sun'));
+  return mergeMarkers(sunFirst, mergePixels, 'Sun');
+}
+
 /** Names a merged marker lists in full; of more, three are named and the rest counted, so a
  * label fits a phone (#980). Four are all named: "and 1 more" would say no less in no less. */
 const MOST_NAMED = 3;

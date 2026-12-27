@@ -59,18 +59,24 @@ interface Source {
 interface Shown {
   readonly at: Vector3;
   readonly button: HTMLButtonElement;
-  readonly left: boolean;
-  readonly size: NameSize;
+  /** From its mark to where its box starts, and to its middle line, CSS px. */
+  readonly dx: number;
+  readonly dy: number;
 }
 
 /** Names others draw, which count towards the budget: the bodies' markers, and a wide screen's
  * nebulae, each on its own leader. */
 const NAMES_OF_OTHERS = '.space-marker, .neb-pin span';
+/** The words on the part measured star by star count too, but give way themselves
+ * (`measuredMark.ts`): were they in the way, they would keep the Sun's name from its place. */
+const GIVES_WAY = '.measured-words';
 /** What a name may not touch: the controls, and names drawn by others. */
-const CONTROLS = `.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail *, .measured-patch, .space-name:not(.ruled-name), ${NAMES_OF_OTHERS}`;
+const CONTROLS = `.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail :is(button, input, .zoom-readout), .space-name:not(.ruled-name), ${NAMES_OF_OTHERS}, ${GIVES_WAY}`;
 /** Milliseconds between choices while the camera moves, and when frames come slowly. */
 const EVERY = 160;
 const EVERY_SLOW = 480;
+/** How long the zoom's names take to fade (`zoomRail.css`), and a little more, ms. */
+const RAIL_FADE = 260;
 /** A frame this long after the last, ms, is a slow one. */
 const SLOW_FRAME = 90;
 
@@ -79,8 +85,6 @@ function boxesOf(container: HTMLElement): { taken: Box[]; markers: number } {
   const taken: Box[] = [];
   let markers = 0;
   for (const node of container.ownerDocument.querySelectorAll<HTMLElement>(CONTROLS)) {
-    // The rail's own boxes hold its buttons: only what has no element inside it is a control.
-    if (node.closest('.zoom-rail') !== null && node.firstElementChild !== null) continue;
     const box = node.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) continue;
     // Not in every test's page (happy-dom): there, what has a box counts.
@@ -88,7 +92,8 @@ function boxesOf(container: HTMLElement): { taken: Box[]; markers: number } {
       typeof node.checkVisibility !== 'function' ||
       node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     if (!seen) continue;
-    if (node.matches(NAMES_OF_OTHERS)) markers += 1;
+    if (node.matches(`${NAMES_OF_OTHERS}, ${GIVES_WAY}`)) markers += 1;
+    if (node.matches(GIVES_WAY)) continue;
     taken.push({ x: box.left - origin.left, y: box.top - origin.top, w: box.width, h: box.height });
   }
   return { taken, markers };
@@ -130,8 +135,8 @@ function sameOffer(a: readonly Offered[], b: readonly Offered[]): boolean {
     a.length === b.length &&
     a.every((one, index) => {
       const other = b[index];
+      if (other === undefined) return false;
       return (
-        other !== undefined &&
         one.key === other.key &&
         one.name === other.name &&
         one.selected === other.selected &&
@@ -154,6 +159,7 @@ class Board {
   #chosenAt = -Infinity;
   #frameAt = 0;
   #later: ReturnType<typeof setTimeout> | null = null;
+  #rail: MutationObserver | null = null;
 
   constructor(host: LayerHost) {
     this.#host = host;
@@ -225,22 +231,39 @@ class Board {
     if (!moved && !this.#dirty) return;
     if (moved) this.#follow();
     // The camera may rest before the next choice is due: a frame then, to make it.
-    this.#later ??= setTimeout(() => {
+    if (this.#later !== null) return;
+    this.#later = setTimeout(() => {
       this.#later = null;
       this.#host.requestRender();
     }, EVERY_SLOW);
   }
 
+  /** A phone's zoom shows its stops' names for a moment after a move, then fades them: the room
+   * they took is free again, with no frame to say so. Ask for one once they have faded. */
+  #watchRail(): void {
+    if (this.#rail !== null || typeof MutationObserver === 'undefined') return;
+    const rail = this.#host.container.ownerDocument.querySelector('.zoom-rail');
+    if (rail === null) return;
+    this.#rail = new MutationObserver(() => {
+      setTimeout(() => {
+        this.#host.requestRender();
+      }, RAIL_FADE);
+    });
+    this.#rail.observe(rail, { attributes: true, attributeFilter: ['data-labels-idle'] });
+  }
+
   #choose(now: number): void {
     this.#chosenAt = now;
     this.#dirty = false;
+    this.#watchRail();
     const { camera, container } = this.#host;
     const [width, height] = [container.clientWidth, container.clientHeight];
     const ly = camera.position.length() / LY;
     const asked: NameAsked[] = [];
     const from = new Map<string, { source: Source; offered: Offered }>();
+    const marks = new Map<string, readonly [number, number]>();
     this.#sources.forEach((source, index) => {
-      if (source.layer.hidden) return;
+      if (source.layer.hidden === true) return;
       for (const offered of source.offered) {
         const key = `${String(index)}:${offered.key}`;
         const one = { ...offered, key, x: 0, y: 0 };
@@ -248,6 +271,7 @@ class Board {
         const on = this.#onScreen(offered.at, width, height);
         if (on === null) continue;
         asked.push({ ...one, x: on[0], y: on[1] });
+        marks.set(key, on);
         from.set(key, { source, offered });
       }
     });
@@ -260,7 +284,9 @@ class Board {
       taken,
       size: (one) => {
         const source = from.get(one.key)?.source;
-        return source === undefined ? { width: 0, height: 0 } : measure(source, one.name, this.#probes);
+        return source === undefined
+          ? { width: 0, height: 0 }
+          : measure(source, one.name, this.#probes);
       },
     });
     const kept = new Set<HTMLButtonElement>();
@@ -274,7 +300,13 @@ class Board {
       made.classList.toggle('is-left', left);
       placeLabel(made, translation(box.x, box.y + box.h / 2, 'translate(0, -50%)'));
       kept.add(made);
-      return [{ at: offered.at, button: made, left, size: { width: box.w, height: box.h } }];
+      const mark = marks.get(key) ?? [box.x, box.y + box.h / 2];
+      // Where its mark is, for whoever asks where the thing itself is drawn: a name may lie
+      // a line above or below it.
+      made.dataset['mark'] = `${String(Math.round(mark[0]))},${String(Math.round(mark[1]))}`;
+      return [
+        { at: offered.at, button: made, dx: box.x - mark[0], dy: box.y + box.h / 2 - mark[1] },
+      ];
     });
     for (const source of this.#sources) {
       for (const [key, made] of source.buttons) {
@@ -289,11 +321,11 @@ class Board {
   /** Keep the names drawn beside their marks as the camera moves. */
   #follow(): void {
     const { clientWidth: width, clientHeight: height } = this.#host.container;
-    for (const { at, button: made, left, size } of this.#shown) {
+    for (const { at, button: made, dx, dy } of this.#shown) {
       const on = this.#onScreen(at, width, height);
       placeLabel(
         made,
-        on && translation(on[0] - (left ? size.width : 0), on[1], 'translate(0, -50%)'),
+        on === null ? null : translation(on[0] + dx, on[1] + dy, 'translate(0, -50%)'),
       );
     }
   }

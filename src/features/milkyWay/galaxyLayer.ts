@@ -176,6 +176,8 @@ function namesInView(
         kind: kindOf(name.key),
         selected: name.key === selected,
         topic: open,
+        // Of the arms, the outer first: their names lie apart, clear of the crowd at the centre.
+        weight: kindOf(name.key) === 'arm' ? Math.hypot(name.at[0], name.at[1]) : 0,
       }))
   );
 }

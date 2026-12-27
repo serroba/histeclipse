@@ -92,13 +92,19 @@ describe('no touching', () => {
     );
   });
 
-  it('puts a name left of its mark where the right is taken, and drops it where both are', () => {
-    const right = { x: 110, y: 90, w: 200, h: 20 };
-    const [left] = chooseNames([asked({ key: 'a' })], view({ taken: [right] }));
+  it('puts a name left of its mark where the right is taken, then a line above, then below', () => {
+    const one = [asked({ key: 'a' })];
+    const right = { x: 110, y: 96, w: 200, h: 10 };
+    const [left] = chooseNames(one, view({ taken: [right] }));
     expect(left?.left).toBe(true);
     expect(left?.box.x).toBeLessThan(100);
-    const both = [right, { x: 0, y: 90, w: 96, h: 20 }];
-    expect(chooseNames([asked({ key: 'a' })], view({ taken: both }))).toEqual([]);
+    const sides = [right, { x: 0, y: 96, w: 96, h: 10 }];
+    const [above] = chooseNames(one, view({ taken: sides }));
+    expect(above?.box.y).toBe(72);
+    const [below] = chooseNames(one, view({ taken: [...sides, { x: 0, y: 60, w: 409, h: 20 }] }));
+    expect(below?.box.y).toBe(112);
+    const all = [...sides, { x: 0, y: 60, w: 409, h: 80 }];
+    expect(chooseNames(one, view({ taken: all }))).toEqual([]);
   });
 
   it('names nothing whose mark is off the screen', () => {

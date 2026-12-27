@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Points, Scene, type Vector3 as ThreeVector } from 'three';
+import { PerspectiveCamera, Points, Scene } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
@@ -133,7 +133,7 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(opacity(clouds?.[1])).toBe(1);
     const labels = [
       ...container.querySelectorAll<HTMLElement>('[data-testid="galaxy-labels"] button'),
-    ].filter((label) => !label.hidden);
+    ].filter((label) => label.hidden === false);
     expect(labels.map((label) => label.textContent)).toContain('Sagittarius A*');
     // Never more of them than a wide screen's budget, and none of them a button kept hidden.
     expect(labels.length).toBeLessThanOrEqual(12);

@@ -47,7 +47,7 @@ export function nameBudget(width: number): number {
  * farthest. The stars and their planets belong to the neighbourhood; the Galaxy's parts to the
  * view of it whole.
  */
-export const NAMED_FROM: Readonly<Record<NameKind, readonly [number, number]>> = {
+const NAMED_FROM: Readonly<Record<NameKind, readonly [number, number]>> = {
   sun: [0.5, Infinity],
   centre: [300, Infinity],
   arm: [10_000, Infinity],
@@ -56,7 +56,8 @@ export const NAMED_FROM: Readonly<Record<NameKind, readonly [number, number]>> =
   'black-hole': [300, Infinity],
   nebula: [600, 400_000],
   figure: [0, Infinity],
-  patch: [60_000, 400_000],
+  // The part measured star by star (`measuredMark.ts`), where its mark shows.
+  patch: [4600, 404_000],
 };
 
 /** Whether `kind` may be named with the camera `ly` light-years from Earth. */
@@ -179,14 +180,18 @@ function padded({ x, y, w, h }: Box): Box {
   return { x: x - NAME_GAP, y: y - NAME_GAP, w: w + 2 * NAME_GAP, h: h + 2 * NAME_GAP };
 }
 
-/** Where a name goes beside its mark: to the right, or to the left where the right is taken. */
+/** Where a name goes beside its mark: to the right, or to the left where the right is taken;
+ * failing both, the same a line above, then a line below. */
 function fit(asked: NameAsked, size: NameSize, view: NameView, taken: readonly Box[]) {
-  const y = asked.y - size.height / 2;
-  for (const left of [false, true]) {
-    const box = { x: left ? asked.x - size.width : asked.x, y, w: size.width, h: size.height };
-    const inView =
-      box.x >= 0 && box.y >= 0 && box.x + box.w <= view.width && box.y + box.h <= view.height;
-    if (inView && clearOf(padded(box), taken)) return { box, left };
+  const line = size.height + NAME_GAP;
+  for (const lift of [0, -line, line]) {
+    const y = asked.y - size.height / 2 + lift;
+    for (const left of [false, true]) {
+      const box = { x: left ? asked.x - size.width : asked.x, y, w: size.width, h: size.height };
+      const inView =
+        box.x >= 0 && box.y >= 0 && box.x + box.w <= view.width && box.y + box.h <= view.height;
+      if (inView && clearOf(padded(box), taken)) return { box, left };
+    }
   }
   return null;
 }

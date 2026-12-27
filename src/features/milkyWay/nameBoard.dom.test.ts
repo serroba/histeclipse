@@ -45,7 +45,9 @@ function phone(ly = 1000, width = 409) {
     for (const hook of hooks) hook();
   };
   const drawn = () =>
-    [...container.querySelectorAll<HTMLButtonElement>('.ruled-name')].filter((one) => !one.hidden);
+    [...container.querySelectorAll<HTMLButtonElement>('.ruled-name')].filter(
+      (one) => one.hidden === false,
+    );
   return { host, container, camera, frame, drawn, requestRender };
 }
 
@@ -74,9 +76,9 @@ describe('the board every name in space is drawn on', () => {
       expect(drawn()).toHaveLength(most);
       // Not hidden ones kept by: those not drawn are not in the page at all.
       expect(container.querySelectorAll('button')).toHaveLength(most);
-      expect(container.querySelector('[data-testid="hole-names"]')?.getAttribute('data-named')).toBe(
-        String(most),
-      );
+      expect(
+        container.querySelector('[data-testid="hole-names"]')?.getAttribute('data-named'),
+      ).toBe(String(most));
     }
   });
 

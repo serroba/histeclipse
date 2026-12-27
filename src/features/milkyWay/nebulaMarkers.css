@@ -107,7 +107,11 @@
 .is-dots.is-away .neb-pin i::after {
   visibility: hidden;
 }
-/* A catalogue number is no resting name (#2335): its dot alone. */
+/* A catalogue number is no resting name (#2335): its dot alone, with room to tap it. */
+.neb-pin.is-unnamed {
+  width: 16px;
+  height: 16px;
+}
 .neb-pin.is-unnamed span {
   display: none;
 }
