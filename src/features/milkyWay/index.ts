@@ -34,7 +34,10 @@ import { galaxyStop } from './galaxyStop';
 import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
+import { LIT_PICK, litBy } from './starChart';
 import { COLOUR_PICK, colouredBy } from './starColours';
+import { chartStars, starFile } from './starFile';
+import { groupNumber } from './starGroups';
 import { starsIn } from './starsLayer';
 import { haloShown, knownAt } from './topicLight';
 
@@ -71,6 +74,7 @@ export const milkyWayFeature = feature({
     // …and what its colours say (#2339).
     state.topic,
     state.colourBy,
+    state.lit,
   ],
   mount(context) {
     let picked: string | null = null;
@@ -89,12 +93,12 @@ export const milkyWayFeature = feature({
     const showPanel = panelBeside(
       context,
       { pickArm, travel: () => travel, beyond: localGroup(context) },
-      () => ({ phone: topics.phone(), picked, ...holes.listed() }),
+      () => ({ phone: topics.phone(), picked, ...holes.listed(), stars: charted() }),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     // And the Galaxy's drawer on a phone (#2333): their list is in it there.
-    const { holes, topics, here } = listedHoles(
+    const { holes, topics, here, file, charted } = listedHoles(
       context,
       () => travel,
       pickArm,
@@ -104,7 +108,7 @@ export const milkyWayFeature = feature({
     );
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
-    const stars = nearbyLayer(context, here.stars);
+    const stars = nearbyLayer(context, here.stars, file);
     const fly = flier(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
     const stop = galaxyStop(context, () =>
@@ -188,10 +192,16 @@ function listedHoles(
       },
       pickArm,
     },
-    () => ({ ...holes.listed(), here: here.shown() }),
+    () => ({ ...holes.listed(), here: here.shown(), stars: charted() }),
   );
   const here = galaxyHere(context, () => topics, holes.all);
-  return { holes, topics, here };
+  // The measured stars' file, and their chart in the Stars topic as far as it has come (#2341).
+  const file = starFile(context);
+  const charted = chartStars(file, () => {
+    topics.refill();
+    panel();
+  });
+  return { holes, topics, here, file, charted };
 }
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */
@@ -207,6 +217,7 @@ function picks(
 ) {
   return (id: string): void => {
     if (id.startsWith(COLOUR_PICK)) context.change(colouredBy(id));
+    else if (id.startsWith(LIT_PICK)) context.change(litBy(id));
     else if (id === 'nearby') to.go.exoplanets();
     else if (id === 'winds') to.go.winds();
     else if (id === 'black-holes') to.holes.browse();
@@ -252,6 +263,8 @@ function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) 
     sunKm,
     selected: state.galactic,
     known: state.colourBy === 'known',
+    // A kind of star lit from the chart, which true colours alone show (#2341).
+    lit: groupNumber(state.colourBy === 'light' ? state.lit : null),
     atCentre: state.centre !== null && ma === 0,
     nebulae: canVisit(state) && ma === 0,
     // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).

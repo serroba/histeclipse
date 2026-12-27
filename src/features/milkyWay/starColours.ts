@@ -12,6 +12,7 @@ import { GRADE_LABELS } from '../../closeUp/contract';
 import { COLOUR_BYS, type ColourBy } from '../../state/slices/galaxy';
 import { element } from '../../ui/dom';
 import type { DrawerTopic } from './drawerTopics';
+import { starChart, type StarsCharted } from './starChart';
 import { MEASURED_REACH } from './measuredPart';
 import './starColours.css';
 
@@ -43,6 +44,13 @@ export function toldBy(topic: DrawerTopic, by: ColourBy): DrawerTopic {
     : topic;
 }
 
+/** What the Stars topic is told by: the choice, and its chart's stars and the kind lit. */
+export interface StarsTold {
+  readonly colourBy?: ColourBy;
+  readonly stars?: Omit<StarsCharted, 'lit'>;
+  readonly lit?: StarsCharted['lit'];
+}
+
 /** What a pick of a choice (`colour-known`) does to the view: nothing, if it names none. */
 export function colouredBy(
   id: string,
@@ -53,12 +61,16 @@ export function colouredBy(
 
 /**
  * The switch, in the Stars topic alone: two buttons, each a pick, the one in force pressed.
- * `tell` shows it for a topic and returns the topic as it is told by the choice.
+ * `tell` shows it for a topic and returns the topic as it is told by the choice. Under it, with
+ * true colours, is the `chart` of the measured stars: while colour says how we know it the chart
+ * is away, so that a colour says one thing at a time.
  */
 export function colourSwitch(): {
   readonly root: HTMLElement;
-  readonly tell: (topic: DrawerTopic, by?: ColourBy) => DrawerTopic;
+  readonly chart: HTMLElement;
+  readonly tell: (topic: DrawerTopic, told?: StarsTold) => DrawerTopic;
 } {
+  const chart = starChart();
   const buttons = COLOUR_BYS.map((by) =>
     element(
       'button',
@@ -73,8 +85,10 @@ export function colourSwitch(): {
   );
   return {
     root,
-    tell(topic, by = 'light') {
+    chart: chart.root,
+    tell(topic, { colourBy: by = 'light', stars, lit = null } = {}) {
       root.hidden = topic.id !== 'stars';
+      chart.show(root.hidden || by === 'known' || stars === undefined ? null : { ...stars, lit });
       buttons.forEach((button, index) => {
         button.setAttribute('aria-pressed', String(COLOUR_BYS[index] === by));
       });

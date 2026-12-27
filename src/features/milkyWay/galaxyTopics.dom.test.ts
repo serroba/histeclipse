@@ -285,6 +285,56 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(root()?.hidden).toBe(true);
   });
 
+  it('has Stars beside “Where am I?” among the measured stars, for their chart (#2341)', () => {
+    const at = globe();
+    const { host, container, root, body, topic } = at;
+    const choose = vi.fn();
+    const map = vi.fn();
+    const want = vi.fn();
+    const drawer = galaxyDrawer(does({ choose, map }))(host);
+    const among = (asked: DrawerShown['topic'], lit: DrawerShown['lit'] = null): DrawerShown => ({
+      ...shows(asked),
+      where: { inside: true, view: null },
+      stars: { stars: null, want },
+      lit,
+    });
+    at.from(1e12);
+    // The Galaxy as it is today, no topic open: the question, and Stars to open.
+    drawer.update(among('rest'));
+    expect(root()?.dataset['position']).toBe('map');
+    expect(topic('Stars')?.hidden).toBe(false);
+    expect(topic('Stars')?.getAttribute('aria-pressed')).toBe('false');
+    expect(topic('Arms')?.hidden).toBe(true);
+    expect(topic('Where am I?')?.hidden).toBe(false);
+    topic('Stars')?.click();
+    expect(choose).toHaveBeenLastCalledWith('stars');
+    // Another topic left open out in the whole Galaxy opens nothing in here.
+    drawer.update(among('arms'));
+    expect(root()?.dataset['position']).toBe('map');
+    expect(topic('Arms')?.hidden).toBe(true);
+    // Stars open: its chart, with the kind lit pressed, and the file asked for.
+    drawer.update(among('stars', 'red-dwarfs'));
+    expect(root()?.dataset['position']).toBe('half');
+    expect(container.dataset['topics']).toBe('stars');
+    expect(body()?.querySelector('h2')?.textContent).toBe('Stars');
+    expect(topic('Stars')?.getAttribute('aria-pressed')).toBe('true');
+    expect(topic('Where am I?')?.getAttribute('aria-pressed')).toBe('false');
+    expect(body()?.querySelector('.star-chart')?.hasAttribute('hidden')).toBe(false);
+    expect(body()?.querySelector('.star-chart [aria-pressed="true"]')?.textContent).toBe(
+      'Red dwarfs',
+    );
+    expect(want).toHaveBeenCalled();
+    // Its own button shuts it, and the question takes its place.
+    topic('Stars')?.click();
+    expect(choose).toHaveBeenLastCalledWith(null);
+    topic('Where am I?')?.click();
+    expect(map).toHaveBeenLastCalledWith(true);
+    // On a visit to a part of the Galaxy, or in deep time, there are no topics: nor Stars.
+    drawer.update({ ...among(null) });
+    expect(topic('Stars')?.hidden).toBe(true);
+    expect(root()?.dataset['position']).toBe('map');
+  });
+
   it('shows the map over the whole Galaxy too, in a topic’s place, until one is picked', () => {
     const { host, root, body, topic } = globe();
     const map = vi.fn<(open: boolean) => void>();
@@ -458,6 +508,14 @@ describe('the drawer on phones alone', () => {
     expect(body()?.querySelector('.star-colours [aria-pressed="true"]')?.textContent).toBe(
       'True colours',
     );
+  });
+
+  it('tells the drawer the kind of star lit, as the link has it (#2341)', () => {
+    const { topics, body } = mounted(true);
+    topics({ ...outside, topic: 'stars', lit: 'hot-blue' }, space);
+    // The chart is there once its stars are told of: here the feature gives none.
+    expect(body()?.querySelector('.star-chart')?.hasAttribute('hidden')).toBe(true);
+    expect(body()?.querySelector('.star-colours')?.hasAttribute('hidden')).toBe(false);
   });
 
   it('opens a topic without moving the camera or the time', () => {

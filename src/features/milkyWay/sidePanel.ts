@@ -19,7 +19,8 @@ import type { DrawerShown } from './galaxyTopics';
 import './galaxyTopics.css';
 
 /** What the panel shows: the map's view, the topic open (null for the map), the black holes. */
-interface PanelShown extends GalaxyView, Pick<DrawerShown, 'holes' | 'load' | 'want' | 'colourBy'> {
+interface PanelShown
+  extends GalaxyView, Pick<DrawerShown, 'holes' | 'load' | 'want' | 'colourBy' | 'stars' | 'lit'> {
   readonly topic: GalaxyTopic | null;
 }
 
@@ -129,7 +130,7 @@ export function panelBeside(
     /** What goes to a black hole picked: made after the panel, so asked for when needed. */
     readonly travel: () => { pick(key: string): void };
   },
-  now: () => Pick<DrawerShown, 'holes' | 'load' | 'want'> & {
+  now: () => Pick<DrawerShown, 'holes' | 'load' | 'want' | 'stars'> & {
     readonly phone: boolean;
     readonly picked: string | null;
   },
@@ -149,8 +150,8 @@ export function panelBeside(
   return (state) => {
     const { phone, picked, ...holes } = now();
     const map = panelView(state, picked);
-    const { topic, colourBy } = state;
-    panel.update(map === null || phone ? null : { ...map, topic, colourBy, ...holes });
+    const { topic, colourBy, lit } = state;
+    panel.update(map === null || phone ? null : { ...map, topic, colourBy, lit, ...holes });
     return map;
   };
 }

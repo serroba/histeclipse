@@ -12,7 +12,7 @@
 import { STAR_KINDS, type StarKind } from '../../state/slices/galaxy';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
-import type { ChartedStars } from './starFile';
+import type { ChartedStars, ChartStars } from './starFile';
 import { absoluteOf, groupSaid, STAR_GROUPS, type StarGroup } from './starGroups';
 import './starChart.css';
 
@@ -25,9 +25,12 @@ const ABSOLUTE = [-7.5, 16.5] as const;
 /** The canvas's own pixels: two for each CSS px of a 320 px chart, whatever the screen's. */
 const WIDTH = 640;
 const HEIGHT = 440;
-/** Canvas px across of a star's point, and how much of its colour one point lays down. */
-const POINT = 2;
-const INK = 0.55;
+/** Canvas px across and down of a star's point: across, the hundredth of a magnitude the
+ * catalogue gives colours to, so that its columns of stars touch and are not seen as stripes. */
+const ACROSS = Math.ceil((0.01 * WIDTH) / 2.4);
+const DOWN = 2;
+/** How much of its colour one point lays down over those under it. */
+const INK = 0.6;
 
 /** How far along an axis a value is, 0 to 1, held to the chart. */
 const along = (value: number, [from, to]: readonly [number, number]): number =>
@@ -59,19 +62,20 @@ export type Pen = Pick<
   'fillStyle' | 'globalCompositeOperation' | 'fillRect'
 >;
 
-/** Draw every star whose colour was measured: its light added to what is under it. */
+/** Draw every star whose colour was measured, each over those before it: where thousands share
+ * a place it stays their colour, and does not add up to white. */
 export function plot(pen: Pen, { count, bv, absolute, deep }: ChartedStars): void {
-  pen.globalCompositeOperation = 'lighter';
+  pen.globalCompositeOperation = 'source-over';
   const channel = (k: number): string => String(Math.round(255 * (deep[k] ?? 1)));
   for (let k = 0; k < count; k += 1) {
     const colour = bv[k] ?? Number.NaN;
     if (Number.isNaN(colour)) continue;
     pen.fillStyle = `rgb(${channel(k * 3)} ${channel(k * 3 + 1)} ${channel(k * 3 + 2)} / ${String(INK)})`;
     pen.fillRect(
-      Math.round(along(colour, BV) * (WIDTH - POINT)),
-      Math.round(along(absolute[k] ?? 0, ABSOLUTE) * (HEIGHT - POINT)),
-      POINT,
-      POINT,
+      Math.round(along(colour, BV) * (WIDTH - ACROSS)),
+      Math.round(along(absolute[k] ?? 0, ABSOLUTE) * (HEIGHT - DOWN)),
+      ACROSS,
+      DOWN,
     );
   }
 }
@@ -87,12 +91,8 @@ export function litBy(
 }
 
 /** What the chart shows: the stars as far as their file has come, and the kind lit. */
-export interface StarsCharted {
-  /** Null while the file is on its way; `failed` if it cannot be had. */
-  readonly stars: ChartedStars | 'failed' | null;
+export interface StarsCharted extends Pick<ChartStars, 'stars'>, Partial<Pick<ChartStars, 'want'>> {
   readonly lit: StarKind | null;
-  /** Ask for the file: only once the chart is on screen. */
-  readonly want?: () => void;
 }
 
 const WAITING = 'The measured stars are on their way.';
@@ -126,7 +126,7 @@ function kindButton({ id, label }: StarGroup): HTMLButtonElement {
 /** The chart; `show` with null hides it. */
 export function starChart(): {
   readonly root: HTMLElement;
-  show(charted: StarsCharted | null): void;
+  readonly show: (charted: StarsCharted | null) => void;
 } {
   const canvas = element('canvas', {
     width: String(WIDTH),
@@ -139,7 +139,6 @@ export function starChart(): {
   const root = element(
     'div',
     { class: 'star-chart', hidden: '' },
-    element('h3', {}, 'The stars measured one by one'),
     element(
       'div',
       { class: 'star-chart-plot', role: 'group', 'aria-label': 'Kinds of star to light' },
@@ -151,11 +150,12 @@ export function starChart(): {
     element(
       'p',
       { class: 'star-chart-axes' },
-      'Each point is a star, in its own colour. Across: hot and blue to cool and red. Up: more light given off.',
+      'Each point is a star measured one by one, in its own colour. Across: hot and blue to cool and red. Up: more light given off.',
     ),
     said,
   );
   let drawn: ChartedStars | null = null;
+  let last: StarKind | null | undefined;
   return {
     root,
     show(charted) {
@@ -177,11 +177,14 @@ export function starChart(): {
       }
       for (const button of buttons)
         button.setAttribute('aria-pressed', String(button.dataset['kind'] === lit));
+      // Another kind than when it was last shown is a pick: its count is brought into view.
+      const picked = last !== undefined && last !== lit;
+      last = lit;
       const words = chartSaid(charted);
-      if (said.dataset['said'] !== words) {
-        said.dataset['said'] = words;
-        said.replaceChildren(...citedText(words));
-      }
+      if (said.dataset['said'] === words) return;
+      said.dataset['said'] = words;
+      said.replaceChildren(...citedText(words));
+      if (picked) said.scrollIntoView({ block: 'nearest' });
     },
   };
 }

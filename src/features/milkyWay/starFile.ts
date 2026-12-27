@@ -63,3 +63,25 @@ export function starFile({
   };
   return file;
 }
+
+/** The chart's stars as far as their file has come: null on its way, `failed` if it cannot be had. */
+export interface ChartStars {
+  readonly stars: ChartedStars | 'failed' | null;
+  /** Ask for the file: only once the chart is on screen. */
+  readonly want: () => void;
+}
+
+/** The chart's stars, asked for once when a chart first wants them; `refill` when they come. */
+export function chartStars(file: StarFile, refill: () => void): () => ChartStars {
+  let stars: ChartStars['stars'] = null;
+  let asked = false;
+  const want = (): void => {
+    if (asked) return;
+    asked = true;
+    void file.charted().then((all) => {
+      stars = all ?? 'failed';
+      refill();
+    });
+  };
+  return () => ({ stars, want });
+}

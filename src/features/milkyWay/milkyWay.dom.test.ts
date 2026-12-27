@@ -507,6 +507,32 @@ describe('returning from a galactic visit', () => {
     expect(pressed()).toBe('True colours');
   });
 
+  it('lights a kind of star from the chart in the side panel’s Stars, the camera unmoved (#2341)', async () => {
+    const { state, shown } = journey({ ...on, topic: 'stars' });
+    const chart = () => document.querySelector<HTMLElement>('.galaxy-panel .star-chart');
+    const pressed = () => chart()?.querySelector('[aria-pressed="true"]')?.textContent;
+    expect(chart()?.hidden).toBe(false);
+    expect(pressed()).toBeUndefined();
+    // Each button is a pick; the one lit, picked again, is put out.
+    shown.pick?.('lit-orange-giants');
+    expect(state()).toEqual({ ...on, topic: 'stars', lit: 'orange-giants' });
+    expect(pressed()).toBe('Orange giants');
+    shown.pick?.('lit-red-dwarfs');
+    expect(pressed()).toBe('Red dwarfs');
+    // With "how we know it" the chart is away, and the kind is kept for when it is back.
+    shown.pick?.('colour-known');
+    expect(chart()?.hidden).toBe(true);
+    expect(state().lit).toBe('red-dwarfs');
+    shown.pick?.('colour-light');
+    expect(pressed()).toBe('Red dwarfs');
+    shown.pick?.('lit-red-dwarfs');
+    expect(state()).toEqual({ ...on, topic: 'stars' });
+    // The file asked for by the chart cannot be had here: the chart says so in words.
+    await vi.waitFor(() => {
+      expect(chart()?.querySelector('.star-chart-said')?.textContent).toContain('did not load');
+    });
+  });
+
   it('opens a topic in the side panel, and the map again, without moving the camera or the time', () => {
     const { state } = journey(on);
     const pressed = (): string[] =>

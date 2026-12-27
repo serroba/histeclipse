@@ -136,6 +136,14 @@ function starCloud(stars: LitStars) {
   return { points, opacity: uniform('opacity'), halo: uniform('halo'), lit: uniform('lit') };
 }
 
+/** Tell the shader whether the hosts wear their halo and which kind is lit: true if either changed. */
+function marked(cloud: ReturnType<typeof starCloud>, halo: boolean, lit = 0): boolean {
+  if (cloud.halo.value === Number(halo) && cloud.lit.value === lit) return false;
+  cloud.halo.value = Number(halo);
+  cloud.lit.value = lit;
+  return true;
+}
+
 /**
  * The layer, with `want` to fetch the stars when the camera first goes far enough out to need
  * them (resolving null if they cannot be had: then none are drawn).
@@ -171,12 +179,7 @@ export function starsLayer(
       }
       cloud.points.matrix.fromArray(matrix);
       cloud.points.matrixWorldNeedsUpdate = true;
-      const lit = input.lit ?? 0;
-      if (cloud.halo.value !== Number(halo) || cloud.lit.value !== lit) {
-        cloud.halo.value = Number(halo);
-        cloud.lit.value = lit;
-        host.requestRender();
-      }
+      if (marked(cloud, halo, input.lit)) host.requestRender();
       mark?.(input.nearby === true ? cloud.points.matrix : null, halo);
     }
 

@@ -72,8 +72,8 @@ export const VERTEX = /* glsl */ `
     // find, and the rest dimmed. One number says which; with none picked nothing changes.
     float picked = step(0.5, lit);
     float mine = picked * (1.0 - step(0.5, abs(kind - lit)));
-    lightAlpha = max(lightAlpha, 0.7 * mine * inView);
-    lightSize = max(lightSize, 2.2 * mine);
+    lightAlpha = max(lightAlpha, 0.85 * mine * inView);
+    lightSize = max(lightSize, 3.0 * mine);
     lightAlpha *= 1.0 - 0.88 * picked * (1.0 - mine);
 
     vColour = mix(colour, deep, byLight);
