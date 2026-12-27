@@ -18,7 +18,7 @@ import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost'
 import { DOT, GALAXY_ONLY, type Placed, type Rings, rings, sizesByRank } from './blackHoleRings';
 import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 import { galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
-import { spaceLabels } from './spaceLabels';
+import { ruledLabels } from './nameBoard';
 import { taps } from './taps';
 import { topicAt, type TopicShown } from './topicLight';
 import { GLINT, glintSizes, type Marks, marksUnder } from './topicMarks';
@@ -160,7 +160,7 @@ function mount(host: LayerHost) {
   group.layers.enable(GALAXY_ONLY);
   const drawn = rings(group);
   host.scene.add(group);
-  const labels = spaceLabels(host, {
+  const labels = ruledLabels(host, {
     className: 'galaxy-labels',
     labelClass: 'black-hole-name',
     testId: 'black-hole-names',
@@ -191,7 +191,18 @@ export function blackHoleDots(
       const now = names.map(({ key }) => key).join();
       if (now === named && !moved) return;
       named = now;
-      labels.show(names.length === 0 ? null : names, group.matrix);
+      const open = input?.topic === 'black-holes';
+      // Nearest the camera first, as `namedFrom` lists them: the rule gives room in that order.
+      labels.show(
+        names.map((hole, index) => ({
+          ...hole,
+          kind: 'black-hole' as const,
+          selected: hole.key === selected,
+          topic: open,
+          weight: -index,
+        })),
+        group.matrix,
+      );
     }
 
     function fade(moved: boolean): void {

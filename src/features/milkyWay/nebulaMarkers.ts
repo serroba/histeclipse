@@ -9,6 +9,8 @@ import { ringSizes } from './blackHoleRings';
 import { sunInModel } from './galaxyPlacement';
 import { nebulaFlight } from './nebulaFlight';
 import { topicAt, type TopicShown } from './topicLight';
+import { nameSource } from './nameBoard';
+import { isCatalogueNumber } from './nameRule';
 import { marksUnder } from './topicMarks';
 import './nebulaMarkers.css';
 
@@ -57,7 +59,7 @@ function pin(item: Nebula) {
     line,
     label,
   );
-  return { position, button, line };
+  return { item, position, button, line };
 }
 
 type Pin = ReturnType<typeof pin>;
@@ -231,11 +233,18 @@ export function nebulaMarkers(
   layer.hidden = true;
   // Under the names of the Sun, the arms and the black holes, so no dot or line covers one.
   host.container.insertBefore(layer, host.container.querySelector(':scope > .galaxy-labels'));
+  // On a phone, with the nebulae open, the rule names those there is room for (`nameRule.ts`).
+  const names = nameSource(host, {
+    className: 'nebula-labels',
+    labelClass: 'nebula-space-name',
+    testId: 'nebula-names',
+  });
   let dots: readonly Spot[] = [];
   openFrom(host, galaxy, () => dots);
   host.afterRender(() => {
     const distance = host.camera.position.length();
     layer.hidden = !enabled() || !galaxy.visible || distance < 1e12;
+    if (layer.hidden) names.offer(null);
     if (layer.hidden || host.container.classList.contains('neb-travelling')) return;
     const { clientWidth: w, clientHeight: h } = host.container;
     const spots = project(all, host, galaxy, w, h);
@@ -245,7 +254,27 @@ export function nebulaMarkers(
     layer.classList.toggle('is-open', one === 'nebulae');
     layer.classList.toggle('is-away', marks === 'hidden');
     dots = one === null ? [] : spots;
-    if (one === null) layout(spots, w, h, obstacles(host.container));
-    else stand(spots);
+    // A catalogue number is no resting name (`nameRule.ts`): that one stays a dot, named on its
+    // card and in the row.
+    const own = one === null ? spots.filter(({ item }) => !isCatalogueNumber(item.name)) : [];
+    for (const { button, item } of spots) {
+      button.classList.toggle('is-unnamed', one === null && isCatalogueNumber(item.name));
+    }
+    layout(own, w, h, obstacles(host.container));
+    stand(spots.filter((spot) => !own.includes(spot)));
+    names.offer(
+      one === 'nebulae'
+        ? all.map(({ item, position }) => ({
+            key: item.id,
+            kind: 'nebula' as const,
+            name: item.name,
+            at: position.clone().applyMatrix4(galaxy.matrix),
+            data: { nebula: item.id },
+            topic: true,
+            // The nearest to the Sun first: the best known.
+            weight: -item.distance,
+          }))
+        : null,
+    );
   });
 }

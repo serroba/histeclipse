@@ -91,6 +91,25 @@ describe('mergeMarkers', () => {
     ]);
   });
 
+  it('names a group by the Sun alone from among the stars, the others still on their own', () => {
+    const labels = mergeMarkers(
+      [
+        { name: 'Sun', x: 0, y: 0 },
+        { name: 'Earth', x: 1, y: 0 },
+        { name: 'Moon', x: 1, y: 1 },
+        { name: 'Voyager', x: 200, y: 0 },
+      ],
+      40,
+      'Sun',
+    );
+    expect([...labels]).toEqual([
+      ['Earth', null],
+      ['Moon', null],
+      ['Sun', 'Sun'],
+      ['Voyager', 'Voyager'],
+    ]);
+  });
+
   it('folds close markers into the first one', () => {
     const labels = mergeMarkers(
       [

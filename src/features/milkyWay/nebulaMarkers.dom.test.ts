@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import type { LayerHost } from '../../globe/layerHost';
 import { nebulae } from '../nebulae';
@@ -7,6 +7,13 @@ import { KM_PER_KPC, modelToJ2000, sunInModel } from './galaxyPlacement';
 import { nebulaPosition, nebulaMarkers, untangle } from './nebulaMarkers';
 import { nebulaFlight } from './nebulaFlight';
 import type { TopicShown } from './topicLight';
+
+// The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
+// enough for a choice, and a kind's names are drawn the frame after it offers them.
+let clock = 0;
+beforeEach(() => {
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -52,6 +59,7 @@ function setup() {
     container,
     scene,
     requestRender: vi.fn(),
+    pickable: vi.fn(),
     afterRender: (f: () => void) => hooks.push(f),
   } as unknown as LayerHost;
   return {
@@ -59,7 +67,7 @@ function setup() {
     galaxy,
     stars,
     frame: () => {
-      hooks.forEach((f) => {
+      [...hooks, ...hooks].forEach((f) => {
         f();
       });
     },
@@ -207,10 +215,16 @@ it('on a phone is a glint at its place at rest, a dot to tap with the nebulae op
   topic = null;
   frame();
   expect(has('is-dots')).toBe(false);
-  expect(leaders()).not.toContain('0px');
-  // With the nebulae open, a dot opens its nebula.
+  // But for the one whose only name is a catalogue's number (HH 47): its dot alone (#2335).
+  expect(leaders().filter((width) => width === '0px')).toHaveLength(1);
+  const unnamed = [...host.container.querySelectorAll<HTMLElement>('.neb-pin.is-unnamed')];
+  expect(unnamed.map(({ dataset }) => dataset['nebula'])).toEqual(['hh47']);
+  // With the nebulae open, a dot opens its nebula, and the rule names those there is room for.
   topic = 'nebulae';
   frame();
+  expect(host.container.querySelectorAll('.neb-pin.is-unnamed')).toHaveLength(0);
+  const named = [...host.container.querySelectorAll<HTMLElement>('.nebula-space-name')];
+  expect(named.map(({ dataset }) => dataset['nebula'])).toContain('hh47');
   expect([has('is-dots'), has('is-open'), has('is-away')]).toEqual([true, true, false]);
   tapPin();
   await vi.dynamicImportSettled();
