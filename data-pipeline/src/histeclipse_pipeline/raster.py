@@ -221,7 +221,7 @@ def _bands(data: bytes, *, grey: bool) -> dict[str, npt.NDArray[np.uint8]]:
     if mode == "L":
         return {"L": pixels}
     if grey and mode == "RGB":
-        if not bool(np.all(pixels == pixels[..., :1])):
+        if not np.array_equal(pixels, np.repeat(pixels[..., :1], 3, axis=2)):
             msg = "a greyscale image whose channels differ"
             raise ValueError(msg)
         return {"L": pixels[..., 0]}
