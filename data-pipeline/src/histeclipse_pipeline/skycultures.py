@@ -29,7 +29,12 @@ HIPPARCOS_URL = (
     "https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_hipparcos.tdat.gz"
 )
 HIPPARCOS_SHA256 = "e0e1e94344ada0010a1843c03cd4fc0e5276d28c5e2770bd86b7361ecc0fe10d"
-HIPPARCOS_CREDIT = "Hipparcos main catalogue (ESA 1997, Perryman et al.), via NASA's HEASARC"
+HIPPARCOS_CREDIT = (
+    "ESA: the Hipparcos main catalogue (ESA 1997, Perryman et al.), via NASA's HEASARC"
+)
+#: As ESA states it for the Hipparcos and Tycho Catalogues, asking for the credit "ESA":
+#: https://www.cosmos.esa.int/web/hipparcos/catalogues
+HIPPARCOS_LICENCE = "CC BY-NC 3.0 IGO"
 #: The catalogue and where it was fetched, by their ids in the site's registry of sources (#1318).
 HIPPARCOS_SOURCES = ["esaHipparcosCatalogue", "hipparcos"]
 #: The day the served stars were last written.
@@ -211,7 +216,7 @@ def hip_stars_file(
         "schemaVersion": 1,
         "sources": list(HIPPARCOS_SOURCES),
         "credit": HIPPARCOS_CREDIT,
-        "licence": "none stated",
+        "licence": HIPPARCOS_LICENCE,
         "accessed": HIPPARCOS_ACCESSED,
         "changes": HIPPARCOS_CHANGES,
         "units": dict(HIPPARCOS_UNITS),

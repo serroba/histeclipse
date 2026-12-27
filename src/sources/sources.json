@@ -4128,7 +4128,8 @@
   "hipparcos": {
     "name": "Hipparcos",
     "kind": "catalogue",
-    "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html"
+    "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html",
+    "licence": "CC BY-NC 3.0 IGO; credit: ESA (ESA’s catalogues page, https://www.cosmos.esa.int/web/hipparcos/catalogues)"
   },
   "hitomi2016Perseus": {
     "name": "Hitomi Collaboration 2016, Perseus Cluster",

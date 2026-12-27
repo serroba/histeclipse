@@ -41,7 +41,8 @@ import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
 import { towardsCentre } from './galaxyViews';
 import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
-import { starsLayer } from './starsLayer';
+import { starsIn, starsLayer } from './starsLayer';
+import { measuredMark } from './measuredMark';
 import { starLight } from './starLight';
 import { haloShown } from './topicLight';
 
@@ -156,9 +157,7 @@ export const milkyWayFeature = feature({
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
-        stars.update(
-          space?.ma === 0 ? { sunKm, nearby: space.nebulae, halo: haloShown(space.topic) } : null,
-        );
+        stars.update(space?.ma === 0 ? starsIn(sunKm, space, haloShown(space.topic)) : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm);
       },
@@ -278,6 +277,7 @@ function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
         systemMarkers(host, points, cloud, (hip) => {
           openSystem(context, String(hip));
         }),
+      measuredMark,
     ),
   );
 }
