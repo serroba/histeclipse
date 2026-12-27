@@ -18,6 +18,7 @@ from histeclipse_pipeline.nearby_stars import CREDIT
 from histeclipse_pipeline.sky import Json, verified
 from histeclipse_pipeline.skycultures import (
     CULTURES,
+    HIPPARCOS_LICENCE,
     HIPPARCOS_SHA256,
     HIPPARCOS_SOURCES,
     HIPPARCOS_URL,
@@ -143,7 +144,7 @@ def manifest(rows: list[Row]) -> Manifest:
         "schemaVersion": 1,
         "sources": list(HIPPARCOS_SOURCES),
         "credit": CREDIT,
-        "licence": "none stated",
+        "licence": HIPPARCOS_LICENCE,
         "accessed": ACCESSED,
         "changes": CHANGES,
         "units": UNITS,

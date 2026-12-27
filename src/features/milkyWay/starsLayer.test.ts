@@ -2,7 +2,7 @@ import { PerspectiveCamera, Points, Scene, type ShaderMaterial, Vector3 } from '
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
-import { starsLayer, starsMatrix, starsShown, type LitStars } from './starsLayer';
+import { starsIn, starsLayer, starsMatrix, starsShown, type LitStars } from './starsLayer';
 
 type Triple = readonly [number, number, number];
 
@@ -207,4 +207,30 @@ it('draws by the stars’ own light out among them, and marks hosts only when as
   expect(uniforms['halo']?.value).toBe(1);
   expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
   expect(requestRender).toHaveBeenCalled();
+});
+
+it('marks the part measured star by star before the stars arrive, and gives it them (#2340)', async () => {
+  const { fake, camera, frame } = host();
+  const part = { place: vi.fn(), stars: vi.fn() };
+  const layer = starsLayer(
+    () => Promise.resolve(STARS),
+    undefined,
+    () => part,
+  )(fake);
+  camera.position.set(0, 0, 5e5);
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false }, true));
+  // The Sun's place in the scene, with no star yet.
+  const placed = part.place.mock.lastCall?.[0] as number[] | null;
+  expect(placed?.slice(12, 15)).toEqual([...SCALED(SUN_KM)]);
+  expect(part.stars).not.toHaveBeenCalled();
+  frame();
+  await settle();
+  expect(part.stars).toHaveBeenCalledWith(STARS);
+  // At the Galaxy's centre, and in deep time where the stars are not drawn, no mark.
+  layer.update(starsIn(SUN_KM, { nebulae: false, atCentre: true }, false));
+  expect(part.place).toHaveBeenLastCalledWith(null);
+  layer.update({ sunKm: SUN_KM });
+  expect(part.place.mock.lastCall?.[0]).not.toBeNull();
+  layer.update(null);
+  expect(part.place).toHaveBeenLastCalledWith(null);
 });

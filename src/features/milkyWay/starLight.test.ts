@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { absoluteMagnitude, type NearbyStars } from '../../data/nearbyStars';
 import { starColor } from '../../sky/starColor';
-import { crowding, deepColour, lightBlend, lightSize, roominess, starLight } from './starLight';
+import {
+  crowding,
+  deepColour,
+  lightBlend,
+  lightSize,
+  modelBlend,
+  roominess,
+  starLight,
+} from './starLight';
 
 /** How far a colour is from grey: its largest channel less its smallest. */
 const chroma = (colour: readonly number[]) => Math.max(...colour) - Math.min(...colour);
@@ -81,11 +89,16 @@ describe('the blend with distance', () => {
     }
   });
 
-  it('gives way again before the Galaxy is seen whole: no brighter there than before', () => {
+  it('gives way again where the Galaxy is seen whole, to the mark of them all (#2340)', () => {
     expect(lightBlend(1800)).toBe(1);
-    expect(lightBlend(3000)).toBeLessThan(1);
-    expect(lightBlend(4600)).toBe(0);
+    expect(lightBlend(4600)).toBe(1);
+    expect(lightBlend(10_000)).toBeLessThan(1);
+    expect(lightBlend(10_000)).toBeGreaterThan(0);
+    expect(lightBlend(12_000)).toBe(0);
     expect(lightBlend(250_000)).toBe(0);
+    // What the stars lose the mark gains: together they are always whole.
+    for (const ly of [4600, 7000, 10_000, 12_000])
+      expect(lightBlend(ly) + modelBlend(ly)).toBeCloseTo(1, 12);
   });
 
   it('draws the few nearest stars larger, and thousands as dust', () => {
