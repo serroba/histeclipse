@@ -103,6 +103,9 @@ describe('the Milky Way beside the globe', () => {
     expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
     shown.pick?.('system-70890');
     expect(change.mock.calls.at(-1)?.[0](off)).toEqual({ ...off, exo: '70890' });
+    // The line at the top of Black holes, in the drawer (#2333).
+    shown.pick?.('winds');
+    expect(change.mock.calls.at(-1)?.[0](off).outflow).toBe('padma');
   });
 
   it('lays out the black holes’ names after the Galaxy’s own, which find room first', () => {

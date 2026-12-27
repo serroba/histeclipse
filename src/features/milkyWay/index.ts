@@ -99,7 +99,7 @@ export const milkyWayFeature = feature({
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     // And the Galaxy's drawer on a phone (#2333): their list is in it there.
-    const { holes, topics } = listedHoles(context, () => travel);
+    const { holes, topics } = listedHoles(context, () => travel, pickArm);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
@@ -145,11 +145,12 @@ export const milkyWayFeature = feature({
         travel.show(state);
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
-        panel.update(panelView(state, picked));
+        const map = panelView(state, picked);
+        panel.update(topics.phone() ? null : map);
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const space = topics.show(state, galaxyAt(state, sunKm));
+        const space = topics.show(state, galaxyAt(state, sunKm), map);
         galaxy.update(space);
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
@@ -167,12 +168,16 @@ export const milkyWayFeature = feature({
 function listedHoles(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
+  pickArm: (arm: string | null) => void,
 ) {
   const holes = blackHoleCensus(context, travel, () => topics);
   const topics: ReturnType<typeof topicsOnPhones> = topicsOnPhones(
     context,
-    (key) => {
-      travel().pick(key);
+    {
+      pickHole(key) {
+        travel().pick(key);
+      },
+      pickArm,
     },
     holes.listed,
   );
@@ -183,7 +188,7 @@ function listedHoles(
 function picks(
   context: FeatureContext<'cards'>,
   to: {
-    readonly go: Pick<GalaxyGoes, 'exoplanets'>;
+    readonly go: Pick<GalaxyGoes, 'exoplanets' | 'winds'>;
     readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
     readonly figures: Pick<ReturnType<typeof figureView>, 'pick'>;
     readonly centre: Pick<ReturnType<typeof centreView>, 'pick'>;
@@ -192,6 +197,7 @@ function picks(
 ) {
   return (id: string): void => {
     if (id === 'nearby') to.go.exoplanets();
+    else if (id === 'winds') to.go.winds();
     else if (id === 'black-holes') to.holes.browse();
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
     // A figure's name, or a name among the black hole's stars.

@@ -167,9 +167,68 @@ function bindMap(
   });
   for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
     group.addEventListener('click', () => {
-      choose(group.dataset['arm'] ?? '');
+      choose(String(group.dataset['arm']));
     });
   }
+}
+
+/** Whom the map is drawn from. */
+const CREDIT =
+  'Arms: [Reid et al. 2019](reid2019); dashed where carried on, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015). From the north Galactic pole, turning clockwise.';
+
+/**
+ * The map and what goes with it: the arms by name to pick without a pointer, what the Sun's
+ * place or the arm picked is in words, and whom to credit. The side panel has them on a wide
+ * screen, and the Galaxy's drawer on a phone, as "Where am I?" (#2333).
+ */
+export function galaxyMapParts(pick: (arm: string | null) => void): {
+  /** The arms by name, then the map, the words and the credit. */
+  readonly menu: HTMLElement;
+  readonly rest: readonly (HTMLElement | SVGSVGElement)[];
+  /** Draw `view` again if it changed, marking deep time on `root`. */
+  update(root: HTMLElement, view: GalaxyView): void;
+} {
+  const map = galaxyMap();
+  const picture = drawn(map);
+  const past = pastMarks(map);
+  picture.append(past.group);
+  // Every arm by name, to pick without a pointer: one line, where buttons for all seven would
+  // push the map off a phone's screen.
+  const menu = element(
+    'select',
+    { class: 'galaxy-pick', 'aria-label': 'Pick an arm' },
+    element('option', { value: '' }, 'Pick an arm…'),
+    ...map.arms.map((arm) => element('option', { value: arm.id }, arm.name)),
+  );
+  const said = element('p', { class: 'galaxy-said', 'aria-live': 'polite' }, sunText());
+  const credit = element('p', { class: 'galaxy-credit' }, ...citedText(CREDIT));
+  let picked: string | null = null;
+  bindMap(picture, menu, pick, () => picked);
+  let shownFor = '';
+  return {
+    menu,
+    rest: [picture, said, credit],
+    update(root, view) {
+      const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;
+      if (key === shownFor) return;
+      shownFor = key;
+      picked = view.picked;
+      for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
+        group.classList.toggle('is-picked', group.dataset['arm'] === picked);
+      }
+      menu.value = picked ?? '';
+      // In deep time the arms are today's, faded, and the Sun's place then is on its orbit.
+      root.classList.toggle('is-past', view.past !== null);
+      if (view.past !== null) past.show(view.past.ma);
+      const arm = map.arms.find((each) => each.id === picked);
+      said.textContent =
+        arm !== undefined
+          ? armText(arm)
+          : view.past === null
+            ? sunText()
+            : thenText(view.past.ma, view.past.when);
+    },
+  };
 }
 
 /** The panel, made with what a tap on an arm does; null takes it away. */
@@ -180,37 +239,17 @@ export function galaxyPanel(
   openBlackHoles: () => void,
 ): LayerFactory<GalaxyView | null> {
   return (host) => {
-    const map = galaxyMap();
     const beyond = action('galaxy-beyond', 'Beyond the Milky Way', openCosmos);
     const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
     const holes = action('galaxy-holes', 'Browse its black holes', openBlackHoles);
-    const picture = drawn(map);
-    const past = pastMarks(map);
-    picture.append(past.group);
-    // Every arm by name, to pick without a pointer: one line, where buttons for all seven would
-    // push the map off a phone's screen.
-    const menu = element(
-      'select',
-      { class: 'galaxy-pick', 'aria-label': 'Pick an arm' },
-      element('option', { value: '' }, 'Pick an arm…'),
-      ...map.arms.map((arm) => element('option', { value: arm.id }, arm.name)),
-    );
-    const said = element('p', { class: 'galaxy-said', 'aria-live': 'polite' }, sunText());
+    const view = galaxyMapParts(pick);
     const toggle = mapToggle();
     const root = element(
       'section',
-      { class: 'galaxy-panel', 'aria-label': 'The Milky Way', hidden: '' },
-      menu,
+      { class: 'galaxy-panel galaxy-where', 'aria-label': 'The Milky Way', hidden: '' },
+      view.menu,
       toggle.button,
-      picture,
-      said,
-      element(
-        'p',
-        { class: 'galaxy-credit' },
-        ...citedText(
-          'Arms: [Reid et al. 2019](reid2019); dashed where carried on, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015). From the north Galactic pole, turning clockwise.',
-        ),
-      ),
+      ...view.rest,
       holes,
       winds,
       // Shown where a phone's sheet takes the zoom's place, and its way out with it (#2337).
@@ -218,34 +257,14 @@ export function galaxyPanel(
     );
     joinGlobePanels(host.container, root, 6);
     host.pickable(root);
-    let picked: string | null = null;
-    bindMap(picture, menu, pick, () => picked);
     let visiting: string | null = null;
-    let shownFor = '';
     return {
-      update(view) {
-        root.hidden = view === null;
-        if (view === null) return;
-        if (view.reveal === true || visiting !== view.visiting) toggle.expand(view.reveal === true);
-        visiting = view.visiting;
-        const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;
-        if (key === shownFor) return;
-        shownFor = key;
-        picked = view.picked;
-        for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
-          group.classList.toggle('is-picked', group.dataset['arm'] === picked);
-        }
-        menu.value = picked ?? '';
-        // In deep time the arms are today's, faded, and the Sun's place then is on its orbit.
-        root.classList.toggle('is-past', view.past !== null);
-        if (view.past !== null) past.show(view.past.ma);
-        const arm = map.arms.find((each) => each.id === picked);
-        said.textContent =
-          arm !== undefined
-            ? armText(arm)
-            : view.past === null
-              ? sunText()
-              : thenText(view.past.ma, view.past.when);
+      update(next) {
+        root.hidden = next === null;
+        if (next === null) return;
+        if (next.reveal === true || visiting !== next.visiting) toggle.expand(next.reveal === true);
+        visiting = next.visiting;
+        view.update(root, next);
       },
     };
   };

@@ -11,7 +11,13 @@ import { defaultViewState, MILKY_WAY_DISTANCE, type ViewState } from '../../stat
 import type { FeatureContext } from '../feature';
 import { nebulae } from '../nebulae';
 import { KNOWN_SYSTEMS } from './drawerTopics';
-import { galaxyDrawer, topicsOnPhones, type DrawerAt, type DrawerShown } from './galaxyTopics';
+import {
+  galaxyDrawer,
+  topicsOnPhones,
+  type DrawerAt,
+  type DrawerDoes,
+  type DrawerShown,
+} from './galaxyTopics';
 
 const outside = defaultViewState(new Date('2026-12-26T00:00:00Z'));
 const holes = data.holes as readonly BlackHole[];
@@ -19,6 +25,15 @@ const shows = (topic: DrawerShown['topic'], all: DrawerShown['holes'] = null): D
   topic,
   holes: all,
   load: null,
+});
+
+/** What the drawer's buttons do, each a spy unless given. */
+const does = (given: Partial<DrawerDoes> = {}): DrawerDoes => ({
+  choose: vi.fn(),
+  pickHole: vi.fn(),
+  pickArm: vi.fn(),
+  map: vi.fn(),
+  ...given,
 });
 
 function globe() {
@@ -67,7 +82,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
   it('is the row of topics at rest, and opens the one tapped at half height', () => {
     const { host, container, root, body, topic, lines } = globe();
     const choose = vi.fn<(topic: GalaxyTopic | null) => void>();
-    const drawer = galaxyDrawer(choose, vi.fn())(host);
+    const drawer = galaxyDrawer(does({ choose }))(host);
     expect(root()?.hidden).toBe(true);
     drawer.update(shows('rest'));
     expect(root()?.hidden).toBe(false);
@@ -76,7 +91,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(container.dataset['topics']).toBe('rest');
     expect(
       [...container.querySelectorAll('.galaxy-topic-row button')].map((each) => each.textContent),
-    ).toEqual(['Black holes 82', 'Nebulae 4', 'Arms 7', 'Planets']);
+    ).toEqual(['Black holes 82', 'Nebulae 4', 'Arms 7', 'Planets', 'Stars', 'Where am I?']);
 
     topic('Nebulae')?.click();
     expect(choose).toHaveBeenLastCalledWith('nebulae');
@@ -113,7 +128,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
   it('grows to the whole list and back, and keeps its height for the next topic', () => {
     const { host, root, body } = globe();
     const at: DrawerAt = { open: 'half', shown: false };
-    const drawer = galaxyDrawer(vi.fn(), vi.fn(), at)(host);
+    const drawer = galaxyDrawer(does(), at)(host);
     drawer.update(shows('arms'));
     const size = body()?.querySelector<HTMLButtonElement>('.galaxy-drawer-size');
     expect(size?.textContent).toBe('Expand');
@@ -130,7 +145,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
   it('leads to each arm, black hole and system by its pick', () => {
     const { host, lines } = globe();
     const pickHole = vi.fn();
-    const drawer = galaxyDrawer(vi.fn(), pickHole)(host);
+    const drawer = galaxyDrawer(does({ pickHole }))(host);
     const picks = () => lines().map((line) => line.dataset['pick']);
     // The best known are there before the file of them all is.
     // Their file is asked for only once their list is on screen.
@@ -139,15 +154,21 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(want).not.toHaveBeenCalled();
     drawer.update({ ...shows('black-holes'), want });
     expect(want).toHaveBeenCalledOnce();
-    expect(picks()).toEqual(['galaxy:centre', 'galaxy:gaia-bh1', 'galaxy:cygnus-x1']);
+    // First the comparison of winds, then the best known.
+    expect(picks()).toEqual([
+      'galaxy:winds',
+      'galaxy:centre',
+      'galaxy:gaia-bh1',
+      'galaxy:cygnus-x1',
+    ]);
     expect(document.querySelector('.galaxy-drawer-list')?.textContent).toContain('Loading…');
     drawer.update(shows('black-holes', holes));
-    expect(lines()).toHaveLength(3 + 82);
+    expect(lines()).toHaveLength(1 + 3 + 82);
     expect(document.querySelector('.galaxy-drawer-said')?.textContent).toMatch(
       /Half of those a star left are within [\d,]+ light-years of the Sun\./,
     );
-    expect(named(lines()[3] as HTMLElement)).toBe('Gaia BH27');
-    lines()[3]?.click();
+    expect(named(lines()[4] as HTMLElement)).toBe('Gaia BH27');
+    lines()[4]?.click();
     expect(pickHole).toHaveBeenCalledWith('gaia-bh27');
 
     drawer.update(shows('arms'));
@@ -164,10 +185,97 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(picks()[5]).toBe('galaxy:system-70890');
   });
 
+  it('has Stars as a topic, and whom to credit at the foot of each', () => {
+    const { host, body, lines } = globe();
+    const drawer = galaxyDrawer(does())(host);
+    drawer.update(shows('stars'));
+    expect(body()?.querySelector('h2')?.textContent).toBe('Stars');
+    expect(body()?.querySelector('.galaxy-drawer-said')?.textContent).toContain('is a model');
+    expect(lines().map((line) => line.dataset['pick'])).toEqual(['galaxy:sun', 'galaxy:nearby']);
+    const foot = () => body()?.querySelector('.galaxy-drawer-sources');
+    expect(foot()?.querySelector('a')?.textContent).toBe('Hipparcos');
+    for (const topic of ['black-holes', 'nebulae', 'arms', 'planets'] as const) {
+      drawer.update(shows(topic));
+      expect(foot()?.textContent.length).toBeGreaterThan(20);
+    }
+    expect(foot()?.textContent).toContain('NASA Exoplanet Archive');
+  });
+
+  it('is “Where am I?” inside the Galaxy: the map, opened and shut by its one button', () => {
+    const at = globe();
+    const { host, container, root, body, topic } = at;
+    const map = vi.fn<(open: boolean) => void>();
+    const pickArm = vi.fn();
+    const drawer = galaxyDrawer(does({ map, pickArm }))(host);
+    const view = { picked: null, visiting: 'earth', past: null };
+    const inside = (open: boolean, past: typeof view.past | { ma: number; when: string } = null) =>
+      ({
+        ...shows(null),
+        where: { inside: true, view: open ? { ...view, past } : null },
+      }) as DrawerShown;
+    // In among the stars: no topics, the one question.
+    at.from(1e12);
+    drawer.update(inside(false));
+    expect(root()?.hidden).toBe(false);
+    expect(root()?.dataset['position']).toBe('map');
+    expect(container.dataset['topics']).toBe('rest');
+    expect(topic('Arms')?.hidden).toBe(true);
+    expect(topic('Where am I?')?.hidden).toBe(false);
+    topic('Where am I?')?.click();
+    expect(map).toHaveBeenLastCalledWith(true);
+
+    drawer.update(inside(true));
+    expect(root()?.dataset['position']).toBe('half');
+    expect(container.dataset['topics']).toBe('where');
+    expect(body()?.querySelector('h2')?.textContent).toBe('Where am I?');
+    expect(body()?.querySelector('.galaxy-drawer-where')?.hasAttribute('hidden')).toBe(false);
+    expect(body()?.querySelector('.galaxy-map')).not.toBeNull();
+    expect(body()?.querySelector('.galaxy-said')?.textContent).toContain('Sun');
+    expect(body()?.querySelector('[data-pick="galaxy:nearby"]')).not.toBeNull();
+    // An arm by name, as in the side panel.
+    const menu = body()?.querySelector<HTMLSelectElement>('select.galaxy-pick');
+    if (!(menu instanceof HTMLSelectElement)) throw new Error('no menu');
+    menu.value = 'perseus';
+    menu.dispatchEvent(new Event('change'));
+    expect(pickArm).toHaveBeenCalledWith('perseus');
+    // ...or by a tap on it in the map.
+    body()
+      ?.querySelector('.galaxy-arm[data-arm="outer"]')
+      ?.dispatchEvent(new Event('click', { bubbles: true }));
+    expect(pickArm).toHaveBeenLastCalledWith('outer');
+    // In deep time, where the Sun was then.
+    drawer.update(inside(true, { ma: 100, when: '100 million years ago' }));
+    expect(body()?.querySelector('.galaxy-drawer-where')?.classList.contains('is-past')).toBe(true);
+    // Its button, × and Escape shut it.
+    topic('Where am I?')?.click();
+    body()?.querySelector<HTMLButtonElement>('.galaxy-drawer-close')?.click();
+    expect(map.mock.calls.slice(-2)).toEqual([[false], [false]]);
+    // Nothing to ask where the Galaxy is not drawn.
+    drawer.update(null);
+    expect(root()?.hidden).toBe(true);
+  });
+
+  it('shows the map over the whole Galaxy too, in a topic’s place, until one is picked', () => {
+    const { host, root, body, topic } = globe();
+    const map = vi.fn<(open: boolean) => void>();
+    const drawer = galaxyDrawer(does({ map }))(host);
+    const view = { picked: 'perseus', visiting: 'earth', past: null };
+    drawer.update({ ...shows('rest'), where: { inside: false, view } });
+    expect(root()?.dataset['position']).toBe('half');
+    expect(body()?.querySelector('h2')?.textContent).toBe('Where am I?');
+    expect(topic('Arms')?.hidden).toBe(false);
+    expect(topic('Where am I?')?.hidden).toBe(true);
+    expect(body()?.querySelector('.galaxy-said')?.textContent).toContain('Perseus');
+    // A topic open has the drawer, whatever the map's layer says.
+    drawer.update({ ...shows('arms'), where: { inside: false, view } });
+    expect(body()?.querySelector('h2')?.textContent).toBe('Arms');
+    expect(body()?.querySelector('.galaxy-drawer-where')?.hasAttribute('hidden')).toBe(true);
+  });
+
   it('is pulled by its row: up to open and to the whole list, down to shut', () => {
     const { host, root, container } = globe();
     const choose = vi.fn<(topic: GalaxyTopic | null) => void>();
-    const drawer = galaxyDrawer(choose, vi.fn())(host);
+    const drawer = galaxyDrawer(does({ choose }))(host);
     drawer.update(shows('rest'));
     const found = container.querySelector<HTMLElement>('.galaxy-topic-row');
     const sheet = root();
@@ -199,6 +307,34 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(sheet.style.height).toBe('');
     choose.mockClear();
 
+    // Inside the Galaxy the pull up asks where, and a pull down shuts the map.
+    const map = vi.fn<(open: boolean) => void>();
+    const view = { picked: null, visiting: 'earth', past: null };
+    const inside = galaxyDrawer(does({ map }))(host);
+    inside.update({ ...shows(null), where: { inside: true, view: null } });
+    const asked = [...container.querySelectorAll<HTMLElement>('.galaxy-topic-row')].at(-1);
+    if (asked === undefined) throw new Error('no row');
+    asked.setPointerCapture = vi.fn();
+    vi.spyOn(asked, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 340, 40));
+    const drag = (from: number, to: number): void => {
+      for (const [type, y] of [
+        ['pointerdown', from],
+        ['pointermove', (from + to) / 2],
+        ['pointermove', to],
+        ['pointerup', to],
+      ] as const) {
+        const event = new PointerEvent(type, { clientY: y, isPrimary: true, pointerId: 1 });
+        Object.defineProperty(event, 'timeStamp', { value: (t += 400) });
+        asked.dispatchEvent(event);
+      }
+    };
+    drag(700, 300);
+    expect(map).toHaveBeenLastCalledWith(true);
+    inside.update({ ...shows(null), where: { inside: true, view } });
+    drag(400, 780);
+    expect(map).toHaveBeenLastCalledWith(false);
+    inside.update(null);
+
     drawer.update(shows('arms'));
     tall.mockReturnValue(new DOMRect(0, 0, 340, 384));
     pull(400, 150);
@@ -214,7 +350,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
 
   it('keeps the open topic in the row’s view on a narrow phone', () => {
     const { host, container, topic } = globe();
-    const drawer = galaxyDrawer(vi.fn(), vi.fn())(host);
+    const drawer = galaxyDrawer(does())(host);
     const row = container.querySelector<HTMLElement>('.galaxy-topic-row');
     const planets = topic('Planets');
     const holes = topic('Black holes');
@@ -233,7 +369,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
   it('is there only while the Galaxy is seen as a whole, and comes back with its topic', () => {
     const at = globe();
     const { host, container, root, lines } = at;
-    galaxyDrawer(vi.fn(), vi.fn())(host).update(shows('arms'));
+    galaxyDrawer(does())(host).update(shows('arms'));
     for (const away of [1e12, 1e15]) {
       at.from(away);
       expect(root()?.hidden).toBe(true);
@@ -258,10 +394,15 @@ describe('the drawer on phones alone', () => {
         change,
         refresh,
       } as unknown as FeatureContext<'cards'>,
-      vi.fn(),
+      { pickHole: vi.fn(), pickArm: vi.fn() },
       () => ({ holes, load: null }),
     );
-    return { ...at, drawer, topics: drawer.show, change, refresh, media };
+    const topics = (
+      state: ViewState,
+      seen: Parameters<typeof drawer.show>[1],
+      map: Parameters<typeof drawer.show>[2] = null,
+    ) => drawer.show(state, seen, map);
+    return { ...at, drawer, topics, change, refresh, media };
   }
   const space = { ma: 0, sunKm: [0, 0, 0], nebulae: true, formed: 1 } as const;
 
@@ -282,6 +423,62 @@ describe('the drawer on phones alone', () => {
     expect(topics(outside, space)?.topic).toBe('rest');
     topic('Black holes')?.click();
     expect(change.mock.calls.at(-1)?.[0](outside)).toEqual({ ...outside, topic: 'black-holes' });
+  });
+
+  it('swaps a topic for the map and the map for a topic, and asks where inside the Galaxy', () => {
+    const at = mounted(true);
+    const { topics, topic, root, change, drawer } = at;
+    expect(drawer.phone()).toBe(true);
+    const mapped = { ...outside, layers: new Set(['milkyWay'] as const) };
+    topics(outside, space);
+    topic('Arms')?.click();
+    expect(change.mock.calls.at(-1)?.[0](mapped)).toEqual({
+      ...outside,
+      topic: 'arms',
+      layers: new Set(),
+    });
+    // In among the stars, past the Solar System: the one question, which opens the map's layer.
+    const among = { ...outside, camera: { ...outside.camera, distance: 1e12 } };
+    // The topics' own distance is the drawer's to judge, as the camera moves.
+    expect(topics(among, space)?.topic).toBe('rest');
+    at.from(1e12);
+    expect(root()?.hidden).toBe(false);
+    topic('Where am I?')?.click();
+    expect(change.mock.calls.at(-1)?.[0]({ ...among, topic: 'arms' })).toEqual({
+      ...among,
+      topic: null,
+      layers: new Set(['milkyWay']),
+    });
+    // Shut again, the layer goes off and the topic stays as it was.
+    const view = { picked: null, visiting: 'earth', past: null };
+    topics(among, space, view);
+    topic('Where am I?')?.click();
+    expect(change.mock.calls.at(-1)?.[0]({ ...mapped, topic: 'arms' })).toEqual({
+      ...outside,
+      topic: 'arms',
+    });
+    // On a visit to an arm the foot of the screen is the way back's, until the map is asked for.
+    const visiting = { ...among, galactic: 'perseus' };
+    const unsaid = { ma: 0, sunKm: space.sunKm, nebulae: false };
+    topics(visiting, unsaid);
+    expect(root()?.hidden).toBe(true);
+    topics(visiting, unsaid, view);
+    expect(root()?.dataset['position']).toBe('half');
+    // A topic shut leaves the layers alone, and Escape at rest does nothing.
+    topics({ ...outside, topic: 'arms' }, space);
+    at.from(MILKY_WAY_DISTANCE);
+    change.mockClear();
+    topic('Arms')?.click();
+    expect(change.mock.calls.at(-1)?.[0](mapped)).toEqual({ ...mapped, topic: null });
+    topics(outside, space);
+    change.mockClear();
+    root()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(change).not.toHaveBeenCalled();
+    // Not beside Earth, nor out beyond the Galaxy.
+    for (const distance of [3, 1e15]) {
+      topics({ ...outside, camera: { ...outside.camera, distance } }, { ...space, nebulae: false });
+      expect(root()?.hidden).toBe(true);
+    }
   });
 
   it('is away on a visit, before the Galaxy had formed, and off the globe', () => {
@@ -307,7 +504,7 @@ describe('the drawer on phones alone', () => {
     expect(state?.topic).toBe('black-holes');
     topics({ ...outside, topic: 'black-holes' }, space);
     expect(root()?.dataset['position']).toBe('full');
-    expect(lines()).toHaveLength(3 + 82);
+    expect(lines()).toHaveLength(1 + 3 + 82);
     // In among the stars there is no drawer: the list opens on its own.
     at.from(1e12);
     expect(drawer.browse()).toBe(false);

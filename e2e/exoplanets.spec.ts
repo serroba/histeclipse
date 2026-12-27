@@ -58,7 +58,7 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   // On a phone it is among the planets, in the Galaxy's drawer (#2333).
   if (isMobile) await page.getByRole('button', { name: 'Planets', exact: true }).click();
   const nearby = isMobile
-    ? page.locator('.galaxy-drawer [data-pick="galaxy:nearby"]')
+    ? page.locator('.galaxy-drawer-list [data-pick="galaxy:nearby"]')
     : page.locator('.host-jump');
   await expect(nearby).toBeVisible();
   await nearby.click();

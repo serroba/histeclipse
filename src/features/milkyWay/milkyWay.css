@@ -117,11 +117,11 @@
   display: none;
 }
 
-.galaxy-panel.is-past .galaxy-past {
+.galaxy-where.is-past .galaxy-past {
   display: inline;
 }
 
-.galaxy-panel.is-past .galaxy-arm {
+.galaxy-where.is-past .galaxy-arm {
   opacity: 0.35;
 }
 
@@ -135,7 +135,7 @@
   fill: #ffcf4a;
 }
 
-.galaxy-panel.is-past .galaxy-sun:not(.is-then) {
+.galaxy-where.is-past .galaxy-sun:not(.is-then) {
   fill: none;
   stroke: #ffcf4a;
 }

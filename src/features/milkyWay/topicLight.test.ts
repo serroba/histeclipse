@@ -43,8 +43,8 @@ describe('one kind of thing at a time in the Galaxy (#2322)', () => {
     expect(named(null)).toHaveLength(12);
   });
 
-  it('dims the rest, and nothing with none open', () => {
-    for (const topic of [null, 'rest'] as const)
+  it('dims the rest, and nothing with none open or with Stars, the starlight itself', () => {
+    for (const topic of [null, 'rest', 'stars'] as const)
       expect(starlight(topic)).toEqual({ old: 1, arms: 1 });
     expect(starlight('nebulae').old).toBeLessThan(1);
     expect(starlight('nebulae').arms).toBeLessThan(1);
