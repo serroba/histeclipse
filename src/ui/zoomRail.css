@@ -183,9 +183,10 @@
 
 .zoom-track {
   position: relative;
-  /* As tall as there is room for, up to 280px; on a short rail down to none, + and − still
-     zooming, so the icons under it keep their share (#1453). */
-  flex: 0 1 280px;
+  /* As tall as there is room for, up to 308px, a line for each of Earth's eleven stops; on a
+     short rail down to none, + and − still zooming, so the icons under it keep their share
+     (#1453). */
+  flex: 0 1 308px;
   width: 36px;
   min-height: 0;
 }
