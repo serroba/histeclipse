@@ -58,15 +58,23 @@ const AIMS: Readonly<Record<Risk, string>> = {
 
 const world = (level: number): string => `with the world ${String(level)}°C warmer`;
 
-/** The colours of the plan's areas, each with its aim. */
-export function aims(): HTMLElement {
+/** As short as they go, where "risk" is said once after them. */
+const AIMS_SHORT: Readonly<Record<Risk, string>> = {
+  lower: 'less',
+  same: 'the same',
+  higher: 'more',
+};
+
+/** The colours of the plan's areas, each with its aim; `short` where the line has little room. */
+export function aims(short = false): HTMLElement {
+  const words = short ? AIMS_SHORT : AIMS;
   return element(
     'span',
     { class: 'futures-aims' },
     ...RISK_ORDER.map((risk) => {
       const swatch = element('i', { 'aria-hidden': 'true' });
       swatch.style.background = RISKS[risk].colour;
-      return element('span', {}, swatch, AIMS[risk]);
+      return element('span', {}, swatch, words[risk]);
     }),
   );
 }

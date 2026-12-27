@@ -19,7 +19,11 @@ The facts are written by hand from the plan's own pages, in
   expects a part of them to stop giving the protection required.
 - **The sea it prepares for** — 1.15 m by 2100, from 1981–2000, on the highest of the UK's 2018
   scenarios. The paths beside it are the IPCC's, from 1995–2014, at the nearest 1° sea point to
-  Sheerness. The two baselines differ by some centimetres. They are not adjusted.
+  Sheerness. The two baselines differ by some centimetres. They are not adjusted. Under a step
+  of the plan followed on the estuary (#2398), the two are bars on one scale: the plan's, then
+  the bar's path's with its likely range, and the compared path's when Compare is on. The line
+  under them gives both baselines. The IPCC's regional maps leave out the Very low and High
+  paths: there the row says "no estimate", and no other path's figure stands in.
 - **Money** — £16.2 billion for 2023–2100. The source gives neither a price year nor a discount
   rate. The homes' £401 billion is what they are worth, not damage avoided. Never divide one by
   the other.

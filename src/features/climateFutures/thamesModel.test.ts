@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import index from '../../../public/data/sealevel-projections/index.json';
 import type { SeaLevels } from './seaLevel';
-import { LONGEST, MOUTH, rises, standings, unraised } from './thamesModel';
+import { LONGEST, MOUTH, rises, risesPicked, standings, unraised } from './thamesModel';
 
 const standing = (year: number) => standings(year).map((step) => step.standing);
 
@@ -49,4 +49,17 @@ it('sets the rise the plan prepares for over the paths’ at the river’s mouth
     ['Very high', 108, [53, 171], true],
   ]);
   expect(LONGEST).toBeGreaterThan(115);
+});
+
+it('tells each path picked’s rise beside the plan’s, and none where the maps leave a path out (#2398)', () => {
+  const told = risesPicked(sea([['SSP2-4.5', 90, 80, 100]]), ['SSP2-4.5', 'SSP3-7.0']);
+  expect(told.plan).toMatchObject({ name: 'The plan', cm: 115, range: null });
+  // In the order picked, by the names the years' bar gives them; no figure is borrowed.
+  expect(told.paths).toEqual([
+    {
+      name: 'Intermediate path',
+      rise: { name: 'Intermediate', cm: 53, range: [14, 92], shown: false },
+    },
+    { name: 'High path', rise: null },
+  ]);
 });

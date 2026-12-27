@@ -2,14 +2,15 @@
  * London's plan, one step at a time (#2395): the panel while the plan is followed on the
  * estuary. One step is told, with its year and its place among the six; Back and Next move the
  * bar's year. The whole plan is a tap away, and Leave goes back to where Play was pressed.
+ * Under every step, the sea the plan allows for beside the path's (#2398, `planRise.ts`).
  * Short, so that on a phone the estuary keeps most of the screen.
  */
 
 import { LAST_YEAR } from '../../time/present';
-import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { aims } from './mapKey';
 import type { PlanAsks } from './planPlay';
+import { planRise, type RiseView } from './planRise';
 import { STEPS } from './thamesModel';
 import './planSteps.css';
 
@@ -26,27 +27,20 @@ function handOn(from: HTMLButtonElement, to: HTMLButtonElement): void {
 }
 
 /**
- * Under the step: what the colours on the estuary are, and whose plan this is. Where a step is
- * about walls, the areas they are in are the brighter ones (#2396): `walls` says whether it is.
+ * Under the step: what the colours on the estuary are, in one line. Where a step is about walls,
+ * the areas they are in are the brighter ones (#2396): `walls` says whether it is.
  */
-function notes(): { readonly parts: readonly HTMLElement[]; walls(about: boolean): void } {
+function notes(): { readonly root: HTMLElement; walls(about: boolean): void } {
   const brighter = element('span', { class: 'plan-step-lit' }, 'Brighter: where these walls are.');
   return {
-    parts: [
-      // On a phone the bar's key waits while the sheet is open (#2392): the colours are named here.
-      element(
-        'p',
-        { class: 'plan-step-key climate-fine' },
-        aims(),
-        element('span', {}, 'than today, from the tide.'),
-        brighter,
-      ),
-      element(
-        'p',
-        { class: 'climate-fine' },
-        ...citedText('[One city’s plan](te2100Barrier), with its own dates.'),
-      ),
-    ],
+    // On a phone the bar's key waits while the sheet is open (#2392): the colours are named here.
+    root: element(
+      'p',
+      { class: 'plan-step-key climate-fine' },
+      aims(true),
+      element('span', {}, 'tide risk than today.'),
+      brighter,
+    ),
     walls(about) {
       brighter.hidden = !about;
     },
@@ -68,17 +62,25 @@ export function planSteps(
 ): {
   readonly root: HTMLElement;
   /**
-   * The step followed, from 0, or null while the plan is not; and whether the year's evidence
-   * is in the panel, where the whole plan that was asked for from a step is then opened.
+   * The step followed, from 0, or null while the plan is not; whether the year's evidence is in
+   * the panel, where the whole plan that was asked for from a step is then opened; and the sea
+   * the paths picked bring, told beside the plan's while a step is followed.
    */
-  update(step: number | null, evidence: boolean): void;
+  update(step: number | null, evidence: boolean, rise?: RiseView): void;
 } {
   let at = 0;
   // The whole plan was asked for: it opens once the evidence is back in the panel.
   let whole = false;
   const year = element('strong');
-  const count = element('span');
-  const what = element('p', { class: 'plan-step-what' });
+  const place = element('span');
+  // "Step" goes where the heading's line is short of room (planSteps.css): "2 of 6" is left.
+  const count = element('span', {}, element('span', { class: 'plan-step-word' }, 'Step '), place);
+  // Said as they change, to a reader who cannot see them change.
+  const when = element('p', { class: 'plan-step-at', 'aria-live': 'polite' }, year, count);
+  const what = element('p', { class: 'plan-step-what', 'aria-live': 'polite' });
+  // The last step is past the bar's end: said after it, since the bar cannot go to its year.
+  const past = element('small', {}, ` The bar stays at ${String(LAST_YEAR)}.`);
+  const rise = planRise();
   const back = button('Back', () => {
     asks.to(at - 1);
   });
@@ -106,14 +108,9 @@ export function planSteps(
   const root = element(
     'section',
     { class: 'plan-steps', 'aria-label': 'London’s plan, one step at a time', hidden: '' },
-    element('header', {}, element('h2', {}, 'London’s plan'), leave),
-    // Said as it changes, to a reader who cannot see it change.
-    element(
-      'div',
-      { 'aria-live': 'polite' },
-      element('p', { class: 'plan-step-at' }, year, count),
-      what,
-    ),
+    // The step's year is on the heading's line: a line less, for the bars under the step.
+    element('header', {}, element('h2', {}, 'London’s plan'), when, leave),
+    what,
     element(
       'div',
       { class: 'plan-step-moves', role: 'group', 'aria-label': 'Steps of the plan' },
@@ -121,11 +118,12 @@ export function planSteps(
       next,
       all,
     ),
-    ...key.parts,
+    rise.root,
+    key.root,
   );
   return {
     root,
-    update(step, evidence) {
+    update(step, evidence, sea) {
       if (evidence && whole) wholePlan();
       if (step === null) whole = false;
       const shown = step === null ? undefined : STEPS[step];
@@ -137,10 +135,9 @@ export function planSteps(
       if (step === null || shown === undefined) return;
       at = step;
       year.textContent = String(shown.year);
-      // The last step is past the bar's end: said beside its year, which the bar cannot go to.
-      const past = shown.year > LAST_YEAR ? ` · the years’ bar stays at ${String(LAST_YEAR)}` : '';
-      count.textContent = `Step ${String(step + 1)} of ${String(STEPS.length)}${past}`;
-      what.textContent = shown.what;
+      place.textContent = `${String(step + 1)} of ${String(STEPS.length)}`;
+      what.replaceChildren(shown.what, ...(shown.year > LAST_YEAR ? [past] : []));
+      if (sea !== undefined) rise.update(sea);
       key.walls(shown.walls !== undefined);
       const last = ends(step);
       // What was tapped to play is gone with the evidence: Next is what is pressed from here.
