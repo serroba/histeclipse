@@ -10,20 +10,14 @@
 
 import { ARMS } from '../../astro/milkyWay';
 import { patternsShown } from '../../astro/galaxyModel';
-import { GALAXY_VIEW } from '../../state/slices/display';
-import { OUTER_START, outerLayer } from './outerLayer';
+import { outerLayer } from './outerLayer';
 import { TODAY } from '../../astro/expansion';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { JulianDay } from '../../time/julianDay';
-import {
-  momentJulianDay,
-  withLayer,
-  type GlobeCamera,
-  type ViewState,
-} from '../../state/viewState';
+import { momentJulianDay, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
 import { galaxyTravel } from './galaxyTravel';
@@ -37,15 +31,13 @@ import { panelBeside } from './sidePanel';
 import { topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
+import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
-import { NEIGHBOURHOOD } from './systemMarkers';
 import { COLOUR_PICK, colouredBy } from './starColours';
 import { starsIn } from './starsLayer';
 import { haloShown, knownAt } from './topicLight';
 
-/** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
-const SOLAR_SYSTEM = 3_750_000;
 /** What the pick of a star with planets starts with, before its Hipparcos number. */
 const SYSTEM = 'system-';
 
@@ -245,12 +237,6 @@ const ways = (
   pickArm,
 });
 
-function windsOpener(context: FeatureContext<'cards'>) {
-  return () => {
-    context.change((state) => ({ ...state, outflow: 'padma' }));
-  };
-}
-
 /** The layer on, whose panel has the map of the arms. */
 const withPanel = (state: ViewState): ViewState => ({
   ...state,
@@ -293,47 +279,6 @@ function describe(
     });
 }
 
-/**
- * Fly about Earth to a view of the Galaxy from wherever the camera is, with Earth as `turned`
- * gives it: back about Earth from a body beyond the Galaxy turned round (#2036), too.
- */
-function flier(context: FeatureContext<'camera' | 'cards'>, turned: () => Matrix3 | null) {
-  return (camera: (turned: Matrix3) => GlobeCamera) => () => {
-    const now = turned();
-    if (now === null) return;
-    const to = camera(now);
-    context.change((state) => ({
-      ...state,
-      ...GALAXY_VIEW,
-      constellation: state.constellation,
-      cosmos: null,
-      close: null,
-      camera: to,
-    }));
-    context.camera.setCamera(to);
-  };
-}
-
-function neighbourhood(context: FeatureContext<'camera' | 'cards'>) {
-  return () => {
-    context.change((state) => {
-      const camera = { ...state.camera, distance: NEIGHBOURHOOD };
-      context.camera.setCamera(camera);
-      return {
-        ...state,
-        camera,
-        ma: null,
-        focus: 'earth',
-        on: null,
-        view: 'free',
-        galactic: null,
-        centre: null,
-        constellation: null,
-        close: null,
-      };
-    });
-  };
-}
 function outerAvailable(state: ViewState) {
   return (
     state.mode === 'globe' &&
@@ -354,45 +299,4 @@ function canVisit(state: ViewState) {
     state.view === 'free' &&
     state.focus === 'earth'
   );
-}
-
-function solarSystem(context: FeatureContext<'camera' | 'cards'>) {
-  return () => {
-    context.change((state) => {
-      const to = { ...state.camera, distance: SOLAR_SYSTEM };
-      context.camera.setCamera(to);
-      return { ...state, ...GALAXY_VIEW, cosmos: null, close: null, camera: to };
-    });
-  };
-}
-
-/**
- * The way on from the Galaxy, to the Local Group: given to the zoom, which has it beside its −
- * until the view is among the galaxies (#2337), and returned for the panel's own.
- */
-function localGroup(context: FeatureContext<'camera' | 'cards' | 'zoomRail'>) {
-  const go = (): void => {
-    context.change((state) => {
-      const camera = { ...state.camera, distance: 1.6e16 };
-      // Let the app release an attached viewpoint or another body before flying.
-      queueMicrotask(() => {
-        context.camera.setCamera(camera);
-      });
-      return {
-        ...state,
-        camera,
-        ...GALAXY_VIEW,
-        close: null,
-        cosmos: null,
-        layers: withLayer(state.layers, 'milkyWay', false),
-      };
-    });
-  };
-  context.zoomRail.setWayOut({
-    label: 'Beyond the Milky Way',
-    title: 'Out to the Local Group, including Andromeda',
-    until: OUTER_START,
-    go,
-  });
-  return go;
 }
