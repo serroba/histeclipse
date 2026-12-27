@@ -231,8 +231,10 @@ class Temperatures:
         if ma in NOTES or ma not in self.means:
             return None
         if ma not in self._maps:
-            path = self._folder / f"{ma}.png"
-            self._maps[ma] = np.asarray(Image.open(path), dtype=np.uint8) if path.exists() else None
+            path = self._folder / f"{ma}.webp"
+            self._maps[ma] = (
+                np.asarray(Image.open(path).convert("L"), dtype=np.uint8) if path.exists() else None
+            )
         grid = self._maps[ma]
         if grid is None:
             return None

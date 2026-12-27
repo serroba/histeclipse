@@ -254,7 +254,7 @@ test(
     await expect(page).toHaveURL(/layers=[^&]*temperature/);
     await expect(globe).toHaveAttribute(
       'data-temperature',
-      /paleotemp\/245\.png .*paleotemp\/250\.png$/,
+      /paleotemp\/245\.webp .*paleotemp\/250\.webp$/,
     );
     // The key says what the colours stand for: each one named, at its temperature.
     const key = page.getByTestId('temperature-key');
@@ -286,13 +286,13 @@ test(
     // Colour by the second model instead.
     await page.getByLabel('Temperature model').selectOption('cesm');
     await expect(page).toHaveURL(/temp=cesm/);
-    await expect(globe).toHaveAttribute('data-temperature', /cesm\/240\.png .*cesm\/250\.png$/);
+    await expect(globe).toHaveAttribute('data-temperature', /cesm\/240\.webp .*cesm\/250\.webp$/);
     await expect(page.getByTestId('temperature-map')).toContainText('about 3.75°');
     // Beyond its reach Scotese's maps stand in, and the bar says so.
     await page.getByRole('button', { name: '5 million years earlier' }).click();
     await expect(globe).toHaveAttribute(
       'data-temperature',
-      /paleotemp\/250\.png .*paleotemp\/255\.png$/,
+      /paleotemp\/250\.webp .*paleotemp\/255\.webp$/,
     );
     await expect(page.getByTestId('temperature-map')).toContainText('does not reach this far');
     await page.getByLabel('Temperature model').selectOption('scotese');

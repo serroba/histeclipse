@@ -28,7 +28,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
-from histeclipse_pipeline.raster import image, linear, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -150,8 +150,8 @@ def read_archive(data: bytes) -> Iterator[Map]:
 
 
 def file_name(ma: int) -> str:
-    """Name the image for a time step, e.g. ``250.png``."""
-    return f"{ma}.png"
+    """Name the image for a time step, e.g. ``250.webp``."""
+    return f"{ma}.webp"
 
 
 def _frame(ma: int, mean: float) -> Json:
@@ -189,7 +189,7 @@ def write_paleotemp(maps: Iterable[Map], folder: Path) -> int:
     frames: list[tuple[int, float]] = []
     for each in maps:
         temperatures = repair(each.temperatures)
-        _ = (folder / file_name(each.ma)).write_bytes(to_png(temperatures))
+        _ = (folder / file_name(each.ma)).write_bytes(as_webp(to_png(temperatures)))
         frames.append((each.ma, global_mean(temperatures)))
     body = json.dumps(index_file(frames), separators=(",", ":"))
     _ = (folder / "index.json").write_text(body + "\n")

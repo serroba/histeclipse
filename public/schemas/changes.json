@@ -1003,6 +1003,13 @@
       "version": 2,
       "kind": "breaking",
       "what": "A frame's file may now be a lossless WebP. Those of krapp are, with the same numbers in the same channels, about a quarter smaller; paleotemp and cesm keep their PNGs (#1996)."
+    },
+    {
+      "contract": "paleotemp",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "additive",
+      "what": "The maps of paleotemp and cesm are lossless WebP too, as krapp's are, with the same numbers. WebP has no greyscale, so their one channel L reads as three alike. Safari read the greyscale PNGs one step off at about a quarter of the points (#1996)."
     }
   ]
 }
