@@ -24,6 +24,7 @@ import { bendOf } from '../../globe/earthBend';
 import { groundShape } from '../../globe/groundShapes';
 import { SURFACE_PRIORITY, type LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
+import type { Asked } from './planArea';
 import { thamesMarks } from './thamesMarks';
 import type { Step } from './thamesModel';
 import { reachOf } from './thamesReach';
@@ -84,6 +85,8 @@ export interface ThamesShown {
   readonly first: ThamesArea | null;
   /** The step of the plan followed on the estuary, if one is. */
   readonly step: Step | null;
+  /** An area a tap asked about while it is (#2398): named at the pin. */
+  readonly asked?: Asked | null;
 }
 
 interface Laid {
@@ -143,6 +146,7 @@ export const thamesLayer: LayerFactory<ThamesShown | null> = (host) => {
   const pins = host.surfaceLabels(SURFACE_PRIORITY.thamesAreas, names);
   let first: ThamesArea | null = null;
   let step: Step | null = null;
+  let asked: Asked | null = null;
   let made: Laid | null = null;
 
   /** Laid out once, and from then on turned with the ground under the camera. */
@@ -167,16 +171,16 @@ export const thamesLayer: LayerFactory<ThamesShown | null> = (host) => {
     update(next) {
       const shown = next !== null;
       host.container.dataset['thamesAreas'] = shown ? 'on' : 'off';
-      const [nextFirst, nextStep] = [next?.first ?? null, next?.step ?? null];
-      if (shown === group.visible && first === nextFirst && step === nextStep) return;
+      const now = [next?.first ?? null, next?.step ?? null, next?.asked ?? null] as const;
+      if (shown === group.visible && [first, step, asked].every((was, i) => was === now[i])) return;
       group.visible = shown;
-      [first, step] = [nextFirst, nextStep];
+      [first, step, asked] = now;
       if (next === null) pins.show(null);
       else {
         made ??= lay(next.plan);
         const reach = reachOf(next.plan, step);
         made.light(reach.lit);
-        pins.show(thamesMarks(next.plan, first, reach));
+        pins.show(thamesMarks(next.plan, first, reach, asked));
       }
       host.requestRender();
     },

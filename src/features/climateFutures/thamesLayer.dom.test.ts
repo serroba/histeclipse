@@ -112,6 +112,38 @@ it('makes fainter the areas a step is not about, and says beside them what it is
   expect(said()).toHaveLength(24);
 });
 
+it('names an area a tap asked about at the pin, before all else (#2398)', () => {
+  const { layer, show } = drawn();
+  const area = plan.areas.find(({ name }) => name === 'Canvey Island');
+  if (area === undefined) throw new Error('No Canvey Island');
+  const asked = { area, pin: { latitude: 51.524, longitude: 0.567 } };
+  const step = STEPS[1] ?? null;
+  const said = () => show.mock.lastCall?.[0] ?? [];
+  const canveys = () => said().filter(({ element }) => element.textContent === area.name);
+  layer.update({ plan, first: null, step, asked });
+  const [name, barrier] = said();
+  expect(name?.element.textContent).toBe('Canvey Island');
+  expect(name?.element.className).toBe('empire-label thames-asked');
+  // At the pin, where the tap was, with a line back to it when the name is moved for room.
+  expect(name?.point).toBe(asked.pin);
+  expect(name?.leader?.className).toBe('thames-lead');
+  expect(barrier?.element.textContent).toBe('Thames Barrier');
+  // Not a second time at its middle: the walls' words and the 22 other names follow.
+  expect(canveys()).toHaveLength(1);
+  expect(said()).toHaveLength(25);
+  // The same answer again lays nothing out anew.
+  layer.update({ plan, first: null, step, asked });
+  expect(show).toHaveBeenCalledOnce();
+  // Flown to from the list as well: still named once, at the pin, and the barrier next.
+  layer.update({ plan, first: area, step, asked });
+  expect(canveys()).toHaveLength(1);
+  expect(said()[1]?.element.textContent).toBe('Thames Barrier');
+  // Asked no more: its name is back at its middle, as its neighbours' are.
+  layer.update({ plan, first: null, step, asked: null });
+  expect(canveys()[0]?.element.className).toBe('empire-label thames-name');
+  expect(said()[0]?.element.textContent).toBe('Thames Barrier');
+});
+
 it('goes with the ground as the globe opens into a map', () => {
   const { globe, layer, parts } = drawn();
   layer.update({ plan, first: null, step: null });

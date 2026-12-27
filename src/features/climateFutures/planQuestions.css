@@ -1,0 +1,26 @@
+/* A question asked of London's plan (planQuestions.ts): a row that opens, with its terms. */
+.plan-question {
+  border-top: 1px solid var(--panel-border);
+}
+
+.plan-question summary {
+  padding-block: 8px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.plan-question p {
+  margin-block: 5px;
+}
+
+.plan-question dl {
+  margin: 4px 0;
+}
+
+.plan-question dt {
+  font-weight: 600;
+}
+
+.plan-question dd {
+  margin: 0 0 7px;
+}

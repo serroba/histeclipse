@@ -1,7 +1,16 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
+import file from '../../../public/data/thames-areas.json';
+import type { ThamesArea, ThamesAreas } from '../../data/thamesAreas';
 import { planSteps } from './planSteps';
+
+const { areas } = file as unknown as ThamesAreas;
+const named = (name: string): ThamesArea => {
+  const area = areas.find((each) => each.name === name);
+  if (area === undefined) throw new Error(`No area ${name}`);
+  return area;
+};
 
 function mounted() {
   const asks = { to: vi.fn(), leave: vi.fn(), stay: vi.fn() };
@@ -10,8 +19,11 @@ function mounted() {
   // While a step is told the year's evidence is out of the panel.
   const view = {
     root: steps.root,
-    update(step: number | null) {
-      steps.update(step, false, { sea: null, failed: false, paths: ['SSP2-4.5'] });
+    update(step: number | null, area: ThamesArea | null = null) {
+      steps.update(step, false, {
+        rise: { sea: null, failed: false, paths: ['SSP2-4.5'] },
+        area,
+      });
     },
   };
   document.body.replaceChildren(view.root);
@@ -60,6 +72,70 @@ describe('London’s plan in the panel, one step at a time (#2395)', () => {
     expect(text('.plan-rise .plan-rise-status')).toBe('Loading the paths’ sea levels…');
     // Opened, Next has the focus: it is what is pressed from here.
     expect(document.activeElement).toBe(button('Next'));
+  });
+
+  it('names an area a tap asked about, with its aim, in the key’s place on a phone (#2398)', () => {
+    const { view, text } = mounted();
+    const line = () => view.root.querySelector<HTMLElement>('.plan-step-area');
+    const key = () => view.root.querySelector<HTMLElement>('.plan-step-key');
+    view.update(1);
+    expect(line()?.hidden).toBe(true);
+    expect(key()?.hasAttribute('data-asked')).toBe(false);
+    const shown = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    view.update(1, named('Canvey Island'));
+    expect(line()?.hidden).toBe(false);
+    // Where the panel is short and scrolls, the answer is brought into it.
+    expect(shown).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
+    expect(text('.plan-step-asked')).toBe('Canvey Island · The same risk as today');
+    expect(line()?.querySelector('i')?.style.background).toBe('#e6c34a');
+    // With its source and the plan's own caution: the answer is an area's, not a home's.
+    expect(text('.plan-step-edges')).toBe(
+      'From the plan’s 23 areas. Edges are simplified, so don’t read a street or a home from them.',
+    );
+    expect(view.root.querySelector('.plan-step-edges a')?.textContent).toBe('the plan’s 23 areas');
+    const apart = () => view.root.querySelector<HTMLElement>('.plan-step-apart');
+    expect(apart()?.hidden).toBe(true);
+    // Said as it changes, and the key gives it its line where there is one line only.
+    expect(line()?.getAttribute('aria-live')).toBe('polite');
+    expect(key()?.hasAttribute('data-asked')).toBe(true);
+    // It stays through the steps, and another tap asks about another area.
+    view.update(2, named('Canvey Island'));
+    expect(text('.plan-step-asked')).toBe('Canvey Island · The same risk as today');
+    expect(shown).toHaveBeenCalledOnce();
+    view.update(2, named('Twickenham'));
+    expect(text('.plan-step-asked')).toBe('Twickenham · Less tide risk, more river risk');
+    view.update(2, named('Hadleigh Marshes'));
+    expect(text('.plan-step-asked')).toBe('Hadleigh Marshes · More risk than today');
+    expect(apart()?.hidden).toBe(true);
+    // Two of the red areas set a part apart on their own pages: the answer does not stop short.
+    view.update(2, named('North Kent Marshes'));
+    expect(text('.plan-step-asked')).toBe('North Kent Marshes · More risk than today');
+    expect(apart()?.hidden).toBe(false);
+    expect(apart()?.textContent).toBe('Except east Gravesend: the same risk as today.');
+    view.update(2, named('Shell Haven & Fobbing Marshes'));
+    expect(apart()?.textContent).toBe('Except some major works, which are protected.');
+    view.update(2, named('Canvey Island'));
+    expect(apart()?.hidden).toBe(true);
+    // A tap off the areas: the key is back.
+    view.update(2);
+    expect(line()?.hidden).toBe(true);
+    expect(key()?.hasAttribute('data-asked')).toBe(false);
+    expect(shown).toHaveBeenCalledTimes(6);
+    shown.mockRestore();
+  });
+
+  it('keeps the plan’s four further questions one level down, each shut (#2398)', () => {
+    const { view } = mounted();
+    view.update(0);
+    const rows = [...view.root.querySelectorAll<HTMLDetailsElement>('.plan-step-more details')];
+    expect(rows.map((row) => row.querySelector('summary')?.textContent)).toEqual([
+      'What could replace the barrier?',
+      'What stays at risk?',
+      'What does it cost?',
+      'Is it on track?',
+    ]);
+    expect(rows.every((row) => !row.open)).toBe(true);
+    expect(rows[2]?.textContent).toContain('£16.2 billion');
   });
 
   it('moves a step at a time with Back and Next, which stop at the ends', () => {

@@ -751,6 +751,70 @@ test('a link opens London’s plan on its step, which goes on to the last, and t
   await expect(plan).toBeVisible();
 });
 
+test('a tap on the estuary names the area and says its aim, with the plan’s other questions below (#2398) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  const phone = info.project.name === 'mobile';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { steps, at, areas, open, room } = planSteps(page);
+  await open('cam=51.49,0.2,1.045&t=2040-06-01T12:00Z&plan=london:2');
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(areas).toHaveCount(1);
+  // The pin the plan was opened with is a place, not a question: nothing is asked yet.
+  const asked = steps.locator('.plan-step-asked');
+  const key = steps.locator('.plan-step-key');
+  await expect(asked).toBeHidden();
+  // A tap puts the pin, and the link has its place: two taps tell where the map is on screen.
+  const tap = async (x: number, y: number) => {
+    const before = page.url();
+    await page.mouse.click(x, y);
+    await expect(page).not.toHaveURL(before);
+    const [latitude = 0, longitude = 0] = (/loc=([-\d.]+),([-\d.]+)/.exec(page.url()) ?? [])
+      .slice(1)
+      .map(Number);
+    return { x, y, latitude, longitude };
+  };
+  const centre = await globeCentre(page);
+  const here = await tap(centre.x, centre.y);
+  const there = await tap(centre.x + 60, centre.y - 30);
+  const east = 60 / (there.longitude - here.longitude);
+  const north = -30 / (there.latitude - here.latitude);
+  const spot = (latitude: number, longitude: number) =>
+    [
+      here.x + (longitude - here.longitude) * east,
+      here.y + (latitude - here.latitude) * north,
+    ] as const;
+  // Canvey Island: named beside the pin, and under the step with what the plan aims for there.
+  await tap(...spot(51.524, 0.567));
+  await expect(asked).toHaveText('Canvey Island · The same risk as today');
+  await expect(page.locator('.thames-asked')).toHaveText('Canvey Island');
+  await expect(page.locator('.thames-asked')).toBeInViewport();
+  // On a phone the answer has the key's line: the estuary keeps its half, and nothing scrolls.
+  if (phone) {
+    await expect(key).toBeHidden();
+    expect(await room()).toEqual({ half: true, scrolls: false });
+  }
+  // A tap off the plan's areas asks nothing.
+  await tap(...spot(51.3, 0.2));
+  await expect(asked).toBeHidden();
+  if (phone) await expect(key).toBeVisible();
+  // One level down, the plan's other questions: beside the globe under the step, and on a
+  // phone once the sheet is opened whole.
+  const more = steps.locator('.plan-step-more summary');
+  if (phone) {
+    await expect(more.first()).toBeHidden();
+    await page.getByRole('button', { name: 'Expand', exact: true }).click();
+  }
+  await expect(more).toHaveText([
+    'What could replace the barrier?',
+    'What stays at risk?',
+    'What does it cost?',
+    'Is it on track?',
+  ]);
+  await more.nth(2).click();
+  await expect(steps.locator('.plan-step-more')).toContainText('£16.2 billion');
+});
+
 test('leaving London’s plan, by Leave or the browser’s Back, puts back the year and the view (#2395) @mobile', async ({
   page,
 }) => {

@@ -102,6 +102,7 @@ button.thames-year strong {
   color: var(--accent);
 }
 
+/* The areas' lists open under their aims (thamesWhere.ts). */
 .thames-plan details {
   border-top: 1px solid var(--panel-border);
 }
@@ -110,16 +111,4 @@ button.thames-year strong {
   padding-block: 8px;
   color: var(--accent);
   cursor: pointer;
-}
-
-.thames-plan dl {
-  margin: 4px 0;
-}
-
-.thames-plan dt {
-  font-weight: 600;
-}
-
-.thames-plan dd {
-  margin: 0 0 7px;
 }

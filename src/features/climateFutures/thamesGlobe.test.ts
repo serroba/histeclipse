@@ -48,11 +48,21 @@ it('fetches the areas when the row is opened, and draws them only over the Thame
   expect(show(far, true)).toBe(false);
   expect(update).toHaveBeenLastCalledWith(null);
   expect(show(over, true)).toBe(true);
-  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null, step: null });
+  expect(update).toHaveBeenLastCalledWith({
+    plan: loaded().plan,
+    first: null,
+    step: null,
+    asked: null,
+  });
   const picked = loaded().plan?.areas[3];
   asks.go(wholeThames(true), picked);
   show(over, true);
-  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: picked, step: null });
+  expect(update).toHaveBeenLastCalledWith({
+    plan: loaded().plan,
+    first: picked,
+    step: null,
+    asked: null,
+  });
   // Another page of the panel, or the row shut: the climate's own map is back.
   expect(show(over, false)).toBe(false);
   asks.opened(false);
@@ -102,7 +112,23 @@ it('draws the areas while the plan is followed on the estuary, with its row shut
   });
   expect(show(followed, true)).toBe(true);
   // The step followed goes to the layer: it says which areas stand out (#2396).
-  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null, step: STEPS[2] });
+  expect(update).toHaveBeenLastCalledWith({
+    plan: loaded().plan,
+    first: null,
+    step: STEPS[2],
+    asked: null,
+  });
+  // An area a tap asked about goes to the layer too (#2398), with the pin it is named at.
+  const area = loaded().plan?.areas[19];
+  if (area === undefined) throw new Error('No area');
+  const asked = { area, pin: { latitude: 51.524, longitude: 0.567 } };
+  show(followed, true, asked);
+  expect(update).toHaveBeenLastCalledWith({
+    plan: loaded().plan,
+    first: null,
+    step: STEPS[2],
+    asked,
+  });
   // On the way there the camera is still far: nothing yet.
   expect(show({ ...far, planStep: 2 }, true)).toBe(false);
   // Left, the climate's own map is back.

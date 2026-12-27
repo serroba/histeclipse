@@ -30,6 +30,7 @@ import { loadSeaLevels } from './seaLevel';
 import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
 import { futuresKey, mapShown } from './mapKey';
+import { areaAsked } from './planArea';
 import { planFollows, planPlay } from './planPlay';
 import { riseView } from './planRise';
 import { thamesGlobe } from './thamesGlobe';
@@ -261,8 +262,9 @@ function climateLoads(
 
 /** The rows that have a map of their own (#2060), which takes the field's place while it shows. */
 function rowMaps(context: Context) {
-  // London's plan, on the ground close up.
+  // London's plan, on the ground close up, and the area a tap asks about while it is followed.
   const thames = thamesGlobe(context);
+  const asking = areaAsked();
   // The working hours heat takes, while their row is open.
   const heat = heatWorkGlobe(context);
   return {
@@ -273,9 +275,11 @@ function rowMaps(context: Context) {
       playingView: boolean,
       ...shown: [passed: WarmingLevel | null, countries: Parameters<typeof heat.show>[2]]
     ) {
-      const areas = thames.show(state, playingView);
+      const asked = asking.seen(state, thames.file().plan);
+      const areas = thames.show(state, playingView, asked);
       const covers = heat.show(playingView && !areas, ...shown);
-      return { on: areas || covers, covers, areas, warmer: heat.shown() };
+      const area = asked?.area ?? null;
+      return { on: areas || covers, covers, areas, warmer: heat.shown(), area };
     },
     files: () => ({ thames: thames.file(), heatWork: heat.file() }),
     here: heat.here,
@@ -366,7 +370,7 @@ export function mountFutures(context: Context): FeatureInstance {
       );
       panel.update(
         step !== null
-          ? { step, rise: riseView(loads.sea, selection) }
+          ? { step, rise: riseView(loads.sea, selection), area: row.area }
           : panelView(state, loads, {
               ...rows.files(),
               selection,
