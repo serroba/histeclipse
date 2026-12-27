@@ -47,6 +47,8 @@
      it then spills over anything else. The stops' names keep left of the wider buttons. */
   body .zoom-track {
     min-height: 0;
+    /* Where the names end, and the distance with them. */
+    --names-edge: 48px;
   }
 
   body .zoom-parts {
@@ -85,7 +87,7 @@
     margin-top: 3px;
   }
 
-  body :is(.credits, .here-text, .zoom-readout, .period-band, .period-scale) {
+  body :is(.credits, .here-text, .zoom-reading, .period-band, .period-scale) {
     font-size: 12px;
   }
 

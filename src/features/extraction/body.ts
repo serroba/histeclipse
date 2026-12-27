@@ -147,9 +147,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
     places: places(context),
     built: building(context, loads.stocks),
   });
-  const back = standBack((distance) => {
-    context.camera.zoomTo(distance);
-  });
+  const back = standBack((distance) => context.camera.zoomTo(distance));
   const stand = {
     from: DEFAULT_CAMERA.distance,
     tell: (times: number) => {

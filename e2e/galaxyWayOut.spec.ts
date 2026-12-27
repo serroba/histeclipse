@@ -12,7 +12,7 @@ async function parts(page: Page): Promise<Record<string, Box>> {
   return page.evaluate(() => {
     const selectors = {
       wayOut: '.zoom-way-out',
-      distance: '.zoom-readout',
+      distance: '.zoom-reading',
       zoomIn: '.zoom-step[aria-label="Zoom in"]',
       zoomOut: '.zoom-step[aria-label="Zoom out"]',
       // The drawer, which at rest is its row of topics alone (#2333).
