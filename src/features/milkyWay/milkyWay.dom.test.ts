@@ -74,16 +74,20 @@ describe('the Milky Way beside the globe', () => {
     );
     shown.show?.(on, JD);
     expect(context.fetchJson).not.toHaveBeenCalled();
-    [...(panel()?.querySelectorAll('button') ?? [])]
-      .find((button) => button.textContent === 'Browse its black holes')
-      ?.click();
-    const list = document.querySelector<HTMLDialogElement>('.black-holes');
-    expect(list?.textContent).toContain('Loading…');
+    // The side panel's Black holes lists them, as a phone's drawer does (#2333).
+    panel()?.querySelector<HTMLButtonElement>('[data-topic="black-holes"]')?.click();
+    const listing = change.mock.calls.at(-1)?.[0](on) ?? on;
+    expect(listing).toEqual({ ...on, topic: 'black-holes' });
+    shown.show?.(listing, JD);
+    expect(panel()?.querySelector('[data-topic="black-holes"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(panel()?.querySelector('h2')?.textContent).toBe('Black holes');
     await vi.waitFor(() => {
-      expect(list?.querySelectorAll('li')).toHaveLength(82);
+      expect(panel()?.querySelectorAll('[data-hole]')).toHaveLength(82);
     });
     expect(context.fetchJson).toHaveBeenCalledOnce();
-    list?.querySelector<HTMLButtonElement>('li button')?.click();
+    panel()?.querySelector<HTMLButtonElement>('[data-hole="gaia-bh27"]')?.click();
     expect(change.mock.calls.at(-1)?.[0](on).galactic).toBe('gaia-bh27');
     document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH27"]')?.click();
     const card = show.mock.calls.at(-1)?.[0];
@@ -93,7 +97,7 @@ describe('the Milky Way beside the globe', () => {
     expect(change.mock.calls.at(-1)?.[0](on).hole).toBe('gaia-bh27');
     // The way back to the list from a card.
     card?.related?.[1]?.run();
-    expect(list?.open).toBe(true);
+    expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
   });
 
   it('leads from a phone’s row to the list of black holes, and to a star’s planets (#2322)', () => {
@@ -134,10 +138,11 @@ describe('the Milky Way beside the globe', () => {
   });
 
   it('compares measured radii and errors on one scale and visits the selected galaxy', () => {
-    const { shown, panel, change, setCamera } = mounted();
+    const { shown, change, setCamera } = mounted();
     shown.show?.(on, JD);
     expect(document.querySelector('.wind-comparison')).toBeNull();
-    panel()?.querySelector<HTMLButtonElement>('.galaxy-winds')?.click();
+    // The line at the top of Black holes.
+    shown.pick?.('winds');
     expect(change.mock.calls.at(-1)?.[0](on).outflow).toBe('padma');
     shown.show?.({ ...on, outflow: 'padma' }, JD);
     const dialog = document.querySelector<HTMLDialogElement>('.wind-comparison');
@@ -218,14 +223,14 @@ describe('the Milky Way beside the globe', () => {
     expect(panel()?.querySelector('.galaxy-bar')).not.toBeNull();
     expect(panel()?.querySelector('.galaxy-sun')).not.toBeNull();
     expect(said()).toMatch(/^The Sun: 26,600 light-years from the centre/);
-    expect(panel()?.classList.contains('is-past')).toBe(false);
+    expect(panel()?.querySelector('.galaxy-where')?.classList.contains('is-past')).toBe(false);
   });
 
   it('Given deep time, Then the Sun’s orbit and its place on it then, the arms today’s; back in the years, gone', () => {
     const { shown, panel, said } = mounted();
     shown.show?.({ ...on, ma: 66, deepScale: 'all' }, JD);
     expect(panel()?.hidden).toBe(false);
-    expect(panel()?.classList.contains('is-past')).toBe(true);
+    expect(panel()?.querySelector('.galaxy-where')?.classList.contains('is-past')).toBe(true);
     expect(said()).toMatch(
       /^66 million years ago: the Sun was 117° back round its orbit .* drawn as they are today\.$/,
     );
@@ -239,11 +244,11 @@ describe('the Milky Way beside the globe', () => {
     panel()?.querySelector('.galaxy-arm[data-arm="perseus"]')?.dispatchEvent(new Event('click'));
     expect(said()).toMatch(/^100 million years ago:/);
     shown.show?.(on, JD);
-    expect(panel()?.classList.contains('is-past')).toBe(false);
+    expect(panel()?.querySelector('.galaxy-where')?.classList.contains('is-past')).toBe(false);
     expect(said()).toMatch(/^The Sun:/);
     // Today in deep time is the Sun where it is.
     shown.show?.({ ...on, ma: 0, deepScale: 'all' }, JD);
-    expect(panel()?.classList.contains('is-past')).toBe(false);
+    expect(panel()?.querySelector('.galaxy-where')?.classList.contains('is-past')).toBe(false);
   });
 
   it('Given an arm’s name picked from the menu, Then it is picked and said; none picked, let go', () => {
@@ -485,14 +490,25 @@ describe('returning from a galactic visit', () => {
     expect(state().camera.distance).toBeGreaterThan(off.camera.distance);
   });
 
-  it('lets the map open and close independently from the camera', () => {
+  it('opens a topic in the side panel, and the map again, without moving the camera or the time', () => {
     const { state } = journey(on);
-    const map = document.querySelector<HTMLButtonElement>('.galaxy-toggle');
-    map?.click();
-    expect(map?.getAttribute('aria-expanded')).toBe('true');
-    map?.click();
-    expect(map?.getAttribute('aria-expanded')).toBe('false');
+    const pressed = (): string[] =>
+      [...document.querySelectorAll('.galaxy-panel [aria-pressed="true"]')].map(
+        (button) => button.textContent,
+      );
+    expect(pressed()).toEqual(['Where am I?']);
+    document.querySelector<HTMLButtonElement>('.galaxy-panel [data-topic="stars"]')?.click();
+    expect(state()).toEqual({ ...on, topic: 'stars' });
+    expect(pressed()).toEqual(['Stars']);
+    expect(document.querySelector('.galaxy-panel')?.textContent).toContain('Hipparcos');
+    // Its × and "Where am I?" both go back to the map.
+    document.querySelector<HTMLButtonElement>('.galaxy-panel .galaxy-drawer-close')?.click();
     expect(state()).toEqual(on);
+    document.querySelector<HTMLButtonElement>('.galaxy-panel .galaxy-drawer-size')?.click();
+    document.querySelector<HTMLButtonElement>('.galaxy-panel [data-topic="arms"]')?.click();
+    document.querySelector<HTMLButtonElement>('.galaxy-panel [data-topic="where"]')?.click();
+    expect(state()).toEqual(on);
+    expect(pressed()).toEqual(['Where am I?']);
   });
 });
 

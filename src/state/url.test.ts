@@ -32,7 +32,7 @@ import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
-import { GALAXY_TOPICS } from './slices/galaxy';
+import { COLOUR_BYS, GALAXY_TOPICS } from './slices/galaxy';
 import { FUEL_SIDES, METAL_LIGHTS, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
 import { LAST_YEAR } from '../time/present';
@@ -256,6 +256,7 @@ describe('parseViewState', () => {
       galactic: null,
       hole: null,
       topic: null,
+      colourBy: 'light',
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -1025,6 +1026,7 @@ describe('serializeViewState', () => {
     galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
     hole: fc.option(fc.constantFrom('gaia-bh1', 'v404-cygni'), { nil: null }),
     topic: fc.constantFrom(null, ...GALAXY_TOPICS),
+    colourBy: fc.constantFrom(...COLOUR_BYS),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),

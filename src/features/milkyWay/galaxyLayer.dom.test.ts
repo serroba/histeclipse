@@ -109,6 +109,36 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(light()).toEqual([old, young]);
   });
 
+  it('turns grey, light kept, while colour says how we know it (#2339)', () => {
+    const { fake, scene, camera, container, frame, requestRender } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    /** The grey of the old stars, the patterns and the glow, as three.js is handed each when it
+     * compiles the shader. */
+    const greys = () =>
+      (galaxyOf(scene)?.children ?? []).slice(0, 3).map((child) => {
+        const shader = { uniforms: {} as Record<string, { value: number }>, fragmentShader: '' };
+        const { material } = child as unknown as {
+          material: { onBeforeCompile(shader: unknown, renderer: unknown): void };
+        };
+        material.onBeforeCompile(shader, null);
+        return shader.uniforms['grey']?.value;
+      });
+    const today = { ma: 0, sunKm: SUN_KM } as const;
+    layer.update(today);
+    frame();
+    expect(greys()).toEqual([0, 0, 0]);
+    requestRender.mockClear();
+    layer.update({ ...today, known: true });
+    expect(greys()).toEqual([1, 1, 1]);
+    // The mark of the measured stars is told, to stand out on the grey.
+    expect(container.hasAttribute('data-known')).toBe(true);
+    expect(requestRender).toHaveBeenCalled();
+    layer.update({ ...today, known: false });
+    expect(greys()).toEqual([0, 0, 0]);
+    expect(container.hasAttribute('data-known')).toBe(false);
+  });
+
   it('shows as the camera leaves the nearby stars, names its parts, and hides the Solar System’s markers', () => {
     const { fake, scene, camera, container, frame } = host();
     const layer = galaxyLayer(fake);

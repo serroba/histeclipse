@@ -4,6 +4,7 @@ import { MILKY_WAY_DISTANCE } from '../../state/viewState';
 import { galaxyNames } from './galaxyPlacement';
 import {
   haloShown,
+  knownAt,
   namedUnder,
   starlight,
   topicAt,
@@ -58,5 +59,18 @@ describe('one kind of thing at a time in the Galaxy (#2322)', () => {
       expect(haloShown(topic)).toBe(false);
     // A wide screen has no row of topics: every kind is marked at once.
     expect(haloShown(null)).toBe(true);
+  });
+
+  it('by how we know it, leaves the other kinds’ colours to their own topics (#2339)', () => {
+    const rest = { topic: 'rest', known: true } as const;
+    expect(knownAt(rest)).toEqual({ topic: 'stars', known: true });
+    // In starlight nothing changes, nor with a topic open, nor on a wide screen.
+    const light = { topic: 'rest', known: false } as const;
+    expect(knownAt(light)).toBe(light);
+    const holes = { topic: 'black-holes', known: true } as const;
+    expect(knownAt(holes)).toBe(holes);
+    const wide = { topic: null, known: true } as const;
+    expect(knownAt(wide)).toBe(wide);
+    expect(knownAt(null)).toBeNull();
   });
 });
