@@ -738,7 +738,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'ozone-shell',
     title: 'The ozone layer as a surface, day by day',
     description:
-      'The index of the daily surfaces where ozone’s partial pressure is 12 mPa, from the CAMS reanalysis: the grid, how heights and ozone amounts are packed, and each season’s file.',
+      'The daily surfaces where ozone’s partial pressure is 12 mPa, from the CAMS reanalysis: the grid, how heights and ozone amounts are packed, and each season’s days with the area of the hole on each. The surfaces are pictures on Histeclipse Earth, in the list its ozone release names.',
     schema: OzoneShellSchema,
     files: ['ozone/shell.json'],
   },
