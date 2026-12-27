@@ -4,6 +4,10 @@ The Environment Agency's Thames Estuary 2100 plan parts the land beside the tida
 areas, and says for each whether its protection is to rise, to keep up with the sea, or to stay as
 it is while the risk grows. This writes their edges, small enough to draw close up on the globe.
 
+**By when.** The plan raises the defences downstream of the Thames Barrier by 2040 and those
+upstream by 2050. Which areas each date is for is read from each area's own page, never from
+where it lies on a map (#2396): the barrier stands between two of them.
+
 **Simplified.** Corners less than 60 metres from the line are left out, and so are pieces of land
 and holes smaller than 5 hectares: islets and slivers of the river's edge. So an edge here cannot
 tell which side of it a street or a home is on.
@@ -45,15 +49,18 @@ URL = (
 SHA256 = "ee96e691a2edd3a24af18e1eeeacb641ef01ebb10eefab211bb91a03c53847cd"
 CREDIT = (
     "Thames Estuary 2100 Policy Unit boundaries, Environment Agency. © Environment Agency "
-    "copyright and/or database right 2023. All rights reserved"
+    "copyright and/or database right 2023. All rights reserved. Each area's dates for raising "
+    "its defences: its own page of Thames Estuary 2100, Environment Agency, GOV.UK. © Crown "
+    "copyright"
 )
 CHANGES = (
     f"Corners within {TOLERANCE} m of the line, and pieces of land and holes under "
     f"{LEAST_HOLE * 100:g} hectares, left out; places turned from the British National Grid into "
     f"latitude and longitude, rounded to 1/{PER_DEGREE} degree; each area's policy in a word, and "
-    "a place inside it for its name"
+    "a place inside it for its name; from each area's own page, the years by which the owners of "
+    "its tidal defences are asked to raise them where required"
 )
-ACCESSED = "2026-12-26"
+ACCESSED = "2026-12-28"
 #: How many areas the plan has.
 AREAS = 23
 SQUARE_METRES = 1e6
@@ -65,6 +72,38 @@ POLICIES = {
     "P4": ("same", "same"),
     "P3": ("higher", "higher"),
     "P5/P3": ("lower", "higher"),
+}
+
+#: The years by which each area's own page asks the owners of its tidal defences to raise them
+#: where required, as read on 2026-12-28. The pages are
+#: www.gov.uk/guidance/<area>-policy-unit-thames-estuary-2100, each linked from the plan's list
+#: of its areas. 2040 is the plan's date for the defences downstream of the Thames Barrier and
+#: 2050 for those upstream. Greenwich's page and the Royal Docks' give both, each for its side
+#: of the barrier. Three pages give no date: there the plan keeps the defences as they are.
+RAISE_BY: dict[str, tuple[int, ...]] = {
+    "Twickenham": (2050,),
+    "Richmond": (2050,),
+    "Barnes & Kew": (2050,),
+    "Hammersmith": (2050,),
+    "London City": (2050,),
+    "Wandsworth to Deptford": (2050,),
+    "Isle of Dogs & Lea Valley": (2050,),
+    "Greenwich": (2040, 2050),
+    "Royal Docks": (2040, 2050),
+    "Barking & Dagenham": (2040,),
+    "Thamesmead": (2040,),
+    "Rainham Marshes": (2040,),
+    "Dartford & Erith": (2040,),
+    "Swanscombe & Northfleet": (2040,),
+    "Purfleet, Grays & Tilbury": (2040,),
+    "East Tilbury & Mucking Marshes": (),
+    "Shell Haven & Fobbing Marshes": (),
+    "North Kent Marshes": (2040,),
+    "Bowers Marshes": (2040,),
+    "Canvey Island": (2040,),
+    "Hadleigh Marshes": (),
+    "Isle of Grain": (2040,),
+    "Leigh Old Town and Southend-on-Sea": (2040,),
 }
 
 # The Airy 1830 ellipsoid, and the National Grid laid on it.
@@ -186,12 +225,17 @@ def area_row(feature: dict[str, Json]) -> dict[str, Json]:
     pieces = _pieces(cast("dict[str, Json]", feature["geometry"]))
     worth = [piece for piece in pieces if ring_area(piece[0]) >= LEAST_HOLE * SQUARE_METRES]
     tide, river = POLICIES[told["policy"]]
+    name = told["pmu"].strip()
+    if name not in RAISE_BY:
+        message = f"no page of the plan was read for {name}"
+        raise ValueError(message)
     largest = max(worth, key=lambda piece: ring_area(piece[0]))
     lon, lat = to_wgs84(from_grid(*middle(largest)))
     return {
-        "name": told["pmu"].strip(),
+        "name": name,
         "tide": tide,
         "river": river,
+        "raiseBy": list(RAISE_BY[name]),
         "middle": [round(lat, 3), round(lon, 3)],
         "pieces": [
             [
@@ -216,12 +260,12 @@ def thames_areas(source: dict[str, Json], accessed: str) -> dict[str, Json]:
     return {
         **header(
             version=1,
-            sources=["te2100Areas"],
+            sources=["te2100Areas", "te2100Units"],
             credit=CREDIT,
             licence="Open Government Licence v3.0",
             accessed=accessed,
             changes=CHANGES,
-            units={"middle": "degrees", "pieces": f"1/{PER_DEGREE} degree"},
+            units={"raiseBy": "year", "middle": "degrees", "pieces": f"1/{PER_DEGREE} degree"},
         ),
         "perDegree": PER_DEGREE,
         "areas": cast(

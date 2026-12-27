@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "London’s plan for a rising sea, area by area",
-  "description": "The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises. An aim, not a forecast, and too coarse to place a street or a home.",
+  "description": "The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises; and the years by which each area’s own page of the plan asks for its tidal defences to be raised. An aim, not a forecast, and too coarse to place a street or a home.",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -85,6 +85,18 @@
             ],
             "type": "string"
           },
+          "raiseBy": {
+            "description": "The years by which its own page of the plan asks the owners of its tidal defences to raise them where required: 2040 downstream of the Thames Barrier, 2050 upstream of it, both in the two areas the barrier stands between, and none where the defences are kept as they are.",
+            "type": "array",
+            "items": {
+              "enum": [
+                2040,
+                2050
+              ],
+              "type": "number"
+            },
+            "maxItems": 2
+          },
           "middle": {
             "description": "A place inside it, for its name: latitude, then longitude.",
             "type": "array",
@@ -126,6 +138,7 @@
           "name",
           "tide",
           "river",
+          "raiseBy",
           "middle",
           "pieces"
         ],

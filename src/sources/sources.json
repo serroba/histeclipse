@@ -9562,6 +9562,12 @@
     "url": "https://www.gov.uk/government/publications/thames-estuary-2100-15-year-monitoring-review-non-technical-summary/thames-estuary-2100-15-year-monitoring-review-2026",
     "licence": "Open Government Licence v3.0"
   },
+  "te2100Units": {
+    "name": "List of policy units by local council: Thames Estuary 2100",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/list-of-policy-units-by-local-council-thames-estuary-2100",
+    "licence": "Open Government Licence v3.0"
+  },
   "te2100Updates": {
     "name": "Major updates to Thames Estuary 2100 from 2012 to 2023",
     "kind": "reference",

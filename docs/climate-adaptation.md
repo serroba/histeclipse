@@ -26,6 +26,12 @@ The facts are written by hand from the plan's own pages, in
   Its policy P5 is less risk than today, P4 the same and P3 more. The colours are for the tide. In
   Twickenham and Richmond the river's own floods are P3. They show from under 640 km up, with the
   row open, in place of the climate's colours.
+- **By when, in each area** — The plan raises the defences downstream of the Thames Barrier by 2040
+  and those upstream by 2050. Which areas each date is for comes from
+  [each area's own page](https://www.gov.uk/guidance/list-of-policy-units-by-local-council-thames-estuary-2100),
+  never from where it lies on a map: eleven say 2040 and seven 2050. Greenwich and the Royal Docks
+  give both, because the barrier stands between them. East Tilbury and Mucking Marshes, Shell Haven
+  and Fobbing Marshes, and Hadleigh Marshes give no date: there the defences stay as they are.
 - **Left out** — Any estimate for a home, a street or a borough, and any date for flooding in the
   areas where risk is accepted: the plan has not published them.
 
@@ -37,8 +43,13 @@ uv run histeclipse-pipeline thames-areas
 
 Run it in `data-pipeline`. It checks the source's SHA-256, turns British National Grid into
 latitude and longitude, simplifies the edges to 60 m and leaves out land under 5 hectares. It
-writes `public/data/thames-areas.json`: 16 KB, 5 KB compressed. The raw file is in the archive,
+writes `public/data/thames-areas.json`: 17 KB, 6 KB compressed. The raw file is in the archive,
 under `thames-areas/`. Never read a street or a home from these edges.
+
+Each area's dates are kept in the command (`RAISE_BY` in
+[`thames_areas.py`](../data-pipeline/src/histeclipse_pipeline/thames_areas.py)), as its page read
+on 28 December 2026. The pages are not fetched: when one changes, read it again, change the
+table and the day, and run the command.
 
 ### When to check again
 

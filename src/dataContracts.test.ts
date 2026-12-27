@@ -1827,7 +1827,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'thames-areas',
     title: 'London’s plan for a rising sea, area by area',
     description:
-      'The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises. An aim, not a forecast, and too coarse to place a street or a home.',
+      'The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises; and the years by which each area’s own page of the plan asks for its tidal defences to be raised. An aim, not a forecast, and too coarse to place a street or a home.',
     schema: ThamesAreasSchema,
     files: ['thames-areas.json'],
   },
