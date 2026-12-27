@@ -103,7 +103,14 @@
   background: var(--accent);
 }
 
-/* Moved to make room, a line leads from the bar back to the barrier. */
+/* The area a tap asked about (#2398), named beside the place's pin: the pin is its dot. */
+.thames-asked {
+  padding-left: 16px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* Moved to make room, a line leads from the bar back to the barrier, or from a name to the pin. */
 .thames-lead {
   position: absolute;
   top: 50%;

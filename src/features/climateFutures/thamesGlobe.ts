@@ -8,6 +8,7 @@ import { loadThamesAreas, type ThamesArea, type ThamesAreas } from '../../data/t
 import { loadOnce } from '../../state/loadOnce';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
+import type { Asked } from './planArea';
 import { thamesLayer } from './thamesLayer';
 import { STEPS } from './thamesModel';
 import { besideThames, overThames } from './overThames';
@@ -27,8 +28,11 @@ export interface ThamesFile {
 
 export function thamesGlobe(context: FeatureContext<'camera'>): {
   readonly asks: ThamesAsks;
-  /** Draw the areas for the view, if the page they are told on is; whether they are on the globe. */
-  readonly show: (state: ViewState, told: boolean) => boolean;
+  /**
+   * Draw the areas for the view, if the page they are told on is; whether they are on the globe.
+   * An area a tap asked about (#2398) is named at the pin.
+   */
+  readonly show: (state: ViewState, told: boolean, asked?: Asked | null) => boolean;
   readonly file: () => ThamesFile;
 } {
   const layer = context.globe.addLayer(thamesLayer);
@@ -53,7 +57,7 @@ export function thamesGlobe(context: FeatureContext<'camera'>): {
         context.camera.setCamera(camera);
       },
     },
-    show(state, told) {
+    show(state, told, asked = null) {
       // The row is open, or the plan is followed on the estuary (#2395).
       const wanted = told && (open || state.planStep !== null);
       // A place beside the areas offers the plan with them as the card's picture (#2394).
@@ -61,7 +65,7 @@ export function thamesGlobe(context: FeatureContext<'camera'>): {
       const plan = wanted && overThames(state) ? areas.value() : null;
       // The step followed says which areas stand out, and what the barrier's mark says (#2396).
       const step = state.planStep === null ? null : (STEPS[state.planStep] ?? null);
-      layer.update(plan && { plan, first, step });
+      layer.update(plan && { plan, first, step, asked });
       return plan !== null;
     },
     file: () => ({ plan: areas.value(), failed: areas.status() === 'failed' }),

@@ -8,11 +8,20 @@
 
 import { LAST_YEAR } from '../../time/present';
 import { element } from '../../ui/dom';
+import type { ThamesArea } from '../../data/thamesAreas';
 import { aims } from './mapKey';
+import { areaLine } from './planArea';
 import type { PlanAsks } from './planPlay';
 import { planRise, type RiseView } from './planRise';
+import { planQuestions } from './planQuestions';
 import { STEPS } from './thamesModel';
 import './planSteps.css';
+
+/** What is told beside a step: the sea the paths picked bring, and the area a tap asked about. */
+export interface StepBeside {
+  readonly rise: RiseView;
+  readonly area: ThamesArea | null;
+}
 
 function button(label: string, run: () => void, name = 'climate-pick'): HTMLButtonElement {
   const control = element('button', { type: 'button', class: name }, label);
@@ -30,19 +39,55 @@ function handOn(from: HTMLButtonElement, to: HTMLButtonElement): void {
  * Under the step: what the colours on the estuary are, in one line. Where a step is about walls,
  * the areas they are in are the brighter ones (#2396): `walls` says whether it is.
  */
-function notes(): { readonly root: HTMLElement; walls(about: boolean): void } {
+function notes(): {
+  readonly root: HTMLElement;
+  walls(about: boolean): void;
+  /** An area is asked about: in a phone's sheet its answer takes the key's line. */
+  asked(area: boolean): void;
+} {
   const brighter = element('span', { class: 'plan-step-lit' }, 'Brighter: where these walls are.');
+  // On a phone the bar's key waits while the sheet is open (#2392): the colours are named here.
+  const root = element(
+    'p',
+    { class: 'plan-step-key climate-fine' },
+    aims(true),
+    element('span', {}, 'tide risk than today.'),
+    brighter,
+  );
   return {
-    // On a phone the bar's key waits while the sheet is open (#2392): the colours are named here.
-    root: element(
-      'p',
-      { class: 'plan-step-key climate-fine' },
-      aims(true),
-      element('span', {}, 'tide risk than today.'),
-      brighter,
-    ),
+    root,
     walls(about) {
       brighter.hidden = !about;
+    },
+    asked(area) {
+      root.toggleAttribute('data-asked', area);
+    },
+  };
+}
+
+/**
+ * Under the step and its moves: the sea's rise, the colours' key, an area a tap asked about, and,
+ * one level down, what else is asked of the plan. Beside the globe those follow the step; on a
+ * phone they wait until the sheet is opened whole (planSteps.css).
+ */
+function under(): {
+  readonly nodes: readonly HTMLElement[];
+  walls(about: boolean): void;
+  update(beside: StepBeside): void;
+} {
+  const rise = planRise();
+  const key = notes();
+  const asked = areaLine();
+  const more = element('div', { class: 'plan-step-more' }, ...planQuestions());
+  return {
+    nodes: [rise.root, key.root, asked.root, more],
+    walls(about) {
+      key.walls(about);
+    },
+    update({ rise: sea, area }) {
+      rise.update(sea);
+      asked.update(area);
+      key.asked(area !== null);
     },
   };
 }
@@ -63,10 +108,10 @@ export function planSteps(
   readonly root: HTMLElement;
   /**
    * The step followed, from 0, or null while the plan is not; whether the year's evidence is in
-   * the panel, where the whole plan that was asked for from a step is then opened; and the sea
-   * the paths picked bring, told beside the plan's while a step is followed.
+   * the panel, where the whole plan that was asked for from a step is then opened; and what is
+   * told beside a step while one is followed.
    */
-  update(step: number | null, evidence: boolean, rise?: RiseView): void;
+  update(step: number | null, evidence: boolean, beside?: StepBeside): void;
 } {
   let at = 0;
   // The whole plan was asked for: it opens once the evidence is back in the panel.
@@ -80,7 +125,7 @@ export function planSteps(
   const what = element('p', { class: 'plan-step-what', 'aria-live': 'polite' });
   // The last step is past the bar's end: said after it, since the bar cannot go to its year.
   const past = element('small', {}, ` The bar stays at ${String(LAST_YEAR)}.`);
-  const rise = planRise();
+  const below = under();
   const back = button('Back', () => {
     asks.to(at - 1);
   });
@@ -104,7 +149,6 @@ export function planSteps(
     if (last) handOn(next, all);
     return last;
   };
-  const key = notes();
   const root = element(
     'section',
     { class: 'plan-steps', 'aria-label': 'London’s plan, one step at a time', hidden: '' },
@@ -118,12 +162,11 @@ export function planSteps(
       next,
       all,
     ),
-    rise.root,
-    key.root,
+    ...below.nodes,
   );
   return {
     root,
-    update(step, evidence, sea) {
+    update(step, evidence, beside) {
       if (evidence && whole) wholePlan();
       if (step === null) whole = false;
       const shown = step === null ? undefined : STEPS[step];
@@ -137,8 +180,8 @@ export function planSteps(
       year.textContent = String(shown.year);
       place.textContent = `${String(step + 1)} of ${String(STEPS.length)}`;
       what.replaceChildren(shown.what, ...(shown.year > LAST_YEAR ? [past] : []));
-      if (sea !== undefined) rise.update(sea);
-      key.walls(shown.walls !== undefined);
+      if (beside !== undefined) below.update(beside);
+      below.walls(shown.walls !== undefined);
       const last = ends(step);
       // What was tapped to play is gone with the evidence: Next is what is pressed from here.
       if (opening) (last ? all : next).focus({ preventScroll: true });

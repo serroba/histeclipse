@@ -32,8 +32,7 @@ import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
-import type { RiseView } from './planRise';
-import { planSteps } from './planSteps';
+import { planSteps, type StepBeside } from './planSteps';
 import './panel.css';
 
 export interface ClimateView {
@@ -279,8 +278,8 @@ function mapFields(change: Change) {
 export type PanelView =
   | ClimateView
   | { readonly outside: number }
-  /** A step of London's plan, and the sea the paths picked bring, told beside the plan's. */
-  | { readonly step: number; readonly rise: RiseView };
+  /** A step of London's plan, with what is told beside it. */
+  | ({ readonly step: number } & StepBeside);
 
 /** What the panel is given, told apart. */
 function sorted(given: PanelView | null): {
@@ -288,12 +287,12 @@ function sorted(given: PanelView | null): {
   /** The year no path covers. */
   readonly year: number | null;
   readonly step: number | null;
-  readonly rise?: RiseView;
+  readonly beside?: StepBeside;
 } {
   const none = { view: null, year: null, step: null };
   if (given === null) return none;
   if ('outside' in given) return { ...none, year: given.outside };
-  if ('step' in given) return { ...none, ...given };
+  if ('step' in given) return { ...none, step: given.step, beside: given };
   return { ...none, view: given };
 }
 
@@ -359,7 +358,7 @@ export function climatePanel(
     }
     return {
       update(given) {
-        const { view, year, step, rise } = sorted(given);
+        const { view, year, step, beside } = sorted(given);
         amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
         outside.update(year);
@@ -369,7 +368,7 @@ export function climatePanel(
         else show(view);
         // The plan followed has the panel to itself, under its own heading (#2395).
         head.hidden = step !== null;
-        steps.update(step, view !== null, rise);
+        steps.update(step, view !== null, beside);
       },
       dispose() {
         coast.update(null);

@@ -1,12 +1,13 @@
 /**
  * What is named over the plan's areas (#2060): the Thames Barrier, what the step followed says of
- * the walls it is about (#2396), and each area. In the order they get their room in: an area that
- * was picked, then the step's own, then the other areas' names.
+ * the walls it is about (#2396), and each area. In the order they get their room in: an area a
+ * tap asked about (#2398), one that was picked, then the step's own, then the other areas' names.
  */
 
 import type { ThamesArea, ThamesAreas } from '../../data/thamesAreas';
 import type { SurfacePin } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
+import type { Asked } from './planArea';
 import { BARRIER, type Reach } from './thamesReach';
 
 /**
@@ -27,15 +28,29 @@ function barrierMark(lit: boolean): SurfacePin {
   return { element: name, point: BARRIER, leader };
 }
 
+/**
+ * The area a tap asked about, named at the pin the tap put there, and always: the pin has its own
+ * room, so the name moves a row up or down and a line leads back. Its neighbours' names would
+ * otherwise be the ones beside the pin.
+ */
+function askedMark({ area, pin }: Asked): SurfacePin {
+  const leader = element('span', { class: 'thames-lead' });
+  const name = element('span', { class: 'empire-label thames-asked' }, area.name, leader);
+  return { element: name, point: pin, leader };
+}
+
 export function thamesMarks(
   { areas }: ThamesAreas,
   first: ThamesArea | null,
   { lit, walls, barrier }: Reach,
+  asked: Asked | null,
 ): readonly SurfacePin[] {
   // The area flown to before its neighbours, and those the step is about before the rest.
   const turn = (area: ThamesArea): number =>
     area === first ? 0 : lit === null || lit[areas.indexOf(area)] === true ? 1 : 2;
   const names = areas
+    // The area asked about has its name at the pin: not a second time at its middle.
+    .filter((area) => area !== asked?.area)
     .toSorted((a, b) => turn(a) - turn(b))
     .map((area): SurfacePin => {
       const [latitude, longitude] = area.middle;
@@ -53,6 +68,12 @@ export function thamesMarks(
           },
         ];
   // An area picked is named before all else: the barrier is in Greenwich's, beside its name.
-  const picked = first === null ? 0 : 1;
-  return [...names.slice(0, picked), barrierMark(barrier), ...said, ...names.slice(picked)];
+  const picked = first === null || first === asked?.area ? 0 : 1;
+  return [
+    ...(asked === null ? [] : [askedMark(asked)]),
+    ...names.slice(0, picked),
+    barrierMark(barrier),
+    ...said,
+    ...names.slice(picked),
+  ];
 }

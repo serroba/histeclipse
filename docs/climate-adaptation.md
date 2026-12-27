@@ -48,6 +48,16 @@ The facts are written by hand from the plan's own pages, in
   new barrier. The mark is where [Wikidata](https://www.wikidata.org/wiki/Q948363) puts the
   barrier, between the two areas the plan's pages name beside it. The map shows where a step
   applies. It shows no walls, heights or flooding.
+- **An area on a tap** (#2398) — While a step is followed, a tap inside an area names it beside
+  the pin and says its aim under the step: the tide's, or the tide's and the river's where they
+  differ, as in Twickenham and Richmond. The answer is the area's. With it go the source and the
+  note that edges are simplified, so no street or home is read from it. Two of the areas where
+  the plan accepts more risk set a part apart on their own pages, and the answer says so:
+  [North Kent Marshes](https://www.gov.uk/guidance/north-kent-marshes-policy-unit-thames-estuary-2100)
+  proposes the same risk as today for the east end of Gravesend, and
+  [Shell Haven and Fobbing Marshes](https://www.gov.uk/guidance/shell-haven-and-fobbing-marshes-policy-unit-thames-estuary-2100)
+  has local exceptions to protect major infrastructure, which its page does not name. If an
+  area's page changes, change `APART` in `planArea.ts` with it.
 - **Left out** — Any estimate for a home, a street or a borough, and any date for flooding in the
   areas where risk is accepted: the plan has not published them.
 

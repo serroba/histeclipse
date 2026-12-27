@@ -780,7 +780,13 @@ view beside the panel.
   plan allows for, 115 cm, and what the bar's path brings at the river's mouth with its likely
   range, as two bars on one scale. With Compare on, both paths. A path the sea's maps leave out
   says "no estimate". On a phone the step's year shares the heading's line and the areas' key
-  is one line, so the estuary keeps its half of the screen. **Leave**, or the browser's Back, puts back the year, the years shown and
+  is one line, so the estuary keeps its half of the screen. A tap on the estuary asks about its
+  area (#2398): the map names it beside the pin, and under the step the panel says what the plan
+  aims for there, as in "Canvey Island · The same risk as today". On a phone that line takes the
+  key's, so the sheet is no taller. The pin the plan was opened with asks nothing until it is
+  moved. One level down are the plan's other questions: what could replace the barrier, what
+  stays at risk, what it costs and whether it is on track. Beside the globe they follow the
+  step. On a phone they wait until the sheet is opened whole. **Leave**, or the browser's Back, puts back the year, the years shown and
   the view from before. **The whole plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
   place's own card for the plan plays it.
 - **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader

@@ -106,3 +106,13 @@
   ) {
   height: auto;
 }
+
+/* What else is asked of the plan, one level down (#2398): beside the globe they follow the step.
+   A phone's sheet keeps them until it is opened whole, so the estuary keeps its half. */
+.plan-step-more {
+  margin-top: 6px;
+}
+
+.globe-panels[data-position]:not([data-position='full']) .plan-step-more {
+  display: none;
+}
