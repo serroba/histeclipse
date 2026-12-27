@@ -102,7 +102,7 @@ it('reports the active arm as the distance reference after switching between arm
   for (const point of ['Outer arm', 'Perseus arm']) {
     rail.render({ body: 'earth', near: 1.05, distance: 1e14, point });
     expect(slider.getAttribute('aria-valuetext')).toContain('from ' + point);
-    expect(rail.root.querySelector('.zoom-readout')?.textContent).not.toContain(point);
+    expect(rail.root.querySelector('.zoom-reading')?.textContent).not.toContain(point);
   }
 });
 
@@ -184,4 +184,23 @@ it('offers the way out beside − only where the next stop out is the one it lea
   expect(at(4.6e14)).toBe(false);
   rail.setWayOut(null);
   expect(way()?.hidden).toBe(true);
+});
+
+it('writes the distance in the track, beside the knob, and moves it with the knob (#2337)', () => {
+  const { rail, slider } = setup();
+  const reading = rail.root.querySelector<HTMLElement>('.zoom-reading');
+  expect(reading?.parentElement).toBe(slider.parentElement);
+  expect(reading?.textContent).toBe('19,000 km');
+  expect(reading?.hidden).toBe(false);
+  const track = slider.parentElement;
+  if (!track) throw new Error('No track');
+  Object.defineProperty(track, 'clientHeight', { value: 300, configurable: true });
+  rail.setGalaxyStop({ distance: 4e14, arrive: () => false });
+  rail.render({ body: 'earth', near: 1.05, distance: 3 });
+  const near = reading?.style.top;
+  rail.render({ body: 'earth', near: 1.05, distance: 4e14 });
+  expect(reading?.style.top).not.toBe(near);
+  expect(reading?.style.getPropertyValue('--name-width')).toMatch(/px$/);
+  rail.render({ body: 'earth', near: 1.05, distance: 3, away: true });
+  expect(reading?.hidden).toBe(true);
 });

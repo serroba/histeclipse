@@ -1408,6 +1408,14 @@
       ]
     },
     {
+      "id": "star-names",
+      "title": "The IAU’s names of the stars round the Sun",
+      "schema": "star-names.schema.json",
+      "files": [
+        "star-names.json"
+      ]
+    },
+    {
       "id": "sun-images",
       "title": "Maps of the whole Sun from SDO",
       "schema": "sun-images.schema.json",

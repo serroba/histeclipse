@@ -55,21 +55,22 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
 }) => {
   test.slow();
   await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
-  // On a phone it is among the planets, in the row of what is in the Galaxy (#2322).
+  // On a phone it is among the planets, in the Galaxy's drawer (#2333).
   if (isMobile) await page.getByRole('button', { name: 'Planets', exact: true }).click();
   const nearby = isMobile
-    ? page.getByRole('button', { name: 'Nearby systems ›' })
+    ? page.locator('.galaxy-drawer-list [data-pick="galaxy:nearby"]')
     : page.locator('.host-jump');
   await expect(nearby).toBeVisible();
   await nearby.click();
-  const hosts = page.locator('.host-star.named');
+  // From here no star is named in space (#2335): each is a dot to tap, named on its card.
+  const hosts = page.locator('.host-star');
   await expect(hosts.first()).toBeVisible();
   await expect
     .poll(() => Number(new URL(page.url()).searchParams.get('cam')?.split(',')[2]))
     .toBeCloseTo(711986999783.6, 0);
   const star = hosts.first();
   const id = (await star.getAttribute('data-host'))?.split('-')[1];
-  const name = (await star.innerText()).split(' · ')[0] ?? '';
+  const name = ((await star.getAttribute('title')) ?? '').split(' · ')[0] ?? '';
   await star.click();
   const stage = page.locator('.exo-stage');
   await expect(stage.locator('h2')).toHaveText(name);

@@ -49,9 +49,15 @@ interface Sheet {
   heights: () => Heights;
   position: () => SheetPosition;
   settle: (where: SheetPosition) => void;
+  /**
+   * The handle holds buttons of its own (the Galaxy's row of topics): the pointer is held only
+   * once it has moved, so a tap still reaches the button under it.
+   */
+  late?: boolean;
 }
 
-function dragHandle({ root, handle, heights, position, settle }: Sheet) {
+/** Pull a sheet by its handle between its three heights. */
+export function dragSheet({ root, handle, heights, position, settle, late = false }: Sheet): void {
   let start: { y: number; t: number; height: number; stops: Heights; id: number } | undefined;
   let moved = false;
   let skipClick = false;
@@ -70,12 +76,13 @@ function dragHandle({ root, handle, heights, position, settle }: Sheet) {
       id: e.pointerId,
     };
     last = { y, t, speed: 0 };
-    handle.setPointerCapture(e.pointerId);
+    if (!late) handle.setPointerCapture(e.pointerId);
   });
   handle.addEventListener('pointermove', (e) => {
     if (start?.id !== e.pointerId) return;
     const dy = e.clientY - start.y;
     if (!moved && Math.abs(dy) < 7) return;
+    if (!moved && late) handle.setPointerCapture(e.pointerId);
     moved = true;
     const { map, full } = start.stops;
     root.dataset['sheet'] = 'dragging';
@@ -95,12 +102,18 @@ function dragHandle({ root, handle, heights, position, settle }: Sheet) {
             : last.speed;
       settle(snap(position(), start.stops, start.height + start.y - last.y, speed));
       skipClick = true;
-    } else if (e.pointerType === 'touch') {
+    } else if (!late && e.pointerType === 'touch') {
       // A browser may suppress the compatibility click on a tap just after a flick.
       // Activate on release, ignoring a subsequent click from that same finger.
       handle.click();
       skipClick = true;
     }
+    start = undefined;
+  });
+  // The browser took the gesture for itself: a row scrolled sideways.
+  handle.addEventListener('pointercancel', (e) => {
+    if (start?.id !== e.pointerId) return;
+    if (moved) settle(position());
     start = undefined;
   });
   handle.addEventListener('lostpointercapture', () => {
@@ -221,8 +234,8 @@ export function mobileSheet(options: Options): {
   }
   show(position);
   const sheet = { root, handle, heights, position: () => position, settle };
-  dragHandle(sheet);
-  if (card) dragHandle({ ...sheet, handle: title });
+  dragSheet(sheet);
+  if (card) dragSheet({ ...sheet, handle: title });
   handle.addEventListener('click', () => {
     settle(position === 'map' ? previous : 'map');
   });

@@ -3,12 +3,12 @@ import { collectProblems, expect, test } from './support';
 
 const mapUrl = './?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000';
 
-/** A nebula in the Galaxy: its pin, or on a phone its name once Nebulae is open (#2322). */
+/** A nebula in the Galaxy: its pin, or on a phone its line in the drawer once Nebulae is open. */
 async function nebula(page: Page, id: string) {
   if ((page.viewportSize()?.width ?? 0) > 600) return page.locator(`.neb-pin[data-nebula="${id}"]`);
   const topic = page.getByRole('button', { name: /^Nebulae/ });
   if ((await topic.getAttribute('aria-pressed')) === 'false') await topic.click();
-  return page.locator(`.galaxy-topic-names [data-nebula="${id}"]`);
+  return page.locator(`.galaxy-drawer [data-nebula="${id}"]`);
 }
 
 for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {

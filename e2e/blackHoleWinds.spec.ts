@@ -1,7 +1,7 @@
 import { test, expect, globeRendered } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
-test('the outflow paper opens the Milky Way comparison @mobile', async ({ page }) => {
+test('the outflow paper opens the Milky Way comparison @mobile', async ({ page, isMobile }) => {
   await page.goto('./?cam=0,0,3');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Search the texts' }).click();
@@ -13,7 +13,14 @@ test('the outflow paper opens the Milky Way comparison @mobile', async ({ page }
   const comparison = page.getByRole('dialog', { name: 'Black hole winds' });
   await expect(comparison).toBeVisible();
   await comparison.getByRole('button', { name: 'Close black hole winds' }).click();
-  await page.getByRole('button', { name: 'Compare black hole winds', exact: true }).click();
+  if (isMobile) {
+    // On a phone the comparison is a line at the top of Black holes, in the Galaxy's drawer (#2333).
+    await page.goto('./?t=2024-05-08T12:00&cam=20,0,360000000000000&topic=black-holes');
+    await globeRendered(page);
+    await page.locator('.galaxy-drawer [data-pick="galaxy:winds"]').click();
+  } else {
+    await page.getByRole('button', { name: 'Compare black hole winds', exact: true }).click();
+  }
   await expect(comparison).toBeVisible();
 });
 

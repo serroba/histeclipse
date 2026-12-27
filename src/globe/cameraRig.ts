@@ -173,15 +173,17 @@ export class CameraRig implements StagePart {
     this.#world.invalidate();
   }
 
-  /** Zoom in the same direction, gliding by default or following the slider on the next frame. */
-  zoomTo(distance: number, transition: 'glide' | 'instant' = 'glide'): void {
-    if (this.#viewpoint !== 'free') return;
+  /** Zoom in the same direction: a glide, or the slider's next frame. Says if it is still going. */
+  zoomTo(distance: number, transition: 'glide' | 'instant' = 'glide'): () => boolean {
+    if (this.#viewpoint !== 'free') return () => false;
     const { minDistance, target } = this.#controls;
     // A destination may also leave deep time, so apply the upper limit in zoomStep.
     const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
     const from = this.#camera.position.distanceTo(target);
-    this.#zoom = { from, to, start: null, instant: transition === 'instant' };
+    const flight = { from, to, start: null, instant: transition === 'instant' };
+    this.#zoom = flight;
     this.#world.invalidate();
+    return () => this.#zoom === flight;
   }
 
   /** Glide to `state` (#581): on Earth turn and zoom, to a held point fly, else placed (`place`). */
@@ -297,8 +299,7 @@ export class CameraRig implements StagePart {
     orbitSettings(controls, nearestDistance('earth', this.#tiled));
     // Grabbing the globe cancels an automatic flight.
     controls.addEventListener('start', () => {
-      this.#turn = null;
-      this.#zoom = null;
+      [this.#turn, this.#zoom] = [null, null];
     });
     controls.addEventListener('change', () => {
       if (!controls.enableDamping) return; // stopOrbit is discarding a pending drag.
@@ -377,8 +378,7 @@ export class CameraRig implements StagePart {
     if (this.#viewpoint === 'free' && this.#view === null) {
       this.#focusCamera = relativeCamera(this.#world, this.#focus, this.#camera.position);
     }
-    this.#viewpoint = next;
-    this.#turn = null;
+    [this.#viewpoint, this.#turn] = [next, null];
     this.#view = { from, start: performance.now() };
     this.#world.invalidate();
     // Orbiting resumes once a flight back to the free view lands.

@@ -9,6 +9,15 @@ import { takeStar } from '../../ui/starArrival';
 import { approach } from './flight';
 import { NEIGHBOURHOOD, systemMarkers, targets } from './systemMarkers';
 
+// The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
+// enough for a choice, and a kind's names are drawn the frame after it offers them.
+let clock = 0;
+const late = () => {
+  // From the real clock on: the board has already chosen once by it, however slow the machine.
+  clock = Math.max(clock, performance.now());
+  return vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+};
+
 const stars = starPoints(nearby as unknown as NearbyStars, () => [1, 1, 1]);
 const ly = NEIGHBOURHOOD / 480;
 
@@ -42,7 +51,7 @@ function setup() {
   function frame(distance: number) {
     camera.position.set(0, 0, distance * ly);
     camera.updateMatrixWorld();
-    for (const hook of hooks) hook();
+    for (const hook of [...hooks, ...hooks]) hook();
   }
   return { host, frame, cloud, container, visit, update };
 }
@@ -63,11 +72,19 @@ it('resolves the Sun’s neighbourhood into separated labels, including on a pho
   frame(240000);
   expect(render).toHaveBeenCalledOnce();
   expect(container.querySelector<HTMLButtonElement>('.host-jump')?.hidden).toBe(false);
-  frame(480);
-  const button = container.querySelector<HTMLButtonElement>('.host-star.named');
+  // From 20 light-years the rule names the stars with a name of their own (`nameRule.ts`).
+  const clockSet = late();
+  frame(20);
+  clockSet.mockRestore();
+  const names = [...container.querySelectorAll<HTMLButtonElement>('.host-star-name')];
+  expect(names.map(({ textContent }) => textContent)).toContain('Proxima Cen');
+  expect(names.length).toBeLessThanOrEqual(12);
+  const button = names[0];
   if (!button) throw new Error('Missing nearby star');
   const id = button.dataset['host']?.split('-')[1];
-  expect(button.title).toContain('ly');
+  expect(container.querySelector<HTMLElement>('.host-star')?.title).toContain('ly');
+  // No dot wears a name of its own making: a catalogue number shows only on its card.
+  expect(container.querySelector('.host-star.named')).toBeNull();
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   button.click();
   expect(visit).toHaveBeenCalledWith(Number(id));
@@ -134,29 +151,41 @@ it('keeps the sky clear behind the HUD, the timeline and the Sun label', async (
   expect(visit).not.toHaveBeenCalled();
 });
 
-it('gives way to the names of black holes and arms already there', async () => {
+it('gives its name way to the names of black holes and arms already there, its dot kept', async () => {
   const { container, frame } = setup();
   await vi.dynamicImportSettled();
+  late();
+  // Each name 80 px by 16, as no page is laid out here.
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(16);
   const places = (selector: string) =>
     [...container.querySelectorAll<HTMLElement>(selector)].map(
-      ({ style }) => style.transform.match(/[\d.]+/g)?.map(Number) ?? [],
+      ({ style }) =>
+        style.transform
+          .match(/[\d.]+/g)
+          ?.map(Number)
+          .slice(0, 2) ?? [],
     );
-  frame(480);
+  frame(20);
+  /** Whether a system's dot is at a place, to the pixel a name is put at. */
+  const dotAt = (x: number, y: number) =>
+    places('.host-star').some(([u = 0, v = 0]) => Math.abs(u - x) <= 1 && Math.abs(v - y) <= 1);
+  const [x = 0, y = 0] = places('.host-star-name').find(([u = 0, v = 0]) => dotAt(u, v)) ?? [];
+  expect(dotAt(x, y)).toBe(true);
   // A name just right of one system's star, where that system's own name was.
-  const [x = 0, y = 0] = places('.host-star.named')[0] ?? [];
   const box = new DOMRect(x + 30, y - 8, 60, 16);
   const name = document.createElement('button');
   name.className = 'space-name black-hole-name';
   name.getBoundingClientRect = () => box;
   container.append(name);
-  frame(480);
-  expect(places('.host-star.named').length).toBeGreaterThan(0);
-  for (const [u = 0, v = 0] of places('.host-star.named'))
-    expect(u + 160 > box.left && u < box.right && v + 13 > box.top && v - 13 < box.bottom).toBe(
+  frame(20);
+  expect(places('.host-star-name').length).toBeGreaterThan(0);
+  for (const [u = 0, v = 0] of places('.host-star-name'))
+    expect(u + 84 > box.left && u - 4 < box.right && v + 12 > box.top && v - 12 < box.bottom).toBe(
       false,
     );
   // The system itself is still there to tap.
-  expect(places('.host-star')).toContainEqual([x, y]);
+  expect(dotAt(x, y)).toBe(true);
 });
 
 it('retains inner systems alongside the focus band and marks hosts independent of label collisions', async () => {

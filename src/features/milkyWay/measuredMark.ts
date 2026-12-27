@@ -18,6 +18,7 @@ import {
   patchColour,
   wordsPlace,
 } from './measuredPart';
+import { inRange } from './nameRule';
 
 /** The mark, as the stars' layer drives it. */
 export interface MeasuredMark {
@@ -110,7 +111,9 @@ export function measuredMark(
     const y = ((1 - seen.y) / 2) * view.height;
     const away = seen.copy(sun).sub(camera.position).length();
     const radius = outlineRadius(reach * at.radiiPerLy, away, camera.fov, view.height);
-    const place = size.width > 0 ? wordsPlace({ x, y, radius }, size, room, taken) : null;
+    // Its words are one of the names the rule counts, with a range of their own (`nameRule.ts`).
+    const named = inRange('patch', camera.position.length() / at.radiiPerLy);
+    const place = named && size.width > 0 ? wordsPlace({ x, y, radius }, size, room, taken) : null;
     // Then write.
     part.style.opacity = now.toFixed(3);
     ring.style.width = ring.style.height = `${(2 * radius).toFixed(1)}px`;

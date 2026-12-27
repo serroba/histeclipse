@@ -39,9 +39,10 @@ async function landed(page: Page): Promise<number> {
 /** Where the Sun and the Galaxy's centre are drawn, and the space the panels leave free, px. */
 async function drawn(page: Page) {
   return page.getByTestId('galaxy-labels').evaluate((names) => {
+    // Where each is drawn, not where its name is: a name may lie a line above or below (#2335).
     const at = (pick: string): number[] => {
-      const style = names.querySelector(`[data-pick="${pick}"]`)?.getAttribute('style') ?? '';
-      return (/translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(style) ?? []).slice(1).map(Number);
+      const mark = names.querySelector<HTMLElement>(`[data-pick="${pick}"]`)?.dataset['mark'];
+      return mark === undefined ? [] : mark.split(',').map(Number);
     };
     const style = getComputedStyle(names);
     const px = (name: string): number => Number.parseFloat(style.getPropertyValue(name)) || 0;
