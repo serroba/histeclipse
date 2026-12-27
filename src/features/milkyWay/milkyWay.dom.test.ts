@@ -17,6 +17,7 @@ import sStars from '../../../public/data/s-stars.json' with { type: 'json' };
 import chinese from '../../../public/skycultures/chinese/index.json' with { type: 'json' };
 import type { SkyCulture } from '../../data/skyCultures';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { WayOut } from '../../ui/zoomWayOut';
 import type { Capability, FeatureContext } from '../feature';
 import { milkyWayFeature } from '.';
 
@@ -29,6 +30,7 @@ function mounted() {
   const show = vi.fn<(card: MarkerCardContent) => void>();
   const setCamera = vi.fn<(camera: GlobeCamera) => void>();
   const notify = vi.fn<(message: string) => void>();
+  const setWayOut = vi.fn<(way: WayOut | null) => void>();
   const container = document.createElement('div');
   document.body.replaceChildren(container);
   const context = {
@@ -55,12 +57,13 @@ function mounted() {
     change,
     cards: { show, open: () => false },
     camera: { setCamera, onCameraChange: vi.fn(), zoomTo: vi.fn() },
-    zoomRail: { setGalaxyStop: vi.fn() },
+    zoomRail: { setGalaxyStop: vi.fn(), setWayOut },
   } as unknown as FeatureContext<Capability>;
   const shown = milkyWayFeature.mount(context, context);
   const panel = () => container.querySelector<HTMLElement>('.galaxy-panel');
   const said = () => container.querySelector('.galaxy-said')?.textContent ?? '';
-  return { shown, panel, said, context, change, show, setCamera, notify };
+  const wayOut = () => setWayOut.mock.calls.at(-1)?.[0] ?? null;
+  return { shown, panel, said, context, change, show, setCamera, notify, wayOut };
 }
 
 describe('the Milky Way beside the globe', () => {
@@ -178,11 +181,17 @@ describe('the Milky Way beside the globe', () => {
     expect(dialog?.open).toBe(false);
   });
 
-  it('releases the Moon viewpoint before flying from the panel to the Local Group', async () => {
-    const { shown, panel, change, setCamera } = mounted();
+  it('gives the zoom its way out, which releases the Moon viewpoint before flying to the Local Group (#2337)', async () => {
+    const { shown, panel, change, setCamera, wayOut } = mounted();
     const state = { ...on, view: 'moon-from-earth' as const };
     shown.show?.(state, JD);
-    panel()?.querySelector<HTMLButtonElement>('.galaxy-beyond')?.click();
+    // Beside the zoom's −, until the view is among the galaxies; never loose over the picture.
+    expect(wayOut()).toMatchObject({ label: 'Beyond the Milky Way', until: 5e14 });
+    expect(document.querySelector('.galaxy-beyond')?.parentElement).toBe(panel());
+    shown.show?.(off, JD);
+    expect(document.querySelector('.galaxy-beyond')?.parentElement).toBe(panel());
+    shown.show?.(state, JD);
+    wayOut()?.go();
     const next = change.mock.calls.at(-1)?.[0](state);
     expect(next).toMatchObject({ view: 'free', focus: 'earth', camera: { distance: 1.6e16 } });
     expect(setCamera).not.toHaveBeenCalled();

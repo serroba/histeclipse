@@ -138,6 +138,33 @@
   }
 }
 
+/* Beside −, the way on from the Galaxy (#2337): out is down the rail. Its foot on −'s, clear of
+   the last stop's name, which ends a little under the track. */
+.zoom-way-out {
+  position: absolute;
+  right: calc(100% + 6px);
+  bottom: 0;
+  background: rgb(10 16 32 / 0.95);
+  color: var(--accent);
+}
+
+.zoom-way-out:hover {
+  border-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .zoom-way-out {
+    min-height: 32px;
+  }
+
+  /* A full touch target round the compact pill. */
+  .zoom-way-out::after {
+    position: absolute;
+    inset: -6px 0;
+    content: '';
+  }
+}
+
 .zoom-home[hidden] {
   display: none;
 }

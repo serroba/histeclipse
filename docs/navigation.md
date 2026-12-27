@@ -197,7 +197,7 @@ nebula's dot shrinks where it nears the Sun or another nebula, and grows back cl
 On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
 Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**
 and **Planets**. Tapping one brightens that kind, dims the rest and lines up its names over the
-row, in the place of **Beyond the Milky Way**. Tapping it again closes it. Every dot stays
+row. Tapping it again closes it. Every dot stays
 tappable throughout. Opening a kind moves neither the camera nor the time. Tapping a name goes
 there. **Planets** starts with **Nearby systems**, and **All 82** opens the list of black holes.
 The address keeps the kind open (for example, `?topic=nebulae`). Wide screens name them all.
@@ -209,6 +209,10 @@ Tap the name next to **Back** for details. **Back** retraces the journey one sto
 including the viewing angle and distance. Browser Back also returns to the previous view.
 Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
 Galaxy when opening a shared close-up directly.
+
+**Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
+is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out
+is the Milky Way itself, and the button is not there.
 
 **Map of the Galaxy** on the zoom rail opens the face-on map, with the Sun's place and an arm
 picker. On phones the arm picker stays visible. **Map** opens the face-on map.
@@ -710,6 +714,8 @@ view beside the panel.
   [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it. **See the
   23 areas from above** flies to the Thames, where the areas take the place of the climate's
   colours. Shut the row or zoom out, and the colours are back.
+- **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader
+  question one met elsewhere: [what it says](climate-adaptation.md#what-could-it-cost).
 - **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)
   from a year's heavy work, over four levels of warming. While the row is open its map takes the
   place of the climate's colours, at the highest level the path has passed by the bar's year.

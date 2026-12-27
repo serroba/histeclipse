@@ -78,16 +78,6 @@
   display: none;
 }
 
-/* The way beyond stands over the row, and gives its place to the names while a topic is open. */
-[data-galactic='true'][data-topics]:not([data-extragalactic]) > .galaxy-beyond {
-  bottom: calc(var(--free-bottom, 0px) + 54px);
-}
-
-[data-galactic='true'][data-topics]:not([data-extragalactic], [data-topics='rest'])
-  > .galaxy-beyond {
-  display: none;
-}
-
 /* The zoom rail ends over the row, its reading beside the map's button while names are there. */
 [data-topics] ~ .zoom-rail {
   bottom: calc(var(--free-bottom, 0px) + 72px);

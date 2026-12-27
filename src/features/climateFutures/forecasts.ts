@@ -8,6 +8,7 @@ import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
+import { damageCosts } from './damageCosts';
 import { heatWork } from './heatWork';
 import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
@@ -79,11 +80,25 @@ function oneCity(change: Change, thames: ThamesAsks) {
   return group;
 }
 
+/** Why no figure is put on the harm, and what to ask of one (#2060). */
+function whatItCosts() {
+  const story = damageCosts();
+  return planGroup<[ClimateView]>('What could it cost?', [
+    {
+      root: story.root,
+      update: ({ selection }) => {
+        story.update(selection.year);
+      },
+    },
+  ]);
+}
+
 /** The stories told beside the place's own evidence, each in its own row. */
 function stories(change: Change, asks: RowAsks) {
   return {
     work: heatAndWork(asks.heat),
     city: oneCity(change, asks.thames),
+    cost: whatItCosts(),
     beyond: beyondTheBar(),
   };
 }
@@ -119,8 +134,8 @@ export function forecasts(
       },
     },
   ]);
-  const { work, city, beyond } = stories(change, asks);
-  const parts = [clock.paths, place.root, work.root, city.root, world.root, beyond.root];
+  const { work, city, cost, beyond } = stories(change, asks);
+  const parts = [clock.paths, place.root, work.root, city.root, cost.root, world.root, beyond.root];
   const evidence = element('div', { class: 'climate-timeline' }, ...parts);
   const paths = timing((scenario) => {
     if (current?.compare === scenario) change({ scenario, compare: current.scenario });
@@ -159,6 +174,7 @@ export function forecasts(
         );
         work.update(view);
         city.update(view);
+        cost.update(view);
         beyond.update(view);
         clock.pick(index, selection);
         world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
