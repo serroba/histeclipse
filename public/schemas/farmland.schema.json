@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How much land was cropped and grazed, 10,000 BCE to 2023",
+  "description": "The world’s cropland and grazing land in millions of square kilometres, for each of `years`, as astronomical years (10,000 BCE is -9999), added up from [HYDE 3.3](hyde33), CC BY 3.0. It is a reconstruction: from 1960 it follows what countries report to the FAO, and before that it is worked out from estimates of how many people lived where and how much land each needed ([Klein Goldewijk et al. 2017](doi:10.5194/essd-9-927-2017)). `land` is all the land counted, which leaves out Antarctica. Beside it, `2023.webp` maps the last year on squares of a quarter degree: red is the share of the land cropped and green the share grazed, each as ((byte - 1) / 252) squared, with 0 where there is no land. The maps of the `mapped` years are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "red": {
+          "type": "string",
+          "minLength": 1
+        },
+        "green": {
+          "type": "string",
+          "minLength": 1
+        },
+        "land": {
+          "description": "All the land the source counts, which leaves out Antarctica.",
+          "type": "string",
+          "minLength": 1
+        },
+        "cropland": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grazing": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "red",
+        "green",
+        "land",
+        "cropland",
+        "grazing"
+      ],
+      "additionalProperties": false
+    },
+    "north": {
+      "const": 90
+    },
+    "south": {
+      "const": -90
+    },
+    "columns": {
+      "const": 1440
+    },
+    "rows": {
+      "const": 720
+    },
+    "land": {
+      "description": "All the land the source counts, which leaves out Antarctica.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 150
+    },
+    "mapped": {
+      "description": "The years with a map on Histeclipse Earth; the last year's is beside this file.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": -9999,
+        "maximum": 2100
+      },
+      "minItems": 2
+    },
+    "years": {
+      "description": "The years of the totals.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": -9999,
+        "maximum": 2100
+      },
+      "minItems": 2
+    },
+    "cropland": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 150
+      }
+    },
+    "grazing": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 150
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "north",
+    "south",
+    "columns",
+    "rows",
+    "land",
+    "mapped",
+    "years",
+    "cropland",
+    "grazing"
+  ],
+  "additionalProperties": false
+}

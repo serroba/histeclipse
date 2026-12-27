@@ -4383,6 +4383,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/35013005"
   },
+  "hyde33": {
+    "name": "HYDE 3.3, History Database of the Global Environment",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.23208896",
+    "licence": "CC BY 3.0"
+  },
   "hyde35": {
     "name": "HYDE 3.5, History Database of the Global Environment",
     "kind": "dataset",
@@ -4805,6 +4811,11 @@
     "url": "https://www.wikidata.org/wiki/Q1558",
     "licence": "CC0 1.0"
   },
+  "kaplan2011": {
+    "name": "Kaplan et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1177/0959683610386983"
+  },
   "karp2018": {
     "name": "Karp, Behrensmeyer & Freeman 2018",
     "kind": "paper",
@@ -5061,6 +5072,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-024-46255-2",
     "licence": "CC BY 4.0"
+  },
+  "kleinGoldewijk2017": {
+    "name": "Klein Goldewijk et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-9-927-2017",
+    "licence": "CC BY 3.0"
   },
   "kleine2009": {
     "name": "Kleine et al. 2009",

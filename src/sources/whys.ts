@@ -89,6 +89,7 @@ import haloCurves from './whys/haloCurves.json' with { type: 'json' };
 import carbonBudget from './whys/carbonBudget.json' with { type: 'json' };
 import rain from './whys/rain.json' with { type: 'json' };
 import seaTrend from './whys/seaTrend.json' with { type: 'json' };
+import farmland from './whys/farmland.json' with { type: 'json' };
 import forestLoss from './whys/forestLoss.json' with { type: 'json' };
 import haze from './whys/haze.json' with { type: 'json' };
 import landWater from './whys/landWater.json' with { type: 'json' };
@@ -151,6 +152,7 @@ export const WHYS_CONTENT = {
   landWater,
   haze,
   forestLoss,
+  farmland,
   futures,
   oceanHeat,
   oceanTemp,

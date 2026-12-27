@@ -113,6 +113,7 @@ export const WHY_IDS = [
   'landWater',
   'haze',
   'forestLoss',
+  'farmland',
   'futures',
   'oceanHeat',
   'oceanTemp',
