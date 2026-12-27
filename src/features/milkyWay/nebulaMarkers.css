@@ -64,19 +64,48 @@
     padding: 5px 7px;
   }
 }
-/* On a phone, one kind named at a time (#2322): a dot at its place, its name in the row. */
+/* On a phone, one kind marked at a time (#2332). At rest each is a glint at its place: no ring,
+   no name, and nothing to tap or to focus on. Its name is in the row. */
 .is-dots .neb-pin {
   width: 16px;
   height: 16px;
+  visibility: hidden;
 }
 .is-dots .neb-pin span {
   display: none;
 }
-.is-dots.is-open .neb-pin i::after {
-  transform: scale(calc(0.62 + 0.38 * var(--grown, 1)));
+.is-dots .neb-pin i::after {
+  right: -1.5px;
+  top: -1.5px;
+  width: 3px;
+  height: 3px;
+  border: 0;
+  background: #e4baff;
+  box-shadow: none;
+  transform: none;
+  visibility: visible;
+  pointer-events: none;
 }
-.is-dots.is-dim .neb-pin {
-  opacity: 0.25;
+/* With the nebulae open, each is a dot to tap. */
+.is-dots.is-open .neb-pin {
+  visibility: visible;
+}
+.is-dots.is-open .neb-pin i::after {
+  right: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  background: radial-gradient(#fff 10%, #d688ff 24%, #6c33b092 62%, #1c093a);
+  box-shadow:
+    0 0 12px #bd6cff,
+    0 0 0 1px #160c31;
+  transform: scale(calc(0.62 + 0.38 * var(--grown, 1)));
+  pointer-events: auto;
+}
+/* With another kind open, they are away. */
+.is-dots.is-away .neb-pin i::after {
+  visibility: hidden;
 }
 .neb-travelling :is(.galaxy-labels, .galaxy-topics, .host-stars, .neb-map) {
   opacity: 0;

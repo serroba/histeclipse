@@ -154,8 +154,9 @@ function galacticView(host: LayerHost) {
 function namesInView(input: GalaxyInput | null, shown: number, topic: TopicShown | null) {
   if (input === null || shown < 0.9 || input.atCentre === true) return null;
   const { ma, selected } = input;
-  const names = galaxyNames(ma, patternsShown(ma) > 0.5).filter(({ key }) =>
-    namedUnder(topic, key),
+  // The one picked keeps its name whatever topic is open (#2332).
+  const names = galaxyNames(ma, patternsShown(ma) > 0.5).filter(
+    ({ key }) => namedUnder(topic, key) || key === selected,
   );
   // The gold arc marks a selected arm. A stellar black hole needs its label at the centre.
   if (selected === null || selected === undefined) return names;

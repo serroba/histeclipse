@@ -9,6 +9,7 @@ import { ringSizes } from './blackHoleRings';
 import { sunInModel } from './galaxyPlacement';
 import { nebulaFlight } from './nebulaFlight';
 import { topicAt, type TopicShown } from './topicLight';
+import { marksUnder } from './topicMarks';
 import './nebulaMarkers.css';
 
 /** Those in the Galaxy: SN 1987A is in the Large Magellanic Cloud. */
@@ -183,7 +184,8 @@ function layout(spots: Spot[], width: number, height: number, taken: Space[]) {
   }
 }
 
-/** With one kind named at a time, each is a dot at its place, named in the row (`galaxyTopics.ts`). */
+/** With one kind named at a time, each is a glint or a dot at its place, named in the row
+ * (`galaxyTopics.ts`). */
 function stand(spots: Spot[]) {
   for (const { button, line, x, y } of spots) {
     button.style.transform =
@@ -207,6 +209,8 @@ function openFrom(host: LayerHost, galaxy: Group, dots: () => readonly Spot[]) {
     if (!(event.target instanceof Element)) return;
     const on = event.target.closest<HTMLElement>('[data-nebula]');
     const pin = on?.classList.contains('neb-pin') === true;
+    // A glint is not there to tap (`topicMarks.ts`): its name is in the row.
+    if (pin && on.closest('.neb-map')?.matches('.is-dots:not(.is-open)') === true) return;
     const id = ((pin ? dotAt(dots(), host.container, event) : undefined) ?? on)?.dataset['nebula'];
     const item = mappedNebulae.find((nebula) => nebula.id === id);
     if (item === undefined) return;
@@ -236,9 +240,10 @@ export function nebulaMarkers(
     const { clientWidth: w, clientHeight: h } = host.container;
     const spots = project(all, host, galaxy, w, h);
     const one = topicAt(topic(), distance);
+    const marks = marksUnder(one, 'nebulae');
     layer.classList.toggle('is-dots', one !== null);
     layer.classList.toggle('is-open', one === 'nebulae');
-    layer.classList.toggle('is-dim', one !== null && one !== 'rest' && one !== 'nebulae');
+    layer.classList.toggle('is-away', marks === 'hidden');
     dots = one === null ? [] : spots;
     if (one === null) layout(spots, w, h, obstacles(host.container));
     else stand(spots);
