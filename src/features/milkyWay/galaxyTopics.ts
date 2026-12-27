@@ -35,6 +35,8 @@ export interface DrawerShown {
   readonly topic: TopicShown;
   readonly holes: readonly BlackHole[] | null;
   readonly load: LayerLoad | null;
+  /** Ask for the black holes' file: only once their list is on screen. */
+  readonly want?: () => void;
 }
 
 /** How tall an open drawer is, kept from one topic to the next, and whether it is on screen. */
@@ -92,7 +94,8 @@ function drawerBody(close: () => void, resize: () => void, pickHole: (key: strin
     list,
     size,
     /** The topic's words and list; the black holes' as far as their file has come. */
-    fill(topic: DrawerTopic, { holes: all, load }: DrawerShown): void {
+    fill(topic: DrawerTopic, { holes: all, load, want }: DrawerShown): void {
+      if (topic.rows === null && all === null) want?.();
       if (filled !== topic.id) {
         filled = topic.id;
         title.textContent = topic.label;
@@ -277,10 +280,7 @@ export function galaxyDrawer(
 }
 
 /** What the phone's drawer is told of the black holes: those loaded, and how the file stands. */
-export interface HolesListed {
-  readonly holes: readonly BlackHole[] | null;
-  readonly load: LayerLoad | null;
-}
+export type HolesListed = Omit<DrawerShown, 'topic'>;
 
 /**
  * The drawer, on phones alone: what the Galaxy shows, with the topic open added to it. There is

@@ -20,7 +20,7 @@ export interface BlackHoleCensus {
   readonly all: () => readonly BlackHole[];
   /** Open the list, asking for the file if it has not come. */
   readonly browse: () => void;
-  /** Those loaded and how the file stands, asking for it: for a list kept elsewhere. */
+  /** Those loaded, how the file stands and the way to ask for it: for a list kept elsewhere. */
   readonly listed: () => HolesListed;
   /** Go in to one, or none, on Julian day `jd`. */
   readonly visit: (key: string | null, jd: number) => void;
@@ -82,10 +82,7 @@ export function blackHoleCensus(
       draw();
     },
     all: () => load.value() ?? [],
-    listed() {
-      load.want();
-      return { holes: load.value(), load: load.report(true) };
-    },
+    listed: () => ({ holes: load.value(), load: load.report(true), want }),
     browse(): void {
       load.want();
       if (drawer()?.browse() === true) return;

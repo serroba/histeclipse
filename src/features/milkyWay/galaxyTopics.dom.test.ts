@@ -133,7 +133,12 @@ describe('the Galaxy’s drawer (#2333)', () => {
     const drawer = galaxyDrawer(vi.fn(), pickHole)(host);
     const picks = () => lines().map((line) => line.dataset['pick']);
     // The best known are there before the file of them all is.
-    drawer.update(shows('black-holes'));
+    // Their file is asked for only once their list is on screen.
+    const want = vi.fn();
+    drawer.update({ ...shows('arms'), want });
+    expect(want).not.toHaveBeenCalled();
+    drawer.update({ ...shows('black-holes'), want });
+    expect(want).toHaveBeenCalledOnce();
     expect(picks()).toEqual(['galaxy:centre', 'galaxy:gaia-bh1', 'galaxy:cygnus-x1']);
     expect(document.querySelector('.galaxy-drawer-list')?.textContent).toContain('Loading…');
     drawer.update(shows('black-holes', holes));
