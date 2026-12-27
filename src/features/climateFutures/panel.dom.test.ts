@@ -206,6 +206,34 @@ describe('Climate futures panel', () => {
     panel.dispose?.();
   });
 
+  it('puts a path that has an estimate in the place of the one that has none (#2393)', () => {
+    const { panel, find, change } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const selection = {
+      ...DEFAULT_CLIMATE,
+      page: 'timeline' as const,
+      year: 2050,
+      scenario: 'SSP2-4.5' as const,
+    };
+    const inland = vi.fn(() => Promise.resolve(null));
+    panel.update({ ...view, selection, inland });
+    const row = find('.inland-plan');
+    if (!(row instanceof HTMLDetailsElement)) throw new Error('Missing river flow');
+    openGroup(row);
+    row.open = true;
+    const offer = () => row.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])');
+    expect(row.textContent).toContain('No estimate on the Intermediate path. See it on:');
+    offer()?.click();
+    expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP1-2.6' });
+    // Compared with a path that has none, it is that one that gives way.
+    panel.update({
+      ...view,
+      selection: { ...selection, scenario: 'SSP5-8.5', compare: 'SSP2-4.5' },
+      inland,
+    });
+    offer()?.click();
+    expect(change).toHaveBeenLastCalledWith({ compare: 'SSP1-2.6' });
+  });
   it('shares a point and a clock across columns while keeping map gaps independent', () => {
     const { panel, find, change, button } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };

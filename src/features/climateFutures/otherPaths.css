@@ -1,0 +1,12 @@
+/* A path picked has no estimate here (#2393): said first, with the paths that have one. */
+.other-paths:not([hidden]) {
+  margin-block: 4px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+
+.other-paths > p {
+  margin: 0 0 6px;
+  color: var(--ink);
+}

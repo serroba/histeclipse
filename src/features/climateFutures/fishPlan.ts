@@ -3,6 +3,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { coordinates } from './coordinates';
 import { foodPlan } from './foodPlan';
+import type { Replace } from './otherPaths';
 import { report } from './oceanChanges';
 
 type Driver = 'GFDL-ESM4' | 'IPSL-CM6A-LR';
@@ -87,6 +88,8 @@ function results(data: CatchSample, start: number, paths: ScenarioId[]) {
         'No marine catch reference here. Try a pin offshore. Inland fisheries and aquaculture are outside this model.',
       ),
     );
+  // The table is of changes, a column for each path: with no path to show there is none.
+  if (paths.length === 0) return element('div', {}, label);
   return element(
     'div',
     {},
@@ -136,6 +139,7 @@ function methods() {
 export function fishPlan(
   jump: (year: number) => void,
   compare: () => void,
+  replace: Replace,
 ): ReturnType<typeof foodPlan<CatchSample>> {
   return foodPlan<CatchSample>(
     {
@@ -149,5 +153,6 @@ export function fishPlan(
     },
     jump,
     compare,
+    replace,
   );
 }

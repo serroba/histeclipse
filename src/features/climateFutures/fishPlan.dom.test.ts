@@ -19,7 +19,7 @@ it('compares changes to each climate run’s own baseline and reports agreement 
       },
     });
   const fisheries = vi.fn(load);
-  const { root, update } = fishPlan(vi.fn(), vi.fn());
+  const { root, update } = fishPlan(vi.fn(), vi.fn(), vi.fn());
   update({ ...view, fisheries }, 'SSP5-8.5');
   expect(fisheries).not.toHaveBeenCalled();
   root.open = true;
@@ -47,14 +47,22 @@ it('distinguishes missing sea cells, zero references and unsupported paths', asy
       point,
       monthly: (model, path) => (model === 'GFDL-ESM4' || path === 'SSP3-7.0' ? null : 0),
     });
-  const { root, update } = fishPlan(vi.fn(), vi.fn());
+  const { root, update } = fishPlan(vi.fn(), vi.fn(), vi.fn());
   root.open = true;
   update({ ...view, fisheries }, 'SSP3-7.0');
   await vi.waitFor(() => {
     expect(root.textContent).toContain('Zero base');
   });
-  expect(root.textContent).toContain('Unavailable for SSP3-7.0');
+  // The path with no estimate is said first, and has no column (#2393).
+  expect(root.querySelector('summary')?.nextElementSibling?.textContent).toContain(
+    'No estimate on the High path. See it on:',
+  );
+  expect(root.querySelectorAll('thead th')).toHaveLength(2);
   expect(root.querySelector('td')?.textContent).toBe('—');
+  // With no path that has one, there is no table of changes to draw.
+  update({ ...view, scenario: 'SSP2-4.5', fisheries }, null);
+  expect(root.querySelector('table')).toBeNull();
+  expect(root.textContent).toContain('No estimate on the Intermediate path.');
   update({ ...view, fisheries: () => Promise.resolve({ point, monthly: () => null }) }, null);
   await vi.waitFor(() => {
     expect(root.textContent).toContain('Try a pin offshore');

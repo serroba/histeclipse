@@ -897,6 +897,30 @@ test('compare Niger basin water and annual peaks without refetching the tile @mo
   await expect(water.locator('table')).toHaveCount(0);
 });
 
+test('a path with no estimate says so first, and one tap goes to a path that has one (#2393) @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=13,2,4&loc=13.51,2.12&climate=2:temperature:agreement:timeline:SSP2-4.5:2050',
+  );
+  await openEvidence(page);
+  const water = page.locator('.inland-plan');
+  await water.locator('summary').first().click();
+  const note = water.locator('.other-paths');
+  await expect(note).toContainText('No estimate on the Intermediate path. See it on:');
+  // It is the first thing in the row, before the place, the years and the tables.
+  expect(await note.evaluate((node) => node.previousElementSibling?.tagName)).toBe('SUMMARY');
+  // The path has no column of dashes: only the reference years are given.
+  const columns = water.getByRole('table', { name: 'Seasonal water' }).locator('thead th');
+  await expect(columns).toHaveText(['Metric', '1995–2014']);
+  await note.getByRole('button', { name: 'High path', exact: true }).click();
+  await expect(page).toHaveURL(/t=2050-.*timeline:SSP3-7\.0:/);
+  await expect(note).toBeHidden();
+  await expect(columns).toHaveText(['Metric', '1995–2014', 'SSP3-7.0']);
+  // The bar's picker went with it: there is one path on the page.
+  await expect(page.locator('.timeline-controls select').first()).toHaveValue('SSP3-7.0');
+});
+
 test('trace the projected coastline and return to the pinned timeline @mobile', async ({
   page,
 }) => {
@@ -1180,8 +1204,8 @@ test('compare crop yields at a pin across growing seasons on demand @mobile', as
   await expect(toggle).toBeVisible();
   expect(requests).toHaveLength(0);
   await toggle.click();
-  await expect(panel).toContainText('Unavailable for SSP2-4.5');
-  await panel.getByRole('button', { name: 'Compare SSP1-2.6 and SSP5-8.5' }).click();
+  await expect(panel).toContainText('No estimate on the Intermediate path');
+  await panel.getByRole('button', { name: 'Compare the Low and Very high paths' }).click();
   const table = panel.getByRole('table');
   await expect(table.locator('strong')).toHaveText([
     '2.20',
@@ -1261,8 +1285,8 @@ test('impact assumptions follow selected years and distinguish matching paths @m
   const guide = page.locator('.impact-guide');
   await guide.locator('summary').click();
   await expect(guide).toContainText('2040–2059');
-  await expect(guide).toContainText('Heat with population · SSP3-7.0 and SSP5-8.5');
-  await expect(guide).toContainText('Crops and catch · SSP5-8.5');
+  await expect(guide).toContainText('Heat with population · The High and Very high paths');
+  await expect(guide).toContainText('Crops and catch · The Very high path');
   await expect(guide).toContainText('Regional examples');
   await barYear(page).fill('2100');
   await expect(guide).toContainText('Choose a year');
