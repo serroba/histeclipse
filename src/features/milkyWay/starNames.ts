@@ -18,6 +18,10 @@ import { LY } from './topicLight';
 /** At most this many are offered at once: the rule's budget is 12 for every kind together. */
 const MOST = 24;
 
+/** A star nearer the Sun than this share of the camera's distance is one point with the Sun, and
+ * the name there is the Sun's. */
+const APART = 0.06;
+
 interface Named {
   readonly key: string;
   readonly name: string;
@@ -44,7 +48,7 @@ export function offered(all: readonly Named[], matrix: Matrix4, range: number): 
   if (!inRange('star', range)) return [];
   const reach = Math.max(24, range * 1.5);
   return all
-    .filter(({ distance }) => distance <= reach)
+    .filter(({ distance }) => distance <= reach && distance >= range * APART)
     .slice(0, MOST)
     .map(({ key, name, position }, order) => ({
       key,

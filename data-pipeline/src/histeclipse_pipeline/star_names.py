@@ -30,16 +30,20 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 SOURCE_URL = "https://exopla.net/star-names/modern-iau-star-names/"
+#: The page as read on the day accessed. It is kept up to date in place, so a later download
+#: differs: read the new names, then pin the page again by hand, with the day.
+SOURCE_SHA256 = "3ab14da1591a14096a59d6548c1da6f08a1b5f37056532f2228e51c0695fc7e4"
 #: Its id in the site's registry of sources (``src/sources/sources.json``).
-SOURCES = ("iauStarNames", "esaHipparcosCatalogue")
+SOURCES = ("iauStarNames", "esaHipparcosCatalogue", "hipparcos")
 CREDIT = (
     "IAU Working Group on Star Names: the IAU Catalog of Star Names, "
     "https://exopla.net/star-names/modern-iau-star-names/; "
     "the stars are those of ESA's Hipparcos catalogue (1997)"
 )
 LICENCE = (
-    "the names are in the public domain: the Working Group says they are free to use and not "
-    "subject to copyright; the Hipparcos numbers are facts from ESA's catalogue"
+    "CC BY-NC 3.0 IGO for the stars' Hipparcos numbers and their order, which are ESA's; "
+    "the names are in the public domain: the IAU's Working Group on Star Names says they are "
+    "free to use and not subject to copyright"
 )
 ACCESSED = "2026-12-27"
 CHANGES = (
@@ -169,7 +173,8 @@ def fetch_star_names(public: Path, cache: Path) -> Manifest:  # pragma: no cover
     if len(served) != len(stars):
         msg = f"nearby-stars.json has {len(served)} stars, the table gives {len(stars)}"
         raise ValueError(msg)
-    names = parse_names(kept.read_text(encoding="utf-8"))
+    page = verified(kept.read_bytes(), SOURCE_SHA256, "the IAU's star names")
+    names = parse_names(page.decode("utf-8"))
     result = manifest(names, [star.hip for star in stars])
     path = public / "data" / "star-names.json"
     _ = path.write_text(json.dumps(result, separators=(",", ":"), ensure_ascii=False) + "\n")

@@ -10,12 +10,13 @@ HEAD = (
 )
 
 
+ROW = (
+    "<tr><td><a href='#'>{name}</a></td><td>1</td><td>HR 1</td><td>{hip}</td><td>{bayer}</td></tr>"
+)
+
+
 def _page(*rows: tuple[str, str, str]) -> str:
-    body = "".join(
-        f"<tr><td><a href='#'>{name}</a></td><td>1</td><td>HR 1</td>"
-        f"<td>{hip}</td><td>{bayer}</td></tr>"
-        for name, hip, bayer in rows
-    )
+    body = "".join(ROW.format(name=name, hip=hip, bayer=bayer) for name, hip, bayer in rows)
     return (
         f"<p>before</p><table><thead>{HEAD}</thead>{body}</table><table><tr><td>x</td></tr></table>"
     )
@@ -54,4 +55,4 @@ def test_gives_each_named_star_by_its_row() -> None:
     assert result["of"] == 3
     assert result["columns"] == ["index", "hip", "name", "bayer"]
     assert result["stars"] == [(0, 32349, "Sirius", "α CMa"), (2, 91262, "Vega", "α Lyr")]
-    assert result["sources"] == ["iauStarNames", "esaHipparcosCatalogue"]
+    assert result["sources"] == ["iauStarNames", "esaHipparcosCatalogue", "hipparcos"]

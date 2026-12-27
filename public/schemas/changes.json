@@ -961,6 +961,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The land built or paved over in the whole world by 1985 and by every fifth year to 2020, in thousand square kilometres, added up from [GISD30](gisd30) (CC BY 4.0) (#2349)."
+    },
+    {
+      "contract": "star-names",
+      "date": "2026-12-27",
+      "version": 1,
+      "kind": "additive",
+      "what": "The names the IAU has approved for 561 of the stars round the Sun, each with its row in nearby-stars.json, its Hipparcos number and its Bayer designation ([IAU Catalog of Star Names](iauStarNames), public domain) (#2335)."
     }
   ]
 }

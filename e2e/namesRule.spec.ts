@@ -74,3 +74,17 @@ for (const ly of STEPS) {
     expect(problems).toEqual([]);
   });
 }
+
+test('from 20 light-years the bright stars near the Sun carry the names the IAU gave them (#2335) @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The view is a phone’s');
+  await page.goto(`./?t=2026-12-18T05:45Z&cam=20,100,${String(Math.round(20 * LIGHT_YEAR))}`);
+  await globeRendered(page);
+  const stars = page.getByTestId('star-names').locator('.star-space-name');
+  // Alpha Centauri is the name people know it by; the IAU's are of its two stars.
+  await expect(stars.filter({ hasText: 'Alpha Centauri' })).toBeVisible({ timeout: 25_000 });
+  await expect(stars.filter({ hasText: 'Procyon' })).toBeVisible();
+  await expect(page.locator('.space-name', { hasText: 'Rigil Kentaurus' })).toHaveCount(0);
+});

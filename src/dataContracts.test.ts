@@ -118,6 +118,7 @@ import { BlackHolesSchema } from './data/blackHoles';
 import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
 import { SStarsSchema } from './data/sStars';
+import { StarNamesSchema } from './data/starNames';
 import { TelescopesSchema } from './data/telescopes';
 import { PaperAuthorsSchema } from './data/paperAuthors';
 import { PassagesSchema } from './text/passages';
@@ -1073,6 +1074,14 @@ const CONTRACTS: readonly Contract[] = [
       'The Hipparcos stars whose parallax is at least five times its error: each one’s direction, parallax, V magnitude and B−V colour, a row each, brightest first.',
     schema: NearbyStarsSchema,
     files: ['nearby-stars.json'],
+  },
+  {
+    id: 'star-names',
+    title: 'The IAU’s names of the stars round the Sun',
+    description:
+      'For each star of nearby-stars.json that the IAU has named: its row there, its Hipparcos number, the approved name and its Bayer designation, from the IAU Catalog of Star Names.',
+    schema: StarNamesSchema,
+    files: ['star-names.json'],
   },
   {
     id: 'telescope-pictures',
