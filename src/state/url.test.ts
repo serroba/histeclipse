@@ -13,6 +13,7 @@ import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
 import { GROUNDWATER_VIEWS } from '../data/groundwaterViews';
 import { ACIDITY_MAPS } from '../data/acidityMaps';
+import { FOREST_VIEWS } from '../data/forestLossViews';
 import { HAZE_VIEWS } from '../data/hazeViews';
 import { LAND_WATER_VIEWS } from '../data/landWaterViews';
 import { NUTRIENTS } from '../data/nutrients';
@@ -229,6 +230,7 @@ describe('parseViewState', () => {
       acidity: 'change',
       landWater: 'trend',
       haze: 'average',
+      forest: 'lost',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -981,6 +983,7 @@ describe('serializeViewState', () => {
     acidity: fc.constantFrom(...ACIDITY_MAPS),
     landWater: fc.constantFrom(...LAND_WATER_VIEWS),
     haze: fc.constantFrom(...HAZE_VIEWS),
+    forest: fc.constantFrom(...FOREST_VIEWS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),

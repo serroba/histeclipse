@@ -459,6 +459,14 @@
       ]
     },
     {
+      "id": "forest-loss",
+      "title": "Where forest was lost from 2001 to 2025, and what cleared it",
+      "schema": "forest-loss.schema.json",
+      "files": [
+        "forest-loss/index.json"
+      ]
+    },
+    {
       "id": "fossils",
       "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",

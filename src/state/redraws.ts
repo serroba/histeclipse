@@ -124,6 +124,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.landWater,
   // The haze on average, since 2003 or year by year (#507).
   s.haze,
+  // Forest lost since 2000, what cleared it, or year by year (#503).
+  s.forest,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
