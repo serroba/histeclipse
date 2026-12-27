@@ -35,13 +35,33 @@ describe('what the Galaxy’s colours say, in a link (#2339)', () => {
   });
 
   it('keeps "how we know it", with the topic open or without', () => {
-    expect(written({ topic: null, colourBy: 'known' })).toBe('colour=known');
-    expect(written({ topic: 'stars', colourBy: 'known' })).toBe('topic=stars&colour=known');
-    expect(read('topic=stars&colour=known')).toEqual({ topic: 'stars', colourBy: 'known' });
+    expect(written({ topic: null, colourBy: 'known', lit: null })).toBe('colour=known');
+    expect(written({ topic: 'stars', colourBy: 'known', lit: null })).toBe(
+      'topic=stars&colour=known',
+    );
+    expect(read('topic=stars&colour=known')).toEqual({
+      topic: 'stars',
+      colourBy: 'known',
+      lit: null,
+    });
   });
 
   it('falls back to starlight on a word it does not know', () => {
     expect(read('colour=heat')).toEqual(GALAXY_DEFAULTS);
     expect(() => GALAXY_PARAMS.colourBy.parse('heat')).toThrow('expected one of light, known');
+  });
+});
+
+describe('the kind of star lit from the chart, in a link (#2341)', () => {
+  it('is none unless the link names one, and then says nothing', () => {
+    expect(GALAXY_DEFAULTS.lit).toBeNull();
+    expect(read('lit=nonsense')).toEqual(GALAXY_DEFAULTS);
+  });
+
+  it('keeps the kind, with the topic and the colours', () => {
+    const state = { topic: 'stars', colourBy: 'light', lit: 'orange-giants' } as const;
+    expect(written(state)).toBe('topic=stars&lit=orange-giants');
+    expect(read('topic=stars&lit=orange-giants')).toEqual(state);
+    expect(read('lit=red-dwarfs').lit).toBe('red-dwarfs');
   });
 });

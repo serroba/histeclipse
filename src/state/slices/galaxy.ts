@@ -7,6 +7,8 @@
  * the Galaxy's side panel (#2343).
  * `colour=known` colours the Galaxy by how we know it: the stars measured one by one keep their
  * colour and the model is grey. Absent, colour is starlight.
+ * `lit` is a kind of star picked from the chart of the measured stars (#2341): `sun-like`,
+ * `orange-giants`, `hot-blue` or `red-dwarfs`. Its stars are lit in space and the rest dimmed.
  */
 
 import { choice, choiceOrNull, type Params } from '../slice';
@@ -28,11 +30,14 @@ export interface GalaxyState {
   readonly topic: GalaxyTopic | null;
   /** What colour says: `known` leaves the measured stars in colour and turns the model grey. */
   readonly colourBy: ColourBy;
+  /** The kind of star lit among the measured stars, picked from their chart; null for none. */
+  readonly lit: StarKind | null;
 }
 
-export const GALAXY_DEFAULTS: GalaxyState = { topic: null, colourBy: 'light' };
+export const GALAXY_DEFAULTS: GalaxyState = { topic: null, colourBy: 'light', lit: null };
 
 export const GALAXY_PARAMS: Params<GalaxyState> = {
   topic: choiceOrNull('topic', GALAXY_TOPICS),
   colourBy: choice('colour', COLOUR_BYS, GALAXY_DEFAULTS.colourBy),
+  lit: choiceOrNull('lit', STAR_KINDS),
 };

@@ -29,7 +29,7 @@ import './galaxyTopics.css';
  */
 export interface PanelShown extends Pick<
   DrawerShown,
-  'holes' | 'load' | 'want' | 'colourBy' | 'here'
+  'holes' | 'load' | 'want' | 'colourBy' | 'here' | 'stars' | 'lit'
 > {
   readonly view: GalaxyView | null;
   readonly topic: GalaxyTopic | null;
@@ -213,7 +213,7 @@ export function panelBeside(
     /** What goes to a black hole picked: made after the panel, so asked for when needed. */
     readonly travel: () => { pick(key: string): void };
   },
-  now: () => Pick<DrawerShown, 'holes' | 'load' | 'want' | 'here'> & {
+  now: () => Pick<DrawerShown, 'holes' | 'load' | 'want' | 'here' | 'stars'> & {
     readonly phone: boolean;
     readonly picked: string | null;
   },
@@ -245,10 +245,10 @@ export function panelBeside(
   function again(): void {
     if (last === null) return;
     const { phone, picked, ...rest } = now();
-    const { topic, colourBy } = last.state;
+    const { topic, colourBy, lit } = last.state;
     const view = panelView(last.state, picked);
     const shown = !phone && (view !== null || last.whole !== null);
-    panel.update(shown ? { view, topic, whole: last.whole, colourBy, ...rest } : null);
+    panel.update(shown ? { view, topic, whole: last.whole, colourBy, lit, ...rest } : null);
   }
   return {
     view: (state) => panelView(state, now().picked),

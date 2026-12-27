@@ -45,6 +45,7 @@ const STARS: LitStars = {
   colours: new Float32Array([0.8, 0.9, 1, 1, 0.9, 0.7]),
   deep: new Float32Array([0.6, 0.7, 1, 1, 0.9, 0.8]),
   light: new Float32Array([4.3, 2.5]),
+  groups: new Float32Array([0, 1]),
 };
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -207,6 +208,18 @@ it('draws by the stars’ own light out among them, and marks hosts only when as
   expect(uniforms['halo']?.value).toBe(1);
   expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
   expect(requestRender).toHaveBeenCalled();
+  // A kind picked from the chart (#2341): one number to the shader, each star's kind with it.
+  expect(stars?.geometry.getAttribute('kind').array).toEqual(STARS.groups);
+  expect(uniforms['lit']?.value).toBe(0);
+  requestRender.mockClear();
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false, lit: 2 }, true));
+  expect(uniforms['lit']?.value).toBe(2);
+  expect(requestRender).toHaveBeenCalledTimes(1);
+  // The same again draws nothing; with none picked the number is 0.
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false, lit: 2 }, true));
+  expect(requestRender).toHaveBeenCalledTimes(1);
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false }, true));
+  expect(uniforms['lit']?.value).toBe(0);
 });
 
 it('marks the part measured star by star before the stars arrive, and gives it them (#2340)', async () => {

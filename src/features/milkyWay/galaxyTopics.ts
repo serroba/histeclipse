@@ -14,7 +14,7 @@
 import type { BlackHole } from '../../data/blackHoles';
 import type { LayerFactory } from '../../globe/layerHost';
 import type { LayerLoad } from '../../state/activeLayers';
-import type { ColourBy, GalaxyTopic } from '../../state/slices/galaxy';
+import type { ColourBy, GalaxyTopic, StarKind } from '../../state/slices/galaxy';
 import { scaleOf } from '../../state/viewScale';
 import { withLayer, type ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -25,6 +25,7 @@ import { DRAWER_TOPICS } from './drawerTopics';
 import type { GalaxyInput } from './galaxyLayer';
 import type { GalaxyView } from './galaxyPanel';
 import type { HereShown } from './galaxyHere';
+import type { ChartStars } from './starFile';
 import { topicAt, WHOLE_TO, type TopicShown } from './topicLight';
 import { NONE, topicRow, type RowMarked } from './topicRow';
 import './galaxyTopics.css';
@@ -42,6 +43,9 @@ export interface DrawerShown {
   readonly want?: () => void;
   /** What the colours say (#2339): the Stars topic has the switch. Absent, their starlight. */
   readonly colourBy?: ColourBy;
+  /** The Stars topic's chart (#2341): its stars as far as their file has come, and the kind lit. */
+  readonly stars?: ChartStars;
+  readonly lit?: StarKind | null;
   /**
    * "Where am I?", the map: its `view` while it is open, and whether the camera is `inside` the
    * Galaxy, where the row is that one question.
@@ -214,11 +218,24 @@ function placed(input: DrawerShown | null, distance: number): RowMarked {
   // What a tap found takes the map's place, as a topic does.
   const here = topic === 'rest' && (input?.here ?? null) !== null;
   const map = !here && (inside || topic === 'rest') && (where?.view ?? null) !== null;
-  return { topic, inside, where: map, here };
+  return amongStars({ topic, inside, where: map, here, stars: false }, input);
+}
+
+/**
+ * Inside the Galaxy as it is today, among the stars measured one by one, Stars is there to open
+ * beside "Where am I?": its chart lights a kind of star round the camera (#2341). The view has
+ * no topic where the Galaxy's topics have no place: on a visit to a part of it, or in deep time.
+ */
+function amongStars(at: RowMarked, input: DrawerShown | null): RowMarked {
+  const asked = input?.topic ?? null;
+  if (!at.inside || asked === null) return at;
+  return asked === 'stars'
+    ? { ...at, topic: 'stars', where: false, stars: true }
+    : { ...at, stars: true };
 }
 
 /** What the phone's drawer is told of the black holes: those loaded, and how the file stands. */
-export type HolesListed = Pick<DrawerShown, 'holes' | 'load' | 'want' | 'here'>;
+export type HolesListed = Pick<DrawerShown, 'holes' | 'load' | 'want' | 'here' | 'stars'>;
 
 /** Whether the camera is in the Galaxy, past the Solar System and not yet beyond the whole. */
 function insideGalaxy(state: ViewState): boolean {
@@ -239,7 +256,7 @@ function onPhone(
   state: ViewState,
   space: GalaxyInput,
   map: GalaxyView | null,
-): Pick<DrawerShown, 'topic' | 'where' | 'colourBy'> | null {
+): Pick<DrawerShown, 'topic' | 'where' | 'colourBy' | 'lit'> | null {
   if ((space.formed ?? 1) < 0.9) return null;
   const whole = space.nebulae === true && state.close === null;
   const topic = whole ? (state.topic ?? 'rest') : null;
@@ -248,7 +265,7 @@ function onPhone(
   const asked = state.galactic === null || map !== null;
   const inside = asked && insideGalaxy(state);
   if (topic === null && !inside) return null;
-  return { topic, where: { inside, view: map }, colourBy: state.colourBy };
+  return { topic, where: { inside, view: map }, colourBy: state.colourBy, lit: state.lit };
 }
 
 /**
@@ -302,7 +319,7 @@ export function topicsOnPhones(
       height,
     ),
   );
-  let shown: Pick<DrawerShown, 'topic' | 'where' | 'colourBy'> | null = null;
+  let shown: ReturnType<typeof onPhone> = null;
   const tell = (): void => {
     drawer.update(shown === null ? null : { ...shown, ...listed() });
   };

@@ -112,7 +112,7 @@ export function drawerBody(does: BodyDoes): {
   const sources = element('p', { class: 'galaxy-drawer-sources' });
   // What the colours say, in Stars: its key and its words go by the choice (`starColours.ts`).
   const colours = colourSwitch();
-  const topical = element('div', {}, colours.root, key, said, list, sources);
+  const topical = element('div', {}, colours.root, colours.chart, key, said, list, sources);
   const where = whereParts(does.pickArm);
   const here = hereBody(does.choose);
   const holes = blackHoleRows(does.pickHole);
@@ -138,9 +138,10 @@ export function drawerBody(does: BodyDoes): {
     root,
     picks: scroll,
     size,
-    fill(topic, { holes: all, load, want, colourBy }) {
+    fill(topic, shown) {
+      const { holes: all, load, want } = shown;
       if (topic.rows === null && all === null) want?.();
-      const told = colours.tell(topic, colourBy);
+      const told = colours.tell(topic, shown);
       if (turnTo(topical, topic.id, topic.label)) {
         list.replaceChildren(...listOf(topic, holes));
         sources.replaceChildren(...citedText(topic.sources));
