@@ -24,6 +24,27 @@ async function openEvidence(page: Page): Promise<void> {
   }
 }
 
+/**
+ * The key to the map on the globe, over the years' track (#2392). On a phone it waits while the
+ * panels' sheet is open, and comes with the map when the sheet is put away: the sheet is put
+ * away to read it, and brought back.
+ */
+async function expectMapKey(page: Page, map: string, says: readonly string[]): Promise<void> {
+  const key = page.getByTestId('futures-key');
+  await expect(key).toHaveAttribute('data-map', map);
+  const sheet = page.locator('.globe-panels[data-position]');
+  const phone = (await sheet.count()) > 0;
+  if (phone) {
+    await expect(key).toBeHidden();
+    await sheet.locator('.sheet-toggle').click();
+  }
+  await expect(key).toBeInViewport({ ratio: 1 });
+  for (const text of says) await expect(key).toContainText(text);
+  // Nothing in the line is cut off at the bar's edge.
+  expect(await key.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  if (phone) await sheet.locator('.sheet-toggle').click();
+}
+
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
 }) => {
@@ -206,11 +227,19 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   const { x, y } = await globeCentre(page);
   await page.mouse.click(x, y);
   await expect(plan).toContainText('Pinned');
+  // The colours' key is with the map (#2392): warming's, with its hatching, then rainfall's.
+  await expectMapKey(page, 'temperature', [
+    'Warmer than 1850–1900',
+    '≥10',
+    'with the world 4°C warmer',
+    'models disagree',
+  ]);
   await plan.getByRole('button', { name: /Rainfall/ }).click();
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'precipitation:4:agreement',
   );
+  await expectMapKey(page, 'precipitation', ['Rainfall against 1850–1900', '≤−40%', '≥40%']);
   await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
@@ -439,6 +468,8 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   await see.click();
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(1);
   await expect(page.locator('.thames-name:visible').first()).toBeVisible();
+  // The areas' three colours are keyed with the map (#2392).
+  await expectMapKey(page, 'areas', ['London’s plan', 'less risk', 'the same', 'more risk']);
   await plan.getByText('Less risk than today').click();
   await plan.getByRole('button', { name: 'Greenwich' }).click();
   await expect(page.locator('.thames-name', { hasText: 'Greenwich' })).toBeVisible();
@@ -486,6 +517,8 @@ test('see the hours of work heat takes at the pin, on the map of the level passe
   ]);
   await expect(globe).toHaveAttribute('data-heat-work', 'on');
   await expect(globe).toHaveAttribute('data-climate-projection', 'off');
+  // The hours' colours and their ends are keyed with the map (#2392).
+  await expectMapKey(page, 'hours', ['Hours of heavy work lost to heat a year', '1,500']);
   // No map for 1.5°C: the study's present stays until 2°C is passed.
   await expect(story.locator('.is-shown')).toContainText('2001–2020');
   await barYear(page).fill('2075');

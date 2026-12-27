@@ -31,7 +31,8 @@ export interface HeatWorkView {
   readonly picked: boolean;
 }
 
-function scale(): HTMLElement {
+/** The hours' colours with their ends, as the globe paints them: the row's, and the bar's key. */
+export function hoursScale(): HTMLElement {
   const ramp = element('div', { class: 'heat-ramp', 'aria-hidden': 'true' });
   ramp.style.background = `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1].map(rgb).join(', ')})`;
   const most = TICKS.at(-1) ?? 1;
@@ -185,7 +186,7 @@ export function heatWork(): {
     ),
     ...here.nodes,
     globe,
-    scale(),
+    hoursScale(),
     element('h3', {}, 'Does an earlier start help?'),
     citedParagraph(
       'Yes, but less and less, as the mornings warm too. Across the world, moving the three hottest hours of work to the three coolest wins back [30% of the lost hours today, and 22% if the world warms by 4°C more](parsons2021).',

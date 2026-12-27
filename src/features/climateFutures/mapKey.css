@@ -1,0 +1,56 @@
+/* What the colours on the globe stand for (#2392), in the time bar. The scales and the hatching
+   are the panel's own (panel.css, heatWork.css), at the bar's size. */
+.futures-key {
+  padding-block: 2px;
+}
+
+.futures-key [hidden] {
+  display: none;
+}
+
+/* On a phone the panel's sheet covers most of the globe while it is open, and the bar's room is
+   the globe's: the key waits, and comes with the map when the sheet is put away (layout.ts). */
+.bottom[data-sheet-open='true'] .futures-key {
+  display: none;
+}
+
+/* A scale takes the room left on the title's line, up to its full width, so the two share a
+   line on a small phone; the hours' has figures close to its end, and keeps more room. */
+.futures-ramp {
+  flex: 1 1 130px;
+  max-width: 170px;
+}
+
+.futures-ramp.is-hours {
+  flex-basis: 200px;
+  max-width: 230px;
+}
+
+.futures-ramp .heat-scale {
+  margin-block: 0;
+}
+
+.futures-key .futures-hatching {
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 0;
+  font-size: inherit;
+}
+
+.futures-aims {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.futures-aims > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.futures-aims i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
