@@ -152,6 +152,7 @@ export const HISTORY_PAINT_ORDER = {
   // The water under the ground (#2081): over the ground, a little darker; under the sea's.
   groundwater: 36.5,
   builtUp: 36.7, // The ground built or paved over (#2349): over the whole globe, which it darkens.
+  farmland: 36.75, // The land cropped and grazed (#503): over the ground, under the sea's.
   forestLoss: 36.8, // The forest lost since 2000 (#503): over the ground, under the sea's.
   // How fast the sea has risen since 1993 (#528): the same map all along, under the sea's monthly ones.
   seaTrend: 37,

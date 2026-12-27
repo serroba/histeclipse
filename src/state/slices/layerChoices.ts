@@ -6,6 +6,7 @@
 
 import type { Params } from '../slice';
 import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
+import { FARMLAND_DEFAULTS, FARMLAND_PARAMS, type FarmlandState } from './farmland';
 import { FERTILISER_DEFAULTS, FERTILISER_PARAMS, type FertiliserState } from './fertiliser';
 import { GROUNDWATER_DEFAULTS, GROUNDWATER_PARAMS, type GroundwaterState } from './groundwater';
 import { FOREST_LOSS_DEFAULTS, FOREST_LOSS_PARAMS, type ForestLossState } from './forestLoss';
@@ -27,7 +28,8 @@ export interface LayerChoices
     OceanAcidityState,
     LandWaterState,
     HazeState,
-    ForestLossState {}
+    ForestLossState,
+    FarmlandState {}
 
 export const LAYER_CHOICE_DEFAULTS: LayerChoices = {
   ...CARBON_DEFAULTS,
@@ -38,6 +40,7 @@ export const LAYER_CHOICE_DEFAULTS: LayerChoices = {
   ...LAND_WATER_DEFAULTS,
   ...HAZE_DEFAULTS,
   ...FOREST_LOSS_DEFAULTS,
+  ...FARMLAND_DEFAULTS,
 };
 
 export const LAYER_CHOICE_PARAMS: Params<LayerChoices> = {
@@ -49,4 +52,5 @@ export const LAYER_CHOICE_PARAMS: Params<LayerChoices> = {
   ...LAND_WATER_PARAMS,
   ...HAZE_PARAMS,
   ...FOREST_LOSS_PARAMS,
+  ...FARMLAND_PARAMS,
 };

@@ -197,6 +197,7 @@ const GROUND_FILLS: readonly Layer[] = [
   'landWater',
   'haze',
   'forestLoss',
+  'farmland',
 ];
 
 /** The layers that colour the whole sea with a map of their own: one at a time, for the same reason. */
