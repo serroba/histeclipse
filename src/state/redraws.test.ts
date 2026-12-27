@@ -211,6 +211,12 @@ describe('what each part of the page redraws on', () => {
     expect(redraws(HISTORY, level, base)).toBe(false);
     expect(redraws(PATH, level, base)).toBe(false);
   });
+
+  it('Given another page of Climate futures (#2403), Then the history track redraws: its stops are the page’s map’s', () => {
+    const coasts = { ...base, climate: { ...base.climate, page: 'coasts' as const } };
+    expect(redraws(HISTORY, coasts, base)).toBe(true);
+    expect(redraws(PATH, coasts, base)).toBe(false);
+  });
 });
 
 describe('the sky as shown', () => {

@@ -767,6 +767,12 @@ view beside the panel.
   **Rain**, **Coasts** and **Work hours**. The one on the globe is marked. A tap on another puts
   it there, and the panel turns to its page. A phone has them in a list on the colours' own line,
   so its bar is no taller. While London's plan is on the estuary, the line is the plan's.
+- **When.** Under the slider, the bar marks where the globe's map changes (#2403): the years in
+  which the path picked passes 1.5°C, 2°C, 3°C and 4°C, each the middle of the 20 years the IPCC
+  gives. The level passed is marked. On the Coasts' page the stops are 2050 and 2100, the two
+  years with a regional map. A tap on a stop takes the bar to its year. The stops take the place
+  of the ages' bands, so the bar is no taller. A phone's track names the stop that matters now
+  and leaves the others their dots. A bar longer than 400 years keeps its bands.
 - **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
   measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the

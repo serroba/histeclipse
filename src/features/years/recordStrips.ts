@@ -6,7 +6,8 @@
  * (#504), the water on land (#506), the haze (#507) and the land farmed (#503). Each loaded the
  * first time its layer is on over the years. Past today they carry on as the emissions paths
  * (#2180), loaded the first time the years shown reach them. Over them all, while London's plan
- * is followed, its dates as stops (#2397).
+ * is followed, its dates as stops (#2397); and with Climate futures open, the stops of the map
+ * on the globe (#2403).
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
@@ -41,6 +42,7 @@ import { fishingShown } from './fishingStrip';
 import { hazeShown } from './hazeStrip';
 import { landWaterShown } from './landWaterStrip';
 import { createLeadStrip, leadShown } from './leadStrip';
+import { createMapStops, mapStopsShown } from './mapStops';
 import { createPlanStops, stopsShown } from './planStops';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
 import { temperatureShown } from './temperatureModel';
@@ -176,6 +178,7 @@ export function recordStrips(
   const iceLead = once('the lead in Greenland’s ice', () => loadIceLead(base, fetchJson));
   const levels = createWarmingScale(onLevels);
   const stops = createPlanStops(onYear);
+  const mapStops = createMapStops(onYear);
   // The years the curves run over, where another bar's slider takes the place of the years' own.
   const [first, last] = [element('span', {}), element('span', {})];
   const ends = element('p', { class: 'strips-years', hidden: '' }, first, last);
@@ -191,6 +194,7 @@ export function recordStrips(
         'div',
         { class: 'record-strips' },
         stops.root,
+        mapStops.root,
         ends,
         temperature.root,
         levels.root,
@@ -205,6 +209,7 @@ export function recordStrips(
       last.textContent = formatYear(astronomicalYear(shown.last));
       ends.hidden = !DRAWN_HERE.some((layer) => state.layers.has(layer));
       stops.render(stopsShown(state, shown));
+      mapStops.render(mapStopsShown(state, shown, crossings));
       co2.render(co2Shown(state, atmosphere, shown, pathways));
       temperature.render(temperatureShown(state, records, shown, warming));
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));

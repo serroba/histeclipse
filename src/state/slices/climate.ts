@@ -114,6 +114,12 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
  */
 export const LONDON_YEARS = [2030, 2040, 2050, 2070, 2090, 2120] as const;
 
+/**
+ * The years the sea's rise has a regional map for, as well as the global curve. The Coasts' page
+ * offers them, and the years' bar marks them as its stops (#2403).
+ */
+export const COAST_YEARS: readonly number[] = [2050, 2100];
+
 /** How many steps the plan has: what a link can name. */
 export const LONDON_STEPS = LONDON_YEARS.length;
 
