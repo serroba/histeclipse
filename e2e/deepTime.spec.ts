@@ -105,7 +105,7 @@ test(
     await expect(page).toHaveURL(/&ma=250(&|$)/);
     await expect(page.locator('.hud-date')).toHaveText('250 million years ago');
     await expect(page.getByTestId('deep-period')).toHaveText('Triassic · Mesozoic');
-    await expect(globe).toHaveAttribute('data-deep-time', /245\.png .*250\.png$/);
+    await expect(globe).toHaveAttribute('data-deep-time', /245\.webp .*250\.webp$/);
     // No day and night, and no Sun or Moon: their places today say nothing about then.
     await expect(globe).toHaveAttribute('data-light', 'even');
     await expect(moon).toBeHidden();

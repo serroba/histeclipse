@@ -33,7 +33,7 @@ describe('the equatorial sections (#895)', () => {
     expect(view?.levels).toHaveLength(41);
     expect(view?.packed).toMatchObject({
       bound: 4,
-      image: { url: '/data/ocean-temperature/section/1997-12.png' },
+      image: { url: '/data/ocean-temperature/section/1997-12.webp' },
     });
     expect(sections.view(month(1939, 6))).toBeNull();
     sections.show(false, at);

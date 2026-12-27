@@ -975,6 +975,34 @@
       "version": 2,
       "kind": "breaking",
       "what": "The daily surfaces moved to [Histeclipse Earth](https://serroba.github.io/histeclipse-earth/releases/ozone-1.0.0/ozone.json) as two lossless WebP pictures a season, so each season no longer names a file and the index no longer has raster, which is in that list. Gains pictureDays, how many days each picture holds (#1996)."
+    },
+    {
+      "contract": "ocean-temperature",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its images are lossless WebP instead of PNG, about a quarter smaller, with the same numbers in the same channels: files, raster and every name now end in .webp (#1996)."
+    },
+    {
+      "contract": "ocean-temperature-deep",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its images are lossless WebP instead of PNG, about a quarter smaller, with the same numbers in the same channels: files, raster and every name now end in .webp (#1996)."
+    },
+    {
+      "contract": "paleodem",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its images are lossless WebP instead of PNG, about a quarter smaller, with the same numbers in the same channels: each frame's file now ends in .webp. WebP has no greyscale, so the one channel L reads as three alike (#1996)."
+    },
+    {
+      "contract": "paleotemp",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A frame's file may now be a lossless WebP. Those of krapp are, with the same numbers in the same channels, about a quarter smaller; paleotemp and cesm keep their PNGs (#1996)."
     }
   ]
 }

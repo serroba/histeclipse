@@ -153,10 +153,10 @@ def best_turn(continents: Mask, land: npt.NDArray[np.bool_]) -> int:
     return turn - width if turn > width // 2 else turn
 
 
-def paleomap_land(png: bytes, rows: int, columns: int) -> npt.NDArray[np.bool_]:
+def paleomap_land(image_file: bytes, rows: int, columns: int) -> npt.NDArray[np.bool_]:
     """PALEOMAP's land (the site's elevation map, byte 128 and up) on the masks' grid."""
-    with Image.open(io.BytesIO(png)) as image:
-        heights = np.asarray(image)
+    with Image.open(io.BytesIO(image_file)) as image:
+        heights = np.asarray(image.convert("L"))
     row = np.round(np.linspace(0, len(heights) - 1, rows)).astype(np.intp)
     column = np.round(np.linspace(0, int(np.size(heights, 1)) - 1, columns)).astype(np.intp)
     return heights[np.ix_(row, column)] >= SEA_LEVEL_BYTE
@@ -180,7 +180,7 @@ def aligned(folder: Path, paleodem: Path) -> int:
         if not isinstance(frame, dict):
             continue
         ma, file = frame["ma"], frame["file"]
-        elevation = paleodem / f"{ma}.png"
+        elevation = paleodem / f"{ma}.webp"
         if not isinstance(file, str) or not elevation.exists():
             continue
         with Image.open(folder / file) as image:

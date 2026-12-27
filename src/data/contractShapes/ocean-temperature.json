@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 3,
+  "version": 2,
+  "lines": 4,
   "shape": {
     "type": "object",
     "properties": {

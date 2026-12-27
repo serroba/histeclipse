@@ -140,7 +140,7 @@ test('the dinosaur globe keeps moving inside a single terrain interval during pl
   await play.click();
   await expect(globe).toHaveAttribute('data-playback', 'true');
   await expect(page.getByTestId('lineages-slider')).toHaveAttribute('step', '0.01');
-  const block = '**/paleodem/*.png';
+  const block = /\/paleodem\/\d+\.webp$/;
   await page.route(block, (route) => route.abort());
   const frames = await globe.evaluate(async (canvas: HTMLCanvasElement) => {
     const sample = document.createElement('canvas');
