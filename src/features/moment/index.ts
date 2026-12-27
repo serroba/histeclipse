@@ -13,19 +13,20 @@ import { defaultViewState, momentJulianDay, type ViewState } from '../../state/v
 import {
   calendarMeaning,
   formatCalendar,
-  formatDate,
+  formatDayOfYear,
   formatDuration,
   formatTimeOfDay,
 } from '../../time/format';
+import { formatYear } from '../../time/year';
 import { julianDayNumber, type JulianDay } from '../../time/julianDay';
 import { formatInCalendar } from '../../time/calendars';
-import { element } from '../../ui/dom';
 import { periodAt, periodMeaning, periodWords } from '../../deepTime/periods';
 import { formatMa } from '../../time/format';
 import type { StoryDate } from '../../deepTime/storyDate';
 import { errorMessage } from '../../util/errors';
 import { SCENARIO_LABELS, type ScenarioId } from '../../data/warmingTypes';
 import { onPaths } from '../../time/present';
+import { momentLines } from './lines';
 import './moment.css';
 
 /** What the moment asks of the rest of the page. */
@@ -62,19 +63,10 @@ function pathWords(scenario: ScenarioId): string {
   return `${SCENARIO_LABELS[scenario]} path`;
 }
 
-const PATH_MEANING =
-  'No one has measured the years after today. Here they follow one of five paths for the world’s emissions that climate scientists use, from very low to very high. They are paths, not forecasts: which one the world follows depends on choices not yet made. Pick the path beside the speed.';
-
 export function mountMoment(context: MomentContext): MomentPart {
   const { store, globe } = context;
-  const dateText = element('time', { class: 'hud-date' });
-  // Its meaning, and the date line's terms', in the page's one term tip (#1571, #1593).
-  const timeText = element('span', {
-    class: 'hud-time term',
-    title: 'UT: Universal Time, the time of day at Greenwich, England',
-    tabindex: '0',
-  });
-  const detailText = element('p', { class: 'hud-detail' });
+  // The date's two lines (lines.ts), with ΔT's book, made once, after its figure.
+  const lines = momentLines(context.why('delta-t', 'ΔT'));
   // The moment last shown (TT), for the body bar: it works out only the body in view.
   let bodiesAt: JulianDay | null = null;
 
@@ -107,48 +99,25 @@ export function mountMoment(context: MomentContext): MomentPart {
       showDeepTimeText(state.ma);
       return;
     }
-    const ahead = onPaths(state.time.date.year);
     showPath(state);
-    // Said in the date itself, which stays while the years play: nothing past today is a record.
-    // Past the paths' end the date is the clock's alone (#2061).
-    dateText.textContent = ahead ? `${formatDate(state.time)} · projected` : formatDate(state.time);
-    timeText.textContent = formatTimeOfDay(state.time);
     const seconds = context.deltaT().seconds(universal);
     const uncertainty = context.deltaT().uncertaintySeconds(universal);
-    // In another calendar, the same day written its way too (by day, from midnight).
-    const other = state.years === 'western' ? '' : ` · ${formatInCalendar(state.years, universal)}`;
-    // ΔT is a term few readers know: it explains itself on hover, or on a tap.
-    detailText.replaceChildren(
-      // Past today the line names the path in place of the calendar, which no one asks of 2050.
-      ahead
-        ? pathTerm
-        : element(
-            'abbr',
-            { class: 'term', title: calendarMeaning(state.time), tabindex: '0' },
-            formatCalendar(state.time),
-          ),
-      `${other} · `,
-      element(
-        'abbr',
-        { class: 'term', title: DELTA_T_MEANING, tabindex: '0' },
-        `ΔT ${formatDuration(seconds)} ± ${formatDuration(uncertainty)}`,
-      ),
-      ' ',
-      deltaTWhy,
-    );
+    lines.dated({
+      day: formatDayOfYear(state.time),
+      year: formatYear(state.time.date.year),
+      time: formatTimeOfDay(state.time),
+      // Past the paths' end the date is the clock's alone (#2061).
+      ahead: onPaths(state.time.date.year),
+      calendar: [formatCalendar(state.time), calendarMeaning(state.time)],
+      // In another calendar, the same day written its way too (by day, from midnight).
+      other: state.years === 'western' ? '' : ` · ${formatInCalendar(state.years, universal)}`,
+      deltaT: `ΔT ${formatDuration(seconds)} ± ${formatDuration(uncertainty)}`,
+    });
   }
 
-  // The path the years past today follow (#2179), made once: named again when another is
-  // picked, which is no change of moment.
-  const pathTerm = element('abbr', { class: 'term hud-path', title: PATH_MEANING, tabindex: '0' });
   function showPath(state: ViewState): void {
-    pathTerm.textContent = pathWords(state.climate.scenario);
+    lines.path(pathWords(state.climate.scenario));
   }
-
-  // ΔT's book, made once: the date line is written again as time moves.
-  const deltaTWhy = context.why('delta-t', 'ΔT');
-  const DELTA_T_MEANING =
-    'ΔT: how far Earth’s slowing spin has put clock time behind a perfectly even time. It decides where on Earth an ancient eclipse fell; the ± is how uncertain it is.';
 
   /**
    * The header in deep time: how long ago, and the period by the ICS chart; or, while a story
@@ -156,25 +125,17 @@ export function mountMoment(context: MomentContext): MomentPart {
    */
   function showDeepTimeText(ma: number, story: StoryDate | null = null, when?: string): void {
     const period = periodAt(story?.ma ?? ma);
-    dateText.textContent = story?.when ?? when ?? formatMa(ma);
-    timeText.textContent = '';
     // The period's name explains itself on a tap, as the date line's terms do (#1571); a
     // story's own words, where it has them, come first.
     const named =
-      period === null
-        ? 'Deep time'
-        : element(
-            'abbr',
-            { class: 'term', title: periodMeaning(period), tabindex: '0' },
-            periodWords(period),
-          );
-    detailText.replaceChildren(story?.what ?? named);
+      period === null ? 'Deep time' : ([periodWords(period), periodMeaning(period)] as const);
+    lines.deep(story?.when ?? when ?? formatMa(ma), story?.what ?? named);
   }
 
   return {
-    dateText,
-    timeText,
-    detailText,
+    dateText: lines.date,
+    timeText: lines.time,
+    detailText: lines.detail,
     show: showTime,
     showPath,
     deepHeader: showDeepTimeText,
