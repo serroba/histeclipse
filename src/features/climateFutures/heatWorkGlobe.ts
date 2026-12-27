@@ -74,7 +74,14 @@ function ready(maps: HeatWork): Ready {
 }
 
 export interface HeatWorkGlobe {
+  /** The row was opened or shut. */
   readonly opened: (open: boolean) => void;
+  /** The bar picked the map, or another in its place (#2403): the row opens or shuts with it. */
+  readonly pick: (on: boolean) => void;
+  /** Hear the bar's picks, as the row does. */
+  readonly follow: (hear: (on: boolean) => void) => void;
+  /** Whether the map is asked for on the page that tells it, here yet or not. */
+  readonly wanted: () => boolean;
   /**
    * Draw the map for the highest level passed, if the page it is told on is up; whether it is on
    * the globe.
@@ -98,6 +105,8 @@ export function heatWorkGlobe(
     retryInNotice: true,
   });
   let open = false;
+  let wanted = false;
+  let heard: ((on: boolean) => void) | null = null;
   let level: number | null = null;
   const at = (place: GeoPoint): readonly HoursHere[] | null => {
     const held = load.value();
@@ -105,14 +114,24 @@ export function heatWorkGlobe(
     const hours = held.bytes.flatMap((bytes) => hoursAt(bytes, held.maps, place) ?? []);
     return hours.length === held.bytes.length ? hours : null;
   };
+  const opened = (now: boolean): void => {
+    if (now === open) return;
+    open = now;
+    context.refresh();
+  };
   return {
-    opened(now) {
-      if (now === open) return;
-      open = now;
-      context.refresh();
+    opened,
+    pick(on) {
+      // At once, so the bar's pick shows; the row then says the same as it opens or shuts.
+      opened(on);
+      heard?.(on);
     },
+    follow(hear) {
+      heard = hear;
+    },
+    wanted: () => wanted,
     show(told, passed, countries) {
-      const wanted = told && open;
+      wanted = told && open;
       if (wanted) load.want();
       const packed = wanted ? load.value()?.drawn[mapFor(passed)] : undefined;
       level = packed === undefined ? null : mapFor(passed);

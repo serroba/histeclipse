@@ -29,7 +29,7 @@ import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
 import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
-import { futuresKey, mapShown } from './mapKey';
+import { futuresKey, keyShown } from './mapKey';
 import { areaAsked } from './planArea';
 import { planFollows, planPlay } from './planPlay';
 import { riseView } from './planRise';
@@ -268,7 +268,7 @@ function rowMaps(context: Context) {
   // The working hours heat takes, while their row is open.
   const heat = heatWorkGlobe(context);
   return {
-    asks: { thames: thames.asks, heat: heat.opened, plan: planPlay(context, thames.asks.go) },
+    asks: { thames: thames.asks, heat, plan: planPlay(context, thames.asks.go) },
     /** Whether a row's map is on the globe, and whether it covers the land, as the hours' does. */
     show(
       state: ViewState,
@@ -318,7 +318,7 @@ export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const rows = rowMaps(context);
   const panel = controls(context, rows.asks);
-  const key = futuresKey(context);
+  const key = futuresKey(context, rows.asks.heat.pick);
   // The measured map to today and the key, while Temperature has the globe (#2181).
   const years = yearsGlobe(context);
   const loads = records(context);
@@ -357,7 +357,7 @@ export function mountFutures(context: Context): FeatureInstance {
       const row = rows.show(state, playingView, level, countries);
       light([shores, measured, row.covers, map !== undefined].includes(true));
       // Past today with Temperature alone, the key is the one beside the globe (#2181).
-      key.show(mapShown(row, active === null ? undefined : map, selection.agreement));
+      key.show(...keyShown(row, map, active === null ? null : selection, rows.asks.heat.wanted()));
       layer.update(
         map === undefined || row.on
           ? null

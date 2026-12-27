@@ -46,6 +46,22 @@ async function expectMapKey(page: Page, map: string, says: readonly string[]): P
 }
 
 /**
+ * Pick a map in the bar's row (#2403): a chip beside the globe; on a phone the list, which comes
+ * with the key when the panels' sheet is put away.
+ */
+async function pickMap(page: Page, name: string): Promise<void> {
+  const key = page.getByTestId('futures-key');
+  const sheet = page.locator('.globe-panels[data-position]');
+  if ((await sheet.count()) === 0) {
+    await key.getByRole('button', { name, exact: true }).click();
+    return;
+  }
+  await sheet.locator('.sheet-toggle').click();
+  await key.getByRole('combobox', { name: 'Map on the globe' }).selectOption({ label: name });
+  await sheet.locator('.sheet-toggle').click();
+}
+
+/**
  * The control that picks the emissions path (#2390): the bar's beside the globe, and the panel's
  * own on a phone, where the bar's is folded away while a panel is open.
  */
@@ -61,6 +77,26 @@ async function pathPicker(page: Page): Promise<Locator> {
 /** A story's row, by its name: its card on the shelf says the same (#2394). */
 const storyRow = (panel: Locator, name: string): Locator =>
   panel.locator('.plan-group > summary', { hasText: name });
+
+test('the bar names the map on the globe, and picks another (#2403) @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=51.5,0.1,3&t=2050-06-01T12:00Z');
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  await pickMap(page, 'Rain');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^precipitation:1.5/);
+  await expectMapKey(page, 'precipitation', ['≤−40%', 'with the world 1.5°C warmer']);
+  // A map of another page of the panel: the page comes with it.
+  await pickMap(page, 'Coasts');
+  const coasts = panel.getByRole('button', { name: 'Coasts', exact: true });
+  await expect(coasts).toHaveAttribute('aria-pressed', 'true');
+  await expectMapKey(page, 'coasts', ['the shore as the sea rises']);
+  await pickMap(page, 'Warming');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  await expect(coasts).toHaveAttribute('aria-pressed', 'false');
+});
 
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
@@ -246,9 +282,8 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await expect(plan).toContainText('Pinned');
   // The colours' key is with the map (#2392): warming's, with its hatching, then rainfall's.
   await expectMapKey(page, 'temperature', [
-    'Warmer than 1850–1900',
     '≥10',
-    'with the world 4°C warmer',
+    'with the world 4°C warmer than 1850–1900',
     'models disagree',
   ]);
   await plan.getByRole('button', { name: /Rainfall/ }).click();
@@ -256,7 +291,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
     'data-climate-projection',
     'precipitation:4:agreement',
   );
-  await expectMapKey(page, 'precipitation', ['Rainfall against 1850–1900', '≤−40%', '≥40%']);
+  await expectMapKey(page, 'precipitation', ['≤−40%', '≥40%', 'warmer than 1850–1900']);
   await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
@@ -926,6 +961,14 @@ test('see the hours of work heat takes at the pin, on the map of the level passe
   await expect(globe).toHaveAttribute('data-climate-projection', 'off');
   // The hours' colours and their ends are keyed with the map (#2392).
   await expectMapKey(page, 'hours', ['Hours of heavy work lost to heat a year', '1,500']);
+  // The bar's row puts another map in its place, and the hours' row shuts and opens with it (#2403).
+  const open = panel.locator('.plan-group[open] > summary', { hasText: 'Heat and work' });
+  await pickMap(page, 'Warming');
+  await expect(globe).toHaveAttribute('data-heat-work', 'off');
+  await expect(open).toHaveCount(0);
+  await pickMap(page, 'Work hours');
+  await expect(globe).toHaveAttribute('data-heat-work', 'on');
+  await expect(open).toHaveCount(1);
   // No map for 1.5°C: the study's present stays until 2°C is passed.
   await expect(story.locator('.is-shown')).toContainText('2001–2020');
   await barYear(page).fill('2075');

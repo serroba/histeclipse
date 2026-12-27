@@ -10,6 +10,7 @@ import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
 import { damageCosts } from './damageCosts';
 import { heatWork } from './heatWork';
+import type { HeatWorkGlobe } from './heatWorkGlobe';
 import { overshoot } from './overshoot';
 import { besideThames } from './overThames';
 import { placePlan } from './placePlan';
@@ -39,14 +40,14 @@ function beyondTheBar() {
 /** What the rows that draw on the globe ask of it. */
 export interface RowAsks {
   readonly thames: ThamesAsks;
-  /** Heat and work was opened or shut. */
-  readonly heat: (open: boolean) => void;
+  /** Heat and work was opened or shut; it opens and shuts with the bar's pick too (#2403). */
+  readonly heat: Pick<HeatWorkGlobe, 'opened' | 'follow'>;
   /** London's plan followed one step at a time (#2395). */
   readonly plan: PlanAsks;
 }
 
 /** What heat does to work, at the place and across the world (#2060). */
-function heatAndWork(opened: RowAsks['heat']) {
+function heatAndWork({ opened, follow }: RowAsks['heat']) {
   const story = heatWork();
   const group = planGroup<[ClimateView]>('Heat and work', [
     {
@@ -60,6 +61,9 @@ function heatAndWork(opened: RowAsks['heat']) {
   ]);
   group.root.addEventListener('toggle', () => {
     opened(group.root.open);
+  });
+  follow((on) => {
+    group.root.open = on;
   });
   return group;
 }
