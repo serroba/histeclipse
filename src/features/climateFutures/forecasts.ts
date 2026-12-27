@@ -15,7 +15,9 @@ import { besideThames } from './overThames';
 import { placePlan } from './placePlan';
 import { namesUnder, planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
-import { storyShelf, type Story } from './storyShelf';
+import type { PlanAsks } from './planPlay';
+import { storyShelf } from './storyShelf';
+import { STEPS } from './thamesModel';
 import type { ThamesAsks } from './thamesGlobe';
 import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
@@ -39,6 +41,8 @@ export interface RowAsks {
   readonly thames: ThamesAsks;
   /** Heat and work was opened or shut. */
   readonly heat: (open: boolean) => void;
+  /** London's plan followed one step at a time (#2395). */
+  readonly plan: PlanAsks;
 }
 
 /** What heat does to work, at the place and across the world (#2060). */
@@ -61,10 +65,14 @@ function heatAndWork(opened: RowAsks['heat']) {
 }
 
 /** One place that has planned for it, wherever the pin is (#2060). */
-function oneCity(change: Change, thames: ThamesAsks) {
-  const plan = thamesPlan((year) => {
-    change({ year });
-  }, thames.go);
+function oneCity(change: Change, thames: ThamesAsks, play: () => void) {
+  const plan = thamesPlan(
+    (year) => {
+      change({ year });
+    },
+    thames.go,
+    play,
+  );
   const group = planGroup<[ClimateView]>('One city’s plan · London', [
     {
       root: plan.root,
@@ -99,18 +107,20 @@ function whatItCosts() {
 function stories(change: Change, asks: RowAsks) {
   return {
     work: heatAndWork(asks.heat),
-    city: oneCity(change, asks.thames),
+    city: oneCity(change, asks.thames, asks.plan.play),
     cost: whatItCosts(),
     beyond: beyondTheBar(),
   };
 }
 
 /** The stories' cards (#2394): each asks what its row answers, and opens it. */
-function shelfOf({ work, city, cost, beyond }: ReturnType<typeof stories>) {
-  const london: Story = {
+function shelfOf({ work, city, cost, beyond }: ReturnType<typeof stories>, play: () => void) {
+  const london = {
     name: 'One city’s plan · London',
     asks: 'How will one city keep the sea out?',
     open: city.show,
+    does: `Play its ${String(STEPS.length)} steps on the estuary`,
+    play,
   };
   return storyShelf(
     [
@@ -166,11 +176,16 @@ export function forecasts(
   change: Change,
   clearPlace: () => void,
   asks: RowAsks,
-): { readonly nodes: readonly HTMLElement[]; update(view: ClimateView): void } {
+): {
+  readonly nodes: readonly HTMLElement[];
+  update(view: ClimateView): void;
+  /** Open London's plan in full, with its name at the top (#2395). */
+  readonly wholePlan: () => void;
+} {
   let current: ClimateShown | null = null;
   const told = stories(change, asks);
   const { work, city, cost, beyond } = told;
-  const shelf = shelfOf(told);
+  const shelf = shelfOf(told, asks.plan.play);
   const place = thePlace(change, clearPlace, () => current, shelf);
   const clock = timeline(change);
   const world = planGroup<Parameters<typeof clock.update>>('The world’s warming and emissions', [
@@ -191,6 +206,7 @@ export function forecasts(
   const missing = element('p');
   return {
     nodes: [evidence, paths.root, missing],
+    wholePlan: city.show,
     update(view: ClimateView) {
       const { selection, index } = view;
       current = selection;

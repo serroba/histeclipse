@@ -26,6 +26,14 @@ describe('createUrlSync', () => {
     expect(isStep(changed, base)).toBe(true);
   });
 
+  it('makes London’s plan one visit, however many of its steps are followed (#2395)', () => {
+    const played: ViewState = { ...base, planStep: 1 };
+    const next: ViewState = { ...base, planStep: 2 };
+    expect(isStep(base, played)).toBe(true);
+    expect(isStep(played, next)).toBe(false);
+    expect(isStep(next, base)).toBe(true);
+  });
+
   it('makes the interior one visit, however many shells the reader explores', () => {
     const opened: ViewState = { ...base, interior: 'whole' };
     const core: ViewState = { ...base, interior: 'inner-core' };

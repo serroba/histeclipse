@@ -765,7 +765,12 @@ view beside the panel.
 - **One city's plan** (#2060) is London's, wherever the pin is: what is due by the bar's year, and
   [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it. **See the
   23 areas from above** flies to the Thames, where the areas take the place of the climate's
-  colours. Shut the row or zoom out, and the colours are back.
+  colours. Shut the row or zoom out, and the colours are back. **Play the plan's 6 steps** (#2395)
+  flies there too, and the panel tells one step at a time, from the first still to come. **Next**
+  moves the bar to the step's year. The last, 2120, is past the bar's end, which stays at 2100.
+  **Leave**, or the browser's Back, puts back the year and the view from before. **The whole
+  plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
+  place's own card for the plan plays it.
 - **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader
   question one met elsewhere: [what it says](climate-adaptation.md#what-could-it-cost).
 - **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)

@@ -3,7 +3,8 @@
  * and what it answers. A card opens the story's row, as a tap on the row's name does.
  *
  * Where the place is by the Thames, London's plan is the place's to offer: its card stands at
- * the place's top, with the plan's areas as its picture, and says that it is one city's.
+ * the place's top, with the plan's areas as its picture, and says that it is one city's. There
+ * the estuary is at hand, and the card plays the plan on it, one step at a time (#2395).
  */
 
 import type { ThamesAreas } from '../../data/thamesAreas';
@@ -19,11 +20,10 @@ export interface Story {
   readonly open: () => void;
 }
 
-function card({ name, asks, open }: Story, ...before: HTMLElement[]): HTMLButtonElement {
+function card({ name, asks, open }: Story): HTMLButtonElement {
   const root = element(
     'button',
     { type: 'button', class: 'story-card' },
-    ...before,
     element('strong', {}, name),
     element('span', {}, asks),
   );
@@ -40,8 +40,11 @@ export interface ShelfView {
 
 export function storyShelf(
   stories: readonly Story[],
-  /** The one of them a place by the Thames offers itself. */
-  london: Story,
+  /**
+   * The one of them a place by the Thames offers itself: what its card there says it does, and
+   * does (#2395). On the shelf its card opens its row, as the others' do.
+   */
+  london: Story & { readonly does: string; readonly play: () => void },
 ): {
   /** The stories' cards, under the place's readings. */
   readonly root: HTMLElement;
@@ -51,13 +54,13 @@ export function storyShelf(
 } {
   const cards = new Map(stories.map((story) => [story, card(story)]));
   const picture = element('span', { class: 'story-picture' });
-  const offer = card(
-    {
-      ...london,
-      asks: 'This place is by the Thames, where one city has planned for a rising sea.',
-    },
-    picture,
-  );
+  const offer = card({
+    name: london.name,
+    asks: 'This place is by the Thames, where one city has planned for a rising sea.',
+    open: london.play,
+  });
+  offer.prepend(picture);
+  offer.append(element('span', { class: 'story-does' }, london.does));
   offer.classList.add('is-offer');
   offer.hidden = true;
   let drawn: ThamesAreas | null = null;

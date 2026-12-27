@@ -1,0 +1,81 @@
+/* London's plan, one step at a time (#2395): the panel while the plan is followed. */
+.plan-steps[hidden],
+.climate-panel > header[hidden] {
+  display: none;
+}
+
+/* Its heading is the panel's first line then, and keeps clear of the fold at the corner. */
+.plan-steps > header {
+  padding-right: 28px;
+}
+
+.plan-step-at {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.plan-step-at strong {
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.plan-step-what {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.plan-step-moves {
+  display: flex;
+  gap: 6px;
+  margin-block: 6px;
+}
+
+.plan-step-moves .climate-pick {
+  padding-inline: 12px;
+}
+
+.plan-step-moves .climate-pick:disabled {
+  opacity: 0.4;
+}
+
+/* Next is what is pressed, step after step. */
+.plan-step-moves .plan-step-next:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The whole plan is another way on, apart from the steps. */
+.plan-step-moves .climate-pick:last-child {
+  margin-left: auto;
+}
+
+.plan-steps .climate-fine {
+  margin-block: 2px;
+}
+
+/* Beside the globe the key is over the years' track (mapKey.ts): it is not said twice. */
+.globe-panels:not([data-position]) .plan-step-key {
+  display: none;
+}
+
+.plan-steps .plan-step-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: center;
+}
+
+/* Alone in a phone's sheet, the step takes only the room it needs, not half the screen: the
+   estuary it is about stays in view (as the key of the years ahead does, ahead.css). */
+.globe-panels[data-position='half']:has(.plan-steps:not([hidden])):where(
+    :not(:has(.globe-panels-list > :not(.climate-panel, [hidden])))
+  ) {
+  height: auto;
+}

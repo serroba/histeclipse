@@ -67,7 +67,8 @@ function setup() {
   const close = vi.fn();
   const clear = vi.fn();
   const sources = vi.fn();
-  const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat: vi.fn() };
+  const plan = { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() };
+  const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat: vi.fn(), plan };
   const panel = climatePanel(
     change,
     close,
@@ -285,6 +286,45 @@ describe('Climate futures panel', () => {
     button('Compare two paths')?.click();
     expect(change).toHaveBeenLastCalledWith({ compare: 'SSP1-2.6' });
   });
+  it('gives the panel to one step of London’s plan while it is followed, and opens the whole plan from it (#2395)', () => {
+    const { panel, find, button, asks } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels };
+    const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const, year: 2050 };
+    panel.update({ ...view, selection });
+    const row = [...(find('.climate-panel')?.querySelectorAll('details.plan-group') ?? [])].find(
+      (group) => group.querySelector('summary')?.textContent === 'One city’s plan · London',
+    ) as HTMLDetailsElement;
+    button('Play the plan’s 6 steps on the estuary')?.click();
+    expect(asks.plan.play).toHaveBeenCalledOnce();
+    panel.update({ step: 2 });
+    expect(find('.plan-steps')?.hidden).toBe(false);
+    expect(find('.plan-step-at')?.textContent).toBe('2050Step 3 of 6');
+    // The panel's own heading and the year's evidence give way to it.
+    expect(find('.climate-panel > header')?.hidden).toBe(true);
+    expect(find('.climate-ahead-years')?.hidden).toBe(true);
+    button('Next')?.click();
+    expect(asks.plan.to).toHaveBeenLastCalledWith(3);
+    button('Leave')?.click();
+    expect(asks.plan.leave).toHaveBeenCalledOnce();
+    // Left: the evidence is back, and the plan's row is as it was.
+    panel.update({ ...view, selection });
+    expect(find('.plan-steps')?.hidden).toBe(true);
+    expect(find('.climate-panel > header')?.hidden).toBe(false);
+    expect(find('.climate-ahead-years')?.hidden).toBe(false);
+    expect(row.open).toBe(false);
+    // The whole plan, asked for from a step, opens the row once the evidence is back.
+    panel.update({ step: 3 });
+    button('The whole plan')?.click();
+    expect(asks.plan.stay).toHaveBeenCalledOnce();
+    expect(row.open).toBe(false);
+    panel.update({ ...view, selection: { ...selection, year: 2070 } });
+    expect(row.open).toBe(true);
+    // Shut by the reader, it is not opened again by the next year.
+    row.open = false;
+    panel.update({ ...view, selection: { ...selection, year: 2071 } });
+    expect(row.open).toBe(false);
+  });
+
   it('compares the pinned point across scenarios without inventing readings before 1.5°C', () => {
     const { panel, find, change, clear } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
@@ -467,6 +507,7 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
   const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), {
     thames: { opened: vi.fn(), go: vi.fn() },
     heat: vi.fn(),
+    plan: { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() },
   })({
     container,
     historyPaint: () => ({ show }),

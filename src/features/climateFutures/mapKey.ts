@@ -58,14 +58,9 @@ const AIMS: Readonly<Record<Risk, string>> = {
 
 const world = (level: number): string => `with the world ${String(level)}°C warmer`;
 
-function parts() {
-  const hatching = element(
-    'span',
-    { class: 'climate-key futures-hatching' },
-    element('span', { class: 'is-weak' }, 'weak signal'),
-    element('span', { class: 'is-conflict' }, 'models disagree'),
-  );
-  const aims = element(
+/** The colours of the plan's areas, each with its aim. */
+export function aims(): HTMLElement {
+  return element(
     'span',
     { class: 'futures-aims' },
     ...RISK_ORDER.map((risk) => {
@@ -74,12 +69,21 @@ function parts() {
       return element('span', {}, swatch, AIMS[risk]);
     }),
   );
+}
+
+function parts() {
+  const hatching = element(
+    'span',
+    { class: 'climate-key futures-hatching' },
+    element('span', { class: 'is-weak' }, 'weak signal'),
+    element('span', { class: 'is-conflict' }, 'models disagree'),
+  );
   return {
     title: element('span', { class: 'ways-legend-title' }),
     temperature: element('span', { class: 'futures-ramp' }, scale('temperature')),
     precipitation: element('span', { class: 'futures-ramp' }, scale('precipitation')),
     hours: element('span', { class: 'futures-ramp is-hours' }, hoursScale()),
-    aims,
+    aims: aims(),
     says: element('span', {}),
     hatching,
   };
@@ -96,7 +100,7 @@ function words(shown: MapShown): readonly [title: string, says: string] {
 }
 
 export function futuresKey(context: FeatureContext<'overPage'>): FuturesKey {
-  const { title, temperature, precipitation, hours, aims, says, hatching } = parts();
+  const { title, temperature, precipitation, hours, aims: areas, says, hatching } = parts();
   // The ways of life's key's class with its own, so the bar folds and hides them together.
   const root = element(
     'div',
@@ -111,7 +115,7 @@ export function futuresKey(context: FeatureContext<'overPage'>): FuturesKey {
     temperature,
     precipitation,
     hours,
-    aims,
+    areas,
     says,
     hatching,
   );
@@ -124,7 +128,7 @@ export function futuresKey(context: FeatureContext<'overPage'>): FuturesKey {
       temperature.hidden = field?.variable !== 'temperature';
       precipitation.hidden = field?.variable !== 'precipitation';
       hours.hidden = shown.map !== 'hours';
-      aims.hidden = shown.map !== 'areas';
+      areas.hidden = shown.map !== 'areas';
       hatching.hidden = field?.hatched !== true;
       [title.textContent, says.textContent] = words(shown);
       root.dataset['map'] = field?.variable ?? shown.map;

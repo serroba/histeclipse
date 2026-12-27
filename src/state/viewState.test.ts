@@ -100,6 +100,13 @@ describe('toggledLayer', () => {
     expect(layerTurned(picked, 'eclipses', true).selection).toBe(picked.selection);
   });
 
+  it('lets go of the step of London’s plan when Climate futures goes off (#2395)', () => {
+    const base = defaultViewState(new Date(Date.UTC(2026, 0, 1)));
+    const followed: ViewState = { ...layerTurned(base, 'futures', true), planStep: 2 };
+    expect(layerTurned(followed, 'comets', true).planStep).toBe(2);
+    expect(layerTurned(followed, 'futures', false).planStep).toBeNull();
+  });
+
   it('leaves the metals’ cubes for the globe when Metals goes off, or Extraction takes its place (#2075)', () => {
     const base = defaultViewState(new Date(Date.UTC(2026, 0, 1)));
     const among: ViewState = { ...layerTurned(base, 'metals', true), metalsAs: 'cubes' };

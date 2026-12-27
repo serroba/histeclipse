@@ -16,14 +16,15 @@ function mounted() {
       opened(name);
     },
   });
-  const london = story('One city’s plan · London');
+  const play = vi.fn();
+  const london = { ...story('One city’s plan · London'), does: 'Play its 6 steps', play };
   const shelf = storyShelf([story('Heat and work'), london, story('What could it cost?')], london);
   const cards = () => [...shelf.root.querySelectorAll<HTMLButtonElement>('.story-card')];
   const shown = () =>
     cards()
       .filter((each) => !each.hasAttribute('hidden'))
       .map((each) => each.querySelector('strong')?.textContent);
-  return { opened, shelf, cards, shown };
+  return { opened, play, shelf, cards, shown };
 }
 
 describe('The stories’ shelf (#2394)', () => {
@@ -39,19 +40,25 @@ describe('The stories’ shelf (#2394)', () => {
     expect(shelf.offer.hidden).toBe(true);
   });
 
-  it('by the Thames, has the place offer London’s plan, once, as one city’s', () => {
-    const { opened, shelf, shown } = mounted();
+  it('by the Thames, has the place offer London’s plan, once, as one city’s, to play (#2395)', () => {
+    const { opened, play, shelf, shown } = mounted();
     shelf.update({ beside: true, plan: null });
     expect(shelf.offer.hidden).toBe(false);
     expect(shelf.offer.querySelector('strong')?.textContent).toBe('One city’s plan · London');
     expect(shelf.offer.textContent).toContain('where one city has planned for a rising sea');
     expect(shown()).toEqual(['Heat and work', 'What could it cost?']);
+    // There the estuary is at hand: the card says that it plays the plan, and does.
+    expect(shelf.offer.querySelector('.story-does')?.textContent).toBe('Play its 6 steps');
     shelf.offer.click();
-    expect(opened).toHaveBeenLastCalledWith('One city’s plan · London');
-    // Away again, the plan is back among the others.
+    expect(play).toHaveBeenCalledOnce();
+    expect(opened).not.toHaveBeenCalled();
+    // Away again, the plan is back among the others, where its card opens its row.
     shelf.update({ beside: false, plan: null });
     expect(shelf.offer.hidden).toBe(true);
     expect(shown()).toHaveLength(3);
+    shelf.root.querySelectorAll<HTMLButtonElement>('.story-card')[1]?.click();
+    expect(opened).toHaveBeenLastCalledWith('One city’s plan · London');
+    expect(play).toHaveBeenCalledOnce();
   });
 
   it('draws the plan’s areas as the card’s picture once they have loaded, and once', () => {

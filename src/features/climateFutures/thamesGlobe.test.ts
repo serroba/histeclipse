@@ -86,6 +86,28 @@ it('fetches the areas for a place beside them, for its card’s picture, and dra
   expect(fetchJson).toHaveBeenCalledOnce();
 });
 
+it('draws the areas while the plan is followed on the estuary, with its row shut (#2395)', async () => {
+  const {
+    show,
+    file: loaded,
+    update,
+    fetchJson,
+  } = setup(() => Promise.resolve(new Response(JSON.stringify(file))));
+  const followed: ViewState = { ...over, planStep: 2 };
+  expect(show(followed, true)).toBe(false);
+  expect(fetchJson).toHaveBeenCalledOnce();
+  await vi.waitFor(() => {
+    expect(loaded().plan?.areas).toHaveLength(23);
+  });
+  expect(show(followed, true)).toBe(true);
+  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null });
+  // On the way there the camera is still far: nothing yet.
+  expect(show({ ...far, planStep: 2 }, true)).toBe(false);
+  // Left, the climate's own map is back.
+  expect(show(over, true)).toBe(false);
+  expect(update).toHaveBeenLastCalledWith(null);
+});
+
 it('takes the camera there, and offers another try when the areas do not come', async () => {
   const {
     asks,
