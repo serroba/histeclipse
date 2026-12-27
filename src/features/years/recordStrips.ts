@@ -5,7 +5,8 @@
  * fertiliser and its catch from the sea (#2081), the land built over (#2349), the sea's acidity
  * (#504), the water on land (#506), the haze (#507) and the land farmed (#503). Each loaded the
  * first time its layer is on over the years. Past today they carry on as the emissions paths
- * (#2180), loaded the first time the years shown reach them.
+ * (#2180), loaded the first time the years shown reach them. Over them all, while London's plan
+ * is followed, its dates as stops (#2397).
  */
 
 import { loadAtmosphere } from '../../data/atmosphere';
@@ -40,6 +41,7 @@ import { fishingShown } from './fishingStrip';
 import { hazeShown } from './hazeStrip';
 import { landWaterShown } from './landWaterStrip';
 import { createLeadStrip, leadShown } from './leadStrip';
+import { createPlanStops, stopsShown } from './planStops';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
 import { temperatureShown } from './temperatureModel';
 import { createTemperatureStrip } from './temperatureStrip';
@@ -173,6 +175,7 @@ export function recordStrips(
   const seaAhead = once('the paths’ sea level', () => loadSeaPaths(base, fetchJson));
   const iceLead = once('the lead in Greenland’s ice', () => loadIceLead(base, fetchJson));
   const levels = createWarmingScale(onLevels);
+  const stops = createPlanStops(onYear);
   // The years the curves run over, where another bar's slider takes the place of the years' own.
   const [first, last] = [element('span', {}), element('span', {})];
   const ends = element('p', { class: 'strips-years', hidden: '' }, first, last);
@@ -187,6 +190,7 @@ export function recordStrips(
       element(
         'div',
         { class: 'record-strips' },
+        stops.root,
         ends,
         temperature.root,
         levels.root,
@@ -200,6 +204,7 @@ export function recordStrips(
       first.textContent = formatYear(astronomicalYear(shown.first));
       last.textContent = formatYear(astronomicalYear(shown.last));
       ends.hidden = !DRAWN_HERE.some((layer) => state.layers.has(layer));
+      stops.render(stopsShown(state, shown));
       co2.render(co2Shown(state, atmosphere, shown, pathways));
       temperature.render(temperatureShown(state, records, shown, warming));
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));

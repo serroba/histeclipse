@@ -1,0 +1,87 @@
+/* London's plan's dates under the years' slider (#2397): inset like the slider's thumb, so each
+   stop sits under its year. As tall as the ages' bands, whose place it takes. */
+.plan-stops {
+  position: relative;
+  height: 22px;
+  margin: 0 9px;
+}
+
+/* While the plan's stops show, the ages' bands rest: the bar is no taller for the plan, and on a
+   phone the estuary keeps its room. The years' round marks stay over the slider. */
+.history-track[data-plan] .period-bands,
+.history-track[data-plan] .period-ticks,
+.history-track[data-plan] .period-bracket {
+  display: none;
+}
+
+.plan-stops[hidden],
+.plan-stop[hidden] {
+  display: none;
+}
+
+/* A stop: a dot under the track's line, with its year under it. A finger has 24 px of its
+   width; of its height, the row's 22 and the slider's own room above it. */
+.plan-stop {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 24px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.plan-stop::before {
+  content: '';
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+/* The step followed. */
+.plan-stop[aria-current='step'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.plan-stop[aria-current='step']::before {
+  background: currentcolor;
+}
+
+/* Where the track is short: a year by its last two figures, or its dot alone. */
+.plan-stop.is-short .plan-stop-century,
+.plan-stop.is-bare .plan-stop-year {
+  display: none;
+}
+
+.plan-stop.is-short .plan-stop-year::before {
+  content: '’';
+}
+
+/* The step past the bar's end: at the end of the track, with an arrow in place of a dot. */
+.plan-stop.is-end {
+  left: 100%;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 3px;
+  transform: translateX(calc(-100% + 9px));
+}
+
+.plan-stop.is-end::before {
+  content: none;
+}

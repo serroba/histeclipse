@@ -13,6 +13,8 @@ The facts are written by hand from the plan's own pages, in
 - **Steps** — The plan's deadlines. They follow the time bar, not the path picked. The plan says
   faster or slower rise can move them, but not by how much, so the site doesn't either. Played on
   the estuary (#2395), they are told one at a time, in the same words and at the same years.
+  The years' bar marks those years as stops (#2397). Between two, the step told is the last one
+  due: at 2045, the step of 2040. The bar's end, 2100, stands for the step of 2120.
 - **Baseline** — The defences kept in repair and never raised. Each deadline is when the plan
   expects a part of them to stop giving the protection required.
 - **The sea it prepares for** — 1.15 m by 2100, from 1981–2000, on the highest of the UK's 2018

@@ -100,7 +100,10 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
     watch: EARTH_LAYERS,
     fields: ['layers', 'mode', 'borders', 'ma', 'deepScale', 'location'],
   },
-  history: { watch: HISTORY, fields: ['layers', 'location', 'yearsWindow', 'nutrient'] },
+  history: {
+    watch: HISTORY,
+    fields: ['layers', 'location', 'yearsWindow', 'nutrient', 'planStep'],
+  },
   'the eclipse picked': { watch: SELECTION, fields: ['selection', 'layers', 'location', 'seenIn'] },
   'the view switch': { watch: VIEW_SWITCH, fields: ['view', 'mode', 'focus', 'ma'] },
   'the Layers panel': {

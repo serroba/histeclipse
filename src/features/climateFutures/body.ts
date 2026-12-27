@@ -30,7 +30,7 @@ import { loadSeaLevels } from './seaLevel';
 import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
 import { futuresKey, mapShown } from './mapKey';
-import { planPlay } from './planPlay';
+import { planFollows, planPlay } from './planPlay';
 import { thamesGlobe } from './thamesGlobe';
 import { climateLayer } from './climateLayer';
 import { climatePanel, type ClimateView, type PanelView } from './panel';
@@ -317,6 +317,7 @@ export function mountFutures(context: Context): FeatureInstance {
   // The measured map to today and the key, while Temperature has the globe (#2181).
   const years = yearsGlobe(context);
   const loads = records(context);
+  const plan = planFollows(context);
   let active: WarmingVariable | null = null;
   // The field on the globe: the panel's own, or past today the bar's temperature.
   let drawn: WarmingVariable | null = null;
@@ -331,6 +332,7 @@ export function mountFutures(context: Context): FeatureInstance {
   let shores = false;
   return {
     show(state) {
+      plan.seen(state);
       const selection = shownAt(state);
       active = projecting(state) ? selection.variable : null;
       const following = temperatureAhead(state);

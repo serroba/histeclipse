@@ -591,6 +591,18 @@ function planSteps(page: Page) {
     barrier: page.locator('.thames-barrier'),
     says: page.locator('.thames-says'),
     fainter: page.locator('.thames-name.is-dim'),
+    /** The plan's dates on the years' track (#2397). */
+    stops: page.getByRole('group', { name: 'London’s plan: its dates' }),
+    /** How many of the stops' years are written, and the least room between two, in pixels. */
+    years: () =>
+      page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('.plan-stop:not([hidden]) .plan-stop-year')]
+          .map((year) => year.getBoundingClientRect())
+          .filter(({ width }) => width > 0)
+          .sort((a, b) => a.left - b.left);
+        const rooms = boxes.slice(1).map((box, index) => box.left - (boxes[index]?.right ?? 0));
+        return { written: boxes.length, clear: Math.min(...rooms) > 0 };
+      }),
     /** Open a pin by the Thames: from afar in a year, or on the estuary at a step of the plan. */
     open: async (rest: string) => {
       // Close up, the ground's finer levels are Histeclipse Earth's: the tests ask nothing of it.
@@ -616,7 +628,8 @@ test('play London’s plan on the estuary, a step at a time (#2395) @acceptance 
 }, info) => {
   const problems = collectProblems(page);
   const phone = info.project.name === 'mobile';
-  const { panel, steps, at, next, areas, barrier, says, fainter, open, room } = planSteps(page);
+  const { panel, steps, at, next, areas, barrier, says, fainter, stops, years, open, room } =
+    planSteps(page);
   await open('cam=51.5,0.1,4&t=2028-06-01T12:00Z');
   // By the Thames the place's card for the plan plays it: the globe goes to the estuary, the
   // bar to the first step still to come, and the link has the step.
@@ -635,6 +648,11 @@ test('play London’s plan on the estuary, a step at a time (#2395) @acceptance 
   await expect(says).toHaveCount(0);
   await expect(fainter).toHaveCount(0);
   await expect(steps.locator('.plan-step-lit')).toBeHidden();
+  // The bar tells the plan's time (#2397): its dates are stops on the track, this step's own
+  // marked, and the end of the track says that 2120 follows.
+  await expect(stops.getByRole('button')).toHaveCount(6);
+  await expect(stops.locator('[aria-current="step"]')).toHaveText('2030');
+  await expect(stops.getByRole('button', { name: /^2120: step 6 of 6, after/ })).toBeVisible();
   // The panel is the plan's: its heading with Leave, and the year's evidence out of the way.
   await expect(steps.getByRole('heading', { name: 'London’s plan' })).toBeVisible();
   await expect(steps.getByRole('button', { name: 'Leave London’s plan' })).toBeVisible();
@@ -654,6 +672,20 @@ test('play London’s plan on the estuary, a step at a time (#2395) @acceptance 
   await expect(says).toBeInViewport();
   await expect(fainter).toHaveCount(10);
   await expect(steps.locator('.plan-step-lit')).toBeVisible();
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  // A tap on a stop goes to its step. Dragged along the bar, the plan is at the last step due.
+  await stops.getByRole('button', { name: '2070: step 4 of 6' }).click();
+  await expect(at).toHaveText('2070Step 4 of 6');
+  await barYear(page).fill('2035');
+  await expect(at).toHaveText('2030Step 1 of 6');
+  await barYear(page).fill('2045');
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(stops.locator('[aria-current="step"]')).toHaveText('2040');
+  await expect(page).toHaveURL(/plan=london:2/);
+  // Every year has room whole beside the globe. On a phone 390 px wide the five on the track
+  // are written short but the step's own, clear of one another, and the sheet is no higher.
+  if (phone) await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(years).toEqual({ written: phone ? 5 : 6, clear: true });
   if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
   expect(problems).toEqual([]);
 });
@@ -708,20 +740,24 @@ test('leaving London’s plan, by Leave or the browser’s Back, puts back the y
   // 2030's step has come by 2035: the first still to come is 2040's.
   await expect(at).toHaveText('2040Step 2 of 6');
   await expect(areas).toHaveCount(1);
+  // The bar shows the years ahead alone, so the plan's dates have room on its track (#2397).
+  await expect(barYear(page)).not.toHaveAttribute('min', '1750');
   // The link takes the estuary within half a second (urlSync.ts): the reader's pause, here.
   await expect(page).toHaveURL(/cam=51\.4900,0\.2000,1\.0\d+.*plan=london:2/);
   // Going there was one step in the browser's history: Back leaves, and Forward returns.
   await page.goBack();
   await expect(steps).toBeHidden();
   await expect(barYear(page)).toHaveValue('2035');
+  await expect(barYear(page)).toHaveAttribute('min', '1750');
   await expect(areas).toHaveCount(0);
   await page.goForward();
   await expect(at).toHaveText('2040Step 2 of 6');
   await expect(areas).toHaveCount(1);
-  // Leave: the year and the view from before Play, and the panel as it was.
+  // Leave: the year, the years shown and the view from before Play, and the panel as it was.
   await steps.getByRole('button', { name: 'Leave London’s plan' }).click();
   await expect(steps).toBeHidden();
   await expect(barYear(page)).toHaveValue('2035');
+  await expect(barYear(page)).toHaveAttribute('min', '1750');
   await expect(page).toHaveURL(/cam=51\.5000,0\.1000,4\.00/);
   await expect(page).not.toHaveURL(/plan=/);
   await expect(areas).toHaveCount(0);

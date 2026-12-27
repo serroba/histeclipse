@@ -19,10 +19,11 @@ describe('the records under the years’ slider', () => {
         value: () => (loaded.get(what) ?? null) as T | null,
       }) as LoadOnce<T>;
     const fetchJson = vi.fn(() => new Promise<Response>(() => undefined));
+    const onYear = vi.fn();
     const strips = recordStrips(
       { base: '/', fetchJson, why: () => document.createElement('button') },
       once,
-      vi.fn(),
+      onYear,
       { onMeasured: vi.fn(), onLevel: vi.fn() },
     );
     const state = {
@@ -31,6 +32,7 @@ describe('the records under the years’ slider', () => {
       ma: null,
       time: { date: { year: 1900 } },
       climate: { scenario: 'SSP2-4.5', compare: null },
+      planStep: null,
     } as unknown as ViewState;
     const shown = { first: 1750, last: 2010 };
     strips.show(state, shown);
@@ -90,7 +92,17 @@ describe('the records under the years’ slider', () => {
     expect(fetchJson).toHaveBeenCalledWith('/data/haze/index.json');
     expect(strips.haze.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
-    const [years, ...stacked] = strips.stack(radiocarbon).children;
+    const [stops, years, ...stacked] = strips.stack(radiocarbon).children;
+    // First of all London's plan's dates (#2397), hidden while no plan is followed.
+    expect(stops?.className).toBe('plan-stops');
+    expect((stops as HTMLElement).hidden).toBe(true);
+    // Followed, they show over the years ahead, and a tap takes the bar to a stop's year.
+    strips.show({ ...state, planStep: 1 }, { first: 2026, last: 2100 });
+    expect((stops as HTMLElement).hidden).toBe(false);
+    stops?.querySelector<HTMLElement>('[aria-current="step"]')?.click();
+    expect(onYear).toHaveBeenLastCalledWith(2040);
+    strips.show(state, shown);
+    expect((stops as HTMLElement).hidden).toBe(true);
     expect(stacked).toEqual([
       strips.temperature,
       strips.levels,
