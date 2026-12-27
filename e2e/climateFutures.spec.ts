@@ -389,6 +389,8 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   await barYear(page).fill('2045');
   await panel.getByText('One city’s plan · London').click();
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  // Opened by its name, the plan starts at the top of the panel (#2388).
+  await expect(plan.locator('p').first()).toBeInViewport({ ratio: 1 });
   await expect(plan.locator('[data-standing="next"]')).toContainText('2050');
   await expect(plan).toContainText('If nothing were raised, by 2045');
   // The plan beside the three paths the regional maps cover.
@@ -399,6 +401,19 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   await expect(plan).toContainText('the Thames Barrier itself falls short');
   // Nothing sticks out sideways on a phone.
   expect(await plan.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // Far down the plan, its name is still in view under the path, and shuts it (#2388).
+  const name = panel.locator('.plan-group[open] > summary');
+  const underPath = async () =>
+    (await name.evaluate((node) => node.getBoundingClientRect().top)) -
+    (await panel
+      .locator('.timeline-controls')
+      .evaluate((node) => node.getBoundingClientRect().bottom));
+  await plan.getByText('Is it on track?').scrollIntoViewIfNeeded();
+  await expect(name).toBeInViewport({ ratio: 1 });
+  expect(Math.abs(await underPath())).toBeLessThan(1);
+  await name.click();
+  await expect(plan).toBeHidden();
+  await expect(panel.getByText('One city’s plan · London')).toBeInViewport({ ratio: 1 });
 });
 
 test('fly to the areas London protects more or less, and see where the pin is @mobile', async ({

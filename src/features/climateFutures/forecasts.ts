@@ -12,7 +12,7 @@ import { damageCosts } from './damageCosts';
 import { heatWork } from './heatWork';
 import { overshoot } from './overshoot';
 import { placePlan } from './placePlan';
-import { planGroup } from './planGroup';
+import { namesUnder, planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
 import type { ThamesAsks } from './thamesGlobe';
 import { thamesPlan } from './thamesPlan';
@@ -137,6 +137,7 @@ export function forecasts(
   const { work, city, cost, beyond } = stories(change, asks);
   const parts = [clock.paths, place.root, work.root, city.root, cost.root, world.root, beyond.root];
   const evidence = element('div', { class: 'climate-timeline' }, ...parts);
+  namesUnder(evidence, clock.paths);
   const paths = timing((scenario) => {
     if (current?.compare === scenario) change({ scenario, compare: current.scenario });
     else change({ scenario });
