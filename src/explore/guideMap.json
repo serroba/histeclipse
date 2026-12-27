@@ -23,6 +23,7 @@
       "carbonBudget",
       "rain",
       "landWater",
+      "haze",
       "temperature",
       "industrial",
       "warming",

@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, TypedDict
 
 from histeclipse_pipeline.sky import verified
 from histeclipse_pipeline.skycultures import (
+    HIPPARCOS_LICENCE,
     HIPPARCOS_SHA256,
     HIPPARCOS_SOURCES,
     HIPPARCOS_URL,
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 #: The credit, in words: the catalogue's paper is linked from the site's registry of sources.
-CREDIT = "Hipparcos main catalogue, published by ESA in 1997, via NASA's HEASARC"
+CREDIT = "ESA: the Hipparcos main catalogue, published by ESA in 1997, via NASA's HEASARC"
 #: A parallax at least this many times its error: the distance known to 20% or better.
 MIN_PARALLAX_OVER_ERROR = 5.0
 ACCESSED = "2026-12-13"
@@ -114,7 +115,7 @@ def manifest(stars: list[NearStar]) -> Manifest:
         "schemaVersion": 1,
         "sources": list(HIPPARCOS_SOURCES),
         "credit": CREDIT,
-        "licence": "none stated",
+        "licence": HIPPARCOS_LICENCE,
         "accessed": ACCESSED,
         "changes": CHANGES,
         "units": UNITS,

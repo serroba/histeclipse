@@ -77,6 +77,7 @@ from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
 from histeclipse_pipeline.groundwater import write_groundwater
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
+from histeclipse_pipeline.haze import write_haze
 from histeclipse_pipeline.heat_work import write_heat_work
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
@@ -990,6 +991,13 @@ def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network a
     site = Path("../public/data/ocean-acidity")
     size = write_ocean_acidity(args.out, Path(".cache"), site)
     return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
+
+
+def haze(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how hazy the air is, a map for each year since 2003, and two curves (#507)."""
+    site = Path("../public/data/haze")
+    size = write_haze(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the curves to {site}")
 
 
 def land_water(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1996,6 +2004,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         groundwater,
         "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
         "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "haze": (
+        haze,
+        "write how hazy the air is, each year since 2003 (CAMS EAC4, CC BY 4.0; needs an account)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
     ),
     "land-water": (
         land_water,

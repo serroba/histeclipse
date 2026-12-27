@@ -26,5 +26,20 @@ describe('a record’s strip of one filled line', () => {
     expect(points(strip.root, 'area-zero')).toEqual(['0,50 1000,50']);
     expect(points(strip.root, 'area-line')).toEqual(['0.0,4.0 100.0,4.0', '300.0,96.0 400.0,96.0']);
     expect(points(strip.root, 'area-fill')[1]).toBe('300.0,50 300.0,96.0 400.0,96.0 400.0,50');
+    expect(points(strip.root, 'area-limit')).toEqual([]);
+  });
+
+  it('Given limits, Then each is a line across on the same scale, and has room when above it all (#507)', () => {
+    const strip = createAreaStrip('haze', vi.fn());
+    const record = {
+      of: 'c',
+      from: 2000,
+      values: [1, 2],
+      beside: { values: [1, 1], text: 'y' },
+      limits: { own: 1, beside: 4 },
+    };
+    strip.render(areaView(record, shown, 2001, 'x'));
+    expect(points(strip.root, 'area-limit')).toEqual(['0,76.0 1000,76.0', '0,4.0 1000,4.0']);
+    expect(points(strip.root, 'area-limit.is-beside')).toEqual(['0,4.0 1000,4.0']);
   });
 });

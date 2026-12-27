@@ -176,3 +176,28 @@ it('reserves the visible science sheet while keeping its clock anchor fixed', ()
   expect(root.style.getPropertyValue('--free-bottom')).toBe('730px');
   expect(root.style.getPropertyValue('--clock-bottom')).toBe('540px');
 });
+
+it('gives the Galaxy’s open drawer its room, standing on the clock (#2333)', () => {
+  const { root } = page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [{ box: CARD }] });
+  const drawer = document.createElement('section');
+  drawer.className = 'galaxy-drawer';
+  drawer.dataset['position'] = 'map';
+  boxed(drawer, { top: 300, left: 12, width: 360, height: 40 });
+  root.append(drawer);
+  const resized = (): void => {
+    drawer.dispatchEvent(new Event('science-resize', { bubbles: true }));
+  };
+  // At rest the row floats over the picture: the globe keeps the space.
+  resized();
+  expect(root.style.getPropertyValue('--under-drawer')).toBe('540px');
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
+  // Open, the globe is centred in what is left over it.
+  drawer.dataset['position'] = 'half';
+  boxed(drawer, { top: 120, left: 12, width: 360, height: 220 });
+  resized();
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('780px');
+  expect(root.style.getPropertyValue('--under-drawer')).toBe('540px');
+  drawer.hidden = true;
+  resized();
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
+});

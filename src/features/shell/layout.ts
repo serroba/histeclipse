@@ -45,12 +45,18 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     const clock = bottom.getBoundingClientRect().height;
     root.style.setProperty('--clock-bottom', String(clock) + 'px');
     const sheetBox = root.querySelector('.globe-panels[data-position]')?.getBoundingClientRect();
+    const under =
+      sheetBox !== undefined && sheetBox.height > 0
+        ? Math.max(clock, window.innerHeight - sheetBox.top)
+        : clock;
+    // The Galaxy's drawer stands on that, and open it takes its own room from the globe (#2333).
+    root.style.setProperty('--under-drawer', `${String(under)}px`);
+    const drawer = root
+      .querySelector('.galaxy-drawer:not([hidden], [data-position="map"])')
+      ?.getBoundingClientRect();
     const insets = {
       top: spans ? box.bottom : 0,
-      bottom:
-        sheetBox !== undefined && sheetBox.height > 0
-          ? Math.max(clock, window.innerHeight - sheetBox.top)
-          : clock,
+      bottom: drawer === undefined ? under : Math.max(under, window.innerHeight - drawer.top),
     };
     // A narrow date panel that reaches down past the middle of the free height would cover the
     // globe's left side: the globe moves over into the space to its right (#946).

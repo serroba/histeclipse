@@ -38,6 +38,7 @@ const OWN_YEARS: readonly Layer[] = [
   'builtUp',
   'oceanAcidity',
   'landWater',
+  'haze',
 ];
 
 /** The layers whose colours fill the globe over the years: states' fills would hide them (#2182). */
