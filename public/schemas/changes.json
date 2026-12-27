@@ -968,6 +968,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The names the IAU has approved for 561 of the stars round the Sun, each with its row in nearby-stars.json, its Hipparcos number and its Bayer designation ([IAU Catalog of Star Names](iauStarNames), public domain) (#2335)."
+    },
+    {
+      "contract": "ozone-shell",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The daily surfaces moved to [Histeclipse Earth](https://serroba.github.io/histeclipse-earth/releases/ozone-1.0.0/ozone.json) as two lossless WebP pictures a season, so each season no longer names a file and the index no longer has raster, which is in that list. Gains pictureDays, how many days each picture holds (#1996)."
     }
   ]
 }

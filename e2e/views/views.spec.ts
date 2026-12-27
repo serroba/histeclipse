@@ -68,6 +68,12 @@ for (const [name, link] of VIEWS) {
         timeout: 30_000,
       });
     }
+    // The day's surface comes from Histeclipse Earth, after the globe has settled.
+    if (name === 'ozone') {
+      await expect(page.getByTestId('globe')).toHaveAttribute('data-ozone-shell', 'on', {
+        timeout: 30_000,
+      });
+    }
     // Only what the site draws: the pointer out of the way, the text caret hidden.
     await page.mouse.move(0, 0);
     await expect(page).toHaveScreenshot(`${name}.png`, {

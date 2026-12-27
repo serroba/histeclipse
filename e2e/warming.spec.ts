@@ -1,5 +1,6 @@
 /** Temperature records side by side (#526): every record of global temperature since 1850. */
 
+import { serveOzone } from './ozoneRelease';
 import { collectProblems, expect, globeRendered, test } from './support';
 
 test('temperature records show side by side under the time bar, and stay while the ozone hole runs the time @acceptance @mobile', async ({
@@ -9,6 +10,7 @@ test('temperature records show side by side under the time bar, and stay while t
   test.slow();
   const problems = collectProblems(page);
   const records = page.getByRole('region', { name: 'Temperature records side by side' });
+  await serveOzone(page);
   await test.step('Given 2016 with Warming since 1850 and the ozone hole on', async () => {
     await page.goto('./?t=2016-10-01T12:00Z&layers=warming,ozone&cam=-40,40,3');
     await globeRendered(page);
