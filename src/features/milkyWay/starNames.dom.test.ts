@@ -1,10 +1,13 @@
 // @vitest-environment happy-dom
 import { Matrix4, PerspectiveCamera } from 'three';
+import * as v from 'valibot';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import file from '../../../public/data/star-names.json' with { type: 'json' };
 import type { StarPoints } from '../../data/nearbyStars';
-import type { NamedStar } from '../../data/starNames';
+import { namedStars, StarNamesSchema, type NamedStar } from '../../data/starNames';
 import type { LayerHost } from '../../globe/layerHost';
+import { isCatalogueNumber } from './nameRule';
 import { offered, starNames, starsToName } from './starNames';
 import { LY } from './topicLight';
 
@@ -54,6 +57,13 @@ it('names a star by what it goes by, once, and leaves a named system to its mark
   expect(all[0]?.distance).toBeCloseTo(8.6, 1);
 });
 
+it('takes every name the file gives for a name, not a catalogue number', () => {
+  const all = namedStars(v.parse(StarNamesSchema, file), file.of);
+  expect(all.length).toBeGreaterThan(500);
+  const numbers = all.filter(({ shown }) => shown !== null && isCatalogueNumber(shown));
+  expect(numbers.map(({ shown }) => shown)).toEqual([]);
+});
+
 it('offers the brightest of the stars within reach, and none from outside their range', () => {
   const all = starsToName(stars, named, new Set());
   const near = offered(all, scale, 20);
@@ -79,10 +89,11 @@ function setup(want: Promise<readonly NamedStar[]>) {
   camera.position.set(0, 0, 20 * LY);
   camera.updateMatrixWorld();
   const hooks: (() => void)[] = [];
+  const requestRender = vi.fn();
   const host = {
     camera,
     container,
-    requestRender: vi.fn(),
+    requestRender,
     pickable: vi.fn(),
     afterRender: (fn: () => void) => hooks.push(fn),
   } as unknown as LayerHost;
@@ -92,17 +103,17 @@ function setup(want: Promise<readonly NamedStar[]>) {
   };
   const shown = () =>
     [...container.querySelectorAll('.star-space-name')].map(({ textContent }) => textContent);
-  return { host, update, frame, shown };
+  return { requestRender, update, frame, shown };
 }
 
 it('draws the names once their file is in, while the stars are in the scene', async () => {
-  const { host, update, frame, shown } = setup(Promise.resolve(named));
+  const { requestRender, update, frame, shown } = setup(Promise.resolve(named));
   update(scale);
   frame();
   expect(shown()).toEqual([]);
   await Promise.resolve();
   await Promise.resolve();
-  expect(host.requestRender).toHaveBeenCalled();
+  expect(requestRender).toHaveBeenCalled();
   frame();
   expect(shown()).toContain('Sirius');
   expect(shown()).not.toContain('Far');

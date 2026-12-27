@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import nearby from '../../public/data/nearby-stars.json' with { type: 'json' };
 import file from '../../public/data/star-names.json' with { type: 'json' };
-import { isCatalogueNumber } from '../features/milkyWay/nameRule';
 import { loadStarNames, namedStars, StarNamesSchema } from './starNames';
 
 describe('the IAU’s names of the stars round the Sun (star-names.json)', () => {
@@ -34,11 +33,6 @@ describe('the IAU’s names of the stars round the Sun (star-names.json)', () =>
     expect(byName('Rigil Kentaurus')).toMatchObject({ bayer: 'α Cen A', shown: 'Alpha Centauri' });
     expect(byName('Toliman')).toMatchObject({ bayer: 'α Cen B', shown: null });
     expect(byName('Proxima Centauri')?.shown).toBe('Proxima Centauri');
-  });
-
-  it('Given any name shown, Then the rule takes it for a name, not a catalogue number', () => {
-    const numbers = stars.filter(({ shown }) => shown !== null && isCatalogueNumber(shown));
-    expect(numbers.map(({ shown }) => shown)).toEqual([]);
   });
 
   it('Given a file numbered against other stars, Then no star is named', () => {
