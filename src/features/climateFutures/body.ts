@@ -36,6 +36,7 @@ import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
 import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
+import { futuresKey, mapShown } from './mapKey';
 import { thamesGlobe } from './thamesGlobe';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
@@ -43,7 +44,7 @@ import { loadWarmingMaps } from './warmingImages';
 import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
 
-type Context = FeatureContext<'evenLight' | 'camera'>;
+type Context = FeatureContext<'evenLight' | 'camera' | 'overPage'>;
 
 function controls(context: Context, asks: RowAsks) {
   return context.globe.addLayer(
@@ -278,7 +279,7 @@ function rowMaps(context: Context) {
     ) {
       const areas = thames.show(state, playingView);
       const covers = heat.show(playingView && !areas, ...shown);
-      return { on: areas || covers, covers };
+      return { on: areas || covers, covers, areas, warmer: heat.shown() };
     },
     files: () => ({ thames: thames.file(), heatWork: heat.file() }),
     here: heat.here,
@@ -299,6 +300,7 @@ export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const rows = rowMaps(context);
   const panel = controls(context, rows.asks);
+  const key = futuresKey(context);
   // The measured map to today and the key, while Temperature has the globe (#2181).
   const years = yearsGlobe(context);
   const loads = records(context);
@@ -333,6 +335,8 @@ export function mountFutures(context: Context): FeatureInstance {
       const measured = years.show(state, { ahead, projected: map, countries });
       const row = rows.show(state, playingView, level, countries);
       light([shores, measured, row.covers, map !== undefined].includes(true));
+      // Past today with Temperature alone, the key is the one beside the globe (#2181).
+      key.show(mapShown(row, active === null ? undefined : map, selection.agreement));
       layer.update(
         map === undefined || row.on
           ? null

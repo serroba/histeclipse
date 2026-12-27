@@ -63,7 +63,7 @@ export function temperatureAhead(state: ViewState, present = PRESENT_YEAR): bool
 
 export const climateFuturesFeature = lazyFeature({
   id: 'futures',
-  needs: ['evenLight', 'camera'],
+  needs: ['evenLight', 'camera', 'overPage'],
   wanted: (state) => showingFutures(state) || temperatureYears(state),
   watches: (state) => [
     ...(showingFutures(state)

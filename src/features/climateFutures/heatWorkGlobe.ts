@@ -81,6 +81,8 @@ export interface HeatWorkGlobe {
    */
   readonly show: (told: boolean, passed: WarmingLevel | null, countries: Countries) => boolean;
   readonly file: () => HeatWorkFile;
+  /** Which of the study's maps is on the globe, coolest first; null while none is. */
+  readonly shown: () => number | null;
   /** The place's hours, while a map is on the globe. */
   readonly here: (place: GeoPoint | null) => HereFact | null;
 }
@@ -118,6 +120,7 @@ export function heatWorkGlobe(
       return packed !== undefined;
     },
     file: () => ({ maps: load.value()?.maps ?? null, failed: load.status() === 'failed', at }),
+    shown: () => level,
     here(place) {
       const hours = level === null || place === null ? undefined : at(place)?.[level];
       if (hours === undefined || level === null) return null;

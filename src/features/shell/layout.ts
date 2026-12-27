@@ -33,6 +33,19 @@ function besidePanel(box: DOMRect, middle: number, top: HTMLElement) {
   return Math.max(0, Math.min(box.right, 2 * (box.right + chord) - window.innerWidth));
 }
 
+/**
+ * Tell the bar whether the panels' sheet is open over the globe, on a phone: a key to the globe's
+ * map waits there until the sheet is put away (#2392). Written only when it changes.
+ */
+function tellSheet(bottom: HTMLElement, panels: HTMLElement | null): void {
+  const open = String(
+    panels !== null &&
+      panels.dataset['position'] !== 'map' &&
+      panels.getBoundingClientRect().height > 0,
+  );
+  if (bottom.dataset['sheetOpen'] !== open) bottom.dataset['sheetOpen'] = open;
+}
+
 export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): void {
   foldHud(top);
   foldBar(bottom);
@@ -44,7 +57,9 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     // moving the globe into the remaining room cannot push the panels up again.
     const clock = bottom.getBoundingClientRect().height;
     root.style.setProperty('--clock-bottom', String(clock) + 'px');
-    const sheetBox = root.querySelector('.globe-panels[data-position]')?.getBoundingClientRect();
+    const panels = root.querySelector<HTMLElement>('.globe-panels[data-position]');
+    const sheetBox = panels?.getBoundingClientRect();
+    tellSheet(bottom, panels);
     const under =
       sheetBox !== undefined && sheetBox.height > 0
         ? Math.max(clock, window.innerHeight - sheetBox.top)

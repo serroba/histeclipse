@@ -72,7 +72,10 @@ it('reads the maps when the row is opened, and shows the highest level passed', 
   await vi.waitFor(() => {
     expect(globe.file().maps).toBe(maps);
   });
+  expect(globe.shown()).toBeNull();
   expect(globe.show(true, 2, null)).toBe(true);
+  // The second of the study's maps, which the bar's key names (#2392).
+  expect(globe.shown()).toBe(1);
   expect(container.dataset['heatWork']).toBe('on');
   expect(globe.here(land)).toMatchObject({ title: 'Heat and work', why: 'futures' });
   expect(globe.here(land)?.text).toMatch(/^At 2°C of global warming, heat takes about 375 hours/);
@@ -88,6 +91,7 @@ it('reads the maps when the row is opened, and shows the highest level passed', 
   expect(globe.here(land)?.text).toMatch(/^In 2001–2020/);
   // Another page of the panel, or the row shut: the climate's own map is back.
   expect(globe.show(false, 2, null)).toBe(false);
+  expect(globe.shown()).toBeNull();
   expect(container.dataset['heatWork']).toBe('off');
   expect(show).toHaveBeenLastCalledWith(null);
   expect(globe.here(land)).toBeNull();

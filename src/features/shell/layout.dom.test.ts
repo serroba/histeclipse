@@ -61,7 +61,7 @@ function page(options: { hud: Box; natural: number; cards: { box: Box; deep?: bo
   const onInsets = vi.fn();
   keepCentred({ root, top, bottom, zoomRail, onInsets });
   observed?.();
-  return { root, top, zoomRail, onInsets };
+  return { root, top, bottom, zoomRail, onInsets };
 }
 
 const HUD = { top: 16, left: 16, width: 540, height: 700 };
@@ -175,6 +175,35 @@ it('reserves the visible science sheet while keeping its clock anchor fixed', ()
   expect(heard).toHaveBeenCalledTimes(1);
   expect(root.style.getPropertyValue('--free-bottom')).toBe('730px');
   expect(root.style.getPropertyValue('--clock-bottom')).toBe('540px');
+});
+
+it('tells the bar while the panels’ sheet is open over the globe, and when it is put away (#2392)', () => {
+  const { root, bottom } = page({
+    hud: { ...HUD, height: 100 },
+    natural: 100,
+    cards: [{ box: CARD }],
+  });
+  // No sheet: a wide screen, or no panel.
+  expect(bottom.dataset['sheetOpen']).toBe('false');
+  const column = document.createElement('div');
+  column.className = 'globe-panels';
+  column.dataset['position'] = 'half';
+  boxed(column, { top: 170, left: 12, width: 360, height: 180 });
+  root.append(column);
+  const told = () => {
+    column.dispatchEvent(new Event('science-resize', { bubbles: true }));
+    return bottom.dataset['sheetOpen'];
+  };
+  expect(told()).toBe('true');
+  column.dataset['position'] = 'full';
+  expect(told()).toBe('true');
+  // Put away, the map has the screen.
+  column.dataset['position'] = 'map';
+  expect(told()).toBe('false');
+  // A sheet with nothing in it takes no room, and covers nothing.
+  column.dataset['position'] = 'half';
+  boxed(column, { top: 170, left: 12, width: 360, height: 0 });
+  expect(told()).toBe('false');
 });
 
 describe('what the column of panels beside the globe stands on (#2389)', () => {
