@@ -433,7 +433,10 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
   await expect(plan).toContainText('Your pin is in Canvey Island: the same risk as today.');
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
-  await plan.getByRole('button', { name: 'See the 23 areas from above' }).click();
+  // The way to the map is in view as the plan opens, with nothing to scroll past (#2391).
+  const see = plan.getByRole('button', { name: 'See the plan’s 23 areas from above' });
+  await expect(see).toBeInViewport({ ratio: 1 });
+  await see.click();
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(1);
   await expect(page.locator('.thames-name:visible').first()).toBeVisible();
   await plan.getByText('Less risk than today').click();
