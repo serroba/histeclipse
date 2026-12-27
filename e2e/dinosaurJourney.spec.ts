@@ -25,7 +25,7 @@ test('follow T. rex to Chicxulub and back on one globe @acceptance @mobile', asy
   });
   await test.step('Compare the temperature map at the find and travel to the impact', async () => {
     await climate.click();
-    await expect(globe).toHaveAttribute('data-temperature', /70\.png/);
+    await expect(globe).toHaveAttribute('data-temperature', /paleotemp\/70\.webp/);
     await expect(page).toHaveURL(/finds=dinosaurs:38613/);
     await journey.getByRole('button', { name: /Chicxulub impact/ }).click();
     await expect(page).toHaveURL(/ma=66&/);
