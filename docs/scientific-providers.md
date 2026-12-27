@@ -109,6 +109,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Haze and dust        | `haze`                     | One JSON file in `haze-X.Y.Z` and 23 shared WebPs, one a year. CC BY 4.0.                          |
 | Heat and work        | `heatWork`                 | One JSON file in `heat-work-X.Y.Z` and four shared WebPs, one a level of warming. CC BY 4.0.       |
 | Ocean acidity        | `oceanAcidity`             | One JSON file in `ocean-acidity-X.Y.Z` and 42 shared WebPs, one a year. CC0.                       |
+| Ozone layer          | `ozone`                    | One JSON file in `ozone-X.Y.Z` and 46 shared WebPs, two a season from 2003. CC BY 4.0.             |
 | Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.                       |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
@@ -223,6 +224,14 @@ HYDE 3.5, which the viewer's Great Acceleration curves use, has newer totals: do
 3. Run `pnpm exec vitest run src/data/forestLoss.test.ts src/features/forestLoss` and `e2e/forestLoss.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's three files.
 
 Give no areas: the makers ask that none be worked out by counting the map's points.
+
+### Updating ozone
+
+The daily shape of the ozone layer comes from the [CAMS global reanalysis, EAC4](https://doi.org/10.24381/d58bbf47), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its list on Earth carries the credit, both Copernicus notices and how to read a picture, and the Earth publisher refuses it without them. The 46 pictures are 33,728,308 bytes, some 730 KB each: July to September and October to December of each year from 2003 to 2025. The layer asks Earth for nothing on a day outside those seasons. On a day in one it reads the manifest, the list and that day's picture, then the one before and the one after when idle: at most 2.3 MB an opening, 2.3 GB for 1,000. A play through every season reads all 46. The October maps, the record and each day's area stay in `public/data/ozone/`: the October map stands in when Earth cannot be reached, and the chip offers to try again.
+
+1. Run `uv run histeclipse-pipeline ozone-shell --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. It needs an account of the Atmosphere Data Store, its key in `~/.cdsapirc`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/ozone_shell.py) asks for each season and pins it by a digest of its numbers, as the store makes each file afresh. Archive what it brings in: the files first used were not kept. Version 1.0.0 was repacked from the PNGs the viewer had, every point compared. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#ozone).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `ozone` pin, `e2e/fixtures/ozone/` (the list and the pictures from July 2003 and July 2006) and `public/data/ozone/shell.json` together.
+3. Run `pnpm exec vitest run src/data/ozoneShell.test.ts src/features/ozone` and `e2e/ozone.spec.ts`. Roll back by restoring the previous pin, fixtures and index. To undo the move itself, revert the viewer's pull request, PNGs included, and recheck the size before deployment.
 
 ### Updating haze
 

@@ -103,6 +103,12 @@
     "manifestSha256": "902f26efe3d005b5c498e508966377d89d03c9ecfc4aa54ef2e7aba541980189",
     "sources": ["camsEac4Monthly"]
   },
+  "ozone": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "ozone-1.0.0",
+    "manifestSha256": "8c3674b4c1eb2aa0ff6f77f1e029381df4cb57751eca3f20bfea9bb7ead7536c",
+    "sources": ["camsEac4"]
+  },
   "landWater": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "land-water-1.0.0",

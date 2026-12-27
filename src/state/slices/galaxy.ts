@@ -19,6 +19,10 @@ export type GalaxyTopic = (typeof GALAXY_TOPICS)[number];
 export const COLOUR_BYS = ['light', 'known'] as const;
 export type ColourBy = (typeof COLOUR_BYS)[number];
 
+/** The kinds of star the chart of the measured stars has a button for (#2341). */
+export const STAR_KINDS = ['sun-like', 'orange-giants', 'hot-blue', 'red-dwarfs'] as const;
+export type StarKind = (typeof STAR_KINDS)[number];
+
 export interface GalaxyState {
   /** The kind named in the whole Galaxy; null for the Sun and the centre alone. */
   readonly topic: GalaxyTopic | null;
