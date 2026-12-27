@@ -4,6 +4,7 @@ import file from '../../../public/data/thames-areas.json';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
 import { thamesGlobe } from './thamesGlobe';
+import { STEPS } from './thamesModel';
 import { wholeThames } from './thamesRisk';
 
 const far = defaultViewState(new Date('2016-10-01T12:00:00Z'));
@@ -47,11 +48,11 @@ it('fetches the areas when the row is opened, and draws them only over the Thame
   expect(show(far, true)).toBe(false);
   expect(update).toHaveBeenLastCalledWith(null);
   expect(show(over, true)).toBe(true);
-  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null });
+  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null, step: null });
   const picked = loaded().plan?.areas[3];
   asks.go(wholeThames(true), picked);
   show(over, true);
-  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: picked });
+  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: picked, step: null });
   // Another page of the panel, or the row shut: the climate's own map is back.
   expect(show(over, false)).toBe(false);
   asks.opened(false);
@@ -100,7 +101,8 @@ it('draws the areas while the plan is followed on the estuary, with its row shut
     expect(loaded().plan?.areas).toHaveLength(23);
   });
   expect(show(followed, true)).toBe(true);
-  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null });
+  // The step followed goes to the layer: it says which areas stand out (#2396).
+  expect(update).toHaveBeenLastCalledWith({ plan: loaded().plan, first: null, step: STEPS[2] });
   // On the way there the camera is still far: nothing yet.
   expect(show({ ...far, planStep: 2 }, true)).toBe(false);
   // Left, the climate's own map is back.

@@ -8,26 +8,46 @@
 import { SCENARIO_LABELS, type ScenarioId } from '../../data/warmingTypes';
 import { seaLevelAt, type SeaLevels } from './seaLevel';
 
-interface Step {
+export interface Step {
   readonly year: number;
   readonly what: string;
+  /**
+   * The walls it is about (#2396): the plan's date for the areas they are in, 2040 downstream of
+   * the barrier and 2050 upstream, and what happens to them, as the map says it there.
+   */
+  readonly walls?: { readonly by: 2040 | 2050; readonly here: string };
+  /** Whether it is about the barrier itself: then the map lights it. */
+  readonly barrier?: true;
 }
 
 export const STEPS: readonly Step[] = [
-  { year: 2030, what: 'Every option for the barrier is weighed again.' },
+  { year: 2030, what: 'Every option for the barrier is weighed again.', barrier: true },
   {
     year: 2040,
     what: 'Some walls downstream of the barrier stand 30 to 60 cm higher. The barrier’s future is chosen.',
+    walls: { by: 2040, here: 'Some walls here stand 30 to 60 cm higher' },
+    barrier: true,
   },
-  { year: 2050, what: 'Some walls upstream stand about 50 cm higher.' },
+  {
+    year: 2050,
+    what: 'Some walls upstream stand about 50 cm higher.',
+    walls: { by: 2050, here: 'Some walls here stand about 50 cm higher' },
+  },
   {
     year: 2070,
     what: 'The choice made by 2040 is built and working. Walls downstream go up another 100 to 150 cm.',
+    walls: { by: 2040, here: 'Walls here go up another 100 to 150 cm' },
+    barrier: true,
   },
-  { year: 2090, what: 'Some walls upstream go up about 50 cm more.' },
+  {
+    year: 2090,
+    what: 'Some walls upstream go up about 50 cm more.',
+    walls: { by: 2050, here: 'Some walls here go up about 50 cm more' },
+  },
   {
     year: 2120,
     what: 'A barrier with locks and a second set of gates, whatever was chosen in 2040.',
+    barrier: true,
   },
 ];
 

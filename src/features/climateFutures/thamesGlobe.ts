@@ -9,6 +9,7 @@ import { loadOnce } from '../../state/loadOnce';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
 import { thamesLayer } from './thamesLayer';
+import { STEPS } from './thamesModel';
 import { besideThames, overThames } from './overThames';
 
 /** What the panel's row asks for. */
@@ -58,7 +59,9 @@ export function thamesGlobe(context: FeatureContext<'camera'>): {
       // A place beside the areas offers the plan with them as the card's picture (#2394).
       if (wanted || (told && besideThames(state.location ?? state.camera.target))) areas.want();
       const plan = wanted && overThames(state) ? areas.value() : null;
-      layer.update(plan && { plan, first });
+      // The step followed says which areas stand out, and what the barrier's mark says (#2396).
+      const step = state.planStep === null ? null : (STEPS[state.planStep] ?? null);
+      layer.update(plan && { plan, first, step });
       return plan !== null;
     },
     file: () => ({ plan: areas.value(), failed: areas.status() === 'failed' }),

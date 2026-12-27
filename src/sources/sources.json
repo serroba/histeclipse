@@ -9604,6 +9604,12 @@
     "url": "https://doi.org/10.1002/evan.22049",
     "licence": "CC BY"
   },
+  "thamesBarrierWikidata": {
+    "name": "Wikidata: Thames Barrier",
+    "kind": "reference",
+    "url": "https://www.wikidata.org/wiki/Q948363",
+    "licence": "CC0 1.0"
+  },
   "thewissen2009": {
     "name": "Thewissen et al. 2009",
     "kind": "paper",

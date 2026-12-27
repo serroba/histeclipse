@@ -44,7 +44,15 @@ describe('London’s plan in the panel, one step at a time (#2395)', () => {
     expect(text('.plan-step-at span')).toBe('Step 2 of 6');
     expect(text('.plan-step-what')).toContain('The barrier’s future is chosen.');
     // The colours on the estuary are named, and the plan is one city's, with its source.
-    expect(text('.plan-step-key')).toBe('less riskthe samemore riskthan today, from the tide');
+    expect(text('.plan-step-key')).toBe(
+      'less riskthe samemore riskthan today, from the tide.Brighter: where these walls are.',
+    );
+    // That last is said only at a step about walls (#2396): 2040 is, 2030 is about the barrier.
+    const brighter = view.root.querySelector<HTMLElement>('.plan-step-lit');
+    expect(brighter?.hidden).toBe(false);
+    view.update(0);
+    expect(brighter?.hidden).toBe(true);
+    view.update(1);
     expect(view.root.textContent).toContain('One city’s plan, with its own dates.');
     expect(view.root.querySelector('a')?.textContent).toBe('One city’s plan');
     // Opened, Next has the focus: it is what is pressed from here.
