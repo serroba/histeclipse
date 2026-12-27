@@ -88,7 +88,7 @@
 }
 
 .zoom-parts[hidden],
-.zoom-readout[hidden],
+.zoom-reading[hidden],
 .zoom-orbits[hidden] {
   display: none;
 }
@@ -256,27 +256,21 @@
   color: var(--ink);
 }
 
-/* Split spare room around the controls, keeping the reading at the map's bottom edge. */
-.zoom-rail[data-galaxies] .zoom-parts,
-.zoom-rail[data-galaxies] .zoom-readout {
-  margin-top: auto;
-}
-
-/* Wide screens leave room beside the centred cosmic player. */
-@media (min-width: 1200px) {
-  .zoom-rail[data-galaxies] .zoom-readout {
-    position: relative;
-    top: calc(var(--free-bottom, 0px) - 4px - env(safe-area-inset-bottom));
-    max-width: calc(50vw - 380px);
-    white-space: normal;
-    text-align: right;
-  }
-}
-
-.zoom-readout {
-  color: var(--ink-muted);
+/* The distance, beside the knob (#2337): on its line, and where the knob is at a stop, on the
+   far side of the stop's name. Its own backing, as it stays when a phone's names fade. */
+.zoom-reading {
+  position: absolute;
+  right: calc(var(--names-edge, 40px) + var(--name-width, 0px));
+  /* The track is narrow: the words take their own width, not its. */
+  width: max-content;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgb(7 13 27 / 88%);
+  color: #dce7ff;
   font-size: 11px;
+  line-height: 1.25;
   white-space: nowrap;
+  transform: translateY(-50%);
 }
 
 /* Keep the destinations for the trip back, but only the Galaxy layer shortcut. */
@@ -316,7 +310,6 @@
   color: white;
 }
 
-.zoom-rail[data-galaxies] .zoom-readout,
 .zoom-rail[data-galaxies] .rail-icons button[data-name]::before {
   padding: 5px 8px;
   border-radius: 10px;
@@ -341,15 +334,9 @@
     width: 136px;
   }
 
-  .zoom-rail[data-galaxies] .zoom-readout {
+  /* A long distance takes two lines, no taller than the name beside it. */
+  .zoom-reading {
     max-width: 136px;
-    padding: 2px 5px;
-    line-height: 1.15;
-  }
-
-  /* Leave room to the left for the galaxy survey controls. */
-  .zoom-readout {
-    max-width: 116px;
     white-space: normal;
     text-wrap: balance;
     text-align: right;
@@ -397,6 +384,11 @@
   :has(.zoom-stop:focus-visible, .rail-icons :focus-visible, :active),
   .tour:not([hidden]) ~ *
 ) {
+  /* With the names gone, the distance is at the knob itself. */
+  & .zoom-reading {
+    right: var(--names-edge, 40px);
+  }
+
   & .zoom-stop,
   & .zoom-track::before,
   & .rail-icons :where(button[data-name])::before {

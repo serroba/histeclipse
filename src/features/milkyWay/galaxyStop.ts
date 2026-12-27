@@ -19,6 +19,8 @@ const SAME = 0.005;
 const ARRIVED = 0.01;
 /** How long an arrival may take before it counts as given up, ms: the glide is 1.2 s. */
 const GIVEN_UP_MS = 4000;
+/** A camera this much farther from the stop than it was is leaving, not arriving. */
+const LEAVING = 0.02;
 
 /** The free space's size, px, from the layout's own variables on `globe`'s page. */
 function freeSpace(globe: HTMLElement): {
@@ -54,12 +56,13 @@ export function galaxyStop(
   page: Document = document,
 ): GalaxyStopView {
   let fitted = MILKY_WAY_DISTANCE;
-  // The arrival the camera is kept to: its distance, whether it got there, and since when.
-  let kept: { distance: number; landed: boolean; since: number } | null = null;
+  // The arrival the camera is kept to: its distance, whether it got there, since when, and how
+  // far off it last was, as a share of the distance.
+  let kept: { distance: number; landed: boolean; since: number; off: number } | null = null;
   const view = (turned: Matrix3): GlobeCamera =>
     faceOn(turned, fitted, sunInModel(now()?.state.ma ?? 0));
   const keep = (): void => {
-    kept = { distance: fitted, landed: false, since: performance.now() };
+    kept = { distance: fitted, landed: false, since: performance.now(), off: Infinity };
   };
   function arrive(): boolean {
     const at = now();
@@ -86,10 +89,18 @@ export function galaxyStop(
   }
   context.camera.onCameraChange(({ distance }, focus) => {
     if (kept === null) return;
-    const there = focus === 'earth' && Math.abs(distance / kept.distance - 1) < ARRIVED;
-    if (there) kept.landed = true;
+    const off = Math.abs(distance / kept.distance - 1);
+    // Sent elsewhere while a new fit was still on its way: the camera moves off, not nearer.
+    const leaving = off > kept.off + LEAVING;
+    kept.off = off;
+    if (focus === 'earth' && off < ARRIVED) kept.landed = true;
     // Zoomed away by hand, gone to something else, or never arrived.
-    else if (kept.landed || focus !== 'earth' || performance.now() - kept.since > GIVEN_UP_MS)
+    else if (
+      kept.landed ||
+      leaving ||
+      focus !== 'earth' ||
+      performance.now() - kept.since > GIVEN_UP_MS
+    )
       kept = null;
   });
   page.addEventListener('free-space', fit);
