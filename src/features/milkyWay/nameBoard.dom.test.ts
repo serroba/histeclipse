@@ -3,6 +3,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
+import { createZoomRail } from '../../ui/zoomRail';
 import { nameSource, ruledLabels, type Offered } from './nameBoard';
 import { LY } from './topicLight';
 
@@ -99,6 +100,33 @@ describe('the board every name in space is drawn on', () => {
       const [, y = 0] = one.style.transform.match(/[\d.]+/g)?.map(Number) ?? [];
       expect(y - 8).toBeGreaterThanOrEqual(404);
     }
+  });
+
+  it('puts no name under the distance the zoom writes beside its knob (#2431)', () => {
+    const { host, frame, drawn, container } = phone();
+    // The zoom's own rail, so that what the board looks for is what the rail draws.
+    const act = vi.fn();
+    const rail = createZoomRail({
+      onZoom: act,
+      onOrbits: act,
+      onSpacecraft: act,
+      onWhyHere: act,
+      onInterior: act,
+      onEarth: act,
+    });
+    rail.render({ body: 'earth', near: 1.05, distance: 3 });
+    container.append(rail.root);
+    const distance = rail.root.querySelector<HTMLElement>('[data-testid="zoom-readout"]');
+    if (distance === null) throw new Error('The rail writes no distance');
+    const [hole] = row(1);
+    if (hole === undefined) throw new Error('No name to offer');
+    nameSource(host, options).offer([{ ...hole, at: new Vector3() }]);
+    frame();
+    expect(drawn()).toHaveLength(1);
+    // Across the middle of the view, where the name was.
+    distance.getBoundingClientRect = () => new DOMRect(0, 400, 409, 80);
+    frame();
+    expect(drawn()).toHaveLength(0);
   });
 
   it('puts no name on a wide screen’s nebula dot, which gives way to none on a phone (#2309)', () => {

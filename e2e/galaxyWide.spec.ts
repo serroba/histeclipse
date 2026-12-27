@@ -36,7 +36,7 @@ async function onScreen(page: Page): Promise<{ names: Shown[]; controls: Shown[]
         '.space-name, .space-marker span, .neb-pin span, .host-star span, .measured-words',
       ).filter(({ name }) => name !== ''),
       controls: seen(
-        '.hud, .bottom, .galaxy-panel, .host-jump, .zoom-rail :is(button, input, .zoom-readout)',
+        '.hud, .bottom, .galaxy-panel, .host-jump, .zoom-rail :is(button, input, .zoom-reading)',
       ),
     };
   });
