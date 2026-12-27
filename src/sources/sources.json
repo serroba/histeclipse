@@ -4404,6 +4404,12 @@
     "url": "https://planetarynames.wr.usgs.gov/",
     "licence": "USGS, public domain"
   },
+  "iauStarNames": {
+    "name": "IAU Working Group on Star Names: the IAU Catalog of Star Names",
+    "kind": "catalogue",
+    "url": "https://exopla.net/star-names/modern-iau-star-names/",
+    "licence": "The names are in the public domain: free to use, not subject to copyright (the Working Group’s own statement); its stories of the names are CC BY and are not used"
+  },
   "ibrahim2014": {
     "name": "Ibrahim et al. 2014",
     "kind": "paper",

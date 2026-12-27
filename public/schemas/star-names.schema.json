@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The IAU’s names of the stars round the Sun",
+  "description": "For each star of nearby-stars.json that the IAU has named: its row there, its Hipparcos number, the approved name and its Bayer designation, from the IAU Catalog of Star Names.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "of": {
+      "description": "How many stars `nearby-stars.json` held when the rows were numbered.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "columns": {
+      "type": "array",
+      "items": [
+        {
+          "const": "index"
+        },
+        {
+          "const": "hip"
+        },
+        {
+          "const": "name"
+        },
+        {
+          "const": "bayer"
+        }
+      ],
+      "minItems": 4
+    },
+    "stars": {
+      "description": "A row per named star, in the order of `nearby-stars.json`: brightest first.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "index"
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "title": "hip"
+          },
+          {
+            "type": "string",
+            "minLength": 2,
+            "title": "name"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "bayer"
+          }
+        ],
+        "minItems": 4
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "of",
+    "columns",
+    "stars"
+  ],
+  "additionalProperties": false
+}

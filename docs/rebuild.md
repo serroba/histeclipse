@@ -184,6 +184,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline spacecraft` | write every craft sent beyond Earth orbit (GCAT, NSSDCA's chronology) | `public/data/spacecraft.json` | `nssdc.gsfc.nasa.gov`<br>`planet4589.org`<br>`web.archive.org` | none |
 | `histeclipse-pipeline spacecraft-paths` | write the paths JPL Horizons has for the craft beyond Earth orbit | `public/data/spacecraft-paths.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline ssp-pathways` | write the SSP pathways to 2100: CO2 emissions, CO2 and forcing (RCMIP; IPCC AR6) | `public/data/ssp-pathways` | `doi.org`<br>`zenodo.org` | none |
+| `histeclipse-pipeline star-names` | write the IAU's names of the stars round the Sun that nearby-stars.json holds, with the Hipparcos table nearby-stars keeps; run it again after nearby-stars | `public/data/star-names.json` | `exopla.net` | none |
 | `histeclipse-pipeline sun-images` | download SDO images of the Sun for the space view | `public/data/sun-images.json`<br>`public/textures/sun` | `api.helioviewer.org` | none |
 | `histeclipse-pipeline sun-vectors` | write Sun reference values for web tests | `test-vectors/sun.json` | nothing | none |
 | `histeclipse-pipeline synapsids` | write the road to mammals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/synapsids.json` | `gws.gplates.org` | none |

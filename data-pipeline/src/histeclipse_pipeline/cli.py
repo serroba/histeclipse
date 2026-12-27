@@ -203,6 +203,7 @@ from histeclipse_pipeline.solar_images import fetch_images
 from histeclipse_pipeline.spacecraft import fetch_spacecraft
 from histeclipse_pipeline.spacecraft_paths import fetch_spacecraft_paths
 from histeclipse_pipeline.ssp_pathways import fetch_pathways
+from histeclipse_pipeline.star_names import fetch_star_names
 from histeclipse_pipeline.synapsids import fetch_synapsids
 from histeclipse_pipeline.telescope_pictures import fetch_pictures as fetch_telescope_pictures
 from histeclipse_pipeline.temperature_records import fetch_temperature_records
@@ -1468,6 +1469,12 @@ def s_stars(args: Arguments) -> int:  # pragma: no cover - needs network access
     return _say(f"wrote the orbits of {len(result['stars'])} stars round Sgr A* to {args.out}")
 
 
+def star_names(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the IAU's names of the stars round the Sun, to name the bright ones in 3D."""
+    result = fetch_star_names(args.out, args.kernels.parent)
+    return _say(f"wrote the names of {len(result['stars'])} stars to {args.out}")
+
+
 def galactic_centre_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fetch the pictures of Sagittarius A* into ``public/pictures`` and write their manifest."""
     result = fetch_galactic_centre_pictures(args.out, args.kernels.parent / "galactic-centre")
@@ -2363,6 +2370,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "s-stars": (
         s_stars,
         "write the measured orbits of the 40 stars seen going round Sagittarius A*",
+        "the web app's public directory",
+    ),
+    "star-names": (
+        star_names,
+        "write the IAU's names of the stars round the Sun that nearby-stars.json holds",
         "the web app's public directory",
     ),
     "galactic-centre-pictures": (
