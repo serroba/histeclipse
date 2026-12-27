@@ -4,14 +4,17 @@
  */
 
 import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
+import type { GlobeLayer } from '../../globe/layerHost';
 import { starColor } from '../../sky/starColor';
 import type { FeatureContext } from '../feature';
 import { starLight } from './starLight';
-import { starsLayer } from './starsLayer';
+import { starsLayer, type StarsInput } from './starsLayer';
 import { systemMarkers } from './systemMarkers';
 
 /** The stars round the Sun, fetched once the camera heads out to them, and those with planets. */
-export function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
+export function nearbyLayer(
+  context: FeatureContext<'camera' | 'cards'>,
+): GlobeLayer<StarsInput | null> {
   return context.globe.addLayer(
     starsLayer(
       () =>
@@ -28,6 +31,6 @@ export function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
 }
 
 /** A star's planets, by its Hipparcos number. */
-export function openSystem(context: FeatureContext<'cards'>, exo: string) {
+export function openSystem(context: FeatureContext<'cards'>, exo: string): void {
   context.change((state) => ({ ...state, exo }));
 }

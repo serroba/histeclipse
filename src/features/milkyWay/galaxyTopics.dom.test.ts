@@ -164,9 +164,10 @@ describe('the Galaxy’s drawer (#2333)', () => {
     const choose = vi.fn<(topic: GalaxyTopic | null) => void>();
     const drawer = galaxyDrawer(choose, vi.fn())(host);
     drawer.update(shows('rest'));
-    const row = container.querySelector<HTMLElement>('.galaxy-topic-row');
+    const found = container.querySelector<HTMLElement>('.galaxy-topic-row');
     const sheet = root();
-    if (row === null || sheet === null) throw new Error('no drawer');
+    if (found === null || sheet === null) throw new Error('no drawer');
+    const row = found;
     row.setPointerCapture = vi.fn();
     vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 340, 40));
     const tall = vi.spyOn(sheet, 'getBoundingClientRect');
