@@ -95,7 +95,12 @@ describe('the Milky Way beside the globe', () => {
     // Its close-up opens from its card.
     card?.related?.[0]?.run();
     expect(change.mock.calls.at(-1)?.[0](on).hole).toBe('gaia-bh27');
-    // The way back to the list from a card.
+    // The way back to the list from a card: the panel's, while it is there to read (#2343).
+    card?.related?.[1]?.run();
+    expect(change.mock.calls.at(-1)?.[0](on).topic).toBe('black-holes');
+    expect(document.querySelector('.black-holes')).toBeNull();
+    // Folded away, the list opens by itself.
+    panel()?.classList.add('is-folded');
     card?.related?.[1]?.run();
     expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
   });
@@ -125,7 +130,7 @@ describe('the Milky Way beside the globe', () => {
   it('opens a link to a black hole, saying how its file stands if asked before it is here', async () => {
     const { shown, context, show, notify } = mounted();
     vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));
-    shown.show?.({ ...on, galactic: 'gaia-bh28' }, JD);
+    shown.show?.({ ...off, galactic: 'gaia-bh28' }, JD);
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith(
         expect.stringContaining('black holes'),

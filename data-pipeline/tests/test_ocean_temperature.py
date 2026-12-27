@@ -162,9 +162,9 @@ def test_writes_every_month_its_maps_section_and_the_index(tmp_path: Path) -> No
     index = write_all([_month(1941, 1, 1.0), _month(2026, 1, 2.0)], usual, tmp_path, "x")
     assert (index["first"], index["last"]) == ("1941-01", "2026-01")
     for name in ("surface", "100m", "700m"):
-        with Image.open(tmp_path / name / "2026-01.png") as image:
+        with Image.open(tmp_path / name / "2026-01.webp") as image:
             assert image.size == (COLUMNS, ROWS)
-    with Image.open(tmp_path / "section" / "1941-01.png") as image:
+    with Image.open(tmp_path / "section" / "1941-01.webp") as image:
         assert image.size == (2, 3)
     written = read_json(tmp_path / "index.json")
     assert isinstance(written, dict)

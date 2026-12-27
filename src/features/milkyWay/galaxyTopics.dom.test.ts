@@ -486,9 +486,12 @@ describe('the drawer on phones alone', () => {
   }
   const space = { ma: 0, sunKm: [0, 0, 0], nebulae: true, formed: 1 } as const;
 
-  it('names every kind at once on a wide screen, whatever the link says', () => {
+  it('has the link’s topic in force on a wide screen too, with no drawer (#2343)', () => {
     const { topics, root, refresh, media } = mounted(false);
-    expect(topics({ ...outside, topic: 'arms' }, space)?.topic).toBeNull();
+    // The side panel is its drawer there (`sidePanel.ts`).
+    expect(topics({ ...outside, topic: 'arms' }, space)?.topic).toBe('arms');
+    expect(topics(outside, space)?.topic).toBe('rest');
+    expect(topics(outside, { ...space, nebulae: false })?.topic).toBeNull();
     expect(root()?.hidden).toBe(true);
     // Turned upright, or made narrow, it is looked at again.
     media.matches = true;

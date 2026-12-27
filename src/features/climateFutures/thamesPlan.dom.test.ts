@@ -25,6 +25,8 @@ it('follows the bar’s year, goes to a step’s, and says what is not known', (
     'later',
   ]);
   expect(rows[3]?.textContent).toContain('2070Next');
+  // The way to the plan's map comes first, before anything to scroll past (#2391).
+  expect(root.firstElementChild?.textContent).toBe('See the plan’s 23 areas from above');
   expect(root.textContent).toContain('If nothing were raised, by 2055');
   expect(root.textContent).toContain('Loading the paths’ sea levels');
   const years = [...root.querySelectorAll<HTMLButtonElement>('button.thames-year')];

@@ -207,6 +207,8 @@ export function thamesPlan(
   const root = element(
     'section',
     { class: 'thames-plan', 'aria-label': 'London’s plan for a rising sea' },
+    // First, so the estuary can be on the globe while its plan is read.
+    where.see,
     citedParagraph(
       'Walls and a great barrier keep the tide out of London, but they were built for a lower sea. This is [the plan to adapt them](te2100Barrier), with its own dates. Tap a year to go there.',
     ),

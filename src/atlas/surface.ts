@@ -29,7 +29,7 @@ function terrain(base: string, caption: HTMLElement, redraw: () => void) {
       return null;
     }
     caption.textContent = 'Loading reconstructed geography…';
-    paint(`${base}data/paleodem/${String(step)}.png`, 1440, 720).then(
+    paint(`${base}data/paleodem/${String(step)}.webp`, 1440, 720).then(
       (picture) => {
         if (current !== step) return;
         image = previous = picture;

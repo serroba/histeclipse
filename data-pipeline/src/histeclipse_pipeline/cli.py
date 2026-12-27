@@ -1747,7 +1747,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "earth-tiles": (
         earth_tiles,
         "cut Earth's Blue Marble (full size and 500 m) into tiles fetched only for the view",
-        "output folder (public/textures/earth-tiles)",
+        "output folder (stage it: level 5 goes to histeclipse-earth, the rest to public/textures)",
     ),
     "moon-relief-tiles": (
         moon_relief_tiles,

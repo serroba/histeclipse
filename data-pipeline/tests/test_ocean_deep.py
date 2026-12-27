@@ -77,9 +77,9 @@ def test_averages_whole_years_against_the_base_and_writes_them(tmp_path: Path) -
     assert np.isnan(found.mean("2000m", 2026)).all()
     index = write_deep(found, tmp_path, "2026-11-20")
     assert (index["first"], index["last"]) == (1960, 2020)
-    assert not (tmp_path / "deep" / "2000m" / "2026.png").exists()
+    assert not (tmp_path / "deep" / "2000m" / "2026.webp").exists()
     for name, _, bound, _ in DEEP:
-        with Image.open(tmp_path / "deep" / name / "1960.png") as image:
+        with Image.open(tmp_path / "deep" / name / "1960.webp") as image:
             assert image.size == (COLUMNS, ROWS)
             pixels = np.asarray(image)
         # 1960 is 0.05 °C colder than the base: below the middle, by a share of the bound.
@@ -89,7 +89,7 @@ def test_averages_whole_years_against_the_base_and_writes_them(tmp_path: Path) -
     assert breaches("ocean-temperature-deep", written) == []
     assert written == deep_index(1960, 2020, "2026-11-20")
     assert isinstance(written, dict)
-    assert written["files"] == "deep/<depth>/YYYY.png"
+    assert written["files"] == "deep/<depth>/YYYY.webp"
 
 
 def test_needs_every_base_year_and_some_whole_year(tmp_path: Path) -> None:

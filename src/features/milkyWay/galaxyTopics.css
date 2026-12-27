@@ -239,7 +239,7 @@
 }
 
 /* The side panel on a wide screen holds what the drawer holds: its row wraps, and there is
-   nothing to expand or close. */
+   nothing to expand. */
 .galaxy-panel-topics {
   display: flex;
   flex: none;
@@ -258,8 +258,13 @@
   font-size: 13px;
 }
 
-.galaxy-panel .galaxy-drawer-body header button {
+.galaxy-panel .galaxy-drawer-body header .galaxy-drawer-size {
   display: none;
+}
+
+.galaxy-panel .galaxy-drawer-body header button {
+  min-width: 32px;
+  min-height: 32px;
 }
 
 /* As tall as the column's room and no taller: the list scrolls inside it, under its row. */
@@ -267,6 +272,15 @@
   display: flex;
   flex-direction: column;
   min-height: min(220px, 100%);
+}
+
+/* At rest it is its row alone, as the drawer is. */
+.galaxy-panel[data-open='rest'] {
+  min-height: 0;
+}
+
+.galaxy-panel[data-open='rest'] .galaxy-panel-topics {
+  margin: 0;
 }
 
 /* The way in among the Sun's neighbours is a line of the panel. */

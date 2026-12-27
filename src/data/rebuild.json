@@ -263,7 +263,7 @@
       ]
     },
     "histeclipse-pipeline earth-tiles": {
-      "what": "cut Earth's Blue Marble (full size and 500 m) into tiles fetched only for the view",
+      "what": "cut Earth's Blue Marble (full size and 500 m) into tiles in staging. Publish level 5 on histeclipse-earth and copy only the grid and level 4 here",
       "writes": ["public/textures/earth-tiles"],
       "fetches": []
     },

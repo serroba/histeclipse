@@ -212,9 +212,10 @@ one lights that kind among the stars in space, dims the rest, and says its count
 sentence under the chart. Picking it again puts it out. The address keeps the kind lit
 (`?lit=orange-giants`). With **How we know it** on, the chart is away and no kind is lit.
 Each topic ends with whom to credit. The address keeps the topic open (for
-example, `?topic=nebulae`), and such a link opens the drawer on it. Wide screens name them all.
+example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide screen the side
+panel.
 
-A tap on the whole Galaxy itself, on a phone, asks what is there. The dots are a few pixels wide
+A tap on the whole Galaxy itself, or a click on a wide screen, asks what is there. The dots are a few pixels wide
 and lie on one another, so the tap searches a patch about a finger wide round itself. The drawer
 opens on **Here**: the stars, the black holes, the nebulae, the stars with planets and the arms in
 the patch, each kind with how many there are and its best known first, and a last line that opens
@@ -231,9 +232,14 @@ beside it: the same topic as out at the whole Galaxy, so that a kind picked from
 round the camera. Out at the whole Galaxy, **Map of the Galaxy** on
 the zoom opens the same map in a topic's place.
 
-On a wide screen the same contents fill the Galaxy's side panel, which **Map of the Galaxy** opens:
-a row of **Where am I?** and the five topics, with the one picked under it. Picking one there moves
-neither the camera nor the time, and the names in the picture stay as they are.
+On a wide screen the Galaxy's side panel is the drawer, and the same rules hold. While the whole
+Galaxy is in view the panel stands as its row alone: **Where am I?** and the five topics. At rest
+each black hole and nebula is a glint, and only the Sun and Sagittarius A\* are named. Picking a
+topic opens its key, its words and its list under the row, and rings and names that kind alone in
+the picture. Picking it again, or its **×**, shuts it. **Where am I?**, like **Map of the Galaxy**
+on the zoom, opens and shuts the map. A click on the Galaxy lists what is there under **Here**.
+Picking moves neither the camera nor the time. In among the stars, or in deep time, the panel
+stands while the Milky Way layer is on.
 
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.

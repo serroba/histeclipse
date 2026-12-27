@@ -1,8 +1,9 @@
 /**
- * One kind of thing at a time in the whole Galaxy (#2322). On a phone the names of its arms, its
- * black holes, its nebulae and its planets together cover the Galaxy and one another. So at rest
- * only the Sun and Sagittarius A* are named; a topic picked from the row (`galaxyTopics.ts`) names
- * its own kind and dims the rest. How each kind is marked is in `topicMarks.ts`.
+ * One kind of thing at a time in the whole Galaxy (#2322). The names of its arms, its black
+ * holes, its nebulae and its planets together cover the Galaxy and one another. So at rest only
+ * the Sun and Sagittarius A* are named; a topic picked from a phone's row (`galaxyTopics.ts`) or
+ * a wide screen's side panel (`sidePanel.ts`, #2343) names its own kind and dims the rest. How
+ * each kind is marked is in `topicMarks.ts`.
  *
  * Pure.
  */
@@ -10,7 +11,8 @@
 import { ARMS } from '../../astro/milkyWay';
 import type { GalaxyTopic } from '../../state/slices/galaxy';
 
-/** The topic open, or `rest` for none. Null, on a wide screen, names every kind at once. */
+/** The topic open, or `rest` for none. Null, where the Galaxy is not seen whole as it is today,
+ * names every kind at once. */
 export type TopicShown = GalaxyTopic | 'rest';
 
 /** Earth radii in a light-year. */
@@ -47,9 +49,9 @@ export function starlight(topic: TopicShown | null): {
 }
 
 /**
- * Whether the stars with planets wear their halo (#2338). On a phone only while Planets is the
- * open topic: at rest the stars are their own colour and light, and nothing is ringed. A wide
- * screen has no row to open a topic from, and names every kind at once, so there they stay marked.
+ * Whether the stars with planets wear their halo (#2338). In the whole Galaxy only while Planets
+ * is the open topic: at rest the stars are their own colour and light, and nothing is ringed.
+ * With no topic in force, in among the stars, they stay marked.
  */
 export function haloShown(topic: TopicShown | null): boolean {
   return topic === null || topic === 'planets';

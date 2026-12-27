@@ -164,7 +164,7 @@ def _frame(ma: int, mean: float) -> Json:
 def index_file(frames: list[tuple[int, float]]) -> dict[str, Json]:
     """Build the manifest the web app reads: credit, encoding, grid shape and time steps."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["scotese2022"],
         "credit": CREDIT,
         "source": ZENODO_RECORD,

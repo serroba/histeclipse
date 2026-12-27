@@ -27,7 +27,7 @@ import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
-import { panelBeside } from './sidePanel';
+import { panelBeside, type PanelBeside } from './sidePanel';
 import { topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
@@ -85,15 +85,21 @@ export const milkyWayFeature = feature({
     function pickArm(arm: string | null) {
       picked = arm;
       if (last === null) return;
-      showPanel(last);
+      panel.again();
       if (arm !== null && last.layers.has('milkyWay') && patternsShown(last.ma ?? 0) > 0.5)
         travel.pick(arm);
     }
     // On a wide screen; a phone has the same in its drawer (#2333).
-    const showPanel = panelBeside(
+    const panel = panelBeside(
       context,
       { pickArm, travel: () => travel, beyond: localGroup(context) },
-      () => ({ phone: topics.phone(), picked, ...holes.listed(), stars: charted() }),
+      () => ({
+        phone: topics.phone(),
+        picked,
+        ...holes.listed(),
+        here: here.shown(),
+        stars: charted(),
+      }),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
@@ -102,9 +108,7 @@ export const milkyWayFeature = feature({
       context,
       () => travel,
       pickArm,
-      () => {
-        if (last !== null) showPanel(last);
-      },
+      panel,
     );
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
@@ -137,7 +141,7 @@ export const milkyWayFeature = feature({
     const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
-      if (last !== null) showPanel(last);
+      panel.again();
     });
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
     const figures = figureView(context, fly);
@@ -151,11 +155,14 @@ export const milkyWayFeature = feature({
         travel.show(state);
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
-        const map = showPanel(state);
+        const map = panel.view(state);
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
-        const space = knownAt(topics.show(state, galaxyAt(state, sunKm), map));
+        const seen = topics.show(state, galaxyAt(state, sunKm), map);
+        // A wide screen's panel stands where a phone's drawer does (#2343).
+        panel.show(state, seen?.topic ?? null);
+        const space = knownAt(seen);
         galaxy.update(space);
         holes.show(here.update(space));
         holes.visit(state.hole, momentJulianDay(state.time));
@@ -174,15 +181,16 @@ function listedHoles(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
   pickArm: (arm: string | null) => void,
-  panel: () => void,
+  panel: Pick<PanelBeside, 'again' | 'browse'>,
 ) {
-  // Their file come, or failed: the drawer's list says so, and the side panel's.
+  // Their file come, or failed, or a tap's finds: the drawer's list says so, and the side panel's.
+  const refill = (): void => {
+    topics.refill();
+    panel.again();
+  };
   const holes = blackHoleCensus(context, travel, () => ({
-    browse: topics.browse,
-    refill() {
-      topics.refill();
-      panel();
-    },
+    browse: () => topics.browse() || panel.browse(),
+    refill,
   }));
   const topics: ReturnType<typeof topicsOnPhones> = topicsOnPhones(
     context,
@@ -194,13 +202,10 @@ function listedHoles(
     },
     () => ({ ...holes.listed(), here: here.shown(), stars: charted() }),
   );
-  const here = galaxyHere(context, () => topics, holes.all);
+  const here = galaxyHere(context, () => ({ refill }), holes.all);
   // The measured stars' file, and their chart in the Stars topic as far as it has come (#2341).
   const file = starFile(context);
-  const charted = chartStars(file, () => {
-    topics.refill();
-    panel();
-  });
+  const charted = chartStars(file, refill);
   return { holes, topics, here, file, charted };
 }
 

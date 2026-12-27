@@ -84,6 +84,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     // The panels beside the globe stop short of the date panel, at the left (#526).
     root.style.setProperty('--hud-right', `${String(panel.right)}px`);
     root.style.setProperty('--hud-bottom', `${String(panel.bottom)}px`);
+    panelsFloor(root, bottom);
     // And the date panel stops short of the bottom's cards it shares columns with (#943): its
     // own controls scroll rather than run under an eclipse card. Deep time's sheet gives way
     // to it instead (above), so it does not count here.
@@ -97,6 +98,10 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
   keepNameClear(top);
   const observer = new ResizeObserver(update);
   root.addEventListener('science-resize', update);
+  // The column of panels says when it shows, goes or is moved (ui/globePanels.ts).
+  root.addEventListener('panels-placed', () => {
+    panelsFloor(root, bottom);
+  });
   observer.observe(top);
   observer.observe(bottom);
   window.addEventListener('resize', update);
@@ -117,6 +122,28 @@ function keepNameClear(top: HTMLElement): void {
   // The panel's padding at the left (18) and the tools' inset at the right (10), and a gap.
   const wanted = name.getBoundingClientRect().width + tools.getBoundingClientRect().width + 44;
   top.style.minWidth = `${String(Math.ceil(Math.min(wanted, window.innerWidth - 32)))}px`;
+}
+
+/**
+ * The column of panels beside the globe runs down to the bottom of the screen where nothing of
+ * the bottom's is under it (#2389): on a wide screen the years' bar stops short of its columns.
+ * Moved by its grip over the bar's columns, it stands on the bar again. A phone's sheet stands on
+ * the clock, as it did.
+ */
+function panelsFloor(root: HTMLElement, bottom: HTMLElement): void {
+  const column = root.querySelector('.globe-panels:not([data-position])')?.getBoundingClientRect();
+  const under = [...bottom.children, ...root.querySelectorAll('.galaxy-drawer:not([hidden])')];
+  const clear =
+    column !== undefined &&
+    column.width > 0 &&
+    under.every((each) => {
+      const box = each.getBoundingClientRect();
+      const beside = column.right + 8 <= box.left || column.left - 8 >= box.right;
+      return beside || box.height === 0 || box.width === 0;
+    });
+  // Without it the column stands on `--free-bottom` (globePanels.css).
+  if (clear) root.style.setProperty('--panels-bottom', '0px');
+  else root.style.removeProperty('--panels-bottom');
 }
 
 /** The date panel's room: down to the highest card below it in its columns, if any. */

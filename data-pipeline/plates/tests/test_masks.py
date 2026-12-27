@@ -168,7 +168,7 @@ def test_adds_the_turn_and_land_inside_where_paleomap_reaches(tmp_path: Path) ->
     _ = (folder / "900.png").write_bytes(png(blocks(37, 4, 6)))
     land = np.full((19, 37), SEA_LEVEL_BYTE - 1, dtype=np.uint8)
     land[blocks(37, 10, 6) > 0] = SEA_LEVEL_BYTE + 50
-    _ = (paleodem / "0.png").write_bytes(png(land))
+    _ = (paleodem / "0.webp").write_bytes(png(land))
     index = {"frames": [{"ma": 0, "file": "0.png"}, {"ma": 900, "file": "900.png"}, "odd"]}
     _ = (folder / "index.json").write_text(json.dumps(index))
     assert aligned(folder, paleodem) == 1

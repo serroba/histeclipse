@@ -54,7 +54,18 @@ describe('“Here” in the Galaxy’s drawer (#2334)', () => {
       ['The Sun', 'Nearby stars'],
       ['a', 'b', 'c', 'All black holes'],
     ]);
-    expect(body.root.querySelector('p')?.textContent).toContain('finger');
+    // A finger's words, or with a mouse the same patch in a mouse's words (#2343).
+    const said = (mouse: boolean): string => {
+      const media = vi
+        .spyOn(window, 'matchMedia')
+        .mockReturnValue({ matches: mouse } as MediaQueryList);
+      const here = hereBody(vi.fn());
+      here.fill(found([]));
+      media.mockRestore();
+      return here.root.querySelector('p')?.textContent ?? '';
+    };
+    expect(said(false)).toContain('finger');
+    expect(said(true)).toContain('clicked');
     // A line is a pick, as it is in its topic's list.
     expect(body.root.querySelector<HTMLElement>('[data-pick="galaxy:a"]')).not.toBeNull();
 

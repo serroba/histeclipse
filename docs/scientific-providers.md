@@ -109,6 +109,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 | Haze and dust        | `haze`                     | One JSON file in `haze-X.Y.Z` and 23 shared WebPs, one a year. CC BY 4.0.                          |
 | Heat and work        | `heatWork`                 | One JSON file in `heat-work-X.Y.Z` and four shared WebPs, one a level of warming. CC BY 4.0.       |
 | Ocean acidity        | `oceanAcidity`             | One JSON file in `ocean-acidity-X.Y.Z` and 42 shared WebPs, one a year. CC0.                       |
+| Close-up ground      | `ground`                   | Level 5 of the Blue Marble in `ground-X.Y.Z`, 2,048 WebPs. Keep level 4 and the grid local.        |
 | Ozone layer          | `ozone`                    | One JSON file in `ozone-X.Y.Z` and 46 shared WebPs, two a season from 2003. CC BY 4.0.             |
 | Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.                       |
 
@@ -121,6 +122,14 @@ All Earth pins share one `connect-src` path and one pool of digest-named PNGs an
 1. Run `uv run histeclipse-pipeline relief-tiles --out "$stage/relief-tiles"` in `data-pipeline/` with a fresh staging directory outside `public/`. Copy only `manifest.json`, `2/` (4′) and `3/` (2′) to `public/textures/relief-tiles/`. Keep the grid byte-identical to the released grid. Pass the staging folder to the Earth publisher. Check every seam, including the date line, polar padding, water classes and the 86 omitted positions.
 2. Verify the published manifest, grid, index, CORS and sampled objects before pinning. Update the exact JSON fixtures and one close-up WebP in `e2e/fixtures/relief/`. The [reader](../src/data/earthRelief.ts) verifies the index and bytes before decoding a 679 × 679 tile. Only visible detail is requested. Omitted tiles use the local parent. On timeout or bad data that parent stays visible even on a direct close-up. Leave the view and return to retry.
 3. Run `RELIEF_LIVE=1 pnpm exec playwright test e2e/reliefTiles.spec.ts --project desktop --project mobile` to exercise live detail and simulated failure. Check the [Sunda close-up](https://histeclipse.limits.world/?ma=0.021&scale=ice&cam=5,107,1.015). Roll back a correction by restoring the previous pin, matching grid and fixtures. For the first cutover revert the full viewer migration, including the local level 4 files, and recheck the size before deployment. Keep all Earth versions intact.
+
+### Close-up ground
+
+[Earth's ground publisher](https://github.com/serroba/histeclipse-earth#close-up-ground) serves level 5 of NASA's [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), April 2004: 2,048 tiles of 675 × 675 pixels, 49,568,122 bytes, some 24 KB each. It is in the public domain, credited to NASA all the same. A view that comes close enough reads the manifest, a list of 21 KB for each of NASA's eight parts it touches, then the tiles in view: about 50 KB for one tile from 50 km up, and under 1 MB for a screen full of them. A thousand full screens are 1 GB at most. Level 4 and the grid stay in `public/textures/earth-tiles/`. A level 4 tile is drawn beneath until its finer ones arrive, and stays when they cannot be had. Leave the view and return to try again.
+
+1. Run `uv run histeclipse-pipeline earth-tiles --out "$stage/earth-tiles"` in `data-pipeline/` with a fresh staging directory outside `public/`. Copy only `manifest.json` and `4/` to `public/textures/earth-tiles/`. Keep the grid byte-identical to the released grid. Pass the staging folder to the Earth publisher.
+2. Compare the published manifest, grid, lists and tiles with the reviewed ones, with the viewer Origin and CORS response. Then update the `ground` pin and `e2e/fixtures/ground/` together. The [reader](../src/data/earthGround.ts) verifies each list and tile before drawing it.
+3. Run `pnpm exec vitest run src/data/earthGround.test.ts src/globe` and `e2e/earthTiles.spec.ts`. Check the [Nile's delta](https://histeclipse.limits.world/?t=2024-04-08T12:00Z&cam=30,31,1.008). Roll back a correction by restoring the previous pin, matching grid and fixtures. To undo the move itself, revert the viewer's pull request, level 5 included, and recheck the size before deployment.
 
 ### IAP redistribution review
 

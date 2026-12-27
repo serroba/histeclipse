@@ -13,6 +13,9 @@ import type { HereFound } from './hereSearch';
 /** What a tap on the Galaxy found: the lines of each kind. */
 export type GalaxyFound = HereFound<GalaxyTopic, GalaxyRow>;
 
+/** Where the Galaxy is pointed at with a mouse, not a finger. */
+const MOUSE = '(hover: hover) and (pointer: fine)';
+
 /** How many of a kind are listed: the rest are a tap away, in its topic. */
 const LISTED = 3;
 
@@ -71,7 +74,10 @@ export function hereBody(open: (topic: GalaxyTopic) => void): {
       const said = element(
         'p',
         { class: 'galaxy-drawer-said' },
-        'What the ring holds: all there is within a finger’s width of your tap.',
+        // A mouse has no finger's width: its patch is the same, said in its own words.
+        window.matchMedia(MOUSE).matches
+          ? 'What the ring holds: all there is close to where you clicked.'
+          : 'What the ring holds: all there is within a finger’s width of your tap.',
       );
       const lists = groups.flatMap(({ kind, count, members }) => {
         const all = rowButton(KINDS[kind].all);

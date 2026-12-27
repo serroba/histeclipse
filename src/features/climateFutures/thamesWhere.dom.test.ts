@@ -11,9 +11,9 @@ const plan = v.parse(ThamesAreasSchema, file);
 
 function setup() {
   const go = vi.fn();
-  const { nodes, update } = thamesWhere(go);
+  const { see, nodes, update } = thamesWhere(go);
   const root = document.createElement('div');
-  root.append(...nodes);
+  root.append(see, ...nodes);
   const button = (name: string) =>
     [...root.querySelectorAll('button')].find(({ textContent }) => textContent === name);
   return { go, root, update, button };
@@ -23,7 +23,7 @@ it('waits for the areas, and says when they do not come', () => {
   const { root, update, button } = setup();
   update({ file: { plan: null, failed: false }, pin: null });
   expect(root.textContent).toContain('Loading the areas…');
-  expect(button('See the 23 areas from above')?.disabled).toBe(true);
+  expect(button('See the plan’s 23 areas from above')?.disabled).toBe(true);
   update({ file: { plan: null, failed: true }, pin: null });
   expect(root.textContent).toContain('Could not load the areas.');
 });
@@ -32,7 +32,7 @@ it('goes to them all or to one, and keeps a list open as the years play', () => 
   const { go, root, update, button } = setup();
   const view = { file: { plan, failed: false }, pin: null };
   update(view);
-  button('See the 23 areas from above')?.click();
+  button('See the plan’s 23 areas from above')?.click();
   expect(go).toHaveBeenLastCalledWith(wholeThames(window.innerWidth > window.innerHeight));
   const lists = [...root.querySelectorAll('details')];
   expect(lists.map((list) => list.querySelector('summary')?.textContent)).toEqual([

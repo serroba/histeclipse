@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
+import { serveGround } from './groundRelease';
 import {
   collectProblems,
   expect,
@@ -388,6 +389,8 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   await barYear(page).fill('2045');
   await panel.getByText('One city’s plan · London').click();
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  // Opened by its name, the plan starts at the top of the panel (#2388).
+  await expect(plan.locator('p').first()).toBeInViewport({ ratio: 1 });
   await expect(plan.locator('[data-standing="next"]')).toContainText('2050');
   await expect(plan).toContainText('If nothing were raised, by 2045');
   // The plan beside the three paths the regional maps cover.
@@ -398,6 +401,19 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   await expect(plan).toContainText('the Thames Barrier itself falls short');
   // Nothing sticks out sideways on a phone.
   expect(await plan.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // Far down the plan, its name is still in view under the path, and shuts it (#2388).
+  const name = panel.locator('.plan-group[open] > summary');
+  const underPath = async () =>
+    (await name.evaluate((node) => node.getBoundingClientRect().top)) -
+    (await panel
+      .locator('.timeline-controls')
+      .evaluate((node) => node.getBoundingClientRect().bottom));
+  await plan.getByText('Is it on track?').scrollIntoViewIfNeeded();
+  await expect(name).toBeInViewport({ ratio: 1 });
+  expect(Math.abs(await underPath())).toBeLessThan(1);
+  await name.click();
+  await expect(plan).toBeHidden();
+  await expect(panel.getByText('One city’s plan · London')).toBeInViewport({ ratio: 1 });
 });
 
 test('fly to the areas London protects more or less, and see where the pin is @mobile', async ({
@@ -407,6 +423,7 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   page.on('request', (request) => {
     if (request.url().endsWith('/thames-areas.json')) requests.push(request.url());
   });
+  await serveGround(page, true);
   await page.goto('./?layers=futures&cam=51,0,4&loc=51.522,0.58&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
@@ -416,7 +433,10 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
   await expect(plan).toContainText('Your pin is in Canvey Island: the same risk as today.');
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
-  await plan.getByRole('button', { name: 'See the 23 areas from above' }).click();
+  // The way to the map is in view as the plan opens, with nothing to scroll past (#2391).
+  const see = plan.getByRole('button', { name: 'See the plan’s 23 areas from above' });
+  await expect(see).toBeInViewport({ ratio: 1 });
+  await see.click();
   await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(1);
   await expect(page.locator('.thames-name:visible').first()).toBeVisible();
   await plan.getByText('Less risk than today').click();
@@ -1496,4 +1516,44 @@ test('from how warm it is now to what 2°C could mean here in one tap, and back 
     await expect(globe).toHaveAttribute('data-measured-warming', '1991-1995');
   });
   expect(problems).toEqual([]);
+});
+
+test('on a wide screen the panel runs down beside the years’ bar, and never over it (#2389)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'a wide screen');
+  const edges = async (of: Locator) => {
+    const box = await of.boundingBox();
+    if (box === null) throw new Error('not drawn');
+    return { top: box.y, right: box.x + box.width, bottom: box.y + box.height, left: box.x };
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./?layers=futures&cam=51,0,4&loc=51.5,0&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const bar = page.locator('.holocene-bar');
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  // The bar stops short of the panel's columns, so the panel takes the room beside it.
+  await expect
+    .poll(async () => {
+      const at = await edges(panel);
+      return at.bottom - at.top;
+    })
+    .toBeGreaterThanOrEqual(600);
+  expect((await edges(panel)).right).toBeLessThan((await edges(bar)).left);
+  expect((await edges(panel)).top).toBeGreaterThanOrEqual(
+    (await edges(page.locator('.hud'))).bottom,
+  );
+  // Moved over the bar by its grip, it stands on the bar: it never covers it.
+  const overBar = async () => (await edges(bar)).top - (await edges(panel)).bottom;
+  await page.locator('.globe-panels-grip').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(overBar).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(overBar).toBeLessThan(0);
+  // Narrower, the bar reaches under the panel, which stops over it.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(overBar).toBeGreaterThanOrEqual(0);
+  expect((await edges(panel)).right).toBeGreaterThan((await edges(bar)).left);
 });
