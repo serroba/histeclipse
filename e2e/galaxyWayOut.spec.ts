@@ -15,8 +15,8 @@ async function parts(page: Page): Promise<Record<string, Box>> {
       distance: '.zoom-readout',
       zoomIn: '.zoom-step[aria-label="Zoom in"]',
       zoomOut: '.zoom-step[aria-label="Zoom out"]',
-      topics: '.galaxy-topic-row',
-      names: '.galaxy-topic-names',
+      // The drawer, which at rest is its row of topics alone (#2333).
+      topics: '.galaxy-drawer',
     };
     const found: Record<string, [number, number, number, number]> = {};
     for (const [name, selector] of Object.entries(selectors)) {
@@ -75,16 +75,21 @@ for (const [width, height] of [
       expect(Object.keys(boxes)).toEqual(expect.arrayContaining(['distance', 'topics', 'zoomIn']));
       expect(overlaps(boxes)).toEqual([]);
     });
-    await test.step('When a topic is opened, Then its names come in and still nothing lies over anything', async () => {
-      await page
+    await test.step('When a topic is opened, Then the way out gives way to the drawer, and nothing lies over anything (#2333)', async () => {
+      const topic = page
         .getByRole('group', { name: 'What to see in the Galaxy' })
-        .getByRole('button', { name: /^Black holes/ })
-        .tap();
-      await expect(page.locator('.galaxy-topic-names')).toBeVisible();
-      await expect(way).toBeVisible();
+        .getByRole('button', { name: /^Black holes/ });
+      await topic.tap();
+      await expect(page.locator('.galaxy-drawer')).toHaveAttribute('data-position', 'half');
+      // Beside −, with the Galaxy framed over the drawer, it would lie over the Galaxy's names.
+      await expect(way).toBeHidden();
       const boxes = await parts(page);
-      expect(Object.keys(boxes)).toEqual(expect.arrayContaining(['wayOut', 'distance', 'names']));
+      // On a short phone the zoom folds away while the drawer is up; whatever is left is clear.
+      expect(Object.keys(boxes)).toContain('topics');
+      if (height > 800) expect(Object.keys(boxes)).toContain('distance');
       expect(overlaps(boxes)).toEqual([]);
+      await topic.tap();
+      await expect(way).toBeVisible();
     });
   });
 }
