@@ -24,6 +24,7 @@ import { BLACK_HOLE_KINDS } from './blackHoleFacts';
 import { BLACK_HOLES_SAID } from './blackHoleList';
 import type { GalaxyRow } from './galaxyRows';
 import { MEASURED_REACH } from './measuredPart';
+import { GROUPS_SOURCES } from './starGroups';
 
 /** With Sagittarius A*, the one no star left. */
 const HOLES = BLACK_HOLE_COUNT + 1;
@@ -246,8 +247,7 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
       { kind: 'measured', text: 'Measured star by star' },
     ],
     said: `Nearly all of this starlight is a model: points placed where the discs, the bulge, the bar and the arms are measured to be. Only the stars within ${hundreds(MEASURED_REACH)} light-years of the Sun are measured one by one, a speck from out here.`,
-    sources:
-      'Measured stars: [Hipparcos](hipparcos). Arms: [Reid et al. 2019](reid2019). Bar: [Wegg et al. 2015](wegg2015).',
+    sources: `Measured stars: [Hipparcos](hipparcos). ${GROUPS_SOURCES} Arms: [Reid et al. 2019](reid2019). Bar: [Wegg et al. 2015](wegg2015).`,
     rows: starRows,
   },
 ];

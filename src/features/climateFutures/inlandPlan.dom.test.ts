@@ -19,7 +19,8 @@ it('clears stale river data when a pin changes and distinguishes missing values 
     latitude === 10 ? late : Promise.resolve(null),
   );
   const view = { year: 2050, scenario: 'SSP2-4.5' as const, point };
-  const { root, update } = inlandPlan(vi.fn());
+  const replace = vi.fn();
+  const { root, update } = inlandPlan(vi.fn(), replace);
   update(view, null);
   expect(root.hidden).toBe(true);
   update({ ...view, inland }, null);
@@ -35,8 +36,16 @@ it('clears stale river data when a pin changes and distinguishes missing values 
   expect(root.querySelector('table')).toBeNull();
   update({ ...view, inland }, 'SSP3-7.0');
   await vi.waitFor(() => {
-    expect(root.textContent).toContain('Unavailable for SSP2-4.5');
+    expect(root.querySelector('table')).not.toBeNull();
   });
+  // The path with no estimate is said first, and has no column (#2393).
+  expect(root.querySelector('summary')?.nextElementSibling?.textContent).toContain(
+    'No estimate on the Intermediate path. See it on:',
+  );
+  const columns = [...root.querySelectorAll('table:first-of-type thead th')];
+  expect(columns.map((th) => th.textContent)).toEqual(['Metric', '1995–2014', 'SSP3-7.0']);
+  root.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])')?.click();
+  expect(replace).toHaveBeenCalledExactlyOnceWith('SSP2-4.5', 'SSP1-2.6');
   expect(root.textContent).toContain('No positive historical threshold');
   expect(root.querySelector('td')?.textContent).toBe('0');
   expect(root.textContent).toContain('<0.01');

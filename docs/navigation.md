@@ -206,6 +206,11 @@ planets. Tapping the topic again, the drawer's **×**, a pull down or Escape clo
 stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
 goes there. **Planets** starts with **Nearby systems**, and **Black holes** with **Compare black
 hole winds**. **Stars** says which of the starlight is a model and which is measured star by star.
+Its key is a chart of the measured stars, colour across and light given off up, with four buttons
+on it: **Stars like the Sun**, **Orange giants**, **Hot blue stars** and **Red dwarfs**. Picking
+one lights that kind among the stars in space, dims the rest, and says its count and its cut in a
+sentence under the chart. Picking it again puts it out. The address keeps the kind lit
+(`?lit=orange-giants`). With **How we know it** on, the chart is away and no kind is lit.
 Each topic ends with whom to credit. The address keeps the topic open (for
 example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide screen the side
 panel.
@@ -222,7 +227,9 @@ in the row of topics.
 
 Inside the Galaxy, in among its stars or in deep time, a phone's row is one question: **Where am
 I?** It opens the Galaxy face on in the drawer, with the Sun's place in words, the arms to pick by
-name, and in deep time where the Sun was then. Out at the whole Galaxy, **Map of the Galaxy** on
+name, and in deep time where the Sun was then. In among the stars as they are today, **Stars** is
+beside it: the same topic as out at the whole Galaxy, so that a kind picked from its chart is lit
+round the camera. Out at the whole Galaxy, **Map of the Galaxy** on
 the zoom opens the same map in a topic's place.
 
 On a wide screen the Galaxy's side panel is the drawer, and the same rules hold. While the whole

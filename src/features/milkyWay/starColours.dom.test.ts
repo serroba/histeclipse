@@ -73,9 +73,28 @@ describe('what the Galaxy’s colours say (#2339)', () => {
     expect(tell(topic('stars'))).toBe(topic('stars'));
     expect(root.hidden).toBe(false);
     expect(pressed()).toEqual(['True colours']);
-    expect(tell(topic('stars'), 'known').key).toBe(KNOWN_KEY);
+    expect(tell(topic('stars'), { colourBy: 'known' }).key).toBe(KNOWN_KEY);
     expect(pressed()).toEqual(['How we know it']);
-    tell(topic('arms'), 'known');
+    tell(topic('arms'), { colourBy: 'known' });
     expect(root.hidden).toBe(true);
+  });
+
+  it('has the chart of the measured stars under it, with true colours alone (#2341)', () => {
+    const { chart, tell } = colourSwitch();
+    const stars = { stars: null };
+    expect(chart.hidden).toBe(true);
+    // Not until its stars are told of.
+    tell(topic('stars'));
+    expect(chart.hidden).toBe(true);
+    tell(topic('stars'), { stars, lit: 'orange-giants' });
+    expect(chart.hidden).toBe(false);
+    expect(chart.querySelector('[aria-pressed="true"]')?.textContent).toBe('Orange giants');
+    tell(topic('stars'), { stars });
+    expect(chart.querySelector('[aria-pressed="true"]')).toBeNull();
+    // A colour says one thing at a time: with "how we know it" the chart is away.
+    tell(topic('stars'), { colourBy: 'known', stars, lit: 'orange-giants' });
+    expect(chart.hidden).toBe(true);
+    tell(topic('arms'), { stars });
+    expect(chart.hidden).toBe(true);
   });
 });

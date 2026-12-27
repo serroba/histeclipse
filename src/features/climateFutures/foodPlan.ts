@@ -1,8 +1,11 @@
 import type { GeoPoint } from '../../core/geo';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import { otherPaths, pathNames, type Replace } from './otherPaths';
 import type { PlaceView } from './readings';
 
+/** The paths the crop and catch models were run on. */
+const COVERED: readonly ScenarioId[] = ['SSP1-2.6', 'SSP5-8.5'];
 const periods = [2020, 2040, 2060, 2080];
 type View = Pick<PlaceView, 'point' | 'scenario' | 'year' | 'crops' | 'fisheries'>;
 
@@ -19,7 +22,12 @@ interface Comparison<T> extends Content {
   results: (sample: T, start: number, paths: ScenarioId[]) => HTMLElement;
 }
 
-function layout(content: Content, jump: (year: number) => void, compare: () => void) {
+function layout(
+  content: Content,
+  jump: (year: number) => void,
+  compare: () => void,
+  gaps: HTMLElement,
+) {
   const choices = periods.map((start) => {
     const button = element('button', { type: 'button' }, String(start + 10));
     button.onclick = () => {
@@ -28,32 +36,33 @@ function layout(content: Content, jump: (year: number) => void, compare: () => v
     return button;
   });
   const body = element('div', { 'aria-live': 'polite' });
-  const switchPaths = element('button', { type: 'button' }, 'Compare SSP1-2.6 and SSP5-8.5');
+  const switchPaths = element('button', { type: 'button' }, `Compare ${pathNames(COVERED)}`);
   switchPaths.onclick = compare;
-  const missing = element('p');
   const root = element(
     'details',
     { class: 'period-comparison plan-metric food-plan ' + content.className },
     element('summary', {}, content.title),
+    gaps,
+    switchPaths,
     ...content.controls,
     element('div', { class: 'climate-row' }, ...choices),
-    missing,
-    switchPaths,
     body,
     content.methods,
   );
-  return { root, choices, missing, switchPaths, body };
+  return { root, choices, switchPaths, body };
 }
 
 export function foodPlan<T>(
   config: Comparison<T>,
   jump: (year: number) => void,
   compare: () => void,
+  replace: Replace,
 ): {
   root: HTMLDetailsElement;
   update: (view: View, second: ScenarioId | null) => void;
 } {
-  const { root, choices, missing, switchPaths, body } = layout(config, jump, compare);
+  const gaps = otherPaths(COVERED, replace);
+  const { root, choices, switchPaths, body } = layout(config, jump, compare, gaps.root);
   let view: View | undefined;
   let paths: ScenarioId[] = [];
   let active: View | undefined;
@@ -68,10 +77,9 @@ export function foodPlan<T>(
     choices.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(periods[i] === start));
     });
-    const gaps = paths.filter((id) => id !== 'SSP1-2.6' && id !== 'SSP5-8.5');
-    switchPaths.hidden = !gaps.length;
-    missing.hidden = !gaps.length;
-    missing.textContent = gaps.length ? 'Unavailable for ' + gaps.join(' and ') + '.' : '';
+    // A path with no estimate is said first, and has no column of dashes.
+    const shown = gaps.update(paths);
+    switchPaths.hidden = shown.length === paths.length;
     if (start === undefined) {
       body.textContent = 'Choose a year from 2020 to 2099.';
       return;
@@ -106,7 +114,7 @@ export function foodPlan<T>(
         : 'Loading ' + config.title.toLowerCase() + '…';
       return;
     }
-    body.replaceChildren(config.results(sample, start, paths));
+    body.replaceChildren(config.results(sample, start, shown));
   }
   root.addEventListener('change', render);
   root.addEventListener('toggle', () => {

@@ -103,14 +103,9 @@ function stories(change: Change, asks: RowAsks) {
   };
 }
 
-/** The panel's pages of the bar's year and of when each level is passed. */
-export function forecasts(
-  change: Change,
-  clearPlace: () => void,
-  asks: RowAsks,
-): { readonly nodes: readonly HTMLElement[]; update(view: ClimateView): void } {
-  let current: ClimateShown | null = null;
-  const place = placePlan(
+/** The place's rows, and what they ask for: each a change to what is shown now. */
+function thePlace(change: Change, clearPlace: () => void, shown: () => ClimateShown | null) {
+  return placePlan(
     (variable) => {
       change({ variable });
     },
@@ -119,12 +114,27 @@ export function forecasts(
       change({ year });
     },
     () => {
-      if (current?.compare) change({ scenario: current.compare, compare: current.scenario });
+      const now = shown();
+      if (now?.compare) change({ scenario: now.compare, compare: now.scenario });
     },
     () => {
       change({ scenario: 'SSP1-2.6', compare: 'SSP5-8.5' });
     },
+    // A path with no estimate gives way to one that has (#2393), whichever of the two it is.
+    (from, to) => {
+      change(shown()?.compare === from ? { compare: to } : { scenario: to });
+    },
   );
+}
+
+/** The panel's pages of the bar's year and of when each level is passed. */
+export function forecasts(
+  change: Change,
+  clearPlace: () => void,
+  asks: RowAsks,
+): { readonly nodes: readonly HTMLElement[]; update(view: ClimateView): void } {
+  let current: ClimateShown | null = null;
+  const place = thePlace(change, clearPlace, () => current);
   const clock = timeline(change);
   const world = planGroup<Parameters<typeof clock.update>>('The world’s warming and emissions', [
     {
