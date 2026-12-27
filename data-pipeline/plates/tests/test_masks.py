@@ -101,7 +101,7 @@ def test_writes_masks_and_an_index(tmp_path: Path) -> None:
     index = json.loads((tmp_path / "out" / "index.json").read_text())  # pyright: ignore[reportAny]
     assert (index["rows"], index["columns"]) == (19, 37)
     assert index["raster"]["images"][0]["grid"]["step"] == 10.0
-    assert index["frames"][1]["file"] == "100.png"
+    assert index["frames"][1]["file"] == "100.webp"
     assert 0 < index["frames"][0]["continents"] < 0.05
 
 
@@ -114,7 +114,7 @@ def test_builds_from_the_model_archive(tmp_path: Path) -> None:
         for name in ROTATIONS:
             archive.writestr(f"{FOLDER}/{name}", ROTATION_TEXT)
     assert build(out.getvalue(), tmp_path / "out", ages=[0, 50], grid=(19, 37)) == 2
-    assert (tmp_path / "out" / "50.png").exists()
+    assert (tmp_path / "out" / "50.webp").exists()
 
 
 def test_refuses_data_that_does_not_match_its_checksum() -> None:

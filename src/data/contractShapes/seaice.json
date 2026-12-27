@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "lines": 2,
+  "version": 3,
+  "lines": 3,
   "shape": {
     "type": "object",
     "properties": {
@@ -336,11 +336,11 @@
             },
             "most": {
               "type": "string",
-              "pattern": "^[a-z0-9-]+\\.png$"
+              "pattern": "^[a-z0-9-]+\\.webp$"
             },
             "yearRound": {
               "type": "string",
-              "pattern": "^[a-z0-9-]+\\.png$"
+              "pattern": "^[a-z0-9-]+\\.webp$"
             },
             "extent": {
               "type": "number",

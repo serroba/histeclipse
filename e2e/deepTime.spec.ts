@@ -319,7 +319,7 @@ test(
     await test.step('Given the globe over the Black Sea, 21,000 years ago', async () => {
       await page.goto('./?ma=0.021&scale=ice&cam=43,34,2');
       await globeRendered(page);
-      await expect(page.getByTestId('globe')).toHaveAttribute('data-shelf', /shelf\/today\.png/);
+      await expect(page.getByTestId('globe')).toHaveAttribute('data-shelf', /shelf\/today\.webp/);
     });
     await test.step('Then its middle is blue, not the green of land', async () => {
       const middle = { x: 620, y: 233, width: 40, height: 20 };
@@ -350,7 +350,7 @@ test(
         .getByRole('combobox', { name: 'Past warm period' })
         .selectOption({ value: 'mpwp:pliomip2' });
       await expect(page).toHaveURL(/ma=3\.205&.*warm=mpwp(?::|%3A)pliomip2/);
-      await expect(globe).toHaveAttribute('data-temperature', /warmpast\/mpwp\/pliomip2\.png/);
+      await expect(globe).toHaveAttribute('data-temperature', /warmpast\/mpwp\/pliomip2\.webp/);
       await expect(globe).toHaveAttribute('data-temperature-change', 'given');
       await expect(page.getByTestId('warm-past')).toContainText('An analogue, not a forecast.');
     });
@@ -519,7 +519,7 @@ test('deep time narrows to the ice ages, in thousands of years', GPU, async ({ p
 
   // The coast is drawn at the glacial maximum's sea level, from the source's own present day.
   const globe = page.getByTestId('globe');
-  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.png$/);
+  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.webp$/);
   await expect(globe).toHaveAttribute('data-sea-level', '-121.3');
   await expect(page.getByTestId('coastline')).toHaveText(
     'Coastline at −121 m, following Bintanja & van de Wal 2008.',
@@ -536,10 +536,10 @@ test('deep time narrows to the ice ages, in thousands of years', GPU, async ({ p
 
   // Sea ice: the glacial maximum's, by one of three models, which the reader can switch.
   await expect(page.getByTestId('sea-ice')).toContainText('the Last Glacial Maximum’s');
-  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/mpi-esm1-2-lr-most\.png 1\.00$/);
+  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/mpi-esm1-2-lr-most\.webp 1\.00$/);
   await page.getByLabel('Ice-age sea ice from').selectOption('miroc-es2l');
   await expect(page).toHaveURL(/seaice=miroc-es2l/);
-  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/miroc-es2l-most\.png /);
+  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/miroc-es2l-most\.webp /);
 
   // Before the ice maps reach, a later map stands in, matched by sea level, and the bar says so.
   await page.goto('./?ma=0.377&scale=ice');
@@ -563,7 +563,7 @@ test('deep time draws recent coasts from NOAA’s depths on the 540 Myr scale to
   await page.goto('./?ma=0');
   await globeRendered(page);
   const globe = page.getByTestId('globe');
-  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.png$/);
+  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.webp$/);
   await expect(globe).toHaveAttribute('data-sea-level', '0.0');
   await expect(page.getByTestId('coastline')).toHaveText(
     'Coastline at today’s sea level, following Bintanja & van de Wal 2008.',
@@ -583,7 +583,7 @@ test('deep time outlines a second reconstruction’s continents', GPU, async ({ 
   const globe = page.getByTestId('globe');
   await turnOnLayer(page, 'Plates');
   await expect(page).toHaveURL(/layers=[^&]*plates/);
-  await expect(globe).toHaveAttribute('data-plates', /plates\/250\.png .*plates\/255\.png$/);
+  await expect(globe).toHaveAttribute('data-plates', /plates\/250\.webp .*plates\/255\.webp$/);
   await expect(page.getByTestId('plates-note')).toContainText('Cao et al. 2024');
   // Lined up with the surface map in longitude, and the bar says by how much.
   await expect(page.getByTestId('plates-note')).toContainText('Turned 2° west');
@@ -619,13 +619,13 @@ test('before the reconstructions, the reader picks whose hypotheses the globe sk
   await page.goto('./?ma=1596&scale=eons');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.000 90');
-  await expect(globe).toHaveAttribute('data-plate-land', /plates\/.+\.png .*plates\/.+\.png$/);
+  await expect(globe).toHaveAttribute('data-plate-land', /plates\/.+\.webp .*plates\/.+\.webp$/);
   await expect(globe).toHaveAttribute('data-plates', 'off');
   await expect(page.getByTestId('sketch-headline')).toContainText('Cao et al. 2024');
   await expect(page.getByRole('combobox', { name: 'How much land' })).toBeHidden();
   await page.goto('./?ma=1596&scale=eons&layers=plates');
   await globeRendered(page);
-  await expect(globe).toHaveAttribute('data-plates', /plates\/.+\.png .*plates\/.+\.png$/);
+  await expect(globe).toHaveAttribute('data-plates', /plates\/.+\.webp .*plates\/.+\.webp$/);
 
   // A snowball: frozen over by default, open tropics in the slushball.
   await page.goto('./?ma=700&scale=eons');
@@ -786,7 +786,7 @@ test(
     await page.goto('./?ma=1500&scale=eons&layers=plates');
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-uncharted', 'true');
-    await expect(globe).toHaveAttribute('data-plates', /plates\/1495\.png .*plates\/1500\.png$/);
+    await expect(globe).toHaveAttribute('data-plates', /plates\/1495\.webp .*plates\/1500\.webp$/);
     await expect(page.getByTestId('plates-note')).toContainText('No surface map reaches this far');
     await expect(page.getByTestId('uncharted-note')).toBeVisible();
     await expect(page.getByTestId('sketch-note')).toBeHidden();

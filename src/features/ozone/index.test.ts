@@ -140,7 +140,7 @@ describe('the ozone layer as a feature', () => {
     shown.show?.(inYear(2006), JD);
     // Then the map: the whole Earth's ozone that October, the hole in its own shape.
     expect(caps.at(-1)).toMatchObject({
-      map: { year: 2006, image: { url: '/data/ozone/october-2006.png' }, encoding: maps.encoding },
+      map: { year: 2006, image: { url: '/data/ozone/october-2006.webp' }, encoding: maps.encoding },
     });
     expect(panels.at(-1)).toMatchObject({
       map: 'Globe: ozone in October 2006, Dobson units.',

@@ -23,7 +23,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
-from histeclipse_pipeline.raster import image, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -109,7 +109,7 @@ def encode(grid: Grid) -> bytes:
 def index_file() -> dict[str, Json]:
     """Describe the images: whose, which scenarios, how to read them."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["timmermann"],
         "credit": CREDIT,
         "licence": "CC BY-NC 4.0",
@@ -124,7 +124,7 @@ def index_file() -> dict[str, Json]:
         "columns": COLUMNS,
         "raster": RASTER,
         "scenarios": [
-            {"id": scenario, "name": name, "file": f"arrival-{scenario}.png"}
+            {"id": scenario, "name": name, "file": f"arrival-{scenario}.webp"}
             for scenario, name in SCENARIOS.items()
         ],
     }
@@ -155,7 +155,9 @@ def fetch_dispersal(folder: Path) -> int:  # pragma: no cover - needs network ac
             msg = f"{url}: expected bytes"
             raise TypeError(msg)
         text = verified(body, SHA256[scenario], f"arrival time {scenario}").decode("ascii")
-        _ = (folder / f"arrival-{scenario}.png").write_bytes(encode(site_layout(parse_ascii(text))))
+        _ = (folder / f"arrival-{scenario}.webp").write_bytes(
+            as_webp(encode(site_layout(parse_ascii(text))))
+        )
     _ = (folder / "index.json").write_text(json.dumps(index_file(), indent=2) + "\n")
     _ = (folder / "LICENSE.txt").write_text(LICENSE_NOTE)
     return len(SCENARIOS)

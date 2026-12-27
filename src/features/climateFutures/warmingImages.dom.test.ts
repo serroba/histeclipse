@@ -53,7 +53,7 @@ it('loads only the chosen variable, pairing each map with its own mask in warmin
   for (const map of maps) {
     const stem = `/site/data/warming-levels/precipitation-${String(map.level)}`;
     expect(map.pixels[0]).toBe(urls.indexOf(`${stem}.png`) + 1);
-    expect(map.mask[0]).toBe(urls.indexOf(`${stem}-robustness.png`) + 1);
+    expect(map.mask[0]).toBe(urls.indexOf(`${stem}-robustness.webp`) + 1);
     expect(map).toMatchObject({ variable: 'precipitation', low: -50, high: 180 });
   }
 });
