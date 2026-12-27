@@ -73,8 +73,9 @@ const GIVES_WAY = '.measured-words';
 /** A wide screen's nebulae, each a dot on its sight line (`nebulaMarkers.ts`): no name goes on one
  * (#2309). On a phone they are glints, or the open topic's own marks, named beside themselves. */
 const DOTS = '.neb-map:not(.is-dots) .neb-pin i b';
-/** What a name may not touch: the controls, and names drawn by others. */
-const CONTROLS = `.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail :is(button, input, .zoom-readout), .space-name:not(.ruled-name), ${NAMES_OF_OTHERS}, ${GIVES_WAY}`;
+/** What a name may not touch: the controls, a wide screen's side panel (#2343), and names drawn
+ * by others. */
+const CONTROLS = `.hud, .bottom, .galaxy-topics, .galaxy-panel, .host-jump, .zoom-rail :is(button, input, .zoom-readout), .space-name:not(.ruled-name), ${NAMES_OF_OTHERS}, ${GIVES_WAY}`;
 /** Milliseconds between choices while the camera moves, and when frames come slowly. */
 const EVERY = 160;
 const EVERY_SLOW = 480;

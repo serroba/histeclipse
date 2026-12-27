@@ -55,11 +55,12 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
 }) => {
   test.slow();
   await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
-  // On a phone it is among the planets, in the Galaxy's drawer (#2333).
-  if (isMobile) await page.getByRole('button', { name: 'Planets', exact: true }).click();
-  const nearby = isMobile
-    ? page.locator('.galaxy-drawer-list [data-pick="galaxy:nearby"]')
-    : page.locator('.host-jump');
+  // It is among the planets: in the Galaxy's drawer on a phone (#2333), its side panel on a wide
+  // screen (#2343).
+  await page.getByRole('button', { name: 'Planets', exact: true }).click();
+  const nearby = page.locator(
+    `${isMobile ? '.galaxy-drawer' : '.galaxy-panel'} .galaxy-drawer-list [data-pick="galaxy:nearby"]`,
+  );
   await expect(nearby).toBeVisible();
   await nearby.click();
   // From here no star is named in space (#2335): each is a dot to tap, named on its card.
@@ -89,7 +90,10 @@ test('Stars with planets are ringed on a phone only while Planets is open @mobil
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'A wide screen has no row of topics: its stars with planets stay marked');
+  test.skip(
+    !isMobile,
+    'In among the stars a wide screen has no topic to open: its stars with planets stay marked',
+  );
   // Given the Sun's neighbours, a hundred light-years out, with nothing open
   await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000');
   const host = page.locator('.host-star').first();

@@ -1,10 +1,10 @@
 /**
- * How each kind of thing in the Galaxy is marked on a phone (#2332). At rest a black hole or a
+ * How each kind of thing in the whole Galaxy is marked (#2332, #2343). At rest a black hole or a
  * nebula is one small glint in its kind's colour: no ring, no name, and nothing to tap. Opening a
- * topic (`galaxyTopics.ts`) draws that kind's rings, to be tapped, and takes the other kinds'
- * glints away. The one picked keeps its ring and its name whatever is open.
+ * topic (`galaxyTopics.ts`, `sidePanel.ts`) draws that kind's rings, to be tapped, and takes the
+ * other kinds' glints away. The one picked keeps its ring and its name whatever is open.
  *
- * A wide screen has no row to open a topic from, so there every kind keeps its rings.
+ * In among the stars no topic is in force, and every kind keeps its rings.
  *
  * Pure.
  */
@@ -18,7 +18,7 @@ export type Marks = 'rings' | 'glints' | 'hidden';
 /** A glint's width on screen, CSS px. */
 export const GLINT = 3;
 
-/** How `kind` is marked with `topic` in force (`topicAt`): null is a wide screen. */
+/** How `kind` is marked with `topic` in force (`topicAt`): null is none. */
 export function marksUnder(topic: TopicShown | null, kind: GalaxyTopic): Marks {
   if (topic === null || topic === kind) return 'rings';
   return topic === 'rest' ? 'glints' : 'hidden';

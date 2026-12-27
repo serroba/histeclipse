@@ -94,8 +94,9 @@ test('on a wide screen no name in the Galaxy lies on a nebula’s dot, but the S
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'On a phone a nebula is a glint, or away while the black holes are named');
-  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000');
+  test.skip(isMobile, 'The nebulae’s names are laid out for a wide screen');
+  // In among the stars, 3,000 light-years out: seen whole, the Galaxy's nebulae are glints (#2343).
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,4450000000000');
   await globeRendered(page);
   // The Sun is named from here, with the nebulae's dots crowding round it.
   await expect(page.locator('.ruled-name', { hasText: /^Sun$/ })).toBeVisible({ timeout: 25_000 });
