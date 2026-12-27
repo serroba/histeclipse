@@ -403,3 +403,32 @@ test('a dataset link from Sources preserves the map and explanation on Back', as
   await globeRendered(page);
   expect(problems).toEqual([]);
 });
+
+test('the climate confidence guide keeps the pin, paths and year', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=23,90,4&loc=23,90&t=2050-06-01T12:00Z&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  await globeRendered(page);
+  await expect(page.getByRole('region', { name: 'Climate futures' })).toBeVisible();
+  const showMap = page.locator('.globe-panels[data-position] .sheet-toggle[aria-expanded="true"]');
+  if (await showMap.isVisible()) await showMap.click();
+  await openSources(page);
+  await page
+    .getByTestId('sources-list')
+    .getByRole('button', { name: 'Why: Climate futures' })
+    .click();
+  const sheet = page.getByRole('dialog', { name: 'Climate futures' });
+  const notes = sheet.locator('.why-certainty');
+  await expect(notes).toContainText('at least 66%');
+  await expect(notes).toContainText('no odds of choosing the path');
+  await expect(notes.getByRole('link', { name: 'IPCC AR6, Chapter 1' })).toHaveAttribute(
+    'href',
+    /9781009157896\.003/,
+  );
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+  const params = new URL(page.url()).searchParams;
+  expect(params.get('loc')?.split(',').map(Number)).toEqual([23, 90]);
+  expect(params.get('t')).toMatch(/^2050-/);
+  expect(params.get('climate')).toContain('SSP2-4.5::SSP5-8.5');
+});
