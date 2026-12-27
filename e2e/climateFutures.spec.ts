@@ -45,6 +45,19 @@ async function expectMapKey(page: Page, map: string, says: readonly string[]): P
   if (phone) await sheet.locator('.sheet-toggle').click();
 }
 
+/**
+ * The control that picks the emissions path (#2390): the bar's beside the globe, and the panel's
+ * own on a phone, where the bar's is folded away while a panel is open.
+ */
+async function pathPicker(page: Page): Promise<Locator> {
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await expect(panel).toBeVisible();
+  const phone = (await page.locator('.globe-panels[data-position]').count()) > 0;
+  return phone
+    ? panel.getByRole('combobox', { name: 'Emissions path', exact: true })
+    : page.getByTestId('history-path');
+}
+
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
 }) => {
@@ -173,7 +186,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     await expect(control).toHaveCount(1);
     await expect(own.and(control.locator('xpath=ancestor::section[1]'))).toHaveCount(1);
   }
-  await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP5-8.5');
+  await (await pathPicker(page)).selectOption('SSP5-8.5');
   await panel.getByRole('button', { name: /4°C.*2075/ }).click();
   await expect(slider).toHaveValue('2085');
   await expect(page.getByTestId('globe')).toHaveAttribute(
@@ -183,7 +196,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   await expect(panel.locator('.emissions-chart')).toHaveAttribute('aria-label', /SSP5-8.5 in 2085/);
   await panel.locator('.forcing-chart').scrollIntoViewIfNeeded();
   await expect(slider).toBeInViewport();
-  await expect(panel.getByRole('combobox', { name: 'Emissions scenario' })).toBeInViewport();
+  await expect(await pathPicker(page)).toBeInViewport();
   await expect(panel.locator('.concentration-chart')).toHaveAccessibleName(/931 ppm/);
   await expect(panel.locator('.forcing-chart')).toHaveAccessibleName(
     /SSP5-8.5 in 2085, 8\.70 W\/m²/,
@@ -194,7 +207,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   await page.reload();
   await expect(slider).toHaveValue('2085');
   await openEvidence(page);
-  await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'precipitation:1.5:agreement',
@@ -240,7 +253,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
     'precipitation:4:agreement',
   );
   await expectMapKey(page, 'precipitation', ['Rainfall against 1850–1900', '≤−40%', '≥40%']);
-  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
   await expect(plan.locator('.annual-map')).toContainText('Annual rainfall at 1.5°C');
@@ -250,7 +263,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await plan.getByRole('button', { name: 'Unpin' }).click();
   await expect(plan).toContainText('Centre');
-  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP3-7.0');
+  await (await pathPicker(page)).selectOption('SSP3-7.0');
   await expect(heat).toContainText('No 3°C map');
   await expect(heat).toContainText('At 2°C global +2.6°C · At 4°C global +5.0°C');
 });
@@ -269,7 +282,7 @@ test('compare a coastal pin with the global curve and exclude inland padding @mo
   await expect(barYear(page)).toHaveValue('2100');
   await expect(panel.locator('.sea-outlook')).toContainText('56 cm');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−6.8 Sv');
-  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(panel).toContainText('Regional maps cover');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−3.8 Sv');
   await expect(panel.locator('.sea-snapshots')).toBeHidden();
@@ -294,7 +307,7 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   const year = barYear(page);
   const row = (name: string) =>
     table.getByRole('row').filter({ hasText: name }).locator('td strong');
-  await panel.getByRole('button', { name: 'Compare', exact: true }).click();
+  await panel.getByRole('button', { name: 'Compare two paths' }).click();
   const assessed = panel.locator('.assessed-warming');
   await openEvidence(page);
   await expect(assessed.locator('summary strong')).toHaveText(['+2.7°C', '+4.4°C']);
@@ -335,7 +348,48 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(row('Nearby sea')).toHaveText(['—', '—']);
   await panel.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(table).toBeHidden();
-  await expect(panel.getByRole('combobox', { name: 'Emissions scenario' })).toHaveValue('SSP5-8.5');
+  await expect(await pathPicker(page)).toHaveValue('SSP5-8.5');
+});
+
+test('the path is picked in one place, and named in the same words (#2390) @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=30,10,4&loc=30,10&t=2050-06-01T12:00Z&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const picker = await pathPicker(page);
+  const own = panel.getByRole('combobox', { name: 'Emissions path', exact: true });
+  const bar = page.getByTestId('history-path');
+  const phone = (await page.locator('.globe-panels[data-position]').count()) > 0;
+  // Beside the globe the bar's picker is in view, and the panel has none; on a phone the bar's
+  // is folded away, and the sheet keeps one.
+  await expect(own).toBeVisible({ visible: phone });
+  await expect(bar).toBeVisible({ visible: !phone });
+  await expect(picker.locator('option:checked')).toHaveText('Intermediate path');
+  await picker.selectOption({ label: 'Very high path' });
+  await expect(page).toHaveURL(/timeline:SSP5-8\.5:/);
+  // The date's own line names it in the same words.
+  if (!phone) await expect(page.locator('.hud-detail')).toContainText('Very high path');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    /^temperature:2/,
+  );
+  // Two paths: the first is named beside the second's picker where the bar picks it.
+  await panel.getByRole('button', { name: 'Compare two paths' }).click();
+  const second = panel.getByRole('combobox', { name: 'Compare with' });
+  await expect(second).toHaveValue('SSP1-2.6');
+  await expect(second.locator('option:checked')).toHaveText('Low');
+  await expect(panel.locator('.path-name')).toBeVisible({ visible: !phone });
+  if (!phone) await expect(panel.locator('.path-name')).toHaveText('Very high');
+  await expect(own).toBeVisible({ visible: phone });
+  await expect(page).toHaveURL(/timeline:SSP5-8\.5::SSP1-2\.6/);
+  // The line of controls fits the panel.
+  const row = panel.locator('.scenario-choices');
+  expect(await row.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await panel.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(second).toBeHidden();
+  await expect(picker).toHaveValue('SSP5-8.5');
 });
 
 test('explore later sea levels without moving other projections past 2100 @mobile', async ({
@@ -430,16 +484,29 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
   await expect(plan).toContainText('the Thames Barrier itself falls short');
   // Nothing sticks out sideways on a phone.
   expect(await plan.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-  // Far down the plan, its name is still in view under the path, and shuts it (#2388).
+  // Far down the plan, its name is still in view, and shuts it (#2388): under the path's picker
+  // where that stays over the evidence, and at the very top of what scrolls where the bar
+  // picks the path and the panel has no picker to keep (#2390).
   const name = panel.locator('.plan-group[open] > summary');
-  const underPath = async () =>
-    (await name.evaluate((node) => node.getBoundingClientRect().top)) -
-    (await panel
-      .locator('.timeline-controls')
-      .evaluate((node) => node.getBoundingClientRect().bottom));
+  const controls = panel.locator('.timeline-controls');
+  const kept = (await controls.evaluate((node) => getComputedStyle(node).position)) === 'sticky';
+  const under = async () => {
+    const top = await name.evaluate((node) => node.getBoundingClientRect().top);
+    if (kept) return top - (await controls.evaluate((node) => node.getBoundingClientRect().bottom));
+    return name.evaluate((node, at) => {
+      let scroller = node.parentElement;
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+        scroller = scroller.parentElement;
+      if (!scroller) throw new Error('Nothing scrolls the plan');
+      // Flush with the inside of the panel's border: nothing scrolling by shows above it.
+      return at - (scroller.getBoundingClientRect().top + scroller.clientTop);
+    }, top);
+  };
   await plan.getByText('Is it on track?').scrollIntoViewIfNeeded();
-  await expect(name).toBeInViewport({ ratio: 1 });
-  expect(Math.abs(await underPath())).toBeLessThan(1);
+  // All of it, to a fraction of a pixel: flush with the panel's edge, it shares that edge's
+  // rounding.
+  await expect(name).toBeInViewport({ ratio: 0.99 });
+  expect(Math.abs(await under())).toBeLessThan(1);
   await name.click();
   await expect(plan).toBeHidden();
   await expect(panel.getByText('One city’s plan · London')).toBeInViewport({ ratio: 1 });

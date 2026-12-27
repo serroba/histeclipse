@@ -187,7 +187,7 @@ export function forecasts(
         city.update(view);
         cost.update(view);
         beyond.update(view);
-        clock.pick(index, selection);
+        clock.pick(selection);
         world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
       }
     },
