@@ -70,6 +70,9 @@ const NAMES_OF_OTHERS = '.space-marker, .neb-pin span';
 /** The words on the part measured star by star count too, but give way themselves
  * (`measuredMark.ts`): were they in the way, they would keep the Sun's name from its place. */
 const GIVES_WAY = '.measured-words';
+/** A wide screen's nebulae, each a dot on its sight line (`nebulaMarkers.ts`): no name goes on one
+ * (#2309). On a phone they are glints, or the open topic's own marks, named beside themselves. */
+const DOTS = '.neb-map:not(.is-dots) .neb-pin i b';
 /** What a name may not touch: the controls, and names drawn by others. */
 const CONTROLS = `.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail :is(button, input, .zoom-readout), .space-name:not(.ruled-name), ${NAMES_OF_OTHERS}, ${GIVES_WAY}`;
 /** Milliseconds between choices while the camera moves, and when frames come slowly. */
@@ -80,11 +83,14 @@ const RAIL_FADE = 260;
 /** A frame this long after the last, ms, is a slow one. */
 const SLOW_FRAME = 90;
 
-function boxesOf(container: HTMLElement): { taken: Box[]; markers: number } {
+function boxesOf(container: HTMLElement): { taken: Box[]; dots: Box[]; markers: number } {
   const origin = container.getBoundingClientRect();
   const taken: Box[] = [];
+  const dots: Box[] = [];
   let markers = 0;
-  for (const node of container.ownerDocument.querySelectorAll<HTMLElement>(CONTROLS)) {
+  for (const node of container.ownerDocument.querySelectorAll<HTMLElement>(
+    `${CONTROLS}, ${DOTS}`,
+  )) {
     const box = node.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) continue;
     // Not in every test's page (happy-dom): there, what has a box counts.
@@ -94,9 +100,14 @@ function boxesOf(container: HTMLElement): { taken: Box[]; markers: number } {
     if (!seen) continue;
     if (node.matches(`${NAMES_OF_OTHERS}, ${GIVES_WAY}`)) markers += 1;
     if (node.matches(GIVES_WAY)) continue;
-    taken.push({ x: box.left - origin.left, y: box.top - origin.top, w: box.width, h: box.height });
+    (node.matches(DOTS) ? dots : taken).push({
+      x: box.left - origin.left,
+      y: box.top - origin.top,
+      w: box.width,
+      h: box.height,
+    });
   }
-  return { taken, markers };
+  return { taken, dots, markers };
 }
 
 /** Read a name's size where no reader or test finds it: in a layer of its own, never shown. */
@@ -275,13 +286,15 @@ class Board {
         from.set(key, { source, offered });
       }
     });
-    const { taken, markers } = asked.length === 0 ? { taken: [], markers: 0 } : boxesOf(container);
+    const { taken, dots, markers } =
+      asked.length === 0 ? { taken: [], dots: [], markers: 0 } : boxesOf(container);
     const drawn = chooseNames(asked, {
       ly,
       width,
       height,
       budget: Math.max(0, nameBudget(width) - markers),
       taken,
+      dots,
       size: (one) => {
         const source = from.get(one.key)?.source;
         return source === undefined

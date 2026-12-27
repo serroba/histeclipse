@@ -4,9 +4,14 @@
   position: absolute;
   top: 16px;
   /* Left of the zoom rail (#944) and its stops' names (#980), "Kuiper belt" the longest, which
-     reach about 125px in and would cover a notice's Dismiss (#1444). */
-  right: 140px;
-  max-width: min(360px, calc(100% - 32px));
+     reach about 125px in and would cover a notice's Dismiss (#1444). The distance beside the knob
+     (#2337) reaches further in at the first stops, Earth's and the Moon's, the ones level with a
+     notice: about 185px, so a notice ends left of that too (#2309). */
+  right: 200px;
+  /* Should the rail reach under a notice all the same, the notice is the one on top: its Dismiss
+     and Try again stay whole and there to press. */
+  z-index: 3;
+  max-width: min(300px, calc(100% - 32px));
   margin: 0;
   padding: 0;
   list-style: none;

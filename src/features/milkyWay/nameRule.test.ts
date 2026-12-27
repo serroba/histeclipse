@@ -107,6 +107,23 @@ describe('no touching', () => {
     expect(chooseNames(one, view({ taken: all }))).toEqual([]);
   });
 
+  it('puts no name on a dot another kind draws, but the Sun’s, the centre’s and the one picked, which keep their places (#2309)', () => {
+    // A nebula's dot just right of the mark, and others all about it: no room clear of them.
+    const dot = { x: 110, y: 96, w: 12, h: 12 };
+    const [beside] = chooseNames([asked({ key: 'a' })], view({ dots: [dot] }));
+    expect(beside?.left).toBe(true);
+    const crowd = [{ x: 0, y: 60, w: 409, h: 80 }];
+    expect(chooseNames([asked({ key: 'a' })], view({ dots: crowd }))).toEqual([]);
+    for (const over of [
+      { kind: 'sun', name: 'Sun' },
+      { kind: 'centre', name: 'Sagittarius A*' },
+      { selected: true },
+    ] as const) {
+      const [kept] = chooseNames([asked({ key: 'a', ...over })], view({ dots: crowd }));
+      expect(kept?.box).toMatchObject({ x: 100, y: 92 });
+    }
+  });
+
   it('names nothing whose mark is off the screen', () => {
     expect(chooseNames([asked({ key: 'a', x: -20 })], view())).toEqual([]);
   });

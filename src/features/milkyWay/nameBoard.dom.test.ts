@@ -101,6 +101,38 @@ describe('the board every name in space is drawn on', () => {
     }
   });
 
+  it('puts no name on a wide screen’s nebula dot, which gives way to none on a phone (#2309)', () => {
+    for (const [phoneMarks, placed] of [
+      [false, 'left'],
+      [true, 'right'],
+    ] as const) {
+      const { host, frame, drawn, container } = phone(1000, 1280);
+      // A nebula's dot just right of the one black hole's mark, in the middle of the view.
+      const map = document.createElement('div');
+      map.className = phoneMarks ? 'neb-map is-dots' : 'neb-map';
+      map.innerHTML = '<button class="neb-pin"><i><b></b></i></button>';
+      const dot = map.querySelector('b');
+      if (dot === null) throw new Error('no dot');
+      dot.getBoundingClientRect = () => new DOMRect(660, 434, 12, 12);
+      container.append(map);
+      nameSource(host, options).offer(row(1, { at: new Vector3(0, 0, 0) }));
+      frame();
+      const [name] = drawn();
+      expect(name?.classList.contains('is-left')).toBe(placed === 'left');
+      // The Sun's name keeps its place, on a dot or not: the nebulae are all round it.
+      const sun = nameSource(host, { ...options, labelClass: 'sun-name' });
+      sun.offer([{ key: 'sun', kind: 'sun', name: 'Sun', at: new Vector3(0, 0, 0) }]);
+      frame();
+      expect(container.querySelector('.sun-name')?.classList.contains('is-left')).toBe(false);
+      sun.offer(null);
+      // And a dot is no name: it takes nothing from the budget.
+      nameSource(host, options).offer(row(20));
+      frame();
+      expect(drawn()).toHaveLength(12);
+      container.remove();
+    }
+  });
+
   it('draws no catalogue number at rest, and one for the thing picked', () => {
     const { host, frame, drawn } = phone();
     const names = nameSource(host, options);

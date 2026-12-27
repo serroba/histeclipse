@@ -11,6 +11,7 @@ import type { FeatureContext } from '../feature';
 import { blackHoleDoor } from './blackHoleDoor';
 import { blackHoleDots, type BlackHoleDotsInput } from './blackHoleDots';
 import { blackHoleList, type BlackHoleList } from './blackHoleList';
+import { heldBack } from './heldBack';
 import type { HolesListed } from './galaxyTopics';
 
 type CensusShown = Omit<BlackHoleDotsInput, 'holes'>;
@@ -53,9 +54,19 @@ export function blackHoleCensus(
   const load = loadOnce<readonly BlackHole[]>({
     fetch: () => loadBlackHoles(`${context.base}data/black-holes.json`, context.fetchJson),
     what: 'the Milky Way’s black holes',
-    context: { ...context, refresh: draw },
+    // In everyday words: the error's own text may be a line of the file's contract (#2309).
+    told: 'The Milky Way’s black holes could not load. Check your connection.',
+    context: {
+      ...context,
+      refresh: () => {
+        draw();
+        asked.settled();
+      },
+    },
     retryInNotice: true,
   });
+  // One asked for whose place never came is let go of, and gone to once it does (`heldBack.ts`).
+  const asked = heldBack(context, load);
   const want = () => {
     load.want();
   };
@@ -78,6 +89,7 @@ export function blackHoleCensus(
     closeUp: enter,
     visit(key, jd): void {
       visited = key === null ? null : { key, jd };
+      asked.closeUp(key);
       if (key !== null) load.want();
       draw();
     },
@@ -92,6 +104,7 @@ export function blackHoleCensus(
     show(next: CensusShown | null): void {
       last = next;
       if (blackHoleName(next?.selected ?? '') !== undefined) load.want();
+      asked.picked(next?.selected ?? null);
       draw();
     },
   };

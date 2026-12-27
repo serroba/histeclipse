@@ -115,6 +115,9 @@ export interface NameView {
   readonly budget: number;
   /** What a name may not touch: the controls, and names drawn by others. */
   readonly taken: readonly Box[];
+  /** Marks drawn by others, a wide screen's nebulae: no name goes on one (#2309), but those the
+   * rule always draws, the Sun's, the centre's and the one picked, which keep their places. */
+  readonly dots?: readonly Box[];
   /** The size of a name's words, read only for those that reach their turn. */
   size(asked: NameAsked): NameSize;
 }
@@ -202,12 +205,14 @@ function fit(asked: NameAsked, size: NameSize, view: NameView, taken: readonly B
  */
 export function chooseNames(asked: readonly NameAsked[], view: NameView): NameDrawn[] {
   const taken = [...view.taken];
+  const dots = view.dots ?? [];
   const drawn: NameDrawn[] = [];
   for (const one of nameOrder(asked, view.ly)) {
     if (drawn.length >= view.budget) break;
     const onScreen = one.x >= 0 && one.x <= view.width && one.y >= 0 && one.y <= view.height;
     if (!onScreen) continue;
-    const place = fit(one, view.size(one), view, taken);
+    const always = one.selected === true || one.kind === 'sun' || one.kind === 'centre';
+    const place = fit(one, view.size(one), view, always ? taken : [...taken, ...dots]);
     if (place === null) continue;
     taken.push(place.box);
     drawn.push({ key: one.key, ...place });
