@@ -93,18 +93,12 @@ export const milkyWayFeature = feature({
     const panel = panelBeside(
       context,
       { pickArm, travel: () => travel, beyond: localGroup(context) },
-      () => ({
-        phone: topics.phone(),
-        picked,
-        ...holes.listed(),
-        here: here.shown(),
-        stars: charted(),
-      }),
+      () => ({ phone: topics.phone(), picked, ...listed() }),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     // And the Galaxy's drawer on a phone (#2333): their list is in it there.
-    const { holes, topics, here, file, charted } = listedHoles(
+    const { holes, topics, here, file, listed } = listedHoles(
       context,
       () => travel,
       pickArm,
@@ -200,13 +194,15 @@ function listedHoles(
       },
       pickArm,
     },
-    () => ({ ...holes.listed(), here: here.shown(), stars: charted() }),
+    () => listed(),
   );
   const here = galaxyHere(context, () => ({ refill }), holes.all);
   // The measured stars' file, and their chart in the Stars topic as far as it has come (#2341).
   const file = starFile(context);
   const charted = chartStars(file, refill);
-  return { holes, topics, here, file, charted };
+  // What the drawer and the side panel both list.
+  const listed = () => ({ ...holes.listed(), here: here.shown(), stars: charted() });
+  return { holes, topics, here, file, listed };
 }
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */
