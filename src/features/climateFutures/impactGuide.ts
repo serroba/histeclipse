@@ -1,6 +1,20 @@
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import { pathNames } from './otherPaths';
 import type { PlaceView } from './readings';
+
+/** The paths each kind of estimate was run on. */
+const FOOD: readonly ScenarioId[] = ['SSP1-2.6', 'SSP5-8.5'];
+const PEOPLE: readonly ScenarioId[] = ['SSP1-2.6', 'SSP3-7.0', 'SSP5-8.5'];
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Which of the paths picked a kind of estimate covers; or that it covers none, and which it does. */
+function coverage(subject: string, picked: ScenarioId[], covered: readonly ScenarioId[]): string {
+  const shown = picked.filter((id) => covered.includes(id));
+  if (shown.length > 0) return `${subject} · ${capital(pathNames(shown))}`;
+  return `${subject} · No estimate on ${pathNames(picked)}. ${capital(pathNames(covered))} have one.`;
+}
 
 function note(title: string, text: string) {
   return element('p', {}, element('b', {}, title + ' · '), text);
@@ -55,13 +69,9 @@ export function impactGuide(): {
           ' · Heat, crops and catch share a 1995–2014 reference. The selected paths below have matching simulations. Coverage still depends on the pin.'
         : 'Heat, crops and catch cover 2020–2099. Choose a year in that range.';
       const paths = second ? [scenario, second] : [scenario];
-      const pair = paths.filter((id) => id === 'SSP1-2.6' || id === 'SSP5-8.5');
-      const people = paths.filter((id) => id === 'SSP3-7.0' || pair.some((p) => p === id));
       exposure.hidden = food.hidden = !covered;
-      exposure.textContent =
-        'Heat with population · ' + (people.join(' and ') || 'Unavailable for this selection');
-      food.textContent =
-        'Crops and catch · ' + (pair.join(' and ') || 'Unavailable for this selection');
+      exposure.textContent = coverage('Heat with population', paths, PEOPLE);
+      food.textContent = coverage('Crops and catch', paths, FOOD);
     },
   };
 }

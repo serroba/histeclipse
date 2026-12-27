@@ -9,6 +9,7 @@ import { boreal } from './boreal';
 import { amazon } from './amazon';
 import { permafrost } from './permafrost';
 import { oceanPlan } from './ocean';
+import type { Replace } from './otherPaths';
 import { inlandPlan } from './inlandPlan';
 import { gaugePlan } from './gauges';
 import { riverEvidence } from './riverEvidence';
@@ -122,7 +123,7 @@ function forestPanels(fire: HTMLDetailsElement) {
 }
 
 /** The evidence by subject, each group shut until it is opened. */
-function evidence(jump: (year: number) => void, compareFoodPaths: () => void) {
+function evidence(jump: (year: number) => void, compareFoodPaths: () => void, replace: Replace) {
   const fire = firePanel(jump);
   const { forest, ground } = forestPanels(fire.root);
   const alone = (part: Alone): PlanPart<Pair> => ({
@@ -144,14 +145,14 @@ function evidence(jump: (year: number) => void, compareFoodPaths: () => void) {
       alone(fire),
     ]),
     planGroup<Pair>('Rivers, water and storms', [
-      alone(inlandPlan(jump)),
+      alone(inlandPlan(jump, replace)),
       alone(riverEvidence(jump)),
       alone(gaugePlan(jump)),
       stormPlan(jump),
     ]),
     planGroup<Pair>('Food', [
-      alone(cropPlan(jump, compareFoodPaths)),
-      alone(fishPlan(jump, compareFoodPaths)),
+      alone(cropPlan(jump, compareFoodPaths, replace)),
+      alone(fishPlan(jump, compareFoodPaths, replace)),
     ]),
     planGroup<Pair>('Oceans, ice and later sea levels', [
       alone(oceanPlan(jump)),
@@ -173,6 +174,7 @@ export function placePlan(
   jump: (year: number) => void,
   swap: () => void,
   compareFoodPaths: () => void,
+  replace: Replace,
 ): LocationOutlook {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
@@ -190,7 +192,7 @@ export function placePlan(
     sea.root,
     amoc.root,
   );
-  const groups = evidence(jump, compareFoodPaths);
+  const groups = evidence(jump, compareFoodPaths, replace);
   const root = element(
     'section',
     { class: 'place-plan', 'aria-label': 'Location outlook' },

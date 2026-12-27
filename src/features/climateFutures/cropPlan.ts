@@ -4,6 +4,7 @@ import { coordinates } from './coordinates';
 import type { CropSample } from './cropSource';
 import { report } from './oceanChanges';
 import { foodPlan } from './foodPlan';
+import type { Replace } from './otherPaths';
 
 const labels = {
   mai: 'Maize',
@@ -116,6 +117,7 @@ function results(sample: CropSample, start: number, crop: string, paths: Scenari
 export function cropPlan(
   jump: (year: number) => void,
   compare: () => void,
+  replace: Replace,
 ): ReturnType<typeof foodPlan<CropSample>> {
   const crop = element(
     'select',
@@ -134,5 +136,6 @@ export function cropPlan(
     },
     jump,
     compare,
+    replace,
   );
 }

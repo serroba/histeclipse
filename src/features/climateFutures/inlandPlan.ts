@@ -3,8 +3,11 @@ import { element } from '../../ui/dom';
 import { coordinates } from './coordinates';
 import type { PlaceView } from './readings';
 import type { InlandSample } from './inlandSource';
+import { otherPaths, type Replace } from './otherPaths';
 import './inlandPlan.css';
 
+/** The paths this model pairing was run on. */
+const COVERED: readonly ScenarioId[] = ['SSP1-2.6', 'SSP3-7.0', 'SSP5-8.5'];
 const periods = [2021, 2041, 2061, 2081];
 const months = ['Annual', 'Dec–Feb', 'Mar–May', 'Jun–Aug', 'Sep–Nov'];
 type View = Pick<PlaceView, 'point' | 'year' | 'scenario' | 'inland'>;
@@ -45,7 +48,6 @@ function table(
 
 function results(data: InlandSample, season: string, start: number, paths: ScenarioId[]) {
   const ids = [null, ...paths];
-  const missing = paths.filter((id) => id === 'SSP1-1.9' || id === 'SSP2-4.5');
   const period = String(start) + '–' + String(start + 19);
   const box = element(
     'div',
@@ -58,14 +60,6 @@ function results(data: InlandSample, season: string, start: number, paths: Scena
       ids.map((id) => data.seasonal(id, start, season)),
     ),
   );
-  if (missing.length)
-    box.append(
-      element(
-        'p',
-        { class: 'climate-fine' },
-        'Unavailable for ' + missing.join(' and ') + '. Try SSP1-2.6, SSP3-7.0 or SSP5-8.5.',
-      ),
-    );
   box.append(element('strong', {}, 'Annual river peaks · ' + period));
   if (start === 2041 || start === 2081) {
     const threshold = data.threshold;
@@ -161,13 +155,14 @@ function controls(jump: (year: number) => void, render: () => void) {
   };
 }
 
-function layout(choice: ReturnType<typeof controls>) {
+function layout(choice: ReturnType<typeof controls>, gaps: HTMLElement) {
   const body = element('div');
   const point = element('strong');
   const root = element(
     'details',
     { class: 'period-comparison inland-plan plan-metric' },
     element('summary', {}, 'River flow and water supply'),
+    gaps,
     point,
     element(
       'p',
@@ -182,12 +177,16 @@ function layout(choice: ReturnType<typeof controls>) {
   return { root, body, point };
 }
 
-export function inlandPlan(jump: (year: number) => void): {
+export function inlandPlan(
+  jump: (year: number) => void,
+  replace: Replace,
+): {
   root: HTMLDetailsElement;
   update: (view: View, second: ScenarioId | null) => void;
 } {
   const choice = controls(jump, render);
-  const { root, body, point } = layout(choice);
+  const gaps = otherPaths(COVERED, replace);
+  const { root, body, point } = layout(choice, gaps.root);
   let view: View | undefined;
   let paths: ScenarioId[] = [];
   let active: View | undefined;
@@ -224,6 +223,8 @@ export function inlandPlan(jump: (year: number) => void): {
   }
   function render() {
     if (!view?.inland || !root.open) return;
+    // A path with no estimate is said first, and has no column of dashes.
+    const shown = gaps.update(paths);
     const start = choice.update(view.year);
     if (needsSample(view)) request(view);
     point.textContent = sample
@@ -241,7 +242,7 @@ export function inlandPlan(jump: (year: number) => void): {
       body.textContent = 'Choose a period from 2021 onwards.';
       return;
     }
-    body.replaceChildren(results(sample, choice.season.value, start, paths));
+    body.replaceChildren(results(sample, choice.season.value, start, shown));
   }
   root.addEventListener('toggle', () => {
     if (failure) active = undefined;
