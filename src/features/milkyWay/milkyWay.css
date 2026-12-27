@@ -244,8 +244,6 @@
   background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
 }
 
-.galaxy-holes,
-.galaxy-winds,
 .galaxy-beyond {
   display: none;
   padding: 8px 12px;
@@ -253,17 +251,6 @@
   cursor: pointer;
   color: var(--accent);
   background: rgb(10 16 32 / 0.95);
-}
-
-.galaxy-panel .galaxy-holes,
-.galaxy-panel .galaxy-winds {
-  display: block;
-  width: 100%;
-}
-
-.galaxy-holes,
-.galaxy-winds {
-  margin-top: 6px;
 }
 
 /* A phone on its side has the date panel down its left (hudFold.css): it goes beside it (#2336). */
@@ -319,61 +306,7 @@
   text-decoration: underline;
 }
 
-.galaxy-toggle {
-  display: none;
-}
-
 @media (max-width: 600px) {
-  .galaxy-panel:not(.is-folded) {
-    padding: 5px 8px;
-  }
-
-  .galaxy-panel .galaxy-pick,
-  .galaxy-toggle {
-    min-height: 40px;
-    margin: 0;
-  }
-
-  .globe-panels-list > .galaxy-panel > select.galaxy-pick {
-    max-width: calc(100% - 110px);
-    padding-right: 0;
-  }
-
-  .galaxy-toggle {
-    display: inline-block;
-    padding: 0 8px;
-    background: transparent;
-    border: 0;
-    color: var(--ink);
-    font: inherit;
-  }
-
-  /* Never size the sheet from --free-bottom. That inset includes the sheet itself. */
-  .globe-panels[data-position='half']:has(
-      :where(.galaxy-panel:not([hidden])) .galaxy-toggle[aria-expanded='false']
-    ):not(:has(:where(.globe-panels-list > :not(.galaxy-panel, [hidden])))) {
-    height: 168px;
-  }
-
-  :where(.globe-panels[data-position='half']) .galaxy-toggle[aria-expanded='false'] ~ :is(svg, p) {
-    display: none;
-  }
-
-  :where(.globe-panels[data-position='half'])
-    .galaxy-toggle[aria-expanded='false']
-    ~ :is(.galaxy-holes, .galaxy-winds, .galaxy-beyond) {
-    display: inline-block;
-    vertical-align: middle;
-    width: 50%;
-    min-height: 52px;
-    margin-top: 4px;
-    padding: 4px;
-  }
-
-  .globe-panels[data-position='full'] .galaxy-toggle {
-    display: none;
-  }
-
   .galaxy-map {
     max-height: 25dvh;
   }
