@@ -94,7 +94,7 @@ def fetch(path):
 index = json.loads(fetch("data/paleotemp/index.json"))
 kind = index["raster"]["images"][0]
 frame = index["frames"][0]  # today; each frame names its file
-pixels = np.asarray(Image.open(io.BytesIO(fetch("data/paleotemp/" + frame["file"]))))
+pixels = np.asarray(Image.open(io.BytesIO(fetch("data/paleotemp/" + frame["file"]))).convert("L"))
 
 
 def number(bound, *places):

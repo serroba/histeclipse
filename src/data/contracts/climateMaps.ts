@@ -18,13 +18,14 @@ const link = v.pipe(v.string(), v.url());
 const cells = v.pipe(integer, v.minValue(2));
 const id = v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/));
 const image = v.pipe(v.string(), v.regex(/^[a-z0-9./-]+\.png$/));
+const webp = v.pipe(v.string(), v.regex(/^[a-z0-9./-]+\.webp$/));
 const scenario = v.pipe(v.string(), v.regex(/^SSP\d-\d\.\d$/));
 /** A model run's years, as its files name them: `YYYYMM-YYYYMM`. */
 const runYears = v.pipe(v.string(), v.regex(/^\d{6}-\d{6}$/));
 
 /** Warm periods of the past, as climate models simulate them: one map a model, and the ensemble's. */
 export const WarmPastSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
   ...HEADER,
@@ -50,7 +51,7 @@ export const WarmPastSchema = v.strictObject({
         v.strictObject({
           id,
           label: text,
-          file: image,
+          file: webp,
           season: v.picklist(['annual', 'DJF', 'JJA']),
           /** The id, in the site's registry of sources, of where the map comes from. */
           source: text,
@@ -90,7 +91,7 @@ const VARIABLE = v.strictObject({
       /** The warming level, °C above the baseline. */
       level: v.pipe(finite, v.gtValue(0)),
       file: image,
-      robustness: image,
+      robustness: webp,
       mean: finite,
       models: v.pipe(integer, v.minValue(1)),
     }),
@@ -99,7 +100,7 @@ const VARIABLE = v.strictObject({
 
 /** The world at each level of global warming: temperature, precipitation and when it is reached. */
 export const WarmingLevelsSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
   ...HEADER,

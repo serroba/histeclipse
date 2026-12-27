@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "raster": {
       "description": "How its images hold their numbers (#1319).",
@@ -401,7 +401,7 @@
                   "robustness": {
                     "description": "The byte a robustness image gives each kind of cell.",
                     "type": "string",
-                    "pattern": "^[a-z0-9./-]+\\.png$"
+                    "pattern": "^[a-z0-9./-]+\\.webp$"
                   },
                   "mean": {
                     "description": "The global mean change, °C.",
@@ -463,7 +463,7 @@
                   "robustness": {
                     "description": "The byte a robustness image gives each kind of cell.",
                     "type": "string",
-                    "pattern": "^[a-z0-9./-]+\\.png$"
+                    "pattern": "^[a-z0-9./-]+\\.webp$"
                   },
                   "mean": {
                     "description": "The global mean change, °C.",

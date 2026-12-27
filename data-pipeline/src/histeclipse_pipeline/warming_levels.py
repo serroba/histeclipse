@@ -52,7 +52,7 @@ from PIL import Image
 from histeclipse_pipeline.cesm import read_netcdf3
 from histeclipse_pipeline.krapp import Grid, regrid, to_png
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
-from histeclipse_pipeline.raster import categories, image, nodes, raster, two_values
+from histeclipse_pipeline.raster import as_webp, categories, image, nodes, raster, two_values
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -270,8 +270,11 @@ def scale(grids: list[Grid], step: float) -> tuple[float, float]:
 
 
 def file_name(variable: str, level: float, suffix: str = "") -> str:
-    """Name a map by its variable and level, e.g. ``temperature-1.5.png``."""
-    return f"{variable}-{level:g}{suffix}.png"
+    """Name a map by its variable and level, e.g. ``temperature-1.5.png``.
+
+    A mask, which has a suffix, is a WebP: ``temperature-1.5-robustness.webp``.
+    """
+    return f"{variable}-{level:g}{suffix}.{'webp' if suffix else 'png'}"
 
 
 def _period(period: Period) -> Json:
@@ -304,7 +307,7 @@ def write_variable(
     for (level, grid), (_, panel) in zip(grids, panels, strict=True):
         _ = (folder / file_name(variable.id, level)).write_bytes(to_png(grid, zero, low, high))
         robust = file_name(variable.id, level, "-robustness")
-        _ = (folder / robust).write_bytes(robustness_png(robustness(panel)))
+        _ = (folder / robust).write_bytes(as_webp(robustness_png(robustness(panel))))
         levels.append(
             {
                 "level": level,
@@ -337,7 +340,7 @@ def build(read: Callable[[Variable, str, str], bytes], folder: Path) -> int:
 def index_file(variables: dict[str, Json]) -> dict[str, Json]:
     """Build the manifest the web app reads: credit, baseline, encoding, grid, maps, timing."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["ar6Ch4Data", "lee2021"],
         "credit": CREDIT,
         "source": SOURCE,

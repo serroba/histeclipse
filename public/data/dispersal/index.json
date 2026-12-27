@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sources": [
     "timmermann"
   ],
@@ -54,12 +54,12 @@
     {
       "id": "a",
       "name": "early exit from Africa (scenario A)",
-      "file": "arrival-a.png"
+      "file": "arrival-a.webp"
     },
     {
       "id": "b",
       "name": "late exit from Africa (scenario B)",
-      "file": "arrival-b.png"
+      "file": "arrival-b.webp"
     }
   ]
 }

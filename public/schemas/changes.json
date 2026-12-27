@@ -1003,6 +1003,62 @@
       "version": 2,
       "kind": "breaking",
       "what": "A frame's file may now be a lossless WebP. Those of krapp are, with the same numbers in the same channels, about a quarter smaller; paleotemp and cesm keep their PNGs (#1996)."
+    },
+    {
+      "contract": "paleotemp",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "additive",
+      "what": "The maps of paleotemp and cesm are lossless WebP too, as krapp's are, with the same numbers. WebP has no greyscale, so their one channel L reads as three alike. Safari read the greyscale PNGs one step off at about a quarter of the points (#1996)."
+    },
+    {
+      "contract": "plates",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its masks are lossless WebP instead of greyscale PNG, with the same numbers, so every name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off (#1996)."
+    },
+    {
+      "contract": "ozone-maps",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its maps are lossless WebP instead of greyscale PNG, with the same numbers, so every name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off (#1996)."
+    },
+    {
+      "contract": "warmpast",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its maps are lossless WebP instead of greyscale PNG, with the same numbers, so every name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off (#1996)."
+    },
+    {
+      "contract": "seaice",
+      "date": "2026-12-27",
+      "version": 3,
+      "kind": "breaking",
+      "what": "Its maps are lossless WebP instead of greyscale PNG, with the same numbers, so every name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off (#1996)."
+    },
+    {
+      "contract": "shelf",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its map is lossless WebP instead of greyscale PNG, with the same numbers, so every name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off (#1996)."
+    },
+    {
+      "contract": "dispersal",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its maps are lossless WebP instead of greyscale PNG, with the same numbers, so every name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off (#1996)."
+    },
+    {
+      "contract": "warming-levels",
+      "date": "2026-12-27",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Its robustness masks are lossless WebP instead of greyscale PNG, with the same numbers, so each mask's name now ends in .webp. WebP has no greyscale: the one channel L reads as three alike. Safari read the PNGs one step off; the maps themselves stay PNG (#1996)."
     }
   ]
 }

@@ -184,7 +184,7 @@ def aligned(folder: Path, paleodem: Path) -> int:
         if not isinstance(file, str) or not elevation.exists():
             continue
         with Image.open(folder / file) as image:
-            continents: Mask = np.asarray(image)
+            continents: Mask = np.asarray(image.convert("L"))
         rows, columns = int(np.size(continents, 0)), int(np.size(continents, 1))
         land = paleomap_land(elevation.read_bytes(), rows, columns)
         nodes = best_turn(continents, land)
@@ -229,10 +229,13 @@ def raster_of(rows: int, columns: int) -> dict[str, Json]:
     }
 
 
-def to_png(drawn: Mask) -> bytes:
-    """Write a mask as an optimised 8-bit greyscale PNG, north at the top."""
+def to_webp(drawn: Mask) -> bytes:
+    """Write a mask as a lossless WebP, north at the top.
+
+    Not a greyscale PNG: Safari reads those one step off.
+    """
     out = io.BytesIO()
-    Image.fromarray(drawn, mode="L").save(out, format="PNG", optimize=True)
+    Image.fromarray(drawn, mode="L").save(out, "WEBP", lossless=True, quality=60, method=4)
     return out.getvalue()
 
 
@@ -243,18 +246,18 @@ def write_masks(
     folder: Path,
     grid: tuple[int, int] = (ROWS, COLUMNS),
 ) -> int:
-    """Draw one mask per age on a (rows, columns) grid, write PNGs and ``index.json``."""
+    """Draw one mask per age on a (rows, columns) grid, write WebPs and ``index.json``."""
     folder.mkdir(parents=True, exist_ok=True)
     rows, columns = grid
     frames: list[Json] = []
     for ma in ages:
         drawn = sealed(mask(reconstructed_inside(continents, rotation, float(ma)), rows, columns))
-        _ = (folder / f"{ma}.png").write_bytes(to_png(drawn))
+        _ = (folder / f"{ma}.webp").write_bytes(to_webp(drawn))
         frames.append(
-            {"ma": ma, "file": f"{ma}.png", "continents": round(continent_share(drawn), 3)}
+            {"ma": ma, "file": f"{ma}.webp", "continents": round(continent_share(drawn), 3)}
         )
     index: dict[str, Json] = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["cao2024"],
         "credit": CREDIT,
         "source": SOURCE,

@@ -959,7 +959,7 @@ test('trace the projected coastline and return to the pinned timeline @mobile', 
 }) => {
   const files: string[] = [];
   page.on('request', (r) => {
-    if (r.url().endsWith('shelf/today.png')) files.push(r.url());
+    if (r.url().endsWith('shelf/today.webp')) files.push(r.url());
   });
   await page.goto(
     './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2100:SSP5-8.5',

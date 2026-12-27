@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "raster": {
       "description": "How its images hold their numbers (#1319).",
@@ -332,7 +332,7 @@
           },
           "file": {
             "type": "string",
-            "pattern": "^\\d+\\.png$"
+            "pattern": "^\\d+\\.webp$"
           },
           "continents": {
             "description": "Share of the surface inside a continent.",

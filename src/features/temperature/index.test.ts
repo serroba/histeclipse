@@ -156,7 +156,7 @@ describe('the temperature maps as a feature', () => {
       expect(refresh).toHaveBeenCalled();
       expect(feature.deepBar?.(picked, at).temperature?.warm?.shown).not.toBeNull();
     });
-    const file = '/data/warmpast/mpwp/pliomip2.png';
+    const file = '/data/warmpast/mpwp/pliomip2.webp';
     expect(setTemperature).toHaveBeenLastCalledWith(
       expect.objectContaining({ younger: file, older: file, coldest: -15, change: 'given' }),
     );
