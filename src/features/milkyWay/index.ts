@@ -172,7 +172,7 @@ export const milkyWayFeature = feature({
   },
 });
 
-/** The black holes stars left, and the phone's drawer that lists them. */
+/** The black holes stars left, the phone's drawer that lists them, and what a tap finds (#2334). */
 function listedHoles(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
@@ -197,7 +197,6 @@ function listedHoles(
     },
     () => ({ ...holes.listed(), here: here.shown() }),
   );
-  // A tap on the whole Galaxy asks what is there (#2334): the drawer lists it.
   const here = galaxyHere(context, () => topics, holes.all);
   const show = (space: Parameters<typeof holes.show>[0] & Parameters<typeof here.update>[0]) => {
     here.update(space);
