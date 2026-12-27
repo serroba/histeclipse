@@ -587,6 +587,10 @@ function planSteps(page: Page) {
     at: steps.locator('.plan-step-at'),
     next: steps.getByRole('button', { name: 'Next', exact: true }),
     areas: page.locator('[data-thames-areas="on"]'),
+    /** On the map: the barrier, what the step does to walls, and the fainter areas' names. */
+    barrier: page.locator('.thames-barrier'),
+    says: page.locator('.thames-says'),
+    fainter: page.locator('.thames-name.is-dim'),
     /** Open a pin by the Thames: from afar in a year, or on the estuary at a step of the plan. */
     open: async (rest: string) => {
       // Close up, the ground's finer levels are Histeclipse Earth's: the tests ask nothing of it.
@@ -612,7 +616,7 @@ test('play London’s plan on the estuary, a step at a time (#2395) @acceptance 
 }, info) => {
   const problems = collectProblems(page);
   const phone = info.project.name === 'mobile';
-  const { panel, steps, at, next, areas, open, room } = planSteps(page);
+  const { panel, steps, at, next, areas, barrier, says, fainter, open, room } = planSteps(page);
   await open('cam=51.5,0.1,4&t=2028-06-01T12:00Z');
   // By the Thames the place's card for the plan plays it: the globe goes to the estuary, the
   // bar to the first step still to come, and the link has the step.
@@ -624,6 +628,13 @@ test('play London’s plan on the estuary, a step at a time (#2395) @acceptance 
   await expect(barYear(page)).toHaveValue('2030');
   await expect(page).toHaveURL(/plan=london:1/);
   await expect(areas).toHaveCount(1);
+  // The map shows where the step applies (#2396): this one at the barrier, lit, and at no walls.
+  await expect(barrier).toHaveText('Thames Barrier');
+  await expect(barrier).toHaveClass(/is-lit/);
+  await expect(barrier).toBeInViewport();
+  await expect(says).toHaveCount(0);
+  await expect(fainter).toHaveCount(0);
+  await expect(steps.locator('.plan-step-lit')).toBeHidden();
   // The panel is the plan's: its heading with Leave, and the year's evidence out of the way.
   await expect(steps.getByRole('heading', { name: 'London’s plan' })).toBeVisible();
   await expect(steps.getByRole('button', { name: 'Leave London’s plan' })).toBeVisible();
@@ -638,6 +649,11 @@ test('play London’s plan on the estuary, a step at a time (#2395) @acceptance 
   await next.click();
   await expect(at).toHaveText('2040Step 2 of 6');
   await expect(barYear(page)).toHaveValue('2040');
+  // 2040 is about the walls downstream: said beside their areas, and the ten others go fainter.
+  await expect(says).toHaveText('Some walls here stand 30 to 60 cm higher');
+  await expect(says).toBeInViewport();
+  await expect(fainter).toHaveCount(10);
+  await expect(steps.locator('.plan-step-lit')).toBeVisible();
   if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
   expect(problems).toEqual([]);
 });

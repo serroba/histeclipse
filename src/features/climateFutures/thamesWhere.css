@@ -65,3 +65,67 @@
   content: '';
   transform: translateY(-50%);
 }
+
+/*
+ * A step of London's plan followed on the map (#2396). The areas it is not about are fainter,
+ * names as land.
+ */
+.thames-name.is-dim {
+  opacity: 0.55;
+}
+
+/* The barrier: a bar across the river, 7px in, where a find's dot is: the globe keeps it there. */
+.thames-barrier {
+  padding-left: 16px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.thames-barrier::before {
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 4px;
+  height: 14px;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%);
+  content: '';
+  transform: translateY(-50%);
+}
+
+/* A step about the barrier itself lights it. */
+.thames-barrier.is-lit {
+  color: var(--accent);
+}
+
+.thames-barrier.is-lit::before {
+  background: var(--accent);
+}
+
+/* Moved to make room, a line leads from the bar back to the barrier. */
+.thames-lead {
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  width: 1px;
+  height: 1px;
+  background: #fff;
+  opacity: 0.8;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* What the step does to walls, said beside the areas they are in and not over them. */
+.thames-says {
+  max-width: 210px;
+  padding: 3px 8px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 6px;
+  background: rgb(10 14 22 / 78%);
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+  text-shadow: none;
+  white-space: normal;
+}

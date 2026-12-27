@@ -61,7 +61,7 @@
 }
 
 /* Beside the globe the key is over the years' track (mapKey.ts): it is not said twice. */
-.globe-panels:not([data-position]) .plan-step-key {
+.globe-panels:not([data-position]) .plan-step-key > :not(.plan-step-lit) {
   display: none;
 }
 

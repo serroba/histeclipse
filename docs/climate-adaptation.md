@@ -32,6 +32,16 @@ The facts are written by hand from the plan's own pages, in
   never from where it lies on a map: eleven say 2040 and seven 2050. Greenwich and the Royal Docks
   give both, because the barrier stands between them. East Tilbury and Mucking Marshes, Shell Haven
   and Fobbing Marshes, and Hadleigh Marshes give no date: there the defences stay as they are.
+- **Where a step applies** (#2396) — Followed on the estuary, a step about walls keeps bright the
+  areas whose own page gives its date, and the others go fainter: 2040 and 2070 are the stages
+  downstream, 2050 and 2090 those upstream. Greenwich and the Royal Docks are bright at both. What
+  happens to the walls is said beside those areas, in the step's own words. A step about the
+  barrier (2030, 2040, 2070 and 2120) lights its mark. From 2070 the mark stands for the barrier
+  the plan chooses by 2040: three of its seven options keep this one, and four build a new one
+  downstream, in Long Reach or Gravesend Reach. The panel says so in words, and the map draws no
+  new barrier. The mark is where [Wikidata](https://www.wikidata.org/wiki/Q948363) puts the
+  barrier, between the two areas the plan's pages name beside it. The map shows where a step
+  applies. It shows no walls, heights or flooding.
 - **Left out** — Any estimate for a home, a street or a borough, and any date for flooding in the
   areas where risk is accepted: the plan has not published them.
 

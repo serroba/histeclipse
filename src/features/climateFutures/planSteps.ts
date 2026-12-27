@@ -25,22 +25,32 @@ function handOn(from: HTMLButtonElement, to: HTMLButtonElement): void {
   from.disabled = true;
 }
 
-/** Under the step: what the colours on the estuary are, and whose plan this is. */
-function notes(): readonly HTMLElement[] {
-  return [
-    // On a phone the bar's key waits while the sheet is open (#2392): the colours are named here.
-    element(
-      'p',
-      { class: 'plan-step-key climate-fine' },
-      aims(),
-      element('span', {}, 'than today, from the tide'),
-    ),
-    element(
-      'p',
-      { class: 'climate-fine' },
-      ...citedText('[One city’s plan](te2100Barrier), with its own dates.'),
-    ),
-  ];
+/**
+ * Under the step: what the colours on the estuary are, and whose plan this is. Where a step is
+ * about walls, the areas they are in are the brighter ones (#2396): `walls` says whether it is.
+ */
+function notes(): { readonly parts: readonly HTMLElement[]; walls(about: boolean): void } {
+  const brighter = element('span', { class: 'plan-step-lit' }, 'Brighter: where these walls are.');
+  return {
+    parts: [
+      // On a phone the bar's key waits while the sheet is open (#2392): the colours are named here.
+      element(
+        'p',
+        { class: 'plan-step-key climate-fine' },
+        aims(),
+        element('span', {}, 'than today, from the tide.'),
+        brighter,
+      ),
+      element(
+        'p',
+        { class: 'climate-fine' },
+        ...citedText('[One city’s plan](te2100Barrier), with its own dates.'),
+      ),
+    ],
+    walls(about) {
+      brighter.hidden = !about;
+    },
+  };
 }
 
 /** Put the focus on the panel the steps are in. */
@@ -92,6 +102,7 @@ export function planSteps(
     if (last) handOn(next, all);
     return last;
   };
+  const key = notes();
   const root = element(
     'section',
     { class: 'plan-steps', 'aria-label': 'London’s plan, one step at a time', hidden: '' },
@@ -110,7 +121,7 @@ export function planSteps(
       next,
       all,
     ),
-    ...notes(),
+    ...key.parts,
   );
   return {
     root,
@@ -130,6 +141,7 @@ export function planSteps(
       const past = shown.year > LAST_YEAR ? ` · the years’ bar stays at ${String(LAST_YEAR)}` : '';
       count.textContent = `Step ${String(step + 1)} of ${String(STEPS.length)}${past}`;
       what.textContent = shown.what;
+      key.walls(shown.walls !== undefined);
       const last = ends(step);
       // What was tapped to play is gone with the evidence: Next is what is pressed from here.
       if (opening) (last ? all : next).focus({ preventScroll: true });
