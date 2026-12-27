@@ -4,11 +4,12 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 
 import { bodyProblems } from '../../../closeUp/contract';
-import { BlackHolesSchema, type BlackHole } from '../../../data/blackHoles';
+import { BlackHolesSchema, valueOf, type BlackHole } from '../../../data/blackHoles';
 import { orbitAt } from '../../../astro/blackHoleOrbits';
-import { skyAxes } from '../../../astro/starOrbits';
+import { KM_PER_AU, skyAxes } from '../../../astro/starOrbits';
 import { holeBody } from './parts';
 import { holeSpace, type Triple } from './space';
+import { NECK, SEGMENTS } from './transfer';
 import { besideView, between, earthView, held, nearestView, orbitView } from './views';
 import { long, story } from './words';
 
@@ -21,6 +22,8 @@ const named = (key: string): BlackHole => {
   if (hole === undefined) throw new Error(key);
   return hole;
 };
+/** Days once round so many Suns, so far out: Kepler's third law. */
+const orbitDays = (suns: number, au: number) => 365.25 * Math.sqrt(au ** 3 / suns);
 const long3 = (a: Triple) => Math.hypot(...a);
 const dot = (a: Triple, b: Triple) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
@@ -162,6 +165,51 @@ describe('A0620−00 feeding from its star', () => {
     expect(previous).toBeCloseTo(disc.outer / orbit.a, 6);
     expect(Math.round(orbit.periodDays * 1440)).toBe(465);
     expect(holeSpace(named('cygnus-x1')).stream).toBeNull();
+  });
+
+  it('lets the gas creep out of the star, then fall ever faster, for about two hours', () => {
+    const { orbit, stream } = space;
+    if (!orbit || !stream) throw new Error('No transfer');
+    const { path, when } = stream;
+    expect(when).toHaveLength(SEGMENTS + 1);
+    expect(when[0]).toBe(0);
+    const second = (2 * Math.PI) / (orbit.periodDays * 86_400);
+    const km = orbit.a * space.horizonKm;
+    const point = (i: number) => path.slice(2 * i, 2 * i + 2);
+    const speeds = Array.from({ length: SEGMENTS }, (_, i) => {
+      const [x = 0, y = 0] = point(i);
+      const [nextX = 0, nextY = 0] = point(i + 1);
+      const time = ((when[i + 1] ?? 0) - (when[i] ?? 0)) / second;
+      return (Math.hypot(nextX - x, nextY - y) * km) / time;
+    });
+    expect(speeds).toEqual([...speeds].sort((a, b) => a - b));
+    expect(speeds[0]).toBeLessThan(25);
+    expect(speeds.at(-1)).toBeGreaterThan(600);
+    expect((when.at(-1) ?? 0) / second / 3600).toBeCloseTo(2.2, 1);
+  });
+
+  it('opens a narrow neck at the tip, where the star’s pull vanishes', () => {
+    const { stream } = space;
+    if (!stream) throw new Error('No transfer');
+    const { tip, fraction: mu, surface, pull } = stream;
+    const level = (x: number, z: number) =>
+      (1 - mu) / Math.hypot(x, z) + mu / Math.hypot(x - 1, z) + 0.5 * (x - mu) ** 2 - surface;
+    // Inside the surface up to the neck's half width, and outside past it.
+    expect(level(tip, 0)).toBeGreaterThan(0);
+    expect(level(tip, 0.9 * NECK)).toBeGreaterThan(0);
+    expect(level(tip, 1.1 * NECK)).toBeLessThan(0);
+    // The pull on the star's far side is near that of a ball as big.
+    const slope = (level(1.2, 0) - level(1.2001, 0)) / 0.0001;
+    expect(slope / pull).toBeGreaterThan(0.3);
+    expect(slope / pull).toBeLessThan(1.1);
+  });
+
+  it('turns the disc’s rim faster than the pair, by Kepler’s third law', () => {
+    const { orbit, disc, stream } = space;
+    if (!orbit || !disc || !stream) throw new Error('No transfer');
+    const { suns } = space.hole;
+    const days = orbitDays(valueOf(suns), (disc.outer * space.horizonKm) / KM_PER_AU);
+    expect(orbit.periodDays / days).toBeCloseTo(stream.pace, 1);
   });
 
   it('distinguishes the measured spot, computed path and illustrative disc', () => {

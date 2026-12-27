@@ -3333,6 +3333,14 @@
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.15775"
   },
+  "gaiaDr4Release": {
+    "summary": "ESA's Gaia mission's fourth data release: positions, parallaxes, brightnesses and motions for about 2 billion stars, from the first 66 months of the mission.",
+    "name": "Gaia DR4 (Gaia Collaboration, Brown et al. 2026)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.48550/arXiv.2612.06191",
+    "licence": "CC BY-NC 3.0 IGO (the Gaia data)",
+    "nonCommercial": true
+  },
   "galexMast": {
     "name": "GALEX: the sky in ultraviolet light, by way of NASA’s SkyView",
     "kind": "imagery",

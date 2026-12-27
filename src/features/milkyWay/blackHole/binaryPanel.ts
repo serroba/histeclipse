@@ -26,7 +26,7 @@ function binaryPanel(space: HoleSpace) {
     element(
       'p',
       {},
-      'Astronomers detected the hot spot from shifts in the light of hydrogen. The stream and the star’s shape are modelled. The colours and the moving streaks are illustrative.',
+      'Astronomers detected the hot spot from shifts in the light of hydrogen. The stream and the star’s shape are modelled. The colours and streaks are illustrative, but the streaks move at the speeds the model gives the gas.',
     ),
     evidence,
   );
