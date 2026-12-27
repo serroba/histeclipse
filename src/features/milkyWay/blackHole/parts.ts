@@ -75,7 +75,7 @@ function widthPart({ width }: HoleStar, space: HoleSpace): Part {
       part: 'size',
       of: 'its star',
       grade: 'modelled',
-      note: 'The two masses and their orbit set the limit to how far the star can swell. Its surface follows that boundary, the Roche lobe. Gas escapes at the point where the pulls balance in the turning frame.',
+      note: 'The two masses and their orbit set the limit to how far the star can swell. Its surface follows that boundary, the Roche lobe. Gas escapes at the point where the pulls balance in the turning frame. The star brims over a little there, through a smooth neck. How wide the neck is drawn is an estimate.',
       sources: known(hole.sources),
     };
   }
@@ -99,11 +99,11 @@ function starParts(star: HoleStar, space: HoleSpace): Part[] {
       of: 'its star',
       grade: 'imagined',
       note: space.stream
-        ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here.'
+        ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here. It is dimmest near the tip, where gravity is weakest, as models of its changing light assume.'
         : star.heat === 'light'
           ? 'Its colour follows its measured temperature, made stronger than an eye would see it. Its face is drawn plain: no telescope can see one.'
           : `Its colour is a guess from its mass, and its face is drawn plain.${guess}`,
-      sources: [],
+      sources: space.stream ? ['vanGrunsven2017'] : [],
     },
   ];
 }
@@ -201,14 +201,14 @@ function gasPart({ disc, stream }: HoleSpace): Part[] {
         part: 'motion',
         of: 'the gas',
         grade: 'modelled',
-        note: 'The model follows gas under the gravity of both bodies until it hits the disc. It leaves out pressure and magnetic fields. The disc radius is an estimate. The stream view turns with the star.',
+        note: 'The model follows gas under the gravity of both bodies until it hits the disc. The streaks move at the speeds it gives. The gas creeps out of the star, falls for about two hours and lands at more than 600 km/s. In the disc, gas nearer the black hole goes round faster. The model leaves out pressure and magnetic fields. The disc radius is an estimate. The stream view turns with the star.',
         sources: ['vanGrunsven2017', 'eggleton1983Roche', 'gonzalez2010V616'],
       },
       {
         part: 'surface',
         of: 'the disc',
         grade: 'imagined',
-        note: 'The colours, streaks and motion make the flow visible. The glow near the black hole suggests an outburst. The gas usually shines much more faintly. At the scale of the pair, the shadow is too small to see.',
+        note: 'The colours and streaks make the flow visible. Near the middle the gas goes round too fast to follow, so its streaks blur into rings. The glow near the black hole suggests an outburst. The gas usually shines much more faintly. At the scale of the pair, the shadow is too small to see.',
         sources: ['marcel2026', 'gonzalez2010V616'],
       },
     ];

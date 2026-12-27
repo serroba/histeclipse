@@ -166,8 +166,12 @@ export const FRAGMENT = /* glsl */ `
     #endif
     bool before = starRadius > 0.0 && dot(star - from, way) < nearest;
     if (starRadius > 0.0 && !fallen && !before) {
-      vec4 seenStar = starSeen(passing, leaving, max(pixel, 0.6 * length(fwidth(leaving))));
-      seen = seenStar.rgb + seen * (1.0 - seenStar.a);
+      #ifdef V616
+        donorSeen(passing, leaving, seen);
+      #else
+        vec4 seenStar = starSeen(passing, leaving, max(pixel, 0.6 * length(fwidth(leaving))));
+        seen = seenStar.rgb + seen * (1.0 - seenStar.a);
+      #endif
     }
     if (disc.y > 0.0) {
       // Turning the way the gas goes, about the stage's y, as the light comes back to the eye.
@@ -187,8 +191,12 @@ export const FRAGMENT = /* glsl */ `
       }
     }
     if (before) {
-      vec4 seenStar = starSeen(from, way, pixel);
-      seen = seenStar.rgb + seen * (1.0 - seenStar.a);
+      #ifdef V616
+        donorSeen(from, way, seen);
+      #else
+        vec4 seenStar = starSeen(from, way, pixel);
+        seen = seenStar.rgb + seen * (1.0 - seenStar.a);
+      #endif
     }
     #ifdef V616
       seen = mix(seen,systemLight,wide);

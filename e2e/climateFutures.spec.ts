@@ -154,7 +154,7 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2075–2094');
   await expect(page).toHaveURL(/when:SSP5-8[.]5/);
   await page.reload();
-  await expect(panel.locator('.timing-detail')).toContainText('SSP5-8.5');
+  await expect(panel.locator('.timing-detail')).toContainText('Very high SSP5-8.5 · ');
   await pick('AMOC');
   await expect(panel.getByRole('checkbox')).toBeHidden();
   await expect(panel.getByRole('button', { name: 'Temperature' })).toBeHidden();
@@ -322,7 +322,7 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(assessed.locator('summary strong')).toHaveText(['+2.35°C', '+3.28°C']);
   await expect(assessed.locator('svg')).toHaveAttribute(
     'aria-label',
-    /SSP2-4.5 solid · SSP5-8.5 dashed/,
+    /Intermediate SSP2-4\.5 solid · Very high SSP5-8\.5 dashed/,
   );
   await year.fill('2100');
   await table.getByRole('button', { name: 'Swap scenarios' }).click();
@@ -991,10 +991,10 @@ test('compare seasonal changes for a coastal pin without reloading its region @m
     .getByRole('combobox', { name: 'Months for regional comparison' })
     .selectOption('Dec–Feb');
   await expect(region.locator('.regional-grid strong')).toHaveText([
-    'SSP2-4.5',
+    'Intermediate SSP2-4.5',
     '+1.2°C',
     '−6.3 mm',
-    'SSP5-8.5',
+    'Very high SSP5-8.5',
     '+1.6°C',
     '+12.9 mm',
   ]);
@@ -1067,7 +1067,7 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await expect(year).toHaveValue('2090');
   await expect(values('Days per wave').last()).toHaveText('23.6');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
-  await expect(table).toContainText('SSP1-1.9');
+  await expect(table).toContainText('Very low SSP1-1.9');
   await expect(page).toHaveURL(/t=2090-.*loc=23.*timeline:SSP2-4.5::SSP1-1.9/);
   expect(requests).toEqual([
     '/data/heat-exposure/index.json',
@@ -1180,12 +1180,18 @@ test('distinguish Caribbean storms from basin totals and global warming mileston
   await expect(storms).toContainText('North Atlantic · Low confidence');
   const world = storms.locator('.global-cyclones');
   await world.locator('summary').click();
-  await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 1.5°C', 'SSP5-8.5 · 2°C']);
+  await expect(world.locator('strong')).toHaveText([
+    'Intermediate SSP2-4.5 · 1.5°C',
+    'Very high SSP5-8.5 · 2°C',
+  ]);
   const year = barYear(page);
   await year.fill('2070');
   await expect(world).toContainText('No 3°C estimate');
   await year.fill('2090');
-  await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 2°C', 'SSP5-8.5 · 4°C']);
+  await expect(world.locator('strong')).toHaveText([
+    'Intermediate SSP2-4.5 · 2°C',
+    'Very high SSP5-8.5 · 4°C',
+  ]);
   await storms.getByRole('button', { name: 'Show 2050' }).click();
   await expect(year).toHaveValue('2050');
   await expect(page).toHaveURL(/t=2050-.*loc=18.*timeline:SSP2-4.5::SSP5-8.5/);
@@ -1356,7 +1362,7 @@ test('a path with no estimate says so first, and one tap goes to a path that has
   await note.getByRole('button', { name: 'High path', exact: true }).click();
   await expect(page).toHaveURL(/t=2050-.*timeline:SSP3-7\.0:/);
   await expect(note).toBeHidden();
-  await expect(columns).toHaveText(['Metric', '1995–2014', 'SSP3-7.0']);
+  await expect(columns).toHaveText(['Metric', '1995–2014', 'High SSP3-7.0']);
   // The bar's picker went with it: there is one path on the page.
   await expect(page.locator('.timeline-controls select').first()).toHaveValue('SSP3-7.0');
 });

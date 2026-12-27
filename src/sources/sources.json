@@ -3334,7 +3334,7 @@
     "url": "https://doi.org/10.48550/arXiv.2612.15775"
   },
   "gaiaDr4Catalogue": {
-    "summary": "ESA's Gaia mission's fourth data release: positions, parallaxes, brightnesses and colours for about two billion sources.",
+    "summary": "ESA's Gaia mission's fourth data release: positions, parallaxes, brightnesses and motions for about 2 billion stars, from the first 66 months of the mission.",
     "name": "Gaia DR4 (Gaia Collaboration, Brown et al. 2026)",
     "kind": "catalogue",
     "url": "https://doi.org/10.48550/arXiv.2612.06191",

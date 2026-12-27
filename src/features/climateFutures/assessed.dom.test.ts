@@ -53,4 +53,12 @@ it('compares assessed warming, including a decline, independently of the last mi
   expect(values()).toEqual(['+2.0°C1.6–2.5°C', '+1.6°C1.2–2.0°C']);
   update({ ...DEFAULT_CLIMATE, scenario: 'SSP1-1.9', compare: 'SSP2-4.5', year: 2100 });
   expect(values()).toEqual(['+1.4°C1.0–1.8°C', '+2.7°C2.1–3.5°C']);
+  // The two columns are named as the bar names the paths, each with its code (#2418).
+  expect(root.textContent).toContain(
+    'Fixed periods · Very low SSP1-1.9 and Intermediate SSP2-4.5 · best estimate and very likely range',
+  );
+  update({ ...DEFAULT_CLIMATE, scenario: 'SSP5-8.5', year: 2100 });
+  expect(root.textContent).toContain(
+    'Fixed periods · Very high SSP5-8.5 · best estimate and very likely range',
+  );
 });

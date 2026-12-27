@@ -43,7 +43,7 @@ it('clears stale river data when a pin changes and distinguishes missing values 
     'No estimate on the Intermediate path. See it on:',
   );
   const columns = [...root.querySelectorAll('table:first-of-type thead th')];
-  expect(columns.map((th) => th.textContent)).toEqual(['Metric', '1995–2014', 'SSP3-7.0']);
+  expect(columns.map((th) => th.textContent)).toEqual(['Metric', '1995–2014', 'High SSP3-7.0']);
   root.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])')?.click();
   expect(replace).toHaveBeenCalledExactlyOnceWith('SSP2-4.5', 'SSP1-2.6');
   expect(root.textContent).toContain('No positive historical threshold');

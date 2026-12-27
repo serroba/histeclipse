@@ -11,6 +11,7 @@
   "elBadry2026LongPeriod",
   "elBadry2026OpenOrbit",
   "gaiaCollaboration2026Bh",
+  "gaiaDr4Catalogue",
   "gandhi2019",
   "giesers2018",
   "giesers2019",
@@ -40,7 +41,7 @@
  "credit": "Compiled by hand for histeclipse from the papers that weighed each black hole, each with the sources it rests on. Data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC)",
  "licence": "CC BY 4.0 (Gaia Collaboration and the later Gaia DR4 papers that state it); CC BY-NC 3.0 IGO (Gaia archive positions); facts cited with credit from the rest, none stated",
  "accessed": "2026-12-28",
- "changes": "Each black hole’s place, distance, mass and orbit taken from the paper named, one standard deviation either side where it gives one; distances of Gaia BH1 to BH26, BH28 to BH40 and the one without a number worked out here as one over the parallax the paper gives; Sagittarius A* is not in this file, but has a card of its own. Star and orbit: masses and eccentricities from the papers; tilts, nodes and dates of nearest approach of the orbits of Gaia BH1 to BH26, BH28, BH29 and BH37 from the Gaia DR4 archive; surface temperatures from the papers, else the archive’s; widths worked out here from each star’s own light and temperature, or from its gravity and mass, else the archive’s. Constellations worked out here from the places",
+ "changes": "Each black hole’s place, distance, mass and orbit taken from the paper named, one standard deviation either side where it gives one; distances of Gaia BH1 to BH26, BH28 to BH40 and the one without a number worked out here as one over the parallax the paper gives; the distance of V616 Monocerotis worked out here as one over its parallax in the Gaia DR4 archive less the bias the archive gives; Sagittarius A* is not in this file, but has a card of its own. Star and orbit: masses and eccentricities from the papers; tilts, nodes and dates of nearest approach of the orbits of Gaia BH1 to BH26, BH28, BH29 and BH37 from the Gaia DR4 archive; surface temperatures from the papers, else the archive’s; widths worked out here from each star’s own light and temperature, or from its gravity and mass, else the archive’s. Constellations worked out here from the places",
  "units": {
   "ra": "degrees, J2000 or Gaia’s epoch",
   "dec": "degrees, J2000 or Gaia’s epoch",
@@ -2780,13 +2781,13 @@
    "key": "v616-mon",
    "name": "V616 Monocerotis",
    "kind": "xray",
-   "ra": 95.68542,
-   "dec": -0.34576,
+   "ra": 95.68559,
+   "dec": -0.34566,
    "constellation": "Monoceros",
    "kpc": {
-    "best": 1.1,
-    "low": 1.0,
-    "high": 1.2
+    "best": 1.36,
+    "low": 1.23,
+    "high": 1.53
    },
    "suns": {
     "best": 5.9,
@@ -2794,13 +2795,14 @@
     "high": 6.2
    },
    "periodDays": 0.32301405,
-   "partner": "a star of 0.5 Suns",
+   "partner": "a star of 0.3 Suns",
    "star": {
     "suns": {
-     "best": 0.49,
-     "low": 0.47,
-     "high": 0.51
-    }
+     "best": 0.34,
+     "low": 0.31,
+     "high": 0.37
+    },
+    "kelvin": 4600
    },
    "orbit": {
     "tilt": 54.1
@@ -2813,8 +2815,10 @@
     "marcel2026",
     "corralSantana2016",
     "vanGrunsven2017",
-    "gonzalez2010V616"
-   ]
+    "gonzalez2010V616",
+    "gaiaDr4Catalogue"
+   ],
+   "note": "Its distance comes from [Gaia’s fourth release](gaiaDr4Catalogue): the star’s tiny yearly shift against the sky as Earth goes round the Sun, with a known error taken out. Earlier work put it nearer, 3,300 to 3,900 light-years away ([Marcel and others](marcel2026)). Gaia cannot weigh the pair, because the star’s loop is too small for it to see. The star’s mass comes from its speed and its changing light, seen from the ground ([van Grunsven and others](vanGrunsven2017)). A later review lists it as 0.49 Suns ([Marcel and others](marcel2026))."
   },
   {
    "key": "maxi-j1305-704",

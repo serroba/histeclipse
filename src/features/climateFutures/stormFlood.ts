@@ -5,6 +5,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { seaReading, type PlaceView } from './readings';
 import { seaLevelAt } from './seaLevel';
+import { pathName } from './pathName';
 
 type Coast = Pick<PlaceView, 'point' | 'year' | 'scenario'> & {
   fields: Pick<PlaceView['fields'], 'sea' | 'seaFailed'>;
@@ -90,7 +91,10 @@ export function stormFlood(jump: (year: number) => void): {
       const scenarios = second ? [view.scenario, second] : [view.scenario];
       worldwide.update(view.year, scenarios);
       readings.replaceChildren(
-        ...scenarios.flatMap((id) => [element('dt', {}, id), element('dd', {}, nearby(view, id))]),
+        ...scenarios.flatMap((id) => [
+          element('dt', {}, ...pathName(id)),
+          element('dd', {}, nearby(view, id)),
+        ]),
       );
       for (const { button, year } of buttons)
         button.setAttribute('aria-pressed', String(view.year === year));

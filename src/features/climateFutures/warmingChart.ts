@@ -3,6 +3,7 @@ import type { WarmingPoint, WarmingSeries } from '../../data/warmingSeries';
 import type { ClimateShown } from './shown';
 import { svg } from '../../ui/storyTreeDrawing';
 import { element } from '../../ui/dom';
+import { pathName } from './pathName';
 
 const x = (year: number) => (26 + (year - 2020) * 3).toFixed(1);
 const y = (degrees: number) => (111 - degrees * 16).toFixed(2);
@@ -115,11 +116,12 @@ export function warmingChart(): {
     update(data: WarmingSeries | null, { scenario, compare, year }: ClimateShown) {
       root.hidden = !data;
       if (!data) return;
-      const key = scenario + ' solid' + (compare ? ' · ' + compare + ' dashed' : '');
-      note.textContent =
-        key +
-        (year === 2100 ? '. Curves end in 2099. The summary shows the 2081–2100 average.' : '');
-      plot.setAttribute('aria-label', 'Global warming from 2020 to 2099, ' + key);
+      // Each line by its path's name and code (#2418), in the key and in the picture's words.
+      note.replaceChildren(...pathName(scenario), ' solid');
+      if (compare) note.append(' · ', ...pathName(compare), ' dashed');
+      plot.setAttribute('aria-label', 'Global warming from 2020 to 2099, ' + note.textContent);
+      if (year === 2100)
+        note.append('. Curves end in 2099. The summary shows the 2081–2100 average.');
       cursor.setAttribute('visibility', year === 2100 ? 'hidden' : 'visible');
       cursor.setAttribute('x1', x(year));
       cursor.setAttribute('x2', x(year));

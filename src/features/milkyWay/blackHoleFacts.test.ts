@@ -58,6 +58,7 @@ describe('what is said of a black hole', () => {
   it('gives a tight orbit in kilometres, and says nothing it cannot work out', () => {
     expect(said('xte-j1118')['Its orbit']).toContain('stay about 1.8 million km apart');
     expect(said('v616-mon')['What']).toContain('7 hours 45 minutes');
+    expect(said('v616-mon')['How far']).toContain('4,440 (4,010 to 4,990) light-years');
     expect(said('v616-mon')['How it was found']).toBe('First seen in X-rays, in 1975.');
     // Only the least it can weigh, and none goes round one alone.
     expect(said('hd130298')).not.toHaveProperty('Its orbit');
@@ -68,6 +69,7 @@ describe('what is said of a black hole', () => {
 
   it('gives both sides where teams disagree, and the other name where names clash', () => {
     expect(blackHoleFacts(hole('gaia-bh28')).note).toContain('disagree');
+    expect(blackHoleFacts(hole('v616-mon')).note).toContain('Gaia cannot weigh the pair');
     expect(blackHoleFacts(hole('gaia-bh29')).note).toContain('85 to 89%');
     expect(said('gaia-bh38')['Also called']).toContain('Gaia BH27');
   });

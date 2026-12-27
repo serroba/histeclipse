@@ -256,7 +256,7 @@ describe('following the gas from V616 Monocerotis', () => {
     const slider = stage.querySelector('input');
     if (!slider) throw new Error('no orbital time');
     expect(stage.textContent).toContain('5.9 solar masses · 35 km across the horizon');
-    expect(stage.textContent).toContain('0.49 solar masses');
+    expect(stage.textContent).toContain('0.34 solar masses');
     expect(stage.textContent).toContain('same volume as the model star');
     const left = () => stage.querySelector<HTMLElement>('.donor')?.style.left;
     const start = left();

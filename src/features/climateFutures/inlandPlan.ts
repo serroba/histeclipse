@@ -5,6 +5,7 @@ import type { PlaceView } from './readings';
 import type { InlandSample } from './inlandSource';
 import { otherPaths, type Replace } from './otherPaths';
 import './inlandPlan.css';
+import { pathHeads } from './pathName';
 
 /** The paths this model pairing was run on. */
 const COVERED: readonly ScenarioId[] = ['SSP1-2.6', 'SSP3-7.0', 'SSP5-8.5'];
@@ -24,9 +25,7 @@ function table(
   paths: ScenarioId[],
   columns: (readonly (number | null)[])[],
 ) {
-  const headings = ['Metric', '1995–2014', ...paths].map((label) =>
-    element('th', { scope: 'col' }, label),
-  );
+  const headings = pathHeads(['Metric', '1995–2014'], paths);
   return element(
     'table',
     { 'aria-label': name },
