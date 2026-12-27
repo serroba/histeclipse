@@ -173,7 +173,7 @@ it('opens the selected field immediately with reduced motion and releases the vi
   expect(document.querySelector('dialog')).toBeNull();
 });
 
-it('on a phone is a dot at its place, named and led to nowhere: bright with the nebulae open, dim with another kind (#2322)', () => {
+it('on a phone is a glint at its place at rest, a dot to tap with the nebulae open, and away with another kind (#2332)', async () => {
   const { host, galaxy, frame } = setup();
   let topic: TopicShown | null = 'rest';
   nebulaMarkers(
@@ -186,20 +186,35 @@ it('on a phone is a dot at its place, named and led to nowhere: bright with the 
   const has = (name: string) => layer?.classList.contains(name);
   const leaders = () =>
     [...host.container.querySelectorAll<HTMLElement>('.neb-pin i')].map((line) => line.style.width);
+  const tapPin = () => {
+    const pin = host.container.querySelector<HTMLElement>('.neb-pin[data-nebula="lagoon"]');
+    pin?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  };
   frame();
   expect(leaders()).toEqual(['0px', '0px', '0px', '0px']);
-  expect([has('is-dots'), has('is-open'), has('is-dim')]).toEqual([true, false, false]);
-  topic = 'nebulae';
-  frame();
-  expect([has('is-dots'), has('is-open'), has('is-dim')]).toEqual([true, true, false]);
+  expect([has('is-dots'), has('is-open'), has('is-away')]).toEqual([true, false, false]);
+  // A glint is not there to tap.
+  tapPin();
+  await vi.dynamicImportSettled();
+  expect(document.querySelector('dialog')).toBeNull();
   topic = 'arms';
   frame();
-  expect([has('is-dots'), has('is-open'), has('is-dim')]).toEqual([true, false, true]);
+  expect([has('is-dots'), has('is-open'), has('is-away')]).toEqual([true, false, true]);
+  tapPin();
+  await vi.dynamicImportSettled();
+  expect(document.querySelector('dialog')).toBeNull();
   // A wide screen has their names, at the ends of their leaders.
   topic = null;
   frame();
   expect(has('is-dots')).toBe(false);
   expect(leaders()).not.toContain('0px');
+  // With the nebulae open, a dot opens its nebula.
+  topic = 'nebulae';
+  frame();
+  expect([has('is-dots'), has('is-open'), has('is-away')]).toEqual([true, true, false]);
+  tapPin();
+  await vi.dynamicImportSettled();
+  expect(document.querySelector('dialog')).not.toBeNull();
 });
 
 it('opens a nebula from its name in the row as from its pin, and leaves other taps alone', () => {
@@ -218,13 +233,13 @@ it('opens a nebula from its name in the row as from its pin, and leaves other ta
   expect(opened()).toBe('Lagoon Nebula');
 });
 
-it('on a phone opens the dot nearest the tap, whichever of those crowded there lies on top (#2322)', () => {
+it('on a phone, with the nebulae open, opens the dot nearest the tap, whichever of those crowded there lies on top (#2322)', () => {
   const { host, galaxy, frame } = setup();
   nebulaMarkers(
     host,
     galaxy,
     () => true,
-    () => 'rest',
+    () => 'nebulae',
   );
   frame();
   const dot = (id: string) => host.container.querySelector<HTMLElement>(`[data-nebula="${id}"]`);
