@@ -87,7 +87,7 @@ for (const [width, height] of PHONES) {
     page,
     isMobile,
   }) => {
-    test.skip(!isMobile, 'A wide screen has no drawer to list in: its turn is #2343');
+    test.skip(!isMobile, 'A wide screen lists in its side panel (galaxyWide.spec.ts)');
     const problems = collectProblems(page);
     const globe = page.getByTestId('globe');
     const drawer = page.locator('.galaxy-drawer');
@@ -156,7 +156,7 @@ test('what a tap finds is what the lists hold, and a drag still turns the Galaxy
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'A wide screen has no drawer to list in: its turn is #2343');
+  test.skip(!isMobile, 'A wide screen lists in its side panel (galaxyWide.spec.ts)');
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const drawer = page.locator('.galaxy-drawer');

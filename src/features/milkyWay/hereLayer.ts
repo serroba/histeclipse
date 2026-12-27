@@ -1,9 +1,10 @@
 /**
- * A tap on the whole Galaxy asks what is there (#2334), on a phone, where the dots are too small
- * and too close for a finger to pick one. The tap searches a patch round itself
- * (`hereSearch.ts`) among all the view marks (`hereThings.ts`). One thing there opens at once,
- * as a tap on its name would. Several are listed in the drawer under "Here" (`hereBody.ts`), and
- * a ring on the Galaxy shows the patch searched. Nothing there shuts the drawer back to its row.
+ * A tap or a click on the whole Galaxy asks what is there (#2334, #2343): its dots are too small
+ * and too close to pick one. The tap searches a patch round itself (`hereSearch.ts`) among all
+ * the view marks (`hereThings.ts`). One thing there opens at once, as a tap on its name would.
+ * Several are listed under "Here" (`hereBody.ts`), in a phone's drawer or a wide screen's side
+ * panel, and a ring on the Galaxy shows the patch searched. Nothing there shuts the list back to
+ * its row.
  *
  * Only a tap that does not move asks (`taps.ts`): a drag still turns the Galaxy, and a tap on a
  * name is that name's. With the black holes open, a tap on a ring is still that ring's
@@ -31,7 +32,7 @@ type Triple = readonly [number, number, number];
 export interface HereInput {
   readonly ma: number;
   readonly sunKm: Triple;
-  /** The topic open on a phone, `rest` for none; null on a wide screen, where no tap asks. */
+  /** The topic open, `rest` for none; null where the Galaxy is not seen whole, and no tap asks. */
   readonly topic: TopicShown | null;
   /** The black holes as far as their file has come. */
   readonly holes: readonly BlackHole[];

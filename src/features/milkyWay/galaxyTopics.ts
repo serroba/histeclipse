@@ -309,9 +309,11 @@ export function topicsOnPhones(
   return {
     phone: () => phone.matches,
     show(state, space, map) {
-      shown = phone.matches && space !== null ? onPhone(state, space, map) : null;
+      // A wide screen has the same topic in force, with its side panel for the drawer (#2343).
+      const seen = space === null ? null : onPhone(state, space, map);
+      shown = phone.matches ? seen : null;
       tell();
-      return space && { ...space, topic: shown?.topic ?? null };
+      return space && { ...space, topic: seen?.topic ?? null };
     },
     browse() {
       if (!height.shown) return false;

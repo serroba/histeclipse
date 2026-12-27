@@ -25,11 +25,10 @@ async function nebulaMarks(page: Page): Promise<string> {
 /** The marks change on the frame after the topic does. */
 const nebulae = (page: Page) => expect.poll(() => nebulaMarks(page));
 
-test('at the Milky Way stop a phone shows glints at rest, and rings only for the open topic (#2332) @mobile', async ({
+// On a phone the topics are its drawer's row; on a wide screen, its side panel's (#2343).
+test('at the Milky Way stop each kind is a glint at rest, and ringed only while its topic is open (#2332) @mobile', async ({
   page,
-  isMobile,
 }) => {
-  test.skip(!isMobile, 'A wide screen has no row of topics: every kind keeps its rings');
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const topic = (name: RegExp) => page.getByRole('button', { name });
@@ -71,16 +70,4 @@ test('at the Milky Way stop a phone shows glints at rest, and rings only for the
     await nebulae(page).toBe('glints');
   });
   expect(problems).toEqual([]);
-});
-
-test('on a wide screen every kind keeps its rings and its names at the Milky Way stop (#2332)', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'A phone shows glints at rest');
-  await page.goto(WHOLE);
-  await globeRendered(page);
-  await expect(page.getByTestId('globe')).toHaveAttribute('data-black-holes', 'rings');
-  await expect(page.locator('.neb-pin span:visible').first()).toBeVisible();
-  await nebulae(page).toBe('dots');
 });

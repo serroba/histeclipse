@@ -55,6 +55,14 @@ describe('“Here” in the Galaxy’s drawer (#2334)', () => {
       ['a', 'b', 'c', 'All black holes'],
     ]);
     expect(body.root.querySelector('p')?.textContent).toContain('finger');
+    // With a mouse the patch is the same, in a mouse's words (#2343).
+    const media = vi
+      .spyOn(window, 'matchMedia')
+      .mockReturnValue({ matches: true } as MediaQueryList);
+    const clicked = hereBody(vi.fn());
+    clicked.fill(found([]));
+    expect(clicked.root.querySelector('p')?.textContent).toContain('clicked');
+    media.mockRestore();
     // A line is a pick, as it is in its topic's list.
     expect(body.root.querySelector<HTMLElement>('[data-pick="galaxy:a"]')).not.toBeNull();
 

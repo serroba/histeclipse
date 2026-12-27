@@ -1,16 +1,17 @@
 /**
- * What the whole Galaxy names on a phone (#2322), and what its colours say (#2339): part of how
- * things are shown (`display.ts`).
+ * What the whole Galaxy names (#2322), and what its colours say (#2339): part of how things are
+ * shown (`display.ts`).
  * In a link, `topic` is the kind of thing: `black-holes`, `nebulae`, `arms`, `planets` or `stars`
  * (#2333). Absent
- * names the Sun and Sagittarius A* alone. A wide screen names every kind at once, whatever it says.
+ * names the Sun and Sagittarius A* alone. A phone opens the topic in its drawer, a wide screen in
+ * the Galaxy's side panel (#2343).
  * `colour=known` colours the Galaxy by how we know it: the stars measured one by one keep their
  * colour and the model is grey. Absent, colour is starlight.
  */
 
 import { choice, choiceOrNull, type Params } from '../slice';
 
-/** The kinds of thing in the Galaxy a phone names one at a time. */
+/** The kinds of thing in the Galaxy, named one at a time. */
 export const GALAXY_TOPICS = ['black-holes', 'nebulae', 'arms', 'planets', 'stars'] as const;
 export type GalaxyTopic = (typeof GALAXY_TOPICS)[number];
 
@@ -19,7 +20,7 @@ export const COLOUR_BYS = ['light', 'known'] as const;
 export type ColourBy = (typeof COLOUR_BYS)[number];
 
 export interface GalaxyState {
-  /** The kind named in the whole Galaxy on a phone; null for the Sun and the centre alone. */
+  /** The kind named in the whole Galaxy; null for the Sun and the centre alone. */
   readonly topic: GalaxyTopic | null;
   /** What colour says: `known` leaves the measured stars in colour and turns the model grey. */
   readonly colourBy: ColourBy;

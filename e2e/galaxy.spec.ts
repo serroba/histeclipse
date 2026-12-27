@@ -111,17 +111,16 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
     await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
     await expect(globe).toHaveAttribute('data-target', '45.0,143.5');
   };
-  if (isMobile) {
-    // A phone names the Sun and the centre alone, until a kind of thing is picked (#2322).
-    await expect(names.locator('button:visible')).toHaveText(['Sun', 'Sagittarius A*']);
-    const arms = page.getByRole('button', { name: /^Arms/ });
-    await arms.click();
-    await expect(page).toHaveURL(/topic=arms/);
-    await expect(names.getByText('Outer arm', { exact: true })).toBeVisible();
-    await overview();
-    // The last line of the drawer's list, the farthest arm: scrolled to, as a finger would.
-    await page.locator('.galaxy-drawer [data-pick="galaxy:outer"]').click();
-  } else await names.getByText('Outer arm', { exact: true }).click();
+  // The Sun and the centre alone are named, until a kind of thing is picked (#2322, #2343).
+  await expect(names.locator('button:visible')).toHaveText(['Sun', 'Sagittarius A*']);
+  const arms = page.getByRole('button', { name: /^Arms/ });
+  await arms.click();
+  await expect(page).toHaveURL(/topic=arms/);
+  await expect(names.getByText('Outer arm', { exact: true })).toBeVisible();
+  await overview();
+  // The last line of the list, the farthest arm: scrolled to, as a finger would. In a phone's
+  // drawer, or a wide screen's side panel.
+  await page.locator(':is(.galaxy-drawer, .galaxy-panel) [data-pick="galaxy:outer"]').click();
   await expect(globe).toHaveAttribute('data-framed', 'galactic:outer');
   expect(Number(await globe.getAttribute('data-distance'))).toBeLessThan(3.6e14);
   await expect(page).toHaveURL(/galactic=outer/);
