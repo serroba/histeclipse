@@ -116,6 +116,7 @@ it('draws the names once their file is in, while the stars are in the scene', as
   expect(requestRender).toHaveBeenCalled();
   frame();
   expect(shown()).toContain('Sirius');
+  expect(document.querySelector('[data-pick="galaxy:star-32349"]')?.textContent).toBe('Sirius');
   expect(shown()).not.toContain('Far');
   update(null);
   frame();

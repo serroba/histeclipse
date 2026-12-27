@@ -53,6 +53,7 @@ export function offered(all: readonly Named[], matrix: Matrix4, range: number): 
     .map(({ key, name, position }, order) => ({
       key,
       kind: 'star',
+      pick: 'galaxy:star-' + key,
       name,
       at: position.clone().applyMatrix4(matrix),
       weight: -order,

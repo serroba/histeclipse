@@ -106,6 +106,15 @@
 .hole-panel p {
   margin: 6px 0;
 }
+.hole-dimensions {
+  color: #a2daff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.binary-panel .hole-dimensions {
+  color: #ffdab7;
+  font-size: clamp(12px, 3.45vw, 15px);
+}
 .hole-tag {
   position: absolute;
   left: 14px;
@@ -182,4 +191,255 @@
 }
 .hole-panel h2:focus {
   outline: none;
+}
+
+/* A0620−00. Leave the whole width free for the stream, even on a narrow screen. */
+.binary-stage {
+  color: #f0f5ff;
+  --amber: #ffc186;
+}
+.binary-stage .binary-panel {
+  top: 11%;
+  left: 4%;
+  width: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  max-width: min(430px, 92%);
+  text-shadow: 0 1px 9px #000;
+}
+.binary-panel .binary-location {
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.binary-panel h2 {
+  font-size: clamp(30px, 4vw, 58px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.binary-panel small {
+  display: inline-block;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: #c7d2e5;
+  margin-left: 16px;
+}
+.binary-panel summary {
+  cursor: pointer;
+  padding-block: 8px;
+  color: #c7d2e5;
+}
+.binary-panel details[open] {
+  background: #080e1d;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.binary-stage .grade-lead {
+  display: none;
+}
+.binary-stage:has(details[open]) .binary-guide {
+  visibility: hidden;
+}
+.binary-panel .grade-chip {
+  white-space: normal;
+  text-align: left;
+}
+.binary-panel details[open] summary {
+  position: sticky;
+  top: 0;
+  background: #080e1d;
+}
+.binary-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#02061185, transparent 30%, transparent 69%, #020611da);
+  z-index: 0;
+}
+.binary-stage.neb-passage .binary-guide {
+  opacity: var(--neb-ui, 0);
+}
+.binary-label {
+  border: none;
+  padding: 0 5px;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.3;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  transform: translate(-50%, -100%);
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #d5e5ff;
+  text-shadow:
+    0 1px 4px black,
+    0 0 8px black;
+}
+.binary-label:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.binary-label[hidden] {
+  display: none;
+}
+.binary-label:not(.centre) {
+  color: #ffdab1;
+}
+.binary-label.spot {
+  transform: translate(-50%, 0);
+  flex-direction: column-reverse;
+}
+.binary-label::after {
+  content: '';
+  height: clamp(22px, 4vh, 46px);
+  margin: 6px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.56;
+}
+.binary-caption {
+  position: absolute;
+  bottom: max(94px, 12%);
+  width: min(92%, 490px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+  text-shadow: 0 1px 6px #000;
+}
+.binary-stage :is(header, footer) {
+  z-index: 1;
+  left: 4%;
+  right: 4%;
+}
+.binary-stage footer {
+  bottom: max(22px, env(safe-area-inset-bottom));
+}
+.binary-stage :is(header, footer) button {
+  border-radius: 24px;
+  background: #0b1220c9;
+  border-color: #ffffff30;
+}
+.binary-stage nav button[aria-pressed='true'] {
+  background: #fbe1c5;
+  color: #26170e;
+  border-color: transparent;
+}
+.binary-stage .hole-clock button {
+  width: 80px;
+}
+.binary-stage input {
+  accent-color: var(--amber);
+  width: clamp(80px, 16vw, 300px);
+  height: 32px;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .binary-stage .binary-panel {
+    top: 64px;
+    bottom: auto;
+    max-height: calc(100% - 210px);
+  }
+  .binary-stage .hole-scale {
+    font-size: 11px;
+    text-align: right;
+  }
+  .binary-stage .binary-caption {
+    bottom: max(152px, 19%);
+    font-size: 15px;
+  }
+  .binary-stage .hole-day {
+    padding: 0;
+    font-size: 12px;
+  }
+  .binary-stage .hole-clock {
+    flex: 1;
+    gap: 5px;
+  }
+  .binary-stage input {
+    flex: 1;
+    width: 32px;
+    margin: 0;
+  }
+  .binary-stage .hole-clock button {
+    width: 60px;
+    padding: 3px;
+  }
+  .binary-label {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) {
+  .binary-stage .binary-panel {
+    top: 8px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-height: calc(100% - 82px);
+    padding: 0;
+    text-align: center;
+  }
+  .binary-panel h2 {
+    font-size: 23px;
+    margin: 0;
+  }
+  .binary-panel summary {
+    padding: 3px;
+    font-size: 12px;
+  }
+  .binary-panel .hole-dimensions {
+    font-size: 11px;
+    margin: 1px;
+  }
+  .binary-panel .binary-location,
+  .binary-panel small,
+  .binary-stage .binary-caption {
+    display: none;
+  }
+  .binary-panel details[open] {
+    text-align: left;
+  }
+  .binary-stage footer {
+    bottom: 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .binary-stage nav {
+    flex: 0 1 auto;
+  }
+  .binary-stage :is(header, footer) button {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  .binary-stage .hole-scale {
+    max-width: 28%;
+    text-align: right;
+  }
+  .binary-label::after {
+    height: 10px;
+    margin: 3px;
+  }
+}
+@media (max-height: 560px) and (max-width: 670px) and (orientation: landscape) {
+  .binary-stage .hole-zoom,
+  .binary-stage nav {
+    gap: 2px;
+  }
+  .binary-stage :is(header, footer) button {
+    padding-inline: 4px;
+  }
+  .binary-stage .hole-day {
+    display: none;
+  }
 }

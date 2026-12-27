@@ -141,3 +141,36 @@ describe('lengths in words', () => {
     expect(long(km)).toBe(words);
   });
 });
+
+describe('A0620−00 feeding from its star', () => {
+  const space = holeSpace(named('v616-mon'));
+
+  it('leaves the Roche surface at the balance point and bends forward to the rim', () => {
+    const { orbit, disc, stream } = space;
+    if (!orbit || !disc || !stream) throw new Error('No transfer');
+    const { tip, fraction: mu, path } = stream;
+    expect(tip - mu - (1 - mu) / tip ** 2 + mu / (1 - tip) ** 2).toBeCloseTo(0, 10);
+    expect(path[0]).toBeCloseTo(tip, 6);
+    expect(path[1]).toBe(0);
+    expect(path.at(-1)).toBeGreaterThan(0.1);
+    let previous = 1;
+    for (let i = 0; i < path.length; i += 2) {
+      const r = Math.hypot(...path.slice(i, i + 2));
+      expect(r).toBeLessThan(previous);
+      previous = r;
+    }
+    expect(previous).toBeCloseTo(disc.outer / orbit.a, 6);
+    expect(Math.round(orbit.periodDays * 1440)).toBe(465);
+    expect(holeSpace(named('cygnus-x1')).stream).toBeNull();
+  });
+
+  it('distinguishes the measured spot, computed path and illustrative disc', () => {
+    const { parts } = holeBody(space);
+    expect(parts.find((p) => p.of === 'the hot spot')).toMatchObject({
+      grade: 'seen',
+      sources: ['gonzalez2010V616'],
+    });
+    expect(parts.find((p) => p.of === 'the gas')?.grade).toBe('modelled');
+    expect(parts.find((p) => p.of === 'the disc')?.grade).toBe('imagined');
+  });
+});

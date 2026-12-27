@@ -96,6 +96,58 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
   expect(problems).toEqual([]);
 });
 
+test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', async ({ page }) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?t=2026-12-26T12:00&cam=27.13,-167.14,3708000000000&galactic=v616-mon');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Go in to V616 Monocerotis', exact: true }).click();
+  const stage = page.getByRole('dialog', { name: 'V616 Monocerotis, close up' });
+  await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
+  await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await stage.getByRole('button', { name: 'Donor star', exact: true }).click();
+  await expect(stage.getByText(/The companion star has 0.49 solar masses/)).toBeVisible();
+  await expect(stage.getByText(/5.9 solar masses · 35 km/)).toBeVisible();
+  await stage.locator('summary').click();
+  await expect(stage.getByRole('button', { name: 'Donor star', exact: true })).toBeVisible();
+  // Sample the WebGL frame before it clears. Look for both the orange star and the
+  // blue disc in the middle of the canvas, well clear of the labels and controls.
+  const colours = await stage.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+    const sample = document.createElement('canvas');
+    sample.width = 160;
+    sample.height = 100;
+    const context = sample.getContext('2d');
+    if (!context) throw new Error('No sample');
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    context.drawImage(canvas, 0, 0, 160, 100);
+    const { data } = context.getImageData(0, 35, 160, 30);
+    let hot = 0,
+      cool = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const red = data[i] ?? 0,
+        blue = data[i + 2] ?? 0;
+      if (red > 210 && red - blue > 95) hot++;
+      if (blue > 165 && blue - red > 50) cool++;
+    }
+    return { hot, cool };
+  });
+  expect(colours.hot).toBeGreaterThan(40);
+  expect(colours.cool).toBeGreaterThan(40);
+  await stage.getByRole('button', { name: 'Orbit', exact: true }).click();
+  await stage.getByRole('slider').fill('150');
+  await expect(stage.getByText('2:30 / 7:45')).toBeVisible();
+  await stage.getByRole('button', { name: 'Shadow', exact: true }).click();
+  await expect(stage.getByTestId('hole-scale')).toHaveText(/550 km/);
+  await stage.getByRole('button', { name: 'Gas stream', exact: true }).click();
+  await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
+  await stage.getByRole('button', { name: '← Milky Way' }).click();
+  await expect(stage).toBeHidden();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'galactic:v616-mon');
+  expect(problems).toEqual([]);
+});
+
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
 }) => {

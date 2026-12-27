@@ -4,9 +4,9 @@
  * Pure: no DOM.
  */
 
-import { shadowKm } from '../../../astro/blackHoleOrbits';
+import { horizonKm, shadowKm } from '../../../astro/blackHoleOrbits';
 import { KM_PER_AU } from '../../../astro/starOrbits';
-import { valueOf } from '../../../data/blackHoles';
+import { brief } from '../blackHoleFacts';
 import type { HoleSpace } from './space';
 
 const two = (value: number): string => Number(value.toPrecision(2)).toLocaleString('en');
@@ -18,10 +18,28 @@ export function long(km: number): string {
   return `${two(km / KM_PER_AU)} Earth–Sun distances`;
 }
 
+/** Preserve limits from the catalogue even when the drawing needs a single size. */
+export function dimensions({ hole }: HoleSpace): string {
+  const mass = brief(hole.suns, String);
+  const diameter = brief(hole.suns, (s) => String(Math.round(2 * horizonKm(s))));
+  return `${mass} solar masses · ${diameter} km across the horizon`;
+}
+
+export function companion({ hole, star, horizonKm: km }: HoleSpace): string {
+  if (hole.star === undefined) return '';
+  const mass = brief(hole.star.suns, String);
+  const intro = `The companion star has ${mass} solar masses.`;
+  if (star === null || star.width === 'mass') return intro;
+  const width = long(2 * star.radius * km);
+  if (star.width === 'full')
+    return `${intro} A sphere with the same volume as the model star would be about ${width} across.`;
+  return `${intro} It is about ${width} across.`;
+}
+
 /** What the reader is looking at, and where to look. */
 export function story(space: HoleSpace): readonly string[] {
   const { hole, star, orbit, disc } = space;
-  const dark = `The black disc is where light falls in and never comes back: about ${two(shadowKm(valueOf(hole.suns)))} km across.`;
+  const dark = `The model assumes no spin. Light bends around the horizon, casting a larger shadow roughly ${brief(hole.suns, (s) => two(shadowKm(s)))} km across.`;
   const bent =
     'Light passing just outside it is bent, so the stars behind are pushed aside, stretched into arcs, and seen twice.';
   if (orbit === null || star === null) {

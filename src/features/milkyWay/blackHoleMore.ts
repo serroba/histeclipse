@@ -6,13 +6,8 @@
  * Pure: no DOM.
  */
 
-import {
-  horizonKm,
-  nearestSpeed,
-  separationAu,
-  shadowKm,
-  SUN_RADIUS_KM,
-} from '../../astro/blackHoleOrbits';
+import { horizonKm, nearestSpeed, separationAu, shadowKm } from '../../astro/blackHoleOrbits';
+import { SUN_RADIUS_KM } from '../../astro/stellarSize';
 import { KM_PER_AU } from '../../astro/starOrbits';
 import { valueOf, type BlackHole, type Measured } from '../../data/blackHoles';
 import { ly, measured, sentence } from './blackHoleWords';
@@ -42,10 +37,14 @@ export function whereFact({ constellation, kpc, kind }: BlackHole): Fact {
 }
 
 function sizeFact({ suns }: BlackHole): Fact {
-  const across = two(shadowKm(valueOf(suns)));
+  const across = measured(
+    scaled(suns, (s) => 2 * horizonKm(s)),
+    whole,
+  );
+  const shadow = measured(scaled(suns, shadowKm), two);
   return [
     'How big',
-    `Its edge, the horizon, is ${measured(scaled(suns, horizonKm), whole)} km from its middle, and nothing gets back out from inside it. It bends light so strongly that it would look larger: a dark disc about ${across} km across. Worked out from its mass.`,
+    `For a black hole of this mass with no spin, the event horizon is ${across} km across. Nothing escapes from inside it. Bent light makes its shadow look larger, ${shadow} km across.`,
   ];
 }
 

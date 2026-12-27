@@ -7,19 +7,15 @@
  * Pure: numbers only.
  */
 
-import {
-  horizonKm,
-  orbitPoint,
-  rocheLobe,
-  separationAu,
-  SUN_RADIUS_KM,
-} from '../../../astro/blackHoleOrbits';
+import { horizonKm, orbitPoint, rocheLobe, separationAu } from '../../../astro/blackHoleOrbits';
+import { SUN_RADIUS_KM } from '../../../astro/stellarSize';
 import { J2000_TO_GALACTIC } from '../../../astro/galactic';
 import { eccentricAnomaly } from '../../../astro/moonOrbits';
 import { KM_PER_AU, skyAxes } from '../../../astro/starOrbits';
 import { valueOf, type BlackHole } from '../../../data/blackHoles';
 import { blackHoleAt } from '../galaxyBlackHoles';
 import { sunInModel } from '../galaxyPlacement';
+import { transfer, type Transfer } from './transfer';
 
 export type Triple = readonly [number, number, number];
 
@@ -50,6 +46,7 @@ export interface HoleSpace {
   readonly hole: BlackHole;
   readonly horizonKm: number;
   readonly star: HoleStar | null;
+  readonly stream: Transfer | null;
   readonly orbit: HoleOrbit | null;
   /** The disc of gas round one that feeds, from its inner edge to its outer. */
   readonly disc: { readonly inner: number; readonly outer: number } | null;
@@ -164,6 +161,7 @@ export function holeSpace(hole: BlackHole): HoleSpace {
   const horizon = horizonKm(suns);
   const starSuns = hole.star === undefined ? USUAL_STAR : valueOf(hole.star.suns);
   const orbit = orbitOf(hole, suns + starSuns, horizon);
+  const outer = DISC_FILLS * rocheLobe(suns / starSuns);
   const axes = stageAxes(hole);
   const onStage = (way: Triple): Triple => [
     dot(way, axes[0]),
@@ -180,12 +178,14 @@ export function holeSpace(hole: BlackHole): HoleSpace {
   return {
     hole,
     horizonKm: horizon,
+    stream:
+      hole.key === 'v616-mon' && orbit !== null
+        ? transfer(starSuns / (suns + starSuns), outer)
+        : null,
     star: orbit === null ? null : starOf(hole, starSuns, orbit, horizon),
     orbit,
     disc:
-      hole.kind === 'xray' && orbit !== null
-        ? { inner: INNERMOST, outer: DISC_FILLS * rocheLobe(suns / starSuns) * orbit.a }
-        : null,
+      hole.kind === 'xray' && orbit !== null ? { inner: INNERMOST, outer: outer * orbit.a } : null,
     toEarth: onStage([-away[0], -away[1], -away[2]]),
     toCentre: unit(
       sum(-inGalaxy[0], galaxyAxes[0], -inGalaxy[1], galaxyAxes[1], -inGalaxy[2], galaxyAxes[2]),

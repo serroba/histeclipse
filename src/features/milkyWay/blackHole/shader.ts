@@ -11,6 +11,7 @@
 
 import { CAPTURE } from '../lensing';
 import { FINEST, PATH_REACH, PATHS, ROUND, STEPS, TURNS } from './rays';
+import { STREAM } from './streamShader';
 
 const float = (value: number): string => {
   const text = value.toPrecision(9);
@@ -69,6 +70,19 @@ const THINGS = /* glsl */ `
     float thick = mix(0.10, 0.97, 1.0 - smoothstep(5.0, 26.0, r));
     float edge = 1.0 - smoothstep(0.55 * disc.y, disc.y, r);
     vec3 lit = heat(shift * warm * hottest) * max(light, 0.05);
+    #ifdef V616
+      // Keep the outer disc visible as the zoom passes from the binary to the
+      // ray-traced inner disc. Fade the illustrative colours into the heat ramp.
+      float bands = plasma(vec3(log(r)*22.0, spin/max(7.0,r*0.22), flow*0.6));
+      float outer = smoothstep(9.0,70.0,r) * smoothstep(60.0,320.0,away);
+      vec3 blue = mix(vec3(0.61,0.38,0.26),vec3(0.18,0.34,0.76),smoothstep(3.5,7.5,log(r)));
+      vec3 texture_ = blue*(0.14+1.8*bands*bands);
+      float glow = (1.0-smoothstep(20.0,220.0,r))*0.8;
+      lit = mix(lit,texture_ + vec3(1.0,0.52,0.29)*glow,outer);
+      thick = mix(thick,0.86,outer);
+      light = max(light,outer);
+      lit *= (0.48+1.3*bands) * mix(vec3(0.85,1.1,1.3),vec3(1.2,0.82,1.0),smoothstep(4.0,16.0,r));
+    #endif
     return vec4(lit, thick * edge * smoothstep(0.0, 0.15, light + 0.05 * smoothstep(4.0, 6.0, r)));
   }
   // The star from a place, looking one way: its face, or a point of light where it is too small.
@@ -112,6 +126,7 @@ export const FRAGMENT = /* glsl */ `
   uniform vec3 starColour;
   uniform vec2 disc;
   uniform float hottest;
+  ${STREAM}
   ${TABLES}
   ${THINGS}
   void over(inout vec3 seen, vec4 front) { seen = front.rgb * front.a + seen * (1.0 - front.a); }
@@ -138,6 +153,17 @@ export const FRAGMENT = /* glsl */ `
       vec3 sq = textureCube(sky, leaving).rgb;
       seen = sq * sq;
     }
+    #ifdef V616
+      seen = seen * vec3(0.31,0.33,0.54) + vec3(0.001,0.0018,0.005);
+      vec3 systemLight = seen;
+      float wide = smoothstep(0.025, 0.23, away / separation);
+      if (wide > 0.0) binary(from, way, systemLight);
+      if (wide >= 1.0) {
+        gl_FragColor = vec4(systemLight,1.0);
+        #include <colorspace_fragment>
+        return;
+      }
+    #endif
     bool before = starRadius > 0.0 && dot(star - from, way) < nearest;
     if (starRadius > 0.0 && !fallen && !before) {
       vec4 seenStar = starSeen(passing, leaving, max(pixel, 0.6 * length(fwidth(leaving))));
@@ -164,6 +190,9 @@ export const FRAGMENT = /* glsl */ `
       vec4 seenStar = starSeen(from, way, pixel);
       seen = seenStar.rgb + seen * (1.0 - seenStar.a);
     }
+    #ifdef V616
+      seen = mix(seen,systemLight,wide);
+    #endif
     gl_FragColor = vec4(seen, 1.0);
     #include <colorspace_fragment>
   }
