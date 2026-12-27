@@ -134,9 +134,21 @@ test('over the years, Ice and snow charts its records beside the globe (#529) @a
   await test.step('Given 2023 with Ice and snow on, Then four charts, with each line’s value', async () => {
     await page.goto('./?t=2023-06-01T00:00&layers=frozen');
     await globeRendered(page);
-    await expect(panel.locator('.frozen-figure')).toHaveCount(4);
-    await expect(panel.locator('.frozen-key .is-greenland')).toHaveText(/Greenland −5,342$/);
+    await expect(panel.locator('.frozen-figure:visible')).toHaveCount(4);
+    await expect(panel.locator('[data-chart="land"] .frozen-key .is-greenland')).toHaveText(
+      /Greenland −5,342$/,
+    );
     await expect(panel.locator('.frozen-said')).toHaveText(/^In 2023: Greenland lost 175 ± 74 Gt/);
+  });
+  await test.step('The original records show both bands without changing the 1999 comparison', async () => {
+    const control = panel.getByText('How sure are the ice losses?');
+    await control.click();
+    const original = panel.locator('[data-chart="sheets"]');
+    await expect(original.locator('.frozen-band')).toHaveCount(2);
+    await expect(original).toContainText('−6,196 ± 467 (2023)');
+    await expect(panel.locator('[data-chart="land"]')).toContainText('−5,342');
+    await control.click();
+    await expect(original).toBeHidden();
   });
   await test.step('When a region of glaciers is tapped, Then its card gives what it lost', async () => {
     await page.goto('./?t=2023-06-21T18:00&layers=frozen&cam=62,-140,3.2');
