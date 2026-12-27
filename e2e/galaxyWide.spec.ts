@@ -45,13 +45,17 @@ async function onScreen(page: Page): Promise<{ names: Shown[]; controls: Shown[]
 const touching = (a: Shown, b: Shown): boolean =>
   a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1] < b.box[3] && b.box[1] < a.box[3];
 
-/** No more names than a wide screen's budget, none a catalogue number, none touching. */
-async function namesKeepTheRule(page: Page): Promise<void> {
+/**
+ * No more names than a wide screen's budget, and none touching. At rest none is a catalogue
+ * number; the open topic's `own` names may be, as the rule has it (`nameRule.ts`): HH 47 is what
+ * that nebula is called.
+ */
+async function namesKeepTheRule(page: Page, own = false): Promise<void> {
   await expect(async () => {
     const { names, controls } = await onScreen(page);
     expect(names.length).toBeLessThanOrEqual(NAME_BUDGET.wide);
     for (const [index, one] of names.entries()) {
-      expect(isCatalogueNumber(one.name), one.name).toBe(false);
+      if (!own) expect(isCatalogueNumber(one.name), one.name).toBe(false);
       for (const other of [...names.slice(index + 1), ...controls]) {
         expect(touching(one, other), `${one.name} touches ${other.name}`).toBe(false);
       }
@@ -159,7 +163,7 @@ for (const [width, height] of WIDE) {
       await expect(globe).toHaveAttribute('data-black-holes', 'hidden');
       await nebulae().toBe('dots');
       await expect(panel.locator('.galaxy-drawer-list li button').first()).toBeVisible();
-      await namesKeepTheRule(page);
+      await namesKeepTheRule(page, true);
 
       await topic('Arms').click();
       await nebulae().toBe('away');
@@ -246,17 +250,6 @@ for (const [width, height] of WIDE) {
     // In the crowd round the Sun, clear of its name.
     const at = { x: sun.x + sun.width / 2 - 14, y: sun.y + sun.height / 2 + 10 };
 
-    await test.step('When the Galaxy is dragged, Then it turns and nothing is asked', async () => {
-      const before = viewOf(page);
-      await page.mouse.move(at.x, at.y);
-      await page.mouse.down();
-      await page.mouse.move(at.x + 60, at.y + 10, { steps: 6 });
-      await page.mouse.up();
-      await expect.poll(() => viewOf(page)).not.toBe(before);
-      await expect(panel).toHaveAttribute('data-open', 'rest');
-      await expect(ring).toBeHidden();
-    });
-
     await test.step('When the crowd round the Sun is clicked, Then the panel lists what is there under Here, and a ring shows the patch', async () => {
       const now = await page.locator('.measured-ring').boundingBox();
       if (now === null) throw new Error('The part measured star by star is not on screen');
@@ -287,6 +280,18 @@ for (const [width, height] of WIDE) {
       await expect(panel).toHaveAttribute('data-open', 'rest');
       await expect(ring).toBeHidden();
     });
+    await test.step('When the Galaxy is dragged, Then it turns and nothing is asked', async () => {
+      const before = viewOf(page);
+      await page.mouse.move(at.x, at.y);
+      await page.mouse.down();
+      await page.mouse.move(at.x + 60, at.y + 10, { steps: 6 });
+      await page.mouse.up();
+      await expect.poll(() => viewOf(page)).not.toBe(before);
+      await expect(panel).toHaveAttribute('data-open', 'rest');
+      await expect(ring).toBeHidden();
+      await expect(panel.locator('.galaxy-here')).toBeHidden();
+    });
+
     expect(problems).toEqual([]);
   });
 
