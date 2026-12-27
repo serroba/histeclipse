@@ -384,9 +384,14 @@
   :has(.zoom-stop:focus-visible, .rail-icons :focus-visible, :active),
   .tour:not([hidden]) ~ *
 ) {
-  /* With the names gone, the distance is at the knob itself. */
+  /* With the names gone, the distance is at the knob itself: once they have faded, never over
+     one still fading. */
   & .zoom-reading {
     right: var(--names-edge, 40px);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: right 0s 200ms;
+    }
   }
 
   & .zoom-stop,
