@@ -39,6 +39,7 @@ import { galaxyStop } from './galaxyStop';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
+import { COLOUR_PICK, colouredBy } from './starColours';
 import { starsIn } from './starsLayer';
 import { haloShown, knownAt } from './topicLight';
 
@@ -211,7 +212,8 @@ function picks(
   },
 ) {
   return (id: string): void => {
-    if (id === 'nearby') to.go.exoplanets();
+    if (id.startsWith(COLOUR_PICK)) context.change(colouredBy(id));
+    else if (id === 'nearby') to.go.exoplanets();
     else if (id === 'winds') to.go.winds();
     else if (id === 'black-holes') to.holes.browse();
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
