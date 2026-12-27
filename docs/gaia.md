@@ -39,6 +39,18 @@ For Gaia-7, 8 and 10, pscomppars (composite.csv) gives stellar masses of 1.05, 1
 
 The spacecraft model follows ESA’s [sunshade deployment](https://www.esa.int/esatv/Videos/2013/06/Gaia_sunshade_deployment) and [scanning geometry](https://www.esa.int/media/gaia-scanning-the-sky-en-338906). The outer dimensions of the ports and the arrangement of panels are approximate.
 
+## The stars seen from outside
+
+From the Milky Way stop, the outline marked "Measured star by star" holds real stars: a sample of those Gaia DR4 measured, to 10,000 light-years from the Sun (`gaiaLayer.ts`, `gaiaLight.ts`). Closer than about 4,600 light-years the 49,454 stars from Hipparcos are drawn as before.
+
+- **The cuts:** a parallax at least ten times its error, after ESA's bias correction, and an absolute G magnitude brighter than 3, with no allowance for dust. About 8.5 million stars pass.
+- **The sample:** those whose `random_index` is below 58,500,000, about one in 34. The order is random, so any first part is a fair sample too: fewer are drawn as they draw together on screen.
+- **What it leaves out:** stars like the Sun, and those that dust hides. Gaia's stated errors are 5 to 30% too small, so a distance near the edge can be off by a little more than 10%.
+- **No star twice:** 760 are in the Hipparcos list too. They are marked in the file and hidden until the Hipparcos stars have faded.
+- **The edge:** the stars fade over the outer part of the 10,000 light-years, because the sample stops there and the Galaxy does not.
+
+[How the files are published and pinned](scientific-providers.md#updating-gaias-stars).
+
 ## Black holes
 
 `public/data/black-holes.json` is kept by hand: the 81 black holes left by stars in the Milky Way that had been weighed by December 2026. With Sagittarius A*, which has its own card, that makes 82. The count is this site's, from the papers named on each row. No paper publishes one list of them all.

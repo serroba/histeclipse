@@ -6,11 +6,13 @@ import {
   expect,
   test as base,
   type BrowserContext,
+  type CDPSession,
   type Locator,
   type Page,
   type Request,
 } from '@playwright/test';
 
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import { emptyTransfer, observeTransfer, transferAnnotation, type Transfer } from './transfer';
 
 export { expect };
@@ -53,6 +55,11 @@ function liveTelemetry(url: string): boolean {
     pathname === '/cdn-cgi/trace'
   );
 }
+
+/** Whether the tests run against a published site, and not a build on this machine. */
+export const ON_A_SITE = !/^(?:https?:\/\/(?:localhost|127\.0\.0\.1)\b|$)/.test(
+  process.env['BASE_URL'] ?? '',
+);
 
 export interface DisplayOptions {
   /** Frames per second the display gives, exactly; null for the browser's own. */
@@ -101,6 +108,30 @@ export async function blockTelemetry(page: Page): Promise<void> {
   if (totals !== undefined) observeTransfer(network, totals);
   await network.send('Network.enable');
   await network.send('Network.setBlockedURLs', { urls: ['https://api.honeycomb.io/*'] });
+  if (!ON_A_SITE) await withoutGaiaStars(network);
+}
+
+/**
+ * Answer the page's request for Gaia's stars, 2 MB on Histeclipse Universe, with nothing: any
+ * local test that goes out to the Galaxy would fetch them, and the site draws the Hipparcos stars'
+ * mark instead, as when the file fails. Asked of Chromium for these addresses alone, since a route
+ * would turn off the page's cache. A test on the live site gets the stars.
+ */
+async function withoutGaiaStars(network: CDPSession): Promise<void> {
+  network.on('Fetch.requestPaused', ({ requestId }) => {
+    network
+      .send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: 204,
+        responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }],
+      })
+      .catch(() => undefined); // The page has gone.
+  });
+  await network.send('Fetch.enable', {
+    patterns: [
+      { urlPattern: `${providers.milkyWay.root}releases/${providers.milkyWay.release}/*` },
+    ],
+  });
 }
 
 /**

@@ -13,7 +13,7 @@ import { COLOUR_BYS, type ColourBy } from '../../state/slices/galaxy';
 import { element } from '../../ui/dom';
 import type { DrawerTopic } from './drawerTopics';
 import { starChart, type StarsCharted } from './starChart';
-import { MEASURED_REACH } from './measuredPart';
+import { GAIA_REACH, MEASURED_REACH } from './measuredPart';
 import './starColours.css';
 
 /** What a pick of a choice starts with, before the choice (`galaxy:colour-known`). */
@@ -25,8 +25,9 @@ const LABELS: Readonly<Record<ColourBy, string>> = {
   known: 'How we know it',
 };
 
-/** Light-years the measured stars reach, to the hundred. */
-const REACH = (Math.round(MEASURED_REACH / 100) * 100).toLocaleString('en');
+/** Light-years to the hundred, as they are said. */
+const said = (lightYears: number): string =>
+  (Math.round(lightYears / 100) * 100).toLocaleString('en');
 
 /** The key while colour says how we know it: what is in colour, and what is in grey. */
 export const KNOWN_KEY: DrawerTopic['key'] = [
@@ -35,7 +36,7 @@ export const KNOWN_KEY: DrawerTopic['key'] = [
 ];
 
 /** And what the pattern means then. The model's numbers are `astro/galaxyModel.ts`'s. */
-export const KNOWN_SAID = `In colour, the stars measured one by one: all within ${REACH} light-years of the Sun, a speck from out here. In grey, the model: about 130,000 points placed where the discs, the bulge, the bar and the arms are measured to be, most of them standing for about 590,000 Suns each.`;
+export const KNOWN_SAID = `In colour, the stars measured one by one: 49,454 within ${said(MEASURED_REACH)} light-years of the Sun, and a sample of the brightest to ${said(GAIA_REACH)}. In grey, the model: about 130,000 points placed where the discs, the bulge, the bar and the arms are measured to be, most of them standing for about 590,000 Suns each.`;
 
 /** The Stars topic as it is told by this choice; any other topic as it is. */
 export function toldBy(topic: DrawerTopic, by: ColourBy): DrawerTopic {

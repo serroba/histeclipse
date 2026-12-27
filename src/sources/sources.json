@@ -3333,6 +3333,19 @@
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.15775"
   },
+  "gaiaDr4Catalogue": {
+    "summary": "ESA's Gaia mission's fourth data release: positions, parallaxes, brightnesses and colours for about two billion sources.",
+    "name": "Gaia DR4 (Gaia Collaboration, Brown et al. 2026)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.48550/arXiv.2612.06191",
+    "licence": "CC BY-NC 3.0 IGO (the Gaia data)",
+    "nonCommercial": true
+  },
+  "gaiaDr4ParallaxBias": {
+    "name": "ESA, Gaia DR4: parallax bias correction",
+    "kind": "reference",
+    "url": "https://www.cosmos.esa.int/web/gaia/dr4-parallax-bias-correction"
+  },
   "galexMast": {
     "name": "GALEX: the sky in ultraviolet light, by way of NASA’s SkyView",
     "kind": "imagery",
@@ -6592,6 +6605,11 @@
     "name": "Mount Wilson Observatory: building the 100-inch telescope",
     "kind": "reference",
     "url": "https://www.mtwilson.edu/building-the-100-inch-telescope/"
+  },
+  "mucciarelli2021": {
+    "name": "Mucciarelli, Bellazzini & Massari (2021), Exploiting the Gaia EDR3 photometry to derive stellar temperatures",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202140979"
   },
   "mukhopadhyay2025": {
     "name": "Mukhopadhyay et al. 2025",

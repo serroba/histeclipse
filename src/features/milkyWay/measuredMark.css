@@ -27,6 +27,11 @@
   );
 }
 
+/* Stars drawn one by one (gaiaLayer.ts) fill it themselves. */
+.measured-part[data-drawn] .measured-ring {
+  background: none;
+}
+
 .measured-words {
   position: absolute;
   top: 0;
@@ -51,4 +56,9 @@
   border-color: rgb(255 255 255 / 0.95);
   background: rgb(var(--measured-colour, 0 0 0) / var(--measured-light, 0));
   filter: saturate(3);
+}
+
+/* Filled with real stars it is far wider: a wash of their colour, and the stars through it. */
+[data-known] .measured-part[data-drawn] .measured-ring {
+  background: rgb(var(--measured-colour, 0 0 0) / calc(var(--measured-light, 0) * 0.2));
 }

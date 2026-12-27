@@ -48,8 +48,11 @@ const smooth = (from: number, to: number, value: number): number => {
 
 /** A star's colour by its temperature, from its B−V index: white when it was not measured. */
 export function deepColour(bv: number | null): Triple {
-  if (bv === null) return [1, 1, 1];
-  const kelvin = temperatureFromBV(Math.min(2, Math.max(-0.4, bv)));
+  return bv === null ? [1, 1, 1] : deepHeat(temperatureFromBV(Math.min(2, Math.max(-0.4, bv))));
+}
+
+/** The colour of something glowing at `kelvin`, as deep as the stars are drawn. */
+export function deepHeat(kelvin: number): Triple {
   const [red, green, blue] = heatColor(kelvin, 1);
   return [red ** DEPTH, green ** DEPTH, blue ** DEPTH];
 }

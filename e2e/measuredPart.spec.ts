@@ -1,4 +1,4 @@
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, LIVE, ON_A_SITE, test } from './support';
 
 /** Earth radii in a light-year, the scene's unit. */
 const LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
@@ -76,3 +76,22 @@ test('from the Milky Way stop the part measured star by star is marked, and open
   });
   expect(problems).toEqual([]);
 });
+
+test(
+  'Gaia’s stars, from the published release, widen the part measured star by star (#2340)',
+  LIVE,
+  async ({ page }) => {
+    // Their 2 MB are asked of Histeclipse Universe on the live site alone (support.ts).
+    test.skip(!ON_A_SITE, 'a local test asks no provider for them');
+    const problems = collectProblems(page);
+    await page.goto('./?t=2024-05-08T12:00&cam=20,0,360000000000000');
+    await globeRendered(page);
+    const part = page.getByTestId('measured-part');
+    await expect(part).toHaveAttribute('data-drawn', '', { timeout: 20_000 });
+    // To 10,000 light-years, six times as far as the stars from Hipparcos.
+    await expect
+      .poll(async () => (await part.locator('.measured-ring').boundingBox())?.width ?? 0)
+      .toBeGreaterThan(40);
+    expect(problems).toEqual([]);
+  },
+);

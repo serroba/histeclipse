@@ -224,7 +224,7 @@ it('draws by the stars’ own light out among them, and marks hosts only when as
 
 it('marks the part measured star by star before the stars arrive, and gives it them (#2340)', async () => {
   const { fake, camera, frame } = host();
-  const part = { place: vi.fn(), stars: vi.fn() };
+  const part = { place: vi.fn(), stars: vi.fn(), drawn: vi.fn() };
   const layer = starsLayer(
     () => Promise.resolve(STARS),
     undefined,

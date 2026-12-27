@@ -171,3 +171,24 @@ it('is not drawn where the stars are not, nor behind the camera, nor past the Ga
   await frame();
   expect(part.hidden).toBe(true);
 });
+
+it('widens to stars drawn one by one, keeps that when the others arrive, and clears the zoom’s words', async () => {
+  const { mark, part, ring, words, frame, translated } = setup(250_000);
+  mark.place(matrix([0, 0, 0]));
+  mark.drawn(10_000);
+  mark.stars({ positions: [3, 4, 0], deep: deepColour(1) });
+  await frame();
+  expect(part.dataset['drawn']).toBe('');
+  expect(Number.parseFloat(ring.style.width) / 2).toBeCloseTo(55.8, 0);
+  const [, under = 0] = translated(words);
+  // The zoom's distance, outside the globe's element, lies where the words were.
+  const rail = document.createElement('div');
+  rail.className = 'zoom-rail';
+  const reading = document.createElement('span');
+  reading.className = 'zoom-reading';
+  rail.append(reading);
+  document.body.append(rail);
+  vi.spyOn(reading, 'getBoundingClientRect').mockReturnValue(box(140, under, 120, 16));
+  await frame();
+  expect(translated(words)[1]).toBeLessThan(under);
+});

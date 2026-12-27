@@ -16,6 +16,8 @@ type Triple = readonly [number, number, number];
 
 /** Light-years the farthest of the stars is from the Sun, until their file says (1,623). */
 export const MEASURED_REACH = 1623;
+/** And the sample of bright stars from Gaia (`gaiaLayer.ts`), light-years from the Sun. */
+export const GAIA_REACH = 10_000;
 /** Light-years from Earth between which the mark goes again, where the Galaxy is left behind
  * and its names with it (5 to 6 × 10¹⁴ Earth radii). */
 const LEFT_FROM = 337_000;
@@ -56,11 +58,17 @@ export function patchColour(deep: ArrayLike<number>): Triple | null {
   return most > 0 ? [red / most, green / most, blue / most] : null;
 }
 
+/** How much of the Galaxy's own marks show, 1 to 0, with the camera `lightYears` from Earth: none
+ * once the Galaxy is left behind. */
+export function stillHere(lightYears: number): number {
+  return 1 - Math.min(1, Math.max(0, (lightYears - LEFT_FROM) / (LEFT_BY - LEFT_FROM)));
+}
+
 /** How much of the mark shows with the camera `lightYears` from Earth, 0 to 1: none among the
- * stars, all of it where they are a speck, and none again once the Galaxy is left behind. */
-export function markShown(lightYears: number): number {
-  const left = Math.min(1, Math.max(0, (lightYears - LEFT_FROM) / (LEFT_BY - LEFT_FROM)));
-  return modelBlend(lightYears) * (1 - left);
+ * stars, all of it where they are a speck, and none again once the Galaxy is left behind. Stars
+ * that `reach` farther fill the view from farther out, so their mark comes in that much later. */
+export function markShown(lightYears: number, reach = MEASURED_REACH): number {
+  return modelBlend((lightYears * MEASURED_REACH) / reach) * stillHere(lightYears);
 }
 
 /** CSS px from the middle of the outline to its edge: `reach` seen from `distance` away (the
@@ -103,6 +111,15 @@ export function wordsPlace(
     [x + away, y - height / 2],
     [x - width / 2, y + away + height + GAP],
     [x - width / 2, y - away - 2 * height - GAP],
+    // A wide outline among other names: at its corners, then farther out.
+    ...[1, -1].flatMap((side): [number, number][] => [
+      [x + (side * width) / 2 - width / 2, y + away],
+      [x + (side * width) / 2 - width / 2, y - away - height],
+    ]),
+    ...[2, 3, 4].flatMap((rows): [number, number][] => [
+      [x - width / 2, y + away + rows * (height + GAP)],
+      [x - width / 2, y - away - height - rows * (height + GAP)],
+    ]),
   ];
   const within = (value: number, from: number, to: number) =>
     Math.min(Math.max(value, from), Math.max(from, to));
