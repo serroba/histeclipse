@@ -31,6 +31,7 @@ import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
 import { futuresKey, mapShown } from './mapKey';
 import { planFollows, planPlay } from './planPlay';
+import { riseView } from './planRise';
 import { thamesGlobe } from './thamesGlobe';
 import { climateLayer } from './climateLayer';
 import { climatePanel, type ClimateView, type PanelView } from './panel';
@@ -365,7 +366,7 @@ export function mountFutures(context: Context): FeatureInstance {
       );
       panel.update(
         step !== null
-          ? { step }
+          ? { step, rise: riseView(loads.sea, selection) }
           : panelView(state, loads, {
               ...rows.files(),
               selection,

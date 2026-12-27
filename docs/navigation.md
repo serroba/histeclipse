@@ -776,7 +776,11 @@ view beside the panel.
   the end of the track says that 2120 follows. Dragged or played, the bar moves freely, and the
   panel tells the last step due by its year. On a phone the stops' years are written short
   (’40), or left to their dots on the narrowest. The stops take the place of the ages' bands, so
-  the bar is no taller. **Leave**, or the browser's Back, puts back the year, the years shown and
+  the bar is no taller. Under every step the sea's rise by 2100 stays in view (#2398): what the
+  plan allows for, 115 cm, and what the bar's path brings at the river's mouth with its likely
+  range, as two bars on one scale. With Compare on, both paths. A path the sea's maps leave out
+  says "no estimate". On a phone the step's year shares the heading's line and the areas' key
+  is one line, so the estuary keeps its half of the screen. **Leave**, or the browser's Back, puts back the year, the years shown and
   the view from before. **The whole plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
   place's own card for the plan plays it.
 - **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader

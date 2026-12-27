@@ -11,7 +11,7 @@ function mounted() {
   const view = {
     root: steps.root,
     update(step: number | null) {
-      steps.update(step, false);
+      steps.update(step, false, { sea: null, failed: false, paths: ['SSP2-4.5'] });
     },
   };
   document.body.replaceChildren(view.root);
@@ -42,10 +42,12 @@ describe('London’s plan in the panel, one step at a time (#2395)', () => {
     expect(text('h2')).toBe('London’s plan');
     expect(text('.plan-step-at strong')).toBe('2040');
     expect(text('.plan-step-at span')).toBe('Step 2 of 6');
+    // The step's year is on the heading's line, between the name and Leave (#2398).
+    expect(view.root.querySelector('header .plan-step-at')).not.toBeNull();
     expect(text('.plan-step-what')).toContain('The barrier’s future is chosen.');
-    // The colours on the estuary are named, and the plan is one city's, with its source.
+    // The colours on the estuary are named, in one short line.
     expect(text('.plan-step-key')).toBe(
-      'less riskthe samemore riskthan today, from the tide.Brighter: where these walls are.',
+      'lessthe samemoretide risk than today.Brighter: where these walls are.',
     );
     // That last is said only at a step about walls (#2396): 2040 is, 2030 is about the barrier.
     const brighter = view.root.querySelector<HTMLElement>('.plan-step-lit');
@@ -53,8 +55,9 @@ describe('London’s plan in the panel, one step at a time (#2395)', () => {
     view.update(0);
     expect(brighter?.hidden).toBe(true);
     view.update(1);
-    expect(view.root.textContent).toContain('One city’s plan, with its own dates.');
-    expect(view.root.querySelector('a')?.textContent).toBe('One city’s plan');
+    // Under the step, the sea the plan allows for beside the path's (#2398), with its source.
+    expect(view.root.querySelector('.plan-rise a:nth-of-type(2)')?.textContent).toBe('plan');
+    expect(text('.plan-rise .plan-rise-status')).toBe('Loading the paths’ sea levels…');
     // Opened, Next has the focus: it is what is pressed from here.
     expect(document.activeElement).toBe(button('Next'));
   });
@@ -77,14 +80,17 @@ describe('London’s plan in the panel, one step at a time (#2395)', () => {
     view.update(5);
     expect(button('Next').disabled).toBe(true);
     expect(view.root.querySelector('.plan-step-at strong')?.textContent).toBe('2120');
-    expect(view.root.querySelector('.plan-step-at span')?.textContent).toBe(
-      'Step 6 of 6 · the years’ bar stays at 2100',
+    expect(view.root.querySelector('.plan-step-at span')?.textContent).toBe('Step 6 of 6');
+    expect(view.root.querySelector('.plan-step-what')?.textContent).toBe(
+      'A barrier with locks and a second set of gates, whatever was chosen in 2040. The bar stays at 2100.',
     );
     // Next was being pressed: the focus goes on to the whole plan, not nowhere.
     expect(document.activeElement).toBe(button('The whole plan'));
     button('Back').focus();
     view.update(0);
     expect(document.activeElement).toBe(button('Next'));
+    // A step the bar can go to says nothing of the bar's end.
+    expect(view.root.querySelector('.plan-step-what small')).toBeNull();
   });
 
   it('opens the whole plan once the evidence is back, and only when it was asked for', () => {

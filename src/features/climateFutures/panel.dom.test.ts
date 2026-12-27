@@ -296,7 +296,9 @@ describe('Climate futures panel', () => {
     ) as HTMLDetailsElement;
     button('Play the plan’s 6 steps on the estuary')?.click();
     expect(asks.plan.play).toHaveBeenCalledOnce();
-    panel.update({ step: 2 });
+    const rise = { sea: null, failed: false, paths: ['SSP2-4.5' as const] };
+    panel.update({ step: 2, rise });
+    expect(find('.plan-rise')?.textContent).toContain('Loading the paths’ sea levels…');
     expect(find('.plan-steps')?.hidden).toBe(false);
     expect(find('.plan-step-at')?.textContent).toBe('2050Step 3 of 6');
     // The panel's own heading and the year's evidence give way to it.
@@ -313,7 +315,7 @@ describe('Climate futures panel', () => {
     expect(find('.climate-ahead-years')?.hidden).toBe(false);
     expect(row.open).toBe(false);
     // The whole plan, asked for from a step, opens the row once the evidence is back.
-    panel.update({ step: 3 });
+    panel.update({ step: 3, rise });
     button('The whole plan')?.click();
     expect(asks.plan.stay).toHaveBeenCalledOnce();
     expect(row.open).toBe(false);

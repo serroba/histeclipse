@@ -96,22 +96,51 @@ export interface Rise {
   readonly shown: boolean;
 }
 
+const PLAN: Rise = { name: 'The plan', cm: PLANNED, range: null, shown: false };
+
+/** A path's rise has a likely range, which the plan's own has not. */
+type Ranged = Rise & { readonly range: readonly [number, number] };
+
+/** A path's rise by 2100 near the river's mouth, if the sea's maps have it. */
+function pathRise(sea: SeaLevels, path: ScenarioId, shown: boolean): Ranged | null {
+  const { regional } = seaLevelAt(sea, path, 2100, MOUTH);
+  if (regional === null) return null;
+  const cm = (metres: number) => Math.round(metres * 100);
+  return {
+    name: SCENARIO_LABELS[path],
+    cm: cm(regional.median),
+    range: [cm(regional.low), cm(regional.high)],
+    shown,
+  };
+}
+
 /** The rise by 2100 the plan prepares for, over the IPCC's near the river's mouth. */
 export function rises(sea: SeaLevels | null, picked: readonly ScenarioId[]): readonly Rise[] {
-  const plan: Rise = { name: 'The plan', cm: PLANNED, range: null, shown: false };
-  if (sea === null) return [plan];
-  const paths = PATHS.flatMap((path): Rise[] => {
-    const { regional } = seaLevelAt(sea, path, 2100, MOUTH);
-    if (regional === null) return [];
-    const cm = (metres: number) => Math.round(metres * 100);
-    return [
-      {
-        name: SCENARIO_LABELS[path],
-        cm: cm(regional.median),
-        range: [cm(regional.low), cm(regional.high)],
-        shown: picked.includes(path),
-      },
-    ];
-  });
-  return [plan, ...paths];
+  if (sea === null) return [PLAN];
+  const paths = PATHS.flatMap((path) => pathRise(sea, path, picked.includes(path)) ?? []);
+  return [PLAN, ...paths];
+}
+
+/** A path picked, and its rise; none where the sea's maps leave the path out. */
+export interface PathRise {
+  /** As the years' bar names it: "Intermediate path". */
+  readonly name: string;
+  readonly rise: Ranged | null;
+}
+
+/**
+ * What a step followed tells beside the plan's rise (#2398): each path picked's own. No figure is
+ * borrowed from another path.
+ */
+export function risesPicked(
+  sea: SeaLevels,
+  picked: readonly ScenarioId[],
+): { readonly plan: Rise; readonly paths: readonly PathRise[] } {
+  return {
+    plan: PLAN,
+    paths: picked.map((path) => ({
+      name: `${SCENARIO_LABELS[path]} path`,
+      rise: pathRise(sea, path, false),
+    })),
+  };
 }

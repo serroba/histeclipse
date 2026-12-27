@@ -7,7 +7,8 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import { citedParagraph, citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { SeaLevels } from './seaLevel';
-import { LONGEST, rises, standings, STEPS, unraised, type Rise } from './thamesModel';
+import { riseBar } from './riseBar';
+import { rises, standings, STEPS, unraised } from './thamesModel';
 import type { ThamesAsks } from './thamesGlobe';
 import { thamesWhere, type WhereView } from './thamesWhere';
 import './thamesPlan.css';
@@ -51,27 +52,6 @@ function steps(jump: (year: number) => void) {
   };
 }
 
-const part = (cm: number): string => `${((100 * cm) / LONGEST).toFixed(1)}%`;
-
-function bar({ name, cm, range, shown }: Rise): HTMLElement {
-  const fill = element('span', { class: 'thames-fill' });
-  fill.style.width = part(cm);
-  const track = element('span', { class: 'thames-track', 'aria-hidden': 'true' }, fill);
-  if (range !== null) {
-    const spread = element('span', { class: 'thames-range' });
-    spread.style.left = part(range[0]);
-    spread.style.width = part(range[1] - range[0]);
-    track.append(spread);
-  }
-  const value = element('strong', {}, `${String(cm)} cm`);
-  const row = element('li', {}, element('span', {}, name), track, value);
-  if (range !== null)
-    row.append(element('small', {}, `likely ${String(range[0])} to ${String(range[1])}`));
-  row.classList.toggle('is-shown', shown);
-  row.classList.toggle('is-plan', range === null);
-  return row;
-}
-
 /** What the plan prepares for beside the paths: the cut in emissions, and the walls. */
 function sea() {
   const bars = element('ul', { class: 'thames-rises' });
@@ -93,7 +73,7 @@ function sea() {
       ),
     ],
     update(view: ThamesView) {
-      bars.replaceChildren(...rises(view.sea, view.paths).map(bar));
+      bars.replaceChildren(...rises(view.sea, view.paths).map(riseBar));
       status.textContent =
         view.sea !== null
           ? ''
