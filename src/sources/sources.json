@@ -4105,6 +4105,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1905989116"
   },
+  "henry2006": {
+    "name": "Henry et al. 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/508233"
+  },
   "herendeen2017": {
     "name": "Herendeen et al. 2017",
     "kind": "paper",
@@ -7617,6 +7622,11 @@
     "url": "https://doi.org/10.1089/ast.2017.1674",
     "licence": "arXiv non-exclusive licence; no reuse; cited only"
   },
+  "pecautMamajek2013": {
+    "name": "Pecaut & Mamajek 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0067-0049/208/1/9"
+  },
   "pei2014": {
     "name": "Pei et al. 2014",
     "kind": "paper",
@@ -7695,6 +7705,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5285/d235665772ec4b558e9a89ac85595e71",
     "licence": "ESA CCI data policy: free and open for any use, crediting the ESA Climate Change Initiative, the Permafrost_cci project and the dataset"
+  },
+  "perryman1995": {
+    "name": "Perryman et al. 1995",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1995A&A...304...69P"
   },
   "persons2014": {
     "name": "Persons et al. 2014",
