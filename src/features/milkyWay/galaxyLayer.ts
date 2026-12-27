@@ -33,7 +33,7 @@ import { galacticGuide } from './armView';
 import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { nebulaMarkers } from './nebulaMarkers';
 import { centreGlow } from './galaxyGlow';
-import { spaceLabels } from './spaceLabels';
+import { ruledLabels, type RuledName } from './nameBoard';
 import { namedUnder, starlight, topicAt, type TopicShown } from './topicLight';
 import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
 
@@ -150,22 +150,40 @@ function galacticView(host: LayerHost) {
   };
 }
 
-/** The names while `shown` of the Galaxy is: none until it is all but whole in view. */
-function namesInView(input: GalaxyInput | null, shown: number, topic: TopicShown | null) {
+/** What kind of thing one of the Galaxy's own names is, for the rule (`nameRule.ts`). */
+function kindOf(key: string): RuledName['kind'] {
+  if (key === 'sun' || key === 'centre') return key;
+  return ARMS.some((arm) => arm.id === key) ? 'arm' : 'black-hole';
+}
+
+/** The names offered while `shown` of the Galaxy is: none until it is all but whole in view. */
+function namesInView(
+  input: GalaxyInput | null,
+  shown: number,
+  topic: TopicShown | null,
+): RuledName[] | null {
   if (input === null || shown < 0.9 || input.atCentre === true) return null;
   const { ma, selected } = input;
+  const open = topic !== null && topic !== 'rest';
   // The one picked keeps its name whatever topic is open (#2332).
-  const names = galaxyNames(ma, patternsShown(ma) > 0.5).filter(
-    ({ key }) => namedUnder(topic, key) || key === selected,
+  return (
+    galaxyNames(ma, patternsShown(ma) > 0.5)
+      .filter(({ key }) => namedUnder(topic, key) || key === selected)
+      // The gold arc marks a selected arm.
+      .filter(({ key }) => key !== selected || kindOf(key) !== 'arm')
+      .map((name) => ({
+        ...name,
+        kind: kindOf(name.key),
+        selected: name.key === selected,
+        topic: open,
+        // Of the arms, the outer first: their names lie apart, clear of the crowd at the centre.
+        weight: kindOf(name.key) === 'arm' ? Math.hypot(name.at[0], name.at[1]) : 0,
+      }))
   );
-  // The gold arc marks a selected arm. A stellar black hole needs its label at the centre.
-  if (selected === null || selected === undefined) return names;
-  if (ARMS.some((arm) => arm.id === selected)) return names.filter((name) => name.key !== selected);
-  return names.sort((a, b) => Number(b.key === selected) - Number(a.key === selected));
 }
 
 function galaxyLabels(host: LayerHost) {
-  return spaceLabels(host, {
+  return ruledLabels(host, {
     className: 'galaxy-labels',
     labelClass: 'galaxy-space-name',
     testId: 'galaxy-labels',

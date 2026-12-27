@@ -62,14 +62,15 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
     : page.locator('.host-jump');
   await expect(nearby).toBeVisible();
   await nearby.click();
-  const hosts = page.locator('.host-star.named');
+  // From here no star is named in space (#2335): each is a dot to tap, named on its card.
+  const hosts = page.locator('.host-star');
   await expect(hosts.first()).toBeVisible();
   await expect
     .poll(() => Number(new URL(page.url()).searchParams.get('cam')?.split(',')[2]))
     .toBeCloseTo(711986999783.6, 0);
   const star = hosts.first();
   const id = (await star.getAttribute('data-host'))?.split('-')[1];
-  const name = (await star.innerText()).split(' · ')[0] ?? '';
+  const name = ((await star.getAttribute('title')) ?? '').split(' · ')[0] ?? '';
   await star.click();
   const stage = page.locator('.exo-stage');
   await expect(stage.locator('h2')).toHaveText(name);

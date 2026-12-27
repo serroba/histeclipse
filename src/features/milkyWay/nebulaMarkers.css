@@ -107,7 +107,18 @@
 .is-dots.is-away .neb-pin i::after {
   visibility: hidden;
 }
-.neb-travelling :is(.galaxy-labels, .galaxy-topics, .host-stars, .neb-map) {
+/* A catalogue number is no resting name (#2335): its dot alone, with room to tap it. */
+.neb-pin.is-unnamed {
+  width: 16px;
+  height: 16px;
+}
+.neb-pin.is-unnamed span {
+  display: none;
+}
+.nebula-space-name {
+  color: #e4baff;
+}
+.neb-travelling :is(.galaxy-labels, .galaxy-topics, .host-stars, .neb-map, .nebula-labels) {
   opacity: 0;
   transition: opacity 220ms ease-out;
 }

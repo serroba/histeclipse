@@ -1,9 +1,16 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Points, Scene, type Vector3 as ThreeVector } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { PerspectiveCamera, Points, Scene } from 'three';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { galaxyLayer } from './galaxyLayer';
+
+// The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
+// enough for a choice, and a kind's names are drawn the frame after it offers them.
+let clock = 0;
+beforeEach(() => {
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+});
 
 type Triple = readonly [number, number, number];
 
@@ -14,8 +21,10 @@ function host(
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 1e-4, 2e15);
   const container = document.createElement('div');
+  // A name is drawn only where its mark is on screen (`nameRule.ts`).
+  Object.defineProperty(container, 'clientWidth', { value: 800 });
+  Object.defineProperty(container, 'clientHeight', { value: 800 });
   const hooks: (() => void)[] = [];
-  const laidOut: { scene: ThreeVector }[][] = [];
   const requestRender = vi.fn();
   const frameGalaxy = vi.fn();
   const fake = {
@@ -26,9 +35,6 @@ function host(
     frameGalaxy,
     pickable: vi.fn(),
     afterRender: (place: () => void) => hooks.push(place),
-    layOutNames: (names: { scene: ThreeVector }[]) => {
-      laidOut.push(names);
-    },
     requestRender,
     spaceToScene: () => toScene,
   } as unknown as LayerHost<'holdPoint' | 'frameGalaxy'>;
@@ -38,10 +44,10 @@ function host(
     scene,
     camera,
     container,
-    laidOut,
     requestRender,
     frame: () => {
-      for (const hook of hooks) hook();
+      camera.updateMatrixWorld(true);
+      for (const hook of [...hooks, ...hooks]) hook();
     },
   };
 }
@@ -94,14 +100,17 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(light()[0]).toBeLessThan(old);
     expect(light()[1]).toBe(young);
     // In among the stars there is one kind no longer: everything is named, and bright.
-    camera.position.set(0, 0, 2e12);
+    // Looked at widely, so that a black hole off to one side is on screen to be named.
+    camera.position.set(0, 0, 5e12);
+    camera.fov = 150;
+    camera.updateProjectionMatrix();
     frame();
     expect(names()).toContain('Gaia BH1');
     expect(light()).toEqual([old, young]);
   });
 
   it('shows as the camera leaves the nearby stars, names its parts, and hides the Solar System’s markers', () => {
-    const { fake, scene, camera, container, laidOut, frame } = host();
+    const { fake, scene, camera, container, frame } = host();
     const layer = galaxyLayer(fake);
     camera.position.set(0, 0, 1e7);
     layer.update({ ma: 0, sunKm: SUN_KM });
@@ -122,21 +131,19 @@ describe('the Galaxy in the globe’s own space', () => {
       (points?.material as { opacity: number } | undefined)?.opacity;
     expect(opacity(clouds?.[0])).toBe(1);
     expect(opacity(clouds?.[1])).toBe(1);
-    const labels = [...container.querySelectorAll('[data-testid="galaxy-labels"] button')];
+    const labels = [
+      ...container.querySelectorAll<HTMLElement>('[data-testid="galaxy-labels"] button'),
+    ].filter((label) => label.hidden === false);
     expect(labels.map((label) => label.textContent)).toContain('Sagittarius A*');
-    // Each name laid out at a stand-in a million radii from the camera, on its line of sight.
-    frame();
-    const last = laidOut.at(-1) ?? [];
-    expect(last.length).toBe(labels.length);
-    for (const { scene: at } of last) {
-      expect(at.distanceTo(camera.position)).toBeCloseTo(1e6, 0);
-    }
+    // Never more of them than a wide screen's budget, and none of them a button kept hidden.
+    expect(labels.length).toBeLessThanOrEqual(12);
     // At the black hole: its glow and the names left out, the stars kept.
     layer.update({ ma: 0, sunKm: SUN_KM, atCentre: true });
+    frame();
     const named = [
       ...container.querySelectorAll<HTMLElement>('[data-testid="galaxy-labels"] button'),
     ];
-    expect(named.every((label) => label.hidden === true)).toBe(true);
+    expect(named.filter((label) => label.hidden === false)).toEqual([]);
     expect(galaxy?.children.find((child) => !(child instanceof Points))?.visible).toBe(false);
     expect(galaxy?.visible).toBe(true);
     layer.update({ ma: 0, sunKm: SUN_KM });
@@ -163,7 +170,8 @@ describe('the Galaxy in the globe’s own space', () => {
     frame();
     expect(position?.array.some((v) => v !== 0)).toBe(true);
     expect((clouds[1]?.material as { opacity: number }).opacity).toBeCloseTo(0.5);
-    expect(requestRender).toHaveBeenCalledOnce();
+    // Once for the stars placed; the names offered ask for their own frame (`nameBoard.ts`).
+    expect(requestRender).toHaveBeenCalled();
   });
 
   it('centres the stellar black hole at its named location without drawing an arm', () => {

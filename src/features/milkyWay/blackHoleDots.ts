@@ -18,7 +18,7 @@ import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost'
 import { DOT, GALAXY_ONLY, type Placed, type Rings, rings, sizesByRank } from './blackHoleRings';
 import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 import { galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
-import { spaceLabels } from './spaceLabels';
+import { ruledLabels, type RuledName } from './nameBoard';
 import { taps } from './taps';
 import { topicAt, type TopicShown } from './topicLight';
 import { GLINT, glintSizes, type Marks, marksUnder } from './topicMarks';
@@ -151,6 +151,20 @@ function said(host: LayerHost, marks: Marks | null): void {
   else host.container.dataset['blackHoles'] = marks;
 }
 
+/** The names offered to the rule (`nameRule.ts`): nearest the camera first, as `namedFrom` lists
+ * them, which is the order the rule gives them room in. */
+function offered(names: readonly Placed[], selected: string | null, open: boolean): RuledName[] {
+  return names.map(({ key, name, at }, index) => ({
+    key,
+    name,
+    at,
+    kind: 'black-hole',
+    selected: key === selected,
+    topic: open,
+    weight: -index,
+  }));
+}
+
 /** Their group in the scene, their rings in it, and their names over it. */
 function mount(host: LayerHost) {
   const group = new Group();
@@ -160,7 +174,7 @@ function mount(host: LayerHost) {
   group.layers.enable(GALAXY_ONLY);
   const drawn = rings(group);
   host.scene.add(group);
-  const labels = spaceLabels(host, {
+  const labels = ruledLabels(host, {
     className: 'galaxy-labels',
     labelClass: 'black-hole-name',
     testId: 'black-hole-names',
@@ -191,7 +205,7 @@ export function blackHoleDots(
       const now = names.map(({ key }) => key).join();
       if (now === named && !moved) return;
       named = now;
-      labels.show(names.length === 0 ? null : names, group.matrix);
+      labels.show(offered(names, selected, input?.topic === 'black-holes'), group.matrix);
     }
 
     function fade(moved: boolean): void {

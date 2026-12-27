@@ -21,7 +21,7 @@ import type { DepthStar } from '../../data/figureDepths';
 import { needing } from '../../globe/layerCapabilities';
 import type { GlobeLayer } from '../../globe/layerHost';
 import { middleOf, type FigureInSpace } from './figureInSpace';
-import { spaceLabels } from './spaceLabels';
+import { ruledLabels } from './nameBoard';
 import { starsMatrix } from './starsLayer';
 
 type Triple = readonly [number, number, number];
@@ -103,7 +103,7 @@ export const figureLayer = needing(['holdPoint'], (host): GlobeLayer<FigureInput
   group.visible = false;
   group.layers.enable(GALAXY_ONLY);
   host.scene.add(group);
-  const labels = spaceLabels(host, {
+  const labels = ruledLabels(host, {
     className: 'figure-labels',
     labelClass: 'figure-space-name',
     testId: 'figure-labels',
@@ -165,7 +165,11 @@ export const figureLayer = needing(['holdPoint'], (host): GlobeLayer<FigureInput
       group.visible = true;
       // Named by its stars' middle.
       const middle = middleOf(next.figure);
-      labels.show([{ key: 'figure', name: next.figure.name, at: middle }], group.matrix);
+      // The constellation asked for: named as the thing picked is (`nameRule.ts`).
+      labels.show(
+        [{ key: 'figure', kind: 'figure', name: next.figure.name, at: middle, selected: true }],
+        group.matrix,
+      );
       // The camera orbits its middle.
       host.holdPoint('figure', new Vector3(...middle).applyMatrix4(group.matrix));
       host.requestRender();

@@ -98,11 +98,14 @@ export interface ScreenMarker {
 /**
  * The label each marker shows, or null to hide it. Markers within `mergePixels` of an earlier
  * one fold into it, so from far out "Earth and Moon" reads as one point instead of two
- * overlapping names. Earlier markers take precedence.
+ * overlapping names. Earlier markers take precedence. A group that holds `whole` is named by it
+ * alone: from among the stars the Solar System is one point, and its name there is the Sun's
+ * (#2335), not a list of what goes round it.
  */
 export function mergeMarkers(
   markers: readonly ScreenMarker[],
   mergePixels: number,
+  whole: string | null = null,
 ): ReadonlyMap<string, string | null> {
   const groups: { readonly lead: ScreenMarker; readonly names: string[] }[] = [];
   const labels = new Map<string, string | null>();
@@ -117,8 +120,30 @@ export function mergeMarkers(
       labels.set(marker.name, null);
     }
   }
-  for (const { lead, names } of groups) labels.set(lead.name, joinNames(names));
+  for (const { lead, names } of groups) {
+    labels.set(lead.name, whole !== null && names.includes(whole) ? whole : joinNames(names));
+  }
   return labels;
+}
+
+/** Past this far from Earth, Earth radii (two thirds of a light-year), the camera is out among
+ * the stars, where the Solar System is one point. */
+const AMONG_STARS = 1e9;
+
+/**
+ * The labels of the markers not in `behind`, merged, from `distance` Earth radii out. From among
+ * the stars the Sun leads, and names the point the whole Solar System is (#2335).
+ */
+export function mergeSeen(
+  markers: readonly ScreenMarker[],
+  behind: ReadonlySet<string>,
+  mergePixels: number,
+  distance: number,
+): ReadonlyMap<string, string | null> {
+  const seen = markers.filter(({ name }) => !behind.has(name));
+  if (distance <= AMONG_STARS) return mergeMarkers(seen, mergePixels);
+  const sunFirst = seen.toSorted((a, b) => Number(b.name === 'Sun') - Number(a.name === 'Sun'));
+  return mergeMarkers(sunFirst, mergePixels, 'Sun');
 }
 
 /** Names a merged marker lists in full; of more, three are named and the rest counted, so a
