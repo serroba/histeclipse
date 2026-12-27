@@ -12,6 +12,7 @@ import { halfWithin, KNOWN_HOLES, WINDS_ROW, type DrawerTopic } from './drawerTo
 import { galaxyMapParts, type GalaxyView } from './galaxyPanel';
 import { rowButton, rowList } from './galaxyRows';
 import type { DrawerShown } from './galaxyTopics';
+import { hereBody, type GalaxyFound } from './hereBody';
 
 /** What the body's own buttons do. */
 export interface BodyDoes {
@@ -19,6 +20,8 @@ export interface BodyDoes {
   readonly resize: () => void;
   readonly pickHole: (key: string) => void;
   readonly pickArm: (arm: string | null) => void;
+  /** Open a topic: the way from what a tap found to the whole list of its kind. */
+  readonly choose: (topic: GalaxyTopic) => void;
 }
 
 /** The key: each colour in the picture and what it stands for. */
@@ -72,6 +75,14 @@ function holeLines(holes: ReturnType<typeof blackHoleRows>): HTMLElement[] {
   ];
 }
 
+/** A topic's list: the black holes' own, or its lines under their headings. */
+function listOf(topic: DrawerTopic, holes: ReturnType<typeof blackHoleRows>): HTMLElement[] {
+  if (topic.rows === null) return holeLines(holes);
+  return topic
+    .rows()
+    .flatMap(({ heading, rows }) => [element('h3', {}, heading), rowList(rows.map(rowButton))]);
+}
+
 /** The drawer's parts under the row. */
 export function drawerBody(does: BodyDoes): {
   readonly root: HTMLElement;
@@ -82,6 +93,8 @@ export function drawerBody(does: BodyDoes): {
   fill(topic: DrawerTopic, shown: DrawerShown): void;
   /** The map in place of a topic. */
   where(view: GalaxyView): void;
+  /** What a tap on the Galaxy found, in place of a topic (#2334). */
+  here(found: GalaxyFound): void;
 } {
   const title = element('h2', { 'aria-live': 'polite' });
   const size = element('button', { type: 'button', class: 'galaxy-drawer-size' });
@@ -98,53 +111,50 @@ export function drawerBody(does: BodyDoes): {
   const sources = element('p', { class: 'galaxy-drawer-sources' });
   const topical = element('div', {}, key, said, list, sources);
   const where = whereParts(does.pickArm);
+  const here = hereBody(does.choose);
   const holes = blackHoleRows(does.pickHole);
-  const scroll = element('div', { class: 'galaxy-drawer-scroll' }, topical, where.root);
+  const panes = [topical, where.root, here.root];
+  const scroll = element('div', { class: 'galaxy-drawer-scroll' }, ...panes);
   const root = element(
     'div',
     { class: 'galaxy-drawer-body', id: 'galaxy-drawer-body', hidden: '' },
     element('header', {}, title, size, shut),
     scroll,
   );
-  let filled: GalaxyTopic | 'where' | null = null;
+  let filled: GalaxyTopic | 'where' | 'here' | null = null;
+  /** One pane at a time, under its title, from its top when it is new. */
+  function turnTo(pane: HTMLElement, what: NonNullable<typeof filled>, name: string): boolean {
+    for (const each of panes) each.hidden = each !== pane;
+    if (filled === what) return false;
+    filled = what;
+    title.textContent = name;
+    scroll.scrollTop = 0;
+    return true;
+  }
   return {
     root,
     picks: scroll,
     size,
     fill(topic, { holes: all, load, want }) {
       if (topic.rows === null && all === null) want?.();
-      topical.hidden = false;
-      where.root.hidden = true;
-      if (filled !== topic.id) {
-        filled = topic.id;
-        title.textContent = topic.label;
+      if (turnTo(topical, topic.id, topic.label)) {
         key.replaceChildren(...keyOf(topic));
-        list.replaceChildren(
-          ...(topic.rows === null
-            ? holeLines(holes)
-            : topic
-                .rows()
-                .flatMap(({ heading, rows }) => [
-                  element('h3', {}, heading),
-                  rowList(rows.map(rowButton)),
-                ])),
-        );
+        list.replaceChildren(...listOf(topic, holes));
         sources.replaceChildren(...citedText(topic.sources));
-        scroll.scrollTop = 0;
       }
       const more = topic.rows === null && all !== null ? [' ', halfWithin(all)] : [];
       said.replaceChildren(...citedText(topic.said), ...more);
       if (topic.rows === null) holes.fill(all, load);
     },
     where(view) {
-      topical.hidden = true;
-      where.root.hidden = false;
-      if (filled !== 'where') {
-        filled = 'where';
-        title.textContent = 'Where am I?';
-        scroll.scrollTop = 0;
-      }
+      turnTo(where.root, 'where', 'Where am I?');
       where.show(view);
+    },
+    here(found) {
+      turnTo(here.root, 'here', 'Here');
+      // Each tap is another patch: its list starts at its top.
+      scroll.scrollTop = 0;
+      here.fill(found);
     },
   };
 }

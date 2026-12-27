@@ -32,6 +32,7 @@ import { centreView } from './centreView';
 import { figureView } from './figureView';
 import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
+import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
 import { topicsOnPhones } from './galaxyTopics';
@@ -99,10 +100,10 @@ export const milkyWayFeature = feature({
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The black holes stars left. After the Galaxy, whose own names find room first.
     // And the Galaxy's drawer on a phone (#2333): their list is in it there.
-    const { holes, topics } = listedHoles(context, () => travel, pickArm);
+    const { holes, topics, here } = listedHoles(context, () => travel, pickArm);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
-    const stars = nearbyLayer(context);
+    const stars = nearbyLayer(context, here.stars);
     const fly = flier(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
     const stop = galaxyStop(context, () =>
@@ -152,6 +153,7 @@ export const milkyWayFeature = feature({
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const space = topics.show(state, galaxyAt(state, sunKm), map);
         galaxy.update(space);
+        here.update(space);
         holes.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
@@ -179,9 +181,11 @@ function listedHoles(
       },
       pickArm,
     },
-    holes.listed,
+    () => ({ ...holes.listed(), here: here.shown() }),
   );
-  return { holes, topics };
+  // A tap on the whole Galaxy asks what is there (#2334): the drawer lists it.
+  const here = galaxyHere(context, () => topics, holes.all);
+  return { holes, topics, here };
 }
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */

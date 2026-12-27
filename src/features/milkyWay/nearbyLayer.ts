@@ -3,7 +3,7 @@
  * way to one's planets.
  */
 
-import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
+import { loadNearbyStars, starPoints, type StarPoints } from '../../data/nearbyStars';
 import { loadStarNames, namedStars } from '../../data/starNames';
 import type { GlobeLayer } from '../../globe/layerHost';
 import { starColor } from '../../sky/starColor';
@@ -14,9 +14,13 @@ import { starNames } from './starNames';
 import { starsLayer, type StarsInput } from './starsLayer';
 import { systemMarkers } from './systemMarkers';
 
-/** The stars round the Sun, fetched once the camera heads out to them, and those with planets. */
+/**
+ * The stars round the Sun, fetched once the camera heads out to them, and those with planets.
+ * `got` is told of them when they come: a tap on the Galaxy finds them too (`galaxyHere.ts`).
+ */
 export function nearbyLayer(
   context: FeatureContext<'camera' | 'cards'>,
+  got: (points: StarPoints) => void,
 ): GlobeLayer<StarsInput | null> {
   return context.globe.addLayer(
     starsLayer(
@@ -26,6 +30,7 @@ export function nearbyLayer(
           () => null,
         ),
       (host, points, cloud) => {
+        got(points);
         const systems = systemMarkers(host, points, cloud, (hip) => {
           openSystem(context, String(hip));
         });
