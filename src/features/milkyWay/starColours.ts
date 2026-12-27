@@ -57,7 +57,7 @@ export function colouredBy(
  */
 export function colourSwitch(): {
   readonly root: HTMLElement;
-  tell(topic: DrawerTopic, by?: ColourBy): DrawerTopic;
+  readonly tell: (topic: DrawerTopic, by?: ColourBy) => DrawerTopic;
 } {
   const buttons = COLOUR_BYS.map((by) =>
     element(
