@@ -18,6 +18,11 @@
   --area: #46b8a8;
 }
 
+.area-of-haze {
+  --area: #f0a44e;
+  --beside: #b9c7ff;
+}
+
 .area-of-fishing {
   --area: #f0917a;
   --beside: #7fd0ff;
@@ -67,6 +72,18 @@
   fill: none;
   stroke: var(--beside);
   stroke-width: 2;
+}
+
+/* A limit, dashed, in the colour of the figure it is for. */
+.area-chart .area-limit {
+  fill: none;
+  stroke: var(--area);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.area-chart .area-limit.is-beside {
+  stroke: var(--beside);
 }
 
 .area-cursor {

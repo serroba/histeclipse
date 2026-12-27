@@ -12,6 +12,7 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
 import type { StarPoints } from '../../data/nearbyStars';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
+import type { MeasuredMark } from './measuredMark';
 import { crowding, lightBlend, roominess, type StarLight } from './starLight';
 import { FRAGMENT, VERTEX } from './starsShader';
 
@@ -68,6 +69,18 @@ export interface StarsInput {
   readonly nearby?: boolean;
   /** Whether the stars with planets are marked: each a thin halo (`topicLight.ts`). */
   readonly halo?: boolean;
+  /** Whether the part they are of the Galaxy is marked from outside (`measuredMark.ts`). */
+  readonly measured?: boolean;
+}
+
+/** The stars for the Galaxy shown today: named with its nebulae, and marked from outside as the
+ * part measured star by star unless the camera is at its centre. */
+export function starsIn(
+  sunKm: Triple,
+  galaxy: { readonly nebulae: boolean; readonly atCentre: boolean },
+  halo: boolean,
+): StarsInput {
+  return { sunKm, nearby: galaxy.nebulae, halo, measured: !galaxy.atCentre };
 }
 
 /** The stars' points, for these stars, ready to place. */
@@ -125,8 +138,10 @@ export function starsLayer(
     stars: StarPoints,
     cloud: Points,
   ) => (matrix: Points['matrix'] | null, halo: boolean) => void,
+  measured?: (host: LayerHost) => MeasuredMark,
 ): LayerFactory<StarsInput | null> {
   return (host) => {
+    const part = measured?.(host);
     let cloud: ReturnType<typeof starCloud> | null = null;
     let mark: ReturnType<NonNullable<typeof markers>> | undefined;
     let asked = false;
@@ -136,13 +151,16 @@ export function starsLayer(
 
     function place(): void {
       const toScene = host.spaceToScene();
-      placed = cloud !== null && input !== null && toScene !== null;
+      const matrix = input === null || toScene === null ? null : starsMatrix(toScene, input.sunKm);
+      // The mark needs no star: it is drawn before their file arrives, too.
+      part?.place(input?.measured === false ? null : matrix);
+      placed = cloud !== null && matrix !== null;
       const halo = input?.halo !== false;
-      if (cloud === null || input === null || toScene === null) {
+      if (cloud === null || input === null || matrix === null) {
         mark?.(null, halo);
         return;
       }
-      cloud.points.matrix.fromArray(starsMatrix(toScene, input.sunKm));
+      cloud.points.matrix.fromArray(matrix);
       cloud.points.matrixWorldNeedsUpdate = true;
       if (cloud.halo.value !== Number(halo)) {
         cloud.halo.value = Number(halo);
@@ -158,6 +176,7 @@ export function starsLayer(
         void want().then((stars) => {
           if (stars === null) return;
           cloud = starCloud(stars);
+          part?.stars(stars);
           mark = markers?.(host, stars, cloud.points);
           host.scene.add(cloud.points);
           place();

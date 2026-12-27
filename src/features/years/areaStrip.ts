@@ -4,8 +4,8 @@
  * caught (#2081), the land built over (#2349) and how much more acid the sea is (#504). A second
  * figure can go beside it, as a line alone: the fish farmed (#2349). A record that goes below
  * nothing is filled down to it, and one with years missing has a gap there: the water on land
- * (#506). Its caption says the figures
- * in the year shown. Dragged along, it takes the years there, as the slider does.
+ * (#506). A limit for either is a dashed line across: the haze's (#507). Its caption says the
+ * figures in the year shown. Dragged along, it takes the years there, as the slider does.
  */
 
 import { element } from '../../ui/dom';
@@ -16,6 +16,12 @@ const NS = 'http://www.w3.org/2000/svg';
 
 type Figures = readonly (readonly [year: number, figure: number])[];
 
+/** The limit of the figure filled, and of the one beside it. */
+interface Limits {
+  readonly own: number;
+  readonly beside: number;
+}
+
 export interface AreaStripView {
   /** What is drawn, so another record over the same years is drawn anew. */
   readonly of: string;
@@ -23,6 +29,8 @@ export interface AreaStripView {
   readonly points: Figures;
   /** A second figure on the same scale, and what the caption says of it. */
   readonly beside: { readonly points: Figures; readonly text: string } | null;
+  /** Limits on the same scale, each drawn in the colour of the figure it is for. */
+  readonly limits: Limits | null;
   /** The most in any year, the top of the scale whichever years are shown. */
   readonly most: number;
   /** The least in any year, where that is below nothing; else nothing, the strip's foot. */
@@ -46,6 +54,8 @@ export interface AreaRecord {
   readonly values: readonly (number | null)[];
   /** A second figure over the same years, and what to say of it in the year shown. */
   readonly beside?: { readonly values: readonly number[]; readonly text: string };
+  /** A limit for each of the two. */
+  readonly limits?: Limits;
 }
 
 /** What the strip shows of the record for the years shown. */
@@ -55,7 +65,7 @@ export function areaView(
   year: number,
   text: string,
 ): AreaStripView {
-  const { of, from, each = 1, values, beside } = record;
+  const { of, from, each = 1, values, beside, limits = null } = record;
   const within = (figures: readonly (number | null)[]): Figures =>
     figures.flatMap((figure, index) => {
       const at = from + index * each;
@@ -66,7 +76,8 @@ export function areaView(
     of,
     points: within(values),
     beside: beside === undefined ? null : { points: within(beside.values), text: beside.text },
-    most: Math.max(...known, ...(beside?.values ?? [])),
+    limits,
+    most: Math.max(...known, ...(beside?.values ?? []), limits?.own ?? 0, limits?.beside ?? 0),
     least: Math.min(0, ...known),
     each,
     first: shown.first,
@@ -99,7 +110,7 @@ function runsOf(points: Figures, each: number): Figures[] {
 
 /** The figures as filled lines in a 1000 × 100 box, down or up to nothing; a second as a line. */
 function stripParts(view: AreaStripView): SVGElement[] {
-  const { points, beside, most, least, each, first, last } = view;
+  const { points, beside, limits, most, least, each, first, last } = view;
   const span = last - first || 1;
   // Room under the least, as over the most, so that its line is not cut in half.
   const foot = least < 0 ? 96 : 100;
@@ -109,6 +120,10 @@ function stripParts(view: AreaStripView): SVGElement[] {
   const nothing = String(Number(height(0).toFixed(1)));
   const through = (figures: Figures): string =>
     figures.map(([year, figure]) => `${x(year)},${height(figure).toFixed(1)}`).join(' ');
+  const across = (name: string, limit: number): SVGElement => {
+    const level = height(limit).toFixed(1);
+    return shape('polyline', name, `0,${level} 1000,${level}`);
+  };
   const drawn = runsOf(points, each).flatMap((run) => {
     const line = through(run);
     const [from, to] = [x(run[0]?.[0] ?? first), x(run.at(-1)?.[0] ?? last)];
@@ -121,6 +136,9 @@ function stripParts(view: AreaStripView): SVGElement[] {
     ...(least < 0 ? [shape('polyline', 'area-zero', `0,${nothing} 1000,${nothing}`)] : []),
     ...drawn,
     ...(beside === null ? [] : [shape('polyline', 'area-beside', through(beside.points))]),
+    ...(limits === null
+      ? []
+      : [across('area-limit', limits.own), across('area-limit is-beside', limits.beside)]),
   ];
 }
 
@@ -132,7 +150,7 @@ export interface AreaStrip {
 
 /** The strip of the layer named; dragged along, `onYear` hears the year under the pointer. */
 export function createAreaStrip(
-  name: 'dams' | 'fertiliser' | 'fishing' | 'built-up' | 'acidity' | 'land-water',
+  name: 'dams' | 'fertiliser' | 'fishing' | 'built-up' | 'acidity' | 'land-water' | 'haze',
   onYear: (year: number) => void,
   why?: HTMLElement,
 ): AreaStrip {

@@ -40,27 +40,26 @@ import hashlib
 import io
 import json
 import math
-import time
-import urllib.request
 import zipfile
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import h5py
 import numpy as np
 from PIL import Image
 
+from histeclipse_pipeline.atmosphere_store import retrieve
 from histeclipse_pipeline.raster import image, masked, nodes, raster, stacked
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from histeclipse_pipeline.sky import Json
 
 type Grid = np.typing.NDArray[np.float64]
 
 DATASET = "cams-global-reanalysis-eac4"
-API = "https://ads.atmosphere.copernicus.eu/api/retrieve/v1"
 SOURCE = "https://doi.org/10.24381/d58bbf47"
 LICENCE = "CC BY 4.0"
 CREDIT = (
@@ -410,52 +409,6 @@ def build(seasons: list[Season], folder: Path) -> int:
     return len(entries)
 
 
-def _key() -> str:  # pragma: no cover - reads the user's own file
-    for line in (Path.home() / ".cdsapirc").read_text().splitlines():
-        name, _, value = line.partition(":")
-        if name.strip() == "key":
-            return value.strip()
-    msg = "~/.cdsapirc has no key"
-    raise ValueError(msg)
-
-
-def _call(url: str, key: str, body: Json = None) -> dict[str, Json]:  # pragma: no cover - network
-    asked = urllib.request.Request(  # noqa: S310
-        url,
-        data=None if body is None else json.dumps(body).encode(),
-        headers={"PRIVATE-TOKEN": key, "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(asked, timeout=120) as response:  # noqa: S310  # pyright: ignore[reportAny]
-        answer: object = json.loads(response.read())  # pyright: ignore[reportAny]
-    if not isinstance(answer, dict):
-        msg = f"{url}: not an object"
-        raise TypeError(msg)
-    return answer  # pyright: ignore[reportUnknownVariableType]
-
-
-def _retrieve(year: int, key: str) -> bytes:  # pragma: no cover - needs network access
-    job = _call(f"{API}/processes/{DATASET}/execution", key, {"inputs": request(year)})
-    while True:
-        status = _call(f"{API}/jobs/{job['jobID']}", key)["status"]
-        if status == "successful":
-            break
-        if status == "failed":
-            msg = f"the Atmosphere Data Store could not make {year}"
-            raise RuntimeError(msg)
-        time.sleep(10)
-    results = _call(f"{API}/jobs/{job['jobID']}/results", key)
-    asset = results["asset"]
-    if not isinstance(asset, dict) or not isinstance(asset["value"], dict):
-        msg = "the Atmosphere Data Store's answer names no file"
-        raise TypeError(msg)
-    with urllib.request.urlopen(str(asset["value"]["href"]), timeout=1800) as response:  # noqa: S310  # pyright: ignore[reportAny]
-        body: object = response.read()  # pyright: ignore[reportAny]
-    if not isinstance(body, bytes):
-        msg = "the Atmosphere Data Store's file is not bytes"
-        raise TypeError(msg)
-    return body
-
-
 def fetch_ozone_shell(folder: Path, cache: Path) -> int:  # pragma: no cover - needs network access
     """Fetch each season once into ``cache``, check it, and write the surfaces to ``folder``."""
     cache.mkdir(parents=True, exist_ok=True)
@@ -463,7 +416,7 @@ def fetch_ozone_shell(folder: Path, cache: Path) -> int:  # pragma: no cover - n
     for year in YEARS:
         kept = cache / f"eac4-{year}.zip"
         if not kept.exists():
-            _ = kept.write_bytes(_retrieve(year, _key()))
+            _ = kept.write_bytes(retrieve(DATASET, request(year)))
         season = read_season(kept.read_bytes())
         found = digest(season)
         if found != PINS.get(year):

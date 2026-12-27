@@ -30,9 +30,10 @@ const LARGEST = 9;
 /** Light-years from Earth between which the drawing goes from "as seen" to "by its light"... */
 const LIGHT_FROM = 1;
 const LIGHT_BY = 10;
-/** ...and gives way again as the Galaxy comes into view whole. */
-const MODEL_FROM = 1800;
-const MODEL_BY = 4600;
+/** ...and gives way again as the Galaxy comes into view whole: to the mark of the part they
+ * are of it (`measuredPart.ts`, #2340), one passing into the other. */
+const MODEL_FROM = 4600;
+const MODEL_BY = 12_000;
 /** Light-years between which the view fills with stars, and each is drawn smaller and fainter. */
 const CROWDED_FROM = 100;
 const CROWDED_BY = 1500;
@@ -66,7 +67,13 @@ export function lightSize(absolute: number): number {
  * and not at all again once the Galaxy is seen whole, where they were never more than a speck.
  */
 export function lightBlend(lightYears: number): number {
-  return smooth(LIGHT_FROM, LIGHT_BY, lightYears) * (1 - smooth(MODEL_FROM, MODEL_BY, lightYears));
+  return smooth(LIGHT_FROM, LIGHT_BY, lightYears) * (1 - modelBlend(lightYears));
+}
+
+/** How far the stars have given way to the mark of them all, 0 to 1: not at all within 4,600
+ * light-years, wholly where the Galaxy is seen whole. */
+export function modelBlend(lightYears: number): number {
+  return smooth(MODEL_FROM, MODEL_BY, lightYears);
 }
 
 /** How crowded the view is with stars, 0 to 1: where thousands share it, most are drawn as dust
