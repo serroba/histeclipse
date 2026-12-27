@@ -32,8 +32,8 @@ HIPPARCOS_SHA256 = "e0e1e94344ada0010a1843c03cd4fc0e5276d28c5e2770bd86b7361ecc0f
 HIPPARCOS_CREDIT = (
     "ESA: the Hipparcos main catalogue (ESA 1997, Perryman et al.), via NASA's HEASARC"
 )
-#: As ESA states it for the Hipparcos and Tycho Catalogues, asking for the credit "ESA":
-#: https://www.cosmos.esa.int/web/hipparcos/catalogues
+#: As ESA states it for the Hipparcos and Tycho Catalogues on its catalogues page, asking for
+#: the credit "ESA" (the page is linked from the `hipparcos` source, not fetched here).
 HIPPARCOS_LICENCE = "CC BY-NC 3.0 IGO"
 #: The catalogue and where it was fetched, by their ids in the site's registry of sources (#1318).
 HIPPARCOS_SOURCES = ["esaHipparcosCatalogue", "hipparcos"]
