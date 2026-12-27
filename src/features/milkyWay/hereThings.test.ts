@@ -32,12 +32,12 @@ describe('what a tap on the Galaxy can find (#2334)', () => {
   it('holds the Sun, every black hole with the centre’s, the nebulae, and each arm along its length', () => {
     const things = galaxyThings(places, { holes, stars: null });
     const [sunX, sunY] = sunInModel(0);
-    expect(named(things, 'stars')).toEqual([
-      expect.objectContaining({
+    expect(named(things, 'stars')).toMatchObject([
+      {
         key: 'sun',
         at: [sunX * 10, sunY * 10],
-        what: expect.objectContaining({ name: 'The Sun', to: { 'data-pick': 'galaxy:sun' } }),
-      }),
+        what: { name: 'The Sun', to: { 'data-pick': 'galaxy:sun' } },
+      },
     ]);
     const found = named(things, 'black-holes');
     expect(found).toHaveLength(holes.length + 1);

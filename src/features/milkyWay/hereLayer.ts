@@ -41,7 +41,7 @@ export interface HereInput {
   readonly open: boolean;
 }
 
-export interface HereDoes {
+interface HereDoes {
   /** Several things are there: list them. */
   readonly found: (found: GalaxyFound) => void;
   /** Nothing is there. */
@@ -101,7 +101,10 @@ function search(host: LayerHost, input: HereInput, tap: ScreenPoint) {
   const galaxy = placer(galaxyClip, screen, tap, nearest);
   const starClip = clipOf(starsMatrix(toScene, input.sunKm));
   const stars = placer(starClip, screen, tap, nearest);
-  const things = galaxyThings({ place: galaxy.place, placeStar: stars.place }, input);
+  const things = galaxyThings(
+    { place: (at) => galaxy.place(at), placeStar: (at) => stars.place(at) },
+    input,
+  );
   if (input.topic === 'black-holes' && onRing(things, tap)) return null;
   const measured =
     input.stars === null ? 0 : countWithin(input.stars.positions, starClip.elements, screen, tap);
@@ -137,7 +140,7 @@ export function hereLayer(does: HereDoes): LayerFactory<HereInput | null> {
 
     /** Whether the whole Galaxy is in view on a phone, where a tap asks. */
     const asking = (): TopicShown | null =>
-      input === null || input.ma !== 0 ? null : topicAt(input.topic, host.camera.position.length());
+      input?.ma !== 0 ? null : topicAt(input.topic, host.camera.position.length());
 
     /** Open the one thing there as a tap on its line in a list would. */
     function open(row: GalaxyRow): void {

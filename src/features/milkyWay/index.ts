@@ -158,8 +158,7 @@ export const milkyWayFeature = feature({
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const space = topics.show(state, galaxyAt(state, sunKm), map);
         galaxy.update(space);
-        here.update(space);
-        holes.show(space);
+        here.show(space);
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(space?.ma === 0 ? starsIn(sunKm, space, haloShown(space.topic)) : null);
@@ -198,7 +197,11 @@ function listedHoles(
   );
   // A tap on the whole Galaxy asks what is there (#2334): the drawer lists it.
   const here = galaxyHere(context, () => topics, holes.all);
-  return { holes, topics, here };
+  const show = (space: Parameters<typeof holes.show>[0] & Parameters<typeof here.update>[0]) => {
+    here.update(space);
+    holes.show(space);
+  };
+  return { holes, topics, here: { stars: here.stars, show } };
 }
 
 /** What a name leads to, tapped in the Galaxy or in a phone's row of them (`galaxyTopics.ts`). */

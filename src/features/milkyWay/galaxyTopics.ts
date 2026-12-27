@@ -172,6 +172,24 @@ export interface DrawerDoes {
   readonly map: (open: boolean) => void;
 }
 
+/** The open body's words: what a tap found, the map, or a topic's list, whose id it gives. */
+function filled(
+  body: ReturnType<typeof drawerBody>,
+  at: RowMarked,
+  input: DrawerShown | null,
+): GalaxyTopic | null {
+  const found = input?.here?.found;
+  if (at.here && found !== undefined) body.here(found);
+  else if (at.where && input?.where?.view) body.where(input.where.view);
+  else {
+    const topic = DRAWER_TOPICS.find(({ id }) => id === at.topic);
+    if (topic === undefined || input === null) return null;
+    body.fill(topic, input);
+    return topic.id;
+  }
+  return null;
+}
+
 /** The drawer, made with what its buttons do; null takes it away. */
 export function galaxyDrawer(
   does: DrawerDoes,
@@ -222,20 +240,7 @@ export function galaxyDrawer(
       body.root.hidden = !open();
       body.size.textContent = height.open === 'full' ? 'Half view' : 'Expand';
       row.mark(at);
-      const found = input?.here?.found;
-      if (at.here && found !== undefined) {
-        body.here(found);
-        return;
-      }
-      const view = input?.where?.view ?? null;
-      if (at.where && view !== null) {
-        body.where(view);
-        return;
-      }
-      const topic = DRAWER_TOPICS.find(({ id }) => id === at.topic);
-      if (topic === undefined || input === null) return;
-      last = topic.id;
-      body.fill(topic, input);
+      last = filled(body, at, input) ?? last;
     }
     /**
      * Shown while the Galaxy is seen as a whole, and inside it for the map: laid out again only

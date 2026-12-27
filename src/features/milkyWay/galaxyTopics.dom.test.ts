@@ -560,7 +560,8 @@ describe('“Here” in the drawer: what a tap on the Galaxy found (#2334)', () 
   });
 
   it('takes the map’s place, gives way to a topic, and is not there in among the stars', () => {
-    const { host, container, root, body, from } = globe();
+    const at = globe();
+    const { host, container, root, body } = at;
     const here = { found: found('Gaia BH1', 'Gaia BH2'), close: vi.fn() };
     const view = { picked: null, visiting: 'earth', past: null };
     const drawer = galaxyDrawer(does())(host);
@@ -580,7 +581,7 @@ describe('“Here” in the drawer: what a tap on the Galaxy found (#2334)', () 
 
     drawer.update({ ...shows('rest'), here });
     expect(body()?.querySelector('h2')?.textContent).toBe('Here');
-    from(1e12);
+    at.from(1e12);
     expect(root()?.hidden).toBe(true);
   });
 });

@@ -22,9 +22,10 @@ async function middleOf(page: Page, selector: string): Promise<{ x: number; y: n
 /**
  * A place in the crowd round the Sun that is the Galaxy itself, clear of the names over it: a tap
  * on a name is that name's, and a phone gives a tap beside a button to the button. Of the places
- * 18 px from the Sun, within a finger of it, the one farthest from every name.
+ * 18 px from the Sun, within a finger of it, the one farthest from every name. A touch needs
+ * `room` round it; a mouse, which lands where it points, needs only the Galaxy under it.
  */
-async function crowdRoundSun(page: Page): Promise<{ x: number; y: number }> {
+async function crowdRoundSun(page: Page, room = 10): Promise<{ x: number; y: number }> {
   const sun = await middleOf(page, '.measured-ring');
   const at = await page.evaluate(({ x, y }) => {
     // Names that are drawn: a nebula's glint is a button too, but hidden and not there to tap.
@@ -52,7 +53,7 @@ async function crowdRoundSun(page: Page): Promise<{ x: number; y: number }> {
       document.elementFromPoint(round.x, round.y) instanceof HTMLCanvasElement;
     return onGalaxy ? round : null;
   }, sun);
-  if (at === null || at.clear < 10)
+  if (at === null || at.clear < room)
     throw new Error(`names lie all round the Sun: ${JSON.stringify(at)}`);
   return at;
 }
@@ -192,7 +193,7 @@ test('what a tap finds is what the lists hold, and a drag still turns the Galaxy
 
   await test.step('When the Galaxy is dragged from the crowd, Then it turns and nothing is asked', async () => {
     const before = page.url();
-    const sun = await crowdRoundSun(page);
+    const sun = await crowdRoundSun(page, 1);
     await page.mouse.move(sun.x, sun.y);
     await page.mouse.down();
     await page.mouse.move(sun.x + 40, sun.y + 10, { steps: 6 });
