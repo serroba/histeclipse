@@ -24,7 +24,7 @@ export function isMapPick(value: string): value is MapPick {
 type Page = ClimateSelection['page'];
 
 /** The pages that draw the field picked: the others have a map of their own, or none. */
-const FIELD_PAGES: readonly Page[] = ['timeline', 'map', 'when'];
+const FIELD_PAGES: readonly Page[] = ['timeline', 'map'];
 
 /**
  * The map picked, from what the panel shows: the hours heat takes while they are asked for on

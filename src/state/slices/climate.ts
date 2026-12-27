@@ -7,7 +7,13 @@ import {
 } from '../../data/warmingTypes';
 import { oneOf, type Param } from '../slice';
 
-const PAGES = ['map', 'when', 'timeline', 'coasts', 'amoc'] as const;
+const PAGES = ['map', 'timeline', 'coasts', 'amoc'] as const;
+
+/**
+ * "When?" was a page of its own until the bar marked the path's crossings and its table joined
+ * the Levels' page (#2403): a link written before opens there.
+ */
+const PAGE_BEFORE = 'when';
 
 /**
  * What Climate futures shows, and the path the years past today follow. Its year is the bar's
@@ -87,7 +93,7 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
       level,
       variable,
       agreement: pattern === 'agreement',
-      page: oneOf(page ?? PAGE_UNNAMED, PAGES, 'climate view'),
+      page: oneOf(page === PAGE_BEFORE ? 'map' : (page ?? PAGE_UNNAMED), PAGES, 'climate view'),
       scenario: primary,
       compare,
     };

@@ -814,7 +814,10 @@ view beside the panel.
   from a year's heavy work, over four levels of warming. While the row is open its map takes the
   place of the climate's colours, at the highest level the path has passed by the bar's year.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
-  to no year.
+  to no year. Under a level's map and readings, **When each path passes this level** opens the
+  20 years in which each of the five paths first passes it, as the IPCC gives them; a tap on a
+  path picks it. This was a page of its own, "When?", until the bar marked the path's crossings
+  (#2403): a link to it opens Levels.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
   warm it is now, and 1.5 to 4°C ahead. A tap on one shows its map at the place in view. Browser
   Back returns to the year left. Behind us, a level is dated by the year since which every year
