@@ -1879,7 +1879,41 @@ test('compare boreal edges and keep the pinned scenario year @mobile', async ({ 
   await expect(page).toHaveURL(/t=2050-.*loc=65.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
-test('compare coral loss without moving the pin or timeline @mobile', async ({ page }) => {
+test('compare coral loss without moving the pin or timeline @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  async function expectPinnedYear(year: number) {
+    await expect(page).toHaveURL(({ searchParams }) => {
+      const [lat, lon] = (searchParams.get('loc') ?? '').split(',').map(Number);
+      return (
+        lat === -18 &&
+        lon === 147 &&
+        searchParams.get('t')?.startsWith(String(year) + '-') === true &&
+        searchParams.get('climate')?.endsWith('timeline:SSP2-4.5::SSP5-8.5') === true
+      );
+    });
+    if (!isMobile) return;
+    await expect(page.locator('.globe-panels')).toHaveAttribute('data-position', 'half');
+    // The pin must fit between the header and the sheet, and a tap must reach the globe.
+    await expect
+      .poll(() =>
+        page.locator('.place-ring').evaluate((node) => {
+          const pin = node.getBoundingClientRect();
+          const top = document.querySelector('.hud')?.getBoundingClientRect().bottom ?? innerHeight;
+          const bottom = document.querySelector('.globe-panels')?.getBoundingClientRect().top ?? 0;
+          return (
+            pin.width > 0 &&
+            pin.top > top &&
+            pin.bottom < bottom &&
+            document.elementFromPoint(pin.x + pin.width / 2, pin.y + pin.height / 2) instanceof
+              HTMLCanvasElement
+          );
+        }),
+      )
+      .toBe(true);
+  }
+
   await page.goto(
     './?layers=futures&cam=-18,147,4&loc=-18,147&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
   );
@@ -1891,7 +1925,7 @@ test('compare coral loss without moving the pin or timeline @mobile', async ({ p
   await expect(reef.getByText('More than 99% further decline')).toBeVisible();
   await reef.getByText('How certain are the percentages?').click();
   await expect(reef.getByText('Corrected reef label')).toBeVisible();
-  await expect(page).toHaveURL(/t=2050-.*loc=-18.*timeline:SSP2-4.5::SSP5-8.5/);
+  await expectPinnedYear(2050);
   await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
   await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
   await reef.getByRole('button', { name: 'Compare warming in 2081–2100' }).click();
@@ -1902,10 +1936,11 @@ test('compare coral loss without moving the pin or timeline @mobile', async ({ p
     '+2.89 (2.01–4.07)',
   ]);
   await expect(reef.getByText('More than 99% further decline')).toBeVisible();
-  await expect(page).toHaveURL(/t=2090-.*loc=-18.*timeline:SSP2-4.5::SSP5-8.5/);
+  await expectPinnedYear(2090);
   await reef.getByRole('button', { name: 'Back to 2050' }).click();
   await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
   await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
+  await expectPinnedYear(2050);
 });
 
 test('read regional disease seasons and return to the pinned year @mobile', async ({ page }) => {
