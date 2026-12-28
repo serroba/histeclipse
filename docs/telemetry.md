@@ -173,3 +173,25 @@ Report the time windows, comparable run counts, median and p95, queue delay,
 failure and retry counts, the job and step delaying the gate, and links to the
 evidence. Flag small samples. Recommend a change and say which measurement
 should improve when the same comparison is repeated.
+
+## Follow an empty-file repair
+
+Run `python3 -B .github/scripts/deploy_recovery.py RUN_ID` with the number from the original
+Deploy URL and a signed-in GitHub CLI with Actions read access. Add `--attempt N` for a retry
+of the original deployment. This reads existing GitHub metadata and the repair job log.
+It never contacts the viewer, dispatches a workflow or purges a cache.
+
+When only the edge needs repair, look for smoke on the original attempt. When the origin
+serves empty files, the repair job deliberately fails after dispatching a fresh deployment.
+Follow only the run URL returned by the dispatch command. Another push can intervene.
+The report checks the first replacement attempt and requires both the existing public
+version check and successful browser smoke on a successful release. If a later revision
+passes, **superseded** means the site recovered while the original SHA remains unverified.
+Missing logs, ambiguous responses, cancelled runs and unconfirmed checks can leave recovery
+unknown. A failed dispatch needs investigation even if an unrelated release went green.
+
+Times are in seconds. Creation of the build job can wait for the serialized deployment slot.
+This interval includes other scheduling delays. The queue starts at job creation and ends
+when a runner starts the build. The span through smoke includes later job queues. Recovery
+starts at the repair step and ends at the successful browser step. The replacement can start
+before the original attempt finishes, so avoid adding the two workflow durations.
