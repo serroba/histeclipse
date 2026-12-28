@@ -51,6 +51,12 @@ pnpm check        # everything CI runs: format, lint, typecheck, tests + coverag
 | `pnpm typecheck`    | `tsc -b` with `strict` plus every additional strictness flag               |
 | `pnpm format:check` | Prettier                                                                   |
 
+### Running a focused test
+
+Use `pnpm exec vitest run src/time/year.test.ts -t 'has no year zero'` for one rule, or omit `-t` and its title for the whole file. Neither run prepares the search index.
+
+The [tests that read the index](search/testReaders.ts) share a Vitest project. Run them together with `pnpm exec vitest run --project search`, or name a file as usual. Before collecting those tests, Vitest writes the passages and vector index once, even in a mixed run. Add new readers to the list, including tests that use the field guide or the data catalogue. When editing a searchable text, use `pnpm test:watch src/features/texts/passages.build.test.ts` to compare the generated passages with the current text on each rerun.
+
 ### Static field guide
 
 Browse [the library](https://histeclipse.limits.world/library/) by subject, or follow [the references](https://histeclipse.limits.world/references/) back to the science pages, stories, data and simulator views that use them. Both directories are plain HTML. Typing a query loads the shared search index on demand. The build uses the published passages, source registry, exoplanet studies and geological evidence.
@@ -63,7 +69,7 @@ Open [the field guide](https://histeclipse.limits.world/explore/) or visit `/ecl
 
 `vite.guide.ts` builds the eclipse index, individual records, `/science/delta-t/` and `/sitemap.xml`. It reads the curated records in `public/data/famous-eclipses.json`, the simulator links in `public/data/passages.json` and the same catalogues and rotation model as the globe. Keep the record IDs stable because they form the public URLs. The build rejects a missing eclipse or mismatched selection. Run `pnpm exec vitest run src/explore/eclipseGuide.test.ts` to check every link and `pnpm exec playwright test e2e/discovery.spec.ts` to check navigation without scripts.
 
-`vite.search.ts` writes the search's files from the site's texts: `public/data/passages.json` and the vectors for search by meaning. It runs before each build and dev server, and before the tests. Git ignores those files, so change a text and commit only the text. A vector is made only for a text that has none saved, in `search/` or in this checkout's cache. When the build says that many are missing, run `pnpm vectors:save` and commit `search/`. If that conflicts, keep both of its files from one side.
+`vite.search.ts` writes the search's files from the site's texts: `public/data/passages.json` and the vectors for search by meaning. It runs before each build and dev server. Tests that read the index use the same writer for the two JSON files. Git ignores those files, so change a text and commit only the text. A vector is made only for a text that has none saved, in `search/` or in this checkout's cache. When the build says that many are missing, run `pnpm vectors:save` and commit `search/`. If that conflicts, keep both of its files from one side.
 
 ### How `src` is layered
 
