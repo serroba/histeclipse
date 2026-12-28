@@ -11,6 +11,7 @@ import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { loadImage } from '../../util/loadImage';
 import type { FeatureContext } from '../feature';
+import { fertiliserShown } from '../years/fertiliserStrip';
 import { mountFertiliser } from './body';
 import { fertiliserColours, scaleColour, topByte } from './colours';
 import { fertiliserKey } from './key';
@@ -180,15 +181,55 @@ describe('fertiliser on the globe (#2081)', () => {
     expect(feature.here?.({ ...off, location })).toBeNull();
   });
 
-  it('Given phosphorus picked, Then nitrogen’s map goes at once, and its own comes', async () => {
-    const { feature, shown, until } = mounted();
-    await until(inYear(2013), () => Boolean(shown()));
-    const other = inYear(2013, { nutrient: 'phosphorus' });
+  it('keeps the last map for each nutrient while its total and year strip advance (#2474)', async () => {
+    const { feature, shown, until, change, key, asked } = mounted();
+    const record = { want: vi.fn(), value: () => world };
+    const check = (state: ViewState, total: number) => {
+      const { nutrient } = state;
+      const year = state.time.date.year;
+      const short =
+        year === 2013 ? `${String(total)} million t of ${nutrient}` : `${nutrient}, map as in 2013`;
+      expect(feature.brief?.()?.short).toBe(short);
+      expect(feature.said?.()).toContain(
+        `In ${String(year)} the world’s farms used ${String(total)} million tonnes of ${nutrient}`,
+      );
+      const strip = fertiliserShown(state, record, { first: 1961, last: 2024 });
+      expect(strip?.text).toContain(
+        `${nutrient} fertiliser, ${String(year)}: ${String(total)} million tonnes`,
+      );
+      expect(strip?.points).toContainEqual([year, total]);
+    };
+    const later = (state: ViewState, total: number) => {
+      const map = shown();
+      const requests = asked.length;
+      const next = inYear(2024, { nutrient: state.nutrient });
+      feature.show?.(next, JD);
+      expect(shown()).toBe(map);
+      expect(asked).toHaveLength(requests);
+      expect(key?.textContent).toContain('as in 2013');
+      const location = { latitude: 34, longitude: 114 } as ViewState['location'];
+      expect(feature.here?.({ ...next, location })).toMatchObject({
+        text: expect.stringMatching(/^In 2013,/) as string,
+      });
+      check(next, total);
+    };
+
+    const nitrogen = inYear(2013);
+    await until(nitrogen, () => Boolean(shown()) && feature.brief?.() !== null);
+    check(nitrogen, 106.9);
+    later(nitrogen, 115.2);
+
+    feature.show?.(nitrogen, JD);
+    const buttons = [...(key?.querySelectorAll('button') ?? [])];
+    buttons.find((button) => button.textContent === 'Phosphorus')?.click();
+    const other = change.mock.lastCall?.[0](nitrogen) ?? nitrogen;
+    expect(other.nutrient).toBe('phosphorus');
     feature.show?.(other, JD);
     expect(shown()).toBeNull();
     await until(other, () => Boolean(shown()));
     expect(shown()?.bound).toBeCloseTo(topByte('phosphorus', 180));
-    expect(feature.said?.()).toContain('phosphorus');
+    check(other, 19.3);
+    later(other, 19.2);
   });
 
   it('Given a year before the maps, Then the ground is left as it is', async () => {
@@ -212,13 +253,17 @@ describe('fertiliser on the globe (#2081)', () => {
     expect(feature.brief?.()).toBeNull();
   });
 
-  it('Given Earth out of reach, Then the layer offers to try again, and the total still stands', async () => {
-    const { feature, until } = mounted(false);
+  it('Given Earth out of reach, Then both nutrients still show their local totals and offer a retry (#2474)', async () => {
+    const { feature, until, shown } = mounted(false);
     await until(
       inYear(2013),
       () => feature.load?.()?.state === 'failed' && feature.brief?.() !== null,
     );
     expect(feature.said?.()).toContain('106.9 million tonnes');
+    feature.show?.(inYear(2024, { nutrient: 'phosphorus' }), JD);
+    expect(shown()).toBeUndefined();
+    expect(feature.load?.()?.state).toBe('failed');
+    expect(feature.said?.()).toContain('19.2 million tonnes of phosphorus');
   });
 
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
