@@ -10,7 +10,7 @@
 
 import { citedIds, plainText } from '../../sources/cite';
 import type { BlackHole } from '../../data/blackHoles';
-import { WIND_VIEW } from '../../explore/destinations';
+import { BLACK_HOLE_CAMERA, WIND_VIEW } from '../../explore/destinations';
 import type { Passage } from '../../text/passages';
 import { blackHoleFacts } from './blackHoleFacts';
 import { FAMOUS, FAMOUS_KINDS, famousKey, type FamousObject } from './famousObjects';
@@ -49,9 +49,6 @@ export function famousPassages(): Passage[] {
   return FAMOUS.map(passage);
 }
 
-/** Above the Galaxy's plane, 2,500 light-years from a black hole: as a tap on its ring goes. */
-const ABOVE_IT = 'cam=27.1300,-167.1400,3708000000000';
-
 /** Each of the Milky Way's weighed black holes, its link going out to it in the Galaxy. */
 export function blackHolePassages(holes: readonly BlackHole[]): Passage[] {
   return holes.map((hole) => {
@@ -59,12 +56,15 @@ export function blackHolePassages(holes: readonly BlackHole[]): Passage[] {
     return {
       id: `blackhole:${hole.key}`,
       kind: 'deep-sky',
-      title: `${title}: a black hole in the Milky Way`,
+      title:
+        hole.key === 'v616-mon'
+          ? `${title} (A0620−00) — a black hole feeding on a star`
+          : `${title}: a black hole in the Milky Way`,
       text: plainText(
         [...facts.map(([label, words]) => `${label}: ${words}`), note].join(' '),
       ).trim(),
       sources: hole.sources,
-      anchors: [{ body: 'earth', label: title, view: `${ABOVE_IT}&galactic=${hole.key}` }],
+      anchors: [{ body: 'earth', label: title, view: `${BLACK_HOLE_CAMERA}&galactic=${hole.key}` }],
     };
   });
 }

@@ -110,7 +110,6 @@ describe('science library and references', () => {
 describe('thematic landing pages', () => {
   const sections = TOPICS.map((topic) => 'themes/' + topic + '/');
   const all = sections.map((path) => pages.get(path) ?? '').join('');
-  const highlights = articles.map((a) => a.id);
   it('connects every Explore theme, layer and collection with the library', () => {
     const field = files.get('explore/index.html');
     const bots = files.get('llms.txt');
@@ -131,16 +130,20 @@ describe('thematic landing pages', () => {
         expect(all).toContain('href="../../' + path + '"');
     }
   });
-  it.each(highlights)('publishes %s once with a simulator view and cited sections', (id) => {
-    const path = 'science/' + id + '/';
-    const html = pages.get(path) ?? '';
-    expect(all).toContain('href="../../' + path + '"');
-    expect(search.filter((e) => e.path === path)).toHaveLength(1);
-    expect(html).toContain('class="launch" href="../../?');
-    expect(html.match(/<strong>Sources<\/strong>/g)).toHaveLength(3);
-    expect(html).not.toContain('<script');
-    expect(html).not.toContain('](doi:');
-  });
+  it.each(articles)(
+    'publishes $id once with a simulator view and cited sections',
+    ({ id, parts }) => {
+      const path = 'science/' + id + '/';
+      const html = pages.get(path) ?? '';
+      expect(all).toContain('href="../../' + path + '"');
+      expect(search.filter((e) => e.path === path)).toHaveLength(1);
+      expect(html).toContain('class="launch" href="../../?');
+      expect(parts.length).toBeGreaterThanOrEqual(3);
+      expect(html.match(/<strong>Sources<\/strong>/g)).toHaveLength(parts.length);
+      expect(html).not.toContain('<script');
+      expect(html).not.toContain('](doi:');
+    },
+  );
   it('connects the two maps of Australia with competing dates and their bibliography', () => {
     const page = pages.get('science/ancient-australia/');
     expect(page).toContain('ma=0.06&amp;scale=ice');
