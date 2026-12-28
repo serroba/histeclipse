@@ -8,7 +8,7 @@
  */
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
-import type { MarkerCardContent } from '../../ui/markerCard';
+import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import { overflow } from './overflow';
 import { famousPicture } from './famousPictures';
 
@@ -159,8 +159,55 @@ export interface BlackHoleGoes {
   readonly solarSystem: () => void;
   /** Close up to this one, `key`. */
   readonly closeUp: (key: string) => void;
+  /** One step to another pair, keeping this one as the way back. */
+  readonly visitHole: (key: string) => void;
   /** The list of them all. */
   readonly blackHoles: () => void;
+}
+
+function closeUpDescription(key: string): string {
+  if (overflow(key)) return 'Follow the gas from the star to the hot spot on the disc';
+  if (key === 'cygnus-x1') return 'See how the black hole captures gas from the star’s wind';
+  return 'Close up, bending the light behind it';
+}
+
+// The same gas stream is the point of comparison for a quiet orbit, a wind and a faster pair.
+function comparisons(key: string, go: BlackHoleGoes): RelatedStep[] {
+  const visit = (target: string) => () => {
+    go.visitHole(target);
+  };
+  if (key === 'v616-mon') {
+    return [
+      {
+        label: 'See the wind in Cygnus X-1',
+        explain:
+          'A blue supergiant blows gas into space. Its black hole captures some of the wind.',
+        run: visit('cygnus-x1'),
+      },
+      {
+        label: 'Follow a faster pair in XTE J1118+480',
+        explain:
+          'A stream also strikes the disc here. The star takes about four hours to go round.',
+        run: visit('xte-j1118'),
+      },
+      {
+        label: 'Visit quiet Gaia BH1',
+        explain: 'A star like the Sun orbits too far out to spill gas into a stream.',
+        run: visit('gaia-bh1'),
+      },
+    ];
+  }
+  if (key === 'gaia-bh1' || key === 'cygnus-x1' || key === 'xte-j1118') {
+    return [
+      {
+        label: 'Follow the gas in V616 Monocerotis',
+        explain:
+          'Here the star orbits so close that gas spills from its tip in a stream and hits the disc.',
+        run: visit('v616-mon'),
+      },
+    ];
+  }
+  return [];
 }
 
 /** Its picture, if it has one: the card takes none rather than an empty one. */
@@ -183,13 +230,12 @@ export function blackHoleCard(
     related: [
       {
         label: 'Go in to the black hole',
-        explain: overflow(hole.key)
-          ? 'Follow the gas from the star to the hot spot on the disc'
-          : 'Close up, bending the light behind it',
+        explain: closeUpDescription(hole.key),
         run: () => {
           go.closeUp(hole.key);
         },
       },
+      ...comparisons(hole.key, go),
       {
         label: 'All the Milky Way’s black holes',
         explain: 'Every one weighed: the nearest, the heaviest, or by kind',

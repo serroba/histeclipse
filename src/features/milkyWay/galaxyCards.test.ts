@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import file from '../../../public/data/black-holes.json' with { type: 'json' };
+import type { BlackHole } from '../../data/blackHoles';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 
@@ -11,6 +13,7 @@ function goes(): GalaxyGoes {
     winds: vi.fn(),
     blackHoles: vi.fn(),
     closeUp: vi.fn(),
+    visitHole: vi.fn(),
     solarSystem: vi.fn(),
     exoplanets: vi.fn(),
     pickArm: vi.fn(),
@@ -39,6 +42,25 @@ const PICTURES: CraftPictureSet = {
 };
 
 describe('the Galaxy’s cards', () => {
+  it('compares the V616 gas stream with each other pair in both directions', () => {
+    const go = goes();
+    const card = (key: string) =>
+      galaxyCard(key, undefined, go, file.holes as readonly BlackHole[]);
+    const stream = card('v616-mon');
+    expect(card('cygnus-x1')?.related?.[0]?.explain).toContain('wind');
+    expect(card('gaia-bh1')?.related?.[0]?.explain).toContain('bending the light');
+    for (const key of ['gaia-bh1', 'xte-j1118', 'cygnus-x1']) {
+      const pair = card(key);
+      if (!pair || !stream) throw new Error('Missing pair');
+      stream.related?.find((step) => step.label.includes(pair.title))?.run();
+      expect(go.visitHole).toHaveBeenLastCalledWith(key);
+      pair.related?.find((step) => step.label.includes(stream.title))?.run();
+      expect(go.visitHole).toHaveBeenLastCalledWith('v616-mon');
+    }
+    expect(go.visitHole).toHaveBeenCalledTimes(6);
+    expect(go.closeUp).not.toHaveBeenCalled();
+  });
+
   it('gives Sagittarius A* its evidence: its mass, distance, the stars round it and its shadow', () => {
     const go = goes();
     const card = galaxyCard('centre', PICTURES, go);

@@ -122,7 +122,7 @@ interface GalaxyTravel {
   show(state: ViewState): void;
   readonly goInside: (centre?: 'sgra' | 'eht') => void;
   /** One history step to a close-up, with its own system selected when the reader leaves. */
-  visitHole(key: string): void;
+  readonly visitHole: (key: string) => void;
   pick(id: string): void;
 }
 
