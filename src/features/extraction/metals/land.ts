@@ -33,6 +33,7 @@ const from = (distance: number): number => 1 - 0.65 * closeness(distance);
 
 /** What is said of the land in a year: by the list, in words, and on the layer's chip. */
 interface LandTold {
+  readonly sample: string;
   readonly note: string;
   readonly key: ReturnType<typeof landKey>;
   readonly said: string;
@@ -47,7 +48,7 @@ interface MinedLandLights {
   clear(): void;
   /** Light the ground in a year, with the outlines in the squares the camera is close over. */
   light(year: number, squares: readonly string[]): readonly Producer[];
-  told(year: number, close: boolean): LandTold | null;
+  told(year: number, close: boolean): LandTold;
 }
 
 export function minedLand(context: FeatureContext): MinedLandLights {
@@ -110,17 +111,23 @@ export function minedLand(context: FeatureContext): MinedLandLights {
       outlines.show(squares, over);
       return named(land, over);
     },
-    /** Said of the land in a year: nothing until the file has come. */
     told(year, close) {
       const land = load.value();
-      return land === null
-        ? null
-        : {
-            note: `${landNote(land, year)}${outlinesNote(land, year, close)}`,
-            key: landKey(land, year),
-            said: landSaid(land, year),
-            brief: landBrief(land, year),
-          };
+      if (land === null) {
+        const sample = load.status() === 'loading' ? 'Loading land…' : 'Land unavailable';
+        return { sample, note: '', key: [], said: sample, brief: null };
+      }
+      const end = land.ends[stepsBy(land, year) - 1];
+      return {
+        sample:
+          end === undefined
+            ? `Land lights from ${String(land.ends[0])}`
+            : `All mined land ${String(end)}`,
+        note: `${landNote(land, year)}${outlinesNote(land, year, close)}`,
+        key: landKey(land, year),
+        said: landSaid(land, year),
+        brief: landBrief(land, year),
+      };
     },
   };
 }

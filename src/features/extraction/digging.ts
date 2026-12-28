@@ -59,9 +59,14 @@ export function digging(context: FeatureContext): Side {
     told(year) {
       const dug = load.value();
       if (dug === null) return null;
+      const held = dugYear(dug, year);
       return {
+        evidence:
+          held === null
+            ? `digging recorded from ${String(dug.older.first)}`
+            : `fuel dug up ${String(held)}`,
         note: dugNote(dug, year),
-        key: dugYear(dug, year) === null ? [] : DUG_KEY,
+        key: held === null ? [] : DUG_KEY,
         said: dugSaid(dug, year),
         brief: dugBrief(dug, year),
       };

@@ -43,7 +43,12 @@ export function building(context: FeatureContext, load: LoadOnce<Stocks>): Side 
     told(year) {
       const stocks = load.value();
       if (stocks === null) return null;
+      const held = builtYear(stocks, year);
       return {
+        evidence:
+          held === null
+            ? `stocks from ${String(stocks.byCountry.first)}`
+            : `stocks by country ${String(held)}`,
         note: builtNote(stocks, year),
         key: [],
         said: builtSaid(stocks, year),

@@ -17,8 +17,10 @@ import {
   metalNote,
   metalRows,
   metalSaid,
+  mineReports,
   minesNote,
   minesSaid,
+  productionDate,
   tonnesWords,
   topMines,
   topProducers,
@@ -106,6 +108,19 @@ describe('a metal’s halo (#2075)', () => {
       'Tonnes a year in 2025. The lights are gold by country in 2025.',
     );
     expect(metalNote('gold', minerals, null, 1900)).toBe('Tonnes a year in 1900.');
+    expect(metalNote('gold', minerals, null, 1800)).toBe('Records start in 1900.');
+    expect(productionDate('steel', minerals, 1920)).toEqual({
+      label: 'Steel record starts 1943',
+      goTo: 1943,
+    });
+    expect(productionDate('cobalt', minerals, 2023)).toEqual({
+      label: 'Cobalt 2023 est.',
+      goTo: null,
+    });
+    expect(productionDate('gold', minerals, 2050)).toEqual({
+      label: 'Gold record ends 2025',
+      goTo: 2025,
+    });
   });
 });
 
@@ -145,6 +160,9 @@ describe('a metal’s lights (#2075)', () => {
     // Iron mines stand with steel; none in the list reports cobalt.
     expect(shown('steel', 2025)).toBe(73);
     expect(shown('cobalt', 2025)).toBe(0);
+    expect(mineReports(mines, 'cobalt')).toBe('No mine reports');
+    expect(mineReports(mines, 'steel')).toBe('Iron mines from 2000');
+    expect(mineReports(mines, 'nickel')).toBe('Mine reports from 2001');
     // What each metal's mines dig is a word the list uses.
     const dug = new Set(mines.map(({ what }) => what));
     for (const id of METALS) if (LOOKS[id].dug !== null) expect(dug).toContain(LOOKS[id].dug);

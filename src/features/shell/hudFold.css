@@ -147,7 +147,7 @@
   /* What changed, cut short to a word or two here, and the ways of life's key wait in ⓘ. */
   .holocene-bar:has(.history-about:where(:not([hidden], [open]))) .history-changes,
   .holocene-bar:has(.history-about:where(:not([hidden], [open])))
-    > .ways-legend:where(:not(.futures-key)) {
+    > .ways-legend:where(:not(.futures-key, .halo-evidence, .halo-chips, .halo-bands)) {
     display: none;
   }
 }
@@ -207,7 +207,13 @@
 
 /* A short date and toolbar leave the map in view while reading a chart. */
 @media (max-width: 760px), (max-height: 500px) and (max-width: 1024px) {
-  :where([id='app']:has(.bottom[data-deep='on'], .globe-panels-list > :not([hidden])))
+  :where(
+      [id='app']:has(
+        .bottom[data-deep='on'],
+        .globe-panels-list > :not([hidden]),
+        .halo-chips:not([hidden])
+      )
+    )
     .hud:where(:not(:has(.dinosaur-journey[data-active]))) {
     & .hud-fold {
       display: flex;
@@ -245,7 +251,7 @@
      do not fit. Past today the year stands for the day and the time; the calendar and ΔT wait
      behind the fold. Where the scale shows no date line, or a journey has the panel, theirs are
      the rules. */
-  :where([id='app']:has(.globe-panels-list > :not([hidden])))
+  :where([id='app']:has(.globe-panels-list > :not([hidden]), .halo-chips:not([hidden])))
     .hud:where([data-shape='full']:not(:has(.dinosaur-journey[data-active]))) {
     /* The button keeps to the date's line, so it stays inside the one-line panel; open or
        folded it is in one place. Drawn 28 px tall, a finger still finds it within 44. */
@@ -281,7 +287,8 @@
   [id='app']:where(
       :has(.hud[data-fold='folded']):has(
         .bottom[data-deep='on'],
-        .globe-panels-list > :not([hidden])
+        .globe-panels-list > :not([hidden]),
+        .halo-chips:not([hidden])
       )
     )
     .zoom-rail {
@@ -295,5 +302,15 @@
   :where([id='app']:has(.globe-panels-list > :not([hidden]))) .holocene-bar .bar-fold {
     display: flex;
     margin: 0 auto;
+  }
+}
+
+/* Here the curve choices fit under the globe, but the active layer and its remove
+   button still live in the header. Only phones put them in Layers. */
+@media (min-width: 601px) and (max-width: 760px) {
+  :where([id='app']:has(.halo-chips:not([hidden])))
+    .hud[data-fold='folded']
+    .hud-actions:not([hidden]) {
+    display: flex;
   }
 }

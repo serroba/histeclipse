@@ -135,55 +135,61 @@ question about the selected year.
 
 ## Extraction and Metals
 
-Measured on [f607dc03f](https://github.com/serroba/histeclipse/commit/f607dc03f73a693899d8f0116dfdc863a53c21fe)
-on 29 December 2026 using the [portrait setup](#portrait-measurements) above. Start each
-route in a fresh context with the local Earth fixtures from [the time tests](../e2e/time.spec.ts).
-Use the year slider first. At 360 × 740 the year controls start folded. On the two taller
-phones they stay in view. Check the actual pin, figure and labels as well as the gap in CSS pixels.
+Each cell compares the original clearance on [f607dc03f](https://github.com/serroba/histeclipse/commit/f607dc03f73a693899d8f0116dfdc863a53c21fe)
+with the changes for #2495 and #2496, in CSS pixels. Repeat the [portrait setup](#portrait-measurements)
+with the local Earth fixtures from [the time tests](../e2e/time.spec.ts). Start each route in
+a fresh context. The year controls now start folded on all three phones. Check the pin,
+the curve, the figure and the path names as well as the gap.
 
 | Globe and control state                                    | 360 × 740 | 390 × 844 | 412 × 915 |
 | ---------------------------------------------------------- | --------: | --------: | --------: |
 | Map target, at least half the height                       |       370 |       422 |       458 |
-| Extraction in 2000 or 2050, initial controls               |       458 |       353 |       424 |
-| Extraction in 2050, path picker in view                    |       326 |       353 |       424 |
-| Metals in 2008 or 2025, countries or mined land            |       458 |       353 |       424 |
-| Metals in 2050, initial controls, metal figure gone        |       502 |       397 |       468 |
-| Extraction paused just past today in Travel view           |       466 |       319 |       390 |
-| Metals paused past today, then back to 2025 in Travel view |       502 |       319 |       390 |
+| Extraction in 2000                                         | 458 → 468 | 353 → 569 | 424 → 640 |
+| Extraction in 2050, initial controls                       | 458 → 468 | 353 → 533 | 424 → 604 |
+| Extraction in 2050, path picker in view                    | 326 → 372 | 353 → 425 | 424 → 496 |
+| Metals in 2025, mined land                                 | 458 → 452 | 353 → 553 | 424 → 624 |
+| Metals in 2050, initial controls                           | 502 → 435 | 397 → 500 | 468 → 576 |
+| Extraction paused just past today in Travel view           | 466 → 432 | 319 → 499 | 390 → 570 |
+| Metals paused past today, then back to 2025 in Travel view | 502 → 452 | 319 → 519 | 390 → 590 |
+
+The original Metals view in 2050 gained space by losing the figure and the map. Keep the
+dated evidence and the return button visible. On the shortest phone these take space that
+was once empty. With Travel view paused in the gap, the globe kept 399, 466 and 542 pixels.
 
 ### [Extraction](https://github.com/serroba/histeclipse/issues/2495)
 
 Start over Europe with
 `?t=2000-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5&loc=48,5`.
-Follow **Fossil CO₂** to 2050. Open **Year and speed** if folded. Switch from **Intermediate**
-to **Very high**. The global figure changed from 43.0 to 81.3 Gt of CO₂ a year. The fuel
-lights stayed at 2025. On phones the date was in **Layers**. Check that
-the shortcuts on the right leave the scenario text clear.
+Follow **Fossil CO₂** to 2050 with the slider. Read the scenario year beside the fuel
+lights’ 2025 date. Open **Year and speed**. Switch from **Intermediate** to **Very high**.
+The global figure changed from 43.0 to 81.3 Gt of CO₂ a year. The lights stayed at 2025.
+Fold the controls and find all five paths, including **Very low** where it dips inside the curve.
 
-Return to 2000 and check that the recorded figure replaces the scenario. Cycle **Lights**
-through fuel burned, fuel dug up, wells, fields and mines, and gas fires. Can I tell a missing
-year from zero activity? At 2050 try **All we take** too. Its figure stayed at 2015.
+Try **All we take**. The figure stops in 2015 and the emissions picker disappears. Return to
+**Fossil CO₂** and check that the chosen path returns. Reverse to 2000 and check that the
+recorded figure replaces the scenario. Cycle **Lights** through fuel burned, fuel dug up,
+wells, fields and mines, and gas fires. Can I tell a missing year from zero activity?
 
 ### [Metals](https://github.com/serroba/histeclipse/issues/2496)
 
 Start in the Andes with
 `?t=2008-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5&loc=-20,-70`.
-Find Collahuasi. Tap **Lights** to switch from countries to mined land. The land covers
-all kinds of mines, sampled every five years. In 2025, **Layers** dated it to 2022.
+Find Collahuasi. Compare the dates for copper, countries and mine reports. Tap **Lights**
+to switch to land cleared for mines of every kind. Watch the five-year samples change.
+The 2025 figure sits over the 2022 land map.
 
-Move to 2050. The copper figure and lights disappeared while the clock still said
-**projected** and offered an emissions path. The extra space hides the loss of the subject.
-At 390 × 844, **Layers → Go to 2026 CE** restored the 2025 copper figure over the 2022 land
-map. Check the actual years on each review. Can I see the gap and get back from the map?
+Move to 2050. Check that the record still names its last year. **Go to 2025** takes you
+directly back to the same map. Open a shared link straight into the gap too. The optional
+land file waits until you return to coverage. With Metals alone there is no emissions
+picker. Add **Air** and check that the shared path is available again.
 
-Move to 2025 and switch back to countries. Open **As one cube**, pick **Gold**, then use **Back to
-the globe**. The cube shows the cumulative amount at true scale. Check that the globe shows
-annual production again and the chosen metal, year, pin and keyboard focus survive the return.
+Switch back to countries. Open **As one cube**, pick **Gold**, then use **Back to the globe**.
+The cube shows the cumulative amount at true scale. Check that the globe shows annual
+production again and the chosen metal, year, pin and keyboard focus survive the return.
 
 For both routes, repeat with reduced motion. From 2024, step right to 2025, play past today
-and pause. Keep Travel view on and return to 2025. Watch for the camera pulling away to fit
-the curve. The pin coordinates survived both journeys. Check that a zoom the reader chose
-also survives. Keep the size sweep local.
+and pause. Keep Travel view on and return to 2025. Check that the pin and a zoom you chose
+survive the trip, including a visit to **Sources**. Keep the size sweep local.
 
 ## Gaps to recheck
 

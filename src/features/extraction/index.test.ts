@@ -74,14 +74,8 @@ describe('the metals’ front, loaded with the site (#2075)', () => {
     expect(metalsFeature.watches(off)).toEqual([off.layers, ...watched.slice(1)]);
   });
 
-  it('draws in the years its record covers, to today', () => {
-    expect([1899, 1900, 2025, 2026, 2100].map((year) => metalsHere(inYear(year)))).toEqual([
-      false,
-      true,
-      true,
-      true,
-      false,
-    ]);
+  it('keeps the picker and the way back outside the metals’ record', () => {
+    for (const year of [1899, 1900, 2025, 2026, 2100]) expect(metalsHere(inYear(year))).toBe(true);
     // Among the cubes the reader stays, whatever the year.
     expect(metalsHere({ ...inYear(1800), metalsAs: 'cubes' })).toBe(true);
     expect(metalsHere({ ...inYear(1800), metalsAs: 'cubes', mode: 'sky' })).toBe(false);
@@ -93,10 +87,10 @@ describe('the metals’ front, loaded with the site (#2075)', () => {
   it('loads its body the first time it draws', async () => {
     const context = { refresh: vi.fn(), notify: vi.fn() } as unknown as FeatureContext<Capability>;
     const shown = metalsFeature.mount(context, context);
-    shown.show?.(inYear(1800), 0);
+    shown.show?.(off, 0);
     await Promise.resolve();
     expect(mountMetals).not.toHaveBeenCalled();
-    shown.show?.(inYear(1950), 0);
+    shown.show?.(inYear(2050), 0);
     await vi.waitFor(() => {
       expect(mountMetals).toHaveBeenCalledTimes(1);
     });

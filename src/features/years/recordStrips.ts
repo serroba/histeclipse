@@ -51,9 +51,6 @@ import { createTemperatureStrip } from './temperatureStrip';
 import { createWarmingScale, levelsShown, type WarmingScaleActions } from './warmingScale';
 import './recordStrips.css';
 
-/** The layers whose records carry on past today as the paths. */
-const CARRIED_ON: readonly Layer[] = ['temperature', 'air', 'sealevel'];
-
 /** The layers with a strip in the stack. */
 const DRAWN_HERE: readonly Layer[] = [
   'temperature',
@@ -68,11 +65,6 @@ const DRAWN_HERE: readonly Layer[] = [
   'farmland',
   ...CURVES.map(({ id }) => id),
 ];
-
-/** Whether a record that carries on as the paths is on, so that two paths can be compared. */
-export function carriesOn(layers: ReadonlySet<Layer>): boolean {
-  return CARRIED_ON.some((layer) => layers.has(layer));
-}
 
 export interface RecordStrips {
   readonly co2: HTMLElement;

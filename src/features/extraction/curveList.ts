@@ -11,7 +11,7 @@ import { pathColour, SCENARIO_LABELS } from '../../data/warmingTypes';
 import { cssOf, type HaloCurve, type HaloDrawing } from './curve';
 import { fromZero, shortValue, type GreatCurve, type GreatId } from './greatCurve';
 import { heldYear } from './model';
-import type { YearAhead } from './paths';
+import { pathFollowed, type YearAhead } from './paths';
 
 /** The small drawings' size, pixels. */
 export const SPARK = { width: 48, height: 18 } as const;
@@ -82,12 +82,33 @@ export function curveRows(
   });
 }
 
+/** Name the figure and date it independently of the lights and the clock (#2495). */
+export function curveDate(
+  id: HaloCurveId,
+  curve: HaloCurve | null,
+  year: number,
+  follows: YearAhead | null,
+): string {
+  const name = HALO_NAMES[id];
+  if (curve === null) return `${name} unavailable`;
+  const onPath = pathFollowed(curve.paths, follows);
+  if (onPath !== null) return `${name} scenario ${String(onPath.year)}`;
+  if (year < curve.first) return `${name} from ${String(curve.first)}`;
+  const held = heldYear(curve, year);
+  // All we've made has the authors' own projection, independent of the emissions path.
+  if (curve.projectedFrom !== undefined && held >= curve.projectedFrom)
+    return `${name} projected ${String(held)}`;
+  if (year > curve.last) return `${name} through ${String(held)}`;
+  return `${name} ${String(held)}`;
+}
+
 /** Whose year the values are, and what the picked curve's band starts from. */
 export function listNote(picked: HaloCurve, year: number, follows: YearAhead | null): string {
+  const onPath = pathFollowed(picked.paths, follows);
   const whose =
-    follows === null
-      ? `${String(heldYear({ first: picked.opens, last: picked.last }, year))}, from the record.`
-      : `${String(follows.year)}, ${SCENARIO_LABELS[follows.picked]} path: a scenario, not a forecast.`;
+    onPath === null
+      ? `${String(heldYear(picked, year))}, from the record.`
+      : `${String(onPath.year)}, ${SCENARIO_LABELS[onPath.path.id]} path: a scenario, not a forecast.`;
   if (picked.id === 'forcing')
     return `${whose} Gases warm, outwards; aerosols cool, inwards. White: what is left.`;
   const band =

@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import temperatureJson from '../../../public/data/holocene-temperature.json';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { Layer, ViewState } from '../../state/viewState';
-import { carriesOn, recordStrips } from './recordStrips';
+import { carriesOn } from '../../state/yearsAhead';
+import { recordStrips } from './recordStrips';
 
 describe('the records under the years’ slider', () => {
   it('Given a layer on, Then only its record is fetched, and once loaded its strip shows', () => {

@@ -14,6 +14,8 @@ import { lightsHeld } from './paths';
 /** What is said of the lights, beside what is said of the halo. */
 interface Told {
   readonly note: string;
+  /** The evidence on the map, including when it covers a different year from the figure. */
+  readonly evidence: string;
   /** The colours' key, where there are lights. */
   readonly key: readonly { readonly name: string; readonly colour: string }[];
   readonly said: string;
@@ -32,7 +34,7 @@ export interface Side {
   told(year: number): Told | null;
 }
 
-const NOTHING: Told = { note: '', key: [], said: '', brief: null };
+const EMPTY = { note: '', key: [], said: '', brief: null };
 
 export function ground(
   burned: ReturnType<typeof lightsLayer>,
@@ -58,10 +60,21 @@ export function ground(
       if (lit !== null) {
         burned.update(null);
         lit.update({ extraction, year });
-        return lit.told(year) ?? NOTHING;
+        return (
+          lit.told(year) ?? {
+            ...EMPTY,
+            evidence:
+              lit.load.report(true)?.state === 'failed' ? 'lights unavailable' : 'loading lights…',
+          }
+        );
       }
-      burned.update({ extraction, year: heldYear(extraction, year) });
-      return ahead ? { ...NOTHING, brief: lightsHeld(extraction.last) } : NOTHING;
+      const held = heldYear(extraction, year);
+      burned.update({ extraction, year: held });
+      return {
+        ...EMPTY,
+        evidence: `fuel burned ${String(held)}`,
+        brief: ahead ? lightsHeld(extraction.last) : null,
+      };
     },
     clear() {
       burned.update(null);

@@ -1,11 +1,11 @@
 /**
  * The date panel's two lines: the moment, and under it what the moment is written in. A dated
- * moment gives its day, year and time of day, then the calendar and ΔT; past today the year is
- * "projected" and the second line leads with the path the years follow (#2179); in deep time
+ * moment gives its day, year and time of day, then the calendar and ΔT. When a path is in use,
+ * the year is "projected" and the second line leads with the path (#2179). In deep time
  * the age stands alone over the period's name.
  *
  * The parts are marked for a phone's folded panel (#2406, hudFold.css), which keeps one line
- * while a layer's panel is open: past today the year and the path, without the day, the time or
+ * while a layer's panel is open: for a projection, the year and path without the day, time or
  * ΔT; of a dated moment the day and time alone; in deep time the age and the period.
  */
 
@@ -20,8 +20,8 @@ export interface Dated {
   readonly year: string;
   /** "07:20 UT". */
   readonly time: string;
-  /** Past today: no one has measured it, and the line names the path in place of the calendar. */
-  readonly ahead: boolean;
+  /** Where a path is followed, name it in place of the calendar. */
+  readonly path: string | null;
   readonly calendar: Term;
   /** The same day in another calendar, " · " before it, or nothing. */
   readonly other: string;
@@ -37,7 +37,7 @@ export interface MomentLines {
   /** Write a dated moment. */
   readonly dated: (moment: Dated) => void;
   /** Name the path the years past today follow: picked without the moment changing. */
-  readonly path: (words: string) => void;
+  readonly path: (words: string | null) => void;
   /** Write deep time: how long ago, over the period's name or a story's own words. */
   readonly deep: (when: string, what: Term | string) => void;
 }
@@ -75,19 +75,22 @@ export function momentLines(deltaTWhy: Node): MomentLines {
     detail.toggleAttribute('data-keeps', keeps);
   }
 
-  return {
+  let current: Dated | null = null;
+  const lines: MomentLines = {
     date,
     time,
     detail,
     dated(moment) {
+      current = moment;
+      const ahead = moment.path !== null;
+      path.textContent = moment.path;
       day.textContent = `${moment.day} `;
-      // Said in the date itself, which stays while the years play: nothing past today is a record.
-      year.data = moment.ahead ? `${moment.year} · projected` : moment.year;
+      // Keep the projection label in the date itself while the years play.
+      year.data = ahead ? `${moment.year} · projected` : moment.year;
       time.textContent = moment.time;
-      mark(moment.ahead, moment.ahead);
+      mark(ahead, ahead);
       detail.replaceChildren(
-        // Past today the line names the path in place of the calendar, which no one asks of 2050.
-        moment.ahead ? path : term(moment.calendar),
+        ahead ? path : term(moment.calendar),
         element(
           'span',
           { class: 'hud-aside' },
@@ -99,9 +102,17 @@ export function momentLines(deltaTWhy: Node): MomentLines {
       );
     },
     path(words) {
-      path.textContent = words;
+      if (current === null || current.path === words) return;
+      // A different curve or layer can bring the path in or out without moving the clock.
+      const next = { ...current, path: words };
+      if (current.path === null || words === null) lines.dated(next);
+      else {
+        current = next;
+        path.textContent = words;
+      }
     },
     deep(when, what) {
+      current = null;
       day.textContent = '';
       year.data = when;
       time.textContent = '';
@@ -109,4 +120,5 @@ export function momentLines(deltaTWhy: Node): MomentLines {
       detail.replaceChildren(typeof what === 'string' ? what : term(what));
     },
   };
+  return lines;
 }

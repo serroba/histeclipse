@@ -5,11 +5,12 @@ import { loadMinedLand } from '../../../data/minedLand';
 import { openMineOutlines } from '../../../data/mineOutlines';
 import countries from '../../../../public/data/extraction/minerals-by-country.json';
 import world from '../../../../public/data/extraction/minerals.json';
+import { activeLayers } from '../../../state/activeLayers';
 import { defaultViewState, withLayer, type ViewState } from '../../../state/viewState';
 import { astronomicalYear } from '../../../time/year';
 import type { MarkerCardContent } from '../../../ui/markerCard';
 import type { FeatureContext } from '../../feature';
-import { curvePicker, type CurveChoices } from '../curvePicker';
+import { curvePicker, type CurveChoices, type CurvePickerView } from '../curvePicker';
 import { cubesLayer } from './cubes/cubesLayer';
 import { testExtraction } from '../testExtraction';
 import type { MetalId } from '../../../data/metals';
@@ -140,7 +141,10 @@ describe('metals, the feature’s body (#2075)', () => {
     const lights = all.drawn.lights.at(-1) as { producers: { name: string }[]; glints: unknown[] };
     expect(lights.producers[0]?.name).toBe('Chile');
     expect(lights.glints).toHaveLength(2);
-    expect(all.drawn.picker.at(-1)).toMatchObject({ picked: 'copper' });
+    expect(all.drawn.picker.at(-1)).toMatchObject({
+      picked: 'copper',
+      evidence: 'Copper 1975 · Countries 2024 · Mine reports from 2005',
+    });
     expect(all.shown.brief?.()?.short).toBe('lights as in 2024');
     expect(all.shown.said?.()).toMatch(/^In 1975 the world mined 6\.7 million tonnes of copper\./);
     // Another year with the same lights keeps the same names; another metal gives its own.
@@ -244,9 +248,41 @@ describe('metals, the feature’s body (#2075)', () => {
     // Earlier, only what has a date; before the record, nothing, and the chip says so.
     shown.show?.({ ...inYear(2008), metalLights: 'land' }, 0);
     expect(drawn.unknown.at(-1)).toBeNull();
+    expect(drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Copper 2008 · All mined land 2005 · Mine reports from 2005',
+    });
     shown.show?.({ ...inYear(1950), metalLights: 'land' }, 0);
     expect(drawn.cleared.at(-1)).toBeNull();
     expect(shown.brief?.()?.short).toBe('mined land from 1985');
+    expect(drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Copper 1950 · Land lights from 1990 · Mine reports from 2005',
+    });
+    // Past the record keep the loaded land lit and take a deliberate step back to the figure.
+    const future: ViewState = {
+      ...inYear(2050, onLand),
+      location: { latitude: -20, longitude: -70 },
+      yearsWindow: { first: 1750, last: 2100 },
+    };
+    shown.show?.(future, 0);
+    const picker = drawn.picker.at(-1) as CurvePickerView<MetalId, MetalLights>;
+    expect(picker.evidence).toBe(
+      'Copper record ends 2025 · All mined land 2022 · Mine reports from 2005',
+    );
+    expect(drawn.cleared.at(-1)).not.toBeNull();
+    expect(drawn.halo.at(-1)).toMatchObject({ ahead: null });
+    expect(picker.returnTo?.label).toBe('Go to 2025');
+    expect(activeLayers(future).find(({ layer }) => layer === 'metals')?.goTo?.year).toBe(2025);
+    picker.returnTo?.go();
+    expect(change).toHaveBeenLastCalledWith(expect.any(Function), 'step');
+    const jump = change.mock.lastCall?.[0] as (state: ViewState) => ViewState;
+    const returned = jump(future);
+    expect(returned).toEqual(inYear(2025, future));
+    expect(jump({ ...future, yearsWindow: { first: 2040, last: 2050 } }).yearsWindow).toBeNull();
+    shown.show?.(returned, 0);
+    expect(drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Copper 2025 est. · All mined land 2022 · Mine reports from 2005',
+    });
+    expect(drawn.picker.at(-1)).not.toHaveProperty('returnTo');
     // Down among the cubes there is no ground to light, nor lights to switch.
     shown.show?.({ ...onLand, metalsAs: 'cubes' }, 0);
     expect(drawn.cleared.at(-1)).toBeNull();
@@ -318,6 +354,14 @@ describe('metals, the feature’s body (#2075)', () => {
     const some = await loaded(on, 'minerals-by-country.json');
     expect(some.drawn.halo.at(-1)).not.toBeNull();
     expect(some.drawn.lights.at(-1)).toBeNull();
+    expect(some.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Copper 2025 est. · Countries unavailable',
+    });
+    some.shown.show?.({ ...inYear(2050), metalLights: 'land' }, 0);
+    expect(loadMinedLand).not.toHaveBeenCalled();
+    expect(some.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Copper record ends 2025 · Land unavailable · Mine reports from 2005',
+    });
     expect(some.shown.brief?.()).toBeNull();
     expect(some.shown.load?.()).toMatchObject({ state: 'failed' });
     vi.clearAllMocks();

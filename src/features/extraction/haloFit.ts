@@ -83,8 +83,15 @@ function roomToReach(screen: Screen, profile: HaloProfile): number {
   const left = (screen.width / 2 - 12) / per;
   const clear = (pixels = Infinity) => pixels - CLEAR_OF_PANELS;
   const up = Math.min(screen.height / 2 - 24, clear(screen.above)) / per;
-  const down = Math.min(screen.height / 2 - (tall ? 226 : 24), clear(screen.below)) / per;
-  let reach = MOST_REACH * profile.times;
+  // In portrait the centre moves with the controls. Use the measured room once available.
+  const phone = tall && screen.width <= 600 && screen.below !== undefined;
+  const down =
+    (phone
+      ? screen.below - 22
+      : Math.min(screen.height / 2 - (tall ? 226 : 24), clear(screen.below))) / per;
+  // A long lower arc also takes negative emissions further *inside* the circle. Keep
+  // the Very low path and its name outside the globe even on the tallest phones.
+  let reach = MOST_REACH * (phone ? 1 : profile.times);
   for (const [angle, share] of profile.points) {
     const across = Math.cos(angle);
     const along = Math.sin(angle);
