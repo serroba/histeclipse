@@ -30,8 +30,9 @@ import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { LayerFactory } from '../../globe/layerHost';
 import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
-import { joinGlobePanels } from '../../ui/globePanels';
+import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
+import { placeLine } from './placeLine';
 import { planSteps, type StepBeside } from './planSteps';
 import './panel.css';
 
@@ -291,6 +292,23 @@ function sorted(given: PanelView | null): {
   return { ...none, view: given };
 }
 
+/** The box that asks for the hatching where the models agree or not. */
+function agreementBox(change: Change): HTMLInputElement {
+  const box = element('input', { type: 'checkbox' });
+  box.addEventListener('change', () => {
+    change({ agreement: box.checked });
+  });
+  return box;
+}
+
+/**
+ * The panel's line for the place (#2403). None with the hours heat takes on the globe: a
+ * field's figure is not what is drawn then.
+ */
+function lineFor(view: ClimateView | null, heat: RowAsks['heat']): string | null {
+  return view === null || heat.shown() !== null ? null : placeLine(view);
+}
+
 export function climatePanel(
   change: Change,
   close: () => void,
@@ -301,10 +319,7 @@ export function climatePanel(
   return (host) => {
     const fields = mapFields(change);
     const compare = comparison(change, clearPlace);
-    const agreement = element('input', { type: 'checkbox' });
-    agreement.addEventListener('change', () => {
-      change({ agreement: agreement.checked });
-    });
+    const agreement = agreementBox(change);
     const key = agreementKey();
     const nav = pages(change);
     const amoc = amocOutlook();
@@ -364,9 +379,11 @@ export function climatePanel(
         // The plan followed has the panel to itself, under its own heading (#2395).
         head.hidden = step !== null;
         steps.update(step, view !== null, beside);
+        sayOnStrip(root, lineFor(view, asks.heat));
       },
       dispose() {
         coast.update(null);
+        sayOnStrip(root, null);
         root.remove();
       },
     };

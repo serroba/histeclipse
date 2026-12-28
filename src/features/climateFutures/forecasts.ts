@@ -41,7 +41,7 @@ function beyondTheBar() {
 export interface RowAsks {
   readonly thames: ThamesAsks;
   /** Heat and work was opened or shut; it opens and shuts with the bar's pick too (#2403). */
-  readonly heat: Pick<HeatWorkGlobe, 'opened' | 'follow'>;
+  readonly heat: Pick<HeatWorkGlobe, 'opened' | 'follow' | 'shown'>;
   /** London's plan followed one step at a time (#2395). */
   readonly plan: PlanAsks;
 }

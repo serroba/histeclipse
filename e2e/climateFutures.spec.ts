@@ -130,6 +130,35 @@ test('the bar marks where the globe’s map changes, and a stop goes to its year
   await expect(barYear(page)).toHaveValue('2100');
 });
 
+test('a phone’s panels, put away, say the pinned place’s figure and open the rest (#2403) @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Beside the globe the panel is open, with the place’s figures at its top');
+  await page.goto('./?layers=futures&cam=51.5,0.1,3&loc=51.5,0.1&t=2050-06-01T12:00Z&yw=1750,2100');
+  const sheet = page.locator('.globe-panels[data-position]');
+  const strip = sheet.locator('.sheet-toggle');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    /^temperature:1.5/,
+  );
+  // Open, the strip puts the panels away. Put away, it says the place, the year and the figure.
+  await expect(strip).toHaveText('Show map ↓');
+  await strip.click();
+  const says = strip.locator('.sheet-says');
+  await expect(says).toHaveText('51.5°N 0.1°E in 2050 · +1.5°C warmer');
+  await expect(strip).toContainText('More about here');
+  expect(await says.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // It follows the bar's year: past the next crossing, the next level's map.
+  await page.getByTestId('map-stops').getByRole('button', { name: /^2°C/ }).click();
+  await expect(says).toHaveText(/^51\.5°N 0\.1°E in 2053 · \+\d\.\d°C warmer$/);
+  // A tap opens the rest, with the place's figures at the top.
+  await strip.click();
+  await expect(sheet).toHaveAttribute('data-position', 'half');
+  await expect(strip).toHaveText('Show map ↓');
+  await expect(sheet.locator('.plan-place')).toContainText('Pinned · 51.5°N 0.1°E');
+});
+
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
 }) => {
