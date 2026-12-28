@@ -14,7 +14,7 @@ dependencies = [
     "pillow>=11",
     "rdflib>=7",
     "skyfield>=1.55",
-    "tokenizers>=0.23.3",
+    "tokenizers>=1.0.0",
     "xlrd>=2.0.1",
 ]
 

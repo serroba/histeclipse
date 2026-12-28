@@ -77,10 +77,11 @@ def fetch_model(lock: Lock, folder: Path) -> Path:  # pragma: no cover - needs n
 def onnx_embedder(folder: Path) -> Callable[[Sequence[str]], FloatArray]:  # pragma: no cover
     """Embed texts with the model in ``folder``, one at a time, as the site does."""
     import onnxruntime  # noqa: PLC0415 - heavy, and only for this command
-    from tokenizers import Tokenizer  # noqa: PLC0415
+    from tokenizers import Tokenizer, Truncation  # noqa: PLC0415
 
-    tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-    tokenizer.enable_truncation(512)
+    editable = Tokenizer.from_file(str(folder / "tokenizer.json"))
+    editable.truncation = Truncation(max_length=512)
+    tokenizer = editable.compile()
     session = onnxruntime.InferenceSession(str(folder / "onnx/model_quantized.onnx"))
 
     def embed(texts: Sequence[str]) -> FloatArray:
@@ -103,7 +104,7 @@ def write_test_vectors(folder: Path, lock: Lock, out: Path) -> None:  # pragma: 
     """Write how the reference tokenizer splits awkward texts, and one query's vector."""
     from tokenizers import Tokenizer  # noqa: PLC0415
 
-    tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+    tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json")).compile()
     query = lock["query"] + QUERY
     vector: list[float] = unit(onnx_embedder(folder)([query]))[0].tolist()  # pyright: ignore[reportAny]
     data = {
