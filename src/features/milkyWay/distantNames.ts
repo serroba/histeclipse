@@ -35,8 +35,8 @@ function panelLayout(root: HTMLElement) {
   const right = Number.parseFloat(layout.getPropertyValue('--hud-right'));
   return {
     obscures: (x: number, y: number) => x < right && y < bottom,
-    above: (x: number, y: number, homeY?: number) =>
-      (x < right + 62 && y < bottom + 25) || (homeY !== undefined && y > homeY && y < homeY + 70),
+    above: (x: number, y: number, home: { y: number } | null) =>
+      (x < right + 62 && y < bottom + 25) || (home !== null && y > home.y && y < home.y + 70),
   };
 }
 
@@ -46,6 +46,21 @@ function clearAt(name: string, p: { x: number; y: number }, below: boolean, view
   const w = 7 * name.length + 8;
   const y = p.y + (below ? 9 : -24);
   return hasRoom({ x: p.x - w / 2, y, w, h: 16 }, view.taken ?? []);
+}
+
+/** Put the name of `button` over its marker at `p`, or under it where `below` says so or the
+ * distance beside the zoom's knob is over it (#2451). Whether it is clear of that there. */
+function putName(
+  button: HTMLButtonElement,
+  p: { x: number; y: number },
+  below: boolean,
+  view: Projection,
+): boolean {
+  const under = below || !clearAt(button.title, p, false, view);
+  const clear = clearAt(button.title, p, under, view);
+  button.toggleAttribute('data-below', under);
+  button.toggleAttribute('data-covered', !clear);
+  return clear;
 }
 
 function reference(href: string, text: string) {
@@ -215,10 +230,7 @@ export function distantNames(
       const separation = home ? Math.hypot(p.x - home.x, p.y - home.y) : Infinity;
       if (separation < 16) continue;
       if (panel.obscures(p.x, p.y)) continue;
-      const below = panel.above(p.x, p.y, home?.y) || !clearAt(item.name, p, false, view);
-      button.toggleAttribute('data-below', below);
-      const clear = clearAt(item.name, p, below, view);
-      button.toggleAttribute('data-covered', !clear);
+      const clear = putName(button, p, panel.above(p.x, p.y, home), view);
       if (placed.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 20)) continue;
       const label =
         clear &&

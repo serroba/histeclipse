@@ -261,7 +261,9 @@ it('moves a distant name under its marker, then drops it, to keep clear of the d
     Object.assign(view, { taken: [{ x: 150, y, w: 136, h }] });
     draw(22800);
     const pin = root.querySelector('.distant-pin:not([hidden])');
-    return ['data-label', 'data-below', 'data-covered'].filter((name) => pin?.hasAttribute(name));
+    return ['data-label', 'data-below', 'data-covered'].filter(
+      (name) => pin?.hasAttribute(name) === true,
+    );
   };
   expect(attributes(300, 19)).toEqual(['data-label']);
   expect(attributes(50, 19)).toEqual(['data-label', 'data-below']);
