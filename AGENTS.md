@@ -6,9 +6,10 @@ This file is for AI coding agents working on histeclipse. The developer rules in
 
 **Keep people immersed, preserve their sense of place, and let curiosity drive the navigation.**
 
-For UX work, use the [Earth-to-family-tree journey](docs/navigation.md#guiding-principle) as the
-reference. Check the flow on a phone. Can someone tell what they are looking at, where and when
-they are, what they can explore next, and how to get back?
+For UX work, follow the [experience baseline](docs/experience.md) and the
+[Earth-to-family-tree journey](docs/navigation.md#guiding-principle). Check the affected journey
+on a phone, including the way in and back. Report what changed for the reader and any loss of
+space or context. Reuse the existing checks. Keep the baseline review local and out of CI.
 
 ## Storage plan for new sessions
 
