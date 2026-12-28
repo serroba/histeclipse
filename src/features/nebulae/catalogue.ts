@@ -109,7 +109,9 @@ export const nebulae = [
     distance: 163000,
     ra: '05:35:28.03',
     dec: '-69:16:11.8',
-    width: 8.5,
+    // From the picture's own sky scale, 7.5 arcseconds; the page's 8.5 light-years (10.8) would make
+    // the ring 2.4 arcseconds across, not the 1.66 Hubble measured (docs/nebulae.md).
+    width: 5.9,
     structure: 'Large Magellanic Cloud',
     evidence:
       'Light from this explosion reached Earth in 1987. Orbit the glowing ring to see the debris inside it and the two faint outer rings above and below it.',
