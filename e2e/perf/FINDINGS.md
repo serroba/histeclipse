@@ -88,3 +88,45 @@ Keep the existing worker and cache. To improve responsiveness, investigate the p
 Across the cold fallback visit, long frames reported 195 ms of blocking on desktop and 1,167 ms
 on the emulated phone. The phone's worker CPU was close to desktop's, so this run gives little
 evidence about reconstruction on a slower physical device.
+
+## Matched M51 repeat and WASM decision (#2480, #2481)
+
+**Stay with TypeScript for M51 reconstruction in `galaxyBuild.answer`.** The ordinary
+M51 path already avoids this calculation. The repeat changed other viewer code
+but kept this calculation and the inputs unchanged, so it tests repeatability.
+
+We ran the [Whirlpool audit](README.md#whirlpool-close-up) on both revisions and
+[compared the summaries](README.md#keeping-comparable-profiles), including the baseline's
+saved samples. Same local image, prebuilt assets per profile, Chromium 161, Mac, GPU,
+viewport, scale, refresh and throttle as above. Each row shows three cold visits in ms.
+Values are medians with min–max in parentheses. The last two columns measure elapsed time.
+
+| Revision    | Profile        |      Setup to frame |       Zoom to frame | Worker CPU in preparation | Preparation before click | Reply before landing |
+| ----------- | -------------- | ------------------: | ------------------: | ------------------------: | -----------------------: | -------------------: |
+| `45c834a81` | Desktop        | 3,788 (3,776–3,811) | 1,630 (1,630–1,631) |       1,278 (1,276–1,311) |                      997 |                1,300 |
+| `f40fb339a` | Desktop        | 3,767 (3,763–3,777) | 1,631 (1,630–1,633) |       1,179 (1,177–1,247) |                      997 |                1,393 |
+| `45c834a81` | Emulated phone | 4,199 (4,145–5,179) | 1,638 (1,637–1,639) |       1,311 (1,292–1,410) |                      371 |                  663 |
+| `f40fb339a` | Emulated phone | 5,074 (4,083–5,077) | 1,625 (1,621–1,627) |       1,176 (1,167–1,181) |                    1,179 |                1,804 |
+
+Selection starts the worker. Startup, waiting for the camera and automation polling all
+precede the click. That interval varied by about a second on the emulated phone. Median
+preparation overlapping its zoom was 940 ms initially and zero on repeat. In all twelve
+cold visits the reply arrived before the camera landed. At fixed UI and flight timing,
+**eliminating preparation would remove 0 ms of direct waiting for the worker**. It could
+save at most the measured preparation CPU, including packing. We cannot isolate any indirect
+effect on rendering from CPU contention. Three visits per condition do not establish a trend.
+
+On the emulated phone, median page CPU during cold zoom was 1,524 and 1,432 ms, including
+throttling effects. Local image reads took under 3 ms in each cold visit. Decode, IndexedDB,
+handoff and scheduling are separate from numerical work. Real network latency, GPU completion,
+peak worker memory and physical phone performance remain unknown. Repeat zoom medians on the
+prebuilt and cache-hit paths were 1,624 and 1,626 ms on this profile (three visits each).
+
+Keep the existing worker, typed arrays and cache. Each hit avoided fitting and packing.
+A new module would have to justify its download and startup, build tools and maintenance,
+and preserve the model's precision through half-float packing. The decoded image alone is
+4,546,560 bytes. Copying it or the 12,550,144 bytes now transferred by ownership could
+increase peak memory. If physical phones repeatedly wait for reconstruction, first check
+how often fallback runs, whether the cache misses unnecessarily and which work can be removed.
+Revisit a separate experiment only if one measured routine still delays a usable frame.
+The ONNX search runtime is unaffected.

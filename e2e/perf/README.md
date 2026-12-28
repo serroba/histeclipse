@@ -53,6 +53,40 @@ action's main-thread profile, including idle samples. Draw calls count submissio
 time. A missing counter makes that median `null`. See `unmeasured` for work this audit cannot
 attribute. Keep the raw reports and profiles local under `test-results/`.
 
+## Keeping comparable profiles
+
+When changing a numerical routine, worker boundary, data layout or cache, choose the affected
+journey. On each revision run the [keyboard example](#comparing-a-change) with the relevant
+scenario or the [Whirlpool audit](#whirlpool-close-up). Both write a local `*.summary.json`
+with the scenario, input, revision, device and sample groups. Set `AUDIT_COMMIT` as shown.
+For each run, save the matching summary before another run overwrites it.
+
+```sh
+out=test-results/rendering-audit
+name=phone-galaxy.summary.json
+cp "$out/$name" "$out/$(git rev-parse --short HEAD)-$name"
+```
+
+Use the two saved paths in baseline, candidate order. For example, in the same checkout
+with `before` and `after` set to the two short revisions, run
+
+```sh
+node --experimental-strip-types --no-warnings e2e/perf/history.ts \
+  "$out/$before-$name" "$out/$after-$name"
+```
+
+The report shows counts, minimum, median, maximum and the change in median (candidate minus
+baseline). It withholds differences for incompatible conditions or incomplete counters.
+Read `issues` first. Review the time to a usable frame together with the work that overlaps
+that wait. For M51, `prepareBeforeZoomMs` measures preparation already elapsed when the
+reader clicks. A positive `replyLeadMs` means the reply arrived before the camera landed. Keep emulated phones, physical devices and CI jobs separate. Runner duration tells
+us nothing about a reader's CPU time.
+
+In the PR's testing notes give the journey, comparison and remaining uncertainty. Append a
+short entry to [FINDINGS.md](FINDINGS.md) for useful evidence, naming revisions, command,
+profile, inputs, cache states, counts, spread and interpretation. Leave raw files, machine
+identifiers and private links out of the PR. There is no upload or required CI benchmark.
+
 ## Profiles
 
 | Project | Viewport   | Scale | CPU         | Input |

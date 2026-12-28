@@ -50,6 +50,10 @@ Read the [README](README.md) for setting up: Node.js and pnpm for the site, uv f
 - **Run what CI runs before you push.** `pnpm check` runs everything for the site. In `data-pipeline/`, run `uv run ruff format . && uv run ruff check . && uv run mypy && uv run basedpyright && uv run pytest`.
 - **Keep pull requests small and focused.** If you need "and" to describe one, it is probably two. Link the issue it works on.
 - **Tests come with the change.** Coverage is held at 95% on both sides.
+- **Measure changes to costly calculations.** When a numerical routine, worker boundary, data
+  layout or cache changes, take [paired local profiles](e2e/perf/README.md#keeping-comparable-profiles)
+  for the affected journey. Summarise the result or evidence gap in the PR's testing notes.
+  Skip profiling unrelated edits.
 - **Review the whole journey for a UX change.** Follow the [experience baseline](docs/experience.md)
   on a phone. In the PR's testing notes, name the route, what the reader can see change and how
   they get back. For layout changes include the viewport, panel position and before/after space.

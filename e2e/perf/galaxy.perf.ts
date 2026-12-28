@@ -5,6 +5,7 @@ import { cpus } from 'node:os';
 import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from '../support';
 import { observeWorker, timings, type Mark } from './galaxyProbe';
+import { galaxyHistory } from './history';
 import { refreshRate } from './measure';
 import { installProbe, type Probe } from './probe';
 
@@ -171,13 +172,12 @@ test('Whirlpool worker and prebuilt model', async ({ page, browser, baseURL }, i
       cache: 'empty HTTP and IndexedDB on stellar and miss, retained on hit',
     };
     mkdirSync(out, { recursive: true });
+    const details = { scenario: 'M51', project: info.project.name, input, environment };
+    const base = out + '/' + details.project + '-galaxy';
+    writeFileSync(base + '.json', JSON.stringify({ ...details, samples }, null, 2));
     writeFileSync(
-      out + '/' + info.project.name + '-galaxy.json',
-      JSON.stringify(
-        { scenario: 'M51', project: info.project.name, input, environment, samples },
-        null,
-        2,
-      ),
+      base + '.summary.json',
+      JSON.stringify({ ...details, ...galaxyHistory(details.project, samples) }, null, 2),
     );
   } finally {
     unlinkSync('dist' + worker);

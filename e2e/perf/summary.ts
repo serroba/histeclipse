@@ -14,7 +14,7 @@ interface Reading {
 }
 
 /** Missing counters must never appear as zero work, or change the denominator silently. */
-function median(values: (number | null)[]): number | null {
+export function median(values: (number | null)[]): number | null {
   const sorted = values.filter((n) => n !== null).sort((a, b) => a - b);
   if (sorted.length !== values.length) return null;
   const middle = sorted.length / 2;
