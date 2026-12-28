@@ -8,8 +8,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  DataTexture,
-  FloatType,
+  type DataTexture,
   Line,
   LineBasicMaterial,
   Matrix3,
@@ -17,7 +16,6 @@ import {
   Mesh,
   PerspectiveCamera,
   PlaneGeometry,
-  RedFormat,
   Scene,
   ShaderMaterial,
   Vector2,
@@ -27,16 +25,14 @@ import {
 
 import { heatColor } from '../../../sky/starColor';
 import { controls } from './controls';
-import { criticalAngle, pathTable, PATHS, STEPS, TURNS, turnTable } from './rays';
+import { criticalAngle, PATHS, STEPS, TURNS } from './rays';
 import { FRAGMENT, VERTEX } from './shader';
 import { skyRound } from './sky';
-import { nearestView, type View } from './views';
+import { CLOSE, heatRamp, ringTable, table, tables, turnRings } from './tables';
+import { clockSpeed } from './turning';
+import { ACROSS, nearestView, type View } from './views';
 import type { HoleSpace } from './space';
 
-/** The shorter side of the screen looks this far across, radians. */
-const ACROSS = 0.82;
-/** Nearer than this the hole is more than a few pixels wide, and its disc's paths are bent. */
-const CLOSE = 30_000;
 /** What the disc's hottest gas is coloured as, kelvin. It is some ten million in an outburst,
  * where every colour would be the same blue: brought down so hotter and cooler show apart. */
 const HOTTEST = 9500;
@@ -55,14 +51,18 @@ export interface Drawn {
   readonly starPx: number;
   readonly spot: Placed | null;
   readonly hole: Placed;
-  /** How wide the dark disc is, CSS px; and how far across the screen's shorter side is, radii. */
+  /** How wide the dark disc is, CSS px; and how far the screen reaches from side to side, radii. */
   readonly shadowPx: number;
   readonly across: number;
+  /** Seconds a clock slowed to follow the gas runs in one watched. */
+  readonly speed: number;
 }
 
 export interface HoleScene {
   /** Put the star where it is on Julian day `jd`. */
   readonly time: (jd: number) => void;
+  /** Turn the pair, and the gas between, by orbits since the clock began. */
+  readonly turn: (turns: number) => void;
   /** Glide to a view. */
   readonly go: (view: View) => void;
   readonly zoom: (factor: number) => void;
@@ -70,23 +70,6 @@ export interface HoleScene {
   readonly pull: (t: number) => void;
   readonly farthest: () => boolean;
   readonly dispose: () => void;
-}
-
-const table = (wide: number, high: number): DataTexture => {
-  const texture = new DataTexture(new Float32Array(wide * high), wide, high, RedFormat, FloatType);
-  texture.needsUpdate = true;
-  return texture;
-};
-
-function heatRamp(): DataTexture {
-  const data = new Uint8Array(256 * 4);
-  for (let k = 0; k < 256; k += 1) {
-    const colour = heatColor(10 ** (3 + (2 * k) / 255), 0.85);
-    data.set([...colour.map((c) => Math.round(c * 255)), 255], k * 4);
-  }
-  const texture = new DataTexture(data, 256, 1);
-  texture.needsUpdate = true;
-  return texture;
 }
 
 function rayMaterial(space: HoleSpace, sky: unknown) {
@@ -121,8 +104,9 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
         when: { value: stream.when },
         surface: { value: stream.surface },
         pull: { value: stream.pull },
-        pace: { value: stream.pace },
         flow: { value: 0 },
+        haste: { value: 0 },
+        turned: { value: ringTable() },
         separation: { value: space.orbit?.a },
       }),
     },
@@ -147,24 +131,6 @@ function orbitLine({ orbit }: HoleSpace): Line<BufferGeometry, LineBasicMaterial
   );
   line.frustumCulled = false;
   return line;
-}
-
-/** Follow the rays again once the camera is 1% nearer or farther. */
-function tables(material: ShaderMaterial, fed: boolean) {
-  let from = 0;
-  const { turns, paths } = material.uniforms as Record<string, { value: DataTexture }>;
-  return (away: number) => {
-    if (Math.abs(away - from) < 0.01 * from) return;
-    from = away;
-    if (turns !== undefined) {
-      turns.value.image.data = turnTable(away);
-      turns.value.needsUpdate = true;
-    }
-    if (fed && away < CLOSE && paths !== undefined) {
-      paths.value.image.data = pathTable(away);
-      paths.value.needsUpdate = true;
-    }
-  };
 }
 
 /** Where a place on the stage, in the camera's lengths, falls on the canvas. */
@@ -230,6 +196,13 @@ function impactPoint(star: Vector3, impact: Float32Array | undefined): Vector3 |
     .addScaledVector(new Vector3(star.z, 0, -star.x), impact[1] ?? 0);
 }
 
+function put(uniforms: ShaderMaterial['uniforms'], values: Readonly<Record<string, unknown>>) {
+  for (const [name, value] of Object.entries(values)) {
+    const uniform = uniforms[name];
+    if (uniform !== undefined) uniform.value = value;
+  }
+}
+
 /** The pass and the orbit's line, drawn from `view` with the star at a place on the stage. */
 function picture(renderer: WebGLRenderer, space: HoleSpace) {
   const canvas = renderer.domElement;
@@ -247,12 +220,6 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
   const camera = new PerspectiveCamera(45, 1, 0.001, 1000);
   const follow = tables(material, space.disc !== null);
   const { uniforms } = material;
-  const set = (values: Readonly<Record<string, unknown>>) => {
-    for (const [name, value] of Object.entries(values)) {
-      const uniform = uniforms[name];
-      if (uniform !== undefined) uniform.value = value;
-    }
-  };
   const impact = space.stream?.path.slice(-2);
   function draw(view: View, star: Vector3, flow: number): Drawn {
     const { away } = view;
@@ -267,7 +234,9 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
     camera.updateProjectionMatrix();
     const perPixel = (2 * Math.tan(ACROSS / 2)) / Math.max(1, Math.min(wide, high));
     const critical = criticalAngle(away);
-    set({
+    const speed = clockSpeed(space, away);
+    if (space.stream) turnRings(material, space.stream.pace, flow);
+    put(uniforms, {
       unproject: camera.projectionMatrixInverse,
       facing: new Matrix3().setFromMatrix4(camera.matrixWorld),
       eye,
@@ -276,6 +245,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
       pixel: perPixel / renderer.getPixelRatio(),
       close_: away < CLOSE,
       flow,
+      haste: (speed * 2 * Math.PI) / ((space.orbit?.periodDays ?? 1) * 86_400),
       orbitLine: 1 - (view.follow ?? 0),
       star,
     });
@@ -292,14 +262,15 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
       starPx: (space.star?.radius ?? 0) / away / eye.distanceTo(at) / perPixel,
       hole: placedAt(new Vector3(), camera, canvas),
       shadowPx: (2 * Math.tan(critical)) / perPixel,
-      across: 2 * Math.tan(ACROSS / 2) * away,
+      across: perPixel * wide * away,
+      speed,
     };
   }
   return {
     camera,
     draw,
     dispose() {
-      for (const name of ['turns', 'paths', 'ramp']) {
+      for (const name of ['turns', 'paths', 'ramp', 'turned']) {
         (uniforms[name]?.value as DataTexture | undefined)?.dispose();
       }
       sky.dispose();
@@ -325,7 +296,6 @@ export function holeScene(
   host.append(canvas);
   const shown = picture(renderer, space);
   const star = new Vector3();
-  let start: number | undefined;
   let phase = 0;
   let pulled = 1;
   let asked = 0;
@@ -355,13 +325,15 @@ export function holeScene(
   return {
     time(jd) {
       if (space.orbit === null) return;
-      if (space.stream) {
-        start ??= jd;
-        const next = ((jd - start) / space.orbit.periodDays) * 2 * Math.PI;
-        look.track(next - phase);
-        phase = next;
-        star.set(...space.orbit.point(Math.PI + phase));
-      } else star.set(...space.orbit.at(jd));
+      star.set(...space.orbit.at(jd));
+      ask();
+    },
+    turn(turns) {
+      if (space.orbit === null) return;
+      const next = turns * 2 * Math.PI;
+      look.track(next - phase);
+      phase = next;
+      star.set(...space.orbit.point(Math.PI + phase));
       ask();
     },
     go(view) {

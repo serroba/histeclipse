@@ -82,9 +82,16 @@ visit. It fetches nothing: everything comes from `black-holes.json` and the Gala
 - **Gas falling in.** V616 Monocerotis (A0620−00) also shows its stream. `transfer.ts` works out the
   path and the time the gas takes, under the pull of both bodies in the frame turning with them.
   `streamShader.ts` moves the streaks by those times, and turns each narrow ring of the disc at its
-  own Kepler speed. The star brims a little over its limit, so its tip opens into a smooth neck
+  own Kepler speed, from the rim to the inner edge. The star brims a little over its limit, so its tip opens into a smooth neck
   (`NECK`, an estimate). Its surface dims with its gravity, to the power 0.415, as in
   [van Grunsven and others](https://doi.org/10.1093/mnras/stx2071), who also give its mass.
+- **Time and size, always said.** V616 Monocerotis runs by itself, with no player. The gas goes
+  round once in 2.3 hours at the disc's rim and 370 times a second at its inner edge, so no one
+  speed shows both. `turning.ts` slows time as the camera goes in: gas at the edge of the view takes
+  about 13 seconds to go round, which is real time when the view is some 30,000 km across. The
+  page always says how fast time passes and how wide the view is, each with something familiar
+  to hold it against. Keep both true when changing the motion or the zoom, and never give the gas
+  a speed of its own. Pressing the line about time stops it.
 - **Its orbit.** 30 lie in space as measured, the star where it is on the day shown. For the rest
   the direction on the sky is not measured, so one is picked. **From Earth** shows only for the 30.
 - **Its gas.** Only those seen in X-rays have a disc, drawn as in an outburst. The gas is brighter

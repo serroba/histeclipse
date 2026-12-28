@@ -53,10 +53,13 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
   await globeRendered(page);
   await page.getByRole('button', { name: 'Go in to Gaia BH1', exact: true }).click();
   const stage = page.getByRole('dialog', { name: 'Gaia BH1, close up' });
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/4\.5 Earth–Sun distances/);
+  await expect(stage.getByTestId('hole-scale')).toHaveText(/[\d.]+ Earth–Sun distances/);
   await expect(page).toHaveURL(/hole=gaia-bh1/);
   await stage.getByRole('button', { name: 'The black hole', exact: true }).click();
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/580 km/);
+  // From side to side, so wider on a wide screen; and against Earth.
+  await expect(stage.getByTestId('hole-scale')).toHaveText(
+    /Across this view: [\d,]+ km\s*Earth is \d+ times as wide/,
+  );
   // Its middle is black, and light shows round it: sampled in the redraw, before WebGL clears.
   const light = await stage.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
     const sample = document.createElement('canvas');
@@ -105,7 +108,11 @@ test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', asyn
   await page.getByRole('button', { name: 'Go in to V616 Monocerotis', exact: true }).click();
   const stage = page.getByRole('dialog', { name: 'V616 Monocerotis, close up' });
   await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
-  await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  // Nothing to play: time runs by itself, but for a reader who wants less motion.
+  await expect(stage.getByTestId('hole-live')).toHaveText(/Time stopped/);
+  await stage.getByTestId('hole-live').click();
+  await expect(stage.getByTestId('hole-live')).toHaveText(/Sped up 930 times\s*16 minutes pass/);
+  await stage.getByTestId('hole-live').click();
   await stage.getByRole('button', { name: 'Donor star', exact: true }).click();
   await expect(stage.getByText(/The companion star has 0.34 solar masses/)).toBeVisible();
   await expect(stage.getByText(/5.9 solar masses · 35 km/)).toBeVisible();
@@ -136,10 +143,10 @@ test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', asyn
   expect(colours.hot).toBeGreaterThan(40);
   expect(colours.cool).toBeGreaterThan(40);
   await stage.getByRole('button', { name: 'Orbit', exact: true }).click();
-  await stage.getByRole('slider').fill('150');
-  await expect(stage.getByText('2:30 / 7:45')).toBeVisible();
+  await expect(stage.getByText(/One orbit takes 7 hours 45 minutes/)).toBeVisible();
   await stage.getByRole('button', { name: 'Shadow', exact: true }).click();
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/550 km/);
+  await expect(stage.getByTestId('hole-scale')).toHaveText(/Earth is \d+ times as wide/);
+  await expect(stage.getByText(/innermost gas goes round 370 times a second/)).toBeVisible();
   await stage.getByRole('button', { name: 'Gas stream', exact: true }).click();
   await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
   await stage.getByRole('button', { name: '← Milky Way' }).click();

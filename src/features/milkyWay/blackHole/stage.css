@@ -86,6 +86,35 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+/* How wide the view is, over what that is like. */
+.hole-scale {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  line-height: 1.35;
+}
+.hole-scale span:empty {
+  display: none;
+}
+.hole-scale span + span {
+  color: #9fb4d0;
+}
+/* How fast the day runs, over its controls and clear of them however they wrap. */
+.hole-speed {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  margin: 0;
+  color: #c4d5ec;
+  font-size: 13px;
+  line-height: 1.3;
+  text-shadow:
+    0 0 4px #000,
+    0 0 8px #000;
+}
+.hole-speed[hidden] {
+  display: none;
+}
 .hole-panel {
   position: absolute;
   left: 16px;
@@ -335,14 +364,46 @@
   color: #26170e;
   border-color: transparent;
 }
-.binary-stage .hole-clock button {
-  width: 80px;
+/* The live clock: how fast time passes, with a mark that beats once for every second watched. */
+.hole-stage .hole-live {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 9px;
+  margin-right: auto;
+  padding: 5px 16px 5px 13px;
+  text-align: left;
+  line-height: 1.3;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.binary-stage input {
-  accent-color: var(--amber);
-  width: clamp(80px, 16vw, 300px);
-  height: 32px;
-  cursor: pointer;
+.hole-live::before {
+  content: '';
+  grid-row: 1 / 3;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--amber);
+}
+.hole-live.running::before {
+  background: var(--amber);
+}
+.hole-live span + span {
+  grid-column: 2;
+  color: #b9c6db;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hole-live.running::before {
+    animation: hole-second 1s ease-out infinite;
+  }
+}
+@keyframes hole-second {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
 }
 @media (max-width: 760px) {
   .binary-stage .binary-panel {
@@ -352,28 +413,19 @@
   }
   .binary-stage .hole-scale {
     font-size: 11px;
-    text-align: right;
+  }
+  /* Beside the zoom buttons even on a narrow phone: its words wrap before it does. */
+  .hole-stage .hole-live {
+    flex: 1 1 150px;
+    max-width: max-content;
+    column-gap: 8px;
+    padding: 5px 12px 5px 10px;
+    font-size: 12px;
+    white-space: normal;
   }
   .binary-stage .binary-caption {
     bottom: max(152px, 19%);
     font-size: 15px;
-  }
-  .binary-stage .hole-day {
-    padding: 0;
-    font-size: 12px;
-  }
-  .binary-stage .hole-clock {
-    flex: 1;
-    gap: 5px;
-  }
-  .binary-stage input {
-    flex: 1;
-    width: 32px;
-    margin: 0;
-  }
-  .binary-stage .hole-clock button {
-    width: 60px;
-    padding: 3px;
   }
   .binary-label {
     font-size: 11px;
@@ -424,7 +476,7 @@
   }
   .binary-stage .hole-scale {
     max-width: 28%;
-    text-align: right;
+    font-size: 11px;
   }
   .binary-label::after {
     height: 10px;
@@ -438,8 +490,5 @@
   }
   .binary-stage :is(header, footer) button {
     padding-inline: 4px;
-  }
-  .binary-stage .hole-day {
-    display: none;
   }
 }
