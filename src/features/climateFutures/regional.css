@@ -172,7 +172,7 @@
   color: var(--accent);
   font-weight: 600;
 }
-.place-plan:has(.fire-weather[hidden]) .boreal-weather {
+.topic-page:has(.fire-weather[hidden]) .boreal-weather {
   display: none;
 }
 .boreal-back {

@@ -30,7 +30,8 @@ import { atlanticOutlook } from './atlanticOutlook';
 import { heatOutlook } from './heatOutlook';
 import { seaHorizon } from './seaHorizon';
 import { seaOutlook } from './seaOutlook';
-import { planGroup, type PlanPart } from './planGroup';
+import { fromItsName, type PlanPart } from './planGroup';
+import type { PlaceTopic, TopicId } from './topics';
 import './placePlan.css';
 
 /** Approximate north–south and east–west spans of the nearest-node sampling area. */
@@ -110,9 +111,14 @@ interface Alone {
   update(view: PlaceView, other: ScenarioId | null): void;
 }
 
+/** The place's readings, and its subjects by topic (#2404). */
 interface LocationOutlook {
-  root: HTMLElement;
-  update(view: PlaceView, other: PlaceView | null): void;
+  /** Where the place is, and what the maps read there. */
+  readonly root: HTMLElement;
+  /** Its subjects, each a row to open, under the topic that asks about them. */
+  readonly rows: Readonly<Record<PlaceTopic, readonly HTMLElement[]>>;
+  /** `topic` is the one shown: only its subjects are brought up to date. */
+  update(view: PlaceView, other: PlaceView | null, topic: TopicId): void;
 }
 
 function forestPanels(fire: HTMLDetailsElement) {
@@ -122,8 +128,15 @@ function forestPanels(fire: HTMLDetailsElement) {
   return { forest, ground };
 }
 
-/** The evidence by subject, each group shut until it is opened. */
-function evidence(jump: (year: number) => void, compareFoodPaths: () => void, replace: Replace) {
+/**
+ * The place's subjects by topic, each shut until it is opened. Fire weather and frozen ground
+ * stand with the forests, whose row leads to both of them and back.
+ */
+function subjects(
+  jump: (year: number) => void,
+  compareFoodPaths: () => void,
+  replace: Replace,
+): Readonly<Record<PlaceTopic, readonly PlanPart<Pair>[]>> {
   const fire = firePanel(jump);
   const { forest, ground } = forestPanels(fire.root);
   const alone = (part: Alone): PlanPart<Pair> => ({
@@ -132,41 +145,42 @@ function evidence(jump: (year: number) => void, compareFoodPaths: () => void, re
       part.update(view, other?.scenario ?? null);
     },
   });
-  return [
-    planGroup<Pair>('Heat and health', [
-      alone(heatExposure(jump)),
-      alone(diseaseSeasons(jump)),
-      alone(impactGuide()),
-    ]),
-    planGroup<Pair>('Seasons, rain and fire', [
+  return {
+    heat: [alone(heatExposure(jump)), alone(diseaseSeasons(jump)), alone(impactGuide())],
+    water: [
       alone(regionalPlan(jump)),
       alone(rainfallPanel(jump)),
       alone(droughtPanel(jump)),
-      alone(fire),
-    ]),
-    planGroup<Pair>('Rivers, water and storms', [
       alone(inlandPlan(jump, replace)),
       alone(riverEvidence(jump)),
-      alone(gaugePlan(jump)),
       stormPlan(jump),
-    ]),
-    planGroup<Pair>('Food', [
+    ],
+    food: [
       alone(cropPlan(jump, compareFoodPaths, replace)),
       alone(fishPlan(jump, compareFoodPaths, replace)),
-    ]),
-    planGroup<Pair>('Oceans, ice and later sea levels', [
-      alone(oceanPlan(jump)),
-      alone(coralOcean(jump)),
-      seaHorizon(),
-    ]),
-    planGroup<Pair>('Forests, frozen ground and wildlife', [
+    ],
+    sea: [alone(oceanPlan(jump)), seaHorizon(), alone(gaugePlan(jump))],
+    life: [
       alone(amazon(jump)),
       { root: forest },
+      alone(fire),
       { root: ground },
+      alone(coralOcean(jump)),
       biodiversity(),
-    ]),
-  ];
+    ],
+  };
 }
+
+/**
+ * A topic's rows, as they stand on its page. Opened by its name, a row starts at the top of the
+ * panel, as a group does (#2388).
+ */
+const rootsOf = (parts: readonly PlanPart<Pair>[]): readonly HTMLElement[] =>
+  parts.map(({ root }) => {
+    const name = root.querySelector<HTMLElement>(':scope > summary');
+    if (root instanceof HTMLDetailsElement && name) fromItsName(root, name);
+    return root;
+  });
 
 export function placePlan(
   select: (variable: WarmingVariable) => void,
@@ -175,8 +189,8 @@ export function placePlan(
   swap: () => void,
   compareFoodPaths: () => void,
   replace: Replace,
-  /** What the stories put at the place's top, and under its readings (#2394). */
-  stories: { readonly offer: HTMLElement; readonly shelf: HTMLElement },
+  /** The story a place by the Thames offers at its top (#2394). */
+  offer: HTMLElement,
 ): LocationOutlook {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
@@ -194,24 +208,30 @@ export function placePlan(
     sea.root,
     amoc.root,
   );
-  const groups = evidence(jump, compareFoodPaths, replace);
+  const parts = subjects(jump, compareFoodPaths, replace);
   const root = element(
     'section',
     { class: 'place-plan', 'aria-label': 'Location outlook' },
     heading.root,
-    stories.offer,
+    offer,
     note,
     single,
     compare.root,
-    stories.shelf,
-    ...groups.map((group) => group.root),
   );
   return {
     root,
-    update(view, other) {
+    rows: {
+      heat: rootsOf(parts.heat),
+      water: rootsOf(parts.water),
+      food: rootsOf(parts.food),
+      sea: rootsOf(parts.sea),
+      life: rootsOf(parts.life),
+    },
+    update(view, other, topic) {
       heading.update(view);
       note.textContent = annualMap(view);
-      for (const group of groups) group.update(view, other);
+      if (topic !== 'here' && topic !== 'stories')
+        for (const part of parts[topic]) part.update?.(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;
       if (other) {

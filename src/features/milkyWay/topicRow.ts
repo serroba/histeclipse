@@ -6,6 +6,7 @@
 
 import type { GalaxyTopic } from '../../state/slices/galaxy';
 import { element } from '../../ui/dom';
+import { keepInRow } from '../../ui/keepInRow';
 import { DRAWER_TOPICS, type DrawerTopic } from './drawerTopics';
 import type { TopicShown } from './topicLight';
 
@@ -16,15 +17,6 @@ function topicButton({ id, label, count }: DrawerTopic): HTMLButtonElement {
     label,
     ...(count === undefined ? [] : [' ', element('b', {}, String(count))]),
   );
-}
-
-/** Bring a topic's button into the row's view, where the row is wider than the screen. */
-function keepInView(row: HTMLElement, button: HTMLElement | undefined): void {
-  if (button === undefined) return;
-  const left = button.offsetLeft - 8;
-  const right = button.offsetLeft + button.offsetWidth + 8;
-  if (left < row.scrollLeft) row.scrollLeft = left;
-  else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
 }
 
 /** What the row shows: a topic, none (`rest`), or the map; `inside` the Galaxy, the map alone. */
@@ -90,7 +82,7 @@ export function topicRow(
       where.hidden = !inside;
       where.setAttribute('aria-pressed', String(open));
       where.setAttribute('aria-expanded', String(open));
-      keepInView(
+      keepInRow(
         root,
         buttons.find((button) => button.dataset['topic'] === topic),
       );

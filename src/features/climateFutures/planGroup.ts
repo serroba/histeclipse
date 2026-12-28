@@ -14,6 +14,27 @@ export interface PlanPart<Args extends readonly unknown[]> {
   readonly update?: (...args: Args) => void;
 }
 
+/**
+ * A row opened by its name starts at the top of the panel, and one shut from far down has its
+ * name back in view (#2388). Only a tap or a key on the name moves the panel: what opens a row
+ * to show a part of it (`openTo`) brings that part into view itself. Returns how to say that
+ * the row is about to be opened as if by its name.
+ */
+export function fromItsName(root: HTMLDetailsElement, name: HTMLElement): () => void {
+  let byName = false;
+  const mark = (): void => {
+    byName = true;
+  };
+  name.addEventListener('click', mark);
+  root.addEventListener('toggle', () => {
+    // Opened, its evidence starts right under its name. Shut from far down, its name would be
+    // left above what is in view.
+    if (byName) name.scrollIntoView({ block: root.open ? 'start' : 'nearest' });
+    byName = false;
+  });
+  return mark;
+}
+
 export function planGroup<Args extends readonly unknown[]>(
   title: string,
   parts: readonly PlanPart<Args>[],
@@ -30,19 +51,9 @@ export function planGroup<Args extends readonly unknown[]>(
     if (!root.open || latest === null) return;
     for (const part of parts) part.update?.(...latest);
   }
-  // Only a tap or a key on the name moves the panel: what opens a group to show one of its
-  // rows (`openTo`) brings that row into view itself.
-  let byName = false;
-  name.addEventListener('click', () => {
-    byName = true;
-  });
-  root.addEventListener('toggle', () => {
-    render();
-    // Opened, its evidence starts right under its name. Shut from far down, its name would be
-    // left above what is in view.
-    if (byName) name.scrollIntoView({ block: root.open ? 'start' : 'nearest' });
-    byName = false;
-  });
+  // Its evidence is drawn as it opens, and then its name comes to the top.
+  root.addEventListener('toggle', render);
+  const byName = fromItsName(root, name);
   return {
     root,
     update(...args) {
@@ -54,8 +65,7 @@ export function planGroup<Args extends readonly unknown[]>(
         name.scrollIntoView({ block: 'start' });
         return;
       }
-      // Its evidence is drawn as it opens, and then its name comes to the top.
-      byName = true;
+      byName();
       root.open = true;
     },
   };

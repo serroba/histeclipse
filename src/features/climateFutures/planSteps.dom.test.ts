@@ -48,8 +48,15 @@ describe('London’s plan in the panel, one step at a time (#2395)', () => {
 
   it('tells one step: its year, its place among the six, and what is due', () => {
     const { view, button, text } = mounted();
+    const scrolled = vi.spyOn(view.root, 'scrollIntoView');
     view.update(1);
     expect(view.root.hidden).toBe(false);
+    // It takes the panel wherever that was scrolled to, and starts from its own top: once, as
+    // it opens, and not at each step after.
+    expect(scrolled).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
+    view.update(2);
+    view.update(1);
+    expect(scrolled).toHaveBeenCalledOnce();
     expect(view.root.getAttribute('aria-label')).toBe('London’s plan, one step at a time');
     expect(text('h2')).toBe('London’s plan');
     expect(text('.plan-step-at strong')).toBe('2040');

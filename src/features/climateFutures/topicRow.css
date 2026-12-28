@@ -1,0 +1,99 @@
+/*
+ * The topics of the year ahead (#2404): a row over the page of the one picked, with the look of
+ * the maps' row on the years' bar (mapKey.css). It scrolls away with what is read, so that an
+ * open subject keeps the panel's few lines; brought back, it stops under the path.
+ */
+.topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-block: 6px;
+  scroll-margin-top: var(--path-height, 36px);
+}
+
+/* On a phone the row is one line, and scrolls sideways. */
+.globe-panels[data-position] .topic-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topic-row button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.topic-row button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(255 183 94 / 0.16);
+  color: var(--accent);
+}
+
+.topic-page[hidden] {
+  display: none;
+}
+
+/* What a topic answers, over its rows. */
+.topic-asks {
+  margin: 2px 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The stories' page is their shelf: a story's row shows once a card has opened it. */
+.topic-page[data-topic='stories'] > .plan-group:not([open]) {
+  display: none;
+}
+
+/*
+ * A topic's rows are the subjects themselves: each reads as a row to open, and an open one's
+ * name stays under the path as its evidence scrolls, as a group's does (planGroup.css).
+ */
+.topic-page > .plan-metric {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.topic-page > .plan-metric > summary {
+  padding-block: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The questions the place leads on to. */
+.topic-leads {
+  display: grid;
+  margin-top: 10px;
+}
+
+.topic-leads button {
+  display: grid;
+  gap: 1px;
+  min-height: 48px;
+  padding: 7px 18px 7px 2px;
+  border: 0;
+  border-top: 1px solid var(--panel-border);
+  border-radius: 0;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2393a0bb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3l4 4-4 4'/%3E%3C/svg%3E")
+    no-repeat right 0 center;
+  text-align: left;
+}
+
+.topic-leads strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.topic-leads span {
+  color: var(--ink-muted);
+  font-size: 12px;
+}

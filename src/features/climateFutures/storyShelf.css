@@ -1,16 +1,7 @@
-/* The stories' shelf (#2394): a card each, two to a row, under the place's readings. */
+/* The stories' shelf (#2394): a card each, two to a row, at the head of their page (#2404). */
 .story-shelf {
   padding-block: 6px 8px;
   border-top: 1px solid var(--panel-border);
-}
-
-.story-shelf h3 {
-  margin: 0 0 4px;
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .story-cards {
@@ -55,8 +46,7 @@
 }
 
 /* With one card left over, it takes the row. */
-.story-cards > .story-card:last-child:nth-child(odd),
-.story-cards:has(> [hidden]) > .story-card:last-child {
+.story-cards > .story-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 

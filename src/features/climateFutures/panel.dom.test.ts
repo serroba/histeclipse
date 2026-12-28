@@ -125,23 +125,89 @@ describe('Climate futures panel', () => {
   });
 
   it('starts short: the evidence is shut by subject, and catches up when opened (#2182)', () => {
-    const { panel, find } = setup();
+    const { panel, find, button } = setup();
     const index = levels as unknown as WarmingLevels;
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...initial, index, selection });
+    // The stories' rows and the world's: the place's subjects are rows of their topics (#2404).
     const groups = [...(find('.climate-timeline')?.querySelectorAll('.plan-group') ?? [])];
-    expect(groups).toHaveLength(11);
-    expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
+    expect(groups).toHaveLength(5);
+    expect(find('.climate-timeline')?.querySelectorAll('.topic-page > .plan-metric')).toHaveLength(
+      20,
+    );
+    expect(find('.climate-timeline')?.querySelectorAll('details[open]')).toHaveLength(0);
     const crossed = () => find('.climate-milestone')?.textContent;
     expect(crossed()).toBe('');
+    button('Heat')?.click();
     openGroup(find('.climate-milestone'));
     expect(crossed()).toContain('1.5°C');
     panel.update({ ...initial, index, selection: { ...selection, year: 2060 } });
     expect(crossed()).toContain('2°C');
   });
 
+  it('shows the year one topic at a time, the place first (#2404)', () => {
+    const { panel, find, button } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
+    panel.update({ ...view, selection });
+    const row = find('.topic-row');
+    const names = [...(row?.querySelectorAll('button') ?? [])].map((each) => each.textContent);
+    expect(names).toEqual([
+      'Here',
+      'Heat',
+      'Water',
+      'Food',
+      'Sea and ice',
+      'Living things',
+      'Stories',
+    ]);
+    const shown = () =>
+      [...(find('.climate-timeline')?.querySelectorAll<HTMLElement>('.topic-page') ?? [])]
+        .filter((page) => page.hidden === false)
+        .map((page) => page.dataset['topic']);
+    const marked = () => row?.querySelector('[aria-pressed="true"]')?.textContent;
+    expect(shown()).toEqual(['here']);
+    expect(marked()).toBe('Here');
+    // The place's readings stand on its own page, with the questions the others answer.
+    const here = find('.topic-page[data-topic="here"]');
+    expect(here?.querySelector('.plan-place')?.textContent).toContain('Pinned · 24.2°S 134.1°E');
+    expect(here?.querySelector('.plan-fields')).toBeTruthy();
+    expect(here?.querySelectorAll('.topic-leads button')).toHaveLength(6);
+    // A topic not shown is not kept up to date: it catches up when it is picked. Here that is
+    // the regions' row, which is put away where the place has no source for them.
+    const regions = find('.regional-plan');
+    expect(regions?.hidden).toBe(false);
+    here?.querySelectorAll<HTMLButtonElement>('.topic-leads button')[1]?.click();
+    expect(shown()).toEqual(['water']);
+    expect(marked()).toBe('Water');
+    expect(find('.topic-page[data-topic="water"] .topic-asks')?.textContent).toBe(
+      'More floods, or more drought?',
+    );
+    expect(regions?.hidden).toBe(true);
+    // A topic's rows are its subjects: opened by its name, one starts at the top of the panel.
+    const subject = find('.topic-page[data-topic="water"] > .plan-metric');
+    if (!(subject instanceof HTMLDetailsElement)) throw new Error('No row under Water');
+    const name = subject.querySelector<HTMLElement>(':scope > summary');
+    if (!name) throw new Error('A row with no name');
+    const scrolled = vi.spyOn(name, 'scrollIntoView');
+    name.click();
+    subject.open = true;
+    subject.dispatchEvent(new Event('toggle'));
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'start' });
+    // The stories' page is their shelf, over their rows.
+    button('Stories')?.click();
+    expect(shown()).toEqual(['stories']);
+    const stories = find('.topic-page[data-topic="stories"]');
+    expect(stories?.querySelectorAll('.story-shelf .story-card')).toHaveLength(4);
+    expect(stories?.querySelectorAll(':scope > .plan-group')).toHaveLength(4);
+    // The topic picked is kept while the year's page gives way to another and comes back.
+    panel.update({ ...view, selection: { ...selection, page: 'map' } });
+    panel.update({ ...view, selection });
+    expect(shown()).toEqual(['stories']);
+  });
+
   it('tells the globe when Heat and work opens, and opens and shuts with the bar’s pick (#2403)', () => {
-    const { asks, find } = setup();
+    const { asks, find, button } = setup();
     const row = find('.heat-work')?.closest<HTMLDetailsElement>('.plan-group');
     if (!row) throw new Error('No row for heat and work');
     openGroup(row);
@@ -149,8 +215,13 @@ describe('Climate futures panel', () => {
     const hear = asks.heat.follow.mock.calls[0]?.[0];
     hear?.(false);
     expect(row.open).toBe(false);
+    // Opened by the bar from another topic, it is told on the stories' page (#2404).
+    button('Water')?.click();
+    const stories = find('.topic-page[data-topic="stories"]');
+    expect(stories?.hidden).toBe(true);
     hear?.(true);
     expect(row.open).toBe(true);
+    expect(stories?.hidden).toBe(false);
   });
 
   it('carries the latest crossing back to the map and keeps the selected level before the first', () => {
@@ -182,7 +253,7 @@ describe('Climate futures panel', () => {
     panel.update(null);
   });
   it('tracks the pinned region on the timeline only when a source is present', async () => {
-    const { panel, find, change } = setup();
+    const { panel, find, change, button } = setup();
     const view = {
       ...initial,
       selection: { ...DEFAULT_CLIMATE, page: 'timeline' as const },
@@ -190,7 +261,7 @@ describe('Climate futures panel', () => {
       picked: true,
     };
     panel.update(view);
-    openGroup(find('.regional-plan'));
+    button('Water')?.click();
     const details = find('.regional-plan');
     if (!(details instanceof HTMLDetailsElement)) throw new Error('Missing regional controls');
     expect(details.hidden).toBe(true);
@@ -229,7 +300,7 @@ describe('Climate futures panel', () => {
   });
 
   it('puts a path that has an estimate in the place of the one that has none (#2393)', () => {
-    const { panel, find, change } = setup();
+    const { panel, find, change, button } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
     const selection = {
       ...DEFAULT_CLIMATE,
@@ -241,7 +312,7 @@ describe('Climate futures panel', () => {
     panel.update({ ...view, selection, inland });
     const row = find('.inland-plan');
     if (!(row instanceof HTMLDetailsElement)) throw new Error('Missing river flow');
-    openGroup(row);
+    button('Water')?.click();
     row.open = true;
     const offer = () => row.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])');
     expect(row.textContent).toContain('No estimate on the Intermediate path. See it on:');
@@ -340,8 +411,12 @@ describe('Climate futures panel', () => {
     button('The whole plan')?.click();
     expect(asks.plan.stay).toHaveBeenCalledOnce();
     expect(row.open).toBe(false);
+    const stories = find('.topic-page[data-topic="stories"]');
+    expect(stories?.hidden).toBe(true);
     panel.update({ ...view, selection: { ...selection, year: 2070 } });
     expect(row.open).toBe(true);
+    // It is one of the stories: their page is the one shown (#2404).
+    expect(stories?.hidden).toBe(false);
     // Shut by the reader, it is not opened again by the next year.
     row.open = false;
     panel.update({ ...view, selection: { ...selection, year: 2071 } });

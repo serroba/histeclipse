@@ -183,8 +183,11 @@ export function planSteps(
       if (beside !== undefined) below.update(beside);
       below.walls(shown.walls !== undefined);
       const last = ends(step);
+      if (!opening) return;
+      // It takes the panel wherever that was scrolled to, and starts from its own top.
+      root.scrollIntoView({ block: 'start' });
       // What was tapped to play is gone with the evidence: Next is what is pressed from here.
-      if (opening) (last ? all : next).focus({ preventScroll: true });
+      (last ? all : next).focus({ preventScroll: true });
     },
   };
 }
