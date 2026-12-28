@@ -11,6 +11,7 @@ import path from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { blockTelemetry, pickView } from '../support';
+import { history } from './history';
 import { type Run, type Sample, refreshRate, sample, untilQuiet } from './measure';
 import { installProbe, type Probe } from './probe';
 import { summarize } from './summary';
@@ -393,9 +394,17 @@ for (const [name, scenario] of Object.entries(SCENARIOS)) {
       setupQuiet,
     };
     writeFileSync(path.join(OUT, `${slug}.json`), JSON.stringify({ ...details, samples }, null, 2));
+    const phases = samples.map((sample) => {
+      const { active, settle, rest } = summarize([sample]).firstVisit;
+      return { active, settle, rest };
+    });
+    const groups = history(details.project, {
+      [process.env['PROFILE'] === '1' ? 'profiledFirst' : 'first']: phases.slice(0, 1),
+      warm: phases.slice(1),
+    });
     writeFileSync(
       path.join(OUT, `${slug}.summary.json`),
-      JSON.stringify({ ...details, ...summarize(samples) }, null, 2),
+      JSON.stringify({ ...details, ...summarize(samples), ...groups }, null, 2),
     );
   });
 }

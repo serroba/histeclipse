@@ -25,5 +25,8 @@ https://github.com/serroba/histeclipse/blob/main/CONTRIBUTING.md#scientific-refe
 
 ## How it was tested
 
+<!-- For numerical routines, worker boundaries, data layout or caching, describe the paired
+local measurements or the missing evidence. See e2e/perf/README.md. Keep raw profiles local. -->
+
 - [ ] `pnpm check` passes locally
 - [ ] New behavior is covered by tests
