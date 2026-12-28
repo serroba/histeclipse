@@ -79,10 +79,16 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await stage.locator('nav button').nth(2).click();
   await expect(stage.locator('h2')).not.toHaveText(name);
   const out = stage.getByRole('button', { name: 'Zoom out' });
-  for (let i = 0; i < 4; i++) await out.click();
-  await expect(stage.locator('h2')).toHaveText(name);
-  for (let i = 0; i < 4; i++) await out.click();
-  await expect(stage).toBeHidden();
+  // Each press glides a tenth of the ruler: out past its end is the whole system, then the stars.
+  await expect(async () => {
+    await out.click();
+    await expect(stage.locator('h2')).toHaveText(name, { timeout: 1500 });
+  }).toPass();
+  await expect(stage.getByTestId('zoom-readout')).toHaveText(/ (AU|km|light-years)$|unknown$/);
+  await expect(async () => {
+    if (await stage.isVisible()) await out.click({ timeout: 1500 });
+    await expect(stage).toBeHidden({ timeout: 1500 });
+  }).toPass();
   await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
 });
 

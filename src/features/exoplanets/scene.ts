@@ -10,7 +10,7 @@ import {
   Mesh,
   ShaderMaterial,
   MeshStandardMaterial,
-  PerspectiveCamera,
+  type PerspectiveCamera,
   Points,
   PointsMaterial,
   Scene,
@@ -18,11 +18,13 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { NOISE } from '../../models/stellarNoise';
 import { giant } from '../../models/gaiaGiant';
 import type { StarPoints } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
+import { entryCamera, fitScene, orbitCamera, type OrbitCamera } from './camera';
+import type { SystemRuler } from './ruler';
+import { drawnSizes, sightOf, type Sight, type Subject } from './sight';
 import { paths, position, type Focus, type Path, type Planet, type System } from './catalogue';
 
 /** Transform the simulator's nearby stars to directions seen from this host. */
@@ -166,9 +168,7 @@ function build(
   labels.append(host);
   root.add(sun, background);
   const tracks = paths(system, linear);
-  const extent = Math.max(...tracks.map((track) => track.size * (1 + (track.planet.ecc ?? 0))));
-  const inner = Math.min(...tracks.map((track) => track.size * (1 - (track.planet.ecc ?? 0))));
-  sun.scale.setScalar(Math.min(0.052, inner * 0.36));
+  sun.scale.setScalar(drawnSizes(tracks).star);
   const bodies = tracks.map((track) => {
     const { planet } = track;
     const ball = world(system, planet);
@@ -193,7 +193,7 @@ function build(
     labels.append(marker);
     return { track, ball, orbit, marker, radius };
   });
-  return { sun, background, bodies, extent, sunRadius: sun.scale.x };
+  return { sun, background, bodies, sunRadius: sun.scale.x };
 }
 
 type Built = ReturnType<typeof build>;
@@ -266,15 +266,17 @@ function place(
 }
 
 export interface SceneView {
-  show(system: System, focus: Focus, linear: boolean): void;
+  show(subject: Subject): void;
   draw(jd: number): void;
-  zoom(factor: number): void;
+  /** Go to a distance, in the scene's units. */
+  readonly go: OrbitCamera['go'];
   dispose(): void;
 }
 
 export function createScene(
   host: HTMLElement,
   points: StarPoints,
+  ruler: Pick<SystemRuler, 'measure' | 'say'>,
   visit: (p: Planet | 'star') => void,
   back: () => void,
 ): SceneView {
@@ -283,109 +285,62 @@ export function createScene(
   const canvas = renderer.domElement;
   const labels = element('div', { class: 'exo-labels' });
   host.append(canvas, labels);
-  const camera = new PerspectiveCamera(38, 1, 0.0005, 300);
-  const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  let limit = Infinity;
-  let leaving = false;
-  controls.maxDistance = 120;
+  const orbit = orbitCamera(canvas);
+  const { camera } = orbit;
   const scene = new Scene(),
     root = new Group(),
     light = new DirectionalLight(0xfff4e5, 2.4);
   scene.add(root, light, new AmbientLight(0xb8c9ee, 0.68));
   let model: Built | undefined;
-  let current: System | undefined,
-    scale = false,
-    focus: Focus = null;
+  let subject: Subject | undefined;
   let lastJD = NaN;
-  controls.addEventListener('change', () => {
-    lastJD = NaN;
-    leaving = camera.position.length() >= limit;
-  });
+  const drawnFrom = new Vector3();
+  function measured(now: Subject): Sight {
+    const sight = sightOf(now, camera.aspect);
+    ruler.measure(sight);
+    return sight;
+  }
   function fit() {
     lastJD = NaN;
     fitScene(host, camera, renderer);
+    if (subject) orbit.refit(measured(subject));
   }
   const observer = new ResizeObserver(fit);
   observer.observe(host);
   fit();
   return {
-    show(system, selected, linear) {
-      if (!model || system !== current || linear !== scale) {
+    show(next) {
+      const { system, linear, focus } = next;
+      if (!model || system !== subject?.system || linear !== subject.linear)
         model = build(root, system, linear, points, labels, visit);
-        current = system;
-        scale = linear;
-      }
+      subject = next;
       lastJD = NaN;
-      focus = selected;
-      host.classList.toggle('exo-stellar', selected === 'star');
-      const reach = ((focus !== null ? 1 : model.extent) * 3.65) / Math.min(1, camera.aspect);
-      limit = reach * 2.8;
-      leaving = false;
-      frameCamera(camera, focus, reach);
-      controls.minDistance = focus !== null ? 1.15 : 0.003;
-      controls.update();
+      host.classList.toggle('exo-stellar', focus === 'star');
+      orbit.stand(measured(next), focus !== null);
     },
     draw(jd) {
-      if (leaving) {
-        leaving = false;
+      const distance = orbit.step();
+      if (orbit.gone()) {
         back();
         return;
       }
-      if (!model || (lastJD === jd && !dolly.active())) return;
+      ruler.say(distance);
+      if (!model || !subject) return;
+      if (lastJD === jd && !dolly.active() && drawnFrom.equals(camera.position)) return;
       lastJD = jd;
+      drawnFrom.copy(camera.position);
       const eye = dolly.view(camera);
-      place(model, focus, jd, eye, light, labels);
+      place(model, subject.focus, jd, eye, light, labels);
       renderer.render(scene, eye);
     },
-    zoom(factor) {
-      camera.position.multiplyScalar(factor);
-      controls.update();
-    },
+    go: orbit.go,
     dispose() {
       observer.disconnect();
-      controls.dispose();
+      orbit.dispose();
       dispose(root);
       renderer.dispose();
       renderer.forceContextLoss();
       host.replaceChildren();
-    },
-  };
-}
-
-function frameCamera(camera: PerspectiveCamera, focus: Focus, reach: number) {
-  if (focus === null) camera.position.set(0.25, 1, 0.65);
-  else camera.position.set(0.4, 0.3, 1);
-  camera.position.setLength(reach);
-}
-
-function fitScene(host: HTMLElement, camera: PerspectiveCamera, renderer: WebGLRenderer) {
-  const width = Math.max(1, host.clientWidth),
-    height = Math.max(1, host.clientHeight);
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-}
-
-// Use a separate camera during arrival so its eased distance never triggers
-// the orbit controls' zoom-out threshold. Keep the star at the same bearing.
-function entryCamera(host: HTMLElement) {
-  const stage = host.closest('.exo-stage');
-  const travelling = new PerspectiveCamera();
-  const active = () => stage?.classList.contains('arriving') === true;
-  let start: number | undefined;
-  return {
-    active,
-    view(camera: PerspectiveCamera) {
-      camera.updateMatrixWorld();
-      if (!active()) return camera;
-      if (stage?.classList.contains('approaching') === false) start ??= performance.now();
-      const t = start === undefined ? 0 : Math.min(1, (performance.now() - start) / 900);
-      travelling.copy(camera);
-      travelling.position.multiplyScalar(1 + 8 * (1 - t) ** 3);
-      travelling.updateMatrixWorld();
-      return travelling;
     },
   };
 }
