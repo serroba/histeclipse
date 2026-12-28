@@ -26,19 +26,18 @@ describe('what the zoom rail shows', () => {
     expect(railView(riding, true)).toMatchObject({ away: true, body: 'earth' });
   });
 
-  it('Given a body beyond the Galaxy turned round (#2036), Then only the way back to Earth', () => {
-    const close = { ...base, close: { kind: 'galaxy', id: 'm31' } } as const;
-    expect(railView(close, true)).toMatchObject({ away: true, body: 'earth' });
-  });
-});
-
-it('measures zoom from the point in focus in the Galaxy', () => {
-  expect(railView({ ...base, galactic: 'local' }, false)).toMatchObject({
-    point: 'Local arm',
-    near: nearestDistance('earth', false),
-  });
-  expect(railView({ ...base, centre: 'sgra' }, false)).toMatchObject({
-    point: 'Sagittarius A*',
-    near: nearestDistance('earth', false),
+  it('Given a point in space gone round, Then measured from there, not from Earth', () => {
+    for (const at of [
+      { galactic: 'local' },
+      { centre: 'sgra' },
+      { constellation: 'Ori' },
+      { close: { kind: 'galaxy', id: 'm31' } },
+    ] as const)
+      expect(railView({ ...base, ...at }, false)).toEqual({
+        body: 'earth',
+        distance: base.camera.distance,
+        near: nearestDistance('earth', false),
+        held: true,
+      });
   });
 });

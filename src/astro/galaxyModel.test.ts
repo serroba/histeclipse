@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   angleTurned,
+  armEnds,
   ARM_PATTERN_SPEED,
   BAR_PATTERN_SPEED,
   circularSpeed,
@@ -103,5 +104,17 @@ describe('the Galaxy as a cloud of points', () => {
     // The same radius and height, another azimuth.
     expect(Math.hypot(then[0] ?? 0, then[1] ?? 0)).toBeCloseTo(first?.radius ?? NaN, 3);
     expect(then[0]).not.toBeCloseTo(today[0] ?? 0, 3);
+  });
+});
+
+describe('the ends of an arm', () => {
+  it('fade out at both ends of what is known, and are whole between', () => {
+    const local = ARMS.findIndex(({ id }) => id === 'local');
+    const at = (beta: number) => armEnds(local, (beta * Math.PI) / 180);
+    const [from, to] = ARMS[local]?.beta ?? [0, 0];
+    expect(at(from)).toBeCloseTo(0);
+    expect(at(to)).toBeCloseTo(0);
+    expect(at((from + to) / 2)).toBe(1);
+    expect(armEnds(99, 0)).toBe(1);
   });
 });

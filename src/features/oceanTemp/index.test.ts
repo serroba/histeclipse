@@ -75,7 +75,7 @@ describe('Ocean temperature as a feature (#590)', () => {
     await vi.waitFor(() => {
       expect(painted.at(-1)).toMatchObject({
         bound: 4,
-        image: { url: '/data/ocean-temperature/100m/1998-01.png' },
+        image: { url: '/data/ocean-temperature/100m/1998-01.webp' },
       });
     });
     const picker = container.querySelector<HTMLSelectElement>('.ocean-temp-pick');
@@ -86,7 +86,7 @@ describe('Ocean temperature as a feature (#590)', () => {
     await vi.waitFor(() => {
       expect(painted.at(-1)).toMatchObject({
         bound: 1,
-        image: { url: '/data/ocean-temperature/700m/1998-01.png' },
+        image: { url: '/data/ocean-temperature/700m/1998-01.webp' },
       });
     });
     expect(shown.said?.()).toContain('Before the Argo floats');
@@ -99,7 +99,7 @@ describe('Ocean temperature as a feature (#590)', () => {
     await vi.waitFor(() => {
       expect(painted.at(-1)).toMatchObject({
         bound: 0.1,
-        image: { url: '/data/ocean-temperature/deep/4000m/1998.png' },
+        image: { url: '/data/ocean-temperature/deep/4000m/1998.webp' },
       });
     });
     expect(shown.said?.()).toMatch(/^At 4,000 m, the year 1998/);

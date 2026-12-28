@@ -1,0 +1,294 @@
+/*
+ * The Galaxy's drawer, on a phone (#2333): the row of topics over the time bar is its handle, and
+ * the open topic's key, words and list hang under the row.
+ */
+.galaxy-drawer {
+  position: absolute;
+  right: 12px;
+  /* Over the clock, or over the panels' sheet where a layer has one (`shell/layout.ts`). */
+  bottom: calc(var(--under-drawer, 0px) + 10px);
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--under-drawer, 0px) - var(--hud-bottom, 0px) - 28px);
+  pointer-events: none;
+}
+
+.galaxy-drawer[hidden],
+.galaxy-drawer-body[hidden] {
+  display: none;
+}
+
+/* Open, it is a sheet: half the screen, or most of it. */
+.galaxy-drawer:not([data-position='map']) {
+  height: 48dvh;
+  padding: 8px 9px 0;
+  overflow: hidden;
+  border: 1px solid #24344c;
+  border-radius: 19px;
+  background: rgb(9 16 32 / 96%);
+  pointer-events: auto;
+}
+
+.galaxy-drawer[data-position='full'] {
+  height: 85dvh;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .galaxy-drawer:not([data-position='map'], [data-sheet='dragging']) {
+    transition: height 180ms ease-out;
+  }
+}
+
+/* One line: longer than the screen, it scrolls. Pulled up or down, it moves the drawer. */
+.galaxy-topic-row {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  touch-action: pan-x;
+}
+
+.galaxy-panel-topics button,
+.galaxy-topic-row button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #344461;
+  border-radius: 18px;
+  background: rgb(10 16 32 / 0.95);
+  color: var(--ink);
+  font:
+    500 12.5px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.galaxy-topic-row b {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.galaxy-panel-topics button[aria-pressed='true'],
+.galaxy-topic-row button[aria-pressed='true'] {
+  border-color: #a9c8ff;
+  background: #a9c8ff;
+  color: #0a1430;
+}
+
+.galaxy-topic-row button[aria-pressed='true'] b {
+  color: #33466f;
+}
+
+.galaxy-drawer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--ink);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+
+.galaxy-drawer-body header {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 0 2px 4px;
+}
+
+.galaxy-drawer-body h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+
+.galaxy-drawer-body header button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: 550 13px/1.2 system-ui;
+  cursor: pointer;
+}
+
+.galaxy-drawer-body .galaxy-drawer-close {
+  font-size: 22px;
+}
+
+.galaxy-drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 4px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.galaxy-drawer-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+
+.galaxy-drawer-key li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.galaxy-drawer-key .galaxy-row-mark {
+  flex: none;
+}
+
+.galaxy-drawer-said {
+  margin: 0 0 4px;
+  color: #c7d0e6;
+}
+
+.galaxy-drawer-said a {
+  color: var(--accent);
+}
+
+/* The way to the nearby systems is among the planets'. */
+[data-topics] .host-jump {
+  display: none;
+}
+
+/* The zoom rail ends over the row, and over the drawer when a topic is open. */
+[data-topics] ~ .zoom-rail {
+  bottom: calc(var(--free-bottom, 0px) + 72px);
+}
+
+[data-topics]:not([data-topics='rest']) ~ .zoom-rail {
+  bottom: calc(var(--free-bottom, 0px) + 16px);
+}
+
+/*
+ * The way beyond gives way while a topic is open, as it did over the row: beside the zoom's −,
+ * with the drawer up, it would lie over the Galaxy's names. It is back when the drawer shuts.
+ */
+[data-topics]:not([data-topics='rest']) ~ .zoom-rail .zoom-way-out {
+  display: none;
+}
+
+/* The whole row on the narrowest phones. */
+@media (max-width: 380px) {
+  .galaxy-topic-row {
+    gap: 4px;
+  }
+
+  .galaxy-topic-row button {
+    padding: 0 8px;
+  }
+}
+
+/* Inside the Galaxy the row is one question; over the whole of it, its topics. */
+.galaxy-topic-row button[hidden],
+.galaxy-drawer-where[hidden] {
+  display: none;
+}
+
+/* Whom to credit, at the foot of a topic. */
+.galaxy-drawer-sources {
+  margin: 12px 0 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.galaxy-drawer-sources a,
+.galaxy-drawer-where a {
+  color: var(--accent);
+}
+
+/* "Where am I?": the Galaxy face on, with the Sun's place in words under it. */
+.galaxy-drawer-where .galaxy-pick {
+  display: block;
+  width: 100%;
+  order: -2;
+  min-height: 40px;
+  margin: 0 0 8px;
+}
+
+/* The words first: at half height the map may run under the fold. */
+.galaxy-drawer-where:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.galaxy-drawer-where .galaxy-said {
+  order: -1;
+  margin: 0 0 8px;
+}
+
+.galaxy-drawer-where .galaxy-map {
+  width: min(260px, 100%);
+  max-height: 34dvh;
+}
+
+/* The side panel on a wide screen holds what the drawer holds: its row wraps, and there is
+   nothing to expand. */
+.galaxy-panel-topics {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.galaxy-panel-topics button {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.galaxy-panel .galaxy-drawer-body {
+  font-size: 13px;
+}
+
+.galaxy-panel .galaxy-drawer-body header .galaxy-drawer-size {
+  display: none;
+}
+
+.galaxy-panel .galaxy-drawer-body header button {
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* As tall as the column's room and no taller: the list scrolls inside it, under its row. */
+.galaxy-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: min(220px, 100%);
+}
+
+/* At rest it is its row alone, as the drawer is. */
+.galaxy-panel[data-open='rest'] {
+  min-height: 0;
+}
+
+.galaxy-panel[data-open='rest'] .galaxy-panel-topics {
+  margin: 0;
+}
+
+/* The way in among the Sun's neighbours is a line of the panel. */
+[data-galaxy-panel] .host-jump {
+  display: none;
+}
+
+/* With the panel's room the map comes first, and the words under it. */
+.galaxy-panel .galaxy-drawer-where .galaxy-said {
+  order: 0;
+}

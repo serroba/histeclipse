@@ -1,3 +1,5 @@
+import { diameterKm } from '../../astro/stellarSize';
+import { hostSolution } from '../../data/planetarySystems';
 import type { NearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
 import { axis, type Planet, type System } from './catalogue';
@@ -48,8 +50,17 @@ function stellar(p: Planet) {
   const { values, add } = table();
   add('Spectral type', p.spectral);
   add('Effective temperature', p.stellarTemp, ' K');
-  add('Mass', p.stellarMass, ' × Sun');
+  add(
+    'Mass',
+    p.stellarMass === null
+      ? 'Not listed'
+      : String(p.stellarMass) + (p.stellarMass === 1 ? ' solar mass' : ' solar masses'),
+  );
   add('Radius', p.stellarRadius, ' × Sun');
+  add(
+    'Diameter',
+    p.stellarRadius === undefined ? 'Not listed' : diameterKm(p.stellarRadius) + ' km',
+  );
   if (p.logLuminosity !== undefined)
     add('Luminosity', Number((10 ** p.logLuminosity).toPrecision(4)), ' × Sun');
   add('Age', p.age, ' billion years');
@@ -61,9 +72,7 @@ export function hostProfile(
   system: System,
   row: HipRow,
 ): { best: ReturnType<typeof stellar>; sky: HTMLElement } {
-  const best = system.planets
-    .map(stellar)
-    .reduce((a, b) => (a.values.childElementCount >= b.values.childElementCount ? a : b));
+  const best = stellar(hostSolution(system));
   const { values, add } = table();
   const [ra, dec, parallax, magnitude, colour] = row;
   add('Apparent V magnitude', magnitude);

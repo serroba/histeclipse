@@ -63,8 +63,8 @@ def test_the_index_and_licence_say_whose_and_on_what_terms() -> None:
     assert breaches("dispersal", index) == []
     assert index["license"] == "CC BY-NC 4.0"
     assert index["scenarios"] == [
-        {"id": "a", "name": "early exit from Africa (scenario A)", "file": "arrival-a.png"},
-        {"id": "b", "name": "late exit from Africa (scenario B)", "file": "arrival-b.png"},
+        {"id": "a", "name": "early exit from Africa (scenario A)", "file": "arrival-a.webp"},
+        {"id": "b", "name": "late exit from Africa (scenario B)", "file": "arrival-b.webp"},
     ]
     assert "non-commercial purposes only" in LICENSE_NOTE
     assert "MIT" in LICENSE_NOTE

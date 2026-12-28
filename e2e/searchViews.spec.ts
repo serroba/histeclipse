@@ -1,4 +1,7 @@
 import { showLayerRail, collectProblems, expect, globeRendered, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('find dinosaurs by name and return to choose general extinctions @mobile', async ({
   page,

@@ -5,12 +5,13 @@ from typing import cast
 
 import pytest
 
-from tests.contracts import DATA, breaches, listed
+from tests.contracts import BUILT, DATA, breaches, listed
 
 HELD = [
     (contract["id"], file)
     for contract in listed()
     for file in contract.get("files", contract.get("sample", []))
+    if file not in BUILT
 ]
 
 

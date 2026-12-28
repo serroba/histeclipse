@@ -1,8 +1,8 @@
 /**
  * How far the galaxies of Stephan's Quintet are, by every published estimate made without their
  * redshifts (#2038), as the NASA/IPAC Extragalactic Database lists them (read 2026-12-26 from
- * `nDistance?name=NGC+7320` and `NGC+7318A`; Steer et al. 2017 describe the lists). They are not
- * all independent: many papers use the same observations again, on their own scales.
+ * `nDistance?name=NGC+7320` and the same for the other four; Steer et al. 2017 describe the lists).
+ * They are not all independent: many papers use the same observations again, on their own scales.
  *
  * Pure: no DOM.
  */
@@ -22,12 +22,22 @@ export const FOREGROUND_MPC: readonly number[] = [
   19.1, 13.7,
 ];
 
-/** NGC 7318A, Mpc: from how fast its stars move (Faber–Jackson). NED lists none for the other
- * three. */
-const GROUP_MPC: readonly number[] = [61.7, 65, 77.6, 80.5];
+/** NGC 7319, Mpc, from how fast it spins, by its hydrogen: as two papers had it in the 1980s
+ * (Bottinelli et al. 1984 and 1986), beside NGC 7320. */
+const NGC_7319_NEAR_MPC: readonly number[] = [14.1, 16.1, 17.3, 17.3];
+
+/** The other estimates for the four, Mpc: NGC 7319, by Theureau et al. 2007, and NGC 7318B from
+ * how fast they spin; NGC 7318A and NGC 7317 from how fast their stars move (Faber–Jackson). */
+const GROUP_FAR_MPC: readonly number[] = [
+  ...[67.4, 73.2, 75.4],
+  60,
+  ...[61.7, 65, 77.6, 80.5],
+  ...[65, 80.9, 107, 108],
+];
 
 export const foregroundMly: readonly number[] = FOREGROUND_MPC.map(mly);
-export const groupMly: readonly number[] = GROUP_MPC.map(mly);
+export const ngc7319NearMly: readonly number[] = NGC_7319_NEAR_MPC.map(mly);
+export const groupFarMly: readonly number[] = GROUP_FAR_MPC.map(mly);
 
 /** Where this map has the group, from its redshift. */
 export function groupOnMapMly(): number {

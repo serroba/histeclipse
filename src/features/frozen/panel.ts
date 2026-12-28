@@ -29,6 +29,9 @@ function drawn(chart: IceChart, cursorX: number | null): SVGElement {
   const zero = String(chart.zeroY);
   root.append(
     svg('line', { x1: '0', x2: String(CHART_WIDTH), y1: zero, y2: zero, class: 'frozen-zero' }),
+    ...chart.lines.flatMap(({ id, band }) =>
+      band === undefined ? [] : [svg('path', { d: band, class: `frozen-band is-${id}` })],
+    ),
     ...chart.lines.map(({ id, d }) => svg('path', { d, class: `frozen-line is-${id}` })),
   );
   if (cursorX !== null) {
@@ -68,6 +71,18 @@ export const frozenPanel: LayerFactory<
 > = (host) => {
   const key = element('ul', { class: 'ice-key', 'aria-label': 'On the globe' });
   const charts = element('div', {});
+  const original = element('div');
+  const ranges = element(
+    'details',
+    { class: 'frozen-ranges' },
+    element('summary', {}, 'How sure are the ice losses?'),
+    original,
+    element(
+      'p',
+      { class: 'frozen-credit' },
+      'Shading and ± show one standard deviation from IMBIE. Greenland starts in 1971 and Antarctica in 1979. Resetting both to 1999 would change the uncertainty. The glacier record gives errors for yearly changes only.',
+    ),
+  );
   const years = element('p', { class: 'frozen-years', 'aria-hidden': 'true' });
   const text = element('p', { class: 'frozen-said', 'aria-live': 'polite' });
   const root = element(
@@ -83,6 +98,7 @@ export const frozenPanel: LayerFactory<
     key,
     charts,
     years,
+    ranges,
     element(
       'p',
       { class: 'frozen-credit' },
@@ -100,6 +116,7 @@ export const frozenPanel: LayerFactory<
         ),
       );
       charts.replaceChildren(...view.charts.map((chart) => figure(chart, view)));
+      original.replaceChildren(figure(view.sheets, view));
       years.replaceChildren(
         element('span', {}, String(view.first)),
         element('span', {}, String(view.last)),

@@ -25,9 +25,12 @@ For each column of air, each day:
 Ten levels from 200 to 5 hPa (some 11 to 37 km) are read, three to five kilometres apart: the
 surface's heights are no finer than that.
 
-Written: one PNG a year, its days one under the other, each pixel a column of air (red its
-lower height, green its upper, blue its total ozone; red 0 where there is no surface), and
-``shell.json`` naming them, with each day's area of the south under 220 Dobson units.
+Written for Histeclipse Earth, which serves them (#1996): two pictures a year, July to September
+and October to December, each a lossless WebP of its days one under the other, each pixel a
+column of air (red its lower height, green its upper, blue its total ozone; red 0 where there is
+no surface); and ``ozone.json``, the list of them with each one's size and SHA-256. Two a year,
+as the viewer reads no picture over a mebibyte. Written for the site: ``shell.json``, the
+seasons, how to read a picture, and each day's area of the south under 220 Dobson units.
 
 Fetching needs the same account and key as ``ozone-msr``, with the Atmosphere Data Store's terms
 accepted. The store makes each file afresh, so a season is pinned by a checksum over its
@@ -40,29 +43,32 @@ import hashlib
 import io
 import json
 import math
-import time
-import urllib.request
 import zipfile
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import h5py
 import numpy as np
 from PIL import Image
 
+from histeclipse_pipeline.atmosphere_store import retrieve
+from histeclipse_pipeline.header import header
 from histeclipse_pipeline.raster import image, masked, nodes, raster, stacked
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
+
     from histeclipse_pipeline.sky import Json
 
 type Grid = np.typing.NDArray[np.float64]
+type Pixels = np.typing.NDArray[np.uint8]
 
 DATASET = "cams-global-reanalysis-eac4"
-API = "https://ads.atmosphere.copernicus.eu/api/retrieve/v1"
 SOURCE = "https://doi.org/10.24381/d58bbf47"
 LICENCE = "CC BY 4.0"
+SOURCES: list[Json] = ["camsEac4"]
 CREDIT = (
     "CAMS global reanalysis, EAC4 (Inness et al. 2019, Atmos. Chem. Phys. 19, 3515,"
     " doi:10.5194/acp-19-3515-2019), Copernicus Atmosphere Monitoring Service, Atmosphere Data"
@@ -102,6 +108,8 @@ HOLE_DU = 220.0
 HOLE_NORTHMOST = -40.0
 EARTH_KM = 6371.0
 NOON = 12
+#: The days in a picture: 1 July to 30 September, then 1 October to 31 December.
+PICTURE_DAYS = 92
 
 #: Each season's checksum over its numbers (``digest``), by year.
 PINS: dict[int, str] = {
@@ -131,7 +139,7 @@ PINS: dict[int, str] = {
 }
 
 
-#: How the index's images hold their numbers (#1319): a season's days one under the other,
+#: How the pictures hold their numbers (#1319): a picture's days one under the other,
 #: each the heights of the 12 mPa surface and the total ozone.
 _HEIGHTS: dict[str, Json] = {
     "bytes": [1, 255],
@@ -146,7 +154,7 @@ _OZONE: dict[str, Json] = {
 RASTER = raster(
     stacked(
         image(
-            "<file>",
+            "../objects/<sha256>.webp",
             nodes(ROWS, COLUMNS, 90.0, 0.0, STEP_DEG),
             [
                 masked(
@@ -169,7 +177,7 @@ RASTER = raster(
                 ),
                 {"channel": "B", "holds": "the total ozone", "units": "DU", "pieces": [_OZONE]},
             ],
-            of="seasons",
+            of="pictures",
             no_data=None,
         ),
         "days",
@@ -336,25 +344,39 @@ def _height_bytes(heights: Grid) -> np.typing.NDArray[np.uint8]:
     return np.where(np.isnan(heights), 0, np.clip(steps, 1, 255)).astype(np.uint8)
 
 
-def to_png(lower: Grid, upper: Grid, units: Grid) -> bytes:
-    """Pack a season: its days one under the other; red lower, green upper, blue total ozone."""
+def to_pixels(lower: Grid, upper: Grid, units: Grid) -> Pixels:
+    """Pack a season, day by day: red the lower height, green the upper, blue total ozone."""
     ozone = np.clip(np.rint((units - OFFSET_DU) / STEP_DU), 1, 255).astype(np.uint8)
-    pixels = np.stack([_height_bytes(lower), _height_bytes(upper), ozone], axis=-1)
-    days = pixels.shape[0]  # pyright: ignore[reportAny]
-    out = io.BytesIO()
-    Image.fromarray(pixels.reshape(days * ROWS, COLUMNS, 3), mode="RGB").save(  # pyright: ignore[reportAny]
-        out, format="PNG", optimize=True
-    )
-    return out.getvalue()
+    return np.stack([_height_bytes(lower), _height_bytes(upper), ozone], axis=-1)
+
+
+@dataclass(frozen=True)
+class Picture:
+    """Some days of a season, one under the other, as a lossless WebP."""
+
+    first: date
+    days: int
+    body: bytes
+
+
+def pictures(first: date, pixels: Pixels) -> list[Picture]:
+    """Split a season's days into its pictures."""
+    made: list[Picture] = []
+    for start in range(0, len(pixels), PICTURE_DAYS):
+        some = pixels[start : start + PICTURE_DAYS]
+        out = io.BytesIO()
+        Image.fromarray(some.reshape(-1, COLUMNS, 3)).save(
+            out, "WEBP", lossless=True, quality=100, method=6, exact=True
+        )
+        made.append(Picture(first + timedelta(days=start), len(some), out.getvalue()))
+    return made
 
 
 def season_entry(season: Season, units: Grid) -> dict[str, Json]:
     """Describe one season for the index."""
-    year = season.first.year
     areas: list[Json] = list(below_mkm2(units))
     return {
-        "year": year,
-        "file": f"shell-{year}.png",
+        "year": season.first.year,
         "first": season.first.isoformat(),
         "days": int(season.column.shape[0]),  # pyright: ignore[reportAny]
         "belowMkm2": areas,
@@ -362,15 +384,15 @@ def season_entry(season: Season, units: Grid) -> dict[str, Json]:
 
 
 def index_file(seasons: list[dict[str, Json]]) -> dict[str, Json]:
-    """Make the index of the seasons written, with whom to credit and how to read them."""
+    """Make the site's index of the seasons, with whom to credit and how to read a picture."""
     levels: list[Json] = list(LEVELS)
     return {
-        "schemaVersion": 1,
-        "sources": ["camsEac4"],
+        "schemaVersion": 2,
+        "sources": SOURCES,
         "credit": CREDIT,
         "source": SOURCE,
         "licence": LICENCE,
-        "accessed": "2026-11-16",
+        "accessed": "2026-12-27",
         "changes": (
             "The surface where ozone's partial pressure is 12 mPa and the total ozone, each "
             "day at 12:00 UTC every three degrees, worked out for this site; the day given as "
@@ -381,7 +403,7 @@ def index_file(seasons: list[dict[str, Json]]) -> dict[str, Json]:
         "levelsHPa": levels,
         "scaleHeightKm": SCALE_HEIGHT_KM,
         "grid": {"rows": ROWS, "columns": COLUMNS, "stepDeg": STEP_DEG, "north": 90.0, "west": 0.0},
-        "raster": RASTER,
+        "pictureDays": PICTURE_DAYS,
         "encoding": {
             "heightOffsetKm": HEIGHT_OFFSET_KM,
             "heightStepKm": HEIGHT_STEP_KM,
@@ -392,82 +414,75 @@ def index_file(seasons: list[dict[str, Json]]) -> dict[str, Json]:
     }
 
 
-def write_season(season: Season, folder: Path) -> dict[str, Json]:
-    """Write a season's PNG to ``folder`` and describe it."""
-    lower, upper = surface(partial_pressure(season.ozone, season.levels), season.levels)
-    units = dobson(season.column)
-    name = f"shell-{season.first.year}.png"
-    _ = (folder / name).write_bytes(to_png(lower, upper, units))
-    return season_entry(season, units)
+def list_file(made: Sequence[Picture]) -> dict[str, Json]:
+    """Make the list of the pictures for Histeclipse Earth: how to read them, and each one's sum."""
+    return {
+        **header(
+            version=1,
+            sources=["camsEac4"],
+            credit=CREDIT,
+            licence=LICENCE,
+            accessed="2026-11-16",
+            changes=(
+                "The surface where ozone's partial pressure is 12 mPa and the total ozone, each day"
+                " at 12:00 UTC every three degrees, worked out and packed as pictures"
+            ),
+            units={"R": "km", "G": "km", "B": "Dobson units"},
+        ),
+        "raster": RASTER,
+        "pictures": [
+            {
+                "first": each.first.isoformat(),
+                "days": each.days,
+                "bytes": len(each.body),
+                "sha256": hashlib.sha256(each.body).hexdigest(),
+            }
+            for each in made
+        ],
+    }
 
 
-def build(seasons: list[Season], folder: Path) -> int:
-    """Write each season and the index to ``folder``; give how many seasons."""
-    folder.mkdir(parents=True, exist_ok=True)
-    entries = [write_season(season, folder) for season in seasons]
-    text = json.dumps(index_file(entries), separators=(",", ":"), ensure_ascii=False)
-    _ = (folder / "shell.json").write_text(text + "\n")
+def _write(path: Path, made: dict[str, Json]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(made, separators=(",", ":"), ensure_ascii=False) + "\n"
+    _ = path.write_text(text, encoding="utf-8")
+
+
+def write_pictures(made: Sequence[Picture], out: Path) -> None:
+    """Write the pictures, each named by its first day, and their list, for Histeclipse Earth."""
+    _write(out / "ozone.json", list_file(made))
+    for each in made:
+        _ = (out / f"{each.first.isoformat()}.webp").write_bytes(each.body)
+
+
+def build(seasons: Sequence[Season], out: Path, site: Path) -> int:
+    """Write the pictures and their list to ``out`` and the index to ``site``; count seasons."""
+    made: list[Picture] = []
+    entries: list[dict[str, Json]] = []
+    for season in seasons:
+        lower, upper = surface(partial_pressure(season.ozone, season.levels), season.levels)
+        units = dobson(season.column)
+        made.extend(pictures(season.first, to_pixels(lower, upper, units)))
+        entries.append(season_entry(season, units))
+    write_pictures(made, out)
+    _write(site / "shell.json", index_file(entries))
     return len(entries)
 
 
-def _key() -> str:  # pragma: no cover - reads the user's own file
-    for line in (Path.home() / ".cdsapirc").read_text().splitlines():
-        name, _, value = line.partition(":")
-        if name.strip() == "key":
-            return value.strip()
-    msg = "~/.cdsapirc has no key"
-    raise ValueError(msg)
-
-
-def _call(url: str, key: str, body: Json = None) -> dict[str, Json]:  # pragma: no cover - network
-    asked = urllib.request.Request(  # noqa: S310
-        url,
-        data=None if body is None else json.dumps(body).encode(),
-        headers={"PRIVATE-TOKEN": key, "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(asked, timeout=120) as response:  # noqa: S310  # pyright: ignore[reportAny]
-        answer: object = json.loads(response.read())  # pyright: ignore[reportAny]
-    if not isinstance(answer, dict):
-        msg = f"{url}: not an object"
-        raise TypeError(msg)
-    return answer  # pyright: ignore[reportUnknownVariableType]
-
-
-def _retrieve(year: int, key: str) -> bytes:  # pragma: no cover - needs network access
-    job = _call(f"{API}/processes/{DATASET}/execution", key, {"inputs": request(year)})
-    while True:
-        status = _call(f"{API}/jobs/{job['jobID']}", key)["status"]
-        if status == "successful":
-            break
-        if status == "failed":
-            msg = f"the Atmosphere Data Store could not make {year}"
-            raise RuntimeError(msg)
-        time.sleep(10)
-    results = _call(f"{API}/jobs/{job['jobID']}/results", key)
-    asset = results["asset"]
-    if not isinstance(asset, dict) or not isinstance(asset["value"], dict):
-        msg = "the Atmosphere Data Store's answer names no file"
-        raise TypeError(msg)
-    with urllib.request.urlopen(str(asset["value"]["href"]), timeout=1800) as response:  # noqa: S310  # pyright: ignore[reportAny]
-        body: object = response.read()  # pyright: ignore[reportAny]
-    if not isinstance(body, bytes):
-        msg = "the Atmosphere Data Store's file is not bytes"
-        raise TypeError(msg)
-    return body
-
-
-def fetch_ozone_shell(folder: Path, cache: Path) -> int:  # pragma: no cover - needs network access
-    """Fetch each season once into ``cache``, check it, and write the surfaces to ``folder``."""
+def fetch_ozone_shell(
+    out: Path, cache: Path, site: Path
+) -> int:  # pragma: no cover - needs network access
+    """Fetch each season once into ``cache``, check it, and write the pictures and the index."""
     cache.mkdir(parents=True, exist_ok=True)
     seasons: list[Season] = []
     for year in YEARS:
         kept = cache / f"eac4-{year}.zip"
         if not kept.exists():
-            _ = kept.write_bytes(_retrieve(year, _key()))
+            _ = kept.write_bytes(retrieve(DATASET, request(year)))
         season = read_season(kept.read_bytes())
         found = digest(season)
         if found != PINS.get(year):
             msg = f"{kept.name}: its numbers' SHA-256 {found} does not match the pinned one"
             raise ValueError(msg)
         seasons.append(season)
-    return build(seasons, folder)
+    return build(seasons, out, site)

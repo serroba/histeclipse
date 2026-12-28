@@ -148,10 +148,10 @@ def test_writes_images_and_an_index(tmp_path: Path) -> None:
     assert write_cesm([(0, field), (10, field)], [13.2, 15.8], tmp_path) == 2
     index = json.loads((tmp_path / "index.json").read_text())  # pyright: ignore[reportAny]
     assert index["frames"] == [
-        {"ma": 0, "file": "0.png", "mean": 13.2},
-        {"ma": 10, "file": "10.png", "mean": 15.8},
+        {"ma": 0, "file": "0.webp", "mean": 13.2},
+        {"ma": 10, "file": "10.webp", "mean": 15.8},
     ]
-    with Image.open(tmp_path / "0.png") as image:
+    with Image.open(tmp_path / "0.webp") as image:
         assert image.size == (COLUMNS, ROWS)
 
 

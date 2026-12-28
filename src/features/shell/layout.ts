@@ -33,6 +33,19 @@ function besidePanel(box: DOMRect, middle: number, top: HTMLElement) {
   return Math.max(0, Math.min(box.right, 2 * (box.right + chord) - window.innerWidth));
 }
 
+/**
+ * Tell the bar whether the panels' sheet is open over the globe, on a phone: a key to the globe's
+ * map waits there until the sheet is put away (#2392). Written only when it changes.
+ */
+function tellSheet(bottom: HTMLElement, panels: HTMLElement | null): void {
+  const open = String(
+    panels !== null &&
+      panels.dataset['position'] !== 'map' &&
+      panels.getBoundingClientRect().height > 0,
+  );
+  if (bottom.dataset['sheetOpen'] !== open) bottom.dataset['sheetOpen'] = open;
+}
+
 export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): void {
   foldHud(top);
   foldBar(bottom);
@@ -44,13 +57,21 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     // moving the globe into the remaining room cannot push the panels up again.
     const clock = bottom.getBoundingClientRect().height;
     root.style.setProperty('--clock-bottom', String(clock) + 'px');
-    const sheetBox = root.querySelector('.globe-panels[data-position]')?.getBoundingClientRect();
+    const panels = root.querySelector<HTMLElement>('.globe-panels[data-position]');
+    const sheetBox = panels?.getBoundingClientRect();
+    tellSheet(bottom, panels);
+    const under =
+      sheetBox !== undefined && sheetBox.height > 0
+        ? Math.max(clock, window.innerHeight - sheetBox.top)
+        : clock;
+    // The Galaxy's drawer stands on that, and open it takes its own room from the globe (#2333).
+    root.style.setProperty('--under-drawer', `${String(under)}px`);
+    const drawer = root
+      .querySelector('.galaxy-drawer:not([hidden], [data-position="map"])')
+      ?.getBoundingClientRect();
     const insets = {
       top: spans ? box.bottom : 0,
-      bottom:
-        sheetBox !== undefined && sheetBox.height > 0
-          ? Math.max(clock, window.innerHeight - sheetBox.top)
-          : clock,
+      bottom: drawer === undefined ? under : Math.max(under, window.innerHeight - drawer.top),
     };
     // A narrow date panel that reaches down past the middle of the free height would cover the
     // globe's left side: the globe moves over into the space to its right (#946).
@@ -62,6 +83,8 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     root.style.setProperty('--free-top', `${String(insets.top)}px`);
     root.style.setProperty('--free-bottom', `${String(insets.bottom)}px`);
     root.style.setProperty('--free-left', `${String(left)}px`);
+    // For what fits itself to the free space (the Galaxy's stop, #2331).
+    root.dispatchEvent(new Event('free-space', { bubbles: true }));
     const free = window.innerHeight - insets.top - insets.bottom;
     zoomRail.classList.toggle('is-cramped', free < ZOOM_RAIL_ROOM);
     // Deep time's sheet stops short of the date panel where the two share columns (#237).
@@ -76,6 +99,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     // The panels beside the globe stop short of the date panel, at the left (#526).
     root.style.setProperty('--hud-right', `${String(panel.right)}px`);
     root.style.setProperty('--hud-bottom', `${String(panel.bottom)}px`);
+    panelsFloor(root, bottom);
     // And the date panel stops short of the bottom's cards it shares columns with (#943): its
     // own controls scroll rather than run under an eclipse card. Deep time's sheet gives way
     // to it instead (above), so it does not count here.
@@ -89,6 +113,10 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
   keepNameClear(top);
   const observer = new ResizeObserver(update);
   root.addEventListener('science-resize', update);
+  // The column of panels says when it shows, goes or is moved (ui/globePanels.ts).
+  root.addEventListener('panels-placed', () => {
+    panelsFloor(root, bottom);
+  });
   observer.observe(top);
   observer.observe(bottom);
   window.addEventListener('resize', update);
@@ -109,6 +137,28 @@ function keepNameClear(top: HTMLElement): void {
   // The panel's padding at the left (18) and the tools' inset at the right (10), and a gap.
   const wanted = name.getBoundingClientRect().width + tools.getBoundingClientRect().width + 44;
   top.style.minWidth = `${String(Math.ceil(Math.min(wanted, window.innerWidth - 32)))}px`;
+}
+
+/**
+ * The column of panels beside the globe runs down to the bottom of the screen where nothing of
+ * the bottom's is under it (#2389): on a wide screen the years' bar stops short of its columns.
+ * Moved by its grip over the bar's columns, it stands on the bar again. A phone's sheet stands on
+ * the clock, as it did.
+ */
+function panelsFloor(root: HTMLElement, bottom: HTMLElement): void {
+  const column = root.querySelector('.globe-panels:not([data-position])')?.getBoundingClientRect();
+  const under = [...bottom.children, ...root.querySelectorAll('.galaxy-drawer:not([hidden])')];
+  const clear =
+    column !== undefined &&
+    column.width > 0 &&
+    under.every((each) => {
+      const box = each.getBoundingClientRect();
+      const beside = column.right + 8 <= box.left || column.left - 8 >= box.right;
+      return beside || box.height === 0 || box.width === 0;
+    });
+  // Without it the column stands on `--free-bottom` (globePanels.css).
+  if (clear) root.style.setProperty('--panels-bottom', '0px');
+  else root.style.removeProperty('--panels-bottom');
 }
 
 /** The date panel's room: down to the highest card below it in its columns, if any. */

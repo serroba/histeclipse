@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 
-import { collectProblems, expect, globeRendered, GPU, test } from './support';
+import { collectProblems, expect, globeRendered, GPU, meanColour, test } from './support';
 
 /**
  * Close up on the ice-age globe, today's heights come in tiles (#1016): only those in view, and
@@ -75,6 +75,29 @@ test(
       await expect(globe).toHaveAttribute('data-relief-tiles', /^0\//);
       expect(tiles.filter((tile) => tile !== 'manifest.json')).toEqual([]);
     });
+    expect(problems).toEqual([]);
+  },
+);
+
+test(
+  'the tiles draw today’s ground in its own colours, not their heights as colours',
+  GPU,
+  async ({ page }) => {
+    test.slow();
+    const problems = collectProblems(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('./?ma=0.021&scale=ice&cam=42,38,1.3');
+    await globeRendered(page);
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-relief-tiles', /^[1-9]/, {
+      timeout: 30_000,
+    });
+    // Anatolia's highlands are tan. A height's high byte, the red, stays far below its low one.
+    await expect
+      .poll(async () => {
+        const { red, green } = await meanColour(page, { x: 480, y: 330, width: 60, height: 40 });
+        return red - green;
+      })
+      .toBeGreaterThan(5);
     expect(problems).toEqual([]);
   },
 );

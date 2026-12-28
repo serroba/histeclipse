@@ -39,15 +39,27 @@
   },
   "closeUps": {
     "root": "https://serroba.github.io/histeclipse-universe/",
-    "release": "closeup-1.0.0",
-    "manifestSha256": "234ba48ecb86b6226fb014b8fae332043360a8dead2f200519bf60ceaff9a94e",
-    "sources": ["esaWebbPictures"]
+    "release": "closeup-1.1.0",
+    "manifestSha256": "beedf1141e2cbab5504662ecb0a6e87978719fd1678fae98bc5a987dd2ad751e",
+    "sources": ["esaWebbPictures", "allWise", "galexMast", "esaHubblePictures"]
+  },
+  "milkyWay": {
+    "root": "https://serroba.github.io/histeclipse-universe/",
+    "release": "milkyway-1.0.0",
+    "manifestSha256": "ecd53dbe8678ab0f8d303845d36498d872ea87634e2b514d7ce0a4c706f76696",
+    "sources": ["gaiaDr4Catalogue", "gaiaDr4ParallaxBias", "prusti2016Gaia"]
   },
   "relief": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "relief-1.0.0",
     "manifestSha256": "2e1f8efbccb3adb737b771c7e96e0c23aa6b678aad06fb88d06e57bdede857cb",
     "sources": ["etopo2022", "naturalEarth"]
+  },
+  "ground": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "ground-1.0.0",
+    "manifestSha256": "c0798d34ef9bb3eb7b4646667bdb3c23b973cc0ccc78cf981aee433b5ae6965b",
+    "sources": ["blueMarble"]
   },
   "flares": {
     "root": "https://serroba.github.io/histeclipse-earth/",
@@ -66,6 +78,72 @@
     "release": "dams-1.0.0",
     "manifestSha256": "86c1912b56aceaad379e02ecee8d426ae40ab32732715d1febf6632cf343a0a4",
     "sources": ["globalDamWatch", "gan2024Kakhovka"]
+  },
+  "fertiliser": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "fertiliser-1.0.0",
+    "manifestSha256": "fdae81482a064d4a5f592344d5b6e0fdc876b6a7896c4f11046f7bc8158c8195",
+    "sources": ["luTianFertiliser"]
+  },
+  "builtUp": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "built-up-1.0.0",
+    "manifestSha256": "0ea93c319fdb6ff22f12ec6c173b1f9fba1f737f702d2703c49af0e60627735e",
+    "sources": ["gisd30"]
+  },
+  "groundwater": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "groundwater-1.0.0",
+    "manifestSha256": "f6adb0593f744c5ce7a687a8e2d6a5c4445ad398d228f1a9d06fda482bed2bdc",
+    "sources": ["jasechko2024Data", "jasechko2024"]
+  },
+  "farmland": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "farmland-1.0.0",
+    "manifestSha256": "9b388c284dc6230c896d5fd27f8f2fa0a9f6fe1dbe0cf2b7d1cb7802585db5f7",
+    "sources": ["hyde33"]
+  },
+  "forestLoss": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "forest-loss-1.0.0",
+    "manifestSha256": "959b02b8e5dea3593456e4e3f2e422b8e4d7d9f08f565f660366b73abb4dd064",
+    "sources": ["globalForestChange", "forestExtentGrid", "forestLossDrivers"]
+  },
+  "haze": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "haze-1.0.0",
+    "manifestSha256": "902f26efe3d005b5c498e508966377d89d03c9ecfc4aa54ef2e7aba541980189",
+    "sources": ["camsEac4Monthly"]
+  },
+  "ozone": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "ozone-1.0.0",
+    "manifestSha256": "8c3674b4c1eb2aa0ff6f77f1e029381df4cb57751eca3f20bfea9bb7ead7536c",
+    "sources": ["camsEac4"]
+  },
+  "landWater": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "land-water-1.0.0",
+    "manifestSha256": "83cc8c4788887a994ae3cf819b399112fe9bc765413c14ccfda988204335398b",
+    "sources": ["costgTws"]
+  },
+  "heatWork": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "heat-work-1.0.0",
+    "manifestSha256": "0e66eb3b79fa5964e61a94cd4e2bf39c613d1e99f3899d61a2957eb8c7401d18",
+    "sources": ["parsons2021Data", "parsons2021", "naturalEarth"]
+  },
+  "oceanAcidity": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "ocean-acidity-1.0.0",
+    "manifestSha256": "01ae05275ae1df1efeab8d866a059466e7a8d83dbd72eaf5b4a847a5051965f0",
+    "sources": ["oceanSodaEthz"]
+  },
+  "nightLights": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "night-lights-1.0.0",
+    "manifestSha256": "a276593a0e358c27759fe6b80eefa13fa73f85f23783a98ccc0eeaa39eb5b93e",
+    "sources": ["harmonizedNightLights"]
   },
   "mines": {
     "root": "https://serroba.github.io/histeclipse-earth/",

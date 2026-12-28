@@ -46,6 +46,7 @@ describe('the Galaxy’s cards', () => {
     const facts = Object.fromEntries(card?.facts ?? []);
     expect(facts['How far']).toMatch(/^26,700 light-years from the Sun: 8,178 parsecs/);
     expect(facts['How we know']).toMatch(/S2 goes round once every 16 years/);
+    expect(facts['Event horizon']).toContain('24 million km');
     expect(facts['Its shadow']).toMatch(/Event Horizon Telescope/);
     expect(card?.image).toEqual({
       page: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
@@ -77,6 +78,8 @@ describe('the Galaxy’s cards', () => {
     const card = galaxyCard('sun', undefined, go);
     const facts = Object.fromEntries(card?.facts ?? []);
     expect(facts['Where']).toMatch(/^26,600 light-years from the centre, in the Local arm/);
+    expect(facts['Mass']).toBe('1 solar mass');
+    expect(facts['Diameter']).toContain('1,391,400 km');
     expect(facts['Its way round']).toMatch(/^At 247 km\/s, once in about 203 million years/);
     card?.related?.[0]?.run();
     expect(go.solarSystem).toHaveBeenCalled();

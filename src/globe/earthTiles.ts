@@ -130,8 +130,6 @@ function patchMesh(
 ): EarthMesh {
   const material = new ShaderMaterial({
     uniforms: {},
-    vertexShader: earth.material.vertexShader,
-    fragmentShader: earth.material.fragmentShader,
     transparent: true,
   });
   const own = {
@@ -140,10 +138,14 @@ function patchMesh(
     dayRect: { value: new Vector4(...tileRect(level, tile.key)) },
     dayAlpha: tile.alpha,
   };
-  // The globe's uniforms, shared: it swaps some for new ones as it goes, so take them afresh
-  // before each draw.
+  // The globe's shader and uniforms, shared: it builds in parts as they are first shown, deep
+  // time's ground among them (`defines`), and swaps some uniforms for new ones, so take them
+  // afresh before each draw.
   const share = (): void => {
     Object.assign(material.uniforms, earth.material.uniforms, own);
+    const { defines, vertexShader, fragmentShader } = earth.material;
+    if (material.defines === defines && material.fragmentShader === fragmentShader) return;
+    Object.assign(material, { defines, vertexShader, fragmentShader, needsUpdate: true });
   };
   share();
   const mesh = new Mesh(patchGeometry(level, tile.key), material);

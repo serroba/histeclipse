@@ -165,7 +165,7 @@ def test_builds_every_map_and_the_index(tmp_path: Path) -> None:
     assert count == 4 + 3
     index = read_json(tmp_path / "warmpast" / "index.json")
     assert isinstance(index, dict)
-    assert index["schemaVersion"] == 1
+    assert index["schemaVersion"] == 2
     assert index["units"] == "°C"
     assert (index["coldest"], index["warmest"]) == (COLDEST, WARMEST)
     lig, plio_period = entries(index["periods"])
@@ -184,7 +184,7 @@ def test_builds_every_map_and_the_index(tmp_path: Path) -> None:
     assert entries(plio_period["maps"])[0] == {
         "id": "pliomip2",
         "label": "PlioMIP2 ensemble mean",
-        "file": "mpwp/pliomip2.png",
+        "file": "mpwp/pliomip2.webp",
         "season": "annual",
         "source": "ar6Fig713",
         "models": 17,
@@ -192,7 +192,7 @@ def test_builds_every_map_and_the_index(tmp_path: Path) -> None:
     }
     sea_level = entries(plio_period["seaLevel"])
     assert [each["source"] for each in sea_level] == ["dumitru2019", "dutton2015"]
-    with Image.open(tmp_path / "warmpast" / "mpwp" / "pliomip2.png") as image:
+    with Image.open(tmp_path / "warmpast" / "mpwp" / "pliomip2.webp") as image:
         assert image.size == (COLUMNS, ROWS)
-        pixel = int(np.asarray(image, dtype=np.uint8)[90:91, 180:181].sum())
+        pixel = int(np.asarray(image.convert("L"), dtype=np.uint8)[90:91, 180:181].sum())
     assert decode(pixel) == pytest.approx(3.0, abs=0.1)

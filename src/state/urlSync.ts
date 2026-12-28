@@ -53,6 +53,8 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     before.comparison !== after.comparison ||
     // Down to the metals' cubes, and back up to the globe (#2075).
     before.metalsAs !== after.metalsAs ||
+    // On to the estuary to follow London's plan, and away again (#2395): its steps are not.
+    (before.planStep === null) !== (after.planStep === null) ||
     changedStudy(before.investigation, after.investigation) ||
     before.mode !== after.mode ||
     before.view !== after.view ||

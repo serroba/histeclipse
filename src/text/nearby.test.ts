@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import data from '../../public/data/passages.json';
+import { passagesFile } from '../util/passagesFile';
 import { nearby, type Here } from './nearby';
 import { loadPassages, type Passage } from './passages';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
-const { passages } = await loadPassages('passages.json', serve(data));
+const { passages } = await loadPassages('passages.json', serve(passagesFile()));
 const ids = (here: Here, limit?: number) => nearby(passages, here, limit).map((n) => n.passage.id);
 
 describe('what is written about here', () => {

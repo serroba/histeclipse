@@ -7,7 +7,13 @@ import {
 } from '../../data/warmingTypes';
 import { oneOf, type Param } from '../slice';
 
-const PAGES = ['map', 'when', 'timeline', 'coasts', 'amoc'] as const;
+const PAGES = ['map', 'timeline', 'coasts', 'amoc'] as const;
+
+/**
+ * "When?" was a page of its own until the bar marked the path's crossings and its table joined
+ * the Levels' page (#2403): a link written before opens there.
+ */
+const PAGE_BEFORE = 'when';
 
 /**
  * What Climate futures shows, and the path the years past today follow. Its year is the bar's
@@ -87,7 +93,7 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
       level,
       variable,
       agreement: pattern === 'agreement',
-      page: oneOf(page ?? PAGE_UNNAMED, PAGES, 'climate view'),
+      page: oneOf(page === PAGE_BEFORE ? 'map' : (page ?? PAGE_UNNAMED), PAGES, 'climate view'),
       scenario: primary,
       compare,
     };
@@ -106,4 +112,42 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
     // The empty place is the old clock's year: the year is in `t`, as for everything else.
     return `${field}:${page}:${scenario}:${compare === null ? '' : ':' + compare}`;
   },
+};
+
+/**
+ * The dates of the steps of London's plan (#2395): the plan's own, held to its list by a test.
+ * The years' bar marks them while the plan is followed (#2397).
+ */
+export const LONDON_YEARS = [2030, 2040, 2050, 2070, 2090, 2120] as const;
+
+/**
+ * The years the sea's rise has a regional map for, as well as the global curve. The Coasts' page
+ * offers them, and the years' bar marks them as its stops (#2403).
+ */
+export const COAST_YEARS: readonly number[] = [2050, 2100];
+
+/** How many steps the plan has: what a link can name. */
+export const LONDON_STEPS = LONDON_YEARS.length;
+
+/**
+ * The step of London's plan followed on the estuary (#2395), from 0; null while it is not
+ * followed. Example link setting: plan=london:3, its third step. The city is named, so that
+ * another's plan can be told from it.
+ */
+export const PLAN_PARAM: Param<number | null> = {
+  key: 'plan',
+  parse(raw) {
+    const [city, step, extra] = raw.split(':');
+    const number = Number(step);
+    if (
+      city !== 'london' ||
+      extra !== undefined ||
+      !Number.isInteger(number) ||
+      number < 1 ||
+      number > LONDON_STEPS
+    )
+      throw new Error('expected a step of London’s plan, such as london:3');
+    return number - 1;
+  },
+  format: (step) => (step === null ? null : `london:${String(step + 1)}`),
 };

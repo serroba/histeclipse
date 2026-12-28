@@ -2,26 +2,28 @@
  * The ozone layer as a surface round the Earth, day by day (#804), as `ozone/shell.json` names
  * its seasons (the pipeline's `ozone-shell`): where ozone's partial pressure is 12 mPa, as the
  * Copernicus Atmosphere Monitoring Service draws the ozone hole, from the CAMS reanalysis
- * (EAC4), each day from 1 July to 31 December. Each season is one image, its days one under the
- * other, each pixel a column of air: red the surface's lower height, green its upper, blue the
- * total ozone; red 0 where no height holds that much ozone, which is the hole.
+ * (EAC4), each day from 1 July to 31 December. The days themselves are pictures on Histeclipse
+ * Earth (#1996), two a season, fetched when one of their days is shown: a picture's days are one
+ * under the other, each pixel a column of air: red the surface's lower height, green its upper,
+ * blue the total ozone; red 0 where no height holds that much ozone, which is the hole.
  */
 
 import * as v from 'valibot';
 
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
-import { HEADER_ADDED } from './header';
+import { HEADER, HEADER_ADDED } from './header';
 import { RASTER } from './raster';
+import { openRelease } from './releaseFile';
+import { PICTURE, releasePicture } from './releasePicture';
+import providers from './scientificProviders.json' with { type: 'json' };
 
 const text = v.pipe(v.string(), v.minLength(1));
 const whole = v.pipe(v.number(), v.integer(), v.minValue(1));
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const ShellSchema = v.strictObject({
-  schemaVersion: v.literal(1),
-  /** How its images hold their numbers (#1319). */
-  raster: RASTER,
+  schemaVersion: v.literal(2),
   ...HEADER_ADDED,
   credit: text,
   source: v.pipe(v.string(), v.url()),
@@ -46,10 +48,11 @@ export const ShellSchema = v.strictObject({
     offsetDU: v.number(),
     stepDU: v.pipe(v.number(), v.minValue(0.1)),
   }),
+  /** How many days each picture holds: a season's first so many, then its next. */
+  pictureDays: whole,
   seasons: v.array(
     v.strictObject({
       year: v.pipe(v.number(), v.integer()),
-      file: v.pipe(v.string(), v.regex(/^shell-\d{4}\.png$/)),
       first: v.pipe(v.string(), v.isoDate()),
       days: whole,
       /** Each day's area of the south under the hole's line, million km². */
@@ -65,6 +68,60 @@ export async function loadOzoneShell(url: string, fetchJson: Fetch): Promise<Ozo
   return getJson(fetchJson, url, ShellSchema);
 }
 
+/** The list of the pictures, as Histeclipse Earth serves it. */
+const ListSchema = v.strictObject({
+  schemaVersion: v.literal(1),
+  ...HEADER,
+  units: v.record(text, text),
+  /** How the pictures hold their numbers (#1319). */
+  raster: RASTER,
+  pictures: v.array(
+    v.strictObject({
+      first: v.pipe(v.string(), v.isoDate()),
+      days: whole,
+      bytes: PICTURE[1],
+      sha256: PICTURE[2],
+    }),
+  ),
+});
+
+/** Read the picture whose first day is `first` (an ISO date), its bytes checked. */
+export type ShellPictures = (first: string) => Promise<HTMLImageElement>;
+
+export async function openShellPictures(fetchJson: Fetch): Promise<ShellPictures> {
+  const read = await openRelease(fetchJson, 'ozone', providers.ozone);
+  const { pictures, raster } = await read('ozone', ListSchema);
+  const { grid } = elementAt(raster.images, 0);
+  return (first) => {
+    const found = pictures.find((each) => each.first === first);
+    if (found === undefined || grid.kind !== 'nodes')
+      return Promise.reject(new Error(`no picture of the ozone layer from ${first}`));
+    const entry = [Number(first.slice(0, 4)), found.bytes, found.sha256] as const;
+    const size = { columns: grid.columns, rows: grid.rows * found.days };
+    return releasePicture(read, entry, size, 'the pictures of the ozone layer');
+  };
+}
+
+/** Which picture a day is in: the picture's first day, and how many days after it. */
+export interface PictureDay {
+  readonly first: string;
+  readonly day: number;
+}
+
+export function pictureDay(shell: OzoneShell, { season, day }: ShellDayOf): PictureDay {
+  const within = day % shell.pictureDays;
+  return { first: isoDay(season.first, day - within), day: within };
+}
+
+/** The first days of all the pictures, in order. */
+export function pictureFirsts(shell: OzoneShell): string[] {
+  return shell.seasons.flatMap(({ first, days }) =>
+    Array.from({ length: Math.ceil(days / shell.pictureDays) }, (_, k) =>
+      isoDay(first, k * shell.pictureDays),
+    ),
+  );
+}
+
 /** A day of a season: which season, and how many days after its first. */
 export interface ShellDayOf {
   readonly season: ShellSeason;
@@ -72,6 +129,11 @@ export interface ShellDayOf {
 }
 
 const DAY_MS = 86_400_000;
+
+/** The ISO date some days after another. */
+function isoDay(from: string, days: number): string {
+  return new Date(Date.parse(`${from}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
 
 /** The season and day a date falls in (UTC); null outside every season. */
 export function shellDayOf(
@@ -97,7 +159,7 @@ export interface ShellField {
 }
 
 /**
- * Read a day from a season's pixels (RGBA bytes of its image, its days one under the other).
+ * Read a day from a picture's pixels (RGBA bytes, its days one under the other).
  */
 export function shellField(shell: OzoneShell, pixels: Uint8ClampedArray, day: number): ShellField {
   const { rows, columns } = shell.grid;

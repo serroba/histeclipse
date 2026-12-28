@@ -11,6 +11,7 @@ import {
   type Body,
 } from '../state/viewState';
 import {
+  bodyTrack,
   distanceAt,
   distanceMeaning,
   distanceText,
@@ -82,6 +83,7 @@ describe('the zoom rail', () => {
       'Planets',
       'Saturn',
       'Kuiper belt',
+      'Nearby stars',
       'Milky Way',
       'Local Group',
       'Virgo',
@@ -136,10 +138,10 @@ describe('the zoom rail', () => {
   it('settles on a stop when the slider comes near it, and goes between them otherwise', () => {
     for (const stop of stopsFor(earth)) {
       const at = railPosition(stop.distance, earth);
-      expect(snappedDistance(Math.round(at * 1000) / 1000, earth)).toBe(stop.distance);
+      expect(snappedDistance(Math.round(at * 1000) / 1000, bodyTrack(earth))).toBe(stop.distance);
     }
-    expect(snappedDistance(0.25, earth)).toBeCloseTo(distanceAt(0.25, earth));
-    expect(snappedDistance(0.86, earth)).toBe(distanceAt(0.86, earth));
+    expect(snappedDistance(0.25, bodyTrack(earth))).toBeCloseTo(distanceAt(0.25, earth));
+    expect(snappedDistance(0.86, bodyTrack(earth))).toBe(distanceAt(0.86, earth));
   });
 });
 
@@ -177,6 +179,7 @@ describe('the rail’s stops and the view’s scales (#1914)', () => {
       ['Planets', 'solar'],
       ['Saturn', 'solar'],
       ['Kuiper belt', 'solar'],
+      ['Nearby stars', 'galaxy'],
       ['Milky Way', 'galaxy'],
       ['Local Group', 'galaxy'],
       ['Virgo', 'galaxy'],

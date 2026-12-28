@@ -2,6 +2,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { report } from './oceanChanges';
 import type { PlaceView } from './readings';
+import { pathName } from './pathName';
 
 // Warming labels in Fig. 1 and Extended Data Fig. 6, not the viewer's AR6 medians.
 const levels: Partial<Record<ScenarioId, string>> = {
@@ -31,7 +32,13 @@ function period(year: number, paths: ScenarioId[]) {
         '2090–2099 · Global warming above pre-industrial levels in the Potsdam study',
       ),
       ...paths.map((id) =>
-        element('p', {}, id + ' · ', element('b', {}, levels[id] ?? 'Unavailable in this study')),
+        element(
+          'p',
+          {},
+          ...pathName(id),
+          ' · ',
+          element('b', {}, levels[id] ?? 'Unavailable in this study'),
+        ),
       ),
       element(
         'p',

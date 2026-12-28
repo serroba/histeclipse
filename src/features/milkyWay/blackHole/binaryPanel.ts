@@ -1,0 +1,128 @@
+import { element } from '../../../ui/dom';
+import { briefDistance } from '../blackHoleFacts';
+import { gradeChips } from '../gradeChips';
+import { lapSeconds } from './turning';
+import { companion, dimensions, often, span } from './words';
+import { holeBody } from './parts';
+import type { HoleSpace } from './space';
+import type { Drawn, Placed } from './scene';
+
+function binaryPanel(space: HoleSpace) {
+  const evidence = gradeChips(holeBody(space));
+  evidence.addEventListener('click', () => {
+    evidence.querySelector('.grade-note:not([hidden])')?.scrollIntoView({ block: 'nearest' });
+  });
+  const summary = element('summary', {}, 'Mass, size and evidence');
+  const details = element(
+    'details',
+    {},
+    summary,
+    element('p', {}, companion(space)),
+    element(
+      'p',
+      {},
+      'The horizon diameter assumes no spin. Light bends around the black hole, making the shadow look larger.',
+    ),
+    element(
+      'p',
+      {},
+      'Astronomers detected the hot spot from shifts in the light of hydrogen. The stream and the star’s shape are modelled. The colours and streaks are illustrative, but the streaks move at the speeds the model gives the gas. Time slows as you zoom in, so you can follow them.',
+    ),
+    evidence,
+  );
+  const panel = element(
+    'section',
+    { class: 'hole-panel binary-panel' },
+    element(
+      'p',
+      { class: 'binary-location' },
+      `${space.hole.constellation}  ·  ${briefDistance(space.hole)}`,
+    ),
+    element(
+      'h2',
+      { tabindex: '-1', autofocus: '' },
+      'A0620−00',
+      element('small', {}, space.hole.name),
+    ),
+    element('p', { class: 'hole-dimensions' }, dimensions(space)),
+    details,
+  );
+  const reveal = () => {
+    details.open = true;
+    panel.scrollTop = 0;
+    summary.focus({ preventScroll: true });
+  };
+  return { panel, reveal };
+}
+
+/** What each view shows, with how long it takes. */
+function captions(space: HoleSpace) {
+  const { orbit, stream, disc, horizonKm } = space;
+  const [inner, rim] = [disc?.inner ?? 0, disc?.outer ?? 0];
+  const fall = (((stream?.when.at(-1) ?? 0) * (orbit?.periodDays ?? 0)) / (2 * Math.PI)) * 86_400;
+  return {
+    stream: `Gas spills from the tip of the star and falls for about ${span(Math.round(fall / 3600) * 3600)}. Where it strikes the disc, a hot spot glows.`,
+    orbit: 'One orbit takes 7 hours 45 minutes. The stream turns with the pair.',
+    disc(acrossKm: number) {
+      const edge = acrossKm / 2 / horizonKm;
+      const where = edge < rim ? 'Gas at the edge of this view' : 'Gas at the rim of the disc';
+      return `${where} goes round the black hole ${often(lapSeconds(space, Math.min(edge, rim)))}. Zoom in to see the shadow at its centre.`;
+    },
+    shadow: `Light bends around the black hole: the glowing arch is the far side of the disc. The innermost gas goes round ${often(lapSeconds(space, inner))}.`,
+  };
+}
+
+function label(words: string, kind: string, reveal: () => void) {
+  const node = element(
+    'button',
+    { type: 'button', class: 'binary-label ' + kind, hidden: '' },
+    words,
+  );
+  node.onclick = reveal;
+  return {
+    node,
+    put(place: Placed | null, visible: boolean, offset: number) {
+      node.hidden = !visible || place?.shown !== true;
+      if (!node.hidden && place) {
+        node.style.left = String(place.x) + 'px';
+        node.style.top = String(place.y + offset) + 'px';
+      }
+    },
+  };
+}
+
+export function binaryLabels(space: HoleSpace): {
+  node: HTMLElement;
+  panel: HTMLElement;
+  draw: (now: Drawn, near: boolean) => void;
+} {
+  const { panel, reveal } = binaryPanel(space);
+  const star = label('Donor star', 'donor', reveal);
+  const spot = label('Hot spot', 'spot', reveal);
+  const hole = label('Black hole', 'centre', reveal);
+  const says = captions(space);
+  const caption = element('p', { class: 'binary-caption' }, says.stream);
+  const node = element('div', { class: 'binary-guide' }, star.node, spot.node, hole.node, caption);
+  return {
+    node,
+    panel,
+    draw(now: Drawn, near: boolean) {
+      const tracking = (now.view.follow ?? 0) > 0.5;
+      const inDisc = now.star?.shown !== true && now.shadowPx < 24;
+      const words = inDisc
+        ? says.disc(now.across * space.horizonKm)
+        : near
+          ? says.shadow
+          : tracking
+            ? says.stream
+            : says.orbit;
+      if (caption.textContent !== words) caption.textContent = words;
+      const { star: at, hole: centre, spot: hit } = now;
+      const clear = at !== null && Math.abs(at.x - centre.x) > Math.max(108, now.starPx * 1.7);
+      const visible = !near && tracking && clear && at.shown;
+      star.put(at, visible, -now.starPx - 12);
+      hole.put(centre, visible, -Math.max(14, now.starPx * Math.abs(Math.sin(now.view.up)) * 2.65));
+      spot.put(hit, visible && hit !== null && Math.abs(at.x - hit.x) > now.starPx + 30, 14);
+    },
+  };
+}

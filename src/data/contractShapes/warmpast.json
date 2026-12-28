@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 2,
+  "version": 2,
+  "lines": 3,
   "shape": {
     "type": "object",
     "properties": {
@@ -371,7 +371,7 @@
                   },
                   "file": {
                     "type": "string",
-                    "pattern": "^[a-z0-9./-]+\\.png$"
+                    "pattern": "^[a-z0-9./-]+\\.webp$"
                   },
                   "season": {
                     "enum": [

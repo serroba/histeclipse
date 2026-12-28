@@ -18,7 +18,7 @@ const text = v.pipe(v.string(), v.minLength(1));
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const MapsSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
   ...HEADER_ADDED,
@@ -37,7 +37,7 @@ export const MapsSchema = v.strictObject({
   years: v.array(
     v.strictObject({
       year: v.pipe(v.number(), v.integer()),
-      file: v.pipe(v.string(), v.regex(/^october-\d{4}\.png$/)),
+      file: v.pipe(v.string(), v.regex(/^october-\d{4}\.webp$/)),
       version: text,
       /** How far apart the reanalysis's own values are, degrees of latitude and of longitude. */
       gridDeg: v.tuple([column('latitude', v.number()), column('longitude', v.number())]),

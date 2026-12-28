@@ -1,0 +1,51 @@
+/* Which map of the land’s water is shown and what its colours stand for (#506), in the time bar. */
+.land-water-key {
+  padding-block: 2px;
+}
+
+.land-water-picks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.land-water-picks button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.land-water-picks button[aria-pressed='true'] {
+  border-color: rgb(64 176 164 / 0.7);
+  background: rgb(64 176 164 / 0.16);
+  color: var(--ink);
+}
+
+.land-water-ramp {
+  display: inline-block;
+  width: 150px;
+}
+
+.land-water-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.land-water-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+@media (pointer: coarse) {
+  .land-water-picks button {
+    min-height: 40px;
+  }
+}

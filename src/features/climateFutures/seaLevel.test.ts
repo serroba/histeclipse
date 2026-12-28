@@ -129,6 +129,14 @@ it('checks the global assumptions and drops maps with incompatible encoding', as
   expect(seaLevelAt(data, 'SSP1-2.6', 2050, sydney).reason).toBe('unavailable');
 });
 
+it('links the likely range to the assessment and the underlying projections', () => {
+  for (const { root } of [seaOutlook(vi.fn()), stormFlood(vi.fn()), seaHorizon()]) {
+    const links = Array.from(root.querySelectorAll('a'), (link) => link.href);
+    expect(links).toContain('https://doi.org/10.1017/9781009157896.011');
+    expect(links).toContain('https://doi.org/10.5281/zenodo.5914709');
+  }
+});
+
 it('keeps the annual global comparison distinct from dated coastal snapshots', async () => {
   images();
   const sea = await load();

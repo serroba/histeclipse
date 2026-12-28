@@ -20,18 +20,22 @@ vi.mock('../../util/loadImage', () => ({
       : Promise.resolve({ url, width: 361, height: 181 }),
 }));
 
-// A season's pixels, standing in for its image: every column of air from 20 to 26 km.
+// A picture's pixels, standing in for it: every column of air from 20 to 26 km.
 vi.mock('./ozoneSeasons', async (original) => {
   const real = await original<typeof Seasons>();
   return {
     ...real,
-    ozoneSeasons: (base: string, arrived: () => void) =>
-      real.ozoneSeasons(base, arrived, (url) => {
-        if (url.includes('shell-2007')) return Promise.reject(new Error('offline'));
-        const pixels = new Uint8ClampedArray(184 * 61 * 120 * 4);
+    earthPictures: () => {
+      let asked2007 = 0;
+      return (first: string) => {
+        // 2007 cannot be reached the first time.
+        if (first === '2007-07-01' && ++asked2007 === 1)
+          return Promise.reject(new Error('offline'));
+        const pixels = new Uint8ClampedArray(92 * 61 * 120 * 4);
         for (let at = 0; at < pixels.length; at += 4) pixels.set([100, 160, 100, 255], at);
         return Promise.resolve(pixels);
-      }),
+      };
+    },
   };
 });
 
@@ -136,7 +140,7 @@ describe('the ozone layer as a feature', () => {
     shown.show?.(inYear(2006), JD);
     // Then the map: the whole Earth's ozone that October, the hole in its own shape.
     expect(caps.at(-1)).toMatchObject({
-      map: { year: 2006, image: { url: '/data/ozone/october-2006.png' }, encoding: maps.encoding },
+      map: { year: 2006, image: { url: '/data/ozone/october-2006.webp' }, encoding: maps.encoding },
     });
     expect(panels.at(-1)).toMatchObject({
       map: 'Globe: ozone in October 2006, Dobson units.',
@@ -278,8 +282,8 @@ describe('the ozone layer as a feature', () => {
     expect(surfaces.at(-1)).toBeNull();
   });
 
-  it('Given a season that cannot be fetched, Then the year’s map stays (#804)', async () => {
-    const { context, caps, surfaces, refresh } = fakeContext();
+  it('Given a season that cannot be fetched, Then the year’s map stays, the panel and the chip say so, and Try again draws the day (#804, #1996)', async () => {
+    const { context, caps, panels, surfaces, refresh } = fakeContext();
     const shown = ozoneFeature.mount(context, context);
     const day = onDay(on, 2007, 9, 25);
     shown.show?.(day, JD);
@@ -291,5 +295,14 @@ describe('the ozone layer as a feature', () => {
       expect(caps.at(-1)).toMatchObject({ map: { year: 2007 } });
     });
     expect(surfaces.at(-1)).toBeNull();
+    expect(JSON.stringify(panels.at(-1))).toContain('This day’s own shape could not be loaded.');
+    const load = shown.load?.();
+    if (load?.state !== 'failed') throw new Error('the chip does not say it failed');
+    load.retry();
+    await vi.waitFor(() => {
+      shown.show?.(day, JD);
+      expect(surfaces.at(-1)).not.toBeNull();
+    });
+    expect(shown.load?.()).toBeNull();
   });
 });

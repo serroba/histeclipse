@@ -23,7 +23,7 @@ vi.mock('./lineagesSheet', () => ({
     onGlobe: OnGlobe,
   ) => {
     sheet.onGlobe = onGlobe;
-    expect(floor(250)).toBe('/data/paleodem/250.png');
+    expect(floor(250)).toBe('/data/paleodem/250.webp');
     return { dialog: sheet.dialog, show: sheet.show };
   },
 }));

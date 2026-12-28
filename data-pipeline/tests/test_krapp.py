@@ -232,15 +232,15 @@ def test_writes_images_and_an_index(tmp_path: Path) -> None:
     assert (index["columns"], index["rows"]) == (COLUMNS, ROWS)
     assert (index["coldest"], index["warmest"]) == (8.0, 10.0)
     assert index["frames"] == [
-        {"ma": 0, "file": "0.png", "mean": 10.0},
-        {"ma": 0.002, "file": "2.png", "mean": 8.0},
+        {"ma": 0, "file": "0.webp", "mean": 10.0},
+        {"ma": 0.002, "file": "2.webp", "mean": 8.0},
     ]
-    assert sorted(each.name for each in folder.iterdir()) == ["0.png", "2.png", "index.json"]
-    with Image.open(folder / "2.png") as image:
+    assert sorted(each.name for each in folder.iterdir()) == ["0.webp", "2.webp", "index.json"]
+    with Image.open(folder / "2.webp") as image:
         row, column = node(45, -90)
         # 8 °C then, 10 °C today, on a scale from 8 to 10: the change is -2 °C.
         assert image.getpixel((column, row)) == (0, 255, 255, 255)
-    with Image.open(folder / "0.png") as image:
+    with Image.open(folder / "0.webp") as image:
         assert image.getpixel((column, row)) == (255, 255, 255, 255)
 
 

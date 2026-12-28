@@ -31,6 +31,7 @@ vi.mock('three', async (original) => ({
 // The Pillars fetch their cluster's stars as they open (cluster.ts): the site's copy.
 const fetchStars = vi.fn(() => Promise.resolve(Response.json(served)));
 beforeEach(() => {
+  fetchStars.mockImplementation(() => Promise.resolve(Response.json(served)));
   vi.stubGlobal('fetch', fetchStars);
 });
 
@@ -43,9 +44,20 @@ afterEach(() => {
 /** Building each nebula's gas grid takes a while under coverage. */
 const waitFor = (check: () => void) => vi.waitFor(check, { timeout: 5000 });
 
+/** Ask for less motion: every flight lands at once. */
+function stillness() {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: query.includes('reduced-motion'),
+        addEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
+  );
+}
+
 /** Leave as Escape does; with reduced motion the way back is immediate. */
 function leave() {
-  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  stillness();
   document.querySelector('dialog')?.dispatchEvent(new Event('cancel', { cancelable: true }));
 }
 
@@ -150,7 +162,7 @@ it('selects a single landmark and restores the overview on a second click', asyn
 });
 
 it('hides near-side markers in the cutaway and returns to the map with reduced motion', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  stillness();
   openNebulae();
   await waitFor(() => {
     expect(document.querySelectorAll('.neb-tag')).toHaveLength(3);
@@ -162,9 +174,8 @@ it('hides near-side markers in the cutaway and returns to the map with reduced m
   ).toContain('Gum 31 shell');
   click('Cutaway');
   expect(document.querySelectorAll('.neb-tag[hidden]')).toHaveLength(0);
-  // Zooming out past the farthest orbit is the way back.
   // Out to the farthest orbit, then once more: the way back.
-  for (let i = 0; i < 4; i++) click('−');
+  for (let i = 0; i < 3; i++) click('−');
   await waitFor(() => {
     expect(document.querySelector('dialog')).toBeNull();
   });
@@ -218,7 +229,7 @@ it.each([
 ] as const)(
   'opens %s from the film and keeps its landmark aligned in both views',
   async (name, id, tag, format) => {
-    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    stillness();
     vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue(
       format === 'mp4' ? 'probably' : '',
     );
@@ -266,7 +277,7 @@ it.each([
 );
 
 it('pulls the camera back along the way out and restores the orbit on the way back in', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  stillness();
   openNebulae();
   await waitFor(() => {
     expect(document.querySelector('canvas')).not.toBeNull();
@@ -288,7 +299,6 @@ it('pulls the camera back along the way out and restores the orbit on the way ba
   expect(heard).toHaveBeenCalledTimes(1);
   canvas?.removeEventListener('wheel', heard);
   click('−');
-  click('−');
   // Short of the farthest orbit the wheel is the orbit's: it zooms out to its limit.
   wheel(400);
   expect(passage()).toBe(false);
@@ -304,3 +314,58 @@ it('pulls the camera back along the way out and restores the orbit on the way ba
   expect(passage()).toBe(false);
   leave();
 });
+
+it('has the ruler of every view in space, with the camera\u2019s true distance', async () => {
+  stillness();
+  openNebulae();
+  click('Pillars of Creation');
+  await waitFor(() => {
+    expect(document.querySelector('h2')?.textContent).toBe('Pillars of Creation');
+    expect(document.querySelector('.zoom-rail')).not.toBeNull();
+  });
+  const rail = document.querySelector<HTMLElement>('.zoom-rail');
+  const slider = document.querySelector<HTMLInputElement>('.zoom-slider');
+  if (rail === null || slider === null) throw new Error('no ruler');
+  const reading = () => rail.querySelector('.zoom-reading')?.textContent;
+  const reached = () => rail.querySelector('[aria-pressed="true"]')?.textContent;
+  const slide = (to: string) => {
+    slider.value = to;
+    slider.dispatchEvent(new Event('input'));
+  };
+  expect([reading(), reached()]).toEqual(['18 light-years', 'All the Pillars']);
+  expect(slider.getAttribute('aria-valuetext')).toBe('18 light-years from the middle of the view');
+  // A tap on it says what a light-year is.
+  rail.querySelector<HTMLElement>('.zoom-reading .term, .zoom-reading.term')?.click();
+  expect(document.querySelector('.nebulae .term-tip')?.textContent).toMatch(/light/i);
+  click('Close up');
+  expect([reading(), reached()]).toEqual(['5.7 light-years', 'Close up']);
+  click('Side');
+  expect(reading()).toBe('18 light-years');
+  // A tapped name goes as near as the first stop, and the distance is then from there.
+  click('1B');
+  expect(reading()).toBe('5.7 light-years');
+  slide('0');
+  expect(reading()).toBe('0.5 light-years');
+  click('Reset');
+  expect(reading()).toBe('18 light-years');
+  // The slider's end is the farthest orbit, never the way out.
+  slide('1000');
+  slide('1000');
+  expect(reading()).toBe('32 light-years');
+  expect(document.querySelector('dialog')?.classList.contains('neb-passage')).toBe(false);
+  click('Telescope image');
+  expect(rail.hidden).toBe(true);
+  click('Explore in 3D');
+  expect(rail.hidden).toBe(false);
+  click('HH 47');
+  await waitFor(() => {
+    expect(document.querySelector('.zoom-reading')?.textContent).toBe('0.8 light-years');
+  });
+  expect(document.querySelectorAll('.zoom-rail')).toHaveLength(1);
+  click('−');
+  click('−');
+  click('−');
+  await waitFor(() => {
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+}, 15_000);

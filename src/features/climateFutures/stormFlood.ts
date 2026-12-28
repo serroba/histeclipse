@@ -1,9 +1,11 @@
+import { citedText } from '../../ui/citedText';
 import { coastFrequency } from './coastFrequency';
 import { coordinates } from './coordinates';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { seaReading, type PlaceView } from './readings';
 import { seaLevelAt } from './seaLevel';
+import { pathName } from './pathName';
 
 type Coast = Pick<PlaceView, 'point' | 'year' | 'scenario'> & {
   fields: Pick<PlaceView['fields'], 'sea' | 'seaFailed'>;
@@ -78,15 +80,7 @@ export function stormFlood(jump: (year: number) => void): {
       'p',
       { class: 'climate-fine' },
       'Median sea-level change and likely range in cm from 1995–2014 at the nearest covered 1° grid point within 125 km. The distance is to the sample. An inland pin can have a nearby sample without coastal exposure. Map rounding adds about 2 cm of uncertainty. Surge height and flood depth at the pin are unavailable. Tides, terrain and defences matter. ',
-      element(
-        'a',
-        {
-          href: 'https://doi.org/10.5281/zenodo.5914709',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        'IPCC AR6 · Sea level',
-      ),
+      ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
     ),
     worldwide.root,
   );
@@ -97,7 +91,10 @@ export function stormFlood(jump: (year: number) => void): {
       const scenarios = second ? [view.scenario, second] : [view.scenario];
       worldwide.update(view.year, scenarios);
       readings.replaceChildren(
-        ...scenarios.flatMap((id) => [element('dt', {}, id), element('dd', {}, nearby(view, id))]),
+        ...scenarios.flatMap((id) => [
+          element('dt', {}, ...pathName(id)),
+          element('dd', {}, nearby(view, id)),
+        ]),
       );
       for (const { button, year } of buttons)
         button.setAttribute('aria-pressed', String(view.year === year));

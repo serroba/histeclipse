@@ -11,6 +11,8 @@
  *   (`124,76`). Absent means the whole span.
  * - `coast`, `seaice`, `temp` and `tshow` pick whose sea level, sea ice and temperature maps the
  *   globe follows, and whether the temperature shows the change from today or °C.
+ * - `warm` colours the globe by one map of a past warm period (#533), its period, `:` and the
+ *   map (`mpwp:pliomip2`), while `ma` is at its moment. Absent means none.
  * - `dispersal` shades Timmermann & Friedrich's dispersal model with Humans: `off` (absent),
  *   `a` or `b`.
  * - `species` shows only one Homo species' finds with Humans (#1047): `all` (absent), or a
@@ -32,6 +34,7 @@
  */
 
 import { comparisonParam, type Comparison } from '../comparison';
+import { WARM_SEAS, type WarmSea } from '../../deepTime/seaRange';
 import { COAST_SOURCES, DEFAULT_COAST, type CoastSource } from '../../deepTime/coastline';
 import { DEFAULT_SEA_ICE_MODEL, SEA_ICE_MODELS, type SeaIceModel } from '../../data/seaIce';
 import { DEEP_SCALES, EARTH_AGE_MA, roundMa, type DeepScale } from '../../deepTime/scale';
@@ -117,6 +120,10 @@ export interface DeepState {
   readonly temperatureModel: TemperatureModel;
   /** What its colours show: the change from today (where the map allows) or °C (#457). */
   readonly temperatureShow: TemperatureShow;
+  /** The map of a past warm period picked (#533), as `mpwp:pliomip2`; null for none. */
+  readonly warmPast: string | null;
+  /** Whether it shows how far the sea could have reached then (#2328). */
+  readonly warmSea: WarmSea;
   /** Before the reconstructions: which hypotheses the sketched surface follows. */
   readonly impact: ImpactModel;
   /** How fast Earth grew before the impact (#1219). */
@@ -146,6 +153,8 @@ export const DEEP_DEFAULTS: DeepState = {
   seaIce: DEFAULT_SEA_ICE_MODEL,
   temperatureModel: DEFAULT_TEMPERATURE_MODEL,
   temperatureShow: DEFAULT_TEMPERATURE_SHOW,
+  warmPast: null,
+  warmSea: 'off',
   impact: DEFAULT_IMPACT_MODEL,
   growth: DEFAULT_GROWTH_MODEL,
   theia: DEFAULT_THEIA_MODEL,
@@ -192,6 +201,17 @@ export const DEEP_PARAMS: Params<DeepState> = {
   seaIce: choice('seaice', SEA_ICE_MODELS, DEEP_DEFAULTS.seaIce),
   temperatureModel: choice('temp', TEMPERATURE_MODELS, DEEP_DEFAULTS.temperatureModel),
   temperatureShow: choice('tshow', TEMPERATURE_SHOWS, DEEP_DEFAULTS.temperatureShow),
+  warmPast: {
+    key: 'warm',
+    parse: (raw) => {
+      if (!/^(?:lig127k|mpwp):[a-z\d-]{1,40}$/.test(raw)) {
+        throw new Error('expected lig127k or mpwp, : and a map, such as mpwp:pliomip2');
+      }
+      return raw;
+    },
+    format: (picked) => picked,
+  },
+  warmSea: choice('warmsea', WARM_SEAS, DEEP_DEFAULTS.warmSea),
   impact: choice('impact', IMPACT_MODELS, DEEP_DEFAULTS.impact),
   growth: choice('growth', GROWTH_MODELS, DEEP_DEFAULTS.growth),
   theia: choice('theia', THEIA_MODELS, DEEP_DEFAULTS.theia),

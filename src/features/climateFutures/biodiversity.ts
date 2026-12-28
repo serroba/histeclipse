@@ -4,11 +4,12 @@ import { insideWrapped } from '../../util/polygons';
 import { report } from './oceanChanges';
 import { once, type Area } from './regional';
 import { mapReading, type PlaceView } from './readings';
+import { pathName } from './pathName';
 
 // IPCC AR6 WGII 2.5.1.3, Figure 2.7.
 function path(view: PlaceView) {
   const { level, scenario } = view;
-  const title = element('b', {}, scenario + ' · ');
+  const title = element('b', {}, ...pathName(scenario), ' · ');
   if (!level) return element('p', {}, title, 'Before the first 1.5°C milestone.');
   const heat = mapReading(view, 'temperature');
   const rain = mapReading(view, 'precipitation');

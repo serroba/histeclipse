@@ -40,6 +40,16 @@ export function focusOf(
   return state.close === null ? 'earth' : 'close';
 }
 
+/** What a view lets go of to centre on Earth again, from wherever `focusOf` finds it. */
+export const ROUND_EARTH = {
+  focus: 'earth',
+  on: null,
+  galactic: null,
+  centre: null,
+  constellation: null,
+  close: null,
+} as const;
+
 /** Whether `focus` is a point a layer holds, not a body or a craft. */
 export function isPoint(focus: Focus): focus is PointFocus {
   return (

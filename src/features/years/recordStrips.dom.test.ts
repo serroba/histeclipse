@@ -19,10 +19,11 @@ describe('the records under the years’ slider', () => {
         value: () => (loaded.get(what) ?? null) as T | null,
       }) as LoadOnce<T>;
     const fetchJson = vi.fn(() => new Promise<Response>(() => undefined));
+    const onYear = vi.fn();
     const strips = recordStrips(
       { base: '/', fetchJson, why: () => document.createElement('button') },
       once,
-      vi.fn(),
+      onYear,
       { onMeasured: vi.fn(), onLevel: vi.fn() },
     );
     const state = {
@@ -31,6 +32,7 @@ describe('the records under the years’ slider', () => {
       ma: null,
       time: { date: { year: 1900 } },
       climate: { scenario: 'SSP2-4.5', compare: null },
+      planStep: null,
     } as unknown as ViewState;
     const shown = { first: 1750, last: 2010 };
     strips.show(state, shown);
@@ -75,8 +77,48 @@ describe('the records under the years’ slider', () => {
     strips.show({ ...state, layers: new Set<Layer>(['dams']) }, shown);
     expect(fetchJson).toHaveBeenCalledWith('/data/dams-world.json');
     expect(strips.dams.hidden).toBe(true);
+    expect(strips.fertiliser.hidden).toBe(true);
+    expect(fetchJson).not.toHaveBeenCalledWith('/data/fishing.json');
+    strips.show({ ...state, layers: new Set<Layer>(['fishing']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/fishing.json');
+    expect(strips.fishing.hidden).toBe(true);
+    strips.show({ ...state, layers: new Set<Layer>(['oceanAcidity']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/ocean-acidity/index.json');
+    expect(strips.acidity.hidden).toBe(true);
+    strips.show({ ...state, layers: new Set<Layer>(['landWater']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/land-water/index.json');
+    expect(strips.landWater.hidden).toBe(true);
+    strips.show({ ...state, layers: new Set<Layer>(['haze']) }, shown);
+    expect(fetchJson).toHaveBeenCalledWith('/data/haze/index.json');
+    expect(strips.haze.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
-    const [years, ...stacked] = strips.stack(radiocarbon).children;
+    const [stops, mapStops, years, ...stacked] = strips.stack(radiocarbon).children;
+    // First of all London's plan's dates (#2397), hidden while no plan is followed.
+    expect(stops?.className).toBe('plan-stops');
+    expect((stops as HTMLElement).hidden).toBe(true);
+    // Then the stops of Climate futures' map (#2403): the Coasts' years need no file.
+    expect(mapStops?.className).toBe('map-stops');
+    expect((mapStops as HTMLElement).hidden).toBe(true);
+    const coasts = { ...state.climate, page: 'coasts' as const };
+    const futures = { ...state, layers: new Set<Layer>(['futures']), climate: coasts };
+    strips.show(futures, { first: 1750, last: 2100 });
+    expect((mapStops as HTMLElement).hidden).toBe(false);
+    mapStops?.querySelector<HTMLElement>('button')?.click();
+    expect(onYear).toHaveBeenLastCalledWith(2050);
+    // The year's page asks for the paths' crossings, and waits for them.
+    const asked = () => fetched.filter((what) => what === 'the warming levels').length;
+    const before = asked();
+    const year = { ...coasts, page: 'timeline' as const };
+    strips.show({ ...futures, climate: year }, { first: 1750, last: 2100 });
+    expect(asked()).toBe(before + 1);
+    expect((mapStops as HTMLElement).hidden).toBe(true);
+    // Followed, they show over the years ahead, and a tap takes the bar to a stop's year.
+    strips.show({ ...state, planStep: 1 }, { first: 2026, last: 2100 });
+    expect((stops as HTMLElement).hidden).toBe(false);
+    stops?.querySelector<HTMLElement>('[aria-current="step"]')?.click();
+    expect(onYear).toHaveBeenLastCalledWith(2040);
+    strips.show(state, shown);
+    expect((stops as HTMLElement).hidden).toBe(true);
     expect(stacked).toEqual([
       strips.temperature,
       strips.levels,
@@ -85,6 +127,13 @@ describe('the records under the years’ slider', () => {
       strips.co2,
       strips.lead,
       strips.dams,
+      strips.fertiliser,
+      strips.fishing,
+      strips.builtUp,
+      strips.acidity,
+      strips.landWater,
+      strips.haze,
+      strips.farmland,
     ]);
     // First the years they run over, for a bar whose slider is not the years' (#2245).
     expect((years as HTMLElement).hidden).toBe(false);

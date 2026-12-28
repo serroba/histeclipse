@@ -26,7 +26,7 @@ import numpy as np
 import numpy.typing as npt
 
 from histeclipse_pipeline.paleotemp import COLDEST, COLUMNS, ROWS, WARMEST, to_png
-from histeclipse_pipeline.raster import image, linear, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -171,7 +171,8 @@ def regrid(field: Grid, latitudes: Grid, longitudes: Grid) -> Grid:
     along = wrapped[:, column] * (1 - east) + wrapped[:, column + 1] * east
     row, north = _weights(np.linspace(90, -90, ROWS), latitudes)
     weight = north[:, np.newaxis]
-    return along[row] * (1 - weight) + along[row + 1] * weight
+    regridded: Grid = along[row] * (1 - weight) + along[row + 1] * weight
+    return regridded
 
 
 def control_maps(variables: dict[str, Grid]) -> list[tuple[int, Grid]]:
@@ -199,10 +200,10 @@ def write_cesm(maps: list[tuple[int, Grid]], model_means: list[float], folder: P
     folder.mkdir(parents=True, exist_ok=True)
     frames: list[Json] = []
     for (ma, field), mean in zip(maps, model_means, strict=True):
-        _ = (folder / f"{ma}.png").write_bytes(to_png(field))
-        frames.append({"ma": ma, "file": f"{ma}.png", "mean": round(mean, 1)})
+        _ = (folder / f"{ma}.webp").write_bytes(as_webp(to_png(field)))
+        frames.append({"ma": ma, "file": f"{ma}.webp", "mean": round(mean, 1)})
     index: dict[str, Json] = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["cesm"],
         "credit": CREDIT,
         "source": SOURCE,

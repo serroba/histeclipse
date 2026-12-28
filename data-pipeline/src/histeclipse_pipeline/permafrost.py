@@ -252,7 +252,10 @@ def cell_areas(latitudes: Floats, step: float) -> Floats:
     """Area of a ``step``-degree cell centred on each latitude, km²."""
     half = math.radians(step) / 2
     middle = np.radians(latitudes)
-    return RADIUS_KM**2 * math.radians(step) * (np.sin(middle + half) - np.sin(middle - half))
+    areas: Floats = (
+        RADIUS_KM**2 * math.radians(step) * (np.sin(middle + half) - np.sin(middle - half))
+    )
+    return areas
 
 
 @dataclass(frozen=True)

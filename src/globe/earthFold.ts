@@ -74,6 +74,9 @@ function mapView(camera: PerspectiveCamera, canvas: HTMLCanvasElement, tiled: bo
   };
 }
 
+/** What marks the tiles, and a layer drawn with `UNROLL` (`bendShader.ts`), as unrolling too. */
+const UNROLLS = ['earthTile', 'unrolls'];
+
 /** Use the globe's own textures, shader parts and tile patches. Any geometry
  * in space or on a spherical shell belongs to the round view only. Restore
  * visibility immediately after rendering so layer updates remain authoritative. */
@@ -115,12 +118,13 @@ function surface(stage: WorldStage, { earth, atmosphere, pin }: World) {
         if (child !== earth && child !== atmosphere) hide(child);
       }
       for (const child of earth.children) {
-        if (child !== pin && child.userData['earthTile'] !== true) hide(child);
+        if (child !== pin && !UNROLLS.some((name) => child.userData[name] === true)) hide(child);
       }
       if (pin.visible) {
         pinHome.copy(pin.position);
         if (!bendPoint(pin.position, fold)) hide(pin);
-        pin.position.z += 0.004;
+        // Above the ground, but no more than the pin itself is close up (#2060).
+        pin.position.z += 0.004 * pin.scale.x;
         pin.position.applyQuaternion(camera.quaternion).add(camera.position);
       }
     },

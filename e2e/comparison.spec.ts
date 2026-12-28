@@ -1,5 +1,8 @@
 import { expect, globeRendered, headerTool, test, collectProblems } from './support';
 import { capturePreview } from './capturePreview';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('compare horses and grasses, inspect a find and share the ordered tracks @mobile @acceptance', async ({
   page,

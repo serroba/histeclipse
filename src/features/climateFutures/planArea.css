@@ -1,0 +1,58 @@
+/* The area a tap asked about, under a step of London's plan (#2398). One line whatever the
+   name's length: the map has the name whole, so here a long one is cut short, never the aim. */
+.plan-step-area[hidden] {
+  display: none;
+}
+
+/* As tall as the key's line it takes the place of in a phone's sheet (planSteps.css). */
+.plan-step-asked {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 2px 0 0;
+  padding-bottom: 2px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.plan-step-asked i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.plan-step-asked strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-step-asked span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.plan-step-apart {
+  margin: 0;
+}
+
+.plan-step-edges {
+  margin: 0 0 2px;
+}
+
+.plan-step-apart[hidden] {
+  display: none;
+}
+
+/* In a phone's sheet the answer takes the key's line, and its source and caution wait with the
+   plan's other questions until the sheet is opened whole: the sheet is no taller for a tap. Only
+   the two areas with a part set apart take a line more: that is part of the answer. */
+.globe-panels[data-position] .plan-step-key[data-asked] {
+  display: none;
+}
+
+.globe-panels[data-position]:not([data-position='full']) .plan-step-edges {
+  display: none;
+}

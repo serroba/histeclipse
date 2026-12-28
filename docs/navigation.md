@@ -29,6 +29,13 @@ Keep the map, time and selection in place while the reader changes how much evid
 The date stays at the top. Its chevron reveals the other controls. Deep-time charts and the
 globe's science panels share three positions.
 
+While a science panel is open, the date is one line (#2406), so the globe keeps the room. A
+measured date keeps its day and time. Past today the line says the year, "projected" and the
+path, as in "2050 CE · projected" with "Intermediate path" beside it. The path goes under the
+year, whole, only where the phone's own font leaves no room beside it. The day, the time of
+day, the calendar and ΔT wait behind the chevron. This is one rule for every layer's panel: a
+layer adds nothing to the folded line.
+
 - **Map** leaves the handle and any active clock in reach.
 - **Half view** puts the evidence beside the visible globe so the reader can compare them.
 - **Expanded** gives the evidence the available space below the header.
@@ -191,13 +198,90 @@ Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as 
 the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
 with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
 
+The names of the Sun, the arms and the black holes lie over the nebulae's lines, and none goes on
+a nebula's dot: where the dots leave a name no room, it waits for a closer view. A nebula's dot
+shrinks where it nears the Sun or another nebula, and grows back closer in.
+
+On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
+Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**,
+**Planets** and **Stars**. The row is the handle of the Galaxy's drawer, the site's bottom sheet. Tapping a
+topic brightens that kind, dims the rest and opens the drawer at half height, with the Galaxy
+framed in the space left over it. The drawer gives the topic's key, one sentence on what the
+pattern means, and its list, the nearest to the Sun first. **Expand**, or a pull up on the row,
+gives the list most of the screen: all 82 black holes, in the order picked, or every star with
+planets. Tapping the topic again, the drawer's **×**, a pull down or Escape closes it. Every dot
+stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
+goes there. **Planets** starts with **Nearby systems**, and **Black holes** with **Compare black
+hole winds**. **Stars** says which of the starlight is a model and which is measured star by star.
+Its key is a chart of the measured stars, colour across and light given off up, with four buttons
+on it: **Stars like the Sun**, **Orange giants**, **Hot blue stars** and **Red dwarfs**. Picking
+one lights that kind among the stars in space, dims the rest, and says its count and its cut in a
+sentence under the chart. Picking it again puts it out. The address keeps the kind lit
+(`?lit=orange-giants`). With **How we know it** on, the chart is away and no kind is lit.
+Each topic ends with whom to credit. The address keeps the topic open (for
+example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide screen the side
+panel.
+
+A tap on the whole Galaxy itself, or a click on a wide screen, asks what is there. The dots are a few pixels wide
+and lie on one another, so the tap searches a patch about a finger wide round itself. The drawer
+opens on **Here**: the stars, the black holes, the nebulae, the stars with planets and the arms in
+the patch, each kind with how many there are and its best known first, and a last line that opens
+the kind's topic. A ring on the Galaxy shows the patch, and stays on it as the Galaxy moves up to
+make room. One thing alone under the finger opens at once. A tap on empty space closes the drawer
+back to its row. A drag still turns the Galaxy, and a tap on a name is still that name's. With
+**Black holes** open, a tap on a ring picks that black hole. Nothing needs the tap: every kind is
+in the row of topics.
+
+Inside the Galaxy, in among its stars or in deep time, a phone's row is one question: **Where am
+I?** It opens the Galaxy face on in the drawer, with the Sun's place in words, the arms to pick by
+name, and in deep time where the Sun was then. In among the stars as they are today, **Stars** is
+beside it: the same topic as out at the whole Galaxy, so that a kind picked from its chart is lit
+round the camera. Out at the whole Galaxy, **Map of the Galaxy** on
+the zoom opens the same map in a topic's place.
+
+On a wide screen the Galaxy's side panel is the drawer, and the same rules hold. While the whole
+Galaxy is in view the panel stands as its row alone: **Where am I?** and the five topics. At rest
+each black hole and nebula is a glint, and only the Sun and Sagittarius A\* are named. Picking a
+topic opens its key, its words and its list under the row, and rings and names that kind alone in
+the picture. Picking it again, or its **×**, shuts it. **Where am I?**, like **Map of the Galaxy**
+on the zoom, opens and shuts the map. A click on the Galaxy lists what is there under **Here**.
+Picking moves neither the camera nor the time. In among the stars, or in deep time, the panel
+stands while the Milky Way layer is on.
+
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
+
+A link to a black hole needs the black holes' file for its place. If the file does not load, the
+notice says so with **Try again**, and the view lets go of the black hole so that Earth is not
+shown under its name. Once the file comes, the view goes to the black hole that was asked for.
 
 Tap the name next to **Back** for details. **Back** retraces the journey one stop at a time,
 including the viewing angle and distance. Browser Back also returns to the previous view.
 Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
 Galaxy when opening a shared close-up directly.
+
+Between the **Kuiper belt** and the **Milky Way**, the zoom rail stops at **Nearby stars**, 100
+light-years out, where the stars measured one by one fill the view. One tap goes from the Solar
+System to the stars round the Sun, and one more to the Galaxy: on a phone the rail always names
+the stop the view is at and the next one out.
+
+The distance is written beside the zoom rail's knob, on its line. Where the knob is at a stop, the
+distance is on the far side of the stop's name. When a phone's names fade, it stays, right beside
+the knob. The close-ups of a black hole, a planetary system and a nebula have the same ruler, each
+with stops of its own and true distances (`ui/viewRuler.ts`; the shared track is
+`ui/zoomTrack.ts`). Where nothing says how far it is, as round a planet of unknown size, it says
+so. Use it for any view that zooms in space, never another.
+
+The zoom rail measures from what the view goes round, and names only what makes sense from there
+(`ui/pointTrack.ts`; `features/milkyWay/railPoint.ts` gives each point's own stops). Round
+Sagittarius A\* it stops at the black hole, its stars, then the Milky Way. Round another galaxy it
+stops at that galaxy, then at those of the usual stops far enough out to take in both it and us:
+the Moon or Saturn would be untrue there. From the Milky Way stop of something in our Galaxy, the
+Galaxy's own view leads on. **↑ Earth**, over the ruler, goes home from any of them in one tap.
+
+**Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
+is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out
+is the Milky Way itself, and the button is not there.
 
 **Map of the Galaxy** on the zoom rail opens the face-on map, with the Sun's place and an arm
 picker. On phones the arm picker stays visible. **Map** opens the face-on map.
@@ -673,21 +757,86 @@ URL locally to check the tab handoff independently of the external archive.
 ## 20. From the past into the years ahead (#2176, #2182)
 
 One bar runs from 1750 to 2100, with today as the hinge. **Climate futures** has no clock of its
-own, but for one story that runs past the bar's end. Turned on in the past, it moves the bar on to 2050 and keeps the place and the camera. The
-date, the path and the bar stay in view beside the panel.
+own, but for one story that runs past the bar's end. It is opened from the bar, not switched on in
+Layers (#2286), so no layer turned on or off moves time. The date, the path and the bar stay in
+view beside the panel.
+
+- **The way in.** A button above the slider, on the industrial era's bar. Up to today it says **Go to
+  2050** (on a phone whose bar is folded, inside **Year and speed**). Past today it asks **What could 2060 bring
+  here?**, for the year shown, and opens the panel at the place in view. Nothing opens by itself, so moving the bar never covers the
+  globe. Close the panel and the button is back.
+- **Layers keeps a signpost** in Climate, not a switch. It says which year it goes to, then opens
+  the panel there. Explore, Search and links open it as before, from the past at 2050.
 
 - **Past today** the globe shows the map for the path picked at the year on the bar. The panel is
-  the evidence for that place, year and path. It opens with a few readings. Seven subjects, from
+  the evidence for that place, year and path. It opens with a few readings. Its subjects, from
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
-- **Up to today** the globe shows the measured warming, and the panel offers the way on.
+  A table names a path as the bar does, with its code small under it (#2418): "Very high" over
+  SSP5-8.5. So a column is known by either, and a reader meets the codes the papers use.
+- **Which map.** The line over the years begins with the maps there are (#2403): **Warming**,
+  **Rain**, **Coasts** and **Work hours**. The one on the globe is marked. A tap on another puts
+  it there, and the panel turns to its page. A phone has them in a list on the colours' own line,
+  so its bar is no taller. While London's plan is on the estuary, the line is the plan's.
+- **When.** Under the slider, the bar marks where the globe's map changes (#2403): the years in
+  which the path picked passes 1.5°C, 2°C, 3°C and 4°C, each the middle of the 20 years the IPCC
+  gives. The level passed is marked. On the Coasts' page the stops are 2050 and 2100, the two
+  years with a regional map. A tap on a stop takes the bar to its year. The stops take the place
+  of the ages' bands, so the bar is no taller. A phone's track names the stop that matters now
+  and leaves the others their dots. A bar longer than 400 years keeps its bands.
+- **Where.** On a phone, with the panels put away to see the map, a tap on the globe pins a
+  place and the panels' strip says it in one line (#2403): "51.5°N 0.1°E in 2050 · +1.5°C
+  warmer", with "More about here" under it. It is the figure the panel reads there, from the
+  map on the globe: the level the path has passed by the bar's year, or on Levels the level
+  picked. A tap on the strip opens the panels, where the place's figures come first. The strip
+  keeps its usual words where there is no such figure: no pin, a year before the path's first
+  level, the Coasts' and AMOC pages, and the hours heat takes. The site has no list of places'
+  names, so the line says where as the panel does. Any panel can give the strip a line
+  (`sayOnStrip`).
+- **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
+  measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
   panel carries their last year on: the panel says so and offers 2100. [Where each measure
   ends](climate-impacts.md#where-each-measure-ends) lists the rest.
 - **Too warm, then back** (#2061) runs to 2300, so it alone has a slider of its own. It opens in
   2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
   is still higher. The bar and the globe stay where they are.
+- **One city's plan** (#2060) is London's, wherever the pin is: what is due by the bar's year, and
+  [what the site leaves out](climate-adaptation.md). A step's year moves the bar to it. **See the
+  23 areas from above** flies to the Thames, where the areas take the place of the climate's
+  colours. Shut the row or zoom out, and the colours are back. **Play the plan's 6 steps** (#2395)
+  flies there too, and the panel tells one step at a time, from the first still to come. **Next**
+  moves the bar to the step's year. The map shows where the step applies (#2396): the areas whose
+  walls it is about stay bright and the others go fainter, with what happens to those walls said
+  beside them. A colour still means the area's aim. The Thames Barrier is marked and named, in
+  the plan's colour at a step about it. The last, 2120, is past the bar's end, which stays at 2100.
+  The bar tells the same time (#2397): it shows the years from today to 2100, and the plan's
+  dates are stops under its slider, the step's own marked. A tap on a stop goes to its step, and
+  the end of the track says that 2120 follows. Dragged or played, the bar moves freely, and the
+  panel tells the last step due by its year. On a phone the stops' years are written short
+  (’40), or left to their dots on the narrowest. The stops take the place of the ages' bands, so
+  the bar is no taller. Under every step the sea's rise by 2100 stays in view (#2398): what the
+  plan allows for, 115 cm, and what the bar's path brings at the river's mouth with its likely
+  range, as two bars on one scale. With Compare on, both paths. A path the sea's maps leave out
+  says "no estimate". On a phone the step's year shares the heading's line and the areas' key
+  is one line, so the estuary keeps its half of the screen. A tap on the estuary asks about its
+  area (#2398): the map names it beside the pin, and under the step the panel says what the plan
+  aims for there, as in "Canvey Island · The same risk as today". On a phone that line takes the
+  key's, so the sheet is no taller. The pin the plan was opened with asks nothing until it is
+  moved. One level down are the plan's other questions: what could replace the barrier, what
+  stays at risk, what it costs and whether it is on track. Beside the globe they follow the
+  step. On a phone they wait until the sheet is opened whole. **Leave**, or the browser's Back, puts back the year, the years shown and
+  the view from before. **The whole plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
+  place's own card for the plan plays it.
+- **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader
+  question one met elsewhere: [what it says](climate-adaptation.md#what-could-it-cost).
+- **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)
+  from a year's heavy work, over four levels of warming. While the row is open its map takes the
+  place of the climate's colours, at the highest level the path has passed by the bar's year.
 - **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
-  to no year.
+  to no year. Under a level's map and readings, **When each path passes this level** opens the
+  20 years in which each of the five paths first passes it, as the IPCC gives them; a tap on a
+  path picks it. This was a page of its own, "When?", until the bar marked the path's crossings
+  (#2403): a link to it opens Levels.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
   warm it is now, and 1.5 to 4°C ahead. A tap on one shows its map at the place in view. Browser
   Back returns to the year left. Behind us, a level is dated by the year since which every year

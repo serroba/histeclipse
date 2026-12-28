@@ -8,7 +8,7 @@ import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
 import { SolarCatalog } from './data/solarCatalog';
 import { createDatingCard } from './ui/datingCard';
-import { focusOf } from './globe/focus';
+import { focusOf, ROUND_EARTH } from './globe/focus';
 import { orbitsToggled } from './globe/smallBodies';
 import { createGlobe } from './globe/scene';
 import { loadImpacts } from './data/impacts';
@@ -225,7 +225,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         store.set((state) => toggledLayer(state, 'spacecraft'));
       },
       onEarth() {
-        store.set((state) => ({ ...state, focus: 'earth', on: null, close: null, view: 'free' }));
+        store.set((state) => ({ ...state, ...ROUND_EARTH, view: 'free' }));
       },
     },
     layersPanel.rail,
@@ -451,7 +451,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         deepTime.yearsScale,
         bodies.bar,
         waysLegend.root,
-        years.track.root,
+        ...years.rows,
         cycle.root,
         launches.root,
         eclipses.timeline,

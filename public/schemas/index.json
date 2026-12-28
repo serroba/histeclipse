@@ -85,6 +85,14 @@
       ]
     },
     {
+      "id": "built-up-world",
+      "title": "The land built or paved over, by 1985 and by every fifth year to 2020",
+      "schema": "built-up-world.schema.json",
+      "files": [
+        "built-up-world.json"
+      ]
+    },
+    {
       "id": "calendar-babylon",
       "title": "Babylonian months",
       "schema": "calendar-babylon.schema.json",
@@ -363,11 +371,27 @@
       ]
     },
     {
+      "id": "farmland",
+      "title": "How much land was cropped and grazed, 10,000 BCE to 2023",
+      "schema": "farmland.schema.json",
+      "files": [
+        "farmland/index.json"
+      ]
+    },
+    {
       "id": "feathers",
       "title": "Places of the feathered finds",
       "schema": "feathers.schema.json",
       "files": [
         "feathers.json"
+      ]
+    },
+    {
+      "id": "fertiliser-world",
+      "title": "The nitrogen and phosphorus the world’s farms use, each year from 1961 to 2024",
+      "schema": "fertiliser-world.schema.json",
+      "files": [
+        "fertiliser-world.json"
       ]
     },
     {
@@ -411,6 +435,14 @@
       ]
     },
     {
+      "id": "fishing",
+      "title": "The wild fish landed from each part of the sea, and the fish farmed, from 1950 to 2024",
+      "schema": "fishing.schema.json",
+      "files": [
+        "fishing.json"
+      ]
+    },
+    {
       "id": "flight",
       "title": "Places of Flight, four times’ finds",
       "schema": "flight.schema.json",
@@ -432,6 +464,14 @@
       "schema": "forcing-parts.schema.json",
       "files": [
         "forcing-parts.json"
+      ]
+    },
+    {
+      "id": "forest-loss",
+      "title": "Where forest was lost from 2001 to 2025, and what cleared it",
+      "schema": "forest-loss.schema.json",
+      "files": [
+        "forest-loss/index.json"
       ]
     },
     {
@@ -538,6 +578,14 @@
       "schema": "gw170817.schema.json",
       "files": [
         "gw170817.json"
+      ]
+    },
+    {
+      "id": "haze",
+      "title": "How hazy the air is, each year from 2003 to 2025",
+      "schema": "haze.schema.json",
+      "files": [
+        "haze/index.json"
       ]
     },
     {
@@ -709,6 +757,14 @@
       ]
     },
     {
+      "id": "land-water",
+      "title": "How much water the land holds, each year from 2003 to 2025",
+      "schema": "land-water.schema.json",
+      "files": [
+        "land-water/index.json"
+      ]
+    },
+    {
       "id": "life-dated",
       "title": "When DNA dates a lineage",
       "schema": "life-dated.schema.json",
@@ -866,6 +922,22 @@
       "schema": "nebula-ngc6611-stars.schema.json",
       "files": [
         "nebulae/ngc6611-stars.json"
+      ]
+    },
+    {
+      "id": "night-lights-world",
+      "title": "The land brightly lit at night, each year from 1992 to 2024",
+      "schema": "night-lights-world.schema.json",
+      "files": [
+        "night-lights-world.json"
+      ]
+    },
+    {
+      "id": "ocean-acidity",
+      "title": "How acid the sea’s surface is, each year from 1983 to 2024",
+      "schema": "ocean-acidity.schema.json",
+      "files": [
+        "ocean-acidity/index.json"
       ]
     },
     {
@@ -1344,6 +1416,14 @@
       ]
     },
     {
+      "id": "star-names",
+      "title": "The IAU’s names of the stars round the Sun",
+      "schema": "star-names.schema.json",
+      "files": [
+        "star-names.json"
+      ]
+    },
+    {
       "id": "sun-images",
       "title": "Maps of the whole Sun from SDO",
       "schema": "sun-images.schema.json",
@@ -1389,6 +1469,14 @@
       "schema": "tetrapods.schema.json",
       "files": [
         "tetrapods.json"
+      ]
+    },
+    {
+      "id": "thames-areas",
+      "title": "London’s plan for a rising sea, area by area",
+      "schema": "thames-areas.schema.json",
+      "files": [
+        "thames-areas.json"
       ]
     },
     {

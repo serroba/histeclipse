@@ -70,6 +70,14 @@ function foldColumn(column: HTMLElement, handle: HTMLElement, folded: boolean): 
   handle.setAttribute('aria-label', folded ? GRIP_LABEL.folded : GRIP_LABEL.open);
 }
 
+/**
+ * The column is somewhere else, or newly there: what it stands on depends on what is under its
+ * columns (#2389), which the page knows (shell/layout.ts).
+ */
+function placed(column: HTMLElement): void {
+  column.dispatchEvent(new Event('panels-placed', { bubbles: true }));
+}
+
 /** The grip that moves `column`, and folds it when tapped. */
 function grip(column: HTMLElement): HTMLElement {
   const handle = element(
@@ -93,6 +101,7 @@ function grip(column: HTMLElement): HTMLElement {
     );
     column.classList.toggle('is-moved', at.x !== 0 || at.y !== 0);
     column.style.translate = `${String(at.x)}px ${String(at.y)}px`;
+    placed(column);
   };
   handle.addEventListener('pointerdown', (event) => {
     held = { pointer: { x: event.clientX, y: event.clientY }, from: at };
@@ -188,6 +197,35 @@ export function foldable(panel: HTMLElement, storage: Storage | null = pageStora
   panel.prepend(button);
 }
 
+/**
+ * Beside the globe, tell the page when the column shows, goes or changes width. Its height
+ * changes with every row opened in it, and says nothing new.
+ */
+function tellShown(column: HTMLElement): () => void {
+  let width = -1;
+  const observer = new ResizeObserver(() => {
+    if (column.offsetWidth === width) return;
+    width = column.offsetWidth;
+    placed(column);
+  });
+  observer.observe(column);
+  return () => {
+    observer.disconnect();
+  };
+}
+
+/**
+ * What `panel` has to say of the place in one line (#2403), or nothing more. A phone's column,
+ * put away, says it on its strip in place of "Show panels": the reader who tapped the globe
+ * reads the figure there, and the strip opens the rest.
+ */
+export function sayOnStrip(panel: HTMLElement, line: string | null): void {
+  if ((panel.dataset['line'] ?? null) === line) return;
+  if (line === null) delete panel.dataset['line'];
+  else panel.dataset['line'] = line;
+  panel.dispatchEvent(new Event('panels-line', { bubbles: true }));
+}
+
 /** Put `panel` in the column inside `container` (made the first time), at `order`. */
 export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, order: number): void {
   let list = container.querySelector<HTMLElement>(':scope > .globe-panels > .globe-panels-list');
@@ -199,12 +237,18 @@ export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, orde
     const body = list;
     body.id = 'science-panels';
     responsiveSheet((mobile) => {
-      if (!mobile) return () => undefined;
+      if (!mobile) return tellShown(column);
       const offset = column.style.translate;
       column.style.removeProperty('translate');
       const folded = column.classList.contains('is-folded');
       column.classList.remove('is-folded');
-      const sheet = mobileSheet({ root: column, body, clock: false, initial: 'half' });
+      const line = (): string | null =>
+        body.querySelector<HTMLElement>(':scope > [data-line]')?.dataset['line'] ?? null;
+      const sheet = mobileSheet({ root: column, body, clock: false, initial: 'half', line });
+      const relabel = (): void => {
+        sheet.relabel();
+      };
+      column.addEventListener('panels-line', relabel);
       // The column can be added after the shell's layout observers are installed.
       const resize = () => {
         column.dispatchEvent(new Event('science-resize', { bubbles: true }));
@@ -212,6 +256,7 @@ export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, orde
       const observer = new ResizeObserver(resize);
       observer.observe(column);
       return () => {
+        column.removeEventListener('panels-line', relabel);
         observer.disconnect();
         sheet.dispose();
         resize();

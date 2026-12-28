@@ -1,0 +1,51 @@
+/* Which map of the haze is shown and what its colours stand for (#507), in the time bar. */
+.haze-key {
+  padding-block: 2px;
+}
+
+.haze-picks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.haze-picks button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.haze-picks button[aria-pressed='true'] {
+  border-color: rgb(240 164 78 / 0.7);
+  background: rgb(240 164 78 / 0.16);
+  color: var(--ink);
+}
+
+.haze-ramp {
+  display: inline-block;
+  width: 150px;
+}
+
+.haze-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.haze-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+@media (pointer: coarse) {
+  .haze-picks button {
+    min-height: 40px;
+  }
+}

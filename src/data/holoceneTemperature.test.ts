@@ -17,6 +17,7 @@ import {
   maAtChartSeconds,
   PANELS,
   panelLabel,
+  rangedPoints,
   WIDE_CHART,
   msAt,
   reachedAt,
@@ -148,11 +149,20 @@ describe('the chart’s scales', () => {
   it('draw a line through the medians and a band round the range', () => {
     const points: TemperatureSeries['points'] = [
       [-800_000, 4, null, null],
-      [2030, -10, -10, -10],
+      [2030, -10, -12, -11],
     ];
     expect(linePath(points, 100, 50)).toBe('M0.0 0.0L100.0 50.0');
     expect(bandPath(points, 100, 50)).toBe('M100.0 50.0L100.0 50.0Z');
     expect(bandPath([[0, 0, null, null]], 100, 50)).toBe('');
+  });
+
+  it('leaves out the bin a record is measured against, whose range has no width (#537)', () => {
+    const { points } = seriesOf(data, 'lgmr');
+    expect(points.at(-1)).toEqual([1850, 0, 0, 0]);
+    expect(rangedPoints(points)).toEqual(points.slice(0, -1));
+    expect(rangedPoints(seriesOf(data, 'epica').points)).toEqual([]);
+    // So the ice ages' chart no longer narrows it to nothing as measurement starts.
+    expect(bandPath(points, 100, 50)).toBe(bandPath(points.slice(0, -1), 100, 50));
   });
 });
 

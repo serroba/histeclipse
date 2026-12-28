@@ -5,6 +5,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the Back to the water layer marks Maiacetus, and its card quotes the paper @acceptance', async ({
   page,

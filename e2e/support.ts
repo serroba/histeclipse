@@ -6,11 +6,13 @@ import {
   expect,
   test as base,
   type BrowserContext,
+  type CDPSession,
   type Locator,
   type Page,
   type Request,
 } from '@playwright/test';
 
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import { emptyTransfer, observeTransfer, transferAnnotation, type Transfer } from './transfer';
 
 export { expect };
@@ -53,6 +55,11 @@ function liveTelemetry(url: string): boolean {
     pathname === '/cdn-cgi/trace'
   );
 }
+
+/** Whether the tests run against a published site, and not a build on this machine. */
+export const ON_A_SITE = !/^(?:https?:\/\/(?:localhost|127\.0\.0\.1)\b|$)/.test(
+  process.env['BASE_URL'] ?? '',
+);
 
 export interface DisplayOptions {
   /** Frames per second the display gives, exactly; null for the browser's own. */
@@ -101,6 +108,30 @@ export async function blockTelemetry(page: Page): Promise<void> {
   if (totals !== undefined) observeTransfer(network, totals);
   await network.send('Network.enable');
   await network.send('Network.setBlockedURLs', { urls: ['https://api.honeycomb.io/*'] });
+  if (!ON_A_SITE) await withoutGaiaStars(network);
+}
+
+/**
+ * Answer the page's request for Gaia's stars, 2 MB on Histeclipse Universe, with nothing: any
+ * local test that goes out to the Galaxy would fetch them, and the site draws the Hipparcos stars'
+ * mark instead, as when the file fails. Asked of Chromium for these addresses alone, since a route
+ * would turn off the page's cache. A test on the live site gets the stars.
+ */
+async function withoutGaiaStars(network: CDPSession): Promise<void> {
+  network.on('Fetch.requestPaused', ({ requestId }) => {
+    network
+      .send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: 204,
+        responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }],
+      })
+      .catch(() => undefined); // The page has gone.
+  });
+  await network.send('Fetch.enable', {
+    patterns: [
+      { urlPattern: `${providers.milkyWay.root}releases/${providers.milkyWay.release}/*` },
+    ],
+  });
 }
 
 /**
@@ -276,6 +307,18 @@ export async function headerTool(page: Page, name: string, exact = true): Promis
 }
 
 /**
+ * Go into the universe's story by one of its ways in: a phone keeps them behind Moments (#2336).
+ */
+export async function enterStory(page: Page, name: string): Promise<void> {
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
+  const way = clock.getByRole('button', { name, exact: true });
+  const moments = clock.getByRole('button', { name: 'Moments and sources' });
+  await expect(moments).toBeVisible();
+  if (!(await way.isVisible())) await moments.click();
+  await way.click();
+}
+
+/**
  * Source credits sit under a "Sources" toggle in the date panel: open it. In deep time on a phone
  * the panel is folded to its date, and the toggle waits behind its arrow (#2086).
  */
@@ -420,4 +463,30 @@ export async function openLifeCatalogue(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Explore', exact: true }).click();
   await page.getByRole('tab', { name: 'Life' }).click();
   await page.getByRole('button', { name: 'Life through time', exact: true }).click();
+}
+
+/** The mean colour of a part of the page as drawn, each channel 0 to 255. */
+export async function meanColour(
+  page: Page,
+  clip: { x: number; y: number; width: number; height: number },
+): Promise<{ red: number; green: number; blue: number }> {
+  const picture = await page.screenshot({ clip });
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    if (context === null) throw new Error('no 2D canvas');
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    const mean = (channel: number): number => {
+      let sum = 0;
+      for (let at = channel; at < data.length; at += 4) sum += data[at] ?? 0;
+      return sum / (data.length / 4);
+    };
+    return { red: mean(0), green: mean(1), blue: mean(2) };
+  }, picture.toString('base64'));
 }

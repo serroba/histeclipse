@@ -41,7 +41,7 @@ from PIL import Image
 
 from histeclipse_pipeline.cesm import read_netcdf3, regrid
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
-from histeclipse_pipeline.raster import image, linear, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -49,7 +49,7 @@ if TYPE_CHECKING:
 
 type Grid = npt.NDArray[np.float64]
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 #: The span the byte encoding covers, °C of change.
 COLDEST = -15.0
 WARMEST = 35.0
@@ -341,8 +341,8 @@ def pliocene_period(pliomip2: tuple[Grid, Grid, Grid], annual: Models) -> tuple[
 def write_field(folder: Path, period: str, field: Field, latitude: Grid, longitude: Grid) -> Json:
     """Write one map's PNG and return its index entry."""
     filled = fill_gaps(field.values)
-    name = f"{period}/{field.id}.png"
-    _ = (folder / name).write_bytes(to_png(to_nodes(filled, latitude, longitude)))
+    name = f"{period}/{field.id}.webp"
+    _ = (folder / name).write_bytes(as_webp(to_png(to_nodes(filled, latitude, longitude))))
     entry: dict[str, Json] = {
         "id": field.id,
         "label": field.label,

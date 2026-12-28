@@ -8,6 +8,7 @@
 import { type Camera, Vector3 } from 'three';
 import { bendOf, projectGround } from './earthBend';
 
+import { closeUp } from './closeUp';
 import type { NamesShown } from '../util/screenNames';
 import { type Box, clearOf } from './spaceFrame';
 
@@ -103,6 +104,8 @@ export function layOutSurface(
   // somewhere in space.
   const bend = bendOf(camera);
   const disc = bend ? { x: 0, y: 0, radius: Infinity } : earthDisc(camera, view.width, view.height);
+  // Close to the ground names come down to it, or they would stand over other places.
+  const share = closeUp(camera);
   const reserved = reservedBoxes(view.reserved ?? null, camera, view);
   const placed: Box[] = [...reserved];
   let total = 0;
@@ -112,7 +115,11 @@ export function layOutSurface(
     total += labels.length;
     for (const label of labels) {
       const { position } = label;
-      const above = projectGround(projected.copy(position), camera, bend);
+      const above = projectGround(
+        projected.copy(position).setLength(1 + (position.length() - 1) * share),
+        camera,
+        bend,
+      );
       // Near Earth's side the camera faces, and above the horizon from where it is: close to the
       // ground (a telescope's site, #864) that is only a few degrees round.
       const inView =

@@ -5,6 +5,7 @@ import type { ScenarioId } from '../../data/warmingTypes';
 import type { PlaceView } from './readings';
 
 import type oceanSeries from './oceanSeries.json';
+import { pathName } from './pathName';
 type Series = typeof oceanSeries;
 type View = Pick<PlaceView, 'year' | 'scenario' | 'regions'> & Partial<Pick<PlaceView, 'point'>>;
 
@@ -34,7 +35,13 @@ function annual(series: Series, year: number, paths: ScenarioId[]) {
     ),
     ...paths.map((id) => {
       const data = series.paths[id];
-      return element('div', {}, element('span', {}, id), reading(data.ice[i]), reading(data.ph[i]));
+      return element(
+        'div',
+        {},
+        element('span', {}, ...pathName(id)),
+        reading(data.ice[i]),
+        reading(data.ph[i]),
+      );
     }),
   );
 }

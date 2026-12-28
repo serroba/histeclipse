@@ -179,6 +179,16 @@ describe('the Years bar’s window (#749)', () => {
     // Their fills would hide a map that colours the whole globe (#2182).
     expect(travelBrings(new Set(['temperature'] as const))).toEqual([]);
     expect(travelBrings(new Set(['futures'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['nightLights'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['fertiliser'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['groundwater'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['fishing'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['builtUp'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['oceanAcidity'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['landWater'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['haze'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['forestLoss'] as const))).toEqual([]);
+    expect(travelBrings(new Set(['farmland'] as const))).toEqual([]);
     expect(travelBrings(new Set(['rocks', 'warming'] as const))).toEqual([]);
     // Whose mines they were is worth seeing beside the lead they left (#2079).
     expect(travelBrings(new Set(['ancientMining'] as const))).toEqual(['empires', 'ways']);

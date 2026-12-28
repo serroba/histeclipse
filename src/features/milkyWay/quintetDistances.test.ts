@@ -4,15 +4,25 @@ import {
   FOREGROUND,
   FOREGROUND_MPC,
   foregroundMly,
-  groupMly,
+  groupFarMly,
   groupOnMapMly,
+  ngc7319NearMly,
   stacked,
 } from './quintetDistances';
 
 describe('the published distances', () => {
-  it('put NGC 7320 well in front of the group, whichever you take', () => {
-    expect(Math.max(...foregroundMly) * 3).toBeLessThan(Math.min(...groupMly));
+  it('put NGC 7320 well in front of the group, but for four that have NGC 7319 beside it', () => {
+    expect(groupFarMly).toHaveLength(12);
+    expect(Math.max(...foregroundMly) * 3).toBeLessThan(Math.min(...groupFarMly));
+    expect(ngc7319NearMly).toHaveLength(4);
+    expect(Math.min(...ngc7319NearMly)).toBeGreaterThan(Math.min(...foregroundMly));
+    expect(Math.max(...ngc7319NearMly)).toBeLessThan(Math.max(...foregroundMly));
+  });
+
+  it('spread either side of where the map has the group', () => {
     expect(groupOnMapMly()).toBeCloseTo(310, -1);
+    expect(Math.min(...groupFarMly)).toBeLessThan(groupOnMapMly());
+    expect(Math.max(...groupFarMly)).toBeGreaterThan(groupOnMapMly());
   });
 
   it('place NGC 7320 on the map at their median, give or take their spread', () => {

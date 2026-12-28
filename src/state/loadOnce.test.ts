@@ -105,6 +105,19 @@ describe('a part with no chip (#1130)', () => {
     expect(load.status()).toBe('loading');
   });
 
+  it('Given words of its own for the notice, Then the reader is told those, not the error’s text (#2309)', async () => {
+    const notify = vi.fn();
+    const load = loadOnce({
+      fetch: () => Promise.reject(new Error('does not match the catalog schema at holes.0')),
+      what: 'the records',
+      told: 'The records could not load. Check your connection.',
+      context: { notify, refresh: vi.fn() },
+    });
+    load.want();
+    for (let turn = 0; turn < 3; turn++) await Promise.resolve();
+    expect(notify).toHaveBeenCalledWith('The records could not load. Check your connection.');
+  });
+
   it('Given a layer with a chip, Then its notice offers none: the chip does', async () => {
     const { load, fetches, notify, settle } = setUp();
     load.want();

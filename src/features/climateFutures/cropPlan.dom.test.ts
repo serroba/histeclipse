@@ -19,7 +19,8 @@ it('keeps crop selection while the timeline and paths change', async () => {
   const jump = vi.fn();
   const compare = vi.fn();
   const crops = vi.fn(() => Promise.resolve(sample));
-  const { root, update } = cropPlan(jump, compare);
+  const replace = vi.fn();
+  const { root, update } = cropPlan(jump, compare, replace);
   update(view, null);
   expect(root.hidden).toBe(true);
   update({ ...view, crops }, 'SSP2-4.5');
@@ -29,14 +30,24 @@ it('keeps crop selection while the timeline and paths change', async () => {
   await vi.waitFor(() => {
     expect(root.querySelector('table')).toBeTruthy();
   });
-  expect(root.textContent).toContain('Unavailable for SSP2-4.5');
+  expect(root.querySelector('summary')?.nextElementSibling?.textContent).toContain(
+    'No estimate on the Intermediate path. See it on:',
+  );
+  expect([...root.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual([
+    'Water',
+    '1995–2014',
+    'Low SSP1-2.6',
+  ]);
   expect(root.textContent).toContain('0.00');
   expect(root.textContent).toContain('+2.00');
   expect(root.textContent).toContain('-2.00');
-  root.querySelector<HTMLButtonElement>('.climate-row button')?.click();
+  root.querySelector<HTMLButtonElement>(':scope > .climate-row button')?.click();
   expect(jump).toHaveBeenCalledWith(2030);
   root.querySelector<HTMLButtonElement>('details > button')?.click();
   expect(compare).toHaveBeenCalledOnce();
+  // One tap on a path that has an estimate puts it in the place of the one that has none.
+  root.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])')?.click();
+  expect(replace).toHaveBeenCalledExactlyOnceWith('SSP2-4.5', 'SSP5-8.5');
   const select = root.querySelector('select');
   if (!select) throw new Error('Missing crop selector');
   select.value = 'soy';
@@ -59,7 +70,7 @@ it('drops a late result when the pin moves and retries failed requests', async (
     .fn(() => Promise.resolve(sample))
     .mockReturnValueOnce(late)
     .mockRejectedValueOnce(new Error('offline'));
-  const { root, update } = cropPlan(vi.fn(), vi.fn());
+  const { root, update } = cropPlan(vi.fn(), vi.fn(), vi.fn());
   root.open = true;
   update({ ...view, crops }, null);
   update({ ...view, crops, point: { latitude: 0, longitude: 0 } }, null);

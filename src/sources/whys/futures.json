@@ -65,6 +65,23 @@
     "nauels2026",
     "smith2026Overshoot",
     "rcmip",
-    "etopo1"
+    "etopo1",
+    "te2100Barrier",
+    "te2100Areas",
+    "te2100Units",
+    "thamesBarrierWikidata",
+    "te2100Updates",
+    "te2100Funding",
+    "te2100Why",
+    "te2100Review2026",
+    "parsons2021",
+    "parsons2021Data",
+    "ipccWg2Spm",
+    "greenBook2026",
+    "kotz2025Retraction"
+  ],
+  "certainty": [
+    "Confidence reflects how much evidence there is, how good it is and how well it agrees. When the IPCC gives odds for an outcome, “likely” means at least 66% and “very likely” at least 90% ([IPCC AR6, Chapter 1](chen2021)).",
+    "A warming range applies if the world follows that path. It gives no odds of choosing the path. At a pin, models can agree on the direction of change and still differ on its size ([IPCC AR6, Chapter 4](lee2021))."
   ]
 }

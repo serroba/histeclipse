@@ -248,6 +248,28 @@ it('loads landmarks only on reaching their distance, keeps original observations
   expect(tiles.dispose).not.toHaveBeenCalled();
 });
 
+it('moves a distant name under its marker, then drops it, to keep clear of the distance (#2451)', async () => {
+  const { root, view, draw } = setup();
+  load.mockResolvedValue(data);
+  vi.mocked(loadLandmarks).mockResolvedValue(
+    catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
+  );
+  draw(22800);
+  await Promise.resolve();
+  view.project = (p) => ({ x: p.x === 0 ? 400 : 180, y: 80, scale: 1 });
+  const attributes = (y: number, h: number) => {
+    Object.assign(view, { taken: [{ x: 150, y, w: 136, h }] });
+    draw(22800);
+    const pin = root.querySelector('.distant-pin:not([hidden])');
+    return ['data-label', 'data-below', 'data-covered'].filter(
+      (name) => pin?.hasAttribute(name) === true,
+    );
+  };
+  expect(attributes(300, 19)).toEqual(['data-label']);
+  expect(attributes(50, 19)).toEqual(['data-label', 'data-below']);
+  expect(attributes(63, 34)).toEqual(['data-below', 'data-covered']);
+});
+
 it('shows each distant object only from the universe’s age when its light left (#1952)', async () => {
   const { root, view, draw } = setup();
   load.mockResolvedValue(data);
