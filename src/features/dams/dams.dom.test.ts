@@ -255,7 +255,7 @@ describe('the dams on the globe (#2081)', () => {
     const drawn = lights.map((light) => light.mock.lastCall?.[0] as Lit);
     expect(drawn.map(({ at }) => at.length)).toEqual([23_393, 2_518, 15_226]);
     expect(drawn.every(({ at, light }) => at.length === light.length)).toBe(true);
-    expect(drawn.reduce((sum, { light }) => sum + lit(light as Float32Array), 0)).toBe(3647);
+    expect(drawn.reduce((sum, { light }) => sum + lit(light), 0)).toBe(3647);
     expect(names()?.map(({ label }) => label)).toContain('Hoover');
     expect(feature.said?.()).toContain('In 1960');
     expect(feature.brief?.()?.short).toBe('room for 1,821 km³');

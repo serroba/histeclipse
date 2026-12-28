@@ -26,9 +26,7 @@ export function createChipRow(list: HTMLElement): ChipRow {
   return {
     show(inputs, build, scrolls = true) {
       const same =
-        built !== null &&
-        inputs.length === built.length &&
-        inputs.every((input, index) => input === built?.[index]);
+        inputs.length === built?.length && inputs.every((input, index) => input === built?.[index]);
       if (same) return;
       built = inputs;
       const items = build();

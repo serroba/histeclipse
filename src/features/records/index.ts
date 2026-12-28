@@ -134,8 +134,7 @@ export function mountRecords(context: StudyContext): RecordsPart {
     open: panel.open.bind(panel),
     marks(state) {
       const atBabylon =
-        state.location !== null &&
-        state.location.latitude === BABYLON.latitude &&
+        state.location?.latitude === BABYLON.latitude &&
         state.location.longitude === BABYLON.longitude;
       if (shown !== null && (state.investigation || state.mode !== 'sky' || !atBabylon)) clear();
       if (shown === null) return [];
