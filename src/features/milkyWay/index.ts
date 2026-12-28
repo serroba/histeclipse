@@ -216,7 +216,7 @@ function picks(
     readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
     readonly figures: Pick<FigureView, 'pick'>;
     readonly centre: Pick<ReturnType<typeof centreView>, 'pick'>;
-    readonly travel: Pick<ReturnType<typeof galaxyTravel>, 'pick'>;
+    readonly travel: Pick<ReturnType<typeof galaxyTravel>, 'pick' | 'visitHole'>;
   },
 ) {
   return (id: string): void => {
@@ -224,6 +224,7 @@ function picks(
     else if (id.startsWith(LIT_PICK)) context.change(litBy(id));
     else if (id === 'nearby') to.go.exoplanets();
     else if (id === 'winds') to.go.winds();
+    else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();
     else if (id.startsWith('star-')) void showStar(context, to.file, Number(id.slice(5)));
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));

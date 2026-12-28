@@ -161,7 +161,14 @@ function starRows(): RowGroup[] {
   ];
 }
 
-/** A row at the top of Black holes: the centre's winds beside other galaxies' (`windComparison.ts`). */
+/** Follow gas falling in at a star, or compare winds blowing out from other galaxies. */
+export const STREAM_ROW: GalaxyRow = {
+  name: 'Watch a black hole feed',
+  kind: 'xray',
+  note: 'Follow gas from the star in V616 Monocerotis',
+  to: { 'data-pick': 'galaxy:gas-stream' },
+};
+
 export const WINDS_ROW: GalaxyRow = {
   name: 'Compare black hole winds',
   kind: 'giant',

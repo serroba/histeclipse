@@ -154,8 +154,9 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(want).not.toHaveBeenCalled();
     drawer.update({ ...shows('black-holes'), want });
     expect(want).toHaveBeenCalledOnce();
-    // First the comparison of winds, then the best known.
+    // The stream and winds precede the best known, even while the census loads.
     expect(picks()).toEqual([
+      'galaxy:gas-stream',
       'galaxy:winds',
       'galaxy:centre',
       'galaxy:gaia-bh1',
@@ -163,12 +164,13 @@ describe('the Galaxy’s drawer (#2333)', () => {
     ]);
     expect(document.querySelector('.galaxy-drawer-list')?.textContent).toContain('Loading…');
     drawer.update(shows('black-holes', holes));
-    expect(lines()).toHaveLength(1 + 3 + 82);
+    expect(lines()).toHaveLength(2 + 3 + 82);
+    expect(named(lines()[0] as HTMLElement)).toBe('Watch a black hole feed');
     expect(document.querySelector('.galaxy-drawer-said')?.textContent).toMatch(
       /Half of those a star left are within [\d,]+ light-years of the Sun\./,
     );
-    expect(named(lines()[4] as HTMLElement)).toBe('Gaia BH27');
-    lines()[4]?.click();
+    expect(named(lines()[5] as HTMLElement)).toBe('Gaia BH27');
+    lines()[5]?.click();
     expect(pickHole).toHaveBeenCalledWith('gaia-bh27');
 
     drawer.update(shows('arms'));
@@ -607,7 +609,7 @@ describe('the drawer on phones alone', () => {
     expect(state?.topic).toBe('black-holes');
     topics({ ...outside, topic: 'black-holes' }, space);
     expect(root()?.dataset['position']).toBe('full');
-    expect(lines()).toHaveLength(1 + 3 + 82);
+    expect(lines()).toHaveLength(2 + 3 + 82);
     // In among the stars there is no drawer: the list opens on its own.
     at.from(1e12);
     expect(drawer.browse()).toBe(false);

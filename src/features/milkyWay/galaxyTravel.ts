@@ -118,22 +118,29 @@ function arrive(
   };
 }
 
+interface GalaxyTravel {
+  show(state: ViewState): void;
+  readonly goInside: (centre?: 'sgra' | 'eht') => void;
+  /** One history step to a close-up, with its own system selected when the reader leaves. */
+  visitHole(key: string): void;
+  pick(id: string): void;
+}
+
 /** Keep the scene interactive. A separate tap on the name opens the full evidence card. */
 export function galaxyTravel(
   context: FeatureContext<'camera'>,
   overview: () => void,
   describe: (id: string) => void,
   closeUp: (id: string) => void,
-): {
-  show(state: ViewState): void;
-  readonly goInside: (centre?: 'sgra' | 'eht') => void;
-  pick(id: string): void;
-} {
+): GalaxyTravel {
   const { back, controls } = visitControls(context, describe, closeUp);
   let active: string | null = null;
   // Capture at the moment of the tap. Dragging and zooming do not redraw the feature.
   const trail: { id: string; stop: Stop }[] = [];
-  function visit(id: string, arm?: Arm, centre: ViewState['centre'] = null) {
+  function visit(id: string, view: ViewState['centre'] | 'close-up' = null) {
+    const arm = ARMS.find((each) => each.id === id);
+    const centre = view === 'close-up' ? null : view;
+    const hole = view === 'close-up' ? id : null;
     let camera: GlobeCamera | undefined;
     context.change((state) => {
       const { camera: start, focus } = state;
@@ -145,7 +152,7 @@ export function galaxyTravel(
       else if (centre) camera = centre === 'eht' ? fromEarth() : centreVantage();
       // The ordinary body flight chooses the Earth-facing side of the Sun.
       else if (focus === 'sun') camera = { ...start, distance: 4 };
-      return arrive(state, id, camera, arm, centre);
+      return { ...arrive(state, id, camera, arm, centre), hole };
     }, 'step');
     if (camera) context.camera.setCamera(camera);
     // The Sun can already be in focus when the reader zooms out to the Galaxy.
@@ -194,15 +201,14 @@ export function galaxyTravel(
       controls.update(active);
     },
     goInside: (centre: 'sgra' | 'eht' = 'sgra') => {
-      visit('centre', undefined, centre);
+      visit('centre', centre);
+    },
+    visitHole(key) {
+      visit(key, 'close-up');
     },
     pick(id: string) {
-      if (id === 'centre') visit(id, undefined, 'sgra');
-      else if (id === 'sun') visit(id);
-      else {
-        const arm = ARMS.find((each) => each.id === id);
-        if (galacticName(id) !== undefined) visit(id, arm);
-      }
+      if (id === 'centre') visit(id, 'sgra');
+      else if (id === 'sun' || galacticName(id) !== undefined) visit(id);
     },
   };
 }

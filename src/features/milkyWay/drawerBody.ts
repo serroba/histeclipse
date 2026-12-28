@@ -8,7 +8,7 @@ import type { GalaxyTopic } from '../../state/slices/galaxy';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { blackHoleRows } from './blackHoleList';
-import { halfWithin, KNOWN_HOLES, WINDS_ROW, type DrawerTopic } from './drawerTopics';
+import { halfWithin, KNOWN_HOLES, STREAM_ROW, WINDS_ROW, type DrawerTopic } from './drawerTopics';
 import { galaxyMapParts, type GalaxyView } from './galaxyPanel';
 import { rowButton, rowList } from './galaxyRows';
 import type { DrawerShown } from './galaxyTopics';
@@ -63,25 +63,32 @@ function whereParts(pickArm: (arm: string | null) => void) {
   };
 }
 
-/** The black holes' lines: the comparison of winds, the best known, then all of them. */
-function holeLines(holes: ReturnType<typeof blackHoleRows>): HTMLElement[] {
+/** Keep the gas stream in reach at half height, ahead of the census and its full list. */
+function holeLines(holes: ReturnType<typeof blackHoleRows>, said: HTMLElement): HTMLElement[] {
   return [
-    element('h3', {}, 'Compare'),
-    rowList([rowButton(WINDS_ROW)]),
+    rowList([rowButton(STREAM_ROW), rowButton(WINDS_ROW)]),
     element('h3', {}, 'Best known'),
     rowList(KNOWN_HOLES.map(rowButton)),
     element('h3', {}, 'All of them'),
+    said,
     holes.orders,
     holes.body,
   ];
 }
 
 /** A topic's list: the black holes' own, or its lines under their headings. */
-function listOf(topic: DrawerTopic, holes: ReturnType<typeof blackHoleRows>): HTMLElement[] {
-  if (topic.rows === null) return holeLines(holes);
-  return topic
-    .rows()
-    .flatMap(({ heading, rows }) => [element('h3', {}, heading), rowList(rows.map(rowButton))]);
+function listOf(
+  topic: DrawerTopic,
+  holes: ReturnType<typeof blackHoleRows>,
+  said: HTMLElement,
+): HTMLElement[] {
+  if (topic.rows === null) return holeLines(holes, said);
+  return [
+    said,
+    ...topic
+      .rows()
+      .flatMap(({ heading, rows }) => [element('h3', {}, heading), rowList(rows.map(rowButton))]),
+  ];
 }
 
 /** The drawer's parts under the row. */
@@ -112,7 +119,7 @@ export function drawerBody(does: BodyDoes): {
   const sources = element('p', { class: 'galaxy-drawer-sources' });
   // What the colours say, in Stars: its key and its words go by the choice (`starColours.ts`).
   const colours = colourSwitch();
-  const topical = element('div', {}, colours.root, colours.chart, key, said, list, sources);
+  const topical = element('div', {}, colours.root, colours.chart, key, list, sources);
   const where = whereParts(does.pickArm);
   const here = hereBody(does.choose);
   const holes = blackHoleRows(does.pickHole);
@@ -143,7 +150,7 @@ export function drawerBody(does: BodyDoes): {
       if (topic.rows === null && all === null) want?.();
       const told = colours.tell(topic, shown);
       if (turnTo(topical, topic.id, topic.label)) {
-        list.replaceChildren(...listOf(topic, holes));
+        list.replaceChildren(...listOf(topic, holes, said));
         sources.replaceChildren(...citedText(topic.sources));
       }
       const more = topic.rows === null && all !== null ? [' ', halfWithin(all)] : [];

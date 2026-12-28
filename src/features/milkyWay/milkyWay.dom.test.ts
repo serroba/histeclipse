@@ -112,7 +112,13 @@ describe('the Milky Way beside the globe', () => {
     expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
     shown.pick?.('system-70890');
     expect(change.mock.calls.at(-1)?.[0](off)).toEqual({ ...off, exo: '70890' });
-    // The line at the top of Black holes, in the drawer (#2333).
+    // Both shortcuts at the top of Black holes, in the drawer (#2333).
+    shown.pick?.('gas-stream');
+    expect(change.mock.calls.at(-1)?.[0](off)).toMatchObject({
+      galactic: 'v616-mon',
+      hole: 'v616-mon',
+      time: off.time,
+    });
     shown.pick?.('winds');
     expect(change.mock.calls.at(-1)?.[0](off).outflow).toBe('padma');
   });
