@@ -3,6 +3,7 @@
  "sources": [
   "atri2020",
   "baumgardtVasiliev2021",
+  "brigitte2025CygX1",
   "calvelo2009",
   "chakrabarti2023Bh1",
   "corralSantana2016",
@@ -2310,12 +2311,15 @@
      "best": 41,
      "low": 34,
      "high": 48
-    }
+    },
+    "width": 22.3,
+    "kelvin": 31138
    },
    "orbit": {
     "tilt": 27.5
    },
    "sources": [
+    "brigitte2025CygX1",
     "marcel2026",
     "millerJones2021CygX1",
     "ramachandran2025CygX1"

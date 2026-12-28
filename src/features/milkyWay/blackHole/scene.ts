@@ -31,6 +31,7 @@ import { skyRound } from './sky';
 import { CLOSE, heatRamp, ringTable, table, tables, turnRings } from './tables';
 import { clockSpeed } from './turning';
 import { ACROSS, nearestView, type View } from './views';
+import { windLight } from './windLight';
 import type { HoleSpace } from './space';
 
 /** What the disc's hottest gas is coloured as, kelvin. It is some ten million in an outburst,
@@ -45,6 +46,7 @@ export interface Placed {
 
 /** What the page round the view needs at each drawing. */
 export interface Drawn {
+  readonly focused: boolean;
   readonly view: View;
   readonly star: Placed | null;
   /** How far the star reaches from its middle, CSS px. */
@@ -59,6 +61,7 @@ export interface Drawn {
 }
 
 export interface HoleScene {
+  readonly focusWind: (focused: boolean) => void;
   /** Put the star where it is on Julian day `jd`. */
   readonly time: (jd: number) => void;
   /** Turn the pair, and the gas between, by orbits since the clock began. */
@@ -75,7 +78,7 @@ export interface HoleScene {
 function rayMaterial(space: HoleSpace, sky: unknown) {
   const { star, disc, stream } = space;
   return new ShaderMaterial({
-    defines: stream ? { V616: 1 } : {},
+    defines: space.wind ? { FLOW_DISC: 1, WIND: 1 } : stream ? { FLOW_DISC: 1 } : {},
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     depthTest: false,
@@ -98,12 +101,14 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
       disc: { value: disc === null ? new Vector2() : new Vector2(disc.inner, disc.outer) },
       hottest: { value: HOTTEST },
       ...(stream && {
-        orbitLine: { value: 0 },
         mu: { value: stream.fraction },
         trail: { value: stream.path },
         when: { value: stream.when },
         surface: { value: stream.surface },
         pull: { value: stream.pull },
+      }),
+      ...((stream ?? space.wind) && {
+        orbitLine: { value: 0 },
         flow: { value: 0 },
         haste: { value: 0 },
         turned: { value: ringTable() },
@@ -114,7 +119,10 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
 }
 
 /** The way round the orbit, in lengths of half its long axis. */
-function orbitLine({ orbit }: HoleSpace): Line<BufferGeometry, LineBasicMaterial> | null {
+function orbitLine(
+  scene: Scene,
+  { orbit }: HoleSpace,
+): Line<BufferGeometry, LineBasicMaterial> | null {
   if (orbit === null) return null;
   const at = new Float32Array(361 * 3);
   for (let k = 0; k <= 360; k += 1) {
@@ -130,6 +138,8 @@ function orbitLine({ orbit }: HoleSpace): Line<BufferGeometry, LineBasicMaterial
     new LineBasicMaterial({ color: 0x8fb6e8, transparent: true, depthTest: false }),
   );
   line.frustumCulled = false;
+  line.renderOrder = 1;
+  scene.add(line);
   return line;
 }
 
@@ -212,30 +222,30 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
   screen.frustumCulled = false;
   const scene = new Scene();
   scene.add(screen);
-  const line = space.stream ? null : orbitLine(space);
-  if (line !== null) {
-    line.renderOrder = 1;
-    scene.add(line);
-  }
+  const binary = space.stream ?? space.wind;
+  const wind = space.wind && windLight(space.wind);
+  if (wind) scene.add(wind.mesh);
+  const line = binary ? null : orbitLine(scene, space);
   const camera = new PerspectiveCamera(45, 1, 0.001, 1000);
   const follow = tables(material, space.disc !== null);
   const { uniforms } = material;
   const impact = space.stream?.path.slice(-2);
-  function draw(view: View, star: Vector3, flow: number): Drawn {
+  function draw(view: View, star: Vector3, flow: number, focused: boolean): Drawn {
     const { away } = view;
     const eye = eyeOf(view);
     // The camera stands one length from the hole, whatever the zoom: numbers stay small.
     camera.position.copy(eye);
     const { clientWidth: wide, clientHeight: high } = canvas;
     const at = star.clone().divideScalar(away);
-    if (space.stream) framePair(camera, canvas, at, view.follow ?? 0);
+    if (binary) framePair(camera, canvas, at, view.follow ?? 0);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
     const perPixel = (2 * Math.tan(ACROSS / 2)) / Math.max(1, Math.min(wide, high));
     const critical = criticalAngle(away);
     const speed = clockSpeed(space, away);
-    if (space.stream) turnRings(material, space.stream.pace, flow);
+    if (binary) turnRings(material, binary.pace, flow);
+    wind?.draw(at, eye, flow, focused);
     put(uniforms, {
       unproject: camera.projectionMatrixInverse,
       facing: new Matrix3().setFromMatrix4(camera.matrixWorld),
@@ -256,6 +266,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
     renderer.render(scene, camera);
     const spot = impactPoint(at, impact);
     return {
+      focused,
       spot: spot && placedAt(spot, camera, canvas),
       view,
       star: space.star === null ? null : placedAt(at, camera, canvas),
@@ -273,6 +284,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
       for (const name of ['turns', 'paths', 'ramp', 'turned']) {
         (uniforms[name]?.value as DataTexture | undefined)?.dispose();
       }
+      wind?.dispose();
       sky.dispose();
       material.dispose();
       screen.geometry.dispose();
@@ -297,6 +309,7 @@ export function holeScene(
   const shown = picture(renderer, space);
   const star = new Vector3();
   let phase = 0;
+  let focused = false;
   let pulled = 1;
   let asked = 0;
   function ask(): void {
@@ -310,7 +323,7 @@ export function holeScene(
       );
       const extra = (view.follow ?? 0) * Math.min(1, view.away / (space.orbit?.a ?? 1));
       const away = (view.away * pulled) / (1 + (fit - 1) * extra);
-      drawn(shown.draw({ ...view, away }, star, phase));
+      drawn(shown.draw({ ...view, away }, star, phase, focused));
     });
   }
   const look = controls(canvas, first, nearestView(space), ask);
@@ -323,6 +336,10 @@ export function holeScene(
   });
   sizes.observe(host);
   return {
+    focusWind(value) {
+      focused = value;
+      ask();
+    },
     time(jd) {
       if (space.orbit === null) return;
       star.set(...space.orbit.at(jd));

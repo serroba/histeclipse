@@ -1,5 +1,5 @@
 /**
- * How A0620−00's disc turns, and the clock that lets the eye follow it. Gas beside the black hole
+ * How gas turns in a disc, and the clock that lets the eye follow it. Gas beside the black hole
  * goes round ten million times faster than the pair does, so no one speed shows both: the clock
  * slows as the camera goes in, by what the gas at the edge of the view needs.
  *
@@ -21,9 +21,10 @@ const LIFELIKE = 1.33;
 
 /** Seconds gas `r` from the black hole takes to go round it, by Kepler's third law. Around one
  * that does not spin it holds right down to the disc's inner edge, by a clock far away. */
-export function lapSeconds({ orbit, stream }: HoleSpace, r: number): number {
-  if (orbit === null || stream === null) return Infinity;
-  return (orbit.periodDays * DAY * (r / orbit.a) ** 1.5) / Math.sqrt(1 - stream.fraction);
+export function lapSeconds({ orbit, stream, wind }: HoleSpace, r: number): number {
+  const binary = stream ?? wind;
+  if (orbit === null || binary === null) return Infinity;
+  return (orbit.periodDays * DAY * (r / orbit.a) ** 1.5) / Math.sqrt(1 - binary.fraction);
 }
 
 /** Seconds of the pair's time that pass in one watched, from `away`. */
@@ -37,8 +38,8 @@ export function clockSpeed(space: HoleSpace, away: number): number {
 /** The table of rings: this many for each e-fold of the radius, from this many e-folds inside
  * the disc's rim to a little past it. */
 export const RINGS_EACH = 128;
-export const DEEPEST = 10.25;
-export const RINGS = 1344;
+export const DEEPEST = 11.25;
+export const RINGS = 1472;
 
 /** How far off the clock runs as time really does, radii of the horizon. */
 export function realTimeAt(space: HoleSpace): number {

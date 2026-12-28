@@ -108,7 +108,7 @@ function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () =>
   const whole = orbitView(space);
   const beside = besideView(space);
   const go = (view: View) => () => scene()?.go(view);
-  const stream = follow && button('Gas stream', go(follow));
+  const stream = follow && button(space.wind ? 'Stellar wind' : 'Gas stream', go(follow));
   const hole = button(follow ? 'Shadow' : 'The black hole', go(beside));
   const orbit = whole === null ? null : button(follow ? 'Orbit' : 'The orbit', go(whole));
   // Which way Earth lies means something only for an orbit placed in space.
@@ -132,19 +132,49 @@ function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () =>
   };
 }
 
+function header(
+  space: HoleSpace,
+  trip: ReturnType<typeof journey>,
+  scene: () => HoleScene | undefined,
+) {
+  const focus =
+    space.wind &&
+    button('Focus the wind', () => {
+      scene()?.focusWind(focus?.getAttribute('aria-pressed') !== 'true');
+    });
+  focus?.setAttribute('aria-pressed', 'false');
+
+  return {
+    node: element(
+      'header',
+      {},
+      button('← Milky Way', () => {
+        trip.leave();
+      }),
+      ...(focus ? [focus] : []),
+    ),
+    draw(now: Drawn, near: boolean) {
+      if (focus) {
+        focus.hidden = near || now.star?.shown !== true;
+        focus.setAttribute('aria-pressed', String(now.focused));
+      }
+    },
+  };
+}
+
 /** Open it; the function given back closes it at once, with no way out flown. */
 export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const space = holeSpace(hole);
   const name = `${hole.name}, close up`;
   const dialog = element('dialog', { class: 'hole-stage', 'aria-label': name });
-  const guide = space.stream ? binaryLabels(space) : null;
+  const guide = space.stream || space.wind ? binaryLabels(space) : null;
   if (guide) dialog.classList.add('binary-stage');
+  if (space.wind) dialog.classList.add('wind-stage');
   const field = element('div', { class: 'neb-field hole-field' });
   const ruler = holeRuler(space, field, (factor, how) => scene?.zoom(factor, how));
   const [star, dark] = [tag('Its star'), tag('The black hole')];
   let scene: HoleScene | undefined;
   let away = 0;
-
   const views = jumps(
     space,
     () => scene,
@@ -160,23 +190,19 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     dark.put(now.hole, !guide && now.shadowPx < TOO_SMALL);
     ruler.say(away);
     live?.pace(now.speed);
+    top.draw(now, near);
     guide?.draw(now, near);
   }
   const trip = journey(dialog, passage(dialog, field), () => {
     const shown = scene;
     return shown && { at: shown.pull, farthest: shown.farthest };
   });
+  const top = header(space, trip, () => scene);
   dialog.append(
     field,
     star.node,
     dark.node,
-    element(
-      'header',
-      {},
-      button('← Milky Way', () => {
-        trip.leave();
-      }),
-    ),
+    top.node,
     ruler.node,
     ...(guide ? [guide.node, guide.panel] : [panel(space)]),
     element('footer', {}, ...(space.orbit ? [time.node] : []), views.node),

@@ -72,7 +72,7 @@ const THINGS = /* glsl */ `
     float thick = mix(0.10, 0.97, 1.0 - smoothstep(5.0, 26.0, r));
     float edge = 1.0 - smoothstep(0.55 * disc.y, disc.y, r);
     vec3 lit = heat(shift * warm * hottest) * max(light, 0.05);
-    #ifdef V616
+    #ifdef FLOW_DISC
       // Keep the outer disc visible as the zoom passes from the binary to the
       // ray-traced inner disc. Fade the illustrative colours into the heat ramp.
       float bands = streaksAt(at, r, far_, lean);
@@ -155,7 +155,7 @@ export const FRAGMENT = /* glsl */ `
       vec3 sq = textureCube(sky, leaving).rgb;
       seen = sq * sq;
     }
-    #ifdef V616
+    #ifdef FLOW_DISC
       seen = seen * vec3(0.31,0.33,0.54) + vec3(0.001,0.0018,0.005);
       vec3 systemLight = seen;
       float wide = smoothstep(0.025, 0.23, away / separation);
@@ -168,7 +168,7 @@ export const FRAGMENT = /* glsl */ `
     #endif
     bool before = starRadius > 0.0 && dot(star - from, way) < nearest;
     if (starRadius > 0.0 && !fallen && !before) {
-      #ifdef V616
+      #ifdef FLOW_DISC
         donorSeen(passing, leaving, seen);
       #else
         vec4 seenStar = starSeen(passing, leaving, max(pixel, 0.6 * length(fwidth(leaving))));
@@ -200,14 +200,14 @@ export const FRAGMENT = /* glsl */ `
       }
     }
     if (before) {
-      #ifdef V616
+      #ifdef FLOW_DISC
         donorSeen(from, way, seen);
       #else
         vec4 seenStar = starSeen(from, way, pixel);
         seen = seenStar.rgb + seen * (1.0 - seenStar.a);
       #endif
     }
-    #ifdef V616
+    #ifdef FLOW_DISC
       seen = mix(seen,systemLight,wide);
     #endif
     gl_FragColor = vec4(seen, 1.0);

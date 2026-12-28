@@ -1,10 +1,11 @@
+import { SUPERGIANT } from './windShader';
 import { NECK, SEGMENTS } from './transfer';
 import { DEEPEST, RINGS, RINGS_EACH } from './turning';
 
-/** Orbit-scale light for V616. Work in the rotating frame of transfer.ts. Use linear light
+/** Orbit-scale light for feeding binaries. Work in the rotating frame of transfer.ts. Use linear light
  * throughout, including the soft scatter around the three brightest parts of the picture. */
 export const STREAM = /* glsl */ `
-#ifdef V616
+#ifdef FLOW_DISC
   #define N ${String(SEGMENTS)}
   #define NECK ${String(NECK)}
   #define RINGS ${String(RINGS)}
@@ -38,8 +39,11 @@ export const STREAM = /* glsl */ `
   float plasma(vec3 p) {
     return grain(p)*0.42 + grain(p.yzx*2.17)*0.28 + grain(p.zxy*4.38)*0.19 + grain(p*9.2)*0.11;
   }
-  // Positive inside the Roche lobe. Its gradient gives the local surface normal.
   const vec3 donor = vec3(1,0,0);
+#ifdef WIND
+  ${SUPERGIANT}
+#else
+  // Positive inside the Roche lobe. Its gradient gives the local surface normal.
   float potential(vec3 p) {
     vec2 r = p.xy - vec2(mu,0);
     return (1.0-mu)/length(p) + mu/length(p-donor) + 0.5*dot(r,r) - surface;
@@ -113,6 +117,7 @@ export const STREAM = /* glsl */ `
     return hi + 0.12*smoothstep(0.0,0.2,1.0-whole);
   }
 
+#endif
   // The disc is made of narrow rings, each turning whole at the speed gravity gives it there:
   // the nearer the hole, the faster. So nothing winds up, however long the clock runs. The
   // frame turns with the star, once an orbit. Use a direction round each ring, with no seam at 2π.
@@ -154,6 +159,10 @@ export const STREAM = /* glsl */ `
     vec3 streak = streaks(point,r,blur);
     float billow = streak.x, band = streak.y;
     float lit = 0.07 + 3.45*pow(dot(streak,vec3(0.46,0.37,0.17)),3.1);
+#ifdef WIND
+    vec3 tint = mix(vec3(1.2,0.92,0.61),vec3(0.75,0.19,0.045),smoothstep(0.1,0.92,r));
+    return tint*lit*(1.0-smoothstep(0.86,1.0,r));
+#else
     vec3 tint = mix(vec3(0.17,0.43,0.98),vec3(0.27,0.13,0.56),smoothstep(0.22,0.8,r));
     tint = mix(tint,vec3(0.71,0.17,0.12),smoothstep(0.67,1.0,r));
     // The rim swells where the stream lands, and the swelling is carried round with the gas.
@@ -167,8 +176,10 @@ export const STREAM = /* glsl */ `
     float ridge = (r-0.985+0.07*arc+0.05*(band-0.5)*smoothstep(0.0,0.5,arc))*13.0;
     colour += vec3(2.4,0.93,0.44)*wake*mix(0.42,lit,smoothstep(0.0,0.6,arc))*exp(-ridge*ridge);
     return edge*colour;
+#endif
   }
 
+#ifndef WIND
   // The gas from the neck to the rim: the light along this sight line, by how near it passes the
   // middle of the stream. The first piece lies inside the star, and widens as the star does.
   vec3 ribbon(vec3 origin, vec3 ray, float until) {
@@ -216,6 +227,7 @@ export const STREAM = /* glsl */ `
     return lit*(1.0-smoothstep(0.0,0.6,inside));
   }
 
+#endif
   mat3 turning() {
     vec3 axis=normalize(star);
     vec3 up=vec3(0,1,0);
@@ -260,6 +272,7 @@ export const STREAM = /* glsl */ `
     // Forward scatter. Even a bright unresolved centre has no visible shadow here.
     if(dot(-origin,ray)<starDepth)
       seen+=vec3(0.35,0.56,1.0)*(0.13*exp(-centre*8.0)+2.7*exp(-centre*45.0));
+#ifndef WIND
     if(length(cross(vec3(0.56,0.08,0)-origin,ray))<0.32)
       seen+=ribbon(origin,ray,depth);
     // The hot spot: drawn out along the rim, the way the disc carries the gas it is given.
@@ -273,6 +286,7 @@ export const STREAM = /* glsl */ `
       seen+=vec3(1.0,0.56,0.25)*(0.51*exp(-length(off)*16.0)
         + (1.9*exp(-d*d*4800.0)+0.8*exp(-d*46.0))*exp(-t*2.0));
     }
+#endif
   }
 #endif
 `;
