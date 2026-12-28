@@ -21,6 +21,12 @@ These are design targets. The checks below cover parts of them. A geometry check
 the pin behind a control. Watch the change on a phone, pause it, then follow the invitation back.
 If a reader needs to know a layer name or remember a date, record where they got stuck.
 
+On every map, follow one place through a change and back. Pause where the evidence changes
+or ends. Can I see which part moved, what stayed fixed and why? Check the date of each visible
+layer against the clock, including when two layers have different coverage. Keep the same
+gestures for time, evidence and return. Give me a way back to the last observation at this
+place if the map runs out.
+
 For example, start over the North Sea at the last glacial maximum. As time advances, can
 you watch the sea take over the land between Britain and the continent, pause to inspect a
 coastline and rewind to recognise the same place? A date changing in the header is only
@@ -55,6 +61,8 @@ env -u BASE_URL pnpm exec playwright test e2e/unfold.spec.ts --project=mobile -g
 | Eclipse → ice ages → calendar         | [Journeys](../e2e/journeys.spec.ts), [years window](../e2e/yearsWindow.spec.ts)                           | The eclipse survives a preset change. Zooming across scales at the present keeps the date |
 | Dinosaur map → Jerusalem → My journey | [Shared journey](../e2e/sharedJourney.spec.ts)                                                            | The chosen eclipse minute returns paused                                                  |
 | Temperature → warming level → Back    | [Climate futures](../e2e/climateFutures.spec.ts)                                                          | The measured map returns. Check the separate route through **Go to 2050** below           |
+| Extraction → 2050 → 2000              | [Time](../e2e/time.spec.ts) (#2189, #2184, #2077, #2186)                                                  | A scenario changes the global figure. Can I tell which year the lights show?              |
+| Metals → mined land → cube → globe    | [Time](../e2e/time.spec.ts) (#2075, #2078)                                                                | Keep the mine in sight, distinguish dates and return to the chosen metal and place        |
 | Sagittarius A* → Earth                | [Journeys](../e2e/journeys.spec.ts)                                                                       | The return control stays clear of the header and the distance matches the landing         |
 | A missing year or a change of pace    | [Coverage](../e2e/coverage.spec.ts), [playback](../e2e/playback.spec.ts)                                  | A gap leads to available data. Reduced motion turns off automatic slowing near milestones |
 
@@ -124,6 +132,58 @@ hit the globe canvas. Open **Global temperature** for the curve and milestones. 
 the evidence and check that the year, path and camera stayed put. Try **Compare** and swap
 the two paths. With the keyboard, close the evidence and check that focus returns to the
 question about the selected year.
+
+## Extraction and Metals
+
+Measured on [f607dc03f](https://github.com/serroba/histeclipse/commit/f607dc03f73a693899d8f0116dfdc863a53c21fe)
+on 29 December 2026 using the [portrait setup](#portrait-measurements) above. Start each
+route in a fresh context with the local Earth fixtures from [the time tests](../e2e/time.spec.ts).
+Use the year slider first. At 360 × 740 the year controls start folded. On the two taller
+phones they stay in view. Check the actual pin, figure and labels as well as the gap in CSS pixels.
+
+| Globe and control state                                    | 360 × 740 | 390 × 844 | 412 × 915 |
+| ---------------------------------------------------------- | --------: | --------: | --------: |
+| Map target, at least half the height                       |       370 |       422 |       458 |
+| Extraction in 2000 or 2050, initial controls               |       458 |       353 |       424 |
+| Extraction in 2050, path picker in view                    |       326 |       353 |       424 |
+| Metals in 2008 or 2025, countries or mined land            |       458 |       353 |       424 |
+| Metals in 2050, initial controls, metal figure gone        |       502 |       397 |       468 |
+| Extraction paused just past today in Travel view           |       466 |       319 |       390 |
+| Metals paused past today, then back to 2025 in Travel view |       502 |       319 |       390 |
+
+### [Extraction](https://github.com/serroba/histeclipse/issues/2495)
+
+Start over Europe with
+`?t=2000-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5&loc=48,5`.
+Follow **Fossil CO₂** to 2050. Open **Year and speed** if folded. Switch from **Intermediate**
+to **Very high**. The global figure changed from 43.0 to 81.3 Gt of CO₂ a year. The fuel
+lights stayed at 2025. On phones the date was in **Layers**. Check that
+the shortcuts on the right leave the scenario text clear.
+
+Return to 2000 and check that the recorded figure replaces the scenario. Cycle **Lights**
+through fuel burned, fuel dug up, wells, fields and mines, and gas fires. Can I tell a missing
+year from zero activity? At 2050 try **All we take** too. Its figure stayed at 2015.
+
+### [Metals](https://github.com/serroba/histeclipse/issues/2496)
+
+Start in the Andes with
+`?t=2008-06-01T12:00Z&yw=1750,2100&layers=metals&cam=-20,-70,4.5&loc=-20,-70`.
+Find Collahuasi. Tap **Lights** to switch from countries to mined land. The land covers
+all kinds of mines, sampled every five years. In 2025, **Layers** dated it to 2022.
+
+Move to 2050. The copper figure and lights disappeared while the clock still said
+**projected** and offered an emissions path. The extra space hides the loss of the subject.
+At 390 × 844, **Layers → Go to 2026 CE** restored the 2025 copper figure over the 2022 land
+map. Check the actual years on each review. Can I see the gap and get back from the map?
+
+Move to 2025 and switch back to countries. Open **As one cube**, pick **Gold**, then use **Back to
+the globe**. The cube shows the cumulative amount at true scale. Check that the globe shows
+annual production again and the chosen metal, year, pin and keyboard focus survive the return.
+
+For both routes, repeat with reduced motion. From 2024, step right to 2025, play past today
+and pause. Keep Travel view on and return to 2025. Watch for the camera pulling away to fit
+the curve. The pin coordinates survived both journeys. Check that a zoom the reader chose
+also survives. Keep the size sweep local.
 
 ## Gaps to recheck
 
