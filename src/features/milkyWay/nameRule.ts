@@ -183,6 +183,11 @@ function padded({ x, y, w, h }: Box): Box {
   return { x: x - NAME_GAP, y: y - NAME_GAP, w: w + 2 * NAME_GAP, h: h + 2 * NAME_GAP };
 }
 
+/** Whether a name drawn at `box` touches nothing in `taken`, with the gap between them. */
+export function hasRoom(box: Box, taken: readonly Box[]): boolean {
+  return clearOf(padded(box), taken);
+}
+
 /** Where a name goes beside its mark: to the right, or to the left where the right is taken;
  * failing both, the same a line above, then a line below. */
 function fit(asked: NameAsked, size: NameSize, view: NameView, taken: readonly Box[]) {
@@ -193,7 +198,7 @@ function fit(asked: NameAsked, size: NameSize, view: NameView, taken: readonly B
       const box = { x: left ? asked.x - size.width : asked.x, y, w: size.width, h: size.height };
       const inView =
         box.x >= 0 && box.y >= 0 && box.x + box.w <= view.width && box.y + box.h <= view.height;
-      if (inView && clearOf(padded(box), taken)) return { box, left };
+      if (inView && hasRoom(box, taken)) return { box, left };
     }
   }
   return null;

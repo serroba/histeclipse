@@ -155,6 +155,21 @@ describe('famous objects on the sky', () => {
     expect(labelled()).toBe(true);
   });
 
+  it('drops a name, not its marker, only while it would touch the distance (#2451)', () => {
+    const { sky, pin, view } = fixture();
+    const at = view(() => ({ x: 300, y: 300 }));
+    const labelled = () => pin(first.name).hasAttribute('data-label');
+    const written = { x: 280, y: 305, w: 136, h: 34 };
+    // The selected one too: its card names it.
+    for (const key of [null, famousKey(first)]) {
+      sky.draw({ ...at, taken: [written] }, 1e6, key);
+      expect(labelled()).toBe(false);
+      expect(pin(first.name).hidden).toBe(false);
+      sky.draw({ ...at, taken: [{ ...written, y: 340 }] }, 1e6, key);
+      expect(labelled()).toBe(true);
+    }
+  });
+
   it('flies to an object from its marker or from the list', () => {
     const { notes, sky, pin, view, select, focus } = fixture();
     sky.draw(view(), 1e6, null);

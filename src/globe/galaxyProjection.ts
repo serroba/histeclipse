@@ -2,6 +2,7 @@ import { Matrix4, Vector3, Vector4 } from 'three';
 import { TODAY, expansionAt } from '../astro/expansion';
 import { cosmicCloser } from '../deepTime/cosmicTime';
 import type { LayerCore } from './layerHost';
+import type { Box } from './spaceFrame';
 
 export const KM_PER_MLY = 9_460_730_472_580.8e6;
 const DEG = Math.PI / 180;
@@ -92,5 +93,7 @@ export interface Projection {
   /** How far light could have come since the Big Bang at that age, Mly, times `closer`: the
    * horizon then, as drawn. */
   horizonMly: number;
+  /** What the names drawn in this view may not touch, px: none unless given. */
+  taken?: readonly Box[];
   project(point: Vector3): { x: number; y: number; scale: number } | null;
 }

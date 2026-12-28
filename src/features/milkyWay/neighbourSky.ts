@@ -3,6 +3,7 @@ import { equatorial, KM_PER_MLY, type Projection } from '../../globe/galaxyProje
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
 import { modelToJ2000, sunInModel } from './galaxyPlacement';
+import { hasRoom } from './nameRule';
 import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
 
 type Pen = CanvasRenderingContext2D;
@@ -71,13 +72,16 @@ function label(
   const { width, height } = view;
   const w = button.offsetWidth;
   const resolved = button.hasAttribute('data-facts');
+  // With its facts it is two lines tall, past its own box.
+  const h = resolved ? 34 : 26;
   const x = Math.max(4, Math.min(point.x - w / 2, width - w - 4));
   for (const direction of resolved ? [-1, 1] : [1, -1]) {
     const y = point.y + direction * (Math.min(radius, 56) + (resolved ? 27 : 17));
     if (
       y < 14 ||
       y > height - 14 ||
-      used.some((b) => Math.abs(b.y - y) < 27 && b.x < x + w + 4 && b.x + b.width + 4 > x)
+      used.some((b) => Math.abs(b.y - y) < 27 && b.x < x + w + 4 && b.x + b.width + 4 > x) ||
+      !hasRoom({ x, y: y - h / 2, w, h }, view.taken ?? [])
     )
       continue;
     used.push({ x, y, width: w });

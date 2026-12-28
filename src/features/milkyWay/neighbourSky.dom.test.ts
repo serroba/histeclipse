@@ -41,6 +41,7 @@ function fixture() {
     key: string | null = null,
     distance = 1e16,
     pictured?: number,
+    taken?: Projection['taken'],
   ) {
     const view = {
       width: 800,
@@ -51,6 +52,7 @@ function fixture() {
       stretch: 1,
       closer: 1,
       horizonMly: 46_186,
+      ...(taken && { taken }),
     };
     sky.draw(pen as unknown as CanvasRenderingContext2D, view, distance, key, pictured);
   }
@@ -136,6 +138,22 @@ it('declutters at survey scale or close to home, retaining the selection and the
   draw(pixels({ lmc: [210, 400] }));
   expect(name('home').style.visibility).toBe('hidden');
   expect(name('lmc').classList.contains('selected')).toBe(false);
+});
+
+it('moves a name to the other side of its galaxy only while it would touch the distance (#2451)', () => {
+  const { draw, name } = fixture();
+  const home = pixels({ home: [200, 150] });
+  const place = (taken: Projection['taken']) => {
+    draw(home, null, 1e17, undefined, taken);
+    const { visibility, transform } = name('home').style;
+    return visibility === 'visible' ? transform : visibility;
+  };
+  const under = 'translate(160px,162px)';
+  expect(place([])).toBe(under);
+  expect(place([{ x: 180, y: 160, w: 136, h: 19 }])).toBe('translate(160px,112px)');
+  expect(place([{ x: 180, y: 200, w: 136, h: 19 }])).toBe(under);
+  // Two lines across the galaxy itself leave no room on either side.
+  expect(place([{ x: 180, y: 133, w: 136, h: 34 }])).toBe('hidden');
 });
 
 it('rejects centres beyond each edge and keeps the names of visible corner objects on screen', () => {

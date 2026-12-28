@@ -84,6 +84,18 @@ const RAIL_FADE = 260;
 /** A frame this long after the last, ms, is a slow one. */
 const SLOW_FRAME = 90;
 
+/** Where `node` is drawn, in the px of what starts at `origin`; null where it is not seen. */
+export function boxSeen(node: HTMLElement, origin: DOMRect): Box | null {
+  const box = node.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0) return null;
+  // Not in every test's page (happy-dom): there, what has a box counts.
+  const seen =
+    typeof node.checkVisibility !== 'function' ||
+    node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  if (!seen) return null;
+  return { x: box.left - origin.left, y: box.top - origin.top, w: box.width, h: box.height };
+}
+
 function boxesOf(container: HTMLElement): { taken: Box[]; dots: Box[]; markers: number } {
   const origin = container.getBoundingClientRect();
   const taken: Box[] = [];
@@ -92,21 +104,11 @@ function boxesOf(container: HTMLElement): { taken: Box[]; dots: Box[]; markers: 
   for (const node of container.ownerDocument.querySelectorAll<HTMLElement>(
     `${CONTROLS}, ${DOTS}`,
   )) {
-    const box = node.getBoundingClientRect();
-    if (box.width === 0 || box.height === 0) continue;
-    // Not in every test's page (happy-dom): there, what has a box counts.
-    const seen =
-      typeof node.checkVisibility !== 'function' ||
-      node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (!seen) continue;
+    const box = boxSeen(node, origin);
+    if (box === null) continue;
     if (node.matches(`${NAMES_OF_OTHERS}, ${GIVES_WAY}`)) markers += 1;
     if (node.matches(GIVES_WAY)) continue;
-    (node.matches(DOTS) ? dots : taken).push({
-      x: box.left - origin.left,
-      y: box.top - origin.top,
-      w: box.width,
-      h: box.height,
-    });
+    (node.matches(DOTS) ? dots : taken).push(box);
   }
   return { taken, dots, markers };
 }

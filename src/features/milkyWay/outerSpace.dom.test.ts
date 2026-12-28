@@ -143,6 +143,29 @@ it('paints the shared view once per change in camera, dimensions or selection', 
   );
 });
 
+it('lays the names out again when the distance beside the knob moves, the camera at rest (#2451)', () => {
+  const { draw, sky, container } = setup();
+  const reading = document.createElement('span');
+  reading.className = 'zoom-reading';
+  document.body.append(reading);
+  const at = vi.spyOn(reading, 'getBoundingClientRect');
+  const taken = () => vi.mocked(sky.draw).mock.lastCall?.[1].taken;
+  at.mockReturnValue(new DOMRect(121, 148, 136, 34));
+  draw();
+  // In the globe's own px, not the page's.
+  expect(container.contains(reading)).toBe(false);
+  expect(taken()).toEqual([{ x: 100, y: 100, w: 136, h: 34 }]);
+  draw();
+  expect(sky.draw).toHaveBeenCalledOnce();
+  at.mockReturnValue(new DOMRect(221, 148, 136, 34));
+  draw();
+  expect(sky.draw).toHaveBeenCalledTimes(2);
+  expect(taken()).toEqual([{ x: 200, y: 100, w: 136, h: 34 }]);
+  at.mockReturnValue(new DOMRect(0, 0, 0, 0));
+  draw();
+  expect(taken()).toEqual([]);
+});
+
 it('skips an unavailable context and repaints after hiding and returning', () => {
   const { draw, getContext, layer, container, sky, requestRender } = setup();
   getContext.mockReturnValueOnce(null);
