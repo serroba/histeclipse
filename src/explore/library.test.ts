@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import blackHoles from '../../public/data/black-holes.json' with { type: 'json' };
+import { LY_PER_KPC } from '../astro/milkyWay';
+import { arrivalSearch } from './destinations';
 import { servedCatalogue } from '../../vite.catalog.ts';
 import { guideFiles } from '../../vite.guide.ts';
 import { parseViewState } from '../state/url';
@@ -144,6 +147,40 @@ describe('thematic landing pages', () => {
       expect(html).not.toContain('](doi:');
     },
   );
+  it('links the feeding guide to the stream and its evidence', () => {
+    const path = 'science/feeding-black-hole/';
+    const html = pages.get(path) ?? '';
+    for (const from of ['themes/space/', 'science/black-holes/', 'library/']) {
+      expect(pages.get(from)).toContain('/' + path + '"');
+    }
+    expect(search.find((entry) => entry.path === path)?.terms).toContain(
+      'V616 Monocerotis (A0620-00)',
+    );
+    expect(html).toContain('references/g/#gonzalez2010V616');
+    expect(html).toContain('references/c/#corralSantana2016');
+    const view = /class="launch" href="\.\.\/\.\.\/(\?[^"]+)"/.exec(html)?.[1] ?? '';
+    const { state } = parseViewState(arrivalSearch(view), new Date(0));
+    expect(state.galactic).toBe('v616-mon');
+    expect(state.hole).toBe('v616-mon');
+  });
+
+  it('reproduces the nearby counts from the catalogue, including uncertain distances', () => {
+    const html = pages.get('science/feeding-black-hole/') ?? '';
+    for (const radius of [1000, 5000, 10000]) {
+      const near = blackHoles.holes.filter(
+        ({ kpc }) => kpc.best !== undefined && kpc.best * LY_PER_KPC <= radius,
+      );
+      const count = near.filter((hole) => hole.kind === 'xray').length;
+      expect(html).toContain(`${radius.toLocaleString('en')} light-years`);
+      expect(html).toContain(`${String(count)} of ${String(near.length)}`);
+    }
+    const feeding = blackHoles.holes.filter((hole) => hole.kind === 'xray');
+    const within = (edge: 'low' | 'high') =>
+      feeding.filter(({ kpc }) => (kpc[edge] ?? kpc.best ?? Infinity) * LY_PER_KPC <= 10000);
+    expect(within('high')).toHaveLength(5);
+    expect(within('low')).toHaveLength(9);
+  });
+
   it('connects the two maps of Australia with competing dates and their bibliography', () => {
     const page = pages.get('science/ancient-australia/');
     expect(page).toContain('ma=0.06&amp;scale=ice');
