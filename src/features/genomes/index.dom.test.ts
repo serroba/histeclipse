@@ -5,12 +5,15 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import genomes from '../../../public/data/genomes/aadr.json';
+import { parseViewState } from '../../state/url';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
+import { genomeStories } from '../explore/genomeStories';
 import { genomesFeature } from '.';
+import { STORIES } from './storyDestinations';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'genomes', true) };
@@ -468,29 +471,6 @@ describe('the ancient genomes as a feature', () => {
     });
   });
 
-  it('Given a story of two places, When it ends, Then the people of each can be met (#2213)', async () => {
-    const { context, cards, refresh } = fakeContext();
-    const shown = genomesFeature.mount(context, context);
-    const avar: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(730)) };
-    shown.show?.(avar, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
-    shown.show?.(avar, JD);
-    shown.pick?.('story:avar-neighbours');
-    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
-    pressNamed(cards, 'Meet the people of Leobersdorf');
-    await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toBe('Leobersdorf, Austria');
-    });
-    press(cards, '.genome-back');
-    pressNamed(cards, 'Meet the people of Mödling');
-    await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toBe('Mödling-An der Goldenen Stiege, Austria');
-    });
-    expect(last(cards).textContent).toContain('Read the story: Neighbours');
-  });
-
   it('Given researchers disagree, When the plague’s story is told, Then each view stands beside the other, and each study is credited (#2213)', () => {
     const { context, cards } = fakeContext();
     genomesFeature.mount(context, context).pick?.('story:fralsegarden');
@@ -619,76 +599,224 @@ describe('the ancient genomes as a feature', () => {
     expect(last(cards).textContent).not.toContain('Meet the people of 800 CE');
   });
 
-  it('Given its people are on the globe, When their story ends, Then they can be met, and it leads on to the next (#2213): kulubnarti', async () => {
-    const { context, cards, refresh } = fakeContext();
-    const shown = genomesFeature.mount(context, context);
-    const then: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(800)) };
-    shown.show?.(then, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
-    shown.show?.(then, JD);
-    shown.pick?.('story:kulubnarti');
-    expect(cards.at(-1)?.title).toBe('Two cemeteries on the Nile');
-    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
-    pressNamed(cards, 'Meet the people of the island cemetery');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('39 people');
-    });
-    press(cards, '.genome-back');
-    pressNamed(cards, 'Meet the people of the mainland cemetery');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('26 people');
-    });
-    press(cards, '.genome-back');
-    pressNamed(cards, 'Another story');
-    expect(cards.at(-1)?.title).toBe('Cousins across the sea');
+  // Independent of both registries. In reading order so we can follow “Another story” too.
+  const stories: readonly {
+    entry: string;
+    question: string;
+    id: string;
+    year: number;
+    title: string;
+    sources: string[];
+    steps: number;
+    meetings: { place: string; people: number; choice?: string; year?: number }[];
+  }[] = [
+    {
+      entry: 'gurgy-story',
+      question: 'Who was in a family 6,700 years ago?',
+      id: 'gurgy',
+      year: -4699,
+      title: 'Seven generations at Gurgy',
+      sources: ['Rivollat'],
+      steps: 8,
+      meetings: [{ place: 'Gurgy Les Noisats, France', people: 102 }],
+    },
+    {
+      entry: 'winterborne-story',
+      question: 'Did husbands once move in with their wives’ families?',
+      id: 'winterborne-kingston',
+      year: -49,
+      title: 'A family traced through its women',
+      sources: ['Cassidy'],
+      steps: 8,
+      meetings: [{ place: 'Winterbourne Kingston, United Kingdom', people: 47 }],
+    },
+    {
+      entry: 'avar-neighbours-story',
+      question: 'Can neighbours live alike but have different ancestors?',
+      id: 'avar-neighbours',
+      year: 730,
+      title: 'Neighbours with different ancestors',
+      sources: ['Wang'],
+      steps: 8,
+      meetings: [
+        { choice: 'Leobersdorf', place: 'Leobersdorf, Austria', people: 136 },
+        { choice: 'Mödling', place: 'Mödling-An der Goldenen Stiege, Austria', people: 447 },
+      ],
+    },
+    {
+      entry: 'fralsegarden-story',
+      question: 'Did plague end a farming community 5,000 years ago?',
+      id: 'fralsegarden',
+      year: -2999,
+      title: 'A family tomb and an ancient plague',
+      sources: ['Seersholm', 'Oumarou Hama', 'Macleod'],
+      steps: 8,
+      meetings: [{ place: 'Frälsegården, Sweden', people: 47 }],
+    },
+    {
+      entry: 'hazleton-north-story',
+      question: 'Did mothers decide your place in a tomb 5,700 years ago?',
+      id: 'hazleton-north',
+      year: -3649,
+      title: 'One tomb, four mothers',
+      sources: ['Fowler', 'Cveček'],
+      steps: 8,
+      meetings: [{ place: 'Hazleton North, United Kingdom', people: 33 }],
+    },
+    {
+      entry: 'koszyce-story',
+      question: 'Who were the 15 people buried together 4,900 years ago?',
+      id: 'koszyce',
+      year: -2869,
+      title: 'A family buried with care',
+      sources: ['Schroeder', 'Włodarczak', 'Konopka'],
+      steps: 8,
+      meetings: [{ place: 'Koszyce-3, Poland', people: 14 }],
+    },
+    {
+      entry: 'mtwapa-story',
+      question: 'Where did the families of a Swahili town come from?',
+      id: 'mtwapa',
+      year: 1500,
+      title: 'A Swahili town and its families',
+      sources: ['Brielle', 'Kusimba'],
+      steps: 8,
+      meetings: [{ place: 'Mtwapa, Kenya', people: 38 }],
+    },
+    {
+      entry: 'catalhoyuk-story',
+      question: 'Who was buried beneath your floor 8,500 years ago?',
+      id: 'catalhoyuk',
+      year: -6549,
+      title: 'The dead beneath the floor',
+      sources: ['Yüncü', 'preprint', 'Yaka', 'Chyleński'],
+      steps: 8,
+      meetings: [{ place: 'Çatalhöyük, Turkey', people: 107 }],
+    },
+    {
+      entry: 'roopkund-story',
+      question: 'Why did hundreds of people die at a lake in the Himalayas?',
+      id: 'roopkund',
+      year: 800,
+      title: 'Strangers at a mountain lake',
+      sources: ['Harney'],
+      steps: 8,
+      meetings: [
+        { choice: '800 CE', place: 'Roopkund, India', year: 800, people: 23 },
+        { choice: '1800 CE', place: 'Roopkund, India', year: 1800, people: 15 },
+      ],
+    },
+    {
+      entry: 'kulubnarti-story',
+      question: 'Why did one community on the Nile have two cemeteries?',
+      id: 'kulubnarti',
+      year: 800,
+      title: 'Two cemeteries on the Nile',
+      sources: ['Sirak'],
+      steps: 8,
+      meetings: [
+        { choice: 'the island cemetery', place: 'Kulubnarti 21-S-46, Sudan', people: 39 },
+        { choice: 'the mainland cemetery', place: 'Kulubnarti 21-R-2, Sudan', people: 26 },
+      ],
+    },
+    {
+      entry: 'la-caleta-story',
+      question: 'Who lived in the Caribbean before Columbus?',
+      id: 'la-caleta',
+      year: 1100,
+      title: 'Cousins across the sea',
+      sources: ['Fernandes'],
+      steps: 8,
+      meetings: [{ place: 'La Caleta, Dominican Republic', people: 50 }],
+    },
+    {
+      entry: 'log-coffins-story',
+      question: 'Who was laid to rest in giant wooden coffins in Thailand’s caves?',
+      id: 'log-coffins',
+      year: 330,
+      title: 'Coffins in the caves',
+      sources: ['Carlhoff'],
+      steps: 8,
+      meetings: [
+        { choice: 'Yappa Nhae', place: 'Yappa Nhae 2, Thailand', people: 26 },
+        { choice: 'Tham Lod', place: 'Tham Lod cave, Thailand', people: 3 },
+      ],
+    },
+  ];
+
+  it('has a case for every Explore entry and every genome story (#2473)', () => {
+    const entries = genomeStories(() => vi.fn());
+    expect(entries.map(({ id }) => id).sort()).toEqual(stories.map(({ entry }) => entry).sort());
+    expect(STORIES.map(({ id }) => id).sort()).toEqual(stories.map(({ id }) => id).sort());
   });
 
-  it('Given its people are on the globe, When their story ends, Then they can be met, and it leads on to the next (#2213): la-caleta', async () => {
-    const { context, cards, refresh } = fakeContext();
+  it.each(stories)('from Explore to $id, its people and back (#2473)', async (story) => {
+    const { context, cards, refresh, change, view } = fakeContext();
     const shown = genomesFeature.mount(context, context);
-    const then: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(1100)) };
-    shown.show?.(then, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
+    const visit = vi.fn<(query: string, marker?: string) => void>();
+    const entries = genomeStories((query, marker) => () => {
+      visit(query, marker);
     });
-    shown.show?.(then, JD);
-    shown.pick?.('story:la-caleta');
-    expect(cards.at(-1)?.title).toBe('Cousins across the sea');
-    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
-    pressNamed(cards, 'Meet the people');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('50 people');
+    const entry = entries.find(({ id }) => id === story.entry);
+    expect(entry?.topics).toContain('people');
+    expect(entry?.questions).toContain(story.question);
+    expect(entry?.label).toBe(story.title);
+    entry?.open();
+    const [query, marker] = visit.mock.calls[0] ?? [];
+    expect(marker).toBe(`genome:story:${story.id}`);
+    const state = parseViewState(query ?? '', new Date('2026-01-01T00:00:00Z')).state;
+    expect(state.time.date.year).toBe(story.year);
+    expect(state.layers.has('genomes')).toBe(true);
+    change(() => state);
+    shown.show?.(view(), JD);
+    await vi.waitFor(
+      () => {
+        expect(refresh).toHaveBeenCalled();
+      },
+      { interval: 1 },
+    );
+    shown.show?.(view(), JD);
+    shown.pick?.(marker?.slice('genome:'.length) ?? '');
+    expect(cards.at(-1)?.title).toBe(story.title);
+    const links = cards.at(-1)?.links;
+    expect(links).toHaveLength(story.sources.length);
+    story.sources.forEach((source, index) => {
+      expect(links?.[index]?.label).toContain(source);
+      expect(links?.[index]?.href).toMatch(/^https:\/\//);
     });
-    press(cards, '.genome-back');
+    for (let step = 1; step <= story.steps; step += 1) {
+      if (step > 1) pressNamed(cards, 'Next');
+      expect(last(cards).querySelector('.genome-story-at')?.textContent).toBe(
+        `${String(step)} of ${String(story.steps)}`,
+      );
+    }
+    const meetings = story.meetings.map(({ choice, ...destination }) => ({
+      ...destination,
+      label: choice === undefined ? 'Meet the people' : `Meet the people of ${choice}`,
+    }));
+    const offered = [...last(cards).querySelectorAll('button')]
+      .map((button) => button.textContent)
+      .filter((label) => label.startsWith('Meet the people'));
+    expect(offered).toEqual(meetings.map(({ label }) => label));
+    for (const { label, place, people, year } of meetings) {
+      pressNamed(cards, label);
+      await vi.waitFor(
+        () => {
+          expect(cards.at(-1)?.title).toBe(place);
+        },
+        { interval: 1 },
+      );
+      expect(view().time.date.year).toBe(year ?? story.year);
+      expect(last(cards).querySelectorAll('.genome-people li')).toHaveLength(people);
+      expect(last(cards).textContent).toContain(`${String(people)} people`);
+      expect(last(cards).textContent).toContain(`Read the story: ${story.title}`);
+      press(cards, '.genome-back');
+      expect(cards.at(-1)?.title).toBe(story.title);
+      expect(last(cards).textContent).toContain(`${String(story.steps)} of ${String(story.steps)}`);
+    }
+    const next = stories[(stories.indexOf(story) + 1) % stories.length];
     pressNamed(cards, 'Another story');
-    expect(cards.at(-1)?.title).toBe('Coffins in the caves');
-  });
-
-  it('Given its people are on the globe, When the newest story ends, Then its people can be met, and it leads back to the first (#2213): log-coffins', async () => {
-    const { context, cards, refresh } = fakeContext();
-    const shown = genomesFeature.mount(context, context);
-    const then: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(330)) };
-    shown.show?.(then, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
-    shown.show?.(then, JD);
-    shown.pick?.('story:log-coffins');
-    expect(cards.at(-1)?.title).toBe('Coffins in the caves');
-    for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
-    pressNamed(cards, 'Meet the people of Yappa Nhae');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('26 people');
-    });
-    press(cards, '.genome-back');
-    pressNamed(cards, 'Meet the people of Tham Lod');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('3 people');
-    });
-    press(cards, '.genome-back');
-    pressNamed(cards, 'Another story');
-    expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
+    expect(cards.at(-1)?.title).toBe(next?.title);
+    expect(view().time.date.year).toBe(next?.year);
   });
 });
