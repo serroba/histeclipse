@@ -1,8 +1,10 @@
+import { citedText } from '../../ui/citedText';
 import { iceCommitment } from './iceCommitment';
 import { nearCoast } from './nearCoast';
 import { SCENARIO_LABELS } from '../../data/warmingTypes';
 import type { ElevationGrid } from '../../data/landSea';
 import { HISTORY_PAINT_ORDER, type LayerHost } from '../../globe/layerHost';
+import { COAST_YEARS } from '../../state/slices/climate';
 import { element } from '../../ui/dom';
 import { coordinates } from './coordinates';
 import { iceStress } from './iceStory';
@@ -13,11 +15,8 @@ import { seaLevelAt } from './seaLevel';
 import { coastPainter, type Rise } from './coastTrace';
 import './coasts.css';
 
-/** The years with a regional map as well as the global curve. */
-const SNAPSHOTS = [2050, 2100];
-
 function controls(change: Change, render: () => void) {
-  const buttons = SNAPSHOTS.map((year) => {
+  const buttons = COAST_YEARS.map((year) => {
     const button = element('button', { type: 'button', class: 'climate-pick' }, String(year));
     button.addEventListener('click', () => {
       change({ year });
@@ -102,15 +101,7 @@ function layout(pick: ReturnType<typeof controls>) {
         {},
         'We use today’s ETOPO1 coast as a proxy for 1995–2014. Regional changes include modelled land movement but cannot capture local subsidence at a building. The line follows ocean-connected terrain on a 0.1° grid with heights rounded to metres. Interpolation between nodes cannot resolve small shifts. The two outlines often overlap. ',
       ),
-      element(
-        'a',
-        {
-          href: 'https://doi.org/10.5281/zenodo.5914709',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        'IPCC AR6 sea level',
-      ),
+      ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
     ),
   );
   return { pin, path, value, key, root, nearby };
@@ -183,7 +174,7 @@ export function coasts(
       ? `${String(year)} · a stress test, not the path picked`
       : `${String(year)} · ${SCENARIO_LABELS[scenario]} path`;
     let field: ReturnType<typeof local> = null;
-    if (SNAPSHOTS.includes(year))
+    if (COAST_YEARS.includes(year))
       field = local(data, stress ? 'stress' : scenario, year, current.point);
     else nearby.textContent = 'Regional maps cover 2050 and 2100.';
     const range = stress ? null : seaLevelAt(data, scenario, year, current.point).global;

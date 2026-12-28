@@ -125,9 +125,20 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(neighbour('m51'), 'surface')?.grade).toBe('seen');
   });
 
+  it('says how Andromeda is modelled, where papers differ, and what is left out (#2038)', () => {
+    const andromeda = neighbour('m31');
+    expect(part(andromeda, 'shape')?.sources).toEqual(['allWise', 'galexMast']);
+    const layers = part(andromeda, 'shape', 'the disc’s layers')?.note;
+    expect(layers).toContain('about 1,750 light-years');
+    expect(layers).toContain('about 2,500');
+    expect(part(andromeda, 'shape', 'the parts left out')?.grade).toBe('imagined');
+    expect(part(andromeda, 'surface', 'the 3D view')?.sources).toEqual(['esaHubblePictures']);
+  });
+
   it('claims no measured depth for any of them, modelling only those built from pictures', () => {
     for (const body of [...FAMOUS_BODIES, ...NEIGHBOUR_BODIES]) {
       const built = [
+        'galaxy-m31',
         'galaxy-m51',
         'galaxy-m104',
         'galaxy-ngc7320',

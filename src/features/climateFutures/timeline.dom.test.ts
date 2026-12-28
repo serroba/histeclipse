@@ -26,12 +26,16 @@ describe('The path at the bar’s year', () => {
     periods[1]?.click();
     expect(change).toHaveBeenCalledWith({ year: 2053 });
     expect(periods[2]?.disabled).toBe(true);
-    view.pick(index, DEFAULT_CLIMATE);
+    view.pick(DEFAULT_CLIMATE);
     const picker = view.paths.querySelector('select');
     if (!picker) throw new Error('Missing scenario selector');
     picker.value = 'SSP5-8.5';
     picker.dispatchEvent(new Event('change'));
     expect(change).toHaveBeenCalledWith({ scenario: 'SSP5-8.5' });
+    // Two paths' names stay over what is coloured by them; one path's controls scroll off.
+    expect(view.paths.classList.contains('is-pair')).toBe(false);
+    view.pick({ ...DEFAULT_CLIMATE, compare: 'SSP1-2.6' });
+    expect(view.paths.classList.contains('is-pair')).toBe(true);
     view.update(index, { ...DEFAULT_CLIMATE, year: 2085, scenario: 'SSP5-8.5' }, data, false);
     expect(view.world.textContent).toContain('Potsdam Institute');
     expect(view.world.textContent).toContain('≈');

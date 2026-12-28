@@ -46,7 +46,7 @@ import numpy as np
 from PIL import Image
 
 from histeclipse_pipeline.netcdf3 import read_netcdf3
-from histeclipse_pipeline.raster import image, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, nodes, raster
 from histeclipse_pipeline.water_cycle import text
 
 if TYPE_CHECKING:
@@ -287,7 +287,7 @@ def year_entry(year: int, version: str, grid: Grid) -> dict[str, Json]:
     found = hole(grid)
     return {
         "year": year,
-        "file": f"october-{year}.png",
+        "file": f"october-{year}.webp",
         "version": version,
         "gridDeg": [180 / (grid.shape[0] - 1), 360 / grid.shape[1]],
         "covered": found.covered,
@@ -299,7 +299,7 @@ def year_entry(year: int, version: str, grid: Grid) -> dict[str, Json]:
 def index_file(years: list[dict[str, Json]], omitted: list[int]) -> dict[str, Json]:
     """Make the index of the Octobers written, with whom to credit and how to read them."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["msr2Ozone"],
         "credit": CREDIT,
         "source": SOURCE,
@@ -331,7 +331,7 @@ def build(archives: list[tuple[Span, bytes]], folder: Path) -> int:
             if hole(grid).covered < LEAST_COVERED:
                 omitted.append(year)
                 continue
-            _ = (folder / f"october-{year}.png").write_bytes(to_png(to_degree(grid)))
+            _ = (folder / f"october-{year}.webp").write_bytes(as_webp(to_png(to_degree(grid))))
             years.append(year_entry(year, span.version, grid))
     text = json.dumps(index_file(years, omitted), separators=(",", ":"), ensure_ascii=False)
     _ = (folder / "maps.json").write_text(text + "\n")

@@ -8,8 +8,8 @@ describe('Atlantic overturning projections', () => {
     expect(outlook.querySelector('caption')?.textContent).toContain('2100 compared with 1995–2014');
     const rows = [...outlook.querySelectorAll('tbody tr')];
     expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
-      ['LowSSP1-2.6', '24%', '4–46%'],
-      ['Very highSSP5-8.5', '39%', '17–55%'],
+      ['Low SSP1-2.6', '24%', '4–46%'],
+      ['Very high SSP5-8.5', '39%', '17–55%'],
     ]);
     expect(outlook.textContent).toContain('medium confidence');
     expect(outlook.textContent).toContain('before 2100');

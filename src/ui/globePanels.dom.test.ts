@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { foldable, joinGlobePanels, keptOnScreen } from './globePanels';
 
@@ -92,6 +92,40 @@ describe('the panels beside the globe', () => {
     expect(press('Enter').defaultPrevented).toBe(false);
     expect(made.style.translate).toBe('24px -24px');
   });
+});
+
+it('tells the page when the column shows, goes or changes width, not when it grows taller (#2389)', () => {
+  let resized = (): void => undefined;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe = vi.fn();
+    },
+  );
+  const { column: made } = column();
+  vi.unstubAllGlobals();
+  const told = vi.fn();
+  made.addEventListener('panels-placed', told);
+  let width = 300;
+  Object.defineProperty(made, 'offsetWidth', { get: () => width });
+  resized();
+  expect(told).toHaveBeenCalledTimes(1);
+  // A row opened in a panel: taller, and as wide.
+  resized();
+  expect(told).toHaveBeenCalledTimes(1);
+  // Its last panel gone, the column is not drawn.
+  width = 0;
+  resized();
+  expect(told).toHaveBeenCalledTimes(2);
+  // And when its grip moves it.
+  made
+    .querySelector('.globe-panels-grip')
+    ?.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowRight' }));
+  expect(made.style.translate).toBe('24px 0px');
+  expect(told).toHaveBeenCalledTimes(3);
 });
 
 describe('a column kept on the screen', () => {

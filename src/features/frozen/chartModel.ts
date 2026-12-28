@@ -17,10 +17,10 @@ interface IceKey {
 }
 
 export interface IceChart {
-  readonly id: IceChartId;
+  readonly id: IceChartId | 'sheets';
   readonly title: string;
   readonly unit: string;
-  readonly lines: readonly { readonly id: string; readonly d: string }[];
+  readonly lines: readonly { readonly id: string; readonly d: string; readonly band?: string }[];
   readonly zeroY: number;
   readonly key: readonly IceKey[];
 }
@@ -29,6 +29,7 @@ export interface IceView {
   readonly first: number;
   readonly last: number;
   readonly charts: readonly IceChart[];
+  readonly sheets: IceChart;
   /** Where the year shown is; null outside the records. */
   readonly cursorX: number | null;
   /** What the ice sheets and the glaciers gained or lost in the year shown. */
@@ -82,6 +83,39 @@ function path(line: IceLine, spot: (year: number, value: number) => string): str
     .join('');
 }
 
+// Keep the same horizontal scale as the four charts, even before either series starts.
+function sheetChart({ sheets }: IceRecords, year: number, x: (year: number) => number): IceChart {
+  const values = sheets.flatMap((sheet) =>
+    sheet.rows.flatMap(([, mass, error]) => [mass - error, mass + error]),
+  );
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const y = (mass: number) => ((high - mass) / (high - low)) * CHART_HEIGHT;
+  const spot = (at: number, mass: number) => x(at).toFixed(1) + ',' + y(mass).toFixed(1);
+  return {
+    id: 'sheets',
+    title: 'Ice sheets from each record’s start',
+    unit: 'Gt',
+    zeroY: y(0),
+    lines: sheets.map(({ id, rows }) => ({
+      id,
+      d: 'M' + rows.map(([at, mass]) => spot(at, mass)).join('L'),
+      band:
+        'M' +
+        [
+          ...rows.map(([at, mass, error]) => spot(at, mass + error)),
+          ...rows.toReversed().map(([at, mass, error]) => spot(at, mass - error)),
+        ].join('L') +
+        'Z',
+    })),
+    key: sheets.map(({ id, name, rows }) => {
+      const row = rows.findLast(([at]) => at <= year);
+      const value = row ? said(row[1]) + ' ± ' + said(row[2]) + ' (' + String(row[0]) + ')' : '–';
+      return { id, name, value };
+    }),
+  };
+}
+
 export function iceView(records: IceRecords, year: number): IceView {
   const years = records.charts.flatMap(({ lines }) =>
     lines.flatMap(({ rows }) => rows.map(([at]) => at)),
@@ -94,6 +128,7 @@ export function iceView(records: IceRecords, year: number): IceView {
     last,
     cursorX: year < first || year > last ? null : x(year),
     text: landIceText(records, year),
+    sheets: sheetChart(records, year, x),
     charts: records.charts.map(({ id, title, unit, lines }) => {
       const values = lines.flatMap(({ rows }) => rows.map(([, value]) => value ?? 0));
       const low = Math.min(0, ...values);

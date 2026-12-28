@@ -22,8 +22,8 @@ const SourceSchema = v.strictObject({
   label: v.pipe(v.string(), v.minLength(1)),
   era: v.picklist(['today', 'lgm']),
   credit: v.pipe(v.string(), v.minLength(1)),
-  most: v.pipe(v.string(), v.regex(/^[a-z0-9-]+\.png$/)),
-  yearRound: v.pipe(v.string(), v.regex(/^[a-z0-9-]+\.png$/)),
+  most: v.pipe(v.string(), v.regex(/^[a-z0-9-]+\.webp$/)),
+  yearRound: v.pipe(v.string(), v.regex(/^[a-z0-9-]+\.webp$/)),
   /** Share of Earth's surface with at least 15% cover at some time of year. */
   extent: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
 });
@@ -31,7 +31,7 @@ const SourceSchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const IndexSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(2),
+    schemaVersion: v.literal(3),
     ...HEADER_ADDED,
     /** How its images hold their numbers (#1319). */
     raster: RASTER,

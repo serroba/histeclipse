@@ -83,7 +83,7 @@
     margin: 2px auto;
   }
 
-  .holocene-bar[data-fold='folded'] > .timeline {
+  .holocene-bar[data-fold='folded'] > :is(.timeline, .ahead-way[data-offer='go']) {
     display: none;
   }
 
@@ -239,6 +239,44 @@
       display: none;
     }
   }
+  /* With a panel open the folded date is one line (#2406): the moment, then what the second
+     line leads with, the path past today or the period long ago, going under it only where they
+     do not fit. Past today the year stands for the day and the time; the calendar and ΔT wait
+     behind the fold. Where the scale shows no date line, or a journey has the panel, theirs are
+     the rules. */
+  :where([id='app']:has(.globe-panels-list > :not([hidden])))
+    .hud:where([data-shape='full']:not(:has(.dinosaur-journey[data-active]))) {
+    /* The button keeps to the date's line, so it stays inside the one-line panel; open or
+       folded it is in one place. Drawn 28 px tall, a finger still finds it within 44. */
+    & .hud-fold {
+      top: 38px;
+      height: 28px;
+      min-height: 28px;
+    }
+    & .hud-fold::after {
+      inset: -8px 0;
+    }
+    &[data-fold='folded'] {
+      /* The lines stop short of the button. */
+      padding-right: 48px;
+      & :is(.hud-when, .hud-detail[data-keeps]) {
+        display: inline;
+        padding-right: 0;
+      }
+      & .hud-detail {
+        display: none;
+        margin: 0 0 0 6px;
+      }
+      /* A path's name is not cut in two: it goes under the year whole. */
+      & .hud-path {
+        white-space: nowrap;
+      }
+      & :is(.hud-day, .hud-time)[data-ahead],
+      & .hud-aside {
+        display: none;
+      }
+    }
+  }
   [id='app']:where(
       :has(.hud[data-fold='folded']):has(
         .bottom[data-deep='on'],
@@ -250,7 +288,7 @@
   }
   :where([id='app']:has(.globe-panels-list > :not([hidden])))
     .holocene-bar[data-fold='folded']
-    > :is(.timeline, .time-scale) {
+    > :is(.timeline, .time-scale, .ahead-way[data-offer='go']) {
     display: none;
   }
   :where([id='app']:has(.globe-panels-list > :not([hidden]))) .holocene-bar .bar-fold {

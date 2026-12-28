@@ -1,5 +1,6 @@
 import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
+import { mountTermTips } from '../../ui/terms';
 import type { PartContext, MountedPart } from '../part';
 import { arrival } from './arrival';
 import type { Viewer } from './viewer';
@@ -14,6 +15,9 @@ export function mountExoplanets({
   const stage = element('dialog', { class: 'exo-stage', 'aria-label': 'Exoplanets' });
   const exit = element('button', { type: 'button', class: 'exo-exit' }, '← Solar System');
   const host = element('div', { class: 'exo-content' });
+  // The window waits in the page unopened, where the page has a note of its own: this one comes in
+  // with a visit and leaves with it.
+  const tips = mountTermTips(stage);
   stage.append(exit, host);
   const choose = (exo: string | null) => {
     store.set((state) => ({ ...state, exo }));
@@ -45,6 +49,7 @@ export function mountExoplanets({
         viewer?.dispose();
         viewer = undefined;
         stage.close();
+        tips.remove();
         host.replaceChildren();
         return;
       }
@@ -52,8 +57,10 @@ export function mountExoplanets({
         viewer?.render(state);
         return;
       }
-      exit.textContent = state.camera.distance > 7e8 ? '← Nearby stars' : '← Solar System';
+      const outside = state.camera.distance > 7e8 ? 'Nearby stars' : 'Solar System';
+      exit.textContent = `← ${outside}`;
       landing = arrival(stage);
+      stage.append(tips);
       stage.showModal();
       const visit = ++generation;
       host.textContent = 'Loading planetary systems…';
@@ -63,7 +70,7 @@ export function mountExoplanets({
       ])
         .then(([{ createViewer }, stars]) => {
           if (visit !== generation) return;
-          viewer = createViewer(host, choose, stars);
+          viewer = createViewer(host, choose, stars, outside);
           viewer.render(store.get());
           landing?.reveal();
         })

@@ -11,8 +11,21 @@
   cursor: pointer;
 }
 
+/* An open subject's name stays under the path as its evidence scrolls (#2388). The path's
+   controls stick 4px above the panel's padding; `namesUnder` measures how tall they are. */
 .plan-group[open] > summary {
+  position: sticky;
+  top: calc(var(--path-height, 36px) - 4px);
+  z-index: 1;
+  background: #0a1020;
+  box-shadow: 0 1px 0 var(--panel-border);
   color: var(--accent);
+  scroll-margin-top: var(--path-height, 36px);
+}
+
+/* On a phone the sheet scrolls, and the path sticks at its very top (timeline.css). */
+.globe-panels[data-position] .plan-group[open] > summary {
+  top: var(--path-height, 36px);
 }
 
 /* In a measured year: what the globe shows, and the way on to the years ahead. */

@@ -1,8 +1,10 @@
 /** A basin-wide outlook. These projections depend on emissions and time, not a grid point. */
+import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { iceFeedbacks } from './iceFeedbacks';
 import { amocRegions } from './amocRegions';
 import './amocOutlook.css';
+import { pathName } from './pathName';
 
 const CHAPTER = 'https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/';
 const BASELINE = 'https://www.ipcc.ch/report/ar6/wg1/figures/chapter-4/figure-4-6/';
@@ -15,11 +17,11 @@ function source(label: string, href: string): HTMLAnchorElement {
   return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
 }
 
-function scenario(name: string, path: string, decline: string, range: string) {
+function scenario(path: ScenarioId, decline: string, range: string) {
   return element(
     'tr',
     {},
-    element('th', { scope: 'row' }, name, element('small', {}, path)),
+    element('th', { scope: 'row' }, ...pathName(path)),
     element('td', {}, element('strong', {}, decline)),
     element('td', {}, range),
   );
@@ -44,8 +46,8 @@ function projections(): HTMLTableElement {
     element(
       'tbody',
       {},
-      scenario('Low', 'SSP1-2.6', '24%', '4–46%'),
-      scenario('Very high', 'SSP5-8.5', '39%', '17–55%'),
+      scenario('SSP1-2.6', '24%', '4–46%'),
+      scenario('SSP5-8.5', '39%', '17–55%'),
     ),
   );
 }

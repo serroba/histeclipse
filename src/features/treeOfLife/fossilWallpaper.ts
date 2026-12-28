@@ -141,7 +141,7 @@ export function createFossilWallpaper(
     resize.observe(map.wall);
     terrain ??= createWallpaperTerrain(
       map.canvas,
-      (ma) => base + 'data/paleodem/' + String(ma) + '.png',
+      (ma) => base + 'data/paleodem/' + String(ma) + '.webp',
       loaded,
     );
     terrain.show(age);

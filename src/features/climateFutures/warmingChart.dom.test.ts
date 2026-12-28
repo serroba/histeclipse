@@ -28,6 +28,12 @@ it('uses the source years, preserves decline and switches to the fixed period at
   const text = () => root.querySelector('summary')?.textContent;
   const dots = () => root.querySelectorAll('circle[visibility="visible"]');
   update(view, data);
+  // The key and the picture's words name each line's path, with its code (#2418).
+  const key = 'Intermediate SSP2-4.5 solid · Very low SSP1-1.9 dashed';
+  expect(root.querySelector('.warming-trend .climate-fine')?.textContent).toBe(key);
+  expect(root.querySelector('svg')?.getAttribute('aria-label')).toBe(
+    'Global warming from 2020 to 2099, ' + key,
+  );
   expect(text()).toContain('2070 · 20-year mean');
   expect(text()).toContain('+2.35°C1.89–2.97°C');
   expect(text()).toContain('+1.50°C');
@@ -44,7 +50,9 @@ it('uses the source years, preserves decline and switches to the fixed period at
   update({ ...view, year: 2020, compare: null }, data);
   expect(text()).toContain('+1.23°C');
   expect(dots()).toHaveLength(1);
-  expect(root.querySelector('svg')?.getAttribute('aria-label')).not.toContain('dashed');
+  expect(root.querySelector('svg')?.getAttribute('aria-label')).toBe(
+    'Global warming from 2020 to 2099, Intermediate SSP2-4.5 solid',
+  );
   update(view, null);
   expect(text()).toContain('Between assessed periods');
   expect(root.querySelector<HTMLElement>('.warming-trend')?.hidden).toBe(true);

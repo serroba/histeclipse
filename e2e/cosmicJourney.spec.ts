@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
-import { test, expect, globeRendered, collectProblems } from './support';
+import { test, expect, enterStory, globeRendered, collectProblems } from './support';
 
 test('from the Big Bang through Webb observations to the map today @mobile @acceptance', async ({
   page,
@@ -23,7 +23,7 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   const params = () => new URL(page.url()).searchParams;
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
-  await clock.getByRole('button', { name: 'Big Bang' }).click();
+  await enterStory(page, 'Big Bang');
   await expect(story).toContainText('Hot plasma');
   await button('Oldest light').click();
   await expect(story).toContainText('ESA/Planck');
@@ -107,7 +107,7 @@ test('orbit, follow matter and return to the guided expansion @mobile @acceptanc
   await page.clock.install({ time: start });
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
+  await enterStory(page, 'Big Bang');
   const story = page.getByRole('dialog', { name: 'From the Big Bang to today' });
   const press = (name: string) => story.getByRole('button', { name, exact: true }).click();
   await press('Cosmic web');
@@ -171,7 +171,7 @@ test('look around the oldest light and track matter from the dark ages @mobile @
   const problems = collectProblems(page);
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
+  await enterStory(page, 'Big Bang');
   const story = page.getByRole('dialog', { name: 'From the Big Bang to today' });
   const button = (name: string) => story.getByRole('button', { name, exact: true });
   const field = story.locator('.web-volume');
@@ -215,7 +215,7 @@ test('explore the observed sky and compare Hubble exposures without advancing ti
   });
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
+  await enterStory(page, 'Big Bang');
   const story = page.locator('.cosmic-story');
   const press = (name: string) => story.getByRole('button', { name, exact: true }).click();
   const card = story.locator('.cosmic-evidence');
@@ -252,7 +252,7 @@ test('explore the observed sky and compare Hubble exposures without advancing ti
   await page.getByRole('button', { name: 'Back to timeline', exact: true }).click();
   await expect(story.getByRole('slider')).toHaveValue('500');
   await press('Today');
-  await page.getByRole('button', { name: 'Observations', exact: true }).click();
+  await enterStory(page, 'Observations');
   await expect(card).toContainText('Stephan’s Quintet');
   await press('Find in 3D');
   await expect(page.locator('.sky-famous[open] > summary')).toHaveText('Stephan’s Quintet');
@@ -263,7 +263,7 @@ test('the original projection and pullback survive a missing 3D asset', async ({
   await page.route('**/web-volume-v2-1.bin', (route) => route.fulfill({ body: 'truncated' }));
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
+  await enterStory(page, 'Big Bang');
   const story = page.getByRole('dialog', { name: 'From the Big Bang to today' });
   const request = page.waitForResponse('**/web-volume-v2-1.bin');
   await story.getByRole('button', { name: 'Cosmic web', exact: true }).click();

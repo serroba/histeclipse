@@ -76,7 +76,7 @@ function lazyLineagesSheet(
             store.set((state) => ({ ...state, lineages }));
           },
           loadGroupLineages,
-          (ma) => `${base}data/paleodem/${String(ma)}.png`,
+          (ma) => `${base}data/paleodem/${String(ma)}.webp`,
           (ma, where, finds, play) => {
             const { deepWindow, deepScale, finds: previous, ma: before } = store.get();
             const keepCamera =

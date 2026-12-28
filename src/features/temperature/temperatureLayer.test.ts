@@ -23,7 +23,7 @@ function index(
   coverage: 'global' | 'land' = 'global',
 ): PaleoTempIndex {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     credit: 'test',
     source: 'https://example.org/',
     coverage,

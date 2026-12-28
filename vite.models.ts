@@ -9,8 +9,6 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import type { Plugin } from 'vite';
-
 interface Lock {
   readonly name: string;
   readonly repo: string;
@@ -30,7 +28,8 @@ async function sha256Of(path: string): Promise<string | null> {
   }
 }
 
-async function fetchModels(root: string): Promise<void> {
+/** Fetch the models the site serves; `vite.search.ts` runs this before Vite serves or builds. */
+export async function fetchModels(root: string): Promise<void> {
   const raw = await readFile(join(root, 'models.lock.json'), 'utf8');
   const { embedding } = JSON.parse(raw) as { embedding: Lock };
   for (const name of embedding.site) {
@@ -50,15 +49,4 @@ async function fetchModels(root: string): Promise<void> {
     await writeFile(`${path}.part`, body);
     await rename(`${path}.part`, path);
   }
-}
-
-/** Fetch the models before serving or building; never under the unit tests. */
-export function models(): Plugin {
-  return {
-    name: 'histeclipse-models',
-    apply: () => process.env['VITEST'] === undefined,
-    async buildStart() {
-      await fetchModels(process.cwd());
-    },
-  };
 }

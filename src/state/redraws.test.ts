@@ -65,6 +65,8 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'seaIce',
       'temperatureModel',
       'temperatureShow',
+      'warmPast',
+      'warmSea',
       'dispersal',
       'humanSpecies',
       'impact',
@@ -98,7 +100,10 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
     watch: EARTH_LAYERS,
     fields: ['layers', 'mode', 'borders', 'ma', 'deepScale', 'location'],
   },
-  history: { watch: HISTORY, fields: ['layers', 'location', 'yearsWindow'] },
+  history: {
+    watch: HISTORY,
+    fields: ['layers', 'location', 'yearsWindow', 'nutrient', 'planStep'],
+  },
   'the eclipse picked': { watch: SELECTION, fields: ['selection', 'layers', 'location', 'seenIn'] },
   'the view switch': { watch: VIEW_SWITCH, fields: ['view', 'mode', 'focus', 'ma'] },
   'the Layers panel': {
@@ -119,6 +124,13 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'metal',
       'metalLights',
       'metalsAs',
+      'nutrient',
+      'groundwater',
+      'acidity',
+      'landWater',
+      'haze',
+      'forest',
+      'farmland',
       // In at the Galaxy's centre the rail offers its map (#2245).
       'centre',
     ],
@@ -198,6 +210,12 @@ describe('what each part of the page redraws on', () => {
     expect(redraws(PATH, path, base)).toBe(true);
     expect(redraws(HISTORY, level, base)).toBe(false);
     expect(redraws(PATH, level, base)).toBe(false);
+  });
+
+  it('Given another page of Climate futures (#2403), Then the history track redraws: its stops are the page’s map’s', () => {
+    const coasts = { ...base, climate: { ...base.climate, page: 'coasts' as const } };
+    expect(redraws(HISTORY, coasts, base)).toBe(true);
+    expect(redraws(PATH, coasts, base)).toBe(false);
   });
 });
 

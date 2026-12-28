@@ -40,6 +40,8 @@ def test_writes_a_row_per_star_rounded() -> None:
     star = NearStar(32349, 101.28716, -16.71612, 379.214, -1.444, 0.009)
     result = manifest([star, NearStar(4, 40.0, -40.0, 50.0, 6.0, None)])
     assert result["sources"] == ["esaHipparcosCatalogue", "hipparcos"]
+    assert result["licence"] == "CC BY-NC 3.0 IGO"
+    assert str(result["credit"]).startswith("ESA: ")
     assert result["minParallaxOverError"] == MIN_PARALLAX_OVER_ERROR
     assert result["columns"] == ["ra", "dec", "parallax", "vmag", "bv"]
     assert result["stars"] == [

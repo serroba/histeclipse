@@ -138,6 +138,13 @@
   color: var(--ink-muted);
 }
 
+/* What `ageFit.ts` measures the age's width with: in the line's font, and never seen. */
+.hud-cosmic-age-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .cosmic-fold {
   display: none;
 }
@@ -169,6 +176,39 @@
       .cosmic-observed-note,
       .cosmic-before
     ) {
+    display: none;
+  }
+}
+
+/* A phone's header is the universe's age alone at rest (#2336), on one line: what measured it, and
+   what the date panel folds on a short phone (hudFold.css), wait behind the arrow beside it. */
+@media (max-width: 600px) {
+  .hud[data-shape='cosmic'] > .hud-fold {
+    position: absolute;
+    top: 40px;
+    right: 10px;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hud[data-shape='cosmic'] > .hud-fold .panel-fold-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* As tall as the arrow, and on one line: `ageFit.ts` measures the size that fits the width in
+     the phone's own font. The figures are all one width, so the line holds still as they change. */
+  .hud[data-shape='cosmic'] .hud-cosmic-age {
+    padding: 7px 40px 7px 0;
+    font-size: var(--age-size, 15px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud[data-shape='cosmic'][data-fold='folded']
+    :is(.hud-cosmic-note, .hud-detail, .hud-actions, .viewpoints, .hud-more) {
     display: none;
   }
 }

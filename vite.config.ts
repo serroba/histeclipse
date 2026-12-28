@@ -4,7 +4,7 @@ import { UNTESTED } from './coverage.untested.js';
 import { catalogue } from './vite.catalog.ts';
 import { sitePolicy } from './vite.csp.ts';
 import { fieldGuide } from './vite.guide.ts';
-import { models } from './vite.models.ts';
+import { searchFiles } from './vite.search.ts';
 
 export default defineConfig({
   // Served at https://histeclipse.limits.world/ (#240). Relative, so the build also works under
@@ -13,7 +13,7 @@ export default defineConfig({
   base: './',
   // Writing the coverage report during development should not reload the simulator for each file.
   server: { watch: { ignored: ['**/coverage/**'] } },
-  plugins: [models(), catalogue(), fieldGuide()],
+  plugins: [searchFiles(), catalogue(), fieldGuide()],
   // The production preview, which the end-to-end suite tests, runs under the site's policy (#240).
   preview: { headers: { 'Content-Security-Policy': sitePolicy() } },
   // The galaxy build's worker (#2038) is a module, as the site's own are.
@@ -26,6 +26,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
   },
   test: {
+    // The passages file the tests read, from the texts as they are now (#2308).
+    globalSetup: './vitest.search.ts',
     include: ['src/**/*.test.ts', 'e2e/**/*.unit.ts'],
     coverage: {
       provider: 'v8',

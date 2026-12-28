@@ -17,6 +17,7 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
+from histeclipse_pipeline import atmosphere_store
 from histeclipse_pipeline.cli import COMMANDS, Arguments
 
 if TYPE_CHECKING:
@@ -72,6 +73,11 @@ def _modules_of(handler: Callable[[Arguments], int]) -> list[types.ModuleType]:
         )
         if module is not None and module.__name__.startswith("histeclipse_pipeline."):
             found[module.__name__] = module
+    # The Copernicus store's client is named by the modules that ask it for something.
+    if any(
+        getattr(module, "retrieve", None) is atmosphere_store.retrieve for module in found.values()
+    ):
+        found[atmosphere_store.__name__] = atmosphere_store
     _ = found.pop("histeclipse_pipeline.cli", None)
     return list(found.values())
 
@@ -227,6 +233,12 @@ def test_the_docs_table_follows_the_map() -> None:
 
 def test_names_only_files_in_the_repository() -> None:
     # The pipeline's caches are not in the repository; everything the site or its tests read is.
+    # So are the files the site's build makes (#2308): a checkout has them once it is built.
     in_repo = ("public/", "test-vectors/", "src/")
-    missing = [path for path in _made() if path.startswith(in_repo) and not (ROOT / path).exists()]
+    built = {path for path, who in rebuild_map()["kept"].items() if "not in the repository" in who}
+    missing = [
+        path
+        for path in _made()
+        if path.startswith(in_repo) and path not in built and not (ROOT / path).exists()
+    ]
     assert missing == []

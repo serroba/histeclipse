@@ -6,8 +6,8 @@
  * Earth, the hole in its own shape, each year's map fetched when first shown (the globe kept as
  * it is until it comes, not the cap drawn for a moment before it). On a day from
  * July to December of 2003 to 2025, the globe shows that day's ozone layer as a surface round
- * the Earth (#804), its season fetched when first shown. Loaded with the
- * layer; a year the record lacks is said, not drawn. A load that fails is said on its chip, and
+ * the Earth (#804), fetched from Histeclipse Earth when first shown; should that fail, the
+ * October's map stands in, and the chip offers to try again. Loaded with the layer; a year the record lacks is said, not drawn. A load that fails is said on its chip, and
  * tried again only when the reader asks (#751), not at every moment while time plays.
  */
 
@@ -33,7 +33,7 @@ import {
   type OzoneShell,
 } from '../../data/ozoneShell';
 import { ozoneImages } from './ozoneImages';
-import { ozoneSeasons, type ShellDay } from './ozoneSeasons';
+import { earthPictures, ozoneSeasons, type ShellDay } from './ozoneSeasons';
 import { ozoneShellLayer } from './ozoneShellLayer';
 import { ozoneLayer, type OzoneDrawn, type OzoneMapImage } from './ozoneLayer';
 import { ozonePanel, type OzoneView } from './ozonePanel';
@@ -68,6 +68,7 @@ function yearShown(
   maps: OzoneMaps,
   map: OzoneMapImage | null,
   year: number,
+  dayFailed: boolean,
 ): Shown {
   const found = holeIn(history, year);
   const october = map === null ? null : mapOf(maps, year);
@@ -81,7 +82,10 @@ function yearShown(
     view: {
       charts: ozoneCharts(history, year),
       text: ozoneLine(history, year),
-      map: october === null ? null : `Globe: ozone in October ${String(year)}, Dobson units.`,
+      map:
+        october === null
+          ? null
+          : `Globe: ozone in October ${String(year)}, Dobson units.${dayFailed ? ' This day’s own shape could not be loaded.' : ''}`,
       surface: false,
     },
   };
@@ -149,10 +153,16 @@ export const ozoneFeature = feature({
       context.refresh();
     };
     const mapImage = ozoneImages(context.base, again);
-    const shellDay = ozoneSeasons(context.base, again);
+    const seasons = ozoneSeasons(again, earthPictures(context.fetchJson));
+    /** Whether the day shown has a surface that could not be fetched. */
+    let dayFailed = false;
     let on = false;
     /** Whether the globe has been asked to light evenly. */
     let lit = false;
+    const tryDayAgain = (): void => {
+      seasons.retry();
+      again();
+    };
     let said: string | null = null;
     // What was last shown, so the moments of one year (many a second as time plays) cost nothing.
     let shownFor = '';
@@ -173,6 +183,7 @@ export const ozoneFeature = feature({
         const key = `${String(on)}:${load.status()}:${String(date.year)}/${String(day?.day)}`;
         if (key === shownFor) return;
         shownFor = key;
+        dayFailed = false;
         if (!on) {
           said = null;
           cap.update(null);
@@ -188,7 +199,9 @@ export const ozoneFeature = feature({
               : 'Loading the ozone record…';
           return;
         }
-        const shell = shellDay(record.shell, date);
+        const found = seasons.day(record.shell, date);
+        dayFailed = found === 'failed';
+        const shell = found === 'failed' ? null : found;
         const map = shell === null ? mapImage(record.maps, date.year) : null;
         if (shell === 'coming' || map === 'coming') {
           const coming = comingShown(record.history, date.year);
@@ -198,7 +211,7 @@ export const ozoneFeature = feature({
         }
         const shown =
           shell === null
-            ? yearShown(record.history, record.maps, map, date.year)
+            ? yearShown(record.history, record.maps, map, date.year, dayFailed)
             : dayShown(record, shell);
         cap.update(shown.drawn);
         surface.update(shell?.field ?? null);
@@ -206,7 +219,7 @@ export const ozoneFeature = feature({
         panel.update(shown.view);
       },
       said: () => said,
-      load: () => load.report(on),
+      load: () => load.report(on) ?? (dayFailed ? { state: 'failed', retry: tryDayAgain } : null),
     };
   },
 });

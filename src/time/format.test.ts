@@ -5,6 +5,7 @@ import {
   calendarMeaning,
   formatCalendar,
   formatDate,
+  formatDayOfYear,
   formatDuration,
   formatTimeOfDay,
 } from './format';
@@ -25,6 +26,10 @@ describe('formatting', () => {
         minuteOfDay: 0,
       }),
     ).toBe('1 December 2025 CE');
+  });
+
+  it('writes the day without its year, for a line that gives the year apart (#2406)', () => {
+    expect(formatDayOfYear(babylon)).toBe('22 April');
   });
 
   it('writes the time of day in UT', () => {

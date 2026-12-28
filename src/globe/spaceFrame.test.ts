@@ -20,6 +20,7 @@ import {
   earthrisePose,
   fromScene,
   mergeMarkers,
+  mergeSeen,
   MOON_RADIUS_EARTH_RADII,
   sceneFromKm,
   sceneRotation,
@@ -88,6 +89,25 @@ describe('mergeMarkers', () => {
     expect([...labels]).toEqual([
       ['Earth', 'Earth'],
       ['Moon', 'Moon'],
+    ]);
+  });
+
+  it('names a group by the Sun alone from among the stars, the others still on their own', () => {
+    const labels = mergeMarkers(
+      [
+        { name: 'Sun', x: 0, y: 0 },
+        { name: 'Earth', x: 1, y: 0 },
+        { name: 'Moon', x: 1, y: 1 },
+        { name: 'Voyager', x: 200, y: 0 },
+      ],
+      40,
+      'Sun',
+    );
+    expect([...labels]).toEqual([
+      ['Earth', null],
+      ['Moon', null],
+      ['Sun', 'Sun'],
+      ['Voyager', 'Voyager'],
     ]);
   });
 
@@ -416,4 +436,26 @@ it('glides logarithmically around a distant destination in both directions', () 
   const [x, y, z] = halfway.eye;
   expect(Math.hypot(x - 4e13, y, z) / Math.sqrt(Math.hypot(4e13, 3e14) * 1e8)).toBeCloseTo(1, 9);
   expect(blendPose(close, far, 0.5).eye[0] / x).toBeCloseTo(1, 9);
+});
+
+describe('mergeSeen (#2335)', () => {
+  const markers = [
+    { name: 'Earth', x: 100, y: 100 },
+    { name: 'Moon', x: 101, y: 100 },
+    { name: 'Sun', x: 102, y: 100 },
+    { name: 'Mars', x: 400, y: 100 },
+  ];
+
+  it('lists what shares a point from inside the Solar System, less what is behind', () => {
+    const labels = mergeSeen(markers, new Set(['Moon']), 40, 1e5);
+    expect(labels.get('Earth')).toBe('Earth and Sun');
+    expect(labels.has('Moon')).toBe(false);
+    expect(labels.get('Mars')).toBe('Mars');
+  });
+
+  it('names the point the Sun from among the stars', () => {
+    const labels = mergeSeen(markers, new Set(), 40, 2e9);
+    expect(labels.get('Sun')).toBe('Sun');
+    expect(labels.get('Earth')).toBeNull();
+  });
 });

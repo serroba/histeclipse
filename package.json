@@ -27,6 +27,7 @@
     "test:e2e": "playwright test",
     "coverage": "vitest run --coverage",
     "check": "pnpm format:check && pnpm lint && pnpm lint:css && pnpm knip && pnpm typecheck && pnpm coverage && pnpm build && pnpm check:bodies",
+    "vectors:save": "SAVE_VECTORS=1 vite build",
     "papers": "scripts/papers.sh",
     "prepare": "git config core.hooksPath .githooks || true",
     "compare:views": "node --experimental-strip-types --no-warnings e2e/views/compare.ts"
@@ -57,7 +58,7 @@
     "@opentelemetry/auto-instrumentations-web": "0.65.0",
     "astronomia": "4.3.1",
     "onnxruntime-web": "1.31.1",
-    "phoria2": "1.15.0",
+    "phoria2": "1.16.0",
     "three": "0.187.0",
     "valibot": "1.6.0"
   }

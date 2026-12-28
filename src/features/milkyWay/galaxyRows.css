@@ -1,0 +1,117 @@
+/* A line of one of the Galaxy's lists (`galaxyRows.ts`). */
+.galaxy-rows ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galaxy-rows h3 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: #b9c9e3;
+}
+
+.galaxy-rows li button {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 0 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-bottom-color: #1d2940;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.galaxy-rows li button:is(:hover, :focus-visible, [aria-current='true']) {
+  background: #15203a;
+}
+
+.galaxy-row-mark {
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  border: 3px solid #ffd678;
+  border-radius: 50%;
+}
+
+[data-kind='quiet'] > .galaxy-row-mark {
+  border-color: #59d8ff;
+}
+
+[data-kind='xray'] > .galaxy-row-mark {
+  border-color: #ff9350;
+}
+
+[data-kind='lone'] > .galaxy-row-mark {
+  border-color: #ff8df0;
+}
+
+[data-kind='nebula'] > .galaxy-row-mark {
+  border-color: #e4baff;
+  background: #aa77e7;
+}
+
+[data-kind='arm'] > .galaxy-row-mark {
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: #ffd678;
+}
+
+[data-kind='planets'] > .galaxy-row-mark {
+  border-width: 1.5px;
+  border-color: #b5f3ff;
+}
+
+.galaxy-row-note,
+.galaxy-row-second {
+  font-size: 13px;
+  color: #b9c9e3;
+}
+
+.galaxy-row-note {
+  grid-row: 2;
+  grid-column: 2;
+}
+
+.galaxy-row-first,
+.galaxy-row-second {
+  grid-column: 3;
+  text-align: end;
+}
+
+.galaxy-row-first {
+  grid-row: 1;
+}
+
+/* The model's starlight, as its points are coloured (`galaxyLayer.ts`), and the Sun. */
+:is([data-kind='old'], [data-kind='bulge'], [data-kind='young'], [data-kind='sun'])
+  > .galaxy-row-mark {
+  border: none;
+  background: #fff7e7;
+}
+
+[data-kind='bulge'] > .galaxy-row-mark {
+  background: #ffddb3;
+}
+
+[data-kind='young'] > .galaxy-row-mark {
+  background: #cfe2ff;
+}
+
+[data-kind='sun'] > .galaxy-row-mark {
+  background: #ffcf4a;
+}
+
+/* The part measured star by star: its outline (`measuredMark.css`). */
+[data-kind='measured'] > .galaxy-row-mark {
+  border-width: 1.5px;
+  border-color: #fff;
+}

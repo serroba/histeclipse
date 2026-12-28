@@ -8,14 +8,18 @@ import type { BlackHole } from '../../../data/blackHoles';
 import { calendarDate, historicalCalendar, type JulianDay } from '../../../time/julianDay';
 import { formatDate } from '../../../time/format';
 import { element } from '../../../ui/dom';
+import { mountTermTips } from '../../../ui/terms';
 import { animationLoop } from '../../../util/animationLoop';
 import { journey, type Passage } from '../../nebulae';
 import { gradeChips } from '../gradeChips';
+import { binaryLabels } from './binaryPanel';
+import { liveClock } from './liveClock';
 import { holeBody } from './parts';
+import { holeRuler } from './ruler';
 import { type Drawn, holeScene, type HoleScene, type Placed } from './scene';
 import { holeSpace, type HoleSpace } from './space';
-import { besideView, earthView, orbitView, type View } from './views';
-import { long, story } from './words';
+import { besideView, earthView, orbitView, streamView, type View } from './views';
+import { companion, dimensions, passing, story } from './words';
 import './stage.css';
 
 export interface HoleVisit {
@@ -29,17 +33,11 @@ export interface HoleVisit {
 
 /** Seconds one turn takes when the star is set going. */
 const TURN_SECONDS = 14;
-/** How much nearer a tap on + goes: the way in is two million times for a typical one. */
-const STEP = 3;
 /** The black hole is pointed at while its dark disc is narrower than this, CSS px. */
 const TOO_SMALL = 16;
 
-function button(label: string, run: () => void, said?: string): HTMLButtonElement {
-  const node = element(
-    'button',
-    { type: 'button', ...(said === undefined ? {} : { 'aria-label': said }) },
-    label,
-  );
+function button(label: string, run: () => void): HTMLButtonElement {
+  const node = element('button', { type: 'button' }, label);
   node.addEventListener('click', run);
   return node;
 }
@@ -49,7 +47,8 @@ function panel(space: HoleSpace): HTMLElement {
     'section',
     { class: 'hole-panel' },
     element('h2', { tabindex: '-1', autofocus: '' }, space.hole.name),
-    ...story(space).map((words) => element('p', {}, words)),
+    element('p', { class: 'hole-dimensions' }, dimensions(space)),
+    ...[companion(space), ...story(space)].filter(Boolean).map((words) => element('p', {}, words)),
     gradeChips(holeBody(space)),
   );
 }
@@ -73,6 +72,8 @@ function clock(space: HoleSpace, start: number, moved: (jd: number) => void) {
   let jd = start;
   let playing = false;
   const reading = element('output', { class: 'hole-day' });
+  const speed = passing(((orbit?.periodDays ?? 0) * 86_400) / TURN_SECONDS).join(': ');
+  const fast = element('p', { class: 'hole-speed', hidden: '' }, speed);
   const say = () => {
     const day = jd as JulianDay;
     reading.textContent = formatDate({
@@ -88,12 +89,13 @@ function clock(space: HoleSpace, start: number, moved: (jd: number) => void) {
   const play = button('Set it going', () => {
     playing = !playing;
     play.textContent = playing ? 'Pause' : 'Set it going';
+    fast.hidden = !playing;
     if (playing) loop.start();
     else loop.stop();
   });
   say();
   return {
-    node: element('div', { class: 'hole-clock' }, play, reading),
+    node: element('div', { class: 'hole-clock' }, fast, play, reading),
     stop: () => {
       loop.stop();
     },
@@ -102,11 +104,13 @@ function clock(space: HoleSpace, start: number, moved: (jd: number) => void) {
 
 /** The views to jump to, the one the camera is nearest marked. */
 function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () => number) {
+  const follow = streamView(space);
   const whole = orbitView(space);
   const beside = besideView(space);
   const go = (view: View) => () => scene()?.go(view);
-  const hole = button('The black hole', go(beside));
-  const orbit = whole === null ? null : button('The orbit', go(whole));
+  const stream = follow && button('Gas stream', go(follow));
+  const hole = button(follow ? 'Shadow' : 'The black hole', go(beside));
+  const orbit = whole === null ? null : button(follow ? 'Orbit' : 'The orbit', go(whole));
   // Which way Earth lies means something only for an orbit placed in space.
   const earth =
     space.orbit?.known === 'whole'
@@ -116,12 +120,14 @@ function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () =>
     node: element(
       'nav',
       { 'aria-label': 'Views' },
-      ...[orbit, hole, earth].filter((each) => each !== null),
+      ...[stream, orbit, hole, earth].filter((each) => each !== null),
     ),
-    mark(now: number) {
+    mark({ away: now, follow = 0 }: View) {
       const near = whole === null || now < Math.sqrt(whole.away * beside.away);
       hole.setAttribute('aria-pressed', String(near));
-      orbit?.setAttribute('aria-pressed', String(!near));
+      stream?.setAttribute('aria-pressed', String(!near && follow > 0.5));
+      orbit?.setAttribute('aria-pressed', String(!near && follow <= 0.5));
+      return near;
     },
   };
 }
@@ -131,8 +137,10 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const space = holeSpace(hole);
   const name = `${hole.name}, close up`;
   const dialog = element('dialog', { class: 'hole-stage', 'aria-label': name });
+  const guide = space.stream ? binaryLabels(space) : null;
+  if (guide) dialog.classList.add('binary-stage');
   const field = element('div', { class: 'neb-field hole-field' });
-  const scale = element('p', { class: 'hole-scale', 'data-testid': 'hole-scale' });
+  const ruler = holeRuler(space, field, (factor, how) => scene?.zoom(factor, how));
   const [star, dark] = [tag('Its star'), tag('The black hole')];
   let scene: HoleScene | undefined;
   let away = 0;
@@ -142,13 +150,17 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     () => scene,
     () => away,
   );
-  const time = clock(space, jd, (now) => scene?.time(now));
+  const live =
+    guide && space.orbit && liveClock(space.orbit.periodDays, (turns) => scene?.turn(turns));
+  const time = live ?? clock(space, jd, (now) => scene?.time(now));
   function drawn(now: Drawn): void {
     away = now.view.away;
-    star.put(now.star, true, now.starPx);
-    dark.put(now.hole, now.shadowPx < TOO_SMALL);
-    scale.textContent = `Across this view: ${long(now.across * space.horizonKm)}`;
-    views.mark(away);
+    const near = views.mark(now.view);
+    star.put(now.star, !guide, now.starPx);
+    dark.put(now.hole, !guide && now.shadowPx < TOO_SMALL);
+    ruler.say(away);
+    live?.pace(now.speed);
+    guide?.draw(now, near);
   }
   const trip = journey(dialog, passage(dialog, field), () => {
     const shown = scene;
@@ -164,21 +176,11 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
       button('← Milky Way', () => {
         trip.leave();
       }),
-      scale,
     ),
-    panel(space),
-    element(
-      'footer',
-      {},
-      ...(space.orbit === null ? [] : [time.node]),
-      element(
-        'div',
-        { class: 'hole-zoom' },
-        button('−', () => scene?.zoom(1 / STEP), 'Zoom out'),
-        button('+', () => scene?.zoom(STEP), 'Zoom in'),
-      ),
-      views.node,
-    ),
+    ruler.node,
+    ...(guide ? [guide.node, guide.panel] : [panel(space)]),
+    element('footer', {}, ...(space.orbit ? [time.node] : []), views.node),
+    mountTermTips(dialog),
   );
   dialog.addEventListener('keydown', (event) => {
     event.stopPropagation();
@@ -197,9 +199,14 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   document.body.append(dialog);
   dialog.showModal();
   try {
-    scene = holeScene(field, space, orbitView(space) ?? besideView(space), drawn);
-    scene.time(jd);
+    const first = streamView(space) ?? orbitView(space) ?? besideView(space);
+    scene = holeScene(field, space, first, drawn);
+    if (live) {
+      scene.turn(0);
+      live.begin();
+    } else scene.time(jd);
   } catch {
+    ruler.node.hidden = true;
     field.textContent = 'The close-up needs WebGL, which did not start here.';
   }
   trip.arrive(Promise.resolve());

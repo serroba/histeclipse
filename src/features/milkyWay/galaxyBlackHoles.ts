@@ -182,7 +182,10 @@ export function blackHoleCard(
     related: [
       {
         label: 'Go in to the black hole',
-        explain: 'Close up, bending the light behind it',
+        explain:
+          hole.key === 'v616-mon'
+            ? 'Follow the gas from the star to the hot spot on the disc'
+            : 'Close up, bending the light behind it',
         run: () => {
           go.closeUp(hole.key);
         },

@@ -280,9 +280,10 @@ function setBodies(
     .sort((a, b) => nth(distances, b) - nth(distances, a));
 }
 
-/** Several bodies, or the Whirlpool, are too much to trace sharply while the view moves. */
+/** Several bodies, or one with a grid to stand in for it, are too much to trace sharply while the
+ * view moves. */
 const heavy = (bodies: readonly PreparedBody[]) =>
-  bodies.length > 1 || bodies.some((body) => body.id === 'm51');
+  bodies.length > 1 || bodies.some(({ id, grid }) => id === 'm51' || grid !== null);
 
 export function volumePass(
   host: Pick<LayerHost, 'drawOver' | 'renderToTexture' | 'container' | 'requestRender'>,

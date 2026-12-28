@@ -7,6 +7,7 @@ import type { Matrix3 } from '../astro/matrix';
 import type { Texture } from 'three';
 
 import type { AnyPlanet } from '../astro/planets';
+import type { SeaReach } from '../deepTime/seaReach';
 
 /** Where the Moon and Sun are at the current moment, from Earth's centre. */
 export interface SpaceBodies {
@@ -58,8 +59,13 @@ export interface TemperatureSurface {
   /** °C that bytes 0 and 255 stand for. */
   readonly coldest: number;
   readonly warmest: number;
-  /** Colour the change from today, which Krapp's maps carry beside each moment's (#457). */
-  readonly change: boolean;
+  /**
+   * Colour the change from today, which Krapp's maps carry beside each moment's (#457); or
+   * `given`, where the map is itself a change (#533).
+   */
+  readonly change: boolean | 'given';
+  /** With a past warm period's map, how far a higher sea could reach (#2328). */
+  readonly sea?: SeaRangeSurface | null;
 }
 
 /** On the ice-age scale: today's coasts and shelves, cut at the sea level of the moment. */
@@ -72,6 +78,18 @@ export interface ShelfSurface {
   readonly highest: number;
   /** The sea level to cut at, metres from today's. */
   readonly seaLevel: number;
+}
+
+/**
+ * How far a higher sea could reach over today's land (#2328), in place of the shelf: today's coast
+ * kept, with the land under water at the low end of a range told from what only its high end covers.
+ */
+export interface SeaRangeSurface {
+  /** The levels at which the sea reaches each place: a new one is a new map. */
+  readonly reach: SeaReach;
+  /** Metres above today's sea level. */
+  readonly low: number;
+  readonly high: number;
 }
 
 /** On the ice-age scale: ice thickness, two maps either side of the moment, blended. */

@@ -36,6 +36,13 @@ export function axis(p: Planet): number | null {
     : null;
 }
 
+/** Whether the overview draws a system's orbits as far apart as they are: a lone one always is. */
+export const toScale = ({ planets }: System, linear: boolean): boolean =>
+  linear || planets.length === 1;
+
+/** The overview draws an orbit this power of its true size, so near and far ones both show. */
+export const COMPRESSION = 0.32;
+
 /** A compact scale for the overview. Keep each ellipse's eccentricity, including the focus. */
 export function paths(system: System, linear: boolean): Path[] {
   const radii = system.planets.map(axis);
@@ -47,7 +54,7 @@ export function paths(system: System, linear: boolean): Path[] {
     const a = radii[index];
     const radius =
       a !== null && a !== undefined ? a / largest : (sorted.indexOf(planet) + 1) / sorted.length;
-    const size = linear ? radius : Math.pow(radius, 0.32);
+    const size = linear ? radius : Math.pow(radius, COMPRESSION);
     return { planet, size, angle: index * 2.399963, phase: index * 1.7 };
   });
 }

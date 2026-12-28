@@ -19,6 +19,8 @@ into 16 by 16 tiles of its own.
 
 WebP holds the ground as well as JPEG does at about half the bytes: some 14 MB for all 512 tiles
 of level 4 at quality 85, where JPEG takes 22 MB. Level 5's 2,048 tiles take some 52 MB.
+Histeclipse Earth serves them: run this in a staging folder, publish level 5 there, and copy only
+the manifest and level 4 to the site.
 """
 
 import json

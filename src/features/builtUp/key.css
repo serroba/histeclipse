@@ -1,0 +1,22 @@
+/* What the colours of built-up land stand for (#2349), in a line in the time bar. */
+.built-up-key {
+  padding-block: 2px;
+}
+
+.built-up-ramp {
+  display: inline-block;
+  width: 150px;
+}
+
+.built-up-scale {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.built-up-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.3;
+}

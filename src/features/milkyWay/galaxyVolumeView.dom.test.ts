@@ -6,8 +6,10 @@ import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import type { BuildReply, BuildRequest, WorkerRequest, Pixels } from './galaxyBuild';
 import {
+  andromedaBodies,
   galaxyBodies,
   type GroupBodies,
+  type MappedBodies,
   picturePixels,
   QUINTET,
   quintetBodies,
@@ -154,6 +156,26 @@ describe('building a body', () => {
     expect(group.get(placed)).toEqual([built]);
   });
 
+  it('builds Andromeda once, from its maps, at its catalogue’s place', async () => {
+    const ready = vi.fn();
+    const build = vi.fn<(request: WorkerRequest) => Promise<PreparedBody[]>>(() =>
+      Promise.resolve([built]),
+    );
+    const mapped = andromedaBodies(fixture, ready, () => Promise.resolve(pixels()), build);
+    expect(mapped.get(galaxy('m31'))).toBeNull();
+    await vi.waitFor(() => {
+      expect(ready).toHaveBeenCalledOnce();
+    });
+    expect(mapped.get(galaxy('m31'))).toEqual([built]);
+    expect(build).toHaveBeenCalledOnce();
+    const { ra, dec, distanceMly, positionAngle } = galaxy('m31');
+    expect(build.mock.lastCall?.[0]).toMatchObject({
+      id: 'm31',
+      recipe: { tilt: 77.5 },
+      galaxy: { ra, dec, distanceMly, positionAngle },
+    });
+  });
+
   it('keeps the Quintet flat when its layers do not come, and asks again on the next visit', async () => {
     const request = vi.fn(() => Promise.reject(new Error('offline')));
     const group = quintetBodies(request, vi.fn(), vi.fn(), vi.fn());
@@ -250,6 +272,7 @@ describe('showing the selection', () => {
     bodies: readonly PreparedBody[] | null,
     group: GroupBodies = { get: () => null, leave: vi.fn() },
     front: GroupBodies = { get: () => null, leave: vi.fn() },
+    mapped: MappedBodies = { get: () => null, leave: vi.fn() },
   ) {
     const host = {
       drawOver: vi.fn<LayerHost['drawOver']>(),
@@ -258,7 +281,7 @@ describe('showing the selection', () => {
       maxAnisotropy: 1,
       container: document.createElement('div'),
     };
-    const shown = shownInView(host, vi.fn(), vi.fn(), () => bodies, group, front);
+    const shown = shownInView(host, vi.fn(), vi.fn(), () => bodies, group, front, mapped);
     const view = (pixels: number): Projection => ({
       width: 900,
       height: 600,
@@ -304,6 +327,19 @@ describe('showing the selection', () => {
     expect(shown.draw(view(1e6), front, galaxy(FOREGROUND))).toBe(1);
     expect(host.container.dataset['bodyVolume']).toBe(FOREGROUND);
     expect(get.mock.lastCall?.[0].centre.length()).toBeCloseTo(galaxy(FOREGROUND).distanceMly);
+    expect(leave).not.toHaveBeenCalled();
+    shown.draw(view(1e6), selection, galaxy('m51'));
+    expect(leave).toHaveBeenCalled();
+    shown.dispose();
+  });
+
+  it('builds Andromeda from its maps, and offers its disc to turn', () => {
+    const get = vi.fn<MappedBodies['get']>(() => [{ ...built, id: 'm31' }]);
+    const leave = vi.fn();
+    const { host, shown, view } = setup(null, undefined, undefined, { get, leave });
+    expect(shown.draw(view(1e6), { id: 'm31', placed, url: '/m31.webp' }, galaxy('m31'))).toBe(1);
+    expect(host.container.dataset['bodyVolume']).toBe('m31');
+    expect(shown.discFrame()).toEqual(built.frame);
     expect(leave).not.toHaveBeenCalled();
     shown.draw(view(1e6), selection, galaxy('m51'));
     expect(leave).toHaveBeenCalled();

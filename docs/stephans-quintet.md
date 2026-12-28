@@ -44,17 +44,29 @@ fetched, the flat picture stays.
 ## Distances
 
 The estimates in `src/features/milkyWay/quintetDistances.ts` are those NED lists
-as independent of redshift, read on 2026-12-26 from
-[NGC 7320](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7320) and
-[NGC 7318A](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7318A)
-([Steer et al. 2017](https://doi.org/10.3847/1538-3881/153/1/37)). NED lists none
-for the other three.
+as independent of redshift, read on 2026-12-26
+([Steer et al. 2017](https://doi.org/10.3847/1538-3881/153/1/37)). NED sometimes
+answers 503: that is no answer, not an empty list.
 
-- **NGC 7320**: 19 estimates, 9.4 to 19.1 Mpc. The map uses their median,
+- **[NGC 7320](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7320)**: 19 estimates, 9.4 to 19.1 Mpc. The map uses their median,
   13.2 Mpc, give or take their standard deviation, 2.4. Many share the same
   observations, so they are not 19 independent measurements.
-- **NGC 7318A**: four, 61.7 to 80.5 Mpc. The map places the group by its
-  redshift, at about 95 Mpc.
+- **[NGC 7318A](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7318A)**:
+  four, 61.7 to 80.5 Mpc.
+- **[NGC 7317](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7317)**:
+  four, 65 to 108 Mpc.
+- **[NGC 7318B](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7318B)**:
+  one, 60 Mpc.
+- **[NGC 7319](https://ned.ipac.caltech.edu/cgi-bin/nDistance?name=NGC+7319)**:
+  seven. Three are 67.4 to 75.4 Mpc, and four, from two papers of 1984 and 1986,
+  are 14.1 to 17.3 Mpc, beside NGC 7320. All seven go by the width of a hydrogen
+  line. [Williams et al. (2002)](https://doi.org/10.1086/339839) find no hydrogen
+  in the galaxy itself, only in clouds around it, and tell how the same gas gave
+  papers of the 1970s different distances. So its seven are the least sure.
+
+Where NED gives an error for the four, it is about a fifth of the distance or
+more, too much to tell which is nearest. The map places the group by its redshift,
+at about 95 Mpc.
 
 NGC 7320's disc is tilted by 60°, from its outline in
 [RC3](https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html). It is drawn thinner

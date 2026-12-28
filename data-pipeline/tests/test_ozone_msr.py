@@ -230,7 +230,7 @@ def test_the_octobers_are_written_with_an_index_that_credits_them(tmp_path: Path
     assert count == 2
     index = json.loads((tmp_path / "ozone" / "maps.json").read_text())  # pyright: ignore[reportAny]
     assert index == json.loads(json.dumps(index_file(index["years"], [2024])))  # pyright: ignore[reportAny]
-    assert not (tmp_path / "ozone" / "october-2024.png").exists()
+    assert not (tmp_path / "ozone" / "october-2024.webp").exists()
     assert index["licence"] == "CC BY 4.0"
     assert "van der A" in index["credit"]
     assert "Copernicus Climate Change Service" in index["credit"]
@@ -238,13 +238,13 @@ def test_the_octobers_are_written_with_an_index_that_credits_them(tmp_path: Path
     assert (index["columns"], index["rows"]) == (361, 181)
     first, second = index["years"]  # pyright: ignore[reportAny]
     assert first["year"] == 2022
-    assert first["file"] == "october-2022.png"
+    assert first["file"] == "october-2022.webp"
     assert first["version"] == "v0025"
     assert first["covered"] == 1.0
     assert first["minimumDU"] == 150.0
     assert first["belowMkm2"] > 10
     assert second["belowMkm2"] == 0
-    with Image.open(tmp_path / "ozone" / "october-2022.png") as image:
+    with Image.open(tmp_path / "ozone" / "october-2022.webp") as image:
         assert image.size == (361, 181)
 
 

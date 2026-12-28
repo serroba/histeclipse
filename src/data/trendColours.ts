@@ -26,6 +26,13 @@ export const WATER_SCALE: TrendScale = {
   rising: [1, 118, 108],
 };
 
+/** Less oxygen, purple; more, green: neither heat's scale nor rain's. */
+export const OXYGEN_SCALE: TrendScale = {
+  falling: [118, 42, 131],
+  level: [240, 236, 240],
+  rising: [27, 120, 55],
+};
+
 /** The map's trend from its byte: 0 is −bound, 255 is +bound. */
 export function trendOf(byte: number, bound: number): number {
   return -bound + (byte / 255) * 2 * bound;

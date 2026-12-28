@@ -28,7 +28,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
-from histeclipse_pipeline.raster import image, linear, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -58,7 +58,7 @@ _HEADER_LINES = 6
 #: How the index's image holds its numbers (#1319): a metre a byte about today's sea level.
 RASTER = raster(
     image(
-        "today.png",
+        "today.webp",
         nodes(ROWS, COLUMNS, step=0.1),
         [linear("L", "the height above today's sea level", "lowest", "highest", "m")],
         no_data=None,
@@ -124,12 +124,12 @@ def to_png(heights: Heights) -> bytes:
 
 
 def write_shelf(heights: Heights, folder: Path) -> int:
-    """Write ``today.png`` and ``index.json``; return the image's size in bytes."""
+    """Write ``today.webp`` and ``index.json``; return the image's size in bytes."""
     folder.mkdir(parents=True, exist_ok=True)
-    image = to_png(without_inland_basins(heights))
-    _ = (folder / "today.png").write_bytes(image)
+    image = as_webp(to_png(without_inland_basins(heights)))
+    _ = (folder / "today.webp").write_bytes(image)
     index: dict[str, Json] = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["etopo1"],
         "credit": CREDIT,
         "source": SOURCE,
@@ -140,7 +140,7 @@ def write_shelf(heights: Heights, folder: Path) -> int:
             "m above today's sea level; the day given as accessed is the day this file was "
             "last written"
         ),
-        "file": "today.png",
+        "file": "today.webp",
         "columns": COLUMNS,
         "rows": ROWS,
         "raster": RASTER,

@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "clearing": {
+            "type": "string",
+            "minLength": 1
+          },
+          "thickening": {
+            "type": "string",
+            "minLength": 1
+          },
+          "difference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "southAsia": {
+            "type": "string",
+            "minLength": 1
+          },
+          "average": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "clearing",
+          "thickening",
+          "difference",
+          "southAsia",
+          "average",
+          "change"
+        ],
+        "additionalProperties": false
+      },
+      "north": {
+        "const": 90
+      },
+      "south": {
+        "const": -90
+      },
+      "columns": {
+        "const": 360
+      },
+      "rows": {
+        "const": 180
+      },
+      "scales": {
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "additionalItems": false
+          },
+          "change": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "additionalItems": false
+          }
+        },
+        "required": [
+          "average",
+          "change"
+        ],
+        "additionalProperties": false
+      },
+      "first": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100
+      },
+      "last": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100
+      },
+      "clearing": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "thickening": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "difference": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "southAsia": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "north",
+      "south",
+      "columns",
+      "rows",
+      "scales",
+      "first",
+      "last",
+      "clearing",
+      "thickening",
+      "difference",
+      "southAsia"
+    ],
+    "additionalProperties": false
+  }
+}

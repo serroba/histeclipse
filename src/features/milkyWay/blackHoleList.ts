@@ -9,6 +9,7 @@ import type { LayerLoad } from '../../state/activeLayers';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { BLACK_HOLE_KINDS, briefDistance, briefMass } from './blackHoleFacts';
+import { rowButton, rowList } from './galaxyRows';
 import './blackHoleList.css';
 
 type Order = 'nearest' | 'heaviest' | 'kind';
@@ -88,12 +89,12 @@ function waiting(load: LayerLoad | null): HTMLParagraphElement {
   return element('p', { role: 'status' }, 'The list could not be loaded. ', again);
 }
 
+/** What the list says of them all, with whom to credit for how many there must be. */
+export const BLACK_HOLES_SAID =
+  'Every one weighed so far. The Galaxy is expected to hold tens to hundreds of millions ([El-Badry and others, 2026](elBadry2026LongPeriod)).';
+
 /** The dialog round the list: its title, what it holds, and the orders to pick. */
-function framed(
-  close: HTMLElement,
-  orders: readonly HTMLElement[],
-  body: HTMLElement,
-): HTMLDialogElement {
+function framed(close: HTMLElement, orders: HTMLElement, body: HTMLElement): HTMLDialogElement {
   return element(
     'dialog',
     { class: 'black-holes', 'aria-labelledby': 'black-holes-title' },
@@ -103,28 +104,26 @@ function framed(
       element('h2', { id: 'black-holes-title' }, 'Black holes of the Milky Way'),
       close,
     ),
-    element(
-      'p',
-      {},
-      ...citedText(
-        'Every one weighed so far. The Galaxy is expected to hold tens to hundreds of millions ([El-Badry and others, 2026](elBadry2026LongPeriod)).',
-      ),
-    ),
-    element('div', { class: 'black-holes-order', role: 'group', 'aria-label': 'Order' }, ...orders),
+    element('p', {}, ...citedText(BLACK_HOLES_SAID)),
+    orders,
     body,
   );
 }
 
-export function blackHoleList(choose: (key: string) => void): BlackHoleList {
+export interface BlackHoleRows {
+  /** The orders to pick from, and the list under them. */
+  readonly orders: HTMLElement;
+  readonly body: HTMLElement;
+  /** Fill it, or say how its file stands: `holes` null until it is here. */
+  fill(holes: readonly BlackHole[] | null, load: LayerLoad | null): void;
+}
+
+/** The list itself, in a dialog or in the Galaxy's drawer: `choose` is told the one tapped. */
+export function blackHoleRows(choose: (key: string) => void): BlackHoleRows {
   let order: Order = 'nearest';
   let shown: readonly BlackHole[] | null = null;
   let loading: LayerLoad | null = null;
-  const body = element('div', { class: 'black-holes-body' });
-  const close = element(
-    'button',
-    { type: 'button', class: 'black-holes-close', 'aria-label': 'Close the black holes' },
-    '×',
-  );
+  const body = element('div', { class: 'black-holes-body galaxy-rows' });
   const buttons = ORDERS.map(([id, label]) => {
     const button = element('button', { type: 'button' }, label);
     button.addEventListener('click', () => {
@@ -134,27 +133,20 @@ export function blackHoleList(choose: (key: string) => void): BlackHoleList {
     });
     return { id, button };
   });
-  const dialog = framed(
-    close,
-    buttons.map(({ button }) => button),
-    body,
-  );
 
-  function line(row: Row): HTMLLIElement {
-    const button = element(
-      'button',
-      { type: 'button', 'data-kind': row.kind },
-      element('span', { class: 'black-hole-ring', 'aria-hidden': 'true' }),
-      element('strong', {}, row.name),
-      element('span', { class: 'black-hole-kind' }, LABELS[row.kind]),
-      element('span', { class: 'black-hole-mass' }, row.mass),
-      element('span', { class: 'black-hole-distance' }, row.distance),
-    );
+  function line(row: Row): HTMLButtonElement {
+    const button = rowButton({
+      name: row.name,
+      kind: row.kind,
+      note: row.key === 'v616-mon' ? 'A0620−00 · Follow the gas stream' : LABELS[row.kind],
+      first: row.mass,
+      second: row.distance,
+    });
+    button.dataset['hole'] = row.key;
     button.addEventListener('click', () => {
-      dialog.close();
       choose(row.key);
     });
-    return element('li', {}, button);
+    return button;
   }
 
   function fill(): void {
@@ -166,11 +158,38 @@ export function blackHoleList(choose: (key: string) => void): BlackHoleList {
     body.replaceChildren(
       ...listed(shown, order).flatMap(({ heading, rows }) => [
         ...(heading === null ? [] : [element('h3', {}, heading)]),
-        element('ul', {}, ...rows.map(line)),
+        rowList(rows.map(line)),
       ]),
     );
   }
 
+  return {
+    orders: element(
+      'div',
+      { class: 'black-holes-order', role: 'group', 'aria-label': 'Order' },
+      ...buttons.map(({ button }) => button),
+    ),
+    body,
+    fill(holes, load) {
+      if (holes !== null && holes === shown) return;
+      shown = holes;
+      loading = load;
+      fill();
+    },
+  };
+}
+
+export function blackHoleList(choose: (key: string) => void): BlackHoleList {
+  const close = element(
+    'button',
+    { type: 'button', class: 'black-holes-close', 'aria-label': 'Close the black holes' },
+    '×',
+  );
+  const rows = blackHoleRows((key) => {
+    dialog.close();
+    choose(key);
+  });
+  const dialog = framed(close, rows.orders, rows.body);
   close.addEventListener('click', () => {
     dialog.close();
   });
@@ -180,10 +199,7 @@ export function blackHoleList(choose: (key: string) => void): BlackHoleList {
   document.body.append(dialog);
   return {
     show(holes, load) {
-      if (dialog.open && holes !== null && holes === shown) return;
-      shown = holes;
-      loading = load;
-      fill();
+      rows.fill(holes, load);
       if (!dialog.open) dialog.showModal();
     },
     isOpen: () => dialog.open,

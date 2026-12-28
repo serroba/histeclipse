@@ -14,6 +14,7 @@ from histeclipse_pipeline.archaeoglobe import fetch_ways
 from histeclipse_pipeline.asteroids import fetch_asteroids
 from histeclipse_pipeline.atmosphere import fetch_atmosphere
 from histeclipse_pipeline.australian_fossils import write_australian_fossils
+from histeclipse_pipeline.built_up import write_built_up
 from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
@@ -54,14 +55,18 @@ from histeclipse_pipeline.eruptions import fetch_eruptions
 from histeclipse_pipeline.extinctions import fetch_extinctions
 from histeclipse_pipeline.extraction import fetch_extraction
 from histeclipse_pipeline.extremes import fetch_extremes
+from histeclipse_pipeline.farmland import write_farmland
 from histeclipse_pipeline.feathers import fetch_feathers
+from histeclipse_pipeline.fertiliser import write_fertiliser
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
 from histeclipse_pipeline.find_figures import write_find_figures
 from histeclipse_pipeline.first_animals import fetch_first_animals
 from histeclipse_pipeline.first_life import write_first_life
+from histeclipse_pipeline.fishing import write_fishing
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.forcing_parts import fetch_forcing_parts
+from histeclipse_pipeline.forest_loss import write_forest_loss
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.fuel_dug import fetch_fuel_dug
 from histeclipse_pipeline.fuel_fields import write_fuel_fields
@@ -71,8 +76,11 @@ from histeclipse_pipeline.galactic_centre_pictures import (
 from histeclipse_pipeline.gas_flares import fetch_flares
 from histeclipse_pipeline.grasslands import fetch_grasslands
 from histeclipse_pipeline.great_acceleration import fetch_great_acceleration
+from histeclipse_pipeline.groundwater import write_groundwater
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
+from histeclipse_pipeline.haze import write_haze
+from histeclipse_pipeline.heat_work import write_heat_work
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
@@ -86,6 +94,7 @@ from histeclipse_pipeline.impact_pictures import fetch_impact_pictures
 from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
+from histeclipse_pipeline.land_water import write_land_water
 from histeclipse_pipeline.lava_skin import fetch_lava_skin
 from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
@@ -124,6 +133,8 @@ from histeclipse_pipeline.nebula_stars import IMAGES as STARS_IMAGES
 from histeclipse_pipeline.nebula_stars import stars_json
 from histeclipse_pipeline.nebula_store import Remote, ensure, fetch
 from histeclipse_pipeline.nebula_store import sources as nebula_sources
+from histeclipse_pipeline.night_lights import write_night_lights
+from histeclipse_pipeline.ocean_acidity import write_ocean_acidity
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -143,9 +154,7 @@ from histeclipse_pipeline.paleotemp import fetch_paleotemp
 from histeclipse_pipeline.paper_authors import refresh as refresh_papers
 from histeclipse_pipeline.passage_vectors import (
     fetch_model,
-    onnx_embedder,
     read_lock,
-    write_passage_vectors,
     write_test_vectors,
 )
 from histeclipse_pipeline.periodo import fetch_periods
@@ -196,10 +205,12 @@ from histeclipse_pipeline.solar_images import fetch_images
 from histeclipse_pipeline.spacecraft import fetch_spacecraft
 from histeclipse_pipeline.spacecraft_paths import fetch_spacecraft_paths
 from histeclipse_pipeline.ssp_pathways import fetch_pathways
+from histeclipse_pipeline.star_names import fetch_star_names
 from histeclipse_pipeline.synapsids import fetch_synapsids
 from histeclipse_pipeline.telescope_pictures import fetch_pictures as fetch_telescope_pictures
 from histeclipse_pipeline.temperature_records import fetch_temperature_records
 from histeclipse_pipeline.tetrapods import fetch_tetrapods
+from histeclipse_pipeline.thames_areas import fetch_areas
 from histeclipse_pipeline.time_tree import fetch_time_trees
 from histeclipse_pipeline.timezones import fetch_timezones
 from histeclipse_pipeline.tree_of_life import fetch_tree_of_life
@@ -646,18 +657,12 @@ def paper_authors(_args: Arguments) -> int:  # pragma: no cover - needs network 
     return _say("\n".join(refresh_papers(Path(__file__).parents[3])))
 
 
-def passage_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Embed the passages for search by meaning (public/data), with test vectors for the site.
-
-    Then run Prettier on test-vectors/embedding.json, as on every file the repository keeps.
-    """
+def embedding_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the check vectors for search by meaning; then run Prettier on them."""
     lock = read_lock(Path("../models.lock.json"))
     folder = fetch_model(lock, Path(".cache/models") / lock["name"])
-    count = write_passage_vectors(
-        Path("../public/data/passages.json"), args.out, onnx_embedder(folder), lock
-    )
-    write_test_vectors(folder, lock, Path("../test-vectors/embedding.json"))
-    return _say(f"embedded {count} passages into {args.out}")
+    write_test_vectors(folder, lock, args.out)
+    return _say(f"wrote the check vectors to {args.out}")
 
 
 def spacecraft(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -945,6 +950,80 @@ def dams(args: Arguments) -> int:  # pragma: no cover - needs network access
     return _say(f"wrote {count} dams to {args.out} and the world's room to {world}")
 
 
+def night_lights(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of the lights at night for each year since 1992, and the bright land (#2081)."""
+    world = Path("../public/data/night-lights-world.json")
+    size = write_night_lights(args.out, Path(".cache/night-lights"), world)
+    return _say(f"wrote {size} bytes of maps to {args.out} and the world's bright land to {world}")
+
+
+def built_up(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of the land built over by each fifth year since 1985, and the world's (#2349)."""
+    world = Path("../public/data/built-up-world.json")
+    size = write_built_up(args.out, Path(".cache/built-up"), world)
+    return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
+
+
+def fertiliser(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of the nitrogen and the phosphorus on fields for each year since 1961 (#2081)."""
+    world = Path("../public/data/fertiliser-world.json")
+    size = write_fertiliser(args.out, Path(".cache"), world)
+    return _say(f"wrote {size} bytes of maps to {args.out} and the world's totals to {world}")
+
+
+def heat_work(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the hours of heavy work heat takes, today and in a warmer world (#2060)."""
+    size = write_heat_work(args.out, Path(".cache/heat-work"))
+    return _say(f"wrote {size} bytes of maps to {args.out}")
+
+
+def fishing(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the wild fish landed from each of FAO's sea areas, and the farmed (#2081, #2349)."""
+    size = write_fishing(args.out, Path(".cache"))
+    return _say(f"wrote {size} bytes of catches and sea areas to {args.out}")
+
+
+def groundwater(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where the world's groundwater is dropping, and how deep it was since 1950 (#2081)."""
+    size = write_groundwater(args.out, Path(".cache"))
+    return _say(f"wrote {size} bytes of aquifers and wells to {args.out}")
+
+
+def ocean_acidity(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write a map of how acid the sea's surface is for each year since 1983 (#504)."""
+    site = Path("../public/data/ocean-acidity")
+    size = write_ocean_acidity(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the curve and last map to {site}")
+
+
+def forest_loss(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write where forest was lost each year since 2001, since then, and its main cause (#503)."""
+    site = Path("../public/data/forest-loss")
+    size = write_forest_loss(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and two maps to {site}")
+
+
+def farmland(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much land was cropped and grazed, 10,000 BCE to 2023 (#503)."""
+    site = Path("../public/data/farmland")
+    size = write_farmland(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the totals to {site}")
+
+
+def haze(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how hazy the air is, a map for each year since 2003, and two curves (#507)."""
+    site = Path("../public/data/haze")
+    size = write_haze(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the curves to {site}")
+
+
+def land_water(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how much water the land holds, a map for each year since 2003, and its trend (#506)."""
+    site = Path("../public/data/land-water")
+    size = write_land_water(args.out, Path(".cache"), site)
+    return _say(f"wrote {size} bytes of maps to {args.out}, and the total and trend to {site}")
+
+
 def gas_flares(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write where oil fields and gas plants burn off gas, each year since 2012 (#2077)."""
     count = fetch_flares(
@@ -1027,6 +1106,12 @@ def emission_pathways(args: Arguments) -> int:  # pragma: no cover - needs a fil
 def overshoot(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write warming and the sea to 2300 on a path that goes too far and one that does not."""
     size = fetch_overshoot(args.out, Path(".cache/overshoot"))
+    return _say(f"wrote {size} bytes to {args.out}")
+
+
+def thames_areas(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write London's plan for a rising sea, area by area (Open Government Licence)."""
+    size = fetch_areas(args.out, Path(".cache/thames-areas"))
     return _say(f"wrote {size} bytes to {args.out}")
 
 
@@ -1328,8 +1413,9 @@ def ozone_msr(args: Arguments) -> int:  # pragma: no cover - needs network acces
 
 def ozone_shell(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the ozone layer as a surface, each day from July to December (CAMS, Copernicus)."""
-    seasons = fetch_ozone_shell(args.out, args.kernels.parent / "ozone-shell")
-    return _say(f"wrote {seasons} seasons of the ozone layer's surface to {args.out}")
+    site = Path("../public/data/ozone")
+    seasons = fetch_ozone_shell(args.out, args.kernels.parent / "ozone-shell", site)
+    return _say(f"wrote {seasons} seasons' pictures to {args.out}, and their index to {site}")
 
 
 def ocean_oxygen(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1398,6 +1484,12 @@ def s_stars(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the orbits of the stars round the Galaxy's black hole, to move them in 3D."""
     result = fetch_s_stars(args.out, args.kernels.parent / "s-stars")
     return _say(f"wrote the orbits of {len(result['stars'])} stars round Sgr A* to {args.out}")
+
+
+def star_names(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the IAU's names of the stars round the Sun, to name the bright ones in 3D."""
+    result = fetch_star_names(args.out, args.kernels.parent)
+    return _say(f"wrote the names of {len(result['stars'])} stars to {args.out}")
 
 
 def galactic_centre_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1655,7 +1747,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "earth-tiles": (
         earth_tiles,
         "cut Earth's Blue Marble (full size and 500 m) into tiles fetched only for the view",
-        "output folder (public/textures/earth-tiles)",
+        "output folder (stage it: level 5 goes to histeclipse-earth, the rest to public/textures)",
     ),
     "moon-relief-tiles": (
         moon_relief_tiles,
@@ -1697,10 +1789,10 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the authors of every paper the site cites, for search (Crossref, DataCite)",
         "output JSON file (public/data/papers.json)",
     ),
-    "passage-vectors": (
-        passage_vectors,
-        "embed the site's passages for search by meaning (bge-small-en-v1.5)",
-        "output binary file (public/data/passage-vectors.bin)",
+    "embedding-vectors": (
+        embedding_vectors,
+        "write the check vectors for search by meaning (bge-small-en-v1.5)",
+        "output JSON file (test-vectors/embedding.json)",
     ),
     "spacecraft": (
         spacecraft,
@@ -1907,6 +1999,61 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the world's dams by the year they were built (Global Dam Watch v1.0, CC BY 4.0)",
         "output directory for the dams (a staging folder: Histeclipse Earth serves the file)",
     ),
+    "night-lights": (
+        night_lights,
+        "write a map of the lights at night for each year since 1992 (Li et al. 2020, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "built-up": (
+        built_up,
+        "write a map of the land built over by every fifth year since 1985 (GISD30, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "fertiliser": (
+        fertiliser,
+        "write a map of nitrogen and phosphorus on fields by the year since 1961 (Lu & Tian 2016)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "heat-work": (
+        heat_work,
+        "write maps of the working hours lost to heat, now and in a warmer world (Parsons 2021)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "fishing": (
+        fishing,
+        "write the wild fish landed from each sea area, and the fish farmed, since 1950 (FAO)",
+        "output file, public/data/fishing.json",
+    ),
+    "groundwater": (
+        groundwater,
+        "write where groundwater drops or rises, and its depth since 1950 (Jasechko et al. 2024)",
+        "output directory (a staging folder: Histeclipse Earth serves the file)",
+    ),
+    "forest-loss": (
+        forest_loss,
+        "write where forest was lost, each year since 2001 (Global Forest Change, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "farmland": (
+        farmland,
+        "write how much land was cropped and grazed, 10,000 BCE to 2023 (HYDE 3.3, CC BY 3.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "haze": (
+        haze,
+        "write how hazy the air is, each year since 2003 (CAMS EAC4, CC BY 4.0; needs an account)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "land-water": (
+        land_water,
+        "write how much water the land holds, each year since 2003 (COST-G GravIS RL02, CC BY 4.0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
+    "ocean-acidity": (
+        ocean_acidity,
+        "write a map of the sea's acidity for each year since 1983 (OceanSODA-ETHZ, CC0)",
+        "output directory for the maps (a staging folder: Histeclipse Earth serves them)",
+    ),
     "gas-flares": (
         gas_flares,
         "write where oil and gas fields burn off gas each year since 2012 (Zhizhin et al. 2026)",
@@ -1971,6 +2118,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         overshoot,
         "write warming and the sea to 2300 on a path that goes too far and back (#2061)",
         "output JSON file (public/data/overshoot.json)",
+    ),
+    "thames-areas": (
+        thames_areas,
+        "write the 23 areas of London's plan for a rising sea, Thames Estuary 2100 (#2060)",
+        "output JSON file (public/data/thames-areas.json)",
     ),
     "co2-archive": (
         co2_archive,
@@ -2190,7 +2342,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "ozone-shell": (
         ozone_shell,
         "write the ozone layer as a surface, July to December 2003-2025 (CAMS; needs ~/.cdsapirc)",
-        "output directory (public/data/ozone)",
+        "output directory for the pictures (a staging folder: Histeclipse Earth serves them)",
     ),
     "ocean-oxygen": (
         ocean_oxygen,
@@ -2245,6 +2397,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "s-stars": (
         s_stars,
         "write the measured orbits of the 40 stars seen going round Sagittarius A*",
+        "the web app's public directory",
+    ),
+    "star-names": (
+        star_names,
+        "write the IAU's names of the stars round the Sun that nearby-stars.json holds",
         "the web app's public directory",
     ),
     "galactic-centre-pictures": (

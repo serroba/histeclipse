@@ -1,0 +1,41 @@
+/* The plan's rise beside the path's, under a step of London's plan (#2398). What a row is and
+   its figure share a line, and its bar runs under them, the whole width: on a phone the two are
+   two short rows, and the estuary keeps its room. */
+.plan-rise-rows {
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-rise-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 1px 6px;
+  align-items: baseline;
+  margin-bottom: 2px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.plan-rise-rows strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-rise-rows small {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.plan-rise-rows .thames-track {
+  grid-column: 1 / -1;
+  height: 4px;
+}
+
+.plan-rise-rows .thames-range {
+  top: 1px;
+  height: 2px;
+}
+
+.plan-rise [hidden] {
+  display: none;
+}

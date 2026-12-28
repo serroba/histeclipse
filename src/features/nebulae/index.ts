@@ -1,6 +1,7 @@
 import { stellarFilms } from './films';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
+import { mountTermTips } from '../../ui/terms';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
 import { centred, journey, type Passage } from './journey';
@@ -31,7 +32,20 @@ const formation = {
     'https://science.nasa.gov/asset/hubble/lagoon-nebula-visible-light-view-vs-infrared-view/',
 };
 function sourceLinks(item: Nebula) {
-  if (item.id === 'hh47' || item.id === 'sn1987a') return [];
+  if (item.id === 'sn1987a') return [];
+  if (item.id === 'hh47')
+    return [
+      element('p', {}, 'How wide the picture is comes from the scale bar NASA drew on it.'),
+      element(
+        'a',
+        {
+          href: 'https://science.nasa.gov/asset/hubble/compass-and-scale-image-of-stellar-jets/',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        'NASA · Compass and scale of the jets ↗',
+      ),
+    ];
   return [
     element(
       'p',
@@ -64,9 +78,9 @@ function information(item: Nebula, name: string, detail: string) {
       { class: 'neb-scale' },
       item.distance.toLocaleString('en-US') +
         ' light-years away' +
-        (item.width === null
-          ? ' · Vela'
-          : ' · ' + String(item.width) + ' light-years across this image'),
+        ' · ' +
+        String(item.width) +
+        ' light-years across this image',
     ),
     element('strong', {}, name),
     element('p', {}, detail),
@@ -112,26 +126,20 @@ function information(item: Nebula, name: string, detail: string) {
   ];
 }
 
-function zoomButtons(active: () => Model | undefined) {
-  const zoom = element(
-    'div',
-    { class: 'neb-zoom' },
-    button('−', () => active()?.zoom(0.75)),
-    button('Reset', () => active()?.reset()),
-    button('+', () => active()?.zoom(4 / 3)),
-  );
-  zoom.firstElementChild?.setAttribute('aria-label', 'Zoom out');
-  zoom.lastElementChild?.setAttribute('aria-label', 'Zoom in');
+/** Zooming is the ruler's (`ruler.ts`), beside the picture. */
+function viewButtons(active: () => Model | undefined) {
   const cut = button('Cutaway', () => {
     active()?.slice();
     cut.setAttribute('aria-pressed', String(cut.getAttribute('aria-pressed') !== 'true'));
   });
   cut.setAttribute('aria-pressed', 'false');
-  zoom.prepend(
+  return element(
+    'div',
+    { class: 'neb-views' },
     button('Side', () => active()?.side()),
     cut,
+    button('Reset', () => active()?.reset()),
   );
-  return zoom;
 }
 
 function listen(dialog: HTMLDialogElement, cleanup: () => void) {
@@ -194,11 +202,11 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     if (!current) return;
     view(current.hidden !== true);
   });
-  const zoom = zoomButtons(() => model);
+  const views = viewButtons(() => model);
   function view(spatial: boolean) {
     field.classList.toggle('neb-photo', !spatial);
     if (current) current.hidden = spatial;
-    zoom.hidden = !spatial;
+    views.hidden = !spatial;
     model?.refresh();
     toggle.textContent = spatial ? 'Telescope image' : 'Explore in 3D';
     status.textContent = spatial
@@ -220,7 +228,7 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
       status.textContent = model ? imageMissing : unavailable;
     });
     current = photo;
-    zoom.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false');
+    views.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false');
     field.replaceChildren(photo);
     const select = describe(panel, item);
     select();
@@ -231,7 +239,7 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
       const scene = await import('./scene');
       const cloud = await scene.volume(item.id);
       if (current !== photo) return;
-      model = scene.createModel(field, item.id, cloud, photo, select, leave);
+      model = scene.createModel(field, item, cloud, photo, select, leave);
       toggle.disabled = failed();
       view(true);
       if (failed()) status.textContent = imageMissing;
@@ -242,9 +250,10 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
   }
   dialog.append(
     header(toggle, show, panel),
-    element('div', { class: 'neb-stage' }, field, status, zoom),
+    element('div', { class: 'neb-stage' }, field, status, views),
     panel,
     element('nav', { 'aria-label': 'Nebulae' }, ...choices),
+    mountTermTips(dialog),
   );
   listen(dialog, () => {
     current = undefined;

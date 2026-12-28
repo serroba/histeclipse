@@ -36,7 +36,13 @@ const SOLAR_SHARE = 0.5;
 const GALAXY_SHARE = 0.58;
 
 /** The rail for `body`, over the distances the camera allows round it, from `near` on this device. */
-export function railScale(body: Body, near: number, point?: string): RailScale {
+export function railScale(
+  body: Body,
+  near: number,
+  point?: string,
+  /** Earth radii at the Milky Way stop on this screen (#2331); its nearest unless said. */
+  milkyWay: number = MILKY_WAY_DISTANCE,
+): RailScale {
   const radius = BODY_RADIUS[body];
   return {
     body,
@@ -44,7 +50,7 @@ export function railScale(body: Body, near: number, point?: string): RailScale {
     radiusKm: radius * EARTH_RADIUS_KM,
     near,
     solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
-    galaxy: milkyWayDistance(body),
+    galaxy: Math.max(milkyWay, MILKY_WAY_DISTANCE) / radius,
     // The scene caps the distance at the same number of Earth radii, whatever the body.
     far: Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
   };
@@ -70,9 +76,14 @@ export function fromWords(body: Body): string {
   return body === 'sun' || body === 'moon' ? `from the ${NAMES[body]}` : `from ${NAMES[body]}`;
 }
 
+/** A stop is reached, and marked, from this share of its distance on the way out. */
+export const REACHED = 0.7;
+
 export interface ZoomStop {
   /** Distance from the body's centre, in its radii. */
   readonly distance: number;
+  /** Marked from here on the way out; `REACHED` of its distance unless said. */
+  readonly reached?: number;
   readonly priority?: number;
   readonly label: string;
   readonly compactLabel?: string;
@@ -94,14 +105,22 @@ const SATURN_KM = 300_000 * EARTH_RADIUS_KM;
  */
 const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
 /**
- * Far enough to see the whole Milky Way from outside it, about 240,000 light-years: the camera
- * turns about the body in focus, and the Galaxy's far edge lies some 76,000 light-years beyond
- * it, past the centre 26,600 light-years away, which the view's height must take in.
+ * From how far the view counts as at the Milky Way's stop, in the body's radii. Panels can put the
+ * stop itself twice as far out as another screen's (#2331): a link from there still shows the
+ * Galaxy whole, short of this screen's stop, and is at it all the same (#2429).
  */
-function milkyWayDistance(body: Body): number {
-  return MILKY_WAY_DISTANCE / BODY_RADIUS[body];
+export function galaxyReached(scale: RailScale): number {
+  const whole = MILKY_WAY_DISTANCE / BODY_RADIUS[scale.body];
+  // A hair under, for the camera's roundoff.
+  return Math.min(scale.galaxy * REACHED, whole * (1 - 1e-9));
 }
-
+/** Kilometres in a light-year: light's speed for a Julian year. */
+const LIGHT_YEAR_KM = 9_460_730_472_580.8;
+/**
+ * Among the stars round the Sun (#2337): 100 light-years out, where the stars measured one by one
+ * fill the view, each drawn by its own light (`features/milkyWay/starsLayer.ts`).
+ */
+const NEARBY_STARS_KM = 100 * LIGHT_YEAR_KM;
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function atMilkyWayOrBeyond(body: Body, distance: number): boolean {
   return wholeGalaxy(distance * BODY_RADIUS[body]);
@@ -136,7 +155,16 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
       title: 'Out to Neptune and the Kuiper belt',
     },
     {
+      // Before the Solar System's other stops, after the galaxies': a phone's short rail names it
+      // from the stop before it, as the next one out.
+      distance: radii(NEARBY_STARS_KM),
+      priority: 0.5,
+      label: 'Nearby stars',
+      title: 'The stars round the Sun, 100 light-years out',
+    },
+    {
       distance: scale.galaxy,
+      reached: galaxyReached(scale),
       priority: 2,
       label: 'Milky Way',
       title: 'Out of the Milky Way, our Galaxy',
@@ -174,6 +202,20 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
   );
 }
 
+/** A ruler to zoom along: its named stops, and where a distance lies from 0 (nearest) to 1. */
+export interface TrackScale {
+  readonly stops: readonly ZoomStop[];
+  readonly position: (distance: number) => number;
+  readonly distance: (position: number) => number;
+}
+
+/** The ruler round one body. */
+export const bodyTrack = (scale: RailScale): TrackScale => ({
+  stops: stopsFor(scale),
+  position: (distance) => railPosition(distance, scale),
+  distance: (position) => distanceAt(position, scale),
+});
+
 function fraction(distance: number, from: number, to: number): number {
   return Math.log(distance / from) / Math.log(to / from);
 }
@@ -201,8 +243,6 @@ export function distanceAt(position: number, { near, solar, galaxy, far }: RailS
 }
 
 const AU_KM = 149_597_870.7;
-/** Kilometres in a light-year: light's speed for a Julian year. */
-const LIGHT_YEAR_KM = 9_460_730_472_580.8;
 /** Past this many AU the readout counts in light-years: a sixth of one. */
 const LIGHT_YEARS_FROM_AU = 10_000;
 /** What the readout's units mean, on a tap (#1571). */
@@ -211,15 +251,22 @@ const AU_MEANING =
 const LIGHT_YEAR_MEANING =
   'A light-year: the distance light travels in a year, about 9.46 million million km, or 63,000 AU.';
 
-/**
- * How far from the body's centre, in words: kilometres nearby, astronomical units across the
- * Solar System, light-years out among the stars and the Galaxy.
- */
+/** How far from the body's centre, in words. */
 export function distanceText(distance: number, scale: RailScale): string {
   const km = distance * scale.radiusKm;
   // Allow for round-off in a camera's length after turning it.
   if (km >= UNIVERSE_VIEW_KM * (1 - 1e-9)) return DIAMETER;
-  const from = scale.point !== undefined ? `from ${scale.point}` : fromWords(scale.body);
+  return kilometresFrom(
+    km,
+    scale.point !== undefined ? `from ${scale.point}` : fromWords(scale.body),
+  );
+}
+
+/**
+ * A distance as every ruler in space says it: kilometres nearby, astronomical units across the
+ * Solar System, light-years out among the stars and the Galaxy; `from` what, after it.
+ */
+export function kilometresFrom(km: number, from: string): string {
   if (km < 10_000_000) {
     const rounded = Number(km.toPrecision(2));
     return `${rounded.toLocaleString('en')} km ${from}`;
@@ -252,11 +299,11 @@ export function distanceMeaning(words: string): string | null {
 const SNAP = 0.03;
 
 /** Settle on the nearest stop. Two planets can both be within reach on the shorter scale. */
-export function snappedDistance(position: number, scale: RailScale): number {
-  let nearest = distanceAt(position, scale);
+export function snappedDistance(position: number, scale: TrackScale): number {
+  let nearest = scale.distance(position);
   let best = SNAP;
-  for (const stop of stopsFor(scale)) {
-    const gap = Math.abs(railPosition(stop.distance, scale) - position);
+  for (const stop of scale.stops) {
+    const gap = Math.abs(scale.position(stop.distance) - position);
     if (gap < best) {
       nearest = stop.distance;
       best = gap;

@@ -13,6 +13,9 @@ import {
   turnOnLayer,
   test,
 } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the Humans layer marks dated finds, and gives competing dates side by side', async ({
   page,
@@ -117,12 +120,6 @@ test('a dispersal model shades where it has people settled, scenario by scenario
   expect(problems).toEqual([]);
 });
 
-// A one-pixel image, for Wikimedia's pictures: the suite does not reach out to Wikimedia.
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=',
-  'base64',
-);
-
 test('a find opens its card: its claim, its source, its rivals and a picture @acceptance', async ({
   page,
 }) => {
@@ -130,9 +127,6 @@ test('a find opens its card: its claim, its source, its rivals and a picture @ac
   test.slow();
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
-  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
-  );
   await test.step('Given the finds 60,000 years ago, looking at Australia', async () => {
     await page.goto('./?ma=0.06&scale=ice&cam=-15,135,3&layers=humans');
     await globeRendered(page);
@@ -175,9 +169,6 @@ test('a find tells what was found, how it was dated and why it matters, and lead
 }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
-  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
-  );
   await test.step('Given the finds 300,000 years ago, looking at Morocco', async () => {
     await page.goto('./?ma=0.3&scale=ice&cam=30,-5,3&layers=humans');
     await globeRendered(page);
@@ -226,9 +217,6 @@ test('a find tells what was found, how it was dated and why it matters, and lead
 test('the note lists the species marked, each opening its card', async ({ page }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
-  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
-  );
   await test.step('Given the ice ages 60,000 years ago with Humans on', async () => {
     await page.goto('./?ma=0.06&scale=ice&layers=humans');
     await globeRendered(page);
@@ -383,9 +371,6 @@ test('a Neanderthal site’s card lists the DNA read there, each with its paper 
 }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
-  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
-  );
   await test.step('Given Neanderthals only, 40,000 years ago, looking at Croatia', async () => {
     await page.goto('./?ma=0.04&scale=ice&cam=46,16,1.6&layers=humans&species=neanderthal');
     await globeRendered(page);
@@ -458,9 +443,6 @@ test('Rising Star and Jebel Irhoud explain tooth dating and return to the same f
 }) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
-  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
-  );
   for (const [site, camera, evidence] of [
     ['Rising Star Cave', '-26,28,5', 'three teeth'],
     ['Jebel Irhoud', '30,-5,3', 'of a tooth'],

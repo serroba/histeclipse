@@ -4,6 +4,8 @@ import { coordinates } from './coordinates';
 import type { CropSample } from './cropSource';
 import { report } from './oceanChanges';
 import { foodPlan } from './foodPlan';
+import type { Replace } from './otherPaths';
+import { pathHeads } from './pathName';
 
 const labels = {
   mai: 'Maize',
@@ -47,9 +49,7 @@ function assumptions() {
 }
 
 function table(data: CropSample, crop: string, start: number, paths: ScenarioId[]) {
-  const headers = ['Water', '1995–2014', ...paths].map((text) =>
-    element('th', { scope: 'col' }, text),
-  );
+  const headers = pathHeads(['Water', '1995–2014'], paths);
 
   const rows = [false, true].map((irrigated) => {
     const base = data.yieldAt(crop, irrigated, null, 1995);
@@ -116,6 +116,7 @@ function results(sample: CropSample, start: number, crop: string, paths: Scenari
 export function cropPlan(
   jump: (year: number) => void,
   compare: () => void,
+  replace: Replace,
 ): ReturnType<typeof foodPlan<CropSample>> {
   const crop = element(
     'select',
@@ -134,5 +135,6 @@ export function cropPlan(
     },
     jump,
     compare,
+    replace,
   );
 }

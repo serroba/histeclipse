@@ -25,6 +25,8 @@ export const DEEP_TIME: Watch = (s) => [
   s.seaIce,
   s.temperatureModel,
   s.temperatureShow,
+  s.warmPast,
+  s.warmSea,
   s.dispersal,
   s.humanSpecies,
   s.impact,
@@ -113,6 +115,19 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.metal,
   s.metalLights,
   s.metalsAs,
+  // The nutrient mapped, and the groundwater's trends or years (#2081).
+  s.nutrient,
+  s.groundwater,
+  // Which map of the sea's acidity (#504).
+  s.acidity,
+  // The land's water since 2003 or year by year (#506).
+  s.landWater,
+  // The haze on average, since 2003 or year by year (#507).
+  s.haze,
+  // Forest lost since 2000, what cleared it, or year by year (#503).
+  s.forest,
+  // Cropland, grazing land or both (#503).
+  s.farmland,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
@@ -121,10 +136,16 @@ export const HISTORY: Watch = (s) => [
   s.layers,
   s.location,
   s.yearsWindow,
+  // The nutrient whose total the strip draws (#2081).
+  s.nutrient,
   // The path picked for the years past today (#2179), wherever it was picked, and the one
   // compared with it on the strips (#2180).
   s.climate.scenario,
   s.climate.compare,
+  // The step of London's plan whose stop the track marks (#2397).
+  s.planStep,
+  // The page of Climate futures, whose map's stops the track marks (#2403).
+  s.climate.page,
 ];
 
 /** The path the years past today follow (#2179), as the date line names it. */

@@ -1,3 +1,4 @@
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { GeoPoint } from '../../core/geo';
 import type { ScenarioId } from '../../data/warmingTypes';
@@ -71,15 +72,7 @@ export function seaOutlook(jump: (year: number) => void): {
         'p',
         { class: 'climate-fine' },
         'Median change in cm with the likely range in brackets. The global line joins decade estimates. Nearby snapshots use the nearest covered 1° ocean point within 125 km, with about 2 cm rounding uncertainty. The ETOPO1 elevation check can miss shallow water and narrow straits. Distance to an ocean sample cannot establish flood exposure. ',
-        element(
-          'a',
-          {
-            href: 'https://doi.org/10.5281/zenodo.5914709',
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          },
-          'IPCC AR6 sea level',
-        ),
+        ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
       ),
     ),
   );

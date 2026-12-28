@@ -57,6 +57,8 @@ const initial: ClimateView = {
   data: maps('temperature'),
   failed: false,
   picked: false,
+  thames: { plan: null, failed: false },
+  heatWork: { maps: null, failed: false, at: () => null },
 };
 
 function setup() {
@@ -65,13 +67,26 @@ function setup() {
   const close = vi.fn();
   const clear = vi.fn();
   const sources = vi.fn();
-  const panel = climatePanel(change, close, clear, sources)({ container } as unknown as LayerHost);
+  const plan = { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() };
+  const heat = {
+    opened: vi.fn(),
+    follow: vi.fn<(hear: (on: boolean) => void) => void>(),
+    shown: vi.fn<() => number | null>(() => null),
+  };
+  const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat, plan };
+  const panel = climatePanel(
+    change,
+    close,
+    clear,
+    sources,
+    asks,
+  )({ container } as unknown as LayerHost);
   const find = (selector: string) => container.querySelector<HTMLElement>(selector);
   const button = (name: string) =>
     [...container.querySelectorAll('button')].find((item) => item.textContent === name);
   const values = () =>
     [...container.querySelectorAll('.climate-values span')].map((entry) => entry.textContent);
-  return { panel, close, clear, change, sources, find, button, values };
+  return { panel, close, clear, change, sources, asks, find, button, values };
 }
 
 /** Open the subject a part of the evidence is in, as the reader does (#2182). */
@@ -114,8 +129,8 @@ describe('Climate futures panel', () => {
     const index = levels as unknown as WarmingLevels;
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...initial, index, selection });
-    const groups = [...(find('.climate-panel')?.querySelectorAll('.plan-group') ?? [])];
-    expect(groups).toHaveLength(8);
+    const groups = [...(find('.climate-timeline')?.querySelectorAll('.plan-group') ?? [])];
+    expect(groups).toHaveLength(11);
     expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
     const crossed = () => find('.climate-milestone')?.textContent;
     expect(crossed()).toBe('');
@@ -123,6 +138,19 @@ describe('Climate futures panel', () => {
     expect(crossed()).toContain('1.5°C');
     panel.update({ ...initial, index, selection: { ...selection, year: 2060 } });
     expect(crossed()).toContain('2°C');
+  });
+
+  it('tells the globe when Heat and work opens, and opens and shuts with the bar’s pick (#2403)', () => {
+    const { asks, find } = setup();
+    const row = find('.heat-work')?.closest<HTMLDetailsElement>('.plan-group');
+    if (!row) throw new Error('No row for heat and work');
+    openGroup(row);
+    expect(asks.heat.opened).toHaveBeenLastCalledWith(true);
+    const hear = asks.heat.follow.mock.calls[0]?.[0];
+    hear?.(false);
+    expect(row.open).toBe(false);
+    hear?.(true);
+    expect(row.open).toBe(true);
   });
 
   it('carries the latest crossing back to the map and keeps the selected level before the first', () => {
@@ -138,9 +166,12 @@ describe('Climate futures panel', () => {
     expect(find('.climate-timeline')?.hidden).toBe(false);
     button('Levels')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 4 });
+    // Before the first crossing the level stays the one picked. "When?" is no page of its own
+    // (#2403): the bar marks the path's crossings, and its table is under the Levels'.
     panel.update({ ...initial, index, selection: { ...selection, year: 2020 } });
-    button('When?')?.click();
-    expect(change).toHaveBeenLastCalledWith({ page: 'when', level: 2 });
+    button('Levels')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 2 });
+    expect(button('When?')).toBeUndefined();
     button('AMOC')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'amoc' });
     panel.update({ ...initial, index, selection: { ...selection, page: 'amoc' } });
@@ -197,6 +228,34 @@ describe('Climate futures panel', () => {
     panel.dispose?.();
   });
 
+  it('puts a path that has an estimate in the place of the one that has none (#2393)', () => {
+    const { panel, find, change } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const selection = {
+      ...DEFAULT_CLIMATE,
+      page: 'timeline' as const,
+      year: 2050,
+      scenario: 'SSP2-4.5' as const,
+    };
+    const inland = vi.fn(() => Promise.resolve(null));
+    panel.update({ ...view, selection, inland });
+    const row = find('.inland-plan');
+    if (!(row instanceof HTMLDetailsElement)) throw new Error('Missing river flow');
+    openGroup(row);
+    row.open = true;
+    const offer = () => row.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])');
+    expect(row.textContent).toContain('No estimate on the Intermediate path. See it on:');
+    offer()?.click();
+    expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP1-2.6' });
+    // Compared with a path that has none, it is that one that gives way.
+    panel.update({
+      ...view,
+      selection: { ...selection, scenario: 'SSP5-8.5', compare: 'SSP2-4.5' },
+      inland,
+    });
+    offer()?.click();
+    expect(change).toHaveBeenLastCalledWith({ compare: 'SSP1-2.6' });
+  });
   it('shares a point and a clock across columns while keeping map gaps independent', () => {
     const { panel, find, change, button } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
@@ -245,9 +304,50 @@ describe('Climate futures panel', () => {
     button('Done')?.click();
     expect(change).toHaveBeenLastCalledWith({ compare: null });
     panel.update({ ...view, selection: { ...selection, compare: null, scenario: 'SSP5-8.5' } });
-    button('Compare')?.click();
+    button('Compare two paths')?.click();
     expect(change).toHaveBeenLastCalledWith({ compare: 'SSP1-2.6' });
   });
+  it('gives the panel to one step of London’s plan while it is followed, and opens the whole plan from it (#2395)', () => {
+    const { panel, find, button, asks } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels };
+    const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const, year: 2050 };
+    panel.update({ ...view, selection });
+    const row = [...(find('.climate-panel')?.querySelectorAll('details.plan-group') ?? [])].find(
+      (group) => group.querySelector('summary')?.textContent === 'One city’s plan · London',
+    ) as HTMLDetailsElement;
+    button('Play the plan’s 6 steps on the estuary')?.click();
+    expect(asks.plan.play).toHaveBeenCalledOnce();
+    const rise = { sea: null, failed: false, paths: ['SSP2-4.5' as const] };
+    panel.update({ step: 2, rise, area: null });
+    expect(find('.plan-rise')?.textContent).toContain('Loading the paths’ sea levels…');
+    expect(find('.plan-steps')?.hidden).toBe(false);
+    expect(find('.plan-step-at')?.textContent).toBe('2050Step 3 of 6');
+    // The panel's own heading and the year's evidence give way to it.
+    expect(find('.climate-panel > header')?.hidden).toBe(true);
+    expect(find('.climate-ahead-years')?.hidden).toBe(true);
+    button('Next')?.click();
+    expect(asks.plan.to).toHaveBeenLastCalledWith(3);
+    button('Leave')?.click();
+    expect(asks.plan.leave).toHaveBeenCalledOnce();
+    // Left: the evidence is back, and the plan's row is as it was.
+    panel.update({ ...view, selection });
+    expect(find('.plan-steps')?.hidden).toBe(true);
+    expect(find('.climate-panel > header')?.hidden).toBe(false);
+    expect(find('.climate-ahead-years')?.hidden).toBe(false);
+    expect(row.open).toBe(false);
+    // The whole plan, asked for from a step, opens the row once the evidence is back.
+    panel.update({ step: 3, rise, area: null });
+    button('The whole plan')?.click();
+    expect(asks.plan.stay).toHaveBeenCalledOnce();
+    expect(row.open).toBe(false);
+    panel.update({ ...view, selection: { ...selection, year: 2070 } });
+    expect(row.open).toBe(true);
+    // Shut by the reader, it is not opened again by the next year.
+    row.open = false;
+    panel.update({ ...view, selection: { ...selection, year: 2071 } });
+    expect(row.open).toBe(false);
+  });
+
   it('compares the pinned point across scenarios without inventing readings before 1.5°C', () => {
     const { panel, find, change, clear } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
@@ -281,17 +381,80 @@ describe('Climate futures panel', () => {
   });
   it('loads crossing dates independently of the local raster', () => {
     const { panel, find, change } = setup();
-    const selection = { ...DEFAULT_CLIMATE, page: 'when' as const };
+    // On the Levels' page, under the level's map and readings (#2403).
+    const selection = { ...DEFAULT_CLIMATE, page: 'map' as const };
     const view = { ...initial, data: null, selection };
     panel.update(view);
     expect(find('.climate-panel')?.textContent).toContain('Loading crossing periods');
     panel.update({ ...view, failed: true });
     expect(find('.climate-panel')?.textContent).toContain('Could not load the crossing periods');
     panel.update({ ...view, index: levels as unknown as WarmingLevels });
+    // Shut until asked for, so the Levels' page is no longer and says one thing aloud.
+    const fold = find('.climate-timing')?.closest('details');
+    expect(fold?.open).toBe(false);
+    expect(fold?.querySelector('summary')?.textContent).toBe('When each path passes this level');
+    expect(find('.timing-detail')?.textContent).toBe(' · ');
+    openGroup(find('.climate-timing'));
     expect(find('.timing-detail')?.textContent).toContain('SSP2-4.5');
+    // Not on the year's page, whose crossings the bar marks.
+    panel.update({
+      ...view,
+      index: levels as unknown as WarmingLevels,
+      selection: { ...selection, page: 'timeline' as const, year: 2050 },
+    });
+    expect(fold?.hidden).toBe(true);
+    panel.update({ ...view, index: levels as unknown as WarmingLevels });
+    expect(fold?.hidden).toBe(false);
     find('.timing-path')?.click();
     expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP1-1.9' });
   });
+  it('gives one line for the place pinned: where, when, and what the map says there (#2403)', () => {
+    const { panel, find, asks } = setup();
+    const index = levels as unknown as WarmingLevels;
+    const line = () => find('.climate-panel')?.dataset['line'];
+    const year = { ...DEFAULT_CLIMATE, page: 'timeline' as const, year: 2050 };
+    const pinned = { ...initial, index, picked: true };
+    // No place is pinned: the view's centre is not one the reader chose.
+    panel.update({ ...initial, index, selection: year });
+    expect(line()).toBeUndefined();
+    // On the year's page, the level the path has passed by the bar's year.
+    panel.update({ ...pinned, selection: year });
+    expect(line()).toBe('24.2°S 134.1°E in 2050 · +1.8°C warmer');
+    panel.update({ ...pinned, selection: { ...year, year: 2060 } });
+    expect(line()).toBe('24.2°S 134.1°E in 2060 · +2.4°C warmer');
+    panel.update({ ...pinned, selection: { ...year, variable: 'precipitation' } });
+    expect(line()).toMatch(/^24[.]2°S 134[.]1°E in 2050 · [+−]?\d+% rain$/);
+    // On the Levels' page, the level picked, at no year.
+    panel.update({ ...pinned, selection: { ...year, page: 'map', level: 4 } });
+    expect(line()).toBe('24.2°S 134.1°E at 4°C · +4.9°C warmer');
+    // None before the path's first level, without the crossings or the map, or on a page that
+    // draws no field.
+    for (const none of [
+      { ...pinned, selection: { ...year, year: 2026 } },
+      { ...pinned, index: null, selection: year },
+      { ...pinned, selection: year, fields: { ...initial.fields, temperature: null } },
+      { ...pinned, selection: { ...year, page: 'coasts' as const } },
+      { ...pinned, selection: { ...year, page: 'amoc' as const } },
+    ]) {
+      panel.update(none);
+      expect(line()).toBeUndefined();
+    }
+    // The hours heat takes are on the globe: a field's figure is not what is drawn.
+    asks.heat.shown.mockReturnValue(1);
+    panel.update({ ...pinned, selection: year });
+    expect(line()).toBeUndefined();
+    asks.heat.shown.mockReturnValue(null);
+    panel.update({ ...pinned, selection: year });
+    expect(line()).toBe('24.2°S 134.1°E in 2050 · +1.8°C warmer');
+    // Gone with the panel.
+    panel.update(null);
+    expect(line()).toBeUndefined();
+    panel.update({ ...pinned, selection: year });
+    const root = find('.climate-panel');
+    panel.dispose?.();
+    expect(root?.dataset['line']).toBeUndefined();
+  });
+
   it('lines up the four changes for one point and updates controls in place', () => {
     const { panel, find, button, change, values } = setup();
     panel.update(initial);
@@ -427,12 +590,14 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     strokeStyle: '',
   };
   const show = vi.fn((draw: HistoryPainter | null) => draw?.(canvas, false));
-  const panel = climatePanel(
-    vi.fn(),
-    vi.fn(),
-    vi.fn(),
-    vi.fn(),
-  )({ container, historyPaint: () => ({ show }) } as unknown as LayerHost);
+  const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), {
+    thames: { opened: vi.fn(), go: vi.fn() },
+    heat: { opened: vi.fn(), follow: vi.fn(), shown: () => null },
+    plan: { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() },
+  })({
+    container,
+    historyPaint: () => ({ show }),
+  } as unknown as LayerHost);
   vi.stubGlobal(
     'Path2D',
     class {

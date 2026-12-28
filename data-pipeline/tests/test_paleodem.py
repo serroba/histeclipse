@@ -132,13 +132,13 @@ def test_writes_greyscale_images_and_an_index(tmp_path: Path) -> None:
     assert write_paleodem(iter(grids), tmp_path) == 2
     index = json.loads((tmp_path / "index.json").read_text())  # pyright: ignore[reportAny]
     assert (index["columns"], index["rows"]) == (COLUMNS, ROWS)
-    assert index["frames"][0]["file"] == "0.png"
+    assert index["frames"][0]["file"] == "0.webp"
     assert index["frames"][0]["land"] == pytest.approx(0.5, abs=0.01)
     assert index["seaDepth"] == SEA_DEPTH
     with Image.open(tmp_path / "native" / "5.webp") as detail:
         assert detail.size == (SOURCE_COLUMNS, SOURCE_ROWS)
         assert detail.mode == "RGB"
-    with Image.open(tmp_path / "5.png") as written:
+    with Image.open(tmp_path / "5.webp") as written:
         assert written.size == (COLUMNS, ROWS)
     assert not (tmp_path / "scrub.webp").exists()
 

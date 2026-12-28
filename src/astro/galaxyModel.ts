@@ -73,7 +73,7 @@ export const BAR_PATTERN_SPEED = 43;
 const RAD_PER_MYR = 1.0227e-3;
 
 /** A small, seeded random number generator (mulberry32): the same Galaxy every time. */
-function seeded(seed: number): () => number {
+export function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -100,7 +100,7 @@ function normal(random: () => number): number {
 }
 
 /** A point as laid out today, and what it needs to be turned back in time. */
-interface GalaxyPoint {
+export interface GalaxyPoint {
   readonly population: Population;
   /** Galactocentric radius in the plane (kpc), azimuth (radians, β: 0 at the Sun), height (kpc). */
   readonly radius: number;
@@ -180,12 +180,26 @@ function armSpan(arm: Arm): [number, number] {
   return [tangencyAzimuth(arm) ?? arm.beta[0], arm.beta[1]];
 }
 
-/** Young stars along the arms, each arm's share by its length, spread by its width. */
-function young(
+/** How near a point is to either end of what is known of its arm: 0 at the end, 1 by a tenth of
+ * the way along, so that the arm fades out there rather than stops. */
+export function armEnds(arm: number, azimuth: number): number {
+  const known = ARMS[arm];
+  if (known === undefined) return 1;
+  const [from, to] = armSpan(known);
+  const along = (azimuth / RAD - from) / (to - from);
+  const t = Math.min(1, Math.max(0, Math.min(along, 1 - along) / 0.12));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * `n` places along the arms, each arm's share by its length: `place` is given the radius and the
+ * azimuth (radians) of the arm's middle there, the arm, and the length each stands for, kpc.
+ */
+export function armsAlong(
   random: () => number,
-  push: (r: number, beta: number, z: number, arm: number) => void,
   n: number,
-) {
+  place: (r: number, azimuth: number, arm: number, length: number) => void,
+): void {
   const spans = ARMS.map((arm) => {
     const [from, to] = armSpan(arm);
     return {
@@ -200,10 +214,21 @@ function young(
     const share = Math.round((n * length) / total);
     for (let i = 0; i < share; i++) {
       const beta = from + (to - from) * random();
-      const r = armRadius(arm, beta);
-      const width = arm.width + WIDENING * (r - arm.rKink);
-      push(r + normal(random) * width, beta * RAD, laplace(random, YOUNG_HEIGHT), index);
+      place(armRadius(arm, beta), beta * RAD, index, length / share);
     }
+  });
+}
+
+/** Young stars along the arms, spread by each arm's width. */
+function young(
+  random: () => number,
+  push: (r: number, beta: number, z: number, arm: number) => void,
+  n: number,
+) {
+  armsAlong(random, n, (r, azimuth, index) => {
+    const arm = ARMS[index];
+    const width = arm === undefined ? 0 : arm.width + WIDENING * (r - arm.rKink);
+    push(r + normal(random) * width, azimuth, laplace(random, YOUNG_HEIGHT), index);
   });
 }
 

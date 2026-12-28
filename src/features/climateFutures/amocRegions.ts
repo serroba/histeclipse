@@ -9,12 +9,12 @@ type Focus = Pick<ClimateView, 'regions' | 'point' | 'picked'>;
 
 // The Atlas locates a related assessment. Its outline does not bound the effect.
 const slowdown: Readonly<Record<string, string>> = {
-  ENA: 'Northeast coast of North America · Changes in currents can raise coastal sea level further (medium confidence). Avoid adding this to the regional sea-level projection a second time.',
-  NEU: 'Northern Europe · Storms could become more frequent (medium confidence). Local wind speeds remain uncertain.',
-  NAO: 'North Atlantic · Less heat travels north. Marine productivity could fall (medium confidence), affecting the base of the food web.',
-  WAF: 'Sahel · Summer rainfall could decrease (high confidence). The Sahel covers only part of this Atlas region.',
-  SAS: 'South Asia · Summer rainfall could decrease (medium confidence). Other effects of warming can push rainfall in the opposite direction.',
-  CAR: 'Atlantic basin · Fewer tropical cyclones could form (medium confidence). That alone says little about landfalls or storm intensity here.',
+  ENA: 'Northeast coast of North America · Changes in currents can raise coastal sea level further. Avoid adding this to the regional sea-level projection a second time.',
+  NEU: 'Northern Europe · Storms could become more frequent in winter. Local wind speeds remain uncertain.',
+  NAO: 'North Atlantic · Less heat travels north. Marine productivity could fall, affecting the base of the food web.',
+  WAF: 'Sahel · Summer rainfall could decrease. The Sahel covers only part of this Atlas region.',
+  SAS: 'South Asia · Summer rainfall could decrease. Other effects of warming can push rainfall in the opposite direction.',
+  CAR: 'Atlantic basin · Fewer tropical cyclones could form. That alone says little about landfalls or storm intensity here.',
 };
 
 export function amocRegions(): { root: HTMLElement; update: (next: Focus | null) => void } {
@@ -40,7 +40,7 @@ export function amocRegions(): { root: HTMLElement; update: (next: Focus | null)
           target: '_blank',
           rel: 'noopener noreferrer',
         },
-        'IPCC ocean report · §6.7',
+        'IPCC ocean report (2019) · B7.1',
       ),
     ),
     stress.root,

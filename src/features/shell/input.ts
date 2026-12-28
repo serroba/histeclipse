@@ -118,7 +118,7 @@ export interface InputContext {
 }
 
 export interface Input {
-  readonly zoom: Globe['zoomTo'];
+  readonly zoom: (...to: Parameters<Globe['zoomTo']>) => void;
   /** A view chosen on the view switch. */
   readonly choose: (choice: ViewChoice) => void;
 }

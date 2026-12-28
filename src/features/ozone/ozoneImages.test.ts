@@ -14,7 +14,7 @@ describe('each October’s image', () => {
     const image = ozoneImages('/base/', arrived, load);
     expect(image(maps, 2006)).toBe('coming');
     expect(image(maps, 2006)).toBe('coming');
-    expect(load).toHaveBeenCalledExactlyOnceWith('/base/data/ozone/october-2006.png');
+    expect(load).toHaveBeenCalledExactlyOnceWith('/base/data/ozone/october-2006.webp');
     await vi.waitFor(() => {
       expect(arrived).toHaveBeenCalledOnce();
     });

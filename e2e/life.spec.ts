@@ -15,6 +15,9 @@ import {
   test,
   headerTool,
 } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 // A one-pixel image, for PhyloPic's and Wikimedia's pictures: the suite reaches out to neither.
 const PIXEL = Buffer.from(

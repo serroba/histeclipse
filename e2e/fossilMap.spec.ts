@@ -1,6 +1,9 @@
 import type { Locator } from '@playwright/test';
 import { capturePreview } from './capturePreview';
 import { collectProblems, expect, globeRendered, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 async function browse(map: Locator): Promise<void> {
   const toggle = map.getByRole('button', { name: /Browse finds/ });

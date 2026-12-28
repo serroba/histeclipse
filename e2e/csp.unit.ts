@@ -40,9 +40,29 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       const named: Record<string, string> = {
         mineOutlines: 'mine-outlines-',
         closeUps: 'closeup-',
+        milkyWay: 'milkyway-',
         moonImpact: 'moon-impact-',
+        nightLights: 'night-lights-',
+        heatWork: 'heat-work-',
+        builtUp: 'built-up-',
+        oceanAcidity: 'ocean-acidity-',
+        landWater: 'land-water-',
+        haze: 'haze-',
+        ozone: 'ozone-',
+        forestLoss: 'forest-loss-',
+        farmland: 'farmland-',
       };
-      const own = ['currents', 'relief', 'flares', 'wells', 'mines', 'dams'].includes(id)
+      const own = [
+        'currents',
+        'relief',
+        'ground',
+        'flares',
+        'wells',
+        'mines',
+        'dams',
+        'fertiliser',
+        'groundwater',
+      ].includes(id)
         ? id + '-'
         : '';
       const prefix = named[id] ?? own;

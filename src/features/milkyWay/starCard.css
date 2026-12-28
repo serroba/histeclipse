@@ -1,0 +1,72 @@
+/* The tap target reaches back to the star beside its name. */
+.star-space-name::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0 -4px -10px;
+}
+
+.star-space-name.is-left::after {
+  inset: -4px -10px -4px 0;
+}
+
+.star-diameters {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(ellipse at top, #192842, #090e1b 88%);
+  border: 1px solid #293752;
+  border-radius: 14px;
+  padding: 12px 6px 8px;
+  margin-bottom: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: #e7eeff;
+}
+
+.star-diameters th {
+  font-weight: 500;
+}
+
+.star-diameters tbody th {
+  color: #adc2dc;
+  padding: 6px 0 1px;
+  border-top: 1px solid #293752;
+}
+
+.star-diameters td {
+  font-weight: 600;
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+
+.star-diameters :is(th, td) {
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.star-diameters span {
+  display: grid;
+  place-items: center;
+  width: min(100%, 9dvh, 90px);
+  aspect-ratio: 1;
+  margin: 0 auto 6px;
+}
+
+.star-diameters i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    color-mix(in srgb, var(--tint) 55%, white) 45%,
+    var(--tint) 68%,
+    #ffedd0
+  );
+  box-shadow: 0 0 1.8em color-mix(in srgb, var(--tint) 36%, transparent);
+}
+
+@media (max-height: 680px) {
+  .star-diameters :is(th, td) {
+    padding-block: 3px;
+  }
+}

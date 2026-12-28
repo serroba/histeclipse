@@ -2,8 +2,8 @@ import { element } from '../../ui/dom';
 import { report } from './oceanChanges';
 
 const levels = [
-  { warming: '1.5°C', decline: '70–90%', confidence: 'high' },
-  { warming: '2°C', decline: 'More than 99%', confidence: 'very high' },
+  { warming: '1.5°C', decline: '70–90%' },
+  { warming: '2°C', decline: 'More than 99%' },
 ] as const;
 
 function reefLoss() {
@@ -21,11 +21,7 @@ function reefLoss() {
     });
     result.replaceChildren(
       element('b', {}, level.decline + ' further decline'),
-      ' in tropical reefs worldwide at ' +
-        level.warming +
-        ' (' +
-        level.confidence +
-        ' confidence).',
+      ' in tropical reefs worldwide at ' + level.warming + '.',
     );
   }
   select(levels[0]);
@@ -35,7 +31,7 @@ function reefLoss() {
     element(
       'p',
       {},
-      report('https://www.ipcc.ch/sr15/chapter/spm/', 'IPCC assessment'),
+      report('https://www.ipcc.ch/sr15/chapter/spm/', 'IPCC 1.5°C report (2018)'),
       ' · Global warming above 1850–1900',
     ),
     element(

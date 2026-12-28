@@ -21,6 +21,10 @@
     stroke: #6d88a5;
   }
 
+  & .row {
+    opacity: 0.4;
+  }
+
   & .earth {
     fill: #6fb7ff;
   }

@@ -295,9 +295,7 @@ export function mountMetals(context: FeatureContext<Needs>): FeatureInstance {
   const loads = metalLoads(context);
   const { world, countries, mines } = loads;
   const drawn = drawings(context, loads);
-  const back = standBack((distance) => {
-    context.camera.zoomTo(distance);
-  });
+  const back = standBack((distance) => context.camera.zoomTo(distance));
   const stand = {
     from: DEFAULT_CAMERA.distance,
     tell(times: number) {

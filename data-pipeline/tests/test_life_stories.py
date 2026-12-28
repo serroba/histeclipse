@@ -83,7 +83,7 @@ def maps(folder: Path, byte: int = 128) -> Temperatures:
     grid[60, 190] = 255
     grid[0, :] = 0
     for ma in (0, 65):
-        Image.fromarray(grid, mode="L").save(folder / f"{ma}.png")
+        Image.fromarray(grid, mode="L").save(folder / f"{ma}.webp", lossless=True)
     return Temperatures(folder)
 
 

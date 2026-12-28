@@ -21,11 +21,15 @@ const MONTHS = [
 
 const CALENDAR_NAMES = { julian: 'Julian', gregorian: 'Gregorian' } as const;
 
+/** "22 April", the day in its year, in the date's own calendar. */
+export function formatDayOfYear(moment: Moment): string {
+  const { date } = moment;
+  return `${String(Math.floor(date.day))} ${elementAt(MONTHS, date.month - 1)}`;
+}
+
 /** "22 April 621 BCE", in the date's own calendar. */
 export function formatDate(moment: Moment): string {
-  const { date } = moment;
-  const month = elementAt(MONTHS, date.month - 1);
-  return `${String(Math.floor(date.day))} ${month} ${formatYear(date.year)}`;
+  return `${formatDayOfYear(moment)} ${formatYear(moment.date.year)}`;
 }
 
 /** "07:20 UT". */

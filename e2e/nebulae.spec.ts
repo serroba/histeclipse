@@ -1,6 +1,17 @@
+import type { Page } from '@playwright/test';
 import { collectProblems, expect, test } from './support';
 
 const mapUrl = './?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000';
+
+/**
+ * A nebula in the Galaxy: its line once Nebulae is open, in a phone's drawer or a wide screen's
+ * side panel (#2343).
+ */
+async function nebula(page: Page, id: string) {
+  const topic = page.getByRole('button', { name: /^Nebulae/ });
+  if ((await topic.getAttribute('aria-pressed')) === 'false') await topic.click();
+  return page.locator(`:is(.galaxy-drawer, .galaxy-panel) [data-nebula="${id}"]`);
+}
 
 for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
   test(
@@ -10,7 +21,7 @@ for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
       const problems = collectProblems(page);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(mapUrl);
-      await page.locator('[data-nebula="carina"]').click();
+      await (await nebula(page, 'carina')).click();
       const viewer = page.getByRole('dialog', { name: 'Milky Way nebulae' });
       const canvas = viewer.locator('canvas');
       if (name !== 'Carina Nebula') await viewer.getByRole('button', { name }).click();
@@ -53,8 +64,12 @@ for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
       await cut.click();
       await expect(cut).toHaveAttribute('aria-pressed', 'true');
       await cut.click();
+      const away = viewer.getByTestId('zoom-readout');
+      const whole = await away.innerText();
       await viewer.getByRole('button', { name: 'Zoom in' }).click();
+      await expect(away).not.toHaveText(whole);
       await viewer.getByRole('button', { name: 'Reset' }).click();
+      await expect(away).toHaveText(whole);
       await viewer.getByRole('button', { name: 'Telescope image' }).click();
       await expect(viewer.getByRole('img')).toBeVisible();
       await expect(canvas).toBeHidden();
@@ -76,8 +91,10 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
   test.slow();
   const problems = collectProblems(page);
   await page.goto(mapUrl);
-  const carina = page.locator('[data-nebula="carina"]');
+  const carina = await nebula(page, 'carina');
   await expect(carina).toBeVisible();
+  // The nebulae are all near the Sun, and none covers its name: a tap there would reach it (#2322).
+  await page.getByTestId('galaxy-labels').getByText('Sun', { exact: true }).click({ trial: true });
   const viewer = page.getByRole('dialog', { name: 'Milky Way nebulae' });
   const canvas = viewer.locator('canvas');
   const camera = () => new URL(page.url()).searchParams.get('cam')?.split(',') ?? [];
@@ -87,11 +104,11 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
     ['pillars', 'Pillars of Creation'],
     ['lagoon', 'Lagoon Nebula'],
   ] as const) {
-    await page.locator('[data-nebula="' + id + '"]').click();
+    await (await nebula(page, id)).click();
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
     await expect(viewer).not.toHaveClass(/neb-passage/);
-    for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+    for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
     await expect(viewer).toBeHidden();
     await expect(carina).toBeVisible();
     const [lat, lon, range] = camera();
@@ -103,7 +120,7 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
   await page.locator('[data-destination="nebulae"]').click();
   await expect(canvas).toBeVisible();
   // No Back button: zooming out past the farthest orbit is the way back.
-  for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+  for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
   await expect(viewer).toBeHidden();
   expect(problems).toEqual([]);
 });
@@ -111,7 +128,7 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
 test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ page }) => {
   test.slow();
   await page.goto(mapUrl);
-  await page.locator('[data-nebula="pillars"]').click();
+  await (await nebula(page, 'pillars')).click();
   const viewer = page.locator('dialog.nebulae');
   const click = async (name: string) => viewer.getByRole('button', { name, exact: true }).click();
   await expect(viewer.getByRole('heading')).toHaveText('Pillars of Creation');
@@ -149,7 +166,7 @@ test('Orbit HH 47 and enter the remnant from its Hubble film @mobile @acceptance
   test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(mapUrl);
-  await page.locator('[data-nebula="hh47"]').click();
+  await (await nebula(page, 'hh47')).click();
   const viewer = page.locator('dialog.nebulae');
   const click = async (name: string) => viewer.getByRole('button', { name, exact: true }).click();
   for (const [name, target] of [
@@ -180,7 +197,7 @@ test('Scroll out of a nebula and back in along one continuous zoom', async ({ pa
   test.slow();
   const problems = collectProblems(page);
   await page.goto(mapUrl);
-  await page.locator('[data-nebula="lagoon"]').click();
+  await (await nebula(page, 'lagoon')).click();
   const viewer = page.locator('dialog.nebulae');
   await expect(viewer.getByRole('heading')).toHaveText('Lagoon Nebula');
   await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
@@ -189,8 +206,11 @@ test('Scroll out of a nebula and back in along one continuous zoom', async ({ pa
   const box = await viewer.boundingBox();
   if (!box) throw new Error('Missing viewer');
   await page.mouse.move(box.width / 2, box.height / 2);
-  // Out to the farthest orbit, then a little past it: let go there and the view settles back in.
-  for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+  // Out to the farthest orbit, as far as the ruler's slider goes, then a little past it: let go
+  // there and the view settles back in.
+  await expect(viewer.getByTestId('zoom-readout')).toHaveText('5.7 light-years');
+  await viewer.getByRole('slider', { name: 'Distance' }).fill('1000');
+  await expect(viewer.getByTestId('zoom-readout')).toHaveText('10 light-years');
   // The way can open and settle again between two checks: note that it opened at all.
   await viewer.evaluate((dialog) => {
     new MutationObserver(() => {
@@ -206,6 +226,6 @@ test('Scroll out of a nebula and back in along one continuous zoom', async ({ pa
   // notch works too, but the emulated phone here draws too slowly to send them close together.)
   await page.mouse.wheel(0, 1000);
   await expect(viewer).toBeHidden({ timeout: 10000 });
-  await expect(page.locator('[data-nebula="lagoon"]')).toBeVisible();
+  await expect(await nebula(page, 'lagoon')).toBeVisible();
   expect(problems).toEqual([]);
 });

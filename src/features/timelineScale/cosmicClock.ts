@@ -97,14 +97,20 @@ function lightNote() {
 }
 
 /**
- * Fold the notes to keep the map and zoom rail in view (#1049).
+ * Fold the notes to keep the map and zoom rail in view (#1049). On a phone, upright or on its
+ * side, the ways into the story wait behind it too (#2336).
  */
-function foldButton(): HTMLButtonElement {
+function foldButton() {
   const button = element('button', { type: 'button', class: 'cosmic-fold' });
+  const phone = window.matchMedia('(max-width: 600px), (max-height: 500px)');
   function set(open: boolean): void {
     button.closest<HTMLElement>('.cosmic-bar')?.setAttribute('data-fold', open ? 'open' : 'folded');
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Less' : 'Moments & sources';
+    button.replaceChildren(
+      ...(open
+        ? ['Less']
+        : ['Moments', element('span', { class: 'cosmic-fold-rest' }, ' & sources')]),
+    );
     button.setAttribute('aria-label', open ? 'Hide moments and sources' : 'Moments and sources');
   }
   button.addEventListener('click', () => {
@@ -113,7 +119,16 @@ function foldButton(): HTMLButtonElement {
   queueMicrotask(() => {
     set(false);
   });
-  return button;
+  return {
+    button,
+    /** Into the story from a phone's moments: they fold, so coming back out finds the map. */
+    away() {
+      if (button.getAttribute('aria-expanded') !== 'true' || !phone.matches) return;
+      set(false);
+      // What was pressed is out of sight now: the story gives the focus back to this.
+      button.focus();
+    },
+  };
 }
 
 /**
@@ -260,8 +275,17 @@ function mapClock(
   return { play, stop, slide, show };
 }
 
-function controlRail(transport: ReturnType<typeof createTransport>) {
-  return element('div', { class: 'cosmic-rail' }, transport.play, transport.slider, foldButton());
+function controlRail(transport: ReturnType<typeof createTransport>, fold: HTMLElement) {
+  return element('div', { class: 'cosmic-rail' }, transport.play, transport.slider, fold);
+}
+
+/** Going into the story by one of `actions` stops the clock, and folds a phone's moments. */
+function onEnter(actions: HTMLElement, stop: () => void, fold: { away(): void }): void {
+  const enter = (): void => {
+    stop();
+    fold.away();
+  };
+  actions.addEventListener('click', enter, true);
 }
 
 export function mountCosmicClock(
@@ -295,11 +319,12 @@ export function mountCosmicClock(
     stop();
     setAge(store, ageGyr);
   });
-  const rail = controlRail(transport);
+  const fold = foldButton();
+  const rail = controlRail(transport, fold.button);
   const tour = journey(store, frame, transport, rail, () => {
     render(store.get());
   });
-  tour.actions.addEventListener('click', stop, true);
+  onEnter(tour.actions, stop, fold);
   const root = element(
     'div',
     { class: 'cosmic-bar', role: 'group', 'aria-label': 'The universe’s clock' },

@@ -1,0 +1,18 @@
+/* The patch a tap searched (#2334): a ring on the Galaxy, round what the drawer lists. */
+.galaxy-here-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(6 10 22 / 0.7),
+    inset 0 0 0 1px rgb(6 10 22 / 0.7);
+  pointer-events: none;
+}
+
+.galaxy-here-ring[hidden],
+.galaxy-here[hidden] {
+  display: none;
+}

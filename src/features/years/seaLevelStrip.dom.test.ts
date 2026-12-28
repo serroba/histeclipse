@@ -79,6 +79,18 @@ describe('sea level under the years’ slider (#528)', () => {
     expect(strip.root.hidden).toBe(true);
   });
 
+  it('shades the two selected sea level paths and removes the second band when comparison ends', () => {
+    const strip = createSeaLevelStrip(vi.fn(), document.createElement('button'));
+    strip.render(
+      seaLevelView(records, 2050, 2100, 2060, { paths, picks: { ...picks, compare: 'SSP5-8.5' } }),
+    );
+    const bands = [...strip.root.querySelectorAll('.sea-level-range[data-path]')];
+    expect(bands.map((b) => b.getAttribute('data-path'))).toEqual(['SSP5-8.5', picks.picked]);
+    expect(bands[0]?.getAttribute('points')).not.toBe(bands[1]?.getAttribute('points'));
+    strip.render(seaLevelView(records, 2050, 2100, 2060, { paths, picks }));
+    expect(strip.root.querySelectorAll('.sea-level-range[data-path]')).toHaveLength(1);
+  });
+
   it('Given a single year, Then it is still drawn, at the strip’s start, with its why beside it', () => {
     const why = document.createElement('button');
     const strip = createSeaLevelStrip(vi.fn(), why);

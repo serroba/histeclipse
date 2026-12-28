@@ -208,6 +208,40 @@ const BUILT: Readonly<Record<string, string>> = {
   m104: 'Built in 3D from its picture: its stars fitted as flattened balls of light ([Cappellari 2002](cappellari2002Mge)), each taken round its axis at its tilt of about 84°, and its dust in the rings [De Looze et al. (2012)](deLooze2012Sombrero) model, as dark as the picture’s band. Its thin bright disc of stars is not modelled yet: from above, it shows as a ball ringed by dust.',
 };
 
+/** Andromeda, built from maps of it in light no eye sees (#2038), as `scripts/andromeda.py` and
+ * `andromedaVolume.ts` build it. */
+const ANDROMEDA_PARTS: readonly Part[] = [
+  {
+    part: 'shape',
+    grade: 'modelled',
+    note: 'Built in 3D after [Viaene et al. (2017)](viaene2017Andromeda): older stars mapped in infrared light, young stars in ultraviolet, and dust by its own glow, each turned face on round a flattened bulge. We see it tilted by about 77°, nearly edge on, which its modellers call about the limit for this. So from above, clouds smear into streaks. The dust is as dark in the main ring as [Draine et al. (2014)](draine2014Andromeda) measure. How bright the young stars are beside the old is our choice.',
+    sources: ['allWise', 'galexMast'],
+  },
+  {
+    part: 'shape',
+    of: 'the disc’s layers',
+    grade: 'modelled',
+    note: 'Its older stars thin out over about 1,750 light-years on either side, as [Viaene et al. (2017)](viaene2017Andromeda) model it. [Dalcanton et al. (2023)](dalcanton2023Phat) measure about 2,500, and find the dust far thinner than the stars. We draw the dust and young stars over about 330, which is our estimate.',
+    sources: [],
+  },
+  {
+    part: 'shape',
+    of: 'the parts left out',
+    grade: 'imagined',
+    note: 'Its bulge is turned a little from its disc and may hold a bar ([Blaña Díaz et al. 2017](blanaDiaz2017Andromeda)). Its outer disc bends, from about 80,000 light-years out ([Corbelli et al. 2010](corbelli2010Andromeda)). Here the bulge is straight and the disc flat, fading out before the bend. Its companion M32 is taken out.',
+    sources: [],
+  },
+  {
+    part: 'surface',
+    of: 'the 3D view',
+    grade: 'workedOut',
+    note: 'The maps are of light no eye sees, so the stars take their colours from a photograph of the whole galaxy, by ESA/Hubble and the Digitized Sky Survey 2 (acknowledgment: Davide De Martin). The bulge’s middle is dimmed: it is far too bright to show beside the disc.',
+    sources: ['esaHubblePictures'],
+    error:
+      'Rough: the photograph was brightened to be looked at, so its colours are truer than its brightness.',
+  },
+];
+
 /** Whether a nearby galaxy is built in 3D from its picture. */
 export const builtFromPicture = (id: string): boolean => Object.hasOwn(BUILT, id);
 
@@ -216,14 +250,18 @@ export function neighbourBody(item: Neighbour): BodyModel {
   const picture = nearbyPicture(item.id);
   const rc3 = citation('rc3Galaxies');
   const parts: Part[] = [
-    {
-      part: 'shape',
-      grade: builtFromPicture(item.id) ? 'modelled' : 'imagined',
-      note:
-        BUILT[item.id] ??
-        'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
-      sources: [],
-    },
+    ...(item.id === 'm31'
+      ? ANDROMEDA_PARTS
+      : [
+          {
+            part: 'shape',
+            grade: builtFromPicture(item.id) ? 'modelled' : 'imagined',
+            note:
+              BUILT[item.id] ??
+              'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
+            sources: [],
+          } satisfies Part,
+        ]),
     {
       part: 'place',
       grade: 'workedOut',

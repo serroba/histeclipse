@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 2,
+  "version": 2,
+  "lines": 3,
   "shape": {
     "type": "object",
     "properties": {
@@ -304,7 +304,7 @@
       },
       "file": {
         "type": "string",
-        "pattern": "^[a-z]+\\.png$"
+        "pattern": "^[a-z]+\\.webp$"
       },
       "columns": {
         "type": "integer",

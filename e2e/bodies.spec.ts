@@ -1,5 +1,6 @@
 // The Sun, the Moon and the planets: far out, up close, and the Sun's kinds of light.
 
+import { serveGround } from './groundRelease';
 import {
   collectProblems,
   expect,
@@ -538,8 +539,8 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?t=2026-11-20T09:43Z');
   await globeRendered(page);
-  // Ten stops out to the observable universe, room for five labels on this phone.
-  await expect(page.locator('.zoom-stop')).toHaveCount(10);
+  // Eleven stops out to the observable universe, room for five labels on this phone.
+  await expect(page.locator('.zoom-stop')).toHaveCount(11);
   const stops = page.locator('.zoom-stop:not([hidden])');
   await expect(stops).toHaveCount(5);
   await expect(stops.last()).toHaveText('Universe');
@@ -563,6 +564,7 @@ test('the camera follows the distance slider during a drag, even beside a stop',
   page,
 }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 664 });
+  await serveGround(page, true);
   await page.route('**/histeclipse-universe/**', (route) => route.abort());
   await page.goto('./?t=2026-11-20T09:43Z');
   await globeRendered(page);
@@ -611,6 +613,16 @@ test('a phone tap beside Cosmic web or Universe lands on its named zoom stop @mo
     if (!name || !track) throw new Error('Missing zoom stop ' + label);
     await page.touchscreen.tap(track.x + track.width / 2, name.y + name.height / 2);
   }
+  // Near Earth the short rail names the Moon, the next stop out, before the cosmic web (#1915).
+  await expect(rail.locator('.zoom-stop:not([hidden])')).toHaveText([
+    'Earth',
+    'Moon',
+    'Planets',
+    'Milky Way',
+    'Universe',
+  ]);
+  await tapBeside('Universe');
+  await expect(page.getByTestId('zoom-readout')).toHaveText('Diameter 92.4 billion light-years');
   await tapBeside('Cosmic web');
   await expect(slider).toHaveAttribute(
     'aria-valuetext',

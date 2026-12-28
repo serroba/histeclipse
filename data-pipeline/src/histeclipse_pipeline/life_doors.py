@@ -229,9 +229,9 @@ def write_life_doors(
     """Write the doors' file from the elevation maps; count the doors."""
     by_step: dict[int, dict[tuple[str, str], int]] = {}
     for ma, seeds in sorted(seeds_then(cache).items()):
-        path = maps / f"{ma}.png"
+        path = maps / f"{ma}.webp"
         if path.exists():
-            by_step[ma] = joined(np.asarray(Image.open(path), dtype=np.uint8), seeds)
+            by_step[ma] = joined(np.asarray(Image.open(path).convert("L"), dtype=np.uint8), seeds)
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     built = doors_file(by_step, accessed)
     _ = out.write_text(json.dumps(built, separators=(",", ":")) + "\n")
