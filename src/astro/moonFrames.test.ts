@@ -1,6 +1,6 @@
 import data from 'astronomia/data/elpMppDe';
 import { Moon } from 'astronomia/elp';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMoonEphemeris, type MoonEphemeris } from './moon';
@@ -24,9 +24,9 @@ function counting(): { ephemeris: MoonEphemeris; asked: () => number } {
 }
 
 describe('moonBetween', () => {
-  it('stays within a metre of ELP/MPP02, from 4000 BCE to 3000 CE', () => {
+  it('stays within a metre of ELP/MPP02, from 4000 BCE to 3000 CE', async () => {
     // 4000 BCE to 3000 CE, as Julian Days (TT).
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: 260_000, max: 2_817_000, noNaN: true }), (jd) => {
         const between = moonBetween(exact);
         // A frame before, so this one is worked out between the grid's points.

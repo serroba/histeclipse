@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -21,12 +21,12 @@ describe('angularDistance', () => {
     expect(angularDistance(a, b)).toBeCloseTo(degrees, 2);
   });
 
-  it('is symmetric and at most 180°', () => {
+  it('is symmetric and at most 180°', async () => {
     const points = fc.record({
       latitude: fc.double({ min: -90, max: 90, noNaN: true }),
       longitude: fc.double({ min: -180, max: 180, noNaN: true }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(points, points, (a, b) => {
         const distance = angularDistance(a, b);
         expect(distance).toBeCloseTo(angularDistance(b, a), 9);

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -55,8 +55,8 @@ describe('the budget', () => {
     expect(nameBudget(1280)).toBe(12);
   });
 
-  it('is never passed, whatever is asked for', () => {
-    fc.assert(
+  it('is never passed, whatever is asked for', async () => {
+    await fc.assert(
       fc.property(anyList, anyLy, fc.integer({ min: 0, max: 12 }), (list, ly, budget) => {
         expect(chooseNames(list, view({ ly, budget })).length).toBeLessThanOrEqual(budget);
       }),
@@ -65,13 +65,13 @@ describe('the budget', () => {
 });
 
 describe('no touching', () => {
-  it('keeps every name clear of the others, of the controls and of the screen’s edges', () => {
+  it('keeps every name clear of the others, of the controls and of the screen’s edges', async () => {
     const controls = [
       { x: 12, y: 12, w: 385, h: 87 },
       { x: 355, y: 200, w: 54, h: 560 },
       { x: 0, y: 817, w: 409, h: 62 },
     ];
-    fc.assert(
+    await fc.assert(
       fc.property(anyList, anyLy, (list, ly) => {
         const drawn = chooseNames(list, view({ ly, taken: controls, budget: 12 }));
         const boxes = [...controls, ...drawn.map(({ box }) => box)];
@@ -234,8 +234,8 @@ describe('proper names first', () => {
     }
   });
 
-  it('never draws a catalogue number at rest', () => {
-    fc.assert(
+  it('never draws a catalogue number at rest', async () => {
+    await fc.assert(
       fc.property(anyList, anyLy, (list, ly) => {
         const resting = new Map(
           list.filter((one) => !one.selected && !one.topic).map((one) => [one.key, one.name]),

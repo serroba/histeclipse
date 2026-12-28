@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import polarity from '../../public/data/polarity.json';
@@ -132,8 +132,8 @@ describe('day length', () => {
     expect(dayMeasurementsAround(-1).younger.ma).toBe(0);
   });
 
-  it('always brackets the moment', () => {
-    fc.assert(
+  it('always brackets the moment', async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 1000, noNaN: true }), (ma) => {
         const { younger, older } = dayMeasurementsAround(ma);
         expect(younger.ma).toBeLessThanOrEqual(ma);

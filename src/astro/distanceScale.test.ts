@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { SCALES, scaleAt, type Scale } from './distanceScale';
@@ -42,9 +42,9 @@ describe('the scale of a view', () => {
     expect(scaleAt(4.5, 1, 'galaxy')).toBe('surface');
   });
 
-  it('only goes outward as the camera does, whatever the body', () => {
+  it('only goes outward as the camera does, whatever the body', async () => {
     const scale = fc.constantFrom(...SCALES, null);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.double({ min: 1, max: 3.6e19, noNaN: true }),
         fc.double({ min: 1, max: 1e3, noNaN: true }),
@@ -59,8 +59,8 @@ describe('the scale of a view', () => {
     );
   });
 
-  it('settles: a view keeps the scale it is given', () => {
-    fc.assert(
+  it('settles: a view keeps the scale it is given', async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 1, max: 3.6e19, noNaN: true }),
         fc.double({ min: 0.001, max: SUN, noNaN: true }),

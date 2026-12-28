@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { formatInCalendar, shortDate, yearContaining, yearSpan } from './calendars';
@@ -91,10 +91,10 @@ describe('Chinese calendar', () => {
     expect(yearContaining('chinese', early)).toBe(-1000 + HUANGDI_OFFSET);
   });
 
-  it('keeps every day in the year that contains it, across the ends of the table', () => {
+  it('keeps every day in the year that contains it, across the ends of the table', async () => {
     const { first, last } = chineseCoverage();
     const edges = [yearSpan('chinese', first).start, yearSpan('chinese', last + 1).start];
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...edges),
         fc.integer({ min: -800, max: 800 }),

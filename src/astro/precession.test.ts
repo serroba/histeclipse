@@ -1,6 +1,6 @@
 import { Equatorial } from 'astronomia/coord';
 import { position as precess } from 'astronomia/precess';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { geoToVector } from '../globe/geo';
@@ -35,9 +35,9 @@ describe('precessionMatrix', () => {
     });
   });
 
-  it('agrees with astronomia’s independent implementation of Meeus ch. 21', () => {
+  it('agrees with astronomia’s independent implementation of Meeus ch. 21', async () => {
     // Stars at assorted positions, precessed from J2000 to epochs across the supported range.
-    const cases = fc.sample(
+    const cases = await fc.sample(
       fc.record({
         ra: fc.double({ min: 0, max: 2 * Math.PI, noNaN: true }),
         dec: fc.double({ min: -1.4, max: 1.4, noNaN: true }),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import {
   PACES,
@@ -21,8 +21,8 @@ describe('deep time play speeds', () => {
     expect(paceSpeed(48, 'normal')).toBe(2);
   });
 
-  it('Given any window, Then each pace sweeps it in about its time, faster paces faster, never under 100 years a second', () => {
-    fc.assert(
+  it('Given any window, Then each pace sweeps it in about its time, faster paces faster, never under 100 years a second', async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0.01, max: 4568, noNaN: true }), (windowMa) => {
         const [slow, normal, fast] = PACES.map((pace) => paceSpeed(windowMa, pace));
         expect(slow).toBeLessThanOrEqual(normal ?? 0);

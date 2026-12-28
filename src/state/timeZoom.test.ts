@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { EARTH_FIRST, presetWindow, yearOfMa, YEARS_FIRST } from './timeAxis';
@@ -61,8 +61,8 @@ describe('zooming the time bar (#1074)', () => {
     });
   });
 
-  it('Given any window and moment in it, When zoomed, Then the moment stays on the bar, within a thousand years', () => {
-    fc.assert(
+  it('Given any window and moment in it, When zoomed, Then the moment stays on the bar, within a thousand years', async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: EARTH_FIRST, max: PRESENT - 20, noNaN: true }),
         fc.double({ min: 0.01, max: 1, noNaN: true }),

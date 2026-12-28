@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { roundMa } from '../deepTime/scale';
@@ -138,8 +138,8 @@ describe('one time axis over the years and deep time (#1073)', () => {
     const point = fc.double({ min: EARTH_FIRST, max: NOW, noNaN: true });
     const window = fc.tuple(point, point).map(([a, b]) => ({ first: a, last: b }));
 
-    it('Then a clamped window is on the axis, at least its model’s narrowest, and clamps to itself', () => {
-      fc.assert(
+    it('Then a clamped window is on the axis, at least its model’s narrowest, and clamps to itself', async () => {
+      await fc.assert(
         fc.property(window, (raw) => {
           const held = clampAxis(raw, NOW);
           expect(held.first).toBeGreaterThanOrEqual(EARTH_FIRST);
@@ -151,8 +151,8 @@ describe('one time axis over the years and deep time (#1073)', () => {
       );
     });
 
-    it('Then zooming about a point inside keeps that point inside', () => {
-      fc.assert(
+    it('Then zooming about a point inside keeps that point inside', async () => {
+      await fc.assert(
         fc.property(
           window,
           fc.double({ min: 0, max: 1, noNaN: true }),
@@ -170,8 +170,8 @@ describe('one time axis over the years and deep time (#1073)', () => {
       );
     });
 
-    it('Then panning keeps the width, unless an end of the axis stops it', () => {
-      fc.assert(
+    it('Then panning keeps the width, unless an end of the axis stops it', async () => {
+      await fc.assert(
         fc.property(window, fc.double({ min: -1e9, max: 1e9, noNaN: true }), (raw, years) => {
           const held = clampAxis(raw, NOW);
           const moved = panAxis(held, years, NOW);

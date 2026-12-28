@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { julianDayNumber } from '../time/julianDay';
@@ -46,8 +46,8 @@ describe('visibleFraction', () => {
     }
   });
 
-  it('stays in [0, 1] and grows as the discs part', () => {
-    fc.assert(
+  it('stays in [0, 1] and grows as the discs part', async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.1, max: 2, noNaN: true }),
         fc.double({ min: 0.1, max: 2, noNaN: true }),

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { SphereGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 
@@ -43,8 +43,8 @@ describe('vectorToGeo', () => {
   const latitudes = fc.double({ min: -89.999, max: 89.999, noNaN: true });
   const longitudes = fc.double({ min: -179.999, max: 180, noNaN: true });
 
-  it('inverts geoToVector', () => {
-    fc.assert(
+  it('inverts geoToVector', async () => {
+    await fc.assert(
       fc.property(
         latitudes,
         longitudes,

@@ -5,7 +5,7 @@ import { THEIA_MODELS } from '../deepTime/theia';
 import { HUMAN_SPECIES } from '../data/humanClaims';
 import { METHOD_IDS } from '../sources/datingMethods';
 import { WHY_VIEWS } from '../sources/registry';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { LINEAGE_GROUPS } from '../data/lineages';
@@ -890,8 +890,8 @@ describe('parseViewState', () => {
     });
   });
 
-  it('never throws, whatever the query', () => {
-    fc.assert(
+  it('never throws, whatever the query', async () => {
+    await fc.assert(
       fc.property(
         fc.dictionary(
           fc.constantFrom(
@@ -1143,8 +1143,8 @@ describe('serializeViewState', () => {
     list: fc.option(fc.constant('telescopes' as const)),
   });
 
-  it('round-trips every view state through a link', () => {
-    fc.assert(
+  it('round-trips every view state through a link', async () => {
+    await fc.assert(
       // A view with an eclipse picked has the eclipses on (#634), as a link reads it.
       fc.property(viewStates.map(withSelectionOn), (state) => {
         const { state: parsed, warnings } = parseViewState(serializeViewState(state), NOW);
