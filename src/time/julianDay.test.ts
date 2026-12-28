@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import shared from '../../test-vectors/julian-day.json';
@@ -74,8 +74,8 @@ describe('calendarDate', () => {
     expect(result.day).toBeCloseTo(date.day, 6);
   });
 
-  it('round-trips midnight of every day', () => {
-    fc.assert(
+  it('round-trips midnight of every day', async () => {
+    await fc.assert(
       fc.property(dayNumbers, calendars, (dayNumber, calendar) => {
         const midnight = julianDayNumber(dayNumber - 0.5);
         expect(julianDay(calendarDate(midnight, calendar))).toBe(midnight);
@@ -83,8 +83,8 @@ describe('calendarDate', () => {
     );
   });
 
-  it('maps consecutive days to consecutive dates', () => {
-    fc.assert(
+  it('maps consecutive days to consecutive dates', async () => {
+    await fc.assert(
       fc.property(dayNumbers, calendars, (dayNumber, calendar) => {
         const today = calendarDate(julianDayNumber(dayNumber - 0.5), calendar);
         const tomorrow = calendarDate(julianDayNumber(dayNumber + 0.5), calendar);
@@ -99,8 +99,8 @@ describe('calendarDate', () => {
     );
   });
 
-  it('round-trips fractions of a day', () => {
-    fc.assert(
+  it('round-trips fractions of a day', async () => {
+    await fc.assert(
       fc.property(dayNumbers, fc.constantFrom(0, 0.25, 0.5, 0.75), calendars, (n, f, calendar) => {
         const jd = julianDayNumber(n + f);
         expect(julianDay(calendarDate(jd, calendar))).toBeCloseTo(jd, 6);

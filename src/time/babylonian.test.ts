@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -112,9 +112,9 @@ describe('Babylonian dates written out', () => {
 });
 
 describe('Babylonian years', () => {
-  it('hold every day, across both ends of the computed months', () => {
+  it('hold every day, across both ends of the computed months', async () => {
     const edges = [yearSpan('babylonian', 5).start, yearSpan('babylonian', 840).start];
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...edges),
         fc.integer({ min: -2000, max: 2000 }),

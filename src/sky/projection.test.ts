@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { Vector3 } from '../astro/matrix';
@@ -121,8 +121,8 @@ describe('project', () => {
 });
 
 describe('unproject', () => {
-  it('turns NDC back into the direction that lands there', () => {
-    fc.assert(
+  it('turns NDC back into the direction that lands there', async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 140, noNaN: true }),
         fc.double({ min: 0, max: 360, noNaN: true }),

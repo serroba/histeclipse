@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -46,16 +46,16 @@ describe('toHistoricalYear', () => {
     expect(toHistoricalYear(astronomicalYear(1))).toEqual({ year: 1, era: 'CE' });
   });
 
-  it('round-trips through the astronomical scale', () => {
-    fc.assert(
+  it('round-trips through the astronomical scale', async () => {
+    await fc.assert(
       fc.property(historicalYear, (historical) => {
         expect(toHistoricalYear(toAstronomicalYear(historical))).toEqual(historical);
       }),
     );
   });
 
-  it('round-trips from the astronomical scale', () => {
-    fc.assert(
+  it('round-trips from the astronomical scale', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -1_000_000, max: 1_000_000 }), (value) => {
         const year = astronomicalYear(value);
         expect(toAstronomicalYear(toHistoricalYear(year))).toBe(year);
@@ -63,8 +63,8 @@ describe('toHistoricalYear', () => {
     );
   });
 
-  it('is strictly increasing across the BCE/CE boundary', () => {
-    fc.assert(
+  it('is strictly increasing across the BCE/CE boundary', async () => {
+    await fc.assert(
       fc.property(historicalYear, historicalYear, (a, b) => {
         const signed = (h: HistoricalYear): number => (h.era === 'CE' ? h.year : -h.year);
         fc.pre(signed(a) < signed(b));

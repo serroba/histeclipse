@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { EARTH_AGE_MA } from './scale';
@@ -112,8 +112,8 @@ describe('nextMilestone', () => {
     expect(nextMilestone(0.1, 1, 2.6)?.id).toBe('homo-sapiens');
   });
 
-  it('always moves the way it is asked', () => {
-    fc.assert(
+  it('always moves the way it is asked', async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 540, noNaN: true }), (ma) => {
         const younger = nextMilestone(ma, -1);
         const older = nextMilestone(ma, 1);

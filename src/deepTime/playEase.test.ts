@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { EASE_FLOOR, easeAt, SPAN_SECONDS, spanCap } from './playEase';
@@ -15,8 +15,8 @@ describe('playing eases near milestones and finds (#1077)', () => {
     expect(easeAt(80, 0, [80])).toBe(1);
   });
 
-  it('Given any moment and marks, Then the share is between the floor and 1, the nearest mark deciding', () => {
-    fc.assert(
+  it('Given any moment and marks, Then the share is between the floor and 1, the nearest mark deciding', async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 540, noNaN: true }),
         fc.double({ min: 0.001, max: 100, noNaN: true }),

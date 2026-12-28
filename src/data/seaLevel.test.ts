@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import index from '../../public/data/sealevel/index.json';
@@ -53,7 +53,7 @@ describe('the sea-level reconstructions', () => {
 
   it('stay between their neighbours', async () => {
     const meer = await series('van-der-meer-2022');
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 540_000, noNaN: true }), (ka) => {
         const at = seaLevelAt(meer, ka);
         const before = Math.floor(ka / 1000);
