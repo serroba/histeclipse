@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { element } from './dom';
 import { dragSheet, mobileSheet, snap } from './mobileSheet';
 import { scienceBar } from './scienceSheet';
-import { joinGlobePanels } from './globePanels';
+import { joinGlobePanels, sayOnStrip } from './globePanels';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -177,6 +177,49 @@ it('restores the desktop panel location when leaving the mobile layout', () => {
   resize(false);
   expect(column.style.translate).toBe('30px 12px');
   expect(column.classList.contains('is-folded')).toBe(true);
+});
+
+it('says a panel’s line for the place on the strip while the panels are put away (#2403)', () => {
+  const resize = phone();
+  const app = element('div');
+  const [first, second] = [element('section'), element('section')];
+  joinGlobePanels(app, first, 1);
+  joinGlobePanels(app, second, 2);
+  const column = app.querySelector<HTMLElement>('.globe-panels');
+  const strip = column?.querySelector<HTMLButtonElement>('.sheet-toggle');
+  if (!column || !strip) throw new Error('missing panel');
+  const heard = vi.fn();
+  column.addEventListener('panels-line', heard);
+  // Open, the strip puts the panels away; a line waits.
+  sayOnStrip(second, '51.5°N 0.1°E in 2050 · +1.5°C warmer');
+  expect(strip.textContent).toBe('Show map ↓');
+  expect(strip.classList.contains('says-line')).toBe(false);
+  strip.click();
+  expect(column.dataset['position']).toBe('map');
+  expect(strip.querySelector('.sheet-says')?.textContent).toBe(
+    '51.5°N 0.1°E in 2050 · +1.5°C warmer',
+  );
+  expect(strip.textContent).toBe('51.5°N 0.1°E in 2050 · +1.5°C warmerMore about here ↑');
+  expect(strip.classList.contains('says-line')).toBe(true);
+  // The line follows the pin and the year, and is told once per change.
+  sayOnStrip(second, '51.5°N 0.1°E in 2060 · +1.9°C warmer');
+  sayOnStrip(second, '51.5°N 0.1°E in 2060 · +1.9°C warmer');
+  expect(heard).toHaveBeenCalledTimes(2);
+  expect(strip.querySelector('.sheet-says')?.textContent).toContain('in 2060');
+  // With nothing to say, the strip has its usual words.
+  sayOnStrip(second, null);
+  expect(strip.textContent).toBe('Show panels ↑');
+  expect(strip.classList.contains('says-line')).toBe(false);
+  sayOnStrip(first, 'A line');
+  expect(strip.querySelector('.sheet-says')?.textContent).toBe('A line');
+  // A tap opens the rest, as before.
+  strip.click();
+  expect(column.dataset['position']).toBe('half');
+  expect(strip.textContent).toBe('Show map ↓');
+  // Beside the globe on a wide screen there is no strip to say it on.
+  resize(false);
+  sayOnStrip(first, 'Another');
+  expect(column.querySelector('.sheet-says')).toBeNull();
 });
 
 it('pulls a sheet by a handle that holds buttons, leaving a tap to the button under it', () => {

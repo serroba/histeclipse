@@ -773,6 +773,15 @@ view beside the panel.
   years with a regional map. A tap on a stop takes the bar to its year. The stops take the place
   of the ages' bands, so the bar is no taller. A phone's track names the stop that matters now
   and leaves the others their dots. A bar longer than 400 years keeps its bands.
+- **Where.** On a phone, with the panels put away to see the map, a tap on the globe pins a
+  place and the panels' strip says it in one line (#2403): "51.5°N 0.1°E in 2050 · +1.5°C
+  warmer", with "More about here" under it. It is the figure the panel reads there, from the
+  map on the globe: the level the path has passed by the bar's year, or on Levels the level
+  picked. A tap on the strip opens the panels, where the place's figures come first. The strip
+  keeps its usual words where there is no such figure: no pin, a year before the path's first
+  level, the Coasts' and AMOC pages, and the hours heat takes. The site has no list of places'
+  names, so the line says where as the panel does. Any panel can give the strip a line
+  (`sayOnStrip`).
 - **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
   measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the

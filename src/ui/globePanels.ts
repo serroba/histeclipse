@@ -214,6 +214,18 @@ function tellShown(column: HTMLElement): () => void {
   };
 }
 
+/**
+ * What `panel` has to say of the place in one line (#2403), or nothing more. A phone's column,
+ * put away, says it on its strip in place of "Show panels": the reader who tapped the globe
+ * reads the figure there, and the strip opens the rest.
+ */
+export function sayOnStrip(panel: HTMLElement, line: string | null): void {
+  if ((panel.dataset['line'] ?? null) === line) return;
+  if (line === null) delete panel.dataset['line'];
+  else panel.dataset['line'] = line;
+  panel.dispatchEvent(new Event('panels-line', { bubbles: true }));
+}
+
 /** Put `panel` in the column inside `container` (made the first time), at `order`. */
 export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, order: number): void {
   let list = container.querySelector<HTMLElement>(':scope > .globe-panels > .globe-panels-list');
@@ -230,7 +242,13 @@ export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, orde
       column.style.removeProperty('translate');
       const folded = column.classList.contains('is-folded');
       column.classList.remove('is-folded');
-      const sheet = mobileSheet({ root: column, body, clock: false, initial: 'half' });
+      const line = (): string | null =>
+        body.querySelector<HTMLElement>(':scope > [data-line]')?.dataset['line'] ?? null;
+      const sheet = mobileSheet({ root: column, body, clock: false, initial: 'half', line });
+      const relabel = (): void => {
+        sheet.relabel();
+      };
+      column.addEventListener('panels-line', relabel);
       // The column can be added after the shell's layout observers are installed.
       const resize = () => {
         column.dispatchEvent(new Event('science-resize', { bubbles: true }));
@@ -238,6 +256,7 @@ export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, orde
       const observer = new ResizeObserver(resize);
       observer.observe(column);
       return () => {
+        column.removeEventListener('panels-line', relabel);
         observer.disconnect();
         sheet.dispose();
         resize();

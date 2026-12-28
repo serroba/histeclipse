@@ -52,6 +52,23 @@
   justify-content: center;
   gap: 12px;
 }
+/* A line for the place, with where a tap leads under it (#2403): two lines in the strip's own
+   height. A line too long for a narrow phone is cut, not wrapped. */
+.says-line .sheet-label {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+/* The grip gives the line some of its room: a 360 px phone reads it whole. */
+.says-line .sheet-grip {
+  width: 28px;
+}
+.sheet-says {
+  overflow: hidden;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .sheet-grip {
   width: 46px;
   height: 5px;

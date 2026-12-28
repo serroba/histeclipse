@@ -68,7 +68,11 @@ function setup() {
   const clear = vi.fn();
   const sources = vi.fn();
   const plan = { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() };
-  const heat = { opened: vi.fn(), follow: vi.fn<(hear: (on: boolean) => void) => void>() };
+  const heat = {
+    opened: vi.fn(),
+    follow: vi.fn<(hear: (on: boolean) => void) => void>(),
+    shown: vi.fn<() => number | null>(() => null),
+  };
   const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat, plan };
   const panel = climatePanel(
     change,
@@ -404,6 +408,53 @@ describe('Climate futures panel', () => {
     find('.timing-path')?.click();
     expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP1-1.9' });
   });
+  it('gives one line for the place pinned: where, when, and what the map says there (#2403)', () => {
+    const { panel, find, asks } = setup();
+    const index = levels as unknown as WarmingLevels;
+    const line = () => find('.climate-panel')?.dataset['line'];
+    const year = { ...DEFAULT_CLIMATE, page: 'timeline' as const, year: 2050 };
+    const pinned = { ...initial, index, picked: true };
+    // No place is pinned: the view's centre is not one the reader chose.
+    panel.update({ ...initial, index, selection: year });
+    expect(line()).toBeUndefined();
+    // On the year's page, the level the path has passed by the bar's year.
+    panel.update({ ...pinned, selection: year });
+    expect(line()).toBe('24.2°S 134.1°E in 2050 · +1.8°C warmer');
+    panel.update({ ...pinned, selection: { ...year, year: 2060 } });
+    expect(line()).toBe('24.2°S 134.1°E in 2060 · +2.4°C warmer');
+    panel.update({ ...pinned, selection: { ...year, variable: 'precipitation' } });
+    expect(line()).toMatch(/^24[.]2°S 134[.]1°E in 2050 · [+−]?\d+% rain$/);
+    // On the Levels' page, the level picked, at no year.
+    panel.update({ ...pinned, selection: { ...year, page: 'map', level: 4 } });
+    expect(line()).toBe('24.2°S 134.1°E at 4°C · +4.9°C warmer');
+    // None before the path's first level, without the crossings or the map, or on a page that
+    // draws no field.
+    for (const none of [
+      { ...pinned, selection: { ...year, year: 2026 } },
+      { ...pinned, index: null, selection: year },
+      { ...pinned, selection: year, fields: { ...initial.fields, temperature: null } },
+      { ...pinned, selection: { ...year, page: 'coasts' as const } },
+      { ...pinned, selection: { ...year, page: 'amoc' as const } },
+    ]) {
+      panel.update(none);
+      expect(line()).toBeUndefined();
+    }
+    // The hours heat takes are on the globe: a field's figure is not what is drawn.
+    asks.heat.shown.mockReturnValue(1);
+    panel.update({ ...pinned, selection: year });
+    expect(line()).toBeUndefined();
+    asks.heat.shown.mockReturnValue(null);
+    panel.update({ ...pinned, selection: year });
+    expect(line()).toBe('24.2°S 134.1°E in 2050 · +1.8°C warmer');
+    // Gone with the panel.
+    panel.update(null);
+    expect(line()).toBeUndefined();
+    panel.update({ ...pinned, selection: year });
+    const root = find('.climate-panel');
+    panel.dispose?.();
+    expect(root?.dataset['line']).toBeUndefined();
+  });
+
   it('lines up the four changes for one point and updates controls in place', () => {
     const { panel, find, button, change, values } = setup();
     panel.update(initial);
@@ -541,7 +592,7 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
   const show = vi.fn((draw: HistoryPainter | null) => draw?.(canvas, false));
   const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), {
     thames: { opened: vi.fn(), go: vi.fn() },
-    heat: { opened: vi.fn(), follow: vi.fn() },
+    heat: { opened: vi.fn(), follow: vi.fn(), shown: () => null },
     plan: { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() },
   })({
     container,
