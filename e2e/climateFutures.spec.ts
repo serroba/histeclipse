@@ -697,7 +697,8 @@ test('the stories have a shelf, and a place by the Thames offers London’s plan
     .click();
   const marked = topics.getByRole('button', { name: 'Stories' });
   await expect(marked).toHaveAttribute('aria-pressed', 'true');
-  await expect(marked).toBeInViewport({ ratio: 1 });
+  // The last in its row: a row scrolls by whole pixels, so in some fonts a fraction of one is cut.
+  await expect(marked).toBeInViewport({ ratio: 0.98 });
   await expect(panel.locator('.plan-place')).toBeHidden();
   const cards = shelf.getByRole('button');
   await expect(cards).toHaveText([
