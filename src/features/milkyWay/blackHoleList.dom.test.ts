@@ -26,6 +26,17 @@ describe('the list of the Milky Way’s black holes', () => {
     expect(names()).toContain('Sagittarius A*');
   });
 
+  it('offers a stream only where the close-up can follow it', () => {
+    blackHoleList(vi.fn()).show(holes, null);
+    const streams = [...(dialog()?.querySelectorAll('li') ?? [])].filter((row) =>
+      row.textContent.includes('Follow the gas stream'),
+    );
+    expect(streams.map((row) => row.querySelector('strong')?.textContent)).toEqual([
+      'V616 Monocerotis',
+      'XTE J1118+480',
+    ]);
+  });
+
   it('puts the heaviest first when asked, the giant at the head', () => {
     blackHoleList(vi.fn()).show(holes, null);
     press('Heaviest');

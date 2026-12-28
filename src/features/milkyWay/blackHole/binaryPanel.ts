@@ -1,13 +1,15 @@
 import { element } from '../../../ui/dom';
 import { briefDistance } from '../blackHoleFacts';
+import { streamPeriod } from '../overflow';
 import { gradeChips } from '../gradeChips';
 import { lapSeconds } from './turning';
-import { companion, dimensions, often, span } from './words';
+import { companion, dimensions, fallTime, often } from './words';
 import { holeBody } from './parts';
 import type { HoleSpace } from './space';
 import type { Drawn, Placed } from './scene';
 
 function binaryPanel(space: HoleSpace) {
+  const { alias, lines } = space.stream?.evidence ?? {};
   const evidence = gradeChips(holeBody(space));
   evidence.addEventListener('click', () => {
     evidence.querySelector('.grade-note:not([hidden])')?.scrollIntoView({ block: 'nearest' });
@@ -18,6 +20,15 @@ function binaryPanel(space: HoleSpace) {
     {},
     summary,
     element('p', {}, companion(space)),
+    ...(space.hole.suns.best === undefined
+      ? [
+          element(
+            'p',
+            {},
+            'The model uses the middle of each mass range. The gas speeds and times are estimates.',
+          ),
+        ]
+      : []),
     element(
       'p',
       {},
@@ -26,7 +37,7 @@ function binaryPanel(space: HoleSpace) {
     element(
       'p',
       {},
-      'Astronomers detected the hot spot from shifts in the light of hydrogen. The stream and the star’s shape are modelled. The colours and streaks are illustrative, but the streaks move at the speeds the model gives the gas. Time slows as you zoom in, so you can follow them.',
+      `Astronomers detected the hot spot from shifts in the light of ${lines ?? 'the gas'}. The model places it where the gas stream meets the disc. The colours and streaks are illustrative. Time slows as you zoom in, so you can follow the gas.`,
     ),
     evidence,
   );
@@ -41,8 +52,8 @@ function binaryPanel(space: HoleSpace) {
     element(
       'h2',
       { tabindex: '-1', autofocus: '' },
-      'A0620−00',
-      element('small', {}, space.hole.name),
+      alias ?? space.hole.name,
+      ...(alias !== undefined ? [element('small', {}, space.hole.name)] : []),
     ),
     element('p', { class: 'hole-dimensions' }, dimensions(space)),
     details,
@@ -57,12 +68,11 @@ function binaryPanel(space: HoleSpace) {
 
 /** What each view shows, with how long it takes. */
 function captions(space: HoleSpace) {
-  const { orbit, stream, disc, horizonKm } = space;
+  const { orbit, disc, horizonKm } = space;
   const [inner, rim] = [disc?.inner ?? 0, disc?.outer ?? 0];
-  const fall = (((stream?.when.at(-1) ?? 0) * (orbit?.periodDays ?? 0)) / (2 * Math.PI)) * 86_400;
   return {
-    stream: `Gas spills from the tip of the star and falls for about ${span(Math.round(fall / 3600) * 3600)}. Where it strikes the disc, a hot spot glows.`,
-    orbit: 'One orbit takes 7 hours 45 minutes. The stream turns with the pair.',
+    stream: `Gas spills from the tip of the star and falls for about ${fallTime(space)}. Where it strikes the disc, a hot spot glows.`,
+    orbit: `One orbit takes ${streamPeriod(orbit?.periodDays ?? 0)}. The stream turns with the pair.`,
     disc(acrossKm: number) {
       const edge = acrossKm / 2 / horizonKm;
       const where = edge < rim ? 'Gas at the edge of this view' : 'Gas at the rim of the disc';

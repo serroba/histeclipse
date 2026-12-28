@@ -80,6 +80,23 @@ describe('the clock that slows with the zoom', () => {
     }
   });
 
+  it('follows both streams from the same scale down to the inner disc', () => {
+    const faster = spaceOf('xte-j1118');
+    expect(clockSpeed(faster, streamView(faster)?.away ?? 0)).toBeCloseTo(490, -1);
+    const lapAt = (system: typeof space, km: number) => lapSeconds(system, km / system.horizonKm);
+    for (const km of [400_000, 100_000, 3200, 550]) {
+      // The heavier hole gives a shorter lap at the same physical radius.
+      expect(lapAt(faster, km)).toBeLessThan(lapAt(space, km));
+      expect(lapAt(faster, km) / lapAt(faster, km / 4)).toBeCloseTo(8, 5);
+      expect(lapAt(faster, km) / clockSpeed(faster, km / faster.horizonKm / EDGE)).toBeCloseTo(
+        13,
+        5,
+      );
+    }
+    expect(clockSpeed(faster, realTimeAt(faster))).toBe(1);
+    expect(1 / lapSeconds(faster, disc.inner)).toBeCloseTo(291, 0);
+  });
+
   it('is real time at about 30,000 km, and slow beside the hole', () => {
     expect(clockSpeed(space, 30_000 / 2 / space.horizonKm / EDGE)).toBe(1);
     const there = realTimeAt(space);

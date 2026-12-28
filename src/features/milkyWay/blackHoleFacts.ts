@@ -10,6 +10,7 @@ import { citeHref } from '../../sources/cite';
 import { SOURCES, type SourceId } from '../../sources/registry';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { foundFact, moreFacts, whereFact } from './blackHoleMore';
+import { overflow, streamPeriod } from './overflow';
 import { ly, measured, sentence } from './blackHoleWords';
 
 /** Each kind: its name, what it means, and the colour of its rings. */
@@ -52,8 +53,9 @@ function period(days: number): string {
 }
 
 function what({ key, kind, partner, periodDays }: BlackHole): string {
-  if (key === 'v616-mon') {
-    return 'A star orbits the black hole every 7 hours 45 minutes. A stream of gas leaves the star and hits the disc around the black hole. Astronomers detected a hot spot where they meet.';
+  const stream = overflow(key);
+  if (stream && periodDays !== null) {
+    return `A star orbits the black hole every ${streamPeriod(periodDays)}. ${stream.discovery}`;
   }
   const { label, means } = BLACK_HOLE_KINDS[kind];
   const star = partner ?? 'a star';

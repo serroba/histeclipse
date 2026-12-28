@@ -286,7 +286,7 @@ describe('the way in', () => {
   });
 });
 
-describe('following the gas from V616 Monocerotis', () => {
+describe('following the gas from a donor star', () => {
   const frames = (count: number) => {
     for (let k = 0; k < count; k += 1) vi.advanceTimersToNextFrame();
   };
@@ -314,6 +314,35 @@ describe('following the gas from V616 Monocerotis', () => {
     press('Gas stream');
     press('Activity of the hot spot · Seen');
     expect(stage.querySelector('.grade-note')?.textContent).toContain('hydrogen');
+    close();
+  });
+
+  it('uses the shorter orbit and the evidence for XTE J1118+480', () => {
+    const { stage, press, scale, live, close } = open('xte-j1118');
+    const caption = () => stage.querySelector('.binary-caption')?.textContent;
+    const note = () => stage.querySelector('.grade-note')?.textContent;
+    expect(stage.textContent).toContain('6.9–8.2 solar masses · 41–48 km across the horizon');
+    expect(stage.textContent).toContain('0.17–0.2 solar masses');
+    expect(caption()).toContain('falls for about 70 minutes');
+    expect(live().textContent).toContain('Time stopped');
+    live().click();
+    expect(live().textContent).toContain('Sped up 490 times');
+    press('Orbit');
+    expect(caption()).toContain('4 hours 5 minutes');
+    press('Inner disc');
+    expect(live().textContent).toContain('Real time');
+    press('Shadow');
+    expect(scale()).toBe('810 km');
+    expect(caption()).toContain('290 times a second');
+    press('Gas stream');
+    press('Activity of the hot spot · Seen');
+    expect(note()).toContain('hydrogen, helium and calcium');
+    press('Angle of its orbit’s lean · Worked out');
+    expect(note()).toContain('68° to 79°');
+    press('Motion of the gas · Modelled');
+    expect(note()).toContain('470 km/s');
+    expect(note()).toContain('70 to 80%');
+    expect(note()).toContain('rim at 75%');
     close();
   });
 

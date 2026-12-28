@@ -79,13 +79,29 @@ visit. It fetches nothing: everything comes from `black-holes.json` and the Gala
 - **Its star.** Its width comes from its light where that is measured. A star that feeds the black
   hole is as wide as the pull on it allows ([Eggleton 1983](https://doi.org/10.1086/160960)).
   Otherwise it is as wide as stars of its mass are.
-- **Gas falling in.** V616 Monocerotis (A0620−00) also shows its stream. `transfer.ts` works out the
-  path and the time the gas takes, under the pull of both bodies in the frame turning with them.
-  `streamShader.ts` moves the streaks by those times, and turns each narrow ring of the disc at its
-  own Kepler speed, from the rim to the inner edge. The star brims a little over its limit, so its
-  tip opens into a smooth neck (`NECK`, an estimate). Its surface dims with its gravity, to the power 0.415, as in
-  [van Grunsven and others](https://doi.org/10.1093/mnras/stx2071), who also give its mass.
-- **Time and size, always said.** V616 Monocerotis runs by itself, with no player. The gas goes
+- **Gas falling in.** `milkyWay/overflow.ts` selects two systems with a hot spot in their
+  velocity maps. An X-ray detection alone cannot tell how the gas arrives. Require a measured
+  period, two masses consistent with the spectroscopic mass ratio and a circular orbit. Assume
+  the donor rotates once per orbit. In this rotating frame `transfer.ts` launches the gas at the
+  balance point (L1) with 1% of the relative orbital speed and follows it under both bodies'
+  gravity. Without a first contact at the rim, fall back to the ordinary close-up.
+  - For V616 Monocerotis (A0620−00), keep the assumed disc radius at 70% of the black hole's
+    Roche lobe radius. [González Hernández and Casares](https://doi.org/10.1051/0004-6361/201014088)
+    give the mass ratio and hydrogen map. [van Grunsven and others](https://doi.org/10.1093/mnras/stx2071)
+    give the masses and the gravity darkening law (power 0.415) used here for both cool stars.
+  - For XTE J1118+480, [Khargharia and others](https://doi.org/10.1088/0004-6256/145/1/21)
+    find a K7–M1 donor, 68° to 79° inclination and 6.9 to 8.2 solar masses for the hole.
+    Use the midpoints of the catalogue ranges and the four-hour orbit
+    ([Corral-Santana and others](https://doi.org/10.1051/0004-6361/201527130)).
+    [Calvelo and others](https://doi.org/10.1111/j.1365-2966.2009.15304.x) measure a mass
+    ratio of 0.024 ± 0.009. Their maps put the inner edge of the spot at roughly 0.75 ± 0.05
+    of the distance from the hole to L1. The assumed rim at 90% of the Roche lobe radius
+    gives 0.747. The disc can change size. The roughly 70 minutes to contact, like the two
+    hours in V616, depends on the chosen rim and launch speed.
+  - `streamShader.ts` moves the streaks by those times, and turns each narrow ring of the disc
+    at its own Kepler speed. The star brims a little over its limit, so its tip opens into a
+    smooth neck (`NECK`, an estimate).
+- **Time and size, always said.** Both streams run by themselves, with no player. In V616 the gas goes
   round once in 2.3 hours at the disc's rim and 370 times a second at its inner edge, so no one
   speed shows both. `turning.ts` slows time as the camera goes in: gas at the edge of the view takes
   about 13 seconds to go round, which is real time when the view is some 30,000 km across. The

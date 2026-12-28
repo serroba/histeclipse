@@ -14,6 +14,7 @@ import { eccentricAnomaly } from '../../../astro/moonOrbits';
 import { KM_PER_AU, skyAxes } from '../../../astro/starOrbits';
 import { valueOf, type BlackHole } from '../../../data/blackHoles';
 import { blackHoleAt } from '../galaxyBlackHoles';
+import { overflow, type Overflow } from '../overflow';
 import { sunInModel } from '../galaxyPlacement';
 import { transfer, type Transfer } from './transfer';
 
@@ -46,7 +47,7 @@ export interface HoleSpace {
   readonly hole: BlackHole;
   readonly horizonKm: number;
   readonly star: HoleStar | null;
-  readonly stream: Transfer | null;
+  readonly stream: (Transfer & { readonly evidence: Overflow }) | null;
   readonly orbit: HoleOrbit | null;
   /** The disc of gas round one that feeds, from its inner edge to its outer. */
   readonly disc: { readonly inner: number; readonly outer: number } | null;
@@ -155,13 +156,55 @@ function modelAxes(): readonly [Triple, Triple, Triple] {
   return [turning, [-centre[0], -centre[1], -centre[2]], pole];
 }
 
+/** Check the two catalogue masses against the spectroscopic ratio. */
+function donorRatio(hole: BlackHole, evidence: Overflow): number | null {
+  if (!hole.star || hole.star.width !== undefined) return null;
+  // A one-sided limit is not enough to set the balance point.
+  if (
+    [hole.suns, hole.star.suns].some(
+      ({ best, low, high }) => best === undefined && (low === undefined || high === undefined),
+    )
+  )
+    return null;
+  const q = valueOf(hole.star.suns) / valueOf(hole.suns);
+  if (Math.abs(q - evidence.ratio) > evidence.uncertainty) return null;
+  return q;
+}
+
+/** Circular, synchronously rotating pairs only. Keep the ordinary close-up if the
+ * catalogue lacks either mass or the measurements no longer support this model. */
+function overflowOf(hole: BlackHole, orbit: HoleOrbit | null, lobe: number): HoleSpace['stream'] {
+  const evidence = overflow(hole.key);
+  if (
+    !evidence ||
+    hole.kind !== 'xray' ||
+    orbit?.e !== 0 ||
+    !(orbit.periodDays > 0) ||
+    !hole.sources.includes(evidence.spot) ||
+    !hole.sources.includes(evidence.star)
+  )
+    return null;
+  const rim = evidence.fills * lobe;
+  if (!(rim * orbit.a > INNERMOST)) return null;
+  const q = donorRatio(hole, evidence);
+  if (q === null) return null;
+  const flow = transfer(q / (1 + q), rim);
+  if (!flow) return null;
+  const bounds = evidence.spotRange;
+  const contact = rim / flow.tip;
+  if (bounds && (contact < bounds[0] || contact > bounds[1])) return null;
+  return { ...flow, evidence };
+}
+
 /** Lay `hole` out for the close-up. */
 export function holeSpace(hole: BlackHole): HoleSpace {
   const suns = valueOf(hole.suns);
   const horizon = horizonKm(suns);
   const starSuns = hole.star === undefined ? USUAL_STAR : valueOf(hole.star.suns);
   const orbit = orbitOf(hole, suns + starSuns, horizon);
-  const outer = DISC_FILLS * rocheLobe(suns / starSuns);
+  const lobe = rocheLobe(suns / starSuns);
+  const stream = overflowOf(hole, orbit, lobe);
+  const outer = stream?.rim ?? DISC_FILLS * lobe;
   const axes = stageAxes(hole);
   const onStage = (way: Triple): Triple => [
     dot(way, axes[0]),
@@ -178,10 +221,7 @@ export function holeSpace(hole: BlackHole): HoleSpace {
   return {
     hole,
     horizonKm: horizon,
-    stream:
-      hole.key === 'v616-mon' && orbit !== null
-        ? transfer(starSuns / (suns + starSuns), outer)
-        : null,
+    stream,
     star: orbit === null ? null : starOf(hole, starSuns, orbit, horizon),
     orbit,
     disc:

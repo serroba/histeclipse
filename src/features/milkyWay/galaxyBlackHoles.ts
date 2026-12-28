@@ -9,6 +9,7 @@
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { overflow } from './overflow';
 import { famousPicture } from './famousPictures';
 
 type Triple = readonly [number, number, number];
@@ -182,10 +183,9 @@ export function blackHoleCard(
     related: [
       {
         label: 'Go in to the black hole',
-        explain:
-          hole.key === 'v616-mon'
-            ? 'Follow the gas from the star to the hot spot on the disc'
-            : 'Close up, bending the light behind it',
+        explain: overflow(hole.key)
+          ? 'Follow the gas from the star to the hot spot on the disc'
+          : 'Close up, bending the light behind it',
         run: () => {
           go.closeUp(hole.key);
         },

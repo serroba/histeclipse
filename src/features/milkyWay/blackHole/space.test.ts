@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest';
 
 import { bodyProblems } from '../../../closeUp/contract';
 import { BlackHolesSchema, valueOf, type BlackHole } from '../../../data/blackHoles';
-import { orbitAt } from '../../../astro/blackHoleOrbits';
+import { orbitAt, rocheLobe } from '../../../astro/blackHoleOrbits';
 import { KM_PER_AU, skyAxes } from '../../../astro/starOrbits';
 import { holeBody } from './parts';
 import { holeSpace, type Triple } from './space';
-import { NECK, SEGMENTS } from './transfer';
+import { LAUNCH, NECK, SEGMENTS, transfer } from './transfer';
 import { besideView, between, earthView, held, nearestView, orbitView } from './views';
 import { besideIt, long, often, passing, story } from './words';
 
@@ -176,8 +176,51 @@ describe('lengths and times against something familiar', () => {
   });
 });
 
-describe('A0620−00 feeding from its star', () => {
-  const space = holeSpace(named('v616-mon'));
+describe('which binaries show overflow', () => {
+  it('needs evidence beyond X-ray light', () => {
+    expect(
+      holes
+        .filter((hole) => holeSpace(hole).stream)
+        .map((hole) => hole.key)
+        .sort(),
+    ).toEqual(['v616-mon', 'xte-j1118']);
+  });
+
+  it('falls back when the measurements no longer support this model', () => {
+    const hole = named('xte-j1118');
+    const changes: Partial<BlackHole>[] = [
+      { sources: ['marcel2026'] },
+      { star: undefined },
+      { star: { suns: { low: 0.18 } } },
+      { star: { suns: { best: 0.8 } } },
+      { star: { suns: { best: 0.18 }, width: 0.2 } },
+      { periodDays: null },
+      { periodDays: 1e-9 },
+      { orbit: { eccentricity: 0.6 } },
+    ];
+    for (const change of changes) expect(holeSpace({ ...hole, ...change }).stream).toBeNull();
+  });
+
+  it('rejects impossible mass fractions, a rim beyond the neck and a disc the stream misses', () => {
+    expect(transfer(0, 0.5)).toBeNull();
+    expect(transfer(1, 0.5)).toBeNull();
+    expect(transfer(0.03, 1)).toBeNull();
+    expect(transfer(0.03, 0.01)).toBeNull();
+  });
+
+  it('meets the disc near the inner edge of the spot in the XTE J1118+480 modulation maps', () => {
+    const { stream } = holeSpace(named('xte-j1118'));
+    if (!stream) throw new Error('No transfer');
+    // Calvelo et al. give 0.75 ± 0.05 of the distance to L1.
+    expect(stream.rim / stream.tip).toBeCloseTo(0.75, 1);
+  });
+});
+
+describe.each([
+  { key: 'v616-mon', minutes: 465, hours: 2.2, hit: 640, spot: 'gonzalez2010V616' },
+  { key: 'xte-j1118', minutes: 245, hours: 1.13, hit: 470, spot: 'calvelo2009' },
+])('$key feeding from its star', ({ key, minutes, hours, hit, spot }) => {
+  const space = holeSpace(named(key));
 
   it('leaves the Roche surface at the balance point and bends forward to the rim', () => {
     const { orbit, disc, stream } = space;
@@ -194,11 +237,10 @@ describe('A0620−00 feeding from its star', () => {
       previous = r;
     }
     expect(previous).toBeCloseTo(disc.outer / orbit.a, 6);
-    expect(Math.round(orbit.periodDays * 1440)).toBe(465);
-    expect(holeSpace(named('cygnus-x1')).stream).toBeNull();
+    expect(Math.round(orbit.periodDays * 1440)).toBe(minutes);
   });
 
-  it('lets the gas creep out of the star, then fall ever faster, for about two hours', () => {
+  it('lets the gas creep out of the star, then fall ever faster until impact', () => {
     const { orbit, stream } = space;
     if (!orbit || !stream) throw new Error('No transfer');
     const { path, when } = stream;
@@ -215,8 +257,10 @@ describe('A0620−00 feeding from its star', () => {
     });
     expect(speeds).toEqual([...speeds].sort((a, b) => a - b));
     expect(speeds[0]).toBeLessThan(25);
-    expect(speeds.at(-1)).toBeGreaterThan(600);
-    expect((when.at(-1) ?? 0) / second / 3600).toBeCloseTo(2.2, 1);
+    expect(LAUNCH * second * km).toBeLessThan(10);
+    expect(speeds.at(-1)).toBeGreaterThan(0.9 * hit);
+    expect(stream.impact * second * km).toBeCloseTo(hit, -1);
+    expect((when.at(-1) ?? 0) / second / 3600).toBeCloseTo(hours, 1);
   });
 
   it('opens a narrow neck at the tip, where the star’s pull vanishes', () => {
@@ -230,7 +274,8 @@ describe('A0620−00 feeding from its star', () => {
     expect(level(tip, 0.9 * NECK)).toBeGreaterThan(0);
     expect(level(tip, 1.1 * NECK)).toBeLessThan(0);
     // The pull on the star's far side is near that of a ball as big.
-    const slope = (level(1.2, 0) - level(1.2001, 0)) / 0.0001;
+    const far = 1 + 1.1 * rocheLobe(mu / (1 - mu));
+    const slope = (level(far, 0) - level(far + 0.0001, 0)) / 0.0001;
     expect(slope / pull).toBeGreaterThan(0.3);
     expect(slope / pull).toBeLessThan(1.1);
   });
@@ -247,7 +292,7 @@ describe('A0620−00 feeding from its star', () => {
     const { parts } = holeBody(space);
     expect(parts.find((p) => p.of === 'the hot spot')).toMatchObject({
       grade: 'seen',
-      sources: ['gonzalez2010V616'],
+      sources: [spot],
     });
     expect(parts.find((p) => p.of === 'the gas')?.grade).toBe('modelled');
     expect(parts.find((p) => p.of === 'the disc')?.grade).toBe('imagined');
