@@ -21,6 +21,12 @@ function device(name: string): (typeof devices)[string] {
     : { ...profile, userAgent: `${profile.userAgent} histeclipse-live-test` };
 }
 
+export const componentServer = {
+  command: 'pnpm exec vite --config vite.components.config.ts',
+  url: 'http://127.0.0.1:4174/e2e/components/sheet.html',
+  reuseExistingServer: false,
+};
+
 export default defineConfig<DisplayOptions>({
   testDir: 'e2e',
   // The GPU checks, and the views compared between two builds (#628), have configs of their own.
@@ -94,11 +100,7 @@ export default defineConfig<DisplayOptions>({
         // Never reuse a server that is already running: it may be serving an older build.
         reuseExistingServer: false,
       },
-      {
-        command: 'pnpm exec vite --config vite.components.config.ts',
-        url: 'http://127.0.0.1:4174/e2e/components/sheet.html',
-        reuseExistingServer: false,
-      },
+      componentServer,
     ],
   }),
 });
