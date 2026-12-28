@@ -416,7 +416,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=11" },
     { name = "rdflib", specifier = ">=7" },
     { name = "skyfield", specifier = ">=1.55" },
-    { name = "tokenizers", specifier = ">=0.23.3" },
+    { name = "tokenizers", specifier = ">=1.0.0" },
     { name = "xlrd", specifier = ">=2.0.1" },
 ]
 
