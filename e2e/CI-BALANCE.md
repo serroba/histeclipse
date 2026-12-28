@@ -100,3 +100,89 @@ The evaluator requires complete Linux partition pairs at the same commit/workflo
 rejects overlapping scenarios and mixed worker counts, and keeps recorded wall time separate
 from counterfactual work bounds. Refreshed weights use successful, non-retried samples with at
 least three runs per scenario; unknown scenarios retain the conservative default.
+
+## 29 December 2026 · 14 partitions
+
+The [weights](../.github/e2e-costs.json) list the 12 successful first attempts on main
+used for this refresh. Each supplied all 14 Linux timing files with two workers and a
+single commit. The selection ranged from 630 to 636 executions. The 17 additional attempts
+count in observed work. Retried cases supply no training observation in that run.
+
+We trained on 11 runs at a time and replayed the remaining run with each model.
+For each partition we summed its actual attempt seconds, including retries. The columns
+below are separate medians across the 12 replays.
+
+| Estimates | Lightest partition | Busiest partition | Gap within a run |
+| --------- | -----------------: | ----------------: | ---------------: |
+| Previous  |              360 s |             703 s |            337 s |
+| Refreshed |              491 s |             562 s |             96 s |
+
+The busiest partition did less work in all 12 replays. With all 12 runs used for the
+final estimates, 1 of the 636 currently selected cases uses the default, down from 257.
+The 14 Playwright lists were checked against real discovery by project, file, nested
+title and multiplicity. No case appeared in two lists.
+
+The same attempts run in each replay. This change does not reduce local work.
+Before claiming an improvement in Actions, compare actual job spread, runner-minutes,
+queues, retries and required span on subsequent successful first attempts. Include failures
+separately. Keep the same 14 partitions, two workers, retry policy and acceptance selection.
+
+To reproduce, download the Linux artifacts named `timings-ci-1` through `timings-ci-14`
+for each run into separate directories. Use a fresh cohort directory. Keep the comparison
+weights separate and pass the recorded partition count even if replaying fewer shards.
+
+```sh
+git show fcab8aae6:.github/e2e-costs.json > /tmp/previous-weights.json
+python3 -B .github/scripts/evaluate_e2e_balance.py /path/to/cohort/*/*/timings.json \
+  --partitions 14 --weights /tmp/previous-weights.json
+python3 -B .github/scripts/refresh_e2e_costs.py /path/to/cohort/*/*/timings.json \
+  --partitions 14 --output .github/e2e-costs.json
+pnpm exec prettier --write .github/e2e-costs.json
+```
+
+Use `--partitions 2` for the historical two-job example above.
+
+### Should we reduce the number of runners?
+
+**Retain 14 partitions for now.** We kept the current genome journeys in every replay.
+With 12 partitions, the idealised median on PRs saves about 1.4 Linux runner-minutes
+but adds about 46 seconds to the busiest job before queues. Reducing the matrix further
+puts more pressure on the 300-second target. This does not rule out a better result under
+contention. We cannot predict freed runner slots from a recording of the old queue.
+
+For PRs, apply the new main weights to 35 separate successful full first attempts.
+Five unsuccessful first attempts are outside this latency comparison. For main, use the
+12 held-out replays above. Retain all attempt durations including the 45 PR and 17 main
+retries. Within each run, subtract the acceptance execution step from each Linux job and
+take the median remainder. That includes discovery, setup and cleanup. Add it to the busiest
+partition's summed attempt seconds divided by two workers. For runner-minutes use total
+work divided by two plus one such overhead per job. These estimates assume perfect worker
+utilisation and omit queueing and worker restarts.
+
+| Simulated partitions | PR busiest job (s) | PR Linux runner-min | Main busiest job (s) | Main Linux runner-min |
+| -------------------: | -----------------: | ------------------: | -------------------: | --------------------: |
+|                   14 |                314 |                66.9 |                  321 |                  69.8 |
+|                   12 |                360 |                65.5 |                  372 |                  68.5 |
+|                   10 |                418 |                64.2 |                  430 |                  67.2 |
+|                    8 |                509 |                62.9 |                  518 |                  65.9 |
+
+The table shows simulated medians. Repeat the main replay with `--partitions 14 --shards 12`
+and change the latter to 10 or 8. For PRs use the refreshed file as `--weights` and read
+the `checkedIn` variant to avoid training on PRs.
+
+In the recorded jobs, discovery took about four seconds. A browser partition finished last
+before CI OK on 33 of 35 PRs and 10 of 12 pushes. Compare job creation to start, not a sum
+of parallel waits, and track the last dependency and CI OK separately. Every sampled run
+overlapped a Deploy workflow. This establishes overlap, not which jobs occupied the runners.
+
+Review cancellations independently. In the Actions window from 26 December at 22:31 until
+28 December at 20:45 UTC, 38 cancelled pushes to main consumed about 1,710 unweighted job
+minutes. Three cancelled PR runs consumed about 246. A later push arrived before 37 of those
+cancelled main runs finished. Keep immediate cancellation of superseded runs, protection
+for manual retries and serialized deployment. A fixed delay would slow isolated pushes too.
+
+After the estimates settle, compare actual queue p95, runner time, retries and time to first
+failure with the same selection. If queue pressure still dominates, test 12 on main only,
+keeping PRs at 14. Restore 14 immediately if coverage changes or failures escape. End a trial
+if matched samples show worse required p95, retry share, aggregate work or time to detect
+a failure. Do not expand an inconclusive trial to PRs.
