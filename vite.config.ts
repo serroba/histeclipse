@@ -1,6 +1,7 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 import { UNTESTED } from './coverage.untested.js';
+import { searchReaders } from './search/testReaders.ts';
 import { catalogue } from './vite.catalog.ts';
 import { sitePolicy } from './vite.csp.ts';
 import { fieldGuide } from './vite.guide.ts';
@@ -26,9 +27,20 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
   },
   test: {
-    // The passages file the tests read, from the texts as they are now (#2308).
-    globalSetup: './vitest.search.ts',
-    include: ['src/**/*.test.ts', 'e2e/**/*.unit.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['src/**/*.test.ts', 'e2e/**/*.unit.ts'],
+          exclude: [...configDefaults.exclude, ...searchReaders],
+        },
+      },
+      {
+        extends: true,
+        test: { name: 'search', include: searchReaders, globalSetup: './vitest.search.ts' },
+      },
+    ],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts', 'e2e/virtualDisplay.ts'],
