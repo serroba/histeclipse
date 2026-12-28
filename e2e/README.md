@@ -42,6 +42,18 @@ Use the [browser transfer report](CI-BUDGET.md#browser-transfer-budget) in the j
 summary to find downloads by site and retry. Compare the same spec and profile.
 Keep new tabs on the shared network setup before their first navigation.
 
+## Check an isolated control
+
+Run `pnpm test:components` with `BASE_URL` unset. For example, to repeat the mobile sheet test
+with one worker, use `pnpm test:components sheet.component.spec.ts --workers=1`.
+It exercises the real bar, CSS and touch events on the component server alone. It needs no
+viewer build, models or globe. Use `--list` to see the selection. Only mobile
+`*.component.spec.ts` tests are eligible. An unmatched filter fails.
+
+For the complete sheet journey use `pnpm test:e2e --project=mobile e2e/sheet.spec.ts`.
+The usual acceptance and nightly suites still include the component case. A shard with
+app journeys still needs the production preview.
+
 ## Choosing a rerun
 
 Under **Actions → Live smoke test → Run workflow**, select the branch containing
