@@ -62,3 +62,29 @@ profiled a separate first visit. All eight visits settled.
 The action waits between key presses. In both runs, recalculating styles took more time than
 script. Check what triggers those recalculations before optimising numerical code. These runs
 cannot tell us how long the GPU took or how a phone would behave.
+
+## M51 reconstruction baseline (#2479)
+
+On `45c834a81`, the [Whirlpool audit](README.md#whirlpool-close-up) used the bundled
+`heic0506a.webp` (1,280 × 888, 110,940 bytes). Chromium 161, Metal, 60 Hz. Each cell is
+the median of three visits in milliseconds. The phone is the emulated 4× page CPU profile
+on the same Mac. No physical phone was measured.
+
+| Profile | Zoom, prebuilt stars | Zoom, build | Zoom, hit | Cold decode | Preparation elapsed | Worker CPU in preparation | Store | Cold handoff | Hit lookup |
+| ------- | -------------------: | ----------: | --------: | ----------: | ------------------: | ------------------------: | ----: | -----------: | ---------: |
+| Desktop |                1,630 |       1,630 |     1,631 |         7.7 |               1,292 |                     1,278 |  19.7 |          0.5 |        8.9 |
+| Phone   |                1,638 |       1,638 |     1,638 |         8.7 |               1,316 |                     1,311 |  20.3 |          9.4 |        8.6 |
+
+Zoom measures the click through the first usable frame. The cold fallback took 3,788 ms on
+desktop and 4,199 ms on the emulated phone from document setup through that frame. This includes
+startup, polling for the initial camera distance and Playwright waiting for the button. By the
+click, 997 and 371 ms of preparation had already elapsed respectively. Medians are independent.
+
+The default path uses prebuilt stars. Only the forced fallback reconstructed the two bodies.
+Cold local image reads took 1.3 and 1.8 ms respectively. Both cold and warm replies transferred
+12,550,144 bytes. The cache skipped decoding and preparation on every hit. Cold worker replies
+arrived at least 555 ms before the camera landed, even on the phone profile (rounded).
+Keep the existing worker and cache. To improve responsiveness, investigate the page next.
+Across the cold fallback visit, long frames reported 195 ms of blocking on desktop and 1,167 ms
+on the emulated phone. The phone's worker CPU was close to desktop's, so this run gives little
+evidence about reconstruction on a slower physical device.

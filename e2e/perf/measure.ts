@@ -146,3 +146,19 @@ export async function sample(page: Page, run: Run, action: () => Promise<void>):
   const rest = await stopRest();
   return { active, activeCpuSamples, settle, rest };
 }
+
+/** Estimate the browser's cadence on the blank page, before throttling or app startup. */
+export function refreshRate(page: Page): Promise<number | null> {
+  return page.evaluate(async () => {
+    const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+    let last = await frame();
+    const gaps: number[] = [];
+    for (let i = 0; i < 11; i++) {
+      const now = await frame();
+      gaps.push(now - last);
+      last = now;
+    }
+    const gap = gaps.sort((a, b) => a - b)[5] ?? 0;
+    return gap > 0 ? Math.round(1000 / gap) : null;
+  });
+}

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { blockTelemetry, pickView } from '../support';
-import { type Run, type Sample, sample, untilQuiet } from './measure';
+import { type Run, type Sample, refreshRate, sample, untilQuiet } from './measure';
 import { installProbe, type Probe } from './probe';
 import { summarize } from './summary';
 
@@ -343,19 +343,7 @@ const SCENARIOS: Record<string, Scenario> = {
 for (const [name, scenario] of Object.entries(SCENARIOS)) {
   test(name, async ({ page, browserName }, info) => {
     test.setTimeout(60_000 + REPEATS * 45_000);
-    // Estimate the browser's cadence on the blank page, before throttling or app startup.
-    const refreshHz = await page.evaluate(async () => {
-      const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
-      let last = await frame();
-      const gaps: number[] = [];
-      for (let i = 0; i < 11; i++) {
-        const now = await frame();
-        gaps.push(now - last);
-        last = now;
-      }
-      const gap = gaps.sort((a, b) => a - b)[5] ?? 0;
-      return gap > 0 ? Math.round(1000 / gap) : null;
-    });
+    const refreshHz = await refreshRate(page);
     const session = await page.context().newCDPSession(page);
     await session.send('Performance.enable');
     const throttle = Number(process.env['CPU_THROTTLE'] ?? (info.project.name === 'phone' ? 4 : 1));
