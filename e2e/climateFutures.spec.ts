@@ -792,6 +792,8 @@ function planSteps(page: Page) {
 test('play London’s plan on the estuary, a step at a time (#2395) @acceptance @mobile', async ({
   page,
 }, info) => {
+  // Some 20 s on CI's usual machine, and past the usual 30 on its slower ones.
+  test.slow();
   const problems = collectProblems(page);
   const phone = info.project.name === 'mobile';
   const { panel, steps, at, rises, next, areas, barrier, says, fainter, stops, years, open, room } =
@@ -919,6 +921,8 @@ test('a link opens London’s plan on its step, which goes on to the last, and t
 test('a tap on the estuary names the area and says its aim, with the plan’s other questions below (#2398) @acceptance @mobile', async ({
   page,
 }, info) => {
+  // Some 20 s on CI's usual machine, and past the usual 30 on its slower ones.
+  test.slow();
   const phone = info.project.name === 'mobile';
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { steps, at, areas, open, room } = planSteps(page);

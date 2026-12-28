@@ -114,16 +114,20 @@ describe('keeping the globe centred, and the panels clear of each other', () => 
     expect(onInsets).toHaveBeenCalledWith(0, 540, 0);
     expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
     expect(root.style.getPropertyValue('--hud-bottom')).toBe('116px');
+    // What stands at the top goes beside it.
+    expect(root.style.getPropertyValue('--hud-beside')).toBe('556px');
     expect(zoomRail.classList.contains('is-cramped')).toBe(false);
   });
 
   it('Given a date panel across the width (a phone), Then it takes from the top too, and a cramped rail says so', () => {
-    const { onInsets, zoomRail } = page({
+    const { root, onInsets, zoomRail } = page({
       hud: { top: 16, left: 16, width: 1400, height: 300 },
       natural: 300,
       cards: [{ box: { ...CARD, top: 500, height: 400 } }],
     });
     expect(onInsets).toHaveBeenCalledWith(316, 400, 0);
+    // What stands at the top goes under it, with the whole width.
+    expect(root.style.getPropertyValue('--hud-beside')).toBe('0px');
     expect(zoomRail.classList.contains('is-cramped')).toBe(false);
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
     window.dispatchEvent(new Event('resize'));
