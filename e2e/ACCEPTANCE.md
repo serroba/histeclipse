@@ -31,49 +31,11 @@ the time needed for the same change in two climates and returns to the ladder.
 
 ## Selected execution counts
 
-| File                       | Desktop | Mobile | 120 Hz |
-| -------------------------- | ------: | -----: | -----: |
-| air.spec.ts                |       1 |      1 |      0 |
-| bodies.spec.ts             |       3 |      0 |      0 |
-| boundaries.spec.ts         |       2 |      2 |      0 |
-| calendars.spec.ts          |       1 |      0 |      0 |
-| carbon.spec.ts             |       1 |      0 |      0 |
-| craters.spec.ts            |       1 |      0 |      0 |
-| dates.spec.ts              |       1 |      0 |      0 |
-| deepTime.spec.ts           |       3 |      0 |      0 |
-| earthTiles.spec.ts         |       1 |      0 |      0 |
-| eclipses.spec.ts           |       3 |      1 |      0 |
-| fossils.spec.ts            |       1 |      0 |      0 |
-| fullview.spec.ts           |       0 |      1 |      0 |
-| genomes.spec.ts            |      19 |      1 |      0 |
-| gravitationalWaves.spec.ts |       1 |      1 |      0 |
-| history.spec.ts            |       2 |      0 |      1 |
-| humans.spec.ts             |       1 |      0 |      0 |
-| ice.spec.ts                |       1 |      0 |      0 |
-| impacts.spec.ts            |       1 |      0 |      0 |
-| journeys.spec.ts           |       4 |      3 |      0 |
-| layers.spec.ts             |       2 |      3 |      0 |
-| life.spec.ts               |       6 |      5 |      0 |
-| lineages.spec.ts           |       4 |      3 |      0 |
-| meaning.spec.ts            |       1 |      0 |      0 |
-| periods.spec.ts            |       1 |      0 |      0 |
-| playback.spec.ts           |       0 |      0 |      1 |
-| rocks.spec.ts              |       1 |      0 |      0 |
-| search.spec.ts             |       2 |      1 |      0 |
-| sheet.spec.ts              |       1 |      3 |      0 |
-| sheet.component.spec.ts    |       0 |      1 |      0 |
-| sky.spec.ts                |       4 |      2 |      0 |
-| smoke.spec.ts              |       9 |      5 |      0 |
-| sources.spec.ts            |       2 |      0 |      0 |
-| telescopes.spec.ts         |       7 |      3 |      0 |
-| time.spec.ts               |       2 |      1 |      0 |
-| volcanoes.spec.ts          |       1 |      0 |      0 |
-| ways.spec.ts               |       1 |      0 |      0 |
-
-Use `E2E_SCOPE=acceptance pnpm test:e2e --list` to audit the selection. Timings are recorded per
-attempt; counts alone are not a runtime guarantee. Measure Actions job duration and runner-minutes
-before tuning the two shards or expanding acceptance. The baseline Linux matrix scheduled 538
-executions (522 passed, 16 skipped in the sampled run); this selection originally scheduled 113.
+On 29 December 2026 the 14 Linux partitions selected 636 executions. Desktop accounted for
+241, mobile for 393 and desktop at 120 Hz for two. Refresh the counts from the checkout with
+`env -u BASE_URL E2E_SCOPE=acceptance pnpm exec playwright test --list`. A test selected
+on two profiles counts twice. For the per-project changes, missing estimates and local
+failure commands, see [the CI metrics summary](CI-BUDGET.md#reading-the-pr-report).
 
 Back/Forward assurance is split by behaviour: the shared eclipse/Sky history journey remains
 on desktop and mobile; a focused desktop journey checks both the URL and the rendered camera

@@ -16,7 +16,7 @@ def discover(report: dict) -> list[dict]:
             titles = parents + ([suite["title"]] if depth else [])
             for spec in suite.get("specs", []):
                 for project in spec["tests"]:
-                    tests.append({"project": project["projectName"], "file": spec["file"],
+                    tests.append({"project": project["projectName"], "file": spec["file"], "line": spec.get("line"),
                                   "titles": titles + [spec["title"]]})
             walk(suite.get("suites", []), titles, depth + 1)
 
