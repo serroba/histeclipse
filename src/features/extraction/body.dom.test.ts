@@ -20,7 +20,7 @@ import { astronomicalYear } from '../../time/year';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { FeatureContext } from '../feature';
 import { mountExtraction } from './body';
-import { curvePicker, type CurveChoices } from './curvePicker';
+import { curvePicker, type CurveChoices, type CurvePickerView } from './curvePicker';
 import { testFields } from './places/testFields';
 import { testFlares } from './places/testFlares';
 import { testWells } from './places/testWells';
@@ -63,7 +63,7 @@ function fakeContext(
   const drawn = {
     lights: [] as unknown[],
     halo: [] as unknown[],
-    picker: [] as unknown[],
+    picker: [] as (CurvePickerView | null)[],
     dug: [] as unknown[],
     undated: [] as unknown[],
     dated: [] as unknown[],
@@ -77,7 +77,7 @@ function fakeContext(
     burners: [] as unknown[],
     built: [] as unknown[],
   };
-  const added = Object.values(drawn);
+  const added: unknown[][] = Object.values(drawn);
   const fetched: string[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
@@ -176,6 +176,9 @@ describe('extraction, the feature’s body (#2076)', () => {
     // At a year of the record nothing is followed.
     shown.show?.(on, 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ ahead: null });
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Fossil CO₂ 1753 · fuel burned 1753',
+    });
     expect(shown.said?.()).not.toMatch(/a scenario, not a forecast/);
     expect(shown.brief?.()).toBeNull();
     // In 2100 the record is held at its last year, and the halo follows the path in the link.
@@ -191,6 +194,9 @@ describe('extraction, the feature’s body (#2076)', () => {
     );
     // The lights are no projection: the chip says they are the record's last year's.
     expect(shown.brief?.()).toMatchObject({ short: 'lights as in 1754' });
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Fossil CO₂ scenario 2100 · fuel burned 1754',
+    });
     expect(shown.brief?.()?.full).toMatch(/^After today the lights stay as they were in 1754/);
     // Another path picked on the bar: the halo follows that one.
     shown.show?.({ ...later, climate: { ...later.climate, scenario: 'SSP5-8.5' } }, 0);
@@ -250,6 +256,12 @@ describe('extraction, the feature’s body (#2076)', () => {
     );
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
     expect(fake.notify).toHaveBeenCalledWith(expect.stringContaining('the paths to 2100'));
+    const time = { ...on.time, date: { ...on.time.date, year: astronomicalYear(2050) } };
+    shown.show?.({ ...on, time }, 0);
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Fossil CO₂ through 1754 · fuel burned 1754',
+      note: '1754, from the record. The band starts from zero.',
+    });
   });
 
   it('says when the record could not be loaded', async () => {
@@ -362,6 +374,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.halo.at(-1)).toBeNull();
     expect(shown.said?.()).toContain('Could not load the curve.');
     expect(fake.notify).toHaveBeenCalledWith(expect.stringContaining('what gases and aerosols do'));
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('Gases and aerosols unavailable');
   });
 
   it('carries all we’ve made, its countries as the lights, fetched only then (#2080)', async () => {
@@ -408,12 +421,22 @@ describe('extraction, the feature’s body (#2076)', () => {
       'The lights',
     ]);
     // It has no switch for the fuel's lights, and a phone's key says what the white line is.
-    const view = fake.drawn.picker.at(-1) as { key: unknown[]; bands: unknown[] };
+    const view = fake.drawn.picker.at(-1);
     expect(view).not.toHaveProperty('side');
-    expect([view.key.length, view.bands.length]).toEqual([4, 5]);
+    expect([view?.key?.length, view?.bands?.length]).toEqual([4, 5]);
     shown.show?.(inYear(2026), 0);
     expect(shown.brief?.()?.short).toBe('lights as in 2016');
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'All we’ve made projected 2026 · stocks by country 2016',
+    });
+    shown.show?.(inYear(2050), 0);
+    expect(fake.drawn.picker.at(-1)?.evidence).toBe(
+      'All we’ve made projected 2037 · stocks by country 2016',
+    );
     shown.show?.(inYear(1850), 0);
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'All we’ve made from 1900 · stocks from 1900',
+    });
     expect(fake.drawn.built.at(-1)).toBeNull();
     // Another curve, and the fuel's lights are back.
     shown.show?.(inYear(2000, 'population'), 0);
@@ -442,17 +465,18 @@ describe('extraction, the feature’s body (#2076)', () => {
     await vi.waitFor(() => {
       expect(fake.refresh).toHaveBeenCalledTimes(6);
     });
-    shown.show?.(inYear(2026), 0);
+    shown.show?.(inYear(2050), 0);
     expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'taken', totals: taken.total } });
     expect(fake.drawn.built.at(-1)).toBeNull();
     expect(fake.drawn.lights.at(-1)).not.toBeNull();
-    const view = fake.drawn.picker.at(-1) as {
-      rows: { id: string; value: string }[];
-      bands: unknown[];
-    };
-    expect(view).toMatchObject({ picked: 'taken', side: 'burned' });
-    expect(view.bands).toHaveLength(4);
-    expect(view.rows[1]).toMatchObject({ id: 'taken', value: '89 Gt in 2015' });
+    const view = fake.drawn.picker.at(-1);
+    expect(view).toMatchObject({
+      picked: 'taken',
+      side: 'burned',
+      evidence: 'All we take through 2015 · fuel burned 1754',
+    });
+    expect(view?.bands).toHaveLength(4);
+    expect(view?.rows[1]).toMatchObject({ id: 'taken', value: '89 Gt in 2015' });
     expect(shown.said?.()).toContain('all that people take from the land and the ground');
     expect(card().title).toBe('All we take: sources');
     const { name: label, url: href } = SOURCES.krausmannFlows;
@@ -498,6 +522,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.fetched.filter((url) => url.includes('fuel-dug'))).toEqual([]);
     shown.show?.(inYear(1950, 'dug'), 0);
     // Neither side's lights stand in for the other's while the files are on their way.
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('loading lights…');
     expect(fake.drawn.lights.at(-1)).toBeNull();
     expect(fake.drawn.dug.at(-1)).toBeNull();
     expect(shown.load?.()).toEqual({ state: 'loading' });
@@ -515,9 +540,13 @@ describe('extraction, the feature’s body (#2076)', () => {
     shown.show?.(inYear(1850, 'dug'), 0);
     expect(fake.drawn.dug.at(-1)).toBeNull();
     expect(shown.brief?.()?.short).toBe('lights from 1900');
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('digging recorded from 1900');
     expect(fake.drawn.picker.at(-1)).toMatchObject({ key: [] });
     shown.show?.(inYear(2050, 'dug'), 0);
     expect(shown.brief?.()?.short).toBe('lights as in 2025');
+    expect(fake.drawn.picker.at(-1)).toMatchObject({
+      evidence: 'Fossil CO₂ scenario 2050 · fuel dug up 2025',
+    });
     shown.show?.(inYear(1950, 'burned'), 0);
     expect(fake.drawn.dug.at(-1)).toBeNull();
     expect(fake.drawn.lights.at(-1)).not.toBeNull();
@@ -533,6 +562,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     shown.show?.({ ...on, fuel: 'dug' }, 0);
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
     expect(fake.notify).toHaveBeenCalledWith(expect.stringContaining('who digs the fuel'));
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('lights unavailable');
     shown.show?.(on, 0);
     expect(shown.load?.()).toBeNull();
   });
@@ -571,9 +601,11 @@ describe('extraction, the feature’s body (#2076)', () => {
       producers: [{ name: 'Ghawar' }, { name: 'Yallourn' }, { name: 'USA' }],
     });
     expect(shown.brief?.()?.short).toBe('today’s fields and mines');
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('today’s fields and mines open in 1960');
     expect(shown.said?.()).toContain('Ghawar, from 1951 (Saudi Arabia)');
     // At the lists' end those of no known year show too.
     shown.show?.(inYear(2025, 'fields'), 0);
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('fields and mines 2025 + undated');
     expect((['yearless', 'coal', 'oil', 'gas'] as const).map(light)).toEqual([
       [0.5, 0.05],
       [0.2, 0],
@@ -583,6 +615,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(shown.brief?.()).toBeNull();
     // Before the first of them there is nothing to light.
     shown.show?.(inYear(1800, 'fields'), 0);
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('fields and mines from 1920');
     expect((['yearless', 'coal', 'oil', 'gas'] as const).map(light)).toEqual([
       null,
       null,
@@ -631,6 +664,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.burners.at(-1)).toBeNull();
     expect(fake.drawn.picker.at(-1)).toMatchObject({ key: [] });
     expect(shown.brief?.()?.short).toBe('fires from 2012');
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('gas fires tracked from 2012');
     shown.show?.(inYear(2024, 'dug'), 0);
     expect(fake.drawn.fires.at(-1)).toBeNull();
   });
@@ -668,9 +702,11 @@ describe('extraction, the feature’s body (#2076)', () => {
       producers: [{ name: 'Russia', words: ': wells not listed' }, { name: 'China' }],
     });
     expect(shown.brief?.()?.short).toBe('wells by the decade');
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('wells before 1910');
     expect(fake.drawn.picker.at(-1)).toMatchObject({ side: 'wells', key: [] });
     // Those of no known date show only with all the rest, in a colour of their own.
     shown.show?.(inYear(2025, 'wells'), 0);
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('wells to 2025 + undated');
     expect([...(lit('dated') ?? [])]).toEqual([1, 0]);
     expect(lit('undated')).toHaveLength(2);
     expect(fake.drawn.picker.at(-1)).toMatchObject({
@@ -682,6 +718,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     for (const layer of ['undated', 'dated', 'unlisted'] as const)
       expect(fake.drawn[layer].at(-1)).toBeNull();
     expect(shown.brief?.()?.short).toBe('wells from the 1850s');
+    expect(fake.drawn.picker.at(-1)?.evidence).toContain('wells shown after the 1850s');
   });
 
   it('keeps fossil CO₂ where the other curves could not be loaded, and says so of them', async () => {

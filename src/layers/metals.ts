@@ -1,4 +1,3 @@
-import { PRESENT_YEAR } from '../time/present';
 import { layer } from './layer';
 
 /**
@@ -16,8 +15,8 @@ export const metals = layer({
   scales: ['surface'],
   reach:
     'From 1900 to 2025, steel from 1943; the countries in 2024 and 2025; mines from 2000; mined land from 1985 to 2022.',
-  // The record ends in 2025: from then to today the halo and the lights stay as they were.
-  covers: { years: [1900, PRESENT_YEAR] },
+  // The globe can still show the last sample. Both return actions go to the record itself.
+  covers: { years: [1900, 2025] },
   // An ingot: two of its faces, and the top.
   icon: ['M3 18l3-8h12l3 8z', 'M6 10l2-3h8l2 3', 'M9 14h6'],
   boundary: 'land',

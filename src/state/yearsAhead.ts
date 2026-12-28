@@ -4,11 +4,32 @@
  * bar offers both steps by name (#2286): on to 2050, and then what the year could bring.
  */
 
+import type { ScenarioId } from '../data/warmingTypes';
 import { isAhead, LAST_YEAR, onPaths, PRESENT_YEAR } from '../time/present';
 import { astronomicalYear } from '../time/year';
 import { moveToYear } from '../time/yearInput';
 import { presetWindow } from './timeAxis';
-import { layerTurned, type ViewState } from './viewState';
+import { layerTurned, type Layer, type ViewState } from './viewState';
+
+/** The three records whose strips can compare two paths (#2180). */
+export function carriesOn(layers: ReadonlySet<Layer>): boolean {
+  return layers.has('temperature') || layers.has('air') || layers.has('sealevel');
+}
+
+/**
+ * The same path on the year bar and in the date line. Metals and All we take stop at the
+ * record. All we’ve made has a single projection of its own. Keep the reader's choice for
+ * when they switch back, or for a strip or Climate futures showing alongside the halo.
+ */
+export function yearPath(state: ViewState, present = PRESENT_YEAR): ScenarioId | null {
+  if (state.ma !== null || !onPaths(state.time.date.year, present)) return null;
+  const { layers, halo } = state;
+  const independent = layers.has('extraction')
+    ? halo === 'taken' || halo === 'made'
+    : layers.has('metals');
+  if (independent && !layers.has('futures') && !carriesOn(layers)) return null;
+  return state.climate.scenario;
+}
 
 /** Where the years ahead are met first: mid-century, by when the paths have come apart. */
 export const FIRST_AHEAD = 2050;

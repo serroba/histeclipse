@@ -25,7 +25,7 @@ import { formatMa } from '../../time/format';
 import type { StoryDate } from '../../deepTime/storyDate';
 import { errorMessage } from '../../util/errors';
 import { SCENARIO_LABELS, type ScenarioId } from '../../data/warmingTypes';
-import { onPaths } from '../../time/present';
+import { yearPath } from '../../state/yearsAhead';
 import { momentLines } from './lines';
 import './moment.css';
 
@@ -59,8 +59,8 @@ export interface MomentPart {
 }
 
 /** What the date line names past today (#2179): the path the years follow. */
-function pathWords(scenario: ScenarioId): string {
-  return `${SCENARIO_LABELS[scenario]} path`;
+function pathWords(scenario: ScenarioId | null): string | null {
+  return scenario === null ? null : `${SCENARIO_LABELS[scenario]} path`;
 }
 
 export function mountMoment(context: MomentContext): MomentPart {
@@ -99,15 +99,13 @@ export function mountMoment(context: MomentContext): MomentPart {
       showDeepTimeText(state.ma);
       return;
     }
-    showPath(state);
     const seconds = context.deltaT().seconds(universal);
     const uncertainty = context.deltaT().uncertaintySeconds(universal);
     lines.dated({
       day: formatDayOfYear(state.time),
       year: formatYear(state.time.date.year),
       time: formatTimeOfDay(state.time),
-      // Past the paths' end the date is the clock's alone (#2061).
-      ahead: onPaths(state.time.date.year),
+      path: pathWords(yearPath(state)),
       calendar: [formatCalendar(state.time), calendarMeaning(state.time)],
       // In another calendar, the same day written its way too (by day, from midnight).
       other: state.years === 'western' ? '' : ` · ${formatInCalendar(state.years, universal)}`,
@@ -116,7 +114,7 @@ export function mountMoment(context: MomentContext): MomentPart {
   }
 
   function showPath(state: ViewState): void {
-    lines.path(pathWords(state.climate.scenario));
+    lines.path(pathWords(yearPath(state)));
   }
 
   /**

@@ -119,7 +119,7 @@ export function pathNowWords(path: PathAhead, year: number): string {
 export function lightsHeld(last: number): { readonly short: string; readonly full: string } {
   return {
     short: `lights as in ${String(last)}`,
-    full: `After today the lights stay as they were in ${String(last)}, the record’s last year: the paths give the world’s CO₂, not each country’s. The halo follows the path picked on the years bar.`,
+    full: `After today the lights stay as they were in ${String(last)}, the record’s last year. The paths give global emissions only.`,
   };
 }
 

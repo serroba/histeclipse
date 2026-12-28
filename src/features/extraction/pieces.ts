@@ -60,9 +60,11 @@ export interface FloatingName {
    * below first, for names given from the top of a stack to its foot (#2186); `near`, by half a
    * line at most, for the name of the very place it is at (#2077).
    */
-  readonly shifts?: boolean | 'down' | 'near';
+  readonly shifts?: boolean | 'down' | 'up' | 'near';
   /** How far from the screen's right edge it ends at most, pixels, where the buttons' room is too little. */
   readonly aside?: number;
+  /** On portrait phones keep the figure away from the pin, paths and cube button. */
+  readonly caption?: 'top' | 'bottom';
   /** Set, it ends at its place, instead of starting there. */
   readonly ends?: boolean;
   /** Set, it lies over the Earth: shown though its place is behind the near side. */
@@ -84,6 +86,7 @@ const SHIFTS_NEAR = [0, -0.5, 0.5];
 const SHIFTS_DOWN = [0, 1, 2, 3, 4, -1, -2, -3];
 
 function shiftsOf({ shifts }: FloatingName): readonly number[] {
+  if (shifts === 'up') return [0, -1, -2, -3, -4, -5];
   if (shifts === 'down') return SHIFTS_DOWN;
   if (shifts === 'near') return SHIFTS_NEAR;
   return shifts === true ? SHIFTS : [0];
@@ -168,6 +171,30 @@ function clearOf(
   return undefined;
 }
 
+/** Clamp projected labels to the map. On portrait screens paths end above the year bar. */
+function fitName(
+  each: Shown,
+  container: HTMLElement,
+  screen: Vector3,
+  width: number,
+  height: number,
+): [number, number] | null {
+  const place = ((screen.x + 1) / 2) * width;
+  const x = each.name.ends === true ? place - measured(each).width : place;
+  const y = ((1 - screen.y) / 2) * height;
+  if (each.name.shifts === 'up') {
+    const bottom = height - taken(container, 'bottom') - OVER_FOOT;
+    return [place, Math.min(y, bottom - measured(each).height / 2)];
+  }
+  const lowest =
+    each.name.lifts === true
+      ? height - taken(container, 'bottom') - OVER_FOOT - measured(each).height / 2
+      : Infinity;
+  each.element.classList.toggle('is-lifted', y > lowest);
+  const kept = Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE)));
+  return each.name.pinned === true && kept !== x ? null : [kept, Math.min(y, lowest)];
+}
+
 /**
  * Names laid over the scene where their places are, after each frame; hidden behind the Earth,
  * and where they would cover one placed before them (the years after the rest), or one of a set
@@ -195,6 +222,15 @@ export function floatingNames(
 
   /** Where a name goes on the screen, kept on it and clear of the zoom buttons; null if hidden. */
   function spot(each: Shown, width: number, height: number): [number, number] | null {
+    if (each.name.caption !== undefined && width <= 600) {
+      const box = measured(each);
+      const inset = OVER_FOOT + box.height / 2;
+      const y =
+        each.name.caption === 'top'
+          ? taken(host.container, 'top') + inset
+          : height - taken(host.container, 'bottom') - inset;
+      return [width - box.width - 10, y];
+    }
     screen.copy(each.name.at).project(host.camera);
     if (screen.z > 1) return null;
     if (each.name.inView === true && Math.max(Math.abs(screen.x), Math.abs(screen.y)) > 1)
@@ -202,16 +238,7 @@ export function floatingNames(
     const eye = host.camera.position;
     if (each.name.over !== true && behindEarth(eye, each.name.at, earth())) return null;
     if (each.name.grounded === true && edgeOn(eye, each.name.at, earth().centre)) return null;
-    const place = ((screen.x + 1) / 2) * width;
-    const x = each.name.ends === true ? place - measured(each).width : place;
-    const y = ((1 - screen.y) / 2) * height;
-    const lowest =
-      each.name.lifts === true
-        ? height - taken(host.container, 'bottom') - OVER_FOOT - measured(each).height / 2
-        : Infinity;
-    each.element.classList.toggle('is-lifted', y > lowest);
-    const kept = Math.max(4, Math.min(x, width - measured(each).width - (each.name.aside ?? EDGE)));
-    return each.name.pinned === true && kept !== x ? null : [kept, Math.min(y, lowest)];
+    return fitName(each, host.container, screen, width, height);
   }
 
   function place(): void {

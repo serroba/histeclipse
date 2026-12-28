@@ -34,3 +34,25 @@
 .space-name[hidden] {
   display: none;
 }
+
+/* On a phone the gold pin is only a few pixels across. Outline the sampled place against
+   both warm and cool colours. The ring follows the ground and lets taps through to it. */
+@media (max-width: 760px) {
+  :where([id='app']:has(.ways-legend.halo-evidence:not([hidden]))) .place-ring:not([hidden]),
+  .globe:where(
+      [data-climate-projection]:not([data-climate-projection='off']),
+      [data-measured-warming]:not([data-measured-warming='off'])
+    )
+    .place-ring:not([hidden]) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px #101729,
+      inset 0 0 0 1px #101729;
+  }
+}

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fossil from '../../../public/data/extraction/fossil-co2.json';
 import pathways from '../../../public/data/ssp-pathways/index.json';
 import type { Pathways } from '../../data/emissions';
+import { haloFrame } from './haloShape';
 import { fuelCurve } from './curve';
 import { haloProfile, reachToFit, stepBack, type Screen } from './haloFit';
 import type { Extraction } from './model';
@@ -28,12 +29,24 @@ const WIDE = screen(1024, 768, 244, 224, 165);
 const profileFor = ({ width, height }: Screen) => haloProfile(curve, height > width);
 
 describe('the halo’s fit at the usual zoom (#2186)', () => {
-  it('leaves a phone and a laptop as they were: no step back, the same reach', () => {
+  it('fits the paths in the room below the globe as a phone’s controls fold', () => {
+    const compact = screen(360, 740, 110, 82, 190);
+    const open = screen(360, 740, 110, 82, 286);
+    const profile = profileFor(compact);
+    expect(stepBack(compact, profile)).toBe(1);
+    expect(stepBack(open, profile)).toBe(1);
+    expect(reachToFit(compact, profile)).toBeGreaterThan(reachToFit(open, profile));
+    const tall = screen(412, 915, 130, 85, 190);
+    const frame = haloFrame(curve, true, reachToFit(tall, profile));
+    const low = Math.min(...curve.paths.flatMap((path) => path.values));
+    expect(frame.base + low * frame.scale).toBeGreaterThan(1.03);
     for (const each of [PHONE, LAPTOP]) {
       const profile = profileFor(each);
-      const bare = { width: each.width, height: each.height, perRadius: each.perRadius };
       expect(stepBack(each, profile)).toBe(1);
-      expect(reachToFit(each, profile)).toBe(reachToFit(bare, profile));
+      const bare = { width: each.width, height: each.height, perRadius: each.perRadius };
+      const reach = reachToFit(each, profile);
+      if (each === PHONE) expect(reach).toBeGreaterThan(reachToFit(bare, profile));
+      else expect(reach).toBe(reachToFit(bare, profile));
     }
   });
 

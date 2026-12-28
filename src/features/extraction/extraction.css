@@ -368,3 +368,85 @@
   display: block;
   color: var(--ink-muted);
 }
+
+/* Read the two dates together, even when the curve selector is scrolled sideways. */
+.halo-evidence {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.halo-evidence[hidden],
+.halo-evidence button[hidden] {
+  display: none;
+}
+
+.halo-evidence button {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid rgb(106 222 226 / 45%);
+  border-radius: 22px;
+  background: rgb(64 205 212 / 12%);
+  color: #a3fbf6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.halo-evidence > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 12px;
+}
+
+.halo-evidence > span > :first-child {
+  color: #a3fbf6;
+  font-weight: 600;
+}
+
+/* Keep the reader’s place clear of the figure while the curve grows. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .is-halo .extraction-name.is-now {
+    max-width: calc(50% - 12px);
+    padding: 4px 6px;
+    margin: 0;
+    background: rgb(6 10 22 / 85%);
+    border-radius: 8px;
+    white-space: pre-line;
+    text-wrap: balance;
+  }
+
+  .is-halo .extraction-name.is-half {
+    max-width: 26%;
+    white-space: pre-line;
+    text-wrap: balance;
+  }
+
+  .holocene-bar:where(:has(> .halo-chips:not([hidden]))) {
+    @media (min-height: 761px) {
+      &[data-fold='folded'] > :is(.timeline, .time-scale, .ahead-way[data-offer='go']) {
+        display: none;
+      }
+      & > .bar-fold {
+        display: flex;
+        margin: 0 auto;
+      }
+    }
+
+    /* The invitation is on the folded map. Make room for the path while choosing a year. */
+    &[data-fold='open'] > .ahead-way[data-offer='ask'] {
+      display: none;
+    }
+  }
+}

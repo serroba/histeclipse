@@ -54,9 +54,14 @@ export function places(context: FeatureContext): Side {
     told(year) {
       const flares = load.value();
       if (flares === null) return null;
+      const held = flareYear(flares, year);
       return {
+        evidence:
+          held === null
+            ? `gas fires tracked from ${String(flares.first)}`
+            : `gas fires ${String(held)}`,
         note: flareNote(flares, year),
-        key: flareYear(flares, year) === null ? [] : FLARE_KEY,
+        key: held === null ? [] : FLARE_KEY,
         said: flareSaid(flares, year),
         brief: flareBrief(flares, year),
       };

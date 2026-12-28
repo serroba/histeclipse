@@ -89,7 +89,14 @@ export function fields(context: FeatureContext): Side {
     told(year) {
       const listed = load.value();
       if (listed === null) return null;
+      const held = fieldsYear(listed, year);
       return {
+        evidence:
+          held === null
+            ? `fields and mines from ${String(listed.first)}`
+            : held < listed.last
+              ? `today’s fields and mines open in ${String(held)}`
+              : `fields and mines ${String(held)} + undated`,
         note: note(listed, year),
         key: fieldsKey(listed, year),
         said: said(listed, year),

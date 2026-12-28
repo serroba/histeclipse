@@ -120,14 +120,18 @@ const CLEAR_OF_SCALES = 190;
 function nameOf(
   { text, world, kind, colour, shifts, clears }: Placed,
   tall: boolean,
+  paths: boolean,
 ): FloatingName {
   return {
+    ...(tall && kind.startsWith('is-now') ? { caption: paths ? 'top' : 'bottom' } : {}),
     text,
     at: world,
     kind,
     ...(colour === undefined ? {} : { colour }),
-    // On a wide screen the paths end one under another, the highest named first.
-    ...(shifts === undefined ? {} : { shifts: kind === 'is-path' && !tall ? 'down' : shifts }),
+    // The highest path is named first. Stack away from the nearest panel.
+    ...(shifts === undefined
+      ? {}
+      : { shifts: kind === 'is-path' ? (tall ? 'up' : 'down') : shifts }),
     ...((clears === true || kind.includes('is-ahead')) && !tall ? { aside: CLEAR_OF_SCALES } : {}),
     ...(kind.startsWith('is-now') ? { lifts: true } : {}),
     ...(kind.includes('is-within') ? { over: true, ends: !tall } : {}),
@@ -195,7 +199,7 @@ export const haloLayer: LayerFactory<HaloInput | null> = (host) => {
       fill(parts.paths, haloAhead(curve, frame, follows));
     }
     marks = haloMarks(curve, frame, year, follows).map((mark) => placedIn(parts.group, mark));
-    names.set(marks.map((mark) => nameOf(mark, tall)));
+    names.set(marks.map((mark) => nameOf(mark, tall, curve.paths.length > 0)));
     host.requestRender();
   }
 

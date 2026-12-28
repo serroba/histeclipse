@@ -129,6 +129,31 @@ export function metalRows(minerals: Minerals, year: number): readonly CurveRow<M
   });
 }
 
+/** The selected record's own dates. Steel and cobalt start later than copper. */
+export function productionDate(
+  id: MetalId,
+  minerals: Minerals,
+  year: number,
+): { label: string; goTo: number | null } {
+  const metal = materialOf(minerals, id);
+  const name = METAL_NAMES[id];
+  const last = lastOf(metal);
+  if (year < metal.from)
+    return { label: `${name} record starts ${String(metal.from)}`, goTo: metal.from };
+  if (year > last) return { label: `${name} record ends ${String(last)}`, goTo: last };
+  const estimate = metal.estimated.includes(year) ? ' est.' : '';
+  return { label: `${name} ${String(year)}${estimate}`, goTo: null };
+}
+
+/** Each point appears when a mine first reports. These are neither opening nor closure dates. */
+export function mineReports(mines: Mines, id: MetalId): string {
+  const { dug } = LOOKS[id];
+  const first = Math.min(...mines.filter(({ what }) => what === dug).map(({ from }) => from));
+  if (!Number.isFinite(first)) return 'No mine reports';
+  const what = id === 'steel' ? 'Iron mines' : 'Mine reports';
+  return `${what} from ${String(first)}`;
+}
+
 /** The year whose countries light up: the nearest the file has. */
 export function countriesYear({ years: [before, last] }: MineralsByCountry, year: number): number {
   return year >= last ? last : before;
@@ -142,11 +167,12 @@ export function metalNote(
   year: number,
 ): string {
   const { from, tonnes } = materialOf(minerals, id);
-  const shown = heldYear({ first: minerals.first, last: from + tonnes.length - 1 }, year);
+  const shown = Math.min(year, from + tonnes.length - 1);
   const lights =
     byCountry === null
       ? ''
       : ` The lights are ${METAL_NAMES[id].toLowerCase()} by country in ${String(countriesYear(byCountry, year))}.`;
+  if (year < minerals.first) return `Records start in ${String(minerals.first)}.${lights}`;
   return `Tonnes a year in ${String(shown)}.${lights}`;
 }
 

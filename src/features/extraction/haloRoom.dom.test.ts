@@ -56,8 +56,11 @@ describe('the room the page leaves the halo (#2186)', () => {
     app.style.setProperty('--free-bottom', '250px');
     laid();
     expect(tell.mock.lastCall?.[0]).toBeGreaterThan(first);
-    // On a phone it would stand back further still, but for the most it may.
+    // Folding the controls can save a phone from stepping all the way back.
     const phone = roomy(375, 812);
+    phone.laid();
+    expect(phone.tell.mock.lastCall?.[0]).toBeLessThan(2.2);
+    phone.app.style.setProperty('--free-bottom', '200px');
     phone.laid();
     expect(phone.tell.mock.lastCall?.[0]).toBe(2.2);
   });

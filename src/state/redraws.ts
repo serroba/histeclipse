@@ -140,6 +140,7 @@ export const HISTORY: Watch = (s) => [
   s.nutrient,
   // The path picked for the years past today (#2179), wherever it was picked, and the one
   // compared with it on the strips (#2180).
+  s.halo,
   s.climate.scenario,
   s.climate.compare,
   // The step of London's plan whose stop the track marks (#2397).
@@ -149,7 +150,7 @@ export const HISTORY: Watch = (s) => [
 ];
 
 /** The path the years past today follow (#2179), as the date line names it. */
-export const PATH: Watch = (s) => [s.climate.scenario];
+export const PATH: Watch = (s) => [s.climate.scenario, s.layers, s.halo];
 
 /** The eclipse picked, drawn in full. */
 export const SELECTION: Watch = (s) => [s.selection, s.layers, s.location, s.seenIn];

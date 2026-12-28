@@ -23,6 +23,7 @@ import { isAhead, LAST_YEAR } from '../../time/present';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { building } from './building';
 import { carriedCurves, extractionLoads } from './carried';
+import { curveDate } from './curveList';
 import { curvePicker, type CurvePickerView, type PickedFrom } from './curvePicker';
 import { digging } from './digging';
 import { ground, together, type LightsSide } from './ground';
@@ -197,7 +198,8 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
       const view = pickerView(carried, extraction, curve, shown, follows);
       const note = together(view.note, told.note);
       const switched = carried === 'made' ? {} : { side };
-      picker.update({ ...view, note, ...switched, ...keysOf(carried, told.key) });
+      const evidence = `${curveDate(carried, curve, shown, follows)} · ${told.evidence}`;
+      picker.update({ ...view, note, evidence, ...switched, ...keysOf(carried, told.key) });
       said = together(words(carried, extraction, curve, shown, follows), told.said);
     },
     said: () => said,

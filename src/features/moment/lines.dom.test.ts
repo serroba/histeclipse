@@ -14,7 +14,7 @@ const eclipse: Dated = {
   day: '28 May',
   year: '585 BCE',
   time: '14:22 UT',
-  ahead: false,
+  path: null,
   calendar: ['Julian calendar', 'The calendar of ancient Rome.'],
   other: '',
   deltaT: 'ΔT 5 h 4 min ± 7 min',
@@ -25,7 +25,7 @@ const ahead: Dated = {
   day: '1 June',
   year: '2050 CE',
   time: '12:00 UT',
-  ahead: true,
+  path: 'Intermediate path',
   deltaT: 'ΔT 72 s ± 4 s',
 };
 
@@ -53,7 +53,6 @@ describe('the date panel’s two lines', () => {
 
   it('past today says projected in the date, and leads the second line with the path', () => {
     const lines = momentLines(why());
-    lines.path('Intermediate path');
     lines.dated(ahead);
     expect(lines.date.textContent).toBe('1 June 2050 CE · projected');
     expect(lines.detail.textContent).toBe('Intermediate path · ΔT 72 s ± 4 s ⓘ');
@@ -63,6 +62,18 @@ describe('the date panel’s two lines', () => {
     lines.path('Very high path');
     expect(lines.detail.querySelector('.hud-path')).toBe(path);
     expect(lines.detail.textContent).toBe('Very high path · ΔT 72 s ± 4 s ⓘ');
+  });
+
+  it('keeps the year when a layer brings a path in or out without a change of clock', () => {
+    const lines = momentLines(why());
+    lines.dated(ahead);
+    lines.path(null);
+    expect(lines.date.textContent).toBe('1 June 2050 CE');
+    expect(lines.detail.querySelector('.hud-path')).toBeNull();
+    expect(lines.time.hasAttribute('data-ahead')).toBe(false);
+    lines.path('Low path');
+    expect(lines.date.textContent).toBe('1 June 2050 CE · projected');
+    expect(lines.detail.querySelector('.hud-path')?.textContent).toBe('Low path');
   });
 
   it('marks what a phone’s folded line leaves out past today, and that the path stays (#2406)', () => {

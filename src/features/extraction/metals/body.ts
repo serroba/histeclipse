@@ -14,6 +14,9 @@ import type { Brief } from '../../../state/activeLayers';
 import { loadOnce, reportAll } from '../../../state/loadOnce';
 import { METAL_LIGHTS, type MetalLights } from '../../../state/slices/extraction';
 import { DEFAULT_CAMERA, type ViewState } from '../../../state/viewState';
+import { isAhead } from '../../../time/present';
+import { astronomicalYear } from '../../../time/year';
+import { moveToYear } from '../../../time/yearInput';
 import { getJson } from '../../../util/fetchJson';
 import type { FeatureContext, FeatureInstance } from '../../feature';
 import { sparkLines, type SparkLine } from '../curveList';
@@ -39,8 +42,10 @@ import {
   metalNote,
   metalRows,
   metalSaid,
+  mineReports,
   minesNote,
   minesSaid,
+  productionDate,
   topMines,
   topProducers,
   type Mines,
@@ -157,6 +162,7 @@ interface Shown {
 
 /** What the picker's note and key say of the lights, besides what is said aloud. */
 interface GroundTold extends Told {
+  readonly sample: string;
   readonly note: string;
   readonly key: ReturnType<typeof landKey>;
 }
@@ -167,6 +173,13 @@ function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof m
   const land = minedLand(context);
   // The same list until the metal or the lights' year changes, so the names are made once.
   const producersOf = kept(topProducers);
+  const reports = kept(mineReports);
+  function dated(sample: string, metal: MetalId): string {
+    const mines = loads.mines.value();
+    if (mines === null)
+      return loads.mines.status() === 'failed' ? `${sample} · Mines unavailable` : sample;
+    return `${sample} · ${reports(mines, metal)}`;
+  }
   const named = (metal: MetalId, year: number): Mines =>
     topMines(loads.mines.value() ?? [], metal, year);
 
@@ -177,6 +190,12 @@ function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof m
     const shown = lit(loads, producersOf, metal, year);
     lights.update(shown === null ? null : { ...shown, mines });
     return {
+      sample:
+        byCountry === null
+          ? loads.countries.status() === 'failed'
+            ? 'Countries unavailable'
+            : 'Loading countries…'
+          : dated(`Countries ${String(countriesYear(byCountry, year))}`, metal),
       note: together(metalNote(metal, minerals, byCountry, year), minesNote(mines)),
       key: [],
       said: together(metalSaid(metal, minerals, byCountry, year), minesSaid(mines)),
@@ -195,10 +214,10 @@ function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof m
     });
     const told = land.told(year, squares.length > 0);
     return {
-      note: together(metalNote(metal, minerals, null, year), told?.note ?? '', minesNote(mines)),
-      key: told?.key ?? [],
-      said: together(metalSaid(metal, minerals, null, year), told?.said ?? '', minesSaid(mines)),
-      brief: told?.brief ?? null,
+      ...told,
+      sample: dated(told.sample, metal),
+      note: together(metalNote(metal, minerals, null, year), told.note, minesNote(mines)),
+      said: together(metalSaid(metal, minerals, null, year), told.said, minesSaid(mines)),
     };
   }
 
@@ -208,6 +227,24 @@ function groundLights(context: FeatureContext<Needs>, loads: ReturnType<typeof m
     clear(): void {
       lights.update(null);
       land.clear();
+    },
+  };
+}
+
+// Keep the reader's window if it shows the destination. Back returns to the gap.
+function returnToRecord(context: FeatureContext<Needs>, year: number) {
+  return {
+    label: `Go to ${String(year)}`,
+    go() {
+      context.change((state) => {
+        const window = state.yearsWindow;
+        return {
+          ...state,
+          time: moveToYear(state.time, astronomicalYear(year)),
+          yearsWindow:
+            window !== null && (year < window.first || year > window.last) ? null : window,
+        };
+      }, 'step');
     },
   };
 }
@@ -259,7 +296,10 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
       const curve = laid.curves.get(metal);
       halo.update(curve === undefined ? null : { curve, year, ahead: null, stand });
       const told = ground.show[side](shown, minerals, year);
+      const { label, goTo } = productionDate(metal, minerals, year);
       picker.update({
+        evidence: `${label} · ${told.sample}`,
+        ...(goTo === null ? {} : { returnTo: returnToRecord(context, goTo) }),
         picked: metal,
         rows: metalRows(minerals, year),
         note: told.note,
@@ -310,12 +350,19 @@ export function mountMetals(context: FeatureContext<Needs>): FeatureInstance {
     show(state: ViewState) {
       const here = metalsHere(state);
       on = here && !state.layers.has('extraction');
+      const { year } = state.time.date;
+      // In a gap, keep a loaded map but don't request new detail until the reader returns.
+      onLand =
+        on &&
+        state.metalLights === 'land' &&
+        state.metalsAs === 'globe' &&
+        year >= 1900 &&
+        !isAhead(year);
       drawn.of({
         metal: state.metal,
         side: state.metalLights,
-        squares: squaresSeen(state),
+        squares: onLand ? squaresSeen(state) : [],
       });
-      onLand = on && state.metalLights === 'land' && state.metalsAs === 'globe';
       if (!on) {
         back.off(state.camera.distance);
         drawn.clear();
@@ -334,7 +381,6 @@ export function mountMetals(context: FeatureContext<Needs>): FeatureInstance {
         told = { said: failed ? 'Could not load the record.' : 'Loading the record…', brief: null };
         return;
       }
-      const { year } = state.time.date;
       told =
         state.metalsAs === 'cubes'
           ? drawn.asCubes(minerals, year)

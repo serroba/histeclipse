@@ -249,7 +249,7 @@ test('past today the halo follows the path picked on the bar, and names it with 
   const now = page.locator('.extraction-name.is-now');
   const chip = page.locator('.active-chip[data-layer="extraction"]').first();
   await test.step('Given a link to 2050 with Extraction on', async () => {
-    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction');
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=extraction&cam=48,5,4.5&loc=48,5');
     await globeRendered(page);
   });
   await test.step('Then the halo’s figure is the Intermediate path’s for 2050, said to be a scenario, and the lights are said to be held', async () => {
@@ -258,6 +258,27 @@ test('past today the halo follows the path picked on the bar, and names it with 
     );
     await expect(now).toHaveClass(/is-ahead/);
     await expect(chip).toContainText('lights as in 2025');
+    const evidence = page.locator('.halo-evidence:visible');
+    await expect(evidence).toContainText('Fossil CO₂ scenario 2050');
+    await expect(evidence).toContainText('fuel burned 2025');
+    if ((page.viewportSize()?.width ?? 0) <= 600) {
+      await expect(page.locator('.extraction-name.is-path:visible')).toHaveCount(5);
+      await expect
+        .poll(() =>
+          page.locator('.place-ring').evaluate((pin) => {
+            const { x, y, width, height } = pin.getBoundingClientRect();
+            const top =
+              document.querySelector('.hud')?.getBoundingClientRect().bottom ?? innerHeight;
+            const bottom = document.querySelector('.bottom')?.getBoundingClientRect().top ?? 0;
+            return (
+              width > 0 &&
+              bottom - top >= innerHeight / 2 &&
+              document.elementFromPoint(x + width / 2, y + height / 2) instanceof HTMLCanvasElement
+            );
+          }),
+        )
+        .toBe(true);
+    }
   });
   await test.step('When they pick the Very high path, Then the halo names that one, with a larger figure', async () => {
     const before = Number.parseFloat((await now.textContent())?.split('\n')[1] ?? '');
@@ -312,6 +333,8 @@ test('the halo carries another curve when picked, on its paths past today, with 
     await picker.getByRole('button', { name: /^All we take/ }).click();
     await expect(now).toHaveText(/^2015: 89 billion tonnes taken\n12 tonnes for each person$/);
     await expect(page).toHaveURL(/halo=taken/);
+    await expect(page.locator('.halo-evidence:visible')).toContainText('All we take through 2015');
+    await expect(page.locator('.hud-when')).not.toContainText('projected');
     const key = page.locator(phone ? '.halo-bands' : '.halo-list .halo-key');
     for (const name of ['Crops, wood, grazing', 'Fossil fuels', 'Ores'])
       await expect(key.getByText(name, { exact: true })).toBeVisible();
@@ -488,6 +511,16 @@ test('the metals’ lights turn to the land mines took, every five years since 1
     );
     await expect(named.filter({ hasText: 'Chile' })).toBeAttached();
     await expect(page.getByText('land as in 2022').first()).toBeAttached();
+    const evidence = page.locator('.halo-evidence:visible');
+    await expect(evidence).toContainText('All mined land 2022');
+    const year = page.getByRole('slider', { name: 'Year in the industrial era' });
+    await year.fill('2050');
+    await expect(evidence).toContainText('Copper record ends 2025');
+    await expect(page.locator('.hud-when')).not.toContainText('projected');
+    await expect(page.getByTestId('history-path')).toBeHidden();
+    await evidence.getByRole('button', { name: 'Go to 2025' }).click();
+    await expect(year).toHaveValue('2025');
+    await expect(evidence).toContainText('All mined land 2022');
   });
   await test.step('When they come close to the Atacama, Then the outlines of its mines are fetched, and no others', async () => {
     const asked: string[] = [];

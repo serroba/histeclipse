@@ -38,6 +38,9 @@ export interface CurvePickerView<Id extends string = HaloCurveId, Side extends s
   readonly picked: Id;
   readonly rows: readonly CurveRow<Id>[];
   readonly note: string;
+  /** The dates of the curve and the ground can differ from each other and the clock. */
+  readonly evidence?: string;
+  readonly returnTo?: { readonly label: string; readonly go: () => void };
   /** Each curve's small drawing, once loaded: the same map until one of them changes. */
   readonly sparks: ReadonlyMap<Id, readonly SparkLine[]>;
   /** Which side of the lights' switch is on; without one, the switch is not offered. */
@@ -187,6 +190,44 @@ function keyOf() {
   };
 }
 
+/** Keep dates in sight while the choices scroll. At a gap, return to the same subject. */
+function evidenceLine(phone: boolean) {
+  const dates = element('span');
+  const back = element('button', { type: 'button', hidden: '' });
+  const root = element(
+    'div',
+    {
+      class: phone ? 'ways-legend halo-evidence' : 'halo-evidence',
+      hidden: '',
+    },
+    dates,
+    back,
+  );
+  let action: CurvePickerView['returnTo'];
+  let shown: string | undefined;
+  back.addEventListener('click', () => action?.go());
+  return {
+    root,
+    update(
+      view: Pick<CurvePickerView, 'evidence' | 'returnTo'> | null,
+      selected: HTMLElement | undefined,
+    ) {
+      action = view?.returnTo;
+      if (action === undefined && document.activeElement === back)
+        selected?.focus({ preventScroll: true });
+      root.hidden = view?.evidence === undefined;
+      if (shown !== view?.evidence) {
+        shown = view?.evidence;
+        dates.replaceChildren(
+          ...(shown?.split(' · ') ?? []).map((part) => element('span', {}, part)),
+        );
+      }
+      back.hidden = action === undefined;
+      if (action && back.textContent !== action.label) back.textContent = action.label;
+    },
+  };
+}
+
 /** One way of picking: shown or not, and what it shows. */
 interface Way<Id extends string, Side extends string> {
   readonly root: HTMLElement;
@@ -203,6 +244,7 @@ function list<Id extends string, Side extends string>(
     const value = element('span', { class: 'halo-value' });
     return { spark, value, button: choice(id, choices, name, spark, value) };
   });
+  const evidence = evidenceLine(false);
   const note = element('span');
   const key = keyOf();
   const door = doorButton(choices);
@@ -221,10 +263,15 @@ function list<Id extends string, Side extends string>(
       ...rows.map(({ button }) => button),
       ...(door === null ? [] : [door]),
       ...(lights === null ? [] : [lights.root]),
+      evidence.root,
       element('p', { class: 'halo-note' }, note, ' ', key.root, sourcesButton(choices)),
     ),
     buttons: rows.map(({ button }) => button),
     update(view) {
+      evidence.update(
+        view,
+        rows.find(({ button }) => button.dataset['curve'] === view.picked)?.button,
+      );
       note.textContent = view.note;
       key.update(view);
       if (door !== null) door.hidden = view.door !== true;
@@ -250,6 +297,8 @@ function chips<Id extends string, Side extends string>(
   const buttons = from.choices.map(({ id, name }) => choice(id, choices, name));
   const lights = choices.lights === undefined ? null : oneButton(choices.lights);
   let picked: Id | null = null;
+  let side: Side | undefined;
+  const sources = sourcesButton(choices);
   // The ways of life's key's class with its own, so the bar folds and hides them together.
   const root = element(
     'div',
@@ -262,21 +311,26 @@ function chips<Id extends string, Side extends string>(
     },
     ...(lights === null ? [] : [lights.root]),
     ...buttons,
-    sourcesButton(choices),
+    sources,
   );
   return {
     root,
     buttons,
     update(view) {
       lights?.update(view.side);
-      if (view.picked === picked) return;
+      if (view.picked === picked && view.side === side) return;
+      side = view.side;
       picked = view.picked;
       // The one picked in view, wherever along the row it is; the first, with what stands before it.
       const i = from.choices.findIndex(({ id }) => id === picked);
       const button = buttons[i];
       if (i === 0) root.scrollLeft = 0;
-      else if (button !== undefined)
-        root.scrollLeft = button.offsetLeft - (root.clientWidth - button.offsetWidth) / 2;
+      else if (button !== undefined) {
+        // Centre the selected metal between the sticky Lights and Sources buttons.
+        const left = from.testId === 'metals' ? (lights?.root.offsetWidth ?? 0) : 0;
+        const room = root.clientWidth - left - sources.offsetWidth;
+        root.scrollLeft = button.offsetLeft - left - (room - button.offsetWidth) / 2;
+      }
     },
   };
 }
@@ -290,10 +344,12 @@ export function curvePicker<Id extends string, Side extends string = FuelSide>(
   return (host) => {
     const beside = list(from, choices);
     const row = chips(from, choices);
+    const evidence = evidenceLine(true);
     // Over the phone's row, the ways of life's key's class so the bar folds and hides it too.
     const bands = keyOf();
     const over = element('div', { class: 'ways-legend halo-bands', hidden: '' }, bands.root);
     joinGlobePanels(host.container, beside.root, ORDER);
+    overYears(evidence.root);
     overYears(over);
     overYears(row.root);
     let phone = false;
@@ -302,6 +358,10 @@ export function curvePicker<Id extends string, Side extends string = FuelSide>(
       beside.root.hidden = shown === null || phone;
       row.root.hidden = shown === null || !phone;
       over.hidden = !phone || shown?.bands === undefined;
+      evidence.update(
+        phone ? shown : null,
+        row.buttons.find((button) => button.dataset['curve'] === shown?.picked),
+      );
       if (shown === null) return;
       const { picked } = shown;
       const way = phone ? row : beside;
@@ -323,6 +383,7 @@ export function curvePicker<Id extends string, Side extends string = FuelSide>(
       },
       dispose() {
         beside.root.remove();
+        evidence.root.remove();
         over.remove();
         row.root.remove();
       },

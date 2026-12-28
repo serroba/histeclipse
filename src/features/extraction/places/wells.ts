@@ -72,7 +72,14 @@ export function wells(context: FeatureContext): Side {
     told(year) {
       const drilled = load.value();
       if (drilled === null) return null;
+      const over = decadesBy(drilled, year);
       return {
+        evidence:
+          over === 0
+            ? `wells shown after the ${String(drilled.decades[0])}s`
+            : over === drilled.decades.length
+              ? `wells to ${String(drilled.last)} + undated`
+              : `wells before ${String(drilled.decades[over])}`,
         note: note(drilled, year),
         key: wellsKey(drilled, year),
         said: said(drilled, year),

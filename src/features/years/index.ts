@@ -15,8 +15,9 @@ import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { aheadButton } from './aheadButton';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
 import { dragYears } from './stripDrag';
-import { carriesOn, recordStrips } from './recordStrips';
+import { recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
+import { carriesOn, yearPath } from '../../state/yearsAhead';
 import { layerTurned, type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
@@ -28,7 +29,7 @@ import { zoomRoom, zoomTarget, type ZoomTarget } from '../../state/timeZoom';
 import { travelTrip, tripTurn } from './travelTrip';
 import { travelBrings, windowing } from './windowing';
 import { yearOfMa } from '../../data/iceSheets';
-import { isAhead, onPaths, LAST_YEAR, PRESENT_YEAR } from '../../time/present';
+import { isAhead, LAST_YEAR, PRESENT_YEAR } from '../../time/present';
 import { createPeriodBands } from '../../ui/periodBands';
 import { levelAhead, measuredYear } from './warmingMarks';
 import { yearTicks } from './yearTicks';
@@ -339,7 +340,7 @@ export function mountYears(context: YearsContext): YearsPart {
       blank: state.layers.has('empires') ? blankText(state.layers.has('ways')) : null,
       earth: earth !== null && past ? EARTH_AHEAD : earth,
       brought: travelling ? tripNote : null,
-      path: onPaths(state.time.date.year) ? state.climate.scenario : null,
+      path: yearPath(state),
       compare: state.climate.compare,
       comparable: carriesOn(state.layers),
     });
