@@ -11,11 +11,13 @@
   cursor: pointer;
 }
 
-/* An open subject's name stays under the path as its evidence scrolls (#2388). The path's
-   controls stick 4px above the panel's padding; `namesUnder` measures how tall they are. */
-.plan-group[open] > summary {
+/* An open subject's name stays under the path as its evidence scrolls (#2388): a group's, and
+   a topic's own rows (#2404). The path's controls stick 4px above the panel's padding;
+   `namesUnder` measures how tall they are. */
+.plan-group[open] > summary,
+.topic-page > .plan-metric[open] > summary {
   position: sticky;
-  top: calc(var(--path-height, 36px) - 4px);
+  top: calc(var(--path-height, 36px) - var(--path-over, 4px));
   z-index: 1;
   background: #0a1020;
   box-shadow: 0 1px 0 var(--panel-border);
@@ -24,8 +26,8 @@
 }
 
 /* On a phone the sheet scrolls, and the path sticks at its very top (timeline.css). */
-.globe-panels[data-position] .plan-group[open] > summary {
-  top: var(--path-height, 36px);
+.globe-panels[data-position] .climate-panel {
+  --path-over: 0px;
 }
 
 /* In a measured year: what the globe shows, and the way on to the years ahead. */

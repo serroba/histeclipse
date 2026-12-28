@@ -773,6 +773,30 @@ view beside the panel.
   heat and health to emissions, open on demand. A button that names a year moves the bar to it.
   A table names a path as the bar does, with its code small under it (#2418): "Very high" over
   SSP5-8.5. So a column is known by either, and a reader meets the codes the papers use.
+- **One topic at a time.** The year's page shows one of seven topics (#2404), picked from a row
+  under the path: **Here**, **Heat**, **Water**, **Food**, **Sea and ice**, **Living things** and
+  **Stories**. A phone has the row on one line that scrolls sideways. Beside the globe it wraps.
+  It opens on **Here**: the place's readings, and by the Thames London's plan to play. Here ends
+  in six questions, such as "How far will the sea rise?", and each leads to the topic that
+  answers it. A topic is headed by its question and lists its subjects as rows to open:
+
+  | Topic         | Its subjects                                                                                                       |
+  | ------------- | ------------------------------------------------------------------------------------------------------------------ |
+  | Heat          | heatwaves and hot nights, malaria and dengue seasons, what the estimates assume, the world's warming and emissions |
+  | Water         | regional seasons, heavy rain and dry spells, drought, river flow, river floods, storms                             |
+  | Food          | crop yields, fish catches                                                                                          |
+  | Sea and ice   | ocean, snow and ice, sea level in 2150, coastal extremes at the nearest gauge                                      |
+  | Living things | the Amazon, boreal forests, fire weather, permafrost, coral reefs, habitats                                        |
+  | Stories       | heat and work, London's plan, what it could cost, too warm and then back                                           |
+
+  A row opened by its name starts at the top of the panel, and its name stays there to shut it.
+  The row of topics scrolls away with what is read, so an open subject keeps the panel's few
+  lines. Fire weather and permafrost are with the forests, whose row leads to both. **Stories**
+  is the stories' shelf: a card each, and a story's row is there once its card has opened it.
+  Shut by its name, the row is put away and its card is where the reader is again. The bar's
+  **Work hours** shows Stories with Heat and work open. The topic is not in the link: a link
+  opens on Here. **Levels**, **Coasts** and **AMOC** are the pages they were.
+
 - **Which map.** The line over the years begins with the maps there are (#2403): **Warming**,
   **Rain**, **Coasts** and **Work hours**. The one on the globe is marked. A tap on another puts
   it there, and the panel turns to its page. A phone has them in a list on the colours' own line,
@@ -825,8 +849,9 @@ view beside the panel.
   moved. One level down are the plan's other questions: what could replace the barrier, what
   stays at risk, what it costs and whether it is on track. Beside the globe they follow the
   step. On a phone they wait until the sheet is opened whole. **Leave**, or the browser's Back, puts back the year, the years shown and
-  the view from before. **The whole plan** opens the row again. The step is in the link, as `plan=london:3`. By the Thames, the
-  place's own card for the plan plays it.
+  the view from before. **The whole plan** opens the row again, on Stories. The step is in the link, as `plan=london:3`. By the Thames, the
+  place's own card for the plan plays it. A step starts from its own top, wherever the panel was
+  scrolled to.
 - **What could it cost?** (#2060) gives no figure for the world, and says why. It helps the reader
   question one met elsewhere: [what it says](climate-adaptation.md#what-could-it-cost).
 - **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)

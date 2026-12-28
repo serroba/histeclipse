@@ -23,6 +23,8 @@ import type { ThamesAsks } from './thamesGlobe';
 import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
 import { timing } from './timing';
+import { topicDeck } from './topicDeck';
+import type { WarmingLevels } from '../../data/warmingLevels';
 
 /** The one story that runs past the bar's end (#2061). */
 function beyondTheBar() {
@@ -47,7 +49,7 @@ export interface RowAsks {
 }
 
 /** What heat does to work, at the place and across the world (#2060). */
-function heatAndWork({ opened, follow }: RowAsks['heat']) {
+function heatAndWork(opened: RowAsks['heat']['opened']) {
   const story = heatWork();
   const group = planGroup<[ClimateView]>('Heat and work', [
     {
@@ -61,9 +63,6 @@ function heatAndWork({ opened, follow }: RowAsks['heat']) {
   ]);
   group.root.addEventListener('toggle', () => {
     opened(group.root.open);
-  });
-  follow((on) => {
-    group.root.open = on;
   });
   return group;
 }
@@ -110,7 +109,7 @@ function whatItCosts() {
 /** The stories told beside the place's own evidence, each in its own row. */
 function stories(change: Change, asks: RowAsks) {
   return {
-    work: heatAndWork(asks.heat),
+    work: heatAndWork(asks.heat.opened),
     city: oneCity(change, asks.thames, asks.plan.play),
     cost: whatItCosts(),
     beyond: beyondTheBar(),
@@ -119,27 +118,23 @@ function stories(change: Change, asks: RowAsks) {
 
 /** The stories' cards (#2394): each asks what its row answers, and opens it. */
 function shelfOf({ work, city, cost, beyond }: ReturnType<typeof stories>, play: () => void) {
+  const told = (name: string, asks: string, { root, show }: typeof work) => ({
+    name,
+    asks,
+    open: show,
+    row: root,
+  });
   const london = {
-    name: 'One city’s plan · London',
-    asks: 'How will one city keep the sea out?',
-    open: city.show,
+    ...told('One city’s plan · London', 'How will one city keep the sea out?', city),
     does: `Play its ${String(STEPS.length)} steps on the estuary`,
     play,
   };
   return storyShelf(
     [
-      { name: 'Heat and work', asks: 'How much work does the heat take?', open: work.show },
+      told('Heat and work', 'How much work does the heat take?', work),
       london,
-      {
-        name: 'What could it cost?',
-        asks: 'Why is there no one figure for the harm?',
-        open: cost.show,
-      },
-      {
-        name: 'Too warm, then back · to 2300',
-        asks: 'If it cools again, what comes back?',
-        open: beyond.show,
-      },
+      told('What could it cost?', 'Why is there no one figure for the harm?', cost),
+      told('Too warm, then back · to 2300', 'If it cools again, what comes back?', beyond),
     ],
     london,
   );
@@ -150,7 +145,7 @@ function thePlace(
   change: Change,
   clearPlace: () => void,
   shown: () => ClimateShown | null,
-  shelf: Pick<ReturnType<typeof storyShelf>, 'offer' | 'root'>,
+  offer: HTMLElement,
 ) {
   return placePlan(
     (variable) => {
@@ -171,7 +166,7 @@ function thePlace(
     (from, to) => {
       change(shown()?.compare === from ? { compare: to } : { scenario: to });
     },
-    { offer: shelf.offer, shelf: shelf.root },
+    offer,
   );
 }
 
@@ -195,6 +190,83 @@ function crossings(change: Change, shown: () => ClimateShown | null) {
   ]);
 }
 
+/**
+ * The year's evidence, one topic at a time (#2404): the place first, then what each of the
+ * others holds. The stories keep their rows, under the shelf that leads to them.
+ */
+function yearPage(
+  change: Change,
+  clearPlace: () => void,
+  asks: RowAsks,
+  shown: () => ClimateShown | null,
+) {
+  const told = stories(change, asks);
+  const { work, city, cost, beyond } = told;
+  const shelf = shelfOf(told, asks.plan.play);
+  const place = thePlace(change, clearPlace, shown, shelf.offer);
+  const clock = timeline(change);
+  const world = planGroup<Parameters<typeof clock.update>>('The world’s warming and emissions', [
+    {
+      root: clock.world,
+      update: (...given) => {
+        clock.update(...given);
+      },
+    },
+  ]);
+  let latest: readonly [ClimateView, WarmingLevels] | null = null;
+  const deck = topicDeck(
+    {
+      here: [place.root],
+      heat: [...place.rows.heat, world.root],
+      water: place.rows.water,
+      food: place.rows.food,
+      sea: place.rows.sea,
+      life: place.rows.life,
+      stories: [shelf.root, work.root, city.root, cost.root, beyond.root],
+    },
+    () => {
+      if (latest) update(...latest);
+    },
+  );
+  const root = element('div', { class: 'climate-timeline' }, clock.paths, deck.row, ...deck.pages);
+  namesUnder(root, clock.paths);
+  /** A story is told on the stories' page: that page, with the story's row open at its top. */
+  const tell = (story: typeof work): void => {
+    deck.show('stories');
+    story.show();
+  };
+  // The bar's pick of the hours' map opens their story, and another map shuts it (#2403).
+  asks.heat.follow((on) => {
+    if (on) tell(work);
+    else work.root.open = false;
+  });
+  function update(view: ClimateView, index: WarmingLevels): void {
+    latest = [view, index];
+    const { selection } = view;
+    const { scenario, compare, year, variable } = selection;
+    const first = { ...view, year, scenario, level: latestLevel(index, scenario, year), variable };
+    place.update(
+      first,
+      compare ? { ...first, scenario: compare, level: latestLevel(index, compare, year) } : null,
+      deck.topic(),
+    );
+    shelf.update({ beside: besideThames(view.point), plan: view.thames.plan });
+    work.update(view);
+    city.update(view);
+    cost.update(view);
+    beyond.update(view);
+    clock.pick(selection);
+    world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
+  }
+  return {
+    root,
+    update,
+    wholePlan: (): void => {
+      tell(city);
+    },
+  };
+}
+
 /** The panel's evidence of the bar's year, and when each path passes a level. */
 export function forecasts(
   change: Change,
@@ -207,33 +279,18 @@ export function forecasts(
   readonly wholePlan: () => void;
 } {
   let current: ClimateShown | null = null;
-  const told = stories(change, asks);
-  const { work, city, cost, beyond } = told;
-  const shelf = shelfOf(told, asks.plan.play);
-  const place = thePlace(change, clearPlace, () => current, shelf);
-  const clock = timeline(change);
-  const world = planGroup<Parameters<typeof clock.update>>('The world’s warming and emissions', [
-    {
-      root: clock.world,
-      update: (...given) => {
-        clock.update(...given);
-      },
-    },
-  ]);
-  const parts = [clock.paths, place.root, work.root, city.root, cost.root, world.root, beyond.root];
-  const evidence = element('div', { class: 'climate-timeline' }, ...parts);
-  namesUnder(evidence, clock.paths);
+  const year = yearPage(change, clearPlace, asks, () => current);
   const when = crossings(change, () => current);
   const missing = element('p');
   return {
-    nodes: [evidence, when.root, missing],
-    wholePlan: city.show,
+    nodes: [year.root, when.root, missing],
+    wholePlan: year.wholePlan,
     update(view: ClimateView) {
       const { selection, index } = view;
       current = selection;
-      const { page, scenario, level, compare, year } = selection;
+      const { page, scenario, level } = selection;
       when.root.hidden = page !== 'map' || !index;
-      evidence.hidden = page !== 'timeline' || !index;
+      year.root.hidden = page !== 'timeline' || !index;
       missing.hidden = !!index || (page !== 'timeline' && page !== 'map');
       if (!index) {
         missing.textContent = view.failed
@@ -242,28 +299,7 @@ export function forecasts(
         return;
       }
       if (page === 'map') when.update(index, level, scenario);
-      if (page === 'timeline') {
-        const first = {
-          ...view,
-          year,
-          scenario,
-          level: latestLevel(index, scenario, year),
-          variable: selection.variable,
-        };
-        place.update(
-          first,
-          compare
-            ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
-            : null,
-        );
-        shelf.update({ beside: besideThames(view.point), plan: view.thames.plan });
-        work.update(view);
-        city.update(view);
-        cost.update(view);
-        beyond.update(view);
-        clock.pick(selection);
-        world.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
-      }
+      if (page === 'timeline') year.update(view, index);
     },
   };
 }

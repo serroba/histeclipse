@@ -1,0 +1,52 @@
+/**
+ * The year's page, one topic at a time (#2404): the row of topics, and under it the page of the
+ * one picked. The place's own page ends in the questions the others answer.
+ */
+
+import { element } from '../../ui/dom';
+import { topicHead, topicLeads, topicRow } from './topicRow';
+import { ASKED, FIRST_TOPIC, TOPICS, type TopicId } from './topics';
+
+function pageOf(
+  topic: (typeof TOPICS)[number],
+  nodes: readonly HTMLElement[],
+  pick: (topic: TopicId) => void,
+): HTMLElement {
+  const named = { class: 'topic-page', 'data-topic': topic.id, 'aria-label': topic.name };
+  return topic.id === 'here'
+    ? element('section', named, ...nodes, topicLeads(ASKED, pick))
+    : element('section', named, topicHead(topic), ...nodes);
+}
+
+export function topicDeck(
+  holds: Readonly<Record<TopicId, readonly HTMLElement[]>>,
+  /** A topic was picked: what it holds is to be brought up to date. */
+  picked: () => void,
+): {
+  readonly row: HTMLElement;
+  readonly pages: readonly HTMLElement[];
+  /** The topic shown. */
+  readonly topic: () => TopicId;
+  /** Show a topic's page, with the row that names it in view. */
+  show(topic: TopicId): void;
+} {
+  let shown: TopicId = FIRST_TOPIC;
+  const row = topicRow((topic) => {
+    show(topic);
+  });
+  const pages = new Map(TOPICS.map((topic) => [topic.id, pageOf(topic, holds[topic.id], show)]));
+  function mark(): void {
+    for (const [id, page] of pages) page.hidden = id !== shown;
+    row.mark(shown);
+  }
+  function show(topic: TopicId): void {
+    if (topic === shown) return;
+    shown = topic;
+    mark();
+    picked();
+    // Picked from far down the last topic, this one starts from the row that names it.
+    row.root.scrollIntoView({ block: 'nearest' });
+  }
+  mark();
+  return { row: row.root, pages: [...pages.values()], topic: () => shown, show };
+}
