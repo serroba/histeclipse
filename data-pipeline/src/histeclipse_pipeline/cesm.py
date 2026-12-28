@@ -171,7 +171,8 @@ def regrid(field: Grid, latitudes: Grid, longitudes: Grid) -> Grid:
     along = wrapped[:, column] * (1 - east) + wrapped[:, column + 1] * east
     row, north = _weights(np.linspace(90, -90, ROWS), latitudes)
     weight = north[:, np.newaxis]
-    return along[row] * (1 - weight) + along[row + 1] * weight
+    regridded: Grid = along[row] * (1 - weight) + along[row + 1] * weight
+    return regridded
 
 
 def control_maps(variables: dict[str, Grid]) -> list[tuple[int, Grid]]:
