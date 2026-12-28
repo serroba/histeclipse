@@ -46,3 +46,19 @@ Ranked by measured cost against expected benefit and implementation risk. Each i
 - Interaction inputs come from Playwright at about one move per 16–33 ms. Sky drag's 33 ms gap is the input rate, not dropped frames.
 - The `gap` statistics include deliberate waits inside a scenario (flights, the globe-to-sky stay). Read the worst gap against the action.
 - Allocation and garbage-collection rates were not profiled: GC was under 1% of each CPU profile.
+
+## Repeatability check for the keyboard scrub (#2472)
+
+Two runs of the [comparison recipe](README.md#comparing-a-change) on the same desktop build
+(`f607dc03f`, Chromium 161, 1440 × 900 at scale 1, 60 Hz, native CPU, Metal). Each row gives
+the median active phase of three warm visits, each with 60 ArrowRight presses. Each run also
+profiled a separate first visit. All eight visits settled.
+
+| Run    |  Elapsed | Main-thread tasks |  Script |  Layout |    Style | WebGL draws |
+| ------ | -------: | ----------------: | ------: | ------: | -------: | ----------: |
+| First  | 1,378 ms |          251.4 ms | 68.8 ms | 16.3 ms | 114.1 ms |         120 |
+| Repeat | 1,386 ms |          252.9 ms | 69.9 ms | 16.7 ms | 113.7 ms |         120 |
+
+The action waits between key presses. In both runs, recalculating styles took more time than
+script. Check what triggers those recalculations before optimising numerical code. These runs
+cannot tell us how long the GPU took or how a phone would behave.

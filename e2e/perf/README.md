@@ -7,14 +7,14 @@ so builds can be compared (#661). Findings live in [FINDINGS.md](FINDINGS.md).
 
 ```sh
 pnpm build
-AUDIT_COMMIT=$(git rev-parse --short HEAD) REPEATS=3 PROFILE=1 \
+AUDIT_COMMIT=$(git rev-parse --short HEAD) REPEATS=4 PROFILE=1 \
   pnpm exec playwright test --config playwright.perf.config.ts
 ```
 
 - Run on a machine with a real GPU and nothing else busy: no test suite, build or second audit
   alongside. The config launches Chromium with Metal (`--use-angle=metal`), one page at a time.
-- `--project desktop` or `--project phone` runs one profile. `-g "sky drag"` runs one scenario.
-- `REPEATS` (default 3) repeats each scenario. Compare medians, never a single sample.
+- `--project desktop` or `--project phone` runs one profile. `-g "eclipse scrubbed by keyboard"` runs one scenario.
+- `REPEATS` (default 3) includes the first visit. Use at least 4 for three warm samples.
 - `PROFILE=1` also saves a CPU profile of the first repeat's active phase
   (`*.cpuprofile`, open it in the DevTools Performance panel).
 - `CPU_THROTTLE` overrides the phone's fourfold CPU slowdown. `PERF_PORT` (default 4187) moves
@@ -26,6 +26,33 @@ The scenario matrix is not a CI gate: its numbers depend on the machine. Require
 behavioural checks (idle stages stop requesting frames, e2e/gpu/scenes.spec.ts) without timing
 thresholds.
 
+## Comparing a change
+
+Pick a journey that exercises the changed calculation. From a clean checkout of each revision,
+run the same command on the same device, leaving `BASE_URL` unset. For example, to measure 60
+keyboard steps through an eclipse on localhost:
+
+```sh
+pnpm build
+revision=$(git rev-parse --short HEAD)
+AUDIT_COMMIT=$revision REPEATS=4 PROFILE=1 pnpm exec playwright test \
+  --config playwright.perf.config.ts --project=desktop rendering.perf.ts -g 'eclipse scrubbed by keyboard'
+cd test-results/rendering-audit
+cp desktop-eclipse-scrubbed-by-keyboard.summary.json "$revision.summary.json"
+cd ../..
+```
+
+The version 1 summary separates the first visit, optionally profiled, from the medians of
+`warmVisits`. Compare the same scenario, input, project, host, browser, GPU, screen, refresh
+rate and CPU throttle. Check `setupQuiet` and the number that `settled` before comparing phases.
+Refresh rate is estimated from animation frames on a blank page before CPU throttling.
+
+Elapsed time includes deliberate waits. Chromium's main-thread task time includes script,
+layout and style. Do not add these together. `activeCpuSamples` counts samples in the first
+action's main-thread profile, including idle samples. Draw calls count submissions, not GPU
+time. A missing counter makes that median `null`. See `unmeasured` for work this audit cannot
+attribute. Keep the raw reports and profiles local under `test-results/`.
+
 ## Profiles
 
 | Project | Viewport   | Scale | CPU         | Input |
@@ -34,8 +61,8 @@ thresholds.
 | phone   | 412 × 915  | 2.625 | 4× throttle | mouse |
 
 The phone profile slows the CPU only; the Mac's GPU stays fast, so it shows main-thread cost,
-not a phone's GPU cost. The HTTP cache is warm: each repeat reloads the page in the same
-browser context.
+not a phone's GPU cost. The first setup starts with an empty browser context. Later setups reuse
+its HTTP cache. Measurement starts after setup, so a warm cache need not cover every request.
 
 ## Scenario matrix
 

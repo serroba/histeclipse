@@ -5,6 +5,7 @@
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpus } from 'node:os';
 import path from 'node:path';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -12,8 +13,17 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { blockTelemetry, pickView } from '../support';
 import { type Run, type Sample, sample, untilQuiet } from './measure';
 import { installProbe, type Probe } from './probe';
+import { summarize } from './summary';
 
 const REPEATS = Number(process.env['REPEATS'] ?? 3);
+if (!Number.isSafeInteger(REPEATS) || REPEATS < 1)
+  throw new Error('REPEATS must be a positive integer');
+const MOVES = 60;
+const KEYS = 60;
+const SLIDER_INPUTS = 52;
+const PLAY_MS = 4000;
+const LAUNCH_MS = 6000;
+const IDLE_MS = 3000;
 const OUT = path.join(process.cwd(), 'test-results', 'rendering-audit');
 const ECLIPSE_2024 = './?t=2024-04-08T18:17&cam=20,0,4.5';
 const THALES = './?t=-584-05-28T12:00&sel=solar:-0584-05-28';
@@ -49,9 +59,8 @@ async function drag(page: Page, target: Locator, dx: number, dy: number): Promis
   }
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  const moves = 60;
-  for (let move = 1; move <= moves; move += 1) {
-    await page.mouse.move(from.x + (dx * move) / moves, from.y + (dy * move) / moves);
+  for (let move = 1; move <= MOVES; move += 1) {
+    await page.mouse.move(from.x + (dx * move) / MOVES, from.y + (dy * move) / MOVES);
     await page.waitForTimeout(16);
   }
   await page.mouse.up();
@@ -73,6 +82,8 @@ async function travelFrom(page: Page): Promise<void> {
 }
 
 interface Scenario {
+  /** The size of the scripted action, independent of how many frames the device manages. */
+  readonly input: Readonly<Record<string, number>>;
   /** Open the page and bring it to rest before measuring. */
   readonly setup: (page: Page) => Promise<void>;
   /** The interaction measured as the active phase. */
@@ -84,6 +95,7 @@ function launches(name: string, from: string): Record<string, Scenario> {
   const track = (page: Page): Locator => page.locator('.launch-track');
   return {
     [name]: {
+      input: { playMs: LAUNCH_MS },
       setup: async (page) => {
         await page.goto(`./?focus=sun&layers=spacecraft&cam=90,0,1400&t=${from}`);
         await expect(track(page)).toBeVisible({ timeout: 30_000 });
@@ -91,7 +103,7 @@ function launches(name: string, from: string): Record<string, Scenario> {
       action: async (page) => {
         const play = track(page).locator('button.history-play');
         await play.click();
-        await page.waitForTimeout(6000);
+        await page.waitForTimeout(LAUNCH_MS);
         await play.click();
       },
     },
@@ -102,6 +114,7 @@ function launches(name: string, from: string): Record<string, Scenario> {
 // of inputs fixed so slower builds still do the same work.
 function fossilScrub(map: boolean): Scenario {
   return {
+    input: { sliderInputs: SLIDER_INPUTS },
     async setup(page) {
       await page.goto('./?ma=10&scale=all&layers=fossils&cam=43.1,-97.4,3&finds=mammals:40675');
       await rendered(page, 'globe');
@@ -115,13 +128,13 @@ function fossilScrub(map: boolean): Scenario {
     },
     async action(page) {
       const clock = page.getByRole('group', { name: '3D tree timeline' });
-      await clock.getByRole('slider').evaluate(async (slider: HTMLInputElement) => {
-        for (let i = 1; i <= 52; i++) {
+      await clock.getByRole('slider').evaluate(async (slider: HTMLInputElement, inputs: number) => {
+        for (let i = 1; i <= inputs; i++) {
           await new Promise(requestAnimationFrame);
-          slider.value = String(-(4 + (32 * i) / 52));
+          slider.value = String(-(4 + (32 * i) / inputs));
           slider.dispatchEvent(new Event('input', { bubbles: true }));
         }
-      });
+      }, SLIDER_INPUTS);
       await expect(page.getByTestId('sky-depth-canvas')).toHaveAttribute('data-ma', '36.0');
     },
   };
@@ -131,13 +144,15 @@ const SCENARIOS: Record<string, Scenario> = {
   'fossil tree scrub over globe': fossilScrub(false),
   'fossil tree scrub over map': fossilScrub(true),
   'globe idle': {
+    input: { idleMs: IDLE_MS },
     setup: async (page) => {
       await page.goto(ECLIPSE_2024);
       await rendered(page, 'globe');
     },
-    action: (page) => page.waitForTimeout(3000),
+    action: (page) => page.waitForTimeout(IDLE_MS),
   },
   'globe drag': {
+    input: { pointerMoves: MOVES },
     setup: async (page) => {
       await page.goto(ECLIPSE_2024);
       await rendered(page, 'globe');
@@ -145,6 +160,7 @@ const SCENARIOS: Record<string, Scenario> = {
     action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
   },
   'deep sky drag': {
+    input: { pointerMoves: MOVES },
     // The cosmic web from 23 billion light-years, once DESI's tiles have drawn (#1935, #1936).
     setup: async (page) => {
       await page.goto('./?cam=20,190,34000000000000000000');
@@ -156,6 +172,7 @@ const SCENARIOS: Record<string, Scenario> = {
     action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
   },
   'globe flight out to the Moon and back': {
+    input: { flights: 2 },
     setup: async (page) => {
       await page.goto(ECLIPSE_2024);
       await rendered(page, 'globe');
@@ -176,6 +193,7 @@ const SCENARIOS: Record<string, Scenario> = {
   ...launches('launches play through August 1966', '1966-07-25T12:00Z'),
   ...launches('launches play past Chang’e 2 leaving the Moon', '2011-05-20T12:00Z'),
   'eclipse plays, then pauses': {
+    input: { playMs: PLAY_MS },
     setup: async (page) => {
       await page.goto(THALES);
       await rendered(page, 'globe');
@@ -184,24 +202,26 @@ const SCENARIOS: Record<string, Scenario> = {
     action: async (page) => {
       const scrubber = page.locator('.scrubber');
       await scrubber.getByRole('button', { name: 'Play' }).click();
-      await page.waitForTimeout(4000);
+      await page.waitForTimeout(PLAY_MS);
       await scrubber.getByRole('button', { name: 'Pause' }).click();
     },
   },
   'eclipse scrubbed by keyboard': {
+    input: { keyPresses: KEYS },
     setup: async (page) => {
       await page.goto(THALES);
       await rendered(page, 'globe');
       await page.getByLabel('Time relative to greatest eclipse').focus();
     },
     action: async (page) => {
-      for (let press = 0; press < 60; press += 1) {
+      for (let press = 0; press < KEYS; press += 1) {
         await page.keyboard.press('ArrowRight');
         await page.waitForTimeout(16);
       }
     },
   },
   'deep time plays, then pauses': {
+    input: { playMs: PLAY_MS },
     setup: async (page) => {
       await page.goto('./?ma=250');
       await rendered(page, 'globe');
@@ -213,18 +233,20 @@ const SCENARIOS: Record<string, Scenario> = {
     action: async (page) => {
       const deep = page.getByRole('navigation', { name: 'Deep time' });
       await deep.getByRole('button', { name: 'Play', exact: true }).click();
-      await page.waitForTimeout(4000);
+      await page.waitForTimeout(PLAY_MS);
       await deep.getByRole('button', { name: 'Pause', exact: true }).click();
     },
   },
   'sky idle': {
+    input: { idleMs: IDLE_MS },
     setup: async (page) => {
       await page.goto(BABYLON_NIGHT);
       await rendered(page, 'sky');
     },
-    action: (page) => page.waitForTimeout(3000),
+    action: (page) => page.waitForTimeout(IDLE_MS),
   },
   'sky drag': {
+    input: { pointerMoves: MOVES },
     setup: async (page) => {
       await page.goto(BABYLON_NIGHT);
       await rendered(page, 'sky');
@@ -232,6 +254,7 @@ const SCENARIOS: Record<string, Scenario> = {
     action: (page) => drag(page, page.getByTestId('sky'), 240, 0),
   },
   'sky glide to the Sun, on to the globe': {
+    input: { taps: 1 },
     setup: async (page) => {
       await page.goto(BABYLON_NOON);
       await rendered(page, 'sky');
@@ -247,6 +270,7 @@ const SCENARIOS: Record<string, Scenario> = {
     },
   },
   'globe to sky and back': {
+    input: { switches: 2 },
     setup: async (page) => {
       await page.goto(ECLIPSE_2024);
       await rendered(page, 'globe');
@@ -261,14 +285,16 @@ const SCENARIOS: Record<string, Scenario> = {
     },
   },
   'travel view plays the years': {
+    input: { playMs: PLAY_MS },
     setup: travelFrom,
     action: async (page) => {
       await holocene(page).getByRole('button', { name: 'Travel through the years' }).click();
-      await page.waitForTimeout(4000);
+      await page.waitForTimeout(PLAY_MS);
       await holocene(page).getByRole('button', { name: 'Stop travelling' }).click();
     },
   },
   'globe drag while the years play': {
+    input: { pointerMoves: MOVES },
     setup: travelFrom,
     action: async (page) => {
       await holocene(page).getByRole('button', { name: 'Travel through the years' }).click();
@@ -278,10 +304,12 @@ const SCENARIOS: Record<string, Scenario> = {
     },
   },
   'globe drag in the travel view, paused': {
+    input: { pointerMoves: MOVES },
     setup: travelFrom,
     action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
   },
   'carbon-14 story plays, then pauses': {
+    input: { playMs: PLAY_MS },
     setup: async (page) => {
       await page.goto('./?t=1500-06-01T12:00&loc=48,10&layers=carbonMade');
       await rendered(page, 'globe');
@@ -306,7 +334,7 @@ const SCENARIOS: Record<string, Scenario> = {
     action: async (page) => {
       const stage = page.getByRole('region', { name: 'How carbon-14 is made, step by step' });
       await stage.getByRole('button', { name: 'Replay' }).click();
-      await page.waitForTimeout(4000);
+      await page.waitForTimeout(PLAY_MS);
       await stage.getByRole('button', { name: 'Pause', exact: true }).click();
     },
   },
@@ -315,9 +343,24 @@ const SCENARIOS: Record<string, Scenario> = {
 for (const [name, scenario] of Object.entries(SCENARIOS)) {
   test(name, async ({ page, browserName }, info) => {
     test.setTimeout(60_000 + REPEATS * 45_000);
+    // Estimate the browser's cadence on the blank page, before throttling or app startup.
+    const refreshHz = await page.evaluate(async () => {
+      const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      let last = await frame();
+      const gaps: number[] = [];
+      for (let i = 0; i < 11; i++) {
+        const now = await frame();
+        gaps.push(now - last);
+        last = now;
+      }
+      const gap = gaps.sort((a, b) => a - b)[5] ?? 0;
+      return gap > 0 ? Math.round(1000 / gap) : null;
+    });
     const session = await page.context().newCDPSession(page);
     await session.send('Performance.enable');
     const throttle = Number(process.env['CPU_THROTTLE'] ?? (info.project.name === 'phone' ? 4 : 1));
+    if (!Number.isFinite(throttle) || throttle < 1)
+      throw new Error('CPU_THROTTLE must be at least 1');
     if (throttle > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: throttle });
     const slug = `${info.project.name}-${name.replaceAll(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
     mkdirSync(OUT, { recursive: true });
@@ -344,21 +387,27 @@ for (const [name, scenario] of Object.entries(SCENARIOS)) {
       samples.push(await sample(page, run, () => scenario.action(page)));
     }
     const environment = {
+      host: { platform: process.platform, arch: process.arch, cpu: cpus()[0]?.model ?? null },
+      refreshHz,
       browser: `${browserName} ${page.context().browser()?.version() ?? ''}`,
       gpu,
       viewport: page.viewportSize(),
       deviceScaleFactor: info.project.use.deviceScaleFactor ?? 1,
       cpuThrottle: throttle,
-      cache: 'warm HTTP cache: the same browser context loads the page for every repeat',
+      cache: 'cold context at first setup, warm on repeat visits',
       commit: process.env['AUDIT_COMMIT'] ?? 'unknown',
     };
+    const details = {
+      scenario: name,
+      input: scenario.input,
+      project: info.project.name,
+      environment,
+      setupQuiet,
+    };
+    writeFileSync(path.join(OUT, `${slug}.json`), JSON.stringify({ ...details, samples }, null, 2));
     writeFileSync(
-      path.join(OUT, `${slug}.json`),
-      JSON.stringify(
-        { scenario: name, project: info.project.name, environment, setupQuiet, samples },
-        null,
-        2,
-      ),
+      path.join(OUT, `${slug}.summary.json`),
+      JSON.stringify({ ...details, ...summarize(samples) }, null, 2),
     );
   });
 }
