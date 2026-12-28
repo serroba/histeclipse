@@ -3,6 +3,7 @@ import { distance, travel } from './focus';
 import { particles } from './projection';
 import type { Approach } from './journey';
 import { offscreen } from './offscreen';
+import { FARTHEST, NEAREST, nebulaRuler } from './ruler';
 import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { element } from '../../ui/dom';
@@ -13,7 +14,6 @@ export { volume } from './cloud';
 export interface Model extends Approach {
   refresh(): void;
   reset(): void;
-  zoom(factor: number): void;
   side(): void;
   slice(): void;
   dispose(): void;
@@ -121,7 +121,10 @@ function markers(
           Math.abs(pos.z) > 1 ||
           Math.abs(pos.x) > 0.96 ||
           Math.abs(pos.y) > 0.96;
-        label.style.left = String(50 + pos.x * 50) + '%';
+        const across = 50 + pos.x * 50;
+        label.style.left = String(across) + '%';
+        // For the styles, which keep it clear of the ruler's column.
+        label.style.setProperty('--across', String(across));
         label.style.top = String(50 - pos.y * 50) + '%';
       }
     },
@@ -194,8 +197,8 @@ function stage(field: HTMLElement, id: Nebula['id']) {
   field.append(canvas);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.minDistance = 0.09;
-  controls.maxDistance = distance * 1.8;
+  controls.minDistance = NEAREST;
+  controls.maxDistance = FARTHEST;
   return { renderer, camera, canvas, controls, scene: new Scene() };
 }
 
@@ -212,6 +215,7 @@ function orbits(
 ) {
   // The orbit's radius when the way out began; null while inside.
   let base: number | null = null;
+  const farthest = () => controls.getDistance() >= controls.maxDistance * 0.995;
   return {
     angle(yaw: number, pitch: number) {
       flight.stop();
@@ -219,24 +223,19 @@ function orbits(
       camera.position.set(Math.sin(yaw), pitch, Math.cos(yaw)).setLength(distance);
       controls.update();
     },
-    zoom: (factor: number) => {
-      // On the way in or out, the journey moves the camera, not the buttons.
+    /** Where the ruler says: its slider at once, a stop or a press of + or − in a glide. */
+    go: (to: number, transition: 'glide' | 'instant') => {
+      // On the way in or out, the journey moves the camera, not the ruler.
       if (base !== null) return;
-      flight.stop();
-      const distance = controls.getDistance();
-      if (factor < 1 && distance / factor > controls.maxDistance * 1.0001) {
-        // Out past the farthest orbit is the way back to the map, but stop at that orbit first.
-        if (distance >= controls.maxDistance * 0.995) {
-          leave();
-          return;
-        }
-        factor = distance / controls.maxDistance;
-      }
-      camera.position
-        .sub(controls.target)
-        .multiplyScalar(1 / factor)
-        .add(controls.target);
-      controls.update();
+      if (transition === 'instant') {
+        flight.stop();
+        camera.position.sub(controls.target).setLength(to).add(controls.target);
+        controls.update();
+      } else if (to >= controls.maxDistance * 0.995 && farthest()) {
+        // A press of − at the farthest orbit is the way back to the map. The slider only
+        // reaches that orbit, so nobody is dragged out.
+        leave();
+      } else flight.zoom(to);
     },
     at: (t: number) => {
       if (t >= 1) {
@@ -256,18 +255,19 @@ function orbits(
       camera.updateMatrixWorld();
       draw();
     },
-    farthest: () => controls.getDistance() >= controls.maxDistance * 0.995,
+    farthest,
   };
 }
 
 export function createModel(
   field: HTMLElement,
-  id: Nebula['id'],
+  item: Nebula,
   cloud: Cloud,
   photo: HTMLImageElement,
   select: Select,
   leave: () => void,
 ): Model {
+  const { id } = item;
   const { renderer, camera, canvas, controls, scene } = stage(field, id);
   const model = particles(cloud, id, photo);
   const volume = offscreen(renderer, model.volume);
@@ -290,12 +290,26 @@ export function createModel(
   canvasFit.fit();
   model.listen(draw);
   orbit.angle(0, 0);
-  controls.addEventListener('change', draw);
+  const ruler = nebulaRuler(item, canvas, orbit.go);
+  const measured = () => {
+    ruler.say(controls.getDistance());
+  };
+  measured();
+  controls.addEventListener('change', () => {
+    draw();
+    measured();
+  });
+  // Beside the picture, not in it: the way in and out scales what is in it.
+  field.after(ruler.node);
+  const refresh = () => {
+    ruler.node.hidden = photo.hidden !== true;
+    draw();
+  };
+  refresh();
   return {
     at: orbit.at,
     farthest: orbit.farthest,
-    zoom: orbit.zoom,
-    refresh: draw,
+    refresh,
     reset() {
       tags.clear();
       orbit.angle(0, 0);
@@ -319,6 +333,7 @@ export function createModel(
       model.dispose();
       volume.dispose();
       tags.dispose();
+      ruler.node.remove();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

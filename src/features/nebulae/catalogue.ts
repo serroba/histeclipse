@@ -83,7 +83,9 @@ export const nebulae = [
     distance: 1470,
     ra: '08:25:44.8',
     dec: '-51:03:27.0',
-    width: null,
+    // The scale bar in NASA's compass and scale image of the same crop: 10,000 AU, 22.2 arcseconds
+    // at 450 parsecs, spans 210 of its 830 pixels.
+    width: 0.62,
     structure: 'A jet from a young star',
     evidence:
       'Follow the jet from the blue cavity on the left to the bright bow shock on the right. Turn to the side to see why the jet looks shorter from Earth.',

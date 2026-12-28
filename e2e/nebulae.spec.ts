@@ -64,8 +64,12 @@ for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
       await cut.click();
       await expect(cut).toHaveAttribute('aria-pressed', 'true');
       await cut.click();
+      const away = viewer.getByTestId('zoom-readout');
+      const whole = await away.innerText();
       await viewer.getByRole('button', { name: 'Zoom in' }).click();
+      await expect(away).not.toHaveText(whole);
       await viewer.getByRole('button', { name: 'Reset' }).click();
+      await expect(away).toHaveText(whole);
       await viewer.getByRole('button', { name: 'Telescope image' }).click();
       await expect(viewer.getByRole('img')).toBeVisible();
       await expect(canvas).toBeHidden();
@@ -104,7 +108,7 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
     await expect(viewer).not.toHaveClass(/neb-passage/);
-    for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+    for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
     await expect(viewer).toBeHidden();
     await expect(carina).toBeVisible();
     const [lat, lon, range] = camera();
@@ -116,7 +120,7 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
   await page.locator('[data-destination="nebulae"]').click();
   await expect(canvas).toBeVisible();
   // No Back button: zooming out past the farthest orbit is the way back.
-  for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+  for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
   await expect(viewer).toBeHidden();
   expect(problems).toEqual([]);
 });
@@ -202,8 +206,11 @@ test('Scroll out of a nebula and back in along one continuous zoom', async ({ pa
   const box = await viewer.boundingBox();
   if (!box) throw new Error('Missing viewer');
   await page.mouse.move(box.width / 2, box.height / 2);
-  // Out to the farthest orbit, then a little past it: let go there and the view settles back in.
-  for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+  // Out to the farthest orbit, as far as the ruler's slider goes, then a little past it: let go
+  // there and the view settles back in.
+  await expect(viewer.getByTestId('zoom-readout')).toHaveText('5.7 light-years');
+  await viewer.getByRole('slider', { name: 'Distance' }).fill('1000');
+  await expect(viewer.getByTestId('zoom-readout')).toHaveText('10 light-years');
   // The way can open and settle again between two checks: note that it opened at all.
   await viewer.evaluate((dialog) => {
     new MutationObserver(() => {
