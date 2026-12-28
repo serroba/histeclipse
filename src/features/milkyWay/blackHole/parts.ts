@@ -11,8 +11,12 @@ import { horizonKm } from '../../../astro/blackHoleOrbits';
 import { valueOf, type Measured } from '../../../data/blackHoles';
 import { SOURCES, type SourceId } from '../../../sources/registry';
 import { measured } from '../blackHoleWords';
+import { LAUNCH } from './transfer';
+import { lapSeconds } from './turning';
+import { fallTime, often } from './words';
 import type { HoleOrbit, HoleSpace, HoleStar } from './space';
 
+const percent = (value: number) => String(Number((value * 100).toFixed(1)));
 const whole = (value: number): string => Math.round(value).toLocaleString('en');
 
 const known = (ids: readonly string[]): SourceId[] =>
@@ -71,11 +75,12 @@ function widthPart({ width }: HoleStar, space: HoleSpace): Part {
     };
   }
   if (space.stream) {
+    const { ratio, uncertainty } = space.stream.evidence;
     return {
       part: 'size',
       of: 'its star',
       grade: 'modelled',
-      note: 'The two masses and their orbit set the limit to how far the star can swell. Its surface follows that boundary, the Roche lobe. Gas escapes at the point where the pulls balance in the turning frame. The star brims over a little there, through a smooth neck. How wide the neck is drawn is an estimate.',
+      note: `The star has ${percent(ratio)} ± ${percent(uncertainty)}% of the black hole’s mass. Their masses and orbit set a boundary, the Roche lobe. The model star turns once per orbit and brims over a little where the pulls balance in the turning frame. How wide the neck is drawn is an estimate.`,
       sources: known(hole.sources),
     };
   }
@@ -99,11 +104,13 @@ function starParts(star: HoleStar, space: HoleSpace): Part[] {
       of: 'its star',
       grade: 'imagined',
       note: space.stream
-        ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here. It is dimmest near the tip, where gravity is weakest, as models of its changing light assume.'
+        ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here. The model uses the dimming law for V616 Monocerotis. The star looks dimmest near its tip, where gravity is weakest.'
         : star.heat === 'light'
           ? 'Its colour follows its measured temperature, made stronger than an eye would see it. Its face is drawn plain: no telescope can see one.'
           : `Its colour is a guess from its mass, and its face is drawn plain.${guess}`,
-      sources: space.stream ? ['vanGrunsven2017'] : [],
+      sources: space.stream
+        ? [...new Set([space.stream.evidence.star, 'vanGrunsven2017'] as const)]
+        : [],
     },
   ];
 }
@@ -136,14 +143,19 @@ function lieParts({ known: how }: HoleOrbit, space: HoleSpace): Part[] {
   if (how === 'none') {
     return [{ ...lie, note: `${lie.note} How far it leans is not measured either: 60° is drawn.` }];
   }
+  const tilt = space.stream?.evidence.tiltRange;
   return [
     {
       part: 'orientation',
       of: 'its orbit’s lean',
       grade: 'workedOut',
-      note: `It leans ${String(Math.round(space.hole.orbit?.tilt ?? 0))}° from face on, as its papers give it.`,
+      note: tilt
+        ? `The orbit is drawn at ${String(space.hole.orbit?.tilt)}° from face on, halfway through the fitted range.`
+        : `It leans ${String(Math.round(space.hole.orbit?.tilt ?? 0))}° from face on, as its papers give it.`,
       sources,
-      error: 'Some papers differ by ten degrees or more.',
+      error: tilt
+        ? `The changing infrared light allows ${String(tilt[0])}° to ${String(tilt[1])}°.`
+        : 'Some papers differ by ten degrees or more.',
     },
     lie,
   ];
@@ -186,32 +198,40 @@ function orbitParts(orbit: HoleOrbit, space: HoleSpace): Part[] {
   ];
 }
 
-function gasPart({ disc, stream }: HoleSpace): Part[] {
+function gasPart(space: HoleSpace): Part[] {
+  const { disc, stream, orbit } = space;
   if (disc === null) return [];
-  if (stream)
+  if (stream && orbit) {
+    const { spot, star, lines, fills, spotRange } = stream.evidence;
+    const unit = (2 * Math.PI * orbit.a * space.horizonKm) / (orbit.periodDays * 86_400);
+    const kmPerSecond = (speed: number) => String(Number((unit * speed).toPrecision(2)));
     return [
       {
         part: 'activity',
         of: 'the hot spot',
         grade: 'seen',
-        note: 'Astronomers mapped the speeds of glowing hydrogen from shifts in its light. They found a bright patch where the stream meets the disc, even between outbursts.',
-        sources: ['gonzalez2010V616'],
+        note: `Shifts in the light of ${lines} let astronomers map the speeds of the gas. They found a bright patch where the stream meets the disc, even between outbursts. Its exact position in space is modelled.`,
+        sources: [spot],
       },
       {
         part: 'motion',
         of: 'the gas',
         grade: 'modelled',
-        note: 'The model follows gas under the gravity of both bodies until it hits the disc. The streaks move at the speeds it gives. The gas creeps out of the star, falls for about two hours and lands at more than 600 km/s. In the disc, gas nearer the black hole goes round faster: once in more than two hours at the rim, and some 370 times a second at the inner edge. The model leaves out pressure and magnetic fields. The disc radius is an estimate. The stream view turns with the star.',
-        sources: ['vanGrunsven2017', 'eggleton1983Roche', 'gonzalez2010V616'],
+        note: `In the view turning with the star, gas starts at an assumed ${kmPerSecond(LAUNCH)} km/s. It falls for about ${fallTime(space)} under the pull of both bodies and reaches the disc at about ${kmPerSecond(stream.impact)} km/s. The disc radius is estimated at ${whole(100 * fills)}% of the black hole’s Roche lobe radius. Gas orbits ${often(lapSeconds(space, disc.outer))} at the rim and ${often(lapSeconds(space, disc.inner))} at the inner edge. The model leaves out pressure and magnetic fields.`,
+        sources: [star, 'eggleton1983Roche', spot],
+        error: spotRange
+          ? `The light puts the inner edge of the hot spot about ${percent(spotRange[0])} to ${percent(spotRange[1])}% of the way from the black hole to the tip of the star. The model puts the rim at ${whole((100 * stream.rim) / stream.tip)}%. The disc can grow or shrink.`
+          : 'The disc can grow or shrink. A larger disc would shorten the fall.',
       },
       {
         part: 'surface',
         of: 'the disc',
         grade: 'imagined',
         note: 'The colours and streaks make the flow visible. Time slows as you zoom in, so you can follow the gas at every distance. Nearer the middle of each view it still goes round too fast, so its streaks blur into rings. The glow near the black hole suggests an outburst. The gas usually shines much more faintly. At the scale of the pair, the shadow is too small to see.',
-        sources: ['marcel2026', 'gonzalez2010V616'],
+        sources: ['marcel2026', spot],
       },
     ];
+  }
   return [
     {
       part: 'activity',

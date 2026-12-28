@@ -1386,6 +1386,12 @@
     "kind": "reference",
     "url": "https://www.nustar.caltech.edu/"
   },
+  "calvelo2009": {
+    "name": "Calvelo et al. 2009, the hot spot in XTE J1118+480",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2009.15304.x",
+    "licence": "None stated, cited only"
+  },
   "camb2000": {
     "name": "Lewis, Challinor & Lasenby 2000",
     "kind": "paper",
@@ -5022,6 +5028,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1186/s42501-020-00077-7",
     "licence": "CC BY 4.0"
+  },
+  "khargharia2013": {
+    "name": "Khargharia et al. 2013, the mass of XTE J1118+480",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-6256/145/1/21",
+    "licence": "None stated, cited only"
   },
   "kiessling2006": {
     "name": "Kiessling 2006",

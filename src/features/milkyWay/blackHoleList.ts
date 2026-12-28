@@ -9,6 +9,7 @@ import type { LayerLoad } from '../../state/activeLayers';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { BLACK_HOLE_KINDS, briefDistance, briefMass } from './blackHoleFacts';
+import { overflow } from './overflow';
 import { rowButton, rowList } from './galaxyRows';
 import './blackHoleList.css';
 
@@ -135,10 +136,13 @@ export function blackHoleRows(choose: (key: string) => void): BlackHoleRows {
   });
 
   function line(row: Row): HTMLButtonElement {
+    const stream = overflow(row.key);
     const button = rowButton({
       name: row.name,
       kind: row.kind,
-      note: row.key === 'v616-mon' ? 'A0620−00 · Follow the gas stream' : LABELS[row.kind],
+      note: stream
+        ? [stream.alias, 'Follow the gas stream'].filter(Boolean).join(' · ')
+        : LABELS[row.kind],
       first: row.mass,
       second: row.distance,
     });

@@ -45,6 +45,14 @@ export function span(seconds: number): string {
   return `${count} ${unit}${count === '1' ? '' : 's'}`;
 }
 
+/** Travel time in the frame of the stream. Round the estimate more coarsely for long falls. */
+export function fallTime(space: HoleSpace): string {
+  const radians = space.stream?.when.at(-1) ?? 0;
+  const seconds = (radians * (space.orbit?.periodDays ?? 0) * 86_400) / (2 * Math.PI);
+  const step = seconds < 5400 ? 300 : 3600;
+  return span(Math.round(seconds / step) * step);
+}
+
 /** How often something comes round that takes `seconds`. */
 export function often(seconds: number): string {
   if (seconds < 0.95) return `${two(1 / seconds)} times a second`;
