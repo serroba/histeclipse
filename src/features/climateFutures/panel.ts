@@ -14,7 +14,7 @@ import type { Regions } from './regional';
 import type { WarmingSeries } from '../../data/warmingSeries';
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
-import { crossingText, latestLevel } from '../../data/warmingCrossings';
+import { crossingText } from '../../data/warmingCrossings';
 import { coordinates } from './coordinates';
 import { forecasts, outsideNotice, type RowAsks } from './forecasts';
 import { gridSize } from './placePlan';
@@ -34,6 +34,7 @@ import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
 import { placeLine } from './placeLine';
 import { planSteps, type StepBeside } from './planSteps';
+import { isSubject, subjectHead, SUBJECTS } from './subjects';
 import './panel.css';
 
 export interface ClimateView {
@@ -205,42 +206,6 @@ function comparison(change: Change, clearPlace: () => void) {
   };
 }
 
-function pages(change: Change) {
-  let current: ClimateView | null = null;
-  const labels = {
-    // Named by the bar's year once that is known.
-    timeline: 'Year',
-    map: 'Levels',
-    coasts: 'Coasts',
-    amoc: 'AMOC',
-  };
-  const items = (['timeline', 'map', 'coasts', 'amoc'] as const).map((page) => ({
-    page,
-    pick: button(labels[page], () => {
-      // Carry the displayed milestone into the local readout and the other scenarios.
-      if (current?.selection.page === 'timeline' && current.index && page === 'map') {
-        const { scenario, year, level } = current.selection;
-        change({ page, level: latestLevel(current.index, scenario, year) ?? level });
-      } else change({ page });
-    }),
-  }));
-  return {
-    root: element(
-      'div',
-      { class: 'climate-row climate-pages', role: 'group', 'aria-label': 'Climate view' },
-      ...items.map((item) => item.pick),
-    ),
-    update(view: ClimateView) {
-      current = view;
-      const { page } = view.selection;
-      for (const item of items) {
-        item.pick.setAttribute('aria-pressed', String(item.page === page));
-        if (item.page === 'timeline') item.pick.textContent = `In ${String(view.selection.year)}`;
-      }
-    },
-  };
-}
-
 function mapFields(change: Change) {
   const variables = VARIABLES.map(([variable, name]) => ({
     variable,
@@ -309,6 +274,36 @@ function lineFor(view: ClimateView | null, heat: RowAsks['heat']): string | null
   return view === null || heat.shown() !== null ? null : placeLine(view);
 }
 
+/**
+ * Over a subject's own page, the way back to the topic its row is in (#2404). Going from one
+ * page to another, the reader is kept where they are: at the head of the subject opened, or
+ * back at the row that led to it. On a phone it is the sheet that scrolls, not the panel. The
+ * control that was tapped is put away with its page, so the one that undoes it is held.
+ */
+function subjectOver(change: Change, { leads, topic }: ReturnType<typeof forecasts>) {
+  const head = subjectHead((page) => {
+    topic(SUBJECTS[page].topic);
+    change({ page: 'timeline' });
+  });
+  /** What stands for the page left, on the page shown. */
+  const place = (page: ClimateShown['page'], from: string): HTMLElement | null => {
+    if (isSubject(page)) return head.back;
+    return isSubject(from) ? leads[from] : null;
+  };
+  return {
+    root: head.root,
+    /** The panel shows `page`, and showed `from` before. */
+    show(page: ClimateShown['page'], from: string | undefined): void {
+      const held = document.activeElement;
+      head.show(page);
+      const to = from === undefined || from === page ? null : place(page, from);
+      if (to === null) return;
+      to.scrollIntoView({ block: 'nearest' });
+      if (held === head.back || Object.values(leads).some((lead) => lead === held)) to.focus();
+    },
+  };
+}
+
 export function climatePanel(
   change: Change,
   close: () => void,
@@ -321,18 +316,18 @@ export function climatePanel(
     const compare = comparison(change, clearPlace);
     const agreement = agreementBox(change);
     const key = agreementKey();
-    const nav = pages(change);
     const amoc = amocOutlook();
     const coast = coasts(host, change);
     const outside = outsideNotice(change);
     const projections = forecasts(change, clearPlace, asks);
+    const subject = subjectOver(change, projections);
     const head = heading(close);
     const steps = planSteps(asks.plan, projections.wholePlan);
     const options = agreementControls(agreement, showSources);
     const evidence = element(
       'div',
       { class: 'climate-ahead-years' },
-      nav.root,
+      subject.root,
       fields.variablesRow,
       compare.root,
       ...fields.legends,
@@ -354,8 +349,8 @@ export function climatePanel(
 
     function show(view: ClimateView): void {
       const { page } = view.selection;
-      nav.update(view);
-      if (root.dataset['page'] !== page) root.scrollTop = 0;
+      const from = root.dataset['page'];
+      if (from !== page) root.scrollTop = 0;
       root.dataset['page'] = page;
       amoc.root.hidden = page !== 'amoc';
       options.hidden = page === 'coasts' || page === 'amoc' || page === 'timeline';
@@ -365,6 +360,7 @@ export function climatePanel(
       compare.update(view);
       agreement.checked = view.selection.agreement;
       key.hidden = !agreement.checked || page !== 'map';
+      subject.show(page, from);
     }
     return {
       update(given) {

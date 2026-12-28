@@ -780,14 +780,14 @@ view beside the panel.
   in six questions, such as "How far will the sea rise?", and each leads to the topic that
   answers it. A topic is headed by its question and lists its subjects as rows to open:
 
-  | Topic         | Its subjects                                                                                                       |
-  | ------------- | ------------------------------------------------------------------------------------------------------------------ |
-  | Heat          | heatwaves and hot nights, malaria and dengue seasons, what the estimates assume, the world's warming and emissions |
-  | Water         | regional seasons, heavy rain and dry spells, drought, river flow, river floods, storms                             |
-  | Food          | crop yields, fish catches                                                                                          |
-  | Sea and ice   | ocean, snow and ice, sea level in 2150, coastal extremes at the nearest gauge                                      |
-  | Living things | the Amazon, boreal forests, fire weather, permafrost, coral reefs, habitats                                        |
-  | Stories       | heat and work, London's plan, what it could cost, too warm and then back                                           |
+  | Topic         | Its subjects                                                                                                                       |
+  | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+  | Heat          | heatwaves and hot nights, malaria and dengue seasons, what the estimates assume, the world's warming and emissions, warming levels |
+  | Water         | regional seasons, heavy rain and dry spells, drought, river flow, river floods, storms                                             |
+  | Food          | crop yields, fish catches                                                                                                          |
+  | Sea and ice   | ocean, snow and ice, sea level in 2150, coastal extremes at the nearest gauge, coasts, the AMOC                                    |
+  | Living things | the Amazon, boreal forests, fire weather, permafrost, coral reefs, habitats                                                        |
+  | Stories       | heat and work, London's plan, what it could cost, too warm and then back                                                           |
 
   A row opened by its name starts at the top of the panel, and its name stays there to shut it.
   The row of topics scrolls away with what is read, so an open subject keeps the panel's few
@@ -795,7 +795,19 @@ view beside the panel.
   is the stories' shelf: a card each, and a story's row is there once its card has opened it.
   Shut by its name, the row is put away and its card is where the reader is again. The bar's
   **Work hours** shows Stories with Heat and work open. The topic is not in the link: a link
-  opens on Here. **Levels**, **Coasts** and **AMOC** are the pages they were.
+  opens on Here.
+
+- **No tabs.** Three subjects have a page of their own, and were tabs over the panel (#2404):
+  **Warming levels** in Heat, **Coasts** and **AMOC** in Sea and ice. Each is the last of its
+  topic's rows, and is marked › where the others are marked ▸: it leads on, where they open in
+  place. Opened, it has the panel to itself, under its name. The globe then shows that
+  subject's own map, which the year's other rows would not match: a level of warming that
+  belongs to no year, the shore as the sea rises, or for the AMOC the Earth with no map.
+  **‹ Sea and ice**, beside the name, goes back to the topic the row is in, with the row in
+  view. The name and the way back stay at the top as the page scrolls. Warming levels opens on
+  the level the path has reached by the bar's year, so the globe keeps its map. A link that
+  named a tab opens that subject's page as before, and the bar's **Coasts** map still brings
+  the coasts' page with it.
 
 - **Which map.** The line over the years begins with the maps there are (#2403): **Warming**,
   **Rain**, **Coasts** and **Work hours**. The one on the globe is marked. A tap on another puts
@@ -810,7 +822,7 @@ view beside the panel.
 - **Where.** On a phone, with the panels put away to see the map, a tap on the globe pins a
   place and the panels' strip says it in one line (#2403): "51.5°N 0.1°E in 2050 · +1.5°C
   warmer", with "More about here" under it. It is the figure the panel reads there, from the
-  map on the globe: the level the path has passed by the bar's year, or on Levels the level
+  map on the globe: the level the path has passed by the bar's year, or on Warming levels the level
   picked. A tap on the strip opens the panels, where the place's figures come first. The strip
   keeps its usual words where there is no such figure: no pin, a year before the path's first
   level, the Coasts' and AMOC pages, and the hours heat takes. The site has no list of places'
@@ -824,7 +836,7 @@ view beside the panel.
   ever. It stops at the edge of a panel over the globe, so it can always be taken hold of
   again, and a side too narrow for its name goes without. In a year when both paths are at the
   same level the two sides are the same map, and say so. Before either path has passed a level
-  there is no curtain. The curtain is the year's page's: Levels, the Coasts' page, a row's own
+  there is no curtain. The curtain is the year's page's: Warming levels, the Coasts' page, a row's own
   map and London's plan show the globe whole, and so does the view from out where the Moon
   comes into it. The second map is painted at half the size of the first, to spare a phone's
   memory, and only the side whose map changed is painted again.
@@ -869,11 +881,11 @@ view beside the panel.
 - **Heat and work** (#2060) follows the pin: [the hours heat takes](climate-adaptation.md#heat-and-work)
   from a year's heavy work, over four levels of warming. While the row is open its map takes the
   place of the climate's colours, at the highest level the path has passed by the bar's year.
-- **Coasts** follows the bar too. **Levels** compares four levels of global warming, which belong
-  to no year. Under a level's map and readings, **When each path passes this level** opens the
-  20 years in which each of the five paths first passes it, as the IPCC gives them; a tap on a
-  path picks it. This was a page of its own, "When?", until the bar marked the path's crossings
-  (#2403): a link to it opens Levels.
+- **Coasts** follows the bar too. **Warming levels** compares four levels of global warming,
+  which belong to no year. Under a level's map and readings, **When each path passes this level**
+  opens the 20 years in which each of the five paths first passes it, as the IPCC gives them; a
+  tap on a path picks it. This was a page of its own, "When?", until the bar marked the path's
+  crossings (#2403): a link to it opens Warming levels.
 - **Warming levels** (#2183) sit in a row under the temperature strip: 0.5 and 1°C behind us, how
   warm it is now, and 1.5 to 4°C ahead. A tap on one shows its map at the place in view. Browser
   Back returns to the year left. Behind us, a level is dated by the year since which every year

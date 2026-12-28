@@ -28,7 +28,7 @@ export function topicDeck(
   /** The topic shown. */
   readonly topic: () => TopicId;
   /** Show a topic's page, with the row that names it in view. */
-  show(topic: TopicId): void;
+  readonly show: (topic: TopicId) => void;
 } {
   let shown: TopicId = FIRST_TOPIC;
   const row = topicRow((topic) => {

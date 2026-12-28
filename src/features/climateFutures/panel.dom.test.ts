@@ -86,7 +86,9 @@ function setup() {
     [...container.querySelectorAll('button')].find((item) => item.textContent === name);
   const values = () =>
     [...container.querySelectorAll('.climate-values span')].map((entry) => entry.textContent);
-  return { panel, close, clear, change, sources, asks, find, button, values };
+  /** The row that opens a subject's own page, in the topic it belongs to (#2404). */
+  const lead = (page: 'map' | 'coasts' | 'amoc') => find(`.subject-lead[data-subject="${page}"]`);
+  return { panel, close, clear, change, sources, asks, find, button, values, lead, container };
 }
 
 /** Open the subject a part of the evidence is in, as the reader does (#2182). */
@@ -225,7 +227,7 @@ describe('Climate futures panel', () => {
   });
 
   it('carries the latest crossing back to the map and keeps the selected level before the first', () => {
-    const { panel, find, button, change } = setup();
+    const { panel, find, button, change, lead } = setup();
     const index = levels as unknown as WarmingLevels;
     const selection = {
       ...DEFAULT_CLIMATE,
@@ -235,22 +237,78 @@ describe('Climate futures panel', () => {
     };
     panel.update({ ...initial, index, selection });
     expect(find('.climate-timeline')?.hidden).toBe(false);
-    button('Levels')?.click();
+    lead('map')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 4 });
     // Before the first crossing the level stays the one picked. "When?" is no page of its own
     // (#2403): the bar marks the path's crossings, and its table is under the Levels'.
     panel.update({ ...initial, index, selection: { ...selection, year: 2020 } });
-    button('Levels')?.click();
+    lead('map')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 2 });
     expect(button('When?')).toBeUndefined();
-    button('AMOC')?.click();
+    lead('amoc')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'amoc' });
     panel.update({ ...initial, index, selection: { ...selection, page: 'amoc' } });
     expect(find('.amoc-outlook')?.hidden).toBe(false);
     expect(find('.climate-options')?.hidden).toBe(true);
-    button('In 2085')?.click();
+    find('.subject-back')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
     panel.update(null);
+  });
+  it('has no tabs: Levels, Coasts and the AMOC are rows in their topics, with a way back (#2404)', () => {
+    const { panel, find, button, change, lead, container } = setup();
+    document.body.replaceChildren(container);
+    const index = levels as unknown as WarmingLevels;
+    const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const, year: 2060 };
+    const topic = (id: string) => find(`.topic-page[data-topic="${id}"]`);
+    panel.update({ ...initial, index, selection });
+    expect(find('.climate-pages')).toBeNull();
+    for (const tab of ['Levels', 'Coasts', 'AMOC', 'In 2060']) expect(button(tab)).toBeUndefined();
+    // On the year's page there is no way back to show: each subject is a row in its topic.
+    expect(find('.subject-head')?.hidden).toBe(true);
+    expect(lead('map')?.closest('.topic-page')).toBe(topic('heat'));
+    expect(lead('coasts')?.closest('.topic-page')).toBe(topic('sea'));
+    expect(lead('amoc')?.closest('.topic-page')).toBe(topic('sea'));
+    expect(lead('coasts')?.textContent).toBe('Coasts · where the sea would reach');
+    // Opened by its row: the subject has the panel, under its name, and starts at its head.
+    const scrolled = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    lead('coasts')?.focus();
+    lead('coasts')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'coasts' });
+    panel.update({ ...initial, index, selection: { ...selection, page: 'coasts' } });
+    expect(find('.subject-head')?.hidden).toBe(false);
+    expect(find('.subject-name')?.textContent).toBe('Coasts');
+    expect(find('.subject-back')?.textContent).toBe('‹ Sea and ice');
+    expect(find('.subject-back')?.getAttribute('aria-label')).toBe('Back to Sea and ice');
+    expect(find('.climate-timeline')?.hidden).toBe(true);
+    expect(scrolled.mock.contexts).toEqual([find('.subject-back')]);
+    // The row tapped is put away with the year's page: the way back is held in its place.
+    expect(document.activeElement).toBe(find('.subject-back'));
+    // Another subject's page by a link or the bar: its own name and topic.
+    panel.update({ ...initial, index, selection: { ...selection, page: 'map' } });
+    expect(find('.subject-name')?.textContent).toBe('Warming levels');
+    expect(find('.subject-back')?.textContent).toBe('‹ Heat');
+    expect(document.activeElement).toBe(find('.subject-back'));
+    // Back: the year's page on the topic the row is in, and the row held.
+    find('.subject-back')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
+    panel.update({ ...initial, index, selection });
+    expect(find('.subject-head')?.hidden).toBe(true);
+    expect(topic('heat')?.hidden).toBe(false);
+    expect(topic('here')?.hidden).toBe(true);
+    expect(scrolled.mock.contexts.at(-1)).toBe(lead('map'));
+    expect(document.activeElement).toBe(lead('map'));
+    // The same page again moves nothing.
+    scrolled.mockClear();
+    panel.update({ ...initial, index, selection });
+    expect(scrolled).not.toHaveBeenCalled();
+    // A page that changes with the focus elsewhere leaves it there.
+    button('Close')?.focus();
+    panel.update({ ...initial, index, selection: { ...selection, page: 'amoc' } });
+    expect(find('.subject-name')?.textContent).toBe('AMOC');
+    expect(document.activeElement).toBe(button('Close'));
+    scrolled.mockRestore();
+    panel.update(null);
+    document.body.replaceChildren();
   });
   it('tracks the pinned region on the timeline only when a source is present', async () => {
     const { panel, find, change, button } = setup();
@@ -616,9 +674,12 @@ describe('Climate futures panel', () => {
 });
 
 it('isolates the coast controls and keeps a global estimate when the terrain fails', () => {
-  const { panel, find, button, change } = setup();
+  const { panel, find, button, change, lead } = setup();
   panel.update(initial);
-  button('Coasts')?.click();
+  // Before the levels are loaded, a subject's row opens its page as it is.
+  lead('map')?.click();
+  expect(change).toHaveBeenLastCalledWith({ page: 'map' });
+  lead('coasts')?.click();
   expect(change).toHaveBeenCalledWith({ page: 'coasts' });
   const selection = { ...DEFAULT_CLIMATE, page: 'coasts' as const, year: 2100 };
   panel.update({ ...initial, selection });
