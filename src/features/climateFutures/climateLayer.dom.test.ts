@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { WarmingMap } from '../../data/warmingLevels';
 import type { HistoryPainter, LayerHost } from '../../globe/layerHost';
-import { climateLayer } from './climateLayer';
+import { climateLayer, projected } from './climateLayer';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -120,5 +120,35 @@ describe('Climate futures on the globe', () => {
     expect(context.drawImage).not.toHaveBeenCalled();
     layer.update({ map, agreement: true, countries: null });
     expect(show).toHaveBeenLastCalledWith(null);
+  });
+  it('paints the other path’s map for beyond the curtain, and one map once when both show it (#2405)', () => {
+    const { layer, show, dataset } = setup();
+    const other: WarmingMap = { ...map, level: 4 };
+    layer.update({ map, agreement: true, countries: null, other });
+    expect(show).toHaveBeenLastCalledWith(expect.any(Function), expect.any(Function));
+    expect(dataset['climateProjection']).toBe('temperature:2:agreement');
+    expect(dataset['climateBeyond']).toBe('temperature:4:agreement');
+    // A path with no map yet: nothing on its side, and a map on the other.
+    layer.update({ map: null, agreement: true, countries: null, other });
+    expect(show).toHaveBeenLastCalledWith(null, expect.any(Function));
+    expect(dataset['climateProjection']).toBe('off');
+    layer.update({ map, agreement: true, countries: null, other: null });
+    expect(show).toHaveBeenLastCalledWith(expect.any(Function), null);
+    expect(dataset['climateBeyond']).toBe('none');
+    // Both paths at the same level: one painting, under the curtain.
+    layer.update({ map, agreement: true, countries: null, other: map });
+    expect(show.mock.lastCall).toHaveLength(1);
+    expect(dataset['climateBeyond']).toBe('temperature:2:agreement');
+    layer.update({ map, agreement: true, countries: null });
+    expect(dataset['climateBeyond']).toBe('off');
+  });
+
+  it('says what there is to draw: a map on either side, or nothing', () => {
+    const drawn = { agreement: true, countries: null };
+    expect(projected(undefined, undefined, drawn)).toBeNull();
+    expect(projected(undefined, null, drawn)).toBeNull();
+    expect(projected(map, undefined, drawn)).toEqual({ map, ...drawn });
+    expect(projected(undefined, map, drawn)).toEqual({ map: null, ...drawn, other: map });
+    expect(projected(map, null, drawn)).toEqual({ map, ...drawn, other: null });
   });
 });

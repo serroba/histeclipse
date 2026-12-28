@@ -58,6 +58,8 @@ export class Stage<C extends Camera = Camera> {
   #size: { width: number; height: number } | null = null;
   #dirty = true;
   #frame: number | null = null;
+  /** Draws the frame in place of one plain drawing, for a view that draws it in parts. */
+  #drawWith: ((render: () => void) => void) | null = null;
   #running = false;
   readonly #covers = new Set<string>();
 
@@ -122,6 +124,14 @@ export class Stage<C extends Camera = Camera> {
     else if (this.#covers.delete(owner) && this.#covers.size === 0) this.invalidate();
   }
 
+  /**
+   * Draw each frame through `draw`, which is given the plain drawing to call as often as it
+   * needs: a view that draws its frame in parts (the globe's curtain, #2405).
+   */
+  drawWith(draw: (render: () => void) => void): void {
+    this.#drawWith = draw;
+  }
+
   /** Stop the frames; `start` takes them up again. */
   stop(): void {
     this.#running = false;
@@ -162,6 +172,10 @@ export class Stage<C extends Camera = Camera> {
     if (moving || (this.#dirty && this.#covers.size === 0)) this.#requestFrame();
   };
 
+  readonly #render = (): void => {
+    this.renderer.render(this.scene, this.camera);
+  };
+
   #draw(now: number): void {
     this.#dirty = false;
     for (const { part, before } of this.#parts) {
@@ -171,7 +185,8 @@ export class Stage<C extends Camera = Camera> {
       end(before);
     }
     begin();
-    this.renderer.render(this.scene, this.camera);
+    if (this.#drawWith === null) this.#render();
+    else this.#drawWith(this.#render);
     end('stage.render');
     for (const { part, after } of this.#parts) {
       if (part.afterRender === undefined) continue;

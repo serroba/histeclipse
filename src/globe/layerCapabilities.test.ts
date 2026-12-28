@@ -13,6 +13,7 @@ function host(): { requestRender: () => void } & LayerCapabilities {
     earthSize: () => undefined,
     setHorizon: () => undefined,
     coverEarth: () => undefined,
+    curtainAt: () => undefined,
   };
 }
 

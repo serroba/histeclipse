@@ -88,6 +88,12 @@ export class HistoryLayers {
     return { under: this.#under.kept, over: this.#over.kept };
   }
 
+  /** Let go of the maps kept: for a map that is no longer painted. */
+  letGo(): void {
+    this.#under.letGo();
+    this.#over.letGo();
+  }
+
   /**
    * Paint `layers` (in order, lower first) onto `canvas`; `shared` is anything else they paint
    * by, the kept maps painted again when it changes.
@@ -100,8 +106,7 @@ export class HistoryLayers {
     this.#canvases.clear(canvas);
     const context = sea.length === 0 || others.length === 0 ? null : canvas.getContext('2d');
     if (context === null) {
-      this.#under.letGo();
-      this.#over.letGo();
+      this.letGo();
       for (const layer of layers) layer.paint(canvas);
       return;
     }

@@ -51,10 +51,11 @@ export function traceRings(
   }
 }
 
-export function createEmpireCanvas(): HTMLCanvasElement {
+/** A canvas for the map; `share` of its usual width and height, for one that may be coarser. */
+export function createEmpireCanvas(share = 1): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = EMPIRE_MAP_WIDTH;
-  canvas.height = EMPIRE_MAP_WIDTH / 2;
+  canvas.width = EMPIRE_MAP_WIDTH * share;
+  canvas.height = canvas.width / 2;
   return canvas;
 }
 
