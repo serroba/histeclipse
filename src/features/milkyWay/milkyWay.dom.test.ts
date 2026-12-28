@@ -442,7 +442,7 @@ describe('the Milky Way beside the globe', () => {
 
 describe('returning from a galactic visit', () => {
   function journey(start: ViewState) {
-    const { shown, change, context, setCamera } = mounted();
+    const { shown, change, context, setCamera, show } = mounted();
     let current = start;
     change.mockImplementation((update) => {
       current = update(current);
@@ -458,9 +458,33 @@ describe('returning from a galactic visit', () => {
       back: () => document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click(),
       shown,
       setCamera,
+      show,
+      change,
       state: () => current,
     };
   }
+
+  it('steps from Gaia BH1 to the stream and back through the same orbit to the list', () => {
+    const start: ViewState = {
+      ...on,
+      topic: 'black-holes',
+      camera: { ...on.camera, distance: 3.6e14 },
+    };
+    const { shown, state, change, show, back, setCamera } = journey(start);
+    shown.pick?.('gaia-bh1');
+    change((view) => ({ ...view, camera: { ...view.camera, distance: 4e12 } }));
+    const quiet = state();
+    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH1"]')?.click();
+    show.mock.calls[0]?.[0].related?.find((step) => step.label.includes('V616'))?.run();
+    expect(state()).toMatchObject({ galactic: 'v616-mon', hole: 'v616-mon' });
+    change((view) => ({ ...view, hole: null }));
+    back();
+    expect(state()).toEqual(quiet);
+    expect(setCamera).toHaveBeenLastCalledWith(quiet.camera);
+    back();
+    expect(state()).toEqual(start);
+    expect(setCamera).toHaveBeenLastCalledWith(start.camera);
+  });
 
   it('returns through the previous arm and restores the original angle', () => {
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };

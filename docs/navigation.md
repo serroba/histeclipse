@@ -260,6 +260,11 @@ the stream in V616 Monocerotis (A0620−00) directly, as does the same view in *
 (`?explore=feeding-black-hole`). The text result goes to the pair in the Galaxy, where **Go in**
 opens the stream. **← Milky Way** leaves the pair selected.
 
+Tap V616’s name to compare its gas stream with the faster pair XTE J1118+480, the stellar wind
+in Cygnus X-1 or the quiet orbit of Gaia BH1. Each of those cards leads back to V616’s stream.
+**← Milky Way** shows the pair you just visited. **← Back** restores the previous pair and
+viewing angle. Browser Back goes straight from the comparison to the previous pair.
+
 A link to a black hole needs the black holes' file for its place. If the file does not load, the
 notice says so with **Try again**, and the view lets go of the black hole so that Earth is not
 shown under its name. Once the file comes, the view goes to the black hole that was asked for.

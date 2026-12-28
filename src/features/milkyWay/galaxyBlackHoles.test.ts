@@ -34,6 +34,7 @@ describe('the black holes stars left', () => {
       solarSystem: () => undefined,
       blackHoles: () => undefined,
       closeUp: (key) => close.push(key),
+      visitHole: (key) => close.push(key),
     });
     expect(card.title).toBe('Gaia BH3');
     expect(card.links.every(({ href }) => href.startsWith('https://doi.org/'))).toBe(true);

@@ -239,11 +239,12 @@ function picks(
 const ways = (
   context: FeatureContext<'cards' | 'camera'>,
   { fly, faceOn }: { readonly fly: ReturnType<typeof flier>; readonly faceOn: () => void },
-  { goInside }: ReturnType<typeof galaxyTravel>,
+  { goInside, visitHole }: ReturnType<typeof galaxyTravel>,
   { browse, closeUp }: ReturnType<typeof blackHoleCensus>,
   pickArm: GalaxyGoes['pickArm'],
 ): GalaxyGoes => ({
   goInside,
+  visitHole,
   towardsCentre: fly(towardsCentre),
   faceOn,
   winds: windsOpener(context),

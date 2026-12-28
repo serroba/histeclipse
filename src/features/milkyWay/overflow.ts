@@ -32,7 +32,7 @@ const SYSTEMS = new Map<string, Overflow>([
       star: 'vanGrunsven2017',
       lines: 'hydrogen',
       discovery:
-        'A stream of gas leaves the star and feeds the disc around the black hole. Shifts in the light of hydrogen reveal a hot spot where the stream hits the disc.',
+        'The black hole is eating the star a little at a time. A stream of gas flows from the star to the disc. Shifts in the light of hydrogen gas reveal a hot spot where the stream lands.',
       alias: 'A0620−00',
     },
   ],

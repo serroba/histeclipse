@@ -74,8 +74,15 @@ it('locates stellar black holes in the Milky Way and keeps the text link to the 
   expect(meta()).toContain('Beyond our Galaxy');
   await type('Gaia BH1');
   expect(meta()).toContain('Milky Way');
-  await type('black hole feeding on a star');
-  expect(rows()[0]).toBe('blackhole:v616-mon');
+  for (const query of [
+    'black hole eating a star',
+    'black hole eating its orbiting star',
+    'stream of gas',
+    'black hole feeding on a star',
+  ]) {
+    await type(query);
+    expect(rows()[0], query).toBe('blackhole:v616-mon');
+  }
   expect(meta()).toBe('Milky Way · Stellar black hole');
   panel.dialog.querySelector<HTMLButtonElement>('.search-hit')?.click();
   const view = new URLSearchParams(onOpen.mock.lastCall?.[0].view);

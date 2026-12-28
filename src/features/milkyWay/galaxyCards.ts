@@ -25,11 +25,16 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import type { BlackHole } from '../../data/blackHoles';
 import { blackHoleFacts } from './blackHoleFacts';
 import { moreFacts } from './blackHoleMore';
-import { blackHoleCard, STELLAR_BLACK_HOLES, type StellarBlackHole } from './galaxyBlackHoles';
+import {
+  blackHoleCard,
+  STELLAR_BLACK_HOLES,
+  type BlackHoleGoes,
+  type StellarBlackHole,
+} from './galaxyBlackHoles';
 import { lightYears } from './galaxyMap';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
-export interface GalaxyGoes {
+export interface GalaxyGoes extends BlackHoleGoes {
   /** In to the black hole, its stars going round it; for `eht`, the Event Horizon Telescope's
    * picture laid over it. */
   readonly goInside: (centre?: 'sgra' | 'eht') => void;
@@ -38,13 +43,7 @@ export interface GalaxyGoes {
   /** The whole Galaxy face on. */
   readonly faceOn: () => void;
   readonly winds: () => void;
-  /** Close up to a black hole left by a star. */
-  readonly closeUp: (key: string) => void;
-  /** The list of the Galaxy's weighed black holes. */
-  readonly blackHoles: () => void;
   readonly exoplanets: () => void;
-  /** Back to the Solar System, the planets' orbits in view. */
-  readonly solarSystem: () => void;
   /** The arm picked on the map beside the globe. */
   readonly pickArm: (id: string) => void;
 }
@@ -282,15 +281,7 @@ export function galaxyCard(
   if (key === 'sun') return sunCard(go);
   const own = STELLAR_BLACK_HOLES.find((each) => each.key === key);
   const hole = own === undefined ? fromFile(key, holes) : withFile(own, holes);
-  if (hole !== undefined)
-    return blackHoleCard(hole, {
-      goInside: () => {
-        go.goInside();
-      },
-      solarSystem: go.solarSystem,
-      blackHoles: go.blackHoles,
-      closeUp: go.closeUp,
-    });
+  if (hole !== undefined) return blackHoleCard(hole, go);
   const arm = ARMS.find((each) => each.id === key);
   return arm === undefined ? null : armCard(arm, go);
 }
