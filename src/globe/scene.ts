@@ -51,6 +51,7 @@ import {
 } from './earthMesh';
 import { EarthOverlays } from './earthOverlays';
 import { CameraRig } from './cameraRig';
+import { createCurtain } from './curtain';
 import { horizonPart } from './horizon';
 import { delegate } from './delegate';
 import { focusFrames, type Focus } from './focus';
@@ -374,6 +375,7 @@ export function createGlobe(
     setHorizon: horizon.setHorizon,
     coverEarth: stage.cover.bind(stage),
     earthSize: earthSizer([earth, atmosphere], stage),
+    curtainAt: createCurtain(renderer, overlays, stage),
     drawOver(drawn, seenBy) {
       renderer.autoClear = false;
       renderer.clearDepth();

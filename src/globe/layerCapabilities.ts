@@ -32,6 +32,11 @@ export interface LayerCapabilities {
   showSunImage(image: SunImageTextures | null): void;
   /** Draw Earth at `share` of its radius, its air with it: 1 as it is (#1219, Earth growing). */
   earthSize(share: number): void;
+  /**
+   * Hang a curtain down the globe `at` px from the view's left edge (#2405): right of it Earth's
+   * painted map shows what its parts paint on the other side (`PaintSlot.show`). Null takes it away.
+   */
+  curtainAt(at: number | null): void;
 }
 
 export type LayerCapability = keyof LayerCapabilities;
@@ -46,6 +51,7 @@ const CAPABILITIES: Readonly<Record<LayerCapability, true>> = {
   earthSize: true,
   setHorizon: true,
   coverEarth: true,
+  curtainAt: true,
 };
 
 /** `captureAround`, as the globe does it: `scene` drawn by `renderer` round the camera. */

@@ -67,4 +67,64 @@ describe('places on a painted map', () => {
     dates.show(null);
     expect(painted).toBe(2);
   });
+  it('Given no part paints another side, Then there is none (#2405)', () => {
+    const slots = createPaintSlots<string>(() => undefined);
+    slots.add(0).show('rocks');
+    expect(slots.others()).toBeNull();
+  });
+
+  it('Given a part with another side, Then that side has it, and the rest as on this side', () => {
+    let painted = 0;
+    const slots = createPaintSlots<string>(() => {
+      painted += 1;
+    });
+    slots.add(0).show('rocks');
+    const climate = slots.add(60);
+    climate.show('low', 'high');
+    expect(slots.painters()).toEqual(['rocks', 'low']);
+    expect(slots.others()).toEqual([
+      { order: 0, painter: 'rocks' },
+      { order: 60, painter: 'high' },
+    ]);
+    // Nothing on the other side is not the same as the same on both.
+    climate.show('low', null);
+    expect(slots.others()).toEqual([{ order: 0, painter: 'rocks' }]);
+    climate.show(null, 'high');
+    expect(slots.painters()).toEqual(['rocks']);
+    expect(slots.others()).toEqual([
+      { order: 0, painter: 'rocks' },
+      { order: 60, painter: 'high' },
+    ]);
+    climate.show(null);
+    expect(slots.others()).toBeNull();
+    expect(painted).toBe(5);
+  });
+  it('Given a change, Then the repaint is told which sides of a curtain it is of (#2405)', () => {
+    const told: string[] = [];
+    const slots = createPaintSlots<string>(({ near, other }) => {
+      told.push(`${near ? 'near' : ''}${other ? ' other' : ''}`.trim());
+    });
+    const rocks = slots.add(0);
+    const climate = slots.add(60);
+    // A part that paints the same on both sides changes both.
+    rocks.show('rocks');
+    climate.show('low', 'high');
+    // One side's painter changed, the other's kept.
+    climate.show('low', 'higher');
+    climate.show('lower', 'higher');
+    // The same again asks for a repaint, of both.
+    climate.show('lower', 'higher');
+    rocks.show('rocks');
+    // No curtain any more: the other side now paints what this one does.
+    climate.show('lower');
+    expect(told).toEqual([
+      'near other',
+      'near other',
+      'other',
+      'near',
+      'near other',
+      'near other',
+      'other',
+    ]);
+  });
 });

@@ -816,6 +816,18 @@ view beside the panel.
   level, the Coasts' and AMOC pages, and the hours heat takes. The site has no list of places'
   names, so the line says where as the panel does. Any panel can give the strip a line
   (`sayOnStrip`).
+- **Two futures.** With two paths compared on the year's page, a curtain hangs down the globe
+  (#2405): left of it the globe wears the map of the path the years follow, right of it the map
+  of the path compared with it. Each side is named beside the grip on the line, with its path
+  and the level whose map it shows: "Low path, map at 1.5°C" and "Very high path, map at 4°C".
+  The grip moves the line sideways, by hand or with the arrow keys; the globe turns under it as
+  ever. It stops at the edge of a panel over the globe, so it can always be taken hold of
+  again, and a side too narrow for its name goes without. In a year when both paths are at the
+  same level the two sides are the same map, and say so. Before either path has passed a level
+  there is no curtain. The curtain is the year's page's: Levels, the Coasts' page, a row's own
+  map and London's plan show the globe whole, and so does the view from out where the Moon
+  comes into it. The second map is painted at half the size of the first, to spare a phone's
+  memory, and only the side whose map changed is painted again.
 - **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
   measured warming is Temperature's.
 - **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the

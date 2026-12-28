@@ -1,4 +1,9 @@
-/** AR6 annual changes on today's Earth (#523). The globe and its close-up tiles share this map. */
+/**
+ * AR6 annual changes on today's Earth (#523). The globe and its close-up tiles share this map.
+ *
+ * Where two paths are compared, there are two (#2405): the second is painted for the other side
+ * of the globe's curtain.
+ */
 
 import type { countryRings } from '../../data/namedPeriods';
 import { warmingAgreementAt, warmingValueAt, type WarmingMap } from '../../data/warmingLevels';
@@ -7,9 +12,25 @@ import { HISTORY_PAINT_ORDER, type LayerFactory } from '../../globe/layerHost';
 import { elementAt } from '../../util/arrays';
 
 export interface ClimateProjection {
-  readonly map: WarmingMap;
+  /** The map on the globe; null where only the other side of a curtain has one. */
+  readonly map: WarmingMap | null;
   readonly countries: ReturnType<typeof countryRings> | null;
   readonly agreement: boolean;
+  /** The map beyond a curtain (#2405): null for none there; left out where there is no curtain. */
+  readonly other?: WarmingMap | null;
+}
+
+/**
+ * What the globe is given to draw: `map` on this side and `other` beyond a curtain, with what
+ * both are drawn with; null when there is nothing to draw on either side.
+ */
+export function projected(
+  map: WarmingMap | undefined,
+  other: WarmingMap | null | undefined,
+  drawn: Pick<ClimateProjection, 'agreement' | 'countries'>,
+): ClimateProjection | null {
+  if (map === undefined && (other ?? null) === null) return null;
+  return { map: map ?? null, ...drawn, ...(other === undefined ? {} : { other }) };
 }
 
 // Same fixed stops for every level, as in the panel. Temperature follows the positive half
@@ -119,7 +140,10 @@ export function outline(
   context.restore();
 }
 
-function painter({ map, agreement, countries }: ClimateProjection) {
+type Drawn = Pick<ClimateProjection, 'agreement' | 'countries'>;
+
+function painter(map: WarmingMap | null, { agreement, countries }: Drawn) {
+  if (map === null) return null;
   const scale = map.variable === 'temperature' ? TEMPERATURE : RAINFALL;
   const image = raster(map, scale, (at) => warmingValueAt(map, at));
   if (image === null) return null;
@@ -139,24 +163,62 @@ function painter({ map, agreement, countries }: ClimateProjection) {
   };
 }
 
+/**
+ * A side's painter, the same one while it paints the same: the globe repaints a side of the
+ * curtain only when its painter changes, so one path's map changing leaves the other's alone.
+ */
+function remembering(): (map: WarmingMap | null, drawn: Drawn) => ReturnType<typeof painter> {
+  let last: { map: WarmingMap | null; drawn: Drawn; made: ReturnType<typeof painter> } | null =
+    null;
+  return (map, drawn) => {
+    const kept =
+      last?.map === map &&
+      last.drawn.agreement === drawn.agreement &&
+      last.drawn.countries === drawn.countries;
+    if (!kept || last === null) last = { map, drawn, made: painter(map, drawn) };
+    return last.made;
+  };
+}
+
+/** Whether two projections draw the same: the maps, their pattern and the outlines over them. */
+function same(a: ClimateProjection | null, b: ClimateProjection | null): boolean {
+  return (
+    a?.map === b?.map &&
+    a?.other === b?.other &&
+    a?.agreement === b?.agreement &&
+    a?.countries === b?.countries
+  );
+}
+
+/** A map by its field, level and pattern, for the tests; `none` where there is no map. */
+function named(map: WarmingMap | null | undefined, agreement: boolean, none: string): string {
+  if (map === null || map === undefined) return none;
+  return `${map.variable}:${String(map.level)}:${agreement ? 'agreement' : 'plain'}`;
+}
+
 export const climateLayer: LayerFactory<ClimateProjection | null> = (host) => {
   const slot = host.historyPaint(HISTORY_PAINT_ORDER.climateProjection);
   let shown: ClimateProjection | null = null;
+  const near = remembering();
+  const beyond = remembering();
   return {
     update(next) {
       // Moving the point or comparing another level in the panel leaves this same map up.
-      if (
-        shown?.map === next?.map &&
-        shown?.agreement === next?.agreement &&
-        shown?.countries === next?.countries
-      )
-        return;
+      if (same(shown, next)) return;
       shown = next;
-      slot.show(next === null ? null : painter(next));
-      host.container.dataset['climateProjection'] =
-        next === null
-          ? 'off'
-          : `${next.map.variable}:${String(next.map.level)}:${next.agreement ? 'agreement' : 'plain'}`;
+      if (next === null) slot.show(null);
+      // The same map on both sides is painted once: the curtain hangs over one picture.
+      else if (next.other === undefined || next.other === next.map) slot.show(near(next.map, next));
+      else slot.show(near(next.map, next), beyond(next.other, next));
+      const agreement = next?.agreement === true;
+      const { dataset } = host.container;
+      dataset['climateProjection'] = named(next?.map, agreement, 'off');
+      // Beyond the curtain: 'none' where that path has no map yet, 'off' with no curtain.
+      dataset['climateBeyond'] = named(
+        next?.other,
+        agreement,
+        next?.other === null ? 'none' : 'off',
+      );
     },
   };
 };

@@ -9,6 +9,7 @@ import type { FeatureContext } from '../feature';
 import { climateFuturesFeature, showingFutures, temperatureAhead } from '.';
 import { mountFutures } from './body';
 import { climateLayer } from './climateLayer';
+import { curtainLayer } from './curtain';
 import { heatWorkLayer } from './heatWorkGlobe';
 import type * as MapKey from './mapKey';
 import { thamesLayer } from './thamesLayer';
@@ -57,6 +58,7 @@ beforeEach(() => {
 
 function fixture() {
   const layer = vi.fn();
+  const curtain = vi.fn();
   const panel = vi.fn();
   const key = vi.fn();
   const light = vi.fn();
@@ -79,16 +81,18 @@ function fixture() {
             ? layer
             : factory === measuredLayer
               ? measured
-              : factory === thamesLayer || factory === heatWorkLayer
-                ? vi.fn()
-                : others.shift(),
+              : factory === curtainLayer
+                ? curtain
+                : factory === thamesLayer || factory === heatWorkLayer
+                  ? vi.fn()
+                  : others.shift(),
       }),
     },
     evenLight: { setEvenLight: light },
   } as unknown as FeatureContext<'evenLight' | 'camera' | 'overPage'>;
   const feature = mountFutures(context);
   const draw = (state: ViewState) => feature.show?.(state, 2451545);
-  return { feature, draw, layer, measured, panel, key, light, refresh, fetchJson };
+  return { feature, draw, layer, curtain, measured, panel, key, light, refresh, fetchJson };
 }
 
 describe('Climate futures on the modern Earth', () => {
@@ -407,5 +411,30 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     expect(layer).toHaveBeenLastCalledWith(null);
     expect(panel).toHaveBeenLastCalledWith({ outside: 2000 });
     expect(key).toHaveBeenLastCalledWith(null);
+  });
+  it('hangs a curtain between two paths compared in a year, the other’s map beyond it (#2405)', async () => {
+    const { draw, layer, curtain } = fixture();
+    vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
+    const compared = (at: number): ViewState => {
+      const state = year(at, 'futures');
+      return { ...state, climate: { ...state.climate, scenario: 'SSP1-2.6', compare: 'SSP5-8.5' } };
+    };
+    await vi.waitFor(() => {
+      draw(compared(2090));
+      expect(layer).toHaveBeenLastCalledWith(
+        expect.objectContaining({ map: levels[0], other: levels[3] }),
+      );
+    });
+    expect(curtain).toHaveBeenLastCalledWith({
+      left: { path: 'SSP1-2.6', level: 1.5 },
+      right: { path: 'SSP5-8.5', level: 4 },
+    });
+    // One path again, or another page: the globe is whole.
+    draw(year(2090, 'futures'));
+    expect(layer.mock.lastCall?.[0]).not.toHaveProperty('other');
+    expect(curtain).toHaveBeenLastCalledWith(null);
+    const levelsPage = compared(2090);
+    draw({ ...levelsPage, climate: { ...levelsPage.climate, page: 'map' } });
+    expect(curtain).toHaveBeenLastCalledWith(null);
   });
 });

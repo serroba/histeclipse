@@ -8,6 +8,7 @@ import {
   expect,
   globeCentre,
   globeRendered,
+  meanColour,
   showYearControls,
   test,
 } from './support';
@@ -475,6 +476,60 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await panel.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(table).toBeHidden();
   await expect(await pathPicker(page)).toHaveValue('SSP5-8.5');
+});
+
+test('two paths compared hang a curtain down the globe, a future on each side (#2405) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto(
+    './?layers=futures&cam=30,10,4&t=2090-06-01T12:00Z&climate=2:temperature:agreement:timeline:SSP1-2.6::SSP5-8.5',
+  );
+  const globe = page.getByTestId('globe');
+  const curtain = page.getByTestId('futures-curtain');
+  await test.step('Then each side is named with its path and its map', async () => {
+    await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:1.5:agreement');
+    await expect(globe).toHaveAttribute('data-climate-beyond', 'temperature:4:agreement');
+    await expect(curtain.locator('.curtain-name strong')).toHaveText([
+      'Low path',
+      'Very high path',
+    ]);
+    await expect(curtain.locator('.curtain-name span')).toHaveText(['map at 1.5°C', 'map at 4°C']);
+  });
+  await test.step('And the globe is paler left of the line than right of it', async () => {
+    const line = await curtain.locator('.curtain-line').boundingBox();
+    if (line === null) throw new Error('no line');
+    // Above the grip and its names, a little either side of the line.
+    const y = line.y + line.height * 0.4;
+    const beside = (x: number) => meanColour(page, { x, y, width: 20, height: 20 });
+    await expect
+      .poll(async () => (await beside(line.x - 45)).green - (await beside(line.x + 25)).green)
+      .toBeGreaterThan(60);
+  });
+  await test.step('When the grip is moved, Then the line goes with it', async () => {
+    const grip = page.getByRole('slider', { name: 'Curtain between the two paths' });
+    const line = curtain.locator('.curtain-line');
+    const at = async (): Promise<number> => (await line.boundingBox())?.x ?? Number.NaN;
+    const middle = await at();
+    await grip.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(at).toBeLessThan(middle);
+    // As far left as it goes it stops short of the panels: it can still be taken hold of.
+    await page.keyboard.press('Home');
+    await expect.poll(at).toBeLessThan(middle - 40);
+    const held = await curtain.locator('.curtain-knob').evaluate((knob) => {
+      const { left, top, width, height } = knob.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2)?.className;
+    });
+    expect(held).toBe('curtain-grip');
+  });
+  await test.step('When one path is left, Then the globe is whole again', async () => {
+    const panel = page.getByRole('region', { name: 'Climate futures' });
+    await panel.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(curtain).toBeHidden();
+    await expect(globe).toHaveAttribute('data-climate-beyond', 'off');
+  });
+  expect(problems).toEqual([]);
 });
 
 test('the path is picked in one place, and named in the same words (#2390) @acceptance @mobile', async ({

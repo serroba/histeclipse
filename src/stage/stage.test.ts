@@ -58,6 +58,21 @@ describe('Stage', () => {
     expect(renderer.render).toHaveBeenCalledTimes(2);
   });
 
+  it('draws the frame through what a view gives it, which may draw it in parts (#2405)', () => {
+    const { made, renderer } = stage();
+    const calls: string[] = [];
+    made.add({ afterRender: () => calls.push('after') });
+    made.drawWith((render) => {
+      calls.push('left');
+      render();
+      calls.push('right');
+      render();
+    });
+    made.start(true);
+    expect(renderer.render).toHaveBeenCalledTimes(2);
+    expect(calls).toEqual(['left', 'right', 'after']);
+  });
+
   it('times each part by its name in the frame ledger, and the render (#1196)', () => {
     clearLedger();
     let clock = 0;

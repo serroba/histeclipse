@@ -34,7 +34,8 @@ import { areaAsked } from './planArea';
 import { planFollows, planPlay } from './planPlay';
 import { riseView } from './planRise';
 import { thamesGlobe } from './thamesGlobe';
-import { climateLayer } from './climateLayer';
+import { climateLayer, projected } from './climateLayer';
+import { curtainLayer, twoFutures } from './curtain';
 import { climatePanel, type ClimateView, type PanelView } from './panel';
 import { fieldHere } from './fieldHere';
 import { loadWarmingMaps } from './warmingImages';
@@ -316,6 +317,7 @@ function panelView(
 
 export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
+  const curtain = context.globe.addLayer(curtainLayer);
   const rows = rowMaps(context);
   const panel = controls(context, rows.asks);
   const key = futuresKey(context, rows.asks.heat.pick);
@@ -355,19 +357,16 @@ export function mountFutures(context: Context): FeatureInstance {
       const countries = loads.countries.value();
       const measured = years.show(state, { ahead, projected: map, countries });
       const row = rows.show(state, playingView, level, countries);
-      light([shores, measured, row.covers, map !== undefined].includes(true));
+      // Two paths compared on the year's page: the other's map goes beyond a curtain (#2405).
+      const showing = { year: playingView, step, row: row.on, distance: state.camera.distance };
+      const split = twoFutures(showing, selection, { index, data, map });
+      light([shores, measured, row.covers, map !== undefined, split.beyond].includes(true));
       // Past today with Temperature alone, the key is the one beside the globe (#2181).
       key.show(...keyShown(row, map, active === null ? null : selection, rows.asks.heat.wanted()));
-      layer.update(
-        map === undefined || row.on
-          ? null
-          : {
-              map,
-              // Past today the hatching always shows: it is part of what names a projection.
-              agreement: following || selection.agreement,
-              countries,
-            },
-      );
+      // Past today the hatching always shows: it is part of what names a projection.
+      const agreement = following || selection.agreement;
+      layer.update(row.on ? null : projected(map, split.other, { agreement, countries }));
+      curtain.update(split.sides);
       panel.update(
         step !== null
           ? { step, rise: riseView(loads.sea, selection), area: row.area }
