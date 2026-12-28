@@ -163,8 +163,10 @@ function sizes(root: HTMLElement, clock: boolean): Heights {
   const style = getComputedStyle(root);
   const max = parseFloat(style.maxHeight);
   const ratio = parseFloat(style.getPropertyValue('--sheet-half')) || 0.48;
+  const half =
+    parseFloat(style.getPropertyValue('--sheet-half-height')) || window.innerHeight * ratio;
   const full = Math.max(map, Math.min(window.innerHeight * 0.85, max || Infinity));
-  return { map, half: Math.max(map, Math.min(window.innerHeight * ratio, full)), full };
+  return { map, half: Math.max(map, Math.min(half, full)), full };
 }
 
 function controls({ root, body, clock, card }: Options) {

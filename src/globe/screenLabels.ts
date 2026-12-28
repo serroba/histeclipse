@@ -104,6 +104,7 @@ function measured(layer: HTMLElement, entries: readonly SurfacePin[]): SurfaceLa
 export class ScreenLabels {
   readonly #world: ScreenLabelsWorld;
   readonly #layer: HTMLElement;
+  readonly #pinRing = document.createElement('span');
   readonly #markers: Readonly<Record<Marked, HTMLElement>>;
   /** Labels on Earth's surface from the layers, each slot laid out in its priority's place. */
   readonly #surfaceSlots: SurfaceSlot[] = [];
@@ -127,6 +128,9 @@ export class ScreenLabels {
     this.#height = world.container.clientHeight;
     const layer = document.createElement('div');
     layer.className = 'space-markers';
+    this.#pinRing.className = 'place-ring';
+    this.#pinRing.hidden = true;
+    layer.append(this.#pinRing);
     world.container.append(layer);
     this.#layer = layer;
     this.#markers = {
@@ -223,6 +227,7 @@ export class ScreenLabels {
       leftOut,
       most,
       reserved,
+      pinRing: this.#pinRing,
       insets: this.#world.insets(),
     };
     const names = layOutSurface(this.#surfaceSlots, camera, view);

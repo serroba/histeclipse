@@ -194,6 +194,16 @@ test('a phone’s panels, put away, say the pinned place’s figure and open the
   // It follows the bar's year: past the next crossing, the next level's map.
   await page.getByTestId('map-stops').getByRole('button', { name: /^2°C/ }).click();
   await expect(says).toHaveText(/^51\.5°N 0\.1°E in 2053 · \+\d\.\d°C warmer$/);
+  // Map gives at least half the screen to the scene, with a path to change right here (#2460).
+  await expect(page.getByTestId('history-path')).toBeInViewport();
+  await expect
+    .poll(() =>
+      sheet.evaluate((node) => {
+        const top = document.querySelector('.hud')?.getBoundingClientRect().bottom ?? innerHeight;
+        return (node.getBoundingClientRect().top - top) / innerHeight;
+      }),
+    )
+    .toBeGreaterThanOrEqual(0.5);
   // A tap opens the rest, with the place's figures at the top.
   await strip.click();
   await expect(sheet).toHaveAttribute('data-position', 'half');
@@ -2197,6 +2207,8 @@ test('go on to 2050 from the bar, ask what it could bring here, and close it aga
     await expect(panel).toBeVisible();
     await expect(ask).toBeHidden();
     await expect(date).toHaveText('1 July 2060 CE · projected');
+    // Opening from the bar leaves Year and speed open. Only one picker chooses the path.
+    await expect(page.getByRole('combobox', { name: /^Emissions path/ })).toHaveCount(1);
     await panel.getByRole('button', { name: 'Close climate futures' }).click();
     await expect(ask).toBeVisible();
     await expect(date).toHaveText('1 July 2060 CE · projected');
@@ -2220,6 +2232,7 @@ test('go on to 2050 from the bar, ask what it could bring here, and close it aga
 
 test('from how warm it is now to what 2°C could mean here in one tap, and back (#2183) @mobile', async ({
   page,
+  isMobile,
 }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
@@ -2252,6 +2265,24 @@ test('from how warm it is now to what 2°C could mean here in one tap, and back 
     await expect(date).toHaveText('1 June 2053 CE · projected');
     await expect(panel.locator('.climate-values .is-selected')).toHaveText('+1.9°C');
     await expect(panel).toContainText('First passed around 2053 (Intermediate)');
+    if (isMobile) {
+      await expect(
+        page.getByRole('button', { name: 'Global temperature', exact: true }),
+      ).toHaveAttribute('aria-expanded', 'false');
+      await expect(scale).toBeHidden();
+      // Check the real pin, which need not be at the camera's centre.
+      await expect
+        .poll(() =>
+          page.locator('.place-ring').evaluate((node) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return (
+              width > 0 &&
+              document.elementFromPoint(x + width / 2, y + height / 2) instanceof HTMLCanvasElement
+            );
+          }),
+        )
+        .toBe(true);
+    }
   });
   await test.step('When they go Back, Then it is 2020 again, measured', async () => {
     await page.goBack();

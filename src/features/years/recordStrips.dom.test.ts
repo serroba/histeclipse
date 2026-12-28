@@ -92,7 +92,21 @@ describe('the records under the years’ slider', () => {
     expect(fetchJson).toHaveBeenCalledWith('/data/haze/index.json');
     expect(strips.haze.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
-    const [stops, mapStops, years, ...stacked] = strips.stack(radiocarbon).children;
+    const [stops, mapStops, years, trend, ...stacked] = strips.stack(radiocarbon).children;
+    expect(trend?.getAttribute('aria-expanded')).toBe('false');
+    (trend as HTMLButtonElement).click();
+    expect(trend?.getAttribute('aria-expanded')).toBe('true');
+    (trend as HTMLButtonElement).click();
+    expect(trend?.getAttribute('aria-expanded')).toBe('false');
+    // Scrubbing the measured curve into the future keeps the plot open for the next move.
+    strips.show(state, ahead);
+    const plot = strips.temperature.querySelector<HTMLElement>('.temperature-plot');
+    if (!plot) throw new Error('missing temperature plot');
+    plot.hasPointerCapture = () => true;
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 350, 56));
+    plot.dispatchEvent(new PointerEvent('pointermove', { clientX: 320 }));
+    expect(onYear).toHaveBeenLastCalledWith(2070);
+    expect(trend?.getAttribute('aria-expanded')).toBe('true');
     // First of all London's plan's dates (#2397), hidden while no plan is followed.
     expect(stops?.className).toBe('plan-stops');
     expect((stops as HTMLElement).hidden).toBe(true);

@@ -343,10 +343,15 @@ describe('layOutSurface keeps the place’s pin clear (#955)', () => {
 
   it('Given the pin where a name would sit, Then the name moves aside, and the count leaves the pin out', () => {
     const name = label();
+    const pinRing = counted().element;
     const shown = layOutSurface([{ priority: 0, labels: [name] }], looking, {
       ...view,
+      pinRing,
       reserved: at.clone().multiplyScalar(1.01),
     });
+    expect(pinRing.style.transform).toBe('translate(200px, 200px) translate(-50%, -50%)');
+    layOutSurface([], looking, { ...view, pinRing, reserved: null });
+    expect(pinRing.hidden).toBe(true);
     expect(name.element.style.transform).not.toBe('translate(200px, 200px) translate(-50%, -50%)');
     expect(shown.shown).toBe(1);
   });

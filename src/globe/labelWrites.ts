@@ -97,6 +97,8 @@ export function layOutSurface(
     readonly most: number;
     /** A point no name may cover, as the place's pin (#955). */
     readonly reserved?: Vector3 | null;
+    /** An outline at the same point, for maps where the small gold pin blends in. */
+    readonly pinRing?: HTMLElement;
   },
 ): NamesShown & { readonly leftOut: number } {
   const eye = camera.position.clone().normalize();
@@ -253,14 +255,22 @@ const RESERVED_PIXELS = 24;
 function reservedBoxes(
   point: Vector3 | null,
   camera: Camera,
-  view: { readonly width: number; readonly height: number },
+  view: {
+    readonly width: number;
+    readonly height: number;
+    readonly near: boolean;
+    readonly pinRing?: HTMLElement;
+  },
 ): Box[] {
-  // Behind Earth, it covers nothing.
-  if (point === null) return [];
-  const at = point.clone();
-  if (!projectGround(at, camera)) return [];
+  const at = point?.clone();
+  if (!at || !projectGround(at, camera)) {
+    if (view.pinRing) placeLabel(view.pinRing, null);
+    return [];
+  }
   const x = ((at.x + 1) / 2) * view.width;
   const y = ((1 - at.y) / 2) * view.height;
+  if (view.pinRing)
+    placeLabel(view.pinRing, view.near ? translation(x, y, 'translate(-50%, -50%)') : null);
   const half = RESERVED_PIXELS / 2;
   return [{ x: x - half, y: y - half, w: RESERVED_PIXELS, h: RESERVED_PIXELS }];
 }

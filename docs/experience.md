@@ -102,11 +102,31 @@ vertical clearance, not how much of the planet is drawn. In the local browser co
 }
 ```
 
+## Sydney on mobile after [#2460](https://github.com/serroba/histeclipse/issues/2460)
+
+The same route on [2bf71a05c](https://github.com/serroba/histeclipse/commit/2bf71a05cd45fc2fedbae5f517a490a89580e0c5)
+reproduced the original readings. Each cell shows the clearance in CSS pixels on that revision
+and with the mobile changes for #2460. Wait for the local projection to appear before measuring
+the stop at **Go to 2050**.
+
+| Sydney, in order                            | 360 × 740 | 390 × 844 | 412 × 915 |
+| ------------------------------------------- | --------: | --------: | --------: |
+| Temperature in 2020                         | 182 → 182 | 297 → 297 | 383 → 383 |
+| **Go to 2050**, before opening the evidence |  18 → 143 |  69 → 196 | 119 → 267 |
+| Climate futures, year controls open         |  18 → 185 |  18 → 211 |  18 → 229 |
+| Year controls folded                        |  18 → 185 |  42 → 211 |  79 → 229 |
+| **Show map**                                | 202 → 375 | 332 → 476 | 403 → 547 |
+
+The sheet holds the primary path while the evidence is open. After **Show map**, find the
+same choice beside **Year and speed**. Choose **Very high**, play and pause. The map kept
+375, 442 and 513 pixels respectively during playback. At each size the centre of the pin
+hit the globe canvas. Open **Global temperature** for the curve and milestones. Return to
+the evidence and check that the year, path and camera stayed put. Try **Compare** and swap
+the two paths. With the keyboard, close the evidence and check that focus returns to the
+question about the selected year.
+
 ## Gaps to recheck
 
-- **Sydney.** The open bar and sheet both offer the primary emissions path. Folding removes the
-  duplicate. Even after **Show map**, the scene has only 27%, 39% and 44% of the height. A
-  direct link with the bar already folded misses the duplicate.
 - **Future → deep time → future.** Open Sydney on the High path with
   `?t=2050-06-01T12:00Z&yw=1750,2100&layers=futures&loc=-33.87,151.21&cam=-33.87,151.21,4.5&climate=2:temperature:agreement:timeline:SSP3-7.0:`.
   Use **Show more time** until Ice ages

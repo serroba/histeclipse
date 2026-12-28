@@ -28,6 +28,7 @@ import { loadWarmingSeries } from '../../data/warmingSeries';
 import type { LoadOnce } from '../../state/loadOnce';
 import { CURVES } from '../../state/layerCatalog';
 import type { Layer, ViewState } from '../../state/viewState';
+import { onPaths } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
@@ -144,6 +145,33 @@ function areaStrips(
   };
 }
 
+function temperatureRecord(onYear: (year: number) => void, why: HTMLElement) {
+  // On a phone with a projection the map stops stay on the track. The global curve and
+  // its warming levels open together, without changing the layers or the selected year.
+  const trend = element(
+    'button',
+    { type: 'button', class: 'panel-fold temperature-toggle', 'aria-expanded': 'false' },
+    'Global temperature',
+    element('span', { class: 'panel-fold-chevron', 'aria-hidden': 'true' }),
+  );
+  trend.addEventListener('click', () => {
+    const open = trend.getAttribute('aria-expanded') !== 'true';
+    trend.setAttribute('aria-expanded', String(open));
+    // Keep the path in reach when the chart grows past the edge of a short Map bar.
+    if (open)
+      trend
+        .closest('.holocene-bar')
+        ?.querySelector(':scope > .history-path')
+        ?.scrollIntoView({ block: 'nearest' });
+  });
+  const temperature = createTemperatureStrip((year) => {
+    // Keep the plot under the pointer when a drag crosses from observations into projections.
+    if (onPaths(year)) trend.setAttribute('aria-expanded', 'true');
+    onYear(year);
+  }, why);
+  return { trend, temperature };
+}
+
 /**
  * The strips, each record loaded by `once` when first wanted; dragged along either, the years go
  * to the year `onYear` hears.
@@ -155,8 +183,11 @@ export function recordStrips(
   onLevels: WarmingScaleActions,
 ): RecordStrips {
   const { base, fetchJson } = context;
+  const { trend, temperature } = temperatureRecord(
+    onYear,
+    context.why('temperature', 'Temperature'),
+  );
   const co2 = createCo2Strip(onYear, context.why('air', 'Air'));
-  const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
   const seaLevel = createSeaLevelStrip(onYear, context.why('sealevel', 'Sea level'));
   const lead = createLeadStrip(onYear, context.why('ancientMining', 'Ancient mining'));
   const areas = areaStrips(context, once, onYear);
@@ -196,6 +227,7 @@ export function recordStrips(
         stops.root,
         mapStops.root,
         ends,
+        trend,
         temperature.root,
         levels.root,
         seaLevel.root,
