@@ -59,8 +59,10 @@ const THINGS = /* glsl */ `
     return texture2D(ramp, vec2(clamp((log(kelvin) / log(10.0) - 3.0) / 2.0, 0.0, 1.0), 0.5)).rgb;
   }
   // The gas at a place on the disc: its light, and how much of what is behind it hides. The
-  // spin is how far the light came round the hole the way the gas goes.
-  vec4 gas(float r, float spin) {
+  // spin is how far the light came round the hole the way the gas goes; it came this far, and
+  // leans this much on the disc.
+  vec4 gas(vec3 at, float spin, float far_, float lean) {
+    float r = length(at);
     if (r < disc.x || r > disc.y) return vec4(0.0);
     float shift = sqrt(1.0 - 1.5 / r) / (1.0 - spin * sqrt(0.5 / (r * r * r)));
     float warm = pow(disc.x / r, 0.75) * pow(max(1.0 - sqrt(disc.x / r), 0.0), 0.25);
@@ -73,7 +75,7 @@ const THINGS = /* glsl */ `
     #ifdef V616
       // Keep the outer disc visible as the zoom passes from the binary to the
       // ray-traced inner disc. Fade the illustrative colours into the heat ramp.
-      float bands = plasma(vec3(log(r)*22.0, spin/max(7.0,r*0.22), flow*0.6));
+      float bands = streaksAt(at, r, far_, lean);
       float outer = smoothstep(9.0,70.0,r) * smoothstep(60.0,320.0,away);
       vec3 blue = mix(vec3(0.61,0.38,0.26),vec3(0.18,0.34,0.76),smoothstep(3.5,7.5,log(r)));
       vec3 texture_ = blue*(0.14+1.8*bands*bands);
@@ -180,14 +182,21 @@ export const FRAGMENT = /* glsl */ `
         // Where the ray's own plane crosses the disc's: every half turn round the hole.
         float first = mod(atan(-er.y, et.y), PI);
         for (int k = 2; k >= 0; k -= 1) {
-          float u = pathAt(b, first + float(k) * PI);
-          if (u > 0.0 && u < 1.0) over(seen, gas(1.0 / u, spin));
+          float round_ = first + float(k) * PI;
+          float u = pathAt(b, round_);
+          if (u > 0.0 && u < 1.0) {
+            // Bent light meets the disc more squarely than it left the camera.
+            vec3 at = (cos(round_) * er + sin(round_) * et) / u;
+            over(seen, gas(at, spin, length(at - from), max(0.3, abs(way.y))));
+          }
         }
       } else {
         float after = -passing.y / leaving.y;
-        if (after > 0.0 && !fallen) over(seen, gas(length(passing + leaving * after), spin));
+        if (after > 0.0 && !fallen)
+          over(seen, gas(passing + leaving * after, spin, nearest + after, leaving.y));
         float first = -from.y / way.y;
-        if (first > 0.0 && first <= nearest) over(seen, gas(length(from + way * first), spin));
+        if (first > 0.0 && first <= nearest)
+          over(seen, gas(from + way * first, spin, first, way.y));
       }
     }
     if (before) {

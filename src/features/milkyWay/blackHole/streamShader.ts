@@ -1,4 +1,5 @@
 import { NECK, SEGMENTS } from './transfer';
+import { DEEPEST, RINGS, RINGS_EACH } from './turning';
 
 /** Orbit-scale light for V616. Work in the rotating frame of transfer.ts. Use linear light
  * throughout, including the soft scatter around the three brightest parts of the picture. */
@@ -6,14 +7,18 @@ export const STREAM = /* glsl */ `
 #ifdef V616
   #define N ${String(SEGMENTS)}
   #define NECK ${String(NECK)}
+  #define RINGS ${String(RINGS)}
+  #define RINGS_EACH ${RINGS_EACH.toFixed(1)}
+  #define DEEPEST ${String(DEEPEST)}
   uniform vec2 trail[N+1];
   uniform float orbitLine;
   uniform float mu;
   uniform float surface;
   uniform float pull;
-  uniform float pace;
   uniform float when[N+1];
   uniform float flow;
+  uniform float haste;
+  uniform sampler2D turned;
   uniform float separation;
 
   // Smooth value noise, evaluated on the surface so detail stays put as the camera turns.
@@ -111,40 +116,44 @@ export const STREAM = /* glsl */ `
   // The disc is made of narrow rings, each turning whole at the speed gravity gives it there:
   // the nearer the hole, the faster. So nothing winds up, however long the clock runs. The
   // frame turns with the star, once an orbit. Use a direction round each ring, with no seam at 2π.
+  // turning.ts works out how each lies now: inner rings turn too often to do it here.
   float ringlet(vec2 point, float k, float fine, float cells) {
-    float radial = k/fine;
-    float rate = pace*exp(-1.5*radial) - 1.0;
-    float turn = radial*2.8 - rate*flow;
-    vec2 at = mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*point*cells;
+    int ring = clamp(int(floor((k/fine+DEEPEST)*RINGS_EACH+0.5)),0,RINGS-1);
+    vec3 back = texelFetch(turned,ivec2(ring,0),0).xyz;
+    vec2 at = mat2(back.x,back.y,-back.y,back.x)*point*cells;
     vec2 i = floor(at), f = fract(at);
     f = f*f*(3.0-2.0*f);
     float eddies = mix(
       mix(seed(vec3(i,k)),seed(vec3(i+vec2(1,0),k)),f.x),
       mix(seed(vec3(i+vec2(0,1),k)),seed(vec3(i+1.0,k)),f.x),f.y);
-    // What passes too fast to follow is smeared into an even ring, as an eye would see it.
-    float smear = rate*cells*0.01;
+    // What passes too fast to follow is smeared into an even ring, as an eye would see it:
+    // haste is how far the pair turns in one second watched.
+    float smear = back.z*haste*cells*0.048;
     return mix(mix(0.5,seed(vec3(k,cells,7.0)),0.6),eddies,1.0/(1.0+smear*smear));
   }
   // Rings finer than a pixel, even out. A pixel covers this much of the radius's logarithm: blur.
   float swept(vec2 point, float radial, float blur, float fine, float cells) {
     float k = floor(radial*fine), f = fract(radial*fine);
     float even = blur*fine*1.4;
+    if (even > 5.0) return 0.5;
     return mix(0.5,
       mix(ringlet(point,k,fine,cells),ringlet(point,k+1.0,fine,cells),f*f*(3.0-2.0*f)),
       1.0/(1.0+even*even));
   }
-  float eddies(vec2 point, float radial, float blur, float fine, float cells) {
-    return swept(point,radial,blur,fine,cells)*0.42
-      + swept(point,radial,blur,fine*2.17,cells*2.17)*0.28
-      + swept(point,radial,blur,fine*4.38,cells*4.38)*0.19
-      + swept(point,radial,blur,fine*9.2,cells*9.2)*0.11;
+  // Billows, the bands that ride on them, and fine threads. Each layer is drawn for every pixel
+  // of a view inside the disc, so there are no more than show.
+  vec3 streaks(vec2 point, float r, float blur) {
+    float radial = log(max(0.00001,r));
+    float billow = swept(point,radial,blur,6.0,3.0)*0.58 + swept(point,radial,blur,14.0,7.0)*0.42;
+    float at = radial+billow*0.086;
+    float band = swept(point,at,blur,36.0,5.0)*0.45 + swept(point,at,blur,78.0,11.0)*0.32
+      + swept(point,at,blur,158.0,22.0)*0.23;
+    return vec3(billow,band,swept(point,radial+band*0.013,blur,150.0,9.0));
   }
   vec3 rings(vec2 point, float r, float blur) {
-    float radial = log(max(0.00001,r));
-    float billow = eddies(point,radial,blur,6.0,3.0);
-    float band = eddies(point,radial+billow*0.086,blur,36.0,5.0);
-    float threads = swept(point,radial+band*0.013,blur,150.0,9.0);
-    float lit = 0.07 + 3.45*pow(0.46*billow+0.37*band+0.17*threads,3.1);
+    vec3 streak = streaks(point,r,blur);
+    float billow = streak.x, band = streak.y;
+    float lit = 0.07 + 3.45*pow(dot(streak,vec3(0.46,0.37,0.17)),3.1);
     vec3 tint = mix(vec3(0.17,0.43,0.98),vec3(0.27,0.13,0.56),smoothstep(0.22,0.8,r));
     tint = mix(tint,vec3(0.71,0.17,0.12),smoothstep(0.67,1.0,r));
     // The rim swells where the stream lands, and the swelling is carried round with the gas.
@@ -211,6 +220,16 @@ export const STREAM = /* glsl */ `
     vec3 axis=normalize(star);
     vec3 up=vec3(0,1,0);
     return mat3(axis,cross(up,axis),up);
+  }
+  // The same streaks close to the hole, where they carry the picture: at is a place on the disc,
+  // on the stage, r from the hole. The sight line that meets it has come this far, and leans on
+  // the disc by this much, which stretches a pixel towards and away from us but not sideways.
+  float streaksAt(vec3 at, float r, float far_, float lean) {
+    vec3 out_ = at/r;
+    float along = dot(out_.xz,normalize(eye.xz));
+    float wide = pixel*far_/r*sqrt(1.0-along*along+along*along/max(0.01,lean*lean));
+    vec3 streak = streaks(normalize((at*turning()).xy),r/disc.y,wide*0.6);
+    return 0.5+1.9*(dot(streak,vec3(0.40,0.40,0.20))-0.5);
   }
   // The same star from close to the hole, along a ray already bent by it.
   void donorSeen(vec3 from,vec3 way,inout vec3 seen) {

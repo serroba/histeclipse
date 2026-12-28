@@ -201,14 +201,14 @@ function gasPart({ disc, stream }: HoleSpace): Part[] {
         part: 'motion',
         of: 'the gas',
         grade: 'modelled',
-        note: 'The model follows gas under the gravity of both bodies until it hits the disc. The streaks move at the speeds it gives. The gas creeps out of the star, falls for about two hours and lands at more than 600 km/s. In the disc, gas nearer the black hole goes round faster. The model leaves out pressure and magnetic fields. The disc radius is an estimate. The stream view turns with the star.',
+        note: 'The model follows gas under the gravity of both bodies until it hits the disc. The streaks move at the speeds it gives. The gas creeps out of the star, falls for about two hours and lands at more than 600 km/s. In the disc, gas nearer the black hole goes round faster: once in more than two hours at the rim, and some 370 times a second at the inner edge. The model leaves out pressure and magnetic fields. The disc radius is an estimate. The stream view turns with the star.',
         sources: ['vanGrunsven2017', 'eggleton1983Roche', 'gonzalez2010V616'],
       },
       {
         part: 'surface',
         of: 'the disc',
         grade: 'imagined',
-        note: 'The colours and streaks make the flow visible. Near the middle the gas goes round too fast to follow, so its streaks blur into rings. The glow near the black hole suggests an outburst. The gas usually shines much more faintly. At the scale of the pair, the shadow is too small to see.',
+        note: 'The colours and streaks make the flow visible. Time slows as you zoom in, so you can follow the gas at every distance. Nearer the middle of each view it still goes round too fast, so its streaks blur into rings. The glow near the black hole suggests an outburst. The gas usually shines much more faintly. At the scale of the pair, the shadow is too small to see.',
         sources: ['marcel2026', 'gonzalez2010V616'],
       },
     ];

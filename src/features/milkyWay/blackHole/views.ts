@@ -15,6 +15,8 @@ export interface View {
   readonly follow?: number;
 }
 
+/** The shorter side of the screen looks this far across, radians. */
+export const ACROSS = 0.82;
 /** As near as the camera goes, twice as far as light itself can go round. */
 const NEAREST = 5;
 /** Beside the black hole: its dark disc a fifth of the way across, or its bright disc whole. */

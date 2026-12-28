@@ -11,7 +11,7 @@ import { holeBody } from './parts';
 import { holeSpace, type Triple } from './space';
 import { NECK, SEGMENTS } from './transfer';
 import { besideView, between, earthView, held, nearestView, orbitView } from './views';
-import { long, story } from './words';
+import { besideIt, long, often, passing, story } from './words';
 
 const { holes } = v.parse(
   BlackHolesSchema,
@@ -142,6 +142,37 @@ describe('lengths in words', () => {
     [6.7e8, '4.5 Earth–Sun distances'],
   ])('%d km', (km, words) => {
     expect(long(km)).toBe(words);
+  });
+});
+
+describe('lengths and times against something familiar', () => {
+  it.each([
+    [5.5e6, '4 Suns side by side'],
+    [30_000, '2.4 Earths side by side'],
+    [550, 'Earth is 23 times as wide'],
+    // Said in Earth–Sun distances already.
+    [6.7e8, ''],
+  ])('%d km', (km, words) => {
+    expect(besideIt(km)).toBe(words);
+  });
+
+  it.each([
+    [0.0027, '370 times a second'],
+    [1, 'once a second'],
+    [67, 'every 67 seconds'],
+    [330, 'every 5.5 minutes'],
+    [8200, 'every 2.3 hours'],
+  ])('something that takes %d s', (seconds, words) => {
+    expect(often(seconds)).toBe(words);
+  });
+
+  it.each([
+    [930, 'Sped up 930 times', '16 minutes pass every second'],
+    [1.14e6, 'Sped up 1.1 million times', '13 days pass every second'],
+    [1, 'Real time', 'As fast as it really goes'],
+    [1 / 400, 'Slowed 400 times', '6.7 minutes to show 1 second'],
+  ])('time at %d times its speed', (speed, times, felt) => {
+    expect(passing(speed)).toEqual([times, felt]);
   });
 });
 
