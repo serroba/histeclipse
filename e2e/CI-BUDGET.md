@@ -4,6 +4,22 @@ Target: required PR checks in about five minutes, with fewer total runner-minute
 retry dependence. Queueing is reported separately. A green run is evidence of the current change,
 not a statistically established long-term p95.
 
+## Reading the PR report
+
+The **CI metrics** summary reports the last required dependency, ties included. Its queue is
+job creation to start. Compare its execution with the required span and summed runner time.
+The Linux discovery table compares Playwright declarations by profile, file and title against
+the exact base commit on main. A cancelled push, expired artifact or older run without the
+list can leave the comparison unknown. A rename counts as an addition and removal.
+
+For the 636 executions discovered on 29 December 2026, use the [acceptance command](ACCEPTANCE.md#selected-execution-counts)
+to check the current counts. The estimates include the default for unseen cases. Measured
+seconds sum the actual attempts, including retries, for the current workflow attempt.
+Check for missing partitions before comparing totals. Skipped cases count towards selection.
+Failure commands are offered only when the profile, title, file and line match discovery at
+the tested revision. Check out that revision first. Follow the [nightly guide](README.md#choosing-a-rerun)
+for live smoke cases. Reports run outside the required gate.
+
 ## Browser transfer budget
 
 The Playwright timing reporter shows **Browser transfer** in each Actions job summary.
@@ -81,7 +97,7 @@ runner remain; no extra runners are needed.
 
 The script uses Playwright's public `--test-list` interface. It never combines that selection
 with native `--shard` (which would partition again and omit tests). Unit tests and actual
-Playwright discovery verify that the two selections are disjoint and their union is all selected
+Playwright discovery verify that the 14 selections are disjoint and their union is all selected
 executions. Timing estimates are summed attempt costs, not predicted wall time. Refresh the
 estimates when reports show sustained imbalance; do not encode timings in application code.
 
@@ -113,13 +129,13 @@ does not grow by another complete desktop/mobile cross-product.
 
 ## Refreshing partition estimates
 
-The current estimates use five successful main runs: 43569497849, 43568198198, 43568023559,
-43566613486 and 43565142894. Scenario keys include the project, file and nested titles; file
+The checked-in estimates list their training runs under `sourceRuns` in
+[`.github/e2e-costs.json`](../.github/e2e-costs.json). Scenario keys include the project, file and nested titles; file
 line numbers and transient Playwright IDs do not affect assignments. Medians use at least three
 successful, non-retried attempts per scenario. Flaky runs remain visible in timing reports,
 but are not treated as normal execution costs. Renamed/new scenarios get the 10 s default.
 
-Download both `timings-ci-1` and `timings-ci-2` artifacts for each run, extract their
+Download all 14 Linux `timings-ci-1` through `timings-ci-14` artifacts for each run, extract their
 `timings.json` files into separate directories, then run:
 
 ```sh

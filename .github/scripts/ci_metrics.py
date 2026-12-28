@@ -10,6 +10,8 @@ from datetime import datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+import browser_work
+
 GPU_JOB = "GPU on macOS (production smoke and scene components)"
 SHARD = re.compile(r"balanced acceptance, (\d+)/(\d+)\)")
 
@@ -28,6 +30,27 @@ def seconds(start: str, end: str) -> float:
     return max(0, (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds())
 
 
+REPORTS = {"CI metrics", "Folders touched (report only)", "Tests near their limit (report only)"}
+
+
+def last_dependency(jobs: list[dict]) -> list[str]:
+    active = [job for job in jobs if job["name"] not in REPORTS | {"CI OK"}
+              and job["conclusion"] != "skipped"]
+    if not active or not all(j.get("completed_at") and j.get("started_at") for j in active):
+        return ["Last dependency unknown. Job timestamps are incomplete.", ""]
+    end = max(j["completed_at"] for j in active)
+    lines = []
+    for job in active:
+        if job["completed_at"] != end:
+            continue
+        name = escape(job["name"]).replace("`", "&#96;")
+        queue = (f'{seconds(job["created_at"], job["started_at"]):.0f} s'
+                 if job.get("created_at") else "unknown")
+        elapsed = seconds(job["started_at"], end)
+        lines.append(f"Last dependency **{name}** · queue {queue} · execution {elapsed:.0f} s.")
+    return lines + [""]
+
+
 def measure(run: dict, jobs: list[dict]) -> dict | None:
     """Compare only the bounded matrix, with its required aggregate successful."""
     names = {job["name"] for job in jobs}
@@ -37,8 +60,7 @@ def measure(run: dict, jobs: list[dict]) -> dict | None:
     aggregate = next((job for job in jobs if job["name"] == "CI OK"), None)
     if aggregate is None or aggregate["conclusion"] != "success":
         return None
-    reports = {"CI metrics", "Folders touched (report only)", "Tests near their limit (report only)"}
-    required = [job for job in jobs if job["name"] not in reports]
+    required = [job for job in jobs if job["name"] not in REPORTS]
     # Selective PRs are a different cohort: skipped browser jobs must not look like fast runs.
     if any(job.get("conclusion") != "success" for job in required
            if "balanced acceptance" in job["name"] or job["name"] == GPU_JOB):
@@ -94,7 +116,8 @@ def main() -> None:
             return json.load(response)
 
     run = get(f"actions/runs/{current}")
-    sample = measure(run, get(f"actions/runs/{current}/jobs?per_page=100")["jobs"])
+    jobs = get(f"actions/runs/{current}/jobs?per_page=100")["jobs"]
+    sample = measure(run, jobs)
     recent = get("actions/workflows/ci.yml/runs?event=pull_request&per_page=20")["workflow_runs"]
     rows = []
     for previous in recent:
@@ -110,7 +133,8 @@ def main() -> None:
     lines = ["## CI budget", "", "Target: required checks around **300 s**, queue time reported separately.", ""]
     if sample is not None:
         lines += [f"This run: **{sample['wall']:.0f} s** required span; **{sample['queue']:.0f} s** initial queue; "
-                  f"**{sample['browser_minutes']:.1f}** browser runner-minutes.", ""]
+                  f"**{sample['browser_minutes']:.1f}** browser runner-minutes, "
+                  f"**{sample['runner_minutes']:.1f}** total required runner-minutes.", ""]
     else:
         lines += ["This run is incomplete, unsuccessful, selective, or uses the older matrix; excluded from the latency cohort.", ""]
     if sample is not None:
@@ -120,6 +144,14 @@ def main() -> None:
             label = escape(name).replace("|", "&#124;").replace("`", "&#96;")
             lines.append(f"| {label} | {duration:.0f} |")
         lines.append("")
+    lines += last_dependency(jobs)
+    count = shards({j["name"] for j in jobs if j["conclusion"] != "skipped"})
+    try:
+        lines += browser_work.summary(Path(os.environ["RUNNER_TEMP"]) / "acceptance", count or 0,
+                                      current, int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                                      os.environ["GITHUB_SHA"], os.environ.get("BASE_REVISION", ""), repo)
+    except (OSError, KeyError, ValueError, TypeError):
+        lines += ["Invalid or incomplete browser report. Browser work is unknown.", ""]
     if rows:
         under = sum(row["wall"] < 300 for row in rows)
         lines += [f"With **{rows[0]['shards']} acceptance shards**, **{under}/{len(rows)}** successful full PR runs "

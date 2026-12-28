@@ -213,6 +213,13 @@ jobs:
           path: test-results/previews/*.jpg
           retention-days: 14
           if-no-files-found: ignore
+      # Reuse discovery. The report is optional and must never affect the test result.
+      - name: Record the selected declarations for CI metrics
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        continue-on-error: true
+        run: |
+          mkdir -p test-results
+          python3 .github/scripts/browser_work.py /tmp/discovered-e2e.json test-results/timings-list.json
       # Timings survive passing and failing runs; traces remain failure-only.
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -455,6 +462,13 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
+      - name: Read the current Linux timing reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: timings-ci-[0-9]*
+          path: ${{ runner.temp }}/acceptance
       - run: python3 .github/scripts/ci_metrics.py
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
