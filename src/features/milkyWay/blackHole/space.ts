@@ -156,23 +156,9 @@ function modelAxes(): readonly [Triple, Triple, Triple] {
   return [turning, [-centre[0], -centre[1], -centre[2]], pole];
 }
 
-/** Circular, synchronously rotating pairs only. Keep the ordinary close-up if the
- * catalogue lacks either mass or the measurements no longer support this model. */
-function overflowOf(hole: BlackHole, orbit: HoleOrbit | null, lobe: number): HoleSpace['stream'] {
-  const evidence = overflow(hole.key);
-  if (
-    !evidence ||
-    hole.kind !== 'xray' ||
-    !hole.star ||
-    hole.star.width !== undefined ||
-    orbit?.e !== 0 ||
-    !(orbit.periodDays > 0) ||
-    !hole.sources.includes(evidence.spot) ||
-    !hole.sources.includes(evidence.star)
-  )
-    return null;
-  const rim = evidence.fills * lobe;
-  if (!(rim * orbit.a > INNERMOST)) return null;
+/** Check the two catalogue masses against the spectroscopic ratio. */
+function donorRatio(hole: BlackHole, evidence: Overflow): number | null {
+  if (!hole.star || hole.star.width !== undefined) return null;
   // A one-sided limit is not enough to set the balance point.
   if (
     [hole.suns, hole.star.suns].some(
@@ -182,6 +168,26 @@ function overflowOf(hole: BlackHole, orbit: HoleOrbit | null, lobe: number): Hol
     return null;
   const q = valueOf(hole.star.suns) / valueOf(hole.suns);
   if (Math.abs(q - evidence.ratio) > evidence.uncertainty) return null;
+  return q;
+}
+
+/** Circular, synchronously rotating pairs only. Keep the ordinary close-up if the
+ * catalogue lacks either mass or the measurements no longer support this model. */
+function overflowOf(hole: BlackHole, orbit: HoleOrbit | null, lobe: number): HoleSpace['stream'] {
+  const evidence = overflow(hole.key);
+  if (
+    !evidence ||
+    hole.kind !== 'xray' ||
+    orbit?.e !== 0 ||
+    !(orbit.periodDays > 0) ||
+    !hole.sources.includes(evidence.spot) ||
+    !hole.sources.includes(evidence.star)
+  )
+    return null;
+  const rim = evidence.fills * lobe;
+  if (!(rim * orbit.a > INNERMOST)) return null;
+  const q = donorRatio(hole, evidence);
+  if (q === null) return null;
   const flow = transfer(q / (1 + q), rim);
   if (!flow) return null;
   const bounds = evidence.spotRange;
