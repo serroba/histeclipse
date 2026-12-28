@@ -4,9 +4,14 @@ import { coral } from './coral';
 
 it('attributes the decline estimates to the earlier 1.5°C report', () => {
   const root = coral();
-  const [low, high] = root.querySelectorAll('button');
+  const choices = root.querySelectorAll<HTMLButtonElement>(
+    '[role="group"][aria-label="Reef warming comparison"] button',
+  );
+  expect([...choices].map((button) => button.textContent)).toEqual(['1.5°C', '2°C']);
+  const [low, high] = choices;
   const result = root.querySelector('[aria-live]');
   expect(low?.getAttribute('aria-pressed')).toBe('true');
+  expect(high?.getAttribute('aria-pressed')).toBe('false');
   expect(result?.textContent).toContain('70–90% further decline');
   expect(result?.textContent).toContain('at 1.5°C.');
   expect(root.textContent).toContain('IPCC 1.5°C report (2018)');
@@ -20,5 +25,7 @@ it('attributes the decline estimates to the earlier 1.5°C report', () => {
   expect(root.textContent).toContain('six years');
   expect(root.querySelector('a[href$="corrigendum"]')).toBeTruthy();
   low?.click();
+  expect(high?.getAttribute('aria-pressed')).toBe('false');
+  expect(low?.getAttribute('aria-pressed')).toBe('true');
   expect(result?.textContent).toContain('70–90%');
 });
