@@ -118,7 +118,8 @@ def halved(points: Grid) -> Grid:
     east = np.concatenate([points, points[:, :1]], axis=1)
     rows = (east[:-2:2] + 2 * east[1:-1:2] + east[2::2]) / 4
     cells = (rows[:, :-2:2] + 2 * rows[:, 1:-1:2] + rows[:, 2::2]) / 4
-    return np.roll(cells, COLUMNS // 2, axis=1)
+    centred: Grid = np.roll(cells, COLUMNS // 2, axis=1)
+    return centred
 
 
 def coarse_land(fine: Land) -> Land:
