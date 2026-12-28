@@ -4,8 +4,8 @@
  * distance beside the knob in the same words and units.
  */
 
-import type { TrackScale, ZoomStop } from '../../../ui/railScale';
-import { evenTrack, viewRuler, type ViewRuler } from '../../../ui/viewRuler';
+import { evenTrack, type TrackScale, type ZoomStop } from '../../../ui/railScale';
+import { viewRuler, type ViewRuler } from '../../../ui/viewRuler';
 import type { HoleSpace } from './space';
 import { realTimeAt } from './turning';
 import { ACROSS, besideView, nearestView, orbitView } from './views';

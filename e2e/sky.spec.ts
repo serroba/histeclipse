@@ -386,7 +386,8 @@ test('a link goes in to Sagittarius A*, its stars going round it, and its card g
     await page.getByRole('button', { name: 'Stand back to see the orbits' }).click();
     await expect(page).toHaveURL(/cam=[\d.-]+,[\d.-]+,1\d{8}/);
     await page.getByTestId('centre-labels').getByText('Sagittarius A*').click();
-    await page.getByRole('button', { name: 'Back to Earth' }).click();
+    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
+    await card.getByRole('button', { name: 'Back to Earth' }).click();
     await expect(page).not.toHaveURL(/centre=/);
     await expect(globe).toHaveAttribute('data-focus', 'earth');
   });

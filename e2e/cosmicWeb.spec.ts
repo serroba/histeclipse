@@ -149,6 +149,10 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect(page.getByRole('group', { name: 'Quintet views' })).toBeHidden();
   await expect(page.locator('.famous-pin[aria-pressed="true"]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
+  // The ruler measures from it, and names it, not Earth's Moon and planets.
+  await expect(page.getByTestId('zoom-readout')).toHaveText(/light-years$/);
+  const nearest = page.locator('.zoom-rail .zoom-stop').first();
+  await expect(nearest).toHaveText('Stephan’s Quintet');
   await page.goBack();
   await expect.poll(() => params().has('close')).toBe(false);
   await expect(globe).toHaveAttribute('data-framed', 'earth');

@@ -191,6 +191,13 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   await expect(globe).toHaveAttribute('data-framed', 'centre');
   await expect(page.getByTestId('centre-labels').getByText('S2', { exact: true })).toBeAttached();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // The ruler is measured from the black hole, and names what is there.
+  await expect(page.getByTestId('zoom-readout')).toHaveText('5,000 AU');
+  await expect(page.locator('.zoom-rail .zoom-stop')).toHaveText([
+    'Black hole',
+    'Its stars',
+    'Milky Way',
+  ]);
   await page.getByRole('button', { name: '← Back', exact: true }).click();
   await overview();
 
@@ -416,10 +423,14 @@ test('the arm picker and map support a round trip from the Galaxy through an arm
   await menu.selectOption('outer');
   await expect(globe).toHaveAttribute('data-framed', 'galactic:outer');
   await showLayerRail(page);
-  await page.getByRole('slider', { name: 'Distance', exact: true }).fill('1000');
+  const slider = page.getByRole('slider', { name: 'Distance', exact: true });
+  // An arm's ruler ends at the Milky Way, and lets go of the arm there.
+  await slider.fill('1000');
   await expect(globe).toHaveAttribute('data-framed', 'earth');
-  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
   await expect(page).not.toHaveURL(/galactic=/);
+  // The Galaxy's own goes on from there.
+  await slider.fill('1000');
+  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
 });
 
 test('tapping a nearby galaxy flies to it in one step and browser Back restores the view @mobile', async ({

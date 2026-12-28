@@ -57,7 +57,7 @@ function mounted() {
     change,
     cards: { show, open: () => false },
     camera: { setCamera, onCameraChange: vi.fn(), zoomTo: vi.fn() },
-    zoomRail: { setGalaxyStop: vi.fn(), setWayOut },
+    zoomRail: { setGalaxyStop: vi.fn(), setWayOut, setPoint: vi.fn() },
   } as unknown as FeatureContext<Capability>;
   const shown = milkyWayFeature.mount(context, context);
   const panel = () => container.querySelector<HTMLElement>('.galaxy-panel');

@@ -6,7 +6,7 @@
  */
 
 import { element } from './dom';
-import { distanceMeaning, kilometresFrom, type TrackScale, type ZoomStop } from './railScale';
+import { distanceMeaning, kilometresFrom, type TrackScale } from './railScale';
 import { autoHideZoomLabels } from './zoomLabels';
 import { createZoomTrack } from './zoomTrack';
 import './zoomRail.css';
@@ -28,21 +28,6 @@ export interface ViewRuler {
   measure(view: RulerView): void;
   /** Say how far away the camera is. */
   say(distance: number): void;
-}
-
-/** A ruler even to the eye all the way: each tenth of it the same number of times nearer. */
-export function evenTrack(
-  nearest: number,
-  farthest: number,
-  stops: readonly ZoomStop[],
-): TrackScale {
-  const whole = Math.log(farthest / nearest);
-  const within = (share: number) => Math.min(1, Math.max(0, share));
-  return {
-    stops,
-    position: (distance) => within(Math.log(distance / nearest) / whole),
-    distance: (position) => nearest * Math.exp(within(position) * whole),
-  };
 }
 
 /** One press of + or −: a tenth of the ruler, as on the zoom rail. */

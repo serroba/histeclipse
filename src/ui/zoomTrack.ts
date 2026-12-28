@@ -70,8 +70,9 @@ export function createZoomTrack(
   const track = element('div', { class: 'zoom-track' }, slider, readout);
   // The stops for the body in focus, drawn again when it changes, kept apart (#980).
   const stops = createZoomStops(track, on.stop, sync);
-  // Highlighting a different label can rearrange the track. Keep its scale until release.
-  let drag: { scale: typeof stops.scale; moved: boolean } | undefined;
+  // Highlighting a different label can rearrange the track, and the view can let go of what it is
+  // measured from, for a ruler of another length. Keep both as they were until release.
+  let drag: { drawn: typeof stops.scale; scale: TrackScale; moved: boolean } | undefined;
   function sync(): void {
     if (!drag) {
       const trackPosition = stops.scale.toTrack(scale.position(shown));
@@ -94,7 +95,7 @@ export function createZoomTrack(
   }
   slider.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    drag = { scale: stops.scale, moved: false };
+    drag = { drawn: stops.scale, scale, moved: false };
     on.held?.(true);
   });
   slider.addEventListener('pointermove', () => {
@@ -106,9 +107,10 @@ export function createZoomTrack(
     sync();
   });
   slider.addEventListener('input', () => {
-    const position = (drag?.scale ?? stops.scale).fromTrack(Number(slider.value) / 1000);
+    const { drawn, scale: ruled } = drag ?? { drawn: stops.scale, scale };
+    const position = drawn.fromTrack(Number(slider.value) / 1000);
     // Snap a tap beside a label. Drags and arrow keys must move even close to a stop.
-    on.slide(drag && !drag.moved ? snappedDistance(position, scale) : scale.distance(position));
+    on.slide(drag && !drag.moved ? snappedDistance(position, ruled) : ruled.distance(position));
   });
   placeStops();
   return {

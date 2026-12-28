@@ -12,7 +12,7 @@ import { equatorial, KM_PER_MLY } from '../../globe/galaxyProjection';
 import { MILKY_WAY_DISTANCE, type GlobeCamera } from '../../state/viewState';
 
 /** Earth radii in a light-year. */
-const RADII_PER_LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
+export const RADII_PER_LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
 
 /** The camera `lightYears` out from Earth along `direction` (J2000), with Earth turned so. */
 export function cameraAlong(

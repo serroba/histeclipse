@@ -5,8 +5,8 @@
  */
 
 import { KM_PER_MLY } from '../../globe/galaxyProjection';
-import type { TrackScale } from '../../ui/railScale';
-import { evenTrack, viewRuler, type ViewRuler } from '../../ui/viewRuler';
+import { evenTrack, type TrackScale } from '../../ui/railScale';
+import { viewRuler, type ViewRuler } from '../../ui/viewRuler';
 import type { Nebula } from './catalogue';
 import { frames } from './fieldStars';
 import { CLOSE, distance } from './focus';

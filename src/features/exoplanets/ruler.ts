@@ -4,9 +4,9 @@
  * measured size: there it says so, never a distance.
  */
 
-import { distanceMeaning } from '../../ui/railScale';
+import { distanceMeaning, evenTrack } from '../../ui/railScale';
 import { markTerm } from '../../ui/terms';
-import { evenTrack, viewRuler } from '../../ui/viewRuler';
+import { viewRuler } from '../../ui/viewRuler';
 import type { Sight } from './sight';
 
 export interface SystemRuler {
