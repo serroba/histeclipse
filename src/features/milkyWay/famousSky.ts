@@ -390,7 +390,7 @@ export function famousSky(
         previous = current;
         chips = open(current);
       }
-      if (chips !== null && chips.hidden === closeUp) chips.hidden = !closeUp;
+      if (chips?.hidden === closeUp) chips.hidden = !closeUp;
       if (quintet?.controls.hidden === closeUp) quintet.controls.hidden = !closeUp;
     },
   };
