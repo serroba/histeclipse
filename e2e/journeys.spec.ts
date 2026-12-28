@@ -474,7 +474,8 @@ test('the way back to Earth, on the zoom, leaves the telescope view of Sagittari
   isMobile,
 }) => {
   test.slow(); // The black hole's lens runs on software WebGL in CI.
-  if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+  // On a wide screen, one where the date panel reaches past the middle.
+  await page.setViewportSize(isMobile ? { width: 360, height: 640 } : { width: 1200, height: 800 });
   await page.goto('./?centre=eht&cam=29,86,56000');
   await globeRendered(page);
   const globe = page.getByTestId('globe');
@@ -482,15 +483,30 @@ test('the way back to Earth, on the zoom, leaves the telescope view of Sagittari
   const rail = page.getByRole('group', { name: 'Zoom', exact: true });
   const home = rail.getByRole('button', { name: 'Back to Earth' });
   // Beside where the view came from, on the smallest phones too.
-  const [chip, button] = [
+  const [chip, button, panel] = [
     await page.locator('.galaxy-visit').boundingBox(),
     await home.boundingBox(),
+    await page.locator('.hud').boundingBox(),
   ];
-  if (chip === null || button === null) throw new Error('No way back');
+  if (chip === null || button === null || panel === null) throw new Error('No way back');
   expect(chip.x + chip.width).toBeLessThan(button.x);
+  // And beside the date panel's buttons or under them, never over them.
+  expect(chip.x >= panel.x + panel.width || chip.y >= panel.y + panel.height).toBe(true);
+  // The distance said from the tap until the flight lands is the one it lands at.
+  const readout = page.getByTestId('zoom-readout');
+  const said = await readout.evaluateHandle((reading) => {
+    const words: (string | null)[] = [];
+    new MutationObserver(() => words.push(reading.textContent)).observe(reading, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    return words;
+  });
   await home.click();
   await expect(globe).toHaveAttribute('data-framed', 'earth');
-  await expect(page.getByTestId('zoom-readout')).toHaveText('29,000 km');
+  await expect(readout).toHaveText('29,000 km');
+  expect([...new Set(await said.jsonValue())]).toEqual(['29,000 km']);
   await expect(page).not.toHaveURL(/centre=/);
 });
 

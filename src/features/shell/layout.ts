@@ -98,6 +98,8 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     root.style.setProperty('--hud-clear', `${String(shared ? panel.bottom + 8 : 0)}px`);
     // The panels beside the globe stop short of the date panel, at the left (#526).
     root.style.setProperty('--hud-right', `${String(panel.right)}px`);
+    // And how far in it reaches at the top, where what stands there goes beside it, not under it.
+    root.style.setProperty('--hud-beside', `${String(spans ? 0 : panel.right)}px`);
     root.style.setProperty('--hud-bottom', `${String(panel.bottom)}px`);
     panelsFloor(root, bottom);
     // And the date panel stops short of the bottom's cards it shares columns with (#943): its

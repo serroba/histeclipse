@@ -2,6 +2,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BODY_RADIUS } from './bodyRadius';
+import { arrival } from './cameraPoses';
 import {
   craftFocus,
   focusFrames,
@@ -49,6 +50,10 @@ describe('what the camera centres on (#796)', () => {
       expect(focusOf(away)).not.toBe('earth');
       expect(focusOf({ ...away, ...ROUND_EARTH })).toBe('earth');
     }
+    // As far out as the flight home lands, so the zoom says so from the start.
+    const world = { ...frames(), moonVisible: () => true, invalidate: () => undefined };
+    const landing = arrival(world, 'earth', new Vector3(0, 0, 1e9));
+    expect(ROUND_EARTH.camera.distance).toBe(landing.distance);
   });
 
   it('Given a view, Then its focus is the craft named, else the body', () => {

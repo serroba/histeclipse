@@ -260,13 +260,26 @@
   }
 }
 
-/* Keep the centre of the field free, including while the camera flies. */
-.galaxy-visit {
+/* Keep the centre of the field free, including while the camera flies. The name stands in the
+   middle of the top, or just past a date panel that reaches that far (`--hud-beside`), and short
+   of ↑ Earth at the right. */
+.galaxy-visit-row {
   position: fixed;
   top: calc(var(--free-top, 0px) + 10px);
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
+  left: 0;
   z-index: 2;
+  display: grid;
+  grid-template-columns:
+    minmax(calc(var(--hud-beside, 0px) + 12px), 1fr)
+    auto
+    minmax(104px, 1fr);
+  pointer-events: none;
+}
+
+.galaxy-visit {
+  grid-column: 2;
+  pointer-events: auto;
   display: flex;
   width: max-content;
   max-width: calc(100vw - 128px);
@@ -311,10 +324,9 @@
     max-height: 25dvh;
   }
 
-  /* Clear of ↑ Earth, over the zoom. */
-  .galaxy-visit {
-    left: 12px;
-    transform: none;
+  /* At the left, clear of ↑ Earth, over the zoom. */
+  .galaxy-visit-row {
+    grid-template-columns: 12px auto 1fr;
   }
 }
 

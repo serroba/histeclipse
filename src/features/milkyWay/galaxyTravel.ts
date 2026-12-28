@@ -41,8 +41,9 @@ function visitControls(
   const about = element('button', { type: 'button', 'aria-haspopup': 'dialog' });
   const inside = element('button', { type: 'button' }, 'Go in');
   const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, about, inside);
+  const row = element('div', { class: 'galaxy-visit-row' }, bar);
   const controls = context.globe.addLayer<string | null>(({ container }) => {
-    container.append(bar);
+    container.append(row);
     return {
       update(id) {
         const name = id === 'sun' ? 'Sun' : id === 'centre' ? 'Sagittarius A*' : galacticName(id);
