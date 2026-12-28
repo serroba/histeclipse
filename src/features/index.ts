@@ -25,6 +25,7 @@ import { FIRST_LIFE_STORY, firstLifeFeature } from './firstLife';
 import { DINOSAURS_STORY, dinosaursFeature } from './dinosaurs';
 import { rainFeature } from './rain';
 import { seaTrendFeature } from './seaTrend';
+import { oceanOxygenFeature } from './oceanOxygen';
 import { REEFS_STORY, reefsFeature } from './reefs';
 import { HORSES_STORY, horsesFeature } from './horses';
 import { GRASSLANDS_STORY, grasslandsFeature } from './grasslands';
@@ -47,6 +48,16 @@ import { rocksFeature } from './rocks';
 import { snowballFeature } from './snowball';
 import { ancientMiningFeature } from './ancientMining';
 import { damsFeature } from './dams';
+import { nightLightsFeature } from './nightLights';
+import { fertiliserFeature } from './fertiliser';
+import { groundwaterFeature } from './groundwater';
+import { fishingFeature } from './fishing';
+import { builtUpFeature } from './builtUp';
+import { farmlandFeature } from './farmland';
+import { forestLossFeature } from './forestLoss';
+import { hazeFeature } from './haze';
+import { landWaterFeature } from './landWater';
+import { oceanAcidityFeature } from './oceanAcidity';
 import { frozenFeature } from './frozen';
 import { warmingFeature } from './warming';
 import { telescopesFeature } from './telescopes';
@@ -127,8 +138,19 @@ export const FEATURES: readonly Feature[] = [
   carbonBudgetFeature,
   rainFeature,
   seaTrendFeature,
+  oceanOxygenFeature,
   ancientMiningFeature,
   damsFeature,
+  nightLightsFeature,
+  fertiliserFeature,
+  groundwaterFeature,
+  fishingFeature,
+  builtUpFeature,
+  oceanAcidityFeature,
+  landWaterFeature,
+  hazeFeature,
+  forestLossFeature,
+  farmlandFeature,
   climateFuturesFeature,
   oceanHeatFeature,
   oceanTempFeature,

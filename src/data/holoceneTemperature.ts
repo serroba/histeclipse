@@ -251,11 +251,23 @@ export function linePath(points: readonly Point[], width: number, height: number
     .join('');
 }
 
+/** A point with its record's own range: year, median, low, high. */
+export type RangedPoint = readonly [year: number, median: number, low: number, high: number];
+
+/**
+ * The points whose record says how sure it is of them (#537). Osman et al. measure every other
+ * age against their bin at about 1850, so there each member is 0 and the range has no width: that
+ * is the zero, not certainty, and it is left out.
+ */
+export function rangedPoints(points: readonly Point[]): readonly RangedPoint[] {
+  return points.flatMap(([year, median, low, high]) =>
+    low === null || high === null || low === high ? [] : [[year, median, low, high] as const],
+  );
+}
+
 /** An SVG path round the range (low to high), where the series gives one; '' where none. */
 export function bandPath(points: readonly Point[], width: number, height: number): string {
-  const ranged = points.filter(
-    (point): point is [number, number, number, number] => point[2] !== null && point[3] !== null,
-  );
+  const ranged = rangedPoints(points);
   if (ranged.length === 0) return '';
   const at = (year: number, celsius: number) =>
     `${(xOf(year) * width).toFixed(1)} ${(yOf(celsius) * height).toFixed(1)}`;

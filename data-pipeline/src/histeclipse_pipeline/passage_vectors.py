@@ -1,19 +1,14 @@
-"""The passages' meanings, for search by meaning (#393): each embedded by a small English model.
+"""Check vectors for search by meaning (#393), from the reference tokenizer and runtime.
 
 The model is BAAI's bge-small-en-v1.5 (MIT), as ONNX quantised to 8 bits (Xenova's conversion),
-pinned by revision and SHA-256 in ``models.lock.json``, which the site's build reads too: the site
-runs the same file in the reader's browser to embed a query, so the passages and the query are
-measured alike. Each passage is embedded as its title and text; a query, after bge's instruction
-for queries. A vector is the first token's last hidden state, made unit length, then rounded to
-8 bits (x 127) for the site: 384 bytes a passage.
-
-Alongside, test vectors for the site: how the reference tokenizer splits awkward texts, which the
-site's own WordPiece tokenizer must match, and one query's vector, which the site's model must.
+pinned by revision and SHA-256 in ``models.lock.json``. The site's build embeds the passages with
+it (``vite.search.ts``, #2308) and the reader's browser embeds a query. This writes what they must
+match: how the reference tokenizer splits awkward texts, and one query's vector, after bge's
+instruction for queries. A vector is the first token's last hidden state, made unit length.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 from typing import TYPE_CHECKING, TypedDict, cast
 
@@ -28,9 +23,6 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
     FloatArray = NDArray[np.float32]
-
-#: How far a vector's parts are stretched before rounding to 8 bits.
-SCALE = 127
 
 #: Texts the site's tokenizer must split as the reference does: accents, dashes, apostrophes,
 #: numbers, words longer than the vocabulary has, Chinese, and nothing at all.
@@ -65,61 +57,10 @@ def read_lock(path: Path) -> Lock:
     return cast("Lock", json.loads(path.read_text(encoding="utf-8"))["embedding"])
 
 
-def passage_text(passage: dict[str, object]) -> str:
-    """Write a passage as it is embedded: its title, then its text."""
-    return f"{passage['title']}. {passage['text']}"
-
-
 def unit(vectors: FloatArray) -> FloatArray:
     """Each row made unit length."""
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)
     return (vectors / np.maximum(norms, 1e-12)).astype(np.float32)
-
-
-def quantised(vectors: FloatArray) -> bytes:
-    """Round unit vectors to 8 bits, row after row."""
-    return np.clip(np.rint(vectors * SCALE), -SCALE, SCALE).astype(np.int8).tobytes()
-
-
-def vectors_index(
-    passages: Sequence[dict[str, object]], passages_sha256: str, lock: Lock, dims: int
-) -> dict[str, object]:
-    """Say what the site needs to read the vectors file: whose they are, in what order."""
-    return {
-        "schemaVersion": 1,
-        "sources": ["bgeSmall"],
-        "credit": "BAAI's bge-small-en-v1.5 embedding model, run over the site's own texts",
-        "licence": "MIT",
-        "accessed": "2026-11-29",
-        "changes": (
-            "Each passage of passages.json embedded with the model at its revision and rounded to "
-            "signed bytes; the day given as accessed is the day this file was last written"
-        ),
-        "model": lock["name"],
-        "revision": lock["revision"],
-        "dims": dims,
-        "scale": SCALE,
-        "passagesSha256": passages_sha256,
-        "ids": [str(passage["id"]) for passage in passages],
-    }
-
-
-def write_passage_vectors(
-    passages_path: Path,
-    out: Path,
-    embed: Callable[[Sequence[str]], FloatArray],
-    lock: Lock,
-) -> int:
-    """Embed every passage; write ``out`` (.bin, 8-bit rows) and its index beside it (.json)."""
-    raw = passages_path.read_bytes()
-    passages = cast("list[dict[str, object]]", json.loads(raw)["passages"])
-    vectors = unit(embed([passage_text(passage) for passage in passages]))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    _ = out.write_bytes(quantised(vectors))
-    dims = int(vectors.shape[1])  # pyright: ignore[reportAny]
-    index = vectors_index(passages, hashlib.sha256(raw).hexdigest(), lock, dims)
-    _ = out.with_suffix(".json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
-    return len(passages)
 
 
 def fetch_model(lock: Lock, folder: Path) -> Path:  # pragma: no cover - needs network access

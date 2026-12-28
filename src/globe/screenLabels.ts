@@ -21,7 +21,7 @@ import {
   apparentRadiusPixels,
   type Box,
   hiddenBehind,
-  mergeMarkers,
+  mergeSeen,
   MOON_RADIUS_EARTH_RADII,
   SUN_RADIUS_EARTH_RADII,
   type ScreenDisc,
@@ -241,10 +241,8 @@ export class ScreenLabels {
     const behind = new Set(
       [...hiddenBehind(onScreen.discs, OCCLUDING_RADIUS_PIXELS)].filter((name) => name !== 'Earth'),
     );
-    const labels = mergeMarkers(
-      onScreen.markers.filter(({ name }) => !behind.has(name)),
-      MERGE_PIXELS,
-    );
+    const far = this.#world.camera.position.length();
+    const labels = mergeSeen(onScreen.markers, behind, MERGE_PIXELS, far);
     this.#nameBoxes = [];
     const shown = new Set<HTMLElement>();
     for (const { marker, name, x, y, radius } of onScreen.markers) {

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest';
-import { foregroundMly, groupMly, groupOnMapMly } from './quintetDistances';
+import { foregroundMly, groupFarMly, groupOnMapMly, ngc7319NearMly } from './quintetDistances';
 import { sightLine } from './sightLine';
 
 it('draws every estimate to scale from Earth, and goes to the other end', () => {
@@ -13,7 +13,7 @@ it('draws every estimate to scale from Earth, and goes to the other end', () => 
   const drawn = (kind: string) => across(kind).map((x) => (x - earth) / scale);
   for (const [kind, values] of [
     ['front', foregroundMly],
-    ['group', groupMly],
+    ['group', [...groupFarMly, ...ngc7319NearMly]],
   ] as const) {
     const sorted = [...values].sort((a, b) => a - b);
     expect(drawn(kind)).toHaveLength(values.length);
@@ -27,8 +27,12 @@ it('draws every estimate to scale from Earth, and goes to the other end', () => 
 
 it('says in words what it shows, and links its sources', () => {
   const root = sightLine('Go on', vi.fn());
-  const words = '31 to 62 million light-years';
-  expect(root.querySelector('svg')?.getAttribute('aria-label')).toContain(words);
-  expect(root.querySelector('figcaption')?.textContent).toContain(words);
-  expect(root.querySelectorAll('figcaption a')).toHaveLength(2);
+  const label = root.querySelector('svg')?.getAttribute('aria-label');
+  const caption = root.querySelector('figcaption')?.textContent;
+  for (const words of ['31 to 62 million light-years', '196 to 352 million', 'NGC 7319']) {
+    expect(label).toContain(words);
+  }
+  expect(caption).toContain('All 19 for NGC 7320');
+  expect(caption).toContain('Of 16 for the other four, 12 put them far behind');
+  expect(root.querySelectorAll('figcaption a')).toHaveLength(3);
 });

@@ -8,6 +8,7 @@ import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProje
 import type { LayerHost } from '../../globe/layerHost';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
+import { distanceBeside } from './besideKnob';
 import { cmbSphere } from './cmbSphere';
 import { galaxyPoints } from './galaxyPoints';
 import { famousSky } from './famousSky';
@@ -56,7 +57,10 @@ function surface(host: LayerHost) {
   }
   function begin(view: Projection) {
     const { width, height, matrix } = view;
-    if (last?.width === width && last.height === height && matrix.equals(last.matrix)) return null;
+    const same = last?.width === width && last.height === height && matrix.equals(last.matrix);
+    // The distance moves to the knob as the stops' names fade, the camera at rest: the names
+    // that kept clear of it are laid out again.
+    if (same && JSON.stringify(last?.taken) === JSON.stringify(view.taken)) return null;
     last = view;
     const dpr = Math.min(2, window.devicePixelRatio);
     const w = Math.round(width * dpr),
@@ -202,9 +206,7 @@ function landmarks(
     nearby,
     select,
     focus,
-    (view, frame) => {
-      const item = NEIGHBOURS.find((g) => g.id === 'm51');
-      if (!item) return;
+    (view, frame, item) => {
       const target = neighbourCloseTarget(item);
       const [x, y, z] = frame.axes[1];
       const direction = view === 'face' ? frame.axes[2] : ([-x, -y, -z] as const);
@@ -303,11 +305,12 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
   return {
     draw(distance, key, orientation, ageGyr, observed = false, closeUp = false) {
       turned = orientation;
-      const view = projection(host, ageGyr);
+      const seen = projection(host, ageGyr);
       const { formed, shell, lit } = clockLight(ageGyr, observed);
       // By style object, as the CSP asks.
       canvas.style.opacity = String(formed);
-      if (!view) return;
+      if (!seen) return;
+      const view = { ...seen, taken: distanceBeside(host.container) };
       reveal(root, host.container);
       const far = distance > SURVEY;
       nearby.hidden = far;
@@ -324,7 +327,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       const pictured = picture.draw(view, key, ageGyr);
       if (!far) {
         strip.hide();
-        info(key, closeUp, picture.whirlpoolFrame());
+        info(key, closeUp, picture.discFrame());
       }
       const ctx = begin(view);
       if (!ctx) return;

@@ -134,10 +134,7 @@ export const DEEP_PAINT_ORDER = {
   routes: 20,
 } as const;
 
-/**
- * Paints a layer's part of the history map; `statesOver` when the states are drawn on top (their
- * own painter ignores it).
- */
+/** Paints a layer's part of the history map; `statesOver` when the states are drawn on top. */
 export type HistoryPainter = (canvas: HTMLCanvasElement, statesOver: boolean) => void;
 
 /** The order the history map's parts are painted in, lower first; the states go over them all. */
@@ -148,18 +145,38 @@ export const HISTORY_PAINT_ORDER = {
   frozenGround: 30,
   // Where rain, drought and extreme days have changed (#530): over the ground, under the sea's.
   rain: 35,
+  // How much water the land holds (#506): over the ground, under the sea's.
+  landWater: 35.5,
+  // The fertiliser on fields (#2081): over the ground, which it dims; under the sea's.
+  fertiliser: 36,
+  // The water under the ground (#2081): over the ground, a little darker; under the sea's.
+  groundwater: 36.5,
+  builtUp: 36.7, // The ground built or paved over (#2349): over the whole globe, which it darkens.
+  farmland: 36.75, // The land cropped and grazed (#503): over the ground, under the sea's.
+  forestLoss: 36.8, // The forest lost since 2000 (#503): over the ground, under the sea's.
   // How fast the sea has risen since 1993 (#528): the same map all along, under the sea's monthly ones.
   seaTrend: 37,
+  // Where the sea has lost oxygen since 2004 (#531): one map all along, too.
+  oceanOxygen: 38,
+  // How acid its surface is, a map each year (#504).
+  oceanAcidity: 38.5,
+  // The fish landed from each part of it (#2081).
+  fishing: 39,
   // Over the sea: heat gained (#589), temperature at a depth (#590), the month's anomaly (#886).
   oceanHeat: 40,
   oceanTemp: 43,
   enso: 45,
   amoc: 47,
+  haze: 48, // The haze in the air (#507): over land and sea alike, under the ozone hole.
   // The ozone hole as a cap round the South Pole (#722): over the land's colours, under states.
   ozone: 50,
   // On present-day geography: each country's carbon (#535), projected annual changes.
   nations: 55,
+  // The lights at night (#2081): over the ground and the sea, which they darken; under the climate's.
+  nightLights: 58,
   climateProjection: 60,
+  // The working hours heat takes (#2060), in the projected changes' place.
+  heatWork: 61,
   states: 100,
 } as const;
 
@@ -190,6 +207,7 @@ export const SURFACE_PRIORITY = {
   genomes: 20,
   volcanoes: 30,
   telescopes: 35,
+  thamesAreas: 36,
   glaciers: 37,
   mines: 38,
   dams: 39,

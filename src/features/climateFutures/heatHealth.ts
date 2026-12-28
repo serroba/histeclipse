@@ -3,6 +3,7 @@ import { report } from './oceanChanges';
 import type { ScenarioId } from '../../data/warmingTypes';
 import type { HeatSample } from './exposure';
 import type { Residents } from './populationSource';
+import { pathName } from './pathName';
 
 interface HeatWindow {
   sample: HeatSample;
@@ -33,7 +34,7 @@ function exposure(
     return element(
       'div',
       {},
-      element('small', {}, id),
+      element('small', {}, ...pathName(id)),
       element('span', { class: 'population-count' }, label),
       element(
         'strong',

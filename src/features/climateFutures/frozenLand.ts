@@ -34,21 +34,21 @@ function glaciers(area: Area | undefined, year: number) {
   if (group)
     return (
       name +
-      ' · Polar glaciers together lose 16% (likely 9–23%) under RCP2.6 and 33% (22–44%) under RCP8.5 by 2100 vs 2015. This group covers Arctic Canada, the Russian Arctic, Iceland, Scandinavia, Svalbard and glaciers around both ice sheets. It excludes the ice sheets themselves.'
+      ' · Polar glaciers together lose 16% (9–23%) under RCP2.6 and 33% (22–44%) under RCP8.5 by 2100 vs 2015. This group covers Arctic Canada, the Russian Arctic, Iceland, Scandinavia, Svalbard and glaciers around both ice sheets. It excludes the ice sheets themselves.'
     );
   return (
     name +
     ' · Related glaciers in ' +
     String(mountain) +
-    ' are projected to lose over 80% of their 2015 mass on average by 2100 under RCP8.5 (medium confidence). No RCP2.6 estimate shown for this group.'
+    ' are projected to lose over 80% of their 2015 mass on average by 2100 under RCP8.5. No RCP2.6 estimate shown for this group.'
   );
 }
 
 function snow(year: number) {
   if (year >= 2031 && year <= 2050)
-    return '2031–2050 · Arctic spring and autumn snow cover is projected to shrink 5–10% vs 1986–2005 (high confidence).';
+    return '2031–2050 · Arctic spring and autumn snow cover is projected to shrink 5–10% vs 1986–2005.';
   if (year === 2100)
-    return 'By century’s end, Arctic snow cover lasts 5–10% less time under RCP2.6 and RCP4.5, and 15–25% less under RCP8.5, compared with 1986–2005 (high confidence).';
+    return 'By century’s end, Arctic snow cover lasts 5–10% less time under RCP2.6 and RCP4.5, and 15–25% less under RCP8.5, compared with 1986–2005.';
   return 'Choose a study period for Arctic snow.';
 }
 
@@ -60,7 +60,7 @@ function sensitivity() {
     element(
       'p',
       {},
-      'Northern Hemisphere spring snow extent falls by about 8% per degree of global warming up to 4°C above pre-industrial levels (medium confidence).',
+      'IPCC AR6 finds that Northern Hemisphere spring snow extent falls by about 8% per degree of global warming up to 4°C above pre-industrial levels (medium confidence).',
     ),
     element(
       'p',
@@ -106,7 +106,7 @@ export function frozenLand(jump: (year: number) => void): {
     element(
       'p',
       { class: 'climate-fine' },
-      'These studies use older RCP pathways. Estimates for the selected SSPs and individual sites are unavailable. The Atlas region points to related studies only.',
+      'The 2019 IPCC ocean report used older RCP pathways. Estimates for the selected SSPs and individual sites are unavailable. The Atlas region points to related studies only.',
     ),
     dates,
     season,
@@ -130,7 +130,7 @@ export function frozenLand(jump: (year: number) => void): {
     thaw.hidden = view.year !== 2100;
     thaw.textContent = thaw.hidden
       ? ''
-      : 'By 2100, near-surface permafrost area (upper 3–4 m) shrinks by 24 ± 16% under RCP2.6 and 69 ± 20% under RCP8.5 (likely ranges). Models differ widely on present-day area, the baseline. Carbon emissions from thaw remain a separate uncertainty.';
+      : 'By 2100, near-surface permafrost area (upper 3–4 m) shrinks by 24 ± 16% under RCP2.6 and 69 ± 20% under RCP8.5. Models differ widely on present-day area, the baseline. Carbon emissions from thaw remain a separate uncertainty.';
     const { point, regions, year } = view;
     const areas = regions ? index(regions) : null;
     if (!point || !areas) {

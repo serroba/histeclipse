@@ -26,7 +26,7 @@ describe('AR6 global warming levels', () => {
       expect(levels.map(({ level }) => level)).toEqual(WARMING_LEVELS);
       for (const { level, file, robustness } of levels) {
         const stem = `${variable}-${String(level)}`;
-        expect([file, robustness]).toEqual([`${stem}.png`, `${stem}-robustness.png`]);
+        expect([file, robustness]).toEqual([`${stem}.png`, `${stem}-robustness.webp`]);
       }
     }
   });

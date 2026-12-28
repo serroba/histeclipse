@@ -37,7 +37,7 @@ test('the cosmic web loads on demand and keeps globe navigation available during
   await expect(viewer).toBeHidden();
   await expect(explore).toBeVisible();
   await expect.poll(() => params().has('cosmos')).toBe(false);
-  await expect(page.locator('.galaxy-beyond')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Beyond the Milky Way' })).toBeVisible();
   expect(requests).toEqual([manifest, manifest]);
 });
 
@@ -82,7 +82,7 @@ test('the observable horizon keeps its scale and distant objects if the survey f
     });
   });
   await page.goto('./?cam=-33.9,151.2,2.6e20');
-  await expect(page.locator('.zoom-readout')).toContainText('92.4');
+  await expect(page.locator('.zoom-reading')).toContainText('92.4');
   await expect(page.locator('.distant-pin')).toHaveCount(16);
   await expect(page.locator('.sky-survey [role=alert]')).toBeVisible();
   await page.locator('.sky-survey > summary').click();
@@ -208,6 +208,23 @@ test('the Quintet’s card leads to NGC 7320 in 3D, and on to the other four @mo
   await expect.poll(close).toBe('famous:stephans-quintet');
 });
 
+// Andromeda is built from maps of it already turned face on, from the same pinned release (#2038).
+test('Andromeda turns in 3D, from Earth’s view to face-on @mobile', async ({ page }) => {
+  await serveCloseUps(page);
+  await page.goto('./?cosmos=galaxy-m31');
+  await page.getByRole('button', { name: 'Zoom to galaxy' }).click();
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'm31', { timeout: 20_000 });
+  const cam = () => new URL(page.url()).searchParams.get('cam');
+  await expect.poll(cam).not.toBeNull();
+  const fromEarth = cam();
+  const views = page.getByRole('group', { name: 'Andromeda views' });
+  await views.getByRole('button', { name: 'Face-on' }).click();
+  await expect.poll(cam).not.toBe(fromEarth);
+  await expect(globe).toHaveAttribute('data-body-volume', 'm31');
+  await expect(page.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
+});
+
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the
 // Whirlpool's from the sky coordinates its file carries, its card saying how each part of it is
 // known (#2037). The Whirlpool's picture is then built into a body in 3D (#2038), drawn in its
@@ -227,6 +244,26 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   // The older fallback also sets data-body-volume. Require the actual prebuilt model.
   const small = await page.evaluate(() => Math.min(innerWidth, innerHeight) <= 740);
   await expect(globe).toHaveAttribute('data-stellar-count', small ? '704364' : '2347880');
+  const chips = page.getByRole('region', { name: 'How each part of Whirlpool (M51) is known' });
+  await expect(chips).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => params().has('close')).toBe(false);
+  // The body is drawn until the view has flown out of its reach, however slow the frames: read
+  // once the flight has landed, when nothing of it may be left (#2432).
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  expect(await globe.getAttribute('data-body-volume')).toBeNull();
+  await expect(globe).not.toHaveAttribute('data-picture-in-space');
+  await expect(chips).toBeHidden();
+});
+
+// Apart from the way there and back, which took the time of one test between them (#2432).
+test('the Whirlpool’s views turn it, and its card says how each part of it is known @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?cosmos=galaxy-m51&close=galaxy:m51&cam=-47.2132,22.4681,198252025201325');
+  const params = () => new URL(page.url()).searchParams;
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'm51', { timeout: 20_000 });
   const angles = page.getByRole('group', { name: 'Whirlpool views' });
   const latitude = () => Number(params().get('cam')?.split(',')[0]);
   await angles.getByRole('button', { name: 'Edge-on' }).click();
@@ -243,9 +280,4 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   await expect(chips.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
   await chips.getByRole('button', { name: 'Shape of the arms · Imagined' }).click();
   await expect(chips).toContainText('Their heights and bends are illustrative');
-  await page.goBack();
-  await expect.poll(() => params().has('close')).toBe(false);
-  await expect(globe).not.toHaveAttribute('data-body-volume');
-  await expect(globe).not.toHaveAttribute('data-picture-in-space');
-  await expect(chips).toBeHidden();
 });

@@ -110,10 +110,16 @@ export const WHY_IDS = [
   'frozen',
   'carbonBudget',
   'rain',
+  'landWater',
+  'haze',
+  'forestLoss',
+  'farmland',
   'futures',
   'oceanHeat',
   'oceanTemp',
   'seaTrend',
+  'oceanOxygen',
+  'oceanAcidity',
   'enso',
   'amoc',
   'oceanCurrents',
@@ -143,6 +149,11 @@ export const WHY_IDS = [
   'haloCurves',
   'ancientMining',
   'dams',
+  'nightLights',
+  'fertiliser',
+  'groundwater',
+  'fishing',
+  'builtUp',
 ] as const satisfies readonly WhyId[];
 
 /**

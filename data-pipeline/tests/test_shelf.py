@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from histeclipse_pipeline.raster import as_webp
 from histeclipse_pipeline.shelf import (
     COLUMNS,
     HIGHEST,
@@ -58,13 +59,14 @@ def test_packs_a_metre_a_byte_within_the_band() -> None:
 def test_writes_the_image_and_its_index(tmp_path: Path) -> None:
     heights = np.full((ROWS, COLUMNS), -4000.0)
     heights[:900] = 10.0
-    assert write_shelf(heights, tmp_path) == len(to_png(heights))
-    with Image.open(tmp_path / "today.png") as image:
+    assert write_shelf(heights, tmp_path) == len(as_webp(to_png(heights)))
+    with Image.open(tmp_path / "today.webp") as packed:
+        image = packed.convert("L")
         assert (image.mode, image.size) == ("L", (COLUMNS, ROWS))
         assert image.getpixel((0, 0)) == 210
         assert image.getpixel((0, ROWS - 1)) == 0
     index = json.loads((tmp_path / "index.json").read_text())  # pyright: ignore[reportAny]
-    assert (index["lowest"], index["highest"], index["file"]) == (LOWEST, HIGHEST, "today.png")
+    assert (index["lowest"], index["highest"], index["file"]) == (LOWEST, HIGHEST, "today.webp")
 
 
 def test_traces_the_open_ocean_from_the_deep_and_lifts_inland_basins() -> None:

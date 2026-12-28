@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 2
+      "const": 3
     },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
@@ -348,11 +348,11 @@
           },
           "most": {
             "type": "string",
-            "pattern": "^[a-z0-9-]+\\.png$"
+            "pattern": "^[a-z0-9-]+\\.webp$"
           },
           "yearRound": {
             "type": "string",
-            "pattern": "^[a-z0-9-]+\\.png$"
+            "pattern": "^[a-z0-9-]+\\.webp$"
           },
           "extent": {
             "description": "Share of Earth's surface with at least 15% cover at some time of year.",

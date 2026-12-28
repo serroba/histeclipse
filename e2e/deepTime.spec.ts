@@ -7,6 +7,7 @@ import {
   expect,
   globeRendered,
   GPU,
+  meanColour,
   openSources,
   pickSpan,
   showDeepDetails,
@@ -104,7 +105,7 @@ test(
     await expect(page).toHaveURL(/&ma=250(&|$)/);
     await expect(page.locator('.hud-date')).toHaveText('250 million years ago');
     await expect(page.getByTestId('deep-period')).toHaveText('Triassic · Mesozoic');
-    await expect(globe).toHaveAttribute('data-deep-time', /245\.png .*250\.png$/);
+    await expect(globe).toHaveAttribute('data-deep-time', /245\.webp .*250\.webp$/);
     // No day and night, and no Sun or Moon: their places today say nothing about then.
     await expect(globe).toHaveAttribute('data-light', 'even');
     await expect(moon).toBeHidden();
@@ -253,7 +254,7 @@ test(
     await expect(page).toHaveURL(/layers=[^&]*temperature/);
     await expect(globe).toHaveAttribute(
       'data-temperature',
-      /paleotemp\/245\.png .*paleotemp\/250\.png$/,
+      /paleotemp\/245\.webp .*paleotemp\/250\.webp$/,
     );
     // The key says what the colours stand for: each one named, at its temperature.
     const key = page.getByTestId('temperature-key');
@@ -285,13 +286,13 @@ test(
     // Colour by the second model instead.
     await page.getByLabel('Temperature model').selectOption('cesm');
     await expect(page).toHaveURL(/temp=cesm/);
-    await expect(globe).toHaveAttribute('data-temperature', /cesm\/240\.png .*cesm\/250\.png$/);
+    await expect(globe).toHaveAttribute('data-temperature', /cesm\/240\.webp .*cesm\/250\.webp$/);
     await expect(page.getByTestId('temperature-map')).toContainText('about 3.75°');
     // Beyond its reach Scotese's maps stand in, and the bar says so.
     await page.getByRole('button', { name: '5 million years earlier' }).click();
     await expect(globe).toHaveAttribute(
       'data-temperature',
-      /paleotemp\/250\.png .*paleotemp\/255\.png$/,
+      /paleotemp\/250\.webp .*paleotemp\/255\.webp$/,
     );
     await expect(page.getByTestId('temperature-map')).toContainText('does not reach this far');
     await page.getByLabel('Temperature model').selectOption('scotese');
@@ -305,6 +306,70 @@ test(
     await turnOnLayer(page, 'Temperature', false);
     await expect(globe).toHaveAttribute('data-temperature', 'off');
     await expect(page.locator('.temperature-legend')).toBeHidden();
+    expect(problems).toEqual([]);
+  },
+);
+
+test(
+  'a sea closed to the ocean stays water through the ice ages (#2328)',
+  GPU,
+  async ({ page }) => {
+    const problems = collectProblems(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await test.step('Given the globe over the Black Sea, 21,000 years ago', async () => {
+      await page.goto('./?ma=0.021&scale=ice&cam=43,34,2');
+      await globeRendered(page);
+      await expect(page.getByTestId('globe')).toHaveAttribute('data-shelf', /shelf\/today\.webp/);
+    });
+    await test.step('Then its middle is blue, not the green of land', async () => {
+      const middle = { x: 620, y: 233, width: 40, height: 20 };
+      await expect
+        .poll(async () => {
+          const { green, blue } = await meanColour(page, middle);
+          return blue - green;
+        })
+        .toBeGreaterThan(20);
+    });
+    expect(problems).toEqual([]);
+  },
+);
+
+test(
+  'a past warm period colours the globe at its moment, as an analogue (#533)',
+  GPU,
+  async ({ page }) => {
+    const problems = collectProblems(page);
+    const globe = page.getByTestId('globe');
+    await test.step('Given Temperature on, 100 million years ago', async () => {
+      await page.goto('./?ma=100&layers=temperature');
+      await globeRendered(page);
+      await showDeepDetails(page);
+    });
+    await test.step('When they pick the mid-Pliocene’s mean, Then the globe goes there, coloured by it', async () => {
+      await page
+        .getByRole('combobox', { name: 'Past warm period' })
+        .selectOption({ value: 'mpwp:pliomip2' });
+      await expect(page).toHaveURL(/ma=3\.205&.*warm=mpwp(?::|%3A)pliomip2/);
+      await expect(globe).toHaveAttribute('data-temperature', /warmpast\/mpwp\/pliomip2\.webp/);
+      await expect(globe).toHaveAttribute('data-temperature-change', 'given');
+      await expect(page.getByTestId('warm-past')).toContainText('An analogue, not a forecast.');
+    });
+    await test.step('When they ask what the sea could have covered, Then both ends of its range are told, until they turn it off (#2328)', async () => {
+      const box = page.getByRole('checkbox', { name: 'Show land the sea could have covered' });
+      await box.check();
+      await expect(globe).toHaveAttribute('data-sea-range', '5.6 19.2');
+      await expect(page).toHaveURL(/warmsea=range/);
+      await expect(page.getByTestId('sea-range-key')).toContainText('19.2 m higher');
+      await expect(page.getByTestId('sea-range')).toContainText('no precise peak can be given yet');
+      await box.uncheck();
+      await expect(globe).toHaveAttribute('data-sea-range', 'off');
+      await expect(page).not.toHaveURL(/warmsea/);
+    });
+    await test.step('When they let it go, Then the models colour the globe again', async () => {
+      await page.getByRole('combobox', { name: 'Past warm period' }).selectOption({ value: '' });
+      await expect(globe).toHaveAttribute('data-temperature', /paleotemp/);
+      await expect(page.getByTestId('warm-past')).toBeHidden();
+    });
     expect(problems).toEqual([]);
   },
 );
@@ -454,7 +519,7 @@ test('deep time narrows to the ice ages, in thousands of years', GPU, async ({ p
 
   // The coast is drawn at the glacial maximum's sea level, from the source's own present day.
   const globe = page.getByTestId('globe');
-  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.png$/);
+  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.webp$/);
   await expect(globe).toHaveAttribute('data-sea-level', '-121.3');
   await expect(page.getByTestId('coastline')).toHaveText(
     'Coastline at −121 m, following Bintanja & van de Wal 2008.',
@@ -471,10 +536,10 @@ test('deep time narrows to the ice ages, in thousands of years', GPU, async ({ p
 
   // Sea ice: the glacial maximum's, by one of three models, which the reader can switch.
   await expect(page.getByTestId('sea-ice')).toContainText('the Last Glacial Maximum’s');
-  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/mpi-esm1-2-lr-most\.png 1\.00$/);
+  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/mpi-esm1-2-lr-most\.webp 1\.00$/);
   await page.getByLabel('Ice-age sea ice from').selectOption('miroc-es2l');
   await expect(page).toHaveURL(/seaice=miroc-es2l/);
-  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/miroc-es2l-most\.png /);
+  await expect(globe).toHaveAttribute('data-sea-ice', /seaice\/miroc-es2l-most\.webp /);
 
   // Before the ice maps reach, a later map stands in, matched by sea level, and the bar says so.
   await page.goto('./?ma=0.377&scale=ice');
@@ -498,7 +563,7 @@ test('deep time draws recent coasts from NOAA’s depths on the 540 Myr scale to
   await page.goto('./?ma=0');
   await globeRendered(page);
   const globe = page.getByTestId('globe');
-  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.png$/);
+  await expect(globe).toHaveAttribute('data-shelf', /shelf\/today\.webp$/);
   await expect(globe).toHaveAttribute('data-sea-level', '0.0');
   await expect(page.getByTestId('coastline')).toHaveText(
     'Coastline at today’s sea level, following Bintanja & van de Wal 2008.',
@@ -518,7 +583,7 @@ test('deep time outlines a second reconstruction’s continents', GPU, async ({ 
   const globe = page.getByTestId('globe');
   await turnOnLayer(page, 'Plates');
   await expect(page).toHaveURL(/layers=[^&]*plates/);
-  await expect(globe).toHaveAttribute('data-plates', /plates\/250\.png .*plates\/255\.png$/);
+  await expect(globe).toHaveAttribute('data-plates', /plates\/250\.webp .*plates\/255\.webp$/);
   await expect(page.getByTestId('plates-note')).toContainText('Cao et al. 2024');
   // Lined up with the surface map in longitude, and the bar says by how much.
   await expect(page.getByTestId('plates-note')).toContainText('Turned 2° west');
@@ -554,13 +619,13 @@ test('before the reconstructions, the reader picks whose hypotheses the globe sk
   await page.goto('./?ma=1596&scale=eons');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.000 90');
-  await expect(globe).toHaveAttribute('data-plate-land', /plates\/.+\.png .*plates\/.+\.png$/);
+  await expect(globe).toHaveAttribute('data-plate-land', /plates\/.+\.webp .*plates\/.+\.webp$/);
   await expect(globe).toHaveAttribute('data-plates', 'off');
   await expect(page.getByTestId('sketch-headline')).toContainText('Cao et al. 2024');
   await expect(page.getByRole('combobox', { name: 'How much land' })).toBeHidden();
   await page.goto('./?ma=1596&scale=eons&layers=plates');
   await globeRendered(page);
-  await expect(globe).toHaveAttribute('data-plates', /plates\/.+\.png .*plates\/.+\.png$/);
+  await expect(globe).toHaveAttribute('data-plates', /plates\/.+\.webp .*plates\/.+\.webp$/);
 
   // A snowball: frozen over by default, open tropics in the slushball.
   await page.goto('./?ma=700&scale=eons');
@@ -721,7 +786,7 @@ test(
     await page.goto('./?ma=1500&scale=eons&layers=plates');
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-uncharted', 'true');
-    await expect(globe).toHaveAttribute('data-plates', /plates\/1495\.png .*plates\/1500\.png$/);
+    await expect(globe).toHaveAttribute('data-plates', /plates\/1495\.webp .*plates\/1500\.webp$/);
     await expect(page.getByTestId('plates-note')).toContainText('No surface map reaches this far');
     await expect(page.getByTestId('uncharted-note')).toBeVisible();
     await expect(page.getByTestId('sketch-note')).toBeHidden();

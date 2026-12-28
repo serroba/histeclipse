@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
 import {
+  AHEAD,
   CURVES,
   FOLLOWING,
   LAYER_GROUPS,
@@ -38,6 +39,8 @@ describe('the layers', () => {
     expect(following).toEqual(['orbits', 'comets', 'heliosphere']);
     const curves = CURVES.map((choice) => choice.id);
     expect(curves).toEqual(['warming', 'amoc', 'sealevel', 'air', 'radiocarbon']);
+    const ahead = AHEAD.map((choice) => choice.id);
+    expect(ahead).toEqual(['futures']);
     const explaining = LAYERS.filter((id) => layerEntry(id).explains !== undefined);
     expect(explaining).toEqual(['carbonMade']);
     for (const id of explaining) expect(curves).toContain(layerEntry(id).explains);
@@ -51,6 +54,7 @@ describe('the layers', () => {
         ...curves,
         ...explaining,
         ...following,
+        ...ahead,
       ].sort(),
     ).toEqual([...LAYERS].sort());
     expect(PANEL_GROUPS.map((group) => group.name)).toEqual(LAYER_GROUPS.map((g) => g.name));
@@ -108,8 +112,12 @@ describe('the layers', () => {
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781), the apes before Homo (#1786), the
     // IPCC futures, extraction (#2076), the metals (#2075), ice and snow (#529), the carbon
-    // budget (#535), ancient mining (#2079), rain, drought and heat (#530) and sea level rise (#528).
-    expect(LAYERS.slice(-26)).toEqual([
+    // budget (#535), ancient mining (#2079), rain, drought and heat (#530), sea level rise (#528),
+    // the dams (#2081), the ocean's oxygen (#531), the night lights, the fertiliser, the
+    // groundwater and the fishing (#2081), the ocean's acidity (#504), the built-up land (#2349),
+    // the land's water (#506), the haze (#507), the forest lost and
+    // the farmland (#503).
+    expect(LAYERS.slice(-37)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -136,6 +144,17 @@ describe('the layers', () => {
       'rain',
       'seaTrend',
       'dams',
+      'oceanOxygen',
+      'nightLights',
+      'fertiliser',
+      'groundwater',
+      'fishing',
+      'oceanAcidity',
+      'builtUp',
+      'landWater',
+      'haze',
+      'forestLoss',
+      'farmland',
     ]);
   });
 });

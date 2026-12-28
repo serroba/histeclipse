@@ -88,18 +88,30 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 
 [Earth](https://github.com/serroba/histeclipse-earth) publishes derived maps. This viewer owns pipeline code, small grid headers, the catalogue, tests and [pins](../src/data/scientificProviders.json). Check [#1996](https://github.com/serroba/histeclipse/issues/1996) and [#1900](https://github.com/serroba/histeclipse/issues/1900) for deployment measurements and progress.
 
-| Product              | Pin or location            | What to update                                                                            |
-| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
-| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.             |
-| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`. |
-| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.  |
-| Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                 |
-| Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.          |
-| Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                |
-| Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.       |
-| Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.           |
-| Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                 |
-| Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.              |
+| Product              | Pin or location            | What to update                                                                                     |
+| -------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
+| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.                      |
+| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`.          |
+| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.           |
+| Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                          |
+| Gas flares           | `flares`                   | One JSON file in `flares-X.Y.Z`. CC BY-NC 4.0, so keep it out of commercial use.                   |
+| Oil and gas wells    | `wells`                    | One JSON file in `wells-X.Y.Z`. CC BY 4.0.                                                         |
+| Mined land           | `mines`                    | One JSON file in `mines-X.Y.Z`. CC BY-SA 4.0: what is made from it is shared alike.                |
+| Mines' outlines      | `mineOutlines`             | 71 JSON files, one a square of 20°, in `mine-outlines-X.Y.Z`. CC BY-SA 4.0 too.                    |
+| Dams                 | `dams`                     | One JSON file in `dams-X.Y.Z`. CC BY 4.0.                                                          |
+| Night lights         | `nightLights`              | One JSON file in `night-lights-X.Y.Z` and 33 shared WebPs, one a year. CC BY 4.0.                  |
+| Fertiliser           | `fertiliser`               | One JSON file in `fertiliser-X.Y.Z` and 106 shared WebPs, one a year for each nutrient. CC BY 3.0. |
+| Built-up land        | `builtUp`                  | One JSON file in `built-up-X.Y.Z` and 8 shared WebPs, one for every fifth year. CC BY 4.0.         |
+| Groundwater          | `groundwater`              | One JSON file in `groundwater-X.Y.Z`. CC BY 4.0.                                                   |
+| Land water           | `landWater`                | One JSON file in `land-water-X.Y.Z` and 21 shared WebPs, one a year but 2017 and 2018. CC BY 4.0.  |
+| Farmland             | `farmland`                 | One JSON file in `farmland-X.Y.Z` and 60 shared WebPs, 10,000 BCE to 2020. CC BY 3.0.              |
+| Forest loss          | `forestLoss`               | One JSON file in `forest-loss-X.Y.Z` and 25 shared WebPs, one a year. CC BY 4.0.                   |
+| Haze and dust        | `haze`                     | One JSON file in `haze-X.Y.Z` and 23 shared WebPs, one a year. CC BY 4.0.                          |
+| Heat and work        | `heatWork`                 | One JSON file in `heat-work-X.Y.Z` and four shared WebPs, one a level of warming. CC BY 4.0.       |
+| Ocean acidity        | `oceanAcidity`             | One JSON file in `ocean-acidity-X.Y.Z` and 42 shared WebPs, one a year. CC0.                       |
+| Close-up ground      | `ground`                   | Level 5 of the Blue Marble in `ground-X.Y.Z`, 2,048 WebPs. Keep level 4 and the grid local.        |
+| Ozone layer          | `ozone`                    | One JSON file in `ozone-X.Y.Z` and 46 shared WebPs, two a season from 2003. CC BY 4.0.             |
+| Moon-forming impact  | `moonImpact`               | One JSON file and one packed run in `moon-impact-X.Y.Z`. Our own simulation.                       |
 
 All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
 
@@ -110,6 +122,14 @@ All Earth pins share one `connect-src` path and one pool of digest-named PNGs an
 1. Run `uv run histeclipse-pipeline relief-tiles --out "$stage/relief-tiles"` in `data-pipeline/` with a fresh staging directory outside `public/`. Copy only `manifest.json`, `2/` (4′) and `3/` (2′) to `public/textures/relief-tiles/`. Keep the grid byte-identical to the released grid. Pass the staging folder to the Earth publisher. Check every seam, including the date line, polar padding, water classes and the 86 omitted positions.
 2. Verify the published manifest, grid, index, CORS and sampled objects before pinning. Update the exact JSON fixtures and one close-up WebP in `e2e/fixtures/relief/`. The [reader](../src/data/earthRelief.ts) verifies the index and bytes before decoding a 679 × 679 tile. Only visible detail is requested. Omitted tiles use the local parent. On timeout or bad data that parent stays visible even on a direct close-up. Leave the view and return to retry.
 3. Run `RELIEF_LIVE=1 pnpm exec playwright test e2e/reliefTiles.spec.ts --project desktop --project mobile` to exercise live detail and simulated failure. Check the [Sunda close-up](https://histeclipse.limits.world/?ma=0.021&scale=ice&cam=5,107,1.015). Roll back a correction by restoring the previous pin, matching grid and fixtures. For the first cutover revert the full viewer migration, including the local level 4 files, and recheck the size before deployment. Keep all Earth versions intact.
+
+### Close-up ground
+
+[Earth's ground publisher](https://github.com/serroba/histeclipse-earth#close-up-ground) serves level 5 of NASA's [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), April 2004: 2,048 tiles of 675 × 675 pixels, 49,568,122 bytes, some 24 KB each. It is in the public domain, credited to NASA all the same. A view that comes close enough reads the manifest, a list of 21 KB for each of NASA's eight parts it touches, then the tiles in view: about 50 KB for one tile from 50 km up, and under 1 MB for a screen full of them. A thousand full screens are 1 GB at most. Level 4 and the grid stay in `public/textures/earth-tiles/`. A level 4 tile is drawn beneath until its finer ones arrive, and stays when they cannot be had. Leave the view and return to try again.
+
+1. Run `uv run histeclipse-pipeline earth-tiles --out "$stage/earth-tiles"` in `data-pipeline/` with a fresh staging directory outside `public/`. Copy only `manifest.json` and `4/` to `public/textures/earth-tiles/`. Keep the grid byte-identical to the released grid. Pass the staging folder to the Earth publisher.
+2. Compare the published manifest, grid, lists and tiles with the reviewed ones, with the viewer Origin and CORS response. Then update the `ground` pin and `e2e/fixtures/ground/` together. The [reader](../src/data/earthGround.ts) verifies each list and tile before drawing it.
+3. Run `pnpm exec vitest run src/data/earthGround.test.ts src/globe` and `e2e/earthTiles.spec.ts`. Check the [Nile's delta](https://histeclipse.limits.world/?t=2024-04-08T12:00Z&cam=30,31,1.008). Roll back a correction by restoring the previous pin, matching grid and fixtures. To undo the move itself, revert the viewer's pull request, level 5 included, and recheck the size before deployment.
 
 ### IAP redistribution review
 
@@ -162,13 +182,113 @@ The [OGIM database](https://doi.org/10.5281/zenodo.24505991) is [CC BY 4.0](http
 2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `dams` pin, `e2e/fixtures/dams/` and `dams-world.json` together: a test adds the dams up and compares.
 3. Run `pnpm exec vitest run src/data/dams.test.ts src/features/dams src/features/years` and the dams case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's file, the layer offers a retry and its strip still works.
 
+### Updating night lights
+
+[Li et al.'s harmonised night lights](https://doi.org/10.6084/m9.figshare.9828827.v10) are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The list of years carries the credit, the licence and what was changed. The 33 pictures, 1992 to 2024, are 6,947,288 bytes, 168,186 to 290,496 each, at 0.1° (about 11 km). The Night lights layer reads them only when a reader turns it on: the manifest, the list, the year shown and the next three. That is about 1 MB at 2020 and 0.3 GB for 1,000 openings on the last year; 1,000 plays through every year are about 7 GB. The world's brightly lit land for each year stays in the viewer, in `public/data/night-lights-world.json`.
+
+1. Run `uv run histeclipse-pipeline night-lights --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/night_lights.py) pins each of the 33 source files, 1.05 GB in all, by digest: keep them in the archive. A new year is a new row in `PINS`. Check that it joins the years before it: the makers' faint light changes with the satellite, so the maps add up only light above 10 of 63, and the total only land above 30. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#night-lights).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `nightLights` pin, `e2e/fixtures/night-lights/` (the list and the last year's picture) and `night-lights-world.json` together: a test compares their years.
+3. Run `pnpm exec vitest run src/data/nightLights.test.ts src/features/nightLights` and the night lights case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry.
+
+### Updating fertiliser
+
+[Lu & Tian's fertiliser maps](https://doi.org/10.1594/PANGAEA.863323) are [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The list of years carries the credit, the licence and what was changed. The 106 pictures, nitrogen and phosphorus for each year from 1961 to 2013, are 1,605,442 bytes in all, about 15 KB each, at half a degree. The Fertiliser layer reads them only when a reader turns it on: the manifest, the list, and the year shown and the next three of the nutrient picked. That is under 0.1 GB for 1,000 openings; 1,000 plays through every year of one nutrient are about 0.8 GB. The world's totals, FAO's own, stay in the viewer in `public/data/fertiliser-world.json`, so what is said of a year and the strip under the years never wait for Earth.
+
+1. Run `uv run histeclipse-pipeline fertiliser --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/fertiliser.py) pins the maps' archive, 8.7 MB, and FAO's totals by digest: keep both in the archive. The source's files for 1900 to 1960 repeat the 1961 map made fainter, and ten squares of 2013 are broken: both are left out. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#fertiliser).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `fertiliser` pin, `e2e/fixtures/fertiliser/` (the list and each nutrient's last picture) and `fertiliser-world.json` together.
+3. Run `pnpm exec vitest run src/data/fertiliser.test.ts src/features/fertiliser src/features/years` and the fertiliser case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry and its strip still works.
+
+### Updating built-up land
+
+[GISD30](https://doi.org/10.5281/zenodo.5220816), by Liu and colleagues, is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The list of years carries the credit, the licence and what was changed. The 8 pictures, for 1985 and every fifth year to 2020, are 2,684,666 bytes, 293,176 to 384,298 each, at 0.1° (about 11 km). The Built-up land layer reads them only when a reader turns it on: the manifest, the list, the year shown and the next one when it is near. That is about 0.39 GB for 1,000 openings, and 2.69 GB for 1,000 plays through every year. The world's total for each of the years stays in the viewer, in `public/data/built-up-world.json`, so what is said of a year and the strip under the years never wait for Earth.
+
+1. Run `uv run histeclipse-pipeline built-up --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`, on a Mac or another system with `bsdtar`: the archives are RARs. The [pipeline](../data-pipeline/src/histeclipse_pipeline/built_up.py) pins the 12 source archives, 1.3 GB in all, by digest: keep them in the archive. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#built-up-land).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `builtUp` pin, `e2e/fixtures/built-up/` (the list and the last year's picture) and `built-up-world.json` together: a test compares their years.
+3. Run `pnpm exec vitest run src/data/builtUp.test.ts src/features/builtUp src/features/years` and the built-up land case in `e2e/air.spec.ts`. Roll back by restoring the previous pin, fixtures and world file. Without Earth's files, the layer offers a retry and its strip still works.
+
+### Updating groundwater
+
+[Jasechko and colleagues' groundwater levels](https://doi.org/10.5281/zenodo.10003697) are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file carries the credit, the licence and what was changed. It holds the outlines of 1,693 aquifers with the middle trend of each one's wells from 2000 to 2022, and 618 squares of one degree with the change in their shared wells each year since 1950, against 2000. It is 422,240 bytes, sent as 133,789. The Groundwater layer reads it, and its 224-byte manifest, only when a reader turns it on: about 0.13 GB for 1,000 openings.
+
+1. Run `uv run histeclipse-pipeline groundwater --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/groundwater.py) pins the three archives it reads by digest: keep them in the archive. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#groundwater).
+2. Compare the published manifest and file with the reviewed ones, with the viewer Origin and CORS response. Then update the `groundwater` pin and `e2e/fixtures/groundwater/` together.
+3. Run `pnpm exec vitest run src/data/groundwater.test.ts src/features/groundwater` and the groundwater case in `e2e/air.spec.ts`. Roll back by restoring the previous pin and fixtures. Without Earth's file, the layer offers a retry.
+
+### Updating farmland
+
+[HYDE 3.3](https://doi.org/10.24416/UU01-94FNH0), Utrecht University, is [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as its files state. Its own site refuses scripts, so the pipeline reads [the unmodified copy](https://doi.org/10.5281/zenodo.23208896) of its baseline on Zenodo, whose record says CC BY 4.0: keep to the makers' own statement. They ask for [Klein Goldewijk et al. (2017)](https://doi.org/10.5194/essd-9-927-2017): the list of years carries all three DOIs, and the Earth publisher refuses it without them. The 60 pictures to 2020 go to Earth: 8,206,300 bytes in all, 9 to 216 KB each, at a quarter degree. The Farmland layer asks Earth for nothing from 2023 on: that map is the viewer's own, and stands in when Earth is out of reach. Earlier than that, it reads the manifest, the list, and the map shown and the next three. That is about 0.5 GB for 1,000 openings in the past; 1,000 plays through all of it are about 8.2 GB. The world's totals and the map of 2023 stay in the viewer in `public/data/farmland/`, 219 KB.
+
+1. Run `uv run histeclipse-pipeline farmland --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/farmland.py) reads two files, 974 MB, pinned by their SHA-256. Keep them in the archive.
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `farmland` pin, `e2e/fixtures/farmland/` (the list and the picture of 1700) and `public/data/farmland/` together. The contract, the texts and the layer's reach name the last year.
+3. Run `pnpm exec vitest run src/data/farmland.test.ts src/features/farmland src/features/years` and `e2e/farmland.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's two files.
+
+HYDE 3.5, which the viewer's Great Acceleration curves use, has newer totals: do not expect the two to agree to the last decimal.
+
+### Updating forest loss
+
+[Global Forest Change 2000–2025, v1.13](https://glad.earthengine.app/view/global-forest-change) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its makers ask for the credit "Hansen/UMD/Google/USGS/NASA" and for [Hansen et al. (2013)](https://doi.org/10.1126/science.1244693): the list of years carries both, and the Earth publisher refuses it without them. [The forest of 2000](https://doi.org/10.5281/zenodo.21921989) and [the causes](https://doi.org/10.5281/zenodo.19485190) are CC BY 4.0 too. The 25 yearly pictures go to Earth: 1,485,998 bytes in all, about 60 KB each, at a quarter degree. The layer asks Earth for nothing until a reader picks "Year by year": then it reads the manifest, the list, and the year shown and the next three. That is about 0.25 GB for 1,000 openings; 1,000 plays through every year are about 1.5 GB. The map of all the years and that of the causes stay with the viewer in `public/data/forest-loss/`, 159 KB: the first is what the layer opens on, and it stands in for a year's when Earth is out of reach.
+
+1. Run `uv run histeclipse-pipeline forest-loss --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/forest_loss.py) reads 280 tiles, 9.2 GB in all, one at a time, and keeps only each tile's counts in `.cache/forest/`. The tiles have no published SHA-256, so the counts are pinned by a digest. Keep the tiles in the archive.
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `forestLoss` pin, `e2e/fixtures/forest-loss/` (the list and the last picture) and `public/data/forest-loss/` together. The contract, the texts and the layer's reach name the last year.
+3. Run `pnpm exec vitest run src/data/forestLoss.test.ts src/features/forestLoss` and `e2e/forestLoss.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's three files.
+
+Give no areas: the makers ask that none be worked out by counting the map's points.
+
+### Updating ozone
+
+The daily shape of the ozone layer comes from the [CAMS global reanalysis, EAC4](https://doi.org/10.24381/d58bbf47), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its list on Earth carries the credit, both Copernicus notices and how to read a picture, and the Earth publisher refuses it without them. The 46 pictures are 33,728,308 bytes, some 730 KB each: July to September and October to December of each year from 2003 to 2025. The layer asks Earth for nothing on a day outside those seasons. On a day in one it reads the manifest, the list and that day's picture, then the one before and the one after when idle: at most 2.3 MB an opening, 2.3 GB for 1,000. A play through every season reads all 46. The October maps, the record and each day's area stay in `public/data/ozone/`: the October map stands in when Earth cannot be reached, and the chip offers to try again.
+
+1. Run `uv run histeclipse-pipeline ozone-shell --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. It needs an account of the Atmosphere Data Store, its key in `~/.cdsapirc`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/ozone_shell.py) asks for each season and pins it by a digest of its numbers, as the store makes each file afresh. Archive what it brings in: the files first used were not kept. Version 1.0.0 was repacked from the PNGs the viewer had, every point compared. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#ozone).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `ozone` pin, `e2e/fixtures/ozone/` (the list and the pictures from July 2003 and July 2006) and `public/data/ozone/shell.json` together.
+3. Run `pnpm exec vitest run src/data/ozoneShell.test.ts src/features/ozone` and `e2e/ozone.spec.ts`. Roll back by restoring the previous pin, fixtures and index. To undo the move itself, revert the viewer's pull request, PNGs included, and recheck the size before deployment.
+
+### Updating haze
+
+The [CAMS global reanalysis, EAC4](https://doi.org/10.24381/fd75fff2), monthly averaged fields, is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), stated on its page in the Atmosphere Data Store. Copernicus also asks for two notices, that the data was modified and that it is not responsible for its use: the list of years carries both with the credit, and the Earth publisher refuses it without them. The 23 pictures, one for each year from 2003 to 2025, are 239,690 bytes in all, about 10 KB each, at one degree. The Haze and dust layer asks Earth for nothing until a reader picks "Year by year": then it reads the manifest, the list, and the year shown and the next three. That is about 0.05 GB for 1,000 openings; 1,000 plays through every year are about 0.25 GB. The two curves, the average and the change stay in the viewer in `public/data/haze/`, 24 KB: the average is what the layer opens on, and it stands in when Earth cannot be reached.
+
+1. Run `uv run histeclipse-pipeline haze --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. It needs an account of the Atmosphere Data Store, its key in `~/.cdsapirc`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/haze.py) asks for the months, 85 MB, and keeps them in `.cache/aerosols/`. The store makes each file afresh, so they are pinned by a digest of their numbers, not of the file. To add a year, change `LAST`, ask again, compare the years already published, then change the digest and archive the file. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#haze).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `haze` pin, `e2e/fixtures/haze/` (the list and the last picture) and `public/data/haze/` together. The contract, the texts and the key name the last year.
+3. Run `pnpm exec vitest run src/data/haze.test.ts src/features/haze src/features/years` and `e2e/haze.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's three files.
+
+### Updating land water
+
+[COST-G GravIS RL02](https://doi.org/10.5880/COST-G.GRAVIS_02_L3_TWS) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), stated in the file itself. The list of years carries the credit, the licence and what was changed. The 21 pictures, one for each year from 2003 to 2025 but 2017 and 2018, are 115,342 bytes in all, about 5 KB each, at one degree. The Land water layer asks Earth for nothing until a reader picks "Year by year": then it reads the manifest, the list, and the year shown and the next three. That is about 0.03 GB for 1,000 openings; 1,000 plays through every year are about 0.12 GB. The land's total and the map of the change since 2003 stay in the viewer in `public/data/land-water/`, 9 KB: the change is what the layer opens on, and it stands in when Earth cannot be reached.
+
+1. Run `uv run histeclipse-pipeline land-water --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/land_water.py) pins the source, 541 MB, by digest. GFZ writes each new month into the same file, so its address soon gives other bytes: build from the archived copy, in `.cache/land-water/`. To add a year, archive the new file, then change the digest and `LAST`. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#land-water).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `landWater` pin, `e2e/fixtures/land-water/` (the list and the last picture) and `public/data/land-water/` together. The contract, the texts and the key name the last year.
+3. Run `pnpm exec vitest run src/data/landWater.test.ts src/features/landWater src/features/years` and `e2e/landWater.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's two files.
+
+### Updating heat and work
+
+[Parsons and colleagues' hours of work lost to heat](https://doi.org/10.5281/zenodo.5594470) are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The list carries the credit, the licence, what was changed and the world's totals. The four pictures, for 2001–2020 and for 1, 2 and 3°C more, are 224,052 bytes in all, at half a degree. Climate futures reads the 214-byte manifest, the 1,753-byte list and all four pictures when a reader opens its **Heat and work** row, as a place is compared across them: about 0.23 GB for 1,000 openings.
+
+1. Run `uv run histeclipse-pipeline heat-work --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/heat_work.py) pins the six files it reads, 3.4 GB, by digest: they are in the archive, under `heat-work/`. It keeps each level's mean beside its file, so a file can go before the next one comes. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#heat-and-work).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `heatWork` pin and `e2e/fixtures/heat-work/` together.
+3. Run `pnpm exec vitest run src/data/heatWork.test.ts src/features/climateFutures` and the heat and work case in `e2e/climateFutures.spec.ts`. Roll back by restoring the previous pin and fixtures. Without Earth's files, the row says so, offers a retry, and the climate's own map stays.
+
+### Updating ocean acidity
+
+[OceanSODA-ETHZ](https://doi.org/10.25921/m5wx-ja34) is CC0 in [data.gov's record of it](https://catalog.data.gov/dataset/oceansoda-ethz-a-global-gridded-dataset-of-the-surface-ocean-carbonate-system-for-seasonal). NOAA's own page states no licence and asks for it to be cited. The list of years carries the credit, the licence and what was changed. The 42 pictures, one for each year from 1983 to 2024, are 1,123,438 bytes in all, about 27 KB each, at one degree. Red is the aragonite saturation, green the pH and blue the change since 1983 to 1987, so another map of the same year asks for nothing. The Ocean acidity layer reads them only when a reader turns it on: the manifest, the list, and the year shown and the next three. That is about 0.11 GB for 1,000 openings; 1,000 plays through every year are about 1.1 GB. The world's curve and the map of 2024 stay in the viewer in `public/data/ocean-acidity/`, 34 KB: the curve never waits for Earth, and the map stands in when Earth cannot be reached.
+
+1. Run `uv run histeclipse-pipeline ocean-acidity --out "$stage"` in `data-pipeline/` with a fresh staging directory outside `public/`. The [pipeline](../data-pipeline/src/histeclipse_pipeline/ocean_acidity.py) pins the source, 1.2 GB, by digest: keep it in the archive. Its first January is missing, so 1983 is its first whole year. Publish with the [Earth publisher](https://github.com/serroba/histeclipse-earth#ocean-acidity).
+2. Compare the published manifest, list and pictures with the reviewed ones, with the viewer Origin and CORS response. Then update the `oceanAcidity` pin, `e2e/fixtures/ocean-acidity/` (the list and the last picture) and `public/data/ocean-acidity/` together. The contract, the texts and the key name the last year.
+3. Run `pnpm exec vitest run src/data/oceanAcidity.test.ts src/features/oceanAcidity src/features/years` and `e2e/oceanAcidity.spec.ts`. Roll back by restoring the previous pin, fixtures and the viewer's two files.
+
 ### Updating close-ups
 
-Universe serves the layers a close-up's 3D model is built from. The first, [Stephan’s Quintet](stephans-quintet.md), is three files of 96,393 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. NGC 7320’s own close-up reads the same three. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
+Universe serves the layers a close-up's 3D model is built from. [Andromeda](andromeda.md) is three files of 69,230 bytes, read when a reader chooses **Zoom to galaxy**. Its colours come from the Digitized Sky Survey, for non-profit use only. [Stephan’s Quintet](stephans-quintet.md) is three files of 96,525 bytes, read in three requests when a reader chooses **Zoom to it**, and never at startup. NGC 7320’s own close-up reads the same three. The picture it is made from is NASA, ESA, CSA, and STScI's, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the file carries the credit, the licence and what was changed.
 
-1. Run `uv run scripts/stephans_quintet.py "$stage"` with a fresh staging directory outside `public/`. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
+1. Run `uv run scripts/stephans_quintet.py "$stage"`, then `uv run scripts/andromeda.py <inputs> "$stage"`, with a fresh staging directory outside `public/`. One pin serves every close-up, so a new release carries the earlier ones. Give a changed file a new `closeup-<version>`. Look at the model before publishing: a published release is never changed.
 2. Publish it in [Universe](https://github.com/serroba/histeclipse-universe#close-ups), and compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `closeUps` pin and `e2e/fixtures/closeup/` together.
-3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
+3. Run `pnpm exec vitest run src/data/closeUpSheets.test.ts src/features/milkyWay e2e/csp.unit.ts` and the Quintet and Andromeda cases in `e2e/cosmicWeb.spec.ts`. Roll back by restoring the previous pin and fixtures. Without the files, the flat picture stays.
+
+### Updating Gaia's stars
+
+Universe serves a sample of the bright stars [Gaia](gaia.md#the-stars-seen-from-outside) measured within 10,000 light-years: 249,775 stars in six files of 2,005,006 bytes, about 2 GB for 1,000 readers who go out to the Galaxy. The viewer asks for them once the camera has stayed a second between 3,000 and 404,000 light-years from Earth, never at startup. The data are ESA's, [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/): non-commercial use, credit ESA/Gaia/DPAC.
+
+1. Follow the [Universe publisher](https://github.com/serroba/histeclipse-universe#the-milky-ways-bright-stars), `scripts/gaia.py`. The raw tables and their checksums are in the archive, under `gaia-dr4/bright-stars`. Give a changed file a new `milkyway-<version>`.
+2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `milkyWay` pin.
+3. Run `pnpm exec vitest run src/data/gaiaStars.test.ts src/features/milkyWay e2e/csp.unit.ts`. Local browser tests are answered with nothing for these files (`e2e/support.ts`), so look at the Galaxy once with the real ones. Roll back by restoring the previous pin. Without the files, the Hipparcos stars and their smaller outline stay.
 
 ### Updating the Moon-forming impact
 

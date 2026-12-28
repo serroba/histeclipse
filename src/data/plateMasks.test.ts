@@ -23,7 +23,7 @@ describe('the continent masks', () => {
   it('blend like the other deep-time maps', async () => {
     const loaded = await loadPlateMasks('/x', serve(index));
     const between = framesAround(loaded.frames, 252);
-    expect([between.younger.file, between.older.file]).toEqual(['250.png', '255.png']);
+    expect([between.younger.file, between.older.file]).toEqual(['250.webp', '255.webp']);
   });
 
   it('carry how they line up with the surface map, where it reaches', async () => {

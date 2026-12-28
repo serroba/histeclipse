@@ -1,0 +1,14 @@
+/* A path's code with its name (#2418): small and quiet, under the name where the name heads a
+   column or labels a figure. */
+.path-code {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* In a sentence it follows the name on the line. */
+p .path-code {
+  display: inline;
+}

@@ -34,7 +34,8 @@
     "Firm: CO₂ concentration, the ozone column and aragonite saturation, measured directly.",
     "Modelled from observations: radiative forcing, freshwater disturbance, nutrient flows, forest cover.",
     "Estimated within wide ranges: extinction rates and the energy taken from ecosystems.",
-    "Judged, with no numbers past the boundary: novel entities."
+    "Judged, with no numbers past the boundary: novel entities.",
+    "For Holocene temperatures, the bands span the 5th to 95th percentiles within each study. [Temp12k](kaufman2020) and [Osman et al.](osman2021) can still disagree on whether Earth warmed or cooled over millennia. See [IPCC AR6, Chapter 1](chen2021) on combining evidence."
   ],
   "reading": [
     "planetaryHealthCheck2026",

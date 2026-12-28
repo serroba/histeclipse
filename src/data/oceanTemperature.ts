@@ -26,7 +26,7 @@ const DepthSchema = v.strictObject({
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const OceanTemperatureSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
   ...HEADER_ADDED,
@@ -60,7 +60,7 @@ const calendarYear = v.pipe(v.number(), v.integer());
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const OceanDeepSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
   ...HEADER_ADDED,
@@ -102,10 +102,10 @@ export function deepYear(deep: OceanDeep, at: number): number | null {
   return Math.min(wanted, deep.last);
 }
 
-/** A deep level's map for the year of `at`, `deep/3000m/1997.png`, or null where none. */
+/** A deep level's map for the year of `at`, `deep/3000m/1997.webp`, or null where none. */
 export function deepFile(deep: OceanDeep, depth: string, at: number): string | null {
   const shown = deepYear(deep, at);
-  return shown === null ? null : `deep/${depth}/${String(shown)}.png`;
+  return shown === null ? null : `deep/${depth}/${String(shown)}.webp`;
 }
 
 /** What the globe shows at a deep level: the year, the scale, and how little was measured. */
@@ -136,16 +136,16 @@ export function shownMonth(maps: OceanTemperature, at: number): number | null {
   return shown < numberOf(maps.first) || shown > numberOf(maps.last) ? null : shown;
 }
 
-/** A depth's map for a month, `100m/1997-12.png`, or null where there is none. */
+/** A depth's map for a month, `100m/1997-12.webp`, or null where there is none. */
 export function depthFile(maps: OceanTemperature, depth: string, at: number): string | null {
   const shown = shownMonth(maps, at);
-  return shown === null ? null : `${depth}/${stampOf(shown)}.png`;
+  return shown === null ? null : `${depth}/${stampOf(shown)}.webp`;
 }
 
-/** The equatorial section's image for a month, `section/1997-12.png`, or null. */
+/** The equatorial section's image for a month, `section/1997-12.webp`, or null. */
 export function sectionFile(maps: OceanTemperature, at: number): string | null {
   const shown = shownMonth(maps, at);
-  return shown === null ? null : `section/${stampOf(shown)}.png`;
+  return shown === null ? null : `section/${stampOf(shown)}.webp`;
 }
 
 /** A depth in words: `the surface`, `100 m`. */

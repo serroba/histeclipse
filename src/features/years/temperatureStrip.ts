@@ -6,8 +6,8 @@
  * years shown and the line's own range, so the industrial era's rise fills it. Dragged along, it
  * takes the years there, as the slider does. Its caption says the year's temperature, and which
  * record says it. Past today it carries on as the emissions paths (#2180), each a 20-year mean:
- * the picked one with its very likely range shaded, and the caption names the path. The measured
- * line has its own 95% range shaded and said (#537).
+ * both selected paths with their ranges shaded, and the caption names the path. Each record
+ * has its own 95% range shaded behind it and said (#537).
  */
 
 import { CORRIDOR_FROM } from '../../data/holoceneTemperature';
@@ -42,20 +42,18 @@ function svgNode(tag: string, attributes: Readonly<Record<string, string>>): SVG
   return node;
 }
 
-/** The paths under the records: the picked path's range, then each path's line in its colour. */
+/** The paths under the records: the selected ranges, then each path's line in its colour. */
 function pathParts(paths: StripPaths, scale: ReturnType<typeof scales>): SVGElement[] {
-  const { lines, range } = pathPoints(paths, scale);
-  const picked = lines.find(({ role }) => role === 'picked');
+  const { lines, bands } = pathPoints(paths, scale);
   return [
-    ...(range === '' || picked === undefined
-      ? []
-      : [
-          svgNode('polygon', {
-            class: 'temperature-range',
-            points: range,
-            fill: pathColour(picked.id),
-          }),
-        ]),
+    ...bands.map(({ id, points }) =>
+      svgNode('polygon', {
+        class: 'temperature-range',
+        'data-path': id,
+        points,
+        fill: pathColour(id),
+      }),
+    ),
     ...lines.map(({ id, role, drawn }) =>
       svgNode('polyline', {
         class: `temperature-path is-${role}`,
@@ -65,6 +63,20 @@ function pathParts(paths: StripPaths, scale: ReturnType<typeof scales>): SVGElem
       }),
     ),
   ];
+}
+
+/** Each record's own range, behind every line: wider the less there is to go on. */
+function rangeParts(view: TemperatureStripView, { x, y }: ReturnType<typeof scales>): SVGElement[] {
+  const at = (year: number, celsius: number): string =>
+    `${x(year).toFixed(1)},${y(celsius).toFixed(1)}`;
+  return view.ranges.map(({ id, points }) => {
+    const top = points.map(([year, , most]) => at(year, most));
+    const bottom = points.map(([year, least]) => at(year, least)).reverse();
+    return svgNode('polygon', {
+      class: `temperature-record-range is-${id}`,
+      points: [...top, ...bottom].join(' '),
+    });
+  });
 }
 
 /**
@@ -125,19 +137,7 @@ function stripParts(view: TemperatureStripView): SVGElement[] {
     );
   }
   if (view.paths !== null) parts.push(...pathParts(view.paths, { x, y }));
-  // The measured line's own range, behind it: wider in the early years, when less was measured.
-  if (view.measuredRange.length > 1) {
-    const at = (year: number, celsius: number): string =>
-      `${x(year).toFixed(1)},${y(celsius).toFixed(1)}`;
-    const top = view.measuredRange.map(([year, , most]) => at(year, most));
-    const bottom = view.measuredRange.map(([year, least]) => at(year, least)).reverse();
-    parts.push(
-      svgNode('polygon', {
-        class: 'temperature-measured-range',
-        points: [...top, ...bottom].join(' '),
-      }),
-    );
-  }
+  parts.push(...rangeParts(view, { x, y }));
   for (const { id, points } of view.lines) {
     parts.push(
       svgNode('polyline', {

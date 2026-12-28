@@ -33,6 +33,11 @@ export interface LoadOnceOptions<T> {
    * load still waits for the reader rather than being asked again at every moment.
    */
   readonly retryInNotice?: boolean;
+  /**
+   * The whole notice in everyday words, in place of "Could not load…" and the error's own text
+   * (#2309), where that would mean nothing to the reader.
+   */
+  readonly told?: string;
 }
 
 export function loadOnce<T>(options: LoadOnceOptions<T>): LoadOnce<T> {
@@ -50,7 +55,7 @@ export function loadOnce<T>(options: LoadOnceOptions<T>): LoadOnce<T> {
       },
       (error: unknown) => {
         status = 'failed';
-        const message = `Could not load ${options.what}: ${errorMessage(error)}`;
+        const message = options.told ?? `Could not load ${options.what}: ${errorMessage(error)}`;
         if (options.retryInNotice === true) options.context.notify(message, retry);
         else options.context.notify(message);
         options.context.refresh();

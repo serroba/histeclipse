@@ -13,7 +13,7 @@ test('on a slow connection, the globe keeps changing as deep time plays', async 
     await page.goto('./?ma=300');
     await globeRendered(page);
     // Each map takes longer to arrive than playing spends on it.
-    await page.route('**/data/paleodem/*.png', async (route) => {
+    await page.route(/\/paleodem\/\d+\.webp$/, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 700));
       await route.continue();
     });

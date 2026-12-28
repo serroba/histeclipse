@@ -38,6 +38,7 @@ import { installEarthFold } from './earthFold';
 import { createMoonMesh } from './moonMesh';
 import { moonReliefPart } from './moonRelief';
 import { createEarthTileLayer } from './earthTiles';
+import { groundDetail } from './groundDetail';
 import { createReliefTileLayer } from './reliefTileLayer';
 import { BodiesInSpace } from './bodiesInSpace';
 import { createSpinAxis, PlacePin } from './earthMarks';
@@ -131,14 +132,14 @@ export function createGlobe(
     pixels: () => renderer.domElement.height,
     requestRender: invalidate,
     reportLevel: (z: number) => {
-      if (name !== 'reliefTiles') return;
-      if (z > 0) container.dataset['reliefTilesLevel'] = String(z);
-      else delete container.dataset['reliefTilesLevel'];
+      if (z > 0) container.dataset[`${name}Level`] = String(z);
+      else Reflect.deleteProperty(container.dataset, `${name}Level`);
     },
     report: (...counts: number[]) => (container.dataset[name] = counts.join('/')),
   });
   const earthTiles = createEarthTileLayer(earth, {
     ...tileOptions('earthTiles'),
+    detail: groundDetail,
     anisotropy: renderer.capabilities.getMaxAnisotropy(),
   });
   const reliefTiles = createReliefTileLayer(earth, tileOptions('reliefTiles'));
@@ -347,6 +348,10 @@ export function createGlobe(
     requestBody,
     holdCraft: frames.hold,
     holdPoint: frames.holdPoint,
+    frameGalaxy: (matrix) => {
+      rig.galaxy.place(matrix);
+      invalidate();
+    },
     captureAround: capturing(renderer, scene),
     holdToSun: space.holdToSun,
     spaceToScene: () => space.spaceToScene(),

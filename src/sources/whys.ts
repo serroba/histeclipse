@@ -61,6 +61,11 @@ import comets from './whys/comets.json' with { type: 'json' };
 import heliosphere from './whys/heliosphere.json' with { type: 'json' };
 import milkyWay from './whys/milkyWay.json' with { type: 'json' };
 import neutronStarMerger from './whys/neutronStarMerger.json' with { type: 'json' };
+import nightLights from './whys/nightLights.json' with { type: 'json' };
+import fertiliser from './whys/fertiliser.json' with { type: 'json' };
+import groundwater from './whys/groundwater.json' with { type: 'json' };
+import fishing from './whys/fishing.json' with { type: 'json' };
+import builtUp from './whys/builtUp.json' with { type: 'json' };
 import oceanCurrents from './whys/oceanCurrents.json' with { type: 'json' };
 import oceanHeat from './whys/oceanHeat.json' with { type: 'json' };
 import oceanTemp from './whys/oceanTemp.json' with { type: 'json' };
@@ -84,6 +89,12 @@ import haloCurves from './whys/haloCurves.json' with { type: 'json' };
 import carbonBudget from './whys/carbonBudget.json' with { type: 'json' };
 import rain from './whys/rain.json' with { type: 'json' };
 import seaTrend from './whys/seaTrend.json' with { type: 'json' };
+import farmland from './whys/farmland.json' with { type: 'json' };
+import forestLoss from './whys/forestLoss.json' with { type: 'json' };
+import haze from './whys/haze.json' with { type: 'json' };
+import landWater from './whys/landWater.json' with { type: 'json' };
+import oceanAcidity from './whys/oceanAcidity.json' with { type: 'json' };
+import oceanOxygen from './whys/oceanOxygen.json' with { type: 'json' };
 import frozen from './whys/frozen.json' with { type: 'json' };
 import warming from './whys/warming.json' with { type: 'json' };
 import futures from './whys/futures.json' with { type: 'json' };
@@ -138,10 +149,16 @@ export const WHYS_CONTENT = {
   frozen,
   carbonBudget,
   rain,
+  landWater,
+  haze,
+  forestLoss,
+  farmland,
   futures,
   oceanHeat,
   oceanTemp,
   seaTrend,
+  oceanOxygen,
+  oceanAcidity,
   enso,
   amoc,
   oceanCurrents,
@@ -171,4 +188,9 @@ export const WHYS_CONTENT = {
   haloCurves,
   ancientMining,
   dams,
+  nightLights,
+  fertiliser,
+  groundwater,
+  fishing,
+  builtUp,
 };

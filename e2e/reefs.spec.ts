@@ -6,6 +6,9 @@
  */
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('the reef builders mark the Capitan, its builders argued, and draw the builders’ rows with the reef crises @acceptance', async ({
   page,

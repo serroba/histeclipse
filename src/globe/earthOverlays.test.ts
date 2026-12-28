@@ -51,12 +51,27 @@ describe('EarthOverlays', () => {
     const { made, uniforms } = overlays();
     const projection = made.history.add(HISTORY_PAINT_ORDER.climateProjection);
     made.history.add(HISTORY_PAINT_ORDER.states).show(() => calls.push('states'));
-    expect(uniforms['climateProjectionActive']?.value).toBe(0);
+    expect(uniforms['ownLight']?.value).toBe(0);
     projection.show(() => calls.push('projection'));
-    expect(uniforms['climateProjectionActive']?.value).toBe(1);
+    expect(uniforms['ownLight']?.value).toBe(1);
     projection.show(null);
-    expect(uniforms['climateProjectionActive']?.value).toBe(0);
+    expect(uniforms['ownLight']?.value).toBe(0);
     expect(uniforms['empiresActive']?.value).toBe(1);
+  });
+
+  it('keeps the lights at night as bright by day (#2081)', () => {
+    const { made, uniforms } = overlays();
+    const lights = made.history.add(HISTORY_PAINT_ORDER.nightLights);
+    lights.show(() => calls.push('lights'));
+    expect(uniforms['ownLight']?.value).toBe(1);
+    lights.show(null);
+    expect(uniforms['ownLight']?.value).toBe(0);
+  });
+
+  it('keeps the sea’s ice out of the colours of the fish landed (#2081)', () => {
+    const { made, uniforms } = overlays();
+    made.history.add(HISTORY_PAINT_ORDER.fishing).show(() => calls.push('fishing'));
+    expect(uniforms['ownLight']?.value).toBe(1);
   });
 
   it('shades the settled land in whole thousands of years, once for each', () => {

@@ -16,7 +16,9 @@ import { sunInModel } from './galaxyPlacement';
 export const GALAXY_ONLY = 1;
 /** A ring's width on screen, and a dot's, CSS px. */
 const RING = 11;
-const DOT = 4.5;
+export const DOT = 4.5;
+/** A dot no wider than this, CSS px, is a glint (`topicMarks.ts`). */
+const GLINT_UP_TO = 3.5;
 /** How far apart on screen, CSS px, two rings must be for both to be whole; nearer than the
  * first of these, one is a dot. */
 const CROWDED = 12;
@@ -26,31 +28,38 @@ const VERTEX = /* glsl */ `
   attribute vec3 colour;
   attribute float grown;
   uniform float pixelRatio;
+  uniform float dot;
   varying vec3 vColour;
   varying float vGrown;
   varying float vSize;
   void main() {
     vColour = colour;
     vGrown = grown;
-    vSize = mix(${DOT.toFixed(1)}, ${RING.toFixed(1)}, grown) * pixelRatio;
+    vSize = mix(dot, ${RING.toFixed(1)}, grown) * pixelRatio;
     gl_PointSize = vSize;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
-// A dot, opening into a ring round a dark middle as it grows.
+// A dot, opening into a ring round a dark middle as it grows. With `others` at 0 only a whole
+// ring is drawn: the one picked, while another kind's topic is open (`topicMarks.ts`).
 const FRAGMENT = /* glsl */ `
   uniform float opacity;
+  uniform float others;
+  uniform float dot;
   varying vec3 vColour;
   varying float vGrown;
   varying float vSize;
   void main() {
     float out_ = length(gl_PointCoord - 0.5) * 2.0;
-    float edge = 2.0 / vSize;
+    // A glint is too small for a soft edge: it is drawn crisp, and whole.
+    float glint = (1.0 - vGrown) * step(dot, ${GLINT_UP_TO.toFixed(1)});
+    float edge = mix(2.0, 1.0, glint) / vSize;
     float disc = 1.0 - smoothstep(1.0 - 2.0 * edge, 1.0, out_);
     float middle = 1.0 - smoothstep(0.56 - edge, 0.56 + edge, out_);
     float dark = middle * smoothstep(0.35, 0.8, vGrown);
-    gl_FragColor = vec4(vColour * (1.0 - dark), disc * mix(0.75, mix(1.0, 0.8, dark), vGrown) * opacity);
+    float kept = mix(others, 1.0, step(0.995, vGrown));
+    gl_FragColor = vec4(vColour * (1.0 - dark), disc * mix(mix(0.75, 1.0, glint), mix(1.0, 0.8, dark), vGrown) * opacity * kept);
     #include <colorspace_fragment>
   }
 `;
@@ -86,6 +95,10 @@ export interface Placed {
 
 export interface Rings {
   readonly opacity: { value: number };
+  /** A dot's width on screen, CSS px: smaller for a glint (`topicMarks.ts`). */
+  readonly dot: { value: number };
+  /** How much of those that are not whole rings is drawn: 0 leaves the one picked alone. */
+  readonly others: { value: number };
   /** Draw each at its size, in the file's order; whether any changed. */
   grow(sizes: readonly number[]): boolean;
   place(holes: readonly BlackHole[]): Placed[];
@@ -94,9 +107,13 @@ export interface Rings {
 /** Draws them all in `group`, each a ring until told to shrink. */
 export function rings(group: Group): Rings {
   const opacity = { value: 0 };
+  const dot = { value: DOT };
+  const others = { value: 1 };
   const material = new ShaderMaterial({
     uniforms: {
       opacity,
+      dot,
+      others,
       pixelRatio: { value: Math.min(globalThis.devicePixelRatio || 1, 2) },
     },
     vertexShader: VERTEX,
@@ -112,6 +129,8 @@ export function rings(group: Group): Rings {
   group.add(points);
   return {
     opacity,
+    dot,
+    others,
     grow(sizes) {
       const grown = points.geometry.getAttribute('grown') as BufferAttribute;
       if (sizes.every((size, index) => Math.abs(grown.getX(index) - size) < 0.01)) return false;

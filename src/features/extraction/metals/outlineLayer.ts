@@ -109,7 +109,7 @@ export const outlineLayer: LayerFactory<Outlines | null> = (host) => {
   const kept = new Map<string, Laid>();
 
   function lay(square: MineSquare): Laid {
-    const { corners, mines, lines, faces } = squareShape(square);
+    const { corners, of: mines, lines, faces } = squareShape(square);
     const places = new BufferAttribute(corners, 3);
     const full = new BufferAttribute(new Float32Array(mines.length), 1);
     const part = (index: Uint32Array<ArrayBuffer>): BufferGeometry =>

@@ -11,6 +11,7 @@ from histeclipse_pipeline.raster import (
     DATA,
     Json,
     anomaly_channels,
+    as_webp,
     categories,
     constant,
     decode,
@@ -71,6 +72,27 @@ def test_reads_a_greyscale_image_in_pieces_with_a_byte_for_none() -> None:
     read = decode(_png(pixels, "L"), kind, scale_of({"depth": 126.0}))
     expected = np.array([[np.nan, -126.0, 0.0, 100.0]])
     assert np.array_equal(read["L"], expected, equal_nan=True)
+
+
+def test_a_webp_keeps_every_byte_of_a_png_under_see_through_pixels_too() -> None:
+    every = np.arange(256, dtype=np.float64)
+    pixels = np.stack([every, every[::-1], np.roll(every, 7), np.where(every < 99, 0, 255)], -1)
+    with Image.open(io.BytesIO(as_webp(_png(pixels[None], "RGBA")))) as opened:
+        assert opened.format == "WEBP"
+        assert np.array_equal(np.asarray(opened), pixels[None])
+
+
+def test_reads_a_greyscale_webp_and_refuses_one_whose_channels_differ() -> None:
+    height: Json = {
+        "channel": "L",
+        "holds": "height",
+        "pieces": [{"bytes": [0, 255], "from": 0, "to": 255}],
+    }
+    kind: dict[str, Json] = {"files": "x.webp", "grid": nodes(1, 256), "channels": [height]}
+    grey = np.arange(256, dtype=np.float64)[None]
+    assert np.array_equal(decode(as_webp(_png(grey, "L")), kind, scale_of())["L"], grey)
+    with pytest.raises(ValueError, match="channels differ"):
+        _ = decode(as_webp(_png(np.eye(3)[None], "RGB")), kind, scale_of())
 
 
 def test_refuses_a_constant_that_is_not_one_and_an_image_of_another_mode() -> None:

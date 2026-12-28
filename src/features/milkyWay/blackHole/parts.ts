@@ -70,6 +70,15 @@ function widthPart({ width }: HoleStar, space: HoleSpace): Part {
       error: 'Rough, and more so for the hottest stars.',
     };
   }
+  if (space.stream) {
+    return {
+      part: 'size',
+      of: 'its star',
+      grade: 'modelled',
+      note: 'The two masses and their orbit set the limit to how far the star can swell. Its surface follows that boundary, the Roche lobe. Gas escapes at the point where the pulls balance in the turning frame. The star brims over a little there, through a smooth neck. How wide the neck is drawn is an estimate.',
+      sources: known(hole.sources),
+    };
+  }
   const note =
     width === 'full'
       ? 'Drawn as wide as the black hole’s pull lets it be, by a formula of [Eggleton (1983)](eggleton1983Roche): past that, gas spills off it. The star would be drawn out towards the black hole. It is drawn round here.'
@@ -89,11 +98,12 @@ function starParts(star: HoleStar, space: HoleSpace): Part[] {
       part: 'surface',
       of: 'its star',
       grade: 'imagined',
-      note:
-        star.heat === 'light'
+      note: space.stream
+        ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here. It is dimmest near the tip, where gravity is weakest, as models of its changing light assume.'
+        : star.heat === 'light'
           ? 'Its colour follows its measured temperature, made stronger than an eye would see it. Its face is drawn plain: no telescope can see one.'
           : `Its colour is a guess from its mass, and its face is drawn plain.${guess}`,
-      sources: [],
+      sources: space.stream ? ['vanGrunsven2017'] : [],
     },
   ];
 }
@@ -168,14 +178,40 @@ function orbitParts(orbit: HoleOrbit, space: HoleSpace): Part[] {
           part: 'motion',
           of: 'its star',
           grade: 'imagined',
-          note: 'The time once round is measured. Where the star is on the day shown is not known here, so it starts from a place picked for the view.',
+          note: space.stream
+            ? 'The time once round is measured. The clock shows hours and minutes from a starting position chosen to show the stream clearly.'
+            : 'The time once round is measured. Where the star is on the day shown is not known here, so it starts from a place picked for the view.',
           sources: [],
         },
   ];
 }
 
-function gasPart({ disc }: HoleSpace): Part[] {
+function gasPart({ disc, stream }: HoleSpace): Part[] {
   if (disc === null) return [];
+  if (stream)
+    return [
+      {
+        part: 'activity',
+        of: 'the hot spot',
+        grade: 'seen',
+        note: 'Astronomers mapped the speeds of glowing hydrogen from shifts in its light. They found a bright patch where the stream meets the disc, even between outbursts.',
+        sources: ['gonzalez2010V616'],
+      },
+      {
+        part: 'motion',
+        of: 'the gas',
+        grade: 'modelled',
+        note: 'The model follows gas under the gravity of both bodies until it hits the disc. The streaks move at the speeds it gives. The gas creeps out of the star, falls for about two hours and lands at more than 600 km/s. In the disc, gas nearer the black hole goes round faster: once in more than two hours at the rim, and some 370 times a second at the inner edge. The model leaves out pressure and magnetic fields. The disc radius is an estimate. The stream view turns with the star.',
+        sources: ['vanGrunsven2017', 'eggleton1983Roche', 'gonzalez2010V616'],
+      },
+      {
+        part: 'surface',
+        of: 'the disc',
+        grade: 'imagined',
+        note: 'The colours and streaks make the flow visible. Time slows as you zoom in, so you can follow the gas at every distance. Nearer the middle of each view it still goes round too fast, so its streaks blur into rings. The glow near the black hole suggests an outburst. The gas usually shines much more faintly. At the scale of the pair, the shadow is too small to see.',
+        sources: ['marcel2026', 'gonzalez2010V616'],
+      },
+    ];
   return [
     {
       part: 'activity',

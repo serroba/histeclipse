@@ -30,7 +30,7 @@ import numpy as np
 from PIL import Image
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
-from histeclipse_pipeline.raster import image, nodes, raster
+from histeclipse_pipeline.raster import as_webp, image, nodes, raster
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
 type Grid = np.typing.NDArray[np.float64]
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 #: A byte holds concentration in steps of 0.4%: 250 is full cover.
 STEPS_PER_PERCENT = 2.5
 NSIDC_URL = "https://noaadata.apps.nsidc.org/NOAA/G02135/{pole}/monthly/geotiff/{month:02d}_{name}/{p}_{year}{month:02d}_concentration_v4.0.tif"
@@ -345,15 +345,15 @@ class Source:
 def write_source(folder: Path, source: Source, months: tuple[Grid, Grid]) -> Json:
     """Write a source's two maps and return its index entry."""
     most, least = most_and_least(*months)
-    _ = (folder / f"{source.id}-most.png").write_bytes(to_png(most))
-    _ = (folder / f"{source.id}-year-round.png").write_bytes(to_png(least))
+    _ = (folder / f"{source.id}-most.webp").write_bytes(as_webp(to_png(most)))
+    _ = (folder / f"{source.id}-year-round.webp").write_bytes(as_webp(to_png(least)))
     return {
         "id": source.id,
         "label": source.label,
         "era": source.era,
         "credit": source.credit,
-        "most": f"{source.id}-most.png",
-        "yearRound": f"{source.id}-year-round.png",
+        "most": f"{source.id}-most.webp",
+        "yearRound": f"{source.id}-year-round.webp",
         "extent": area_share(most),
     }
 

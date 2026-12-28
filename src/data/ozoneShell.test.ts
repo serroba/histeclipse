@@ -1,13 +1,19 @@
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import listed from '../../e2e/fixtures/ozone/ozone.json' with { type: 'json' };
 import served from '../../public/data/ozone/shell.json' with { type: 'json' };
 import type { Fetch } from '../util/fetchJson';
+import { loadImage } from '../util/loadImage';
+import providers from './scientificProviders.json' with { type: 'json' };
 import {
   finerField,
   HEIGHTS_DRAWN,
   loadOzoneShell,
+  openShellPictures,
+  pictureDay,
+  pictureFirsts,
   shellDate,
   shellDayOf,
   shellField,
@@ -16,6 +22,8 @@ import {
   type ShellField,
 } from './ozoneShell';
 
+vi.mock('../util/loadImage', () => ({ loadImage: vi.fn() }));
+
 const serve =
   (body: unknown): Fetch =>
   () =>
@@ -23,7 +31,7 @@ const serve =
 const shell = await loadOzoneShell('/data/ozone/shell.json', serve(served));
 
 describe('ozone/shell.json', () => {
-  it('has a season for every year from 2003 to 2025, each 184 days from 1 July, with its file, credited to CAMS under CC BY 4.0', () => {
+  it('has a season for every year from 2003 to 2025, each 184 days from 1 July, credited to CAMS under CC BY 4.0', () => {
     expect(shell.seasons.map(({ year }) => year)).toEqual(
       Array.from({ length: 23 }, (_, k) => 2003 + k),
     );
@@ -31,7 +39,6 @@ describe('ozone/shell.json', () => {
       expect(season.first).toBe(`${String(season.year)}-07-01`);
       expect(season.days).toBe(184);
       expect(season.belowMkm2).toHaveLength(184);
-      expect(existsSync(`public/data/ozone/${season.file}`)).toBe(true);
     }
     expect(shell.licence).toBe('CC BY 4.0');
     expect(shell.credit).toContain('Copernicus Atmosphere Monitoring Service');
@@ -53,10 +60,59 @@ describe('ozone/shell.json', () => {
     expect(widestOf(2006)).toBeGreaterThan(widestOf(2019) + 5);
   });
 
-  it('is refused with a file that is not a season’s', async () => {
+  it('is refused with a field it does not know, such as the files it named before', async () => {
     const [first] = served.seasons;
-    const stray = { ...served, seasons: [{ ...first, file: '../elsewhere.png' }] };
+    const stray = { ...served, seasons: [{ ...first, file: 'shell-2003.png' }] };
     await expect(loadOzoneShell('/x', serve(stray))).rejects.toThrow();
+  });
+});
+
+describe('the pictures of the days on Histeclipse Earth (#1996)', () => {
+  const root = `${providers.ozone.root}releases/`;
+  const own = `${root}${providers.ozone.release}/`;
+  /** The release as published, with one of the pictures kept for the tests. */
+  const earth = (url: string): Promise<Response> => {
+    const name = url.startsWith(own) ? url.slice(own.length) : '2006-07-01.webp';
+    const body = new Uint8Array(readFileSync(`e2e/fixtures/ozone/${name}`));
+    return Promise.resolve(new Response(body));
+  };
+  beforeEach(() => {
+    vi.mocked(loadImage).mockResolvedValue({ width: 120, height: 5612 } as HTMLImageElement);
+  });
+
+  it('has a picture for every day of every season, in the order they are played, under the credit its maker asks for', () => {
+    expect(listed.pictures.map(({ first }) => first)).toEqual(pictureFirsts(shell));
+    expect(listed.pictures.every(({ days }) => days === shell.pictureDays)).toBe(true);
+    expect(listed.sources).toEqual(providers.ozone.sources);
+    for (const { credit } of [listed, served]) {
+      expect(credit).toContain('Contains modified Copernicus');
+      expect(credit).toContain('neither the European Commission nor ECMWF is responsible');
+    }
+  });
+
+  it('reads the pinned list, and a picture only when it is asked for', async () => {
+    const get = vi.fn(earth);
+    const picture = await openShellPictures(get);
+    expect(get.mock.calls.map(([url]) => url)).toEqual([own + 'manifest.json', own + 'ozone.json']);
+    expect(await picture('2006-07-01')).toMatchObject({ width: 120 });
+    const { sha256 } = listed.pictures.find(({ first }) => first === '2006-07-01') ?? {};
+    expect(get.mock.lastCall?.[0]).toBe(`${root}objects/${String(sha256)}.webp`);
+  });
+
+  it('refuses a day with no picture, one that is not the one listed, and one of another size', async () => {
+    const picture = await openShellPictures(earth);
+    await expect(picture('2006-07-02')).rejects.toThrow('no picture of the ozone layer');
+    await expect(picture('2010-07-01')).rejects.toThrow();
+    vi.mocked(loadImage).mockResolvedValue({ width: 120, height: 11224 } as HTMLImageElement);
+    await expect(picture('2006-07-01')).rejects.toThrow('wrong grid');
+  });
+
+  it('Given a day of a season, Then which picture it is in, and how many days down', () => {
+    const [season] = shell.seasons;
+    if (season === undefined) throw new Error('no season');
+    expect(pictureDay(shell, { season, day: 91 })).toEqual({ first: '2003-07-01', day: 91 });
+    expect(pictureDay(shell, { season, day: 92 })).toEqual({ first: '2003-10-01', day: 0 });
+    expect(pictureDay(shell, { season, day: 183 })).toEqual({ first: '2003-10-01', day: 91 });
   });
 });
 

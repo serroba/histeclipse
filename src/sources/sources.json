@@ -162,6 +162,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rstb.1998.0195"
   },
+  "allWise": {
+    "name": "WISE: the whole sky in infrared light, by way of NASA’s SkyView",
+    "kind": "imagery",
+    "url": "https://skyview.gsfc.nasa.gov/current/cgi/moreinfo.pl?survey=WISE%203.4",
+    "licence": "Public domain"
+  },
   "allenEtienne2008": {
     "name": "Allen & Etienne 2008",
     "kind": "paper",
@@ -540,6 +546,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202450425",
     "licence": "CC BY 4.0"
+  },
+  "ballesteros2012": {
+    "name": "Ballesteros 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1209/0295-5075/97/34008"
   },
   "bambach2006": {
     "name": "Bambach 2006",
@@ -932,6 +943,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0004-637X/694/1/556",
     "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
+  },
+  "blanaDiaz2017Andromeda": {
+    "name": "Blaña Díaz et al. 2017, Andromeda’s bulge and bar",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stw3294"
   },
   "blanchard2024Grb": {
     "name": "Blanchard et al. 2024, supernova of GRB 221009A",
@@ -1387,6 +1403,12 @@
     "url": "https://doi.org/10.24381/d58bbf47",
     "licence": "CC BY 4.0"
   },
+  "camsEac4Monthly": {
+    "name": "CAMS global reanalysis (EAC4), monthly averaged fields",
+    "kind": "dataset",
+    "url": "https://doi.org/10.24381/fd75fff2",
+    "licence": "CC BY 4.0"
+  },
   "canadell2021": {
     "name": "IPCC AR6 · Global carbon and climate feedbacks",
     "kind": "paper",
@@ -1597,6 +1619,12 @@
     "name": "Chambers & Wetherill 1998",
     "kind": "paper",
     "url": "https://doi.org/10.1006/icar.1998.6007"
+  },
+  "chandanpurkar2025": {
+    "name": "Chandanpurkar et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.adx0298",
+    "licence": "CC BY"
   },
   "chandraCxc": {
     "name": "Chandra X-ray Center (Smithsonian Astrophysical Observatory)",
@@ -1926,6 +1954,11 @@
     "url": "https://doi.org/10.1017/9781009325844.005",
     "licence": "© IPCC"
   },
+  "corbelli2010Andromeda": {
+    "name": "Corbelli et al. 2010, the warp of Andromeda’s disc",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/200913297"
+  },
   "cornell1996": {
     "name": "Cornell, Schütte & Eglington 1996",
     "kind": "paper",
@@ -1940,6 +1973,12 @@
     "name": "Corral-Santana et al. 2016, BlackCAT",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201527130"
+  },
+  "costgTws": {
+    "name": "COST-G GravIS RL02 Terrestrial Water Storage Anomalies",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5880/COST-G.GRAVIS_02_L3_TWS",
+    "licence": "CC BY 4.0"
   },
   "cote2018": {
     "name": "Côté et al. 2018, the origin of r-process elements in the Milky Way",
@@ -2058,6 +2097,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature04639"
   },
+  "dahle2025": {
+    "name": "Dahle et al. 2025, GravIS",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-17-611-2025",
+    "licence": "CC BY 4.0"
+  },
   "dai2023": {
     "name": "Dai et al. 2023",
     "kind": "paper",
@@ -2074,6 +2119,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0067-0049/183/1/67",
     "licence": "© 2009 American Astronomical Society. All rights reserved. Measurements only"
+  },
+  "dalcanton2023Phat": {
+    "name": "Dalcanton et al. 2023, how thick Andromeda’s disc is",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-3881/accc83"
   },
   "dallaVecchia2019": {
     "name": "Dalla Vecchia 2019",
@@ -2349,6 +2399,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stz1196"
   },
+  "diaz2008": {
+    "name": "Diaz & Rosenberg 2008, spreading dead zones",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1156401"
+  },
   "diego2020ElGordo": {
     "name": "Diego et al. 2020, El Gordo’s lens model",
     "kind": "paper",
@@ -2383,6 +2438,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature21377",
     "licence": "all rights reserved (Springer Nature); cited only"
+  },
+  "doll2014": {
+    "name": "Döll et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/2014WR015595"
   },
   "donnan2026PanZ14": {
     "name": "Donnan et al. 2026",
@@ -2428,6 +2488,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-042711-105313"
   },
+  "draine2014Andromeda": {
+    "name": "Draine et al. 2014, Andromeda’s dust",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/780/2/172"
+  },
   "draper1847": {
     "name": "Draper 1847",
     "kind": "paper",
@@ -2437,6 +2502,11 @@
     "name": "Dressler et al. 1987, a streaming of galaxies",
     "kind": "paper",
     "url": "https://doi.org/10.1086/184827"
+  },
+  "drimmelSpergel2001": {
+    "name": "Drimmel & Spergel 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/321556"
   },
   "drinkwater2001Fornax": {
     "name": "Drinkwater et al. 2001, Fornax Cluster",
@@ -2934,6 +3004,17 @@
     "url": "https://doi.org/10.1093/emph/eoae017",
     "licence": "CC BY 4.0"
   },
+  "faoFishingAreas": {
+    "name": "FAO Major Fishing Areas",
+    "kind": "dataset",
+    "url": "https://www.fao.org/fishery/geonetwork?uuid=ac02a460-da52-11dc-9d70-0017f293bd28",
+    "licence": "CC BY 4.0"
+  },
+  "faoStocks2025": {
+    "name": "FAO 2025, the state of the world’s fish stocks",
+    "kind": "paper",
+    "url": "https://doi.org/10.4060/cd5538en"
+  },
   "faostat": {
     "name": "FAOSTAT · fertilisers by nutrient, forestry production, land use",
     "kind": "dataset",
@@ -3032,6 +3113,11 @@
     "url": "https://www.fao.org/fishery/en/statistics/software/fishstatj",
     "licence": "CC BY 4.0"
   },
+  "fitzpatrick1999": {
+    "name": "Fitzpatrick 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/316293"
+  },
   "fixsen2009Cmb": {
     "name": "Fixsen 2009",
     "kind": "paper",
@@ -3060,6 +3146,11 @@
     "url": "https://doi.org/10.1038/s41586-023-06970-0",
     "licence": "CC BY 4.0"
   },
+  "flynn2006": {
+    "name": "Flynn et al. 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2006.10911.x"
+  },
   "ford2020": {
     "name": "Ford & Benson 2020",
     "kind": "paper",
@@ -3071,6 +3162,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.cub.2018.04.027",
     "licence": "© 2018 Elsevier Ltd.; cited only"
+  },
+  "forestExtentGrid": {
+    "name": "Forest of 2000 on a quarter degree (Kim, Ng & Wallace)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.21921989",
+    "licence": "CC BY 4.0"
+  },
+  "forestLossDrivers": {
+    "name": "Global drivers of forest loss at 1 km (v1.3)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.19485190",
+    "licence": "CC BY 4.0"
   },
   "fornai2021": {
     "name": "Fornai et al. 2021",
@@ -3244,6 +3347,25 @@
     "name": "Gaia Collaboration, Sozzetti et al. (2026), Gaia Data Release 4, The Exoplanet Candidate Catalogue",
     "kind": "paper",
     "url": "https://doi.org/10.48550/arXiv.2612.15775"
+  },
+  "gaiaDr4Catalogue": {
+    "summary": "ESA's Gaia mission's fourth data release: positions, parallaxes, brightnesses and motions for about 2 billion stars, from the first 66 months of the mission.",
+    "name": "Gaia DR4 (Gaia Collaboration, Brown et al. 2026)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.48550/arXiv.2612.06191",
+    "licence": "CC BY-NC 3.0 IGO (the Gaia data)",
+    "nonCommercial": true
+  },
+  "gaiaDr4ParallaxBias": {
+    "name": "ESA, Gaia DR4: parallax bias correction",
+    "kind": "reference",
+    "url": "https://www.cosmos.esa.int/web/gaia/dr4-parallax-bias-correction"
+  },
+  "galexMast": {
+    "name": "GALEX: the sky in ultraviolet light, by way of NASA’s SkyView",
+    "kind": "imagery",
+    "url": "https://skyview.gsfc.nasa.gov/current/cgi/moreinfo.pl?survey=GALEX%20Far%20UV",
+    "licence": "Public domain"
   },
   "galileoMoonMaps": {
     "name": "Galileo and Voyager maps of Jupiter’s moons",
@@ -3464,6 +3586,12 @@
     "url": "https://doi.org/10.1371/journal.pone.0225391",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
+  "gisd30": {
+    "name": "GISD30, built and paved land, 1985–2020",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.5220816",
+    "licence": "CC BY 4.0"
+  },
   "gistemp4": {
     "name": "GISTEMP v4",
     "kind": "dataset",
@@ -3486,6 +3614,12 @@
     "name": "Global Dam Watch database v1.0",
     "kind": "dataset",
     "url": "https://doi.org/10.6084/m9.figshare.25988293",
+    "licence": "CC BY 4.0"
+  },
+  "globalForestChange": {
+    "name": "Global Forest Change 2000–2025 (v1.13)",
+    "kind": "dataset",
+    "url": "https://glad.earthengine.app/view/global-forest-change",
     "licence": "CC BY 4.0"
   },
   "gobaiO2": {
@@ -3534,6 +3668,16 @@
     "name": "Gomez et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1509241112"
+  },
+  "gong2020Gaia": {
+    "name": "Gong et al. 2020, GAIA",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.rse.2019.111510"
+  },
+  "gonzalez2010V616": {
+    "name": "González Hernández & Casares 2010, the hot spot in A0620−00",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201014088"
   },
   "gosling2026": {
     "name": "ISIMIP3b global water simulations",
@@ -3616,6 +3760,12 @@
     "name": "GRAVITY Collaboration 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202037813"
+  },
+  "greenBook2026": {
+    "name": "The Green Book (2026)",
+    "kind": "reference",
+    "url": "https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government/the-green-book-2026",
+    "licence": "Open Government Licence v3.0"
   },
   "greensteinMatthews1963": {
     "name": "Greenstein & Matthews 1963, the redshift of 3C 48",
@@ -3820,6 +3970,11 @@
     "url": "https://doi.org/10.18739/A2Z31NR00",
     "licence": "CC0 1.0"
   },
+  "hansen2013": {
+    "name": "Hansen et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1244693"
+  },
   "harcourtSmith2010": {
     "name": "Harcourt-Smith 2010",
     "kind": "paper",
@@ -3832,6 +3987,12 @@
     "url": "https://doi.org/10.1038/s43247-025-02215-2",
     "licence": "CC BY 4.0"
   },
+  "harmonizedNightLights": {
+    "name": "Harmonised night lights, 1992–2024",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.9828827.v10",
+    "licence": "CC BY 4.0"
+  },
   "harper2014": {
     "name": "Harper, Hammarlund & Rasmussen 2014",
     "kind": "paper",
@@ -3842,6 +4003,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2019-043",
     "licence": "CC BY 4.0"
+  },
+  "harreHeller2021": {
+    "name": "Harre & Heller 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/asna.202113868"
   },
   "harris2010CentaurusA": {
     "name": "Harris, Rejkuba & Harris 2010, Centaurus A",
@@ -3972,6 +4138,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1905989116"
   },
+  "henry2006": {
+    "name": "Henry et al. 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/508233"
+  },
   "herendeen2017": {
     "name": "Herendeen et al. 2017",
     "kind": "paper",
@@ -4024,7 +4195,8 @@
   "hipparcos": {
     "name": "Hipparcos",
     "kind": "catalogue",
-    "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html"
+    "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html",
+    "licence": "CC BY-NC 3.0 IGO; credit: ESA (ESA’s catalogues page, https://www.cosmos.esa.int/web/hipparcos/catalogues)"
   },
   "hitomi2016Perseus": {
     "name": "Hitomi Collaboration 2016, Perseus Cluster",
@@ -4233,6 +4405,11 @@
     "licence": "Non-commercial use with credit",
     "nonCommercial": true
   },
+  "hutchings1994": {
+    "name": "Hutchings & Myers 1994",
+    "kind": "paper",
+    "url": "https://doi.org/10.1139/f94-214"
+  },
   "huttenlocker2014": {
     "name": "Huttenlocker 2014",
     "kind": "paper",
@@ -4243,6 +4420,12 @@
     "name": "Hyde et al. 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1038/35013005"
+  },
+  "hyde33": {
+    "name": "HYDE 3.3, History Database of the Global Environment",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.23208896",
+    "licence": "CC BY 3.0"
   },
   "hyde35": {
     "name": "HYDE 3.5, History Database of the Global Environment",
@@ -4287,6 +4470,12 @@
     "kind": "dataset",
     "url": "https://planetarynames.wr.usgs.gov/",
     "licence": "USGS, public domain"
+  },
+  "iauStarNames": {
+    "name": "IAU Working Group on Star Names: the IAU Catalog of Star Names",
+    "kind": "catalogue",
+    "url": "https://exopla.net/star-names/modern-iau-star-names/",
+    "licence": "The names are in the public domain: free to use, not subject to copyright (the Working Group’s own statement); its stories of the names are CC BY and are not used"
   },
   "ibrahim2014": {
     "name": "Ibrahim et al. 2014",
@@ -4353,6 +4542,12 @@
     "name": "IPCC · Global Warming of 1.5°C (summary)",
     "kind": "paper",
     "url": "https://doi.org/10.1017/9781009157940.001",
+    "licence": "© IPCC (citation only)"
+  },
+  "ipccWg2Spm": {
+    "name": "IPCC AR6 · Impacts, summary for policymakers",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.001",
     "licence": "© IPCC (citation only)"
   },
   "irasSupplement": {
@@ -4432,6 +4627,18 @@
     "name": "Jasansky et al. 2023, An open database on global coal and metal mine production",
     "kind": "dataset",
     "url": "https://doi.org/10.5281/zenodo.7369478",
+    "licence": "CC BY 4.0"
+  },
+  "jasechko2024": {
+    "name": "Jasechko et al. 2024, groundwater decline and recovery",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06879-8",
+    "licence": "CC BY 4.0"
+  },
+  "jasechko2024Data": {
+    "name": "Jasechko et al.’s groundwater levels and aquifers",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.10003697",
     "licence": "CC BY 4.0"
   },
   "jaxaMmx": {
@@ -4641,6 +4848,11 @@
     "kind": "reference",
     "url": "https://www.wikidata.org/wiki/Q1558",
     "licence": "CC0 1.0"
+  },
+  "kaplan2011": {
+    "name": "Kaplan et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1177/0959683610386983"
   },
   "karp2018": {
     "name": "Karp, Behrensmeyer & Freeman 2018",
@@ -4899,6 +5111,12 @@
     "url": "https://doi.org/10.1038/s41467-024-46255-2",
     "licence": "CC BY 4.0"
   },
+  "kleinGoldewijk2017": {
+    "name": "Klein Goldewijk et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-9-927-2017",
+    "licence": "CC BY 3.0"
+  },
   "kleine2009": {
     "name": "Kleine et al. 2009",
     "kind": "paper",
@@ -4940,6 +5158,11 @@
     "name": "Komossa et al. 2023, the flare OJ 287 did not make",
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnrasl/slad016"
+  },
+  "konikow2011": {
+    "name": "Konikow 2011, groundwater lost since 1900",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2011GL048604"
   },
   "kono2024": {
     "name": "Kono 2024",
@@ -4990,6 +5213,12 @@
     "url": "https://doi.org/10.3389/feart.2019.00086",
     "licence": "CC BY 4.0"
   },
+  "kotz2025Retraction": {
+    "name": "Kotz et al. (2025), retraction note",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-025-09726-0",
+    "licence": "© the authors (citation only)"
+  },
   "kovaltsov2012": {
     "name": "Kovaltsov et al. 2012",
     "kind": "paper",
@@ -5034,6 +5263,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2001JE001532"
   },
+  "kroeker2013": {
+    "name": "Kroeker et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/gcb.12179",
+    "licence": "CC BY"
+  },
   "kroger2017": {
     "name": "Kröger, Desrochers & Ernst 2017",
     "kind": "paper",
@@ -5076,6 +5311,16 @@
     "name": "Kundrát et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gr.2019.10.004"
+  },
+  "kyba2017": {
+    "name": "Kyba et al. 2017, the lit Earth growing",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.1701528"
+  },
+  "kyba2023": {
+    "name": "Kyba et al. 2023, fewer stars to see",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.abq7781"
   },
   "labandeira2002": {
     "name": "Labandeira et al. 2002",
@@ -5254,6 +5499,12 @@
     "name": "Li et al. 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.precamres.2007.04.021"
+  },
+  "li2020NightLights": {
+    "name": "Li et al. 2020, a harmonised record of night lights",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41597-020-0510-y",
+    "licence": "CC BY 4.0"
   },
   "li2023": {
     "name": "Li et al. 2023",
@@ -5516,6 +5767,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/srep11775",
     "licence": "CC BY 4.0"
+  },
+  "luTian2017": {
+    "name": "Lu & Tian 2017, fertiliser over half a century",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-9-181-2017",
+    "licence": "CC BY 3.0"
+  },
+  "luTianFertiliser": {
+    "name": "Lu & Tian’s fertiliser maps, 1961–2013",
+    "kind": "dataset",
+    "url": "https://doi.org/10.1594/PANGAEA.863323",
+    "licence": "CC BY 3.0"
   },
   "lucas2021": {
     "name": "Lucas 2021",
@@ -6313,6 +6576,12 @@
     "url": "https://doi.org/10.7717/peerj.19666",
     "licence": "CC BY 4.0"
   },
+  "moustaka2026": {
+    "name": "Moustaka et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/acp-26-18027-2026",
+    "licence": "CC BY 4.0"
+  },
   "moyer2014": {
     "name": "Moyer et al. 2014",
     "kind": "paper",
@@ -6351,6 +6620,11 @@
     "name": "Mount Wilson Observatory: building the 100-inch telescope",
     "kind": "reference",
     "url": "https://www.mtwilson.edu/building-the-100-inch-telescope/"
+  },
+  "mucciarelli2021": {
+    "name": "Mucciarelli, Bellazzini & Massari (2021), Exploiting the Gaia EDR3 photometry to derive stellar temperatures",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202140979"
   },
   "mukhopadhyay2025": {
     "name": "Mukhopadhyay et al. 2025",
@@ -6715,6 +6989,11 @@
     "url": "https://doi.org/10.5194/egusphere-2026-3874",
     "licence": "CC BY 4.0"
   },
+  "naylor2021": {
+    "name": "Naylor et al. 2021, twenty years of farming fish",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-021-03308-6"
+  },
   "nceiOceanHeat": {
     "name": "NOAA NCEI ocean heat content (Levitus et al.)",
     "kind": "dataset",
@@ -6987,7 +7266,7 @@
     "name": "OceanSODA-ETHZ v2025 (NCEI Accession 0220059)",
     "kind": "dataset",
     "url": "https://doi.org/10.25921/m5wx-ja34",
-    "licence": "None stated; NOAA NCEI gives the data freely and asks for it to be cited"
+    "licence": "CC0 1.0 in data.gov’s record of it; NOAA NCEI’s own page states none and asks for it to be cited"
   },
   "oconnor2013": {
     "name": "O’Connor et al. 2013",
@@ -7281,6 +7560,18 @@
     "url": "https://doi.org/10.1098/rsos.180154",
     "licence": "cited only"
   },
+  "parsons2021": {
+    "name": "Parsons et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-021-27328-y",
+    "licence": "CC BY 4.0"
+  },
+  "parsons2021Data": {
+    "name": "Parsons et al.’s hours of work lost to heat",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.5594470",
+    "licence": "CC BY 4.0"
+  },
   "pasachoff1996": {
     "name": "Pasachoff, Olson & Hazen 1996",
     "kind": "paper",
@@ -7314,6 +7605,12 @@
     "name": "Patterson 1956",
     "kind": "paper",
     "url": "https://doi.org/10.1016/0016-7037(56)90036-9"
+  },
+  "pauly2016": {
+    "name": "Pauly & Zeller 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ncomms10244",
+    "licence": "CC BY 4.0"
   },
   "pbdb": {
     "name": "Paleobiology Database",
@@ -7362,6 +7659,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1089/ast.2017.1674",
     "licence": "arXiv non-exclusive licence; no reuse; cited only"
+  },
+  "pecautMamajek2013": {
+    "name": "Pecaut & Mamajek 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0067-0049/208/1/9"
   },
   "pei2014": {
     "name": "Pei et al. 2014",
@@ -7441,6 +7743,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5285/d235665772ec4b558e9a89ac85595e71",
     "licence": "ESA CCI data policy: free and open for any use, crediting the ESA Climate Change Initiative, the Permafrost_cci project and the dataset"
+  },
+  "perryman1995": {
+    "name": "Perryman et al. 1995",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1995A&A...304...69P"
   },
   "persons2014": {
     "name": "Persons et al. 2014",
@@ -8064,6 +8371,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1002/jgrg.20018"
   },
+  "rodell2018": {
+    "name": "Rodell et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-018-0123-1",
+    "licence": "none open printed; cited only"
+  },
   "roodt2019": {
     "name": "Roodt et al. 2019",
     "kind": "paper",
@@ -8374,6 +8687,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/1971040a0"
   },
+  "schmidtko2017": {
+    "name": "Schmidtko et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature21399"
+  },
   "schmitt1968BlLac": {
     "name": "Schmitt 1968, BL Lacertae",
     "kind": "paper",
@@ -8563,6 +8881,12 @@
     "kind": "paper",
     "url": "https://ui.adsabs.harvard.edu/abs/1930BHarO.874....9S"
   },
+  "sharp2023": {
+    "name": "Sharp et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-15-4481-2023",
+    "licence": "CC BY 4.0"
+  },
   "shaw2022": {
     "name": "IPCC AR6 · Asia",
     "kind": "paper",
@@ -8671,6 +8995,12 @@
     "name": "Sigl et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature14565"
+  },
+  "sims2025": {
+    "name": "Sims et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1748-9326/add606",
+    "licence": "CC BY 4.0"
   },
   "sinet2025": {
     "name": "Sinet et al. 2025 (ice-sheet meltwater and AMOC resilience)",
@@ -9246,6 +9576,48 @@
     "url": "https://doi.org/10.7554/eLife.43421",
     "licence": "CC BY 4.0"
   },
+  "te2100Areas": {
+    "name": "Thames Estuary 2100 Policy Unit boundaries",
+    "kind": "dataset",
+    "url": "https://www.data.gov.uk/dataset/e3018037-5953-40a0-8162-563f0b5bc6bd/thames-estuary-2100-policy-unit-boundaries",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Barrier": {
+    "name": "Managing future flood risk and Thames Barrier: Thames Estuary 2100",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/managing-future-flood-risk-and-thames-barrier-thames-estuary-2100",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Funding": {
+    "name": "Funding Thames Estuary 2100: costs and investment",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/funding-thames-estuary-2100-costs-and-investment",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Review2026": {
+    "name": "Thames Estuary 2100: 15-year monitoring review (2026)",
+    "kind": "reference",
+    "url": "https://www.gov.uk/government/publications/thames-estuary-2100-15-year-monitoring-review-non-technical-summary/thames-estuary-2100-15-year-monitoring-review-2026",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Units": {
+    "name": "List of policy units by local council: Thames Estuary 2100",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/list-of-policy-units-by-local-council-thames-estuary-2100",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Updates": {
+    "name": "Major updates to Thames Estuary 2100 from 2012 to 2023",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/major-updates-to-thames-estuary-2100-from-2012-to-2023",
+    "licence": "Open Government Licence v3.0"
+  },
+  "te2100Why": {
+    "name": "Thames Estuary 2100: why we need it",
+    "kind": "reference",
+    "url": "https://www.gov.uk/guidance/thames-estuary-2100-why-we-need-it",
+    "licence": "Open Government Licence v3.0"
+  },
   "tenachi2026": {
     "name": "Tenachi et al. 2026, Gaia’s Eleven",
     "kind": "paper",
@@ -9269,6 +9641,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1002/evan.22049",
     "licence": "CC BY"
+  },
+  "thamesBarrierWikidata": {
+    "name": "Wikidata: Thames Barrier",
+    "kind": "reference",
+    "url": "https://www.wikidata.org/wiki/Q948363",
+    "licence": "CC0 1.0"
   },
   "thewissen2009": {
     "name": "Thewissen et al. 2009",
@@ -9517,6 +9895,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-024-02370-0"
   },
+  "vallee2022": {
+    "name": "Vallée 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s10509-022-04057-2"
+  },
   "valley2002": {
     "name": "Valley et al. 2002",
     "kind": "paper",
@@ -9593,6 +9976,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gsf.2018.04.001",
     "licence": "CC BY-NC-ND"
+  },
+  "viaene2017Andromeda": {
+    "name": "Viaene et al. 2017, a 3D model of Andromeda’s stars and dust",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201629251"
   },
   "viglietti2021": {
     "name": "Viglietti et al. 2021",
@@ -9686,6 +10074,11 @@
     "url": "https://doi.org/10.1089/ast.2017.1734",
     "licence": "CC BY 4.0"
   },
+  "wada2010": {
+    "name": "Wada et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2010GL044571"
+  },
   "waite2017": {
     "name": "Waite et al. 2017",
     "kind": "paper",
@@ -9754,6 +10147,11 @@
     "name": "Waters et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aad2622"
+  },
+  "watson2001Catch": {
+    "name": "Watson & Pauly 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/35107050"
   },
   "watson2019Strontium": {
     "name": "Watson et al. 2019, strontium in AT 2017gfo",
@@ -9908,6 +10306,11 @@
     "name": "Williams 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1029/1999RG900016"
+  },
+  "williams2002Quintet": {
+    "name": "Williams et al. 2002, hydrogen round Stephan’s Quintet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/339839"
   },
   "williams2021": {
     "name": "Williams et al. 2021",
@@ -10238,6 +10641,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1602921",
     "licence": "CC BY-NC 4.0"
+  },
+  "zhang2022Gisd30": {
+    "name": "Zhang et al. 2022, GISD30",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-14-1831-2022",
+    "licence": "CC BY 4.0"
   },
   "zhao2002": {
     "name": "Zhao et al. 2002",

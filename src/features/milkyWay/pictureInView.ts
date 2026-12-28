@@ -32,7 +32,7 @@ function picturesOf() {
 
 export interface PictureInView extends Pick<
   ShownInView,
-  'releaseStellar' | 'whirlpoolFrame' | 'setIntruder' | 'dispose'
+  'releaseStellar' | 'discFrame' | 'setIntruder' | 'dispose'
 > {
   draw(view: Projection, key: string | null, ageGyr: number): number;
 }

@@ -139,6 +139,6 @@ export function overshootView(data: Overshoot, asked: number): OvershootView {
             : `${height(gap)} higher on the first; ${between(at(gaps.shared.low, i), at(gaps.shared.high, i))} from model to model`,
       },
     ],
-    note: `All of this is modelled. Warming is the middle of ${String(runs)} runs of one climate model, and the range holds 90% of them. The sea’s rise is the average of ${String(models)} models, and the range runs from the lowest to the highest any of them makes likely: in ${String(last)}, ${between(at(far.sea.low, end), at(far.sea.high, end))} on the first path, as Antarctica’s ice may hold or give way. Every model leaves the sea higher on that path, in ${String(last)} by ${between(at(gaps.shared.low, end), at(gaps.shared.high, end))}, or by ${between(at(gaps.own.low, end), at(gaps.own.high, end))} when each uses its own temperatures.`,
+    note: `Warming shows the median and middle 90% of ${String(runs)} runs of one model. Sea level averages the medians of ${String(models)} models. Its range spans their lowest 17th percentile to their highest 83rd percentile. In ${String(last)} that gives ${between(at(far.sea.low, end), at(far.sea.high, end))} on the first path, as Antarctica’s ice may hold or give way. Every model leaves the sea higher on that path, in ${String(last)} by ${between(at(gaps.shared.low, end), at(gaps.shared.high, end))}, or by ${between(at(gaps.own.low, end), at(gaps.own.high, end))} when each uses its own temperatures.`,
   };
 }

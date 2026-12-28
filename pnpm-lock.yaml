@@ -27,8 +27,8 @@ importers:
         specifier: 1.31.1
         version: 1.31.1
       phoria2:
-        specifier: 1.15.0
-        version: 1.15.0
+        specifier: 1.16.0
+        version: 1.16.0
       three:
         specifier: 0.187.0
         version: 0.187.0
@@ -1415,8 +1415,8 @@ packages:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
     engines: {node: '>=8'}
 
-  phoria2@1.15.0:
-    resolution: {integrity: sha512-FQjwkPxkcPRaOnTFdvuESN+fJTQjqKm6Do9YhkLtDM/SnUA9/K3k8Dqlg7Idt+NFYx+cAKDtmhvTSDB0KREl/A==}
+  phoria2@1.16.0:
+    resolution: {integrity: sha512-tBAuXUzAPPXSemRSFnVrnpTo43kaas34jCXHGRFfq8PLTliRY6K+jSEwPPAYLed0ggawPoAgL0Z3UkJDN+SoKg==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -2991,7 +2991,7 @@ snapshots:
 
   path-key@3.1.1: {}
 
-  phoria2@1.15.0: {}
+  phoria2@1.16.0: {}
 
   picocolors@1.1.1: {}
 

@@ -3,7 +3,10 @@
  * opening in it, and the record beside it.
  */
 
+import { serveOzone } from './ozoneRelease';
 import { collectProblems, expect, globeRendered, test } from './support';
+
+test.beforeEach(({ page }) => serveOzone(page));
 
 test('the ozone hole shows each spring on the globe, with its record beside it, and says when a year is missing @acceptance @mobile', async ({
   page,
@@ -124,6 +127,33 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
   expect(problems).toEqual([]);
 });
 
+test('when Histeclipse Earth cannot be reached, the year’s map stands in for the day, its chip says so, and Try again draws the day (#1996) @mobile', async ({
+  page,
+}) => {
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'The ozone hole and the gases' });
+  let down = true;
+  await page.unrouteAll();
+  await serveOzone(page, () => down);
+  await test.step('Given a day of a season, and Earth out of reach, Then its October’s map, saying why', async () => {
+    await page.goto('./?t=2006-09-22T12:00Z&layers=ozone&cam=-60,40,3.4');
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-ozone', 'map:2006');
+    await expect(globe).toHaveAttribute('data-ozone-shell', 'off');
+    await expect(panel).toContainText('This day’s own shape could not be loaded.');
+  });
+  await test.step('When Earth is back and they try again, Then the day is drawn', async () => {
+    down = false;
+    const phone = (page.viewportSize()?.width ?? 1000) < 600;
+    if (phone) await page.getByRole('button', { name: 'Layers', exact: true }).click();
+    const chip = page.getByRole('group', { name: 'Layers on' }).locator('[data-layer="ozone"]');
+    await expect(chip).toHaveAttribute('data-coverage', 'failed');
+    await chip.getByRole('button', { name: /try again/ }).click();
+    await expect(globe).toHaveAttribute('data-ozone-shell', 'on');
+    await expect(chip).toHaveAttribute('data-coverage', 'available');
+  });
+});
+
 test('the ozone layer’s first showing goes straight to its picture: no hole’s cap, nor year’s map, for a moment before it', async ({
   page,
 }) => {
@@ -154,7 +184,7 @@ test('the ozone layer’s first showing goes straight to its picture: no hole’
     ]);
   });
   await test.step('Given a day of a 3D season, Then its surface, with no map or cap before it', async () => {
-    await page.goto('./?t=2010-10-01T12:00Z&layers=ozone&cam=-70,40,3');
+    await page.goto('./?t=2006-09-10T12:00Z&layers=ozone&cam=-70,40,3');
     await expect(globe).toHaveAttribute('data-ozone-shell', 'on');
     expect(await seen()).not.toContainEqual(expect.stringMatching(/^data-ozone=(?!off)/));
   });

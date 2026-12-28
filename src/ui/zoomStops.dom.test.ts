@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { createZoomStops, mostCrowded, spreadTops, type PlacedStop } from './zoomStops';
+import {
+  createZoomStops,
+  mostCrowded,
+  readingPlace,
+  spreadTops,
+  type PlacedStop,
+} from './zoomStops';
 
 const STOPS: PlacedStop[] = [
   { distance: 3, label: 'Earth', title: 'The whole Earth', at: 0.05 },
@@ -42,7 +48,7 @@ describe('the zoom rail’s stops', () => {
     // No height yet (happy-dom lays nothing out): each at its share of the track.
     expect(buttons[2]?.style.top).toBe('86%');
     buttons[1]?.click();
-    expect(onZoom).toHaveBeenCalledWith(150);
+    expect(onZoom).toHaveBeenCalledWith(expect.objectContaining({ distance: 150 }));
     stops.mark(200);
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
       'false',
@@ -156,10 +162,76 @@ describe('the zoom rail’s stops', () => {
     expect(visible()).toEqual(['Earth', 'Moon', 'Cosmic web']);
   });
 
+  it('keeps the next stop out beside the current one, before the stops that matter more (#1915, #2337)', () => {
+    const track = document.createElement('div');
+    // Room for five names of nine.
+    Object.defineProperty(track, 'clientHeight', { value: 150 });
+    const stops = createZoomStops(track, vi.fn());
+    stops.place([
+      ...STOPS.map((stop, k) => ({ ...stop, at: 0.1 * (k + 1), ...(k === 2 && { priority: 3 }) })),
+      { distance: 3.75e6, at: 0.47, label: 'Kuiper belt', title: 'Kuiper belt' },
+      { distance: 1.5e11, at: 0.55, label: 'Nearby stars', title: 'Stars', priority: 1 },
+      { distance: 2.3e14, at: 0.58, label: 'Milky Way', title: 'Galaxy', priority: 2 },
+      { distance: 3.3e19, at: 0.9, label: 'Cosmic web', title: 'Survey', priority: 2 },
+      { distance: 2.6e20, at: 1, label: 'Universe', title: 'Horizon' },
+    ]);
+    const visible = (): (string | null)[] =>
+      [...track.querySelectorAll('.zoom-stop:not([hidden])')].map((button) => button.textContent);
+    // From the Solar System, one tap to the stars round the Sun…
+    stops.mark(3.75e6);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Kuiper belt', 'Nearby stars', 'Universe']);
+    // …and from there one more to the Galaxy.
+    stops.mark(1.5e11);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Nearby stars', 'Milky Way', 'Universe']);
+    // At the last stop but one, the next is the end, which is kept anyway.
+    stops.mark(3.3e19);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Milky Way', 'Cosmic web', 'Universe']);
+    expect(mostCrowded([0, 0.2, 0.3, 0.4, 1], [2, 3])).toBe(1);
+    expect(mostCrowded([0, 0.3, 0.4, 1], [1, 2])).toBe(-1);
+  });
+
   it('Given places along the track, Then the most crowded is the one between the nearest neighbours', () => {
     expect(mostCrowded([0.05, 0.45, 0.86, 0.99])).toBe(2);
     expect(mostCrowded([0.05, 0.4, 0.6, 0.7, 0.8, 1])).toBe(3);
     // Never the first or the last, which say where the track begins and ends.
     expect(mostCrowded([0, 1])).toBe(-1);
+  });
+});
+
+describe('the distance’s place beside the knob (#2337)', () => {
+  const names = [
+    { top: 16, width: 46 },
+    { top: 104, width: 88 },
+    { top: 200, width: 66 },
+  ];
+
+  it('Given a knob between two names, Then the distance is on its line, beside it', () => {
+    expect(readingPlace(60, names, 28)).toEqual({ top: 60, inset: 0 });
+  });
+
+  it('Given a knob at a name, Then the distance is on the name’s line, on its far side', () => {
+    expect(readingPlace(104, names, 28)).toEqual({ top: 104, inset: 92 });
+    expect(readingPlace(120, names, 28)).toEqual({ top: 104, inset: 92 });
+  });
+
+  it('Given two names in reach, Then the nearer one’s line', () => {
+    const two = [
+      { top: 16, width: 46 },
+      { top: 50, width: 70 },
+    ];
+    expect(readingPlace(30, two, 28)).toEqual({ top: 16, inset: 50 });
+  });
+
+  it('Given names laid out, Then the knob’s share of the track is read in pixels', () => {
+    const track = document.createElement('div');
+    Object.defineProperty(track, 'clientHeight', { value: 400 });
+    const stops = createZoomStops(track, vi.fn());
+    // Until the track is measured, its top.
+    expect(stops.reading(0.5)).toEqual({ top: 0, inset: 0 });
+    stops.place(STOPS);
+    // Moon is at 180 px: happy-dom gives its name no width, so only the gap is left.
+    expect(stops.reading(0.46)).toEqual({ top: 180, inset: 4 });
+    expect(stops.reading(0.65)).toEqual({ top: 260, inset: 0 });
+    expect(stops.reading(2)).toEqual({ top: 396, inset: 4 });
   });
 });

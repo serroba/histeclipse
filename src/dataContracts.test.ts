@@ -118,6 +118,7 @@ import { BlackHolesSchema } from './data/blackHoles';
 import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
 import { SStarsSchema } from './data/sStars';
+import { StarNamesSchema } from './data/starNames';
 import { TelescopesSchema } from './data/telescopes';
 import { PaperAuthorsSchema } from './data/paperAuthors';
 import { PassagesSchema } from './text/passages';
@@ -161,11 +162,21 @@ import { ExtractionSchema } from './features/extraction/model';
 import { CurvePathsSchema } from './data/curvePaths';
 import { EmissionPathwaysSchema } from './data/emissionPathways';
 import { OvershootSchema } from './data/overshoot';
+import { ThamesAreasSchema } from './data/thamesAreas';
 import { ForcingPartsSchema } from './data/forcingParts';
 import { FuelDugBefore1980Schema, FuelDugSchema } from './data/fuelDug';
 import { FuelFieldsSchema } from './data/fuelFields';
 import { IceLeadSchema } from './data/iceLead';
 import { DamsWorldSchema } from './data/damsWorld';
+import { NightLightsWorldSchema } from './data/nightLightsWorld';
+import { FertiliserWorldSchema } from './data/fertiliserWorld';
+import { FarmlandSchema } from './data/farmland';
+import { ForestLossSchema } from './data/forestLoss';
+import { HazeWorldSchema } from './data/haze';
+import { LandWaterWorldSchema } from './data/landWater';
+import { AcidityWorldSchema } from './data/oceanAcidity';
+import { FishingSchema } from './data/fishing';
+import { BuiltUpWorldSchema } from './data/builtUpWorld';
 import { RomanMinesSchema } from './data/romanMines';
 import {
   HumanMadeMassSchema,
@@ -727,7 +738,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'ozone-shell',
     title: 'The ozone layer as a surface, day by day',
     description:
-      'The index of the daily surfaces where ozone’s partial pressure is 12 mPa, from the CAMS reanalysis: the grid, how heights and ozone amounts are packed, and each season’s file.',
+      'The daily surfaces where ozone’s partial pressure is 12 mPa, from the CAMS reanalysis: the grid, how heights and ozone amounts are packed, and each season’s days with the area of the hole on each. The surfaces are pictures on Histeclipse Earth, in the list its ozone release names.',
     schema: OzoneShellSchema,
     files: ['ozone/shell.json'],
   },
@@ -1065,6 +1076,14 @@ const CONTRACTS: readonly Contract[] = [
       'The Hipparcos stars whose parallax is at least five times its error: each one’s direction, parallax, V magnitude and B−V colour, a row each, brightest first.',
     schema: NearbyStarsSchema,
     files: ['nearby-stars.json'],
+  },
+  {
+    id: 'star-names',
+    title: 'The IAU’s names of the stars round the Sun',
+    description:
+      'For each star of nearby-stars.json that the IAU has named: its row there, its Hipparcos number, the approved name and its Bayer designation, from the IAU Catalog of Star Names.',
+    schema: StarNamesSchema,
+    files: ['star-names.json'],
   },
   {
     id: 'telescope-pictures',
@@ -1645,6 +1664,78 @@ const CONTRACTS: readonly Contract[] = [
     files: ['dams-world.json'],
   },
   {
+    id: 'built-up-world',
+    title: 'The land built or paved over, by 1985 and by every fifth year to 2020',
+    description:
+      'GISD30 (CC BY 4.0) added up: the thousands of square kilometres of the world’s land built or paved over by each of `years`, from satellite pictures at 30 metres. What is once built is taken to stay built. The maps themselves are on Histeclipse Earth.',
+    schema: BuiltUpWorldSchema,
+    files: ['built-up-world.json'],
+  },
+  {
+    id: 'fertiliser-world',
+    title: 'The nitrogen and phosphorus the world’s farms use, each year from 1961 to 2024',
+    description:
+      'FAOSTAT’s totals for the world (CC BY 4.0), in million tonnes of each nutrient itself: the FAO counts phosphorus as phosphate (P₂O₅), of which 0.4364 is phosphorus. The maps of where it goes are on Histeclipse Earth.',
+    schema: FertiliserWorldSchema,
+    files: ['fertiliser-world.json'],
+  },
+  {
+    id: 'fishing',
+    title: 'The wild fish landed from each part of the sea, and the fish farmed, from 1950 to 2024',
+    description:
+      'FAO’s count of what countries land (CC BY 4.0), added up by its 19 sea areas: each area’s name, the thousands of square kilometres of sea in it, its catch in thousand tonnes of live weight by the year from `first`, and its outline. An outline is a list of rings; each is a latitude and a longitude in hundredths of a degree and then the steps on to each next corner, and a ring within another is an island. `inland` is the catch from the world’s rivers and lakes, and `farmed` is what the world’s farms raise, inland and at sea. Whales, seals, crocodiles, seaweed, pearls, corals and sponges are in none of them.',
+    schema: FishingSchema,
+    files: ['fishing.json'],
+  },
+  {
+    id: 'ocean-acidity',
+    title: 'How acid the sea’s surface is, each year from 1983 to 2024',
+    description:
+      'OceanSODA-ETHZ v2025 averaged over the sea by area, over the squares of one degree known in every month of every year, which leaves out most seas that freeze: aragonite saturation, pH, and the change in hydrogen ions in percent against 1983 to 1987. `scales` says how to read the one map kept beside it, `2024.webp`: red is aragonite saturation, green pH and blue the change, each from its scale’s least at byte 1 to its most at 255, and 0 is land or unknown. The other years’ maps are on Histeclipse Earth.',
+    schema: AcidityWorldSchema,
+    files: ['ocean-acidity/index.json'],
+  },
+  {
+    id: 'farmland',
+    title: 'How much land was cropped and grazed, 10,000 BCE to 2023',
+    description:
+      'The world’s cropland and grazing land in millions of square kilometres, for each of `years`, as astronomical years (10,000 BCE is -9999), added up from [HYDE 3.3](hyde33), CC BY 3.0. It is a reconstruction: from 1960 it follows what countries report to the FAO, and before that it is worked out from estimates of how many people lived where and how much land each needed ([Klein Goldewijk et al. 2017](doi:10.5194/essd-9-927-2017)). `land` is all the land counted, which leaves out Antarctica. Beside it, `2023.webp` maps the last year on squares of a quarter degree: red is the share of the land cropped and green the share grazed, each as ((byte - 1) / 252) squared, with 0 where there is no land. The maps of the `mapped` years are on Histeclipse Earth.',
+    schema: FarmlandSchema,
+    files: ['farmland/index.json'],
+  },
+  {
+    id: 'forest-loss',
+    title: 'Where forest was lost from 2001 to 2025, and what cleared it',
+    description:
+      'How to read the two maps kept beside it, on squares of a quarter degree. `lost.webp`: the share of the forest of 2000 lost from `first` to `last`, from Global Forest Change v1.13 (CC BY 4.0), as ((byte - 1) / 252) squared, with 0 where under 5% of the square was forest in 2000. `cause.webp`: red is 30 times the number of the cause that leads in most of the square’s kilometres with loss, from [Sims et al.](doi:10.1088/1748-9326/add606) (CC BY 4.0): 1 permanent agriculture, 2 hard commodities, 3 shifting cultivation, 4 logging, 5 wildfire, 6 settlements and infrastructure, 7 other natural disturbances, and 0 where none is known or under 1% of the forest was lost; green over 248 is the share of those kilometres it leads in. The yearly maps are on Histeclipse Earth.',
+    schema: ForestLossSchema,
+    files: ['forest-loss/index.json'],
+  },
+  {
+    id: 'haze',
+    title: 'How hazy the air is, each year from 2003 to 2025',
+    description:
+      'CAMS global reanalysis EAC4 (CC BY 4.0), aerosol optical depth at 550 nm, each year averaged from its twelve months, from `first` to `last`: `difference`, the mean from the equator to 60 degrees north less that to 60 degrees south, and `southAsia`, the mean from 5 to 40 degrees north and 65 to 100 east, the two figures the planetary boundary for aerosols is measured by. `clearing` and `thickening` are the percent of the Earth where the air has clearly cleared or grown hazier. `scales` says how to read the two maps kept beside it: `average.webp`, whose bytes run from the scale’s least at 1 to its most at 255, with 0 for unknown, and `change.webp`, whose red is the change in ten years on its own scale, and green 255 where the change is clear and 1 where it is not. The yearly maps are on Histeclipse Earth.',
+    schema: HazeWorldSchema,
+    files: ['haze/index.json'],
+  },
+  {
+    id: 'land-water',
+    title: 'How much water the land holds, each year from 2003 to 2025',
+    description:
+      'COST-G GravIS RL02 (CC BY 4.0), the water on and under all land but Greenland and Antarctica as the GRACE and GRACE-FO satellites weigh it: `total`, each year from `first` in cubic kilometres against the mean of April 2002 to March 2020, its seasons taken out, null where too few months were measured. `area` is the land mapped, in million square kilometres, and `drying` and `wetting` the percent of it with a clear loss or gain. `scale` says how to read the map kept beside it, `trend.webp`: red is the change in centimetres of water a year, from the scale’s least at byte 1 to its most at 255, with 0 for sea or unknown, and green is 255 where the change is clear and 1 where it is not. The yearly maps are on Histeclipse Earth.',
+    schema: LandWaterWorldSchema,
+    files: ['land-water/index.json'],
+  },
+  {
+    id: 'night-lights-world',
+    title: 'The land brightly lit at night, each year from 1992 to 2024',
+    description:
+      'The harmonised night lights of 1992 to 2024 (CC BY 4.0) added up by the year: the thousands of square kilometres brighter than 30 of 63, where the makers find the years compare best. `north` is the latitude of the northernmost light on each year’s map: those of 1997 to 2002 stop short of cities, so their totals are a little low. The maps themselves are on Histeclipse Earth.',
+    schema: NightLightsWorldSchema,
+    files: ['night-lights-world.json'],
+  },
+  {
     id: 'fuel-fields',
     title: 'Today’s oil and gas fields and coal mines, and when each opened',
     description:
@@ -1731,6 +1822,14 @@ const CONTRACTS: readonly Contract[] = [
       'Every five years from 2010 to 2300 on SSP5-3.4-OS, which goes well past 2 °C and cools again, and on SSP1-2.6, which stays lower: warming above 1850–1900 as the median and 5–95% range of 600 runs of MAGICC 7.5.3; the global sea level’s rise since 1995–2014 as the mean of ten models’ medians, with the lowest 17th and highest 83rd percentile; CO₂ in the air; and the smallest and largest amount by which any model leaves the sea higher on the first. Projections, not forecasts, from a study still in review.',
     schema: OvershootSchema,
     files: ['overshoot.json'],
+  },
+  {
+    id: 'thames-areas',
+    title: 'London’s plan for a rising sea, area by area',
+    description:
+      'The 23 areas of the Environment Agency’s Thames Estuary 2100 plan: the edges of each, simplified to 60 m, and whether the plan means its risk of flooding from the tide, and from the river’s own water, to go down, to stay as it is or to grow as the sea rises; and the years by which each area’s own page of the plan asks for its tidal defences to be raised. An aim, not a forecast, and too coarse to place a street or a home.',
+    schema: ThamesAreasSchema,
+    files: ['thames-areas.json'],
   },
   {
     id: 'forcing-parts',

@@ -1,3 +1,4 @@
+import { serveGround } from './groundRelease';
 import { collectProblems, expect, globeRendered, GPU, test } from './support';
 
 test('Inside Earth has its own camera, depth and evidence @mobile', GPU, async ({ page }) => {
@@ -145,6 +146,7 @@ test(
   async ({ page, context }, info) => {
     test.slow();
     const problems = collectProblems(page);
+    await serveGround(page, true);
     await page.goto('./?cam=12,23,1.008&layers=eclipses');
     await globeRendered(page);
     const globe = page.getByTestId('globe').locator(':scope > canvas');

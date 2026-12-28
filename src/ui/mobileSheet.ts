@@ -49,9 +49,15 @@ interface Sheet {
   heights: () => Heights;
   position: () => SheetPosition;
   settle: (where: SheetPosition) => void;
+  /**
+   * The handle holds buttons of its own (the Galaxy's row of topics): the pointer is held only
+   * once it has moved, so a tap still reaches the button under it.
+   */
+  late?: boolean;
 }
 
-function dragHandle({ root, handle, heights, position, settle }: Sheet) {
+/** Pull a sheet by its handle between its three heights. */
+export function dragSheet({ root, handle, heights, position, settle, late = false }: Sheet): void {
   let start: { y: number; t: number; height: number; stops: Heights; id: number } | undefined;
   let moved = false;
   let skipClick = false;
@@ -70,12 +76,13 @@ function dragHandle({ root, handle, heights, position, settle }: Sheet) {
       id: e.pointerId,
     };
     last = { y, t, speed: 0 };
-    handle.setPointerCapture(e.pointerId);
+    if (!late) handle.setPointerCapture(e.pointerId);
   });
   handle.addEventListener('pointermove', (e) => {
     if (start?.id !== e.pointerId) return;
     const dy = e.clientY - start.y;
     if (!moved && Math.abs(dy) < 7) return;
+    if (!moved && late) handle.setPointerCapture(e.pointerId);
     moved = true;
     const { map, full } = start.stops;
     root.dataset['sheet'] = 'dragging';
@@ -95,12 +102,18 @@ function dragHandle({ root, handle, heights, position, settle }: Sheet) {
             : last.speed;
       settle(snap(position(), start.stops, start.height + start.y - last.y, speed));
       skipClick = true;
-    } else if (e.pointerType === 'touch') {
+    } else if (!late && e.pointerType === 'touch') {
       // A browser may suppress the compatibility click on a tap just after a flick.
       // Activate on release, ignoring a subsequent click from that same finger.
       handle.click();
       skipClick = true;
     }
+    start = undefined;
+  });
+  // The browser took the gesture for itself: a row scrolled sideways.
+  handle.addEventListener('pointercancel', (e) => {
+    if (start?.id !== e.pointerId) return;
+    if (moved) settle(position());
     start = undefined;
   });
   handle.addEventListener('lostpointercapture', () => {
@@ -127,7 +140,15 @@ interface Options {
     close: HTMLElement;
     expanded: (full: boolean) => void;
   };
+  /**
+   * What the sheet has to say while it is put away, if anything (#2403): its strip says that,
+   * with where a tap leads under it, in place of its usual words.
+   */
+  line?: () => string | null;
 }
+
+/** Under a line on the strip: what a tap on it opens. */
+const MORE = 'More about here ↑';
 
 function stored(key: string) {
   try {
@@ -147,7 +168,7 @@ function sizes(root: HTMLElement, clock: boolean): Heights {
 }
 
 function controls({ root, body, clock, card }: Options) {
-  const label = element('span');
+  const label = element('span', { class: 'sheet-label' });
   const handle = element(
     'button',
     {
@@ -171,6 +192,13 @@ function controls({ root, body, clock, card }: Options) {
   return { head, handle, label, size, title, folded };
 }
 
+/** The strip's words: what a tap on it does, or the sheet's line with where a tap leads. */
+function says(handle: HTMLElement, label: HTMLElement, words: string, line: string | null): void {
+  handle.classList.toggle('says-line', line !== null);
+  if (line === null) label.textContent = words;
+  else label.replaceChildren(element('span', { class: 'sheet-says' }, line), MORE);
+}
+
 function preferenceKey(clock: boolean) {
   return clock ? 'histeclipse.mobile.time' : 'histeclipse.mobile.panels';
 }
@@ -180,6 +208,8 @@ export function mobileSheet(options: Options): {
   dispose(): void;
   offerChart(): void;
   show(where: SheetPosition): void;
+  /** The line the strip says has changed. */
+  relabel(): void;
 } {
   const { root, clock, initial, card } = options;
   const key = preferenceKey(clock);
@@ -189,6 +219,10 @@ export function mobileSheet(options: Options): {
   let previous: SheetPosition = !card && stored(key + '.last') === 'full' ? 'full' : 'half';
   const { head, handle, label, size, title, folded } = controls(options);
   const heights = () => sizes(root, clock);
+  const relabel = (): void => {
+    const open = position !== 'map';
+    says(handle, label, open ? 'Show map ↓' : folded, open ? null : (options.line?.() ?? null));
+  };
   function show(where: SheetPosition) {
     position = where;
     if (where !== 'map') previous = where;
@@ -203,7 +237,7 @@ export function mobileSheet(options: Options): {
     root.dataset['sheet'] = open ? 'open' : 'folded';
     root.style.removeProperty('height');
     handle.setAttribute('aria-expanded', String(open));
-    label.textContent = open ? 'Show map ↓' : folded;
+    relabel();
     card?.expanded(where === 'full');
     size.textContent = where === 'full' ? 'Half view' : 'Expand';
     size.hidden = !open;
@@ -221,8 +255,8 @@ export function mobileSheet(options: Options): {
   }
   show(position);
   const sheet = { root, handle, heights, position: () => position, settle };
-  dragHandle(sheet);
-  if (card) dragHandle({ ...sheet, handle: title });
+  dragSheet(sheet);
+  if (card) dragSheet({ ...sheet, handle: title });
   handle.addEventListener('click', () => {
     settle(position === 'map' ? previous : 'map');
   });
@@ -237,6 +271,7 @@ export function mobileSheet(options: Options): {
   });
   return {
     show,
+    relabel,
     offerChart() {
       if (!chosen && position === 'map') show('half');
     },

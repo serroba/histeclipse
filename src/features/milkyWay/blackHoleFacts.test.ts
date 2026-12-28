@@ -28,6 +28,8 @@ describe('what is said of a black hole', () => {
     expect(said('hd130298')['How heavy']).toBe('At least 7.7 times the Sun’s mass.');
     expect(said('bw-circini')['How heavy']).toBe('At most 7 times the Sun’s mass.');
     expect(said('gro-j0422')['How heavy']).toBe('2 to 15 times the Sun’s mass.');
+    expect(said('hd130298')['How big']).toContain('at least 45 km across');
+    expect(said('bw-circini')['How big']).toContain('at most 41 km across');
     expect(briefMass(hole('hd130298'))).toBe('≥ 7.7 Suns');
     expect(briefMass(hole('bw-circini'))).toBe('≤ 7 Suns');
     expect(briefMass(hole('gro-j0422'))).toBe('2–15 Suns');
@@ -43,8 +45,8 @@ describe('what is said of a black hole', () => {
     const facts = said('gaia-bh27');
     expect(facts['Where']).toContain('In Hercules');
     expect(facts['Where']).toContain('left about 422 years ago');
-    expect(facts['How big']).toContain('about 26 (25 to 27) km from its middle');
-    expect(facts['How big']).toContain('about 140 km across');
+    expect(facts['How big']).toContain('event horizon is about 52 (51 to 54) km across');
+    expect(facts['How big']).toContain('about 140 (130 to 140) km across');
     expect(facts['Its star']).toContain('About 1.1 (1.05 to 1.15) times the Sun’s mass');
     expect(facts['Its star']).toContain('0.73 times as wide as Earth');
     expect(facts['Its orbit']).toContain(
@@ -55,6 +57,8 @@ describe('what is said of a black hole', () => {
 
   it('gives a tight orbit in kilometres, and says nothing it cannot work out', () => {
     expect(said('xte-j1118')['Its orbit']).toContain('stay about 1.8 million km apart');
+    expect(said('v616-mon')['What']).toContain('7 hours 45 minutes');
+    expect(said('v616-mon')['How far']).toContain('4,440 (4,010 to 4,990) light-years');
     expect(said('v616-mon')['How it was found']).toBe('First seen in X-rays, in 1975.');
     // Only the least it can weigh, and none goes round one alone.
     expect(said('hd130298')).not.toHaveProperty('Its orbit');
@@ -65,6 +69,7 @@ describe('what is said of a black hole', () => {
 
   it('gives both sides where teams disagree, and the other name where names clash', () => {
     expect(blackHoleFacts(hole('gaia-bh28')).note).toContain('disagree');
+    expect(blackHoleFacts(hole('v616-mon')).note).toContain('Gaia cannot weigh the pair');
     expect(blackHoleFacts(hole('gaia-bh29')).note).toContain('85 to 89%');
     expect(said('gaia-bh38')['Also called']).toContain('Gaia BH27');
   });

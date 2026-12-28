@@ -49,7 +49,7 @@ function setup() {
     flat.click();
     const args = vi.mocked(createWallpaperTerrain).mock.calls[0];
     if (!args) throw new Error('Missing terrain');
-    expect(args[1](70)).toBe('/preview/data/paleodem/70.png');
+    expect(args[1](70)).toBe('/preview/data/paleodem/70.webp');
     return args[2];
   };
   return { root, strip, wallpaper, terrain, globe, load, resize, scroll, redraw };

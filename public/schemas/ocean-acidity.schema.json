@@ -1,0 +1,182 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How acid the sea’s surface is, each year from 1983 to 2024",
+  "description": "OceanSODA-ETHZ v2025 averaged over the sea by area, over the squares of one degree known in every month of every year, which leaves out most seas that freeze: aragonite saturation, pH, and the change in hydrogen ions in percent against 1983 to 1987. `scales` says how to read the one map kept beside it, `2024.webp`: red is aragonite saturation, green pH and blue the change, each from its scale’s least at byte 1 to its most at 255, and 0 is land or unknown. The other years’ maps are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "aragonite": {
+          "description": "Each year's mean over the sea, by area.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ph": {
+          "type": "string",
+          "minLength": 1
+        },
+        "change": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "aragonite",
+        "ph",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "north": {
+      "const": 90
+    },
+    "south": {
+      "const": -90
+    },
+    "columns": {
+      "const": 360
+    },
+    "rows": {
+      "const": 180
+    },
+    "scales": {
+      "type": "object",
+      "properties": {
+        "aragonite": {
+          "description": "Each year's mean over the sea, by area.",
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "title": "least"
+            },
+            {
+              "type": "number",
+              "title": "most"
+            }
+          ],
+          "minItems": 2,
+          "additionalItems": false
+        },
+        "ph": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "title": "least"
+            },
+            {
+              "type": "number",
+              "title": "most"
+            }
+          ],
+          "minItems": 2,
+          "additionalItems": false
+        },
+        "change": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "title": "least"
+            },
+            {
+              "type": "number",
+              "title": "most"
+            }
+          ],
+          "minItems": 2,
+          "additionalItems": false
+        }
+      },
+      "required": [
+        "aragonite",
+        "ph",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "first": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "aragonite": {
+      "description": "Each year's mean over the sea, by area.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "ph": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "change": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "north",
+    "south",
+    "columns",
+    "rows",
+    "scales",
+    "first",
+    "last",
+    "aragonite",
+    "ph",
+    "change"
+  ],
+  "additionalProperties": false
+}

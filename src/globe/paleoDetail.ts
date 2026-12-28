@@ -16,11 +16,11 @@ function frame(surface: DeepTimeSurface | null): Frame | null {
   if (surface?.columns !== 1801 || surface.rows !== 901) return null;
   const { younger, older, mix } = surface;
   const url = mix < 0.5 ? younger : older;
-  if (!/\/paleodem\/[1-9]\d*\.png$/.test(url)) return null;
+  if (!/\/paleodem\/[1-9]\d*\.webp$/.test(url)) return null;
   const t = younger === older ? 0 : 2 * Math.min(mix, 1 - mix);
   const weight = 1 - t * t * (3 - 2 * t);
   if (weight < 0.001) return null;
-  return { url: url.replace(/(\d+)\.png$/, 'native/$1.webp'), weight };
+  return { url: url.replace(/(\d+)\.webp$/, 'native/$1.webp'), weight };
 }
 
 function same(a: Frame | null, b: Frame | null): boolean {

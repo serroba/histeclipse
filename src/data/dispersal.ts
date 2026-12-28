@@ -13,7 +13,7 @@ import { HEADER_ADDED } from './header';
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const IndexSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   ...HEADER_ADDED,
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
@@ -26,7 +26,7 @@ export const IndexSchema = v.strictObject({
     v.strictObject({
       id: v.picklist(['a', 'b']),
       name: v.pipe(v.string(), v.minLength(1)),
-      file: v.pipe(v.string(), v.regex(/^arrival-[ab]\.png$/)),
+      file: v.pipe(v.string(), v.regex(/^arrival-[ab]\.webp$/)),
     }),
   ),
 });

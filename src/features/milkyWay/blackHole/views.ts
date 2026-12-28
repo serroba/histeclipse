@@ -11,8 +11,12 @@ export interface View {
   readonly round: number;
   readonly up: number;
   readonly away: number;
+  /** Follow the gas from the star. 0 keeps the black hole centred, 1 frames the pair. */
+  readonly follow?: number;
 }
 
+/** The shorter side of the screen looks this far across, radians. */
+export const ACROSS = 0.82;
 /** As near as the camera goes, twice as far as light itself can go round. */
 const NEAREST = 5;
 /** Beside the black hole: its dark disc a fifth of the way across, or its bright disc whole. */
@@ -45,8 +49,14 @@ function against([x, y, z]: Triple): { round: number; up: number } {
 /** The whole orbit; none for a black hole alone. */
 export function orbitView(space: HoleSpace): View | null {
   const far = farOut(space);
+  if (space.stream && far !== null) return { round: 1.1, up: 0.46, away: 3.18 * far };
   // From the side of its farthest point, a quarter round, so the long way lies across.
   return far === null ? null : { round: 1.1, up: OVER_ORBIT, away: 2.7 * far };
+}
+
+export function streamView(space: HoleSpace): View | null {
+  if (!space.stream || !space.orbit) return null;
+  return { round: 1.54, up: 0.52, away: 2.14 * space.orbit.a, follow: 1 };
 }
 
 /** Beside the black hole, the Galaxy's bright middle behind it for its light to be bent. */
@@ -68,11 +78,13 @@ export function earthView(space: HoleSpace, away: number): View {
 
 /** `share` of the way from one view to another, the zoom even to the eye, the short way round. */
 export function between(from: View, to: View, share: number): View {
+  if (share === 0) return from;
   const whole = 2 * Math.PI;
   const turn = ((((to.round - from.round + Math.PI) % whole) + whole) % whole) - Math.PI;
   return {
     round: from.round + turn * share,
     up: from.up + (to.up - from.up) * share,
+    follow: (from.follow ?? 0) * (1 - share) + (to.follow ?? 0) * share,
     away: from.away * (to.away / from.away) ** share,
   };
 }
@@ -80,7 +92,7 @@ export function between(from: View, to: View, share: number): View {
 /** Keep a view within reach, never quite over the pole. */
 export function held(view: View, { nearest, farthest }: Limits): View {
   return {
-    round: view.round,
+    ...view,
     up: Math.min(STEEPEST, Math.max(-STEEPEST, view.up)),
     away: Math.min(farthest, Math.max(nearest, view.away)),
   };

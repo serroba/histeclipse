@@ -37,7 +37,8 @@ describe('The first 20-year average above a warming level', () => {
       '2032–2051',
     ]);
     expect(selected()?.getAttribute('aria-description')).toContain('2043–2062');
-    expect(detail()).toContain('SSP2-4.5');
+    // The path by its name, as its row says it, with its code (#2418).
+    expect(detail()).toContain('Intermediate SSP2-4.5 · ');
     expect(detail()).toContain('CO₂ emissions');
     expect(detail()).toContain('2028–2047');
     expect(detail()).toContain('2075–2094');

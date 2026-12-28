@@ -51,6 +51,9 @@ it('gives the range beside the middle, and what has come back', () => {
     'much the same on both',
     '17 cm higher on the first; 8 to 39 cm from model to model',
   ]);
+  expect(note).toContain('middle 90%');
+  expect(note).toContain('lowest 17th percentile to their highest 83rd percentile');
+  expect(note).not.toContain('likely');
   expect(note).toContain('in 2300 by 8 to 39 cm, or by 3 to 29 cm');
   expect(at(2060).back[0]?.what).toBe('571 against 474 ppm');
   expect(at(2060).back[1]?.what).toBe('2.5 against 1.8 °C');

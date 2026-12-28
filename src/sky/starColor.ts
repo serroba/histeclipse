@@ -4,10 +4,8 @@
  * to the blackbody colours), softened toward white, since the eye sees star colours faintly.
  */
 
-/** Effective temperature in kelvin from a B−V colour index. */
-export function temperatureFromBV(bv: number): number {
-  return 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
-}
+import { temperatureFromBV } from '../astro/stellarSize';
+export { temperatureFromBV } from '../astro/stellarSize';
 
 /**
  * Linear RGB (0..1) of something glowing at `kelvin`, `strength` of the way from white to its

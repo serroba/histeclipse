@@ -89,8 +89,8 @@ def test_writes_greyscale_images_and_an_index(tmp_path: Path) -> None:
     assert (index["columns"], index["rows"]) == (COLUMNS, ROWS)
     assert (index["coldest"], index["warmest"]) == (COLDEST, WARMEST)
     assert index["frames"] == [
-        {"ma": 0, "file": "0.png", "mean": 14.6},
-        {"ma": 10, "file": "10.png", "mean": 18.0},
+        {"ma": 0, "file": "0.webp", "mean": 14.6},
+        {"ma": 10, "file": "10.webp", "mean": 18.0},
     ]
 
 

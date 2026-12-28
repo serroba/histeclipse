@@ -44,3 +44,14 @@ export interface System {
 }
 // Generated locally from the frozen snapshot. Shared by the nearby star map and the planetary viewer.
 export const { systems } = JSON.parse(raw) as { systems: System[] };
+
+/** Keep the host properties from one solution. Prefer a mass and radius, then the
+ * most complete profile. Ties keep the catalogue order and its reference. */
+export function hostSolution(system: System): Planet {
+  function rank(p: Planet): number {
+    const fields = [p.spectral, p.stellarTemp, p.logLuminosity, p.age, p.rotation];
+    const known = fields.filter((n) => n !== null && n !== undefined).length;
+    return known + (p.stellarMass === null ? 0 : 6) + (p.stellarRadius === undefined ? 0 : 6);
+  }
+  return system.planets.reduce((a, b) => (rank(a) >= rank(b) ? a : b));
+}
