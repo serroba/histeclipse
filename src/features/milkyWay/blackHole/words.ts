@@ -39,7 +39,7 @@ const UNITS = [
 ] as const;
 
 /** A stretch of time for anyone, in the largest unit it fills one and a half times. */
-export function span(seconds: number): string {
+function span(seconds: number): string {
   const [unit, size] = UNITS.find(([, each]) => seconds >= 1.5 * each) ?? ['second', 1];
   const count = two(seconds / size);
   return `${count} ${unit}${count === '1' ? '' : 's'}`;
