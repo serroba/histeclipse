@@ -129,6 +129,7 @@ export const SPACE_GUIDES: readonly Article[] = [
       'At the centre of the Milky Way, stars trace tight orbits around an unseen mass. What do their paths and a ring of radio light tell us about Sagittarius A*?',
     view: 'centre=sgra',
     action: 'Follow stars around Sgr A*',
+    alternate: ['explore=feeding-black-hole', 'Follow gas from a star to a black hole'],
     parts: [
       [
         'Weighing an invisible object',
@@ -141,12 +142,18 @@ export const SPACE_GUIDES: readonly Article[] = [
         ['ehtSgrA2022'],
       ],
       [
+        'How does a black hole feed on a star?',
+        'In V616 Monocerotis (A0620−00), a star circles a black hole every 7 hours 45 minutes. Gas spills from the star and strikes the disc around the black hole. Shifts in the light of hydrogen reveal a hot spot where they meet. The close-up models the path of the gas under the pull of both bodies.',
+        ['gonzalez2010V616', 'vanGrunsven2017'],
+      ],
+      [
         'A different way to listen',
         'When two compact objects spiral together, the changing gravitational field sends waves across space. In the GW150914 recording, the rising pitch marks the last orbits of a pair of black holes far smaller than the one at the centre of our Galaxy.',
         ['abbott2016', 'gwoscGw150914'],
       ],
     ],
     related: [
+      'library/galaxies-and-deep-sky/#blackhole-v616-mon',
       'stories/gw150914/',
       'library/galaxies-and-deep-sky/#story-black-hole-winds',
       'science/gravitational-lenses/',

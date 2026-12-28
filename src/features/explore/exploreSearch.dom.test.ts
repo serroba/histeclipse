@@ -86,6 +86,31 @@ it('finds the same guided questions by their wording, replacing any previous sto
   expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
 });
 
+it('goes straight to the gas stream by either name or by what the reader remembers', () => {
+  const { find, next } = setup();
+  for (const words of [
+    'V616',
+    'V616 Monocerotis',
+    'A0620−00',
+    'A0620-00',
+    'How does a black hole eat a star?',
+    'black hole eating a star',
+    'black hole gradually eating its orbiting star',
+    'black hole feeding on a star',
+    'gas stream',
+    'donor star',
+    'Roche lobe',
+    'accretion disk',
+    'accretion disc',
+  ]) {
+    expect(find(words)[0]?.label, words).toBe('Watch a black hole feed on a star');
+  }
+  const stream = next('black hole eating a star');
+  expect(stream.get('galactic')).toBe('v616-mon');
+  expect(stream.get('hole')).toBe('v616-mon');
+  expect(next('black hole winds').get('outflow')).toBe('padma');
+});
+
 it('starts each topic with distinct questions and keeps the bird journey under Life', () => {
   const { part } = setup();
   part.button.click();

@@ -67,6 +67,22 @@ afterEach(() => {
   localStorage.clear();
 });
 
+it('locates stellar black holes in the Milky Way and keeps the text link to the pair', async () => {
+  const { panel, type, rows, onOpen } = await opened();
+  const meta = () => panel.dialog.querySelector('.search-hit .famous-meta')?.textContent;
+  await type('TON 618');
+  expect(meta()).toContain('Beyond our Galaxy');
+  await type('Gaia BH1');
+  expect(meta()).toContain('Milky Way');
+  await type('black hole feeding on a star');
+  expect(rows()[0]).toBe('blackhole:v616-mon');
+  expect(meta()).toBe('Milky Way · Stellar black hole');
+  panel.dialog.querySelector<HTMLButtonElement>('.search-hit')?.click();
+  const view = new URLSearchParams(onOpen.mock.lastCall?.[0].view);
+  expect(view.get('galactic')).toBe('v616-mon');
+  expect(view.has('hole')).toBe(false);
+});
+
 describe('Search finds the animals (#1436)', () => {
   it('Given "lion", Then the lion comes first, as an animal’s story, and opening it asks for its story', async () => {
     const { panel, type, rows, onOpen } = await opened();

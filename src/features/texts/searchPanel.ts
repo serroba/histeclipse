@@ -189,10 +189,12 @@ export function createSearchPanel(
             element(
               'span',
               { class: 'famous-meta' },
-              [
-                KINDS[passage.kind],
-                ...(first === undefined || !telling(first) ? [] : [anchorLabel(first)]),
-              ].join(' · '),
+              passage.id.startsWith('blackhole:')
+                ? 'Milky Way · Stellar black hole'
+                : [
+                    KINDS[passage.kind],
+                    ...(first === undefined || !telling(first) ? [] : [anchorLabel(first)]),
+                  ].join(' · '),
             ),
             element('span', { class: 'search-snippet' }, snippet(passage, matched)),
           ),

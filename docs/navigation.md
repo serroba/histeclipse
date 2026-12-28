@@ -253,6 +253,11 @@ stands while the Milky Way layer is on.
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
 
+In **Search**, try "black hole eating a star". **Watch a black hole feed on a star** opens
+the stream in V616 Monocerotis (A0620−00) directly, as does the same view in **Explore → Space**
+(`?explore=feeding-black-hole`). The text result goes to the pair in the Galaxy, where **Go in**
+opens the stream. **← Milky Way** leaves the pair selected.
+
 A link to a black hole needs the black holes' file for its place. If the file does not load, the
 notice says so with **Try again**, and the view lets go of the black hole so that Earth is not
 shown under its name. Once the file comes, the view goes to the black hole that was asked for.

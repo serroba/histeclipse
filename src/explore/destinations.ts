@@ -17,6 +17,9 @@ const MILKY_WAY_VIEW =
   'cam=27.1300,122.8700,360000000000000.00&t=2026-06-01T12:00Z&layers=milkyWay';
 export const WIND_VIEW = `${MILKY_WAY_VIEW}&outflow=padma`;
 
+/** Above the Galaxy's plane, 2,500 light-years from the selected black hole. */
+export const BLACK_HOLE_CAMERA = 'cam=27.1300,-167.1400,3708000000000';
+
 export type { Topic };
 
 export interface Destination {
@@ -159,6 +162,35 @@ export const DESTINATIONS: readonly Destination[] = [
     // From the north Galactic pole (RA 192.86°, Dec 27.13°): at this moment, above longitude
     // 122.87°E, Greenwich sidereal time being 4.67 h.
     view: MILKY_WAY_VIEW,
+  },
+  {
+    id: 'feeding-black-hole',
+    label: 'Watch a black hole feed on a star',
+    topics: ['space'],
+    description:
+      'Follow gas from the star in V616 Monocerotis (A0620−00) to the hot spot where it strikes the disc. Zoom in towards the black hole as the clock slows.',
+    questions: ['How does a black hole feed on its companion?', 'Where does the gas go?'],
+    searchTerms: [
+      'V616 Monocerotis',
+      'A0620-00',
+      'how does a black hole eat a star',
+      'black hole feeding on a star',
+      'black hole gradually eating its orbiting star',
+      'star being eaten by a black hole',
+      'black hole swallowing a star',
+      'black hole stealing gas from a star',
+      'follow the gas stream',
+      'hot spot',
+      'donor star',
+      'accretion disc',
+      'accretion disk',
+      'Roche lobe overflow',
+      'mass transfer',
+      'X-ray binary',
+    ],
+    body: 'earth',
+    frame: { kind: 'years', from: 2026, to: 2026 },
+    view: `${BLACK_HOLE_CAMERA}&t=2026-06-01T12:00Z&galactic=v616-mon&hole=v616-mon`,
   },
   {
     id: 'black-hole-winds',
