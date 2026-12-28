@@ -3,44 +3,21 @@
  * place's card, or by its marker's name (`story:gurgy`) from Explore.
  */
 
-import { cellRows, type AncientGenomes } from '../../data/ancientGenomes';
-import type { MethodId } from '../../sources/datingMethods';
 import { cardsAreSheets } from '../../ui/mobileSheet';
 import { astronomicalYear, formatYear } from '../../time/year';
 import type { FeatureContext } from '../feature';
-import { CATALHOYUK } from './catalhoyuk';
-import { keepDated } from './datedOnly';
-import { FRALSEGARDEN } from './fralsegarden';
-import { GURGY } from './gurgy';
-import { HAZLETON } from './hazleton';
-import { KOSZYCE } from './koszyce';
 import { atYear } from './key';
 import type { Back } from './lineCards';
 import { regionView } from './openLines';
 import type { RegionOpener } from './openRegion';
-import { KULUBNARTI } from './kulubnarti';
-import { LA_CALETA } from './laCaleta';
-import { LOG_COFFINS } from './logCoffins';
-import { MTWAPA } from './mtwapa';
-import { NEIGHBOURS } from './neighbours';
-import { ROOPKUND } from './roopkund';
 import { storyCard, storyOffer, type SiteStory, type StoryPlace } from './storyCard';
-import { WINTERBORNE } from './winterborne';
+import {
+  STORIES,
+  storyDestinations,
+  type Counted,
+  type StoryDestinations,
+} from './storyDestinations';
 
-const STORIES: readonly SiteStory[] = [
-  GURGY,
-  WINTERBORNE,
-  NEIGHBOURS,
-  FRALSEGARDEN,
-  HAZLETON,
-  KOSZYCE,
-  MTWAPA,
-  CATALHOYUK,
-  ROOPKUND,
-  KULUBNARTI,
-  LA_CALETA,
-  LOG_COFFINS,
-];
 const PICK = 'story:';
 
 /** The story a pick names, if it names one. */
@@ -49,75 +26,12 @@ export function storyPicked(pick: string): SiteStory | undefined {
   return STORIES.find(({ id }) => id === pick.slice(PICK.length));
 }
 
-/** What is counted on the globe now. */
-interface Counted {
-  /** The genomes, once loaded. */
-  readonly data: AncientGenomes | null;
-  readonly year: number;
-  readonly dated: MethodId | null;
-}
-
 /** Tells a story, with the way back to the card it was opened from, if any. */
 export type TellStory = (story: SiteStory, from?: Back) => void;
 
-/** A story's place's region in the genomes file. */
-function cellFor(data: AncientGenomes, { corner: [south, west] }: StoryPlace): number {
-  return data.cells.findIndex(([lat, lon]) => lat === south && lon === west);
-}
-
-/** The globe goes to a story's place, in its time. */
-function visit(context: FeatureContext<'camera'>, data: AncientGenomes, story: SiteStory): void {
-  context.change((state) => {
-    const camera = regionView(data, cellFor(data, story.places[0]), state.camera, cardsAreSheets());
-    context.camera.setCamera(camera);
-    return { ...atYear(state, story.year), camera };
-  }, 'step');
-}
-
-/** How to meet a story's people at each of their times: the globe goes there with them. */
-function meetingsAt(
-  context: FeatureContext<'camera'>,
-  opener: RegionOpener,
-  { data, dated }: Counted,
-  { places: [place], meetAt = [] }: SiteStory,
-  back: Back,
-): readonly Back[] {
-  if (data === null) return [];
-  const keep = keepDated(data, dated);
-  return meetAt.flatMap((year) => {
-    const rows = cellRows(data, cellFor(data, place), year, keep);
-    if (rows.length === 0) return [];
-    return {
-      label: `Meet the people of ${formatYear(astronomicalYear(year))}`,
-      run: () => {
-        context.change((state) => atYear(state, year), 'step');
-        const south = place.corner[0] < 0;
-        opener.open(data, { rows, south, year, keep, at: { place: place.name, back } });
-      },
-    };
-  });
-}
-
-/** How to meet a story's people, at each of its places where they are on the globe now. */
-function meetings(
-  opener: RegionOpener,
-  { data, year, dated }: Counted,
-  { places }: SiteStory,
-  back: Back,
-): readonly Back[] {
-  if (data === null) return [];
-  const keep = keepDated(data, dated);
-  return places.flatMap((place) => {
-    const rows = cellRows(data, cellFor(data, place), year, keep);
-    if (rows.length === 0) return [];
-    const south = place.corner[0] < 0;
-    return {
-      label: places.length > 1 ? `Meet the people of ${place.short}` : 'Meet the people',
-      run: () => {
-        opener.open(data, { rows, south, year, keep, at: { place: place.name, back } });
-      },
-    };
-  });
+function meetingLabel(story: SiteStory, place: StoryPlace, year: number): string {
+  if (story.meetAt !== undefined) return `Meet the people of ${formatYear(astronomicalYear(year))}`;
+  return story.places.length > 1 ? `Meet the people of ${place.short}` : 'Meet the people';
 }
 
 /** Tells stories from their first step to their last, and on to their people or another story. */
@@ -126,19 +40,22 @@ export function storyTeller(
   opener: () => RegionOpener,
   now: () => Counted,
 ): TellStory {
-  /** The way on to the story after this one; null until the genomes that place it load. */
-  function after(story: SiteStory): Back | null {
-    const { data } = now();
-    const next = STORIES.find(({ id }) => id === story.next);
-    if (data === null || next === undefined) return null;
+  function after(destinations: StoryDestinations | null): Back | null {
+    if (destinations === null || destinations.next === null) return null;
+    const { data, next } = destinations;
     return {
-      label: next.title,
+      label: next.story.title,
       run: () => {
-        visit(context, data, next);
-        tell(next);
+        context.change((state) => {
+          const camera = regionView(data, next.cell, state.camera, cardsAreSheets());
+          context.camera.setCamera(camera);
+          return { ...atYear(state, next.story.year), camera };
+        }, 'step');
+        tell(next.story);
       },
     };
   }
+
   const tell: TellStory = (story, from) => {
     const go = (step: number): void => {
       const back = {
@@ -147,11 +64,23 @@ export function storyTeller(
           go(step);
         },
       };
+      const destinations = step === story.steps.length - 1 ? storyDestinations(story, now()) : null;
       const meets =
-        story.meetAt === undefined
-          ? meetings(opener(), now(), story, back)
-          : meetingsAt(context, opener(), now(), story, back);
-      opener().show(storyCard(story, step, go, meets, after(story), from));
+        destinations?.meetings.map(({ place, year, rows }) => ({
+          label: meetingLabel(story, place, year),
+          run: () => {
+            if (story.meetAt !== undefined) context.change((state) => atYear(state, year), 'step');
+            const south = place.corner[0] < 0;
+            opener().open(destinations.data, {
+              rows,
+              south,
+              year,
+              keep: destinations.keep,
+              at: { place: place.name, back },
+            });
+          },
+        })) ?? [];
+      opener().show(storyCard(story, step, go, meets, after(destinations), from));
     };
     go(0);
   };
