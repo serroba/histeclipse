@@ -101,7 +101,19 @@ jobs:
           key: vectors-${{ github.run_id }}
           restore-keys: vectors-
       - run: python -m unittest discover -s .github/scripts -p 'test_*.py'
+      # Keep only Prettier's metadata. It checks each file's content, resolved options and
+      # tool versions. Only main seeds the cache, and a miss runs the same full check.
+      - id: prettier
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/prettier
+          key: prettier-v1-${{ hashFiles('pnpm-lock.yaml', 'package.json', '.nvmrc', '.prettierrc.json', '.prettierignore', '.editorconfig', '.gitignore') }}
       - run: pnpm format:check
+      - if: github.event_name == 'push' && steps.prettier.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/prettier
+          key: ${{ steps.prettier.outputs.cache-primary-key }}
       - run: pnpm lint
         # Type-aware linting of the whole viewer can exhaust Node's default 4 GiB heap.
         env:
