@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from partition_e2e import description, partition
-from refresh_e2e_costs import estimates
+from refresh_e2e_costs import estimates, validate
 
 
 def scenario(test: dict) -> dict:
@@ -70,8 +70,11 @@ def main() -> None:
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--shards", type=int, help="Replay each run at this matrix size (default: recorded size)")
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--partitions", type=int, default=14, help="Input partition count before replay")
     options = parser.parse_args()
-    result = evaluate([json.loads(p.read_text()) for p in options.reports],
+    reports = [json.loads(p.read_text()) for p in options.reports]
+    validate(reports, options.partitions)
+    result = evaluate(reports,
                       json.loads(options.weights.read_text()), options.workers, options.shards)
     print(json.dumps(result, indent=2))
 
