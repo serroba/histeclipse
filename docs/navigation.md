@@ -213,8 +213,10 @@ pattern means, and its list, the nearest to the Sun first. **Expand**, or a pull
 gives the list most of the screen: all 82 black holes, in the order picked, or every star with
 planets. Tapping the topic again, the drawer's **×**, a pull down or Escape closes it. Every dot
 stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
-goes there. **Planets** starts with **Nearby systems**, and **Black holes** with **Compare black
-hole winds**. **Stars** says which of the starlight is a model and which is measured star by star.
+goes there. **Planets** starts with **Nearby systems**. **Black holes** offers **Watch a black
+hole feed** and **Compare black hole winds** just below the key. The first takes you straight to
+the gas stream. **← Milky Way** shows V616 in the Galaxy, then **← Back** restores the list.
+**Stars** says which of the starlight is a model and which is measured star by star.
 Its key is a chart of the measured stars, colour across and light given off up, with four buttons
 on it: **Stars like the Sun**, **Orange giants**, **Hot blue stars** and **Red dwarfs**. Picking
 one lights that kind among the stars in space, dims the rest, and says its count and its cut in a

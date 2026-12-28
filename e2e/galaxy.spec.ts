@@ -232,6 +232,7 @@ test('a phone’s drawer opens a topic from a link, with its whole list a pull a
   await expect(drawer).toHaveAttribute('data-position', 'half');
   await expect(drawer.getByRole('heading', { name: 'Black holes', exact: true })).toBeVisible();
   await expect(drawer.getByRole('list').first()).toContainText('The giant at the centre');
+  await expect(drawer.getByRole('button', { name: /Watch a black hole feed/ })).toBeInViewport();
   await expect(
     drawer.getByRole('listitem').filter({ has: page.locator('[data-hole]') }),
   ).toHaveCount(82);
@@ -330,6 +331,7 @@ test('on a wide screen the Galaxy’s side panel holds what a phone’s drawer h
     await page.keyboard.press('Enter');
     await expect(panel.getByRole('heading', { name: 'Black holes' })).toBeVisible();
     await expect(page).toHaveURL(/topic=black-holes/);
+    await expect(panel.getByRole('button', { name: /Watch a black hole feed/ })).toBeInViewport();
     await expect(panel.locator('[data-pick="galaxy:winds"]')).toBeVisible();
     await expect(panel.locator('[data-hole]')).toHaveCount(82);
     await expect(panel.getByRole('link', { name: /El-Badry/ }).first()).toBeAttached();
