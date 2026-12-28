@@ -246,8 +246,8 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
       { kind: 'young', text: 'Young stars along the arms' },
       { kind: 'measured', text: 'Measured star by star' },
     ],
-    said: `Nearly all of this starlight is a model: points placed where the discs, the bulge, the bar and the arms are measured to be. Only near the Sun are the stars real, measured one by one: 49,454 within ${hundreds(MEASURED_REACH)} light-years, and to ${hundreds(GAIA_REACH)} a sample of the brightest. Stars like the Sun are too faint for that sample, and dust hides others.`,
-    sources: `Measured stars: [Hipparcos](hipparcos), [Gaia](gaiaDr4Catalogue). ${GROUPS_SOURCES} Arms: [Reid et al. 2019](reid2019). Bar: [Wegg et al. 2015](wegg2015).`,
+    said: `Nearly all of this starlight is a model: points placed where the discs, the bulge, the bar and the arms are measured to be, dimmed by a model of the dust. Only near the Sun are the stars real, measured one by one: 49,454 within ${hundreds(MEASURED_REACH)} light-years, and to ${hundreds(GAIA_REACH)} a sample of the brightest. Stars like the Sun are too faint for that sample, and dust hides others.`,
+    sources: `Measured stars: [Hipparcos](hipparcos), [Gaia](gaiaDr4Catalogue). ${GROUPS_SOURCES} Arms: [Reid et al. 2019](reid2019). Bar: [Wegg et al. 2015](wegg2015). Dust: [Drimmel & Spergel 2001](drimmelSpergel2001). Colours: [Flynn et al. 2006](flynn2006).`,
     rows: starRows,
   },
 ];

@@ -5,36 +5,18 @@
  * shows as the camera leaves the Solar System (`galaxyShown`), and names the Sun, the centre and
  * the arms when it is near whole in view.
  *
- * Two clouds: the old stars, the discs and the bulge, always; and the patterns, the young stars
- * along the arms and the long bar, as far back as their pattern speeds hold (`patternsShown`).
- * Each point a fixed size on screen, its colour its population's: old stars warm, the bulge's
- * and the bar's oldest orange, the young stars blue.
+ * Its stars are drawn as light from outside, and as points where a browser cannot
+ * (`galaxyStars.ts`).
  */
 
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  Group,
-  type Material,
-  NormalBlending,
-  Points,
-  PointsMaterial,
-} from 'three';
-import {
-  galaxyModel,
-  patternsShown,
-  positionsAt,
-  type GalaxyModel,
-  type Population,
-} from '../../astro/galaxyModel';
+import { Group } from 'three';
+import { patternsShown } from '../../astro/galaxyModel';
 import { ARMS } from '../../astro/milkyWay';
 import { needing } from '../../globe/layerCapabilities';
 import { galacticGuide } from './armView';
 import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { nebulaMarkers } from './nebulaMarkers';
-import { centreGlow } from './galaxyGlow';
-import { greyed } from './knownGrey';
+import { galaxyStars } from './galaxyStars';
 import { ruledLabels, type RuledName } from './nameBoard';
 import { namedUnder, starlight, topicAt, type TopicShown } from './topicLight';
 import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
@@ -64,75 +46,12 @@ function formedOf(input: GalaxyInput | null): number {
   return input?.formed ?? 1;
 }
 
-/** Each population's colour, linear RGB, and how bright its points are drawn. */
-const COLOURS: Readonly<Record<Population, readonly [number, number, number]>> = {
-  thin: [1.0, 0.93, 0.8],
-  thick: [1.0, 0.82, 0.62],
-  bulge: [1.0, 0.72, 0.45],
-  bar: [1.0, 0.75, 0.5],
-  young: [0.62, 0.76, 1.0],
-};
-const BRIGHTNESS: Readonly<Record<Population, number>> = {
-  // The old stars, drawn over one another: their colour as it is.
-  thin: 0.75,
-  thick: 0.55,
-  bulge: 0.85,
-  // The patterns' light adds up: the bar, many points on a small patch, dim each.
-  bar: 0.1,
-  young: 0.65,
-};
-
 /**
  * The three.js layer the Galaxy is also on: out at its scale the camera draws that layer alone,
  * for the Solar System's objects there are far below a pixel and beyond the graphics' precision,
  * which smears them across the view.
  */
 const GALAXY_ONLY = 1;
-
-/** Which points go in which cloud: the patterns are the young stars and the bar. */
-const PATTERNS = new Set<Population>(['young', 'bar']);
-
-/** One cloud: the indices of the model's points it holds, its geometry and its points. */
-function cloud(model: GalaxyModel, holds: (kind: Population) => boolean, additive: boolean) {
-  const indices: number[] = [];
-  const colours: number[] = [];
-  model.points.forEach(({ population }, index) => {
-    if (!holds(population)) return;
-    indices.push(index);
-    const [r, g, b] = COLOURS[population];
-    const brightness = BRIGHTNESS[population];
-    colours.push(r * brightness, g * brightness, b * brightness);
-  });
-  const positions = new Float32Array(indices.length * 3);
-  const geometry = new BufferGeometry();
-  const position = new BufferAttribute(positions, 3);
-  geometry.setAttribute('position', position);
-  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
-  const material = new PointsMaterial({
-    size: 1.2,
-    sizeAttenuation: false,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0,
-    // The young stars' light adds up; the old stars, so many at the centre, are drawn over one
-    // another, or the bulge would be one white blot.
-    blending: additive ? AdditiveBlending : NormalBlending,
-    depthWrite: false,
-  });
-  const points = new Points(geometry, material);
-  points.frustumCulled = false;
-  return {
-    points,
-    material,
-    /** Lay its points out from the whole model's positions. */
-    place(all: Float32Array): void {
-      indices.forEach((index, at) => {
-        positions.set(all.subarray(index * 3, index * 3 + 3), at * 3);
-      });
-      position.needsUpdate = true;
-    },
-  };
-}
 
 /**
  * Out at the Galaxy's scale: the camera draws the Galaxy alone, and the Solar System's markers,
@@ -151,23 +70,6 @@ function galacticView(host: LayerHost) {
     delete host.container.dataset['galactic'];
     if (before !== null) host.camera.layers.mask = before;
     before = null;
-  };
-}
-
-/**
- * The model's look while colour says how we know it (#2339): grey, the patterns one grey drawn
- * over itself, for their light adds up to white; and the mark of the measured stars standing out
- * on it (`measuredMark.css`).
- */
-function knownLook(host: LayerHost, old: Material, patterns: Material, glow: Material) {
-  const grey = greyed([
-    { material: old, kept: 0.6 },
-    { material: patterns, flat: 0.55 },
-    { material: glow, kept: 0.35 },
-  ]);
-  return (known: boolean): void => {
-    grey(known);
-    host.container.toggleAttribute('data-known', known);
   };
 }
 
@@ -215,19 +117,12 @@ function galaxyLabels(host: LayerHost) {
 export const galaxyLayer = needing(
   ['holdPoint', 'frameGalaxy'],
   (host): GlobeLayer<GalaxyInput | null> => {
-    const model = galaxyModel();
-    const all = new Float32Array(model.count * 3);
-    const old = cloud(model, (kind) => !PATTERNS.has(kind), false);
-    const patterns = cloud(model, (kind) => PATTERNS.has(kind), true);
     const group = new Group();
     group.name = 'galaxy';
     group.matrixAutoUpdate = false;
     group.visible = false;
-    const glow = centreGlow();
-    group.add(old.points, patterns.points, glow);
-    const known = knownLook(host, old.material, patterns.material, glow.material);
-    for (const object of [group, old.points, patterns.points, glow])
-      object.layers.enable(GALAXY_ONLY);
+    const stars = galaxyStars(host, group);
+    for (const object of [group, ...group.children]) object.layers.enable(GALAXY_ONLY);
     host.scene.add(group);
     const guide = galacticGuide(host, group);
     const labels = galaxyLabels(host);
@@ -254,27 +149,24 @@ export const galaxyLayer = needing(
       if (now === shown && far === beyond && open === topic) return;
       beyond = far;
       topic = open;
-      const light = starlight(open);
       shown = now;
       // A deep-time scrub changes the age even at Earth scale. Only position
       // the stars when they enter view, using the latest age on that frame.
       if (now > 0 && input && placedMa !== input.ma) {
         placedMa = input.ma;
-        positionsAt(model, input.ma, all);
-        old.place(all);
-        patterns.place(all);
+        stars.place(input.ma);
       }
       group.visible = now > 0;
       galactic(base >= 0.9);
-      old.material.opacity = now * light.old;
-      glow.material.opacity = now * 0.8 * light.old;
-      glow.visible = input?.atCentre !== true;
-      patterns.material.opacity = now * light.arms * (input === null ? 0 : patternsShown(input.ma));
+      stars.show(now, starlight(open), input);
       labels.show(far ? null : namesInView(input, now, open), group.matrix);
       host.requestRender();
     }
 
-    host.afterRender(fade);
+    host.afterRender(() => {
+      fade();
+      stars.draw();
+    });
 
     return {
       update(next) {
@@ -289,7 +181,7 @@ export const galaxyLayer = needing(
           return;
         }
         input = next;
-        known(next.known === true);
+        stars.known(next.known === true);
         group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
         group.matrixWorldNeedsUpdate = true;
         host.frameGalaxy(group.matrix);

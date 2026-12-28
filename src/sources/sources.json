@@ -2503,6 +2503,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/184827"
   },
+  "drimmelSpergel2001": {
+    "name": "Drimmel & Spergel 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/321556"
+  },
   "drinkwater2001Fornax": {
     "name": "Drinkwater et al. 2001, Fornax Cluster",
     "kind": "paper",
@@ -3108,6 +3113,11 @@
     "url": "https://www.fao.org/fishery/en/statistics/software/fishstatj",
     "licence": "CC BY 4.0"
   },
+  "fitzpatrick1999": {
+    "name": "Fitzpatrick 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/316293"
+  },
   "fixsen2009Cmb": {
     "name": "Fixsen 2009",
     "kind": "paper",
@@ -3135,6 +3145,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-023-06970-0",
     "licence": "CC BY 4.0"
+  },
+  "flynn2006": {
+    "name": "Flynn et al. 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2006.10911.x"
   },
   "ford2020": {
     "name": "Ford & Benson 2020",
@@ -9879,6 +9894,11 @@
     "name": "Valade et al. 2024, basins of attraction",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-024-02370-0"
+  },
+  "vallee2022": {
+    "name": "Vallée 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s10509-022-04057-2"
   },
   "valley2002": {
     "name": "Valley et al. 2002",
