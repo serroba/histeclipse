@@ -3,7 +3,7 @@ import { equatorial, KM_PER_MLY, type Projection } from '../../globe/galaxyProje
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
 import { modelToJ2000, sunInModel } from './galaxyPlacement';
-import { hasRoom } from './nameRule';
+import { hasRoom, NAME_GAP } from './nameRule';
 import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
 
 type Pen = CanvasRenderingContext2D;
@@ -62,6 +62,18 @@ export interface NameBox {
   readonly width: number;
 }
 
+/** How far from its galaxy a name that slid aside may end, px: farther, it would seem another's. */
+const ASIDE = 48;
+
+/** Where a name `w` wide may start, best first: centred on its galaxy at `at`, kept in the view;
+ * or slid along its row to end short of what is in its way (#2451). */
+function starts(at: number, w: number, { width, taken = [] }: Projection): number[] {
+  const aside = taken
+    .map(({ x }) => Math.floor(x - NAME_GAP - w) - 1)
+    .filter((x) => x >= 4 && x + w <= at + ASIDE && x + w >= at - ASIDE);
+  return [Math.max(4, Math.min(at - w / 2, width - w - 4)), ...aside];
+}
+
 function label(
   button: HTMLButtonElement,
   point: Point,
@@ -69,13 +81,15 @@ function label(
   view: Projection,
   used: NameBox[],
 ) {
-  const { width, height } = view;
+  const { height } = view;
   const w = button.offsetWidth;
   const resolved = button.hasAttribute('data-facts');
   // With its facts it is two lines tall, past its own box.
   const h = resolved ? 34 : 26;
-  const x = Math.max(4, Math.min(point.x - w / 2, width - w - 4));
-  for (const direction of resolved ? [-1, 1] : [1, -1]) {
+  const sides = resolved ? [-1, 1] : [1, -1];
+  for (const [x, direction] of starts(point.x, w, view).flatMap((start) =>
+    sides.map((side) => [start, side] as const),
+  )) {
     const y = point.y + direction * (Math.min(radius, 56) + (resolved ? 27 : 17));
     if (
       y < 14 ||

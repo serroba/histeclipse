@@ -140,7 +140,7 @@ it('declutters at survey scale or close to home, retaining the selection and the
   expect(name('lmc').classList.contains('selected')).toBe(false);
 });
 
-it('moves a name to the other side of its galaxy only while it would touch the distance (#2451)', () => {
+it('moves a name over its galaxy, or aside, only while it would touch the distance (#2451)', () => {
   const { draw, name } = fixture();
   const home = pixels({ home: [200, 150] });
   const place = (taken: Projection['taken']) => {
@@ -152,8 +152,10 @@ it('moves a name to the other side of its galaxy only while it would touch the d
   expect(place([])).toBe(under);
   expect(place([{ x: 180, y: 160, w: 136, h: 19 }])).toBe('translate(160px,112px)');
   expect(place([{ x: 180, y: 200, w: 136, h: 19 }])).toBe(under);
-  // Two lines across the galaxy itself leave no room on either side.
-  expect(place([{ x: 180, y: 133, w: 136, h: 34 }])).toBe('hidden');
+  // Two lines across the galaxy itself leave no room over or under it: it slides aside.
+  expect(place([{ x: 180, y: 133, w: 136, h: 34 }])).toBe('translate(95px,162px)');
+  // Not so far that it would seem another's.
+  expect(place([{ x: 120, y: 133, w: 136, h: 34 }])).toBe('hidden');
 });
 
 it('rejects centres beyond each edge and keeps the names of visible corner objects on screen', () => {
