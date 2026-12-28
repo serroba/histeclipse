@@ -51,7 +51,12 @@ describe('what the camera centres on (#796)', () => {
       expect(focusOf({ ...away, ...ROUND_EARTH })).toBe('earth');
     }
     // As far out as the flight home lands, so the zoom says so from the start.
-    const world = { ...frames(), moonVisible: () => true, invalidate: () => undefined };
+    const world = {
+      ...frames(),
+      moonVisible: () => true,
+      place: () => null,
+      invalidate: vi.fn(),
+    };
     const landing = arrival(world, 'earth', new Vector3(0, 0, 1e9));
     expect(ROUND_EARTH.camera.distance).toBe(landing.distance);
   });
