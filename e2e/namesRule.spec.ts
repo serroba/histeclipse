@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { isCatalogueNumber, NAME_BUDGET } from '../src/features/milkyWay/nameRule';
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import { collectProblems, expect, globeRendered, test } from './support';
 
 /** Earth radii in a light-year, as the camera's distance is kept in the address. */
@@ -13,9 +14,18 @@ interface Shown {
   readonly box: readonly [number, number, number, number];
 }
 
+/** The names the board draws, with those others draw that count towards its budget. */
+const IN_THE_GALAXY =
+  '.space-name, .space-marker span, .neb-pin span, .host-star span, .measured-words';
+/** The galaxies' own names, the famous objects' and the most distant ones'. */
+const PAST_THE_GALAXY = '.outside-name, .famous-pin span, .distant-pin span';
+
 /** Every name in space on screen, and every control, with its box. */
-async function onScreen(page: Page): Promise<{ names: Shown[]; controls: Shown[] }> {
-  return page.evaluate(() => {
+async function onScreen(
+  page: Page,
+  named = IN_THE_GALAXY,
+): Promise<{ names: Shown[]; controls: Shown[] }> {
+  return page.evaluate((selectors) => {
     const seen = (selector: string) =>
       [...document.querySelectorAll<HTMLElement>(selector)]
         .filter((one) => one.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
@@ -25,14 +35,12 @@ async function onScreen(page: Page): Promise<{ names: Shown[]; controls: Shown[]
         })
         .filter(({ box: [left, top, right, bottom] }) => right > left && bottom > top);
     return {
-      names: seen(
-        '.space-name, .space-marker span, .neb-pin span, .host-star span, .measured-words',
-      ).filter(({ name }) => name !== ''),
+      names: seen(selectors).filter(({ name }) => name !== ''),
       controls: seen(
         '.hud, .bottom, .galaxy-topics, .host-jump, .zoom-rail :is(button, input, .zoom-reading)',
       ),
     };
-  });
+  }, named);
 }
 
 const touching = (a: Shown, b: Shown): boolean =>
@@ -102,6 +110,44 @@ for (const [width, height] of [
         const under = names.filter((name) => touching(name, written));
         expect(under.map(({ name }) => name)).toEqual([]);
       }).toPass({ timeout: 10_000 });
+    }
+  });
+}
+
+// Past the Galaxy the names are drawn by their own skies: where `main` had them under the distance.
+for (const [width, height, home] of [
+  [320, 568, 11e6],
+  [360, 640, 60e6],
+  [409, 879, 60e6],
+] as const) {
+  test(`at ${String(width)} × ${String(height)} no galaxy’s name lies under the distance past the Galaxy (#2451) @mobile`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'The sizes are phones’');
+    // The survey's points are not the names'.
+    await page.route(`${providers.universe.root}**`, (route) => route.abort());
+    await page.setViewportSize({ width, height });
+    for (const [ly, there] of [
+      [home, page.locator('.outside-name.our-galaxy')],
+      [33e9, page.getByRole('button', { name: /^Bullet Cluster/ })],
+    ] as const) {
+      const distance = String(Math.round(ly * LIGHT_YEAR));
+      await page.goto(`./?t=2026-12-18T05:45Z&cam=20,300,${distance}`);
+      await globeRendered(page);
+      // The distance moves to the knob once the stops' names have faded.
+      await expect(page.locator('[data-labels-idle]')).toHaveCount(1);
+      await expect(async () => {
+        const { names, controls } = await onScreen(page, PAST_THE_GALAXY);
+        const written = controls.find(({ name }) => name.endsWith(' light-years'));
+        if (written === undefined) throw new Error('No distance beside the knob');
+        // A wide font leaves room for one alone on the smallest phone.
+        expect(names.length).toBeGreaterThan(0);
+        const under = names.filter((name) => touching(name, written));
+        expect(under.map(({ name }) => name)).toEqual([]);
+      }).toPass({ timeout: 10_000 });
+      // The one that gave way is still there to be picked.
+      await expect(there).toBeVisible();
     }
   });
 }
