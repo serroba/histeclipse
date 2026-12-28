@@ -304,6 +304,7 @@ test('over the years, Night lights turns the globe to night and says how much of
 
 test('over the years, Fertiliser maps what goes on the fields, one nutrient at a time (#2081) @acceptance @mobile', async ({
   page,
+  isMobile,
 }) => {
   const problems = collectProblems(page);
   // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
@@ -337,15 +338,29 @@ test('over the years, Fertiliser maps what goes on the fields, one nutrient at a
     await expect(page.getByTestId('fertiliser-label')).toContainText('2013: 106.9 million tonnes');
   });
   await test.step('When phosphorus is picked, Then its map and total take nitrogen’s place, and the link says so', async () => {
-    await key.getByRole('button', { name: 'Phosphorus' }).click();
+    const phosphorusButton = key.getByRole('button', { name: 'Phosphorus' });
+    if (isMobile) await phosphorusButton.tap();
+    else await phosphorusButton.click();
     await expect(page).toHaveURL(/nutrient=phosphorus/);
     await expect(world).toHaveAttribute('data-fertiliser', 'on');
     await expect(chip).toContainText('19.3 million t of phosphorus');
     await expect(page.getByTestId('fertiliser-label')).toContainText('19.3 million tonnes');
   });
-  await test.step('When a later year is shown, Then the map stays and the total goes on', async () => {
-    await page.goto('./?t=2024-06-01T10:00Z&layers=fertiliser&cam=30,105,3');
+  await test.step('Opening the phosphorus link in a later year restores the nutrient and holds the map', async () => {
+    const later = new URL(page.url());
+    later.searchParams.set('t', '2024-06-01T10:00Z');
+    await page.goto(later.href);
     await globeRendered(page);
+    await expect(key.getByRole('button', { name: 'Phosphorus' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('phosphorus, map as in 2013');
+    await expect(page.getByTestId('fertiliser-label')).toContainText('19.2 million tonnes');
+  });
+  await test.step('When nitrogen is picked again, Then its map stays and the total goes on', async () => {
+    await key.getByRole('button', { name: 'Nitrogen' }).click();
     await expect(world).toHaveAttribute('data-fertiliser', 'on');
     await expect(chip).toContainText('nitrogen, map as in 2013');
     await expect(page.getByTestId('fertiliser-label')).toContainText('115.2 million tonnes');
