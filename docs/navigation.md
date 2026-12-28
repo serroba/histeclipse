@@ -267,8 +267,10 @@ the stop the view is at and the next one out.
 
 The distance is written beside the zoom rail's knob, on its line. Where the knob is at a stop, the
 distance is on the far side of the stop's name. When a phone's names fade, it stays, right beside
-the knob. A black hole's close-up has the same ruler, from its star's orbit in to its shadow
-(`ui/zoomTrack.ts`): use it for any view that zooms in space, never another.
+the knob. The close-ups of a black hole, a planetary system and a nebula have the same ruler, each
+with stops of its own and true distances (`ui/viewRuler.ts`; the shared track is
+`ui/zoomTrack.ts`). Where nothing says how far it is, as round a planet of unknown size, it says
+so. Use it for any view that zooms in space, never another.
 
 **Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
 is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out
