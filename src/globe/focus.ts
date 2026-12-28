@@ -9,7 +9,7 @@
  */
 
 import type { PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { nearestDistance, type Body, type ViewState } from '../state/viewState';
+import { DEFAULT_CAMERA, nearestDistance, type Body, type ViewState } from '../state/viewState';
 import { BODY_RADIUS } from './bodyRadius';
 
 export type CraftFocus = `craft:${string}`;
@@ -40,8 +40,13 @@ export function focusOf(
   return state.close === null ? 'earth' : 'close';
 }
 
-/** What a view lets go of to centre on Earth again, from wherever `focusOf` finds it. */
+/**
+ * What a view lets go of to centre on Earth again, from wherever `focusOf` finds it, and the
+ * camera there: the flight home says where it is only once it lands, and until then the distance
+ * from the thing left would be read as one from Earth.
+ */
 export const ROUND_EARTH = {
+  camera: DEFAULT_CAMERA,
   focus: 'earth',
   on: null,
   galactic: null,
