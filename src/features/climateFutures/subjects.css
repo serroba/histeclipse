@@ -1,0 +1,77 @@
+/*
+ * The subjects with a page of their own (#2404). In a topic each is a row that leads on, with
+ * the mark the place's questions have (topicRow.css). On its page, the way back to its topic
+ * and its name are where the tabs were.
+ */
+.topic-page > .subject-lead {
+  display: block;
+  width: 100%;
+  /* Its name starts where the names of the rows that open in place do, after their marks. */
+  padding: 7px 18px 7px 14px;
+  border: 0;
+  border-top: 1px solid var(--panel-border);
+  border-radius: 0;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2393a0bb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3l4 4-4 4'/%3E%3C/svg%3E")
+    no-repeat right 0 center;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.topic-page > .subject-lead:hover {
+  color: var(--accent);
+}
+
+/*
+ * The way back stays as the subject's page scrolls, as an open row's name does (planGroup.css):
+ * flush with the top of what scrolls, over the panel's own padding.
+ */
+.subject-head:not([hidden]) {
+  position: sticky;
+  top: calc(-1 * var(--panel-pad-top, 4px));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+  padding-top: var(--panel-pad-top, 4px);
+  border-bottom: 1px solid var(--panel-border);
+  background: #0a1020;
+}
+
+/* On a phone the sheet scrolls, not the panel: the head sticks to that, as the path does. */
+.globe-panels[data-position]
+  .climate-panel:is([data-page='map'], [data-page='coasts'], [data-page='amoc']) {
+  overflow: visible;
+}
+
+.globe-panels[data-position] .subject-head {
+  top: 0;
+}
+
+.subject-back {
+  flex: none;
+  min-height: 34px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.subject-back:hover {
+  text-decoration: underline;
+}
+
+.subject-name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}

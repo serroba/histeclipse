@@ -18,12 +18,14 @@ import { namesUnder, planGroup } from './planGroup';
 import type { Change, ClimateShown } from './shown';
 import type { PlanAsks } from './planPlay';
 import { storyShelf } from './storyShelf';
+import { subjectLeads, type SubjectPage } from './subjects';
 import { STEPS } from './thamesModel';
 import type { ThamesAsks } from './thamesGlobe';
 import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
 import { timing } from './timing';
 import { topicDeck } from './topicDeck';
+import type { TopicId } from './topics';
 import type { WarmingLevels } from '../../data/warmingLevels';
 
 /** The one story that runs past the bar's end (#2061). */
@@ -191,6 +193,23 @@ function crossings(change: Change, shown: () => ClimateShown | null) {
 }
 
 /**
+ * The subjects with a page of their own, each a row in its topic (#2404). The levels open on the
+ * one the path has reached, for its readings and the other paths.
+ */
+function leadsTo(change: Change, latest: () => readonly [ClimateView, WarmingLevels] | null) {
+  return subjectLeads((page) => {
+    const shown = latest();
+    if (page !== 'map' || shown === null) {
+      change({ page });
+      return;
+    }
+    const [{ selection }, index] = shown;
+    const { scenario, year, level } = selection;
+    change({ page, level: latestLevel(index, scenario, year) ?? level });
+  });
+}
+
+/**
  * The year's evidence, one topic at a time (#2404): the place first, then what each of the
  * others holds. The stories keep their rows, under the shelf that leads to them.
  */
@@ -214,13 +233,14 @@ function yearPage(
     },
   ]);
   let latest: readonly [ClimateView, WarmingLevels] | null = null;
+  const leads = leadsTo(change, () => latest);
   const deck = topicDeck(
     {
       here: [place.root],
-      heat: [...place.rows.heat, world.root],
+      heat: [...place.rows.heat, world.root, leads.map],
       water: place.rows.water,
       food: place.rows.food,
-      sea: place.rows.sea,
+      sea: [...place.rows.sea, leads.coasts, leads.amoc],
       life: place.rows.life,
       stories: [shelf.root, work.root, city.root, cost.root, beyond.root],
     },
@@ -261,6 +281,8 @@ function yearPage(
   return {
     root,
     update,
+    leads,
+    topic: deck.show,
     wholePlan: (): void => {
       tell(city);
     },
@@ -277,6 +299,10 @@ export function forecasts(
   update(view: ClimateView): void;
   /** Open London's plan in full, with its name at the top (#2395). */
   readonly wholePlan: () => void;
+  /** The rows that open a subject's own page (#2404). */
+  readonly leads: Readonly<Record<SubjectPage, HTMLButtonElement>>;
+  /** Show a topic of the year's page. */
+  readonly topic: (topic: TopicId) => void;
 } {
   let current: ClimateShown | null = null;
   const year = yearPage(change, clearPlace, asks, () => current);
@@ -285,6 +311,8 @@ export function forecasts(
   return {
     nodes: [year.root, when.root, missing],
     wholePlan: year.wholePlan,
+    leads: year.leads,
+    topic: year.topic,
     update(view: ClimateView) {
       const { selection, index } = view;
       current = selection;

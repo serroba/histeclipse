@@ -21,10 +21,3 @@
 .coast-map summary {
   color: var(--accent);
 }
-.climate-pages:not([hidden]) {
-  grid-template-columns: 0.8fr 1fr 1.3fr 1fr 1fr;
-  gap: 1px;
-}
-.climate-pages .climate-pick {
-  padding-inline: 0;
-}

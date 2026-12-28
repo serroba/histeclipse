@@ -32,6 +32,29 @@ async function openEvidence(page: Page, topic: Topic): Promise<void> {
   for (const group of await groups.all()) await group.locator('> summary').click();
 }
 
+/** The subjects with a page of their own (#2404): each was a tab, and is a row in its topic. */
+type Subject = 'Warming levels' | 'Coasts' | 'AMOC';
+
+/** The row of topics, on the year's page. */
+const topics = (page: Page): Locator => page.getByRole('group', { name: 'Topics' });
+
+/** Open a subject's own page from its row: the panel is its own, under its name. */
+async function openSubject(page: Page, topic: Topic, name: Subject): Promise<void> {
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await topics(page).getByRole('button', { name: topic }).click();
+  await panel.getByRole('button', { name: new RegExp(`^${name} · `) }).click();
+  await expect(panel.getByRole('heading', { name, exact: true })).toBeVisible();
+}
+
+/**
+ * From a subject's own page to the year's, as a link to the year opens it: back to the topic
+ * the subject's row is in, and from there to the place's own.
+ */
+async function yearPage(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Back to / }).click();
+  await topics(page).getByRole('button', { name: 'Here' }).click();
+}
+
 /** Open one of the stories (#2404): their topic, and then its card on their shelf. */
 async function openStory(page: Page, name: string): Promise<void> {
   await openEvidence(page, 'Stories');
@@ -110,14 +133,14 @@ test('the bar names the map on the globe, and picks another (#2403) @acceptance 
   await pickMap(page, 'Rain');
   await expect(globe).toHaveAttribute('data-climate-projection', /^precipitation:1.5/);
   await expectMapKey(page, 'precipitation', ['≤−40%', 'with the world 1.5°C warmer']);
-  // A map of another page of the panel: the page comes with it.
+  // A map of another page of the panel: the page comes with it, under its name (#2404).
   await pickMap(page, 'Coasts');
-  const coasts = panel.getByRole('button', { name: 'Coasts', exact: true });
-  await expect(coasts).toHaveAttribute('aria-pressed', 'true');
+  const coasts = panel.getByRole('heading', { name: 'Coasts', exact: true });
+  await expect(coasts).toBeVisible();
   await expectMapKey(page, 'coasts', ['the shore as the sea rises']);
   await pickMap(page, 'Warming');
   await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
-  await expect(coasts).toHaveAttribute('aria-pressed', 'false');
+  await expect(coasts).toBeHidden();
 });
 
 test('the bar marks where the globe’s map changes, and a stop goes to its year (#2403) @acceptance @mobile', async ({
@@ -197,7 +220,7 @@ test('compare IPCC warming levels at a place and share the rainfall map @accepta
   // It goes on to the years ahead, with the date and the bar in view (#2182).
   await expect(page.locator('.hud-date')).toHaveText('1 October 2050 CE · projected');
   await expect(page.locator('.holocene-bar')).toBeVisible();
-  await panel.getByRole('button', { name: 'Levels', exact: true }).click();
+  await openSubject(page, 'Heat', 'Warming levels');
   await displayed('temperature:1.5:agreement');
   await panel.getByRole('button', { name: '2°C', exact: true }).click();
   await displayed('temperature:2:agreement');
@@ -258,8 +281,8 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   const pick = async (name: string) => {
     await panel.getByRole('button', { name, exact: true }).click();
   };
-  // When each path passes a level is told under the level's map, on Levels (#2403).
-  await pick('Levels');
+  // When each path passes a level is told under the level's map, on the levels' page (#2403).
+  await openSubject(page, 'Heat', 'Warming levels');
   const when = panel.getByText('When each path passes this level');
   await when.click();
   await pick('2°C');
@@ -274,15 +297,19 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await page.reload();
   await when.click();
   await expect(panel.locator('.timing-detail')).toContainText('Very high SSP5-8.5 · ');
-  await pick('AMOC');
+  // The AMOC is a subject of the sea's: back to the year, and on from there (#2404).
+  await panel.getByRole('button', { name: 'Back to Heat' }).click();
+  await openSubject(page, 'Sea and ice', 'AMOC');
   await expect(panel.getByRole('checkbox')).toBeHidden();
   await expect(panel.getByRole('button', { name: 'Temperature' })).toBeHidden();
   await expect(panel.getByRole('table')).toContainText('39%');
   await expect(panel.getByRole('link', { name: /Potsdam/ })).toBeVisible();
-  await pick('Levels');
+  await panel.getByRole('button', { name: 'Back to Sea and ice' }).click();
+  await openSubject(page, 'Heat', 'Warming levels');
+  // The levels open on the one the path has reached by the bar's year, as the year's map is.
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
-    'temperature:4:agreement',
+    'temperature:2:agreement',
   );
 });
 
@@ -341,7 +368,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     /SSP1-1.9 in 2085, 2\.52 W\/m²/,
   );
   await expect(panel.locator('.climate-crossings button:disabled')).toHaveCount(3);
-  await panel.getByRole('button', { name: 'Levels', exact: true }).click();
+  await openSubject(page, 'Heat', 'Warming levels');
   await expect(panel.getByRole('button', { name: '1.5°C', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -632,7 +659,7 @@ test('see the warmth come back but not the sea, past the end of the bar @mobile'
   });
   await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await yearPage(page);
   const bar = await barYear(page).inputValue();
   expect(requests).toHaveLength(0);
   await openStory(page, 'Too warm, then back · to 2300');
@@ -656,7 +683,7 @@ test('see what London means to raise by when, and go to a step’s year @mobile'
 }) => {
   await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await yearPage(page);
   await barYear(page).fill('2045');
   await openStory(page, 'One city’s plan · London');
   const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
@@ -1085,7 +1112,7 @@ test('fly to the areas London protects more or less, and see where the pin is @m
   await serveGround(page, true);
   await page.goto('./?layers=futures&cam=51,0,4&loc=51.522,0.58&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await yearPage(page);
   // The pin is in the plan's areas: the place offers the plan, with the areas as its picture
   // (#2394). They are fetched for that, once, and the globe keeps the climate's own map.
   await expect(panel.locator('.story-card.is-offer .thames-picture')).toBeVisible();
@@ -1134,7 +1161,7 @@ test('see the hours of work heat takes at the pin, on the map of the level passe
   await page.goto('./?layers=futures&cam=20,80,4&loc=28.6,77.2&climate=2:temperature:agreement');
   const globe = page.getByTestId('globe');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await yearPage(page);
   await barYear(page).fill('2045');
   await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
   expect(requests).toHaveLength(0);
@@ -1183,10 +1210,12 @@ test('follow 20-year warming through the gap between fixed periods @mobile', asy
   });
   await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  const timeline = panel.getByRole('button', { name: /^In \d{4}$/ });
-  await expect(timeline).toBeVisible();
+  // A link with no page opens on the levels, as it always has: a subject of Heat's now (#2404).
+  const back = panel.getByRole('button', { name: 'Back to Heat' });
+  await expect(back).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Warming levels', exact: true })).toBeVisible();
   expect(requests).toHaveLength(0);
-  await timeline.click();
+  await back.click();
   await openEvidence(page, 'Heat');
   const year = barYear(page);
   await year.fill('2070');
@@ -1618,9 +1647,15 @@ test('trace the projected coastline and return to the pinned timeline @mobile', 
   await openEvidence(page, 'Heat');
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const view = panel.getByRole('region', { name: 'Projected coastlines' });
-  await expect(panel.getByRole('button', { name: 'Coasts', exact: true })).toBeVisible();
+  // The coasts are a subject of the sea's, and have the panel while they are open (#2404).
+  const sea = topics(page).getByRole('button', { name: 'Sea and ice' });
+  await sea.click();
+  const coasts = panel.getByRole('button', { name: /^Coasts · / });
+  await expect(coasts).toBeVisible();
   expect(files).toHaveLength(0);
-  await panel.getByRole('button', { name: 'Coasts', exact: true }).click();
+  await coasts.click();
+  await expect(panel.getByRole('heading', { name: 'Coasts', exact: true })).toBeVisible();
+  await expect(topics(page)).toBeHidden();
   await expect(view).toContainText('2100 · Intermediate path');
   await expect(view).toContainText('Turquoise · 2100');
   await expect(view).toContainText('Global median 56 cm');
@@ -1642,8 +1677,11 @@ test('trace the projected coastline and return to the pinned timeline @mobile', 
   await barYear(page).fill('2100');
   await view.getByLabel('Show reference coast').check();
   await expect(view).toContainText('White · Reference coast');
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  // Back is to the topic the row is in, with the row there to open again.
+  await panel.getByRole('button', { name: 'Back to Sea and ice' }).click();
   await expect(view).toBeHidden();
+  await expect(sea).toHaveAttribute('aria-pressed', 'true');
+  await expect(coasts).toBeVisible();
   await expect(page).toHaveURL(/t=2100-.*loc=-33.*timeline:SSP2-4.5::SSP5-8.5/);
   expect(files).toHaveLength(1);
 });
@@ -1711,7 +1749,7 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   );
   await openEvidence(page, 'Heat');
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  await panel.getByRole('button', { name: 'AMOC', exact: true }).click();
+  await openSubject(page, 'Sea and ice', 'AMOC');
   const effects = panel.getByRole('region', { name: 'Regional AMOC effects' });
   await expect(effects).toContainText('Pin · 13°N 2°E');
   await expect(effects).toContainText('Sahel');
@@ -1727,7 +1765,7 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   await expect(ice.getByText(/Up to 7 m/)).toBeVisible();
   await ice.getByRole('button', { name: 'West Antarctica' }).click();
   await expect(ice.getByText(/About 3 m/)).toBeVisible();
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await panel.getByRole('button', { name: 'Back to Sea and ice' }).click();
   await expect(effects).toBeHidden();
   await expect(page).toHaveURL(/t=2070-.*loc=13.*timeline:SSP2-4.5::SSP5-8.5/);
 });
@@ -1747,7 +1785,9 @@ test('compare millennial sea levels without moving the selected coast or year @m
   await expect(long.getByText(/About 3 m/)).toBeVisible();
   await expect(long).toContainText('8–13 m');
   await expect(coast).toContainText('Turquoise · 2050');
-  await page.getByRole('button', { name: /^In \d{4}$/ }).click();
+  // A link that named the coasts' tab opens the coasts, and leads back to the year (#2404).
+  await expect(page.getByRole('heading', { name: 'Coasts', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Sea and ice' }).click();
   await expect(page).toHaveURL(/t=2050-.*loc=-33.*timeline:SSP2-4.5::SSP5-8.5/);
 });
 
@@ -2084,11 +2124,12 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await page.locator('.holocene-bar').getByRole('button', { name: 'Stop travelling' }).click();
   });
   await test.step('Then the panel is the evidence for that year, short until a subject is opened', async () => {
-    const year = Number.parseInt(/\d{4}/.exec((await date.textContent()) ?? '')?.[0] ?? '', 10);
-    await expect(panel.getByRole('button', { name: `In ${String(year)}` })).toHaveAttribute(
+    // The year's page, on the place's own topic. No tab says so: there are none (#2404).
+    await expect(topics(page).getByRole('button', { name: 'Here' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    await expect(panel.getByRole('button', { name: /^Back to / })).toBeHidden();
     await expect(panel.locator('.climate-timeline details[open]')).toHaveCount(0);
     await openEvidence(page, 'Heat');
     await expect(panel.locator('.heat-exposure').first()).toBeVisible();
@@ -2239,7 +2280,7 @@ test('on a wide screen the panel runs down beside the years’ bar, and never ov
   await page.goto('./?layers=futures&cam=51,0,4&loc=51.5,0&climate=2:temperature:agreement');
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const bar = page.locator('.holocene-bar');
-  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await yearPage(page);
   // The bar stops short of the panel's columns, so the panel takes the room beside it.
   await expect
     .poll(async () => {
