@@ -44,6 +44,21 @@ function tellSheet(bottom: HTMLElement, panels: HTMLElement | null): void {
       panels.getBoundingClientRect().height > 0,
   );
   if (bottom.dataset['sheetOpen'] !== open) bottom.dataset['sheetOpen'] = open;
+
+  // In Map keep the same primary picker beside Year and speed, even if the open
+  // controls scroll. Put it back before the comparison when the sheet returns.
+  const path = bottom.querySelector<HTMLSelectElement>('.history-path:not(.history-compare)');
+  if (!path) return;
+  const onMap =
+    panels?.dataset['position'] === 'map' &&
+    bottom.querySelector('.futures-key:not([hidden])') !== null;
+  const next = bottom.querySelector(onMap ? '.bar-fold' : '.history-compare');
+  if (!next || path.nextElementSibling === next) return;
+  const focused = document.activeElement === path;
+  next.before(path);
+  // Return to the key and Play, even after scrolling down to the extra controls.
+  if (onMap && next.parentElement) next.parentElement.scrollTop = 0;
+  if (focused) path.focus();
 }
 
 export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): void {

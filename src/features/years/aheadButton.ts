@@ -31,6 +31,8 @@ export function aheadButton(step: (change: (state: ViewState) => ViewState) => v
     element('span', { 'aria-hidden': 'true' }, ' ›'),
   );
   let offered: AheadOffer = null;
+  const focusYear = () =>
+    root.parentElement?.querySelector<HTMLInputElement>('.history-slider')?.focus();
   root.addEventListener('click', () => {
     if (offered !== null) step(offered === 'go' ? inYearsAhead : futuresOpened);
   });
@@ -38,7 +40,14 @@ export function aheadButton(step: (change: (state: ViewState) => ViewState) => v
     root,
     show(state, first) {
       const industrial = first >= presetWindow('industrial', LAST_YEAR).first;
+      const wasAsking = offered === 'ask';
       offered = industrial ? aheadOffer(state) : null;
+      // Keep keyboard users on the same year when the question gives way to the evidence.
+      if (wasAsking && offered === null && document.activeElement === root) focusYear();
+      const returning =
+        root.hasAttribute('hidden') &&
+        offered === 'ask' &&
+        document.activeElement?.matches('.climate-close') === true;
       root.hidden = offered === null;
       root.dataset['offer'] = offered ?? 'none';
       if (offered === null) return;
@@ -46,6 +55,11 @@ export function aheadButton(step: (change: (state: ViewState) => ViewState) => v
         offered === 'go'
           ? `Go to ${String(FIRST_AHEAD)}`
           : `What could ${String(state.time.date.year)} bring here?`;
+      if (returning) {
+        root.focus();
+        // On short phones the question waits until playback pauses.
+        if (document.activeElement !== root) focusYear();
+      }
     },
   };
 }

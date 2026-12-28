@@ -201,9 +201,22 @@ it('tells the bar while the panels’ sheet is open over the globe, and when it 
   expect(told()).toBe('true');
   column.dataset['position'] = 'full';
   expect(told()).toBe('true');
-  // Put away, the map has the screen.
+  // Map keeps the same picker beside the fold even with the year's controls open.
+  const key = document.createElement('div');
+  key.className = 'futures-key';
+  const path = document.createElement('select');
+  path.className = 'history-path';
+  const compare = document.createElement('select');
+  compare.className = 'history-path history-compare';
+  const fold = document.createElement('button');
+  fold.className = 'bar-fold';
+  bottom.append(key, fold, path, compare);
   column.dataset['position'] = 'map';
   expect(told()).toBe('false');
+  expect(path.nextElementSibling).toBe(fold);
+  column.dataset['position'] = 'half';
+  expect(told()).toBe('true');
+  expect(path.nextElementSibling).toBe(compare);
   // A sheet with nothing in it takes no room, and covers nothing.
   column.dataset['position'] = 'half';
   boxed(column, { top: 170, left: 12, width: 360, height: 0 });

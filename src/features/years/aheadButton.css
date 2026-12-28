@@ -44,7 +44,8 @@
   }
 
   .holocene-bar[data-fold='folded']:has(> [data-offer='ask']) > .time-scale,
-  .holocene-bar:has(.history-notes:not([hidden])) > .ahead-way {
+  .holocene-bar:has(.history-notes:not([hidden])) > .ahead-way:where([data-offer='go']),
+  .holocene-bar:has(.history-track[data-playing='true']) > .ahead-way {
     display: none;
   }
 }

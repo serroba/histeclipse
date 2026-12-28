@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { foldBar, foldHud } from './hudFold';
 
@@ -66,10 +66,15 @@ describe('foldBar', () => {
   });
 
   it('opens the year’s row and folds it again with each press', () => {
-    const { bottom: root, bar } = bottom();
+    const { bottom: root, bar, year } = bottom();
     const button = foldBar(root);
+    const path = document.createElement('select');
+    path.className = 'history-path';
+    button?.before(path);
+    const scroll = vi.spyOn(year, 'scrollIntoView');
     button?.click();
     expect(bar.dataset['fold']).toBe('open');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
     expect(button?.textContent).toBe('Hide year and speed');
     button?.click();
     expect(bar.dataset['fold']).toBe('folded');

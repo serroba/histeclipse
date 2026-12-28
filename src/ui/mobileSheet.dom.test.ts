@@ -136,6 +136,13 @@ it('a long press settles by distance and a late flick by speed', () => {
   send('pointerdown', 100, 900);
   send('pointerup', 100, 910);
   expect(root.dataset['position']).toBe('half');
+  // A short pull from a compact Half view must not snap to Map (#2460).
+  root.style.setProperty('--sheet-half-height', '180px');
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 340, 180));
+  send('pointerdown', 400, 1000);
+  send('pointermove', 422, 1100);
+  send('pointerup', 422, 1400);
+  expect(root.dataset['position']).toBe('half');
 });
 
 it('moves the original figure and controls across breakpoints without duplicate handles', async () => {

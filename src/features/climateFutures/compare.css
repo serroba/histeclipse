@@ -30,8 +30,7 @@
 
 /* Beside the globe the bar's picker is always in view, and the path is picked there alone
    (#2390): here it is named while two paths are compared, and otherwise only the way to compare
-   them is left. On a phone the bar's picker is folded away while a panel is open, so the sheet
-   keeps this one. The sheet and the bar's fold share a breakpoint (mobileSheet.ts, hudFold.css). */
+   them is left. On a phone the sheet picks the path when open and the bar takes over in Map view. */
 .globe-panels:not([data-position]) .path-first select,
 .globe-panels:not([data-position]) .path-first:where(.scenario-choices:not(.is-pair) *),
 .globe-panels[data-position] .path-name {
@@ -106,4 +105,57 @@
 }
 .plan-compare .climate-fine {
   margin-top: 5px;
+}
+
+/* The sheet owns both paths while its controls are visible, even with Year and speed open.
+   When the reader puts it away the bar takes over (#2460). */
+:where(
+    [id='app']:has(
+      .globe-panels[data-position]:not([data-sheet='folded'])
+        .climate-panel[data-page='timeline']:not(.is-folded, [hidden])
+        .climate-ahead-years:not([hidden])
+    )
+  )
+  .holocene-bar
+  .history-path {
+  display: none;
+}
+
+@media (max-width: 760px) and (min-height: 501px) {
+  /* In Map the path stays beside Year and speed. Extra controls open below them. */
+  .holocene-bar:where(:has(> .history-path:not([hidden]))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+    & > .history-path {
+      grid-column: 1;
+      min-height: 36px;
+    }
+    & > .bar-fold[aria-expanded] {
+      grid-column: 2;
+      order: 0;
+    }
+    & > .time-scale {
+      order: 1;
+    }
+    /* On a short phone the travel controls join this row after Play. */
+    @media (max-width: 600px) and (max-height: 760px) {
+      &:has(.history-notes:where(:not([hidden]))):where(:not(:has(.history-about[open]))) {
+        grid-template-columns: auto minmax(0, 1fr) 44px;
+        column-gap: 4px;
+        & > .history-path {
+          grid-column: 2;
+          font-size: 12px;
+          padding-inline: 2px;
+        }
+        & > .bar-fold[aria-expanded] {
+          grid-column: 3;
+        }
+      }
+    }
+  }
 }

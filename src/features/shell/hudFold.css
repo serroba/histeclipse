@@ -127,7 +127,7 @@
     display: none;
   }
 
-  .holocene-bar:has(.history-notes:not([hidden])) > .bar-fold {
+  .holocene-bar:has(.history-notes:where(:not([hidden]))) > .bar-fold {
     order: 0;
     grid-column: 2;
     min-width: 44px;
@@ -146,7 +146,8 @@
 
   /* What changed, cut short to a word or two here, and the ways of life's key wait in ⓘ. */
   .holocene-bar:has(.history-about:where(:not([hidden], [open]))) .history-changes,
-  .holocene-bar:has(.history-about:where(:not([hidden], [open]))) > .ways-legend {
+  .holocene-bar:has(.history-about:where(:not([hidden], [open])))
+    > .ways-legend:where(:not(.futures-key)) {
     display: none;
   }
 }

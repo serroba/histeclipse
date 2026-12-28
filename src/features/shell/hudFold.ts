@@ -64,5 +64,11 @@ export function foldBar(bottom: HTMLElement): HTMLButtonElement | null {
     open: 'Hide year and speed',
   });
   year.before(button);
+  button.addEventListener('click', () => {
+    // In Map the bar can scroll. Bring the controls just requested into view.
+    if (!bar.querySelector(':scope > .history-path:not([hidden])')) return;
+    if (bar.dataset['fold'] === 'open') year.scrollIntoView({ block: 'nearest' });
+    else bar.scrollTop = 0;
+  });
   return button;
 }

@@ -35,3 +35,55 @@
     display: none;
   }
 }
+
+/* On a phone the gold pin is only a few pixels across. Outline the sampled place against
+   both warm and cool colours. The ring follows the ground and lets taps through to it. */
+@media (max-width: 760px) {
+  .globe:where(
+      [data-climate-projection]:not([data-climate-projection='off']),
+      [data-measured-warming]:not([data-measured-warming='off'])
+    )
+    .place-ring:not([hidden]) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px #101729,
+      inset 0 0 0 1px #101729;
+  }
+}
+
+/* A computed length lets the drag stops use the same height as the sheet. */
+@property --sheet-half-height {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (max-width: 760px) and (min-height: 501px) {
+  /* Leave a quarter of the height for the scene with the evidence open. Expanded and
+     a sheet in the reader's hand keep the usual range. The sheet sits 10px above the bar. */
+  .globe-panels[data-position]:where(:has(.climate-panel[data-page='timeline']:not([hidden]))) {
+    --sheet-half-height: clamp(
+      150px,
+      calc(75dvh - var(--clock-bottom) - var(--hud-bottom) - 10px),
+      48dvh
+    );
+
+    &[data-position='half'][data-sheet='open'] {
+      height: var(--sheet-half-height);
+    }
+  }
+
+  /* In Map view keep half the screen clear even when the reader asks for more controls.
+     Allow for the 50px strip, its 10px gap and the bar's 12px bottom margin. */
+  .bottom[data-sheet-open='false'] .holocene-bar:where(:has(.futures-key:not([hidden]))) {
+    max-height: max(160px, calc(50dvh - var(--hud-bottom) - 72px - env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
