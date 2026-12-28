@@ -81,6 +81,12 @@ describe('the stops of the map on the globe, on the years’ track (#2403)', () 
     expect(shown(open(2050), { first: 2060, last: 2100 })).toBeNull();
   });
 
+  it('keeps the crossings as destinations but clears the current map past 2100 (#2463)', () => {
+    expect(brief(shown(open(2100)))).toEqual(['1.5°C 2031', '2°C 2053 *']);
+    for (const year of [2101, 2150])
+      expect(brief(shown(open(year)))).toEqual(['1.5°C 2031', '2°C 2053']);
+  });
+
   it('asks for the crossings, and waits for them', () => {
     const want = vi.fn();
     expect(mapStopsShown(open(2050), ERA, { want, value: () => null })).toBeNull();

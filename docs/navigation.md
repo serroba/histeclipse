@@ -31,12 +31,14 @@ Keep the map, time and selection in place while the reader changes how much evid
 The date stays at the top. Its chevron reveals the other controls. Deep-time charts and the
 globe's science panels share three positions.
 
-While a science panel is open, the date is one line (#2406), so the globe keeps the room. A
-measured date keeps its day and time. Past today the line says the year, "projected" and the
-path, as in "2050 CE · projected" with "Intermediate path" beside it. The path goes under the
-year, whole, only where the phone's own font leaves no room beside it. The day, the time of
-day, the calendar and ΔT wait behind the chevron. This is one rule for every layer's panel: a
-layer adds nothing to the folded line.
+On a phone, keep the folded date short (#2406). A measured date keeps its day and time.
+When a visible result uses an emissions path, show the projected year and name the path.
+The full name wraps under the year if it needs more room. Keep the chosen path in the link
+even when it has no bearing on the map.
+
+An eclipse keeps its own date, UT and ΔT uncertainty (#2464). The clock and playback controls
+stay beside the event. Open **Year and speed** for the calendar and other eclipses. If a
+temperature map shares the globe, its key explains which path applies to that map.
 
 - **Map** leaves the handle and any active clock in reach.
 - **Half view** puts the evidence beside the visible globe so the reader can compare them.
@@ -854,11 +856,16 @@ view beside the panel.
   map and London's plan show the globe whole, and so does the view from out where the Moon
   comes into it. The second map is painted at half the size of the first, to spare a phone's
   memory, and only the side whose map changed is painted again.
-- **Up to today** Climate futures has nothing to show: its panel says so and offers the way on. The
-  measured warming is Temperature's.
-- **Past 2100** the clock runs on, for eclipses, but the paths have ended. Neither the globe nor the
-  panel carries their last year on: the panel says so and offers 2100. [Where each measure
-  ends](climate-impacts.md#where-each-measure-ends) lists the rest.
+- **Return to measurements** (#2461). Rewind to 2020 and choose **Show measured temperatures**.
+  The pin stays put. The map compares 2016–2020 with 1850–1900. Use the button under the
+  key to return to the projection and path you left. On a direct visit the button offers
+  2050 instead. Where the record has no map, choose whether to move to the nearest period.
+- **Visit deep time** (#2462). The ice ages scale stops at today. Zoom back in to return to
+  the future year, or choose a different age within the Holocene to return to that date.
+- **Past 2100** (#2463). The date can run beyond the projections. The slider names its
+  limit separately from the selected year. The warming stops remain destinations, with none
+  marked current. **Go to 2100** restores the map on the chosen path. Other studies have
+  [their own end dates](climate-impacts.md#where-each-measure-ends).
 - **Too warm, then back** (#2061) runs to 2300, so it alone has a slider of its own. It opens in
   2150, when a path that went well past 2°C is as warm again as one that stayed lower, but its sea
   is still higher. The bar and the globe stay where they are.

@@ -16,7 +16,8 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Pathways } from '../../data/emissions';
 import { crossingText } from '../../data/warmingCrossings';
 import { coordinates } from './coordinates';
-import { forecasts, outsideNotice, type RowAsks } from './forecasts';
+import { outsideNotice, type Measurements } from './measurements';
+import { forecasts, type RowAsks } from './forecasts';
 import { gridSize } from './placePlan';
 import type { LocalFields } from './readings';
 import type { GeoPoint } from '../../core/geo';
@@ -310,6 +311,7 @@ export function climatePanel(
   clearPlace: () => void,
   showSources: () => void,
   asks: RowAsks,
+  visit: Measurements,
 ): LayerFactory<PanelView | null> {
   return (host) => {
     const fields = mapFields(change);
@@ -318,7 +320,7 @@ export function climatePanel(
     const key = agreementKey();
     const amoc = amocOutlook();
     const coast = coasts(host, change);
-    const outside = outsideNotice(change);
+    const outside = outsideNotice(change, visit);
     const projections = forecasts(change, clearPlace, asks);
     const subject = subjectOver(change, projections);
     const head = heading(close);
@@ -367,7 +369,6 @@ export function climatePanel(
         const { view, year, step, beside } = sorted(given);
         amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
-        outside.update(year);
         root.hidden = given === null;
         evidence.hidden = view === null;
         if (view === null) delete root.dataset['page'];
@@ -375,9 +376,10 @@ export function climatePanel(
         // The plan followed has the panel to itself, under its own heading (#2395).
         head.hidden = step !== null;
         steps.update(step, view !== null, beside);
-        sayOnStrip(root, lineFor(view, asks.heat));
+        sayOnStrip(root, outside.update(year) ?? lineFor(view, asks.heat));
       },
       dispose() {
+        outside.dispose();
         coast.update(null);
         sayOnStrip(root, null);
         root.remove();

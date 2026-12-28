@@ -266,7 +266,7 @@ test('compare IPCC warming levels at a place and share the rainfall map @accepta
   await displayed('off');
   await expect(panel).toBeHidden();
   await expect(page.locator('.holocene-bar')).toBeVisible();
-  await expect(page.locator('.hud-date')).toHaveText('1 October 2050 CE · projected');
+  await expect(page.locator('.hud-date')).toHaveText('1 October 2050 CE');
   expect(problems).toEqual([]);
 });
 
@@ -649,14 +649,25 @@ test('explore later sea levels without moving other projections past 2100 @mobil
 test('past the paths’ last year, say that they have ended and offer the way back', async ({
   page,
 }) => {
-  await page.goto('./?layers=futures&cam=-34,151,4&t=2126-07-01T12:00Z');
+  await page.goto(
+    './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&yw=1750,2100&t=2126-07-01T12:00Z',
+  );
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const globe = page.getByTestId('globe');
   await expect(panel).toContainText('The paths end in 2100');
   await expect(page.locator('.hud-date')).toHaveText('1 July 2126 CE');
+  const stops = page.locator('.map-stop');
+  await expect(stops).toHaveCount(2);
+  const current = page.locator('.map-stop[aria-current="true"]');
+  await expect(current).toHaveCount(0);
+  await expect(barYear(page)).toHaveValue('2100');
+  await expect(barYear(page)).toHaveAttribute('aria-valuetext', /2100 CE.*2126 CE/);
   await expect(globe).not.toHaveAttribute('data-climate-projection', /./);
   await panel.getByRole('button', { name: 'Go to 2100' }).click();
   await expect(page.locator('.hud-date')).toHaveText('1 July 2100 CE · projected');
+  await expect(current).toHaveText('2°C');
+  await expect(barYear(page)).toHaveAttribute('aria-valuetext', '2100 CE');
+  await expect(page).toHaveURL(/loc=-33\.8700,151\.2100/);
   await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:2:agreement');
 });
 
@@ -2152,7 +2163,7 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
       './?t=2000-06-01T12:00Z&yw=1750,2100&layers=futures&loc=-33.87,151.21&cam=-34,151,4.5',
     );
     await globeRendered(page);
-    await expect(panel).toContainText('2000 CE is behind us');
+    await expect(panel).toContainText('1996–2000 average with 1850–1900');
     // What was measured is Temperature's to show (#2286).
     await expect(globe).not.toHaveAttribute('data-measured-warming', /^\d/);
   });
@@ -2184,7 +2195,7 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await panel.getByRole('button', { name: 'Close climate futures' }).click();
     await expect(panel).toBeHidden();
     await expect(globe).toHaveAttribute('data-climate-projection', 'off');
-    await expect(date).toHaveText(at ?? '');
+    await expect(date).toHaveText(at?.replace(' · projected', '') ?? '');
     await expect(page.locator('.holocene-bar')).toBeVisible();
     await expect(page).toHaveURL(/loc=-33\.8700,151\.2100/);
   });
@@ -2232,8 +2243,9 @@ test('go on to 2050 from the bar, ask what it could bring here, and close it aga
   await test.step('When they go to 2050, Then the bar moves and nothing opens by itself', async () => {
     await showYearControls(page);
     await page.getByRole('button', { name: 'Go to 2050' }).click();
-    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(date).toHaveText('1 July 2050 CE');
     await expect(panel).toBeHidden();
+    await expect(page.getByTestId('history-path')).toBeHidden();
     await expect(ask).toBeInViewport({ ratio: 1 });
   });
   await test.step('When they ask, Then the evidence opens there; closed, the button is back', async () => {
@@ -2246,7 +2258,7 @@ test('go on to 2050 from the bar, ask what it could bring here, and close it aga
     await expect(page.getByRole('combobox', { name: /^Emissions path/ })).toHaveCount(1);
     await panel.getByRole('button', { name: 'Close climate futures' }).click();
     await expect(ask).toBeVisible();
-    await expect(date).toHaveText('1 July 2060 CE · projected');
+    await expect(date).toHaveText('1 July 2060 CE');
   });
   await test.step('Given 1950 again, When they follow the signpost in Layers, Then it says it goes to 2050, and does', async () => {
     await barYear(page).fill('1950');
@@ -2329,6 +2341,21 @@ test('from how warm it is now to what 2°C could mean here in one tap, and back 
     await scale.getByRole('button', { name: /^0\.5°C is behind us/ }).click();
     await expect(date).toHaveText('1 June 1993 CE');
     await expect(globe).toHaveAttribute('data-measured-warming', '1991-1995');
+  });
+  await test.step('Rewind from the 2°C map, see the measurements here and return to the same path (#2461)', async () => {
+    await scale.getByRole('button', { name: /^2°C, as a 20-year average/ }).click();
+    await expect(panel).toBeVisible();
+    await barYear(page).fill('2020');
+    await expect(panel).toContainText('2016–2020 average with 1850–1900');
+    await panel.getByRole('button', { name: 'Show measured temperatures' }).click();
+    await expect(globe).toHaveAttribute('data-measured-warming', '2016-2020');
+    await expect(date).toHaveText('1 June 2020 CE');
+    const back = page.getByRole('button', { name: 'Back to 2053 · Intermediate path' });
+    await expect(back).toBeFocused();
+    await back.press('Enter');
+    await expect(date).toHaveText('1 June 2053 CE · projected');
+    await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:2:agreement');
+    await expect(panel.getByRole('button', { name: 'Close climate futures' })).toBeFocused();
   });
   expect(problems).toEqual([]);
 });

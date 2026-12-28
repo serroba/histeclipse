@@ -11,6 +11,7 @@ import {
   collectProblems,
   expect,
   globeRendered,
+  showYearControls,
   LIVE,
   openLayers,
   openSources,
@@ -272,6 +273,7 @@ test('a historian follows the eclipses seen from one empire @acceptance', async 
     const link = page.url();
     await page.goto(link);
     await globeRendered(page);
+    await showYearControls(page);
     await expect(seen).toHaveValue('Neo-Assyrian Empire');
     await expect(page).toHaveURL(/layers=[a-z,]*empires/);
     await expect(page.getByTestId('globe')).toHaveAttribute('data-empires', /^[1-9]\d*$/);

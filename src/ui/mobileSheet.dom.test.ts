@@ -115,6 +115,8 @@ it('accepts a tap immediately after a swipe with or without a compatibility clic
       );
     }
     expect(root.dataset['position']).toBe(expected);
+    // A browser can target the follow-up click at the newly revealed content.
+    expect(grip.dispatchEvent(new Event('touchend', { cancelable: true }))).toBe(false);
     if (id === 3) grip.dispatchEvent(new MouseEvent('click', { detail: 1 }));
     expect(root.dataset['position']).toBe(expected);
   }
@@ -261,6 +263,10 @@ it('pulls a sheet by a handle that holds buttons, leaving a tap to the button un
   // A tap: the pointer is never held, and the click is the button's.
   send('pointerdown', 600, 0);
   send('pointerup', 600, 80);
+  // The topics have their own buttons and need the ordinary tap.
+  expect(button.dispatchEvent(new Event('touchend', { cancelable: true, bubbles: true }))).toBe(
+    true,
+  );
   button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
   expect(capture).not.toHaveBeenCalled();
   expect(tapped).toHaveBeenCalledOnce();

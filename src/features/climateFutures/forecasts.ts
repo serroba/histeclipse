@@ -2,9 +2,6 @@
  * measured year the way on to the years ahead.
  */
 
-import { FIRST_AHEAD } from '../../state/yearsAhead';
-import { LAST_YEAR } from '../../time/present';
-import { astronomicalYear, formatYear } from '../../time/year';
 import { element } from '../../ui/dom';
 import { latestLevel } from '../../data/warmingCrossings';
 import type { ClimateView } from './panel';
@@ -328,45 +325,6 @@ export function forecasts(
       }
       if (page === 'map') when.update(index, level, scenario);
       if (page === 'timeline') year.update(view, index);
-    },
-  };
-}
-
-/** What is said of a year no path covers, and the year the button goes on to. */
-function outsideWords(year: number): { readonly said: string; readonly to: number } {
-  if (year > LAST_YEAR) {
-    return {
-      said: `The paths end in ${String(LAST_YEAR)}, so there is no map or estimate here for ${formatYear(astronomicalYear(year))}. Go back to their last year to see how they end.`,
-      to: LAST_YEAR,
-    };
-  }
-  return {
-    said: `${formatYear(astronomicalYear(year))} is behind us, and the paths begin after today. Drag or play the bar past it, or go straight there. Temperature, in Layers, shows what was measured.`,
-    to: FIRST_AHEAD,
-  };
-}
-
-/** In a measured year, or past the paths' end (#2061): why nothing is shown, and the way on. */
-export function outsideNotice(change: Change): {
-  readonly root: HTMLElement;
-  update(year: number | null): void;
-} {
-  const said = element('p');
-  const go = element('button', { type: 'button', class: 'climate-pick' });
-  let to = FIRST_AHEAD;
-  go.addEventListener('click', () => {
-    change({ year: to });
-  });
-  const root = element('div', { class: 'climate-past', hidden: '' }, said, go);
-  return {
-    root,
-    update(year: number | null) {
-      root.hidden = year === null;
-      if (year === null) return;
-      const words = outsideWords(year);
-      to = words.to;
-      said.textContent = words.said;
-      go.textContent = `Go to ${String(to)}`;
     },
   };
 }

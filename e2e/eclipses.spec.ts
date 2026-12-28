@@ -4,6 +4,7 @@ import {
   collectProblems,
   expect,
   globeRendered,
+  showYearControls,
   GPU,
   openLayers,
   skyRendered,
@@ -44,6 +45,7 @@ test('picking an eclipse jumps to it and puts it in the link', async ({ page }) 
 
   await expect(page).toHaveURL(/t=-0620-04-22T02:08Z/);
   await expect(page).toHaveURL(/sel=lunar:-0620-04-22/);
+  await showYearControls(page);
   await expect(page.getByRole('button', { name: /22 Apr/ })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -130,8 +132,16 @@ test('a lunar eclipse can be seen from the Moon: Earth before the Sun, ringed re
 });
 
 test('solar eclipses have no Moon-in-shadow view', async ({ page }) => {
-  await page.goto('./?t=2024-04-08T18:30&sel=solar:2024-04-08');
+  await page.goto('./?t=2027-08-02T10:07Z&sel=solar:2027-08-02&layers=eclipses&cam=25,33,3');
   await globeRendered(page);
+  await expect(
+    page.getByRole('slider', { name: 'Time relative to greatest eclipse' }),
+  ).toBeVisible();
+  await expect(page.locator('.hud-date')).toHaveText('2 August 2027 CE');
+  await expect(page.locator('.hud-time')).toHaveText('10:07 UT');
+  await expect(page.locator('.hud-detail')).toContainText(/ΔT .* ± /);
+  await expect(page.locator('.hud-path')).toHaveCount(0);
+  await expect(page.getByTestId('history-path')).toBeHidden();
   await expect(page.locator('.moon-view')).toHaveCount(0);
 });
 
@@ -163,6 +173,7 @@ test('turning the eclipses off hides the row and the overlay and lets go of the 
     await page.goto('./?t=-620-04-22T02:08&sel=lunar:-0620-04-22');
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-lunar-overlay', 'on');
+    await showYearControls(page);
     await expect(row).toBeVisible();
   });
   await test.step('When they turn off Eclipses', async () => {
@@ -305,6 +316,7 @@ test('famous eclipses say how firmly each record is tied to its eclipse', async 
   await expect(page.locator('.famous-card-confidence')).toHaveText(
     'Link to this eclipse: probable: widely accepted, with some doubt.',
   );
+  await showYearControls(page);
   await page.getByRole('button', { name: 'Famous eclipses' }).click();
   await expect(
     page

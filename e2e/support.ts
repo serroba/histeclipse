@@ -282,6 +282,8 @@ export async function globeRendered(page: Page): Promise<void> {
  * here; a wider screen shows them side by side.
  */
 export async function viewpoints(page: Page): Promise<Locator> {
+  // A phone keeps the views behind More controls while an eclipse is open.
+  if ((page.viewportSize()?.width ?? 0) <= 760) await showLayerRail(page);
   const pick = page.locator('.view-pick');
   if ((await pick.isVisible()) && (await pick.getAttribute('aria-expanded')) !== 'true') {
     await pick.click();

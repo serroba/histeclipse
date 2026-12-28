@@ -65,6 +65,18 @@ describe('the Holocene’s track', () => {
     expect(track.root.querySelector<HTMLElement>('.history-about')?.hidden).toBe(true);
   });
 
+  it('names the end of the slider separately from a date beyond it (#2463)', () => {
+    const { track } = setUp();
+    const slider = track.root.querySelector<HTMLInputElement>('.history-slider');
+    track.render({ ...VIEW, last: 2100, year: 2150 });
+    expect(slider?.value).toBe('2100');
+    expect(slider?.getAttribute('aria-valuetext')).toBe(
+      '2100 CE, limit of this range. Selected year 2150 CE',
+    );
+    track.render({ ...VIEW, last: 2100, year: 2100 });
+    expect(slider?.getAttribute('aria-valuetext')).toBe('2100 CE');
+  });
+
   it('Given what the travel view says, Then its notes, its chip and what it shows', () => {
     const { track } = setUp();
     track.render({

@@ -109,6 +109,11 @@ export interface DeepTimeView {
   readonly sketch: { readonly sketch: Sketch; readonly choices: SketchChoices } | null;
 }
 
+/** Read the exact age during play and a story. Otherwise include the return year. */
+function sliderDate({ ma, playing, story, when }: DeepTimeView): string {
+  return playing || story !== null || when === undefined ? formatMa(ma) : when;
+}
+
 export interface DeepTimeBar {
   readonly root: HTMLElement;
   /** "How do we know?", for the date panel (#1137): shown on the reconstructions' spans. */
@@ -352,7 +357,7 @@ export function createDeepTimeBar(
       transport.render(view.playing, -view.ma * perMa);
       older.setAttribute('aria-label', `${stepWords(view.scale)} earlier`);
       younger.setAttribute('aria-label', `${stepWords(view.scale)} later`);
-      slider.setAttribute('aria-valuetext', formatMa(view.ma));
+      slider.setAttribute('aria-valuetext', sliderDate(view));
       when.textContent = view.story?.when ?? view.when ?? formatMa(view.ma);
       period.textContent = view.story?.what ?? (view.period && periodShort(view.period)) ?? '';
       markTerm(period, view.story === null && view.period ? periodMeaning(view.period) : null);

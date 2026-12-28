@@ -211,8 +211,8 @@ test('the industrial era runs on past today, along a path the reader picks (#217
   const bar = page.getByRole('group', { name: 'Holocene' });
   const date = page.locator('.hud-date');
   const detail = page.locator('.hud-detail');
-  await test.step('Given a link to 2050, on the industrial era’s bar', async () => {
-    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=');
+  await test.step('Given a link to the air’s CO₂ in 2050, on the industrial era’s bar', async () => {
+    await page.goto('./?t=2050-06-01T12:00Z&yw=1750,2100&layers=air');
     await globeRendered(page);
   });
   await test.step('Then the date says projected and names the path, and the years ahead are drawn apart from the phases', async () => {

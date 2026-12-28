@@ -4,6 +4,7 @@ import {
   collectProblems,
   expect,
   globeRendered,
+  showYearControls,
   openLayers,
   openSources,
   test,
@@ -36,6 +37,7 @@ test('years can be counted in the Hebrew calendar, and the link keeps it @accept
 }) => {
   await page.goto('./?t=2024-04-08T18:17&sel=solar:2024-04-08');
   await globeRendered(page);
+  await showYearControls(page);
   const year = page.getByLabel('Year', { exact: true });
   const era = page.getByLabel('Era', { exact: true });
   await era.selectOption('hebrew');
@@ -59,6 +61,7 @@ test('years can be counted in the Hebrew calendar, and the link keeps it @accept
 test('years can be counted in the Chinese calendar, with the cycle names', async ({ page }) => {
   await page.goto('./?t=2024-04-08T18:17&sel=solar:2024-04-08&years=chinese');
   await globeRendered(page);
+  await showYearControls(page);
   await expect(page.getByLabel('Year', { exact: true })).toHaveValue('4721');
   // The new moon fell after midnight in Beijing: the eclipse is on the last day of the month.
   await expect(page.locator('.hud-detail')).toContainText(
@@ -236,6 +239,7 @@ test('picking a state marks the eclipses seen from it, and steps through them', 
   await expect(page).toHaveURL(/sel=lunar:-0762-06-30/);
   await expect(page.locator('.eclipse-chip[aria-pressed="true"]')).toContainText(/seen|maybe/);
 
+  await showYearControls(page);
   await seen.selectOption('Any state');
   await expect(page).not.toHaveURL(/seen=/);
   await expect(page.locator('.eclipse-seen')).toHaveCount(0);

@@ -62,8 +62,11 @@
 
 /* On a phone the globe keeps its room: the level, the key and the sources stay. */
 @media (max-width: 600px) {
-  /* Before the first level the words are all there is: when the maps begin. */
-  .climate-ahead:not([data-level='none']) .climate-ahead-said,
+  /* Keep the words before the first level, and when an eclipse takes the date
+     line and the path is named only here, beside the temperature (#2464). */
+  :where([id='app']:not(:has(.bottom[data-eclipse])))
+    .climate-ahead:not([data-level='none'])
+    .climate-ahead-said,
   .climate-ahead-timing {
     display: none;
   }

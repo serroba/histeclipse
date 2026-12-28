@@ -9,6 +9,7 @@ import {
   collectProblems,
   expect,
   globeRendered,
+  showYearControls,
   openLayers,
   openSources,
   pickSpan,
@@ -121,6 +122,7 @@ test('eclipses can be switched off, letting go of the eclipse, and the link keep
     await page.goto('./?t=2024-04-08T18:17&sel=solar:2024-04-08');
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-solar-shadow', 'on');
+    await showYearControls(page);
     await expect(row).toBeVisible();
   });
   await test.step('When they turn off Eclipses', async () => {

@@ -19,8 +19,6 @@ import {
   roundMa,
   type ViewState,
 } from '../../state/viewState';
-import { astronomicalYear } from '../../time/year';
-import { moveToYear } from '../../time/yearInput';
 import { createDeepGlance } from './deepGlance';
 import { createDeepTimeBar } from '../../ui/deepTimeBar';
 import { periodAt, periodWords } from '../../deepTime/periods';
@@ -32,7 +30,6 @@ import {
   oldestMa,
   type PaleoDemIndex,
 } from '../../data/paleoDem';
-import { HOLOCENE_MA, maOfYear, yearOfMa } from '../../data/iceSheets';
 import { prefetchFrames, type StorySpeed } from '../../deepTime/playSpeed';
 import { deepPlaying, heldPlay } from './playing';
 import { animationLoop } from '../../util/animationLoop';
@@ -45,8 +42,15 @@ import { errorMessage } from '../../util/errors';
 // The elevation maps reach back this far; their index says for certain once loaded.
 import { MAPS_REACH_MA, yearsPreset, yearsWindowOf } from '../../state/timeAxis';
 import { deepAxisWindow, zoomRoom } from '../../state/timeZoom';
-import { deepZooming } from './zooming';
+import { deepZooming, timeOnReturn } from './zooming';
 import { LAST_YEAR, PRESENT_YEAR } from '../../time/present';
+
+// The Ice ages end today. Name the year the calendar will restore when the reader zooms in.
+function deepDate(ma: number, year: number, pace: number | null): string {
+  if (pace !== null) return formatMaPlaying(ma, pace);
+  if (ma === 0 && year > PRESENT_YEAR) return `Ends today · Zoom in for ${String(year)}`;
+  return formatMa(ma);
+}
 
 export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   const { base, fetchJson, store, globe } = context;
@@ -57,13 +61,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     const selection = selectionBeforeDeep;
     selectionBeforeDeep = null;
     store.set((state) => {
-      // Within the Holocene's years, the same moment, now as a year; else the year left.
-      // (If deep time is still where it was entered, the very date left comes back.)
-      const { ma } = state;
-      const time =
-        ma !== null && ma <= HOLOCENE_MA && ma !== roundMa(maOfYear(state.time.date.year))
-          ? moveToYear(state.time, astronomicalYear(yearOfMa(ma)))
-          : state.time;
+      const time = timeOnReturn(state);
       // Layers stay on: one set for all of time, each drawing on its own spans.
       return { ...state, ma: null, time, selection: state.selection ?? selection };
     });
@@ -242,7 +240,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     // The period of the moment shown: an own-time clock's, where one lends it (#1222).
     const period = periodAt(story?.ma ?? ma);
     // Playing, the date rounds to what can be read as it goes by (#1166).
-    const when = story?.when ?? (pace === null ? formatMa(ma) : formatMaPlaying(ma, pace));
+    const when = story?.when ?? deepDate(ma, state.time.date.year, pace);
     context.header(ma, story, when);
     // A link to before the elevation maps opens on the scale that reaches it.
     const scale = state.deepScale === 'all' && ma > oldest ? 'eons' : state.deepScale;

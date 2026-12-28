@@ -46,16 +46,34 @@
 @media (max-width: 760px) and (min-height: 501px) {
   /* Leave a quarter of the height for the scene with the evidence open. Expanded and
      a sheet in the reader's hand keep the usual range. The sheet sits 10px above the bar. */
-  .globe-panels[data-position]:where(:has(.climate-panel[data-page='timeline']:not([hidden]))) {
+  .globe-panels[data-position]:where(
+      :has(
+        .climate-panel[data-page='timeline']:not([hidden]),
+        .climate-panel:not([hidden]) > .climate-past:not([hidden])
+      )
+    ) {
     --sheet-half-height: clamp(
       150px,
       calc(75dvh - var(--clock-bottom) - var(--hud-bottom) - 10px),
       48dvh
     );
 
+    /* Beyond either end of a path the notice and the way back take only a few lines. */
+    &:where(:has(.climate-past:not([hidden]))) {
+      --sheet-half-height: min(188px, 48dvh);
+    }
+
     &[data-position='half'][data-sheet='open'] {
       height: var(--sheet-half-height);
     }
+  }
+
+  /* The temperature key can share the globe with an eclipse and its own clock. */
+  :where([id='app']:has(.bottom[data-eclipse]))
+    .globe-panels[data-position='half'][data-sheet='open']:where(
+      :has(.climate-ahead:not([hidden]))
+    ) {
+    max-height: max(155px, calc(75dvh - var(--clock-bottom) - var(--hud-bottom) - 10px));
   }
 
   /* In Map view keep half the screen clear even when the reader asks for more controls.

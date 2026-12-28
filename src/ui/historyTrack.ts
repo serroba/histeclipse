@@ -272,10 +272,19 @@ export function createHistoryTrack(
     render(view) {
       slider.min = String(view.first);
       slider.max = String(view.last);
-      transport.render(view.playing, view.year);
+      // The clock can leave the track, for instance for an eclipse after 2100. The
+      // thumb stays at the boundary. Name both dates without changing the clock.
+      const year = Math.max(view.first, Math.min(view.last, view.year));
+      transport.render(view.playing, year);
       // Marked, so the date panel can leave out the minute while years go by (#987).
       root.dataset['playing'] = String(view.playing);
-      slider.setAttribute('aria-valuetext', formatYear(astronomicalYear(view.year)));
+      const at = formatYear(astronomicalYear(year));
+      slider.setAttribute(
+        'aria-valuetext',
+        year === view.year
+          ? at
+          : `${at}, limit of this range. Selected year ${formatYear(astronomicalYear(view.year))}`,
+      );
       const speedsShown = view.speeds.map(({ level, label }) => `${level}=${label}`).join('|');
       if (speedsShown !== speedsListed) {
         speedsListed = speedsShown;

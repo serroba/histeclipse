@@ -13,7 +13,8 @@ describe('the projected map’s key past today (#2181)', () => {
   it('names the level, shows the map’s own scale and hatching, and opens the sources', () => {
     const container = document.createElement('div');
     const sources = vi.fn();
-    const key = aheadKey(sources)({ container } as unknown as LayerHost);
+    const back = vi.fn();
+    const key = aheadKey(sources, back)({ container } as unknown as LayerHost);
     const root = container.querySelector<HTMLElement>('.climate-ahead');
     expect(root?.hidden).toBe(true);
     expect(root?.getAttribute('aria-label')).toBe('Temperature on the globe');
@@ -48,11 +49,18 @@ describe('the projected map’s key past today (#2181)', () => {
     expect([record?.hidden, legend?.hidden]).toEqual([false, true]);
     root?.querySelector<HTMLButtonElement>('.climate-sources')?.click();
     expect(sources).toHaveBeenLastCalledWith('temperature');
+    expect(root?.dataset['line']).toBe('Measured, 1996–2000');
+    key.update({ measured: null, ahead: null, year: 2000, back: 'Back to 2050', failed: true });
+    expect(root?.textContent).toContain('Could not load measurements.');
+    root?.querySelector<HTMLButtonElement>('.climate-pick')?.click();
+    expect(back).toHaveBeenCalledOnce();
+    key.update(null);
+    expect(root?.dataset['line']).toBeUndefined();
   });
 
   it('before the path’s first level, says when the maps begin, with no scale to read', () => {
     const container = document.createElement('div');
-    const key = aheadKey(vi.fn())({ container } as unknown as LayerHost);
+    const key = aheadKey(vi.fn(), vi.fn())({ container } as unknown as LayerHost);
     const root = container.querySelector<HTMLElement>('.climate-ahead');
     key.update({ measured: null, ahead: aheadAt(index, 'SSP1-1.9', 2030), year: 2030 });
     expect(root?.dataset['level']).toBe('none');
@@ -77,6 +85,8 @@ describe('the projected map’s key past today (#2181)', () => {
     expect(held.title).toBe('Measured, 2020–2024');
     expect(held.said).toContain('around 2035');
     expect(held.said).toContain('Until then the globe keeps the latest years measured.');
-    expect(keyWords({ measured: null, ahead: null, year: 2030 }).title).toBe('');
+    expect(keyWords({ measured: null, ahead: null, year: 2020 }).title).toBe(
+      'Loading measurements…',
+    );
   });
 });

@@ -61,6 +61,11 @@ export function mountTimelineScale(
       // year's eclipses, Earth's other timelines resting there too (#329).
       panel.dataset['away'] = String(awayFromEarth(state) || state.view === 'earthrise');
       panel.dataset['body'] = state.focus;
+      // Fold the controls as soon as a link picks the event, before its catalogue arrives.
+      panel.toggleAttribute(
+        'data-eclipse',
+        state.mode === 'globe' && state.ma === null && state.selection !== null,
+      );
       scale = scaleOf(state, BODY_RADIUS[state.focus], scale);
       const shape = timelineShape(scale, state.layers, state.selection !== null);
       if (shape === 'none' || shape === 'cosmic') stop();

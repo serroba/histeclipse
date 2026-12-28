@@ -14,7 +14,7 @@ import { SCENARIO_LABELS, type ScenarioId } from '../../data/warmingTypes';
 import type { LoadOnce } from '../../state/loadOnce';
 import { COAST_YEARS } from '../../state/slices/climate';
 import type { ViewState } from '../../state/viewState';
-import { isAhead } from '../../time/present';
+import { isAhead, onPaths } from '../../time/present';
 import { element } from '../../ui/dom';
 import './planStops.css';
 
@@ -65,7 +65,8 @@ function coastStops(year: number): readonly MapStop[] {
 
 /** The years in which the path passes each warming level, the level passed by `year` marked. */
 function crossingStops(index: WarmingLevels, path: ScenarioId, year: number): readonly MapStop[] {
-  const passed = latestLevel(index, path, year);
+  // The crossings are still ways back to the path when the clock has left it (#2463).
+  const passed = onPaths(year) ? latestLevel(index, path, year) : null;
   return milestones(index, path).flatMap(({ level, central, year: at }) => {
     if (at === null || central === null) return [];
     const name = `${String(level)}°C`;
