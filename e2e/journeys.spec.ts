@@ -492,21 +492,19 @@ test('the way back to Earth, on the zoom, leaves the telescope view of Sagittari
   expect(chip.x + chip.width).toBeLessThan(button.x);
   // And beside the date panel's buttons or under them, never over them.
   expect(chip.x >= panel.x + panel.width || chip.y >= panel.y + panel.height).toBe(true);
-  // The distance said from the tap until the flight lands is the one it lands at.
-  const readout = page.getByTestId('zoom-readout');
-  const said = await readout.evaluateHandle((reading) => {
-    const words: (string | null)[] = [];
-    new MutationObserver(() => words.push(reading.textContent)).observe(reading, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
+  // Each distance said as one from Earth, until the flight lands, is the one it lands at.
+  const said = await rail.getByRole('slider', { name: 'Distance' }).evaluateHandle((slider) => {
+    const words = new Set<string>();
+    new MutationObserver(() => {
+      const now = slider.getAttribute('aria-valuetext') ?? '';
+      if (now.endsWith('from Earth')) words.add(now);
+    }).observe(slider, { attributeFilter: ['aria-valuetext'] });
     return words;
   });
   await home.click();
   await expect(globe).toHaveAttribute('data-framed', 'earth');
-  await expect(readout).toHaveText('29,000 km');
-  expect([...new Set(await said.jsonValue())]).toEqual(['29,000 km']);
+  await expect(page.getByTestId('zoom-readout')).toHaveText('29,000 km');
+  expect(await said.evaluate((words) => [...words])).toEqual(['29,000 km from Earth']);
   await expect(page).not.toHaveURL(/centre=/);
 });
 
