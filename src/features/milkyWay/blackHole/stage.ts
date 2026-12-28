@@ -8,16 +8,18 @@ import type { BlackHole } from '../../../data/blackHoles';
 import { calendarDate, historicalCalendar, type JulianDay } from '../../../time/julianDay';
 import { formatDate } from '../../../time/format';
 import { element } from '../../../ui/dom';
+import { mountTermTips } from '../../../ui/terms';
 import { animationLoop } from '../../../util/animationLoop';
 import { journey, type Passage } from '../../nebulae';
 import { gradeChips } from '../gradeChips';
 import { binaryLabels } from './binaryPanel';
 import { liveClock } from './liveClock';
 import { holeBody } from './parts';
+import { holeRuler } from './ruler';
 import { type Drawn, holeScene, type HoleScene, type Placed } from './scene';
 import { holeSpace, type HoleSpace } from './space';
 import { besideView, earthView, orbitView, streamView, type View } from './views';
-import { besideIt, companion, dimensions, long, passing, story } from './words';
+import { companion, dimensions, passing, story } from './words';
 import './stage.css';
 
 export interface HoleVisit {
@@ -31,17 +33,11 @@ export interface HoleVisit {
 
 /** Seconds one turn takes when the star is set going. */
 const TURN_SECONDS = 14;
-/** How much nearer a tap on + goes: the way in is two million times for a typical one. */
-const STEP = 3;
 /** The black hole is pointed at while its dark disc is narrower than this, CSS px. */
 const TOO_SMALL = 16;
 
-function button(label: string, run: () => void, said?: string): HTMLButtonElement {
-  const node = element(
-    'button',
-    { type: 'button', ...(said === undefined ? {} : { 'aria-label': said }) },
-    label,
-  );
+function button(label: string, run: () => void): HTMLButtonElement {
+  const node = element('button', { type: 'button' }, label);
   node.addEventListener('click', run);
   return node;
 }
@@ -136,40 +132,6 @@ function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () =>
   };
 }
 
-/** How wide the view is, and that against something the reader knows. */
-function scaleLine(space: HoleSpace) {
-  const [width, against] = [element('span'), element('span')];
-  return {
-    node: element('p', { class: 'hole-scale', 'data-testid': 'hole-scale' }, width, against),
-    say(across: number) {
-      const km = across * space.horizonKm;
-      const words = `Across this view: ${long(km)}`;
-      if (width.textContent === words) return;
-      width.textContent = words;
-      against.textContent = besideIt(km);
-    },
-  };
-}
-
-function footer(
-  clock: HTMLElement | null,
-  views: HTMLElement,
-  scene: () => HoleScene | undefined,
-): HTMLElement {
-  return element(
-    'footer',
-    {},
-    ...(clock ? [clock] : []),
-    element(
-      'div',
-      { class: 'hole-zoom' },
-      button('−', () => scene()?.zoom(1 / STEP), 'Zoom out'),
-      button('+', () => scene()?.zoom(STEP), 'Zoom in'),
-    ),
-    views,
-  );
-}
-
 /** Open it; the function given back closes it at once, with no way out flown. */
 export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const space = holeSpace(hole);
@@ -178,7 +140,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const guide = space.stream ? binaryLabels(space) : null;
   if (guide) dialog.classList.add('binary-stage');
   const field = element('div', { class: 'neb-field hole-field' });
-  const scale = scaleLine(space);
+  const ruler = holeRuler(space, field, (factor, how) => scene?.zoom(factor, how));
   const [star, dark] = [tag('Its star'), tag('The black hole')];
   let scene: HoleScene | undefined;
   let away = 0;
@@ -196,7 +158,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     const near = views.mark(now.view);
     star.put(now.star, !guide, now.starPx);
     dark.put(now.hole, !guide && now.shadowPx < TOO_SMALL);
-    scale.say(now.across);
+    ruler.say(away);
     live?.pace(now.speed);
     guide?.draw(now, near);
   }
@@ -214,10 +176,11 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
       button('← Milky Way', () => {
         trip.leave();
       }),
-      scale.node,
     ),
+    ruler.node,
     ...(guide ? [guide.node, guide.panel] : [panel(space)]),
-    footer(space.orbit ? time.node : null, views.node, () => scene),
+    element('footer', {}, ...(space.orbit ? [time.node] : []), views.node),
+    mountTermTips(dialog),
   );
   dialog.addEventListener('keydown', (event) => {
     event.stopPropagation();
@@ -243,6 +206,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
       live.begin();
     } else scene.time(jd);
   } catch {
+    ruler.node.hidden = true;
     field.textContent = 'The close-up needs WebGL, which did not start here.';
   }
   trip.arrive(Promise.resolve());

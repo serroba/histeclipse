@@ -67,7 +67,6 @@
   background: #142e45;
 }
 .hole-stage nav,
-.hole-zoom,
 .hole-clock {
   display: flex;
   align-items: center;
@@ -76,7 +75,6 @@
 .hole-clock {
   margin-right: auto;
 }
-.hole-scale,
 .hole-day {
   margin: 0;
   padding: 4px 10px;
@@ -86,18 +84,20 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-/* How wide the view is, over what that is like. */
-.hole-scale {
-  display: grid;
-  justify-items: end;
-  text-align: right;
-  line-height: 1.35;
+/* The ruler of every view in space (zoomRail.css), in the room between the words. */
+.hole-stage .zoom-rail {
+  --free-top: 64px;
+  --free-bottom: 76px;
 }
-.hole-scale span:empty {
-  display: none;
+/* Each name on its own backing, as on a phone: they lie over bright gas. */
+.hole-stage .zoom-stop {
+  background: rgb(10 16 32 / 0.85);
+  color: #c4d5ec;
+  text-shadow: none;
 }
-.hole-scale span + span {
-  color: #9fb4d0;
+.hole-stage .zoom-stop:is(:hover, [aria-pressed='true']) {
+  background: rgb(28 38 62);
+  color: var(--ink);
 }
 /* How fast the day runs, over its controls and clear of them however they wrap. */
 .hole-speed {
@@ -186,7 +186,7 @@
       transparent
     );
 }
-.hole-stage.neb-passage :is(header, footer, .hole-panel, .hole-tag) {
+.hole-stage.neb-passage :is(header, footer, .hole-panel, .hole-tag, .zoom-rail) {
   opacity: var(--neb-ui, 0);
 }
 @media (max-width: 760px) {
@@ -207,6 +207,11 @@
   .hole-stage nav button {
     flex: 1;
     padding: 4px;
+  }
+  .hole-stage .zoom-rail {
+    --free-top: 60px;
+    /* Over the panel, the views and the day with its speed. */
+    --free-bottom: calc(31dvh + 144px);
   }
   .hole-panel {
     top: auto;
@@ -411,17 +416,13 @@
     bottom: auto;
     max-height: calc(100% - 210px);
   }
-  .binary-stage .hole-scale {
-    font-size: 11px;
+  /* Under the name and over the caption. */
+  .binary-stage .zoom-rail {
+    --free-top: 190px;
+    --free-bottom: calc(max(152px, 19%) + 84px);
   }
-  /* Beside the zoom buttons even on a narrow phone: its words wrap before it does. */
-  .hole-stage .hole-live {
-    flex: 1 1 150px;
-    max-width: max-content;
-    column-gap: 8px;
-    padding: 5px 12px 5px 10px;
-    font-size: 12px;
-    white-space: normal;
+  .binary-stage:has(details[open]) .zoom-rail {
+    visibility: hidden;
   }
   .binary-stage .binary-caption {
     bottom: max(152px, 19%);
@@ -474,9 +475,9 @@
     font-size: 12px;
     padding: 4px 8px;
   }
-  .binary-stage .hole-scale {
-    max-width: 28%;
-    font-size: 11px;
+  .hole-stage .zoom-rail {
+    --free-top: 0px;
+    --free-bottom: 52px;
   }
   .binary-label::after {
     height: 10px;
@@ -484,7 +485,6 @@
   }
 }
 @media (max-height: 560px) and (max-width: 670px) and (orientation: landscape) {
-  .binary-stage .hole-zoom,
   .binary-stage nav {
     gap: 2px;
   }

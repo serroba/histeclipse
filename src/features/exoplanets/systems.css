@@ -14,7 +14,8 @@
   font-size: 14px;
 }
 
-.exo-stage :where(button, select, input:not([type='range'], [type='checkbox'])) {
+.exo-stage
+  :where(button, select, input:not([type='range'], [type='checkbox'])):where(:not(.zoom-rail *)) {
   color: var(--ink);
   background: #101a2b;
   border: 1px solid #304361;
@@ -28,12 +29,12 @@
 .exo-stage :is(button, select, summary, label) {
   cursor: pointer;
 }
-.exo-stage button:hover,
-.exo-stage button[aria-pressed='true'] {
+.exo-stage button:hover:not(.zoom-rail *),
+.exo-stage button[aria-pressed='true']:not(.zoom-rail *) {
   color: var(--accent);
   border-color: var(--accent);
 }
-.exo-stage input {
+.exo-stage input:not(.zoom-rail *) {
   accent-color: var(--accent);
 }
 .exo-stage :disabled {
@@ -56,7 +57,6 @@
 .exo-search,
 .exo-planets,
 .exo-clock,
-.exo-zoom,
 .exo-hint {
   display: flex;
   align-items: center;
@@ -185,10 +185,12 @@
   font-size: 12px;
   text-shadow: 0 1px 3px #000;
 }
-.exo-zoom {
+/* The ruler of every view in space (zoomRail.css), at the picture's side and as tall. */
+.exo-stage .zoom-rail {
+  position: static;
   grid-area: 2/2;
-  align-self: end;
   justify-self: end;
+  min-height: 0;
   z-index: 1;
 }
 .exo-planets {
@@ -255,7 +257,7 @@
     margin: 3px 0;
   }
   .exo-field,
-  .exo-zoom {
+  .exo-stage .zoom-rail {
     grid-area: 2/1;
   }
   .exo-planets {
@@ -284,10 +286,6 @@
   .exo-clock output {
     order: 2;
     min-width: auto;
-  }
-  .exo-zoom button {
-    font-size: 11px;
-    min-height: 30px;
   }
 }
 

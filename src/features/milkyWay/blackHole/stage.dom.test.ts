@@ -41,7 +41,11 @@ beforeEach(() => {
   resized = [];
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
   vi.spyOn(window, 'matchMedia').mockImplementation(
-    () => ({ matches: still }) as unknown as MediaQueryList,
+    (query) =>
+      ({
+        matches: still && query.includes('reduced-motion'),
+        addEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
   );
   vi.stubGlobal(
     'ResizeObserver',
@@ -87,7 +91,7 @@ function open(key: string) {
     vi.advanceTimersToNextFrame();
     return found;
   };
-  const scale = () => stage.querySelector('.hole-scale span')?.textContent;
+  const scale = () => stage.querySelector('.zoom-reading')?.textContent;
   const live = () => {
     const node = stage.querySelector<HTMLButtonElement>('.hole-live');
     if (node === null) throw new Error('no live clock');
@@ -97,21 +101,41 @@ function open(key: string) {
 }
 
 describe('a black hole close up', () => {
-  it('opens on the orbit, goes in to the dark disc and says how wide the view is', () => {
+  it('opens on the orbit, goes in to the dark disc and says how far off it is', () => {
     const { stage, press, scale } = open('gaia-bh1');
     expect(stage.getAttribute('aria-label')).toBe('Gaia BH1, close up');
-    expect(scale()).toBe('Across this view: 6.1 Earth–Sun distances');
+    expect(scale()).toBe('5.2 AU');
     expect(press('The black hole').getAttribute('aria-pressed')).toBe('true');
-    expect(scale()).toBe('Across this view: 770 km');
+    expect(scale()).toBe('670 km');
     press('From Earth');
-    expect(scale()).toBe('Across this view: 770 km');
+    expect(scale()).toBe('670 km');
     press('−');
-    expect(scale()).toBe('Across this view: 2,300 km');
+    expect(scale()).toBe('3,300 km');
     press('+');
     expect(press('The orbit').getAttribute('aria-pressed')).toBe('true');
     expect(gpu.draw).toHaveBeenCalled();
-    press('The black hole');
-    expect(stage.querySelector('.hole-scale')?.textContent).toContain('Earth is 16 times as wide');
+  });
+
+  it('has the ruler of every view in space, from its star in to the black hole', () => {
+    const { stage, press, scale } = open('gaia-bh1');
+    const reading = stage.querySelector<HTMLElement>('.zoom-reading');
+    const slider = stage.querySelector<HTMLInputElement>('.zoom-slider');
+    if (reading === null || slider === null) throw new Error('no ruler');
+    const reached = () => stage.querySelector('.zoom-stop[aria-pressed="true"]')?.textContent;
+    expect(reached()).toBe('Its star');
+    expect(slider.getAttribute('aria-valuetext')).toBe('5.2 AU from the black hole');
+    expect(reading.title).toContain('from the Earth to the Sun');
+    press('Black hole');
+    expect(reached()).toBe('Black hole');
+    expect(scale()).toBe('670 km');
+    expect(reading.title).toContain('Earth is 19 times as wide');
+    reading.click();
+    expect(stage.querySelector('.term-tip')?.textContent).toContain('middle of the black hole');
+    slider.value = '1000';
+    slider.dispatchEvent(new Event('input'));
+    vi.advanceTimersToNextFrame();
+    expect(scale()).toBe('8.1 AU');
+    expect(slider.value).toBe('1000');
   });
 
   it('sets the star going round, the date with it, and stops', () => {
@@ -139,7 +163,7 @@ describe('a black hole close up', () => {
 
   it('opens beside one alone in space, with no star to set going', () => {
     const { stage, scale } = open('ogle-2011-blg-0462');
-    expect(scale()).toBe('Across this view: 640 km');
+    expect(scale()).toBe('550 km');
     expect(stage.textContent).toContain('It is alone');
     expect(stage.textContent).not.toContain('Set it going');
   });
@@ -164,15 +188,15 @@ describe('a black hole close up', () => {
     finger('pointerdown', 1, 100);
     finger('pointermove', 1, 140);
     expect(drawn()).toBeGreaterThan(before);
-    expect(scale()).toBe('Across this view: 6.1 Earth–Sun distances');
+    expect(scale()).toBe('5.2 AU');
     finger('pointerdown', 2, 240);
     finger('pointermove', 2, 340);
-    expect(scale()).toBe('Across this view: 3 Earth–Sun distances');
+    expect(scale()).toBe('2.6 AU');
     finger('pointerup', 1, 0);
     finger('pointerup', 2, 0);
     canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -400, cancelable: true }));
     vi.advanceTimersToNextFrame();
-    expect(scale()).toBe('Across this view: 1.6 Earth–Sun distances');
+    expect(scale()).toBe('1.4 AU');
     before = drawn();
     canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
@@ -184,9 +208,9 @@ describe('a black hole close up', () => {
     const { press, scale } = open('gaia-bh1');
     still = false;
     press('The black hole');
-    expect(scale()).toBe('Across this view: 6.1 Earth–Sun distances');
+    expect(scale()).toBe('5.2 AU');
     vi.advanceTimersByTime(6000);
-    expect(scale()).toBe('Across this view: 770 km');
+    expect(scale()).toBe('670 km');
   });
 
   it('goes back to the Galaxy and frees what it drew with', () => {
@@ -201,6 +225,7 @@ describe('a black hole close up', () => {
     gpu.fails = true;
     const { stage } = open('gaia-bh1');
     expect(stage.textContent).toContain('needs WebGL');
+    expect(stage.querySelector<HTMLElement>('.zoom-rail')?.hidden).toBe(true);
     expect(stage.querySelector('h2')?.textContent).toBe('Gaia BH1');
   });
 });
@@ -276,7 +301,7 @@ describe('following the gas from V616 Monocerotis', () => {
     expect(start).toBeGreaterThan(0);
     expect(stage.querySelector('.spot')?.hasAttribute('hidden')).toBe(false);
     // No player: nothing to scrub, and no length to get through.
-    expect(stage.querySelector('input')).toBeNull();
+    expect(stage.querySelector('footer input')).toBeNull();
     live().click();
     frames(120);
     expect(left()).toBeCloseTo(start, 4);
@@ -284,7 +309,7 @@ describe('following the gas from V616 Monocerotis', () => {
     expect(press('Orbit').getAttribute('aria-pressed')).toBe('true');
     expect(stage.querySelector('.spot')?.hasAttribute('hidden')).toBe(true);
     press('Shadow');
-    expect(scale()).toMatch(/740 km/);
+    expect(scale()).toBe('630 km');
     expect(stage.querySelector('.binary-caption')?.textContent).toContain('370 times a second');
     press('Gas stream');
     press('Activity of the hot spot · Seen');
@@ -301,9 +326,9 @@ describe('following the gas from V616 Monocerotis', () => {
     press('Orbit');
     press('+');
     expect(caption()).toMatch(/^Gas at the rim of the disc goes round the black hole every 2.3 h/);
-    for (let k = 0; k < 4; k += 1) press('+');
+    press('Inner disc');
     expect(live().textContent).toBe('Real timeAs fast as it really goes');
-    expect(caption()).toMatch(/^Gas at the edge of this view goes round .* every 19 seconds/);
+    expect(caption()).toMatch(/^Gas at the edge of this view goes round .* every 20 seconds/);
     press('Shadow');
     expect(live().textContent).toBe('Slowed 400 times6.7 minutes to show 1 second');
     close();
