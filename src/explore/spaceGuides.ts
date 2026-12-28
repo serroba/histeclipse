@@ -153,10 +153,66 @@ export const SPACE_GUIDES: readonly Article[] = [
       ],
     ],
     related: [
+      'science/feeding-black-hole/',
       'library/galaxies-and-deep-sky/#blackhole-v616-mon',
       'stories/gw150914/',
       'library/galaxies-and-deep-sky/#story-black-hole-winds',
       'science/gravitational-lenses/',
+    ],
+  },
+  {
+    id: 'feeding-black-hole',
+    title: 'How does a black hole eat a star?',
+    section: 'Astronomy',
+    intro:
+      'In V616 Monocerotis (A0620-00), a black hole is eating a star a little at a time. Follow the gas stream feeding the hot spot on its accretion disc.',
+    view: 'explore=feeding-black-hole',
+    action: 'Follow the gas in 3D',
+    alternate: [
+      'cam=45,143.5,360000000000000&topic=black-holes',
+      'Browse black holes by distance from the Sun',
+    ],
+    parts: [
+      [
+        'Why does the star survive?',
+        'The star still circles the black hole every 7 hours 45 minutes. A complete tidal disruption would tear the star apart. Here the star fills its Roche lobe, the region where it can hold on to its gas. A little gas spills out on the side facing the black hole. The gas already shares the star’s sideways motion, so its path curves round and meets a rotating disc.',
+        ['vanGrunsven2017', 'eggleton1983Roche', 'gonzalez2010V616'],
+      ],
+      [
+        'Can we see where the stream lands?',
+        'As the pair turned, astronomers measured shifts in the light of glowing hydrogen. They mapped the gas by its speed and found a bright patch where the stream strikes the disc, even between X-ray outbursts. During an outburst the gas close to the black hole can brighten enormously. The glow in the close-up suggests one of those rare bright spells.',
+        ['gonzalez2010V616', 'marcel2026'],
+      ],
+      [
+        'Watch the clock as you zoom in',
+        'Start at the hot spot and zoom towards the shadow. Gas closer in goes round faster, so the clock slows to let you follow it. The model calculates the stream’s path under the gravity of both bodies. It estimates the size of the disc, leaves out gas pressure and magnetic fields along the stream and assumes a black hole with no spin. The colours and streaks help you see the motion.',
+        ['vanGrunsven2017', 'eggleton1983Roche', 'bruneton2020BlackHole'],
+      ],
+      [
+        'How common is this near the Sun?',
+        'V616 is the nearest feeding black hole in this site’s December 2026 catalogue, about 4,440 light-years away (4,010 to 4,990). Count the stellar black holes seen feeding in X-rays, using each entry’s best distance from the Sun. Within 1,000 light-years the count is 0 of 4 entries. Within 5,000 light-years it is 1 of 29, and within 10,000 light-years it is 8 of 58. This includes pairs like Cygnus X-1 where the black hole captures a star’s wind. Two of the 58, Gaia BH28 and BH29, are disputed and neither is in the feeding group. Distance errors matter too. At 10,000 light-years, five feeding systems fall inside even at the far end of their quoted ranges. Four more could lie inside at the near end.',
+        [
+          'gaiaDr4Catalogue',
+          'marcel2026',
+          'corralSantana2016',
+          'gaiaCollaboration2026Bh',
+          'elBadry2026OpenOrbit',
+          'mathur2026',
+          'millerJones2021CygX1',
+        ],
+      ],
+      [
+        'How many do we miss?',
+        'Bright outbursts help astronomers find these pairs. A system that stays faint for decades can escape detection, so the catalogue alone cannot tell us what fraction of black holes feed on stars. Assuming an outburst every 100 years on average, the BlackCAT team estimated about 1,300 such flaring systems across the Milky Way. They considered this a lower limit.',
+        ['corralSantana2016', 'marcel2026'],
+      ],
+    ],
+    related: [
+      'library/galaxies-and-deep-sky/#blackhole-v616-mon',
+      'library/galaxies-and-deep-sky/#blackhole-xte-j1118',
+      'library/galaxies-and-deep-sky/#blackhole-cygnus-x1',
+      'science/black-holes/',
+      'science/milky-way/',
     ],
   },
   {
