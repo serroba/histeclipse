@@ -141,7 +141,8 @@ for (const [width, height, home] of [
         const { names, controls } = await onScreen(page, PAST_THE_GALAXY);
         const written = controls.find(({ name }) => name.endsWith(' light-years'));
         if (written === undefined) throw new Error('No distance beside the knob');
-        expect(names.length).toBeGreaterThan(1);
+        // A wide font leaves room for one alone on the smallest phone.
+        expect(names.length).toBeGreaterThan(0);
         const under = names.filter((name) => touching(name, written));
         expect(under.map(({ name }) => name)).toEqual([]);
       }).toPass({ timeout: 10_000 });
