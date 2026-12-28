@@ -14,7 +14,9 @@ landscape, with _Vescornis_ highlighted in gold. Tapping the gold fossil brings 
 site. If they move to a time with no mapped finds, **Return to 122.5 Ma** takes them back to the
 find without making them remember the date.
 
-Use that journey to guide new features, especially on phones.
+Use that journey to guide new features, especially on phones. The
+[experience baseline](experience.md) records how to check these promises across subjects, which
+routes already have tests and where readers still lose their place.
 
 - **Keep the scene visible.** Give the subject room. Reveal secondary controls on demand.
 - **Carry context forward.** Keep the selection, place and time recognisable across views. When

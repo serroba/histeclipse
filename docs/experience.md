@@ -1,0 +1,125 @@
+# Experience baseline
+
+A reader who has learned to follow a fossil should already know how to follow a coast or an
+eclipse. Start with [the journey from Earth to a family tree](navigation.md#guiding-principle).
+Check the transition into a view, what changes there and the way back. Opening a link straight
+to the destination can miss a problem that depends on the previous view.
+
+## What every experience should preserve
+
+| Promise            | Check from the reader's point of view                                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Immersion          | In portrait **Map** view, leave at least half the height for the scene. Can I still see and touch the subject? In **Half view**, can I compare it with the evidence? **Expanded** gives reading priority. |
+| Orientation        | Can I tell where and when I am? The header, slider, keyboard step, accessible value and map key must agree about the active time or explain the difference.                                               |
+| Continuity         | When I zoom in time, keep my moment. When I toggle a layer, keep my place and date. If the scale cannot show them, explain why and offer a return.                                                        |
+| Consistency        | Give each setting one visible control. One clock responds to Play and Pause. Name any jump or change of clock before it happens. I can step through the same changes with reduced motion.                 |
+| Discovery          | Can I see a change unfold and follow a question about it? Keep one relevant action near the subject, such as **Family tree**. Let me open the evidence when I want it.                                    |
+| Reversibility      | Back restores the previous subject, view, time and choices. A gap offers a named return. A shared link with no prior visit offers a useful starting point.                                                |
+| Scientific honesty | Can I distinguish a measurement, reconstruction, calculation and scenario? Label the evidence with its own period and assumptions. Show a path only where it affects the result.                          |
+
+These are design targets. The checks below cover parts of them. A geometry check can pass with
+the pin behind a control. Watch the change on a phone, pause it, then follow the invitation back.
+If a reader needs to know a layer name or remember a date, record where they got stuck.
+
+For example, start over the North Sea at the last glacial maximum. As time advances, can
+you watch the sea take over the land between Britain and the continent, pause to inspect a
+coastline and rewind to recognise the same place? A date changing in the header is only
+part of that experience.
+
+## Compare a change locally
+
+1. Pick the affected journey below. Start one action before the change. Use the same viewport,
+   starting link, panel state and motion preference on the base and branch.
+2. Try it on a phone and check desktop when the controls are shared. Move time, open evidence,
+   put it away and return. Try the keyboard and reduced motion for playback changes. Check that
+   the subject stays recognisable while the scene moves and Pause responds immediately.
+3. Record the route and result under **How it was tested** in the PR. For a layout change give
+   the height available before and after, including the worst intermediate state. Explain any
+   regression. Keep known gaps visible until the same route demonstrates the improvement.
+4. When a change closes a gap, record the new reading and revision alongside the original.
+   Keep the design target independent of the readings. If a journey changes, update its
+   instructions and test link in the same PR.
+
+Use [existing local browser checks](../e2e/README.md#choosing-a-rerun) with `BASE_URL` unset.
+For example, from the repository root, run the fossil return on the phone with
+
+```sh
+env -u BASE_URL pnpm exec playwright test e2e/unfold.spec.ts --project=mobile -g 'a selected fossil leads'
+```
+
+| Journey                               | Existing check                                                                                            | What to look for                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Date → Layers → map                   | [Full view](../e2e/fullview.spec.ts), [time area](../e2e/timeArea.spec.ts), [sheet](../e2e/sheet.spec.ts) | Clear space on short phones, time in reach, focus and panel position restored             |
+| Fossil → family tree → gap → fossil   | [Unfold](../e2e/unfold.spec.ts)                                                                           | The same find stays named and **Return to 122.5 Ma** works                                |
+| T. rex → Chicxulub → fossil           | [Dinosaur journey](../e2e/dinosaurJourney.spec.ts)                                                        | Same globe, find, temperature choice and camera on return                                 |
+| Eclipse → ice ages → calendar         | [Journeys](../e2e/journeys.spec.ts), [years window](../e2e/yearsWindow.spec.ts)                           | The eclipse survives a preset change. Zooming across scales at the present keeps the date |
+| Dinosaur map → Jerusalem → My journey | [Shared journey](../e2e/sharedJourney.spec.ts)                                                            | The chosen eclipse minute returns paused                                                  |
+| Temperature → warming level → Back    | [Climate futures](../e2e/climateFutures.spec.ts)                                                          | The measured map returns. Check the separate route through **Go to 2050** below           |
+| Sagittarius A* → Earth                | [Journeys](../e2e/journeys.spec.ts)                                                                       | The return control stays clear of the header and the distance matches the landing         |
+| A missing year or a change of pace    | [Coverage](../e2e/coverage.spec.ts), [playback](../e2e/playback.spec.ts)                                  | A gap leads to available data. Reduced motion turns off automatic slowing near milestones |
+
+The review uses existing [acceptance and extended checks](../e2e/ACCEPTANCE.md). It adds no
+jobs, test cases, tags or screenshot runs. For a regression, first use the narrowest existing
+test that reaches the state. Keep the [CI budget](../e2e/CI-BUDGET.md) and all existing coverage.
+
+## Portrait measurements
+
+Measured on [7ce1642e6](https://github.com/serroba/histeclipse/commit/7ce1642e605616011dc27359f6a21bfc150a1a26)
+on 28 December 2026. Local production build, Playwright Chromium, Pixel 7 touch profile at one
+CSS pixel per device pixel, UTC. All 14 existing mobile checks selected for this review passed.
+Each column starts in a fresh browser context. These readings describe the current layout in
+CSS pixels. The half-height target applies to Map.
+
+| Route and state                                             | 360 × 740 | 390 × 844 | 412 × 915 |
+| ----------------------------------------------------------- | --------: | --------: | --------: |
+| Ice ages, 21,000 years ago, Map                             |       538 |       619 |       690 |
+| Vescornis selected, Map                                     |       440 |       521 |       592 |
+| Sydney, Temperature in 2020, Half view                      |       182 |       297 |       383 |
+| Open Climate futures in 2050, Half view, year controls open |        18 |        18 |        18 |
+| Same view, year controls folded                             |        18 |        42 |        79 |
+| Same view after **Show map**                                |       202 |       332 |       403 |
+
+To repeat the measurements, append each query to the local preview address. Allow the map and
+controls to settle. The sheet remembers its position, so start Sydney in a fresh context.
+
+- Ice ages — `?ma=0.021&scale=ice&cam=54,3,1.72&layers=sealevel`
+- Vescornis — `?ma=122.5&scale=all&layers=fossils,flowers&cam=43.8,117,4.6&finds=dinosaurs:119300`
+- Sydney — `?t=2020-06-01T12:00Z&yw=1750,2100&layers=temperature&cam=-33.87,151.21,4.5&loc=-33.87,151.21`.
+  Tap **Year and speed**, **Go to 2050**, then **What could 2050 bring here?** Measure again
+  after **Hide year and speed** and after **Show map**.
+
+Measure from the bottom of the header to the first visible sheet or bottom bar. This measures
+vertical clearance, not how much of the planet is drawn. In the local browser console, run
+
+```js
+{
+  const top = document.querySelector('.hud').getBoundingClientRect().bottom;
+  const edges = [...document.querySelectorAll('.globe-panels, .bottom')]
+    .filter((node) => node.checkVisibility())
+    .map((node) => node.getBoundingClientRect().top);
+  const gap = Math.min(innerHeight, ...edges) - top;
+  console.log(Math.round(gap), 'CSS px', Math.round((100 * gap) / innerHeight), '%');
+}
+```
+
+## Gaps to recheck
+
+- **Sydney.** The open bar and sheet both offer the primary emissions path. Folding removes the
+  duplicate. Even after **Show map**, the scene has only 27%, 39% and 44% of the height. A
+  direct link with the bar already folded misses the duplicate.
+- **Future → deep time → future.** Open Sydney on the High path with
+  `?t=2050-06-01T12:00Z&yw=1750,2100&layers=futures&loc=-33.87,151.21&cam=-33.87,151.21,4.5&climate=2:temperature:agreement:timeline:SSP3-7.0:`.
+  Use **Show more time** until Ice ages
+  appears. Open **Time and layers** and use **Show less time** to return. In the 2026 review
+  the header said 2050, the slider ended at 2026 and Arrow Left went to 2025. Check that the
+  range includes the selected year and the previous step is 2049. Keep the pin and path.
+- **Projection → measured past.** Open
+  `?t=2050-06-01T12:00Z&yw=1750,2100&layers=futures&cam=-33.87,151.21,4.5&loc=-33.87,151.21`.
+  Drag the year to 2020. The panel sends the reader to Layers to find Temperature. Its only
+  shortcut is **Go to 2050**. Look for a direct way to see what was measured at the same pin.
+- **Beyond the projection.** Change 2050 in that link to 2150. The panel explains the 2100
+  limit, yet the current map stop still reads **2°C**. Check that no warming level appears
+  to represent an unsupported year.
+- **Eclipse alone.** Open `?t=2027-08-02T10:07Z&sel=solar:2027-08-02&layers=eclipses&cam=25,33,3`.
+  The header named an emissions path for a calculated eclipse. Once that date is past, use
+  a future eclipse within the paths' years to check the same behaviour.
