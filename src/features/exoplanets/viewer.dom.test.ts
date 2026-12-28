@@ -41,7 +41,10 @@ function visit(data: unknown) {
   if (!stage) throw new Error('Missing stage');
   store.subscribe(part.render);
   part.render(store.get());
+  // The page has a note of its own for a tapped word: this window's comes only with a visit.
+  expect(stage.querySelector('.term-tip')).toBeNull();
   part.open();
+  expect(stage.querySelector('.term-tip')).not.toBeNull();
   expect(part.watches(store.get())).toEqual(['7599', store.get().time]);
   function show(exo: string) {
     store.set((s) => ({ ...s, exo }));
@@ -126,6 +129,7 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   stage.dispatchEvent(new Event('cancel'));
   expect(store.get().exo).toBeNull();
   expect(stage.open).toBe(false);
+  expect(stage.querySelector('.term-tip')).toBeNull();
   expect(gpu.release).toHaveBeenCalledOnce();
 }, 15000);
 
