@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 import file from '../../../../public/data/black-holes.json' with { type: 'json' };
 import { BlackHolesSchema } from '../../../data/blackHoles';
 import { holeSpace } from './space';
-import { clockSpeed, DEEPEST, lapSeconds, RINGS, RINGS_EACH, ringTurns } from './turning';
+import {
+  clockSpeed,
+  DEEPEST,
+  lapSeconds,
+  realTimeAt,
+  RINGS,
+  RINGS_EACH,
+  ringTurns,
+} from './turning';
 import { ACROSS, besideView, nearestView, orbitView, streamView } from './views';
 
 const { holes } = v.parse(BlackHolesSchema, file);
@@ -74,6 +82,9 @@ describe('the clock that slows with the zoom', () => {
 
   it('is real time at about 30,000 km, and slow beside the hole', () => {
     expect(clockSpeed(space, 30_000 / 2 / space.horizonKm / EDGE)).toBe(1);
+    const there = realTimeAt(space);
+    expect(lapSeconds(space, there * EDGE)).toBeCloseTo(13, 6);
+    expect(clockSpeed(space, there)).toBe(1);
     expect(1 / clockSpeed(space, besideView(space).away)).toBeGreaterThan(300);
   });
 

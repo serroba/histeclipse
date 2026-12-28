@@ -24,7 +24,7 @@ import {
 } from 'three';
 
 import { heatColor } from '../../../sky/starColor';
-import { controls } from './controls';
+import { controls, type Controls } from './controls';
 import { criticalAngle, PATHS, STEPS, TURNS } from './rays';
 import { FRAGMENT, VERTEX } from './shader';
 import { skyRound } from './sky';
@@ -65,7 +65,7 @@ export interface HoleScene {
   readonly turn: (turns: number) => void;
   /** Glide to a view. */
   readonly go: (view: View) => void;
-  readonly zoom: (factor: number) => void;
+  readonly zoom: Controls['zoom'];
   /** Along the way in and out: the camera drawn back. */
   readonly pull: (t: number) => void;
   readonly farthest: () => boolean;

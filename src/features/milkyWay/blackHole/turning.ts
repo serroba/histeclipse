@@ -40,6 +40,13 @@ export const RINGS_EACH = 128;
 export const DEEPEST = 10.25;
 export const RINGS = 1344;
 
+/** How far off the clock runs as time really does, radii of the horizon. */
+export function realTimeAt(space: HoleSpace): number {
+  const rim = space.disc?.outer ?? 0;
+  // Laps grow as the distance to the power 3/2 (Kepler's third law).
+  return (rim * (EDGE_PLAYS / lapSeconds(space, rim)) ** (2 / 3)) / Math.tan(ACROSS / 2);
+}
+
 /** Each ring starts this much further round than the one inside it, radians an e-fold. */
 const TWIST = 2.8;
 

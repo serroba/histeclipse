@@ -21,7 +21,8 @@ export interface Controls {
   readonly view: () => View;
   readonly track: (angle: number) => void;
   readonly go: (to: View) => void;
-  readonly zoom: (factor: number) => void;
+  /** So many times nearer, at once or gliding there. */
+  readonly zoom: (factor: number, transition?: 'glide' | 'instant') => void;
   readonly farthest: () => boolean;
   readonly dispose: () => void;
 }
@@ -144,7 +145,10 @@ export function controls(
       phase += angle;
       now = { ...now, round: now.round - angle * (now.follow ?? 0) };
     },
-    zoom,
+    zoom(factor, transition) {
+      if (transition === 'glide') go({ ...now, away: now.away / factor });
+      else zoom(factor);
+    },
     go,
     farthest: () => now.away >= limits.farthest * 0.999,
     dispose() {

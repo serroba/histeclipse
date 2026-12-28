@@ -53,13 +53,11 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
   await globeRendered(page);
   await page.getByRole('button', { name: 'Go in to Gaia BH1', exact: true }).click();
   const stage = page.getByRole('dialog', { name: 'Gaia BH1, close up' });
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/[\d.]+ Earth–Sun distances/);
+  // The ruler of every view in space, from its star in to the black hole.
+  await expect(stage.getByTestId('zoom-readout')).toHaveText('5.2 AU');
   await expect(page).toHaveURL(/hole=gaia-bh1/);
   await stage.getByRole('button', { name: 'The black hole', exact: true }).click();
-  // From side to side, so wider on a wide screen; and against Earth.
-  await expect(stage.getByTestId('hole-scale')).toHaveText(
-    /Across this view: [\d,]+ km\s*Earth is \d+ times as wide/,
-  );
+  await expect(stage.getByTestId('zoom-readout')).toHaveText(/^\d{3} km$/);
   // Its middle is black, and light shows round it: sampled in the redraw, before WebGL clears.
   const light = await stage.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
     const sample = document.createElement('canvas');
@@ -145,7 +143,7 @@ test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', asyn
   await stage.getByRole('button', { name: 'Orbit', exact: true }).click();
   await expect(stage.getByText(/One orbit takes 7 hours 45 minutes/)).toBeVisible();
   await stage.getByRole('button', { name: 'Shadow', exact: true }).click();
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/Earth is \d+ times as wide/);
+  await expect(stage.getByTestId('zoom-readout')).toHaveText('630 km');
   await expect(stage.getByText(/innermost gas goes round 370 times a second/)).toBeVisible();
   await stage.getByRole('button', { name: 'Gas stream', exact: true }).click();
   await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();

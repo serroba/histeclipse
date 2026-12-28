@@ -202,6 +202,20 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
   );
 }
 
+/** A ruler to zoom along: its named stops, and where a distance lies from 0 (nearest) to 1. */
+export interface TrackScale {
+  readonly stops: readonly ZoomStop[];
+  readonly position: (distance: number) => number;
+  readonly distance: (position: number) => number;
+}
+
+/** The ruler round one body. */
+export const bodyTrack = (scale: RailScale): TrackScale => ({
+  stops: stopsFor(scale),
+  position: (distance) => railPosition(distance, scale),
+  distance: (position) => distanceAt(position, scale),
+});
+
 function fraction(distance: number, from: number, to: number): number {
   return Math.log(distance / from) / Math.log(to / from);
 }
@@ -237,15 +251,22 @@ const AU_MEANING =
 const LIGHT_YEAR_MEANING =
   'A light-year: the distance light travels in a year, about 9.46 million million km, or 63,000 AU.';
 
-/**
- * How far from the body's centre, in words: kilometres nearby, astronomical units across the
- * Solar System, light-years out among the stars and the Galaxy.
- */
+/** How far from the body's centre, in words. */
 export function distanceText(distance: number, scale: RailScale): string {
   const km = distance * scale.radiusKm;
   // Allow for round-off in a camera's length after turning it.
   if (km >= UNIVERSE_VIEW_KM * (1 - 1e-9)) return DIAMETER;
-  const from = scale.point !== undefined ? `from ${scale.point}` : fromWords(scale.body);
+  return kilometresFrom(
+    km,
+    scale.point !== undefined ? `from ${scale.point}` : fromWords(scale.body),
+  );
+}
+
+/**
+ * A distance as every ruler in space says it: kilometres nearby, astronomical units across the
+ * Solar System, light-years out among the stars and the Galaxy; `from` what, after it.
+ */
+export function kilometresFrom(km: number, from: string): string {
   if (km < 10_000_000) {
     const rounded = Number(km.toPrecision(2));
     return `${rounded.toLocaleString('en')} km ${from}`;
@@ -278,11 +299,11 @@ export function distanceMeaning(words: string): string | null {
 const SNAP = 0.03;
 
 /** Settle on the nearest stop. Two planets can both be within reach on the shorter scale. */
-export function snappedDistance(position: number, scale: RailScale): number {
-  let nearest = distanceAt(position, scale);
+export function snappedDistance(position: number, scale: TrackScale): number {
+  let nearest = scale.distance(position);
   let best = SNAP;
-  for (const stop of stopsFor(scale)) {
-    const gap = Math.abs(railPosition(stop.distance, scale) - position);
+  for (const stop of scale.stops) {
+    const gap = Math.abs(scale.position(stop.distance) - position);
     if (gap < best) {
       nearest = stop.distance;
       best = gap;
