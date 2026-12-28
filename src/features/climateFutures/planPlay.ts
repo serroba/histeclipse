@@ -52,7 +52,7 @@ export function planFollows(
   return {
     seen(state) {
       const now = { step: state.planStep, year: state.time.date.year };
-      const moved = last !== null && last.step === now.step && last.year !== now.year;
+      const moved = last?.step === now.step && last.year !== now.year;
       last = now;
       if (!moved || now.step === null || stepDue(now.year) === now.step) return;
       // Once every listener has this view: a change made inside it would reach later ones first.

@@ -212,7 +212,7 @@ function modelSlot(dialog: HTMLDialogElement): {
       return [figure];
     },
     draw() {
-      if (drawn !== null && drawn.stop === null) drawn.stop = drawn.model.mount(drawn.host);
+      if (drawn?.stop === null) drawn.stop = drawn.model.mount(drawn.host);
     },
   };
 }

@@ -14,7 +14,7 @@ import { RISKS } from './thamesRisk';
 import './planArea.css';
 
 const same = (a: GeoPoint | null, b: GeoPoint | null): boolean =>
-  a === b || (a !== null && b !== null && a.latitude === b.latitude && a.longitude === b.longitude);
+  a === b || (b !== null && a?.latitude === b.latitude && a.longitude === b.longitude);
 
 /** An area a tap asked about, and the pin the tap put there. */
 export interface Asked {

@@ -122,6 +122,6 @@ export function nearbyControls(
       previous = key;
       chips = open(key);
     }
-    if (chips !== null && chips.hidden === closeUp) chips.hidden = !closeUp;
+    if (chips?.hidden === closeUp) chips.hidden = !closeUp;
   };
 }

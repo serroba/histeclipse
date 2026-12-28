@@ -31,7 +31,7 @@ export function momentKey(state: ViewState, moonReady: boolean): MomentKey {
 
 /** Whether two keys name the same moment. */
 export function sameMoment(a: MomentKey | null, b: MomentKey): boolean {
-  return a !== null && a.length === b.length && a.every((value, index) => value === b[index]);
+  return a?.length === b.length && a.every((value, index) => value === b[index]);
 }
 
 /** A moment of the sky, worked out. */

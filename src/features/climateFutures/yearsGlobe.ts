@@ -54,7 +54,7 @@ export function yearsGlobe(
   /** The measured map to show: the year's, or past today the latest until a level is passed. */
   function mapFor(state: ViewState, { ahead, projected }: Drawn): MeasuredMap | null {
     if (!temperatureYears(state) || projected !== undefined) return null;
-    if (!temperatureAhead(state) || (ahead !== null && ahead.passed === null)) {
+    if (!temperatureAhead(state) || ahead?.passed === null) {
       reading = true;
       return record.at(state.time.date.year);
     }
