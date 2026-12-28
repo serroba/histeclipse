@@ -23,38 +23,27 @@ interface Phase {
   readonly sizeSets: ProbeCounts['sizeSets'];
   readonly longFrames: ProbeCounts['longFrames'];
   /** Chromium's main-thread time, ms: all tasks, script, layout, style. */
-  readonly taskMs: number;
-  readonly scriptMs: number;
-  readonly layoutMs: number;
-  readonly styleMs: number;
-  readonly layouts: number;
-  readonly styles: number;
+  readonly taskMs: number | null;
+  readonly scriptMs: number | null;
+  readonly layoutMs: number | null;
+  readonly styleMs: number | null;
+  readonly layouts: number | null;
+  readonly styles: number | null;
   /** JS heap used at the end, MB. */
-  readonly heapMb: number;
+  readonly heapMb: number | null;
 }
 
 export interface Sample {
   readonly active: Phase;
+  readonly activeCpuSamples: number | null;
   /** From the end of the action until 500 ms pass without a callback (or the cap). */
   readonly settle: Phase & { quiet: boolean };
   readonly rest: Phase;
 }
 
-const METRICS = [
-  'TaskDuration',
-  'ScriptDuration',
-  'LayoutDuration',
-  'RecalcStyleDuration',
-  'LayoutCount',
-  'RecalcStyleCount',
-  'JSHeapUsedSize',
-] as const;
-type Metric = (typeof METRICS)[number];
-
-async function metrics(session: CDPSession): Promise<Record<Metric, number>> {
+async function metrics(session: CDPSession): Promise<ReadonlyMap<string, number>> {
   const { metrics: list } = await session.send('Performance.getMetrics');
-  const read = (name: Metric): number => list.find((metric) => metric.name === name)?.value ?? 0;
-  return Object.fromEntries(METRICS.map((name) => [name, read(name)])) as Record<Metric, number>;
+  return new Map(list.map(({ name, value }) => [name, value]));
 }
 
 function percentile(sorted: readonly number[], p: number): number {
@@ -75,12 +64,17 @@ async function phase(page: Page, session: CDPSession): Promise<() => Promise<Pha
     const counts = await take(page);
     const after = await metrics(session);
     const ms = Date.now() - start;
-    const delta = (name: Metric): number => after[name] - before[name];
+    const round = (value: number): number => Math.round(value * 10) / 10;
+    const delta = (name: string, scale = 1): number | null => {
+      const a = before.get(name);
+      const b = after.get(name);
+      return a === undefined || b === undefined ? null : round((b - a) * scale);
+    };
+    const heap = after.get('JSHeapUsedSize');
     const gaps = counts.frameTimes
       .slice(1)
       .map((time, index) => time - (counts.frameTimes[index] ?? time))
       .sort((a, b) => a - b);
-    const round = (value: number): number => Math.round(value * 10) / 10;
     return {
       ms,
       callbacks: counts.callbacks,
@@ -94,13 +88,13 @@ async function phase(page: Page, session: CDPSession): Promise<() => Promise<Pha
       drawFrames: counts.drawFrames,
       sizeSets: counts.sizeSets,
       longFrames: { ...counts.longFrames, ms: round(counts.longFrames.ms) },
-      taskMs: round(delta('TaskDuration') * 1000),
-      scriptMs: round(delta('ScriptDuration') * 1000),
-      layoutMs: round(delta('LayoutDuration') * 1000),
-      styleMs: round(delta('RecalcStyleDuration') * 1000),
+      taskMs: delta('TaskDuration', 1000),
+      scriptMs: delta('ScriptDuration', 1000),
+      layoutMs: delta('LayoutDuration', 1000),
+      styleMs: delta('RecalcStyleDuration', 1000),
       layouts: delta('LayoutCount'),
       styles: delta('RecalcStyleCount'),
-      heapMb: round(after.JSHeapUsedSize / 1e6),
+      heapMb: heap === undefined ? null : round(heap / 1e6),
     };
   };
 }
@@ -138,8 +132,10 @@ export async function sample(page: Page, run: Run, action: () => Promise<void>):
   }
   await action();
   const active = await stopActive();
+  let activeCpuSamples = null;
   if (run.profileTo !== undefined) {
     const { profile } = await run.session.send('Profiler.stop');
+    activeCpuSamples = profile.samples?.length ?? null;
     writeFileSync(run.profileTo, JSON.stringify(profile));
   }
   const stopSettle = await phase(page, run.session);
@@ -148,5 +144,5 @@ export async function sample(page: Page, run: Run, action: () => Promise<void>):
   const stopRest = await phase(page, run.session);
   await page.waitForTimeout(run.restMs);
   const rest = await stopRest();
-  return { active, settle, rest };
+  return { active, activeCpuSamples, settle, rest };
 }
