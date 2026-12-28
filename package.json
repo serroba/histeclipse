@@ -21,7 +21,7 @@
     "lint:cite": "CITE_LINT=1 vitest run src/sources/cite.lint.test.ts",
     "knip": "knip --no-progress",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . --cache --cache-strategy content",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
