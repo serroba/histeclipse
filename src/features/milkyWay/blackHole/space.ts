@@ -17,6 +17,7 @@ import { blackHoleAt } from '../galaxyBlackHoles';
 import { overflow, type Overflow } from '../overflow';
 import { sunInModel } from '../galaxyPlacement';
 import { transfer, type Transfer } from './transfer';
+import { stellarWind, type Wind } from './wind';
 
 export type Triple = readonly [number, number, number];
 
@@ -48,6 +49,7 @@ export interface HoleSpace {
   readonly horizonKm: number;
   readonly star: HoleStar | null;
   readonly stream: (Transfer & { readonly evidence: Overflow }) | null;
+  readonly wind: Wind | null;
   readonly orbit: HoleOrbit | null;
   /** The disc of gas round one that feeds, from its inner edge to its outer. */
   readonly disc: { readonly inner: number; readonly outer: number } | null;
@@ -205,6 +207,7 @@ export function holeSpace(hole: BlackHole): HoleSpace {
   const lobe = rocheLobe(suns / starSuns);
   const stream = overflowOf(hole, orbit, lobe);
   const outer = stream?.rim ?? DISC_FILLS * lobe;
+  const star = orbit === null ? null : starOf(hole, starSuns, orbit, horizon);
   const axes = stageAxes(hole);
   const onStage = (way: Triple): Triple => [
     dot(way, axes[0]),
@@ -222,7 +225,11 @@ export function holeSpace(hole: BlackHole): HoleSpace {
     hole,
     horizonKm: horizon,
     stream,
-    star: orbit === null ? null : starOf(hole, starSuns, orbit, horizon),
+    star,
+    wind:
+      hole.key === 'cygnus-x1' && hole.kind === 'xray' && orbit?.e === 0 && star?.width === 'light'
+        ? stellarWind(starSuns / (suns + starSuns), outer, star.radius, orbit, horizon)
+        : null,
     orbit,
     disc:
       hole.kind === 'xray' && orbit !== null ? { inner: INNERMOST, outer: outer * orbit.a } : null,

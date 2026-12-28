@@ -10,6 +10,7 @@ import type { BodyModel, Part } from '../../../closeUp/contract';
 import { horizonKm } from '../../../astro/blackHoleOrbits';
 import { valueOf, type Measured } from '../../../data/blackHoles';
 import { SOURCES, type SourceId } from '../../../sources/registry';
+import { WIND_PARTS } from './windEvidence';
 import { measured } from '../blackHoleWords';
 import { LAUNCH } from './transfer';
 import { lapSeconds } from './turning';
@@ -64,6 +65,14 @@ function holeParts({ hole }: HoleSpace): Part[] {
 
 function widthPart({ width }: HoleStar, space: HoleSpace): Part {
   const { hole } = space;
+  if (space.wind)
+    return {
+      part: 'size',
+      of: 'its star',
+      grade: 'modelled',
+      note: 'The blue supergiant has about 22 times the Sun’s radius in the model of [Miller-Jones et al. (2021)](millerJones2021CygX1). It nearly fills the space where it can hold on to its gas, the Roche lobe. We draw it round, though the black hole’s pull probably stretches it.',
+      sources: ['millerJones2021CygX1', 'ramachandran2025CygX1'],
+    };
   if (width === 'light') {
     return {
       part: 'size',
@@ -103,11 +112,13 @@ function starParts(star: HoleStar, space: HoleSpace): Part[] {
       part: 'surface',
       of: 'its star',
       grade: 'imagined',
-      note: space.stream
-        ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here. The model uses the dimming law for V616 Monocerotis. The star looks dimmest near its tip, where gravity is weakest.'
-        : star.heat === 'light'
-          ? 'Its colour follows its measured temperature, made stronger than an eye would see it. Its face is drawn plain: no telescope can see one.'
-          : `Its colour is a guess from its mass, and its face is drawn plain.${guess}`,
+      note: space.wind
+        ? 'Its surface is about 31,000 K. Its blue light, mottling and haze are an artist’s impression.'
+        : space.stream
+          ? 'The mottling, flares and orange light are an artist’s impression of a cool star. No telescope resolves its surface here. The model uses the dimming law for V616 Monocerotis. The star looks dimmest near its tip, where gravity is weakest.'
+          : star.heat === 'light'
+            ? 'Its colour follows its measured temperature, made stronger than an eye would see it. Its face is drawn plain: no telescope can see one.'
+            : `Its colour is a guess from its mass, and its face is drawn plain.${guess}`,
       sources: space.stream
         ? [...new Set([space.stream.evidence.star, 'vanGrunsven2017'] as const)]
         : [],
@@ -173,9 +184,11 @@ function orbitParts(orbit: HoleOrbit, space: HoleSpace): Part[] {
       grade: 'workedOut',
       note: 'How far apart the two are, from their masses and the time once round. It is drawn round the black hole. In truth both go round the point where they balance.',
       sources: known(hole.sources),
-      error: loose
-        ? 'Rough: one of the two masses is not closely known.'
-        : 'A few percent: it follows the cube root of their masses.',
+      error: space.wind
+        ? 'We use the catalogue masses of 41 and 21.2 Suns. A more recent fit gives about 29 Suns for the star and 13 to 18 for the black hole, which would put them closer together.'
+        : loose
+          ? 'Rough: one of the two masses is not closely known.'
+          : 'A few percent: it follows the cube root of their masses.',
     },
     placed
       ? {
@@ -190,9 +203,11 @@ function orbitParts(orbit: HoleOrbit, space: HoleSpace): Part[] {
           part: 'motion',
           of: 'its star',
           grade: 'imagined',
-          note: space.stream
-            ? 'The time once round is measured. The clock shows hours and minutes from a starting position chosen to show the stream clearly.'
-            : 'The time once round is measured. Where the star is on the day shown is not known here, so it starts from a place picked for the view.',
+          note: space.wind
+            ? 'The clock follows the measured period, starting from a position chosen to show the wind.'
+            : space.stream
+              ? 'The time once round is measured. The clock shows hours and minutes from a starting position chosen to show the stream clearly.'
+              : 'The time once round is measured. Where the star is on the day shown is not known here, so it starts from a place picked for the view.',
           sources: [],
         },
   ];
@@ -201,6 +216,7 @@ function orbitParts(orbit: HoleOrbit, space: HoleSpace): Part[] {
 function gasPart(space: HoleSpace): Part[] {
   const { disc, stream, orbit } = space;
   if (disc === null) return [];
+  if (space.wind) return WIND_PARTS;
   if (stream && orbit) {
     const { spot, star, lines, fills, spotRange } = stream.evidence;
     const unit = (2 * Math.PI * orbit.a * space.horizonKm) / (orbit.periodDays * 86_400);

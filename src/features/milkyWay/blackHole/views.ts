@@ -49,12 +49,15 @@ function against([x, y, z]: Triple): { round: number; up: number } {
 /** The whole orbit; none for a black hole alone. */
 export function orbitView(space: HoleSpace): View | null {
   const far = farOut(space);
-  if (space.stream && far !== null) return { round: 1.1, up: 0.46, away: 3.18 * far };
+  if ((space.wind || space.stream) && far !== null)
+    return { round: 1.1, up: 0.46, away: (space.wind ? 3.5 : 3.18) * far };
   // From the side of its farthest point, a quarter round, so the long way lies across.
   return far === null ? null : { round: 1.1, up: OVER_ORBIT, away: 2.7 * far };
 }
 
 export function streamView(space: HoleSpace): View | null {
+  if (space.wind && space.orbit)
+    return { round: 1.54, up: 0.68, away: 2.8 * space.orbit.a, follow: 1 };
   if (!space.stream || !space.orbit) return null;
   // Allow a full separation for the disc on a phone. Pull back for a larger rim.
   const span = Math.max(1, 2 * space.stream.rim);

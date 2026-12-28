@@ -364,7 +364,7 @@
   background: #0b1220c9;
   border-color: #ffffff30;
 }
-.binary-stage nav button[aria-pressed='true'] {
+.binary-stage :is(nav, header) button[aria-pressed='true'] {
   background: #fbe1c5;
   color: #26170e;
   border-color: transparent;
@@ -433,7 +433,22 @@
     white-space: nowrap;
   }
 }
+/* On a phone, give the longer “Stellar wind” label enough room. */
+.wind-stage nav button {
+  flex-basis: auto;
+}
+/* The supergiant nearly fills its Roche lobe. On a short phone its label runs into
+ * the evidence summary. Leave the star visible and name it in the caption. */
+@media (max-height: 730px) and (max-width: 760px),
+  (max-height: 480px) and (orientation: landscape) {
+  .wind-stage .binary-label.donor {
+    display: none;
+  }
+}
 @media (max-height: 630px) and (orientation: landscape) {
+  .binary-stage header {
+    right: 64px;
+  }
   .binary-stage .binary-panel {
     top: 8px;
     left: 50%;

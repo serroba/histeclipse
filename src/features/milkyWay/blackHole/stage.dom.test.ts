@@ -101,6 +101,32 @@ function open(key: string) {
 }
 
 describe('a black hole close up', () => {
+  it('compares winds even with time stopped, follows the pair and returns from the shadow', () => {
+    const { stage, press, live, close, closed } = open('cygnus-x1');
+    const caption = () => stage.querySelector('.binary-caption')?.textContent;
+    expect(caption()).toContain('all directions');
+    expect(stage.textContent).not.toContain('Hot spot');
+    expect(live().textContent).toContain('Time stopped');
+    const focus = press('Focus the wind');
+    expect(focus.getAttribute('aria-pressed')).toBe('true');
+    expect(caption()).toContain('Amber');
+    expect(live().textContent).toContain('Time stopped');
+    press('Shadow');
+    expect(focus.hidden).toBe(true);
+    expect(caption()).toContain('Light bends');
+    press('Orbit');
+    expect(focus.hidden).toBe(false);
+    press('Focus the wind');
+    expect(caption()).toContain('5.6 days');
+    press('Stellar wind');
+    expect(caption()).toContain('all directions');
+    live().click();
+    expect(live().title).toBe('Stop time');
+    vi.advanceTimersByTime(200);
+    close();
+    expect(closed).toHaveBeenCalledOnce();
+  });
+
   it('opens on the orbit, goes in to the dark disc and says how far off it is', () => {
     const { stage, press, scale } = open('gaia-bh1');
     expect(stage.getAttribute('aria-label')).toBe('Gaia BH1, close up');

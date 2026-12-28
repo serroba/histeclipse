@@ -66,6 +66,37 @@ From the Milky Way stop, the outline marked "Measured star by star" holds real s
 
 The file is about 56 KB and loads only as the camera heads out to the Galaxy, on a link to one of them, or when the list is opened.
 
+### Cygnus X-1 and the wind
+
+In [the close-up](https://histeclipse.limits.world/?cam=27.13,-167.14,3708000000000&galactic=cygnus-x1&hole=cygnus-x1),
+**Stellar wind** follows the gas from a blue supergiant. Most leaves the system.
+This is a star feeding a black hole, distinct from the galaxy-scale outflows in **Compare winds**.
+
+- [Miller-Jones et al. (2021), Table 1](https://doi.org/10.1126/science.abb3363) give the
+  catalogue masses of about 41 and 21.2 Suns and the star’s fitted radius (22.3 solar radii,
+  20.6–24.1) and temperature (31,138 K). Approximate the star as round and the 5.6-day orbit
+  as circular (fitted eccentricity 0.019). The close-up keeps the non-spinning light model
+  even though the black hole likely spins rapidly.
+- [Ramachandran et al. (2025)](https://doi.org/10.1051/0004-6361/202554184)
+  find lower masses, about 29 and 12.7–17.8 Suns. Their ultraviolet observations show weaker
+  absorption towards the black hole. The star is close to filling its Roche lobe. The wind alone could supply the accretion. They see no
+  evidence that extra gas leaves the side facing the black hole.
+- [Brigitte et al. (2025)](https://doi.org/10.1051/0004-6361/202450910) separate a second
+  contribution to hydrogen and helium lines in visible light and interpret it as a focused
+  wind. **Focus the wind** illustrates this interpretation by adding more paths on the facing
+  side. The angle and strength are illustrative. Both views include gravitational deflection.
+
+In `wind.ts` gas leaves the model surface at an assumed 20 km/s. Far from companions
+the radial speed law is 20 + 1180 (1 − R/r)^1.7 km/s, with R the star’s radius and r
+the distance from its centre. The terminal speed and exponent come from the high/soft
+state fit by [Ramachandran et al. (Table 7)](https://doi.org/10.1051/0004-6361/202554184).
+The resulting radial acceleration includes starlight
+and the star’s gravity. Add the pull of the black hole and the centrifugal and Coriolis
+terms in the rotating frame. Each streak follows that motion on the pair’s clock. Paths
+fade as they leave the view or reach a sphere the size of the estimated disc. The model
+omits collisions, changes to the wind due to X-rays and tidal distortion of the star.
+It predicts neither a capture rate nor a particular point of impact.
+
 ### Close up
 
 `hole=<key>` in a link opens a black hole's close-up, for example
@@ -76,8 +107,8 @@ visit. It fetches nothing: everything comes from `black-holes.json` and the Gala
 - **Its light.** One shader pass follows each pixel's ray past a black hole that does not spin.
   Tables of how far rays turn (`rays.ts`) are worked out again as the camera zooms, much as
   [Bruneton (2020)](https://doi.org/10.48550/arXiv.2010.08735) does.
-- **Its star.** Its width comes from its light where that is measured. A star that feeds the black
-  hole is as wide as the pull on it allows ([Eggleton 1983](https://doi.org/10.1086/160960)).
+- **Its star.** Its width comes from its light where that is measured. For a star feeding a black hole
+  with no radius on file we use the limit set by gravity ([Eggleton 1983](https://doi.org/10.1086/160960)).
   Otherwise it is as wide as stars of its mass are.
 - **Gas falling in.** `milkyWay/overflow.ts` selects two systems with a hot spot in their
   velocity maps. An X-ray detection alone cannot tell how the gas arrives. Require a measured
