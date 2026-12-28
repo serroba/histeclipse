@@ -48,6 +48,14 @@
   .holocene-bar:has(.history-track[data-playing='true']) > .ahead-way {
     display: none;
   }
+
+  /* On the shortest phones the paused travel notes already fill that row.
+     Keep the question with Year and speed until the reader opens the bar (#988). */
+  @media (max-height: 640px) {
+    .holocene-bar[data-fold='folded']:where(:has(.history-notes:not([hidden]))) > .ahead-way {
+      display: none;
+    }
+  }
 }
 
 /* On a wider window it sits in the bar's top corner, at the end of the presets' row: out of the
