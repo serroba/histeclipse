@@ -55,21 +55,23 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
 }) => {
   test.slow();
   await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
-  // On a phone it is among the planets, in the row of what is in the Galaxy (#2322).
-  if (isMobile) await page.getByRole('button', { name: 'Planets', exact: true }).click();
-  const nearby = isMobile
-    ? page.getByRole('button', { name: 'Nearby systems ›' })
-    : page.locator('.host-jump');
+  // It is among the planets: in the Galaxy's drawer on a phone (#2333), its side panel on a wide
+  // screen (#2343).
+  await page.getByRole('button', { name: 'Planets', exact: true }).click();
+  const nearby = page.locator(
+    `${isMobile ? '.galaxy-drawer' : '.galaxy-panel'} .galaxy-drawer-list [data-pick="galaxy:nearby"]`,
+  );
   await expect(nearby).toBeVisible();
   await nearby.click();
-  const hosts = page.locator('.host-star.named');
+  // From here no star is named in space (#2335): each is a dot to tap, named on its card.
+  const hosts = page.locator('.host-star');
   await expect(hosts.first()).toBeVisible();
   await expect
     .poll(() => Number(new URL(page.url()).searchParams.get('cam')?.split(',')[2]))
     .toBeCloseTo(711986999783.6, 0);
   const star = hosts.first();
   const id = (await star.getAttribute('data-host'))?.split('-')[1];
-  const name = (await star.innerText()).split(' · ')[0] ?? '';
+  const name = ((await star.getAttribute('title')) ?? '').split(' · ')[0] ?? '';
   await star.click();
   const stage = page.locator('.exo-stage');
   await expect(stage.locator('h2')).toHaveText(name);
@@ -77,11 +79,41 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await stage.locator('nav button').nth(2).click();
   await expect(stage.locator('h2')).not.toHaveText(name);
   const out = stage.getByRole('button', { name: 'Zoom out' });
-  for (let i = 0; i < 4; i++) await out.click();
-  await expect(stage.locator('h2')).toHaveText(name);
-  for (let i = 0; i < 4; i++) await out.click();
-  await expect(stage).toBeHidden();
+  // Each press glides a tenth of the ruler: out past its end is the whole system, then the stars.
+  await expect(async () => {
+    await out.click();
+    await expect(stage.locator('h2')).toHaveText(name, { timeout: 1500 });
+  }).toPass();
+  await expect(stage.getByTestId('zoom-readout')).toHaveText(/ (AU|km|light-years)$|unknown$/);
+  await expect(async () => {
+    if (await stage.isVisible()) await out.click({ timeout: 1500 });
+    await expect(stage).toBeHidden({ timeout: 1500 });
+  }).toPass();
   await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
+});
+
+test('Stars with planets are ringed on a phone only while Planets is open @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    !isMobile,
+    'In among the stars a wide screen has no topic to open: its stars with planets stay marked',
+  );
+  // Given the Sun's neighbours, a hundred light-years out, with nothing open
+  await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000');
+  const host = page.locator('.host-star').first();
+  const ring = () => host.evaluate((star) => getComputedStyle(star, '::before').visibility);
+  // Then each star with planets is there to tap, and none is ringed
+  await expect(host).toBeVisible();
+  await expect(page.locator('.host-stars')).toHaveClass(/at-rest/);
+  expect(await ring()).toBe('hidden');
+  // When Planets is the open topic
+  await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000&topic=planets');
+  // Then each wears its halo
+  await expect(host).toBeVisible();
+  await expect(page.locator('.host-stars')).not.toHaveClass(/at-rest/);
+  expect(await ring()).toBe('visible');
 });
 
 test('reading the discovery paper keeps the planet and orbital time @mobile @acceptance', async ({

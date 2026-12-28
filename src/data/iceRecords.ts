@@ -6,6 +6,7 @@
 
 import type * as v from 'valibot';
 
+import { elementAt } from '../util/arrays';
 import { icePlaces, type IcePlaces } from './icePlaces';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { SeaIceTrendSchema, SnowCoverSchema } from './contracts/climateSeries';
@@ -41,6 +42,12 @@ interface IceRate {
 export interface IceRecords {
   readonly charts: readonly IceChartRecord[];
   readonly rates: readonly IceRate[];
+  /** IMBIE reports uncertainty relative to the start of each record, not 1999. */
+  readonly sheets: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly rows: readonly (readonly [year: number, mass: number, error: number])[];
+  }[];
 }
 
 export interface IceFiles {
@@ -62,12 +69,17 @@ function columns(years: readonly number[], values: readonly (number | null)[]): 
 }
 
 /** One of IMBIE's ice sheets: its mass against the end of 1999, and its rate each year. */
-function sheet(file: IceFiles['imbie'], id: string): { line: IceLine; rate: IceRate } {
+function sheet(file: IceFiles['imbie'], id: string) {
   const region = file.regions.find((each) => each.id === id);
   const start = region?.mass[region.years.indexOf(COUNTED_FROM)];
   if (region === undefined || start === undefined) throw new Error(`No ice-sheet record for ${id}`);
-  const { label: name, years, mass, rate, rateError } = region;
+  const { label: name, years, mass, massError, rate, rateError } = region;
   return {
+    original: {
+      id,
+      name,
+      rows: years.map((year, i) => [year, elementAt(mass, i), elementAt(massError, i)] as const),
+    },
     line: {
       id,
       name,
@@ -78,7 +90,7 @@ function sheet(file: IceFiles['imbie'], id: string): { line: IceLine; rate: IceR
     },
     rate: {
       name,
-      years: years.map((year, index) => [year, rate[index] ?? 0, rateError[index] ?? 0]),
+      years: years.map((year, index) => [year, rate[index] ?? 0, rateError[index] ?? 0] as const),
     },
   };
 }
@@ -104,14 +116,12 @@ const SEA_ICE_NAMES: Readonly<Record<string, string>> = {
 
 /** The five files as four charts, and the land ice's yearly rates. */
 export function iceRecords(files: IceFiles): IceRecords {
-  const land = [
-    sheet(files.imbie, 'greenland'),
-    sheet(files.imbie, 'antarctica'),
-    glacierRecord(files.glaciers),
-  ];
+  const sheets = [sheet(files.imbie, 'greenland'), sheet(files.imbie, 'antarctica')];
+  const land = [...sheets, glacierRecord(files.glaciers)];
   const { snow } = files;
   const { years, permafrost } = files.permafrost.extent;
   return {
+    sheets: sheets.map(({ original }) => original),
     rates: land.map(({ rate }) => rate),
     charts: [
       {

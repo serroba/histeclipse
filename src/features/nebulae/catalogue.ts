@@ -83,7 +83,9 @@ export const nebulae = [
     distance: 1470,
     ra: '08:25:44.8',
     dec: '-51:03:27.0',
-    width: null,
+    // The scale bar in NASA's compass and scale image of the same crop: 10,000 AU, 22.2 arcseconds
+    // at 450 parsecs, spans 210 of its 830 pixels.
+    width: 0.62,
     structure: 'A jet from a young star',
     evidence:
       'Follow the jet from the blue cavity on the left to the bright bow shock on the right. Turn to the side to see why the jet looks shorter from Earth.',
@@ -107,7 +109,9 @@ export const nebulae = [
     distance: 163000,
     ra: '05:35:28.03',
     dec: '-69:16:11.8',
-    width: 8.5,
+    // From the picture's own sky scale, 7.5 arcseconds; the page's 8.5 light-years (10.8) would make
+    // the ring 2.4 arcseconds across, not the 1.66 Hubble measured (docs/nebulae.md).
+    width: 5.9,
     structure: 'Large Magellanic Cloud',
     evidence:
       'Light from this explosion reached Earth in 1987. Orbit the glowing ring to see the debris inside it and the two faint outer rings above and below it.',

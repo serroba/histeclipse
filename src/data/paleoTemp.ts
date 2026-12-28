@@ -16,7 +16,7 @@ const celsius = v.pipe(v.number(), v.minValue(-100), v.maxValue(100));
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const IndexSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
+    schemaVersion: v.literal(2),
     /** How its images hold their numbers (#1319). */
     raster: RASTER,
     ...HEADER_ADDED,
@@ -33,7 +33,7 @@ export const IndexSchema = v.pipe(
         v.strictObject({
           // Whole millions of years for the deep-time models; thousands of years for Krapp's.
           ma: v.pipe(v.number(), v.minValue(0)),
-          file: v.pipe(v.string(), v.regex(/^\d+\.png$/)),
+          file: v.pipe(v.string(), v.regex(/^\d+\.(?:png|webp)$/)),
           /** Area-weighted global mean, °C. */
           mean: celsius,
           /** What the site says about a map that stands out. */

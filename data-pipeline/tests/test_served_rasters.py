@@ -93,8 +93,18 @@ def _pattern(files: str, entry: Entry) -> re.Pattern[str]:
     return re.compile("".join(parts))
 
 
+def _is_picture(path: Path, folder: Path) -> bool:
+    """Whether an image is drawn to be looked at, and holds no numbers to read back."""
+    return folder.name == "paleodem" and (path.parent.name == "native" or path.stem == "scrub")
+
+
 def _images(folder: Path) -> dict[str, Path]:
-    local = {path.relative_to(folder).as_posix(): path for path in folder.rglob("*.png")}
+    # A WebP counts where an index says so: PALEOMAP's shaded maps are pictures, not numbers.
+    local = {
+        path.relative_to(folder).as_posix(): path
+        for path in folder.rglob("*")
+        if path.suffix == ".png" or (path.suffix == ".webp" and not _is_picture(path, folder))
+    }
     if folder.name not in {"enso-sst", "enso-ersst", "ocean-currents"}:
         return local
     # Earth verifies the full release. Decode the pinned browser samples offline here.

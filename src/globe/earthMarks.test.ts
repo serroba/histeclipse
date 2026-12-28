@@ -1,5 +1,16 @@
-import { PerspectiveCamera, Sprite, Texture, type Vector2, Vector3 } from 'three';
+import {
+  Group,
+  PerspectiveCamera,
+  Scene,
+  Sprite,
+  Texture,
+  type Vector2,
+  Vector3,
+  Vector4,
+  type WebGLRenderer,
+} from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { setBend } from './earthBend';
 import { axisLabel, behindGlobe, clearPlace, createSpinAxis, PlacePin } from './earthMarks';
 
 // The poles' labels are drawn on a canvas: not in unit tests.
@@ -13,6 +24,36 @@ describe('PlacePin', () => {
     expect(pin.place()).toBeNull();
     pin.set(null);
     expect(dataset['location']).toBe('');
+  });
+
+  it('is drawn smaller and lower as the camera nears the ground (#2060)', () => {
+    const pin = new PlacePin({});
+    pin.set({ latitude: 0, longitude: 0 });
+    const camera = new PerspectiveCamera();
+    const draw = (distance: number): void => {
+      camera.position.set(distance, 0, 0);
+      pin.mesh.onBeforeRender(
+        null as unknown as WebGLRenderer,
+        new Scene(),
+        camera,
+        pin.mesh.geometry,
+        pin.mesh.material,
+        new Group(),
+      );
+    };
+    draw(4);
+    expect(pin.mesh.scale.x).toBe(1);
+    draw(1.02);
+    expect(pin.mesh.scale.x).toBeCloseTo(0.01);
+    expect(pin.mesh.position.x).toBeCloseTo(1.00004, 6);
+    draw(4);
+    expect(pin.mesh.position.x).toBeCloseTo(1.004);
+    // On the opening map the fold places it, and it is left there.
+    setBend(camera, new Vector4(1, 0, 0, 3));
+    pin.mesh.position.set(0, 0.5, 0);
+    draw(1.02);
+    expect(pin.mesh.scale.x).toBeCloseTo(0.01);
+    expect(pin.mesh.position.toArray()).toEqual([0, 0.5, 0]);
   });
 
   it('stands a little above the place, and gives the place on the ground beneath it', () => {

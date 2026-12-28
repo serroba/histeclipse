@@ -66,7 +66,7 @@ Numbers kept as integers carry a `scale` beside them, whose description says wha
 
 ## Reading an image
 
-Most of the data are PNG images with numbers packed into their channels. Every index of images says how, under `raster`:
+Most of the data are PNG or lossless WebP images with numbers packed into their channels. WebP has no greyscale: where an index describes one channel, `L`, read any of the three. Every index of images says how, under `raster`:
 
 - `images`: each kind of image it lists.
 - `files`: how a kind's files are named.
@@ -94,7 +94,7 @@ def fetch(path):
 index = json.loads(fetch("data/paleotemp/index.json"))
 kind = index["raster"]["images"][0]
 frame = index["frames"][0]  # today; each frame names its file
-pixels = np.asarray(Image.open(io.BytesIO(fetch("data/paleotemp/" + frame["file"]))))
+pixels = np.asarray(Image.open(io.BytesIO(fetch("data/paleotemp/" + frame["file"]))).convert("L"))
 
 
 def number(bound, *places):

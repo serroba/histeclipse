@@ -11,6 +11,13 @@ import { describe, expect, it } from 'vitest';
 import { LINEAGE_GROUPS } from '../data/lineages';
 import { HALO_CURVES } from '../data/haloCurves';
 import { CARBON_MEASURES } from '../data/carbonMeasures';
+import { GROUNDWATER_VIEWS } from '../data/groundwaterViews';
+import { ACIDITY_MAPS } from '../data/acidityMaps';
+import { FARMLAND_VIEWS } from '../data/farmlandViews';
+import { FOREST_VIEWS } from '../data/forestLossViews';
+import { HAZE_VIEWS } from '../data/hazeViews';
+import { LAND_WATER_VIEWS } from '../data/landWaterViews';
+import { NUTRIENTS } from '../data/nutrients';
 import { RAIN_MAPS } from '../data/rainMaps';
 import { METALS } from '../data/metals';
 import { SEA_ICE_MODELS } from '../data/seaIce';
@@ -25,7 +32,7 @@ import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
-import { GALAXY_TOPICS } from './slices/galaxy';
+import { COLOUR_BYS, GALAXY_TOPICS, STAR_KINDS } from './slices/galaxy';
 import { FUEL_SIDES, METAL_LIGHTS, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
 import { LAST_YEAR } from '../time/present';
@@ -212,6 +219,7 @@ describe('parseViewState', () => {
         scenario: 'SSP2-4.5',
         compare: null,
       },
+      planStep: null,
       halo: 'co2',
       fuel: 'burned',
       metal: 'copper',
@@ -219,6 +227,13 @@ describe('parseViewState', () => {
       metalsAs: 'globe',
       carbonBy: 'emitted',
       rainMap: 'gpcc-1951',
+      nutrient: 'nitrogen',
+      groundwater: 'trend',
+      acidity: 'change',
+      landWater: 'trend',
+      haze: 'average',
+      forest: 'lost',
+      farmland: 'both',
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -242,6 +257,8 @@ describe('parseViewState', () => {
       galactic: null,
       hole: null,
       topic: null,
+      colourBy: 'light',
+      lit: null,
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -258,6 +275,8 @@ describe('parseViewState', () => {
       seaIce: 'mpi-esm1-2-lr',
       temperatureModel: 'krapp',
       temperatureShow: 'change',
+      warmPast: null,
+      warmSea: 'off',
       impact: 'early',
       growth: 'slow',
       theia: 'canonical',
@@ -395,6 +414,8 @@ describe('parseViewState', () => {
     expect(parseViewState('temp=cesm', NOW).state.temperatureModel).toBe('cesm');
     expect(parseViewState('tshow=actual', NOW).state.temperatureShow).toBe('actual');
     expect(parseViewState('tshow=nowhere', NOW).state.temperatureShow).toBe('change');
+    expect(parseViewState('warm=mpwp:cesm2', NOW).state.warmPast).toBe('mpwp:cesm2');
+    expect(parseViewState('warm=eocene:cesm2', NOW).state.warmPast).toBeNull();
     const sketch = parseViewState(
       'impact=young&land=flooded&snowball=slush&water=delivered',
       NOW,
@@ -724,6 +745,35 @@ describe('parseViewState', () => {
     expect(warnings[0]).toContain('Ignored climate');
   });
 
+  it('opens a link to the page "When?" was on the Levels’ page, which has its table now (#2403)', () => {
+    const { state, warnings } = parseViewState(
+      'layers=futures&climate=4:temperature:agreement:when:SSP5-8.5:',
+      NOW,
+    );
+    expect(warnings).toEqual([]);
+    expect(state.climate).toMatchObject({ page: 'map', level: 4, scenario: 'SSP5-8.5' });
+    expect(serializeViewState(state)).toContain('climate=4:temperature:agreement:map:SSP5-8.5:');
+    // A page there never was is still refused.
+    const wrong = parseViewState('layers=futures&climate=4:temperature:agreement:soon', NOW);
+    expect(wrong.warnings[0]).toContain('Ignored climate');
+  });
+
+  it('keeps the step of London’s plan that is followed, and explains one it does not have (#2395)', () => {
+    const open = (plan: string) =>
+      parseViewState(`layers=futures&t=2050-06-01T12:00Z&plan=${plan}`, NOW);
+    expect(open('london:3').state.planStep).toBe(2);
+    expect(open('london:6').state.planStep).toBe(5);
+    expect(serializeViewState(open('london:1').state)).toContain('plan=london:1');
+    // Not followed, the link says nothing of it.
+    expect(serializeViewState(parseViewState('layers=futures', NOW).state)).not.toContain('plan=');
+    for (const wrong of ['london:0', 'london:7', 'london:2.5', 'london', 'paris:2', 'london:2:1']) {
+      const { state, warnings } = open(wrong);
+      expect(state.planStep, wrong).toBeNull();
+      expect(warnings[0], wrong).toContain('Ignored plan');
+      expect(warnings[0], wrong).toContain('such as london:3');
+    }
+  });
+
   it('opens the bar at the year of a link from when Climate futures had its own clock (#2182)', () => {
     const open = (climate: string, rest = '&t=2016-10-01T12:00Z') =>
       parseViewState(`layers=futures&climate=${climate}${rest}`, NOW).state;
@@ -950,10 +1000,16 @@ describe('serializeViewState', () => {
       level: fc.constantFrom(1.5 as const, 2 as const, 3 as const, 4 as const),
       variable: fc.constantFrom('temperature' as const, 'precipitation' as const),
       agreement: fc.boolean(),
-      page: fc.constantFrom('map' as const, 'when' as const, 'amoc' as const, 'timeline' as const),
+      page: fc.constantFrom(
+        'map' as const,
+        'coasts' as const,
+        'amoc' as const,
+        'timeline' as const,
+      ),
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
+    planStep: fc.option(fc.integer({ min: 0, max: 5 })),
     halo: fc.constantFrom(...HALO_CURVES),
     fuel: fc.constantFrom(...FUEL_SIDES),
     metal: fc.constantFrom(...METALS),
@@ -961,6 +1017,13 @@ describe('serializeViewState', () => {
     metalsAs: fc.constantFrom(...METALS_AS),
     carbonBy: fc.constantFrom(...CARBON_MEASURES),
     rainMap: fc.constantFrom(...RAIN_MAPS),
+    nutrient: fc.constantFrom(...NUTRIENTS),
+    groundwater: fc.constantFrom(...GROUNDWATER_VIEWS),
+    acidity: fc.constantFrom(...ACIDITY_MAPS),
+    landWater: fc.constantFrom(...LAND_WATER_VIEWS),
+    haze: fc.constantFrom(...HAZE_VIEWS),
+    forest: fc.constantFrom(...FOREST_VIEWS),
+    farmland: fc.constantFrom(...FARMLAND_VIEWS),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),
     sunLayer: fc.constantFrom(...SUN_LAYERS),
@@ -1000,6 +1063,8 @@ describe('serializeViewState', () => {
     galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
     hole: fc.option(fc.constantFrom('gaia-bh1', 'v404-cygni'), { nil: null }),
     topic: fc.constantFrom(null, ...GALAXY_TOPICS),
+    colourBy: fc.constantFrom(...COLOUR_BYS),
+    lit: fc.constantFrom(null, ...STAR_KINDS),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),
@@ -1036,6 +1101,8 @@ describe('serializeViewState', () => {
     seaIce: fc.constantFrom(...SEA_ICE_MODELS),
     temperatureModel: fc.constantFrom(...TEMPERATURE_MODELS),
     temperatureShow: fc.constantFrom(...TEMPERATURE_SHOWS),
+    warmPast: fc.constantFrom(null, 'mpwp:pliomip2', 'lig127k:ensemble-jja'),
+    warmSea: fc.constantFrom('off', 'range'),
     impact: fc.constantFrom(...IMPACT_MODELS),
     growth: fc.constantFrom(...GROWTH_MODELS),
     theia: fc.constantFrom(...THEIA_MODELS),

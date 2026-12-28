@@ -23,7 +23,7 @@ export function scrubAtlas(
     const image = new Image();
     request = image;
     image.decoding = 'async';
-    image.src = floorUrl(0).replace(/0\.png$/, 'scrub.webp');
+    image.src = floorUrl(0).replace(/0\.webp$/, 'scrub.webp');
     function finish(decoded: boolean) {
       if (request !== image) return;
       ready =

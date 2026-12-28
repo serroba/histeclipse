@@ -15,7 +15,6 @@ import { DWARF_PLANETS } from '../astro/dwarfPlanets';
 import { MOONS } from '../astro/moonOrbits';
 import { calendarDateOf, julianDay, julianDayNumber, type JulianDay } from '../time/julianDay';
 import { astronomicalYear } from '../time/year';
-import { inYearsAhead } from './yearsAhead';
 import { DEEP_DEFAULTS, type DeepState } from './slices/deep';
 import { DISPLAY_DEFAULTS, type DisplayState } from './slices/display';
 import { HISTORY_DEFAULTS, type HistoryState } from './slices/history';
@@ -144,8 +143,12 @@ export interface ViewState extends DisplayState, HistoryState, DeepState, Sheets
 // A link names any distance in the range; the scene then holds it to what the device allows.
 export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 2.6e20 } as const;
 
-/** Earth radii at the Milky Way stop, far enough to frame the whole Galaxy. */
-export const MILKY_WAY_DISTANCE = 3.6e14;
+/**
+ * Earth radii at the Milky Way stop at its nearest, about 155,000 light-years: seen face on from
+ * there the Galaxy's disc, 100,000 light-years across, spans 0.89 of the view's narrower side.
+ * A screen with panels over part of that side stands farther out (`milkyWay/galaxyViews.ts`).
+ */
+export const MILKY_WAY_DISTANCE = 2.3e14;
 
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function wholeGalaxy(distanceEarthRadii: number): boolean {
@@ -186,10 +189,27 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'aster
  * Radiocarbon dates shade squares in oranges and pinks that read as ways of life or as states'
  * fills (#163).
  */
-const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates', 'rain'];
+const GROUND_FILLS: readonly Layer[] = [
+  'rocks',
+  'ways',
+  'dates',
+  'rain',
+  'landWater',
+  'haze',
+  'forestLoss',
+  'farmland',
+];
 
 /** The layers that colour the whole sea with a map of their own: one at a time, for the same reason. */
-const SEA_FILLS: readonly Layer[] = ['oceanHeat', 'oceanTemp', 'seaTrend', 'oceanOxygen'];
+const SEA_FILLS: readonly Layer[] = [
+  'oceanHeat',
+  'oceanTemp',
+  'seaTrend',
+  'oceanOxygen',
+  'oceanAcidity',
+  // The haze covers land and sea alike (#507), so it takes the place of either's.
+  'haze',
+];
 
 /** The layers with a halo round the Earth: one at a time, as both stand on the same circle (#2075). */
 const HALOS: readonly Layer[] = ['extraction', 'metals'];
@@ -239,17 +259,17 @@ export function layerTurned(state: ViewState, layer: Layer, on: boolean): ViewSt
     ((layer === 'spacecraft' && state.on?.kind === 'craft') ||
       (layer === 'telescopes' && state.on?.kind === 'site'));
   const layers = withLayer(state.layers, layer, on);
-  const turned: ViewState = {
+  return {
     ...state,
     selection,
     on: gone ? null : state.on,
     layers,
     metalsAs: layers.has('metals') ? state.metalsAs : 'globe',
+    // Climate futures off lets go of the step of London's plan that was followed (#2395).
+    planStep: layers.has('futures') ? state.planStep : null,
     // Off means gone: the zoom would draw them still (#2245).
     orbits: layer === 'orbits' ? (on ? 'zoom' : 'off') : state.orbits,
   };
-  // Climate futures is of the years ahead: from the past it goes on to them (#2182).
-  return layer === 'futures' && on ? inYearsAhead(turned) : turned;
 }
 
 /** The view with `layer` turned the other way: off if it was on, on if it was off. */

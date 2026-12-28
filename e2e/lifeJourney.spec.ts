@@ -7,6 +7,9 @@ import {
   collectProblems,
 } from './support';
 import { capturePreview } from './capturePreview';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ context }) => stubWikimedia(context));
 
 test('My journey restores a specimen and shares only chosen stops @mobile', async ({
   page,

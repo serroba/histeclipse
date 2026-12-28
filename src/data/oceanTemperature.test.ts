@@ -31,9 +31,9 @@ describe('the ocean’s temperature by depth (#590)', () => {
   });
 
   it('Given a month, Then its files; the latest for a year after the last; none outside', () => {
-    expect(depthFile(maps, '100m', month(1997, 12))).toBe('100m/1997-12.png');
-    expect(sectionFile(maps, month(1940, 1))).toBe('section/1940-01.png');
-    expect(depthFile(maps, 'surface', month(2026, 11))).toBe('surface/2026-09.png');
+    expect(depthFile(maps, '100m', month(1997, 12))).toBe('100m/1997-12.webp');
+    expect(sectionFile(maps, month(1940, 1))).toBe('section/1940-01.webp');
+    expect(depthFile(maps, 'surface', month(2026, 11))).toBe('surface/2026-09.webp');
     expect(shownMonth(maps, month(1939, 12))).toBeNull();
     expect(sectionFile(maps, month(2028, 1))).toBeNull();
     expect(depthFile(maps, 'surface', month(2028, 1))).toBeNull();
@@ -70,7 +70,7 @@ describe('the deep ocean, a map a year (#940)', () => {
   });
 
   it('Given a month, Then its year’s file; the last year after it; none before the first', () => {
-    expect(deepFile(deepMaps, '3000m', month(1997, 12))).toBe('deep/3000m/1997.png');
+    expect(deepFile(deepMaps, '3000m', month(1997, 12))).toBe('deep/3000m/1997.webp');
     expect(deepYear(deepMaps, month(2099, 1))).toBe(deepMaps.last);
     expect(deepFile(deepMaps, '2000m', month(1939, 12))).toBeNull();
   });

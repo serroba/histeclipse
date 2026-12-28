@@ -37,7 +37,7 @@ test('the cosmic web loads on demand and keeps globe navigation available during
   await expect(viewer).toBeHidden();
   await expect(explore).toBeVisible();
   await expect.poll(() => params().has('cosmos')).toBe(false);
-  await expect(page.locator('.galaxy-beyond')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Beyond the Milky Way' })).toBeVisible();
   expect(requests).toEqual([manifest, manifest]);
 });
 
@@ -82,7 +82,7 @@ test('the observable horizon keeps its scale and distant objects if the survey f
     });
   });
   await page.goto('./?cam=-33.9,151.2,2.6e20');
-  await expect(page.locator('.zoom-readout')).toContainText('92.4');
+  await expect(page.locator('.zoom-reading')).toContainText('92.4');
   await expect(page.locator('.distant-pin')).toHaveCount(16);
   await expect(page.locator('.sky-survey [role=alert]')).toBeVisible();
   await page.locator('.sky-survey > summary').click();
@@ -149,6 +149,10 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect(page.getByRole('group', { name: 'Quintet views' })).toBeHidden();
   await expect(page.locator('.famous-pin[aria-pressed="true"]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
+  // The ruler measures from it, and names it, not Earth's Moon and planets.
+  await expect(page.getByTestId('zoom-readout')).toHaveText(/light-years$/);
+  const nearest = page.locator('.zoom-rail .zoom-stop').first();
+  await expect(nearest).toHaveText('Stephan’s Quintet');
   await page.goBack();
   await expect.poll(() => params().has('close')).toBe(false);
   await expect(globe).toHaveAttribute('data-framed', 'earth');
@@ -244,6 +248,26 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   // The older fallback also sets data-body-volume. Require the actual prebuilt model.
   const small = await page.evaluate(() => Math.min(innerWidth, innerHeight) <= 740);
   await expect(globe).toHaveAttribute('data-stellar-count', small ? '704364' : '2347880');
+  const chips = page.getByRole('region', { name: 'How each part of Whirlpool (M51) is known' });
+  await expect(chips).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => params().has('close')).toBe(false);
+  // The body is drawn until the view has flown out of its reach, however slow the frames: read
+  // once the flight has landed, when nothing of it may be left (#2432).
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  expect(await globe.getAttribute('data-body-volume')).toBeNull();
+  await expect(globe).not.toHaveAttribute('data-picture-in-space');
+  await expect(chips).toBeHidden();
+});
+
+// Apart from the way there and back, which took the time of one test between them (#2432).
+test('the Whirlpool’s views turn it, and its card says how each part of it is known @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?cosmos=galaxy-m51&close=galaxy:m51&cam=-47.2132,22.4681,198252025201325');
+  const params = () => new URL(page.url()).searchParams;
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-body-volume', 'm51', { timeout: 20_000 });
   const angles = page.getByRole('group', { name: 'Whirlpool views' });
   const latitude = () => Number(params().get('cam')?.split(',')[0]);
   await angles.getByRole('button', { name: 'Edge-on' }).click();
@@ -260,9 +284,4 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   await expect(chips.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
   await chips.getByRole('button', { name: 'Shape of the arms · Imagined' }).click();
   await expect(chips).toContainText('Their heights and bends are illustrative');
-  await page.goBack();
-  await expect.poll(() => params().has('close')).toBe(false);
-  await expect(globe).not.toHaveAttribute('data-body-volume');
-  await expect(globe).not.toHaveAttribute('data-picture-in-space');
-  await expect(chips).toBeHidden();
 });

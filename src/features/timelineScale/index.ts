@@ -16,6 +16,7 @@ import type { Scale } from '../../astro/distanceScale';
 import { citedParagraph } from '../../ui/citedText';
 import { atMilkyWayOrBeyond } from '../../ui/railScale';
 import { element } from '../../ui/dom';
+import { AGE_TAIL, keepAgeFitted } from './ageFit';
 import { clockWords, mountCosmicClock } from './cosmicClock';
 import './timelineScale.css';
 
@@ -31,13 +32,9 @@ function cosmicAge(): { root: HTMLElement; age: HTMLElement } {
     'The age of the universe, as measured by the [Planck](planck2018Cosmology) satellite.',
   );
   note.className = 'hud-cosmic-note';
-  const root = element(
-    'div',
-    { class: 'hud-cosmic' },
-    element('p', { class: 'hud-cosmic-age' }, age, ' since the Big Bang'),
-    note,
-  );
-  return { root, age };
+  const line = element('p', { class: 'hud-cosmic-age' }, age, AGE_TAIL);
+  keepAgeFitted(line);
+  return { root: element('div', { class: 'hud-cosmic' }, line, note), age };
 }
 
 /**

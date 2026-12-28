@@ -22,7 +22,9 @@ it('follows the latest pin and distinguishes regional evidence from a local proj
   expect(root.textContent).toContain('Centre · 60°N 10°E');
   at(13, 2);
   expect(root.textContent).toContain('Sahel');
-  expect(root.textContent).toContain('high confidence');
+  expect(root.textContent).toContain('Summer rainfall could decrease');
+  expect(root.textContent).toContain('IPCC ocean report (2019)');
+  expect(root.textContent).not.toContain('high confidence');
   at(23, 78);
   expect(root.textContent).toContain('South Asia');
   at(40, -75);

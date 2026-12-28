@@ -4,6 +4,7 @@
  * Hubble Space Telescope goes round Earth (#795), drawn when Earth is close up.
  */
 
+import { serveGround } from './groundRelease';
 import { collectProblems, expect, test } from './support';
 
 test('Webb’s card shows the pictures it took, and one opens larger with its credit and licence', async ({
@@ -396,6 +397,7 @@ test('a telescope on the ground is gone to from the list, its model standing at 
 }) => {
   test.slow();
   const problems = collectProblems(page);
+  await serveGround(page, true);
   const globe = page.getByTestId('globe');
   const list = page.getByRole('dialog', { name: 'Telescopes' });
   const card = page.getByTestId('marker-card');

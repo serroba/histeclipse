@@ -59,7 +59,7 @@ function setup(height = 400) {
   );
   const media = vi.spyOn(window, 'matchMedia');
   const status = vi.fn();
-  const terrain = createWallpaperTerrain(canvas, (ma) => '/maps/' + String(ma) + '.png', status);
+  const terrain = createWallpaperTerrain(canvas, (ma) => '/maps/' + String(ma) + '.webp', status);
   return {
     ...terrain,
     canvas,
@@ -191,7 +191,7 @@ it('blends across atlas rows without downloading each grid and fades only after 
     [sheet, 0, 368, 368, 184, 0, 0, 368, 184],
   ]);
   expect(canvas.dataset['terrainMa']).toBe('110');
-  expect(decode.mock.calls).toEqual([['/maps/70.png']]);
+  expect(decode.mock.calls).toEqual([['/maps/70.webp']]);
   let finish: () => void = vi.fn();
   decode.mockImplementationOnce(
     () =>
@@ -200,7 +200,7 @@ it('blends across atlas rows without downloading each grid and fades only after 
       }),
   );
   await vi.advanceTimersByTimeAsync(1200);
-  expect(decode).toHaveBeenLastCalledWith('/maps/110.png');
+  expect(decode).toHaveBeenLastCalledWith('/maps/110.webp');
   expect(canvas.dataset['blending']).toBeUndefined();
   expect(canvas.width).toBe(368);
   finish();
@@ -254,7 +254,7 @@ it('uses the original pair of grids when the preview cannot load', async () => {
   await vi.advanceTimersByTimeAsync(20);
   show(82);
   await vi.advanceTimersByTimeAsync(25);
-  expect(decode.mock.calls).toEqual([['/maps/70.png'], ['/maps/80.png'], ['/maps/85.png']]);
+  expect(decode.mock.calls).toEqual([['/maps/70.webp'], ['/maps/80.webp'], ['/maps/85.webp']]);
   expect(canvas.dataset['terrainMa']).toBe('80');
   reset();
 });

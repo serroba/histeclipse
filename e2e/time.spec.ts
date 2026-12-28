@@ -9,6 +9,7 @@ import { gunzipSync } from 'node:zlib';
 
 import type { Locator } from '@playwright/test';
 
+import { serveGround } from './groundRelease';
 import {
   showPeriodBands,
   showDeepDetails,
@@ -451,6 +452,7 @@ test('the metals’ lights turn to the land mines took, every five years since 1
   const phone = project.name === 'mobile';
   const problems = collectProblems(page);
   const named = page.locator('.is-producers .extraction-name');
+  await serveGround(page, true);
   // Histeclipse Earth's own file, as published: the test asks nothing of the live site.
   await page.route(/histeclipse-earth\/releases\/mines-/, async (route) => {
     const manifest = route.request().url().endsWith('/manifest.json');
@@ -629,6 +631,8 @@ test('past today the temperature and CO₂ strips carry on as the paths, with a 
   await test.step('When they compare with the Very high path, Then both strips draw it beside the first and say its figure too', async () => {
     await showYearControls(page);
     await page.getByTestId('history-compare').selectOption({ label: 'vs Very high' });
+    await expect(strip.locator('.temperature-range')).toHaveCount(2);
+    await expect(strip.locator('.temperature-range[data-path="SSP5-8.5"]')).toHaveCount(1);
     await expect(strip.locator('.temperature-path.is-compare')).toHaveAttribute(
       'data-path',
       'SSP5-8.5',

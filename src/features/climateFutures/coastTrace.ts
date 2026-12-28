@@ -3,6 +3,9 @@ import type { ElevationGrid } from '../../data/landSea';
 import type { HistoryPainter } from '../../globe/layerHost';
 import { valueAt } from '../../util/arrays';
 
+/** The colour of the shore once the sea has risen: the outline's, and its key's on the bar. */
+export const SHORE_COLOUR = '#58fff1';
+
 export type Rise = number | { field: CoastField; stress: boolean };
 
 // Offshore points are sampled only near the moving coast. The map's -3 to
@@ -154,7 +157,7 @@ export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#092743';
     ctx.stroke(path);
-    ctx.strokeStyle = rise === 0 ? '#e3edf7' : '#58fff1';
+    ctx.strokeStyle = rise === 0 ? '#e3edf7' : SHORE_COLOUR;
     ctx.lineWidth = 1.6;
     ctx.stroke(path);
     ctx.restore();

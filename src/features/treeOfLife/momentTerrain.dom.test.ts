@@ -44,7 +44,7 @@ function setup() {
   );
   const surface = momentTerrain(
     canvas,
-    (ma) => '/maps/' + String(ma) + '.png',
+    (ma) => '/maps/' + String(ma) + '.webp',
     { flat: 1, longitude: 0 },
     vi.fn(),
   );
@@ -72,7 +72,12 @@ it('reuses neighbouring views until the camera or interval changes and restores 
   frame(213, 'turn');
   expect(pen.fillRect).toHaveBeenCalledTimes(5);
   expect(pen.globalAlpha).toBe(1);
-  expect(requests).toEqual(['/maps/scrub.webp', '/maps/220.png', '/maps/210.png', '/maps/205.png']);
+  expect(requests).toEqual([
+    '/maps/scrub.webp',
+    '/maps/220.webp',
+    '/maps/210.webp',
+    '/maps/205.webp',
+  ]);
   surface.load(210);
   frame(209);
   await vi.advanceTimersByTimeAsync(10);

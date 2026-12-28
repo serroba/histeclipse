@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 1,
+  "version": 2,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -384,7 +384,7 @@
                     },
                     "robustness": {
                       "type": "string",
-                      "pattern": "^[a-z0-9./-]+\\.png$"
+                      "pattern": "^[a-z0-9./-]+\\.webp$"
                     },
                     "mean": {
                       "type": "number"
@@ -441,7 +441,7 @@
                     },
                     "robustness": {
                       "type": "string",
-                      "pattern": "^[a-z0-9./-]+\\.png$"
+                      "pattern": "^[a-z0-9./-]+\\.webp$"
                     },
                     "mean": {
                       "type": "number"

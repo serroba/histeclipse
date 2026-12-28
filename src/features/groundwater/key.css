@@ -1,0 +1,64 @@
+/* Which view of the groundwater is drawn and what its colours stand for (#2081), in the time bar. */
+.groundwater-key {
+  padding-block: 2px;
+}
+
+.groundwater-picks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.groundwater-picks button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.groundwater-picks button[aria-pressed='true'] {
+  border-color: rgb(124 192 240 / 0.7);
+  background: rgb(124 192 240 / 0.16);
+  color: var(--ink);
+}
+
+.groundwater-ramp {
+  display: inline-flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.groundwater-scale,
+.groundwater-ticks {
+  display: flex;
+  width: 130px;
+}
+
+.groundwater-scale span {
+  flex: 1;
+  height: 10px;
+}
+
+/* Each number sits under the edge between two colours: a fifth of the way along, and so on. */
+.groundwater-ticks {
+  justify-content: space-around;
+  box-sizing: border-box;
+  padding-inline: 13px;
+}
+
+.groundwater-ticks span {
+  flex: 1;
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .groundwater-picks button {
+    min-height: 40px;
+  }
+}

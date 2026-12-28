@@ -141,8 +141,8 @@ interface Timeline {
   readonly paths: HTMLElement;
   /** Global warming along the paths, then the crossings and the emissions behind them. */
   readonly world: HTMLElement;
-  /** The picker, brought up to date whether or not the evidence is open. */
-  pick(index: WarmingLevels, selection: ClimateShown): void;
+  /** The paths' controls, brought up to date whether or not the evidence is open. */
+  pick(selection: ClimateShown): void;
   update(
     index: WarmingLevels,
     selection: ClimateShown,
@@ -173,11 +173,14 @@ export function timeline(change: Change): Timeline {
     loading,
     rates.root,
   );
+  const paths = element('div', { class: 'timeline-controls' }, picker.root);
   return {
-    paths: element('div', { class: 'timeline-controls' }, picker.root),
+    paths,
     world: element('div', {}, assessment.root, details),
-    pick(index, selection) {
-      picker.update(index, selection);
+    pick(selection) {
+      picker.update(selection);
+      // Two paths' names stay over the evidence that is coloured by them (timeline.css).
+      paths.classList.toggle('is-pair', selection.compare !== null);
     },
     update(index, selection, data, failed, warming = null) {
       assessment.update(selection, warming);

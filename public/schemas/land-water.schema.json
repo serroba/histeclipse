@@ -1,0 +1,161 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How much water the land holds, each year from 2003 to 2025",
+  "description": "COST-G GravIS RL02 (CC BY 4.0), the water on and under all land but Greenland and Antarctica as the GRACE and GRACE-FO satellites weigh it: `total`, each year from `first` in cubic kilometres against the mean of April 2002 to March 2020, its seasons taken out, null where too few months were measured. `area` is the land mapped, in million square kilometres, and `drying` and `wetting` the percent of it with a clear loss or gain. `scale` says how to read the map kept beside it, `trend.webp`: red is the change in centimetres of water a year, from the scale’s least at byte 1 to its most at 255, with 0 for sea or unknown, and green is 255 where the change is clear and 1 where it is not. The yearly maps are on Histeclipse Earth.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drying": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wetting": {
+          "type": "string",
+          "minLength": 1
+        },
+        "total": {
+          "description": "Each year's water; null where too few months were measured.",
+          "type": "string",
+          "minLength": 1
+        },
+        "trend": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "area",
+        "drying",
+        "wetting",
+        "total",
+        "trend"
+      ],
+      "additionalProperties": false
+    },
+    "north": {
+      "const": 90
+    },
+    "south": {
+      "const": -90
+    },
+    "columns": {
+      "const": 360
+    },
+    "rows": {
+      "const": 180
+    },
+    "scale": {
+      "description": "What the least and most bytes, 1 and 255, stand for.",
+      "type": "array",
+      "items": [
+        {
+          "type": "number",
+          "title": "least"
+        },
+        {
+          "type": "number",
+          "title": "most"
+        }
+      ],
+      "minItems": 2,
+      "additionalItems": false
+    },
+    "first": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "area": {
+      "type": "number",
+      "minimum": 0
+    },
+    "drying": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "wetting": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "total": {
+      "description": "Each year's water; null where too few months were measured.",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "north",
+    "south",
+    "columns",
+    "rows",
+    "scale",
+    "first",
+    "last",
+    "area",
+    "drying",
+    "wetting",
+    "total"
+  ],
+  "additionalProperties": false
+}

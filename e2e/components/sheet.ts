@@ -23,6 +23,8 @@ const bar = createDeepTimeBar({
   onSeaIce: nothing,
   onTemperatureModel: nothing,
   onTemperatureShow: nothing,
+  onWarmPast: nothing,
+  onWarmSea: nothing,
   onSketch: nothing,
   onWatchFormation: nothing,
   onCard: nothing,

@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { element } from './dom';
-import { mobileSheet, snap } from './mobileSheet';
+import { dragSheet, mobileSheet, snap } from './mobileSheet';
 import { scienceBar } from './scienceSheet';
-import { joinGlobePanels } from './globePanels';
+import { joinGlobePanels, sayOnStrip } from './globePanels';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -177,4 +177,100 @@ it('restores the desktop panel location when leaving the mobile layout', () => {
   resize(false);
   expect(column.style.translate).toBe('30px 12px');
   expect(column.classList.contains('is-folded')).toBe(true);
+});
+
+it('says a panel’s line for the place on the strip while the panels are put away (#2403)', () => {
+  const resize = phone();
+  const app = element('div');
+  const [first, second] = [element('section'), element('section')];
+  joinGlobePanels(app, first, 1);
+  joinGlobePanels(app, second, 2);
+  const column = app.querySelector<HTMLElement>('.globe-panels');
+  const strip = column?.querySelector<HTMLButtonElement>('.sheet-toggle');
+  if (!column || !strip) throw new Error('missing panel');
+  const heard = vi.fn();
+  column.addEventListener('panels-line', heard);
+  // Open, the strip puts the panels away; a line waits.
+  sayOnStrip(second, '51.5°N 0.1°E in 2050 · +1.5°C warmer');
+  expect(strip.textContent).toBe('Show map ↓');
+  expect(strip.classList.contains('says-line')).toBe(false);
+  strip.click();
+  expect(column.dataset['position']).toBe('map');
+  expect(strip.querySelector('.sheet-says')?.textContent).toBe(
+    '51.5°N 0.1°E in 2050 · +1.5°C warmer',
+  );
+  expect(strip.textContent).toBe('51.5°N 0.1°E in 2050 · +1.5°C warmerMore about here ↑');
+  expect(strip.classList.contains('says-line')).toBe(true);
+  // The line follows the pin and the year, and is told once per change.
+  sayOnStrip(second, '51.5°N 0.1°E in 2060 · +1.9°C warmer');
+  sayOnStrip(second, '51.5°N 0.1°E in 2060 · +1.9°C warmer');
+  expect(heard).toHaveBeenCalledTimes(2);
+  expect(strip.querySelector('.sheet-says')?.textContent).toContain('in 2060');
+  // With nothing to say, the strip has its usual words.
+  sayOnStrip(second, null);
+  expect(strip.textContent).toBe('Show panels ↑');
+  expect(strip.classList.contains('says-line')).toBe(false);
+  sayOnStrip(first, 'A line');
+  expect(strip.querySelector('.sheet-says')?.textContent).toBe('A line');
+  // A tap opens the rest, as before.
+  strip.click();
+  expect(column.dataset['position']).toBe('half');
+  expect(strip.textContent).toBe('Show map ↓');
+  // Beside the globe on a wide screen there is no strip to say it on.
+  resize(false);
+  sayOnStrip(first, 'Another');
+  expect(column.querySelector('.sheet-says')).toBeNull();
+});
+
+it('pulls a sheet by a handle that holds buttons, leaving a tap to the button under it', () => {
+  const button = element('button', { type: 'button' }, 'Arms');
+  const handle = element('div', {}, button);
+  const root = element('section', {}, handle);
+  document.body.append(root);
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 340, 40));
+  const capture = vi.fn();
+  handle.setPointerCapture = capture;
+  const settle = vi.fn();
+  const tapped = vi.fn();
+  button.addEventListener('click', tapped);
+  dragSheet({
+    root,
+    handle,
+    heights: () => ({ map: 40, half: 400, full: 700 }),
+    position: () => 'map',
+    settle,
+    late: true,
+  });
+  function send(type: string, y: number, t: number) {
+    const event = new PointerEvent(type, {
+      clientY: y,
+      isPrimary: true,
+      pointerId: 1,
+      bubbles: true,
+    });
+    Object.defineProperty(event, 'timeStamp', { value: t });
+    button.dispatchEvent(event);
+  }
+  // A tap: the pointer is never held, and the click is the button's.
+  send('pointerdown', 600, 0);
+  send('pointerup', 600, 80);
+  button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+  expect(capture).not.toHaveBeenCalled();
+  expect(tapped).toHaveBeenCalledOnce();
+  expect(settle).not.toHaveBeenCalled();
+  // A slow pull up: held once it moves, the sheet follows, and no button is pressed.
+  send('pointerdown', 600, 1000);
+  send('pointermove', 400, 1300);
+  expect(capture).toHaveBeenCalledOnce();
+  expect(root.style.height).toBe('240px');
+  send('pointermove', 250, 1700);
+  send('pointerup', 250, 2000);
+  expect(settle).toHaveBeenLastCalledWith('half');
+  button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+  expect(tapped).toHaveBeenCalledOnce();
+  // The row scrolled sideways instead: the browser takes the gesture, and the sheet stays.
+  send('pointerdown', 600, 3000);
+  send('pointermove', 560, 3100);
+  send('pointercancel', 560, 3150);
+  expect(settle).toHaveBeenLastCalledWith('map');
 });

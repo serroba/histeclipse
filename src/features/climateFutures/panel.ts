@@ -5,6 +5,8 @@ import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
 import type { OvershootSource } from './overshoot';
+import type { HeatWorkFile } from './heatWorkGlobe';
+import type { ThamesFile } from './thamesGlobe';
 import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
@@ -14,7 +16,7 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 import type { Pathways } from '../../data/emissions';
 import { crossingText, latestLevel } from '../../data/warmingCrossings';
 import { coordinates } from './coordinates';
-import { forecasts, outsideNotice } from './forecasts';
+import { forecasts, outsideNotice, type RowAsks } from './forecasts';
 import { gridSize } from './placePlan';
 import type { LocalFields } from './readings';
 import type { GeoPoint } from '../../core/geo';
@@ -28,8 +30,10 @@ import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { LayerFactory } from '../../globe/layerHost';
 import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
-import { joinGlobePanels } from '../../ui/globePanels';
+import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
+import { placeLine } from './placeLine';
+import { planSteps, type StepBeside } from './planSteps';
 import './panel.css';
 
 export interface ClimateView {
@@ -42,6 +46,8 @@ export interface ClimateView {
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
   readonly overshoot?: OvershootSource;
+  readonly thames: ThamesFile;
+  readonly heatWork: HeatWorkFile;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;
@@ -205,19 +211,14 @@ function pages(change: Change) {
     // Named by the bar's year once that is known.
     timeline: 'Year',
     map: 'Levels',
-    when: 'When?',
     coasts: 'Coasts',
     amoc: 'AMOC',
   };
-  const items = (['timeline', 'map', 'when', 'coasts', 'amoc'] as const).map((page) => ({
+  const items = (['timeline', 'map', 'coasts', 'amoc'] as const).map((page) => ({
     page,
     pick: button(labels[page], () => {
-      // Carry the displayed milestone into the local readout or the other scenarios.
-      if (
-        current?.selection.page === 'timeline' &&
-        current.index &&
-        (page === 'map' || page === 'when')
-      ) {
+      // Carry the displayed milestone into the local readout and the other scenarios.
+      if (current?.selection.page === 'timeline' && current.index && page === 'map') {
         const { scenario, year, level } = current.selection;
         change({ page, level: latestLevel(current.index, scenario, year) ?? level });
       } else change({ page });
@@ -266,28 +267,67 @@ function mapFields(change: Change) {
     },
   };
 }
-/** What the panel is given: a year to show the evidence of, or one no path covers. */
-export type PanelView = ClimateView | { readonly outside: number };
+/**
+ * What the panel is given: a year to show the evidence of, one no path covers, or the step of
+ * London's plan that is followed (#2395).
+ */
+export type PanelView =
+  | ClimateView
+  | { readonly outside: number }
+  /** A step of London's plan, with what is told beside it. */
+  | ({ readonly step: number } & StepBeside);
+
+/** What the panel is given, told apart. */
+function sorted(given: PanelView | null): {
+  readonly view: ClimateView | null;
+  /** The year no path covers. */
+  readonly year: number | null;
+  readonly step: number | null;
+  readonly beside?: StepBeside;
+} {
+  const none = { view: null, year: null, step: null };
+  if (given === null) return none;
+  if ('outside' in given) return { ...none, year: given.outside };
+  if ('step' in given) return { ...none, step: given.step, beside: given };
+  return { ...none, view: given };
+}
+
+/** The box that asks for the hatching where the models agree or not. */
+function agreementBox(change: Change): HTMLInputElement {
+  const box = element('input', { type: 'checkbox' });
+  box.addEventListener('change', () => {
+    change({ agreement: box.checked });
+  });
+  return box;
+}
+
+/**
+ * The panel's line for the place (#2403). None with the hours heat takes on the globe: a
+ * field's figure is not what is drawn then.
+ */
+function lineFor(view: ClimateView | null, heat: RowAsks['heat']): string | null {
+  return view === null || heat.shown() !== null ? null : placeLine(view);
+}
 
 export function climatePanel(
   change: Change,
   close: () => void,
   clearPlace: () => void,
   showSources: () => void,
+  asks: RowAsks,
 ): LayerFactory<PanelView | null> {
   return (host) => {
     const fields = mapFields(change);
     const compare = comparison(change, clearPlace);
-    const agreement = element('input', { type: 'checkbox' });
-    agreement.addEventListener('change', () => {
-      change({ agreement: agreement.checked });
-    });
+    const agreement = agreementBox(change);
     const key = agreementKey();
     const nav = pages(change);
     const amoc = amocOutlook();
     const coast = coasts(host, change);
     const outside = outsideNotice(change);
-    const projections = forecasts(change, clearPlace);
+    const projections = forecasts(change, clearPlace, asks);
+    const head = heading(close);
+    const steps = planSteps(asks.plan, projections.wholePlan);
     const options = agreementControls(agreement, showSources);
     const evidence = element(
       'div',
@@ -305,7 +345,8 @@ export function climatePanel(
     const root = element(
       'section',
       { class: 'climate-panel', 'aria-label': 'Climate futures', hidden: '' },
-      heading(close),
+      head,
+      steps.root,
       outside.root,
       evidence,
     );
@@ -327,17 +368,22 @@ export function climatePanel(
     }
     return {
       update(given) {
-        const view = given === null || 'outside' in given ? null : given;
+        const { view, year, step, beside } = sorted(given);
         amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
-        outside.update(given !== null && 'outside' in given ? given.outside : null);
+        outside.update(year);
         root.hidden = given === null;
         evidence.hidden = view === null;
         if (view === null) delete root.dataset['page'];
         else show(view);
+        // The plan followed has the panel to itself, under its own heading (#2395).
+        head.hidden = step !== null;
+        steps.update(step, view !== null, beside);
+        sayOnStrip(root, lineFor(view, asks.heat));
       },
       dispose() {
         coast.update(null);
+        sayOnStrip(root, null);
         root.remove();
       },
     };

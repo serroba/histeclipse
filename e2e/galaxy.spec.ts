@@ -53,10 +53,11 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
   await globeRendered(page);
   await page.getByRole('button', { name: 'Go in to Gaia BH1', exact: true }).click();
   const stage = page.getByRole('dialog', { name: 'Gaia BH1, close up' });
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/4\.5 Earth–Sun distances/);
+  // The ruler of every view in space, from its star in to the black hole.
+  await expect(stage.getByTestId('zoom-readout')).toHaveText('5.2 AU');
   await expect(page).toHaveURL(/hole=gaia-bh1/);
   await stage.getByRole('button', { name: 'The black hole', exact: true }).click();
-  await expect(stage.getByTestId('hole-scale')).toHaveText(/580 km/);
+  await expect(stage.getByTestId('zoom-readout')).toHaveText(/^\d{3} km$/);
   // Its middle is black, and light shows round it: sampled in the redraw, before WebGL clears.
   const light = await stage.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
     const sample = document.createElement('canvas');
@@ -96,31 +97,86 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
   expect(problems).toEqual([]);
 });
 
+test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', async ({ page }) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?t=2026-12-26T12:00&cam=27.13,-167.14,3708000000000&galactic=v616-mon');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Go in to V616 Monocerotis', exact: true }).click();
+  const stage = page.getByRole('dialog', { name: 'V616 Monocerotis, close up' });
+  await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
+  // Nothing to play: time runs by itself, but for a reader who wants less motion.
+  await expect(stage.getByTestId('hole-live')).toHaveText(/Time stopped/);
+  await stage.getByTestId('hole-live').click();
+  await expect(stage.getByTestId('hole-live')).toHaveText(/Sped up 930 times\s*16 minutes pass/);
+  await stage.getByTestId('hole-live').click();
+  await stage.getByRole('button', { name: 'Donor star', exact: true }).click();
+  await expect(stage.getByText(/The companion star has 0.34 solar masses/)).toBeVisible();
+  await expect(stage.getByText(/5.9 solar masses · 35 km/)).toBeVisible();
+  await stage.locator('summary').click();
+  await expect(stage.getByRole('button', { name: 'Donor star', exact: true })).toBeVisible();
+  // Sample the WebGL frame before it clears. Look for both the orange star and the
+  // blue disc in the middle of the canvas, well clear of the labels and controls.
+  const colours = await stage.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+    const sample = document.createElement('canvas');
+    sample.width = 160;
+    sample.height = 100;
+    const context = sample.getContext('2d');
+    if (!context) throw new Error('No sample');
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    context.drawImage(canvas, 0, 0, 160, 100);
+    const { data } = context.getImageData(0, 35, 160, 30);
+    let hot = 0,
+      cool = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const red = data[i] ?? 0,
+        blue = data[i + 2] ?? 0;
+      if (red > 210 && red - blue > 95) hot++;
+      if (blue > 165 && blue - red > 50) cool++;
+    }
+    return { hot, cool };
+  });
+  expect(colours.hot).toBeGreaterThan(40);
+  expect(colours.cool).toBeGreaterThan(40);
+  await stage.getByRole('button', { name: 'Orbit', exact: true }).click();
+  await expect(stage.getByText(/One orbit takes 7 hours 45 minutes/)).toBeVisible();
+  await stage.getByRole('button', { name: 'Shadow', exact: true }).click();
+  await expect(stage.getByTestId('zoom-readout')).toHaveText('630 km');
+  await expect(stage.getByText(/innermost gas goes round 370 times a second/)).toBeVisible();
+  await stage.getByRole('button', { name: 'Gas stream', exact: true }).click();
+  await expect(stage.getByText('Hot spot', { exact: true })).toBeInViewport();
+  await stage.getByRole('button', { name: '← Milky Way' }).click();
+  await expect(stage).toBeHidden();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'galactic:v616-mon');
+  expect(problems).toEqual([]);
+});
+
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
-  isMobile,
 }) => {
   test.slow();
   const globe = page.getByTestId('globe');
   const names = page.getByTestId('galaxy-labels');
-  await page.goto('./?t=2024-05-08T12:00&cam=0,-115,360000000000000');
+  // From well above the plane: seen from near it, the arms' names lie over one another (#2331).
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000');
   await globeRendered(page);
   const overview = async () => {
     await expect(globe).toHaveAttribute('data-framed', 'earth');
     await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
-    await expect(globe).toHaveAttribute('data-target', '0.0,-115.0');
+    await expect(globe).toHaveAttribute('data-target', '45.0,143.5');
   };
-  if (isMobile) {
-    // A phone names the Sun and the centre alone, until a kind of thing is picked (#2322).
-    await expect(names.locator('button:visible')).toHaveText(['Sun', 'Sagittarius A*']);
-    const arms = page.getByRole('button', { name: /^Arms/ });
-    await arms.click();
-    await expect(page).toHaveURL(/topic=arms/);
-    await expect(names.getByText('Outer arm', { exact: true })).toBeVisible();
-    await overview();
-    // The last of a line longer than the screen: scrolled to, as a finger would.
-    await page.getByRole('button', { name: 'Outer arm', exact: true }).last().click();
-  } else await names.getByText('Outer arm', { exact: true }).click();
+  // The Sun and the centre alone are named, until a kind of thing is picked (#2322, #2343).
+  await expect(names.locator('button:visible')).toHaveText(['Sun', 'Sagittarius A*']);
+  const arms = page.getByRole('button', { name: /^Arms/ });
+  await arms.click();
+  await expect(page).toHaveURL(/topic=arms/);
+  await expect(names.getByText('Outer arm', { exact: true })).toBeVisible();
+  await overview();
+  // The last line of the list, the farthest arm: scrolled to, as a finger would. In a phone's
+  // drawer, or a wide screen's side panel.
+  await page.locator(':is(.galaxy-drawer, .galaxy-panel) [data-pick="galaxy:outer"]').click();
   await expect(globe).toHaveAttribute('data-framed', 'galactic:outer');
   expect(Number(await globe.getAttribute('data-distance'))).toBeLessThan(3.6e14);
   await expect(page).toHaveURL(/galactic=outer/);
@@ -135,6 +191,13 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   await expect(globe).toHaveAttribute('data-framed', 'centre');
   await expect(page.getByTestId('centre-labels').getByText('S2', { exact: true })).toBeAttached();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // The ruler is measured from the black hole, and names what is there.
+  await expect(page.getByTestId('zoom-readout')).toHaveText('5,000 AU');
+  await expect(page.locator('.zoom-rail .zoom-stop')).toHaveText([
+    'Black hole',
+    'Its stars',
+    'Milky Way',
+  ]);
   await page.getByRole('button', { name: '← Back', exact: true }).click();
   await overview();
 
@@ -143,6 +206,146 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   await expect(globe).toHaveAttribute('data-distance', '4.00');
   await page.goBack();
   await overview();
+});
+
+test('a phone’s drawer opens a topic from a link, with its whole list a pull away (#2333) @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The drawer is a phone’s: a wide screen names every kind at once.');
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const drawer = page.getByRole('region', { name: 'The Galaxy', exact: true });
+  const free = () =>
+    globe.evaluate((node) =>
+      Number.parseFloat(getComputedStyle(node).getPropertyValue('--free-bottom')),
+    );
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000');
+  await globeRendered(page);
+  // At rest: the row of topics alone, over the clock.
+  await expect(drawer).toHaveAttribute('data-position', 'map');
+  await expect(drawer.getByRole('heading')).toBeHidden();
+  const rest = await free();
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000&topic=black-holes');
+  await globeRendered(page);
+  await expect(drawer).toHaveAttribute('data-position', 'half');
+  await expect(drawer.getByRole('heading', { name: 'Black holes', exact: true })).toBeVisible();
+  await expect(drawer.getByRole('list').first()).toContainText('The giant at the centre');
+  await expect(
+    drawer.getByRole('listitem').filter({ has: page.locator('[data-hole]') }),
+  ).toHaveCount(82);
+  // The Galaxy keeps the room over the drawer, and the camera stays where the link put it.
+  await expect.poll(free).toBeGreaterThan(rest + 200);
+  const box = await drawer.boundingBox();
+  const size = page.viewportSize();
+  expect(box !== null && size !== null && box.y > size.height * 0.4).toBe(true);
+  await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
+  await drawer.getByRole('button', { name: 'Expand', exact: true }).click();
+  await expect(drawer).toHaveAttribute('data-position', 'full');
+  // Another topic keeps the height, and says what its pattern means.
+  await drawer.getByRole('button', { name: /^Planets/ }).click();
+  await expect(page).toHaveURL(/topic=planets/);
+  await expect(drawer).toHaveAttribute('data-position', 'full');
+  await expect(drawer).toContainText('a star with planets found round it');
+  await drawer.getByRole('button', { name: /^Black holes/ }).click();
+  // A line flies to the thing; Back returns to the Galaxy with the drawer as it was.
+  await drawer.locator('[data-hole="gaia-bh27"]').click();
+  await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
+  await expect(drawer).toBeHidden();
+  await page.getByRole('button', { name: '← Back', exact: true }).click();
+  await expect(drawer).toHaveAttribute('data-position', 'full');
+  // Escape closes it, back to the row.
+  await drawer.getByRole('button', { name: 'Half view', exact: true }).press('Escape');
+  await expect(drawer).toHaveAttribute('data-position', 'map');
+  await expect(page).not.toHaveURL(/topic=/);
+  expect(problems).toEqual([]);
+});
+
+test('inside the Galaxy a phone’s drawer asks “Where am I?”, and Stars is a topic of the whole (#2333) @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The drawer is a phone’s: a wide screen has the Galaxy’s side panel.');
+  const problems = collectProblems(page);
+  const drawer = page.getByRole('region', { name: 'The Galaxy', exact: true });
+  await test.step('Given a view 1,000 light-years out, Then the row is the one question', async () => {
+    await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,1485000000000');
+    await globeRendered(page);
+    await expect(drawer).toHaveAttribute('data-position', 'map');
+    await expect(drawer.getByRole('button', { name: /^Arms/ })).toBeHidden();
+  });
+  await test.step('When it is asked, Then the map opens with the Sun’s place in words, in the link too', async () => {
+    await drawer.getByRole('button', { name: 'Where am I?', exact: true }).click();
+    await expect(drawer).toHaveAttribute('data-position', 'half');
+    await expect(drawer.getByRole('heading', { name: 'Where am I?' })).toBeVisible();
+    await expect(drawer.locator('.galaxy-said')).toContainText('26,600 light-years');
+    await expect(drawer.getByRole('combobox', { name: 'Pick an arm' })).toBeVisible();
+    await expect(page).toHaveURL(/layers=milkyWay/);
+    await drawer.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(drawer).toHaveAttribute('data-position', 'map');
+    await expect(page).not.toHaveURL(/layers=milkyWay/);
+  });
+  await test.step('When a link opens Stars over the whole Galaxy, Then it says what is a model, and whom to credit', async () => {
+    await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000&topic=stars');
+    await globeRendered(page);
+    await expect(drawer.getByRole('heading', { name: 'Stars' })).toBeVisible();
+    await expect(drawer).toContainText('Measured star by star');
+    await expect(drawer.getByRole('link', { name: 'Hipparcos', exact: true })).toBeAttached();
+    // No button of the old panel is left on the phone.
+    await expect(page.locator('.galaxy-panel')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('on a wide screen the Galaxy’s side panel holds what a phone’s drawer holds (#2333)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has the same in its drawer.');
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'The Milky Way', exact: true });
+  await page.goto('./?t=2024-05-08T12:00&cam=45,143.5,360000000000000&layers=milkyWay');
+  await globeRendered(page);
+  await test.step('Given the map of the Galaxy, Then the panel opens on “Where am I?”', async () => {
+    await expect(panel.getByRole('heading', { name: 'Where am I?' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Where am I?' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(panel.locator('.galaxy-said')).toContainText('26,600 light-years');
+    // The old buttons are lines of its topics now.
+    await expect(page.getByRole('button', { name: 'Browse its black holes' })).toHaveCount(0);
+  });
+  await test.step('When a topic is picked by keyboard, Then its key, list and sources show, and nothing moves', async () => {
+    // Where the camera looks from and when; its distance to the last few metres wavers.
+    const at = (): string => {
+      const link = new URL(page.url()).searchParams;
+      const [lat, lon, far] = (link.get('cam') ?? '').split(',');
+      return [lat, lon, Number(far).toPrecision(9), link.get('t')].join();
+    };
+    const before = at();
+    await panel.getByRole('button', { name: 'Black holes', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(panel.getByRole('heading', { name: 'Black holes' })).toBeVisible();
+    await expect(page).toHaveURL(/topic=black-holes/);
+    await expect(panel.locator('[data-pick="galaxy:winds"]')).toBeVisible();
+    await expect(panel.locator('[data-hole]')).toHaveCount(82);
+    await expect(panel.getByRole('link', { name: /El-Badry/ }).first()).toBeAttached();
+    expect(at()).toBe(before);
+    // The panel stays within the screen, under the header: its list scrolls inside it.
+    const box = await panel.boundingBox();
+    const size = page.viewportSize();
+    expect(box?.y ?? -1).toBeGreaterThan(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size?.height ?? 0);
+    await expect(panel.getByRole('button', { name: 'Stars', exact: true })).toBeInViewport();
+  });
+  await test.step('When a line is picked, Then it goes there', async () => {
+    await panel.locator('[data-hole="gaia-bh27"]').click();
+    await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
+  });
+  expect(problems).toEqual([]);
 });
 
 test('the Galaxy’s map is offered on the zoom rail out at the Galaxy, not in Layers (#2245) @mobile', async ({
@@ -189,14 +392,13 @@ test('opening the Milky Way from Search zooms out to it (#2245) @mobile', async 
   await search.getByRole('searchbox').fill('The Milky Way');
   await search.getByRole('button', { name: /^The Milky Way.*Show layer/ }).click();
   const globe = page.getByTestId('globe');
-  await expect(globe).toHaveAttribute('data-distance', '3.60e+14', { timeout: 20_000 });
+  await expect(globe).toHaveAttribute('data-distance', '2.30e+14', { timeout: 20_000 });
   await expect(globe).toHaveAttribute('data-target', '20.0,-70.0');
   await expect(page.getByRole('combobox', { name: 'Pick an arm' })).toBeVisible();
 });
 
 test('the arm picker and map support a round trip from the Galaxy through an arm to the Sun @mobile', async ({
   page,
-  isMobile,
 }) => {
   test.slow();
   const globe = page.getByTestId('globe');
@@ -206,8 +408,8 @@ test('the arm picker and map support a round trip from the Galaxy through an arm
   await menu.selectOption('perseus');
   await expect(globe).toHaveAttribute('data-framed', 'galactic:perseus');
   const armDistance = await globe.getAttribute('data-distance');
-  if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
-  await page.locator('.galaxy-map .galaxy-label.is-sun').click();
+  // The map is the side panel's on a wide screen, and the drawer's on a phone (#2333).
+  await page.locator('.galaxy-map:visible .galaxy-label.is-sun').click();
   await expect(globe).toHaveAttribute('data-framed', 'sun');
   const back = page.getByRole('button', { name: '← Back', exact: true });
   await back.click();
@@ -221,10 +423,14 @@ test('the arm picker and map support a round trip from the Galaxy through an arm
   await menu.selectOption('outer');
   await expect(globe).toHaveAttribute('data-framed', 'galactic:outer');
   await showLayerRail(page);
-  await page.getByRole('slider', { name: 'Distance', exact: true }).fill('1000');
+  const slider = page.getByRole('slider', { name: 'Distance', exact: true });
+  // An arm's ruler ends at the Milky Way, and lets go of the arm there.
+  await slider.fill('1000');
   await expect(globe).toHaveAttribute('data-framed', 'earth');
-  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
   await expect(page).not.toHaveURL(/galactic=/);
+  // The Galaxy's own goes on from there.
+  await slider.fill('1000');
+  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
 });
 
 test('tapping a nearby galaxy flies to it in one step and browser Back restores the view @mobile', async ({

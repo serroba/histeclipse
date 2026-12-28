@@ -26,7 +26,7 @@ export function mapDetail(
     timer = window.setTimeout(() => {
       const image = new Image();
       image.decoding = 'async';
-      image.src = floorUrl(Number(step)).replace(/[^/]+\.png$/, 'native/' + step + '.webp');
+      image.src = floorUrl(Number(step)).replace(/[^/]+\.webp$/, 'native/' + step + '.webp');
       void image.decode().then(
         () => {
           if (

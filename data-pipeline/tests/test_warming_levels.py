@@ -103,7 +103,7 @@ def test_weights_the_mean_by_area() -> None:
 
 def test_names_maps_by_variable_and_level() -> None:
     assert file_name("temperature", 1.5) == "temperature-1.5.png"
-    assert file_name("precipitation", 2.0, "-robustness") == "precipitation-2-robustness.png"
+    assert file_name("precipitation", 2.0, "-robustness") == "precipitation-2-robustness.webp"
 
 
 def test_gives_each_level_its_crossing_periods_from_table_4_5() -> None:
@@ -168,7 +168,7 @@ def test_builds_maps_robustness_and_an_index(
 
     assert build(read, tmp_path) == 16
     index: dict[str, object] = json.loads((tmp_path / "index.json").read_text())  # pyright: ignore[reportAny]
-    assert index["schemaVersion"] == 1
+    assert index["schemaVersion"] == 2
     assert index["licence"] == "CC BY 4.0"
     assert index["baseline"] == "1850\u20131900"
     assert (index["columns"], index["rows"]) == (COLUMNS, ROWS)
@@ -203,9 +203,8 @@ def test_builds_maps_robustness_and_an_index(
     assert (blue, alpha) == (255, 255)
     assert decode(image.item(*node(85, 10), 0), 0.0, 8.0) == pytest.approx(4.0, abs=0.02)
 
-    robust = np.asarray(
-        Image.open(io.BytesIO((tmp_path / "temperature-2-robustness.png").read_bytes()))
-    )
+    with Image.open(tmp_path / "temperature-2-robustness.webp") as mask:
+        robust = np.asarray(mask.convert("L"))
     assert robust.shape == (ROWS, COLUMNS)
     assert robust.item(*node(-30, 0)) == ROBUST
     assert robust.item(*node(30, 0)) == NOT_ROBUST

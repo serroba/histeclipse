@@ -1,5 +1,6 @@
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import { pathName } from './pathName';
 
 function runoff(id: string, season: string) {
   const summer = season === 'Jun–Aug';
@@ -137,7 +138,7 @@ export function waterSupply(jump: (year: number) => void): {
             element(
               'p',
               {},
-              element('strong', {}, path + ' · '),
+              element('strong', {}, ...pathName(path), ' · '),
               southernEurope(path, season, year),
             ),
           );

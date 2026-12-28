@@ -9,7 +9,7 @@ sheets and inland seas left out, so the ice ages show as land that is colder, la
 shelves exposed by the lower sea) and partly missing (under the ice). The file is the one the
 pastclim package serves (Zenodo record 8415273, CC BY 4.0).
 
-Each kept step becomes a small RGBA PNG on the same node-registered 1° grid as the Scotese
+Each kept step becomes a small lossless RGBA WebP on the same node-registered 1° grid as the Scotese
 maps (361 columns from 180° W to 180° E, 181 rows from 90° N to 90° S), so the site samples
 both the same way. A node takes the mean of the valid 0.5° cells centred within half a degree
 of it (four cells; two at a pole), wrapping round the 180° meridian; a node with none has no
@@ -49,7 +49,7 @@ import numpy.typing as npt
 from PIL import Image
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
-from histeclipse_pipeline.raster import image, nodes, raster, two_temperatures
+from histeclipse_pipeline.raster import as_webp, image, nodes, raster, two_temperatures
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -258,7 +258,7 @@ def read_frames(opened: h5py.File, source: Source, ka: Iterable[int]) -> Iterato
 
 
 def write_krapp(frames: Iterable[tuple[int, Grid]], folder: Path, step: int = STEP_KA) -> int:
-    """Keep every ``step`` thousand years, then write one PNG per step and ``index.json``.
+    """Keep every ``step`` thousand years, then write one WebP per step and ``index.json``.
 
     The encoding's bounds span every kept step, so the frames are held until all are read.
     Every image carries today's (0 ka) map too, so the frames must include 0 ka.
@@ -271,7 +271,8 @@ def write_krapp(frames: Iterable[tuple[int, Grid]], folder: Path, step: int = ST
     coldest, warmest = bounds(grid for _, grid in grids)
     folder.mkdir(parents=True, exist_ok=True)
     for ka, grid in grids:
-        _ = (folder / file_name(ka)).write_bytes(to_png(grid, today, coldest, warmest))
+        png = to_png(grid, today, coldest, warmest)
+        _ = (folder / file_name(ka)).write_bytes(as_webp(png))
     means = [(ka, land_mean(grid)) for ka, grid in grids]
     body = json.dumps(index_file(means, coldest, warmest), separators=(",", ":"))
     _ = (folder / "index.json").write_text(body + "\n")
@@ -298,14 +299,14 @@ def fetch_krapp(folder: Path) -> int:  # pragma: no cover - needs network access
 
 
 def file_name(ka: int) -> str:
-    """Name the image for a time step by thousands of years ago, e.g. ``21.png``."""
-    return f"{ka}.png"
+    """Name the image for a time step by thousands of years ago, e.g. ``21.webp``."""
+    return f"{ka}.webp"
 
 
 def index_file(frames: list[tuple[int, float]], coldest: float, warmest: float) -> dict[str, Json]:
     """Build the manifest the web app reads: credit, encoding, grid shape and time steps."""
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sources": ["krapp2021"],
         "credit": CREDIT,
         "source": ZENODO_RECORD,

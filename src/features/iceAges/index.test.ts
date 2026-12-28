@@ -53,12 +53,12 @@ const source = (id: string, era: 'today' | 'lgm') => ({
   era,
   label: id,
   credit: 'test',
-  most: `${id}-most.png`,
-  yearRound: `${id}-year.png`,
+  most: `${id}-most.webp`,
+  yearRound: `${id}-year.webp`,
   extent: 0.1,
 });
 const seaIce = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   ...grid,
   stepsPerPercent: 2.5,
   raster: SOME_RASTER,
@@ -68,8 +68,9 @@ const catalogs: Record<string, unknown> = {
   'sealevel/index.json': levels,
   'shelf/index.json': {
     ...credit,
+    schemaVersion: 2,
     ...grid,
-    file: 'shelf.png',
+    file: 'shelf.webp',
     lowest: -200,
     highest: 55,
     raster: SOME_RASTER,
@@ -224,7 +225,7 @@ describe('ice-age feature integration, without a DOM or WebGL', () => {
     const view = h.part.bar(deep, 0.03);
     expect(view.coastline).toMatchObject({ seaLevel: -90, label: 'bintanja-2008', instead: null });
     expect(h.globe.setShelf).toHaveBeenLastCalledWith({
-      url: '/assets/data/shelf/shelf.png',
+      url: '/assets/data/shelf/shelf.webp',
       ...grid,
       lowest: -200,
       highest: 55,
@@ -262,7 +263,7 @@ describe('ice-age feature integration, without a DOM or WebGL', () => {
     );
     expect(h.globe.setSeaIce).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        pastMost: '/assets/data/seaice/miroc-es2l-most.png',
+        pastMost: '/assets/data/seaice/miroc-es2l-most.webp',
         mix: 1,
       }),
     );

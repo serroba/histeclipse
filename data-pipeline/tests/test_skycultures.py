@@ -94,6 +94,8 @@ def test_writes_columns_for_the_stars_found() -> None:
     assert file["epoch"] == 2000
     assert file["parallax"] == [None, 88.85]
     assert "Hipparcos" in str(file["source"])
+    assert file["licence"] == "CC BY-NC 3.0 IGO"
+    assert str(file["credit"]).startswith("ESA: ")
     assert breaches("hip-stars", file) == []
 
 

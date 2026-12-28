@@ -118,7 +118,7 @@ function story() {
     element(
       'p',
       { class: 'climate-fine' },
-      'Dashed: the warmest it has been. On the post, 0 is the sea’s level around 2005. In grey: the range the models give.',
+      'The dashed line marks peak warming. Zero marks sea level around 2005. Grey shows how far the estimates spread.',
     ),
     back,
     element(

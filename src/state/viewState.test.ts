@@ -44,6 +44,28 @@ describe('withLayer', () => {
     expect([...withLayer(layers('dates', 'genomes'), 'rocks', true)]).toEqual(['genomes', 'rocks']);
   });
 
+  it('keeps forest loss, which colours the ground, from the other maps that do (#503)', () => {
+    const forest = withLayer(layers('empires', 'rain', 'oceanTemp'), 'forestLoss', true);
+    expect(forest).toEqual(layers('empires', 'oceanTemp', 'forestLoss'));
+    expect(withLayer(forest, 'haze', true)).toEqual(layers('empires', 'haze'));
+  });
+
+  it('keeps farmland, which colours the ground, from the other maps that do (#503)', () => {
+    const farmed = withLayer(layers('empires', 'ways', 'oceanTemp'), 'farmland', true);
+    expect(farmed).toEqual(layers('empires', 'oceanTemp', 'farmland'));
+    expect(withLayer(farmed, 'forestLoss', true)).toEqual(
+      layers('empires', 'oceanTemp', 'forestLoss'),
+    );
+  });
+
+  it('keeps the haze, which covers land and sea, apart from the maps of either (#507)', () => {
+    const hazy = withLayer(layers('empires', 'rain', 'oceanTemp'), 'haze', true);
+    expect(hazy).toEqual(layers('empires', 'haze'));
+    expect(withLayer(hazy, 'rain', true)).toEqual(layers('empires', 'rain'));
+    expect(withLayer(hazy, 'oceanTemp', true)).toEqual(layers('empires', 'oceanTemp'));
+    expect(withLayer(hazy, 'futures', true)).toEqual(layers('futures'));
+  });
+
   it('keeps one halo round the Earth at a time: fossil CO₂’s or a metal’s (#2075)', () => {
     const metals = withLayer(layers('empires', 'extraction'), 'metals', true);
     expect(metals).toEqual(layers('empires', 'metals'));
@@ -76,6 +98,13 @@ describe('toggledLayer', () => {
     // The same from the Layers panel, which says on or off rather than turning it over.
     expect(layerTurned(picked, 'eclipses', false).selection).toBeNull();
     expect(layerTurned(picked, 'eclipses', true).selection).toBe(picked.selection);
+  });
+
+  it('lets go of the step of London’s plan when Climate futures goes off (#2395)', () => {
+    const base = defaultViewState(new Date(Date.UTC(2026, 0, 1)));
+    const followed: ViewState = { ...layerTurned(base, 'futures', true), planStep: 2 };
+    expect(layerTurned(followed, 'comets', true).planStep).toBe(2);
+    expect(layerTurned(followed, 'futures', false).planStep).toBeNull();
   });
 
   it('leaves the metals’ cubes for the globe when Metals goes off, or Extraction takes its place (#2075)', () => {

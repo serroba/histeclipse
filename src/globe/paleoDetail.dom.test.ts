@@ -15,8 +15,8 @@ afterEach(() => {
 function at(ma: number, mix = 1) {
   const path = '/example/data/paleodem/';
   return {
-    younger: path + String(Math.max(0, ma - 5)) + '.png',
-    older: path + String(ma) + '.png',
+    younger: path + String(Math.max(0, ma - 5)) + '.webp',
+    older: path + String(ma) + '.webp',
     mix,
     columns: 1801,
     rows: 901,

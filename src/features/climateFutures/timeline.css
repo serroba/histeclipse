@@ -58,6 +58,18 @@
   background: #0a1020;
 }
 
+/* Beside the globe with one path, the bar picks it (#2390): the way to compare two scrolls off
+   with the page, and an open subject's name has the top to itself (planGroup.css). */
+.globe-panels:not([data-position]) .timeline-controls:not(.is-pair) {
+  position: static;
+}
+
+/* The name stands flush with the top of what scrolls: over the panel's own padding, so that
+   nothing scrolling by shows above it. */
+.globe-panels:not([data-position]) .timeline-controls:not(.is-pair) ~ * {
+  --path-height: calc(4px - var(--panel-pad-top, 4px));
+}
+
 /* On phones the sheet list scrolls. Let the scenario stick to that scrollport. */
 .globe-panels[data-position] .climate-panel[data-page='timeline'] {
   overflow: visible;

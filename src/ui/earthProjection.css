@@ -173,6 +173,8 @@
 
 @media (min-width: 601px) and (min-height: 501px) {
   :where([id='app']:has(> .earth-projection:not([hidden]))) .globe-panels {
-    max-height: calc(100vh - var(--free-bottom, 0px) - var(--hud-bottom, 0px) - 74px);
+    max-height: calc(
+      100vh - var(--panels-bottom, var(--free-bottom, 0px)) - var(--hud-bottom, 0px) - 74px
+    );
   }
 }

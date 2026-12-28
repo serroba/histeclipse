@@ -41,7 +41,10 @@ function visit(data: unknown) {
   if (!stage) throw new Error('Missing stage');
   store.subscribe(part.render);
   part.render(store.get());
+  // The page has a note of its own for a tapped word: this window's comes only with a visit.
+  expect(stage.querySelector('.term-tip')).toBeNull();
   part.open();
+  expect(stage.querySelector('.term-tip')).not.toBeNull();
   expect(part.watches(store.get())).toEqual(['7599', store.get().time]);
   function show(exo: string) {
     store.set((s) => ({ ...s, exo }));
@@ -59,7 +62,7 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   }, 5000);
   const input = stage.querySelector<HTMLInputElement>('input[type=search]');
   const select = stage.querySelector('select');
-  const slider = stage.querySelector<HTMLInputElement>('input[type=range]');
+  const slider = stage.querySelector<HTMLInputElement>('.exo-clock input');
   const labels = stage.querySelector<HTMLElement>('.exo-labels');
   if (!input || !select || !slider || !labels) throw new Error('Missing controls');
   Object.defineProperties(labels, { clientWidth: { value: 800 }, clientHeight: { value: 500 } });
@@ -70,6 +73,8 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   expect(store.get().exo).toBe('7599~star');
   expect(stage.textContent).toContain('5911 K');
   expect(stage.textContent).toContain('1.109 × Sun');
+  expect(stage.textContent).toContain('1.06 solar masses');
+  expect(stage.textContent).toContain('1,540,000 km');
   expect(labels.hidden).toBe(true);
   stage.querySelector<HTMLButtonElement>('nav button')?.click();
   tick();
@@ -80,9 +85,6 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   stage.querySelector<HTMLButtonElement>('nav button')?.click();
   stage.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
   expect(stage.textContent).toContain('Linear orbital scale');
-  stage.querySelectorAll<HTMLButtonElement>('.exo-zoom button').forEach((b) => {
-    b.click();
-  });
   function search(value: string) {
     if (!input) throw new Error('No search box');
     input.value = value;
@@ -127,6 +129,7 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   stage.dispatchEvent(new Event('cancel'));
   expect(store.get().exo).toBeNull();
   expect(stage.open).toBe(false);
+  expect(stage.querySelector('.term-tip')).toBeNull();
   expect(gpu.release).toHaveBeenCalledOnce();
 }, 15000);
 
@@ -197,7 +200,75 @@ it('ignores a catalogue arriving after the reader has left', async () => {
   expect(stage.querySelector('canvas')).toBeNull();
 });
 
+/** A reader who asked for less motion: every glide lands at once. */
+function lessMotion() {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: query.includes('reduced-motion'),
+        addEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
+  );
+}
+
+it('says how far off the reader is, on the ruler every view in space has', async () => {
+  lessMotion();
+  const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+  const { stage, show } = visit(nearby);
+  await vi.waitFor(() => {
+    expect(stage.querySelector('nav')).not.toBeNull();
+  }, 5000);
+  const tick = () =>
+    frames.mock.calls.at(-1)?.[0](performance.now() + frames.mock.calls.length * 100);
+  const reading = stage.querySelector<HTMLElement>('.zoom-reading');
+  const slider = stage.querySelector<HTMLInputElement>('.zoom-slider');
+  if (!reading || !slider) throw new Error('No ruler');
+  const press = (name: string) => {
+    const buttons = [...stage.querySelectorAll<HTMLButtonElement>('.zoom-rail button')];
+    const pressed = buttons.find((b) =>
+      [b.textContent, b.getAttribute('aria-label')].includes(name),
+    );
+    if (!pressed) throw new Error(name);
+    pressed.click();
+    tick();
+  };
+  tick();
+  expect(reading.textContent).toBe('16 AU');
+  expect(slider.getAttribute('aria-valuetext')).toBe('16 AU from HD 10180');
+  press('c');
+  expect(reading.textContent).toBe('0.2 AU');
+  expect(reading.title).toContain('closer together');
+  expect(reading.title).toContain('from the Earth to the Sun');
+  press('Zoom in');
+  press('Zoom in');
+  expect(reading.textContent).toMatch(/^\d,\d00,000 km$/);
+  press('HD 10180');
+  expect(reading.textContent).toBe('2,800,000 km');
+  // To scale, the same planet is seen from the same distance
+  stage.querySelector<HTMLInputElement>('.exo-hint input')?.click();
+  press('c');
+  expect(reading.textContent).toBe('0.2 AU');
+  // The end of the ruler stays in the view, under the knob; one more press leaves
+  slider.value = '1000';
+  slider.dispatchEvent(new Event('input'));
+  tick();
+  expect(stage.open).toBe(true);
+  show('43587~55 Cnc e');
+  tick();
+  expect(reading.textContent).toBe('44,000 km');
+  expect(reading.title).toContain('23,900 km across');
+  reading.click();
+  expect(stage.querySelector('.term-tip')?.textContent).toContain('55 Cnc e');
+  show('7599~HD 10180 c');
+  tick();
+  expect(reading.textContent).toBe('Size unknown');
+  expect(slider.getAttribute('aria-valuetext')).toBe('Size unknown');
+  expect(reading.title).toContain('no width for HD 10180 c');
+  stage.querySelector('button')?.click();
+}, 15000);
+
 it('zooms out from the planet to its system and then restores the nearby star view', async () => {
+  lessMotion();
   const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
   const { stage, store, show } = visit(nearby);
   await vi.waitFor(() => {
@@ -206,14 +277,25 @@ it('zooms out from the planet to its system and then restores the nearby star vi
   const camera = { ...store.get().camera, distance: 7.12e11 };
   store.set((state) => ({ ...state, camera }));
   show('7599~HD 10180 c');
-  const out = stage.querySelector<HTMLButtonElement>('.exo-zoom button:last-child');
-  function leave() {
-    for (let i = 0; i < 4; i++) out?.click();
+  const out = stage.querySelector<HTMLButtonElement>('[aria-label="Zoom out"]');
+  const frame = () =>
     frames.mock.calls.at(-1)?.[0](performance.now() + frames.mock.calls.length * 100);
+  function leave() {
+    for (let i = 0; i < 4 && stage.open; i++) {
+      out?.click();
+      frame();
+      frame();
+    }
   }
-  leave();
+  // From a planet the stop at the end names where it leads
+  frame();
+  const system = [...stage.querySelectorAll<HTMLButtonElement>('.zoom-stop')].at(-1);
+  expect(system?.textContent).toBe('Its system');
+  system?.click();
+  frame();
   expect(store.get().exo).toBe('7599');
   expect(stage.querySelector('h2')?.textContent).toBe('HD 10180');
+  frame();
   leave();
   expect(stage.open).toBe(false);
   expect(store.get().exo).toBeNull();

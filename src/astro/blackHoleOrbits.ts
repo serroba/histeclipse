@@ -15,8 +15,6 @@ type Triple = readonly [number, number, number];
 
 /** Radius of the horizon of a Sun's mass, 2GM/c², km. */
 const HORIZON_KM = 2.953_25;
-/** The Sun's radius, km (IAU 2015 nominal). */
-export const SUN_RADIUS_KM = 695_700;
 const DAYS_PER_YEAR = 365.25;
 const KM_S_PER_AU_DAY = KM_PER_AU / 86_400;
 

@@ -25,7 +25,7 @@ test(
     // Below the fade-out range even at the globe's 2× pixel density.
     await page.setViewportSize({ width: 480, height: 270 });
     await expect(globe).not.toHaveAttribute('data-paleo-detail', /.+/);
-    await expect(globe).toHaveAttribute('data-deep-time', /paleodem\/70\.png/);
+    await expect(globe).toHaveAttribute('data-deep-time', /paleodem\/70\.webp/);
     expect(problems).toEqual([]);
   },
 );

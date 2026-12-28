@@ -305,7 +305,7 @@ describe('El Niño and La Niña as a feature', () => {
     expect(panels.at(-1)).toMatchObject({
       section: {
         at: 1998 * 12,
-        packed: { image: { url: '/data/ocean-temperature/section/1998-01.png' } },
+        packed: { image: { url: '/data/ocean-temperature/section/1998-01.webp' } },
       },
     });
   });

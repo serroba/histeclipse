@@ -1,4 +1,7 @@
 import { expect, globeRendered, test } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test('Follow Archaeopteryx across specimens and retrace both questions @mobile @acceptance', async ({
   page,

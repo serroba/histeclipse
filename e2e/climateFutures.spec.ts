@@ -1,5 +1,8 @@
-import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
+import type { Locator, Page } from '@playwright/test';
+
+import { serveGround } from './groundRelease';
 import {
   collectProblems,
   expect,
@@ -12,14 +15,149 @@ import {
 /** The one clock (#2182): the years' bar, on the industrial era, which runs to 2100. */
 const barYear = (page: Page) => page.getByRole('slider', { name: 'Year in the industrial era' });
 
-/** Open every subject of the evidence, which starts shut (#2182). */
+/**
+ * Open every subject of the year's evidence, which starts shut (#2182), but the one that takes
+ * the globe.
+ */
 async function openEvidence(page: Page): Promise<void> {
-  const groups = page.locator('.plan-group');
+  const groups = page.locator('.climate-timeline .plan-group:not(:has(> .heat-work))');
   await expect(groups.first()).toBeVisible();
   for (const group of await groups.all()) {
     if ((await group.getAttribute('open')) === null) await group.locator('> summary').click();
   }
 }
+
+/**
+ * The key to the map on the globe, over the years' track (#2392). On a phone it waits while the
+ * panels' sheet is open, and comes with the map when the sheet is put away: the sheet is put
+ * away to read it, and brought back.
+ */
+async function expectMapKey(page: Page, map: string, says: readonly string[]): Promise<void> {
+  const key = page.getByTestId('futures-key');
+  await expect(key).toHaveAttribute('data-map', map);
+  const sheet = page.locator('.globe-panels[data-position]');
+  const phone = (await sheet.count()) > 0;
+  if (phone) {
+    await expect(key).toBeHidden();
+    await sheet.locator('.sheet-toggle').click();
+  }
+  await expect(key).toBeInViewport({ ratio: 1 });
+  for (const text of says) await expect(key).toContainText(text);
+  // Nothing in the line is cut off at the bar's edge.
+  expect(await key.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  if (phone) await sheet.locator('.sheet-toggle').click();
+}
+
+/**
+ * Pick a map in the bar's row (#2403): a chip beside the globe; on a phone the list, which comes
+ * with the key when the panels' sheet is put away.
+ */
+async function pickMap(page: Page, name: string): Promise<void> {
+  const key = page.getByTestId('futures-key');
+  const sheet = page.locator('.globe-panels[data-position]');
+  if ((await sheet.count()) === 0) {
+    await key.getByRole('button', { name, exact: true }).click();
+    return;
+  }
+  await sheet.locator('.sheet-toggle').click();
+  await key.getByRole('combobox', { name: 'Map on the globe' }).selectOption({ label: name });
+  await sheet.locator('.sheet-toggle').click();
+}
+
+/**
+ * The control that picks the emissions path (#2390): the bar's beside the globe, and the panel's
+ * own on a phone, where the bar's is folded away while a panel is open.
+ */
+async function pathPicker(page: Page): Promise<Locator> {
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await expect(panel).toBeVisible();
+  const phone = (await page.locator('.globe-panels[data-position]').count()) > 0;
+  return phone
+    ? panel.getByRole('combobox', { name: 'Emissions path', exact: true })
+    : page.getByTestId('history-path');
+}
+
+/** A story's row, by its name: its card on the shelf says the same (#2394). */
+const storyRow = (panel: Locator, name: string): Locator =>
+  panel.locator('.plan-group > summary', { hasText: name });
+
+test('the bar names the map on the globe, and picks another (#2403) @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=51.5,0.1,3&t=2050-06-01T12:00Z');
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  await pickMap(page, 'Rain');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^precipitation:1.5/);
+  await expectMapKey(page, 'precipitation', ['≤−40%', 'with the world 1.5°C warmer']);
+  // A map of another page of the panel: the page comes with it.
+  await pickMap(page, 'Coasts');
+  const coasts = panel.getByRole('button', { name: 'Coasts', exact: true });
+  await expect(coasts).toHaveAttribute('aria-pressed', 'true');
+  await expectMapKey(page, 'coasts', ['the shore as the sea rises']);
+  await pickMap(page, 'Warming');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  await expect(coasts).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the bar marks where the globe’s map changes, and a stop goes to its year (#2403) @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=51.5,0.1,3&t=2040-06-01T12:00Z&yw=1750,2100');
+  const globe = page.getByTestId('globe');
+  const stops = page.getByTestId('map-stops');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  // Where the path picked passes each level, in the place of the ages' bands: no taller a bar.
+  await expect(stops).toHaveAccessibleName('When the Intermediate path passes each warming level');
+  await expect(stops.getByRole('button')).toHaveCount(2);
+  await expect(page.locator('.history-lane .period-bands')).toBeHidden();
+  expect((await stops.boundingBox())?.height).toBe(22);
+  const first = stops.getByRole('button', { name: /^1\.5°C.*around 2031/ });
+  const second = stops.getByRole('button', { name: /^2°C.*around 2053/ });
+  await expect(first).toHaveAttribute('aria-current', 'true');
+  await second.click();
+  await expect(barYear(page)).toHaveValue('2053');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:2/);
+  await expect(second).toHaveAttribute('aria-current', 'true');
+  // Each stop is found by its own tap, close as they are on a phone.
+  await first.click();
+  await expect(barYear(page)).toHaveValue('2031');
+  // The Coasts' map has a regional map for two years: those are its stops.
+  await pickMap(page, 'Coasts');
+  await expect(stops).toHaveAccessibleName('Years with a regional map of the sea’s rise');
+  await stops.getByRole('button', { name: /^2100/ }).click();
+  await expect(barYear(page)).toHaveValue('2100');
+});
+
+test('a phone’s panels, put away, say the pinned place’s figure and open the rest (#2403) @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Beside the globe the panel is open, with the place’s figures at its top');
+  await page.goto('./?layers=futures&cam=51.5,0.1,3&loc=51.5,0.1&t=2050-06-01T12:00Z&yw=1750,2100');
+  const sheet = page.locator('.globe-panels[data-position]');
+  const strip = sheet.locator('.sheet-toggle');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    /^temperature:1.5/,
+  );
+  // Open, the strip puts the panels away. Put away, it says the place, the year and the figure.
+  await expect(strip).toHaveText('Show map ↓');
+  await strip.click();
+  const says = strip.locator('.sheet-says');
+  await expect(says).toHaveText('51.5°N 0.1°E in 2050 · +1.5°C warmer');
+  await expect(strip).toContainText('More about here');
+  expect(await says.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // It follows the bar's year: past the next crossing, the next level's map.
+  await page.getByTestId('map-stops').getByRole('button', { name: /^2°C/ }).click();
+  await expect(says).toHaveText(/^51\.5°N 0\.1°E in 2053 · \+\d\.\d°C warmer$/);
+  // A tap opens the rest, with the place's figures at the top.
+  await strip.click();
+  await expect(sheet).toHaveAttribute('data-position', 'half');
+  await expect(strip).toHaveText('Show map ↓');
+  await expect(sheet.locator('.plan-place')).toContainText('Pinned · 51.5°N 0.1°E');
+});
 
 test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
   page,
@@ -101,8 +239,10 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   const pick = async (name: string) => {
     await panel.getByRole('button', { name, exact: true }).click();
   };
-  // It asks of the level the year shown has passed; here of the next.
-  await pick('When?');
+  // When each path passes a level is told under the level's map, on Levels (#2403).
+  await pick('Levels');
+  const when = panel.getByText('When each path passes this level');
+  await when.click();
   await pick('2°C');
   await expect(panel.locator('.timing-path')).toHaveCount(5);
   await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2043–2062');
@@ -111,9 +251,10 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await pick('4°C');
   await pick('Very high emissions');
   await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2075–2094');
-  await expect(page).toHaveURL(/when:SSP5-8[.]5/);
+  await expect(page).toHaveURL(/map:SSP5-8[.]5/);
   await page.reload();
-  await expect(panel.locator('.timing-detail')).toContainText('SSP5-8.5');
+  await when.click();
+  await expect(panel.locator('.timing-detail')).toContainText('Very high SSP5-8.5 · ');
   await pick('AMOC');
   await expect(panel.getByRole('checkbox')).toBeHidden();
   await expect(panel.getByRole('button', { name: 'Temperature' })).toBeHidden();
@@ -149,7 +290,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     await expect(control).toHaveCount(1);
     await expect(own.and(control.locator('xpath=ancestor::section[1]'))).toHaveCount(1);
   }
-  await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP5-8.5');
+  await (await pathPicker(page)).selectOption('SSP5-8.5');
   await panel.getByRole('button', { name: /4°C.*2075/ }).click();
   await expect(slider).toHaveValue('2085');
   await expect(page.getByTestId('globe')).toHaveAttribute(
@@ -159,7 +300,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   await expect(panel.locator('.emissions-chart')).toHaveAttribute('aria-label', /SSP5-8.5 in 2085/);
   await panel.locator('.forcing-chart').scrollIntoViewIfNeeded();
   await expect(slider).toBeInViewport();
-  await expect(panel.getByRole('combobox', { name: 'Emissions scenario' })).toBeInViewport();
+  await expect(await pathPicker(page)).toBeInViewport();
   await expect(panel.locator('.concentration-chart')).toHaveAccessibleName(/931 ppm/);
   await expect(panel.locator('.forcing-chart')).toHaveAccessibleName(
     /SSP5-8.5 in 2085, 8\.70 W\/m²/,
@@ -170,7 +311,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   await page.reload();
   await expect(slider).toHaveValue('2085');
   await openEvidence(page);
-  await panel.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'precipitation:1.5:agreement',
@@ -203,12 +344,19 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   const { x, y } = await globeCentre(page);
   await page.mouse.click(x, y);
   await expect(plan).toContainText('Pinned');
+  // The colours' key is with the map (#2392): warming's, with its hatching, then rainfall's.
+  await expectMapKey(page, 'temperature', [
+    '≥10',
+    'with the world 4°C warmer than 1850–1900',
+    'models disagree',
+  ]);
   await plan.getByRole('button', { name: /Rainfall/ }).click();
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'precipitation:4:agreement',
   );
-  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await expectMapKey(page, 'precipitation', ['≤−40%', '≥40%', 'warmer than 1850–1900']);
+  await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
   await expect(plan.locator('.annual-map')).toContainText('Annual rainfall at 1.5°C');
@@ -218,7 +366,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await plan.getByRole('button', { name: 'Unpin' }).click();
   await expect(plan).toContainText('Centre');
-  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP3-7.0');
+  await (await pathPicker(page)).selectOption('SSP3-7.0');
   await expect(heat).toContainText('No 3°C map');
   await expect(heat).toContainText('At 2°C global +2.6°C · At 4°C global +5.0°C');
 });
@@ -237,7 +385,7 @@ test('compare a coastal pin with the global curve and exclude inland padding @mo
   await expect(barYear(page)).toHaveValue('2100');
   await expect(panel.locator('.sea-outlook')).toContainText('56 cm');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−6.8 Sv');
-  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await (await pathPicker(page)).selectOption('SSP1-1.9');
   await expect(panel).toContainText('Regional maps cover');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−3.8 Sv');
   await expect(panel.locator('.sea-snapshots')).toBeHidden();
@@ -262,7 +410,7 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   const year = barYear(page);
   const row = (name: string) =>
     table.getByRole('row').filter({ hasText: name }).locator('td strong');
-  await panel.getByRole('button', { name: 'Compare', exact: true }).click();
+  await panel.getByRole('button', { name: 'Compare two paths' }).click();
   const assessed = panel.locator('.assessed-warming');
   await openEvidence(page);
   await expect(assessed.locator('summary strong')).toHaveText(['+2.7°C', '+4.4°C']);
@@ -273,7 +421,7 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(assessed.locator('summary strong')).toHaveText(['+2.35°C', '+3.28°C']);
   await expect(assessed.locator('svg')).toHaveAttribute(
     'aria-label',
-    /SSP2-4.5 solid · SSP5-8.5 dashed/,
+    /Intermediate SSP2-4\.5 solid · Very high SSP5-8\.5 dashed/,
   );
   await year.fill('2100');
   await table.getByRole('button', { name: 'Swap scenarios' }).click();
@@ -303,7 +451,48 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(row('Nearby sea')).toHaveText(['—', '—']);
   await panel.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(table).toBeHidden();
-  await expect(panel.getByRole('combobox', { name: 'Emissions scenario' })).toHaveValue('SSP5-8.5');
+  await expect(await pathPicker(page)).toHaveValue('SSP5-8.5');
+});
+
+test('the path is picked in one place, and named in the same words (#2390) @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=30,10,4&loc=30,10&t=2050-06-01T12:00Z&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const picker = await pathPicker(page);
+  const own = panel.getByRole('combobox', { name: 'Emissions path', exact: true });
+  const bar = page.getByTestId('history-path');
+  const phone = (await page.locator('.globe-panels[data-position]').count()) > 0;
+  // Beside the globe the bar's picker is in view, and the panel has none; on a phone the bar's
+  // is folded away, and the sheet keeps one.
+  await expect(own).toBeVisible({ visible: phone });
+  await expect(bar).toBeVisible({ visible: !phone });
+  await expect(picker.locator('option:checked')).toHaveText('Intermediate path');
+  await picker.selectOption({ label: 'Very high path' });
+  await expect(page).toHaveURL(/timeline:SSP5-8\.5:/);
+  // The date's own line names it in the same words.
+  if (!phone) await expect(page.locator('.hud-detail')).toContainText('Very high path');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    /^temperature:2/,
+  );
+  // Two paths: the first is named beside the second's picker where the bar picks it.
+  await panel.getByRole('button', { name: 'Compare two paths' }).click();
+  const second = panel.getByRole('combobox', { name: 'Compare with' });
+  await expect(second).toHaveValue('SSP1-2.6');
+  await expect(second.locator('option:checked')).toHaveText('Low');
+  await expect(panel.locator('.path-name')).toBeVisible({ visible: !phone });
+  if (!phone) await expect(panel.locator('.path-name')).toHaveText('Very high');
+  await expect(own).toBeVisible({ visible: phone });
+  await expect(page).toHaveURL(/timeline:SSP5-8\.5::SSP1-2\.6/);
+  // The line of controls fits the panel.
+  const row = panel.locator('.scenario-choices');
+  expect(await row.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await panel.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(second).toBeHidden();
+  await expect(picker).toHaveValue('SSP5-8.5');
 });
 
 test('explore later sea levels without moving other projections past 2100 @mobile', async ({
@@ -361,7 +550,7 @@ test('see the warmth come back but not the sea, past the end of the bar @mobile'
   await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
   const bar = await barYear(page).inputValue();
   expect(requests).toHaveLength(0);
-  await panel.getByText('Too warm, then back · to 2300').click();
+  await storyRow(panel, 'Too warm, then back · to 2300').click();
   const story = panel.getByRole('region', { name: 'Too warm, then back' });
   const said = story.locator('.overshoot-said');
   await expect(said).toContainText('2150: both paths are 1.5 °C warmer');
@@ -375,6 +564,486 @@ test('see the warmth come back but not the sea, past the end of the bar @mobile'
   await expect(barYear(page)).toHaveValue(bar);
   // Nothing sticks out sideways on a phone.
   expect(await story.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
+test('see what London means to raise by when, and go to a step’s year @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await barYear(page).fill('2045');
+  await storyRow(panel, 'One city’s plan · London').click();
+  const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  // Opened by its name, the plan starts at the top of the panel (#2388).
+  await expect(plan.locator('p').first()).toBeInViewport({ ratio: 1 });
+  await expect(plan.locator('[data-standing="next"]')).toContainText('2050');
+  await expect(plan).toContainText('If nothing were raised, by 2045');
+  // The plan beside the three paths the regional maps cover.
+  await expect(plan.locator('.thames-rises li')).toHaveCount(4);
+  await plan.getByRole('button', { name: /^2070/ }).click();
+  await expect(barYear(page)).toHaveValue('2070');
+  await expect(plan.locator('[data-standing="next"]')).toContainText('2090');
+  await expect(plan).toContainText('the Thames Barrier itself falls short');
+  // Nothing sticks out sideways on a phone.
+  expect(await plan.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // Far down the plan, its name is still in view, and shuts it (#2388): under the path's picker
+  // where that stays over the evidence, and at the very top of what scrolls where the bar
+  // picks the path and the panel has no picker to keep (#2390).
+  const name = panel.locator('.plan-group[open] > summary');
+  const controls = panel.locator('.timeline-controls');
+  const kept = (await controls.evaluate((node) => getComputedStyle(node).position)) === 'sticky';
+  const under = async () => {
+    const top = await name.evaluate((node) => node.getBoundingClientRect().top);
+    if (kept) return top - (await controls.evaluate((node) => node.getBoundingClientRect().bottom));
+    return name.evaluate((node, at) => {
+      let scroller = node.parentElement;
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+        scroller = scroller.parentElement;
+      if (!scroller) throw new Error('Nothing scrolls the plan');
+      // Flush with the inside of the panel's border: nothing scrolling by shows above it.
+      return at - (scroller.getBoundingClientRect().top + scroller.clientTop);
+    }, top);
+  };
+  await plan.getByText('Is it on track?').scrollIntoViewIfNeeded();
+  // All of it, to a pixel: flush with the panel's edge, it shares that edge's rounding, and
+  // half a pixel is a sixtieth of a name this tall. Where it sits is measured next.
+  await expect(name).toBeInViewport({ ratio: 0.95 });
+  expect(Math.abs(await under())).toBeLessThan(1);
+  await name.click();
+  await expect(plan).toBeHidden();
+  await expect(storyRow(panel, 'One city’s plan · London')).toBeInViewport({ ratio: 1 });
+});
+
+test('the stories have a shelf, and a place by the Thames offers London’s plan itself (#2394) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  // Beside the globe, the size the card is promised at: a laptop's panel is a few lines tall.
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1440, height: 900 });
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/thames-areas.json')) requests.push(request.url());
+  });
+  const at = (place: string) =>
+    `./?layers=futures&cam=${place},4&loc=${place}&t=2050-06-01T12:00Z&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:`;
+  await page.goto(at('30,10'));
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const shelf = panel.getByRole('region', { name: 'Stories' });
+  const offer = panel.locator('.story-card.is-offer');
+  // Away from London the four stories are on the shelf, the plan among them, each with what it
+  // answers; the place offers none of them as its own.
+  const cards = shelf.getByRole('button');
+  await expect(cards).toHaveText([
+    /^Heat and work.*How much work does the heat take\?$/,
+    /^One city’s plan · London.*How will one city keep the sea out\?$/,
+    /^What could it cost\?.*Why is there no one figure for the harm\?$/,
+    /^Too warm, then back · to 2300.*If it cools again, what comes back\?$/,
+  ]);
+  await expect(offer).toBeHidden();
+  expect(requests).toHaveLength(0);
+  // The shelf comes right under the place's readings, before any of the evidence's rows.
+  const tops = await panel.evaluate((node) => {
+    const top = (selector: string) =>
+      node.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
+    return { readings: top('.plan-fields'), shelf: top('.story-shelf'), rows: top('.plan-group') };
+  });
+  expect(tops.shelf).toBeGreaterThan(tops.readings);
+  expect(tops.shelf).toBeLessThan(tops.rows);
+  // No card is cut off sideways, on a phone either.
+  expect(await shelf.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // A card opens what its row opens, with the row's name at the top of what is read.
+  await cards.filter({ hasText: 'What could it cost?' }).click();
+  await expect(panel.locator('.damage-costs')).toContainText('No single figure is given here');
+  await expect(storyRow(panel, 'What could it cost?')).toBeInViewport({ ratio: 0.95 });
+
+  // With the pin at London, the plan's card is in view as the panel opens, with the plan's
+  // areas as its picture, and says that it is one city's.
+  await page.goto(at('51.5,0.1'));
+  await expect(offer).toBeInViewport({ ratio: 0.99 });
+  await expect(offer).toContainText('One city’s plan · London');
+  await expect(offer).toContainText('where one city has planned for a rising sea');
+  await expect(offer.locator('.thames-picture path')).toHaveCount(23);
+  await expect(offer.locator('.thames-picture')).toBeInViewport({ ratio: 0.99 });
+  // It is offered once: the shelf keeps the other three.
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ hasText: 'London' })).toHaveCount(0);
+  // The picture's areas are fetched once, and the globe keeps the climate's own map.
+  expect(requests).toHaveLength(1);
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
+  // There the estuary is at hand: the card says that it plays the plan on it (#2395).
+  await expect(offer).toContainText('Play its 6 steps on the estuary');
+});
+
+/** London's plan followed on the estuary (#2395): the step view, and what it is checked by. */
+function planSteps(page: Page) {
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const steps = panel.getByRole('region', { name: 'London’s plan, one step at a time' });
+  const link = (rest: string, paths: string) =>
+    `./?layers=futures&loc=51.5,0.1&yw=1750,2100&climate=2:temperature:agreement:timeline:${paths}&${rest}`;
+  return {
+    panel,
+    steps,
+    at: steps.locator('.plan-step-at'),
+    /** The sea's rise by 2100 under the step (#2398): the plan's row, then each path's. */
+    rises: steps
+      .getByRole('list', { name: 'Sea rise by 2100 at the river’s mouth' })
+      .getByRole('listitem'),
+    next: steps.getByRole('button', { name: 'Next', exact: true }),
+    areas: page.locator('[data-thames-areas="on"]'),
+    /** On the map: the barrier, what the step does to walls, and the fainter areas' names. */
+    barrier: page.locator('.thames-barrier'),
+    says: page.locator('.thames-says'),
+    fainter: page.locator('.thames-name.is-dim'),
+    /** The plan's dates on the years' track (#2397). */
+    stops: page.getByRole('group', { name: 'London’s plan: its dates' }),
+    /** How many of the stops' years are written, and the least room between two, in pixels. */
+    years: () =>
+      page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('.plan-stop:not([hidden]) .plan-stop-year')]
+          .map((year) => year.getBoundingClientRect())
+          .filter(({ width }) => width > 0)
+          .sort((a, b) => a.left - b.left);
+        const rooms = boxes.slice(1).map((box, index) => box.left - (boxes[index]?.right ?? 0));
+        return { written: boxes.length, clear: Math.min(...rooms) > 0 };
+      }),
+    /** Open a pin by the Thames: from afar in a year, or on the estuary at a step of the plan. */
+    open: async (rest: string, paths = 'SSP2-4.5:') => {
+      // Close up, the ground's finer levels are Histeclipse Earth's: the tests ask nothing of it.
+      await serveGround(page, true);
+      await page.goto(link(rest, paths));
+    },
+    /** On a phone: whether the sheet leaves the globe half the screen, with nothing in it to scroll. */
+    room: () =>
+      page.evaluate(() => {
+        const sheet = document.querySelector('.globe-panels');
+        if (sheet === null) throw new Error('No sheet');
+        const inside = [sheet, ...sheet.querySelectorAll('.globe-panels-list, .climate-panel')];
+        return {
+          half: sheet.getBoundingClientRect().top >= window.innerHeight / 2,
+          scrolls: inside.some((node) => node.scrollHeight > node.clientHeight + 1),
+        };
+      }),
+  };
+}
+
+test('play London’s plan on the estuary, a step at a time (#2395) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  const problems = collectProblems(page);
+  const phone = info.project.name === 'mobile';
+  const { panel, steps, at, rises, next, areas, barrier, says, fainter, stops, years, open, room } =
+    planSteps(page);
+  await open('cam=51.5,0.1,4&t=2028-06-01T12:00Z');
+  // By the Thames the place's card for the plan plays it: the globe goes to the estuary, the
+  // bar to the first step still to come, and the link has the step.
+  await panel.locator('.story-card.is-offer').click();
+  await expect(at).toHaveText('2030Step 1 of 6');
+  await expect(steps.locator('.plan-step-what')).toHaveText(
+    'Every option for the barrier is weighed again.',
+  );
+  await expect(barYear(page)).toHaveValue('2030');
+  await expect(page).toHaveURL(/plan=london:1/);
+  await expect(areas).toHaveCount(1);
+  // The map shows where the step applies (#2396): this one at the barrier, lit, and at no walls.
+  await expect(barrier).toHaveText('Thames Barrier');
+  await expect(barrier).toHaveClass(/is-lit/);
+  await expect(barrier).toBeInViewport();
+  await expect(says).toHaveCount(0);
+  await expect(fainter).toHaveCount(0);
+  await expect(steps.locator('.plan-step-lit')).toBeHidden();
+  // The bar tells the plan's time (#2397): its dates are stops on the track, this step's own
+  // marked, and the end of the track says that 2120 follows.
+  await expect(stops.getByRole('button')).toHaveCount(6);
+  await expect(stops.locator('[aria-current="step"]')).toHaveText('2030');
+  await expect(stops.getByRole('button', { name: /^2120: step 6 of 6, after/ })).toBeVisible();
+  // The panel is the plan's: its heading with Leave, and the year's evidence out of the way.
+  await expect(steps.getByRole('heading', { name: 'London’s plan' })).toBeVisible();
+  await expect(steps.getByRole('button', { name: 'Leave London’s plan' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Climate futures' })).toBeHidden();
+  await expect(panel.locator('.climate-ahead-years')).toBeHidden();
+  // The areas' colours are named: in the step on a phone, with the map beside the globe.
+  if (phone) await expect(steps.locator('.plan-step-key')).toContainText('tide risk than today');
+  else await expect(page.getByTestId('futures-key')).toContainText('London’s plan');
+  // What the plan allows for and what the bar's path brings stay on screen together (#2398).
+  await expect(rises).toHaveText([
+    'Sea rise the plan allows for115 cmby 2100',
+    'Intermediate path, here61 cmlikely 41 to 84',
+  ]);
+  await expect(rises.first()).toBeInViewport({ ratio: 1 });
+  await expect(rises.last()).toBeInViewport({ ratio: 1 });
+  // On a phone the estuary keeps half the screen, and Next is there without scrolling.
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(barYear(page)).toHaveValue('2040');
+  // 2040 is about the walls downstream: said beside their areas, and the ten others go fainter.
+  // Beside the globe the panel says what brighter means; a phone's sheet leaves it to the map.
+  await expect(says).toHaveText('Some walls here stand 30 to 60 cm higher');
+  await expect(says).toBeInViewport();
+  await expect(fainter).toHaveCount(10);
+  if (!phone) await expect(steps.locator('.plan-step-lit')).toBeVisible();
+  await expect(rises.last()).toBeInViewport({ ratio: 1 });
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  // A tap on a stop goes to its step. Dragged along the bar, the plan is at the last step due.
+  await stops.getByRole('button', { name: '2070: step 4 of 6' }).click();
+  await expect(at).toHaveText('2070Step 4 of 6');
+  await barYear(page).fill('2035');
+  await expect(at).toHaveText('2030Step 1 of 6');
+  await barYear(page).fill('2045');
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(stops.locator('[aria-current="step"]')).toHaveText('2040');
+  await expect(page).toHaveURL(/plan=london:2/);
+  // Every year has room whole beside the globe. On a phone 390 px wide the five on the track
+  // are written short but the step's own, clear of one another, and the sheet is no higher.
+  if (phone) await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(years).toEqual({ written: phone ? 5 : 6, clear: true });
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  expect(problems).toEqual([]);
+});
+
+test('a link opens London’s plan on its step, which goes on to the last, and to the whole plan (#2395) @mobile', async ({
+  page,
+}, info) => {
+  const phone = info.project.name === 'mobile';
+  // With less motion asked for, the view cuts to the estuary: no flight to wait for.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { panel, steps, at, rises, next, areas, open, room } = planSteps(page);
+  // The link has Compare on: the plan's rise has both paths' beside it (#2398).
+  await open('cam=51.49,0.2,1.045&t=2070-06-01T12:00Z&plan=london:4', 'SSP2-4.5::SSP5-8.5');
+  await expect(at).toHaveText('2070Step 4 of 6');
+  await expect(areas).toHaveCount(1);
+  await expect(rises).toHaveText([
+    /^Sea rise the plan allows for115 cm/,
+    /^Intermediate path, here61 cm/,
+    'Very high path, here80 cmlikely 57 to 112',
+  ]);
+  await expect(rises.last()).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect(at).toHaveText('2090Step 5 of 6');
+  await expect(barYear(page)).toHaveValue('2090');
+  // The last step is past the bar's end: it is told, and the bar stays.
+  await next.click();
+  await expect(at).toHaveText('2120Step 6 of 6');
+  await expect(steps.locator('.plan-step-what')).toContainText('The bar stays at 2100.');
+  await expect(barYear(page)).toHaveValue('2100');
+  await expect(next).toBeDisabled();
+  if (phone) expect(await room()).toEqual({ half: true, scrolls: false });
+  await steps.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(at).toHaveText('2090Step 5 of 6');
+  // The whole plan: the year's evidence is back, with the plan's row open at its name, and
+  // the estuary still on the globe.
+  await steps.getByRole('button', { name: 'The whole plan' }).click();
+  await expect(steps).toBeHidden();
+  const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  await expect(storyRow(panel, 'One city’s plan · London')).toBeInViewport({ ratio: 0.95 });
+  await expect(plan).toContainText('Tap a year to go there.');
+  await expect(barYear(page)).toHaveValue('2090');
+  await expect(page).not.toHaveURL(/plan=/);
+  await expect(areas).toHaveCount(1);
+  // From the row the plan is played on from the bar's year, and left for it.
+  await plan.getByRole('button', { name: 'Play the plan’s 6 steps on the estuary' }).click();
+  await expect(at).toHaveText('2120Step 6 of 6');
+  await steps.getByRole('button', { name: 'Leave London’s plan' }).click();
+  await expect(steps).toBeHidden();
+  await expect(barYear(page)).toHaveValue('2090');
+  await expect(plan).toBeVisible();
+});
+
+test('a tap on the estuary names the area and says its aim, with the plan’s other questions below (#2398) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  const phone = info.project.name === 'mobile';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { steps, at, areas, open, room } = planSteps(page);
+  await open('cam=51.49,0.2,1.045&t=2040-06-01T12:00Z&plan=london:2');
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(areas).toHaveCount(1);
+  // The pin the plan was opened with is a place, not a question: nothing is asked yet.
+  const asked = steps.locator('.plan-step-asked');
+  const key = steps.locator('.plan-step-key');
+  await expect(asked).toBeHidden();
+  // A tap puts the pin, and the link has its place: two taps tell where the map is on screen.
+  const tap = async (x: number, y: number) => {
+    const before = page.url();
+    await page.mouse.click(x, y);
+    await expect(page).not.toHaveURL(before);
+    const [latitude = 0, longitude = 0] = (/loc=([-\d.]+),([-\d.]+)/.exec(page.url()) ?? [])
+      .slice(1)
+      .map(Number);
+    return { x, y, latitude, longitude };
+  };
+  const centre = await globeCentre(page);
+  const here = await tap(centre.x, centre.y);
+  const there = await tap(centre.x + 60, centre.y - 30);
+  const east = 60 / (there.longitude - here.longitude);
+  const north = -30 / (there.latitude - here.latitude);
+  const spot = (latitude: number, longitude: number) =>
+    [
+      here.x + (longitude - here.longitude) * east,
+      here.y + (latitude - here.latitude) * north,
+    ] as const;
+  // Canvey Island: named beside the pin, and under the step with what the plan aims for there.
+  await tap(...spot(51.524, 0.567));
+  await expect(asked).toHaveText('Canvey Island · The same risk as today');
+  await expect(page.locator('.thames-asked')).toHaveText('Canvey Island');
+  await expect(page.locator('.thames-asked')).toBeInViewport();
+  // On a phone the answer has the key's line: the estuary keeps its half, and nothing scrolls.
+  if (phone) {
+    await expect(key).toBeHidden();
+    expect(await room()).toEqual({ half: true, scrolls: false });
+  }
+  // A tap off the plan's areas asks nothing.
+  await tap(...spot(51.3, 0.2));
+  await expect(asked).toBeHidden();
+  if (phone) await expect(key).toBeVisible();
+  // One level down, the plan's other questions: beside the globe under the step, and on a
+  // phone once the sheet is opened whole.
+  const more = steps.locator('.plan-step-more summary');
+  if (phone) {
+    await expect(more.first()).toBeHidden();
+    await page.getByRole('button', { name: 'Expand', exact: true }).click();
+  }
+  await expect(more).toHaveText([
+    'What could replace the barrier?',
+    'What stays at risk?',
+    'What does it cost?',
+    'Is it on track?',
+  ]);
+  await more.nth(2).click();
+  await expect(steps.locator('.plan-step-more')).toContainText('£16.2 billion');
+});
+
+test('leaving London’s plan, by Leave or the browser’s Back, puts back the year and the view (#2395) @mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { panel, steps, at, areas, open } = planSteps(page);
+  await open('cam=51.5,0.1,4&t=2035-06-01T12:00Z');
+  await panel.locator('.story-card.is-offer').click();
+  // 2030's step has come by 2035: the first still to come is 2040's.
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(areas).toHaveCount(1);
+  // The bar shows the years ahead alone, so the plan's dates have room on its track (#2397).
+  await expect(barYear(page)).not.toHaveAttribute('min', '1750');
+  // The link takes the estuary within half a second (urlSync.ts): the reader's pause, here.
+  await expect(page).toHaveURL(/cam=51\.4900,0\.2000,1\.0\d+.*plan=london:2/);
+  // Going there was one step in the browser's history: Back leaves, and Forward returns.
+  await page.goBack();
+  await expect(steps).toBeHidden();
+  await expect(barYear(page)).toHaveValue('2035');
+  await expect(barYear(page)).toHaveAttribute('min', '1750');
+  await expect(areas).toHaveCount(0);
+  await page.goForward();
+  await expect(at).toHaveText('2040Step 2 of 6');
+  await expect(areas).toHaveCount(1);
+  // Leave: the year, the years shown and the view from before Play, and the panel as it was.
+  await steps.getByRole('button', { name: 'Leave London’s plan' }).click();
+  await expect(steps).toBeHidden();
+  await expect(barYear(page)).toHaveValue('2035');
+  await expect(barYear(page)).toHaveAttribute('min', '1750');
+  await expect(page).toHaveURL(/cam=51\.5000,0\.1000,4\.00/);
+  await expect(page).not.toHaveURL(/plan=/);
+  await expect(areas).toHaveCount(0);
+  await expect(panel.getByRole('heading', { name: 'Climate futures' })).toBeVisible();
+  await expect(panel.locator('.story-card.is-offer')).toBeVisible();
+});
+
+test('fly to the areas London protects more or less, and see where the pin is @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/thames-areas.json')) requests.push(request.url());
+  });
+  await serveGround(page, true);
+  await page.goto('./?layers=futures&cam=51,0,4&loc=51.522,0.58&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  // The pin is in the plan's areas: the place offers the plan, with the areas as its picture
+  // (#2394). They are fetched for that, once, and the globe keeps the climate's own map.
+  await expect(panel.locator('.story-card.is-offer .thames-picture')).toBeVisible();
+  expect(requests).toHaveLength(1);
+  await storyRow(panel, 'One city’s plan · London').click();
+  const plan = panel.getByRole('region', { name: 'London’s plan for a rising sea' });
+  await expect(plan).toContainText('Your pin is in Canvey Island: the same risk as today.');
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
+  // The way to the map is in view as the plan opens, with nothing to scroll past (#2391).
+  const see = plan.getByRole('button', { name: 'See the plan’s 23 areas from above' });
+  await expect(see).toBeInViewport({ ratio: 1 });
+  await see.click();
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(1);
+  await expect(page.locator('.thames-name:visible').first()).toBeVisible();
+  // The areas' three colours are keyed with the map (#2392).
+  await expectMapKey(page, 'areas', ['London’s plan', 'less risk', 'the same', 'more risk']);
+  await plan.getByText('Less risk than today').click();
+  await plan.getByRole('button', { name: 'Greenwich' }).click();
+  await expect(page.locator('.thames-name', { hasText: 'Greenwich' })).toBeVisible();
+  // Shut, and the climate's own map is back.
+  await storyRow(panel, 'One city’s plan · London').click();
+  await expect(page.locator('[data-thames-areas="on"]')).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+});
+
+test('see the hours of work heat takes at the pin, on the map of the level passed (#2060) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  const { levels } = JSON.parse(readFileSync('e2e/fixtures/heat-work/heat-work.json', 'utf8')) as {
+    levels: { picture: [number, number, string] }[];
+  };
+  const requests: string[] = [];
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    requests.push(path);
+    const level = levels.find(({ picture }) => path.endsWith(picture[2] + '.webp'));
+    const name = level ? `${String(level.picture[0])}.webp` : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/heat-work/' + name),
+    });
+  });
+  await page.goto('./?layers=futures&cam=20,80,4&loc=28.6,77.2&climate=2:temperature:agreement');
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  await barYear(page).fill('2045');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
+  expect(requests).toHaveLength(0);
+  const row = storyRow(panel, 'Heat and work');
+  await row.click();
+  const story = panel.getByRole('region', { name: 'Heat and work' });
+  await expect(story.locator('.heat-bars strong')).toHaveText([
+    '256 hours',
+    '381 hours',
+    '544 hours',
+    '745 hours',
+  ]);
+  await expect(globe).toHaveAttribute('data-heat-work', 'on');
+  await expect(globe).toHaveAttribute('data-climate-projection', 'off');
+  // The hours' colours and their ends are keyed with the map (#2392).
+  await expectMapKey(page, 'hours', ['Hours of heavy work lost to heat a year', '1,500']);
+  // The bar's row puts another map in its place, and the hours' row shuts and opens with it (#2403).
+  const open = panel.locator('.plan-group[open] > summary', { hasText: 'Heat and work' });
+  await pickMap(page, 'Warming');
+  await expect(globe).toHaveAttribute('data-heat-work', 'off');
+  await expect(open).toHaveCount(0);
+  await pickMap(page, 'Work hours');
+  await expect(globe).toHaveAttribute('data-heat-work', 'on');
+  await expect(open).toHaveCount(1);
+  // No map for 1.5°C: the study's present stays until 2°C is passed.
+  await expect(story.locator('.is-shown')).toContainText('2001–2020');
+  await barYear(page).fill('2075');
+  await expect(story.locator('.is-shown')).toContainText('2°C');
+  expect(await story.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // Shut, and the climate's own map is back.
+  await row.click();
+  await expect(globe).toHaveAttribute('data-heat-work', 'off');
+  await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:2/);
+  expect(requests).toHaveLength(6);
+  expect(problems).toEqual([]);
 });
 
 test('follow 20-year warming through the gap between fixed periods @mobile', async ({ page }) => {
@@ -429,10 +1098,10 @@ test('compare seasonal changes for a coastal pin without reloading its region @m
     .getByRole('combobox', { name: 'Months for regional comparison' })
     .selectOption('Dec–Feb');
   await expect(region.locator('.regional-grid strong')).toHaveText([
-    'SSP2-4.5',
+    'Intermediate SSP2-4.5',
     '+1.2°C',
     '−6.3 mm',
-    'SSP5-8.5',
+    'Very high SSP5-8.5',
     '+1.6°C',
     '+12.9 mm',
   ]);
@@ -505,7 +1174,7 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await expect(year).toHaveValue('2090');
   await expect(values('Days per wave').last()).toHaveText('23.6');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
-  await expect(table).toContainText('SSP1-1.9');
+  await expect(table).toContainText('Very low SSP1-1.9');
   await expect(page).toHaveURL(/t=2090-.*loc=23.*timeline:SSP2-4.5::SSP1-1.9/);
   expect(requests).toEqual([
     '/data/heat-exposure/index.json',
@@ -618,12 +1287,18 @@ test('distinguish Caribbean storms from basin totals and global warming mileston
   await expect(storms).toContainText('North Atlantic · Low confidence');
   const world = storms.locator('.global-cyclones');
   await world.locator('summary').click();
-  await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 1.5°C', 'SSP5-8.5 · 2°C']);
+  await expect(world.locator('strong')).toHaveText([
+    'Intermediate SSP2-4.5 · 1.5°C',
+    'Very high SSP5-8.5 · 2°C',
+  ]);
   const year = barYear(page);
   await year.fill('2070');
   await expect(world).toContainText('No 3°C estimate');
   await year.fill('2090');
-  await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 2°C', 'SSP5-8.5 · 4°C']);
+  await expect(world.locator('strong')).toHaveText([
+    'Intermediate SSP2-4.5 · 2°C',
+    'Very high SSP5-8.5 · 4°C',
+  ]);
   await storms.getByRole('button', { name: 'Show 2050' }).click();
   await expect(year).toHaveValue('2050');
   await expect(page).toHaveURL(/t=2050-.*loc=18.*timeline:SSP2-4.5::SSP5-8.5/);
@@ -775,12 +1450,36 @@ test('compare Niger basin water and annual peaks without refetching the tile @mo
   await expect(water.locator('table')).toHaveCount(0);
 });
 
+test('a path with no estimate says so first, and one tap goes to a path that has one (#2393) @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=13,2,4&loc=13.51,2.12&climate=2:temperature:agreement:timeline:SSP2-4.5:2050',
+  );
+  await openEvidence(page);
+  const water = page.locator('.inland-plan');
+  await water.locator('summary').first().click();
+  const note = water.locator('.other-paths');
+  await expect(note).toContainText('No estimate on the Intermediate path. See it on:');
+  // It is the first thing in the row, before the place, the years and the tables.
+  expect(await note.evaluate((node) => node.previousElementSibling?.tagName)).toBe('SUMMARY');
+  // The path has no column of dashes: only the reference years are given.
+  const columns = water.getByRole('table', { name: 'Seasonal water' }).locator('thead th');
+  await expect(columns).toHaveText(['Metric', '1995–2014']);
+  await note.getByRole('button', { name: 'High path', exact: true }).click();
+  await expect(page).toHaveURL(/t=2050-.*timeline:SSP3-7\.0:/);
+  await expect(note).toBeHidden();
+  await expect(columns).toHaveText(['Metric', '1995–2014', 'High SSP3-7.0']);
+  // The bar's picker went with it: there is one path on the page.
+  await expect(page.locator('.timeline-controls select').first()).toHaveValue('SSP3-7.0');
+});
+
 test('trace the projected coastline and return to the pinned timeline @mobile', async ({
   page,
 }) => {
   const files: string[] = [];
   page.on('request', (r) => {
-    if (r.url().endsWith('shelf/today.png')) files.push(r.url());
+    if (r.url().endsWith('shelf/today.webp')) files.push(r.url());
   });
   await page.goto(
     './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2100:SSP5-8.5',
@@ -1058,8 +1757,8 @@ test('compare crop yields at a pin across growing seasons on demand @mobile', as
   await expect(toggle).toBeVisible();
   expect(requests).toHaveLength(0);
   await toggle.click();
-  await expect(panel).toContainText('Unavailable for SSP2-4.5');
-  await panel.getByRole('button', { name: 'Compare SSP1-2.6 and SSP5-8.5' }).click();
+  await expect(panel).toContainText('No estimate on the Intermediate path');
+  await panel.getByRole('button', { name: 'Compare the Low and Very high paths' }).click();
   const table = panel.getByRole('table');
   await expect(table.locator('strong')).toHaveText([
     '2.20',
@@ -1139,8 +1838,8 @@ test('impact assumptions follow selected years and distinguish matching paths @m
   const guide = page.locator('.impact-guide');
   await guide.locator('summary').click();
   await expect(guide).toContainText('2040–2059');
-  await expect(guide).toContainText('Heat with population · SSP3-7.0 and SSP5-8.5');
-  await expect(guide).toContainText('Crops and catch · SSP5-8.5');
+  await expect(guide).toContainText('Heat with population · The High and Very high paths');
+  await expect(guide).toContainText('Crops and catch · The Very high path');
   await expect(guide).toContainText('Regional examples');
   await barYear(page).fill('2100');
   await expect(guide).toContainText('Choose a year');
@@ -1238,9 +1937,10 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     );
     await globeRendered(page);
     await expect(panel).toContainText('2000 CE is behind us');
-    await expect(globe).toHaveAttribute('data-measured-warming', '1996-2000');
+    // What was measured is Temperature's to show (#2286).
+    await expect(globe).not.toHaveAttribute('data-measured-warming', /^\d/);
   });
-  await test.step('When the bar plays, Then the measured map gives way to the projected one, with no borders brought over it', async () => {
+  await test.step('When the bar plays past today, Then the projected map comes, with no borders brought over it', async () => {
     const play = page
       .locator('.holocene-bar')
       .getByRole('button', { name: 'Travel through the years' });
@@ -1248,7 +1948,6 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await expect(globe).toHaveAttribute('data-climate-projection', 'temperature:1.5:agreement', {
       timeout: 60_000,
     });
-    await expect(globe).toHaveAttribute('data-measured-warming', 'off');
     await expect(date).toContainText('projected');
     await expect(page.locator('.active-chip[data-layer="empires"]')).toHaveCount(0);
     await page.locator('.holocene-bar').getByRole('button', { name: 'Stop travelling' }).click();
@@ -1271,6 +1970,78 @@ test('open a place, play from 2000 to 2100, read the evidence and come back (#21
     await expect(date).toHaveText(at ?? '');
     await expect(page.locator('.holocene-bar')).toBeVisible();
     await expect(page).toHaveURL(/loc=-33\.8700,151\.2100/);
+  });
+  expect(problems).toEqual([]);
+});
+
+test('ask what it could cost: no single figure, and a later harm counted for less by the bar’s year (#2060) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await page.goto('./?t=2060-07-01T12:00Z&yw=1750,2100&layers=futures&loc=37.4,-6&cam=37,-6,4');
+  await globeRendered(page);
+  await storyRow(panel, 'What could it cost?').click();
+  const story = panel.locator('.damage-costs');
+  await expect(story).toContainText('No single figure is given here');
+  await expect(story.getByRole('heading', { name: /^£100 of harm in 2060/ })).toBeVisible();
+  const counted = Number.parseInt(
+    ((await story.locator('.cost-rates strong').first().textContent()) ?? '').slice(1),
+    10,
+  );
+  // Later on the bar, the same harm counts for less today.
+  await barYear(page).fill('2090');
+  await expect(story.getByRole('heading', { name: /^£100 of harm in 2090/ })).toBeVisible();
+  const later = Number.parseInt(
+    ((await story.locator('.cost-rates strong').first().textContent()) ?? '').slice(1),
+    10,
+  );
+  expect(later).toBeLessThan(counted);
+  expect(problems).toEqual([]);
+});
+
+test('go on to 2050 from the bar, ask what it could bring here, and close it again (#2286) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const date = page.locator('.hud-date');
+  const ask = page.getByRole('button', { name: /^What could \d{4} bring here\?/ });
+  await test.step('Given 1950 at Seville, Then the bar offers to go on, and asks nothing yet', async () => {
+    await page.goto('./?t=1950-07-01T12:00Z&yw=1750,2100&layers=&loc=37.4,-6&cam=37,-6,4');
+    await globeRendered(page);
+    await expect(ask).toBeHidden();
+  });
+  await test.step('When they go to 2050, Then the bar moves and nothing opens by itself', async () => {
+    await showYearControls(page);
+    await page.getByRole('button', { name: 'Go to 2050' }).click();
+    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(panel).toBeHidden();
+    await expect(ask).toBeInViewport({ ratio: 1 });
+  });
+  await test.step('When they ask, Then the evidence opens there; closed, the button is back', async () => {
+    await barYear(page).fill('2060');
+    await page.getByRole('button', { name: 'What could 2060 bring here?' }).click();
+    await expect(panel).toBeVisible();
+    await expect(ask).toBeHidden();
+    await expect(date).toHaveText('1 July 2060 CE · projected');
+    await panel.getByRole('button', { name: 'Close climate futures' }).click();
+    await expect(ask).toBeVisible();
+    await expect(date).toHaveText('1 July 2060 CE · projected');
+  });
+  await test.step('Given 1950 again, When they follow the signpost in Layers, Then it says it goes to 2050, and does', async () => {
+    await barYear(page).fill('1950');
+    await page
+      .getByRole('button', { name: /^Layers/ })
+      .first()
+      .click();
+    const layers = page.getByRole('dialog', { name: 'Layers' });
+    await layers.getByRole('searchbox', { name: 'Find a layer' }).fill('future');
+    await expect(layers.getByRole('checkbox', { name: 'Climate futures' })).toHaveCount(0);
+    await layers.getByRole('button', { name: /^Climate futures.*Go to 2050/ }).click();
+    await expect(layers).toBeHidden();
+    await expect(date).toHaveText('1 July 2050 CE · projected');
+    await expect(panel).toBeVisible();
   });
   expect(problems).toEqual([]);
 });
@@ -1320,6 +2091,124 @@ test('from how warm it is now to what 2°C could mean here in one tap, and back 
     await scale.getByRole('button', { name: /^0\.5°C is behind us/ }).click();
     await expect(date).toHaveText('1 June 1993 CE');
     await expect(globe).toHaveAttribute('data-measured-warming', '1991-1995');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('on a wide screen the panel runs down beside the years’ bar, and never over it (#2389)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'a wide screen');
+  const edges = async (of: Locator) => {
+    const box = await of.boundingBox();
+    if (box === null) throw new Error('not drawn');
+    return { top: box.y, right: box.x + box.width, bottom: box.y + box.height, left: box.x };
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./?layers=futures&cam=51,0,4&loc=51.5,0&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const bar = page.locator('.holocene-bar');
+  await panel.getByRole('button', { name: /^In \d{4}$/ }).click();
+  // The bar stops short of the panel's columns, so the panel takes the room beside it.
+  await expect
+    .poll(async () => {
+      const at = await edges(panel);
+      return at.bottom - at.top;
+    })
+    .toBeGreaterThanOrEqual(600);
+  expect((await edges(panel)).right).toBeLessThan((await edges(bar)).left);
+  expect((await edges(panel)).top).toBeGreaterThanOrEqual(
+    (await edges(page.locator('.hud'))).bottom,
+  );
+  // Moved over the bar by its grip, it stands on the bar: it never covers it.
+  const overBar = async () => (await edges(bar)).top - (await edges(panel)).bottom;
+  await page.locator('.globe-panels-grip').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(overBar).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(overBar).toBeLessThan(0);
+  // Narrower, the bar reaches under the panel, which stops over it.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(overBar).toBeGreaterThanOrEqual(0);
+  expect((await edges(panel)).right).toBeGreaterThan((await edges(bar)).left);
+});
+
+test('on a phone an open panel leaves the date one line: the year, projected and the path (#2406) @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'the phone’s date panel');
+  const problems = collectProblems(page);
+  const hud = page.locator('.hud');
+  const fold = hud.locator('.hud-fold');
+  const day = hud.locator('.hud-day');
+  const time = hud.locator('.hud-time');
+  const path = hud.locator('.hud-path');
+  const aside = hud.locator('.hud-aside');
+  /** Where the path and the fold's button are, by this machine's own font. */
+  const shape = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector('.hud');
+      const box = (part: string) => panel?.querySelector(part)?.getBoundingClientRect();
+      const [date, name, button] = [box('.hud-when'), box('.hud-path'), box('.hud-fold')];
+      if (!panel || !date || !name || !button) throw new Error('not laid out');
+      const whole = panel.getBoundingClientRect();
+      return {
+        // Room on the date's line, with some to spare for the space between the two.
+        fits: date.right + name.width + 16 <= button.left,
+        beside: name.top < date.bottom && name.bottom > date.top,
+        under: name.top >= date.bottom - 1 && name.height < 24,
+        clear: name.right <= button.left || name.top >= button.bottom,
+        inside: button.top >= whole.top && button.bottom <= whole.bottom,
+        height: whole.height,
+      };
+    });
+  await test.step('Given Climate futures in 2050 on the intermediate path', async () => {
+    await page.goto(
+      './?layers=futures&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:&t=2050-06-01T12:00Z',
+    );
+    await globeRendered(page);
+    await expect(page.getByRole('region', { name: 'Climate futures' })).toBeVisible();
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  });
+  let folded = 0;
+  await test.step('Then the date keeps the year, projected and the path, clear of the fold’s button', async () => {
+    await expect(hud.locator('.hud-date')).toHaveText('1 June 2050 CE · projected');
+    await expect(day).toBeHidden();
+    await expect(time).toBeHidden();
+    await expect(aside).toBeHidden();
+    await expect(path).toBeVisible();
+    await expect(path).toHaveText('Intermediate path');
+    const now = await shape();
+    // Beside the year where there is room; whole on a line under it where there is not.
+    if (now.fits) expect(now.beside).toBe(true);
+    expect(now.beside || now.under).toBe(true);
+    expect(now).toMatchObject({ clear: true, inside: true });
+    folded = now.height;
+  });
+  await test.step('When they ask for more controls, Then the day, the time and ΔT are back', async () => {
+    await fold.tap();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect(day).toBeVisible();
+    await expect(time).toBeVisible();
+    await expect(aside).toContainText('ΔT');
+    await expect(aside).toBeVisible();
+    expect((await shape()).height).toBeGreaterThan(folded);
+    await fold.tap();
+    await expect(time).toBeHidden();
+  });
+  await test.step('And in a measured year the date and its time have the line', async () => {
+    await page.goto(
+      './?layers=futures&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5:&t=1990-06-01T12:00Z',
+    );
+    await globeRendered(page);
+    await expect(page.getByRole('region', { name: 'Climate futures' })).toBeVisible();
+    await expect(hud.locator('.hud-date')).toHaveText('1 June 1990 CE');
+    await expect(day).toBeVisible();
+    await expect(time).toHaveText('12:00 UT');
+    await expect(time).toBeVisible();
+    await expect(hud.locator('.hud-detail')).toBeHidden();
   });
   expect(problems).toEqual([]);
 });

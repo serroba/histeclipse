@@ -2,7 +2,9 @@
  * The Milky Way's weighed black holes in the Galaxy in 3D: a small ring at each one's place, its
  * colour its kind, a dot where they crowd (`blackHoleRings.ts`). Two are named from afar, the
  * nearest and the heaviest, beside those the Galaxy always names (`galaxyPlacement.ts`); closer
- * in, those round the camera are named, a few at a time. A tap on one picks it, named or not.
+ * in, those round the camera are named, a few at a time. A tap on a ring picks it, named or not.
+ * On a phone, seen from outside the Galaxy, each is a glint until the black holes are the open
+ * topic (`topicMarks.ts`): a glint is not named, and not there to tap.
  *
  * They stand where they are from the Sun today, so in deep time they are not shown. Their file is
  * asked for as the camera heads out past the nearby stars, before the Galaxy shows.
@@ -13,12 +15,13 @@ import { Group, Vector3 } from 'three';
 import type { BlackHole } from '../../data/blackHoles';
 import { needing } from '../../globe/layerCapabilities';
 import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost';
-import { GALAXY_ONLY, type Placed, rings, sizesByRank } from './blackHoleRings';
+import { DOT, GALAXY_ONLY, type Placed, type Rings, rings, sizesByRank } from './blackHoleRings';
 import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 import { galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
-import { spaceLabels } from './spaceLabels';
+import { ruledLabels, type RuledName } from './nameBoard';
 import { taps } from './taps';
-import { ringlight, topicAt, type TopicShown } from './topicLight';
+import { topicAt, type TopicShown } from './topicLight';
+import { GLINT, glintSizes, type Marks, marksUnder } from './topicMarks';
 
 type Triple = readonly [number, number, number];
 
@@ -111,14 +114,73 @@ function crowding(
   });
 }
 
-/** How much of the rings shows from `distance`, and whether they are named. */
+/** Each one's size: rings where there is room, or glints with the one picked a whole ring. */
+function sizesOf(
+  host: LayerHost,
+  placed: readonly (Placed & { readonly scene: Vector3 })[],
+  selected: string | null,
+  marks: Marks,
+): number[] {
+  if (marks === 'rings') return crowding(host, placed, selected);
+  return glintSizes(
+    placed.map(({ key }) => key),
+    selected,
+  );
+}
+
+/** How they are marked from `distance`, how much of them shows, and whether they are named. */
 function ringsShown({ topic, formed, atCentre }: BlackHoleDotsInput, distance: number) {
-  const open = topicAt(topic, distance);
+  const marks = marksUnder(topicAt(topic, distance), 'black-holes');
   const whole = distance > BEYOND ? 0 : galaxyShown(distance) * formed;
-  return {
-    opacity: whole * ringlight(open),
-    naming: whole >= 0.9 && !atCentre && (open === null || open === 'black-holes'),
-  };
+  return { marks, whole, naming: whole >= 0.9 && !atCentre };
+}
+
+/** Draw them as their marks say; whether anything changed. */
+function mark(drawn: Rings, marks: Marks, sizes: readonly number[]): boolean {
+  const dot = marks === 'rings' ? DOT : GLINT;
+  const others = marks === 'hidden' ? 0 : 1;
+  const same = drawn.dot.value === dot && drawn.others.value === others;
+  drawn.dot.value = dot;
+  drawn.others.value = others;
+  return drawn.grow(sizes) || !same;
+}
+
+/** For a reader of the page, and its tests: how they are marked, while the Galaxy shows them. */
+function said(host: LayerHost, marks: Marks | null): void {
+  if (marks === null) delete host.container.dataset['blackHoles'];
+  else host.container.dataset['blackHoles'] = marks;
+}
+
+/** The names offered to the rule (`nameRule.ts`): nearest the camera first, as `namedFrom` lists
+ * them, which is the order the rule gives them room in. */
+function offered(names: readonly Placed[], selected: string | null, open: boolean): RuledName[] {
+  return names.map(({ key, name, at }, index) => ({
+    key,
+    name,
+    at,
+    kind: 'black-hole',
+    selected: key === selected,
+    topic: open,
+    weight: -index,
+  }));
+}
+
+/** Their group in the scene, their rings in it, and their names over it. */
+function mount(host: LayerHost) {
+  const group = new Group();
+  group.name = 'black-holes';
+  group.matrixAutoUpdate = false;
+  group.visible = false;
+  group.layers.enable(GALAXY_ONLY);
+  const drawn = rings(group);
+  host.scene.add(group);
+  const labels = ruledLabels(host, {
+    className: 'galaxy-labels',
+    labelClass: 'black-hole-name',
+    testId: 'black-hole-names',
+    pickPrefix: 'galaxy',
+  });
+  return { group, drawn, labels };
 }
 
 export function blackHoleDots(
@@ -126,32 +188,24 @@ export function blackHoleDots(
   pick: (key: string) => void,
 ): LayerFactory<BlackHoleDotsInput | null, 'holdPoint'> {
   return needing(['holdPoint'], (host): GlobeLayer<BlackHoleDotsInput | null> => {
-    const group = new Group();
-    group.name = 'black-holes';
-    group.matrixAutoUpdate = false;
-    group.visible = false;
-    group.layers.enable(GALAXY_ONLY);
-    const drawn = rings(group);
-    host.scene.add(group);
-    const labels = spaceLabels(host, {
-      className: 'galaxy-labels',
-      labelClass: 'black-hole-name',
-      testId: 'black-hole-names',
-      pickPrefix: 'galaxy',
-    });
+    const { group, drawn, labels } = mount(host);
     let input: BlackHoleDotsInput | null = null;
     let from: readonly BlackHole[] | null = null;
     let placed: (Placed & { scene: Vector3 })[] = [];
     let shown = -1;
     let named = '';
+    let marks: Marks = 'rings';
 
-    /** Named again only when which ones change, not at every frame of a flight. */
+    /** Named again only when which ones change, not at every frame of a flight. As glints, or
+     * with another kind's topic open, only the one picked is named. */
     function name(on: boolean, moved: boolean): void {
-      const names = on ? namedFrom(placed, host.camera.position, input?.selected ?? null) : [];
+      const selected = input?.selected ?? null;
+      const all = on ? namedFrom(placed, host.camera.position, selected) : [];
+      const names = marks === 'rings' ? all : all.filter(({ key }) => key === selected);
       const now = names.map(({ key }) => key).join();
       if (now === named && !moved) return;
       named = now;
-      labels.show(names.length === 0 ? null : names, group.matrix);
+      labels.show(offered(names, selected, input?.topic === 'black-holes'), group.matrix);
     }
 
     function fade(moved: boolean): void {
@@ -160,24 +214,32 @@ export function blackHoleDots(
         group.visible = false;
         shown = -1;
         name(false, false);
+        said(host, null);
         return;
       }
       if (distance > WANTED_FROM) want();
-      const { opacity, naming } = ringsShown(input, distance);
+      const { selected } = input;
+      const { whole, naming, ...now } = ringsShown(input, distance);
+      marks = now.marks;
+      said(host, whole > 0 && placed.length > 0 ? marks : null);
+      // With another kind's topic open, only the one picked is left to draw.
+      const picked = placed.some(({ key }) => key === selected);
+      const opacity = marks === 'hidden' && !picked ? 0 : whole;
       if (opacity !== shown) {
         shown = opacity;
         group.visible = opacity > 0 && placed.length > 0;
         drawn.opacity.value = opacity;
         host.requestRender();
       }
-      if (group.visible && drawn.grow(crowding(host, placed, input.selected))) host.requestRender();
+      if (group.visible && mark(drawn, marks, sizesOf(host, placed, selected, marks)))
+        host.requestRender();
       name(group.visible && naming, moved);
     }
     host.afterRender(() => {
       fade(false);
     });
     const detach = taps(host.container, (x, y) => {
-      if (!group.visible || input?.atCentre === true) return;
+      if (!group.visible || input?.atCentre === true || marks !== 'rings') return;
       const key = tapped(host, placed, x, y);
       if (key !== null) pick(key);
     });

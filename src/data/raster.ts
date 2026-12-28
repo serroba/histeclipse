@@ -1,7 +1,7 @@
 /**
  * How a data file's images hold their numbers (#1319): the `raster` field of an index. Most of
- * the site's data are PNG images with values packed into their channels; this says, for each
- * kind of image an index lists, where each pixel is and what each channel's bytes stand for, in
+ * the site's data are PNG or lossless WebP images with values packed into their channels; this
+ * says, for each kind of image an index lists, where each pixel is and what each channel's bytes stand for, in
  * one wording, so one decoder reads them all. The pipeline writes it
  * (`data-pipeline/src/histeclipse_pipeline/raster.py`), whose tests read every kind of image
  * back by it alone.

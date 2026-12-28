@@ -49,7 +49,7 @@ it('follows the pin and keeps the assessment fixed across unsupported periods an
     { ...view, regions, year: 2100, scenario: 'SSP1-1.9' },
     { scenario: 'SSP1-2.6', level: 1.5 },
   );
-  expect(root.textContent).toContain('unavailable for SSP1-1.9 and SSP1-2.6');
+  expect(root.textContent).toContain('No assessment on the Very low and Low paths.');
   expect(root.textContent).toContain('2100 is outside this assessment.');
   root.querySelector<HTMLButtonElement>(':scope > div button')?.click();
   expect(jump).toHaveBeenCalledWith(2050);

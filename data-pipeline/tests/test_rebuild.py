@@ -17,6 +17,7 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
+from histeclipse_pipeline import atmosphere_store
 from histeclipse_pipeline.cli import COMMANDS, Arguments
 
 if TYPE_CHECKING:
@@ -72,6 +73,11 @@ def _modules_of(handler: Callable[[Arguments], int]) -> list[types.ModuleType]:
         )
         if module is not None and module.__name__.startswith("histeclipse_pipeline."):
             found[module.__name__] = module
+    # The Copernicus store's client is named by the modules that ask it for something.
+    if any(
+        getattr(module, "retrieve", None) is atmosphere_store.retrieve for module in found.values()
+    ):
+        found[atmosphere_store.__name__] = atmosphere_store
     _ = found.pop("histeclipse_pipeline.cli", None)
     return list(found.values())
 

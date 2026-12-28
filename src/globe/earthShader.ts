@@ -8,6 +8,7 @@ import { EARTH_FRAGMENT_STRUCT, type AssembledParts } from './earthParts';
 import { BEND_VERTEX } from './bendShader';
 import { RELIEF } from './reliefShader';
 import { SEA_ICE } from './seaIceShader';
+import { SEA_RANGE_COLOURS } from '../deepTime/seaRange';
 import { SKETCH } from './sketchShader';
 import { TEMPERATURE_GLSL } from './temperatureShader';
 
@@ -22,6 +23,11 @@ export const EARTH_VERTEX = /* glsl */ `
 // Day side lit by the Sun, a twilight band down to about −6° (civil twilight), a dim blue night
 // side (no city lights: they would be anachronistic for most of history), and a faint warm glow
 // along the terminator. The parts features bring (#379) are called over the lit ground, in order.
+/** `#rrggbb` as the shader writes it. */
+const glsl = (hex: string): string =>
+  `vec3(${[1, 3, 5].map((at) => (parseInt(hex.slice(at, at + 2), 16) / 255).toFixed(3)).join(', ')})`;
+const SEA_RANGE_GLSL = { low: glsl(SEA_RANGE_COLOURS.low), high: glsl(SEA_RANGE_COLOURS.high) };
+
 const EARTH_HEAD = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform sampler2D dayMap;
@@ -42,6 +48,7 @@ const EARTH_HEAD = /* glsl */ `
   uniform vec2 shelfGrid;
   uniform vec2 shelfRange;
   uniform float seaLevel;
+  uniform vec2 seaRange;
   uniform sampler2D iceYounger;
   uniform sampler2D iceOlder;
   uniform float iceMix;
@@ -150,9 +157,29 @@ const EARTH_BODY = /* glsl */ `
     vec3 color = mix(seaColour(min(height - seaLevel, -1.0)), land, smoothstep(-blur, blur, coast));
     // Lakes and inland seas as water, as deep as their floor shows (the Black Sea's 2 km, the
     // Caspian's), and never shallower than a lake reads: their surfaces are not in the heights.
-    color = mix(color, seaColour(min(height, -150.0)), smoothstep(0.4, 0.6, relief.lake));
+    float lake = smoothstep(0.4, 0.6, relief.lake);
+    color = mix(color, seaColour(min(height, -150.0)), lake);
+    // Water to what is drawn over them too, the temperature above all.
+    coast = mix(coast, -150.0, lake);
     // Cells six times finer than the globe's map are steeper: less is added.
     return Ground(height, coast, blur, color, relief.slope, 4.0);
+  }
+
+  // Whether the shelf map leaves a place to the elevation map: it writes basins the ocean does not
+  // reach as its highest land. On a steep ocean coast it says the same of real land, but there the
+  // sea is within a degree or so, about as far as the coarser map's coast can be out.
+  float closedBasin(vec2 at, float shelf) {
+    float sea = 0.0;
+    for (int i = -1; i <= 1; i++) {
+      for (int j = -1; j <= 1; j++) {
+        vec2 away = vec2(float(i), float(j)) * 0.6 / vec2(360.0, 180.0);
+        for (int k = 1; k <= 2; k++) {
+          float near = texture2D(shelfMap, at + away * float(k)).r;
+          sea = max(sea, step(mix(shelfRange.x, shelfRange.y, near), -0.5));
+        }
+      }
+    }
+    return step(shelfRange.y - 0.5, shelf) * (1.0 - sea);
   }
 
   Ground mapGround(vec2 uv) {
@@ -178,7 +205,10 @@ const EARTH_BODY = /* glsl */ `
       vec2 at = (uv * (shelfGrid - 1.0) + 0.5) / shelfGrid;
       float shelf = mix(shelfRange.x, shelfRange.y, texture2D(shelfMap, at).r);
       float inBand = step(shelfRange.x + 0.5, shelf) * step(shelf, shelfRange.y - 0.5);
-      coast = mix(height, shelf, inBand) - seaLevel;
+      // The coast by the shelf map alone: beyond its band it holds the band's end, still on the
+      // right side of any sea it is cut at. Changing map there drew false shores along its edge.
+      // Only in a basin closed to the ocean (the Black Sea) do the map's heights decide.
+      coast = mix(shelf, min(shelf, height), closedBasin(at, shelf)) - seaLevel;
       blur = max(fwidth(coast), 1.0);
       // Shelf below today's sea level, laid bare: land, in a sandier tint so it stands out.
       float bared = (1.0 - step(0.0, shelf)) * inBand;
@@ -233,6 +263,15 @@ const EARTH_BODY = /* glsl */ `
       vec4 temp = temperatureLayer(uv, sea, data);
       float cover = smoothstep(0.0, 0.2, temp.a) * mix(1.0, step(0.999, data), sea);
       color = mix(color, temp.rgb * (1.0 - 0.3 * sea) * (1.0 - 0.55 * shore), cover);
+    }
+    if (seaRange.y > 0.0) {
+      // Land a higher sea could reach (#2328), over whatever colours it: dark where even the low
+      // end of the range covers it, light where only the high end does. The coast is today's.
+      float land = smoothstep(-blur, blur, coast);
+      float low = 1.0 - smoothstep(-blur, blur, coast - seaRange.x);
+      float high = 1.0 - smoothstep(-blur, blur, coast - seaRange.y);
+      color = mix(color, srgb(${SEA_RANGE_GLSL.high}), land * high);
+      color = mix(color, srgb(${SEA_RANGE_GLSL.low}), land * low);
     }
     color = seaIceOver(color, uv, 1.0 - smoothstep(-blur, blur, coast));
     if (iceActive > 0.5) {

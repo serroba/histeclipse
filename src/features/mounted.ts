@@ -80,6 +80,7 @@ function deepBarOff(state: ViewState): Required<DeepBarFields> {
       readings: [],
       note: null,
       records: null,
+      warm: null,
     },
     temperatureDrawn: false,
   };

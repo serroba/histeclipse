@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "minLength": 1
+          },
+          "drying": {
+            "type": "string",
+            "minLength": 1
+          },
+          "wetting": {
+            "type": "string",
+            "minLength": 1
+          },
+          "total": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trend": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "area",
+          "drying",
+          "wetting",
+          "total",
+          "trend"
+        ],
+        "additionalProperties": false
+      },
+      "north": {
+        "const": 90
+      },
+      "south": {
+        "const": -90
+      },
+      "columns": {
+        "const": 360
+      },
+      "rows": {
+        "const": 180
+      },
+      "scale": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "minItems": 2,
+        "additionalItems": false
+      },
+      "first": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100
+      },
+      "last": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100
+      },
+      "area": {
+        "type": "number",
+        "minimum": 0
+      },
+      "drying": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "wetting": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "total": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "units",
+      "north",
+      "south",
+      "columns",
+      "rows",
+      "scale",
+      "first",
+      "last",
+      "area",
+      "drying",
+      "wetting",
+      "total"
+    ],
+    "additionalProperties": false
+  }
+}

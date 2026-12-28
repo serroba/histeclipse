@@ -4,8 +4,9 @@ import { momentJulianDay, type ViewState } from '../../state/viewState';
 import { formatDate } from '../../time/format';
 import { element } from '../../ui/dom';
 import { animationLoop } from '../../util/animationLoop';
-import { axis, label, matching, systems, type System, type Focus } from './catalogue';
+import { axis, label, matching, systems, toScale, type System, type Focus } from './catalogue';
 import { facts } from './evidence';
+import { systemRuler } from './ruler';
 import { createScene } from './scene';
 
 export interface Viewer {
@@ -180,10 +181,18 @@ function pauseForEvidence(panel: HTMLElement, pause: () => void) {
   panel.addEventListener('auxclick', read);
 }
 
+function hintFor(system: System, focus: Focus, exact: boolean): string {
+  if (focus !== null) return 'Illustrative appearance · Drag to rotate';
+  const known = system.planets.every((planet) => axis(planet) !== null);
+  const orbits = toScale(system, exact) && known ? 'Linear orbital scale' : 'Compressed orbits';
+  return orbits + ' · Enlarged bodies · Drag to rotate';
+}
+
 export function createViewer(
   host: HTMLElement,
   choose: (key: string | null) => void,
   stars: NearbyStars,
+  outside: string,
 ): Viewer {
   const search = picker(choose),
     time = clock(),
@@ -194,17 +203,18 @@ export function createViewer(
   const hint = element('span');
   const scale = element('label', {}, linear, ' Linear distances');
   const description = element('div', { class: 'exo-hint' }, scale, hint);
-  const tools = zoomButtons((factor) => {
-    scene.zoom(factor);
+  const ruler = systemRuler(field, (distance, transition) => {
+    scene.go(distance, transition);
   });
   pauseForEvidence(panel, time.pause);
-  host.replaceChildren(search.root, field, panel, tools, nav.bar, description, time.root);
+  host.replaceChildren(search.root, field, panel, ruler.node, nav.bar, description, time.root);
   let current: System | undefined,
     focus: Focus = null,
     jd = 0;
   const scene = createScene(
     field,
     starPoints(stars, starColor),
+    ruler,
     (p) => {
       if (current) choose(String(current.hip) + '~' + (p === 'star' ? p : p.name));
     },
@@ -215,13 +225,10 @@ export function createViewer(
   function refresh() {
     if (!current) return;
     const exact = linear.checked && !linear.disabled;
-    scale.hidden = focus !== null;
-    hint.textContent =
-      focus !== null
-        ? 'Illustrative appearance · Drag to rotate'
-        : (exact ? 'Linear orbital scale' : 'Compressed orbits') +
-          ' · Enlarged bodies · Drag to rotate';
-    scene.show(current, focus, exact);
+    // One orbit is to scale either way: nothing to choose.
+    scale.hidden = focus !== null || current.planets.length === 1;
+    hint.textContent = hintFor(current, focus, exact);
+    scene.show({ system: current, focus, linear: exact, outside });
   }
   linear.addEventListener('change', refresh);
   const loop = animationLoop((seconds) => {
@@ -235,11 +242,11 @@ export function createViewer(
       const row = s && stars.stars[s.index];
       if (!s || row?.[2] !== s.parallax) {
         panel.textContent = 'No matching host. Choose another star.';
-        field.hidden = true;
+        field.hidden = ruler.node.hidden = true;
         current = undefined;
         return;
       }
-      field.hidden = false;
+      field.hidden = ruler.node.hidden = false;
       const next = name === 'star' ? 'star' : (s.planets.find((p) => p.name === name) ?? null);
       jd = momentJulianDay(state.time);
       time.set(s, next, state, s !== current);
@@ -258,17 +265,4 @@ export function createViewer(
       scene.dispose();
     },
   };
-}
-
-function zoomButtons(zoom: (factor: number) => void) {
-  return element(
-    'div',
-    { class: 'exo-zoom' },
-    button('Zoom in', () => {
-      zoom(0.72);
-    }),
-    button('Zoom out', () => {
-      zoom(1.4);
-    }),
-  );
 }

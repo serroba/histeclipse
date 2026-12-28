@@ -15,7 +15,7 @@ from PIL import Image
 
 shelf = Path("public/data/shelf")
 index = json.loads((shelf / "index.json").read_text())
-heights = np.asarray(Image.open(shelf / index["file"]))
+heights = np.asarray(Image.open(shelf / index["file"]).convert("L"))
 if heights.shape != (1801, 3601) or index["lowest"] != -200:
     raise ValueError("Expected the 0.1 degree ETOPO1 shelf band")
 ocean = heights[::10, ::10] < -index["lowest"]

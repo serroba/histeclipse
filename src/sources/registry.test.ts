@@ -71,6 +71,35 @@ describe('where everything comes from', () => {
     }
   });
 
+  it.each([
+    'futures',
+    'temperature',
+    'warming',
+    'boundaries',
+    'industrial',
+    'sealevel',
+    'seaTrend',
+    'amoc',
+    'carbonBudget',
+    'air',
+    'frozen',
+    'oceanHeat',
+    'rain',
+    'oceanTemp',
+    'oceanOxygen',
+    'oceanAcidity',
+    'oceanCurrents',
+    'enso',
+    'landWater',
+    'groundwater',
+    'haze',
+    'ozone',
+    'ice-surface',
+  ] as const)('explains uncertainty in %s with a link to the physical science assessment', (id) => {
+    const notes = WHYS_CONTENT[id].certainty.join(' ');
+    expect(notes).toMatch(/IPCC AR6, Chapter \d+\]\(\w+2021\)/);
+  });
+
   it('links every source over https, and flags non-commercial terms with a licence', () => {
     for (const source of Object.values(SOURCES)) {
       expect(source.url).toMatch(/^https:\/\//);

@@ -1,4 +1,7 @@
 import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from './support';
+import { stubWikimedia } from './wikimedia';
+
+test.beforeEach(({ page }) => stubWikimedia(page));
 
 test.use({ reducedMotion: 'reduce' });
 

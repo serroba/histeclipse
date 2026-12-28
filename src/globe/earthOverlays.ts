@@ -18,7 +18,11 @@ import { HistoryLayers } from './historyLayers';
 import { createPaintSlots, type PaintSlot, type PaintSlots } from './paintSlots';
 
 /** The parts that keep their own light by day and by night, over the ground's. */
-const OWN_LIGHT = [HISTORY_PAINT_ORDER.climateProjection, HISTORY_PAINT_ORDER.nightLights];
+const OWN_LIGHT = [
+  HISTORY_PAINT_ORDER.climateProjection,
+  HISTORY_PAINT_ORDER.nightLights,
+  HISTORY_PAINT_ORDER.fishing,
+];
 
 export class EarthOverlays {
   /** The painted map, which the Earth's shader samples as `overlayMap`. */

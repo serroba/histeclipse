@@ -4,6 +4,7 @@ import { coral } from './coral';
 import { oceanTimeline, reading } from './ocean';
 import { estimates, report, temperature } from './oceanChanges';
 import type { PlaceView } from './readings';
+import { pathName } from './pathName';
 
 type View = Pick<PlaceView, 'year' | 'scenario'>;
 
@@ -72,7 +73,7 @@ export function coralOcean(
           'div',
           { class: 'ocean-values' },
           ...paths.map((id) =>
-            element('div', {}, element('small', {}, id), reading(rows[id].ph[index])),
+            element('div', {}, element('small', {}, ...pathName(id)), reading(rows[id].ph[index])),
           ),
         ),
       );

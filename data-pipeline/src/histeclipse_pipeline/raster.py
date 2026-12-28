@@ -1,6 +1,7 @@
 """How a data file's images hold their numbers, stated in its index (#1319), and read back.
 
-Most of the site's data are PNG images with values packed into their channels. Each index says,
+Most of the site's data are PNG or lossless WebP images with values packed into their channels.
+Each index says,
 under ``raster``, for each kind of image it lists:
 
 - ``files``: how the files are named, from the index's folder. ``YYYY`` and ``MM`` are a year and
@@ -201,12 +202,29 @@ def scale_of(*places: Mapping[str, Json]) -> Scale:
     return read
 
 
-def _bands(data: bytes) -> dict[str, npt.NDArray[np.uint8]]:
+def as_webp(png: bytes) -> bytes:
+    """Repack a PNG as a lossless WebP, about a quarter smaller, every byte of a pixel kept.
+
+    ``exact`` keeps the colours under see-through pixels, which hold numbers here. WebP has no
+    greyscale: a grey image's one channel comes back as three alike.
+    """
+    out = io.BytesIO()
+    with Image.open(io.BytesIO(png)) as image:
+        image.save(out, "WEBP", lossless=True, quality=60, method=4, exact=True)
+    return out.getvalue()
+
+
+def _bands(data: bytes, *, grey: bool) -> dict[str, npt.NDArray[np.uint8]]:
     with Image.open(io.BytesIO(data)) as opened:
         mode = opened.mode
         pixels = np.asarray(opened)
     if mode == "L":
         return {"L": pixels}
+    if grey and mode == "RGB":
+        if not np.array_equal(pixels, np.repeat(pixels[..., :1], 3, axis=2)):
+            msg = "a greyscale image whose channels differ"
+            raise ValueError(msg)
+        return {"L": pixels[..., 0]}
     if mode not in {"RGB", "RGBA"}:
         msg = f"an image in mode {mode} is not one the site writes"
         raise ValueError(msg)
@@ -226,17 +244,18 @@ def _numbers(bytes_: npt.NDArray[np.uint8], channel: Mapping[str, Json], scale: 
 
 
 def decode(data: bytes, kind: Mapping[str, Json], scale: Scale) -> dict[str, Grid]:
-    """Read a PNG by its kind's description: each channel with numbers, NaN where none.
+    """Read an image by its kind's description: each channel with numbers, NaN where none.
 
     Channels of categories come back as their bytes; constant ones are checked and left out.
     """
-    bands = _bands(data)
+    channels = cast("list[dict[str, Json]]", kind["channels"])
+    bands = _bands(data, grey=[channel["channel"] for channel in channels] == ["L"])
     gone = np.zeros(next(iter(bands.values())).shape, dtype=bool)
     missing = cast("dict[str, Json] | None", kind.get("noData"))
     if missing is not None:
         gone = np.isin(bands[cast("str", missing["channel"])], cast("list[int]", missing["bytes"]))
     read: dict[str, Grid] = {}
-    for channel in cast("list[dict[str, Json]]", kind["channels"]):
+    for channel in channels:
         name = cast("str", channel["channel"])
         found = bands[name]
         if "constant" in channel:

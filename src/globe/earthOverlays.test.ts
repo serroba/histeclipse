@@ -68,6 +68,12 @@ describe('EarthOverlays', () => {
     expect(uniforms['ownLight']?.value).toBe(0);
   });
 
+  it('keeps the sea’s ice out of the colours of the fish landed (#2081)', () => {
+    const { made, uniforms } = overlays();
+    made.history.add(HISTORY_PAINT_ORDER.fishing).show(() => calls.push('fishing'));
+    expect(uniforms['ownLight']?.value).toBe(1);
+  });
+
   it('shades the settled land in whole thousands of years, once for each', () => {
     const { made, uniforms, dataset } = overlays();
     made.setSettled({ scenario: 'early', grid: GRID, ka: 44.6 });

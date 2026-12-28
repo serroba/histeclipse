@@ -20,10 +20,19 @@ const DATA = join(process.cwd(), 'public', 'data');
 /** The folders still to describe; typed, as the list may be empty. */
 const rasterless: readonly string[] = listed;
 
+/** Folders of a kept WebP or two, standing in for maps that Histeclipse Earth's own lists describe. */
+const STAND_INS: ReadonlySet<string> = new Set([
+  'farmland',
+  'forest-loss',
+  'haze',
+  'land-water',
+  'ocean-acidity',
+]);
+
 /** Whether a folder, or one under it, holds an image. */
 function hasImages(folder: string): boolean {
   return readdirSync(folder, { withFileTypes: true }).some((entry) =>
-    entry.isDirectory() ? hasImages(join(folder, entry.name)) : entry.name.endsWith('.png'),
+    entry.isDirectory() ? hasImages(join(folder, entry.name)) : /\.(?:png|webp)$/.test(entry.name),
   );
 }
 
@@ -40,7 +49,8 @@ function described(folder: string): Map<string, unknown> {
 }
 
 const folders = readdirSync(DATA, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && hasImages(join(DATA, entry.name)))
+  .filter((entry) => entry.isDirectory() && !STAND_INS.has(entry.name))
+  .filter((entry) => hasImages(join(DATA, entry.name)))
   .map((entry) => entry.name)
   .sort();
 

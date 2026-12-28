@@ -4,6 +4,7 @@ import { isCraft, isPoint, nearest, nearPlane, type Focus } from './focus';
 import {
   aimCamera,
   arrival,
+  backToEarth,
   startTurn,
   stopOrbit,
   turnStep,
@@ -25,6 +26,7 @@ import {
 } from './cameraPoses';
 import { controlSpeeds } from './controlSpeeds';
 import { cameraAttributes } from './geo';
+import { GalaxyFrame } from './galaxyFrame';
 import { createProjection, type Insets, type Projection } from './projection';
 import { blendPose } from './cameraFlight';
 import type { CameraPose } from './spaceFrame';
@@ -32,7 +34,6 @@ import {
   CAMERA_DISTANCE_RANGE,
   DEFAULT_CAMERA,
   nearestDistance,
-  wholeGalaxy,
   type Body,
   type GeoPoint,
   type GlobeCamera,
@@ -74,6 +75,8 @@ export class CameraRig implements StagePart {
   readonly #tiled: boolean;
   readonly #lessMotion: () => boolean;
   readonly #projection: Projection;
+  /** The Galaxy's frame, far out (#2331): its layer says where it is drawn. */
+  readonly galaxy: GalaxyFrame;
 
   constructor(options: CameraRigOptions) {
     this.#camera = options.camera;
@@ -88,6 +91,11 @@ export class CameraRig implements StagePart {
     this.#projection = createProjection(options.camera, options.container, () => {
       options.world.invalidate();
     });
+    this.galaxy = new GalaxyFrame(options.camera, options.controls, this.#projection, () => ({
+      wanted: this.#viewpoint === 'free' && this.#focus === 'earth',
+      posed: this.#viewpoint !== 'free' || this.#view !== null,
+      still: this.#lessMotion(),
+    }));
     this.#container.dataset['view'] = this.#viewpoint;
     this.#container.dataset['focus'] = this.#focus;
     this.#setUpControls();
@@ -124,8 +132,9 @@ export class CameraRig implements StagePart {
     nearPlane(this.#camera, Math.min(distance, this.#camera.position.distanceTo(this.#lookTarget)));
     controls.zoomSpeed = speeds.zoom;
     controls.rotateSpeed = speeds.rotate;
-    // update() keeps damping going after the pointer is released; it reports movement via 'change'.
-    const moved = controls.enabled && controls.update();
+    // update() keeps damping going after the pointer is released; it reports movement via
+    // 'change'. The Galaxy's frame is set round it.
+    const moved = this.galaxy.round(now, () => controls.enabled && controls.update());
     return flying || moved;
   }
 
@@ -164,15 +173,17 @@ export class CameraRig implements StagePart {
     this.#world.invalidate();
   }
 
-  /** Zoom in the same direction, gliding by default or following the slider on the next frame. */
-  zoomTo(distance: number, transition: 'glide' | 'instant' = 'glide'): void {
-    if (this.#viewpoint !== 'free') return;
+  /** Zoom in the same direction: a glide, or the slider's next frame. Says if it is still going. */
+  zoomTo(distance: number, transition: 'glide' | 'instant' = 'glide'): () => boolean {
+    if (this.#viewpoint !== 'free') return () => false;
     const { minDistance, target } = this.#controls;
     // A destination may also leave deep time, so apply the upper limit in zoomStep.
     const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
     const from = this.#camera.position.distanceTo(target);
-    this.#zoom = { from, to, start: null, instant: transition === 'instant' };
+    const flight = { from, to, start: null, instant: transition === 'instant' };
+    this.#zoom = flight;
     this.#world.invalidate();
+    return () => this.#zoom === flight;
   }
 
   /** Glide to `state` (#581): on Earth turn and zoom, to a held point fly, else placed (`place`). */
@@ -191,6 +202,7 @@ export class CameraRig implements StagePart {
   /** Put the camera where a link says, relative to the body in focus. */
   place(state: GlobeCamera): void {
     [this.#turn, this.#zoom, this.#focusCamera] = [null, null, state];
+    this.galaxy.land();
     if (this.#viewpoint !== 'free') return;
     if (!this.#world.ready(this.#focus)) {
       // Hold the usual view of Earth until the body arrives.
@@ -287,22 +299,12 @@ export class CameraRig implements StagePart {
     orbitSettings(controls, nearestDistance('earth', this.#tiled));
     // Grabbing the globe cancels an automatic flight.
     controls.addEventListener('start', () => {
-      this.#turn = null;
-      this.#zoom = null;
+      [this.#turn, this.#zoom] = [null, null];
     });
     controls.addEventListener('change', () => {
       if (!controls.enableDamping) return; // stopOrbit is discarding a pending drag.
       this.#world.invalidate();
-      // At the Milky Way stop keep the viewing direction and the zoom in progress.
-      // A normal focus flight would take us all the way back to Earth's surface.
-      const eye = this.#camera.position;
-      if (
-        (this.#focus === 'centre' || this.#focus.startsWith('galactic:')) &&
-        wholeGalaxy(eye.distanceTo(controls.target))
-      ) {
-        eye.sub(controls.target);
-        controls.target.set(0, 0, 0);
-        this.#lookTarget.copy(controls.target);
+      if (backToEarth(this.#focus, this.#camera, controls, this.#lookTarget)) {
         controls.minDistance = nearestDistance('earth', this.#tiled);
         this.#focus = 'earth';
         Object.assign(this.#container.dataset, { focus: 'earth', framed: 'earth' });
@@ -319,7 +321,9 @@ export class CameraRig implements StagePart {
 
   #livePose(): CameraPose {
     const viewpoint = this.#viewpoint;
-    if (viewpoint === 'free') return focusPose(this.#world, this.#focus, this.#focusCamera);
+    // Far out, a flight back to Earth's view lands the Galaxy's way up.
+    if (viewpoint === 'free')
+      return this.galaxy.landing(focusPose(this.#world, this.#focus, this.#focusCamera));
     return attachedLivePose(this.#world, viewpoint, this.focus, this.#stand);
   }
 
@@ -374,8 +378,7 @@ export class CameraRig implements StagePart {
     if (this.#viewpoint === 'free' && this.#view === null) {
       this.#focusCamera = relativeCamera(this.#world, this.#focus, this.#camera.position);
     }
-    this.#viewpoint = next;
-    this.#turn = null;
+    [this.#viewpoint, this.#turn] = [next, null];
     this.#view = { from, start: performance.now() };
     this.#world.invalidate();
     // Orbiting resumes once a flight back to the free view lands.

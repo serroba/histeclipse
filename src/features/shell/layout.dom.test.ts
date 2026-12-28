@@ -61,7 +61,7 @@ function page(options: { hud: Box; natural: number; cards: { box: Box; deep?: bo
   const onInsets = vi.fn();
   keepCentred({ root, top, bottom, zoomRail, onInsets });
   observed?.();
-  return { root, top, zoomRail, onInsets };
+  return { root, top, bottom, zoomRail, onInsets };
 }
 
 const HUD = { top: 16, left: 16, width: 540, height: 700 };
@@ -167,7 +167,139 @@ it('reserves the visible science sheet while keeping its clock anchor fixed', ()
   column.dataset['position'] = 'half';
   boxed(column, { top: 170, left: 12, width: 360, height: 180 });
   root.append(column);
+  // What fits itself to the free space hears of each change (the Galaxy's stop, #2331).
+  const heard = vi.fn();
+  root.addEventListener('free-space', heard);
   column.dispatchEvent(new Event('science-resize', { bubbles: true }));
+  root.removeEventListener('free-space', heard);
+  expect(heard).toHaveBeenCalledTimes(1);
   expect(root.style.getPropertyValue('--free-bottom')).toBe('730px');
   expect(root.style.getPropertyValue('--clock-bottom')).toBe('540px');
+});
+
+it('tells the bar while the panels’ sheet is open over the globe, and when it is put away (#2392)', () => {
+  const { root, bottom } = page({
+    hud: { ...HUD, height: 100 },
+    natural: 100,
+    cards: [{ box: CARD }],
+  });
+  // No sheet: a wide screen, or no panel.
+  expect(bottom.dataset['sheetOpen']).toBe('false');
+  const column = document.createElement('div');
+  column.className = 'globe-panels';
+  column.dataset['position'] = 'half';
+  boxed(column, { top: 170, left: 12, width: 360, height: 180 });
+  root.append(column);
+  const told = () => {
+    column.dispatchEvent(new Event('science-resize', { bubbles: true }));
+    return bottom.dataset['sheetOpen'];
+  };
+  expect(told()).toBe('true');
+  column.dataset['position'] = 'full';
+  expect(told()).toBe('true');
+  // Put away, the map has the screen.
+  column.dataset['position'] = 'map';
+  expect(told()).toBe('false');
+  // A sheet with nothing in it takes no room, and covers nothing.
+  column.dataset['position'] = 'half';
+  boxed(column, { top: 170, left: 12, width: 360, height: 0 });
+  expect(told()).toBe('false');
+});
+
+describe('what the column of panels beside the globe stands on (#2389)', () => {
+  /** Draw the column `left` from the screen's edge and `width` wide, and tell the page. */
+  function place(column: HTMLElement, left: number, width = 300): void {
+    boxed(column, { top: 237, left, width, height: 420 });
+    column.dispatchEvent(new Event('panels-placed', { bubbles: true }));
+  }
+  function column(root: HTMLElement, left: number, width = 300): HTMLElement {
+    const made = document.createElement('div');
+    made.className = 'globe-panels';
+    root.append(made);
+    place(made, left, width);
+    return made;
+  }
+  const floor = (root: HTMLElement): string => root.style.getPropertyValue('--panels-bottom');
+  const wide = () => page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [{ box: CARD }] });
+
+  it('Given a wide screen, where the bar stops short of it, Then the bottom of the screen', () => {
+    const { root } = wide();
+    // Without a column the fallback holds: the room the bottom's cards take.
+    expect(floor(root)).toBe('');
+    // The column ends at 316; the bar starts at 340.
+    column(root, 16);
+    expect(floor(root)).toBe('0px');
+  });
+
+  it('Given a bar that reaches under it, or nearly, Then the bar', () => {
+    for (const left of [132, 320]) {
+      const { root } = page({
+        hud: { ...HUD, height: 100 },
+        natural: 100,
+        cards: [{ box: { ...CARD, left } }],
+      });
+      column(root, 16);
+      expect(floor(root)).toBe('');
+    }
+  });
+
+  it('When its grip moves it over the bar and past it, Then the bar, and the bottom again', () => {
+    const { root } = wide();
+    const made = column(root, 16);
+    place(made, 160);
+    expect(floor(root)).toBe('');
+    // The bar ends at 1100.
+    place(made, 1124);
+    expect(floor(root)).toBe('0px');
+  });
+
+  it('Given the column not drawn, or a phone’s sheet, Then nothing changes', () => {
+    const { root } = wide();
+    const made = column(root, 16, 0);
+    expect(floor(root)).toBe('');
+    made.dataset['position'] = 'half';
+    place(made, 12, 360);
+    expect(floor(root)).toBe('');
+  });
+
+  it('Given the Galaxy’s drawer across the screen, Then the column stays over it', () => {
+    const { root } = wide();
+    const made = column(root, 16);
+    expect(floor(root)).toBe('0px');
+    const drawer = document.createElement('section');
+    drawer.className = 'galaxy-drawer';
+    boxed(drawer, { top: 300, left: 12, width: 1416, height: 40 });
+    root.append(drawer);
+    // The drawer tells the page of its size, as it does.
+    made.dispatchEvent(new Event('science-resize', { bubbles: true }));
+    expect(floor(root)).toBe('');
+    drawer.hidden = true;
+    made.dispatchEvent(new Event('science-resize', { bubbles: true }));
+    expect(floor(root)).toBe('0px');
+  });
+});
+
+it('gives the Galaxy’s open drawer its room, standing on the clock (#2333)', () => {
+  const { root } = page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [{ box: CARD }] });
+  const drawer = document.createElement('section');
+  drawer.className = 'galaxy-drawer';
+  drawer.dataset['position'] = 'map';
+  boxed(drawer, { top: 300, left: 12, width: 360, height: 40 });
+  root.append(drawer);
+  const resized = (): void => {
+    drawer.dispatchEvent(new Event('science-resize', { bubbles: true }));
+  };
+  // At rest the row floats over the picture: the globe keeps the space.
+  resized();
+  expect(root.style.getPropertyValue('--under-drawer')).toBe('540px');
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
+  // Open, the globe is centred in what is left over it.
+  drawer.dataset['position'] = 'half';
+  boxed(drawer, { top: 120, left: 12, width: 360, height: 220 });
+  resized();
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('780px');
+  expect(root.style.getPropertyValue('--under-drawer')).toBe('540px');
+  drawer.hidden = true;
+  resized();
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
 });

@@ -15,6 +15,7 @@ import { famousBody } from './bodyModels';
 import { gradeChips } from './gradeChips';
 import { famousPicture, famousPictureLicence } from './famousPictures';
 import { lensDrawing } from './lensDrawing';
+import { hasRoom } from './nameRule';
 import type { NameBox } from './neighbourSky';
 import {
   FAMOUS,
@@ -192,6 +193,13 @@ function size(
   extent.style.transform = `translate(${String(Math.round(p.x - radius))}px,${String(Math.round(p.y - radius))}px)`;
 }
 
+/** Whether `title` under a marker at `p` is clear of what the view's names may not touch. */
+function clearUnder(title: string, p: Spot, { taken = [] }: Projection): boolean {
+  // Its width not measured, as in `roomForName`, but at a wide letter's 7 px.
+  const w = 7 * title.length + 8;
+  return hasRoom({ x: p.x - w / 2, y: p.y + 12, w, h: 16 }, taken);
+}
+
 interface Spot {
   readonly x: number;
   readonly y: number;
@@ -249,7 +257,8 @@ function place(
     size(one, view, p);
     button.toggleAttribute(
       'data-label',
-      selected || roomForName(item.name, p, view, placed, names),
+      clearUnder(item.name, p, view) &&
+        (selected || roomForName(item.name, p, view, placed, names)),
     );
     button.style.transform = `translate(${String(Math.round(p.x - 12))}px,${String(Math.round(p.y - 12))}px)`;
     const shown = selected ? 1 - pictured : 1;

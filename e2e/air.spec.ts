@@ -134,9 +134,21 @@ test('over the years, Ice and snow charts its records beside the globe (#529) @a
   await test.step('Given 2023 with Ice and snow on, Then four charts, with each line’s value', async () => {
     await page.goto('./?t=2023-06-01T00:00&layers=frozen');
     await globeRendered(page);
-    await expect(panel.locator('.frozen-figure')).toHaveCount(4);
-    await expect(panel.locator('.frozen-key .is-greenland')).toHaveText(/Greenland −5,342$/);
+    await expect(panel.locator('.frozen-figure:visible')).toHaveCount(4);
+    await expect(panel.locator('[data-chart="land"] .frozen-key .is-greenland')).toHaveText(
+      /Greenland −5,342$/,
+    );
     await expect(panel.locator('.frozen-said')).toHaveText(/^In 2023: Greenland lost 175 ± 74 Gt/);
+  });
+  await test.step('The original records show both bands without changing the 1999 comparison', async () => {
+    const control = panel.getByText('How sure are the ice losses?');
+    await control.click();
+    const original = panel.locator('[data-chart="sheets"]');
+    await expect(original.locator('.frozen-band')).toHaveCount(2);
+    await expect(original).toContainText('−6,196 ± 467 (2023)');
+    await expect(panel.locator('[data-chart="land"]')).toContainText('−5,342');
+    await control.click();
+    await expect(original).toBeHidden();
   });
   await test.step('When a region of glaciers is tapped, Then its card gives what it lost', async () => {
     await page.goto('./?t=2023-06-21T18:00&layers=frozen&cam=62,-140,3.2');
@@ -290,6 +302,170 @@ test('over the years, Night lights turns the globe to night and says how much of
   expect(problems).toEqual([]);
 });
 
+test('over the years, Fertiliser maps what goes on the fields, one nutrient at a time (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  const list = JSON.parse(readFileSync('e2e/fixtures/fertiliser/fertiliser.json', 'utf8')) as {
+    nutrients: { phosphorus: { years: [number, number, string][] } };
+  };
+  const phosphorus = list.nutrients.phosphorus.years.at(-1)?.[2] ?? '';
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const picture = `${path.includes(phosphorus) ? 'phosphorus' : 'nitrogen'}-2013.webp`;
+    const name = path.endsWith('.webp') ? picture : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/fertiliser/' + name),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('fertiliser-key');
+  await test.step('Given 2013 with Fertiliser on, Then nitrogen is mapped, keyed and added up', async () => {
+    await page.goto('./?t=2013-06-01T10:00Z&layers=fertiliser&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('106.9 million t of nitrogen');
+    await expect(key.getByRole('button', { name: 'Nitrogen' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByTestId('fertiliser-strip')).toBeVisible();
+    await expect(page.getByTestId('fertiliser-label')).toContainText('2013: 106.9 million tonnes');
+  });
+  await test.step('When phosphorus is picked, Then its map and total take nitrogen’s place, and the link says so', async () => {
+    await key.getByRole('button', { name: 'Phosphorus' }).click();
+    await expect(page).toHaveURL(/nutrient=phosphorus/);
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('19.3 million t of phosphorus');
+    await expect(page.getByTestId('fertiliser-label')).toContainText('19.3 million tonnes');
+  });
+  await test.step('When a later year is shown, Then the map stays and the total goes on', async () => {
+    await page.goto('./?t=2024-06-01T10:00Z&layers=fertiliser&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fertiliser', 'on');
+    await expect(chip).toContainText('nitrogen, map as in 2013');
+    await expect(page.getByTestId('fertiliser-label')).toContainText('115.2 million tonnes');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('over the years, Built-up land maps the ground under buildings and roads (#2349) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own files, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const name = path.endsWith('.webp') ? '2020.webp' : path.slice(path.lastIndexOf('/') + 1);
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/built-up/' + name),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('built-up-key');
+  const total = page.getByTestId('built-up-label');
+  await test.step('Given 2020 with Built-up land on, Then it is mapped, keyed and added up', async () => {
+    await page.goto('./?t=2020-06-01T10:00Z&layers=builtUp&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-built-up', 'on');
+    await expect(chip).toContainText('million km²');
+    await expect(key).toContainText('by 2020');
+    await expect(page.getByTestId('built-up-strip')).toBeVisible();
+    await expect(total).toContainText('by 2020: 1.');
+  });
+  await test.step('When a later year is shown, Then the last map stays, and says so', async () => {
+    await page.goto('./?t=2026-06-01T10:00Z&layers=builtUp&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-built-up', 'on');
+    await expect(chip).toContainText('map as in 2020');
+  });
+  await test.step('When a year before the maps is shown, Then the ground is as it was', async () => {
+    await page.goto('./?t=1960-06-01T10:00Z&layers=builtUp&cam=30,105,3');
+    await globeRendered(page);
+    await expect(world).not.toHaveAttribute('data-built-up', 'on');
+    await expect(key).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('over the years, Fishing colours each part of the sea by what is landed from it (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('fishing-key');
+  await test.step('Given 1950 with Fishing on, Then the year’s catch is drawn and said, on the globe and the strip', async () => {
+    await page.goto('./?t=1950-06-01T10:00Z&layers=fishing&cam=45,-40,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fishing', '1950');
+    await expect(chip).toContainText('16.8 million tonnes');
+    await expect(key).toContainText('kg of fish a year');
+    await expect(page.getByTestId('fishing-label')).toContainText('1950: 18.7 million tonnes');
+    await expect(page.getByTestId('fishing-beside')).toHaveText('farmed: 0.6 million');
+  });
+  await test.step('Given a year past the record, Then its last year stays, and says so', async () => {
+    await page.goto('./?t=2026-06-01T10:00Z&layers=fishing&cam=45,-40,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-fishing', '2024');
+    await expect(key).toContainText('as in 2024');
+    await expect(chip).toContainText('in 2024');
+    await expect(page.getByTestId('fishing-beside')).toHaveText('farmed: 102.7 million');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('over the years, Groundwater shows where it drops, by aquifer and year by year (#2081) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  // Histeclipse Earth's own file, as published: the tests ask nothing of the live site.
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const folder = 'e2e/fixtures/groundwater/';
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: route.request().url().endsWith('/manifest.json')
+        ? readFileSync(folder + 'manifest.json')
+        : gunzipSync(readFileSync(folder + 'groundwater.json.gz')),
+    });
+  });
+  const world = page.getByTestId('globe');
+  const chip = page.locator('.active-layers').first();
+  const key = page.getByTestId('groundwater-key');
+  await test.step('Given 1960 with Groundwater on, Then it says that the trends start in 2000', async () => {
+    await page.goto('./?t=1960-06-01T10:00Z&layers=groundwater&cam=38,-98,3');
+    await globeRendered(page);
+    await expect(chip).toContainText('trends start in 2000');
+    await expect(key).toContainText('trends start in 2000');
+    await expect(world).toHaveAttribute('data-groundwater', 'off');
+  });
+  await test.step('When Year by year is picked, Then that year’s squares are drawn, and the link says so', async () => {
+    await key.getByRole('button', { name: 'Year by year' }).click();
+    await expect(page).toHaveURL(/groundwater=years/);
+    await expect(world).toHaveAttribute('data-groundwater', '1960');
+    await expect(chip).toContainText('against 2000');
+  });
+  await test.step('Given a recent year, Then each aquifer is drawn by its trend', async () => {
+    await page.goto('./?t=2024-06-01T10:00Z&layers=groundwater&cam=38,-98,3');
+    await globeRendered(page);
+    await expect(world).toHaveAttribute('data-groundwater', 'trend');
+    await expect(chip).toContainText('trends since 2000');
+    await expect(key.getByRole('button', { name: 'Since 2000' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+  expect(problems).toEqual([]);
+});
+
 test('over the years, the Carbon budget charts what is emitted and where it goes (#535) @acceptance @mobile', async ({
   page,
 }) => {
@@ -316,8 +492,18 @@ test('over the years, the Carbon budget charts what is emitted and where it goes
     await expect(panel.locator('.budget-tapped')).toContainText('had warmed the world by');
     await expect(page).toHaveURL(/carbon=warming/);
   });
-  await test.step('Given 2060, Then four glasses, and the one tapped says when it reaches net zero (#2062)', async () => {
+  expect(problems).toEqual([]);
+});
+
+// Its own test: four loads of the page in one ran to the 30 s limit on CI (#2196).
+test('in years to come, the Carbon budget draws each path’s glass, and off, it has no panel (#2062) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('budget-panel');
+  await test.step('Given 2060, Then four glasses, and the one tapped says when it reaches net zero', async () => {
     await page.goto('./?t=2060-06-01T00:00&layers=carbonBudget');
+    await globeRendered(page);
     await expect(panel.locator('.budget-said')).toHaveText(/^By 2060: 2,990 to 4,110 billion/);
     await expect(panel.locator('button.glass-one')).toHaveCount(4);
     await panel.getByRole('button', { name: 'and back' }).click();

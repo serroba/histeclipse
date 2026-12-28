@@ -19,8 +19,10 @@ const ARROWS: ReadonlyMap<string, readonly [number, number]> = new Map([
 
 export interface Controls {
   readonly view: () => View;
+  readonly track: (angle: number) => void;
   readonly go: (to: View) => void;
-  readonly zoom: (factor: number) => void;
+  /** So many times nearer, at once or gliding there. */
+  readonly zoom: (factor: number, transition?: 'glide' | 'instant') => void;
   readonly farthest: () => boolean;
   readonly dispose: () => void;
 }
@@ -97,6 +99,7 @@ export function controls(
   changed: () => void,
 ): Controls {
   let now = held(first, limits);
+  let phase = 0;
   let frame = 0;
   const stop = new AbortController();
   function set(next: View): void {
@@ -124,10 +127,12 @@ export function controls(
     }
     const from = now;
     const start = performance.now();
+    const initial = phase;
     const whole = long(from, goal);
     const step = (time: number) => {
       const t = Math.min(1, Math.max(0, (time - start) / whole));
-      set(between(from, goal, t * t * (3 - 2 * t)));
+      const view = between(from, goal, t * t * (3 - 2 * t));
+      set({ ...view, round: view.round - (phase - initial) * (view.follow ?? 0) });
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -136,7 +141,14 @@ export function controls(
   wheelAndKeys(canvas, { turn, zoom }, stop.signal);
   return {
     view: () => now,
-    zoom,
+    track(angle) {
+      phase += angle;
+      now = { ...now, round: now.round - angle * (now.follow ?? 0) };
+    },
+    zoom(factor, transition) {
+      if (transition === 'glide') go({ ...now, away: now.away / factor });
+      else zoom(factor);
+    },
     go,
     farthest: () => now.away >= limits.farthest * 0.999,
     dispose() {

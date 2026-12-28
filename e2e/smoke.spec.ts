@@ -89,7 +89,7 @@ test('the years draw today’s sea ice, by the time of year', GPU, async ({ page
   await globeRendered(page);
   await expect(globe).toHaveAttribute(
     'data-sea-ice',
-    /^1\.00 .*seaice\/mpi-esm1-2-lr-most\.png 0\.00$/,
+    /^1\.00 .*seaice\/mpi-esm1-2-lr-most\.webp 0\.00$/,
   );
   // Mid-September: the north’s September ice.
   await page.goto('./?t=2025-09-15T12:00');

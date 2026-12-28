@@ -1,0 +1,141 @@
+/* A yearly figure as a filled line under the years' slider (#2081), beside the other records:
+   inset as they are, so a share of it is a share of the slider. Each layer's has its colour. */
+.area-strip {
+  --area: #5fb7f5;
+
+  margin: 3px 9px 0;
+}
+
+.area-of-fertiliser {
+  --area: #cec44a;
+}
+
+.area-of-acidity {
+  --area: #e8785f;
+}
+
+.area-of-land-water {
+  --area: #46b8a8;
+}
+
+.area-of-haze {
+  --area: #f0a44e;
+  --beside: #b9c7ff;
+}
+
+.area-of-farmland {
+  --area: #f0be50;
+  --beside: #4fc9bd;
+}
+
+.area-of-fishing {
+  --area: #f0917a;
+  --beside: #7fd0ff;
+}
+
+.area-of-built-up {
+  --area: #f07446;
+}
+
+.area-strip[hidden] {
+  display: none;
+}
+
+.area-plot {
+  position: relative;
+  height: 40px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.04);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.area-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.area-chart .area-fill {
+  fill: var(--area);
+  fill-opacity: 0.22;
+}
+
+.area-chart .area-line {
+  fill: none;
+  stroke: var(--area);
+  stroke-width: 1.5;
+}
+
+.area-chart .area-zero {
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 1;
+}
+
+.area-chart .area-beside {
+  fill: none;
+  stroke: var(--beside);
+  stroke-width: 2;
+}
+
+/* A limit, dashed, in the colour of the figure it is for. */
+.area-chart .area-limit {
+  fill: none;
+  stroke: var(--area);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.area-chart .area-limit.is-beside {
+  stroke: var(--beside);
+}
+
+.area-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.area-cursor[hidden] {
+  display: none;
+}
+
+.area-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-muted);
+}
+
+/* Two figures: each is named after a mark drawn as it is, the first filled, the second a line. */
+.area-said:not([hidden]) {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.area-mark {
+  flex: none;
+  width: 12px;
+  height: 8px;
+  margin-top: 3px;
+  border-top: 1.5px solid var(--area);
+  background: color-mix(in srgb, var(--area) 35%, transparent);
+}
+
+.area-mark.is-beside {
+  height: 0;
+  margin-top: 6px;
+  border-top: 2px solid var(--beside);
+}
+
+.area-mark[hidden] {
+  display: none;
+}

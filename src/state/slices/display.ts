@@ -71,11 +71,10 @@ import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
 import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, named, type Params } from '../slice';
-import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
-import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
+import { CLIMATE_PARAM, DEFAULT_CLIMATE, PLAN_PARAM, type ClimateSelection } from './climate';
 import { GALAXY_DEFAULTS, GALAXY_PARAMS, type GalaxyState } from './galaxy';
-import { RAIN_DEFAULTS, RAIN_PARAMS, type RainState } from './rain';
 import { EXTRACTION_DEFAULTS, EXTRACTION_PARAMS, type ExtractionState } from './extraction';
+import { LAYER_CHOICE_DEFAULTS, LAYER_CHOICE_PARAMS, type LayerChoices } from './layerChoices';
 
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
 export const FIGURES = ['famous', 'all', 'none'] as const;
@@ -150,8 +149,10 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
   return state.on?.kind === 'site' ? state.on.id : null;
 }
 
-export interface DisplayState extends ExtractionState, CarbonState, RainState, GalaxyState {
+export interface DisplayState extends ExtractionState, GalaxyState, LayerChoices {
   readonly climate: ClimateSelection;
+  /** The step of London's plan followed on the estuary (#2395), from 0; null while it is not. */
+  readonly planStep: number | null;
   /** The same Earth camera on the globe or its equirectangular map. */
   readonly projection: 'globe' | 'map';
   readonly figures: Figures;
@@ -231,6 +232,7 @@ export function isGalaxyView(cosmos: string | null): boolean {
 
 export const DISPLAY_DEFAULTS: DisplayState = {
   climate: DEFAULT_CLIMATE,
+  planStep: null,
   projection: 'globe',
   figures: 'famous',
   years: 'western',
@@ -246,8 +248,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   stand: 'orbit',
   dated: null,
   ...EXTRACTION_DEFAULTS,
-  ...CARBON_DEFAULTS,
-  ...RAIN_DEFAULTS,
+  ...LAYER_CHOICE_DEFAULTS,
   ...GALAXY_DEFAULTS,
   constellation: null,
   exo: null,
@@ -264,10 +265,10 @@ export const DISPLAY_DEFAULTS: DisplayState = {
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
   climate: CLIMATE_PARAM,
+  planStep: PLAN_PARAM,
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   ...EXTRACTION_PARAMS,
-  ...CARBON_PARAMS,
-  ...RAIN_PARAMS,
+  ...LAYER_CHOICE_PARAMS,
   ...GALAXY_PARAMS,
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),

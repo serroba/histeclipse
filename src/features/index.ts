@@ -49,6 +49,15 @@ import { snowballFeature } from './snowball';
 import { ancientMiningFeature } from './ancientMining';
 import { damsFeature } from './dams';
 import { nightLightsFeature } from './nightLights';
+import { fertiliserFeature } from './fertiliser';
+import { groundwaterFeature } from './groundwater';
+import { fishingFeature } from './fishing';
+import { builtUpFeature } from './builtUp';
+import { farmlandFeature } from './farmland';
+import { forestLossFeature } from './forestLoss';
+import { hazeFeature } from './haze';
+import { landWaterFeature } from './landWater';
+import { oceanAcidityFeature } from './oceanAcidity';
 import { frozenFeature } from './frozen';
 import { warmingFeature } from './warming';
 import { telescopesFeature } from './telescopes';
@@ -133,6 +142,15 @@ export const FEATURES: readonly Feature[] = [
   ancientMiningFeature,
   damsFeature,
   nightLightsFeature,
+  fertiliserFeature,
+  groundwaterFeature,
+  fishingFeature,
+  builtUpFeature,
+  oceanAcidityFeature,
+  landWaterFeature,
+  hazeFeature,
+  forestLossFeature,
+  farmlandFeature,
   climateFuturesFeature,
   oceanHeatFeature,
   oceanTempFeature,

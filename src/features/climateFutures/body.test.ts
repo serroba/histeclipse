@@ -9,10 +9,20 @@ import type { FeatureContext } from '../feature';
 import { climateFuturesFeature, showingFutures, temperatureAhead } from '.';
 import { mountFutures } from './body';
 import { climateLayer } from './climateLayer';
+import { heatWorkLayer } from './heatWorkGlobe';
+import type * as MapKey from './mapKey';
+import { thamesLayer } from './thamesLayer';
+import { wholeThames } from './thamesRisk';
 import { measuredLayer } from './measuredLayer';
 import { loadWarmingMaps, readGrid } from './warmingImages';
 import warming from '../../../public/data/warming/index.json';
 
+/** What the key over the years' track is told (#2392): it is drawn in mapKey.dom.test.ts. */
+const overTrack = vi.hoisted(() => vi.fn());
+vi.mock('./mapKey', async (original) => ({
+  ...(await original<typeof MapKey>()),
+  futuresKey: () => ({ show: overTrack }),
+}));
 vi.mock('./warmingImages', () => ({ loadWarmingMaps: vi.fn(), readGrid: vi.fn() }));
 vi.mock('../../data/namedPeriods', () => ({
   loadNamedPeriods: () => Promise.resolve({}),
@@ -65,11 +75,17 @@ function fixture() {
       // The map, then the panel, then the key past today, as the body adds them.
       addLayer: (factory: unknown) => ({
         update:
-          factory === climateLayer ? layer : factory === measuredLayer ? measured : others.shift(),
+          factory === climateLayer
+            ? layer
+            : factory === measuredLayer
+              ? measured
+              : factory === thamesLayer || factory === heatWorkLayer
+                ? vi.fn()
+                : others.shift(),
       }),
     },
     evenLight: { setEvenLight: light },
-  } as unknown as FeatureContext<'evenLight'>;
+  } as unknown as FeatureContext<'evenLight' | 'camera' | 'overPage'>;
   const feature = mountFutures(context);
   const draw = (state: ViewState) => feature.show?.(state, 2451545);
   return { feature, draw, layer, measured, panel, key, light, refresh, fetchJson };
@@ -81,11 +97,18 @@ describe('Climate futures on the modern Earth', () => {
       expect(showingFutures(state)).toBe(false);
       expect(climateFuturesFeature.watches(state)).toEqual([]);
     }
-    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, on.location]);
+    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, null, on.location, false]);
     expect(climateFuturesFeature.watches({ ...on, location: null })).toEqual([
       on.climate,
+      null,
       on.camera.target,
+      false,
     ]);
+    // With a place pinned, coming to the Thames is a change to draw for (#2060), and so is a
+    // step of London's plan (#2395).
+    expect(
+      climateFuturesFeature.watches({ ...on, camera: wholeThames(true), planStep: 2 }),
+    ).toEqual([on.climate, 2, on.location, true]);
   });
 
   it('keeps a late rainfall response from replacing the selected temperature map', async () => {
@@ -114,6 +137,12 @@ describe('Climate futures on the modern Earth', () => {
     });
     draw(on);
     expect(layer).toHaveBeenLastCalledWith({ map: temperature, agreement: true, countries: [] });
+    // The key over the years' track is of the map drawn, with its hatching (#2392).
+    // With the map picked, for the row of maps at its head (#2403).
+    expect(overTrack).toHaveBeenLastCalledWith(
+      { map: 'field', variable: 'temperature', level: 2, hatched: true },
+      'warming',
+    );
     expect(panel).toHaveBeenLastCalledWith(
       expect.objectContaining({ data: [temperature], picked: true }),
     );
@@ -123,6 +152,7 @@ describe('Climate futures on the modern Earth', () => {
     expect(light).toHaveBeenCalledExactlyOnceWith(true, 'futures');
     draw(off);
     expect(layer).toHaveBeenLastCalledWith(null);
+    expect(overTrack).toHaveBeenLastCalledWith(null, null);
     expect(panel).toHaveBeenLastCalledWith(null);
     expect(light).toHaveBeenLastCalledWith(false, 'futures');
     expect(feature.here?.(on)).toBeNull();
@@ -238,6 +268,8 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
       }),
     );
     expect(panel).toHaveBeenLastCalledWith(null);
+    // One key at a time: this map's is beside the globe, so none is over the track (#2392).
+    expect(overTrack).toHaveBeenLastCalledWith(null, null);
     expect(light).toHaveBeenLastCalledWith(true, 'futures');
     expect(feature.here?.(ahead)).toMatchObject({
       text: expect.stringContaining('At 2°C of global warming') as unknown,
@@ -340,6 +372,11 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
       expect.objectContaining({ map: levels[1], agreement: true }),
     );
     expect(key).toHaveBeenLastCalledWith(null);
+    // One key at a time: the panel's map has the line over the years' track (#2392).
+    expect(overTrack).toHaveBeenLastCalledWith(
+      expect.objectContaining({ map: 'field', level: 2 }),
+      'warming',
+    );
   });
 
   it('keeps the bar’s year: a choice of year moves it, and the globe and evidence follow (#2182)', async () => {
@@ -364,15 +401,11 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     expect(layer).toHaveBeenLastCalledWith(null);
     expect(panel).toHaveBeenLastCalledWith({ outside: 2400 });
 
-    // In a measured year the panel says so, and the globe has the measured map and its key.
-    await vi.waitFor(() => {
-      draw(at(2000));
-      expect(measured).toHaveBeenLastCalledWith(
-        expect.objectContaining({ map: expect.objectContaining({ to: 2000 }) as unknown }),
-      );
-    });
+    // In a measured year the panel says so, and what was measured is Temperature's (#2286).
+    draw(at(2000));
+    expect(measured).toHaveBeenLastCalledWith(null);
     expect(layer).toHaveBeenLastCalledWith(null);
     expect(panel).toHaveBeenLastCalledWith({ outside: 2000 });
-    expect(key).toHaveBeenLastCalledWith(expect.objectContaining({ ahead: null, year: 2000 }));
+    expect(key).toHaveBeenLastCalledWith(null);
   });
 });

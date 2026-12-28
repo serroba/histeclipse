@@ -27,7 +27,9 @@ it('links regions to studies and clears results with the point and study period'
   expect(root.textContent).toContain('80%');
   expect(root.textContent).toContain('69 ± 20%');
   at(72, -40);
-  expect(root.textContent).toContain('Polar glaciers together');
+  expect(root.textContent).toContain('Polar glaciers together lose 16% (9–23%)');
+  expect(root.textContent).toContain('4°C above pre-industrial levels (medium confidence)');
+  expect(root.textContent).not.toContain('likely ranges');
   expect(root.textContent).not.toContain('European Alps');
   at(0, -150, 2070);
   expect(root.textContent).toContain('No related glacier');
