@@ -15,9 +15,12 @@ import {
 /** The one clock (#2182): the years' bar, on the industrial era, which runs to 2100. */
 const barYear = (page: Page) => page.getByRole('slider', { name: 'Year in the industrial era' });
 
-/** Open every subject of the evidence, which starts shut (#2182), but the one that takes the globe. */
+/**
+ * Open every subject of the year's evidence, which starts shut (#2182), but the one that takes
+ * the globe.
+ */
 async function openEvidence(page: Page): Promise<void> {
-  const groups = page.locator('.plan-group:not(:has(> .heat-work))');
+  const groups = page.locator('.climate-timeline .plan-group:not(:has(> .heat-work))');
   await expect(groups.first()).toBeVisible();
   for (const group of await groups.all()) {
     if ((await group.getAttribute('open')) === null) await group.locator('> summary').click();
@@ -207,8 +210,10 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   const pick = async (name: string) => {
     await panel.getByRole('button', { name, exact: true }).click();
   };
-  // It asks of the level the year shown has passed; here of the next.
-  await pick('When?');
+  // When each path passes a level is told under the level's map, on Levels (#2403).
+  await pick('Levels');
+  const when = panel.getByText('When each path passes this level');
+  await when.click();
   await pick('2°C');
   await expect(panel.locator('.timing-path')).toHaveCount(5);
   await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2043–2062');
@@ -217,8 +222,9 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await pick('4°C');
   await pick('Very high emissions');
   await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2075–2094');
-  await expect(page).toHaveURL(/when:SSP5-8[.]5/);
+  await expect(page).toHaveURL(/map:SSP5-8[.]5/);
   await page.reload();
+  await when.click();
   await expect(panel.locator('.timing-detail')).toContainText('Very high SSP5-8.5 · ');
   await pick('AMOC');
   await expect(panel.getByRole('checkbox')).toBeHidden();

@@ -76,8 +76,6 @@ describe('the stops of the map on the globe, on the years’ track (#2403)', () 
       '4°C 2085',
     ]);
     expect(brief(shown(open(2050, 'timeline', 'SSP1-1.9')))).toEqual(['1.5°C 2035 *']);
-    // "When?" asks the same of the bar.
-    expect(brief(shown(open(2050, 'when')))).toEqual(['1.5°C 2031 *', '2°C 2053']);
     // Only the stops the years shown reach.
     expect(brief(shown(open(2050), { first: 2040, last: 2100 }))).toEqual(['2°C 2053']);
     expect(shown(open(2050), { first: 2060, last: 2100 })).toBeNull();

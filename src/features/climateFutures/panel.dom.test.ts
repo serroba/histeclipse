@@ -125,7 +125,7 @@ describe('Climate futures panel', () => {
     const index = levels as unknown as WarmingLevels;
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...initial, index, selection });
-    const groups = [...(find('.climate-panel')?.querySelectorAll('.plan-group') ?? [])];
+    const groups = [...(find('.climate-timeline')?.querySelectorAll('.plan-group') ?? [])];
     expect(groups).toHaveLength(11);
     expect(groups.some((group) => (group as HTMLDetailsElement).open)).toBe(false);
     const crossed = () => find('.climate-milestone')?.textContent;
@@ -162,9 +162,12 @@ describe('Climate futures panel', () => {
     expect(find('.climate-timeline')?.hidden).toBe(false);
     button('Levels')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 4 });
+    // Before the first crossing the level stays the one picked. "When?" is no page of its own
+    // (#2403): the bar marks the path's crossings, and its table is under the Levels'.
     panel.update({ ...initial, index, selection: { ...selection, year: 2020 } });
-    button('When?')?.click();
-    expect(change).toHaveBeenLastCalledWith({ page: 'when', level: 2 });
+    button('Levels')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 2 });
+    expect(button('When?')).toBeUndefined();
     button('AMOC')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'amoc' });
     panel.update({ ...initial, index, selection: { ...selection, page: 'amoc' } });
@@ -374,14 +377,30 @@ describe('Climate futures panel', () => {
   });
   it('loads crossing dates independently of the local raster', () => {
     const { panel, find, change } = setup();
-    const selection = { ...DEFAULT_CLIMATE, page: 'when' as const };
+    // On the Levels' page, under the level's map and readings (#2403).
+    const selection = { ...DEFAULT_CLIMATE, page: 'map' as const };
     const view = { ...initial, data: null, selection };
     panel.update(view);
     expect(find('.climate-panel')?.textContent).toContain('Loading crossing periods');
     panel.update({ ...view, failed: true });
     expect(find('.climate-panel')?.textContent).toContain('Could not load the crossing periods');
     panel.update({ ...view, index: levels as unknown as WarmingLevels });
+    // Shut until asked for, so the Levels' page is no longer and says one thing aloud.
+    const fold = find('.climate-timing')?.closest('details');
+    expect(fold?.open).toBe(false);
+    expect(fold?.querySelector('summary')?.textContent).toBe('When each path passes this level');
+    expect(find('.timing-detail')?.textContent).toBe(' · ');
+    openGroup(find('.climate-timing'));
     expect(find('.timing-detail')?.textContent).toContain('SSP2-4.5');
+    // Not on the year's page, whose crossings the bar marks.
+    panel.update({
+      ...view,
+      index: levels as unknown as WarmingLevels,
+      selection: { ...selection, page: 'timeline' as const, year: 2050 },
+    });
+    expect(fold?.hidden).toBe(true);
+    panel.update({ ...view, index: levels as unknown as WarmingLevels });
+    expect(fold?.hidden).toBe(false);
     find('.timing-path')?.click();
     expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP1-1.9' });
   });

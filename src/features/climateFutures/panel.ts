@@ -210,19 +210,14 @@ function pages(change: Change) {
     // Named by the bar's year once that is known.
     timeline: 'Year',
     map: 'Levels',
-    when: 'When?',
     coasts: 'Coasts',
     amoc: 'AMOC',
   };
-  const items = (['timeline', 'map', 'when', 'coasts', 'amoc'] as const).map((page) => ({
+  const items = (['timeline', 'map', 'coasts', 'amoc'] as const).map((page) => ({
     page,
     pick: button(labels[page], () => {
-      // Carry the displayed milestone into the local readout or the other scenarios.
-      if (
-        current?.selection.page === 'timeline' &&
-        current.index &&
-        (page === 'map' || page === 'when')
-      ) {
+      // Carry the displayed milestone into the local readout and the other scenarios.
+      if (current?.selection.page === 'timeline' && current.index && page === 'map') {
         const { scenario, year, level } = current.selection;
         change({ page, level: latestLevel(current.index, scenario, year) ?? level });
       } else change({ page });

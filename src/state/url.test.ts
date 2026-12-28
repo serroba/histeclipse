@@ -745,6 +745,19 @@ describe('parseViewState', () => {
     expect(warnings[0]).toContain('Ignored climate');
   });
 
+  it('opens a link to the page "When?" was on the Levels’ page, which has its table now (#2403)', () => {
+    const { state, warnings } = parseViewState(
+      'layers=futures&climate=4:temperature:agreement:when:SSP5-8.5:',
+      NOW,
+    );
+    expect(warnings).toEqual([]);
+    expect(state.climate).toMatchObject({ page: 'map', level: 4, scenario: 'SSP5-8.5' });
+    expect(serializeViewState(state)).toContain('climate=4:temperature:agreement:map:SSP5-8.5:');
+    // A page there never was is still refused.
+    const wrong = parseViewState('layers=futures&climate=4:temperature:agreement:soon', NOW);
+    expect(wrong.warnings[0]).toContain('Ignored climate');
+  });
+
   it('keeps the step of London’s plan that is followed, and explains one it does not have (#2395)', () => {
     const open = (plan: string) =>
       parseViewState(`layers=futures&t=2050-06-01T12:00Z&plan=${plan}`, NOW);
@@ -987,7 +1000,12 @@ describe('serializeViewState', () => {
       level: fc.constantFrom(1.5 as const, 2 as const, 3 as const, 4 as const),
       variable: fc.constantFrom('temperature' as const, 'precipitation' as const),
       agreement: fc.boolean(),
-      page: fc.constantFrom('map' as const, 'when' as const, 'amoc' as const, 'timeline' as const),
+      page: fc.constantFrom(
+        'map' as const,
+        'coasts' as const,
+        'amoc' as const,
+        'timeline' as const,
+      ),
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),

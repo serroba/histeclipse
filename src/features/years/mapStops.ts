@@ -2,7 +2,7 @@
  * Where the map on the globe changes, as stops under the years' slider (#2403). With Climate
  * futures open on the years ahead, the path picked passes each warming level in some year, and
  * the globe's map is the map of the level passed: so each crossing is a stop, named by its
- * level. That is the bar's answer to "When?". The Coasts' page has a regional map for two years
+ * level. That is the bar's answer to "when?". The Coasts' page has a regional map for two years
  * only, and those are its stops. A tap on a stop takes the bar to its year.
  *
  * As London's plan's dates do while the plan is followed (planStops.ts), the stops take the
@@ -91,8 +91,8 @@ function open(state: Asked, { first, last }: Years): boolean {
 }
 
 /**
- * What the row shows for the view. The year's page (and "When?") follow the bar to the map of
- * the level passed, so their stops are the path's crossings; the Coasts' are its mapped years.
+ * What the row shows for the view. The year's page follows the bar to the map of the level
+ * passed, so its stops are the path's crossings; the Coasts' are its mapped years.
  * A page whose map is picked in the panel, or that has none, has no stops.
  */
 export function mapStopsShown(
@@ -109,7 +109,7 @@ export function mapStopsShown(
   };
   if (page === 'coasts')
     return within('Years with a regional map of the sea’s rise', coastStops(year));
-  if (page !== 'timeline' && page !== 'when') return null;
+  if (page !== 'timeline') return null;
   crossings.want();
   const index = crossings.value();
   if (index === null) return null;

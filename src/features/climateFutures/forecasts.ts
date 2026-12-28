@@ -175,7 +175,27 @@ function thePlace(
   );
 }
 
-/** The panel's pages of the bar's year and of when each level is passed. */
+/**
+ * When each path passes the level picked (#2403): shut under the level's map and readings until
+ * it is asked for, as the year's subjects are. It was a page of its own, "When?".
+ */
+function crossings(change: Change, shown: () => ClimateShown | null) {
+  const paths = timing((scenario) => {
+    const current = shown();
+    if (current?.compare === scenario) change({ scenario, compare: current.scenario });
+    else change({ scenario });
+  });
+  return planGroup<Parameters<typeof paths.update>>('When each path passes this level', [
+    {
+      root: paths.root,
+      update: (...given) => {
+        paths.update(...given);
+      },
+    },
+  ]);
+}
+
+/** The panel's evidence of the bar's year, and when each path passes a level. */
 export function forecasts(
   change: Change,
   clearPlace: () => void,
@@ -203,28 +223,25 @@ export function forecasts(
   const parts = [clock.paths, place.root, work.root, city.root, cost.root, world.root, beyond.root];
   const evidence = element('div', { class: 'climate-timeline' }, ...parts);
   namesUnder(evidence, clock.paths);
-  const paths = timing((scenario) => {
-    if (current?.compare === scenario) change({ scenario, compare: current.scenario });
-    else change({ scenario });
-  });
+  const when = crossings(change, () => current);
   const missing = element('p');
   return {
-    nodes: [evidence, paths.root, missing],
+    nodes: [evidence, when.root, missing],
     wholePlan: city.show,
     update(view: ClimateView) {
       const { selection, index } = view;
       current = selection;
       const { page, scenario, level, compare, year } = selection;
-      paths.root.hidden = page !== 'when' || !index;
+      when.root.hidden = page !== 'map' || !index;
       evidence.hidden = page !== 'timeline' || !index;
-      missing.hidden = !!index || (page !== 'timeline' && page !== 'when');
+      missing.hidden = !!index || (page !== 'timeline' && page !== 'map');
       if (!index) {
         missing.textContent = view.failed
           ? 'Could not load the crossing periods.'
           : 'Loading crossing periods…';
         return;
       }
-      if (page === 'when') paths.update(index, level, scenario);
+      if (page === 'map') when.update(index, level, scenario);
       if (page === 'timeline') {
         const first = {
           ...view,

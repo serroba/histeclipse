@@ -17,7 +17,6 @@ describe('the maps the bar offers for Climate futures (#2403)', () => {
   it('says which is picked from the page and the field', () => {
     expect(mapPicked({ page: 'timeline', variable: 'temperature' }, false)).toBe('warming');
     expect(mapPicked({ page: 'map', variable: 'precipitation' }, false)).toBe('rain');
-    expect(mapPicked({ page: 'when', variable: 'temperature' }, false)).toBe('warming');
     expect(mapPicked({ page: 'coasts', variable: 'precipitation' }, false)).toBe('coasts');
   });
 
@@ -34,7 +33,7 @@ describe('the maps the bar offers for Climate futures (#2403)', () => {
 
   it('keeps a field on the page it is on, where that page draws fields', () => {
     expect(picking('rain', 'map')).toEqual({ variable: 'precipitation', page: 'map' });
-    expect(picking('warming', 'when')).toEqual({ variable: 'temperature', page: 'when' });
+    expect(picking('warming', 'timeline')).toEqual({ variable: 'temperature', page: 'timeline' });
   });
 
   it('comes back to the year’s page for a field from a page with another map, or none', () => {
