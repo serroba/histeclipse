@@ -47,7 +47,10 @@
   /* Leave a quarter of the height for the scene with the evidence open. Expanded and
      a sheet in the reader's hand keep the usual range. The sheet sits 10px above the bar. */
   .globe-panels[data-position]:where(
-      :has(.climate-panel:is([data-page='timeline'], :not([data-page])):not([hidden]))
+      :has(
+        .climate-panel[data-page='timeline']:not([hidden]),
+        .climate-panel:not([hidden]) > .climate-past:not([hidden])
+      )
     ) {
     --sheet-half-height: clamp(
       150px,
