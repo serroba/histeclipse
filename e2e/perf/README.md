@@ -153,3 +153,29 @@ by `pnpm check`) reads the startup chunks' source maps and fails if any other fi
 feature has code in them, which a static import or a re-export from the front can cause without
 failing anything else. Files that load with the site on purpose are listed, each with its reason,
 in `WITH_THE_SITE` in `e2e/perf/lazyBodies.ts`.
+
+## Whirlpool close-up
+
+Run this optional local audit on a quiet machine with `BASE_URL` unset.
+
+```sh
+pnpm build
+AUDIT_COMMIT=$(git rev-parse --short HEAD) GALAXY=1 REPEATS=3 \
+  pnpm exec playwright test --config playwright.perf.config.ts galaxy.perf.ts
+```
+
+Each repeat selects M51, zooms to its model and goes back to the same camera three times.
+First it verifies the ordinary prebuilt stars. Next it simulates an unavailable stellar worker
+to exercise the mosaic reconstruction fallback. The fallback starts with empty HTTP and
+IndexedDB caches, then reloads with both retained. A hit still reads and hashes the picture.
+All assets are local. A temporary copy of the bundled worker adds timing marks and checks
+that its transfer buffers detach. The test deletes this copy on exit.
+
+`<project>-galaxy.json` records the first animation frame after the close-up camera and drawn
+volume agree, measured from document setup and from the zoom click. This includes the flight.
+Preparation can start before the click. Its interval runs from bitmap close to opening the
+cache for writing and includes fitting, packing and any scheduling delays. Chromium's worker
+thread clock, where available, measures CPU in that interval. Handoff includes queueing on
+the page. Long-frame blocking and JS heap at the close-up cover the page only. Neither GPU
+time, worker peak memory nor internal copies are measured. The phone profile uses Chromium's
+4× CPU setting on the page. Do not assume a fourfold worker slowdown or a phone GPU.
