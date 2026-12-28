@@ -17,18 +17,23 @@ export function carriesOn(layers: ReadonlySet<Layer>): boolean {
 }
 
 /**
- * The same path on the year bar and in the date line. Metals and All we take stop at the
- * record. All we’ve made has a single projection of its own. Keep the reader's choice for
- * when they switch back, or for a strip or Climate futures showing alongside the halo.
+ * Only name a path on the bar and date line when something shown follows it (#2464).
+ * With an eclipse picked, its clock replaces the years. Any projected map or halo
+ * beside it names its own path. The choices stay in the link throughout.
  */
 export function yearPath(state: ViewState, present = PRESENT_YEAR): ScenarioId | null {
-  if (state.ma !== null || !onPaths(state.time.date.year, present)) return null;
   const { layers, halo } = state;
-  const independent = layers.has('extraction')
-    ? halo === 'taken' || halo === 'made'
-    : layers.has('metals');
-  if (independent && !layers.has('futures') && !carriesOn(layers)) return null;
-  return state.climate.scenario;
+  if (
+    state.ma !== null ||
+    state.mode !== 'globe' ||
+    state.focus !== 'earth' ||
+    state.selection !== null ||
+    !onPaths(state.time.date.year, present)
+  )
+    return null;
+  // All we take ends at the record. All we’ve made follows a projection of its own.
+  const curve = layers.has('extraction') && halo !== 'taken' && halo !== 'made';
+  return layers.has('futures') || carriesOn(layers) || curve ? state.climate.scenario : null;
 }
 
 /** Where the years ahead are met first: mid-century, by when the paths have come apart. */

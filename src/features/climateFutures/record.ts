@@ -28,18 +28,40 @@ export interface MeasuredMap {
   readonly pixels: Uint8ClampedArray;
 }
 
-/** The map whose years hold `year`; past the last, the last. Null before the first begins. */
-export function frameOf(
+/** The nearest five-year map, favouring the earlier one where they overlap in 2020. */
+export function periodFor(
   { frames, years }: Pick<MeasuredWarming, 'frames' | 'years'>,
   year: number,
+): { frame: WarmingFrame; from: number; at: number } | null {
+  let nearest = null;
+  let distance = Infinity;
+  for (const frame of frames) {
+    const from = frame.year - years + 1;
+    const at = Math.max(from, Math.min(year, frame.year));
+    const gap = Math.abs(at - year);
+    if (
+      gap < distance ||
+      (gap === distance && nearest !== null && frame.year < nearest.frame.year)
+    ) {
+      nearest = { frame, from, at };
+      distance = gap;
+    }
+  }
+  return nearest;
+}
+
+/** The map whose years hold `year`; past the last, the last. Null before the first begins. */
+export function frameOf(
+  data: Pick<MeasuredWarming, 'frames' | 'years'>,
+  year: number,
 ): WarmingFrame | null {
-  const ordered = [...frames].sort((a, b) => a.year - b.year);
-  const first = ordered[0];
-  if (first === undefined || year <= first.year - years) return null;
-  return ordered.find((frame) => frame.year >= year) ?? ordered.at(-1) ?? null;
+  const nearest = periodFor(data, year);
+  return nearest === null || year < nearest.from ? null : nearest.frame;
 }
 
 export interface MeasuredRecord {
+  /** Read the index alone before offering a map. */
+  readonly period: (year: number) => ReturnType<typeof periodFor> | 'failed';
   /** The map at `year`, fetched if need be; while it is on its way, the one shown before. */
   at(year: number): MeasuredMap | null;
   /** The map last shown, fetching nothing. */
@@ -81,6 +103,12 @@ export function measuredRecord(
   }
 
   return {
+    period(year) {
+      index.want();
+      const data = index.value();
+      if (index.status() === 'failed') return 'failed';
+      return data === null ? null : periodFor(data, year);
+    },
     at(year) {
       index.want();
       const data = index.value();

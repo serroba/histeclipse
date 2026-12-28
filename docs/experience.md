@@ -191,21 +191,41 @@ For both routes, repeat with reduced motion. From 2024, step right to 2025, play
 and pause. Keep Travel view on and return to 2025. Check that the pin and a zoom you chose
 survive the trip, including a visit to **Sources**. Keep the size sweep local.
 
-## Gaps to recheck
+## Following a pin across the timeline
 
-- **Future → deep time → future.** Open Sydney on the High path with
+Repeat the [portrait setup](#portrait-measurements) with reduced motion. The baseline is
+[61b3a6567](https://github.com/serroba/histeclipse/commit/61b3a65670f83e2eadf99e40286aa20d74f18f61).
+Each pair gives the vertical clearance in CSS pixels before and after #2461–#2464. The measured
+map now opens directly from the same pin. Its two rows show the new route alone.
+
+| State                                         | 360 × 740 | 390 × 844 | 412 × 915 |
+| --------------------------------------------- | --------: | --------: | --------: |
+| Sydney in 2020, rewound from 2050, sheet open | 175 → 342 | 226 → 443 | 263 → 514 |
+| Measured temperatures, key open               |       314 |       411 |       482 |
+| Measured temperatures, Show map               |       444 |       545 |       616 |
+| Sydney in 2150, beyond the paths, sheet open  | 175 → 342 | 226 → 443 | 263 → 514 |
+| Ice ages with 2050 held for the return        | 538 → 538 | 619 → 619 | 690 → 690 |
+| Back in 2050, evidence open                   | 185 → 185 | 226 → 226 | 263 → 263 |
+| Solar eclipse, event clock open               | 346 → 386 | 275 → 487 | 346 → 558 |
+
+- **Projection → measured past** (#2461). Open Sydney on the High path with
   `?t=2050-06-01T12:00Z&yw=1750,2100&layers=futures&loc=-33.87,151.21&cam=-33.87,151.21,4.5&climate=2:temperature:agreement:timeline:SSP3-7.0:`.
-  Use **Show more time** until Ice ages
-  appears. Open **Time and layers** and use **Show less time** to return. In the 2026 review
-  the header said 2050, the slider ended at 2026 and Arrow Left went to 2025. Check that the
-  range includes the selected year and the previous step is 2049. Keep the pin and path.
-- **Projection → measured past.** Open
-  `?t=2050-06-01T12:00Z&yw=1750,2100&layers=futures&cam=-33.87,151.21,4.5&loc=-33.87,151.21`.
-  Drag the year to 2020. The panel sends the reader to Layers to find Temperature. Its only
-  shortcut is **Go to 2050**. Look for a direct way to see what was measured at the same pin.
-- **Beyond the projection.** Change 2050 in that link to 2150. The panel explains the 2100
-  limit, yet the current map stop still reads **2°C**. Check that no warming level appears
-  to represent an unsupported year.
-- **Eclipse alone.** Open `?t=2027-08-02T10:07Z&sel=solar:2027-08-02&layers=eclipses&cam=25,33,3`.
-  The header named an emissions path for a calculated eclipse. Once that date is past, use
-  a future eclipse within the paths' years to check the same behaviour.
+  Drag the year to 2020. Previously the panel sent the reader to Layers. Choose **Show
+  measured temperatures** and read the 2016–2020 average against 1850–1900. Fold and open
+  the key, then return to the original year and path. On a fresh link at 1800, look for the
+  nearest map and check that nothing moves until you ask.
+- **Future → deep time → future** (#2462). From 2050 use **Show more time** until Ice ages
+  appears. Open **Time and layers**, then use **Show less time** to return. Previously the slider
+  ended at 2026 and Arrow Left went to 2025. Now the slider includes 2050 and one step back
+  reaches 2049. Step forward to 2050. Check the date, pin, camera and High path. Repeat, this
+  time choosing a thousand years ago. The calendar should open at 950 CE.
+- **Beyond the projection** (#2463). Change 2050 in that link to 2150. Previously the
+  Intermediate path still marked 2°C current. No warming level should be current on any path.
+  Check the selected date and the slider's 2100 limit. Tap **Go to 2100** to restore the
+  projection. Verify the separate sea level and longer climate stories still have their own dates.
+- **Eclipse alone and with Temperature** (#2464). Open
+  `?t=2027-08-02T10:07Z&sel=solar:2027-08-02&layers=eclipses&cam=25,33,3`.
+  The old header named a climate scenario. Check the date, UT and ΔT uncertainty. Pin
+  25°N, 33°E, then switch Temperature on and off. The path belongs with the temperature
+  evidence. The event, place and zoom should stay put. Once that date is past, use a future
+  eclipse within the paths' years.

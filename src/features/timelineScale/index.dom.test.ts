@@ -65,6 +65,16 @@ it.each(['earth', 'moon', 'jupiter'] as const)(
   },
 );
 
+it('gives an eclipse its clock on the globe, leaving it behind in deep time', () => {
+  const { panel, render } = setup();
+  render({ selection: { kind: 'solar', date: base.time.date } });
+  expect(panel.hasAttribute('data-eclipse')).toBe(true);
+  render({ ma: 0.021 });
+  expect(panel.hasAttribute('data-eclipse')).toBe(false);
+  render({ ma: null, selection: null });
+  expect(panel.hasAttribute('data-eclipse')).toBe(false);
+});
+
 it('makes the universe today’s again back among the stars', async () => {
   const { panel, store, render } = setup();
   render(far({ ageGyr: 1 }));

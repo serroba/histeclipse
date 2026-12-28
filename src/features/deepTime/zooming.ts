@@ -6,7 +6,7 @@
  * window leaves it behind, when it is carried along at the window's nearer end.
  */
 
-import { maOfYear, yearOfMa } from '../../data/iceSheets';
+import { HOLOCENE_MA, maOfYear, yearOfMa } from '../../data/iceSheets';
 import type { Store } from '../../state/store';
 import { panAxis, YEARS_FIRST } from '../../state/timeAxis';
 import {
@@ -17,11 +17,20 @@ import {
   type ZoomTarget,
 } from '../../state/timeZoom';
 import { roundMa, type ViewState } from '../../state/viewState';
+import { LAST_YEAR } from '../../time/present';
+import { astronomicalYear } from '../../time/year';
+import { moveToYear } from '../../time/yearInput';
+
+/** Keep the exact date left unless the reader picked another moment within the Holocene. */
+export function timeOnReturn({ ma, time }: ViewState): ViewState['time'] {
+  if (ma === null || ma > HOLOCENE_MA || ma === roundMa(maOfYear(time.date.year))) return time;
+  return moveToYear(time, astronomicalYear(yearOfMa(ma)));
+}
 
 /** What zooming asks of deep time's part. */
 export interface ZoomingParts {
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
-  /** The last year the bars reach. */
+  /** The last year deep time reaches. The calendar can show later years. */
   readonly present: number;
   /** How far back the elevation maps reach, Ma, as known now. */
   mapsReach(): number;
@@ -58,7 +67,11 @@ export function deepZooming(parts: ZoomingParts): Zooming {
       const { first, last } = target.window;
       const whole = first <= YEARS_FIRST && last >= present;
       parts.leave();
-      store.set((state) => ({ ...state, yearsWindow: whole ? null : target.window }));
+      // Deep time ends today. When returning to a later date, keep the years ahead
+      // on the slider so the first key press steps from the year shown (#2462).
+      const window =
+        store.get().time.date.year > present ? { first, last: LAST_YEAR } : target.window;
+      store.set((state) => ({ ...state, yearsWindow: whole ? null : window }));
       return;
     }
     if (store.get().ma === null) parts.enter(target.ma);

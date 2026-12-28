@@ -110,6 +110,15 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
     }
     start = undefined;
   });
+  // The handle can move on release. Suppress the touch's native click before
+  // it reaches a control now under the finger, such as Back to 2050 (#2461).
+  handle.addEventListener(
+    'touchend',
+    (event) => {
+      if (skipClick && event.cancelable) event.preventDefault();
+    },
+    { passive: false },
+  );
   // The browser took the gesture for itself: a row scrolled sideways.
   handle.addEventListener('pointercancel', (e) => {
     if (start?.id !== e.pointerId) return;

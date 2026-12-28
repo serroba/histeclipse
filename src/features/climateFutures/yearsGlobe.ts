@@ -18,7 +18,8 @@ import { temperatureAhead, temperatureYears } from '.';
 import type { Ahead } from './ahead';
 import { aheadKey } from './aheadKey';
 import { coastsOf, measuredLayer } from './measuredLayer';
-import { measuredRecord, type MeasuredMap } from './record';
+import type { measurementVisit } from './measurements';
+import type { MeasuredMap } from './record';
 
 interface Drawn {
   /** Where the path stands past today; null in the record's years, or before it is known. */
@@ -37,15 +38,16 @@ export interface YearsGlobe {
 }
 
 export function yearsGlobe(
-  context: Pick<FeatureContext, 'base' | 'fetchJson' | 'notify' | 'refresh' | 'change' | 'globe'>,
+  context: Pick<FeatureContext, 'change' | 'globe'>,
+  visit: ReturnType<typeof measurementVisit>,
 ): YearsGlobe {
   const layer = context.globe.addLayer(measuredLayer);
   const key = context.globe.addLayer(
     aheadKey((why) => {
       context.change((state) => ({ ...state, why }));
-    }),
+    }, visit.back),
   );
-  const record = measuredRecord(context);
+  const { record } = visit;
   let measured: MeasuredMap | null = null;
   let reading = false;
   let outlines: Drawn['countries'] = null;
@@ -64,6 +66,7 @@ export function yearsGlobe(
 
   return {
     show(state, drawn) {
+      const back = visit.seen(state);
       reading = false;
       measured = mapFor(state, drawn);
       if (drawn.countries !== null && drawn.countries !== outlines) {
@@ -72,8 +75,13 @@ export function yearsGlobe(
       }
       layer.update(measured === null ? null : { map: measured, coasts });
       key.update(
-        temperatureYears(state) && (measured !== null || drawn.ahead !== null)
-          ? { measured, ahead: drawn.ahead, year: state.time.date.year }
+        temperatureYears(state) && (measured !== null || drawn.ahead !== null || back !== null)
+          ? {
+              measured,
+              ahead: drawn.ahead,
+              year: state.time.date.year,
+              ...(back === null ? {} : { back, failed: record.load()?.state === 'failed' }),
+            }
           : null,
       );
       return measured !== null;

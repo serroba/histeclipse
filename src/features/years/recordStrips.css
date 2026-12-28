@@ -32,9 +32,16 @@
 }
 
 /* A projected temperature and its range can take seven lines in the phone's narrow track.
-   Leave the local map in view, with the global evidence one tap away (#2460). */
+   Leave the local map in view, with the global evidence one tap away on both sides of today (#2460, #2461). */
 @media (max-width: 760px) {
   :where(.holocene-bar:has(.history-path:not([hidden])))
+    .record-strips:where(:has(.temperature-strip:not([hidden]))),
+  :where(
+      [id='app']:has(
+        .climate-ahead:not([hidden]) .climate-pick:not([hidden]),
+        .climate-panel:not([hidden]) .climate-past:not([hidden])
+      )
+    )
     .record-strips:where(:has(.temperature-strip:not([hidden]))) {
     /* With more detail open, keep Play and the selected place in reach. */
     max-height: 17dvh;

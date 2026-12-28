@@ -8,6 +8,8 @@ import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { HistoryPainter, LayerHost } from '../../globe/layerHost';
 import { DEFAULT_CLIMATE as CLIMATE } from '../../state/slices/climate';
 import type { ClimateShown } from './shown';
+import measurements from '../../../public/data/warming/index.json';
+import { periodFor } from './record';
 import { climatePanel, type ClimateView } from './panel';
 
 const DEFAULT_CLIMATE: ClimateShown = { ...CLIMATE, page: 'map', year: 2050 };
@@ -74,13 +76,12 @@ function setup() {
     shown: vi.fn<() => number | null>(() => null),
   };
   const asks = { thames: { opened: vi.fn(), go: vi.fn() }, heat, plan };
-  const panel = climatePanel(
-    change,
-    close,
-    clear,
-    sources,
-    asks,
-  )({ container } as unknown as LayerHost);
+  const see = vi.fn();
+  const panel = climatePanel(change, close, clear, sources, asks, {
+    period: (year) => periodFor(measurements, year),
+    see,
+    drag: vi.fn(),
+  })({ container } as unknown as LayerHost);
   const find = (selector: string) => container.querySelector<HTMLElement>(selector);
   const button = (name: string) =>
     [...container.querySelectorAll('button')].find((item) => item.textContent === name);
@@ -88,7 +89,7 @@ function setup() {
     [...container.querySelectorAll('.climate-values span')].map((entry) => entry.textContent);
   /** The row that opens a subject's own page, in the topic it belongs to (#2404). */
   const lead = (page: 'map' | 'coasts' | 'amoc') => find(`.subject-lead[data-subject="${page}"]`);
-  return { panel, close, clear, change, sources, asks, find, button, values, lead, container };
+  return { panel, see, close, clear, change, sources, asks, find, button, values, lead, container };
 }
 
 /** Open the subject a part of the evidence is in, as the reader does (#2182). */
@@ -105,15 +106,16 @@ describe('Climate futures panel', () => {
     panel.update({ outside: 2000 });
     expect(find('.climate-panel')?.hidden).toBe(false);
     expect(find('.climate-ahead-years')?.hidden).toBe(true);
-    expect(find('.climate-past')?.textContent).toContain('2000 CE is behind us');
+    expect(find('.climate-past')?.textContent).toContain('1996–2000 average with 1850–1900');
     button('Go to 2050')?.click();
     expect(change).toHaveBeenCalledExactlyOnceWith({ year: 2050 });
     // Past the paths' end, their last year is offered, not carried on (#2061).
     panel.update({ outside: 2126 });
     expect(find('.climate-ahead-years')?.hidden).toBe(true);
     expect(find('.climate-past')?.textContent).toContain(
-      'The paths end in 2100, so there is no map or estimate here for 2126 CE.',
+      'The paths end in 2100. No projection for 2126.',
     );
+    expect(find('.climate-panel')?.dataset['line']).toBe('2126 · Projections end in 2100');
     button('Go to 2100')?.click();
     expect(change).toHaveBeenLastCalledWith({ year: 2100 });
     const index = levels as unknown as WarmingLevels;
@@ -124,6 +126,25 @@ describe('Climate futures panel', () => {
     expect(find('.climate-panel input[type=range]')?.closest('.overshoot')).toBeTruthy();
     expect(find('.climate-panel')?.querySelectorAll('input[type=range]')).toHaveLength(1);
     expect(button('Play')?.closest('.overshoot')).toBeTruthy();
+  });
+
+  it('names the measured years and only moves to the nearest period when asked (#2461)', () => {
+    const { panel, button, find, see, change } = setup();
+    panel.update({ outside: 2020 });
+    expect(find('.climate-panel')?.dataset['line']).toBe('Temperature record · 2016–2020');
+    button('Show measured temperatures')?.click();
+    expect(see).toHaveBeenLastCalledWith(2020);
+    panel.update({ outside: 1800 });
+    expect(find('.climate-past')?.textContent).toContain('No temperature map for 1800 CE');
+    expect(see).toHaveBeenCalledOnce();
+    button('Go to 1851 for measurements')?.click();
+    expect(see).toHaveBeenLastCalledWith(1851);
+    panel.update({ outside: 2026 });
+    expect(find('.climate-panel')?.dataset['line']).toContain('Nearest record 2020–2024');
+    button('Go to 2024 for measurements')?.click();
+    expect(see).toHaveBeenLastCalledWith(2024);
+    expect(change).not.toHaveBeenCalled();
+    panel.dispose?.();
   });
 
   it('starts short: the evidence is shut by subject, and catches up when opened (#2182)', () => {
@@ -726,11 +747,18 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     strokeStyle: '',
   };
   const show = vi.fn((draw: HistoryPainter | null) => draw?.(canvas, false));
-  const panel = climatePanel(vi.fn(), vi.fn(), vi.fn(), vi.fn(), {
-    thames: { opened: vi.fn(), go: vi.fn() },
-    heat: { opened: vi.fn(), follow: vi.fn(), shown: () => null },
-    plan: { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() },
-  })({
+  const panel = climatePanel(
+    vi.fn(),
+    vi.fn(),
+    vi.fn(),
+    vi.fn(),
+    {
+      thames: { opened: vi.fn(), go: vi.fn() },
+      heat: { opened: vi.fn(), follow: vi.fn(), shown: () => null },
+      plan: { play: vi.fn(), to: vi.fn(), leave: vi.fn(), stay: vi.fn() },
+    },
+    { period: vi.fn(), see: vi.fn(), drag: vi.fn() },
+  )({
     container,
     historyPaint: () => ({ show }),
   } as unknown as LayerHost);

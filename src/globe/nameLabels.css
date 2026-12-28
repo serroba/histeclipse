@@ -38,8 +38,10 @@
 /* On a phone the gold pin is only a few pixels across. Outline the sampled place against
    both warm and cool colours. The ring follows the ground and lets taps through to it. */
 @media (max-width: 760px) {
-  :where([id='app']:has(.ways-legend.halo-evidence:not([hidden]))) .place-ring:not([hidden]),
+  :where([id='app']:has(.bottom[data-eclipse], .ways-legend.halo-evidence:not([hidden])))
+    .place-ring:not([hidden]),
   .globe:where(
+      :has(.climate-panel:not([hidden])),
       [data-climate-projection]:not([data-climate-projection='off']),
       [data-measured-warming]:not([data-measured-warming='off'])
     )

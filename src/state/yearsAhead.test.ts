@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PRESENT_YEAR } from '../time/present';
-import { parseViewState } from './url';
+import { parseViewState, serializeViewState } from './url';
 import { layerTurned, type ViewState } from './viewState';
 import { futuresOpened, yearPath } from './yearsAhead';
 
@@ -33,6 +33,30 @@ describe('the way into the years ahead (#2286)', () => {
 describe('the path on the date line and year bar', () => {
   const metals = at('t=2050-06-01T12:00Z&layers=metals');
   const fuel = layerTurned(metals, 'extraction', true);
+
+  it('leaves a future date plain without an active scenario (#2464)', () => {
+    for (const layers of ['', 'eclipses', 'eclipses,empires', 'ways'])
+      expect(yearPath(at(`t=2050-06-01T12:00Z&layers=${layers}`), 2026), layers).toBeNull();
+    expect(yearPath({ ...fuel, mode: 'sky' }, 2026)).toBeNull();
+    expect(yearPath({ ...fuel, focus: 'mars' }, 2026)).toBeNull();
+  });
+
+  it('keeps the eclipse clock and the map’s own path through a shared link and back (#2464)', () => {
+    const eclipse = at(
+      't=2027-08-02T10:07Z&sel=solar:2027-08-02&layers=eclipses&cam=25,33,3&climate=2:temperature:agreement:timeline:SSP3-7.0::SSP1-2.6',
+    );
+    expect(eclipse.selection?.kind).toBe('solar');
+    expect(yearPath(eclipse, 2026)).toBeNull();
+    const both = layerTurned(eclipse, 'temperature', true);
+    const shared = at(serializeViewState(both));
+    expect(shared.climate).toMatchObject({ scenario: 'SSP3-7.0', compare: 'SSP1-2.6' });
+    expect(yearPath(shared, 2026)).toBeNull();
+    const back = layerTurned(shared, 'temperature', false);
+    expect(back).toEqual(eclipse);
+    expect(layerTurned(back, 'temperature', true)).toEqual(both);
+    // Closing the event brings the years' controls back, still on the same path.
+    expect(yearPath({ ...shared, selection: null }, 2026)).toBe('SSP3-7.0');
+  });
 
   it('keeps the chosen path for the curves that follow it', () => {
     expect(yearPath(metals, 2026)).toBeNull();

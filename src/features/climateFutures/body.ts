@@ -19,6 +19,7 @@ import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { latestLevel } from '../../data/warmingCrossings';
 import { aheadAt, type Ahead } from './ahead';
+import { measurementVisit } from './measurements';
 import { yearsGlobe } from './yearsGlobe';
 import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
 import { loadWarmingLevels, type WarmingMap } from '../../data/warmingLevels';
@@ -44,7 +45,7 @@ import './scene.css';
 
 type Context = FeatureContext<'evenLight' | 'camera' | 'overPage'>;
 
-function controls(context: Context, asks: RowAsks) {
+function controls(context: Context, asks: RowAsks, visit: ReturnType<typeof measurementVisit>) {
   return context.globe.addLayer(
     climatePanel(
       ({ year, ...patch }) => {
@@ -64,6 +65,7 @@ function controls(context: Context, asks: RowAsks) {
         context.change((state) => ({ ...state, why: 'futures' }));
       },
       asks,
+      visit,
     ),
   );
 }
@@ -319,10 +321,11 @@ export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const curtain = context.globe.addLayer(curtainLayer);
   const rows = rowMaps(context);
-  const panel = controls(context, rows.asks);
+  const visit = measurementVisit(context);
+  const panel = controls(context, rows.asks, visit);
   const key = futuresKey(context, rows.asks.heat.pick);
   // The measured map to today and the key, while Temperature has the globe (#2181).
-  const years = yearsGlobe(context);
+  const years = yearsGlobe(context, visit);
   const loads = records(context);
   const plan = planFollows(context);
   let active: WarmingVariable | null = null;
@@ -360,7 +363,11 @@ export function mountFutures(context: Context): FeatureInstance {
       // Two paths compared on the year's page: the other's map goes beyond a curtain (#2405).
       const showing = { year: playingView, step, row: row.on, distance: state.camera.distance };
       const split = twoFutures(showing, selection, { index, data, map });
-      light([shores, measured, row.covers, map !== undefined, split.beyond].includes(true));
+      // Rewinding over the end of a path clears the colours, not the light on the pin.
+      const timeline = showingFutures(state) && selection.page === 'timeline';
+      light(
+        [timeline, shores, measured, row.covers, map !== undefined, split.beyond].includes(true),
+      );
       // Past today with Temperature alone, the key is the one beside the globe (#2181).
       key.show(...keyShown(row, map, active === null ? null : selection, rows.asks.heat.wanted()));
       // Past today the hatching always shows: it is part of what names a projection.

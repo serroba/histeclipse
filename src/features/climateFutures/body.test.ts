@@ -295,6 +295,7 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
       draw(year(past, 'futures'));
       expect(layer).toHaveBeenLastCalledWith(null);
       expect(panel).toHaveBeenLastCalledWith({ outside: past });
+      expect(light).toHaveBeenLastCalledWith(true, 'futures');
     }
   });
 

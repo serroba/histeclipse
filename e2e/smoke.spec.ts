@@ -5,11 +5,14 @@ import { parseViewState } from '../src/state/url';
 import { momentJulianDay } from '../src/state/viewState';
 import { DeltaT } from '../src/time/deltaT';
 import { sitePolicy } from '../vite.csp';
+import { serveGround } from './groundRelease';
 import {
   collectProblems,
   expect,
   freeSpot,
   globeRendered,
+  showLayerRail,
+  showYearControls,
   GPU,
   LIVE,
   LIVE_GPU,
@@ -550,6 +553,7 @@ test('Back restores the rendered camera after zooming an eclipse @acceptance', a
   test.slow();
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
+  await serveGround(page, true);
   await page.goto('./?t=2024-04-08T18:17&cam=0,0,4.5&layers=eclipses');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-distance', '4.50');
@@ -558,6 +562,7 @@ test('Back restores the rendered camera after zooming an eclipse @acceptance', a
     .first()
     .click();
   await expect(page).toHaveURL(/sel=solar:2024-04-08/);
+  await showLayerRail(page);
   await page.getByRole('group', { name: 'Zoom' }).getByRole('button', { name: 'Zoom in' }).click();
   // The zoom must reach the history entry before Back, so Forward has that view to restore.
   await expect
@@ -592,6 +597,7 @@ test('newcomers find their way: the tablet from the famous list, years typed, pi
   const touch = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
   await expect(page.locator('.eclipse-hint')).toContainText(touch ? 'Tap' : 'Click');
   // A year typed and left applies without Enter.
+  await showYearControls(page);
   const year = page.getByLabel('Year', { exact: true });
   await year.fill('1999');
   await year.blur();

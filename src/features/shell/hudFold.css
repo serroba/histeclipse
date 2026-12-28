@@ -41,7 +41,9 @@
     display: flex;
   }
 
-  .hud[data-fold='folded'] :is(.hud-detail, .hud-actions, .viewpoints, .hud-more) {
+  /* Keep ΔT and its uncertainty with the eclipse clock (#2464). */
+  :where([id='app']:not(:has(.bottom[data-eclipse]))) .hud[data-fold='folded'] .hud-detail,
+  .hud[data-fold='folded'] :is(.hud-actions, .viewpoints, .hud-more) {
     display: none;
   }
 }
@@ -155,10 +157,20 @@
 /* On the narrowest short phones the four presets (#1152) and the fold share a row only if the
    fold is its chevron alone: its words stay for screen readers. */
 @media (max-width: 400px) and (max-height: 760px) {
-  .holocene-bar > .bar-fold {
+  /* The eclipse clock puts the presets behind the fold, leaving its name room. */
+  .holocene-bar:where(:not(.bottom[data-eclipse] [data-fold='folded'])) > .bar-fold {
     min-width: 44px;
     margin: 0;
     padding: 0;
+
+    & .panel-fold-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   /* Drawn as short as the chip they replace (32 px), so the bar is no taller; a finger still
@@ -175,15 +187,6 @@
     position: absolute;
     inset: -6px 0;
     content: '';
-  }
-
-  .holocene-bar > .bar-fold .panel-fold-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -210,6 +213,7 @@
   :where(
       [id='app']:has(
         .bottom[data-deep='on'],
+        .bottom[data-eclipse],
         .globe-panels-list > :not([hidden]),
         .halo-chips:not([hidden])
       )
@@ -251,7 +255,11 @@
      do not fit. Past today the year stands for the day and the time; the calendar and ΔT wait
      behind the fold. Where the scale shows no date line, or a journey has the panel, theirs are
      the rules. */
-  :where([id='app']:has(.globe-panels-list > :not([hidden]), .halo-chips:not([hidden])))
+  :where(
+      [id='app']:has(.globe-panels-list > :not([hidden]), .halo-chips:not([hidden])):not(
+          :has(.bottom[data-eclipse])
+        )
+    )
     .hud:where([data-shape='full']:not(:has(.dinosaur-journey[data-active]))) {
     /* The button keeps to the date's line, so it stays inside the one-line panel; open or
        folded it is in one place. Drawn 28 px tall, a finger still finds it within 44. */
@@ -287,6 +295,7 @@
   [id='app']:where(
       :has(.hud[data-fold='folded']):has(
         .bottom[data-deep='on'],
+        .bottom[data-eclipse],
         .globe-panels-list > :not([hidden]),
         .halo-chips:not([hidden])
       )
@@ -302,6 +311,40 @@
   :where([id='app']:has(.globe-panels-list > :not([hidden]))) .holocene-bar .bar-fold {
     display: flex;
     margin: 0 auto;
+  }
+}
+
+/* The minute slider, speed and Play stay beside the eclipse. Only the calendar
+   and list of other eclipses wait behind the fold (#2464). */
+@media (max-width: 600px) and (min-height: 501px) {
+  /* Even the shortest phone keeps the timing line, with room for the
+     chevron below the tools. */
+  :where([id='app']:has(.bottom[data-eclipse])) .hud .hud-fold {
+    top: 43px;
+  }
+
+  .bottom:where([data-eclipse]) {
+    gap: 4px;
+
+    & .eclipse-card:not([data-folded='false']) {
+      padding-block: 8px;
+    }
+
+    & .holocene-bar[data-fold='folded'] {
+      padding-block: 5px;
+
+      & > :is(.timeline, .time-scale) {
+        display: none;
+      }
+      & > .bar-fold {
+        grid-column: 1 / -1;
+      }
+    }
+
+    & .holocene-bar .bar-fold {
+      display: flex;
+      margin: 0 auto;
+    }
   }
 }
 

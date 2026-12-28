@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { createStore } from '../../state/store';
+import { parseViewState, serializeViewState } from '../../state/url';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { barWindow } from '../../ui/deepBarModel';
-import { deepZooming } from './zooming';
+import { deepZooming, timeOnReturn } from './zooming';
 
 const PRESENT = 2026;
 const SPANS = { ice: 2.6, all: 540, eons: 4568 } as const;
@@ -24,7 +25,7 @@ function setUp(state: Partial<ViewState>) {
       store.set((now) => ({ ...now, ma, deepWindow: null }));
     },
     leave: () => {
-      store.set((now) => ({ ...now, ma: null }));
+      store.set((now) => ({ ...now, ma: null, time: timeOnReturn(now) }));
     },
     jump: (ma) => {
       jumps.push(ma);
@@ -54,6 +55,41 @@ describe('zooming deep time’s bar (#1074)', () => {
     for (let step = 0; step < 20 && store.get().ma !== null; step += 1) zoom(0.5);
     expect(store.get().ma).toBeNull();
     expect(store.get().yearsWindow?.last).toBe(PRESENT);
+  });
+
+  it('keeps 2050 on the bar when zooming back from the ice ages (#2462)', () => {
+    const now = new Date('2026-06-15T12:00Z');
+    const { state } = parseViewState(
+      '?t=2050-06-01T12:23Z&yw=1750,2100&layers=futures&loc=-33.87,151.21&cam=-33.87,151.21,4.5&climate=2:temperature:agreement:timeline:SSP3-7.0:',
+      now,
+    );
+    const { store, land, zoom } = setUp(state);
+    land({ model: 'deep', scale: 'ice', window: { oldest: 0.019, youngest: 0 }, ma: 0 });
+    zoom(0.5);
+    const back = store.get();
+    expect(back.ma).toBeNull();
+    expect(back.time).toBe(state.time);
+    expect(back.yearsWindow?.last).toBe(2100);
+    const linked = parseViewState(serializeViewState(back), now).state;
+    expect(linked).toMatchObject({
+      time: state.time,
+      yearsWindow: back.yearsWindow,
+      location: state.location,
+      camera: state.camera,
+      climate: { scenario: 'SSP3-7.0' },
+    });
+  });
+
+  it('keeps a new age picked in deep time instead of returning to 2050 (#2462)', () => {
+    const { store, zoom } = setUp({
+      time: defaultViewState(new Date('2050-06-01T12:23Z')).time,
+      ma: 0.001,
+      deepScale: 'ice',
+      deepWindow: { oldest: 0.019, youngest: 0 },
+    });
+    zoom(0.5);
+    expect(store.get()).toMatchObject({ ma: null, time: { date: { year: 950 } } });
+    expect(store.get().yearsWindow?.last).toBeLessThanOrEqual(PRESENT);
   });
 
   it('Given the years, When a zoom lands in deep time, Then it enters at the moment, the years’ window left behind', () => {
