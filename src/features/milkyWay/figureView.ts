@@ -66,6 +66,8 @@ export interface FigureView {
 export function figureView(
   context: FeatureContext<'cards' | 'camera'>,
   fly: (camera: (turned: Matrix3) => GlobeCamera) => () => void,
+  /** Told of the figure in view, once found, and of none. */
+  inView: (figure: FigureInSpace | null) => void,
 ): FigureView {
   const shape = context.globe.addLayer(figureLayer);
   const find = figureSource(context.base, context.fetchJson);
@@ -88,6 +90,7 @@ export function figureView(
       if (id === null) {
         wanted = null;
         figure = null;
+        inView(null);
         shape.update(null);
         return;
       }
@@ -105,6 +108,7 @@ export function figureView(
           return;
         }
         figure = { key, shown: found };
+        inView(found);
         shape.update({ figure: found, sunKm });
         if (flownTo === key) return;
         flownTo = key;

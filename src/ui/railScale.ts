@@ -209,6 +209,21 @@ export interface TrackScale {
   readonly distance: (position: number) => number;
 }
 
+/** A ruler even to the eye all the way: each tenth of it the same number of times nearer. */
+export function evenTrack(
+  nearest: number,
+  farthest: number,
+  stops: readonly ZoomStop[],
+): TrackScale {
+  const whole = Math.log(farthest / nearest);
+  const within = (share: number) => Math.min(1, Math.max(0, share));
+  return {
+    stops,
+    position: (distance) => within(Math.log(distance / nearest) / whole),
+    distance: (position) => nearest * Math.exp(within(position) * whole),
+  };
+}
+
 /** The ruler round one body. */
 export const bodyTrack = (scale: RailScale): TrackScale => ({
   stops: stopsFor(scale),
@@ -281,7 +296,8 @@ export function kilometresFrom(km: number, from: string): string {
     const shown = ly < 10 ? ly.toFixed(1) : Number(ly.toPrecision(2)).toLocaleString('en');
     return `${shown} light-years ${from}`;
   }
-  return `${au < 10 ? au.toFixed(1) : String(Math.round(au))} AU ${from}`;
+  const whole = au < 1000 ? Math.round(au) : Number(au.toPrecision(2));
+  return `${au < 10 ? au.toFixed(1) : whole.toLocaleString('en')} AU ${from}`;
 }
 
 /** What the readout's unit means, if it is one to explain. */

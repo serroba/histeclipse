@@ -272,6 +272,13 @@ with stops of its own and true distances (`ui/viewRuler.ts`; the shared track is
 `ui/zoomTrack.ts`). Where nothing says how far it is, as round a planet of unknown size, it says
 so. Use it for any view that zooms in space, never another.
 
+The zoom rail measures from what the view goes round, and names only what makes sense from there
+(`ui/pointTrack.ts`; `features/milkyWay/railPoint.ts` gives each point's own stops). Round
+Sagittarius A\* it stops at the black hole, its stars, then the Milky Way. Round another galaxy it
+stops at that galaxy, then at those of the usual stops far enough out to take in both it and us:
+the Moon or Saturn would be untrue there. From the Milky Way stop of something in our Galaxy, the
+Galaxy's own view leads on. **↑ Earth**, over the ruler, goes home from any of them in one tap.
+
 **Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
 is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out
 is the Milky Way itself, and the button is not there.

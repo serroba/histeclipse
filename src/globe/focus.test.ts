@@ -2,7 +2,16 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BODY_RADIUS } from './bodyRadius';
-import { craftFocus, focusFrames, focusOf, isCraft, isPoint, nearest, nearPlane } from './focus';
+import {
+  craftFocus,
+  focusFrames,
+  focusOf,
+  isCraft,
+  isPoint,
+  nearest,
+  nearPlane,
+  ROUND_EARTH,
+} from './focus';
 
 const moon = { position: new Vector3(60, 0, 0), rotation: new Quaternion() };
 const webb = {
@@ -25,6 +34,23 @@ function frames(moved?: (move: () => void) => void) {
 }
 
 describe('what the camera centres on (#796)', () => {
+  it('Given a view round anything, Then ROUND_EARTH centres it on Earth again', () => {
+    const earth = { ...ROUND_EARTH, ma: null };
+    expect(focusOf(earth)).toBe('earth');
+    for (const at of [
+      { focus: 'mars' },
+      { on: { id: 'D01093', site: null } },
+      { galactic: 'perseus' },
+      { centre: 'eht' },
+      { constellation: 'Ori' },
+      { close: { kind: 'galaxy', id: 'm51' } },
+    ] as const) {
+      const away = { ...earth, ...at } as Parameters<typeof focusOf>[0];
+      expect(focusOf(away)).not.toBe('earth');
+      expect(focusOf({ ...away, ...ROUND_EARTH })).toBe('earth');
+    }
+  });
+
   it('Given a view, Then its focus is the craft named, else the body', () => {
     const none = {
       on: null,

@@ -420,11 +420,14 @@ async function zoomStop(page: Page, label: string, touch: boolean): Promise<void
   const stop = rail.getByRole('button', { name: label });
   if (touch) {
     // The names may have faded while looking around. Scroll over the rail to
-    // reveal them without moving the camera away from the object in view.
-    await rail.getByRole('slider', { name: 'Distance' }).hover();
-    await page.mouse.wheel(0, 60);
-    await expect(stop).toHaveCSS('opacity', '1');
-    await stop.tap();
+    // reveal them without moving the camera away from the object in view. Where frames are slow
+    // they can fade again before the tap: reveal them again.
+    await expect(async () => {
+      await rail.getByRole('slider', { name: 'Distance' }).hover();
+      await page.mouse.wheel(0, 60);
+      await expect(stop).toHaveCSS('opacity', '1', { timeout: 2000 });
+      await stop.tap({ timeout: 2000 });
+    }).toPass();
   } else await stop.click();
 }
 
@@ -454,6 +457,9 @@ test('zooming out from Sagittarius A* reaches the observable universe @mobile', 
   await expect(globe).toHaveAttribute('data-framed', 'centre');
   await expect(page).toHaveURL(/centre=sgra/);
   await page.keyboard.press('Escape');
+  // The black hole's own ruler ends at the Milky Way; the Galaxy's goes on from there.
+  await zoomStop(page, 'Zoom to Out of the Milky Way', isMobile);
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
   await zoomStop(page, 'Zoom to The observable universe', isMobile);
   await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
   await expect(page.locator('.distant-pin')).toHaveCount(16);
@@ -463,18 +469,28 @@ test('zooming out from Sagittarius A* reaches the observable universe @mobile', 
   await expect(page.getByTestId('centre-labels').getByText('Sagittarius A*')).toBeHidden();
 });
 
-test('the Earth zoom stop leaves the telescope view of Sagittarius A* @mobile', async ({
+test('the way back to Earth, on the zoom, leaves the telescope view of Sagittarius A* @mobile', async ({
   page,
   isMobile,
 }) => {
   test.slow(); // The black hole's lens runs on software WebGL in CI.
+  if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('./?centre=eht&cam=29,86,56000');
   await globeRendered(page);
   const globe = page.getByTestId('globe');
   await expect(globe).toHaveAttribute('data-framed', 'centre');
-  await zoomStop(page, 'Zoom to The whole Earth', isMobile);
+  const rail = page.getByRole('group', { name: 'Zoom', exact: true });
+  const home = rail.getByRole('button', { name: 'Back to Earth' });
+  // Beside where the view came from, on the smallest phones too.
+  const [chip, button] = [
+    await page.locator('.galaxy-visit').boundingBox(),
+    await home.boundingBox(),
+  ];
+  if (chip === null || button === null) throw new Error('No way back');
+  expect(chip.x + chip.width).toBeLessThan(button.x);
+  await home.click();
   await expect(globe).toHaveAttribute('data-framed', 'earth');
-  await expect(globe).toHaveAttribute('data-distance', '3.00');
+  await expect(page.getByTestId('zoom-readout')).toHaveText('29,000 km');
   await expect(page).not.toHaveURL(/centre=/);
 });
 

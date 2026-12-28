@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { evenTrack, viewRuler, type RulerView } from './viewRuler';
+import { evenTrack } from './railScale';
+import { viewRuler, type RulerView } from './viewRuler';
 
 const near = { distance: 10, label: 'Star', title: 'The star' };
 const far = { distance: 1000, label: 'Planets', title: 'Its planets' };
@@ -65,7 +66,7 @@ describe('the ruler of a view with a camera of its own', () => {
     });
     ruler.say(1000);
     expect(find('.zoom-stop').textContent).toBe('Planet');
-    expect(find('.zoom-reading').textContent).toBe('1000 AU');
+    expect(find('.zoom-reading').textContent).toBe('1,000 AU');
     expect(find('.zoom-reading').title).toContain('from the Earth to the Sun');
   });
 });

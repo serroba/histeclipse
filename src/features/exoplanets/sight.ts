@@ -7,8 +7,8 @@
 
 import { SUN_RADIUS_KM } from '../../astro/stellarSize';
 import { hostSolution } from '../../data/planetarySystems';
-import type { ZoomStop } from '../../ui/railScale';
-import { evenTrack, type RulerView } from '../../ui/viewRuler';
+import { evenTrack, type ZoomStop } from '../../ui/railScale';
+import type { RulerView } from '../../ui/viewRuler';
 import {
   axis,
   COMPRESSION,

@@ -22,7 +22,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
 import { galaxyTravel } from './galaxyTravel';
 import { centreView } from './centreView';
-import { figureView } from './figureView';
+import type { FigureView } from './figureView';
 import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyHere } from './galaxyHere';
@@ -37,6 +37,7 @@ import { nearbyLayer, openSystem } from './nearbyLayer';
 import { LIT_PICK, litBy } from './starChart';
 import { COLOUR_PICK, colouredBy } from './starColours';
 import { showStar } from './starCard';
+import { ruledFigures } from './railPoint';
 import { chartStars, starFile, type StarFile } from './starFile';
 import { groupNumber } from './starGroups';
 import { starsIn } from './starsLayer';
@@ -139,7 +140,7 @@ export const milkyWayFeature = feature({
       panel.again();
     });
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
-    const figures = figureView(context, fly);
+    const figures = ruledFigures(context, fly, faceOn);
 
     return {
       show(state, jdTT) {
@@ -213,7 +214,7 @@ function picks(
     readonly file: StarFile;
     readonly go: Pick<GalaxyGoes, 'exoplanets' | 'winds'>;
     readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
-    readonly figures: Pick<ReturnType<typeof figureView>, 'pick'>;
+    readonly figures: Pick<FigureView, 'pick'>;
     readonly centre: Pick<ReturnType<typeof centreView>, 'pick'>;
     readonly travel: Pick<ReturnType<typeof galaxyTravel>, 'pick'>;
   },

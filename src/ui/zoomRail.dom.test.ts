@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest';
 
+import type { RailPoint } from './pointTrack';
 import { distanceAt, railScale } from './railScale';
 import { createZoomRail } from './zoomRail';
 
@@ -97,13 +98,90 @@ it('crosses the surface on an extra zoom step only on Earth', () => {
   expect(onInterior).toHaveBeenCalledTimes(2);
 });
 
-it('reports the active arm as the distance reference after switching between arms', () => {
-  const { rail, slider } = setup();
+const spot = (name: string, more: Partial<RailPoint> = {}): RailPoint => ({
+  name,
+  near: 1e4,
+  own: [{ distance: 1e5, label: name, title: name }],
+  off: 4e13,
+  ...more,
+});
+
+it('measures from the point the view goes round, with stops that are there', () => {
+  const { rail, slider, onZoom } = setup();
+  const names = () => [...rail.root.querySelectorAll('.zoom-stop')].map((stop) => stop.textContent);
+  const held = { body: 'earth', near: 1.05, distance: 1e12, held: true } as const;
+  const reading = rail.root.querySelector<HTMLElement>('.zoom-reading');
+  // Until its layer says what is there, no ruler: Earth's would be untrue.
+  rail.render(held);
+  expect(reading?.hidden).toBe(true);
   for (const point of ['Outer arm', 'Perseus arm']) {
-    rail.render({ body: 'earth', near: 1.05, distance: 1e14, point });
-    expect(slider.getAttribute('aria-valuetext')).toContain('from ' + point);
-    expect(rail.root.querySelector('.zoom-reading')?.textContent).not.toContain(point);
+    rail.setPoint(spot(point));
+    expect(reading?.hidden).toBe(false);
+    expect(names().slice(0, 3)).toEqual([point, 'Milky Way', 'Local Group']);
+    expect(slider.getAttribute('aria-valuetext')).toBe('670 light-years from ' + point);
+    expect(reading?.textContent).toBe('670 light-years');
   }
+  const places = slider.value;
+  rail.render({ ...held, distance: 1e13 });
+  expect(Number(slider.value)).toBeGreaterThan(Number(places));
+  rail.root.querySelector<HTMLButtonElement>('.zoom-stop')?.click();
+  expect(onZoom).toHaveBeenLastCalledWith(1e5);
+  // Back round Earth, Earth's own again.
+  rail.render({ body: 'earth', near: 1.05, distance: 3 });
+  rail.setPoint(null);
+  expect(names()[0]).toBe('Earth');
+  expect(slider.getAttribute('aria-valuetext')).toBe('19,000 km from Earth');
+});
+
+it('ends at the Milky Way round what is in it, and goes on from the Galaxy’s own view', () => {
+  const { rail, onZoom } = setup();
+  const toGalaxy = vi.fn();
+  const button = (name: string) =>
+    [...rail.root.querySelectorAll<HTMLButtonElement>('button')].find(
+      (each) => each.textContent === name || each.getAttribute('aria-label') === name,
+    );
+  rail.setPoint(spot('Sagittarius A*', { toGalaxy }));
+  rail.render({ body: 'earth', near: 1.05, distance: 1e14, held: true });
+  expect(button('Local Group')).toBeUndefined();
+  button('Zoom out')?.click();
+  expect(onZoom).toHaveBeenLastCalledWith(expect.closeTo(2.3e14, -3));
+  expect(toGalaxy).not.toHaveBeenCalled();
+  rail.render({ body: 'earth', near: 1.05, distance: 2.3e14, held: true });
+  button('Zoom out')?.click();
+  expect(toGalaxy).toHaveBeenCalledTimes(1);
+  button('Milky Way')?.click();
+  expect(toGalaxy).toHaveBeenCalledTimes(2);
+  expect(onZoom).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the ruler a drag began on, though the view lets go of the point at its end', () => {
+  const { rail, slider, input, onZoom } = setup();
+  rail.setPoint(spot('Outer arm', { toGalaxy: vi.fn() }));
+  rail.render({ body: 'earth', near: 1.05, distance: 1e13, held: true });
+  slider.dispatchEvent(new PointerEvent('pointerdown', { button: 0 }));
+  slider.dispatchEvent(new PointerEvent('pointermove'));
+  input(1000);
+  expect(onZoom).toHaveBeenLastCalledWith(expect.closeTo(2.3e14, -3), 'instant');
+  rail.setPoint(null);
+  rail.render({ body: 'earth', near: 1.05, distance: 2.3e14 });
+  // Not the edge of the universe, where the Galaxy's own ruler ends.
+  input(999);
+  expect(onZoom.mock.lastCall?.[0]).toBeLessThan(2.3e14);
+  slider.dispatchEvent(new PointerEvent('lostpointercapture'));
+  input(1000);
+  expect(onZoom.mock.lastCall?.[0]).toBeGreaterThan(1e20);
+});
+
+it('offers Earth, and no way out of our Galaxy, from another one', () => {
+  const { rail, onEarth } = setup();
+  rail.setWayOut({ label: 'Beyond the Milky Way', title: 'Out', until: 5e14, go: vi.fn() });
+  rail.setPoint(spot('Whirlpool (M51)', { off: 4e16 }));
+  rail.render({ body: 'earth', near: 1.05, distance: 3e14, held: true });
+  expect(rail.root.querySelector<HTMLElement>('.zoom-way-out')?.hidden).toBe(true);
+  const home = rail.root.querySelector<HTMLButtonElement>('.zoom-home');
+  expect(home?.hidden).toBe(false);
+  home?.click();
+  expect(onEarth).toHaveBeenCalledOnce();
 });
 
 it('puts the Milky Way stop where the Galaxy says, and lets the Galaxy take the way there (#2331)', () => {
