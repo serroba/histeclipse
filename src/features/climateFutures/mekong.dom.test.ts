@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { loadMekong } from '../../data/mekong';
+import { loadMekong, SIDE } from '../../data/mekong';
 import { mekong } from './mekong';
 
-vi.mock('../../data/mekong', () => ({ loadMekong: vi.fn() }));
+// The loader separately verifies the 1800 × 1800 grid. Exercise every pixel class
+// and the centre pin here without repainting millions of identical cells per selection.
+vi.mock('../../data/mekong', () => ({ loadMekong: vi.fn(), SIDE: 16 }));
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -12,9 +14,9 @@ afterEach(() => {
 });
 
 function setup(cm?: number) {
-  const classes = new Uint8Array(1800 * 1800).fill(5);
+  const classes = new Uint8Array(SIDE * SIDE).fill(5);
   classes.set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  const centre = 900 * 1800 + 900;
+  const centre = 8 * SIDE + 8;
   classes[centre] = 10;
   vi.mocked(loadMekong).mockResolvedValue(classes);
 
