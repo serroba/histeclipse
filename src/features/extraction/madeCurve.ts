@@ -149,7 +149,7 @@ export function madeSaid(mass: HumanMadeMass, other: MaterialStocks | null, year
     `The halo carries the weight of everything people have made and still use.`,
     year < mass.first
       ? `The estimates start in ${String(mass.first)}.`
-      : `${madeCurve(mass, other).nowWords(year).replace('\n', ', ')}.`,
+      : `${madeCurve(mass, other).nowWords(year).replaceAll('\n', ', ')}.`,
     crossing === undefined
       ? ''
       : `It passes the dry weight of all living things about ${String(crossing.year)}, ${give(crossing.within)}.`,
