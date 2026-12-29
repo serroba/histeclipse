@@ -213,7 +213,15 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
   /** A crater's card, with its photo and Wikipedia page once they have come (#1088). */
   function cardOf(data: Impacts, impact: Impact): MarkerCardContent {
     const shownMa = latest?.ma ?? null;
-    const card = impactCard(data, impact, shownMa ?? 0, play);
+    // The card can stay open while the reader scrubs. Use the marker's map at Play.
+    const locate = () => {
+      const ma = placeMaFor(latest?.deepScale ?? 'all', latest?.ma ?? 0);
+      const place = placeThen(data, impact, ma);
+      if (place === null)
+        context.notify(`No reconstructed position for ${impact.name} at this time.`);
+      return place;
+    };
+    const card = impactCard(impact, locate, play);
     const photo = pictureFor(pictures, String(impact.id), `The ${impact.name} impact structure`);
     const content = {
       ...card,

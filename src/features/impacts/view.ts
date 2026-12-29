@@ -122,13 +122,11 @@ export function strikePlaces(data: Impacts, names: Iterable<string>, placeMa: nu
  * lies at the moment shown (today's place, or where the plates had it).
  */
 export function impactCard(
-  data: Impacts,
   impact: Impact,
-  ma: number,
+  locate: () => GeoPoint | null,
   play: (play: ImpactPlay) => void,
 ): MarkerCardContent {
   const details = impactDetails(impact);
-  const place = placeThen(data, impact, ma);
   const craterKm = impact.diameterKm;
   if (craterKm === null)
     return { title: details.title, facts: details.facts, links: [details.link] };
@@ -139,13 +137,14 @@ export function impactCard(
     links: [details.link],
     ...(impact.name === 'Chicxulub' ? { vignette: CHICXULUB_VIGNETTE } : {}),
   };
-  if (place === null) return card;
+  if (locate() === null) return card;
   return {
     ...card,
     action: {
       label: 'Play the impact (an illustration)',
       run: () => {
-        play(impactPlay(impact.name, place, craterKm));
+        const place = locate();
+        if (place !== null) play(impactPlay(impact.name, place, craterKm));
       },
     },
   };

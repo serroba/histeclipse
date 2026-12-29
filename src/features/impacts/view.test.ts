@@ -100,7 +100,9 @@ describe('a crater tapped', () => {
   });
   it('has a card with its impactor and a play of it, where its size is known', () => {
     const play = vi.fn();
-    const card = impactCard(impacts, named('Chicxulub'), 0, play);
+    const crater = named('Chicxulub');
+    const card = impactCard(crater, () => placeThen(impacts, crater, 0), play);
+    expect(impactCard(crater, () => null, play).action).toBeUndefined();
     expect(card.facts.map(([label]) => label)).toContain('Impactor');
     card.action?.run();
     expect(play).toHaveBeenCalledWith(
@@ -108,7 +110,7 @@ describe('a crater tapped', () => {
     );
   });
   it('has no impactor and no play without its size', () => {
-    const card = impactCard(impacts, named('Barringer'), 0, vi.fn());
+    const card = impactCard(named('Barringer'), () => null, vi.fn());
     expect(card.facts.map(([label]) => label)).not.toContain('Impactor');
     expect(card.action).toBeUndefined();
   });
