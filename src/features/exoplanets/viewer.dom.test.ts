@@ -68,8 +68,11 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   Object.defineProperties(labels, { clientWidth: { value: 800 }, clientHeight: { value: 500 } });
   tick();
   expect(gpu.draw).toHaveBeenCalled();
-  stage.querySelector<HTMLButtonElement>('.exo-host')?.click();
+  const star = stage.querySelector<HTMLButtonElement>('.exo-host');
+  star?.focus();
+  star?.click();
   tick();
+  expect(document.activeElement).toBe(stage.querySelector('nav [aria-pressed=true]'));
   expect(store.get().exo).toBe('7599~star');
   expect(stage.textContent).toContain('5911 K');
   expect(stage.textContent).toContain('1.109 × Sun');
@@ -104,6 +107,20 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   stage.querySelector<HTMLButtonElement>('.exo-clock button')?.click();
   tick();
   expect(slider.value).not.toBe('0');
+  const toggle = stage.querySelector<HTMLButtonElement>('.exo-fold');
+  const credits = stage.querySelector('details');
+  if (!toggle || !credits) throw new Error('Missing evidence');
+  credits.open = true;
+  const before = slider.value;
+  toggle.click();
+  expect(toggle.textContent).toBe('Show details');
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(slider.value).toBe(before);
+  tick();
+  expect(slider.value).not.toBe(before);
+  toggle.click();
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  expect(stage.querySelector('details')?.open).toBe(true);
   const link = stage.querySelector<HTMLAnchorElement>('.exo-discovery');
   expect(link?.target).toBe('_blank');
   link?.addEventListener('click', (event) => {

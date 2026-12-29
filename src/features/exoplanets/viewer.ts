@@ -5,7 +5,7 @@ import { formatDate } from '../../time/format';
 import { element } from '../../ui/dom';
 import { animationLoop } from '../../util/animationLoop';
 import { axis, label, matching, systems, toScale, type System, type Focus } from './catalogue';
-import { facts } from './evidence';
+import { detailsToggle, facts } from './evidence';
 import { systemRuler } from './ruler';
 import { createScene } from './scene';
 
@@ -159,7 +159,9 @@ function navigation(choose: (id: string) => void) {
         b.setAttribute('aria-pressed', String(p === focus));
         return b;
       };
-      const restoreFocus = bar.contains(document.activeElement);
+      const restoreFocus =
+        bar.contains(document.activeElement) ||
+        document.activeElement?.matches('.exo-marker, .exo-host') === true;
       bar.replaceChildren(option(null), option('star'), ...s.planets.map(option));
       const active = bar.querySelector<HTMLButtonElement>('[aria-pressed=true]');
       if (active) {
@@ -199,6 +201,7 @@ export function createViewer(
     nav = navigation(choose);
   const field = element('div', { class: 'exo-field' });
   const panel = element('div', { class: 'exo-panel' });
+  const toggle = detailsToggle();
   const linear = element('input', { type: 'checkbox' });
   const hint = element('span');
   const scale = element('label', {}, linear, ' Linear distances');
@@ -254,7 +257,7 @@ export function createViewer(
       current = s;
       focus = next;
       linear.disabled = s.planets.some((p) => axis(p) === null);
-      panel.replaceChildren(facts(s, focus, row));
+      panel.replaceChildren(facts(s, focus, row, toggle));
       panel.scrollTop = 0;
       nav.show(s, focus);
       search.show(s);

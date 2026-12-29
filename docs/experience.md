@@ -259,5 +259,23 @@ planet viewer’s canvas with evidence open, first on the planet and then on its
   publication. Return to the planet, then **System**. The clock should stay paused at the same
   offset with six companions. With the clock at +0.00 days, tap the letter **c**, its planet
   and the star, returning to **System** between taps. At 320 px a neighbouring transparent
-  button used to take all three taps to **d**. The shortest phone still has only 155 px for
-  the scene. Check whether a new visitor can select a companion on a physical phone.
+  button used to take all three taps to **d**. Use browser Back and Forward between a
+  planet and its system. The offset should hold until the visitor changes host, leaves
+  the viewer or reloads.
+
+### Making room for a planetary system (#1866)
+
+Repeat the HD 10180 route above. Pause, open **Sources & modelling** and choose
+**Hide details**. The name and clock should stay visible. Use **Show details** to
+resume reading, then fold the evidence and choose **System**. Try landscape too.
+At 740 × 360 the row of planets used to collapse. Check that it remains usable beside
+the orbits. Ask a new visitor to find a companion on a physical phone.
+
+Canvas height in CSS pixels for **HD 10180 c / System**, with the clock paused.
+The first row repeats the baseline above on `9d2701552`.
+
+| View           | 320 × 568 | 360 × 740 | 390 × 844 | 412 × 915 |
+| -------------- | --------: | --------: | --------: | --------: |
+| Before         | 155 / 155 | 264 / 243 | 385 / 364 | 440 / 419 |
+| Details open   | 180 / 159 | 291 / 270 | 389 / 368 | 444 / 423 |
+| Details folded | 307 / 286 | 461 / 440 | 583 / 562 | 654 / 633 |
