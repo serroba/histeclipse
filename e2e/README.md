@@ -5,6 +5,12 @@ Features are written as scenarios: each test is a story of Given, When and Then 
 pure calculation, feature integration, isolated DOM component, then E2E for browser behaviour
 or cross-feature wiring. Do not add a full-application scenario for every regression.
 
+Run related scenarios together while editing. For example, with `BASE_URL` unset,
+`pnpm test:e2e --project=desktop --workers=1 e2e/genomes.spec.ts -g 'Hazleton North|Mtwapa'`
+builds the viewer once for both stories. Each invocation starts a fresh production preview.
+Vite builds and serves in one process and skips the compressed size report. The regular
+`pnpm build` still reports sizes. A failed build stops the run before any old preview can start.
+
 ## Projects
 
 | Project         | Runs                                          | Why                                                                                                                |
