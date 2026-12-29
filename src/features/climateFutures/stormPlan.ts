@@ -57,7 +57,7 @@ export function stormPlan(jump: (year: number) => void): {
   const root = element(
     'details',
     { class: 'storm-plan plan-metric' },
-    element('summary', {}, 'Winds, storms and tropical cyclones'),
+    element('summary', {}, 'How might winds and storms change?'),
     content,
     world.root,
     flood.root,

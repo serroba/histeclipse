@@ -23,6 +23,11 @@ test('Explore a planetary system, its publications and a second star @mobile', a
       await expect(stage.locator('h2')).toHaveText('HD 10180 c');
       await stage.getByRole('button', { name: 'System', exact: true }).click();
     }
+    await stage.getByRole('button', { name: 'Hide details' }).tap();
+    await expect(stage.locator('h2')).toBeVisible();
+    await expect(stage.locator('.exo-evidence')).toBeHidden();
+    await stage.getByRole('button', { name: 'Show details' }).press('Enter');
+    await expect(stage.locator('.exo-evidence')).toBeVisible();
     await page.setViewportSize(viewport);
   }
   await stage.getByRole('button', { name: 'Play', exact: true }).click();
@@ -185,4 +190,11 @@ test('reading the discovery paper keeps the planet and orbital time @mobile @acc
   await expect(orbit).toHaveText(time);
   await expect(discovery).toHaveCount(0);
   await expect(stage.locator('.exo-marker')).toHaveCount(6);
+  // The reader can retrace that choice while the same orbital clock stays paused.
+  await page.goBack();
+  await expect(stage.locator('h2')).toHaveText('HD 10180 c');
+  await expect(orbit).toHaveText(time);
+  await page.goForward();
+  await expect(stage.locator('.exo-marker')).toHaveCount(6);
+  await expect(orbit).toHaveText(time);
 });

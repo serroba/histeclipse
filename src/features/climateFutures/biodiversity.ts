@@ -38,7 +38,7 @@ export function biodiversity(): {
   const root = element(
     'details',
     { class: 'period-comparison plan-metric biodiversity' },
-    element('summary', {}, 'Habitat and biodiversity risks'),
+    element('summary', {}, 'How could habitats change?'),
     region,
     element(
       'p',

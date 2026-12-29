@@ -169,6 +169,39 @@ describe('Climate futures panel', () => {
     expect(crossed()).toContain('2°C');
   });
 
+  it('asks the same question on the subject and the way into it (#2404)', async () => {
+    const { panel, container } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
+    panel.update({ ...view, selection, topic: 'sea' });
+    const rows = container.querySelectorAll(
+      '.topic-page:not([data-topic="stories"]) > details > summary, .subject-lead, .story-shelf .story-card',
+    );
+    expect(rows).toHaveLength(28);
+    for (const row of rows) expect(row.textContent).toMatch(/\?$/);
+    const ocean = container.querySelector<HTMLDetailsElement>('.ocean-plan');
+    if (!ocean) throw new Error('Missing ocean subject');
+    ocean.open = true;
+    ocean.dispatchEvent(new Event('toggle'));
+    const next = ocean.querySelector<HTMLButtonElement>('.topic-next');
+    expect(next?.textContent).toContain('Coasts');
+    // A slower sea-level response adds a nearer stop after the reader has opened Ocean.
+    const fields = {
+      ...initial.fields,
+      sea: { index: coastIndex, maps: [] } as unknown as SeaLevels,
+    };
+    panel.update({ ...view, fields, selection, topic: 'sea' });
+    const target = container.querySelector('.sea-horizon > summary');
+    await vi.waitFor(() => {
+      expect(next?.querySelector('strong')?.textContent).toBe(target?.textContent);
+    });
+    expect(target?.textContent).toContain('2150');
+    next?.click();
+    expect(ocean.open).toBe(false);
+    expect(target?.parentElement?.hasAttribute('open')).toBe(true);
+    panel.dispose?.();
+  });
+
   it('shows the year one topic at a time, the place first (#2404)', () => {
     const { panel, find, button, change } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
@@ -292,7 +325,7 @@ describe('Climate futures panel', () => {
     expect(lead('map')?.closest('.topic-page')).toBe(topic('heat'));
     expect(lead('coasts')?.closest('.topic-page')).toBe(topic('sea'));
     expect(lead('amoc')?.closest('.topic-page')).toBe(topic('sea'));
-    expect(lead('coasts')?.textContent).toBe('Coasts · where the sea would reach');
+    expect(lead('coasts')?.textContent).toBe('Coasts · Where could the sea reach?');
     // Opened by its row: the subject has the panel, under its name, and starts at its head.
     const scrolled = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
     lead('coasts')?.focus();

@@ -63,7 +63,7 @@ export function oceanPlan(
   const root = element(
     'details',
     { class: 'ocean-plan plan-metric' },
-    element('summary', {}, 'Ocean, snow and ice'),
+    element('summary', {}, 'What changes in oceans, snow and ice?'),
     element(
       'p',
       {},

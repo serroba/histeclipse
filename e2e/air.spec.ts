@@ -6,14 +6,27 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
+import type { Page } from '@playwright/test';
+
 import {
   collectProblems,
   expect,
   globeRendered,
   showDeepDetails,
+  showYearControls,
   turnOnCurve,
+  turnOnLayer,
   test,
 } from './support';
+
+/** The year field reaches beyond a layer's slider, e.g. before the first built-up land map. */
+async function showYear(page: Page, year: string): Promise<void> {
+  await showYearControls(page);
+  const field = page.getByLabel('Year', { exact: true });
+  await field.fill(year);
+  await field.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`[?&]t=${year}-`));
+}
 
 test('the Air layer gives carbon dioxide and methane at the moment, against 1750 @acceptance @mobile', async ({
   page,
@@ -36,8 +49,8 @@ test('the Air layer gives carbon dioxide and methane at the moment, against 1750
     await expect(page.locator('.gas-chart')).toHaveCount(2);
   });
   await test.step('When they go back 1.5 million years, before the cores', async () => {
-    await page.goto('./?ma=1.5&scale=ice&layers=air');
-    await globeRendered(page);
+    await page.getByRole('slider', { name: 'Thousands of years ago' }).fill('-1500');
+    await expect(page).toHaveURL(/ma=1\.5(&|$)/);
   });
   await test.step('Then it says how far the ice cores reach', async () => {
     await expect(page.getByTestId('gas-co2')).toContainText(
@@ -113,14 +126,13 @@ test('over the years, Sea level draws its records under the slider, then the pat
     await expect(strip.locator('.sea-level-line')).toHaveCount(4);
   });
   await test.step('Given 2100, Then the level is the path’s, said to be projected', async () => {
-    await page.goto('./?t=2100-06-01T00:00&layers=sealevel');
-    await globeRendered(page);
+    await showYear(page, '2100');
     await expect(strip.locator('.sea-level-path')).toHaveCount(5);
     await expect(label).toHaveText(/^Sea level in 2100 CE, .+ \(likely \d+–\d+\) · projected$/);
   });
   await test.step('Given 1900 without Sea level, Then no strip', async () => {
-    await page.goto('./?t=1900-06-01T00:00');
-    await globeRendered(page);
+    await showYear(page, '1900');
+    await turnOnCurve(page, 'Sea level', false);
     await expect(page.getByTestId('sea-level-strip')).toBeHidden();
   });
   expect(problems).toEqual([]);
@@ -160,8 +172,8 @@ test('over the years, Ice and snow charts its records beside the globe (#529) @a
     await expect(card).toContainText('lost 1,474 Gt');
   });
   await test.step('Given 2023 without it, Then no panel', async () => {
-    await page.goto('./?t=2023-06-01T00:00');
-    await globeRendered(page);
+    await page.keyboard.press('Escape');
+    await turnOnLayer(page, 'Ice and snow', false);
     await expect(panel).toBeHidden();
   });
   expect(problems).toEqual([]);
@@ -183,15 +195,13 @@ test('over the years, Ancient mining draws the lead in Greenland’s ice under t
     await expect(strip.locator('.lead-name').first()).toHaveText('Rome');
   });
   await test.step('Given 1960, Then the other core says it', async () => {
-    await page.goto('./?t=1960-06-01T00:00&layers=ancientMining');
-    await globeRendered(page);
+    await showYear(page, '1960');
     await expect(label).toHaveText(
       'Lead in Greenland’s ice, 1951–1975 CE: 32 times natural (Hans Tausen core) · fossil fuels and industry',
     );
   });
   await test.step('Given 1960 without Ancient mining, Then no strip', async () => {
-    await page.goto('./?t=1960-06-01T00:00');
-    await globeRendered(page);
+    await turnOnLayer(page, 'Ancient mining', false);
     await expect(page.getByTestId('lead-strip')).toBeHidden();
   });
   expect(problems).toEqual([]);
@@ -217,8 +227,9 @@ test('in Roman years, Ancient mining lights Rome’s mines, and a named one says
     ).toBeVisible();
   });
   await test.step('Given 1500, Then no Roman mine shows', async () => {
-    await page.goto('./?t=1500-06-01T00:00&layers=ancientMining&cam=35,-8,1.8');
-    await globeRendered(page);
+    await page.keyboard.press('Escape');
+    await expect(mine).toBeVisible();
+    await showYear(page, '1500');
     await expect(mine).toBeHidden();
   });
   expect(problems).toEqual([]);
@@ -249,8 +260,7 @@ test('over the years, Dams lights each from the year it was built, names the lar
     await expect(kariba).toHaveCount(0);
   });
   await test.step('Given 1970, Then it is, and there is six times the room', async () => {
-    await page.goto('./?t=1970-06-01T10:00Z&layers=dams&cam=-10,30,3');
-    await globeRendered(page);
+    await showYear(page, '1970');
     await expect(label).toHaveText('Room for water behind dams, 1970: 3,311 km³, 47% of 2023’s');
     await expect(kariba).toBeVisible();
   });
@@ -288,14 +298,12 @@ test('over the years, Night lights turns the globe to night and says how much of
     await expect(world).not.toHaveAttribute('data-night-lights', 'on');
   });
   await test.step('Given 2024, Then its lights are painted, and the lit land is said', async () => {
-    await page.goto('./?t=2024-06-01T10:00Z&layers=nightLights&cam=35,20,3');
-    await globeRendered(page);
+    await showYear(page, '2024');
     await expect(world).toHaveAttribute('data-night-lights', 'on');
     await expect(chip).toContainText('3.6 million km² brightly lit');
   });
   await test.step('When a later year is shown, Then the lights stay as they were in 2024', async () => {
-    await page.goto('./?t=2026-06-01T10:00Z&layers=nightLights&cam=35,20,3');
-    await globeRendered(page);
+    await showYear(page, '2026');
     await expect(world).toHaveAttribute('data-night-lights', 'on');
     await expect(chip).toContainText('lights as in 2024');
   });
@@ -396,14 +404,12 @@ test('over the years, Built-up land maps the ground under buildings and roads (#
     await expect(total).toContainText('by 2020: 1.');
   });
   await test.step('When a later year is shown, Then the last map stays, and says so', async () => {
-    await page.goto('./?t=2026-06-01T10:00Z&layers=builtUp&cam=30,105,3');
-    await globeRendered(page);
+    await showYear(page, '2026');
     await expect(world).toHaveAttribute('data-built-up', 'on');
     await expect(chip).toContainText('map as in 2020');
   });
   await test.step('When a year before the maps is shown, Then the ground is as it was', async () => {
-    await page.goto('./?t=1960-06-01T10:00Z&layers=builtUp&cam=30,105,3');
-    await globeRendered(page);
+    await showYear(page, '1960');
     await expect(world).not.toHaveAttribute('data-built-up', 'on');
     await expect(key).toBeHidden();
   });
@@ -427,8 +433,7 @@ test('over the years, Fishing colours each part of the sea by what is landed fro
     await expect(page.getByTestId('fishing-beside')).toHaveText('farmed: 0.6 million');
   });
   await test.step('Given a year past the record, Then its last year stays, and says so', async () => {
-    await page.goto('./?t=2026-06-01T10:00Z&layers=fishing&cam=45,-40,3');
-    await globeRendered(page);
+    await showYear(page, '2026');
     await expect(world).toHaveAttribute('data-fishing', '2024');
     await expect(key).toContainText('as in 2024');
     await expect(chip).toContainText('in 2024');
@@ -526,8 +531,8 @@ test('in years to come, the Carbon budget draws each path’s glass, and off, it
     await expect(panel.locator('.glass-about')).toBeInViewport();
   });
   await test.step('Given 2023 without it, Then no panel', async () => {
-    await page.goto('./?t=2023-06-01T00:00');
-    await globeRendered(page);
+    await showYear(page, '2023');
+    await turnOnLayer(page, 'Carbon budget', false);
     await expect(panel).toBeHidden();
   });
   expect(problems).toEqual([]);
@@ -549,15 +554,13 @@ test('over the years, Air draws carbon dioxide under the slider: the ice, then M
     await expect(strip.locator('.co2-join')).toBeVisible();
   });
   await test.step('Given 1500, Then the level is the Antarctic ice’s', async () => {
-    await page.goto('./?t=1500-01-01T00:00&layers=air');
-    await globeRendered(page);
+    await showYear(page, '1500');
     await expect(label).toHaveText(
       /^CO₂: 2[78]\d ppm, in the Antarctic ice, ±\d+ · (9\d|10\d)% of 1750/,
     );
   });
   await test.step('Given 1500 without Air, Then no strip', async () => {
-    await page.goto('./?t=1500-01-01T00:00');
-    await globeRendered(page);
+    await turnOnCurve(page, 'Air', false);
     await expect(page.getByTestId('co2-strip')).toBeHidden();
   });
   expect(problems).toEqual([]);

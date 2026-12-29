@@ -778,7 +778,13 @@ From the Milky Way open **Planetary systems**, choose a host star and select a p
 card links to its **Discovery paper** when the catalogue lists one. The link opens
 in a new tab. Reading evidence pauses the orbital clock. Back in the original tab,
 choose **System** to see that same moment across all the orbits. **Play** continues
-from there. The orbital offset belongs to this open system and resets on reload.
+from there. Browser Back and Forward retrace visits to the system, star and planets.
+Within the same open system, the orbital clock keeps its offset as you follow that
+route. Switching hosts, leaving the viewer or reloading starts a fresh clock.
+
+On a phone, **Hide details** leaves the chosen body, the orbits and the clock in
+view. **Show details** restores the reading position for that body. Focus **Find a
+star or planet** to bring the system picker back while the details are folded.
 
 The test in `e2e/exoplanets.spec.ts` uses HD 10180 c and intercepts the publication
 URL locally to check the tab handoff independently of the external archive.
@@ -818,7 +824,10 @@ view beside the panel.
   | Living things | the Amazon, boreal forests, fire weather, permafrost, coral reefs, habitats                                                        |
   | Stories       | heat and work, London's plan, what it could cost, too warm and then back                                                           |
 
-  A row opened by its name starts at the top of the panel, and its name stays there to shut it.
+  Each row asks what the evidence can answer. Under **Sea and ice**, for example,
+  **How far could seas rise by 2150?** opens the same comparison offered at the end of
+  the ocean row. The question stays at the top while the evidence scrolls. Select it
+  again to close the row. The year on the bar and both paths stay put.
   The row of topics scrolls away with what is read, so an open subject keeps the panel's few
   lines. Fire weather and permafrost are with the forests, whose row leads to both. **Stories**
   is the stories' shelf: a card each, and a story's row is there once its card has opened it.

@@ -251,6 +251,18 @@ describe('browserUrlWriter', () => {
   });
 });
 
+it('retraces a system, star and planet without recording motion within the view (#1866)', () => {
+  const system = { ...base, exo: '7599' };
+  const star = { ...system, exo: '7599~star' };
+  const planet = { ...system, exo: '7599~HD 10180 c' };
+  expect(isStep(base, system)).toBe(true);
+  expect(isStep(system, star)).toBe(true);
+  expect(isStep(star, planet)).toBe(true);
+  expect(isStep(planet, { ...planet, camera: turned.camera })).toBe(false);
+  expect(isStep(planet, system)).toBe(true);
+  expect(isStep(system, base)).toBe(true);
+});
+
 it('keeps a step per galactic destination, sharing an entry for the same black hole', () => {
   const local = { ...base, galactic: 'local' };
   const centre = { ...base, centre: 'sgra' as const };

@@ -91,7 +91,7 @@ export function riverEvidence(jump: (year: number) => void): {
   const root = element(
     'details',
     { class: 'river-evidence plan-metric' },
-    element('summary', {}, 'River floods · regional studies'),
+    element('summary', {}, 'How could river floods change?'),
     region,
     element(
       'p',

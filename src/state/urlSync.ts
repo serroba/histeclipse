@@ -48,6 +48,8 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     (before.cosmos === null) !== (after.cosmos === null) ||
     // Back retraces visits inside the Milky Way and beyond it.
     before.galactic !== after.galactic ||
+    // The host, its system and each planet are destinations, even within the same viewer.
+    before.exo !== after.exo ||
     (before.centre === null) !== (after.centre === null) ||
     (before.close === null) !== (after.close === null) ||
     before.comparison !== after.comparison ||
