@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
+import { PerspectiveCamera, Vector3 } from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { travel } from './focus';
 import { centred, journey, type Approach } from './journey';
 
 let frames: FrameRequestCallback[] = [];
@@ -54,6 +57,27 @@ function setup(farthest = true) {
   const progress = () => Number(way.at.mock.calls.at(-1)?.[0] ?? 1);
   return { dialog, field, way, view, trip, wheel, progress };
 }
+
+it('keeps flying halfway to a tapped nebula feature and stops on arrival (#2520)', () => {
+  reduced(false);
+  const camera = new PerspectiveCamera();
+  camera.position.z = 3;
+  const controls = new OrbitControls(camera);
+  now = 100;
+  travel(camera, controls).focus(new Vector3(2, 0, 0));
+
+  now += 325;
+  frames.shift()?.(now);
+  expect(controls.target.x).toBeCloseTo(1);
+  expect(camera.position.z).toBeCloseTo(2);
+  expect(frames).toHaveLength(1);
+
+  now += 325;
+  frames.shift()?.(now);
+  expect(controls.target.x).toBeCloseTo(2);
+  expect(camera.position.z).toBeCloseTo(1);
+  expect(frames).toHaveLength(0);
+});
 
 describe('the way into a nebula and back as one zoom (#1919)', () => {
   it('flies in from the marker once the model is ready, then the stage is simply open', async () => {
