@@ -120,10 +120,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // The panel follows the view, so the link names the why open and opens it again.
   const whySheet = createWhySheet(
     (why) => {
-      asking.sheetChanged(why);
-      store.set((state) => ({ ...state, why }));
+      asking.request(why);
     },
-    () => hereView(store.get(), hereData()),
+    () => hereView(store.get(), hereData(), asking.related()),
     (id) => whyMoment(id, store.get()),
   );
   // Time's playing, kept by the years and deep time and asked of by the parts (#606).
@@ -230,7 +229,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     layersPanel.rail,
   );
   // "Why here?": while on, a tap on the globe says what each layer has there.
-  const asking = createAsking({ store, zoomRail, root });
+  const scenes = () => ({ choose: input.choose, enter: deepTime.enterDeepTime });
+  const asking = createAsking({ store, zoomRail, root, stop, sync, scenes });
   const waysLegend = createWaysLegend(whySheet.mark('ways', 'Ways of life'));
   const globeContainer = element('div', { class: 'globe', 'data-testid': 'globe' });
   const zoomLabels = autoHideZoomLabels(zoomRail.root, globeContainer);
@@ -583,9 +583,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   /** What the layers have loaded, for "Why here?" to read. */
   function hereData(): HereData {
-    return {
-      features: features.here(store.get()),
-    };
+    return { features: features.here(store.get()) };
   }
 
   /** The sky, entered or left: the globe makes way for it. */

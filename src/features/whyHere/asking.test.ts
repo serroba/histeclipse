@@ -1,9 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createStore } from '../../state/store';
 import { parseViewState } from '../../state/url';
 import type { ViewState } from '../../state/viewState';
 import { createAsking, hereOffered, whyAsked } from './asking';
 
 const state = (): ViewState => parseViewState('', new Date(2024, 0, 1)).state;
+
+function actions() {
+  const choose = vi.fn();
+  const enter = vi.fn();
+  return {
+    stop: vi.fn(),
+    sync: { step: vi.fn() },
+    scenes: () => ({ choose, enter }),
+    zoomRail: { setWhyHere: vi.fn() },
+    root: { classList: { toggle: vi.fn() } },
+  };
+}
 
 describe('asking "Why here?"', () => {
   it("is offered on Earth's globe in the years only", () => {
@@ -32,7 +45,7 @@ describe('asking "Why here?"', () => {
     };
     const zoomRail = { setWhyHere: vi.fn() };
     const toggle = vi.fn<(token: string, force?: boolean) => boolean>(() => true);
-    const asking = createAsking({ store, zoomRail, root: { classList: { toggle } } });
+    const asking = createAsking({ ...actions(), store, zoomRail, root: { classList: { toggle } } });
     expect(asking.on()).toBe(false);
     asking.toggle();
     expect(asking.on()).toBe(true);
@@ -40,9 +53,9 @@ describe('asking "Why here?"', () => {
     asking.render(view);
     expect(zoomRail.setWhyHere).toHaveBeenLastCalledWith(true, true);
     expect(toggle).toHaveBeenLastCalledWith('is-asking-here', true);
-    asking.sheetChanged('ways');
+    asking.request('ways');
     expect(asking.on()).toBe(true);
-    asking.sheetChanged(null);
+    asking.request(null);
     expect(asking.on()).toBe(false);
     asking.render({ ...view, ma: 66 });
     expect(zoomRail.setWhyHere).toHaveBeenLastCalledWith(false, false);
@@ -50,5 +63,56 @@ describe('asking "Why here?"', () => {
     asking.toggle();
     asking.toggle();
     expect(view.why).toBe(null);
+  });
+});
+
+describe('questions at a pin', () => {
+  const setup = (view: string) => {
+    const store = createStore(
+      parseViewState('?loc=37.97,23.72&why=here&' + view, new Date()).state,
+    );
+    const context = actions();
+    const asking = createAsking({ ...context, store });
+    return { store, asking, context };
+  };
+
+  it('adds the nearest assessment to borders and opens the same moment in the sky', () => {
+    const { store, asking, context } = setup('t=-499-06-01T12:00&layers=empires');
+    const before = store.get();
+    const [ways, sky] = asking.related();
+    expect(ways?.explain).toContain('Check nearest assessment');
+    ways?.run();
+    expect(store.get()).toEqual({ ...before, layers: new Set(['empires', 'ways']) });
+    expect(asking.related()[0]?.explain).toContain('21,000 years ago');
+    sky?.run();
+    expect(context.sync.step).toHaveBeenCalledOnce();
+    expect(context.stop).toHaveBeenCalledTimes(2);
+    expect(context.scenes().choose).toHaveBeenCalledWith('sky');
+    expect(store.get().why).toBeNull();
+    expect(store.get().location).toEqual(before.location);
+  });
+
+  it('avoids replacing an active fill, offering ice at the same pin instead', () => {
+    const { store, asking, context } = setup('t=2024-05-10T12:00&layers=');
+    const [rock] = asking.related();
+    expect(rock?.explain).toContain('today’s rock map');
+    rock?.run();
+    expect(store.get().layers.has('rocks')).toBe(true);
+    asking.related()[0]?.run();
+    expect(context.scenes().enter).toHaveBeenCalledWith(0.021, 'ice');
+    expect(store.get().why).toBeNull();
+    rock?.run();
+    expect(context.stop).toHaveBeenCalledTimes(2);
+  });
+
+  it('respects the assessment range and existing questions about water or projections', () => {
+    const first = (view: string) => setup(view).asking.related()[0]?.label;
+    expect(first('t=1850-01-01T12:00&layers=ways')).toContain('states');
+    expect(first('t=1851-01-01T12:00')).toContain('rock');
+    for (const layer of ['rain', 'seaTrend', 'fishing', 'temperature', 'futures'])
+      expect(first('t=2024-01-01T12:00&layers=' + layer)).toContain('ice ages');
+    expect(first('mode=sky')).toBeUndefined();
+    expect(first('ma=66')).toBeUndefined();
+    expect(first('focus=moon')).toBeUndefined();
   });
 });

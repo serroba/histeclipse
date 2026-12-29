@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as content from '../sources/content';
 import { SOURCES } from '../sources/registry';
 import { datasetLinks, pages } from './whyContent';
+import { createWhySheet, type HereView } from './whySheet';
 import { copyFrom, sourceItem, sourceLink } from './whySources';
 
 afterEach(() => {
@@ -81,4 +82,40 @@ describe('links from Sources to the catalogue', () => {
     expect(links?.[0]?.getAttribute('href')).toBe('./data/#ways-of-life');
     expect(links?.[0]?.textContent).toContain('How people lived');
   });
+});
+
+it('offers the next question only at a pin and keeps a new answer reachable', () => {
+  let view: HereView | null = null;
+  const sheet = createWhySheet(vi.fn(), () => view);
+  document.body.append(sheet.dialog);
+  sheet.show('here');
+  expect(sheet.dialog.textContent).toContain('Tap the globe');
+  expect(sheet.dialog.querySelector('.why-related')).toBeNull();
+  view = {
+    place: '38.0°N 23.7°E',
+    facts: [],
+    related: [
+      {
+        label: 'What rock lies here?',
+        explain: 'Keep date',
+        run() {
+          view = {
+            place: '38.0°N 23.7°E',
+            facts: [{ title: 'Rocks', text: 'Limestone', why: 'rocks' }],
+            related: [],
+          };
+          sheet.show('here', 'loaded');
+        },
+      },
+    ],
+  };
+  sheet.show('here', 'pinned');
+  const question = sheet.dialog.querySelector<HTMLButtonElement>('.why-related');
+  expect(question?.textContent).toContain('Keep date');
+  question?.focus();
+  question?.click();
+  expect(sheet.dialog.textContent).toContain('Limestone');
+  expect(document.activeElement).toBe(sheet.dialog.querySelector('h2'));
+  sheet.show(null);
+  sheet.dialog.remove();
 });
