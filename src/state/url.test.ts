@@ -737,6 +737,31 @@ describe('parseViewState', () => {
       expect(parseViewState(link + ':' + id, NOW).warnings[0]).toContain('Ignored climate');
   });
 
+  it('shares a fixed rise or a warming estimate separately from the projection year', () => {
+    const link =
+      'layers=futures&t=2072-01-01T12:00Z&climate=2:temperature:agreement:coasts:SSP2-4.5::';
+    for (const [choice, coast] of [
+      ['0cm', { kind: 'height', cm: 0 }],
+      ['500cm', { kind: 'height', cm: 500 }],
+      ['1.5C-2050', { kind: 'warming', degrees: 1.5, year: 2050 }],
+      ['4C-2100', { kind: 'warming', degrees: 4, year: 2100 }],
+    ] as const) {
+      for (const other of ['', 'SSP5-8.5']) {
+        const { state, warnings } = parseViewState(link + other + ':' + choice, NOW);
+        expect(warnings).toEqual([]);
+        expect(state.climate).toMatchObject({ coast, compare: other || null });
+        expect(state.time.date.year).toBe(2072);
+        expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+      }
+    }
+    for (const bad of ['-1cm', '501cm', '2C-2090', '2.5C-2050', '1cm:extra', '']) {
+      expect(parseViewState(link + ':' + bad, NOW).warnings[0]).toContain('Ignored climate');
+    }
+    expect(parseViewState(link.replace('coasts', 'map') + ':50cm', NOW).warnings[0]).toContain(
+      'Ignored climate',
+    );
+  });
+
   it('shares a topic independently of the path, pin and old climate clock (#2404)', () => {
     const link =
       'layers=futures&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP3-7.0:2050:SSP5-8.5';

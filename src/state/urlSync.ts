@@ -57,7 +57,9 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     before.metalsAs !== after.metalsAs ||
     // A new question or a subject's own map is a destination. Scrubbing its year stays put.
     before.climateTopic !== after.climateTopic ||
-    (after.layers.has('futures') && before.climate.page !== after.climate.page) ||
+    (after.layers.has('futures') &&
+      (before.climate.page !== after.climate.page ||
+        before.climate.coast?.kind !== after.climate.coast?.kind)) ||
     // On to the estuary to follow London's plan, and away again (#2395): its steps are not.
     (before.planStep === null) !== (after.planStep === null) ||
     changedStudy(before.investigation, after.investigation) ||

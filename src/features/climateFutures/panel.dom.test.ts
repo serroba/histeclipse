@@ -758,16 +758,20 @@ it('isolates the coast controls and keeps a global estimate when the terrain fai
   expect(root?.hidden).toBe(true);
 });
 
-it('draws new coastlines on changes, reuses the shelf and releases the layer on exit', () => {
+it('draws new coastlines on changes, reuses the shelf and releases the layer on exit', async () => {
   const container = document.createElement('div');
   const canvas = document.createElement('canvas');
   const ctx = {
     scale: vi.fn(),
+    translate: vi.fn(),
     drawImage: vi.fn(),
     beginPath: vi.fn(),
     save: vi.fn(),
     restore: vi.fn(),
     stroke: vi.fn(),
+    fill: vi.fn(),
+    clip: vi.fn(),
+    fillStyle: '',
     putImageData: vi.fn(),
     createImageData: () => ({ data: new Uint8ClampedArray(24) }),
     strokeStyle: '',
@@ -791,6 +795,7 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
   vi.stubGlobal(
     'Path2D',
     class {
+      addPath = vi.fn();
       moveTo = vi.fn();
       lineTo = vi.fn();
     },
@@ -802,7 +807,15 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     const selection = { ...DEFAULT_CLIMATE, page: 'coasts' as const };
     const fields = {
       ...initial.fields,
-      sea: { index: coastIndex, maps: [] } as unknown as SeaLevels,
+      sea: {
+        index: coastIndex,
+        maps: [],
+        coastField: () =>
+          Promise.resolve(() => ({
+            regional: { median: -0.5, low: -1, high: 0, cell: point, distanceKm: 0 },
+            reason: null,
+          })),
+      } as unknown as SeaLevels,
     };
     const view = { ...initial, selection, fields, picked: true };
     panel.update(view);
@@ -811,25 +824,35 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     panel.update({ ...view, shelf, point: { latitude: 0, longitude: 0 } });
     expect(show).toHaveBeenCalledOnce();
     expect(ctx.strokeStyle).toBe('#58fff1');
+    expect(ctx.fillStyle).toBe('#00b9bf');
+    expect(ctx.fill).toHaveBeenCalledWith(expect.anything(), 'evenodd');
     // The bar moved: the coast of that year is drawn (#2182).
     const later = { ...view, shelf, selection: { ...selection, year: 2100 } };
     panel.update(later);
     expect(show).toHaveBeenCalledTimes(2);
-    const [, regional, control] = container.querySelectorAll<HTMLInputElement>('.coast-map input');
+    const [, regional, control] = container.querySelectorAll<HTMLInputElement>(
+      '.coast-map input[type=checkbox]',
+    );
     if (!regional) throw new Error('Missing regional control');
     regional.checked = true;
     regional.dispatchEvent(new Event('change'));
     expect(show).toHaveBeenLastCalledWith(null);
+    // The regional sample arrives. Clip the exposed-ground colour to the reference sea.
+    await Promise.resolve();
+    expect(ctx.clip).toHaveBeenCalledOnce();
+    expect(ctx.fillStyle).toBe('#ffae59');
     if (!control) throw new Error('No reference');
     control.checked = true;
     control.dispatchEvent(new Event('change'));
-    expect(ctx.strokeStyle).toBe('#e3edf7');
+    // The reference was baked into the shelf. No further strokes are needed.
+    expect(ctx.stroke).toHaveBeenCalledTimes(5);
     expect(ctx.putImageData).toHaveBeenCalledOnce();
     panel.update(null);
     expect(show).toHaveBeenLastCalledWith(null);
     get.mockReturnValue(null);
     panel.update({ ...view, shelf: { ...shelf } });
-    expect(ctx.stroke).toHaveBeenCalledTimes(6);
+    expect(ctx.stroke).toHaveBeenCalledTimes(5);
+    expect(ctx.fill).toHaveBeenCalledTimes(4);
   } finally {
     get.mockRestore();
     vi.unstubAllGlobals();

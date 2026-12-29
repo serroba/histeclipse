@@ -10,9 +10,11 @@
 import type { Risk } from '../../data/thamesAreas';
 import type { WarmingMap } from '../../data/warmingLevels';
 import type { WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
+import { climateChanged } from '../../state/slices/climate';
 import { element } from '../../ui/dom';
 import type { FeatureContext } from '../feature';
-import { SHORE_COLOUR } from './coastTrace';
+import { EXPOSED_COLOUR, REFERENCE_COLOUR, SHORE_COLOUR } from './coastTrace';
+import type { CoastReport } from './coasts';
 import { hoursScale } from './heatWork';
 import { levelName } from './heatWorkModel';
 import { isMapPick, MAP_NAMES, MAP_PICKS, mapPicked, picking, type MapPick } from './mapPicks';
@@ -42,6 +44,8 @@ export type MapShown =
   | { readonly map: 'none' };
 
 export interface FuturesKey {
+  /** Regional data and the reference switch can change without moving the time bar. */
+  coast: CoastReport;
   /** The map on the globe, and the one picked: the two differ while a map is on its way. */
   show(shown: MapShown | null, picked?: MapPick | null): void;
 }
@@ -115,6 +119,26 @@ export function aims(short = false): HTMLElement {
   );
 }
 
+function coastlineKey() {
+  const item = (name: string, colour: string) => {
+    const mark = element('i', { 'aria-hidden': 'true' });
+    mark.style.background = colour;
+    return element('span', {}, mark, name);
+  };
+  const reference = item('Reference', REFERENCE_COLOUR);
+  const wet = item('New water', SHORE_COLOUR);
+  const dry = item('Exposed land', EXPOSED_COLOUR);
+  const label = element('strong');
+  const root = element('span', { class: 'futures-shore' }, label, reference, wet, dry);
+  const show: CoastReport = (text, style) => {
+    label.textContent = text;
+    reference.hidden = style === 'none' || style === 'reference';
+    wet.hidden = style !== 'global' && style !== 'regional';
+    dry.hidden = style !== 'regional';
+  };
+  return { root, show };
+}
+
 function parts() {
   const hatching = element(
     'span',
@@ -122,15 +146,13 @@ function parts() {
     element('span', { class: 'is-weak' }, 'weak signal'),
     element('span', { class: 'is-conflict' }, 'models disagree'),
   );
-  const shore = element('i', { class: 'futures-shore', 'aria-hidden': 'true' });
-  shore.style.background = SHORE_COLOUR;
   return {
     title: element('span', { class: 'ways-legend-title' }),
     temperature: element('span', { class: 'futures-ramp' }, scale('temperature')),
     precipitation: element('span', { class: 'futures-ramp' }, scale('precipitation')),
     hours: element('span', { class: 'futures-ramp is-hours' }, hoursScale()),
     aims: aims(),
-    shore,
+    shore: coastlineKey(),
     says: element('span', {}),
     hatching,
   };
@@ -146,8 +168,7 @@ function words(shown: MapShown): readonly [title: string, says: string] {
     const when = shown.warmer === 0 ? `in ${levelName(0)}` : world(shown.warmer + 1);
     return ['Hours of heavy work lost to heat a year', when];
   }
-  if (shown.map === 'coasts') return ['', 'the shore as the sea rises'];
-  if (shown.map === 'none') return ['', ''];
+  if (shown.map === 'coasts' || shown.map === 'none') return ['', ''];
   if (shown.curtain) {
     const pair = [shown.curtain.left, shown.curtain.right]
       .map(({ level }) => (level === null ? 'no map' : `+${String(level)}°C`))
@@ -207,7 +228,7 @@ export function futuresKey(
     context.change((state) => ({
       ...state,
       climateTopic: pick === 'hours' ? 'stories' : state.climateTopic,
-      climate: { ...state.climate, ...picking(pick, state.climate.page) },
+      climate: climateChanged(state.climate, picking(pick, state.climate.page)),
     }));
   });
   // The ways of life's key's class with its own, so the bar folds and hides them together.
@@ -226,12 +247,13 @@ export function futuresKey(
     precipitation,
     hours,
     areas,
-    shore,
+    shore.root,
     says,
     hatching,
   );
   context.overPage.add(root, 'years');
   return {
+    coast: shore.show,
     show(shown, picked = null) {
       root.hidden = shown === null;
       if (shown === null) return;
@@ -242,7 +264,7 @@ export function futuresKey(
       precipitation.hidden = field?.variable !== 'precipitation';
       hours.hidden = shown.map !== 'hours';
       areas.hidden = shown.map !== 'areas';
-      shore.hidden = shown.map !== 'coasts';
+      shore.root.hidden = shown.map !== 'coasts';
       hatching.hidden = field?.hatched !== true;
       [title.textContent, says.textContent] = words(shown);
       title.hidden = title.textContent === '';

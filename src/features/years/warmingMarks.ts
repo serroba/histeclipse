@@ -16,6 +16,7 @@ import {
   type WarmingLevel,
 } from '../../data/warmingTypes';
 import { layerTurned, type ViewState } from '../../state/viewState';
+import { climateChanged } from '../../state/slices/climate';
 import { atYearAhead, inYearsAhead } from '../../state/yearsAhead';
 import { isAhead } from '../../time/present';
 import { astronomicalYear } from '../../time/year';
@@ -111,7 +112,7 @@ export function levelAhead(state: ViewState, level: WarmingLevel, year: number |
   const ahead = year !== null && isAhead(year) ? atYearAhead(state, year) : inYearsAhead(state);
   const { climate } = ahead;
   return layerTurned(
-    { ...ahead, climate: { ...climate, level, variable: 'temperature', page: 'map' } },
+    { ...ahead, climate: climateChanged(climate, { level, variable: 'temperature', page: 'map' }) },
     'futures',
     true,
   );

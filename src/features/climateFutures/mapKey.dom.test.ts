@@ -157,11 +157,20 @@ describe('the maps in a row at the head of the key (#2403)', () => {
     expect(hours).not.toHaveBeenCalled();
   });
 
-  it('says what the coasts’ line is, in its colour', () => {
-    const { key, root, seen, pressed } = mount('coasts');
+  it('follows the visible coastline controls and removes stale symbols in gaps', () => {
+    const { key, root, pressed } = mount('coasts');
     key.show({ map: 'coasts' }, 'coasts');
-    expect(seen()).toEqual(['', 'the shore as the sea rises']);
-    expect(root.querySelector<HTMLElement>('.futures-shore')?.style.background).not.toBe('');
+    const labels = () =>
+      [...root.querySelectorAll('.futures-shore span:not([hidden])')].map((el) => el.textContent);
+    key.coast('What if +50 cm', 'global');
+    expect(root.querySelector('.futures-shore strong')?.textContent).toBe('What if +50 cm');
+    expect(labels()).toEqual(['Reference', 'New water']);
+    key.coast('Regional · 2050', 'regional');
+    expect(labels()).toEqual(['Reference', 'New water', 'Exposed land']);
+    key.coast('No outline', 'none');
+    expect(labels()).toEqual([]);
+    key.coast('Reference', 'reference');
+    expect(labels()).toEqual([]);
     expect(pressed()).toEqual(['Coasts']);
     expect(root.dataset['map']).toBe('coasts');
   });

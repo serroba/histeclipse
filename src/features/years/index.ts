@@ -17,7 +17,7 @@ import { createRadiocarbonStrip } from './radiocarbonStrip';
 import { dragYears } from './stripDrag';
 import { recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
-import { carriesOn, yearPath } from '../../state/yearsAhead';
+import { carriesOn, followCoast, yearPath } from '../../state/yearsAhead';
 import { layerTurned, type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
@@ -265,7 +265,7 @@ export function mountYears(context: YearsContext): YearsPart {
 
   function setYear(year: number): void {
     store.set((state) => ({
-      ...state,
+      ...followCoast(state),
       time: moveToYear(state.time, astronomicalYear(year)),
       selection: null,
     }));
@@ -278,6 +278,7 @@ export function mountYears(context: YearsContext): YearsPart {
   }
 
   function startHistory(): void {
+    store.set(followCoast);
     const from = window.start(store.get());
     playedFrom = from && { ...window.shown(store.get()), present: PRESENT_YEAR };
     if (from !== null) setTime(from);
@@ -370,6 +371,7 @@ export function mountYears(context: YearsContext): YearsPart {
       shown: (state) => window.shown(state),
     },
     settle(state) {
+      if (state.layers.has('futures') && state.climate.coast) stopHistory();
       if (state.ma === null && state.selection === null) return;
       stopHistory();
       setTravel(false);
