@@ -149,10 +149,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Keep per-file isolation. Starting a thread for each of ~1,000 files
-      # costs less than starting a fresh Node process for each one.
+      # Use the same isolated worker threads as the local coverage check (#2520).
       - name: Unit coverage
-        run: pnpm coverage --pool=threads
+        run: pnpm coverage
 
   # Acceptance journeys and device-specific checks only; the full suite runs nightly.
   # Eight shards spent 317–373 s in Playwright alone on the slowest runner.
