@@ -53,7 +53,9 @@ export default defineConfig<DisplayOptions>({
           ? []
           : [['json', { outputFile: process.env['E2E_JSON'] }] as const]),
       ]
-    : 'list',
+    : remoteBaseURL === undefined && process.env['E2E_PHASES'] === '1'
+      ? [['list'], ['./e2e/timingReporter.ts']]
+      : 'list',
   use: {
     baseURL: remoteBaseURL ?? localBaseURL,
     // A trace copies the page's DOM before and after every step and keeps every response. On

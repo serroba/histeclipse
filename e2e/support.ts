@@ -1,3 +1,4 @@
+import { phaseAnnotation, profileViewer, profiling } from './phases';
 import { installVirtualDisplay } from './virtualDisplay';
 /** Steps shared by the end-to-end features, and the test they run in. */
 
@@ -143,8 +144,18 @@ export const test = base.extend<DisplayOptions>({
   firstVisitTour: [false, { option: true }],
   page: async ({ page, refreshRate, firstVisitTour }, use, info) => {
     const totals = emptyTransfer();
-    if (process.env['CI'] !== undefined) readings.set(page.context(), totals);
+    const context = page.context();
+    let navigations = 0;
+    function countDocument(request: Request): void {
+      // A popup can request its first document before Playwright has its frame.
+      if (request.isNavigationRequest() && request.redirectedFrom() === null) navigations++;
+    }
+    if (process.env['CI'] !== undefined || profiling) {
+      readings.set(context, totals);
+      context.on('request', countDocument);
+    }
     await blockTelemetry(page);
+    const profile = profiling ? await profileViewer(page) : undefined;
     // A bare visit opens the first visit's tour, whose bubble may sit over what a scenario
     // taps; it is marked seen unless a scenario is about the tour (tour.spec.ts).
     if (!firstVisitTour) {
@@ -162,8 +173,14 @@ export const test = base.extend<DisplayOptions>({
     try {
       await use(page);
     } finally {
-      if (readings.delete(page.context()))
+      if (readings.delete(context)) {
+        context.off('request', countDocument);
         info.annotations.push({ type: transferAnnotation, description: JSON.stringify(totals) });
+        info.annotations.push({
+          type: phaseAnnotation,
+          description: JSON.stringify({ navigations, viewer: await profile?.() }),
+        });
+      }
     }
   },
 });

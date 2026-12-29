@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwright/test/reporter';
 
+import { phaseAnnotation, readPhases, stepCosts } from './phases';
 import { publicBytes, readTransfer, sites, transferAnnotation, transferReport } from './transfer';
 
 function scenario(test: TestCase, root: string) {
@@ -19,6 +20,10 @@ function scenario(test: TestCase, root: string) {
     timeoutMs: test.timeout,
     attempts: test.results.map((result) => ({
       retry: result.retry,
+      steps: stepCosts(result.steps),
+      phases: readPhases(
+        result.annotations.find((item) => item.type === phaseAnnotation)?.description,
+      ),
       transfer: readTransfer(
         result.annotations.find((item) => item.type === transferAnnotation)?.description,
       ),
@@ -62,6 +67,46 @@ function summary(tests: readonly Scenario[], result: FullResult): string {
         `${seconds(group.reduce((sum, test) => sum + test.durationMs, 0))} |`,
     );
   }
+  lines.push(
+    '',
+    '### Browser steps by spec and device (including retries)',
+    '',
+    '| Spec | Project | Attempts | Navigations | Setup s | Navigate s | Other actions s | Wait s | Expect s |',
+    '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  );
+  const groups = new Map<string, Scenario[]>();
+  for (const test of executed) {
+    const key = test.file + '/' + test.project;
+    const group = groups.get(key) ?? [];
+    group.push(test);
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    const first = group[0];
+    if (!first) continue;
+    const runs = group.flatMap((test) => test.attempts.filter((run) => run.status !== 'skipped'));
+    const totals = runs.every((run) => run.phases !== null)
+      ? String(runs.reduce((sum, run) => sum + (run.phases?.navigations ?? 0), 0))
+      : '—';
+    const cost = (key: keyof ReturnType<typeof stepCosts>) =>
+      seconds(runs.reduce((sum, run) => sum + run.steps[key], 0));
+    lines.push(
+      '| ' +
+        [
+          cell(first.file),
+          cell(first.project),
+          runs.length,
+          totals,
+          cost('setupMs'),
+          cost('navigationMs'),
+          cost('actionMs'),
+          cost('waitMs'),
+          cost('assertionMs'),
+        ].join(' | ') +
+        ' |',
+    );
+  }
+  lines.push('', 'Concurrent calls overlap. A dash means missing navigation counters.');
   lines.push(
     '',
     '### Slowest scenarios (all attempts, including retries)',

@@ -11,6 +11,45 @@ builds the viewer once for both stories. Each invocation starts a fresh producti
 Vite builds and serves in one process and skips the compressed size report. The regular
 `pnpm build` still reports sizes. A failed build stops the run before any old preview can start.
 
+## Where browser time goes
+
+The timing artifact includes `attempts[].steps` and a table by spec and device.
+Setup covers Before Hooks. Navigation, explicit waits and other actions use
+Playwright's API step names. Expectations include their polling. Nested calls
+inside setup and assertions count once. Parallel actions can overlap. Missing
+fixture counters display as a dash. `phases.navigations` counts document
+requests across the context, including frames and tabs, once per redirect
+chain. Link changes inside the viewer make no request.
+
+To inspect a slow case locally, keep `BASE_URL` unset and run
+
+```sh
+E2E_PHASES=1 pnpm test:e2e --workers=1 --project=desktop e2e/air.spec.ts -g 'Air layer gives'
+```
+
+Inspect `test-results/timings.json` and `timings.md`. The opt-in primary tab
+profile adds Chromium task, script, style and layout durations in milliseconds.
+These counters overlap. Script time is one part of main-thread work. A closed
+page may have no reading. `phases.viewer.samples` keeps observations across
+documents, including reloads. The viewer's local User Timing entries describe
+
+- `boot` from app entry through successful setup, including `globe` creation
+  with WebGL, contract `features` mounting, required `catalogues` until their
+  promises resolve and the first state `draw`.
+- `firstFrame` from navigation to the first mapped globe, absent in sky-only
+  visits. `activate.*` includes loading and mounting a requested lazy feature.
+- The profiler adds completed `fetch` durations from the resource timing
+  buffer and [rendering audit](perf/README.md) counts for frames with callbacks,
+  WebGL draw calls, long frames and their blocking milliseconds. Sum these
+  counters across snapshots at first frame, document exit and test end. An
+  interrupted page or a navigation may lose the final snapshot.
+
+Read these alongside the attempt's transfer counters and actual elapsed time.
+A busy renderer can delay a promise after the data arrives. Draw calls measure
+submissions. Use the separate rendering audit for active CPU profiles and
+settling time before considering WASM. Compare normal runs without the probe
+to establish a savings claim. No additional data goes to telemetry.
+
 ## Projects
 
 | Project         | Runs                                          | Why                                                                                                                |
