@@ -69,21 +69,19 @@ function stops(root: HTMLElement, row: HTMLElement): Record<SheetPosition, numbe
   return { map, half: Math.max(map, Math.min(window.innerHeight * 0.48, full)), full };
 }
 
-/** Pull the drawer by its row, close it with Escape, and tell the layout how tall it stands. */
+/** Pull the drawer by its row or heading, close it with Escape, and tell the layout how tall it stands. */
 function handled(
   root: HTMLElement,
   row: HTMLElement,
+  header: HTMLElement,
   at: { open: () => boolean; height: () => SheetPosition; close: () => void },
   settle: (where: SheetPosition) => void,
 ): void {
-  dragSheet({
-    root,
-    handle: row,
-    heights: () => stops(root, row),
-    position: at.height,
-    settle,
-    late: true,
-  });
+  header.prepend(element('span', { class: 'sheet-grip', 'aria-hidden': 'true' }));
+  const heights = () => stops(root, row);
+  for (const handle of [row, header]) {
+    dragSheet({ root, handle, heights, position: at.height, settle, late: true });
+  }
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !at.open()) return;
     event.stopPropagation();
@@ -131,7 +129,9 @@ export function galaxyDrawer(
     let input: DrawerShown | null = null;
     let at = NONE;
     let last: GalaxyTopic = 'black-holes';
+    let lastNearby: GalaxyTopic | null = null;
     const open = (): boolean => at.where || at.here || (at.topic !== null && at.topic !== 'rest');
+    const position = (): SheetPosition => (open() ? height.open : 'map');
     const close = (): void => {
       if (at.here) input?.here?.close();
       else if (at.where) does.map(false);
@@ -163,16 +163,19 @@ export function galaxyDrawer(
       }
       height.open = where;
       if (open()) show();
+      else if (at.stars && lastNearby !== null) does.choose(lastNearby);
       else if (at.inside) does.map(true);
       else does.choose(last);
     }
     /** The drawer at its height, with the open topic's words or the map. */
     function show(): void {
-      root.dataset['position'] = open() ? height.open : 'map';
+      root.dataset['position'] = position();
       body.root.hidden = !open();
       body.size.textContent = height.open === 'full' ? 'Half view' : 'Expand';
       row.mark(at);
-      last = filled(body, at, input) ?? last;
+      const topic = filled(body, at, input);
+      if (at.stars && open()) lastNearby = topic;
+      else if (topic !== null) last = topic;
     }
     /**
      * Lay out the row again when a flight changes the topics available here.
@@ -187,7 +190,7 @@ export function galaxyDrawer(
       show();
     }
     host.afterRender(place);
-    handled(root, row.root, { open, height: () => (open() ? height.open : 'map'), close }, settle);
+    handled(root, row.root, body.header, { open, height: position, close }, settle);
     return {
       update(next) {
         const fresh = next?.topic !== input?.topic;

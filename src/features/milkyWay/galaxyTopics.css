@@ -103,6 +103,19 @@
   padding: 6px 0 2px 4px;
 }
 
+/* The title and the topic buttons both move the drawer. Keep list scrolling native. */
+.galaxy-drawer header {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.galaxy-drawer header .sheet-grip {
+  top: 4px;
+  pointer-events: none;
+}
+
 .galaxy-drawer-body h2 {
   flex: 1;
   margin: 0;

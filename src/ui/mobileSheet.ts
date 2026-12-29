@@ -102,10 +102,11 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
             : last.speed;
       settle(snap(position(), start.stops, start.height + start.y - last.y, speed));
       skipClick = true;
-    } else if (!late && e.pointerType === 'touch') {
+    } else if (e.pointerType === 'touch') {
       // A browser may suppress the compatibility click on a tap just after a flick.
       // Activate on release, ignoring a subsequent click from that same finger.
-      handle.click();
+      const button = late && e.target instanceof Element ? e.target.closest('button') : handle;
+      button?.click();
       skipClick = true;
     }
     start = undefined;
@@ -125,8 +126,11 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
     if (moved) settle(position());
     start = undefined;
   });
-  handle.addEventListener('lostpointercapture', () => {
-    if (start && moved) settle(position());
+  handle.addEventListener('lostpointercapture', (e) => {
+    // A touch starts captured by the button under the finger. When its parent takes
+    // over the drag, the button's loss of capture bubbles up to the new handle.
+    if (e.target !== handle || start?.id !== e.pointerId) return;
+    if (moved) settle(position());
     start = undefined;
   });
   handle.addEventListener(
