@@ -4,7 +4,7 @@ import { loadImage } from '../util/loadImage';
 import { openRelease } from './releaseFile';
 import providers from './scientificProviders.json' with { type: 'json' };
 
-const SIDE = 1800;
+export const SIDE = 1800;
 const grid = v.object({
   schemaVersion: v.literal(1),
   sources: v.strictTuple([

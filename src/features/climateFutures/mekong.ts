@@ -1,11 +1,10 @@
 /** A fixed, local comparison. Its controls never change the globe, clock or emissions path. */
-import { loadMekong } from '../../data/mekong';
+import { loadMekong, SIDE } from '../../data/mekong';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { valueAt } from '../../util/arrays';
 import './mekong.css';
 
-const SIDE = 1800;
 const SPACING_M = 30.352793553864597;
 const RISES = [0, 20, 50, 100, 200, 500];
 
