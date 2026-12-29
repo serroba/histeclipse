@@ -299,7 +299,6 @@
       :has(.hud[data-fold='folded']):has(
         .bottom[data-deep='on'],
         .bottom[data-eclipse],
-        .launch-track:not([hidden]) .day-leave:not([hidden]),
         .globe-panels-list > :not([hidden]),
         .halo-chips:not([hidden])
       )
