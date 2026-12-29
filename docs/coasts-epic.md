@@ -78,10 +78,11 @@ positive rise through exactly 1 m because the test is strictly below water. A ju
 ## Evidence for the warming comparison
 
 The [warming estimates](../src/features/climateFutures/warmingSeaLevel.ts) summarise
-eight global results in centimetres from Fox-Kemper et al. (2021), Table 9.10, using
+eight global results in centimetres from Table 9.10 of
+[Fox-Kemper et al. (2021)](https://doi.org/10.1017/9781009157896.011), using
 only processes assessed with medium confidence. Cite the existing `foxKemper2021`
-entry. [Cambridge University Press](https://doi.org/10.1017/9781009157896.011)
-lists the chapter under CC BY-NC-ND 4.0. Keep the factual summaries and draw our own
+entry. Cambridge University Press lists the chapter under CC BY-NC-ND 4.0.
+Keep the factual summaries and draw our own
 coasts. Do not reproduce or alter the report's table, graphics or captions.
 
 ## Engineering check
