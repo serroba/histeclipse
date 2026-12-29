@@ -287,6 +287,12 @@ export function withEclipse(state: ViewState, selection: Selection): ViewState {
   };
 }
 
+// Look across the south pole with room below the limb for Enceladus’s jets.
+export const ENCELADUS_CAMERA: GlobeCamera = {
+  target: { latitude: -14, longitude: 135 },
+  distance: 7.5,
+};
+
 export const DEFAULT_CAMERA: GlobeCamera = {
   target: { latitude: 20, longitude: 0 },
   // With a 40° field of view on the narrower side, the whole globe fits with a margin.

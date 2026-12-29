@@ -20,6 +20,7 @@ import type { MoonStand } from '../state/slices/display';
 import {
   CAMERA_DISTANCE_RANGE,
   DEFAULT_CAMERA,
+  ENCELADUS_CAMERA,
   type Body,
   type GeoPoint,
   type GlobeCamera,
@@ -197,11 +198,12 @@ const FOCUS_DISTANCE = 4;
 
 /**
  * Where the camera arrives at `focus` from `eye`: on the side facing it (for the Sun, Earth's,
- * the side SDO saw last), at Earth the usual distance, at a body a few radii out; a held point,
+ * the side SDO saw last), except on Enceladus where the view takes in the jets. A held point,
  * a figure light-years across, the black hole's stars or a body beyond the Galaxy, is turned to
  * from where the camera is.
  */
 export function arrival(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCamera {
+  if (focus === 'enceladus') return ENCELADUS_CAMERA;
   const { position, rotation } = world.frame(focus);
   const toward = (focus === 'sun' ? new Vector3() : eye.clone())
     .sub(position)

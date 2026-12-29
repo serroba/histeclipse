@@ -43,6 +43,8 @@ describe('word search', () => {
 
   it('Given a moon’s name, Then its own story outranks passages that mention it', () => {
     expect(first('Enceladus')).toBe('moon:enceladus');
+    expect(first('ice volcanoes')).toBe('moon:enceladus');
+    expect(first('Cassini salty ocean')).toBe('moon:enceladus');
     expect(first('volcanoes Io')).toBe('moon:io');
   });
 

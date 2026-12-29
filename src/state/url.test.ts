@@ -332,6 +332,16 @@ describe('parseViewState', () => {
     expect(parseViewState('loc=10,-180', NOW).state.location?.longitude).toBe(180);
   });
 
+  it('frames the south polar jets on Enceladus unless the link gives a camera', () => {
+    const { camera } = parseViewState('focus=enceladus', NOW).state;
+    expect(camera.target.latitude).toBeLessThan(0);
+    expect(camera.distance).toBeGreaterThan(DEFAULT_CAMERA.distance);
+    expect(parseViewState('focus=enceladus&cam=25,15,3', NOW).state.camera).toEqual({
+      target: { latitude: 25, longitude: 15 },
+      distance: 3,
+    });
+  });
+
   it('writes a camera at a pole with longitude 0, whatever a camera a hair off it reports (#373)', () => {
     const { state } = parseViewState('?t=2025-01-10T12:00&focus=titan&cam=90,0,3', NOW);
     const offPole = { latitude: 89.999_99, longitude: -21.9531 };

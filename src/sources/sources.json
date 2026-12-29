@@ -1542,6 +1542,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/gto.12250"
   },
+  "cassiniEnceladus": {
+    "name": "Cassini’s samples of Enceladus’s jets",
+    "kind": "reference",
+    "url": "https://www.jpl.nasa.gov/news/cassini-captures-ocean-like-spray-at-saturn-moon/"
+  },
   "cassiniJupiter": {
     "name": "Cassini map of Jupiter",
     "kind": "imagery",

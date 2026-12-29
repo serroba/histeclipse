@@ -22,6 +22,7 @@ import { CAMERA_DISTANCE_RANGE, type Body, type GlobeCamera } from '../state/vie
 import { isMoonBody, moonsInView } from './moonLook';
 import type { GlobeLayer, LayerCore } from './layerHost';
 import { capturing, type LayerCapabilities, lend, needsOf } from './layerCapabilities';
+import { enceladusPlume } from './enceladusPlume';
 import { createMoonMeshes } from './moonMeshes';
 import { createDwarfMeshes } from './dwarfMeshes';
 import { isDwarfPlanet, type DwarfOrbits } from '../astro/dwarfPlanets';
@@ -148,6 +149,7 @@ export function createGlobe(
   const { sun, corona } = sunMeshes;
   const planets = createPlanetMeshes(scene);
   const moonSystems = createMoonMeshes(scene);
+  const showPlume = enceladusPlume(moonSystems.meshes.enceladus);
   const dwarfs = createDwarfMeshes(scene);
   const bodyMeshes: Record<Body, Mesh> = {
     earth,
@@ -272,6 +274,7 @@ export function createGlobe(
     name: 'globe',
     resize: labels.resize,
     beforeRender(now) {
+      showPlume(rig.focus === 'enceladus' && rig.viewpoint === 'free');
       surfaces.setDetailView(
         camera.position.length(),
         camera.fov,

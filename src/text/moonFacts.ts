@@ -64,8 +64,8 @@ export const MOON_FACTS: Readonly<Record<MoonName, MoonFacts>> = {
   enceladus: {
     found: 'William Herschel, 1789',
     about:
-      'The whitest body in the solar system. In 2005 Cassini found jets of water vapour and ice shooting from four long cracks near its south pole, the “tiger stripes”, from a global ocean under the ice; they feed Saturn’s E ring. Flying through the jets, Cassini tasted salts, organic molecules, molecular hydrogen, a sign of hot water reacting with rock at the ocean floor as at Earth’s hydrothermal vents, and phosphates. With liquid water, energy and these ingredients, it is one of the best places in the solar system to look for life.',
-    sources: ['nasaEnceladus', 'waite2017', 'postberg2023'],
+      'In 2005 Cassini spotted ice volcanoes near the south pole. Flying through the spray, Cassini found salt in ice grains, evidence of a salty ocean beneath the ice. This global ocean feeds jets of water vapour and ice through four cracks called “tiger stripes”. Fresh ice falls back as snow, keeping Enceladus bright white. Some escapes into Saturn’s E ring. Cassini also detected organic molecules and molecular hydrogen. The hydrogen suggests hot water reacts with rock on the ocean floor. Scientists later found phosphates in ice grains from the ring. The ocean has many of the ingredients for life.',
+    sources: ['nasaEnceladus', 'cassiniEnceladus', 'waite2017', 'postberg2023'],
   },
   tethys: {
     found: 'Giovanni Domenico Cassini, 1684',
