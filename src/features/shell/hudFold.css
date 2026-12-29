@@ -214,6 +214,7 @@
       [id='app']:has(
         .bottom[data-deep='on'],
         .bottom[data-eclipse],
+        .launch-track:not([hidden]) .day-leave:not([hidden]),
         .globe-panels-list > :not([hidden]),
         .halo-chips:not([hidden])
       )
@@ -256,9 +257,11 @@
      behind the fold. Where the scale shows no date line, or a journey has the panel, theirs are
      the rules. */
   :where(
-      [id='app']:has(.globe-panels-list > :not([hidden]), .halo-chips:not([hidden])):not(
-          :has(.bottom[data-eclipse])
-        )
+      [id='app']:has(
+          .globe-panels-list > :not([hidden]),
+          .halo-chips:not([hidden]),
+          .launch-track:not([hidden]) .day-leave:not([hidden])
+        ):not(:has(.bottom[data-eclipse]))
     )
     .hud:where([data-shape='full']:not(:has(.dinosaur-journey[data-active]))) {
     /* The button keeps to the date's line, so it stays inside the one-line panel; open or
@@ -296,6 +299,7 @@
       :has(.hud[data-fold='folded']):has(
         .bottom[data-deep='on'],
         .bottom[data-eclipse],
+        .launch-track:not([hidden]) .day-leave:not([hidden]),
         .globe-panels-list > :not([hidden]),
         .halo-chips:not([hidden])
       )
@@ -303,12 +307,24 @@
     .zoom-rail {
     display: none;
   }
-  :where([id='app']:has(.globe-panels-list > :not([hidden])))
+  :where(
+      [id='app']:has(
+        .globe-panels-list > :not([hidden]),
+        .launch-track:not([hidden]) .day-leave:not([hidden])
+      )
+    )
     .holocene-bar[data-fold='folded']
     > :is(.timeline, .time-scale, .ahead-way[data-offer='go']) {
     display: none;
   }
-  :where([id='app']:has(.globe-panels-list > :not([hidden]))) .holocene-bar .bar-fold {
+  :where(
+      [id='app']:has(
+        .globe-panels-list > :not([hidden]),
+        .launch-track:not([hidden]) .day-leave:not([hidden])
+      )
+    )
+    .holocene-bar
+    .bar-fold {
     display: flex;
     margin: 0 auto;
   }

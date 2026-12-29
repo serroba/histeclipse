@@ -229,3 +229,35 @@ map now opens directly from the same pin. Its two rows show the new route alone.
   25°N, 33°E, then switch Temperature on and off. The path belongs with the temperature
   evidence. The event, place and zoom should stay put. Once that date is past, use a future
   eclipse within the paths' years.
+
+## A mission, a gap and a planet
+
+Repeat the [portrait setup](#portrait-measurements) with reduced motion and include a 320 × 568
+phone (#1872). The first two rows compare [44eb7c33c](https://github.com/serroba/histeclipse/commit/44eb7c33cc5073bc61c31a72258613fda5cfaf82)
+with the new controls. The ozone Map clearance held through the jump. The last row measures the
+planet viewer’s canvas with evidence open, first on the planet and then on its system.
+
+| CSS pixels                                          | 320 × 568 | 360 × 740 | 390 × 844 | 412 × 915 |
+| --------------------------------------------------- | --------: | --------: | --------: | --------: |
+| Apollo 11 at departure and landing, controls folded | 294 → 350 | 466 → 522 | 397 → 587 | 468 → 658 |
+| Ozone in 1977, Half view                            |  85 → 110 | 175 → 313 | 190 → 393 | 227 → 464 |
+| Ozone in 1977 and 1979, Map                         |       308 |       480 |       545 |       616 |
+| HD 10180 c / System                                 | 155 / 155 | 264 / 243 | 385 / 364 | 440 / 419 |
+
+- [Apollo 11](../e2e/journeys.spec.ts) · Open
+  `?focus=earth&cam=89,0,200&layers=spacecraft&mission=d00273&t=1969-07-17T16:41Z`.
+  Play and pause, then pick Eagle’s landing. The 320 px phone used to clip the date.
+  Check that the full event and **20 Jul 1969, 20:17 UT** fit, and the header agrees.
+  Open **Year and speed** for the other scales. Check **Sources** under **More controls**.
+  Choose **All launches**, then use browser Back. The mission should return paused at the landing.
+- [Ozone](../e2e/ozone.spec.ts) · Open `?t=1977-03-01T12:00Z&layers=ozone&cam=-70,40,3`.
+  Previously the way out was inside Layers. Choose **Show map**, then **Go to 1979 CE** on the
+  bar. Check that March stays on the clock while the map names October. **Back to 1977 CE**
+  returns to the gap. Try browser Back after the jump too. Reopen the chart to find its sources.
+- [HD 10180 c](../e2e/exoplanets.spec.ts) · Open `?t=2026-12-18T00:00Z&exo=7599~HD%2010180%20c`.
+  Play the orbit and open **Discovery paper** by keyboard. Use the test’s local stand-in for the
+  publication. Return to the planet, then **System**. The clock should stay paused at the same
+  offset with six companions. With the clock at +0.00 days, tap the letter **c**, its planet
+  and the star, returning to **System** between taps. At 320 px a neighbouring transparent
+  button used to take all three taps to **d**. The shortest phone still has only 155 px for
+  the scene. Check whether a new visitor can select a companion on a physical phone.

@@ -33,7 +33,9 @@ async function setUp(more: Partial<ViewState> = {}, failures = 0) {
   const years = { root: document.createElement('div'), extras: document.createElement('span') };
   const stopYears = vi.fn();
   const notify = vi.fn();
+  const step = vi.fn();
   const part = mountOzoneBar({
+    step,
     base: '/',
     fetchJson: (url: string) => {
       if (url.endsWith('history.json')) failing -= 1;
@@ -62,7 +64,7 @@ async function setUp(more: Partial<ViewState> = {}, failures = 0) {
   };
   const slider = part.root.querySelector<HTMLInputElement>('input[type="range"]');
   if (slider === null) throw new Error('no slider');
-  return { store, part, years, stopYears, notify, jd, button, slider };
+  return { store, part, years, stopYears, notify, jd, button, slider, step };
 }
 
 describe('ozone’s own bar (#805)', () => {
@@ -90,6 +92,30 @@ describe('ozone’s own bar (#805)', () => {
     const speeds = [...part.extras.querySelectorAll('option')].map((option) => option.textContent);
     expect(speeds).toEqual(['3 days/s', '7 days/s', '14 days/s', '30 days/s']);
   });
+
+  it.each([1977, 1978])(
+    'offers the next map from %i and a return to the same moment',
+    async (year) => {
+      const time = { ...at(year, 3, 1), minuteOfDay: 78 };
+      const { store, part, button, step } = await setUp({ time });
+      const go = button('Go to 1979 CE');
+      expect(go.hidden).toBe(false);
+      expect(go.textContent).toContain(`Too little data for a ${String(year)} ozone map`);
+      button('Play the ozone years').click();
+      go.click();
+      await vi.advanceTimersByTimeAsync(YEAR_MS * 3);
+      expect(store.get().time).toEqual({ ...at(1979, 3, 1), minuteOfDay: 78 });
+      expect(step).toHaveBeenCalledOnce();
+      expect(button(`Back to ${String(year)} CE`)).toBe(go);
+      go.click();
+      expect(store.get().time).toBe(time);
+      expect(step).toHaveBeenCalledTimes(2);
+      go.click();
+      button('Montreal Protocol').click();
+      expect(go.hidden).toBe(true);
+      expect(part.root.hidden).toBe(false);
+    },
+  );
 
   it('Given a moment outside its years, Then the slider is held at the nearer end', async () => {
     const before = await setUp({ time: at(1900, 1, 1) });

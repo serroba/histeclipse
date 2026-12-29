@@ -31,6 +31,7 @@ test('the ozone hole shows each spring on the globe, with its record beside it, 
     await page.getByRole('textbox', { name: 'A year or an age' }).fill('1977');
     await page.getByRole('button', { name: 'Go', exact: true }).click();
     await expect(globe).toHaveAttribute('data-ozone', 'off');
+    await expect(page.getByRole('button', { name: /1977 ozone map.*Go to 1979 CE/ })).toBeVisible();
   });
   await test.step('Then its chip says so in words, and takes them to the next year measured (#751)', async () => {
     const phone = (page.viewportSize()?.width ?? 1000) < 600;
@@ -227,6 +228,8 @@ test('in the ozone section a tap on the globe clears the panels, and the panel b
     await page.goto('./?t=2006-09-22T12:00Z&layers=ozone&cam=-60,40,3.4');
     await globeRendered(page);
     await expect(panel).toBeVisible();
+    // The day's colour key changes the panel height once its surface arrives.
+    await expect(globe).toHaveAttribute('data-ozone-shell', 'on');
   });
   await test.step('When they drag the grip up, Then the panel follows it', async () => {
     const before = await panel.boundingBox();

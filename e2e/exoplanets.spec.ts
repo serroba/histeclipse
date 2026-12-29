@@ -1,6 +1,9 @@
 import { collectProblems, expect, test } from './support';
 
-test('Explore a planetary system, its publications and a second star @mobile', async ({ page }) => {
+test('Explore a planetary system, its publications and a second star @mobile', async ({
+  page,
+  isMobile,
+}) => {
   test.slow();
   const problems = collectProblems(page);
   await page.goto('./?t=2026-12-18T00:00Z');
@@ -10,6 +13,18 @@ test('Explore a planetary system, its publications and a second star @mobile', a
   await expect(stage.locator('canvas')).toBeVisible();
   await expect(stage.locator('.exo-marker')).toHaveCount(6);
   await expect(stage.getByText('759 systems')).toBeVisible();
+  const viewport = page.viewportSize();
+  if (isMobile && viewport) {
+    // At this size d's transparent button used to intercept both the letter and planet c.
+    await page.setViewportSize({ width: 320, height: 568 });
+    const planet = stage.getByRole('button', { name: 'Visit HD 10180 c', exact: true });
+    for (const target of [planet.locator('span'), planet]) {
+      await target.tap();
+      await expect(stage.locator('h2')).toHaveText('HD 10180 c');
+      await stage.getByRole('button', { name: 'System', exact: true }).click();
+    }
+    await page.setViewportSize(viewport);
+  }
   await stage.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(stage.locator('output')).not.toHaveText('+0.00 days');
   await stage.getByRole('button', { name: 'Pause' }).click();

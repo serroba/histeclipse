@@ -181,11 +181,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
     notify,
   );
   const sources = createSourcesList(whySheet);
+  const step = () => {
+    sync.step();
+  };
   const layersPanel = mountLayersPanel({
     ...partContext,
-    step: () => {
-      sync.step();
-    },
+    step,
     goToSpan: (span) => {
       deepTime.goToSpan(span);
     },
@@ -390,14 +391,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
     statesSaid: () => statesNote.said(),
     holoceneText: () => holoceneNote.said(),
     land: deepTime.land,
-    step: () => {
-      sync.step();
-    },
+    step,
   });
   // The bar tracks each body's cycle (#447) or spacecraft launches (#702).
   const history = { ...years.track, stop: years.stop };
   const cycle = mountCycle({ ...partContext, moment: () => moment.terrestrial(), history });
-  const launches = mountTimeBars({ ...partContext, history });
+  const launches = mountTimeBars({ ...partContext, history, step });
   // The eclipses (#447): the year's on the bar, picking one, and the moment shown of it.
   const days = createDayEvents(openAnchor);
   const eclipses = mountEclipses({

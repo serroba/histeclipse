@@ -76,3 +76,26 @@
 .day-leave[hidden] {
   display: none;
 }
+
+/* The mission has the clock. Keep its name with Play and fit each dated step
+   inside the scrolling row, including the time in UT on a short flight. */
+.launch-track:has(.day-leave:not([hidden])) {
+  &::before {
+    content: attr(aria-label);
+    font-size: 13px;
+    color: var(--ink);
+    text-align: center;
+  }
+  & .cycle-moments li {
+    max-width: 100%;
+  }
+  & .cycle-moment {
+    max-width: 100%;
+    min-height: 44px;
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    white-space: normal;
+  }
+}

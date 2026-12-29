@@ -359,3 +359,33 @@
   letter-spacing: 0.1em;
   font-weight: 600;
 }
+
+/* Nearby planets' transparent buttons can cover one another. Centre the 32px
+   and 36px buttons without creating stacking contexts, so the bodies and their
+   letters receive taps above neighbouring buttons. Keep the ruler above both. */
+@media (max-width: 800px) {
+  .exo-labels {
+    isolation: isolate;
+  }
+  .exo-stage .exo-marker {
+    transform: none;
+    margin: -16px 0 0 -16px;
+  }
+  .exo-stage .exo-host {
+    transform: none;
+    margin: -18px 0 0 -18px;
+  }
+  .exo-stage .exo-marker::before,
+  .exo-stage .exo-host::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 4px);
+    z-index: 1;
+  }
+  .exo-stage .exo-marker span {
+    position: relative;
+    z-index: 2;
+    width: 18px;
+    margin: auto;
+  }
+}
