@@ -57,6 +57,12 @@ Use `pnpm exec vitest run src/time/year.test.ts -t 'has no year zero'` for one r
 
 The [tests that read the index](search/testReaders.ts) share a Vitest project. Run them together with `pnpm exec vitest run --project search`, or name a file as usual. Before collecting those tests, Vitest writes the passages and vector index once, even in a mixed run. Add new readers to the list, including tests that use the field guide or the data catalogue. When editing a searchable text, use `pnpm test:watch src/features/texts/passages.build.test.ts` to compare the generated passages with the current text on each rerun.
 
+### Checking types while editing
+
+Run `pnpm exec eslint src/time/year.ts --max-warnings=0` to check one file with its imported types. Include callers when changing an export. The full `pnpm lint` in `pnpm check` and CI checks every file again, even when only an imported type changed.
+
+ESLint allocates many short-lived objects. Giving Node a 64 MiB semi-space reduces the time it spends collecting them at the cost of some extra memory. Only the lint process uses this setting. After changing the command, run [the dependency check](scripts/test-lint.sh) with `sh scripts/test-lint.sh`. It changes a temporary function's return type and checks that focused and full lint both flag the unchanged caller.
+
 ### Static field guide
 
 Browse [the library](https://histeclipse.limits.world/library/) by subject, or follow [the references](https://histeclipse.limits.world/references/) back to the science pages, stories, data and simulator views that use them. Both directories are plain HTML. Typing a query loads the shared search index on demand. The build uses the published passages, source registry, exoplanet studies and geological evidence.

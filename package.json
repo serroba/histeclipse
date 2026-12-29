@@ -15,7 +15,7 @@
     "check:bodies": "node --experimental-strip-types --no-warnings e2e/perf/lazyBodies.ts",
     "csp": "node --experimental-strip-types -e \"import('./vite.csp.ts').then((m) => console.log(m.sitePolicy()))\"",
     "typecheck": "tsc -b",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "node --max-semi-space-size=64 node_modules/eslint/bin/eslint.js . --max-warnings=0",
     "lint:css": "stylelint \"src/**/*.css\"",
     "guides:check": "GUIDE_REPORT=1 vitest run src/explore/guideCoverage.test.ts src/explore/library.test.ts",
     "lint:cite": "CITE_LINT=1 vitest run src/sources/cite.lint.test.ts",
