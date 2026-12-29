@@ -36,7 +36,9 @@ function mounted(state: ViewState | null = defaultViewState(NOW)) {
   const zoomTo = vi.fn<(distance: number) => void>();
   const listeners: ((camera: GlobeCamera, focus: Focus) => void)[] = [];
   const told: GalaxyStop[] = [];
+  const change = vi.fn<FeatureContext<'camera'>['change']>();
   const context = {
+    change,
     camera: {
       setCamera,
       zoomTo,
@@ -60,6 +62,7 @@ function mounted(state: ViewState | null = defaultViewState(NOW)) {
   };
   return {
     stop,
+    change,
     setCamera,
     zoomTo,
     moved,
@@ -98,10 +101,14 @@ describe('the Milky Way stop, as the Galaxy has it (#2331)', () => {
 
   it('When the stop is tapped from Earth, Then the camera glides to the Galaxy face on from there', () => {
     globe(844, 390, 0, 170);
-    const { told, setCamera } = mounted();
+    const { told, setCamera, change } = mounted();
     expect(told()?.arrive()).toBe(true);
+    expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
     const distance = told()?.distance ?? 0;
-    expect(setCamera).toHaveBeenCalledWith(faceOn(IDENTITY, distance, [0, 8.15, 0.0208]));
+    const camera = faceOn(IDENTITY, distance, [0, 8.15, 0.0208]);
+    expect(setCamera).toHaveBeenCalledWith(camera);
+    const earth = defaultViewState(NOW);
+    expect(change.mock.calls[0]?.[0](earth)).toEqual({ ...earth, camera });
   });
 
   it('When it is tapped round another body, at the black hole, or before a view is shown, Then the rail zooms as to any stop', () => {

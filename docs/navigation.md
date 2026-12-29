@@ -276,6 +276,11 @@ including the viewing angle and distance. Browser Back also returns to the previ
 Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
 Galaxy when opening a shared close-up directly.
 
+Choosing **Milky Way** on the zoom rail turns the view to face the Galaxy. Browser Back
+restores the direction and distance from before that flight. Choosing **Nearby systems**
+also adds a stop, so Back from the stars returns to the Galaxy. Turning or zooming by
+hand updates the current stop.
+
 Between the **Kuiper belt** and the **Milky Way**, the zoom rail stops at **Nearby stars**, 100
 light-years out, where the stars measured one by one fill the view. One tap goes from the Solar
 System to the stars round the Sun, and one more to the Galaxy: on a phone the rail always names
