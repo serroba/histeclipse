@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import genomes from '../../../public/data/genomes/aadr.json';
 import { parseViewState } from '../../state/url';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
@@ -15,6 +15,7 @@ import { genomeStories } from '../explore/genomeStories';
 import { genomesFeature } from '.';
 import { STORIES } from './storyDestinations';
 
+const genomes = readFileSync('public/data/genomes/aadr.json', 'utf8');
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'genomes', true) };
 /** The Bronze Age: many genomes sequenced. */
@@ -58,10 +59,11 @@ function fakeContext(
   });
   const context = {
     base: '/',
+    // Reads are synchronous. By the next turn the response promises and their handlers have run.
     fetchJson: (url: string) => {
       if (options.failing === true) return Promise.reject(new Error('offline'));
       const people = /people\/(\d+)\.json$/.exec(url)?.[1];
-      if (people === undefined) return Promise.resolve(new Response(JSON.stringify(genomes)));
+      if (people === undefined) return Promise.resolve(new Response(genomes));
       if (options.noPeople === true) return Promise.reject(new Error('offline'));
       const file = join('public/data/genomes/people', `${people}.json`);
       return Promise.resolve(new Response(readFileSync(file, 'utf8')));
@@ -112,9 +114,8 @@ describe('the ancient genomes as a feature', () => {
     const { context, drawn, refresh } = fakeContext({ travelling: true });
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalledTimes(1);
     shown.show?.(bronzeAge, JD);
     const cells = drawn.at(-1) as readonly unknown[] | null;
     expect(cells?.length).toBeGreaterThan(10);
@@ -130,9 +131,8 @@ describe('the ancient genomes as a feature', () => {
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
     expect(shown.said?.()).toBe('Loading the ancient genomes…');
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalledTimes(1);
     shown.show?.(bronzeAge, JD);
     const cells = drawn[0] as readonly { cell: number; count: number }[];
     expect(cells.length).toBeGreaterThan(10);
@@ -145,9 +145,8 @@ describe('the ancient genomes as a feature', () => {
     if (first === undefined) throw new Error('no cell');
     shown.pick?.(String(first.cell));
     // The card waits for the people of the region, then lists them.
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(1);
     // Its places to choose from, each its people; and the way back.
     const region = cards[0];
     expect(region?.title).toMatch(/^\d+ places in /);
@@ -161,14 +160,13 @@ describe('the ancient genomes as a feature', () => {
     if (second === undefined) throw new Error('no second cell');
     shown.pick?.(String(first.cell));
     shown.pick?.(String(second.cell));
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(4);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(4);
     expect(cards[3]?.title).not.toBe(region?.title);
     // Another marker picked meanwhile: the card still loading does not open.
     shown.pick?.(String(first.cell));
     shown.unpick?.();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTurn();
     expect(cards).toHaveLength(4);
     // A region with nothing near the year opens nothing.
     shown.pick?.('99999');
@@ -178,18 +176,16 @@ describe('the ancient genomes as a feature', () => {
     const { context, drawn, cards, refresh, calibrated } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalledTimes(1);
     shown.show?.(bronzeAge, JD);
     // The region with the most genomes: some dated by radiocarbon on the remains, surely.
     const cells = [...(drawn[0] as readonly { cell: number; count: number }[])].sort(
       (a, b) => b.count - a.count,
     );
     shown.pick?.(String(cells[0]?.cell));
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(1);
     const steps = toPlace(cards).related ?? [];
     expect(steps.map((step) => step.label)).toContain('How was this dated? Radiocarbon');
     const how = steps.filter((step) => step.label.startsWith('How was this dated?'));
@@ -200,27 +196,24 @@ describe('the ancient genomes as a feature', () => {
       /radiocarbon on the remains.*\(Allen Ancient DNA Resource\)$/,
     );
     method?.action?.run();
-    await vi.waitFor(() => {
-      expect(calibrated).toHaveBeenCalledOnce();
-    });
+    await nextTurn();
+    expect(calibrated).toHaveBeenCalledOnce();
   });
 
   it('Given radiocarbon picked from a method card, Then only the genomes it dated are counted and carded, said so, with every genome again (#1485)', async () => {
     const { context, drawn, cards, refresh, view } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalledTimes(1);
     shown.show?.(bronzeAge, JD);
     const every = drawn.at(-1) as readonly { cell: number; count: number }[];
     expect(shown.action?.()).toBeNull();
     // From a region's card, radiocarbon's method card, and its step.
     const top = [...every].sort((a, b) => b.count - a.count)[0];
     shown.pick?.(String(top?.cell));
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(1);
     toPlace(cards)
       .related?.find((step) => step.label.endsWith('Radiocarbon'))
       ?.run();
@@ -238,9 +231,8 @@ describe('the ancient genomes as a feature', () => {
     // A region's card then holds only the people radiocarbon dated.
     const opened = cards.length;
     shown.pick?.(String(dated[0]?.cell));
-    await vi.waitFor(() => {
-      expect(cards.length).toBeGreaterThan(opened);
-    });
+    await nextTurn();
+    expect(cards.length).toBeGreaterThan(opened);
     const steps = toPlace(cards).related ?? [];
     expect(steps.map((step) => step.label)).not.toContain(
       'How was this dated? Archaeological context',
@@ -256,15 +248,13 @@ describe('the ancient genomes as a feature', () => {
     const { context, drawn, cards, refresh } = fakeContext({ noPeople: true });
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1);
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalledTimes(1);
     shown.show?.(bronzeAge, JD);
     const cells = drawn[0] as readonly { cell: number }[];
     shown.pick?.(String(cells[0]?.cell));
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(1);
     expect(read(cards[0]).textContent).toContain('could not be loaded');
     expect(cards[0]?.links.at(-1)?.label).toBe('Allen Ancient DNA Resource');
   });
@@ -279,33 +269,29 @@ describe('the ancient genomes as a feature', () => {
     const { context, notify } = fakeContext({ failing: true });
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledWith('Could not load the ancient genomes: offline');
-    });
+    await nextTurn();
+    expect(notify).toHaveBeenCalledWith('Could not load the ancient genomes: offline');
     shown.show?.(bronzeAge, JD);
     expect(shown.said?.()).toBe('Could not load the ancient genomes.');
     expect(notify).toHaveBeenCalledOnce();
     const failed = shown.load?.();
     if (failed?.state !== 'failed') throw new Error('expected a failed load');
     failed.retry();
-    await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledTimes(2);
-    });
+    await nextTurn();
+    expect(notify).toHaveBeenCalledTimes(2);
   });
 
   it('Given a region’s card, When who was here earlier is asked, Then the globe goes there and its card opens (#2213)', async () => {
     const { context, drawn, cards, refresh, change, view } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(bronzeAge, JD);
     const cells = drawn[0] as readonly { cell: number }[];
     shown.pick?.(String(cells[0]?.cell));
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(1);
     const label = 'Who was here earlier?';
     const step = cards[0]?.related?.find((each) => each.label === label);
     // On a place's card too, before how its people were dated, and after coming back to it.
@@ -321,9 +307,8 @@ describe('the ancient genomes as a feature', () => {
     step?.run();
     expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
     expect(view().time.date.year).toBeLessThan(-2499);
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(before + 1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(before + 1);
     expect(cards.at(-1)?.related?.map((each) => each.label)).toContain('Who was here later?');
   });
 
@@ -333,14 +318,12 @@ describe('the ancient genomes as a feature', () => {
     const { context, drawn, cards, refresh } = fake;
     const shown = genomesFeature.mount(context, context);
     shown.show?.(bronzeAge, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(bronzeAge, JD);
     shown.pick?.(String((drawn[0] as readonly { cell: number }[])[0]?.cell));
-    await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
-    });
+    await nextTurn();
+    expect(cards).toHaveLength(1);
     const place = toPlace(cards);
     const step = place.related?.find((each) => each.label.startsWith('Who else had'));
     return { ...fake, shown, place, step };
@@ -355,9 +338,8 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.title).toBe('Maternal and paternal lines');
     press(cards, '.genome-places button');
     expect(last(cards).textContent).toContain('Looking for others who had it…');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toMatch(/other places?, dated 2750–2250 BCE/);
-    });
+    await nextTurn();
+    expect(last(cards).textContent).toMatch(/other places?, dated 2750–2250 BCE/);
     const line = cards.at(-1);
     expect(line?.title).toMatch(/^Maternal line [A-Z]/);
     expect(last(cards).textContent).toContain('does not make them close family');
@@ -366,9 +348,8 @@ describe('the ancient genomes as a feature', () => {
     press(cards, '.genome-places button');
     expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
     expect(setCamera).toHaveBeenCalledOnce();
-    await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toBe(name);
-    });
+    await nextTurn();
+    expect(cards.at(-1)?.title).toBe(name);
     press(cards, '.genome-back');
     expect(cards.at(-1)).toBe(line);
     press(cards, '.genome-back');
@@ -379,16 +360,21 @@ describe('the ancient genomes as a feature', () => {
 
   it('Given a line being looked for, When the card is closed or left, Then nothing opens late', async () => {
     const left = await toLines();
-    left.step?.run();
-    press(left.cards, '.genome-places button');
-    press(left.cards, '.genome-back');
     const closed = await toLines();
-    closed.step?.run();
-    press(closed.cards, '.genome-places button');
+    // Start both searches before yielding so a late card cannot slip into the initial counts.
+    for (const { step, cards } of [left, closed]) {
+      step?.run();
+      press(cards, '.genome-places button');
+      expect(last(cards).textContent).toContain('Looking for others who had it…');
+    }
+    press(left.cards, '.genome-back');
+    expect(left.cards.at(-1)?.title).toBe('Maternal and paternal lines');
     closed.close();
-    const [before, after] = [left.cards.length, closed.cards.length];
-    await new Promise((done) => setTimeout(done, 150));
-    expect([left.cards.length, closed.cards.length]).toEqual([before, after]);
+    const leftCount = left.cards.length;
+    const closedCount = closed.cards.length;
+    await nextTurn();
+    expect(left.cards).toHaveLength(leftCount);
+    expect(closed.cards).toHaveLength(closedCount);
   });
 
   const pressNamed = (cards: readonly MarkerCardContent[], name: string) => {
@@ -404,9 +390,8 @@ describe('the ancient genomes as a feature', () => {
     shown.pick?.('story:gurgy');
     expect(cards.at(-1)?.title).toBe('Seven generations at Gurgy');
     expect(last(cards).textContent).toContain('1 of 8');
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(farming, JD);
     pressNamed(cards, 'Next');
     expect(last(cards).textContent).toContain('How do we know?');
@@ -415,16 +400,14 @@ describe('the ancient genomes as a feature', () => {
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
     expect(last(cards).textContent).toContain('What DNA can’t tell us');
     pressNamed(cards, 'Meet the people');
-    await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
-    });
+    await nextTurn();
+    expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
     // The way back is to the step it was left at; and its card offers the story from the start.
     press(cards, '.genome-back');
     expect(last(cards).textContent).toContain('8 of 8');
     pressNamed(cards, 'Meet the people');
-    await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
-    });
+    await nextTurn();
+    expect(cards.at(-1)?.title).toBe('Gurgy Les Noisats, France');
     pressNamed(cards, 'Read the story');
     expect(last(cards).textContent).toContain('1 of 8');
     pressNamed(cards, '← Gurgy');
@@ -437,9 +420,8 @@ describe('the ancient genomes as a feature', () => {
     shown.pick?.('story:nowhere');
     expect(cards).toHaveLength(0);
     shown.show?.(on, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(on, JD);
     shown.pick?.('story:gurgy');
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
@@ -451,9 +433,8 @@ describe('the ancient genomes as a feature', () => {
     const { context, cards, refresh, change } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(farming, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(farming, JD);
     shown.pick?.('story:gurgy');
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
@@ -466,9 +447,8 @@ describe('the ancient genomes as a feature', () => {
     shown.show?.(there, JD);
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
     pressNamed(cards, 'Meet the people');
-    await vi.waitFor(() => {
-      expect(cards.at(-1)?.title).toBe('Winterbourne Kingston, United Kingdom');
-    });
+    await nextTurn();
+    expect(cards.at(-1)?.title).toBe('Winterbourne Kingston, United Kingdom');
   });
 
   it('Given researchers disagree, When the plague’s story is told, Then each view stands beside the other, and each study is credited (#2213)', () => {
@@ -488,9 +468,8 @@ describe('the ancient genomes as a feature', () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(farming, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(farming, JD);
     shown.pick?.('story:hazleton-north');
     expect(last(cards).textContent).toContain('A tomb with two sides');
@@ -515,9 +494,8 @@ describe('the ancient genomes as a feature', () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(farming, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(farming, JD);
     shown.pick?.('story:mtwapa');
     expect(cards.at(-1)?.links).toHaveLength(2);
@@ -532,9 +510,8 @@ describe('the ancient genomes as a feature', () => {
     const { context, cards, refresh } = fakeContext();
     const shown = genomesFeature.mount(context, context);
     shown.show?.(farming, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(farming, JD);
     shown.pick?.('story:catalhoyuk');
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
@@ -549,23 +526,20 @@ describe('the ancient genomes as a feature', () => {
     const shown = genomesFeature.mount(context, context);
     const early: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(800)) };
     shown.show?.(early, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(early, JD);
     shown.pick?.('story:roopkund');
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
     pressNamed(cards, 'Meet the people of 1800 CE');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('15 people');
-    });
+    await nextTurn();
+    expect(last(cards).textContent).toContain('15 people');
     const later = change.mock.lastCall?.[0](early) ?? early;
     expect(later.time).toEqual(moveToYear(on.time, astronomicalYear(1800)));
     press(cards, '.genome-back');
     pressNamed(cards, 'Meet the people of 800 CE');
-    await vi.waitFor(() => {
-      expect(last(cards).textContent).toContain('23 people');
-    });
+    await nextTurn();
+    expect(last(cards).textContent).toContain('23 people');
     press(cards, '.genome-back');
     pressNamed(cards, 'Another story');
     expect(cards.at(-1)?.title).toBe('Two cemeteries on the Nile');
@@ -589,9 +563,8 @@ describe('the ancient genomes as a feature', () => {
       dated: 'context',
     };
     shown.show?.(early, JD);
-    await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(early, JD);
     shown.pick?.('story:roopkund');
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
@@ -769,12 +742,8 @@ describe('the ancient genomes as a feature', () => {
     expect(state.layers.has('genomes')).toBe(true);
     change(() => state);
     shown.show?.(view(), JD);
-    await vi.waitFor(
-      () => {
-        expect(refresh).toHaveBeenCalled();
-      },
-      { interval: 1 },
-    );
+    await nextTurn();
+    expect(refresh).toHaveBeenCalled();
     shown.show?.(view(), JD);
     shown.pick?.(marker?.slice('genome:'.length) ?? '');
     expect(cards.at(-1)?.title).toBe(story.title);
@@ -800,12 +769,8 @@ describe('the ancient genomes as a feature', () => {
     expect(offered).toEqual(meetings.map(({ label }) => label));
     for (const { label, place, people, year } of meetings) {
       pressNamed(cards, label);
-      await vi.waitFor(
-        () => {
-          expect(cards.at(-1)?.title).toBe(place);
-        },
-        { interval: 1 },
-      );
+      await nextTurn();
+      expect(cards.at(-1)?.title).toBe(place);
       expect(view().time.date.year).toBe(year ?? story.year);
       expect(last(cards).querySelectorAll('.genome-people li')).toHaveLength(people);
       expect(last(cards).textContent).toContain(`${String(people)} people`);
