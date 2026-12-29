@@ -32,6 +32,7 @@ import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
 import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
+import { CLIMATE_TOPICS } from './slices/climate';
 import { COLOUR_BYS, GALAXY_TOPICS, STAR_KINDS } from './slices/galaxy';
 import { FUEL_SIDES, METAL_LIGHTS, METALS_AS } from './slices/extraction';
 import { astronomicalYear } from '../time/year';
@@ -219,6 +220,7 @@ describe('parseViewState', () => {
         scenario: 'SSP2-4.5',
         compare: null,
       },
+      climateTopic: 'here',
       planStep: null,
       halo: 'co2',
       fuel: 'burned',
@@ -735,6 +737,22 @@ describe('parseViewState', () => {
       expect(parseViewState(link + ':' + id, NOW).warnings[0]).toContain('Ignored climate');
   });
 
+  it('shares a topic independently of the path, pin and old climate clock (#2404)', () => {
+    const link =
+      'layers=futures&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP3-7.0:2050:SSP5-8.5';
+    const read = (topic: string) => parseViewState(link + '&climateTopic=' + topic, NOW);
+    const sea = read('sea');
+    expect(sea.warnings).toEqual([]);
+    const url = serializeViewState(sea.state);
+    expect(url).toContain('climateTopic=sea');
+    expect(parseViewState(url, NOW).state).toEqual(sea.state);
+    expect(sea.state.time.date.year).toBe(2050);
+    const unknown = read('ice');
+    expect(unknown.warnings[0]).toContain('Ignored climateTopic');
+    expect(unknown.state).toEqual({ ...sea.state, climateTopic: 'here' });
+    expect(serializeViewState(unknown.state)).not.toContain('climateTopic');
+  });
+
   it('keeps a valid climate view and explains an unsupported level', () => {
     const { state, warnings } = parseViewState(
       'layers=futures&climate=2.7:temperature:agreement',
@@ -1009,6 +1027,7 @@ describe('serializeViewState', () => {
       compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
+    climateTopic: fc.constantFrom(...CLIMATE_TOPICS),
     planStep: fc.option(fc.integer({ min: 0, max: 5 })),
     halo: fc.constantFrom(...HALO_CURVES),
     fuel: fc.constantFrom(...FUEL_SIDES),

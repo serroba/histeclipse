@@ -98,3 +98,72 @@ describe('The year’s page, one topic at a time (#2404)', () => {
     expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
   });
 });
+
+describe('Moving through a topic (#2404)', () => {
+  it('returns focus from a disappearing question and restores history without another pick', () => {
+    const { deck, chip, shown, picked } = mounted();
+    const lead = deck.pages[0]?.querySelector<HTMLButtonElement>('.topic-leads button');
+    lead?.focus();
+    lead?.click();
+    expect(document.activeElement).toBe(chip('Heat'));
+    expect(picked).toHaveBeenCalledWith('heat');
+    deck.restore('life');
+    expect(shown()).toEqual(['life']);
+    expect(picked).toHaveBeenCalledOnce();
+  });
+
+  it('skips unavailable subjects, opens the next one with focus and returns to the topic', () => {
+    const part = (name: string) => element('details', {}, element('summary', {}, name));
+    const first = part('Ocean');
+    const unavailable = part('Unavailable');
+    unavailable.hidden = true;
+    const last = part('Sea level');
+    const deck = topicDeck(
+      {
+        here: [],
+        heat: [],
+        water: [],
+        food: [],
+        sea: [first, unavailable, last],
+        life: [],
+        stories: [],
+      },
+      vi.fn(),
+    );
+    document.body.replaceChildren(deck.row, ...deck.pages);
+    deck.restore('sea');
+    first.open = true;
+    first.dispatchEvent(new Event('toggle'));
+    const next = first.querySelector<HTMLButtonElement>('.topic-next');
+    expect(next?.textContent).toContain('Sea level');
+    next?.click();
+    expect(first.open).toBe(false);
+    expect(unavailable.open).toBe(false);
+    expect(last.open).toBe(true);
+    expect(document.activeElement).toBe(last.querySelector('summary'));
+    last.dispatchEvent(new Event('toggle'));
+    expect(last.querySelector<HTMLButtonElement>('.topic-next')?.hidden).toBe(true);
+    last.querySelector<HTMLButtonElement>('.topic-return')?.click();
+    expect(last.open).toBe(false);
+    expect(document.activeElement).toBe(deck.row.querySelector('[aria-pressed=true]'));
+  });
+
+  it('follows a subject with its own map through its existing control', () => {
+    const first = element('details', {}, element('summary', {}, 'Gauges'));
+    const coast = element('button', {}, 'Coasts');
+    const open = vi.fn();
+    coast.addEventListener('click', open);
+    const deck = topicDeck(
+      { here: [], heat: [], water: [], food: [], sea: [first, coast], life: [], stories: [] },
+      vi.fn(),
+    );
+    document.body.replaceChildren(deck.row, ...deck.pages);
+    deck.restore('sea');
+    first.open = true;
+    first.dispatchEvent(new Event('toggle'));
+    first.querySelector<HTMLButtonElement>('.topic-next')?.click();
+    expect(first.open).toBe(false);
+    expect(document.activeElement).toBe(coast);
+    expect(open).toHaveBeenCalledOnce();
+  });
+});

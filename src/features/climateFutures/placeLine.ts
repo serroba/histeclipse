@@ -10,11 +10,11 @@
 
 import { latestLevel } from '../../data/warmingCrossings';
 import { formatWarming, sampleWarming } from '../../data/warmingLevels';
-import type { WarmingVariable } from '../../data/warmingTypes';
+import { SCENARIO_LABELS, type WarmingVariable } from '../../data/warmingTypes';
 import { coordinates } from './coordinates';
 import type { ClimateView } from './panel';
 
-type Told = Pick<ClimateView, 'picked' | 'point' | 'selection' | 'index' | 'fields'>;
+type Told = Pick<ClimateView, 'picked' | 'point' | 'selection' | 'index' | 'fields' | 'curtain'>;
 
 const OF: Readonly<Record<WarmingVariable, string>> = {
   temperature: 'warmer',
@@ -25,9 +25,30 @@ const OF: Readonly<Record<WarmingVariable, string>> = {
  * The line, or null where there is none to say: no place is pinned, the page draws no field,
  * the path has passed no level yet, or the map is not here.
  */
-export function placeLine({ picked, point, selection, index, fields }: Told): string | null {
+export function placeLine({
+  picked,
+  point,
+  selection,
+  index,
+  fields,
+  curtain,
+}: Told): string | null {
   const { page, variable, scenario, year } = selection;
   if (!picked || (page !== 'timeline' && page !== 'map')) return null;
+  // Dragging the curtain can put either map under the pin. Keep both readings in
+  // left-to-right order even at an edge where only one path label fits (#2405).
+  if (curtain) {
+    return [curtain.left, curtain.right]
+      .map(({ path, level }) => {
+        const map = fields[variable]?.find((item) => item.level === level);
+        const here =
+          map === undefined
+            ? 'no map'
+            : formatWarming(variable, sampleWarming(map, point.latitude, point.longitude).value);
+        return `${SCENARIO_LABELS[path]} ${here}`;
+      })
+      .join(' · ');
+  }
   const followed = page === 'timeline';
   // The year's page shows the level the path has passed; the Levels' the one picked.
   const level = !followed

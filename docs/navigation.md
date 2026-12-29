@@ -810,8 +810,16 @@ view beside the panel.
   lines. Fire weather and permafrost are with the forests, whose row leads to both. **Stories**
   is the stories' shelf: a card each, and a story's row is there once its card has opened it.
   Shut by its name, the row is put away and its card is where the reader is again. The bar's
-  **Work hours** shows Stories with Heat and work open. The topic is not in the link: a link
-  opens on Here.
+  **Work hours** shows Stories with Heat and work open.
+
+  A link now keeps the topic. For example, `climateTopic=sea` opens **Sea and ice**. A link
+  without a topic still opens on **Here**. Browser Back and Forward retrace topics and maps.
+  Adjusting a year or path keeps the same history entry. A shared topic leaves its rows
+  closed until the reader chooses what to inspect.
+
+  At the foot of an open row, **Next in Sea and ice** offers the next question.
+  It closes this row and moves focus to the next one. **↑ Topics** returns to
+  the topic buttons. Both actions keep the time, path and pin.
 
 - **No tabs.** Three subjects have a page of their own, and were tabs over the panel (#2404):
   **Warming levels** in Heat, **Coasts** and **AMOC** in Sea and ice. Each is the last of its
@@ -848,14 +856,15 @@ view beside the panel.
   (#2405): left of it the globe wears the map of the path the years follow, right of it the map
   of the path compared with it. Each side is named beside the grip on the line, with its path
   and the level whose map it shows: "Low path, map at 1.5°C" and "Very high path, map at 4°C".
-  The grip moves the line sideways, by hand or with the arrow keys; the globe turns under it as
-  ever. It stops at the edge of a panel over the globe, so it can always be taken hold of
-  again, and a side too narrow for its name goes without. In a year when both paths are at the
+  Drag the grip or use the arrow keys to move the line. The whole 44 px target stays
+  within reach at either end, clear of the panel and screen edges. The slider announces
+  its position and both paths. A side too narrow for its name goes without. In a year when both paths are at the
   same level the two sides are the same map, and say so. Before either path has passed a level
   there is no curtain. The curtain is the year's page's: Warming levels, the Coasts' page, a row's own
   map and London's plan show the globe whole, and so does the view from out where the Moon
   comes into it. The second map is painted at half the size of the first, to spare a phone's
-  memory, and only the side whose map changed is painted again.
+  memory, and only the side whose map changed is painted again. See the
+  [phone comparison check](climate-comparison.md).
 - **Return to measurements** (#2461). Rewind to 2020 and choose **Show measured temperatures**.
   The pin stays put. The map compares 2016–2020 with 1850–1900. Use the button under the
   key to return to the projection and path you left. On a direct visit the button offers

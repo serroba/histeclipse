@@ -71,6 +71,17 @@ describe('the key to Climate futures’ map, over the years’ track (#2392)', (
     expect(seen()).toEqual(['0°C +2 +4 +6 +8 ≥10', 'with the world 1.5°C warmer than 1850–1900']);
   });
 
+  it('names both global levels in curtain order, including a side with no map', () => {
+    const { key, seen } = mount();
+    const field = { map: 'field', variable: 'temperature', level: 4, hatched: false } as const;
+    const left = { path: 'SSP1-2.6', level: 1.5 } as const;
+    const right = { path: 'SSP5-8.5', level: 4 } as const;
+    key.show({ ...field, curtain: { left, right } });
+    expect(seen().at(-1)).toBe('World +1.5°C / +4°C vs 1850–1900');
+    key.show({ ...field, curtain: { left: { ...left, level: null }, right } });
+    expect(seen().at(-1)).toBe('World no map / +4°C vs 1850–1900');
+  });
+
   it('gives rainfall its own colours and ends', () => {
     const { key, root, seen } = mount();
     key.show({ map: 'field', variable: 'precipitation', level: 3, hatched: false });

@@ -117,7 +117,7 @@ describe('the curtain over the globe (#2405)', () => {
     expect(curtainAt).toHaveBeenLastCalledWith(250);
     expect(root.style.getPropertyValue('--at')).toBe('0.5');
     expect(grip.getAttribute('aria-valuetext')).toBe(
-      'Low path, map at 1.5°C on the left; Very high path, map at 4°C on the right',
+      '50% along the slider. Low path, map at 1.5°C on the left; Very high path, map at 4°C on the right',
     );
   });
 
@@ -134,9 +134,11 @@ describe('the curtain over the globe (#2405)', () => {
     grip.dispatchEvent(new Event('input'));
     expect(curtainAt).toHaveBeenLastCalledWith(160);
     expect(root.style.getPropertyValue('--at')).toBe('0.2');
+    expect(grip.getAttribute('aria-valuetext')).toMatch(/^20% along/);
     // It stays where it was put while the maps change under it.
     layer.update({ ...sides, right: { path: 'SSP5-8.5', level: 3 } });
     expect(curtainAt).toHaveBeenLastCalledWith(160);
+    expect(grip.getAttribute('aria-valuetext')).toMatch(/^20% along.*3°C on the right/);
   });
 
   it('Given the same futures again, Then nothing is laid out again', () => {
@@ -177,28 +179,29 @@ describe('the curtain over the globe (#2405)', () => {
       Object.defineProperty(name, 'offsetWidth', { value: 60 });
     layer.update(sides);
     // The middle is clear: the line hangs there. The grip's room runs from three tenths to
-    // nine tenths of the width, less half a knob at each end; the left name has no room in it.
+    // nine tenths of the width, less half a grip at each end; the left name has no room in it.
     expect(curtainAt).toHaveBeenLastCalledWith(250);
     const from = Number(root.style.getPropertyValue('--from'));
     const to = Number(root.style.getPropertyValue('--to'));
-    expect(from).toBeCloseTo(0.3 + 16 / 300);
-    expect(to).toBeCloseTo(0.9 - 16 / 300);
+    expect(from).toBeCloseTo(0.3 + 22 / 300);
+    expect(to).toBeCloseTo(0.9 - 22 / 300);
     const cut = (): boolean[] =>
       [...root.querySelectorAll('.curtain-name')].map((name) => name.classList.contains('is-cut'));
     expect(cut()).toEqual([true, false]);
-    // Pulled as far left as it goes, the grip is a knob clear of the panel.
+    // Pulled as far left as it goes, the grip is clear of the panel.
     grip.value = '0';
     grip.dispatchEvent(new Event('input'));
     expect(curtainAt.mock.lastCall?.[0]).toBeCloseTo(100 + from * 300);
     expect(cut()).toEqual([true, false]);
-    // The panel goes: the grip has the whole width again, and stays where it was put.
+    // The panel goes. Both ends leave space to take hold of the grip again.
     under.mockReturnValue(grip);
     document.dispatchEvent(new Event('panels-placed'));
     expect(root.style.pointerEvents).toBe('');
-    expect(root.style.getPropertyValue('--from')).toBe('0');
-    expect(root.style.getPropertyValue('--to')).toBe('1');
+    expect(Number(root.style.getPropertyValue('--from'))).toBeCloseTo(22 / 300);
+    expect(Number(root.style.getPropertyValue('--to'))).toBeCloseTo(1 - 22 / 300);
     expect(curtainAt.mock.lastCall?.[0]).toBeCloseTo(100 + from * 300);
     expect(grip.value).toBe('35');
+    expect(grip.getAttribute('aria-valuetext')).toMatch(/^35% along/);
     under.mockRestore();
   });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CLIMATE_TOPICS } from '../../state/slices/climate';
 import { ASKED, FIRST_TOPIC, TOPICS } from './topics';
 
 describe('The year’s topics (#2404)', () => {
@@ -13,6 +14,7 @@ describe('The year’s topics (#2404)', () => {
       'Living things',
       'Stories',
     ]);
+    expect(TOPICS.map(({ id }) => id)).toEqual(CLIMATE_TOPICS);
     expect(FIRST_TOPIC).toBe('here');
     expect(new Set(TOPICS.map((topic) => topic.id)).size).toBe(TOPICS.length);
   });

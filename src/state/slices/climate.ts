@@ -5,7 +5,10 @@ import {
   type WarmingLevel,
   type WarmingVariable,
 } from '../../data/warmingTypes';
-import { oneOf, type Param } from '../slice';
+import { choice, oneOf, type Param, type Params } from '../slice';
+
+/** The topic shown on the year's page. Old links start at the pin. */
+export const CLIMATE_TOPICS = ['here', 'heat', 'water', 'food', 'sea', 'life', 'stories'] as const;
 
 const PAGES = ['map', 'timeline', 'coasts', 'amoc'] as const;
 
@@ -70,7 +73,7 @@ export function oldClimateYear(raw: string): number | null {
 }
 
 /** Example link setting: climate=3:precipitation:plain. The place is the globe's usual loc. */
-export const CLIMATE_PARAM: Param<ClimateSelection> = {
+const CLIMATE_PARAM: Param<ClimateSelection> = {
   key: 'climate',
   parse(raw) {
     const [degrees, variable, pattern, page, scenario, time, other, extra] = raw.split(':');
@@ -134,7 +137,7 @@ export const LONDON_STEPS = LONDON_YEARS.length;
  * followed. Example link setting: plan=london:3, its third step. The city is named, so that
  * another's plan can be told from it.
  */
-export const PLAN_PARAM: Param<number | null> = {
+const PLAN_PARAM: Param<number | null> = {
   key: 'plan',
   parse(raw) {
     const [city, step, extra] = raw.split(':');
@@ -150,4 +153,24 @@ export const PLAN_PARAM: Param<number | null> = {
     return number - 1;
   },
   format: (step) => (step === null ? null : `london:${String(step + 1)}`),
+};
+
+export interface ClimateState {
+  readonly climate: ClimateSelection;
+  /** The evidence to return to when a subject has a map of its own (#2404). */
+  readonly climateTopic: (typeof CLIMATE_TOPICS)[number];
+  /** The step of London's plan followed on the estuary (#2395), from 0; null while it is not. */
+  readonly planStep: number | null;
+}
+
+export const CLIMATE_DEFAULTS: ClimateState = {
+  climate: DEFAULT_CLIMATE,
+  climateTopic: 'here',
+  planStep: null,
+};
+
+export const CLIMATE_PARAMS: Params<ClimateState> = {
+  climate: CLIMATE_PARAM,
+  climateTopic: choice('climateTopic', CLIMATE_TOPICS, CLIMATE_DEFAULTS.climateTopic),
+  planStep: PLAN_PARAM,
 };

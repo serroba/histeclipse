@@ -145,28 +145,41 @@ function subjects(
       part.update(view, other?.scenario ?? null);
     },
   });
+  // Keep the compact names for scanning. From the preceding subject, offer the question.
+  const ask = (part: PlanPart<Pair>, question: string) => {
+    part.root.dataset['question'] = question;
+    return part;
+  };
   return {
-    heat: [alone(heatExposure(jump)), alone(diseaseSeasons(jump)), alone(impactGuide())],
+    heat: [
+      alone(heatExposure(jump)),
+      ask(alone(diseaseSeasons(jump)), 'How might malaria and dengue seasons change?'),
+      ask(alone(impactGuide()), 'What do the impact estimates assume?'),
+    ],
     water: [
       alone(regionalPlan(jump)),
-      alone(rainfallPanel(jump)),
-      alone(droughtPanel(jump)),
-      alone(inlandPlan(jump, replace)),
-      alone(riverEvidence(jump)),
-      stormPlan(jump),
+      ask(alone(rainfallPanel(jump)), 'How could heavy rain and dry spells change?'),
+      ask(alone(droughtPanel(jump)), 'How much rain could the region lose?'),
+      ask(alone(inlandPlan(jump, replace)), 'How much water could rivers carry?'),
+      ask(alone(riverEvidence(jump)), 'Where could rivers flood more often?'),
+      ask(stormPlan(jump), 'How might winds and storms change?'),
     ],
     food: [
       alone(cropPlan(jump, compareFoodPaths, replace)),
-      alone(fishPlan(jump, compareFoodPaths, replace)),
+      ask(alone(fishPlan(jump, compareFoodPaths, replace)), 'How might fish catches change?'),
     ],
-    sea: [alone(oceanPlan(jump)), seaHorizon(), alone(gaugePlan(jump))],
+    sea: [
+      alone(oceanPlan(jump)),
+      ask(seaHorizon(), 'How far could seas rise by 2150?'),
+      ask(alone(gaugePlan(jump)), 'What could the nearest tide gauge record?'),
+    ],
     life: [
       alone(amazon(jump)),
-      { root: forest },
-      alone(fire),
-      { root: ground },
-      alone(coralOcean(jump)),
-      biodiversity(),
+      ask({ root: forest }, 'Where could boreal forests shift?'),
+      ask(alone(fire), 'How long could the fire season last?'),
+      ask({ root: ground }, 'How much permafrost could thaw?'),
+      ask(alone(coralOcean(jump)), 'What happens to tropical coral reefs?'),
+      ask(biodiversity(), 'How could habitats change?'),
     ],
   };
 }

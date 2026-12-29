@@ -17,6 +17,7 @@ import { hoursScale } from './heatWork';
 import { levelName } from './heatWorkModel';
 import { isMapPick, MAP_NAMES, MAP_PICKS, mapPicked, picking, type MapPick } from './mapPicks';
 import { scale } from './panel';
+import type { CurtainSides, twoFutures } from './curtain';
 import type { ClimateShown } from './shown';
 import { RISK_ORDER, RISKS } from './thamesRisk';
 import './mapKey.css';
@@ -27,6 +28,7 @@ export type MapShown =
       readonly map: 'field';
       readonly variable: WarmingVariable;
       readonly level: WarmingLevel;
+      readonly curtain?: CurtainSides;
       /** Whether the hatching is drawn, where the models do not agree. */
       readonly hatched: boolean;
     }
@@ -74,8 +76,12 @@ export function keyShown(
   field: Field,
   selection: ClimateShown | null,
   hours: boolean,
+  split?: ReturnType<typeof twoFutures>,
 ): [MapShown | null, MapPick | null] {
-  return [mapShown(row, field, selection), selection === null ? null : mapPicked(selection, hours)];
+  // The comparison path may have the only map this early in the century.
+  const shown = mapShown(row, field ?? split?.other ?? undefined, selection);
+  const key = shown?.map === 'field' && split?.sides ? { ...shown, curtain: split.sides } : shown;
+  return [key, selection === null ? null : mapPicked(selection, hours)];
 }
 /** The plan's three aims, in a word or two: the row gives them in full. */
 const AIMS: Readonly<Record<Risk, string>> = {
@@ -142,6 +148,12 @@ function words(shown: MapShown): readonly [title: string, says: string] {
   }
   if (shown.map === 'coasts') return ['', 'the shore as the sea rises'];
   if (shown.map === 'none') return ['', ''];
+  if (shown.curtain) {
+    const pair = [shown.curtain.left, shown.curtain.right]
+      .map(({ level }) => (level === null ? 'no map' : `+${String(level)}°C`))
+      .join(' / ');
+    return ['', `World ${pair} vs 1850–1900`];
+  }
   return ['', `${world(shown.level)} ${SINCE}`];
 }
 
@@ -194,6 +206,7 @@ export function futuresKey(
     hoursAsked(pick === 'hours');
     context.change((state) => ({
       ...state,
+      climateTopic: pick === 'hours' ? 'stories' : state.climateTopic,
       climate: { ...state.climate, ...picking(pick, state.climate.page) },
     }));
   });

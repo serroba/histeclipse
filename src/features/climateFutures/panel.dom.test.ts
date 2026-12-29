@@ -41,6 +41,7 @@ function maps(variable: WarmingVariable): readonly WarmingMap[] {
 }
 
 const initial: ClimateView = {
+  topic: 'here',
   selection: DEFAULT_CLIMATE,
   fields: {
     amoc: null,
@@ -169,7 +170,7 @@ describe('Climate futures panel', () => {
   });
 
   it('shows the year one topic at a time, the place first (#2404)', () => {
-    const { panel, find, button } = setup();
+    const { panel, find, button, change } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
     const selection = { ...DEFAULT_CLIMATE, page: 'timeline' as const };
     panel.update({ ...view, selection });
@@ -201,6 +202,8 @@ describe('Climate futures panel', () => {
     const regions = find('.regional-plan');
     expect(regions?.hidden).toBe(false);
     here?.querySelectorAll<HTMLButtonElement>('.topic-leads button')[1]?.click();
+    expect(change).toHaveBeenLastCalledWith({ topic: 'water' });
+    panel.update({ ...view, selection, topic: 'water' });
     expect(shown()).toEqual(['water']);
     expect(marked()).toBe('Water');
     expect(find('.topic-page[data-topic="water"] .topic-asks')?.textContent).toBe(
@@ -225,7 +228,7 @@ describe('Climate futures panel', () => {
     expect(stories?.querySelectorAll(':scope > .plan-group')).toHaveLength(4);
     // The topic picked is kept while the year's page gives way to another and comes back.
     panel.update({ ...view, selection: { ...selection, page: 'map' } });
-    panel.update({ ...view, selection });
+    panel.update({ ...view, selection, topic: 'stories' });
     expect(shown()).toEqual(['stories']);
   });
 
@@ -272,7 +275,7 @@ describe('Climate futures panel', () => {
     expect(find('.amoc-outlook')?.hidden).toBe(false);
     expect(find('.climate-options')?.hidden).toBe(true);
     find('.subject-back')?.click();
-    expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
+    expect(change).toHaveBeenLastCalledWith({ page: 'timeline', topic: 'sea' });
     panel.update(null);
   });
   it('has no tabs: Levels, Coasts and the AMOC are rows in their topics, with a way back (#2404)', () => {
@@ -311,8 +314,8 @@ describe('Climate futures panel', () => {
     expect(document.activeElement).toBe(find('.subject-back'));
     // Back: the year's page on the topic the row is in, and the row held.
     find('.subject-back')?.click();
-    expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
-    panel.update({ ...initial, index, selection });
+    expect(change).toHaveBeenLastCalledWith({ page: 'timeline', topic: 'heat' });
+    panel.update({ ...initial, index, selection, topic: 'heat' });
     expect(find('.subject-head')?.hidden).toBe(true);
     expect(topic('heat')?.hidden).toBe(false);
     expect(topic('here')?.hidden).toBe(true);
@@ -320,7 +323,7 @@ describe('Climate futures panel', () => {
     expect(document.activeElement).toBe(lead('map'));
     // The same page again moves nothing.
     scrolled.mockClear();
-    panel.update({ ...initial, index, selection });
+    panel.update({ ...initial, index, selection, topic: 'heat' });
     expect(scrolled).not.toHaveBeenCalled();
     // A page that changes with the focus elsewhere leaves it there.
     button('Close')?.focus();
@@ -332,15 +335,15 @@ describe('Climate futures panel', () => {
     document.body.replaceChildren();
   });
   it('tracks the pinned region on the timeline only when a source is present', async () => {
-    const { panel, find, change, button } = setup();
+    const { panel, find, change } = setup();
     const view = {
       ...initial,
+      topic: 'water' as const,
       selection: { ...DEFAULT_CLIMATE, page: 'timeline' as const },
       index: levels as unknown as WarmingLevels,
       picked: true,
     };
     panel.update(view);
-    button('Water')?.click();
     const details = find('.regional-plan');
     if (!(details instanceof HTMLDetailsElement)) throw new Error('Missing regional controls');
     expect(details.hidden).toBe(true);
@@ -379,8 +382,13 @@ describe('Climate futures panel', () => {
   });
 
   it('puts a path that has an estimate in the place of the one that has none (#2393)', () => {
-    const { panel, find, change, button } = setup();
-    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const { panel, find, change } = setup();
+    const view = {
+      ...initial,
+      topic: 'water' as const,
+      index: levels as unknown as WarmingLevels,
+      picked: true,
+    };
     const selection = {
       ...DEFAULT_CLIMATE,
       page: 'timeline' as const,
@@ -391,7 +399,6 @@ describe('Climate futures panel', () => {
     panel.update({ ...view, selection, inland });
     const row = find('.inland-plan');
     if (!(row instanceof HTMLDetailsElement)) throw new Error('Missing river flow');
-    button('Water')?.click();
     row.open = true;
     const offer = () => row.querySelector<HTMLButtonElement>('.other-paths button:not([hidden])');
     expect(row.textContent).toContain('No estimate on the Intermediate path. See it on:');
@@ -574,6 +581,16 @@ describe('Climate futures panel', () => {
     // On the year's page, the level the path has passed by the bar's year.
     panel.update({ ...pinned, selection: year });
     expect(line()).toBe('24.2°S 134.1°E in 2050 · +1.8°C warmer');
+    const left = { path: 'SSP1-2.6', level: 1.5 } as const;
+    const right = { path: 'SSP5-8.5', level: 4 } as const;
+    panel.update({ ...pinned, selection: year, curtain: { left, right } });
+    expect(line()).toBe('Low +1.8°C · Very high +4.9°C');
+    panel.update({
+      ...pinned,
+      selection: year,
+      curtain: { left: right, right: { ...left, level: null } },
+    });
+    expect(line()).toBe('Very high +4.9°C · Low no map');
     panel.update({ ...pinned, selection: { ...year, year: 2060 } });
     expect(line()).toBe('24.2°S 134.1°E in 2060 · +2.4°C warmer');
     panel.update({ ...pinned, selection: { ...year, variable: 'precipitation' } });

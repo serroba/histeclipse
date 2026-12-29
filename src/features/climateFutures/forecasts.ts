@@ -22,7 +22,6 @@ import { thamesPlan } from './thamesPlan';
 import { timeline } from './timeline';
 import { timing } from './timing';
 import { topicDeck } from './topicDeck';
-import type { TopicId } from './topics';
 import type { WarmingLevels } from '../../data/warmingLevels';
 
 /** The one story that runs past the bar's end (#2061). */
@@ -117,12 +116,10 @@ function stories(change: Change, asks: RowAsks) {
 
 /** The stories' cards (#2394): each asks what its row answers, and opens it. */
 function shelfOf({ work, city, cost, beyond }: ReturnType<typeof stories>, play: () => void) {
-  const told = (name: string, asks: string, { root, show }: typeof work) => ({
-    name,
-    asks,
-    open: show,
-    row: root,
-  });
+  const told = (name: string, asks: string, { root, show }: typeof work) => {
+    root.dataset['question'] = asks;
+    return { name, asks, open: show, row: root };
+  };
   const london = {
     ...told('One city’s plan · London', 'How will one city keep the sea out?', city),
     does: `Play its ${String(STEPS.length)} steps on the estuary`,
@@ -229,6 +226,7 @@ function yearPage(
       },
     },
   ]);
+  world.root.dataset['question'] = 'How do global emissions and warming change together?';
   let latest: readonly [ClimateView, WarmingLevels] | null = null;
   const leads = leadsTo(change, () => latest);
   const deck = topicDeck(
@@ -241,15 +239,15 @@ function yearPage(
       life: place.rows.life,
       stories: [shelf.root, work.root, city.root, cost.root, beyond.root],
     },
-    () => {
-      if (latest) update(...latest);
+    (topic) => {
+      change({ topic });
     },
   );
   const root = element('div', { class: 'climate-timeline' }, clock.paths, deck.row, ...deck.pages);
   namesUnder(root, clock.paths);
   /** A story is told on the stories' page: that page, with the story's row open at its top. */
   const tell = (story: typeof work): void => {
-    deck.show('stories');
+    deck.restore('stories');
     story.show();
   };
   // The bar's pick of the hours' map opens their story, and another map shuts it (#2403).
@@ -259,6 +257,7 @@ function yearPage(
   });
   function update(view: ClimateView, index: WarmingLevels): void {
     latest = [view, index];
+    deck.restore(view.topic);
     const { selection } = view;
     const { scenario, compare, year, variable } = selection;
     const first = { ...view, year, scenario, level: latestLevel(index, scenario, year), variable };
@@ -279,7 +278,6 @@ function yearPage(
     root,
     update,
     leads,
-    topic: deck.show,
     wholePlan: (): void => {
       tell(city);
     },
@@ -298,8 +296,6 @@ export function forecasts(
   readonly wholePlan: () => void;
   /** The rows that open a subject's own page (#2404). */
   readonly leads: Readonly<Record<SubjectPage, HTMLButtonElement>>;
-  /** Show a topic of the year's page. */
-  readonly topic: (topic: TopicId) => void;
 } {
   let current: ClimateShown | null = null;
   const year = yearPage(change, clearPlace, asks, () => current);
@@ -309,7 +305,6 @@ export function forecasts(
     nodes: [year.root, when.root, missing],
     wholePlan: year.wholePlan,
     leads: year.leads,
-    topic: year.topic,
     update(view: ClimateView) {
       const { selection, index } = view;
       current = selection;
