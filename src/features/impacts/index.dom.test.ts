@@ -420,6 +420,27 @@ describe('the impact craters as a feature', () => {
     expect(fetchJson).toHaveBeenCalledTimes(3);
   });
 
+  it('plays an open card at the current plate position after scrubbing deep time', async () => {
+    const { shown, show, strikes, notify } = await loaded(cretaceous);
+    shown.pick?.(CHICXULUB);
+    const card = show.mock.lastCall?.[0] as MarkerCardContent;
+    shown.show?.({ ...cretaceous, ma: 1500, deepScale: 'eons' }, JD);
+    card.action?.run();
+    expect(strikes.flyTo).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledWith('No reconstructed position for Chicxulub at this time.');
+    shown.show?.({ ...cretaceous, ma: 5 }, JD);
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      card.action?.run();
+      const place = { latitude: 21.49, longitude: expect.closeTo(-88.38, 4) as unknown };
+      expect(strikes.flyTo).toHaveBeenCalledWith(place);
+      vi.advanceTimersByTime(1000);
+      expect(strikes.playImpact).toHaveBeenCalledWith(expect.objectContaining({ place }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('plays a crater from its card: back to Earth, turned to it, close, then the strike', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     try {
