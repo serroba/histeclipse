@@ -168,9 +168,17 @@ export class Stage<C extends Camera = Camera> {
         moving = true;
       }
     }
-    if (this.#dirty && this.#covers.size === 0) this.#draw(now);
-    if (moving || (this.#dirty && this.#covers.size === 0)) this.#requestFrame();
+    if (this.#needsDraw()) this.#draw(now);
+    if (moving || this.#needsDraw()) this.#requestFrame();
   };
+
+  // The globe starts before it joins the page. Keep stepping clocks, but leave the
+  // first draw (including its readiness signals) to the resize that gives it a surface.
+  #needsDraw(): boolean {
+    return (
+      this.#dirty && this.#covers.size === 0 && this.#size?.width !== 0 && this.#size?.height !== 0
+    );
+  }
 
   readonly #render = (): void => {
     this.renderer.render(this.scene, this.camera);
