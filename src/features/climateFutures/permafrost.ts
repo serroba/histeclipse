@@ -32,7 +32,7 @@ export function permafrost(): HTMLDetailsElement {
   return element(
     'details',
     { class: 'plan-metric permafrost' },
-    element('summary', {}, 'Permafrost and global warming'),
+    element('summary', {}, 'What happens as permafrost thaws?'),
     element(
       'p',
       {},

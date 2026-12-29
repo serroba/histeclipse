@@ -180,7 +180,7 @@ export function regionalPlan(jump: (year: number) => void): {
   root: HTMLDetailsElement;
   update: (view: View, second: ScenarioId | null) => void;
 } {
-  const summary = element('summary', {}, 'Regional seasons');
+  const summary = element('summary', {}, 'How could the seasons change here?');
   const area = element('strong');
   const panel = element('div');
   const choice = controls(jump, render);

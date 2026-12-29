@@ -55,7 +55,7 @@ export function diseaseSeasons(jump: (year: number) => void): {
   const root = element(
     'details',
     { class: 'period-comparison plan-metric disease-seasons' },
-    element('summary', {}, 'Malaria and dengue seasons'),
+    element('summary', {}, 'Could malaria and dengue seasons shift?'),
     element(
       'p',
       { class: 'climate-fine' },

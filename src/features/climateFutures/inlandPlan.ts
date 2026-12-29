@@ -160,7 +160,7 @@ function layout(choice: ReturnType<typeof controls>, gaps: HTMLElement) {
   const root = element(
     'details',
     { class: 'period-comparison inland-plan plan-metric' },
-    element('summary', {}, 'River flow and water supply'),
+    element('summary', {}, 'How much water could rivers carry?'),
     gaps,
     point,
     element(

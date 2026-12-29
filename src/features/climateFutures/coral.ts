@@ -52,7 +52,7 @@ export function coral(...ocean: HTMLElement[]): HTMLDetailsElement {
   return element(
     'details',
     { class: 'plan-metric coral' },
-    element('summary', {}, 'Tropical coral reefs'),
+    element('summary', {}, 'What happens to tropical coral reefs?'),
     reefLoss(),
     element(
       'p',

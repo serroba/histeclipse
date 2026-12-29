@@ -634,9 +634,11 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   await expect(topic.getByRole('heading', { name: 'How far will the sea rise?' })).toBeVisible();
   await expect(topic.locator(':scope > details > summary')).toHaveCount(3);
   await expect(panel.locator('.plan-fields')).toBeHidden();
-  await expect(later.locator(':scope > summary')).toBeVisible();
+  await expect(later.locator(':scope > summary')).toHaveText('How far could seas rise by 2150?');
   expect(requests).toHaveLength(0);
-  await later.locator(':scope > summary').click();
+  await topic.locator('.ocean-plan > summary').click();
+  await topic.getByRole('button', { name: /Next in Sea and ice.*2150/ }).click();
+  await expect(later.locator(':scope > summary')).toBeFocused();
   // Opened by its name, the row starts at the top of the panel, where its name stays (#2388).
   await expect(later.locator(':scope > summary')).toHaveCSS('position', 'sticky');
   await later.getByText('What if ice sheets lose mass faster?').click();

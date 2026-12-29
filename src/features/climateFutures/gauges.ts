@@ -113,7 +113,7 @@ export function gaugePlan(jump: (year: number) => void): {
   const root = element(
     'details',
     { class: 'gauge-plan plan-metric' },
-    element('summary', {}, 'Coastal extremes · nearest tide gauge'),
+    element('summary', {}, 'What could a nearby tide gauge record?'),
     element(
       'p',
       {},

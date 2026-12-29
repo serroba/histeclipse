@@ -14,7 +14,7 @@ export function nextSubject(name: string, nodes: readonly HTMLElement[], back: (
     const title = element('strong');
     const action = element(
       'button',
-      { type: 'button', class: 'topic-next' },
+      { type: 'button', class: 'topic-next', hidden: '' },
       element('span', {}, 'Next in ' + name),
       title,
     );
@@ -24,20 +24,29 @@ export function nextSubject(name: string, nodes: readonly HTMLElement[], back: (
       '↑ Topics',
     );
     row.append(element('div', { class: 'topic-steps' }, returnToTopic, action));
-    row.addEventListener('toggle', () => {
-      if (!row.open) return;
-      const target = next();
+    // Evidence can arrive after this row opens. Keep the invitation and its destination together.
+    let target: HTMLElement | undefined;
+    const offer = () => {
+      const available = next();
+      if (available === target) return;
+      target = available;
       action.hidden = !target;
       if (target)
         title.textContent = target.dataset['question'] ?? heading(target)?.textContent ?? '';
+    };
+    const availability = new MutationObserver(offer);
+    row.addEventListener('toggle', () => {
+      availability.disconnect();
+      if (!row.open) return;
+      offer();
+      for (const node of rest) availability.observe(node, { attributeFilter: ['hidden'] });
     });
     returnToTopic.addEventListener('click', () => {
       row.open = false;
       back();
     });
     action.addEventListener('click', () => {
-      const target = next();
-      if (!target) return;
+      if (target?.hidden !== false) return;
       row.open = false;
       if (target instanceof HTMLButtonElement) {
         target.focus({ preventScroll: true });

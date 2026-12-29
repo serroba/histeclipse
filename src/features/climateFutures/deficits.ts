@@ -83,7 +83,7 @@ function deficitNotes() {
 
 export function droughtPanel(jump: (year: number) => void): ReturnType<typeof periodComparison> {
   return periodComparison(jump, {
-    title: 'Regional drought · rainfall deficits',
+    title: 'How dry could a drought get?',
     name: 'Regional rainfall deficits',
     subject: 'Drought',
     className: 'rain-deficits',

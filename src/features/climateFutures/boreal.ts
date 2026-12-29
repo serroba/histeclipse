@@ -63,7 +63,7 @@ export function boreal(): HTMLDetailsElement {
   return element(
     'details',
     { class: 'plan-metric boreal' },
-    element('summary', {}, 'Boreal forest shifts'),
+    element('summary', {}, 'Where could boreal forests shift?'),
     element(
       'p',
       {},

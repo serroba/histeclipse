@@ -16,6 +16,8 @@
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Leave room for the first question below the topic on short phones. */
+  scroll-margin-bottom: 76px;
 }
 
 .topic-row button {

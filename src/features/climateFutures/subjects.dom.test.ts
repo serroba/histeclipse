@@ -29,8 +29,8 @@ describe('the subjects with a page of their own (#2404)', () => {
   it('makes a row for each, named with what it shows, that opens its page', () => {
     const open = vi.fn();
     const leads = subjectLeads(open);
-    expect(leads.map.textContent).toBe('Warming levels · the world at 1.5, 2, 3 and 4°C');
-    expect(leads.amoc.textContent).toBe('AMOC · the Atlantic’s overturning current');
+    expect(leads.map.textContent).toBe('Warming levels · What changes from 1.5 to 4°C?');
+    expect(leads.amoc.textContent).toBe('AMOC · Could the Atlantic current slow down?');
     for (const page of PAGES) {
       expect(leads[page].type).toBe('button');
       leads[page].click();
