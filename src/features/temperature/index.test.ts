@@ -154,7 +154,10 @@ describe('the temperature maps as a feature', () => {
     feature.deepBar?.(picked, at);
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalled();
-      expect(feature.deepBar?.(picked, at).temperature?.warm?.shown).not.toBeNull();
+      // Named, as before the list of periods loads there is no `warm`, and `undefined` is not null.
+      expect(feature.deepBar?.(picked, at).temperature?.warm).toMatchObject({
+        shown: { map: { file: 'mpwp/pliomip2.webp' } },
+      });
     });
     const file = '/data/warmpast/mpwp/pliomip2.webp';
     expect(setTemperature).toHaveBeenLastCalledWith(
@@ -173,7 +176,9 @@ describe('the temperature maps as a feature', () => {
     const picked: ViewState = { ...on, ma: 0.127, warmPast: 'lig127k:ensemble' };
     const at = { ma: 0.127, scale: 'ice' } as const;
     await vi.waitFor(() => {
-      expect(feature.deepBar?.(picked, at).temperature?.warm?.shown).not.toBeNull();
+      expect(feature.deepBar?.(picked, at).temperature?.warm).toMatchObject({
+        shown: { period: { id: 'lig127k' } },
+      });
     });
     expect(elevations.load).not.toHaveBeenCalled();
     const asked: ViewState = { ...picked, warmSea: 'range' };
