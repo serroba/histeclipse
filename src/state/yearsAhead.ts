@@ -9,11 +9,19 @@ import { isAhead, LAST_YEAR, onPaths, PRESENT_YEAR } from '../time/present';
 import { astronomicalYear } from '../time/year';
 import { moveToYear } from '../time/yearInput';
 import { presetWindow } from './timeAxis';
+import { climateChanged } from './slices/climate';
 import { layerTurned, type Layer, type ViewState } from './viewState';
 
 /** The three records whose strips can compare two paths (#2180). */
 export function carriesOn(layers: ReadonlySet<Layer>): boolean {
   return layers.has('temperature') || layers.has('air') || layers.has('sealevel');
+}
+
+/** Choosing a year or pressing Play returns from a fixed height to the path on the bar. */
+export function followCoast(state: ViewState): ViewState {
+  return state.layers.has('futures') && state.climate.coast
+    ? { ...state, climate: climateChanged(state.climate, { coast: null }) }
+    : state;
 }
 
 /**
@@ -33,7 +41,8 @@ export function yearPath(state: ViewState, present = PRESENT_YEAR): ScenarioId |
     return null;
   // All we take ends at the record. All we’ve made follows a projection of its own.
   const curve = layers.has('extraction') && halo !== 'taken' && halo !== 'made';
-  return layers.has('futures') || carriesOn(layers) || curve ? state.climate.scenario : null;
+  const projected = layers.has('futures') && !state.climate.coast;
+  return projected || carriesOn(layers) || curve ? state.climate.scenario : null;
 }
 
 /** Where the years ahead are met first: mid-century, by when the paths have come apart. */

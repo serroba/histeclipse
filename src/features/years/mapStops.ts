@@ -101,7 +101,7 @@ export function mapStopsShown(
   shown: Years,
   crossings: Pick<LoadOnce<WarmingLevels>, 'want' | 'value'>,
 ): MapStopsView | null {
-  if (!open(state, shown)) return null;
+  if (!open(state, shown) || state.climate.coast) return null;
   const { page, scenario } = state.climate;
   const year = state.time.date.year;
   const within = (label: string, stops: readonly MapStop[]): MapStopsView | null => {

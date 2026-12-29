@@ -1,7 +1,7 @@
 import type { TopicId } from './topics';
 import type { FishSource } from './fishPlan';
 import type { CropSource } from './cropSource';
-import { coasts } from './coasts';
+import { coasts, type CoastReport } from './coasts';
 import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
@@ -315,6 +315,7 @@ export function climatePanel(
   showSources: () => void,
   asks: RowAsks,
   visit: Measurements,
+  reportCoast?: CoastReport,
 ): LayerFactory<PanelView | null> {
   return (host) => {
     const fields = mapFields(change);
@@ -322,7 +323,7 @@ export function climatePanel(
     const agreement = agreementBox(change);
     const key = agreementKey();
     const amoc = amocOutlook();
-    const coast = coasts(host, change);
+    const coast = coasts(host, change, reportCoast);
     const outside = outsideNotice(change, visit);
     const projections = forecasts(change, clearPlace, asks);
     const subject = subjectOver(change, projections);
@@ -358,8 +359,7 @@ export function climatePanel(
       if (from !== page) root.scrollTop = 0;
       root.dataset['page'] = page;
       amoc.root.hidden = page !== 'amoc';
-      options.hidden = page === 'coasts' || page === 'amoc' || page === 'timeline';
-      compare.root.hidden = options.hidden;
+      options.hidden = compare.root.hidden = page !== 'map';
       fields.update(view.selection);
       projections.update(view);
       compare.update(view);

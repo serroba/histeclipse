@@ -98,6 +98,10 @@ describe('the stops of the map on the globe, on the years’ track (#2403)', () 
   });
 
   it('marks the Coasts’ two mapped years, and nothing for a map picked in the panel or a page with none', () => {
+    const fixed = open(2050, 'coasts');
+    expect(
+      shown({ ...fixed, climate: { ...fixed.climate, coast: { kind: 'height', cm: 50 } } }),
+    ).toBeNull();
     const view = shown(open(2100, 'coasts'));
     expect(view?.label).toBe('Years with a regional map of the sea’s rise');
     expect(brief(view)).toEqual(['2050 2050', '2100 2100 *']);

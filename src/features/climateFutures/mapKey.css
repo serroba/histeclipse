@@ -114,9 +114,42 @@
   }
 }
 
-/* The shore's line, as the globe draws it. */
-.futures-shore {
-  width: 22px;
+/* Keep related swatches together when the map picker shares their line. */
+.futures-shore:not([hidden]) {
+  display: contents;
+}
+
+.futures-shore strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.futures-shore span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.futures-shore i {
+  width: 14px;
   height: 3px;
   border-radius: 2px;
+}
+
+@media (max-width: 600px) {
+  .futures-shore:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    line-height: 14px;
+  }
+
+  .futures-shore strong {
+    flex-basis: 100%;
+  }
+
+  .futures-shore i {
+    width: 10px;
+  }
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PRESENT_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
 import { layerTurned, type ViewState } from './viewState';
-import { futuresOpened, yearPath } from './yearsAhead';
+import { followCoast, futuresOpened, yearPath } from './yearsAhead';
 
 const at = (query: string): ViewState =>
   parseViewState(query, new Date(Date.UTC(PRESENT_YEAR, 5, 1))).state;
@@ -33,6 +33,20 @@ describe('the way into the years ahead (#2286)', () => {
 describe('the path on the date line and year bar', () => {
   const metals = at('t=2050-06-01T12:00Z&layers=metals');
   const fuel = layerTurned(metals, 'extraction', true);
+
+  it('sets the path aside during a coast experiment unless a record still follows it', () => {
+    const projection = at(
+      't=2050-06-01T12:00Z&layers=futures&climate=2:temperature:agreement:coasts:SSP3-7.0:',
+    );
+    const fixed: ViewState = {
+      ...projection,
+      climate: { ...projection.climate, coast: { kind: 'height', cm: 50 } },
+    };
+    expect(yearPath(fixed, 2026)).toBeNull();
+    expect(yearPath(layerTurned(fixed, 'sealevel', true), 2026)).toBe('SSP3-7.0');
+    expect(followCoast(fixed)).toEqual(projection);
+    expect(followCoast(projection)).toBe(projection);
+  });
 
   it('leaves a future date plain without an active scenario (#2464)', () => {
     for (const layers of ['', 'eclipses', 'eclipses,empires', 'ways'])

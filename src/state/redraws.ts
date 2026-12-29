@@ -151,11 +151,13 @@ export const HISTORY: Watch = (s) => [
   s.planStep,
   // The page of Climate futures, whose map's stops the track marks (#2403).
   s.climate.page,
+  !!s.climate.coast,
 ];
 
 /** The path the years past today follow (#2179), as the date line names it. */
 export const PATH: Watch = (s) => [
   s.climate.scenario,
+  !!s.climate.coast,
   s.layers,
   s.halo,
   s.mode,

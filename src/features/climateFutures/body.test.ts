@@ -201,6 +201,24 @@ describe('Climate futures on the modern Earth', () => {
   });
 });
 
+it('opens a hypothetical shore without requesting projections until the path returns', async () => {
+  const { draw, feature, fetchJson, refresh } = fixture();
+  const climate = { ...on.climate, page: 'coasts' as const };
+  draw({ ...on, climate: { ...climate, coast: { kind: 'height', cm: 20 } } });
+  expect(feature.load?.()).toEqual({ state: 'loading' });
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+  expect(new Set(fetchJson.mock.calls.map(([url]) => url))).toEqual(
+    new Set(['/data/shelf/index.json']),
+  );
+  draw({ ...on, climate });
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+  expect(fetchJson.mock.calls.some(([url]) => url.includes('sealevel-projections'))).toBe(true);
+});
+
 it('requests only sea levels and terrain on a direct Coasts link and clears a failed load', async () => {
   const { draw, feature, fetchJson, light, panel, refresh } = fixture();
   const state: ViewState = { ...on, climate: { ...on.climate, page: 'coasts' } };

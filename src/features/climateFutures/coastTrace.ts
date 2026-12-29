@@ -1,126 +1,159 @@
-import type { CoastField } from './seaLevel';
+import { coastCells, type Rise } from './coastCells';
 import type { ElevationGrid } from '../../data/landSea';
 import type { HistoryPainter } from '../../globe/layerHost';
 import { valueAt } from '../../util/arrays';
 
-/** The colour of the shore once the sea has risen: the outline's, and its key's on the bar. */
+export type { Rise } from './coastCells';
+
+/** Colours shared with the key on the bar. */
 export const SHORE_COLOUR = '#58fff1';
-
-export type Rise = number | { field: CoastField; stress: boolean };
-
-// Offshore points are sampled only near the moving coast. The map's -3 to
-// +7 m encoding bounds which terrain nodes can change sides. Missing values
-// stay as gaps rather than inheriting the global median.
-function seaSurface(grid: ElevationGrid, rise: Rise) {
-  const cache = new Map<number, number | null>();
-  function at(k: number) {
-    if (typeof rise === 'number') return rise;
-    const known = cache.get(k);
-    if (known !== undefined) return known;
-    const latitude = 90 - (180 * Math.floor(k / grid.columns)) / (grid.rows - 1);
-    const longitude = (360 * (k % grid.columns)) / (grid.columns - 1) - 180;
-    const { regional } = rise.field({ latitude, longitude });
-    const level = regional ? regional[rise.stress ? 'high' : 'median'] : null;
-    cache.set(k, level);
-    return level;
-  }
-  function relative(k: number) {
-    const z = valueAt(grid.values, k) + grid.lowest;
-    return z - (at(k) ?? Number.NaN);
-  }
-  return {
-    below: (k: number) => {
-      const z = valueAt(grid.values, k) + grid.lowest;
-      return z < -3 || (z < 7 && relative(k) < 0);
-    },
-    fraction: (a: number, b: number) => {
-      const from = relative(a);
-      return from / (from - relative(b));
-    },
-  };
-}
+export const REFERENCE_COLOUR = '#e3edf7';
+const SUBMERGED_COLOUR = '#00b9bf';
+export const EXPOSED_COLOUR = '#ffae59';
 
 type Segment = (x: number, y: number, endX: number, endY: number) => void;
+type Path = Pick<Path2D, 'moveTo' | 'lineTo'>;
 
-// The shelf excludes disconnected basins. Extend its open ocean only through
-// adjacent low nodes, wrapping the repeated date line. No diagonal shortcuts.
-function connected(grid: ElevationGrid, below: (k: number) => boolean) {
-  const { columns, rows, values, lowest } = grid;
-  const width = columns - 1;
-  const wet = new Uint8Array(width * rows);
-  const front: number[] = [];
-  function reach(i: number) {
-    if (i < 0 || i >= wet.length || wet[i] === 1 || !below(i + Math.floor(i / width))) return;
-    wet[i] = 1;
-    front.push(i);
-  }
-  function grow(i: number) {
-    reach(i - width);
-    reach(i + width);
-    reach(i % width === 0 ? i + width - 1 : i - 1);
-    reach(i % width === width - 1 ? i - width + 1 : i + 1);
-  }
-  for (let i = 0; i < wet.length; i++) {
-    const z = valueAt(values, i + Math.floor(i / width)) + lowest;
-    if (z < 0 && below(i + Math.floor(i / width))) wet[i] = 1;
-  }
-  for (let i = 0; i < wet.length; i++) if (wet[i] === 1) grow(i);
-  for (const i of front) grow(i);
-  return wet;
+interface Comparison {
+  reference: Segment | undefined;
+  before: Path;
+  after: Path;
 }
 
-// Interpolate crossings along edges of the 0.1° grid. In a saddle, keep
-// diagonally opposite wet corners separate.
-export function traceCoast(grid: ElevationGrid, rise: Rise, line: Segment): void {
-  const { columns, rows } = grid;
-  const width = columns - 1;
-  const { below, fraction } = seaSurface(grid, rise);
-  const wet = connected(grid, below);
-  for (let y = 0; y < rows - 1; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = y * width + x;
-      const j = x === width - 1 ? i - x : i + 1;
-      const a = wet[i],
-        b = wet[j],
-        c = wet[j + width],
-        d = wet[i + width];
-      if (a === b && a === c && a === d) continue;
-      const k = y * columns + x;
-      const top = a !== b ? x + fraction(k, k + 1) : null;
-      const left = a !== d ? y + fraction(k, k + columns) : null;
-      const bottom = d !== c ? x + fraction(k + columns, k + columns + 1) : null;
-      const right = b !== c ? y + fraction(k + 1, k + columns + 1) : null;
-      edges(line, x, y, [top, right, bottom, left], a === 1);
-    }
-  }
-}
-
-function edges(
-  line: Segment,
+// The same crossings bound the coloured water and its outline. Walk the
+// wet corners clockwise. At a saddle each wet corner has its own triangle.
+function cell(
   x: number,
   y: number,
-  [top, right, bottom, left]: [number | null, number | null, number | null, number | null],
-  first: boolean,
+  mask: number,
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  line?: Segment,
+  water?: Path,
 ) {
-  if ([top, right, bottom, left].some((v) => v !== null && !Number.isFinite(v))) return;
-  const points = [];
-  if (top !== null) points.push([top, y] as const);
-  if (right !== null) points.push([x + 1, right] as const);
-  if (bottom !== null) points.push([bottom, y + 1] as const);
-  if (left !== null) points.push([x, left] as const);
+  if (mask === 0) return;
+  const nw = (mask & 1) !== 0;
+  const ne = (mask & 2) !== 0;
+  const se = (mask & 4) !== 0;
+  const sw = (mask & 8) !== 0;
+  const top = nw !== ne ? x + a / (a - b) : null;
+  const right = ne !== se ? y + b / (b - c) : null;
+  const bottom = sw !== se ? x + d / (d - c) : null;
+  const left = nw !== sw ? y + a / (a - d) : null;
+  if (top !== null && right !== null && bottom !== null && left !== null) {
+    saddle(x, y, nw, top, right, bottom, left, line, water);
+  } else {
+    perimeter(x, y, mask, top, right, bottom, left, line, water);
+  }
+}
 
-  if (points.length === 4 && first) points.push(...points.splice(0, 1));
-  const [a, b, c, d] = points;
-  if (a && b) line(...a, ...b);
-  if (c && d) line(...c, ...d);
+function saddle(
+  x: number,
+  y: number,
+  nw: boolean,
+  top: number,
+  right: number,
+  bottom: number,
+  left: number,
+  line?: Segment,
+  water?: Path,
+) {
+  function triangle(cx: number, cy: number, ax: number, ay: number, bx: number, by: number) {
+    line?.(ax, ay, bx, by);
+    if (water) {
+      water.moveTo(cx, cy);
+      water.lineTo(ax, ay);
+      water.lineTo(bx, by);
+    }
+  }
+  if (nw) {
+    triangle(x + 1, y + 1, x + 1, right, bottom, y + 1);
+    triangle(x, y, x, left, top, y);
+  } else {
+    triangle(x + 1, y, top, y, x + 1, right);
+    triangle(x, y + 1, bottom, y + 1, x, left);
+  }
+}
+
+function perimeter(
+  x: number,
+  y: number,
+  mask: number,
+  top: number | null,
+  right: number | null,
+  bottom: number | null,
+  left: number | null,
+  line?: Segment,
+  water?: Path,
+) {
+  let first = true;
+  let startX: number | undefined;
+  let startY = 0;
+  function point(px: number, py: number, crossing = false) {
+    if (first) water?.moveTo(px, py);
+    else water?.lineTo(px, py);
+    first = false;
+    if (crossing) {
+      if (startX === undefined) {
+        startX = px;
+        startY = py;
+      } else line?.(startX, startY, px, py);
+    }
+  }
+  if ((mask & 1) !== 0) point(x, y);
+  if (top !== null) point(top, y, true);
+  if ((mask & 2) !== 0) point(x + 1, y);
+  if (right !== null) point(x + 1, right, true);
+  if ((mask & 4) !== 0) point(x + 1, y + 1);
+  if (bottom !== null) point(bottom, y + 1, true);
+  if ((mask & 8) !== 0) point(x, y + 1);
+  if (left !== null) point(x, left, true);
+}
+
+/** Trace both water surfaces on the 0.1° grid. In gaps only the known reference line remains. */
+export function traceCoast(
+  grid: ElevationGrid,
+  rise: Rise,
+  line: Segment,
+  comparison?: Comparison,
+): void {
+  const { columns, values, lowest } = grid;
+  const { cells, level } = coastCells(grid, rise);
+  for (let i = 0; i < cells.length; i += 3) {
+    const k = valueAt(cells, i);
+    const x = k % columns;
+    const y = Math.floor(k / columns);
+    const a = valueAt(values, k) + lowest;
+    const b = valueAt(values, k + 1) + lowest;
+    const c = valueAt(values, k + columns + 1) + lowest;
+    const d = valueAt(values, k + columns) + lowest;
+    const ar = a - level(k);
+    const br = b - level(k + 1);
+    const cr = c - level(k + columns + 1);
+    const dr = d - level(k + columns);
+    const covered = Number.isFinite(ar + br + cr + dr);
+    if (comparison)
+      cell(
+        x,
+        y,
+        valueAt(cells, i + 1),
+        a,
+        b,
+        c,
+        d,
+        comparison.reference,
+        covered ? comparison.before : undefined,
+      );
+    if (covered) cell(x, y, valueAt(cells, i + 2), ar, br, cr, dr, line, comparison?.after);
+  }
 }
 
 // The climate paint slot replaces the base map. Keep the present shelf and
 // land visible for orientation while only the projected outline moves.
 const terrain = new WeakMap<ElevationGrid, HTMLCanvasElement>();
-function backdrop(grid: ElevationGrid) {
-  const previous = terrain.get(grid);
-  if (previous) return previous;
+function backdrop(grid: ElevationGrid, reference: Path2D) {
   const canvas = document.createElement('canvas');
   canvas.width = grid.columns;
   canvas.height = grid.rows;
@@ -136,30 +169,68 @@ function backdrop(grid: ElevationGrid) {
     image.data[4 * i + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
+  // The reference does not move. Paint it once into the shelf image, at
+  // the centres of the terrain pixels, avoiding 86,000 strokes per step.
+  ctx.translate(0.5, 0.5);
+  ctx.lineWidth = 2.3;
+  ctx.strokeStyle = '#092743';
+  ctx.stroke(reference);
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = REFERENCE_COLOUR;
+  ctx.stroke(reference);
   terrain.set(grid, canvas);
   return canvas;
 }
 
-export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
-  const terrainMap = backdrop(grid);
-  const path = new Path2D();
-  traceCoast(grid, rise, (x, y, a, b) => {
+function segment(path: Path2D): Segment {
+  return (x, y, a, b) => {
     path.moveTo(x, y);
     path.lineTo(a, b);
-  });
+  };
+}
+
+export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
+  const cached = terrain.get(grid);
+  const reference = new Path2D();
+  const projected = new Path2D();
+  const change = new Path2D();
+  const regional = typeof rise !== 'number';
+  const before = regional ? new Path2D() : change;
+  if (rise === 0) {
+    if (!cached) traceCoast(grid, 0, segment(reference));
+  } else {
+    traceCoast(grid, rise, segment(projected), {
+      reference: cached ? undefined : segment(reference),
+      before,
+      after: change,
+    });
+    if (regional) change.addPath(before);
+  }
+  const terrainMap = cached ?? backdrop(grid, reference);
   return (canvas) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.save();
     ctx.scale(canvas.width / (grid.columns - 1), canvas.height / (grid.rows - 1));
     if (terrainMap) ctx.drawImage(terrainMap, -0.5, -0.5);
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#092743';
-    ctx.stroke(path);
-    ctx.strokeStyle = rise === 0 ? '#e3edf7' : SHORE_COLOUR;
-    ctx.lineWidth = 1.6;
-    ctx.stroke(path);
+    // Even-odd filling removes water common to both outlines. Within the
+    // reference sea, the remaining difference is newly exposed ground.
+    if (rise !== 0) {
+      ctx.fillStyle = SUBMERGED_COLOUR;
+      ctx.fill(change, 'evenodd');
+      if (regional) {
+        ctx.save();
+        ctx.clip(before);
+        ctx.fillStyle = EXPOSED_COLOUR;
+        ctx.fill(change, 'evenodd');
+        ctx.restore();
+      }
+      // A single texture pixel keeps the reference visible when the two
+      // coasts overlap and avoids expanding each short line into a polygon.
+      ctx.strokeStyle = SHORE_COLOUR;
+      ctx.lineWidth = (grid.columns - 1) / canvas.width;
+      ctx.stroke(projected);
+    }
     ctx.restore();
   };
 }

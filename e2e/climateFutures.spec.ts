@@ -137,7 +137,7 @@ test('the bar names the map on the globe, and picks another (#2403) @acceptance 
   await pickMap(page, 'Coasts');
   const coasts = panel.getByRole('heading', { name: 'Coasts', exact: true });
   await expect(coasts).toBeVisible();
-  await expectMapKey(page, 'coasts', ['the shore as the sea rises']);
+  await expectMapKey(page, 'coasts', ['Global +', 'Reference', 'New water']);
   await pickMap(page, 'Warming');
   await expect(globe).toHaveAttribute('data-climate-projection', /^temperature:1.5/);
   await expect(coasts).toBeHidden();
@@ -1662,6 +1662,55 @@ test('a path with no estimate says so first, and one tap goes to a path that has
   await expect(columns).toHaveText(['Metric', '1995–2014', 'High SSP3-7.0']);
   // The bar's picker went with it: there is one path on the page.
   await expect(page.locator('.timeline-controls select').first()).toHaveValue('SSP3-7.0');
+});
+
+test('try a rise and compare warming outcomes at the same coast, then resume the path @mobile', async ({
+  page,
+}) => {
+  // Two globe loads, a history traversal and several full resolution coastal redraws.
+  test.slow();
+  const problems = collectProblems(page);
+  await page.goto(
+    './?layers=futures&cam=10,106,1.3&loc=10,106&t=2075-06-01T12:00Z&yw=1750,2100&climate=2:temperature:agreement:timeline:SSP2-4.5::SSP5-8.5',
+  );
+  await openSubject(page, 'Sea and ice', 'Coasts');
+  const view = page.getByRole('region', { name: 'Projected coastlines' });
+  const button = (name: string) => view.getByRole('button', { name, exact: true });
+  await button('Try a rise').click();
+  const slider = view.getByRole('slider', { name: 'Global sea-level rise' });
+  await expect(slider).toHaveValue('50');
+  await button('200').click();
+  await expectMapKey(page, 'coasts', ['What if +200 cm', 'Reference', 'New water']);
+  await slider.focus();
+  await slider.press('ArrowRight');
+  await expect(page).toHaveURL(/coasts:SSP2-4.5::SSP5-8.5:201cm/);
+  await page.reload();
+  await expect(slider).toHaveValue('201');
+  await expectMapKey(page, 'coasts', ['What if +201 cm']);
+  await button('By warming').click();
+  await button('3°C').click();
+  await expectMapKey(page, 'coasts', ['3°C · 2100 · +61 cm (50–81)']);
+  await button('2050').click();
+  await expect(view).toContainText('Global median 21 cm · likely 18 to 27 cm');
+  await expect(page).toHaveURL(/3C-2050/);
+  await expect(barYear(page)).toHaveValue('2075');
+  await page.goBack();
+  await expect(slider).toHaveValue('201');
+  await button('Projection').click();
+  await expect(view).toContainText('2075 · Intermediate path');
+  await button('Try a rise').click();
+  await barYear(page).fill('2050');
+  await expect(view).toContainText('2050 · Intermediate path');
+  await page.getByRole('button', { name: 'Back to Sea and ice' }).click();
+  await expect(topics(page).getByRole('button', { name: 'Sea and ice' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/timeline:SSP2-4.5::SSP5-8.5/);
+  const returned = new URL(page.url()).searchParams;
+  expect(returned.get('loc')?.split(',').map(Number)).toEqual([10, 106]);
+  expect(returned.get('cam')?.split(',').map(Number)).toEqual([10, 106, 1.3]);
+  expect(problems).toEqual([]);
 });
 
 test('trace the projected coastline and return to the pinned timeline @mobile', async ({

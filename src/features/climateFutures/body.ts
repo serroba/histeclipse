@@ -14,7 +14,7 @@ import { loadWarmingSeries } from '../../data/warmingSeries';
 import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
-import { atYearAhead } from '../../state/yearsAhead';
+import { controls } from './panelControls';
 import type { ClimateShown } from './shown';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { latestLevel } from '../../data/warmingCrossings';
@@ -25,10 +25,9 @@ import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
 import { loadWarmingLevels, type WarmingMap } from '../../data/warmingLevels';
 import type { WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
 import { loadOnce, reportAll } from '../../state/loadOnce';
-import { layerTurned, type ViewState } from '../../state/viewState';
+import type { ViewState } from '../../state/viewState';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { loadSeaLevels } from './seaLevel';
-import type { RowAsks } from './forecasts';
 import { heatWorkGlobe } from './heatWorkGlobe';
 import { futuresKey, keyShown } from './mapKey';
 import { areaAsked } from './planArea';
@@ -37,42 +36,13 @@ import { riseView } from './planRise';
 import { thamesGlobe } from './thamesGlobe';
 import { climateLayer, projected } from './climateLayer';
 import { curtainLayer, twoFutures } from './curtain';
-import { climatePanel, type ClimateView, type PanelView } from './panel';
+import type { ClimateView, PanelView } from './panel';
 import { fieldHere } from './fieldHere';
 import { loadWarmingMaps } from './warmingImages';
 import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
 
 type Context = FeatureContext<'evenLight' | 'camera' | 'overPage'>;
-
-function controls(context: Context, asks: RowAsks, visit: ReturnType<typeof measurementVisit>) {
-  return context.globe.addLayer(
-    climatePanel(
-      ({ year, topic, ...patch }) => {
-        context.change((state) => {
-          const next = {
-            ...state,
-            climateTopic: topic ?? state.climateTopic,
-            climate: { ...state.climate, ...patch },
-          };
-          // The bar is the only clock (#2182).
-          return year === undefined ? next : atYearAhead(next, year);
-        });
-      },
-      () => {
-        context.change((state) => layerTurned(state, 'futures', false));
-      },
-      () => {
-        context.change((state) => ({ ...state, location: null }));
-      },
-      () => {
-        context.change((state) => ({ ...state, why: 'futures' }));
-      },
-      asks,
-      visit,
-    ),
-  );
-}
 
 /** The two fields load independently. Whichever finishes first, only the selected one draws. */
 function records(context: Context) {
@@ -208,10 +178,13 @@ function requestShown(
 ) {
   if (projecting(state) && state.climate.page === 'coasts') {
     loads.shelf.want();
+    if (state.climate.coast) return 'fixed';
     loads.sea.want();
+    return 'path';
   } else if (drawn !== null) requestFields(loads, drawn, planning);
   // The measured map's coasts (#2181).
   else if (temperatureYears(state)) loads.countries.want();
+  return null;
 }
 
 function planningFields(loads: ReturnType<typeof records>) {
@@ -244,10 +217,10 @@ function climateLoads(
   loads: ReturnType<typeof records>,
   active: WarmingVariable | null,
   playingView: boolean,
-  shores: boolean,
+  shores: ReturnType<typeof requestShown>,
 ) {
   if (active === null) return null;
-  if (shores) return reportAll(true, [loads.shelf, loads.sea]);
+  if (shores) return reportAll(true, shores === 'fixed' ? [loads.shelf] : [loads.shelf, loads.sea]);
   const fields = playingView
     ? [
         loads.temperature,
@@ -322,8 +295,8 @@ export function mountFutures(context: Context): FeatureInstance {
   const curtain = context.globe.addLayer(curtainLayer);
   const rows = rowMaps(context);
   const visit = measurementVisit(context);
-  const panel = controls(context, rows.asks, visit);
   const key = futuresKey(context, rows.asks.heat.pick);
+  const panel = controls(context, rows.asks, visit, key);
   // The measured map to today and the key, while Temperature has the globe (#2181).
   const years = yearsGlobe(context, visit);
   const loads = records(context);
@@ -339,7 +312,7 @@ export function mountFutures(context: Context): FeatureInstance {
     context.evenLight.setEvenLight(on, 'futures');
   };
   let playingView = false;
-  let shores = false;
+  let shores: ReturnType<typeof requestShown> = null;
   return {
     show(state) {
       plan.seen(state);
@@ -350,8 +323,7 @@ export function mountFutures(context: Context): FeatureInstance {
       // London's plan followed on the estuary (#2395) is told with the year's evidence.
       const step = active === null ? null : state.planStep;
       playingView = step !== null || (active !== null && selection.page === 'timeline');
-      shores = active !== null && selection.page === 'coasts';
-      requestShown(loads, state, drawn, playingView);
+      shores = requestShown(loads, state, drawn, playingView);
       const data = drawn === null ? null : loads[drawn].value();
       const index = loads.index.value();
       const ahead = followed(index, state, following);
@@ -366,7 +338,9 @@ export function mountFutures(context: Context): FeatureInstance {
       // Rewinding over the end of a path clears the colours, not the light on the pin.
       const timeline = showingFutures(state) && selection.page === 'timeline';
       light(
-        [timeline, shores, measured, row.covers, map !== undefined, split.beyond].includes(true),
+        [timeline, shores !== null, measured, row.covers, map !== undefined, split.beyond].includes(
+          true,
+        ),
       );
       // Past today with Temperature alone, the key is the one beside the globe (#2181).
       const shown = active === null ? null : selection;

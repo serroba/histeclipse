@@ -30,6 +30,14 @@ describe('createUrlSync', () => {
     const sea: ViewState = { ...base, layers: new Set(['futures']), climateTopic: 'sea' };
     expect(isStep({ ...sea, climateTopic: 'here' }, sea)).toBe(true);
     expect(isStep(sea, { ...sea, climate: { ...sea.climate, page: 'coasts' } })).toBe(true);
+    const coast: ViewState = { ...sea, climate: { ...sea.climate, page: 'coasts' } };
+    const fixed = (cm: number): ViewState => ({
+      ...coast,
+      climate: { ...coast.climate, coast: { kind: 'height', cm } },
+    });
+    expect(isStep(coast, fixed(20))).toBe(true);
+    expect(isStep(fixed(20), fixed(50))).toBe(false);
+    expect(isStep(fixed(50), coast)).toBe(true);
     expect(isStep(sea, { ...sea, climate: { ...sea.climate, scenario: 'SSP3-7.0' } })).toBe(false);
   });
 
