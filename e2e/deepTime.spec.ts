@@ -596,13 +596,14 @@ test('deep time outlines a second reconstruction’s continents', GPU, async ({ 
 test('before the reconstructions, the reader picks whose hypotheses the globe sketches @acceptance', async ({
   page,
 }) => {
-  // Five moments loaded in turn: near 30 s on CI's busier runners (#1247's kind).
+  // Drawing five views was near 30 s on CI's busier runners (#1247's kind).
   test.slow();
   const problems = collectProblems(page);
   await page.goto('./?ma=3000&scale=eons');
   await globeRendered(page);
   await showDeepDetails(page);
   const globe = page.getByTestId('globe');
+  const age = page.getByRole('slider', { name: 'Millions of years ago' });
   // Land of invented shape, its share from a crust-growth curve, with the choice in view.
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.184 90');
   await expect(page.getByTestId('sketch-headline')).toContainText('18% of the surface land');
@@ -616,20 +617,21 @@ test('before the reconstructions, the reader picks whose hypotheses the globe sk
 
   // Where the plates reach, their continents are the sketch's, Plates on or not (#1149): as
   // shallow sea, flooded or not; the layer adds its outlines.
-  await page.goto('./?ma=1596&scale=eons');
-  await globeRendered(page);
+  await page.getByRole('combobox', { name: 'How much land' }).selectOption('dhuime');
+  await age.fill('-1596');
+  await expect(page).toHaveURL(/ma=1596&scale=eons/);
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.000 90');
   await expect(globe).toHaveAttribute('data-plate-land', /plates\/.+\.webp .*plates\/.+\.webp$/);
   await expect(globe).toHaveAttribute('data-plates', 'off');
   await expect(page.getByTestId('sketch-headline')).toContainText('Cao et al. 2024');
   await expect(page.getByRole('combobox', { name: 'How much land' })).toBeHidden();
-  await page.goto('./?ma=1596&scale=eons&layers=plates');
-  await globeRendered(page);
+  await turnOnLayer(page, 'Plates');
   await expect(globe).toHaveAttribute('data-plates', /plates\/.+\.webp .*plates\/.+\.webp$/);
 
   // A snowball: frozen over by default, open tropics in the slushball.
-  await page.goto('./?ma=700&scale=eons');
-  await globeRendered(page);
+  await turnOnLayer(page, 'Plates', false);
+  await age.fill('-700');
+  await expect(page).toHaveURL(/ma=700&scale=eons/);
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.000 -1');
   await expect(page.getByRole('combobox', { name: 'How much land' })).toBeHidden();
   await page.getByRole('combobox', { name: 'Snowball ice' }).selectOption('slush');
@@ -637,8 +639,10 @@ test('before the reconstructions, the reader picks whose hypotheses the globe sk
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.000 25');
 
   // Molten until shortly after the Moon-forming impact, whose date the reader picks.
-  await page.goto('./?ma=4450&scale=eons');
-  await globeRendered(page);
+  await page.getByRole('combobox', { name: 'Snowball ice' }).selectOption('hard');
+  await age.fill('-4450');
+  await expect(page).toHaveURL(/ma=4450&scale=eons/);
+  await expect(page.getByRole('combobox', { name: 'Moon-forming impact' })).toBeVisible();
   await expect(globe).toHaveAttribute('data-sketch', /^ocean/);
   await page.getByRole('combobox', { name: 'Moon-forming impact' }).selectOption('young');
   await expect(page).toHaveURL(/impact=young/);
@@ -672,8 +676,9 @@ test('in the Hadean the water arrives as icy impactors by default, and the hypot
     ).toBeVisible();
   });
   await test.step('When they play from after the impact, the ocean already there', async () => {
-    await page.goto('./?ma=4480&scale=eons');
-    await globeRendered(page);
+    await page.getByRole('slider', { name: 'Millions of years ago' }).fill('-4480');
+    await expect(page).toHaveURL(/ma=4480&scale=eons/);
+    await expect(globe).toHaveAttribute('data-sketch', /^ocean/);
     await page
       .getByRole('navigation', { name: 'Deep time' })
       .getByRole('button', { name: 'Play', exact: true })
