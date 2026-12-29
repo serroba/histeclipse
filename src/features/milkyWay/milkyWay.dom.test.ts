@@ -518,9 +518,10 @@ describe('returning from a galactic visit', () => {
   });
 
   it('hides visit controls on a spacecraft and releases it for a visit to nearby systems', () => {
-    const { shown, state } = journey({ ...on, on: { kind: 'craft', id: 'd01093' } });
+    const { shown, state, change } = journey({ ...on, on: { kind: 'craft', id: 'd01093' } });
     expect(document.querySelector<HTMLElement>('.galaxy-visit')?.hidden).toBe(true);
     shown.pick?.('nearby');
+    expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
     expect(state().on).toBeNull();
     expect(state().camera.distance).toBeGreaterThan(off.camera.distance);
   });

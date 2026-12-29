@@ -60,7 +60,7 @@ export function neighbourhood(context: FeatureContext<'camera' | 'cards'>): () =
         constellation: null,
         close: null,
       };
-    });
+    }, 'step');
   };
 }
 

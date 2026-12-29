@@ -69,7 +69,10 @@ export function galaxyStop(
     // Round another body, or on a craft, the stop zooms out as any other does.
     if (at?.state.view !== 'free' || focusOf(at.state) !== 'earth') return false;
     keep();
-    context.camera.setCamera(view(at.turned));
+    // This stop turns the globe as well as zooming. Back should recover the previous bearing.
+    const camera = view(at.turned);
+    context.change((state) => ({ ...state, camera }), 'step');
+    context.camera.setCamera(camera);
     return true;
   }
   function tell(): void {

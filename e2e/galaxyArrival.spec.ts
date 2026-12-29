@@ -116,6 +116,11 @@ test('arriving at the Milky Way from Earth shows it face on, filling the screen 
     await expect(globe).toHaveAttribute('data-target', target ?? '');
     await expect(globe).toHaveAttribute('data-distance', distance ?? '');
   });
+  await test.step('Back returns to the Earth view before the flight and the turn', async () => {
+    await page.goBack();
+    await expect(globe).toHaveAttribute('data-distance', '3.00');
+    await expect(globe).toHaveAttribute('data-target', '20.0,-70.0');
+  });
   expect(problems).toEqual([]);
 });
 
