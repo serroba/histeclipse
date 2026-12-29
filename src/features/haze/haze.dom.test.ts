@@ -266,7 +266,7 @@ describe('Haze and dust on the globe (#507)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(hazeFeature.watches(on)).toContain('average');
     const { context } = mounted();
-    const front = hazeFeature.mount(context, context as never);
+    const front = hazeFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

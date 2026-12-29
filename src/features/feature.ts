@@ -347,14 +347,17 @@ export interface FeatureDefinition<Needs extends Capability> {
 }
 
 /** A feature as the app mounts it: it takes from all the capabilities only those it asked for. */
-export interface Feature extends Omit<FeatureDefinition<Capability>, 'mount'> {
-  mount(core: FeatureCore, capabilities: Capabilities): FeatureInstance;
+export interface Feature<Needs extends Capability = Capability> extends Omit<
+  FeatureDefinition<Needs>,
+  'mount'
+> {
+  mount(core: FeatureCore, capabilities: Pick<Capabilities, Needs>): FeatureInstance;
 }
 
 /** A feature from its definition, lent on mounting the core and the capabilities it names. */
 export function feature<const Needs extends Capability>(
   definition: FeatureDefinition<Needs>,
-): Feature {
+): Feature<Needs> {
   return {
     ...definition,
     mount(core, capabilities) {

@@ -33,7 +33,9 @@ export interface FeatureFront<Needs extends Capability> extends Omit<
   body(): Promise<(context: FeatureContext<Needs>) => FeatureInstance>;
 }
 
-export function lazyFeature<const Needs extends Capability>(front: FeatureFront<Needs>): Feature {
+export function lazyFeature<const Needs extends Capability>(
+  front: FeatureFront<Needs>,
+): Feature<Needs> {
   const { id, needs, watches, picks } = front;
   return feature<Needs>({
     id,

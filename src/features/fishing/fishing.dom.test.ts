@@ -194,7 +194,7 @@ describe('fishing on the globe (#2081)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(fishingFeature.watches(on)).toContain('globe');
     const { context } = mounted();
-    const front = fishingFeature.mount(context, context as never);
+    const front = fishingFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

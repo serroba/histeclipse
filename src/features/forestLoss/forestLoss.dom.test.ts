@@ -254,7 +254,7 @@ describe('Forest loss on the globe (#503)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(forestLossFeature.watches(on)).toContain('lost');
     const { context } = mounted();
-    const front = forestLossFeature.mount(context, context as never);
+    const front = forestLossFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

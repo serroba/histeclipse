@@ -218,7 +218,7 @@ describe('built-up land on the globe (#2349)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(builtUpFeature.watches(on)).toContain(on.layers);
     const { context } = mounted();
-    const front = builtUpFeature.mount(context, context as never);
+    const front = builtUpFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);
