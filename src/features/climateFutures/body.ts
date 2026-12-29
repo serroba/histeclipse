@@ -37,12 +37,13 @@ import { thamesGlobe } from './thamesGlobe';
 import { climateLayer, projected } from './climateLayer';
 import { curtainLayer, twoFutures } from './curtain';
 import type { ClimateView, PanelView } from './panel';
+import { requestTerrain } from '../terrain';
 import { fieldHere } from './fieldHere';
 import { loadWarmingMaps } from './warmingImages';
 import { projecting, showingFutures, temperatureAhead, temperatureYears } from '.';
 import './scene.css';
 
-type Context = FeatureContext<'evenLight' | 'camera' | 'overPage'>;
+type Context = FeatureContext<'evenLight' | 'camera' | 'overPage' | 'iceAgeEarth'>;
 
 /** The two fields load independently. Whichever finishes first, only the selected one draws. */
 function records(context: Context) {
@@ -94,6 +95,9 @@ function records(context: Context) {
       what: 'hottest-day maps',
       context,
     }),
+    terrain: () => {
+      requestTerrain(context);
+    },
     shelf: loadOnce({
       fetch: async () => {
         const meta = await loadShelf(base + 'data/shelf/index.json', fetchJson);
@@ -178,6 +182,7 @@ function requestShown(
 ) {
   if (projecting(state) && state.climate.page === 'coasts') {
     loads.shelf.want();
+    if (loads.shelf.value()) loads.terrain();
     if (state.climate.coast) return 'fixed';
     loads.sea.want();
     return 'path';

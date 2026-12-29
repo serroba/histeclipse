@@ -20,6 +20,7 @@ export type { SurfaceLabel } from './labelWrites';
 
 import type { MoonName, MoonPlanet } from '../astro/moonOrbits';
 import type { GeoPoint } from '../core/geo';
+import type { ReliefPainter } from './reliefPaint';
 import type { PaintSlot } from './paintSlots';
 import type { EarthPart, PartUniforms } from './earthParts';
 import type { LayerCapabilities, LayerCapability } from './layerCapabilities';
@@ -135,7 +136,10 @@ export const DEEP_PAINT_ORDER = {
 } as const;
 
 /** Paints a layer's part of the history map; `statesOver` when the states are drawn on top. */
-export type HistoryPainter = (canvas: HTMLCanvasElement, statesOver: boolean) => void;
+export type HistoryPainter = ((canvas: HTMLCanvasElement, statesOver: boolean) => void) & {
+  /** A finer version of an opaque map, when it is the top layer. */
+  readonly relief?: ReliefPainter;
+};
 
 /** The order the history map's parts are painted in, lower first; the states go over them all. */
 export const HISTORY_PAINT_ORDER = {

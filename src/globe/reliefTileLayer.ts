@@ -7,18 +7,21 @@
 import { type BufferGeometry, type Mesh, type ShaderMaterial, Texture, Vector2 } from 'three';
 
 import type { ReliefTiles } from '../data/reliefTiles';
+import { reliefPaint, type ReliefPainter } from './reliefPaint';
 import { createEarthTileLayer, type EarthTileLayer, type EarthTileOptions } from './earthTiles';
 
 export interface ReliefTileLayer {
   /** Draw tiles from now on, read as the manifest says, with their files under `folder`. */
   readonly enable: (tiles: ReliefTiles, folder: string) => void;
-  readonly update: (...args: Parameters<EarthTileLayer['update']>) => boolean;
+  readonly update: (...args: [...Parameters<EarthTileLayer['update']>, ReliefPainter?]) => boolean;
 }
 
 export function createReliefTileLayer(
   earth: Mesh<BufferGeometry, ShaderMaterial>,
   options: Omit<EarthTileOptions, 'anisotropy' | 'data' | 'detail'>,
 ): ReliefTileLayer {
+  const paint = reliefPaint();
+  let grid: ReliefTiles | undefined;
   const reliefCells = { value: new Vector2() };
   const reliefOffset = { value: 0 };
   const layer = createEarthTileLayer(earth, {
@@ -37,10 +40,15 @@ export function createReliefTileLayer(
   });
   return {
     enable: (tiles, folder) => {
+      grid = tiles;
       reliefCells.value.set(tiles.tileSize, tiles.border);
       reliefOffset.value = tiles.offset;
       layer.enable(tiles, folder);
     },
-    update: (camera, on, now) => layer.update(camera, on, now),
+    update(camera, on, now, painter) {
+      const fading = layer.update(camera, on, now);
+      if (grid) paint(grid, painter ? layer.visible() : [], painter);
+      return fading;
+    },
   };
 }

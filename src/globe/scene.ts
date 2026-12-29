@@ -37,9 +37,7 @@ import { EarthSurfaces } from './earthSurfaces';
 import { installEarthFold } from './earthFold';
 import { createMoonMesh } from './moonMesh';
 import { moonReliefPart } from './moonRelief';
-import { createEarthTileLayer } from './earthTiles';
-import { groundDetail } from './groundDetail';
-import { createReliefTileLayer } from './reliefTileLayer';
+import { groundTiles } from './groundTiles';
 import { BodiesInSpace } from './bodiesInSpace';
 import { createSpinAxis, PlacePin } from './earthMarks';
 import {
@@ -128,22 +126,7 @@ export function createGlobe(
   });
   const { maxTextureSize } = renderer.capabilities;
   const limits = tileLimits(maxTextureSize, matchMedia('(pointer: coarse)').matches);
-  const tileOptions = (name: string) => ({
-    limits,
-    pixels: () => renderer.domElement.height,
-    requestRender: invalidate,
-    reportLevel: (z: number) => {
-      if (z > 0) container.dataset[`${name}Level`] = String(z);
-      else Reflect.deleteProperty(container.dataset, `${name}Level`);
-    },
-    report: (...counts: number[]) => (container.dataset[name] = counts.join('/')),
-  });
-  const earthTiles = createEarthTileLayer(earth, {
-    ...tileOptions('earthTiles'),
-    detail: groundDetail,
-    anisotropy: renderer.capabilities.getMaxAnisotropy(),
-  });
-  const reliefTiles = createReliefTileLayer(earth, tileOptions('reliefTiles'));
+  const tiles = groundTiles(earth, renderer, container, invalidate, limits);
 
   // Deep time: Earth's spin axis, its poles' labels clear of the panels (#1743).
   const spinAxis = createSpinAxis(() => rig.insets);
@@ -295,8 +278,7 @@ export function createGlobe(
         renderer.domElement.height,
         maxTextureSize,
       );
-      const relief = reliefTiles.update(camera, surfaces.todaysGround && earth.visible, now);
-      const more = earthTiles.update(camera, !surfaces.deepTime && earth.visible, now) || relief;
+      const more = tiles.update(camera, now, surfaces, overlays.relief);
       // 1 when the camera looks at the Sun from Earth's side, as SDO did; −1 from behind.
       container.dataset['sunFacing'] = sunMeshes.shade(camera).toFixed(3);
       // In deep time the Sun, Moon and planets are where they are today, which says nothing
@@ -419,10 +401,7 @@ export function createGlobe(
     canvas: renderer.domElement,
     maxTextureSize,
     tileLimits: limits,
-    setEarthTiles: (tiles, folder) => {
-      if ('offset' in tiles) reliefTiles.enable(tiles, folder);
-      else earthTiles.enable(tiles, folder);
-    },
+    setEarthTiles: tiles.setEarthTiles,
     setSunDirection([x, y, z]) {
       sunDirection.set(x, y, z).normalize();
       stage.invalidate();

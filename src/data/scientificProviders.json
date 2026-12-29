@@ -49,6 +49,12 @@
     "manifestSha256": "ecd53dbe8678ab0f8d303845d36498d872ea87634e2b514d7ce0a4c706f76696",
     "sources": ["gaiaDr4Catalogue", "gaiaDr4ParallaxBias", "prusti2016Gaia"]
   },
+  "mekong": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "mekong-1.0.0",
+    "manifestSha256": "7ed356c04fb4fbe4d5fae7b036240c4ea82466e44ffcc47da41a021b6b3a9de2",
+    "sources": ["mekongDeltaDTM", "seeger2026", "copernicusWbm"]
+  },
   "relief": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "relief-1.0.0",

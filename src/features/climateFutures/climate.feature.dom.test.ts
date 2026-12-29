@@ -25,6 +25,13 @@ it('keeps a pin, the map and the link together from a warming year to a chosen l
   const shown = mount(climateFuturesFeature, {
     camera: { setCamera: vi.fn(), zoomTo: vi.fn(), onCameraChange: vi.fn() },
     evenLight: { setEvenLight },
+    iceAgeEarth: {
+      tileLimits: null,
+      setEarthTiles: vi.fn(),
+      setShelf: vi.fn(),
+      setIce: vi.fn(),
+      setSeaIce: vi.fn(),
+    },
     overPage: {
       add: (node) => {
         container.append(node);

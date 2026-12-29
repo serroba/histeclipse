@@ -27,6 +27,7 @@ import {
   Vector3,
   Vector4,
   type BufferGeometry,
+  type IUniform,
   type PerspectiveCamera,
   type Texture,
 } from 'three';
@@ -48,8 +49,16 @@ const SEGMENTS = 16;
 
 type EarthMesh = Mesh<BufferGeometry, ShaderMaterial>;
 
+/** An optional painted overlay can replace the world map on just this patch. */
+export interface TilePatch {
+  readonly key: TileKey;
+  readonly image: HTMLImageElement;
+  readonly uniforms: Record<string, IUniform>;
+}
+
 interface Tile {
   readonly key: TileKey;
+  patch?: TilePatch;
   mesh: EarthMesh | null;
   failed?: boolean;
   /** How opaque the tile is drawn, for its fade. */
@@ -60,6 +69,8 @@ interface Tile {
 }
 
 export interface EarthTileLayer {
+  /** Ready patches being drawn this frame, including any parents covering gaps. */
+  visible(): TilePatch[];
   /** Draw tiles from now on, from the manifest, with the tiles' files under `folder`. */
   enable(tiles: TilePyramid, folder: string): void;
   /**
@@ -138,6 +149,7 @@ function patchMesh(
     dayRect: { value: new Vector4(...tileRect(level, tile.key)) },
     dayAlpha: tile.alpha,
   };
+  tile.patch = { key: tile.key, image: map.image as HTMLImageElement, uniforms: own };
   // The globe's shader and uniforms, shared: it builds in parts as they are first shown, deep
   // time's ground among them (`defines`), and swaps some uniforms for new ones, so take them
   // afresh before each draw.
@@ -359,6 +371,12 @@ export function createEarthTileLayer(earth: EarthMesh, options: EarthTileOptions
   }
 
   return {
+    visible() {
+      const patches: TilePatch[] = [];
+      for (const { mesh, patch } of kept.values())
+        if (mesh?.visible === true && patch) patches.push(patch);
+      return patches;
+    },
     enable(tiles, folder) {
       manifest ??= { tiles, folder };
       options.requestRender();

@@ -1,0 +1,230 @@
+.coast-map .climate-pick.mekong-open {
+  min-height: 44px;
+}
+
+dialog.mekong {
+  width: min(500px, 100dvw - 16px);
+  max-width: calc(100dvw - 16px);
+  max-height: calc(100dvh - 16px);
+  margin: auto;
+  padding: 0 14px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: #0a1020;
+  border: 1px solid #303e59;
+  border-radius: 14px;
+  box-shadow: 0 8px 40px rgb(0 0 0 / 50%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mekong::backdrop {
+  background: rgb(2 4 11 / 68%);
+}
+
+.mekong header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  background: #0a1020;
+}
+
+.mekong h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.mekong p {
+  margin: 0 0 10px;
+}
+
+.mekong button,
+.mekong select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #496080;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #152138;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mekong button:hover,
+.mekong select:hover {
+  border-color: var(--accent);
+}
+
+.mekong :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mekong-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mekong-controls label {
+  display: grid;
+  gap: 4px;
+}
+
+.mekong select {
+  width: 100%;
+  font-size: 16px;
+}
+
+.mekong-map {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  background: var(--space);
+  border-radius: 8px;
+}
+
+.mekong-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mekong-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #03050b,
+    inset 0 0 0 1px #03050b;
+}
+
+.mekong-scale {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  text-align: center;
+  color: white;
+  background: rgb(3 5 11 / 72%);
+  border-bottom: 3px solid white;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.mekong-key:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+
+.mekong-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mekong-key i {
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 3px;
+}
+
+.mekong-location,
+.mekong-limit,
+.mekong details {
+  color: #b9c4dc;
+}
+
+.mekong-retry {
+  margin-bottom: 10px;
+}
+
+.mekong details {
+  border-top: 1px solid var(--panel-border);
+}
+
+.mekong summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.mekong summary,
+.mekong a {
+  color: var(--accent);
+}
+
+@media (width >= 620px), (width >= 520px) and (orientation: landscape) {
+  dialog.mekong {
+    width: min(920px, max(620px, 100dvh + 140px));
+  }
+
+  .mekong-body.is-ready {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(195px, 33%, 290px);
+    grid-auto-rows: min-content;
+    column-gap: 16px;
+  }
+
+  .mekong-map {
+    grid-column: 1;
+    grid-row: 1 / 6;
+    align-self: start;
+    width: 100%;
+  }
+
+  .mekong-key:not([hidden]) {
+    flex-direction: column;
+  }
+
+  .mekong-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (width < 620px) and (height <= 760px) {
+  .mekong header {
+    padding: 5px 0;
+  }
+
+  .mekong p,
+  .mekong-map,
+  .mekong-controls,
+  .mekong-key:not([hidden]) {
+    margin-bottom: 6px;
+  }
+}
+
+@media (orientation: landscape) and (width >= 520px) and (height <= 540px) {
+  dialog.mekong {
+    width: min(800px, 100dvh + 340px);
+  }
+
+  .mekong-body.is-ready {
+    grid-template-columns: minmax(0, min(48%, 100dvh - 120px)) minmax(0, 1fr);
+  }
+
+  .mekong-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mekong-key:not([hidden]) {
+    flex-direction: row;
+  }
+}

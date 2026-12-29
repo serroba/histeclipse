@@ -20,6 +20,12 @@ interface Comparison {
   after: Path;
 }
 
+// At a tile shoreline both sides can round to 0 m even though the
+// original, unrounded ocean mask separates them.
+function crossing(a: number, b: number) {
+  return a === b ? 0.5 : a / (a - b);
+}
+
 // The same crossings bound the coloured water and its outline. Walk the
 // wet corners clockwise. At a saddle each wet corner has its own triangle.
 function cell(
@@ -38,10 +44,10 @@ function cell(
   const ne = (mask & 2) !== 0;
   const se = (mask & 4) !== 0;
   const sw = (mask & 8) !== 0;
-  const top = nw !== ne ? x + a / (a - b) : null;
-  const right = ne !== se ? y + b / (b - c) : null;
-  const bottom = sw !== se ? x + d / (d - c) : null;
-  const left = nw !== sw ? y + a / (a - d) : null;
+  const top = nw !== ne ? x + crossing(a, b) : null;
+  const right = ne !== se ? y + crossing(b, c) : null;
+  const bottom = sw !== se ? x + crossing(d, c) : null;
+  const left = nw !== sw ? y + crossing(a, d) : null;
   if (top !== null && right !== null && bottom !== null && left !== null) {
     saddle(x, y, nw, top, right, bottom, left, line, water);
   } else {
@@ -112,15 +118,16 @@ function perimeter(
   if (left !== null) point(x, left, true);
 }
 
-/** Trace both water surfaces on the 0.1° grid. In gaps only the known reference line remains. */
+/** In gaps only the known reference line remains. Tiles supply their joined masks. */
 export function traceCoast(
   grid: ElevationGrid,
   rise: Rise,
   line: Segment,
   comparison?: Comparison,
+  surface = coastCells(grid, rise),
 ): void {
   const { columns, values, lowest } = grid;
-  const { cells, level } = coastCells(grid, rise);
+  const { cells, level } = surface;
   for (let i = 0; i < cells.length; i += 3) {
     const k = valueAt(cells, i);
     const x = k % columns;
@@ -159,18 +166,29 @@ function backdrop(grid: ElevationGrid, reference: Path2D) {
   canvas.height = grid.rows;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  paintGround(ctx, grid, reference);
+  terrain.set(grid, canvas);
+  return canvas;
+}
+
+function paintGround(
+  ctx: CanvasRenderingContext2D,
+  grid: ElevationGrid,
+  reference: Path2D,
+  water?: Uint8Array,
+) {
   const image = ctx.createImageData(grid.columns, grid.rows);
   for (let i = 0; i < grid.values.length; i++) {
     const z = valueAt(grid.values, i) + grid.lowest;
-    const t = z < 0 ? 1 + z / 200 : z / 55;
-    image.data[4 * i] = z < 0 ? 12 + 12 * t : 207 - 74 * t;
-    image.data[4 * i + 1] = z < 0 ? 43 + 52 * t : 187 - 36 * t;
-    image.data[4 * i + 2] = z < 0 ? 76 + 45 * t : 130 - 10 * t;
+    const wet = water ? water[i] !== 0 : z < 0;
+    const t = wet ? Math.max(0, Math.min(1, 1 + z / 200)) : Math.max(0, Math.min(1, z / 55));
+    image.data[4 * i] = wet ? 12 + 12 * t : 207 - 74 * t;
+    image.data[4 * i + 1] = wet ? 43 + 52 * t : 187 - 36 * t;
+    image.data[4 * i + 2] = wet ? 76 + 45 * t : 130 - 10 * t;
     image.data[4 * i + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
-  // The reference does not move. Paint it once into the shelf image, at
-  // the centres of the terrain pixels, avoiding 86,000 strokes per step.
+  // Both nodes and cell-centred relief values sit at pixel centres.
   ctx.translate(0.5, 0.5);
   ctx.lineWidth = 2.3;
   ctx.strokeStyle = '#092743';
@@ -178,8 +196,6 @@ function backdrop(grid: ElevationGrid, reference: Path2D) {
   ctx.lineWidth = 1.4;
   ctx.strokeStyle = REFERENCE_COLOUR;
   ctx.stroke(reference);
-  terrain.set(grid, canvas);
-  return canvas;
 }
 
 function segment(path: Path2D): Segment {
@@ -189,30 +205,35 @@ function segment(path: Path2D): Segment {
   };
 }
 
-export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
-  const cached = terrain.get(grid);
+function drawing(
+  grid: ElevationGrid,
+  rise: Rise,
+  cached: boolean,
+  surface?: ReturnType<typeof coastCells>,
+) {
   const reference = new Path2D();
   const projected = new Path2D();
   const change = new Path2D();
   const regional = typeof rise !== 'number';
   const before = regional ? new Path2D() : change;
   if (rise === 0) {
-    if (!cached) traceCoast(grid, 0, segment(reference));
+    if (!cached) traceCoast(grid, 0, segment(reference), undefined, surface);
   } else {
-    traceCoast(grid, rise, segment(projected), {
-      reference: cached ? undefined : segment(reference),
-      before,
-      after: change,
-    });
+    traceCoast(
+      grid,
+      rise,
+      segment(projected),
+      {
+        reference: cached ? undefined : segment(reference),
+        before,
+        after: change,
+      },
+      surface,
+    );
     if (regional) change.addPath(before);
   }
-  const terrainMap = cached ?? backdrop(grid, reference);
-  return (canvas) => {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.save();
-    ctx.scale(canvas.width / (grid.columns - 1), canvas.height / (grid.rows - 1));
-    if (terrainMap) ctx.drawImage(terrainMap, -0.5, -0.5);
+
+  function overlay(ctx: CanvasRenderingContext2D, width: number) {
     // Even-odd filling removes water common to both outlines. Within the
     // reference sea, the remaining difference is newly exposed ground.
     if (rise !== 0) {
@@ -228,9 +249,39 @@ export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
       // A single texture pixel keeps the reference visible when the two
       // coasts overlap and avoids expanding each short line into a polygon.
       ctx.strokeStyle = SHORE_COLOUR;
-      ctx.lineWidth = (grid.columns - 1) / canvas.width;
+      ctx.lineWidth = width;
       ctx.stroke(projected);
     }
+  }
+  return { reference, overlay };
+}
+
+/** The patch canvas includes the border, one output pixel per relief sample. */
+export function paintCoastTile(
+  ctx: CanvasRenderingContext2D,
+  grid: ElevationGrid,
+  water: Uint8Array,
+  rise: Rise,
+  surface: ReturnType<typeof coastCells>,
+): void {
+  const { reference, overlay } = drawing(grid, rise, false, surface);
+  ctx.save();
+  paintGround(ctx, grid, reference, water);
+  overlay(ctx, 1);
+  ctx.restore();
+}
+
+export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
+  const cached = terrain.get(grid);
+  const { reference, overlay } = drawing(grid, rise, !!cached);
+  const terrainMap = cached ?? backdrop(grid, reference);
+  return (canvas) => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.scale(canvas.width / (grid.columns - 1), canvas.height / (grid.rows - 1));
+    if (terrainMap) ctx.drawImage(terrainMap, -0.5, -0.5);
+    overlay(ctx, (grid.columns - 1) / canvas.width);
     ctx.restore();
   };
 }

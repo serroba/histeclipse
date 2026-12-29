@@ -30,12 +30,27 @@ move the year bar or press Play. A shared link keeps the choice. For example,
 of 2 m. Replace `200cm` with `3C-2050` to show the 2050 assessment for 3°C.
 The regional, reference and stress checkboxes remain local to the open viewer.
 
-The [terrain](../data-pipeline/src/histeclipse_pipeline/shelf.py) samples ETOPO1 every
+The [world map](../data-pipeline/src/histeclipse_pipeline/shelf.py) samples ETOPO1 every
 0.1° with whole-metre heights. The [tracer](../src/features/climateFutures/coastTrace.ts)
 interpolates the shore between samples. Present terrain stands in for the 1995–2014
 reference. Narrow channels and barriers can disappear, and the source grid masks inland
 depressions below sea level. Tides, storms, erosion, engineering works and local ground
 movement can all change what happens on a real coast. Avoid property, depth and area claims.
+
+### Zoom in on a coast
+
+At the Mekong delta, compare the river mouths at 0 and 200 cm without moving the pin.
+The [close-up](../src/features/climateFutures/coastRelief.ts) redraws both shores on
+the same [ETOPO 2022 terrain](scientific-providers.md#terrain) as the Ice Age globe.
+At 4′, 2′ and 1′ the north–south spacing is about 7.4, 3.7 and 1.9 km respectively.
+Both lines can move as the terrain changes. Heights still come in whole metres.
+
+Only ocean cells seed the rise. The sea can reach low ground through neighbouring
+cells sharing a side. Visible tiles at the same resolution exchange water connections
+through their overlapping borders, including across the date line. A path outside the
+loaded tiles can be missed. Gaps in regional projections still show only the reference.
+When another map covers the coast or a curtain divides the view, keep the world map
+so both layers retain their order.
 
 **Local check at `ef4b67d04`.** Decode `public/data/shelf/today.webp` with the shipped
 offset of −200 m. Compare the ocean-connected masks and ordered line segments for
@@ -97,7 +112,11 @@ latency and memory on physical phones before considering continuous updates.
 ## Data decision
 
 Issues 1–4 reuse the 477,264-byte shelf and existing projections, with the warming
-summaries in the viewer. No new map downloads.
+summaries in the viewer. Zooming in requests the visible terrain tiles on demand.
+Levels 2 and 3 are local. The finest level comes from the existing Earth release.
+The example tile covering the Mekong delta is 250,700 bytes plus 34,938 bytes of
+release metadata on a cold visit. The number of tiles depends on zoom and screen size.
+Missing or invalid detail leaves the coarser map in place. These zoom levels reuse existing releases.
 
 On 29 December 2026, the [successful viewer build](https://github.com/serroba/histeclipse/actions/runs/52456832137)
 contained 673,893,941 bytes, leaving 126,106,059 bytes below the project cap.
@@ -105,6 +124,16 @@ The [mobile bandwidth sample](https://github.com/serroba/histeclipse/actions/run
 used 2,146,131 viewer bytes at startup with zero provider requests. A separate terrain
 visit used 3,933,233 viewer bytes and 271,450 Earth bytes. Neither sample measures
 Coasts or total monthly demand. Universe needs no changes.
+
+### Mekong Delta pilot
+
+Open **Mekong Delta · 30 m** from Coasts. This [local study](https://github.com/serroba/histeclipse/issues/2550) covers a 54.6 km square around 9.35° N, 106° E. A matching **Try a rise** preset carries over. Otherwise the study starts at +200 cm. Changing the height or zoom leaves the globe alone. **Back to Coasts** restores focus to the button.
+
+[Seeger and Minderhoud](https://doi.org/10.5281/zenodo.18347786) referenced [DeltaDTM v1.1](https://doi.org/10.4121/21997565.V4) to local mean sea level over 1993 to July 2021. Use only 0, 20, 50, 100, 200 and 500 cm. The [regional assessment](https://doi.org/10.1038/s41598-026-38315-y) found a 55 cm root mean square difference after comparing at 500 m. That cannot establish accuracy at one 30 m cell or support a dated projection.
+
+We sampled the Copernicus water mask at the centres of the native UTM 48N cells. From ocean cells we followed four neighbours through rivers and land strictly below each height. Lakes, missing data and conflicts between terrain and water classification block the connection. The calculation treats each height independently of the viewport. Two runs with 320 and 1,152 cells of surrounding terrain disagreed on the first connected level in 26,314 cells. We show those in grey with the 136,115 missing or conflicting cells. Orange distinguishes the 1,149 land cells already connected at zero. The result omits tides, drainage, defences, storms, erosion and future land motion. A connection is no guarantee of flooding.
+
+The [publishing guide](scientific-providers.md#mekong-delta) covers the data and [local checks](../e2e/mekong.spec.ts). This pilot leaves the wider coastline and climate projections intact.
 
 ### Proposed pilot · Delaware Bay
 

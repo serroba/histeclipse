@@ -7,7 +7,7 @@ import { coastPainter } from './coastTrace';
 import { coasts } from './coasts';
 import type { CoastField, SeaLevels } from './seaLevel';
 
-vi.mock('./coastTrace', () => ({ coastPainter: vi.fn() }));
+vi.mock('./coastTrace', () => ({ coastPainter: vi.fn(() => vi.fn()) }));
 beforeEach(() => {
   vi.clearAllMocks();
 });

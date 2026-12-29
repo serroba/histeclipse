@@ -88,8 +88,9 @@ function fixture() {
                   : others.shift(),
       }),
     },
+    iceAgeEarth: { tileLimits: null },
     evenLight: { setEvenLight: light },
-  } as unknown as FeatureContext<'evenLight' | 'camera' | 'overPage'>;
+  } as unknown as FeatureContext<'evenLight' | 'camera' | 'overPage' | 'iceAgeEarth'>;
   const feature = mountFutures(context);
   const draw = (state: ViewState) => feature.show?.(state, 2451545);
   return { feature, draw, layer, curtain, measured, panel, key, light, refresh, fetchJson };
