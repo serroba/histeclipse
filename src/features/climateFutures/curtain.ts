@@ -109,8 +109,8 @@ const MIDDLE = 0.5;
 const NAME_ROOM = 32;
 /** How far down the free space the grip sits, as in curtain.css: below the globe's middle. */
 const GRIP_AT = 0.78;
-/** Half the knob drawn on the line, px: how far the grip stops short of what covers the globe. */
-const HALF_KNOB = 16;
+/** Half the 44px touch target in curtain.css. The visible knob is smaller. */
+const HALF_GRIP = 22;
 /** The room across the free space is sounded in hundredths of its width. */
 const STEPS = 100;
 
@@ -137,11 +137,11 @@ function reachOf(box: DOMRect, clear: (x: number, y: number) => boolean): Reach 
   while (from > 0 && open(from - 1)) from -= 1;
   let to = half;
   while (to < STEPS && open(to + 1)) to += 1;
-  // Where something stops it, the whole knob stays clear of it.
-  const inset = box.width > 0 ? HALF_KNOB / box.width : 0;
+  // Keep the whole grip within reach, including at the screen edges.
+  const inset = box.width > 0 ? HALF_GRIP / box.width : 0;
   return {
-    from: from === 0 ? 0 : Math.min(MIDDLE, from / STEPS + inset),
-    to: to === STEPS ? 1 : Math.max(MIDDLE, to / STEPS - inset),
+    from: Math.min(MIDDLE, from / STEPS + inset),
+    to: Math.max(MIDDLE, to / STEPS - inset),
   };
 }
 
@@ -173,6 +173,7 @@ export const curtainLayer = needing(['curtainAt'], (host): GlobeLayer<CurtainSid
   const { root, grip, left, right } = build();
   host.container.append(root);
   let share = MIDDLE;
+  let said = '';
   let reach: Reach = { from: 0, to: 1 };
   /** Whether nothing covers the curtain at a point: what is found there is the curtain itself. */
   const clear = (x: number, y: number): boolean => {
@@ -186,8 +187,9 @@ export const curtainLayer = needing(['curtainAt'], (host): GlobeLayer<CurtainSid
     const free = Number.parseFloat(style.getPropertyValue('--free-left')) || 0;
     const width = host.container.clientWidth - free;
     root.style.setProperty('--at', String(share));
+    grip.setAttribute('aria-valuetext', `${grip.value}% along the slider. ${said}`);
     // A side too narrow for its name goes without: the name would be cut, or cross the line.
-    const room = (side: number): number => side * width - NAME_ROOM;
+    const room = (side: number): number => side * width + HALF_GRIP - NAME_ROOM;
     left.root.classList.toggle('is-cut', room(share - reach.from) < left.root.offsetWidth);
     right.root.classList.toggle('is-cut', room(reach.to - share) < right.root.offsetWidth);
     host.curtainAt(free + share * width);
@@ -223,7 +225,6 @@ export const curtainLayer = needing(['curtainAt'], (host): GlobeLayer<CurtainSid
   document.addEventListener('free-space', fit);
   document.addEventListener('panels-placed', fit);
 
-  let said = '';
   return {
     update(sides) {
       const was = root.hidden === true;
@@ -241,7 +242,6 @@ export const curtainLayer = needing(['curtainAt'], (host): GlobeLayer<CurtainSid
       // Only what changed is laid out again: this runs with every turn of the globe.
       if (!was && saying === said) return;
       said = saying;
-      grip.setAttribute('aria-valuetext', saying);
       fit();
     },
     dispose() {

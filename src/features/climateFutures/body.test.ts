@@ -101,9 +101,16 @@ describe('Climate futures on the modern Earth', () => {
       expect(showingFutures(state)).toBe(false);
       expect(climateFuturesFeature.watches(state)).toEqual([]);
     }
-    expect(climateFuturesFeature.watches(on)).toEqual([on.climate, null, on.location, false]);
+    expect(climateFuturesFeature.watches(on)).toEqual([
+      on.climate,
+      'here',
+      null,
+      on.location,
+      false,
+    ]);
     expect(climateFuturesFeature.watches({ ...on, location: null })).toEqual([
       on.climate,
+      'here',
       null,
       on.camera.target,
       false,
@@ -112,7 +119,7 @@ describe('Climate futures on the modern Earth', () => {
     // step of London's plan (#2395).
     expect(
       climateFuturesFeature.watches({ ...on, camera: wholeThames(true), planStep: 2 }),
-    ).toEqual([on.climate, 2, on.location, true]);
+    ).toEqual([on.climate, 'here', 2, on.location, true]);
   });
 
   it('keeps a late rainfall response from replacing the selected temperature map', async () => {
@@ -414,7 +421,7 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     expect(key).toHaveBeenLastCalledWith(null);
   });
   it('hangs a curtain between two paths compared in a year, the other’s map beyond it (#2405)', async () => {
-    const { draw, layer, curtain } = fixture();
+    const { draw, layer, curtain, panel } = fixture();
     vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
     const compared = (at: number): ViewState => {
       const state = year(at, 'futures');
@@ -426,9 +433,16 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
         expect.objectContaining({ map: levels[0], other: levels[3] }),
       );
     });
-    expect(curtain).toHaveBeenLastCalledWith({
+    const sides = {
       left: { path: 'SSP1-2.6', level: 1.5 },
       right: { path: 'SSP5-8.5', level: 4 },
+    };
+    expect(curtain).toHaveBeenLastCalledWith(sides);
+    expect(panel.mock.lastCall?.[0]).toMatchObject({ curtain: sides });
+    draw(compared(2030));
+    expect(overTrack.mock.lastCall?.[0]).toMatchObject({
+      map: 'field',
+      curtain: { left: { level: null }, right: { level: 1.5 } },
     });
     // One path again, or another page: the globe is whole.
     draw(year(2090, 'futures'));

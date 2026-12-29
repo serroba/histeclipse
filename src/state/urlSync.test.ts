@@ -26,6 +26,13 @@ describe('createUrlSync', () => {
     expect(isStep(changed, base)).toBe(true);
   });
 
+  it('retraces topics and their maps without stepping through path changes (#2404)', () => {
+    const sea: ViewState = { ...base, layers: new Set(['futures']), climateTopic: 'sea' };
+    expect(isStep({ ...sea, climateTopic: 'here' }, sea)).toBe(true);
+    expect(isStep(sea, { ...sea, climate: { ...sea.climate, page: 'coasts' } })).toBe(true);
+    expect(isStep(sea, { ...sea, climate: { ...sea.climate, scenario: 'SSP3-7.0' } })).toBe(false);
+  });
+
   it('makes London’s plan one visit, however many of its steps are followed (#2395)', () => {
     const played: ViewState = { ...base, planStep: 1 };
     const next: ViewState = { ...base, planStep: 2 };

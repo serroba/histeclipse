@@ -67,7 +67,13 @@ export const climateFuturesFeature = lazyFeature({
   wanted: (state) => showingFutures(state) || temperatureYears(state),
   watches: (state) => [
     ...(showingFutures(state)
-      ? [state.climate, state.planStep, state.location ?? state.camera.target, overThames(state)]
+      ? [
+          state.climate,
+          state.climateTopic,
+          state.planStep,
+          state.location ?? state.camera.target,
+          overThames(state),
+        ]
       : []),
     // The path picked is no change of moment: the map follows it when another is.
     ...(temperatureYears(state) ? [state.climate.scenario] : []),

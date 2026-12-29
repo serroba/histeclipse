@@ -1,3 +1,4 @@
+import type { TopicId } from './topics';
 import type { FishSource } from './fishPlan';
 import type { CropSource } from './cropSource';
 import { coasts } from './coasts';
@@ -33,6 +34,7 @@ import type { Change, ClimateShown } from './shown';
 import { element } from '../../ui/dom';
 import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { amocOutlook } from './amocOutlook';
+import type { CurtainSides } from './curtain';
 import { placeLine } from './placeLine';
 import { planSteps, type StepBeside } from './planSteps';
 import { isSubject, subjectHead, SUBJECTS } from './subjects';
@@ -40,6 +42,7 @@ import './panel.css';
 
 export interface ClimateView {
   readonly fields: LocalFields;
+  readonly curtain?: CurtainSides | null;
   readonly shelf?: ElevationGrid | null;
   readonly coastFailed?: boolean;
   readonly regions?: Regions;
@@ -54,6 +57,7 @@ export interface ClimateView {
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;
   readonly deficits?: DeficitSource;
+  readonly topic: TopicId;
   readonly selection: ClimateShown;
   readonly warming?: WarmingSeries | null;
   readonly pathways: Pathways | null;
@@ -281,10 +285,9 @@ function lineFor(view: ClimateView | null, heat: RowAsks['heat']): string | null
  * back at the row that led to it. On a phone it is the sheet that scrolls, not the panel. The
  * control that was tapped is put away with its page, so the one that undoes it is held.
  */
-function subjectOver(change: Change, { leads, topic }: ReturnType<typeof forecasts>) {
+function subjectOver(change: Change, { leads }: ReturnType<typeof forecasts>) {
   const head = subjectHead((page) => {
-    topic(SUBJECTS[page].topic);
-    change({ page: 'timeline' });
+    change({ page: 'timeline', topic: SUBJECTS[page].topic });
   });
   /** What stands for the page left, on the page shown. */
   const place = (page: ClimateShown['page'], from: string): HTMLElement | null => {

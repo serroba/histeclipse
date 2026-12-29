@@ -97,3 +97,43 @@
   color: var(--ink-muted);
   font-size: 12px;
 }
+
+/* Give each open subject a short way back and an invitation to continue. */
+.topic-page .topic-steps {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-block: 12px 6px;
+
+  & > button {
+    min-height: 44px;
+    margin: 0;
+    padding: 7px 8px;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    color: var(--ink-muted);
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  & > .topic-return {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  & > .topic-next:not([hidden]) {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    background: rgb(255 183 94 / 0.07);
+    text-align: left;
+    white-space: normal;
+
+    & strong {
+      color: var(--accent);
+      font-size: 13px;
+    }
+  }
+}

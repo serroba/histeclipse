@@ -48,9 +48,13 @@ type Context = FeatureContext<'evenLight' | 'camera' | 'overPage'>;
 function controls(context: Context, asks: RowAsks, visit: ReturnType<typeof measurementVisit>) {
   return context.globe.addLayer(
     climatePanel(
-      ({ year, ...patch }) => {
+      ({ year, topic, ...patch }) => {
         context.change((state) => {
-          const next = { ...state, climate: { ...state.climate, ...patch } };
+          const next = {
+            ...state,
+            climateTopic: topic ?? state.climateTopic,
+            climate: { ...state.climate, ...patch },
+          };
           // The bar is the only clock (#2182).
           return year === undefined ? next : atYearAhead(next, year);
         });
@@ -242,25 +246,20 @@ function climateLoads(
   playingView: boolean,
   shores: boolean,
 ) {
-  return active === null
-    ? null
-    : shores
-      ? reportAll(true, [loads.shelf, loads.sea])
-      : reportAll(true, [
-          loads.index,
-          loads.countries,
-          ...(playingView
-            ? [
-                loads.temperature,
-                loads.precipitation,
-                loads.warming,
-                loads.pathways,
-                loads.amoc,
-                loads.heat,
-                loads.sea,
-              ]
-            : [loads[active]]),
-        ]);
+  if (active === null) return null;
+  if (shores) return reportAll(true, [loads.shelf, loads.sea]);
+  const fields = playingView
+    ? [
+        loads.temperature,
+        loads.precipitation,
+        loads.warming,
+        loads.pathways,
+        loads.amoc,
+        loads.heat,
+        loads.sea,
+      ]
+    : [loads[active]];
+  return reportAll(true, [loads.index, loads.countries, ...fields]);
 }
 
 /** The rows that have a map of their own (#2060), which takes the field's place while it shows. */
@@ -293,7 +292,7 @@ function rowMaps(context: Context) {
 function panelView(
   state: ViewState,
   loads: ReturnType<typeof records>,
-  shown: Pick<ClimateView, 'selection' | 'data' | 'thames' | 'heatWork'> & {
+  shown: Pick<ClimateView, 'selection' | 'data' | 'thames' | 'heatWork' | 'curtain'> & {
     /** The field the year's path shows; none in a year no path covers. */
     readonly active: WarmingVariable | null;
     readonly planning: boolean;
@@ -303,6 +302,7 @@ function panelView(
   if (active === null) return showingFutures(state) ? { outside: view.selection.year } : null;
   return {
     ...view,
+    topic: state.climateTopic,
     failed: fieldFailed(loads, active, planning),
     index: loads.index.value(),
     warming: loads.warming.value(),
@@ -369,7 +369,8 @@ export function mountFutures(context: Context): FeatureInstance {
         [timeline, shores, measured, row.covers, map !== undefined, split.beyond].includes(true),
       );
       // Past today with Temperature alone, the key is the one beside the globe (#2181).
-      key.show(...keyShown(row, map, active === null ? null : selection, rows.asks.heat.wanted()));
+      const shown = active === null ? null : selection;
+      key.show(...keyShown(row, map, shown, rows.asks.heat.wanted(), split));
       // Past today the hatching always shows: it is part of what names a projection.
       const agreement = following || selection.agreement;
       layer.update(row.on ? null : projected(map, split.other, { agreement, countries }));
@@ -383,6 +384,7 @@ export function mountFutures(context: Context): FeatureInstance {
               data,
               active,
               planning: playingView,
+              curtain: split.sides,
             }),
       );
     },

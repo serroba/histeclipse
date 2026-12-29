@@ -108,7 +108,7 @@ export function planPlay(
     },
     stay() {
       before = null;
-      context.change((state) => away(state, null));
+      context.change((state) => ({ ...away(state, null), climateTopic: 'stories' }));
     },
   };
 }

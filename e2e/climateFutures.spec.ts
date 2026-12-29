@@ -551,14 +551,19 @@ test('two paths compared hang a curtain down the globe, a future on each side (#
     await grip.focus();
     await page.keyboard.press('ArrowLeft');
     await expect.poll(at).toBeLessThan(middle);
-    // As far left as it goes it stops short of the panels: it can still be taken hold of.
-    await page.keyboard.press('Home');
-    await expect.poll(at).toBeLessThan(middle - 40);
-    const held = await curtain.locator('.curtain-knob').evaluate((knob) => {
-      const { left, top, width, height } = knob.getBoundingClientRect();
-      return document.elementFromPoint(left + width / 2, top + height / 2)?.className;
-    });
-    expect(held).toBe('curtain-grip');
+    // At either end the finger can still take hold, clear of panels and screen edges.
+    const knob = curtain.locator('.curtain-knob');
+    for (const key of ['Home', 'End']) {
+      await page.keyboard.press(key);
+      if (key === 'Home') await expect.poll(at).toBeLessThan(middle - 40);
+      else await expect.poll(at).toBeGreaterThan(middle + 40);
+      await expect(knob).toBeInViewport({ ratio: 1 });
+      const held = await knob.evaluate((node) => {
+        const { left, top, width, height } = node.getBoundingClientRect();
+        return document.elementFromPoint(left + width / 2, top + height / 2)?.className;
+      });
+      expect(held).toBe('curtain-grip');
+    }
   });
   await test.step('When one path is left, Then the globe is whole again', async () => {
     const panel = page.getByRole('region', { name: 'Climate futures' });
@@ -800,6 +805,8 @@ test('the stories have a shelf, and a place by the Thames offers London’s plan
     .click();
   const marked = topics.getByRole('button', { name: 'Stories' });
   await expect(marked).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/climateTopic=stories/);
+  await expect(marked).toBeFocused();
   // The last in its row: a row scrolls by whole pixels, so in some fonts a fraction of one is cut.
   await expect(marked).toBeInViewport({ ratio: 0.98 });
   await expect(panel.locator('.plan-place')).toBeHidden();

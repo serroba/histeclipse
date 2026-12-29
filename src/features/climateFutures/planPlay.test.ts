@@ -85,6 +85,7 @@ describe('London’s plan, one step at a time (#2395)', () => {
     asks.play();
     asks.to(3);
     asks.stay();
+    expect(at().climateTopic).toBe('stories');
     expect(at().planStep).toBeNull();
     expect(at().time.date.year).toBe(2070);
     expect(setCamera).not.toHaveBeenCalled();
