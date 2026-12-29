@@ -298,7 +298,7 @@ describe('the dams on the globe (#2081)', () => {
     expect(damsFeature.watches(on)[0]).toBe(on.layers);
     expect(damsFeature.picks).toBe('dam');
     const { context } = mounted();
-    const front = damsFeature.mount(context, context as never);
+    const front = damsFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

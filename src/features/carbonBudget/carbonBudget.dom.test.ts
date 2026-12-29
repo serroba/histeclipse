@@ -162,7 +162,7 @@ describe('the carbon budget as a feature', () => {
   it('Given the front, Then its body loads only with the layer on, on Earth over the years', async () => {
     const { context, refresh } = mounted();
     expect(carbonBudgetFeature.watches(on)[0]).toBe(on.layers);
-    const front = carbonBudgetFeature.mount(context, context as never);
+    const front = carbonBudgetFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

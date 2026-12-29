@@ -261,7 +261,7 @@ describe('Ocean acidity on the globe (#504)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(oceanAcidityFeature.watches(on)).toContain('change');
     const { context } = mounted();
-    const front = oceanAcidityFeature.mount(context, context as never);
+    const front = oceanAcidityFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

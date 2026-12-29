@@ -301,7 +301,7 @@ describe('Farmland on the globe (#503)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(farmlandFeature.watches(on)).toContain('both');
     const { context } = mounted();
-    const front = farmlandFeature.mount(context, context as never);
+    const front = farmlandFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

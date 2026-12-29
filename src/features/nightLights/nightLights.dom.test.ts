@@ -238,7 +238,7 @@ describe('night lights on the globe (#2081)', () => {
   it('Given its front, Then its body is wanted only over the years', () => {
     expect(nightLightsFeature.watches(on)[0]).toBe(on.layers);
     const { context } = mounted();
-    const front = nightLightsFeature.mount(context, context as never);
+    const front = nightLightsFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

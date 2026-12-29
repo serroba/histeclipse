@@ -264,7 +264,7 @@ describe('Land water on the globe (#506)', () => {
   it('Given its front, Then its body is wanted only on Earth over the years', () => {
     expect(landWaterFeature.watches(on)).toContain('trend');
     const { context } = mounted();
-    const front = landWaterFeature.mount(context, context as never);
+    const front = landWaterFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);

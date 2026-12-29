@@ -121,7 +121,7 @@ describe('the Roman mines on the globe (#2079)', () => {
     expect(ancientMiningFeature.watches(on)[0]).toBe(on.layers);
     expect(ancientMiningFeature.picks).toBe('mine');
     const { context } = mounted();
-    const front = ancientMiningFeature.mount(context, context as never);
+    const front = ancientMiningFeature.mount(context, context);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();
     front.show?.(on, JD);
