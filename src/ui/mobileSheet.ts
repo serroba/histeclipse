@@ -102,10 +102,11 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
             : last.speed;
       settle(snap(position(), start.stops, start.height + start.y - last.y, speed));
       skipClick = true;
-    } else if (!late && e.pointerType === 'touch') {
+    } else if (e.pointerType === 'touch') {
       // A browser may suppress the compatibility click on a tap just after a flick.
       // Activate on release, ignoring a subsequent click from that same finger.
-      handle.click();
+      const button = late && e.target instanceof Element ? e.target.closest('button') : handle;
+      button?.click();
       skipClick = true;
     }
     start = undefined;

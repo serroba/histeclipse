@@ -285,6 +285,26 @@ it('pulls a sheet by a handle that holds buttons, leaving a tap to the button un
   expect(settle).toHaveBeenLastCalledWith('half');
   button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
   expect(tapped).toHaveBeenCalledOnce();
+  // A phone can omit the click just after a swipe. The tap still reaches the
+  // button, including when it starts on the icon inside it.
+  const icon = element('span', {});
+  button.append(icon);
+  for (const type of ['pointerdown', 'pointerup']) {
+    icon.dispatchEvent(
+      new PointerEvent(type, {
+        pointerType: 'touch',
+        pointerId: 2,
+        isPrimary: true,
+        bubbles: true,
+      }),
+    );
+  }
+  expect(tapped).toHaveBeenCalledTimes(2);
+  expect(icon.dispatchEvent(new Event('touchend', { cancelable: true, bubbles: true }))).toBe(
+    false,
+  );
+  button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+  expect(tapped).toHaveBeenCalledTimes(2);
   // The row scrolled sideways instead: the browser takes the gesture, and the sheet stays.
   send('pointerdown', 600, 3000);
   send('pointermove', 560, 3100);
