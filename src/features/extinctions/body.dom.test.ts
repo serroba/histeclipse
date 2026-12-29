@@ -161,6 +161,28 @@ describe('the extinctions, the feature’s body', () => {
     expect(document.querySelector('.strike-clock-close')?.textContent).toBe('Deep time');
   });
 
+  it('restores a paused impact at the saved camera and pauses again to open My journey', async () => {
+    const { context, strikes, refresh } = fakeContext();
+    const shown = mountExtinctions(context);
+    const impact = { ...on, explore: 'chicxulub' };
+    // A fresh journey link can name the clock before either the feature or the data is ready.
+    shown.pick?.('paused:3600');
+    shown.show?.(impact, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(impact, JD);
+    const clock = document.querySelector<HTMLElement>('.strike-clock');
+    expect(clock?.dataset['playing']).toBe('false');
+    expect(clock?.querySelector('.strike-clock-when')?.textContent).toBe('1 hour after');
+    expect(strikes.flyTo).not.toHaveBeenCalled();
+    clock?.querySelector<HTMLButtonElement>('.strike-clock-play')?.click();
+    expect(clock?.dataset['playing']).toBe('true');
+    document.dispatchEvent(new Event('life-journey'));
+    expect(clock?.dataset['playing']).toBe('false');
+    clock?.querySelector<HTMLButtonElement>('.strike-clock-close')?.click();
+  });
+
   it('shows the same evidence inline only in the active Chicxulub journey', async () => {
     const { shown, cards, evidence } = await loaded({ ...on, explore: 'chicxulub' });
     shown.pick?.('chicxulub');

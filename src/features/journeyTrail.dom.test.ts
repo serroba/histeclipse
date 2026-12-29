@@ -93,6 +93,38 @@ it('combines ticks, keeps saved moments fixed and never merges different reading
   expect(log.list()).toEqual([]);
 });
 
+it('keeps a paused impact through panning and saving, with no per-frame writes or carry-over to another visit', () => {
+  const log = journeyLog(() => sessionStorage);
+  const trail = journeyTrail(log.record);
+  const impact = state(arrivalSearch('?explore=chicxulub'));
+  const rex = state(arrivalSearch('?explore=tyrannosaurus'));
+  trail.track(impact);
+  trail.pauseImpact(impact, -10);
+  trail.pauseImpact(impact, 0);
+  trail.track({ ...impact, camera: { ...impact.camera, distance: 4 } });
+  expect(log.list()).toHaveLength(0);
+  trail.flush();
+  const strike = log.list()[0];
+  if (!strike) throw new Error('no impact');
+  expect(state(strike.query).camera.distance).toBe(4);
+  expect(describeStop(strike)).toBe('66 Ma · The strike');
+  log.record(strike, true);
+  trail.pauseImpact(impact, 3600);
+  trail.pauseImpact(impact, 86400);
+  trail.endImpact();
+  expect(trail.current(impact)?.strike).toBeUndefined();
+  expect(log.list().at(-1)?.strike).toBe(86400);
+  trail.track(rex);
+  trail.pauseImpact(rex, 20);
+  expect(log.list().map(describeStop)).toEqual(['66 Ma · The strike', '66 Ma · 1 day after']);
+  expect(trail.current(rex)?.strike).toBeUndefined();
+  expect(trail.current(impact)?.strike).toBeUndefined();
+  expect(journeyLog(() => sessionStorage).list()).toEqual(log.list());
+  const invalid = ['1', null, -11, 4e13].map((value) => ({ ...strike, strike: value }));
+  invalid.push({ ...strike, query: 'ma=66&layers=extinctions', strike: 0 });
+  expect(readStops(JSON.stringify([...invalid, strike]), 6)).toEqual([strike]);
+});
+
 it('keeps the dinosaur map and its last camera, habitat and impact through a trip to a sky', () => {
   const stops: Stop[] = [];
   const trail = journeyTrail((item) => {

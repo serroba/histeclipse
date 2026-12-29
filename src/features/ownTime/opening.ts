@@ -150,6 +150,7 @@ export function openClock(
   const zero = event.ma ?? ma;
   let stopClear = (): void => undefined;
   document.documentElement.toggleAttribute('data-own-time', true);
+  let restoring = event.pausedAt !== undefined;
   const clock = createStrikeClock({
     title: event.title,
     onTimeline: event.onTimeline === true,
@@ -158,7 +159,9 @@ export function openClock(
     ...marked(event),
     onMoment: (seconds) => {
       playing.at(seconds);
-      guide.at(seconds);
+      // Keep a saved camera on arrival. The guide can take over once the reader moves time.
+      if (!restoring) guide.at(seconds);
+      restoring = false;
       deep.at(seconds);
       if (zero === null) return;
       const at = zero - seconds / MYR;
@@ -182,6 +185,6 @@ export function openClock(
     lent.overPage.add(clock.root);
     stopClear = keepClear(clock.root, lent.strikes);
   }
-  clock.open(deep.from(ma));
+  clock.open(event.pausedAt ?? deep.from(ma), restoring);
   return clock;
 }

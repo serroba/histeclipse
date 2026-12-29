@@ -63,6 +63,28 @@ function clock() {
 }
 
 describe('the strike clock’s panel (#1173)', () => {
+  it('pauses for My journey and restores the exact phase at an hour boundary', () => {
+    const impact = createStrikeClock({
+      title: 'Chicxulub impact',
+      phases: PHASES,
+      onTimeline: true,
+      onMoment: vi.fn(),
+      onClose: vi.fn(),
+    });
+    const record = vi.fn();
+    document.addEventListener('life-impact', record, { once: true });
+    impact.open();
+    document.dispatchEvent(new Event('life-journey'));
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ detail: -10 }));
+    expect(impact.root.dataset['playing']).toBe('false');
+    impact.close();
+    impact.open(3600, true);
+    expect(impact.root.dataset['playing']).toBe('false');
+    expect(impact.root.dataset['phase']).toBe('veil');
+    expect(impact.root.querySelector('.strike-clock-when')?.textContent).toBe('1 hour after');
+    impact.close();
+  });
+
   it('opens at the approach, playing, and says what is coming', () => {
     const { made, onMoment } = clock();
     expect(made.isOpen()).toBe(false);

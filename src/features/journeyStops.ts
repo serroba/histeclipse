@@ -1,3 +1,5 @@
+import { clockText, strikeMoment } from '../deepTime/strikeClock';
+import { stops as dinosaurStops } from '../explore/dinosaurStops';
 import { periodAt } from '../deepTime/periods';
 import { CHICXULUB, DINOSAUR_MAP, TYRANNOSAURUS } from '../explore/destinations';
 import { parseViewState, serializeViewState } from '../state/url';
@@ -9,6 +11,8 @@ export interface Stop {
   title: string;
   query: string;
   find: string;
+  /** A paused Chicxulub clock, seconds from impact. Never a request to start playback. */
+  strike?: number;
 }
 const key = 'histeclipse.life.v1';
 const allowed = new Set([
@@ -43,6 +47,7 @@ export function stopAt(state: ViewState, title: string, find = ''): Stop {
 }
 export function describeStop(stop: Stop): string {
   const state = parseViewState(stop.query, new Date()).state;
+  if (stop.strike !== undefined) return '66 Ma · ' + clockText(stop.strike);
   return state.investigation ? describeStudy(state.investigation) : describeLife(state, stop.find);
 }
 
@@ -93,12 +98,21 @@ function valid(value: unknown): value is Stop {
     !validFind(find)
   )
     return false;
-  return validView(query, find);
+  return validView(query, find, 'strike' in value ? value.strike : undefined);
 }
 
-function validView(query: string, find: unknown) {
+function validView(query: string, find: unknown, strike: unknown) {
   const { warnings, state } = parseViewState(query, new Date());
   if (warnings.length) return false;
+  if (
+    strike !== undefined &&
+    (!strikeMoment(strike) ||
+      find !== '' ||
+      state.investigation ||
+      state.lineages ||
+      !dinosaurStops(state).atImpact)
+  )
+    return false;
   // Require exactly the fields a study exports. No mixed or repeated parameters.
   if (state.investigation) return find === '' && query === studyStop(state.investigation).query;
   return allowedQuery(query) && (state.lineages !== null || state.ma !== null);
@@ -112,7 +126,9 @@ export function readStops(text: string, limit: number): Stop[] {
     return items
       .slice(0, limit)
       .filter(valid)
-      .map(({ title, query, find }: Stop) => ({ title, query, find }));
+      .map(({ title, query, find, strike }: Stop) =>
+        strike === undefined ? { title, query, find } : { title, query, find, strike },
+      );
   } catch {
     return [];
   }
@@ -165,7 +181,7 @@ export function journeyLog(storage: () => Storage): {
     },
     record(stop, explicit = false) {
       const last = stops.at(-1);
-      if (last?.query === stop.query && last.find === stop.find) {
+      if (last?.query === stop.query && last.find === stop.find && last.strike === stop.strike) {
         if (explicit) moving = undefined;
         return;
       }

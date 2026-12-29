@@ -59,6 +59,8 @@ export type { ProxyChart, ProxyReading } from './proxyChart';
 export interface OwnTimeEvent {
   /** In a guided view this clock can take the timeline's place. */
   readonly onTimeline?: boolean;
+  /** A saved moment opens paused at this many seconds from the event. */
+  readonly pausedAt?: number;
   /** Which event: the same one reached by two layers is watched once. */
   readonly key: string;
   /** What its clock is called: "Chicxulub, in its own time". */

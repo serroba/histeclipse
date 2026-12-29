@@ -5,7 +5,8 @@ import type { ViewState } from '../state/viewState';
 import type { MarkerCard } from '../ui/markerCard';
 import type { Feature } from './feature';
 import { element } from '../ui/dom';
-import { currentStop, journeyTrail } from './journeyTrail';
+import { strikeMoment } from '../deepTime/strikeClock';
+import { journeyTrail } from './journeyTrail';
 import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyStops';
 
 class Follow extends Event {
@@ -81,17 +82,7 @@ function cancelPreviewOnClose(card: MarkerCard, pick: (id: string) => boolean) {
   });
 }
 
-export function mountJourney(
-  store: Pick<Store<ViewState>, 'get' | 'subscribe'>,
-  opener: ViewOpener,
-  features: readonly Feature[],
-  pick: (id: string) => boolean,
-  card?: MarkerCard,
-): void {
-  const log = journeyLog(() => window.sessionStorage);
-  const trail = journeyTrail(log.record);
-  window.addEventListener('pagehide', trail.flush);
-  if (card) cancelPreviewOnClose(card, pick);
+function sharedStops() {
   const fragment = location.hash;
   const shared = fragment.startsWith('#life-trip=');
   let incoming: Stop[] = [];
@@ -103,6 +94,26 @@ export function mountJourney(
     }
     history.replaceState(history.state, '', location.pathname + location.search);
   }
+  return { incoming, shared };
+}
+
+export function mountJourney(
+  store: Pick<Store<ViewState>, 'get' | 'subscribe'>,
+  opener: ViewOpener,
+  features: readonly Feature[],
+  pick: (id: string) => boolean,
+  card?: MarkerCard,
+): void {
+  const log = journeyLog(() => window.sessionStorage);
+  const trail = journeyTrail(log.record);
+  window.addEventListener('pagehide', trail.flush);
+  document.addEventListener('life-impact-end', trail.endImpact);
+  document.addEventListener('life-impact', (event) => {
+    if (event instanceof CustomEvent && strikeMoment(event.detail))
+      trail.pauseImpact(store.get(), event.detail);
+  });
+  if (card) cancelPreviewOnClose(card, pick);
+  const { incoming, shared } = sharedStops();
   document.addEventListener('life-visit', (e) => {
     if (!(e instanceof Visit)) return;
     trail.flush();
@@ -126,6 +137,7 @@ export function mountJourney(
       return false;
     document.querySelector<HTMLDialogElement>('.life-finder[open]')?.close();
     opener.query(() => stop.query);
+    if (stop.strike !== undefined) return pick('extinction:paused:' + String(stop.strike));
     if (prefix !== undefined && id !== undefined) {
       history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
       return pick(prefix + ':chart:' + id);
@@ -152,7 +164,7 @@ export function mountJourney(
         incoming,
         restore,
         shared && incoming.length === 0,
-        currentStop(store.get()),
+        trail.current(store.get()),
       );
     });
   }

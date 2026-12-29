@@ -68,8 +68,8 @@ export interface StrikeClockOptions {
 
 export interface StrikeClock {
   readonly root: HTMLElement;
-  /** Open it playing, at the approach or at `seconds` since the event (#1218). */
-  open(seconds?: number): void;
+  /** Play from the approach or a given moment, unless restoring a paused visit. */
+  open(seconds?: number, paused?: boolean): void;
   /** Close it, as the reader does. */
   close(): void;
   readonly isOpen: () => boolean;
@@ -244,43 +244,43 @@ function showMoment(
   );
 }
 
+function controls(scale: ClockScale) {
+  return {
+    play: { className: 'strike-clock-play' },
+    slider: {
+      class: 'strike-clock-range',
+      min: '0',
+      max: String(scale.end),
+      step: String(scale.step),
+      'aria-label': scale.label,
+    },
+    over: true,
+  };
+}
+
 export function createStrikeClock(options: StrikeClockOptions): StrikeClock {
   const scale = options.scale ?? STRIKE_SCALE;
   let position = 0;
+  let seconds = 0;
   let frame: (() => void) | null = null;
   const frames = framePacer();
 
-  const transport = createTransport(
-    {
-      play: { className: 'strike-clock-play' },
-      slider: {
-        class: 'strike-clock-range',
-        min: '0',
-        max: String(scale.end),
-        step: String(scale.step),
-        'aria-label': scale.label,
-      },
-      over: true,
+  const transport = createTransport(controls(scale), {
+    onPlay(play) {
+      (play ? start : pause)();
     },
-    {
-      onPlay(play) {
-        (play ? start : stop)();
-      },
-      onSlide(value) {
-        stop();
-        moveTo(value);
-      },
-    },
-  );
+    onSlide: pause,
+  });
   const view = clockView(options, scale, transport);
   const { root, speed } = view;
   view.closeButton.addEventListener('click', close);
   transport.join(root);
 
   /** Show the moment at `next` on the slider, and tell whoever draws it. */
-  function moveTo(next: number): void {
+  function moveTo(next: number, saved?: number): void {
     position = Math.min(scale.end, Math.max(0, next));
-    const seconds = scale.secondsAt(position);
+    // The log scale's inverse can land just before a boundary such as one hour.
+    seconds = saved ?? scale.secondsAt(position);
     showMoment(view, scale, seconds, phaseAt(options.phases, seconds));
     transport.render(frame !== null, position);
     options.onMoment(seconds);
@@ -291,7 +291,7 @@ export function createStrikeClock(options: StrikeClockOptions): StrikeClock {
     const pace = speed.value as Pace;
     moveTo(position + playedOn(view, scale, [pace, gap, position], options.holds?.() ?? null));
     if (position >= scale.end) {
-      stop();
+      pause();
       if (options.closeAtEnd === true) close();
       return;
     }
@@ -314,19 +314,34 @@ export function createStrikeClock(options: StrikeClockOptions): StrikeClock {
     transport.render(false, position);
   }
 
+  function pause(next?: number): void {
+    stop();
+    if (next !== undefined) moveTo(next);
+    if (options.onTimeline === true)
+      document.dispatchEvent(new CustomEvent('life-impact', { detail: seconds }));
+  }
+
+  const pauseForJourney = (): void => {
+    if (frame !== null) pause();
+  };
+
   function close(): void {
     if (root.hidden === true) return;
     stop();
     root.hidden = true;
+    document.removeEventListener('life-journey', pauseForJourney);
+    if (options.onTimeline === true) document.dispatchEvent(new Event('life-impact-end'));
     options.onClose();
   }
 
   return {
     root,
-    open(seconds) {
+    open(seconds, paused = false) {
       root.hidden = false;
-      moveTo(seconds === undefined ? 0 : scale.positionAt(seconds));
-      start();
+      if (options.onTimeline === true) document.addEventListener('life-journey', pauseForJourney);
+      moveTo(seconds === undefined ? 0 : scale.positionAt(seconds), paused ? seconds : undefined);
+      if (paused) pause();
+      else start();
     },
     close,
     isOpen: () => root.hidden !== true,

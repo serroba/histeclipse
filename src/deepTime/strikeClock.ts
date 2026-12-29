@@ -25,6 +25,11 @@ export function secondsAt(position: number): number {
   return 10 ** (at - STRIKE_AT) - 1;
 }
 
+/** Accept only moments on the strike's own clock when reopening a saved visit. */
+export function strikeMoment(value: unknown): value is number {
+  return typeof value === 'number' && value >= -APPROACH_SECONDS && value <= secondsAt(CLOCK_END);
+}
+
 /** Where on the slider `seconds` since the strike is. */
 export function positionAt(seconds: number): number {
   if (seconds <= 0) return Math.max(0, STRIKE_AT + seconds / APPROACH_SECONDS);

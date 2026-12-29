@@ -739,12 +739,22 @@ Browser Back and Forward retrace that change.
 - Start from **Age of dinosaurs**, find T. rex, turn on Temperature and visit Chicxulub.
   The map, the find, its habitat and the impact are separate stops. The map remembers
   the last camera and age. A shared map keeps the dinosaur route available.
+  Choose **Play impact**, then **Explore → My journey** to pause the impact.
+  **Save current view** keeps this moment as a separate stop as the clock moves on.
+  The stop records seconds relative to the strike, alongside the geological date
+  of 66 Ma. Reopening it from this tab or a selected journey link restores the
+  paused clock and camera. **Return to deep time** gives control back to the map.
+  A normal impact link opens at the site with **Play impact** available.
 - Search for **Herod** and compare the two eclipses. Scrub the night, then switch to
   **Days to Passover**. The night remembers its minute and alignment. The timeline
   remembers the day, event durations and changes to the Passover dates.
 - Search for **VAT 4956**. The Babylon comparison remembers the selected year, Nisannu
   reading, minute from sunset and tablet marks. A visit to a chapter of the diary
   returns to that chapter. Reopening a comparison leaves playback paused.
+
+On a long list, **Latest stop** moves focus to the newest local visit. Back remains
+available while scrolling. The sharing controls tell you how many stops you selected.
+Saving keeps these choices for all visits still on the list.
 
 My journey collects a visit when leaving a stop, opening the list or leaving the page.
 Moving the camera or scrubbing changes that visit. Choose **Save current view** to keep

@@ -1,6 +1,6 @@
 import { changedStudy } from '../state/investigation';
 import type { ViewState } from '../state/viewState';
-import { dinosaurTitle } from '../explore/dinosaurStops';
+import { dinosaurTitle, stops } from '../explore/dinosaurStops';
 import { stopAt, type Stop } from './journeyStops';
 import { studyStop } from './studyStops';
 
@@ -17,12 +17,27 @@ export function currentStop(state: ViewState): Stop | undefined {
 export function journeyTrail(record: (stop: Stop) => void): {
   track: (state: ViewState) => void;
   flush: () => void;
+  current: (state: ViewState) => Stop | undefined;
+  endImpact: () => void;
+  pauseImpact: (state: ViewState, seconds: number) => void;
 } {
   let pending: ViewState | undefined;
   let title: string | null = null;
+  let strike: number | undefined;
+  function current(state: ViewState) {
+    const stop = currentStop(state);
+    return stop && strike !== undefined && !state.investigation && stops(state).atImpact
+      ? { ...stop, strike }
+      : stop;
+  }
+  function pauseImpact(state: ViewState, seconds: number) {
+    if (!stops(state).atImpact || state.lineages || state.investigation) return;
+    track(state);
+    strike = seconds;
+  }
   function flush() {
     if (!pending) return;
-    const stop = currentStop(pending);
+    const stop = current(pending);
     pending = undefined;
     if (stop) record(stop);
   }
@@ -30,9 +45,15 @@ export function journeyTrail(record: (stop: Stop) => void): {
     const next = dinosaurTitle(state);
     const study = state.investigation;
     if (pending && (next !== title || changedStudy(pending.investigation, study))) flush();
+    if (next !== title || study) strike = undefined;
     title = next;
     // A short investigation link is resolved asynchronously at the observing site.
     if (next !== null || (study && state.location)) pending = state;
   }
-  return { track, flush };
+  function endImpact() {
+    // Keep the last pause in the trail. Save current view now refers to deep time again.
+    if (strike !== undefined) flush();
+    strike = undefined;
+  }
+  return { track, flush, current, pauseImpact, endImpact };
 }
