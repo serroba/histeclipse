@@ -114,7 +114,11 @@ function validView(query: string, find: unknown, strike: unknown) {
   )
     return false;
   // Require exactly the fields a study exports. No mixed or repeated parameters.
-  if (state.investigation) return find === '' && query === studyStop(state.investigation).query;
+  if (state.investigation) {
+    // Older observer stops have no explicit bearing and keep their horizon framing.
+    const look = new URLSearchParams(query).has('look') ? state.look : undefined;
+    return find === '' && query === studyStop(state.investigation, look).query;
+  }
   return allowedQuery(query) && (state.lineages !== null || state.ma !== null);
 }
 

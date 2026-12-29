@@ -5,7 +5,8 @@ import { stopAt, type Stop } from './journeyStops';
 import { studyStop } from './studyStops';
 
 export function currentStop(state: ViewState): Stop | undefined {
-  if (state.investigation) return studyStop(state.investigation);
+  if (state.investigation)
+    return studyStop(state.investigation, state.mode === 'sky' ? state.look : undefined);
   if (state.ma === null || state.lineages) return;
   return stopAt(state, dinosaurTitle(state) ?? (state.finds ? 'Fossil view' : 'Earth view'));
 }

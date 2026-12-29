@@ -222,8 +222,10 @@ function sameLook(a: SkyLook, b: SkyLook): boolean {
   return a.azimuth === b.azimuth && a.altitude === b.altitude && a.fov === b.fov;
 }
 
-function formatLook({ azimuth, altitude, fov }: SkyLook): string {
-  return `${fixed(azimuth, 1)},${fixed(altitude, 1)},${fixed(fov, 1)}`;
+export function formatLook({ azimuth, altitude, fov }: SkyLook): string {
+  // Rounding a bearing just west of north must still yield a canonical, reusable link.
+  const bearing = fixed(azimuth, 1);
+  return `${bearing === '360.0' ? '0.0' : bearing},${fixed(altitude, 1)},${fixed(fov, 1)}`;
 }
 
 function parseViewpoint(raw: string): Viewpoint {

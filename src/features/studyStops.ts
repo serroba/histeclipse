@@ -1,4 +1,6 @@
 import { investigationParam, type Investigation } from '../state/investigation';
+import { formatLook } from '../state/url';
+import type { SkyLook } from '../state/viewState';
 import type { Stop } from './journeyStops';
 
 const views = {
@@ -29,10 +31,11 @@ function studyTitle(input: Investigation) {
 
 // The case reconstructs its own observing site and absolute time. A journey never
 // needs to copy the reader's location or the rest of the current URL into a study.
-export function studyStop(input: Investigation): Stop {
+export function studyStop(input: Investigation, look?: SkyLook): Stop {
+  const facing = input.view === 'observer' && look ? '&look=' + formatLook(look) : '';
   return {
     title: studyTitle(input),
-    query: investigationParam.key + '=' + String(investigationParam.format(input)),
+    query: investigationParam.key + '=' + String(investigationParam.format(input)) + facing,
     find: '',
   };
 }
@@ -43,6 +46,9 @@ export function describeStudy(input: Investigation): string {
   parts.push(clockLabel(input));
   if (input.id === 'jerusalem' && input.view === 'compare' && input.overlay === false)
     parts.push('Tablet marks off');
+  const target = input.view === 'observer' ? input.follow : input.target;
+  if (target !== undefined) parts.push('Following ' + target);
+  if (input.pan && input.view !== 'observer') parts.push('Adjusted skies');
   return parts.join(' · ');
 }
 

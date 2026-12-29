@@ -22,7 +22,18 @@ const CASES = {
 } as const;
 const IDS = Object.keys(CASES) as (keyof typeof CASES)[];
 const VIEWS = ['observer', 'compare', 'earth', 'days', 'evidence', 'guide'] as const;
+/** Both cameras turn relative to their own target and share a field of view, in degrees. */
+export interface PairPan {
+  readonly azimuth: number;
+  readonly altitude: number;
+  readonly fov: number;
+}
+
 export interface Investigation {
+  /** The observer follows a single body independently of the paired cameras. */
+  readonly follow?: string | undefined;
+  readonly target?: string | undefined;
+  readonly pan?: PairPan | undefined;
   readonly id: keyof typeof CASES;
   readonly view: (typeof VIEWS)[number];
   /** Candidate year BCE. */
@@ -122,10 +133,63 @@ function diaryFields({ reading, overlay, chapter }: Investigation): string[] {
   ];
 }
 
+const DIARY_TARGETS = ['Moon', 'BetaVirginis', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+
+function targetName(id: Investigation['id'], body: string) {
+  const name = oneOf(body, id === 'herod' ? ['Moon'] : DIARY_TARGETS, 'sky target');
+  return name === 'BetaVirginis' ? 'β Virginis' : name;
+}
+
+function targetKey(name: string) {
+  return name === 'β Virginis' ? 'BetaVirginis' : name;
+}
+
+function angle(raw: string, min: number, max: number) {
+  const value = Number(raw);
+  if (!/^-?\d{1,3}(?:\.\d+)?$/.test(raw) || value < min || value > max)
+    throw new Error('invalid paired sky angle');
+  return value;
+}
+
+// A tagged suffix leaves both the schedule's optional fields and old diary links intact.
+function pairedSky(id: Investigation['id'], aim: string | undefined) {
+  if (aim === undefined) return {};
+  const [body = '', ...offsets] = aim.split(',');
+  const target = targetName(id, body);
+  const tracked = target === 'Moon' ? {} : { target };
+  if (!offsets.length) return tracked;
+  const [azimuth = '', altitude = '', fov = ''] = offsets;
+  if (offsets.length !== 3) throw new Error('expected a paired sky direction and field of view');
+  return {
+    ...tracked,
+    pan: {
+      azimuth: angle(azimuth, -360, 360),
+      altitude: angle(altitude, -120, 120),
+      // The eclipse starts closer than the ordinary sky's one-degree zoom limit.
+      fov: angle(fov, 0.8, 120),
+    },
+  };
+}
+
+function aimFields({ target, pan }: Investigation): string[] {
+  if (target === undefined && !pan) return [];
+  const name = targetKey(target ?? 'Moon');
+  const fields = pan ? [pan.azimuth, pan.altitude, pan.fov].map((n) => Number(n.toFixed(6))) : [];
+  return ['aim', [name, ...fields].join(',')];
+}
+
+function suffix(fields: string[], key: string) {
+  if (fields.at(-2) === key) return fields.splice(-2)[1];
+  return undefined;
+}
+
 export const investigationParam: Param<Investigation | null> = {
   key: 'investigation',
   parse(raw) {
-    const [name = '', page = 'observer', year, offset, ...options] = raw.split(':');
+    const fields = raw.split(':');
+    const follow = suffix(fields, 'follow');
+    const aim = suffix(fields, 'aim');
+    const [name = '', page = 'observer', year, offset, ...options] = fields;
     const id = oneOf(name, IDS, 'investigation');
     const record = CASES[id];
     const view = oneOf(page, VIEWS, 'investigation view');
@@ -134,7 +198,14 @@ export const investigationParam: Param<Investigation | null> = {
     const candidate = Number(
       oneOf(year ?? String(base.candidate), record.years.map(String), 'candidate year'),
     );
-    const settings = { ...base, ...record.parse(options) };
+    if (follow !== undefined && (view !== 'observer' || id !== 'jerusalem'))
+      throw new Error('only the Babylon observer can follow a body');
+    const settings = {
+      ...base,
+      ...record.parse(options),
+      ...pairedSky(id, aim),
+      ...(follow === undefined ? {} : { follow: targetName(id, follow) }),
+    };
     const minutes = offset ?? String(base.minute);
     if (!/^\d{1,4}(?:\.\d+)?$/.test(minutes) || Number(minutes) > (settings.sunset ? 1440 : 360))
       throw new Error('expected a minute within the observing window');
@@ -143,7 +214,15 @@ export const investigationParam: Param<Investigation | null> = {
   format(value) {
     if (!value) return null;
     const { id, view, candidate, minute } = value;
-    return [id, view, candidate, Number(minute.toFixed(3)), ...CASES[id].format(value)].join(':');
+    return [
+      id,
+      view,
+      candidate,
+      Number(minute.toFixed(3)),
+      ...CASES[id].format(value),
+      ...aimFields(value),
+      ...(value.follow !== undefined ? ['follow', targetKey(value.follow)] : []),
+    ].join(':');
   },
 };
 

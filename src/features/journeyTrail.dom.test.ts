@@ -57,6 +57,27 @@ it('remembers the exact Passover schedule and the night behind the timeline with
   );
 });
 
+it('shares just the observer bearing and study, with old and north-facing stops still valid', () => {
+  const original = study('jerusalem:observer:588:90:9:on:follow:Mars');
+  const saved = currentStop({
+    ...original,
+    mode: 'sky',
+    look: { azimuth: 359.98, altitude: 35, fov: 32 },
+  });
+  if (!saved) throw new Error('Missing observer');
+  expect(saved.query).toBe(
+    'investigation=jerusalem:observer:588:90:9:on:follow:Mars&look=0.0,35.0,32.0',
+  );
+  const old = stop('herod:observer:4');
+  const valid = [old, saved];
+  const invalid = [
+    { ...saved, query: saved.query + '&look=0.0,35.0,32.0' },
+    { ...saved, query: saved.query.replace('35.0', '135.0') },
+    { ...saved, query: stop('herod:compare:4').query + '&look=0.0,35.0,32.0' },
+  ];
+  expect(readStops(JSON.stringify([...invalid, ...valid]), 6)).toEqual(valid);
+});
+
 it('does not accept a location, a marker, repeated fields or a different clock in a shared sky stop', () => {
   const valid = stop('herod:observer:4');
   const queries = [

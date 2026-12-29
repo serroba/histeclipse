@@ -2,7 +2,7 @@
 import { afterEach, it, expect, vi } from 'vitest';
 import { IDENTITY } from '../../astro/matrix';
 import { createStore } from '../../state/store';
-import { defaultViewState } from '../../state/viewState';
+import { defaultViewState, initialInvestigation } from '../../state/viewState';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
 import { createObserver, horizonLook, observerTarget } from './observer';
@@ -194,6 +194,25 @@ it('allows tracking the star, Moon and planets, including when a planet sets', (
   sky.container.dispatchEvent(new Event('wheel'));
   expect(select.value).toBe('');
   expect(observerTarget(babylon, 'unavailable')).toBeNull();
+  observer.dispose();
+});
+
+it('restores a Babylon tracking choice and releases it on manual camera input', () => {
+  const { observer, store, find, sky } = setup();
+  store.set((s) => ({ ...s, investigation: initialInvestigation('jerusalem') }));
+  const menu = find('.observer-follow') as HTMLSelectElement;
+  observer.show(babylon, 'Mars');
+  expect(menu.value).toBe('Mars');
+  expect(observer.aim(babylon, store.get().look).azimuth).toBeCloseTo(90);
+  menu.value = star.name;
+  menu.dispatchEvent(new Event('change'));
+  expect(store.get().investigation?.follow).toBe(star.name);
+  observer.show(null);
+  observer.show(babylon, store.get().investigation?.follow);
+  expect(menu.value).toBe(star.name);
+  sky.container.dispatchEvent(new Event('pointerdown'));
+  expect(store.get().investigation?.follow).toBeUndefined();
+  expect(menu.value).toBe('');
   observer.dispose();
 });
 

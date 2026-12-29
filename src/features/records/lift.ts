@@ -1,6 +1,6 @@
 import { loadSky } from '../../data/sky';
 import type { Globe } from '../../globe/globe';
-import type { Investigation } from '../../state/viewState';
+import type { Investigation, PairPan } from '../../state/investigation';
 import { element } from '../../ui/dom';
 import { horizonMotion } from '../../ui/horizonMotion';
 import { svg } from '../../ui/storyTreeDrawing';
@@ -16,13 +16,13 @@ interface Options {
   root: HTMLElement;
   globe: Globe;
   context: PartContext;
+  turned: (pan: PairPan | undefined) => void;
   change: (view: 'observer' | 'compare' | 'earth', candidate?: number) => void;
 }
 
 export interface Lift {
   readonly content: HTMLElement;
-  show(view: View, frames: readonly StudyFrame[], candidate: number): void;
-  readonly recentre: () => void;
+  show(view: View, frames: readonly StudyFrame[], candidate: number, pan?: PairPan): void;
   dispose(): void;
 }
 
@@ -114,7 +114,7 @@ function layout({ root, globe }: Options, pair: ReturnType<typeof liftSkies>) {
 export async function createLift(options: Options): Promise<Lift> {
   const { context, globe, change } = options;
   const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
-  const pair = liftSkies(catalogue, context.base, change);
+  const pair = liftSkies(catalogue, context.base, change, options.turned);
   const ui = layout(options, pair);
   let view: View = null;
   let frame: StudyFrame | undefined;
@@ -158,10 +158,9 @@ export async function createLift(options: Options): Promise<Lift> {
     view = next;
     motion.clear();
     ui.render(undefined, false, 0);
-    // Keep the paired pan and zoom while the reader checks the evidence.
-    if (next !== 'evidence' && next !== 'guide') pair.render([], 0);
+    pair.render([], 0);
   }
-  function show(next: View, frames: readonly StudyFrame[], candidate: number) {
+  function show(next: View, frames: readonly StudyFrame[], candidate: number, pan?: PairPan) {
     const selected = frames.find((f) => f.year === candidate) ?? frames[0];
     if (!selected || (next !== 'earth' && next !== 'compare' && next !== 'days')) {
       if (next !== view || frame) clear(next);
@@ -170,7 +169,7 @@ export async function createLift(options: Options): Promise<Lift> {
     const entering = next !== view || frame?.city !== selected.city;
     frame = selected;
     view = next;
-    pair.render(frames, candidate);
+    pair.render(frames, candidate, pan);
     if (entering) {
       destination = null;
       if (next === 'earth') motion.clear();
@@ -180,7 +179,6 @@ export async function createLift(options: Options): Promise<Lift> {
   }
   return {
     content: ui.content,
-    recentre: pair.reset,
     show,
     dispose() {
       clear();
