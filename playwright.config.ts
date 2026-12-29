@@ -92,7 +92,7 @@ export default defineConfig<DisplayOptions>({
   ...(remoteBaseURL === undefined && {
     webServer: [
       {
-        command: 'pnpm build && pnpm preview --port 4173 --strictPort',
+        command: 'node --experimental-strip-types --no-warnings e2e/preview.ts',
         url: localBaseURL,
         // CI sometimes spends the whole default minute building before preview starts.
         // This allowance is for startup only. Scenario and assertion limits stay unchanged.
