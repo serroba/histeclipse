@@ -340,6 +340,13 @@
     font-size: 12px;
   }
 
+  /* Wider system fonts can exhaust the row. Let the longest label wrap first. */
+  .galaxy-topic-row [data-topic='planets'][data-nearby]:not([hidden]) {
+    flex-shrink: 1;
+    white-space: normal;
+    line-height: 1.1;
+  }
+
   .galaxy-topic-row:has([data-nearby]) .icon {
     display: block;
     margin: -2px 0;
@@ -380,5 +387,15 @@
 
   .galaxy-drawer:has([data-nearby]) .galaxy-rows h3 {
     margin-top: 6px;
+  }
+}
+
+@media (max-width: 340px) {
+  .galaxy-topic-row:has([data-nearby]) {
+    gap: 3px;
+  }
+
+  .galaxy-topic-row:has([data-nearby]) button {
+    letter-spacing: -0.2px;
   }
 }

@@ -2,6 +2,10 @@ import { test, expect, globeRendered } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
 test('the outflow paper opens the Milky Way comparison @mobile', async ({ page, isMobile }) => {
+  test.slow(
+    isMobile,
+    'Opening the comparison from two page loads can take 30 s with software WebGL.',
+  );
   await page.goto('./?cam=0,0,3');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Search the texts' }).click();
