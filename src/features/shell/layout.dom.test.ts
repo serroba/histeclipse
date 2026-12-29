@@ -58,10 +58,13 @@ function page(options: { hud: Box; natural: number; cards: { box: Box; deep?: bo
     boxed(card, box);
     bottom.append(card);
   }
+  const why = document.createElement('dialog');
+  why.className = 'why-dialog';
+  root.append(why);
   const onInsets = vi.fn();
   keepCentred({ root, top, bottom, zoomRail, onInsets });
   observed?.();
-  return { root, top, bottom, zoomRail, onInsets };
+  return { root, top, bottom, zoomRail, onInsets, why };
 }
 
 const HUD = { top: 16, left: 16, width: 540, height: 700 };
@@ -319,4 +322,20 @@ it('gives the Galaxy’s open drawer its room, standing on the clock (#2333)', (
   drawer.hidden = true;
   resized();
   expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
+});
+
+it('keeps a pin above its full-width questions and releases the space on close', () => {
+  const { why, onInsets } = page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [] });
+  why.open = true;
+  why.classList.add('is-here');
+  boxed(why, { top: 16, left: 1024, width: 400, height: 240 });
+  observed?.();
+  expect(onInsets).toHaveBeenLastCalledWith(0, 0, 0);
+  Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+  boxed(why, { top: 600, left: 0, width: 390, height: 300 });
+  observed?.();
+  expect(onInsets).toHaveBeenLastCalledWith(116, 300, 0);
+  why.open = false;
+  observed?.();
+  expect(onInsets).toHaveBeenLastCalledWith(116, 0, 0);
 });

@@ -9,6 +9,7 @@ import { placeText } from '../../ui/placeText';
 import { PERIOD_EVIDENCE } from '../../sources/periodEvidence';
 import type { HereFact, WhyId } from '../../sources/registry';
 import { LAYERS, type Layer, type ViewState } from '../../state/viewState';
+import { canExploreHere } from './asking';
 import type { HereView, WhyMoment } from '../../ui/whySheet';
 
 /** What the layers have loaded, for "Why here?" to read. */
@@ -18,7 +19,11 @@ export interface HereData {
 }
 
 /** What each layer on the map has at the place picked: "Why here?". */
-export function hereView(state: ViewState, data: HereData): HereView | null {
+export function hereView(
+  state: ViewState,
+  data: HereData,
+  related: HereView['related'] = [],
+): HereView | null {
   if (state.location === null || state.ma !== null) return null;
   // In the layers' own order (#909), as the Sources list is.
   const place = (layer: Layer): number => LAYERS.indexOf(layer);
@@ -26,7 +31,7 @@ export function hereView(state: ViewState, data: HereData): HereView | null {
     .map(([layer, fact], index) => ({ fact, at: place(layer), index }))
     .sort((a, b) => a.at - b.at || a.index - b.index)
     .map(({ fact }) => fact);
-  return { place: placeText(state.location), facts };
+  return { place: placeText(state.location), facts, related };
 }
 
 /** What "Here" depends on, so it is written again only when that changes. */
@@ -34,6 +39,7 @@ export function hereVersion(state: ViewState, data: HereData): string {
   return [
     state.location === null ? '' : placeText(state.location),
     state.time.date.year,
+    canExploreHere(state),
     [...state.layers].join(','),
     data.features.map(([, { text }]) => text).join('/'),
   ].join('|');

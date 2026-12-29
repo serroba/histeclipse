@@ -576,6 +576,23 @@ the years); a fossil → the climate then (same moment, temperature on); a craft
 journey (unless it is the mission followed). Fossil cards keep their own action to explore a lineage.
 The relations live in `src/explore/related.ts`.
 
+### Ask a question at a pin (#1870)
+
+From Earth's zoom controls choose **Why here?**, then tap the globe. With no
+layers on, try a place near Athens in 2024. **What rock lies here?** checks
+today's surface map. A place outside its coverage gets a gap message.
+**What changed in the ice ages?** takes the same pin to 21,000 years ago.
+Try that question over the North Sea with a sea layer on. Use Back to
+reopen the evidence, then Forward to return to the ice.
+
+In 500 BCE, turn on **States and empires** and choose a place in Persia
+(32.5°N, 51.7°E). Ask **How did people live here?**
+The date stays put. The regional assessment names the year it describes,
+which may differ from the year on the globe. Starting with **Ways of life**
+can offer the reverse route. A question only adds a map if it can leave the
+existing layers in place. **What does the sky look like?** opens the sky from
+the pin at that same moment. Back returns to the place and its evidence.
+
 ### Follow a place into deep time (#1868, #1870)
 
 Pin Athens on Earth and choose **Ice ages**. Move the slider to 21,000 years ago.

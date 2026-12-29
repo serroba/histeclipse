@@ -17,6 +17,7 @@ import {
 } from '../sources/registry';
 import { citedParagraph, citedText } from './citedText';
 import { element } from './dom';
+import type { RelatedStep } from './markerCard';
 import { bookIcon, KIND_NAMES } from './icons';
 import type * as WhyContent from './whyContent';
 import { copyFrom, sourceItem, sourceLink } from './whySources';
@@ -45,6 +46,7 @@ function section(title: string, ...content: (Node | string)[]): HTMLElement {
 export interface HereView {
   readonly place: string;
   readonly facts: readonly HereFact[];
+  readonly related: readonly RelatedStep[];
 }
 
 /** What a why says of the moment shown: for deep time's map, the period's own evidence. */
@@ -52,6 +54,17 @@ export interface WhyMoment {
   readonly title: string;
   readonly lines: readonly string[];
   readonly sources: readonly SourceId[];
+}
+
+function question({ label, explain, run }: RelatedStep): HTMLButtonElement {
+  const button = element(
+    'button',
+    { type: 'button', class: 'why-related' },
+    element('strong', {}, label),
+    element('span', {}, explain),
+  );
+  button.addEventListener('click', run);
+  return button;
 }
 
 export function createWhySheet(
@@ -131,50 +144,44 @@ export function createWhySheet(
     return button;
   }
 
+  function localFact(fact: HereFact): HTMLElement {
+    const item = element('li', {}, element('strong', {}, fact.title), ' ', fact.text, ' ');
+    if (fact.link)
+      item.append(
+        element(
+          'a',
+          { href: fact.link.href, target: '_blank', rel: 'noopener noreferrer' },
+          fact.link.label,
+        ),
+        ' ',
+      );
+    item.append(markFor(fact.why, fact.title));
+    return item;
+  }
+
   function openHere(): void {
     const view = here();
+    const following =
+      body.contains(document.activeElement) && document.activeElement?.matches('.why-related');
     heading.textContent = view === null ? 'Why here?' : `Here: ${view.place}`;
     body.replaceChildren(
-      ...(view === null
-        ? [element('p', { class: 'why-here-empty' }, 'Tap the globe to pick a place.')]
-        : view.facts.length === 0
-          ? [
-              element(
-                'p',
-                { class: 'why-here-empty' },
-                'No layer on the map has a record of its own here. Turn on States, Ways of life or Rocks in Layers.',
-              ),
-            ]
-          : [
-              element(
-                'ul',
-                { class: 'why-here' },
-                ...view.facts.map((fact) =>
-                  element(
-                    'li',
-                    {},
-                    element('strong', {}, fact.title),
-                    ' ',
-                    fact.text,
-                    ' ',
-                    ...(fact.link === undefined
-                      ? []
-                      : [
-                          element(
-                            'a',
-                            { href: fact.link.href, target: '_blank', rel: 'noopener noreferrer' },
-                            fact.link.label,
-                          ),
-                          ' ',
-                        ]),
-                    markFor(fact.why, fact.title),
-                  ),
-                ),
-              ),
-            ]),
+      view && view.facts.length > 0
+        ? element('ul', { class: 'why-here' }, ...view.facts.map(localFact))
+        : element(
+            'p',
+            { class: 'why-here-empty' },
+            view ? 'No local records on the open layers.' : 'Tap the globe to pick a place.',
+          ),
+      ...(view?.related.map(question) ?? []),
       element('div', { class: 'why-actions' }, linkButton()),
     );
     reveal();
+    if (following === true) {
+      // Adding a layer replaces the button. Put its answer in reach of the keyboard.
+      dialog.scrollTop = 0;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   }
 
   function reveal(): void {
@@ -322,6 +329,7 @@ export function createWhySheet(
   /** The view asked for last, once what it says has loaded. */
   function render(): void {
     const view = shown;
+    dialog.classList.toggle('is-here', view === 'here');
     if (view === null) {
       if (dialog.open) dialog.close();
     } else if (view === 'here') openHere();

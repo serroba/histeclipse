@@ -61,9 +61,17 @@ function tellSheet(bottom: HTMLElement, panels: HTMLElement | null): void {
   if (focused) path.focus();
 }
 
+// A pin centred on a phone should stay above its questions as the evidence fills in.
+function hereInset(why: Element | null): number {
+  if (why?.matches('.is-here[open]') !== true) return 0;
+  const box = why.getBoundingClientRect();
+  return box.width >= window.innerWidth - 1 ? window.innerHeight - box.top : 0;
+}
+
 export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): void {
   foldHud(top);
   foldBar(bottom);
+  const why = root.querySelector('.why-dialog');
   const update = (): void => {
     keepNameClear(top);
     const box = top.getBoundingClientRect();
@@ -86,7 +94,11 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
       ?.getBoundingClientRect();
     const insets = {
       top: spans ? box.bottom : 0,
-      bottom: drawer === undefined ? under : Math.max(under, window.innerHeight - drawer.top),
+      bottom: Math.max(
+        under,
+        drawer === undefined ? 0 : window.innerHeight - drawer.top,
+        hereInset(why),
+      ),
     };
     // A narrow date panel that reaches down past the middle of the free height would cover the
     // globe's left side: the globe moves over into the space to its right (#946).
@@ -136,6 +148,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
   });
   observer.observe(top);
   observer.observe(bottom);
+  if (why) observer.observe(why);
   window.addEventListener('resize', update);
 }
 

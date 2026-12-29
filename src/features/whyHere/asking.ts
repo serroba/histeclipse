@@ -4,7 +4,9 @@
  */
 
 import type { Store } from '../../state/store';
-import { atPlanetScale, type ViewState } from '../../state/viewState';
+import { atPlanetScale, layerTurned, type ViewState } from '../../state/viewState';
+import type { RelatedStep } from '../../ui/markerCard';
+import { placeQuestions, type NextView } from './questions';
 import type { ZoomRail } from '../../ui/zoomRail';
 
 /** Where "Why here?" is offered: on Earth's globe, in the years. */
@@ -20,7 +22,23 @@ export function whyAsked(asking: boolean, why: ViewState['why']): ViewState['why
   return why === 'here' ? null : why;
 }
 
+/** Avoid leaving a specialist view or detaching a camera without the reader asking. */
+export function canExploreHere(state: ViewState): boolean {
+  return (
+    hereOffered(state) &&
+    state.location !== null &&
+    state.view === 'free' &&
+    !state.investigation &&
+    !state.on &&
+    !state.interior &&
+    state.planStep === null
+  );
+}
+
 export interface AskingContext {
+  stop(): void;
+  readonly sync: { step(): void };
+  scenes(): { choose(view: 'sky'): void; enter(ma: number, scale: 'ice'): void };
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
   readonly zoomRail: Pick<ZoomRail, 'setWhyHere'>;
   /** The page, marked while asking so the globe's cursor says so. */
@@ -32,22 +50,41 @@ export interface Asking {
   readonly on: () => boolean;
   /** The zoom rail's button: ask, or stop asking. */
   readonly toggle: () => void;
+  readonly related: () => RelatedStep[];
   /** The sheet changed by hand: closing it stops the asking too. */
-  readonly sheetChanged: (why: ViewState['why']) => void;
+  readonly request: (why: ViewState['why']) => void;
   readonly render: (state: ViewState) => void;
 }
 
 export function createAsking(context: AskingContext): Asking {
   const { store } = context;
   let asking = false;
+  function request(why: ViewState['why']): void {
+    asking &&= why !== null;
+    store.set((state) => ({ ...state, why }));
+  }
+  function go(to: NextView): void {
+    const state = store.get();
+    if (!canExploreHere(state) || state.why !== 'here') return;
+    context.stop();
+    if (to === 'sky' || to === 'ice') {
+      // Close on the new history entry so Back reopens the evidence at the pin.
+      context.sync.step();
+      request(null);
+      if (to === 'sky') context.scenes().choose('sky');
+      else context.scenes().enter(0.021, 'ice');
+    } else store.set((current) => layerTurned(current, to, true));
+  }
   return {
     on: () => asking && hereOffered(store.get()),
     toggle: () => {
       asking = !asking;
       store.set((state) => ({ ...state, why: whyAsked(asking, state.why) }));
     },
-    sheetChanged: (why) => {
-      asking &&= why !== null;
+    request,
+    related() {
+      const state = store.get();
+      return canExploreHere(state) ? placeQuestions(state, go) : [];
     },
     render: (state) => {
       const offered = hereOffered(state);
