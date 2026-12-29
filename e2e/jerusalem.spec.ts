@@ -83,6 +83,8 @@ test('play both Babylon skies together and reverse time @mobile', async ({ page 
   await expect(other).toHaveAttribute('data-planets', /Mars/);
   const planets = await other.getAttribute('data-planets');
   const otherBefore = await other.getAttribute('data-moon-altitude');
+  // The 568 BCE Moon can return to the same altitude after crossing the meridian.
+  expect(await azimuth(other)).toBeLessThan(180);
   await expect(field.locator('.is-mark', { hasText: 'Moon' })).toBeVisible();
   const guide = field.locator('.sky-guide polyline');
   await expect(guide).toHaveAttribute('points', /.+/);
@@ -100,7 +102,7 @@ test('play both Babylon skies together and reverse time @mobile', async ({ page 
   await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(108);
   await button('Pause').click();
   await expect(field).not.toHaveAttribute('data-moon-altitude', before ?? '');
-  await expect(other).not.toHaveAttribute('data-moon-altitude', otherBefore ?? '');
+  await expect.poll(() => azimuth(other)).toBeGreaterThan(180);
   await expect(other).not.toHaveAttribute('data-planets', planets ?? '');
   expect(otherBefore).not.toBe(before);
   await expect(guide).not.toHaveAttribute('points', points ?? '');
