@@ -71,7 +71,9 @@ async function setUp(
   const history = { root: document.createElement('div'), extras: document.createElement('span') };
   const stopHistory = vi.fn();
   const notify = vi.fn();
+  const step = vi.fn();
   const part = mountLaunches({
+    step,
     base: '/',
     fetchJson: () => Promise.resolve(new Response(JSON.stringify(data))),
     store,
@@ -109,7 +111,7 @@ async function setUp(
   });
   const button = () => part.root.querySelector<HTMLButtonElement>('.history-play');
   const day = () => momentJulianDay(store.get().time);
-  return { store, part, history, stopHistory, notify, button, day };
+  return { store, part, history, stopHistory, notify, button, day, step };
 }
 
 describe('the launches played (#702)', () => {
@@ -328,12 +330,12 @@ describe('the launches played (#702)', () => {
     frame(0);
     for (
       let k = 0;
-      k < 400 && button()?.getAttribute('aria-label') !== 'Play the launches';
+      k < 400 && button()?.getAttribute('aria-label') !== 'Play Apollo 11: its journey';
       k += 1
     ) {
       frame(250);
     }
-    expect(button()?.getAttribute('aria-label')).toBe('Play the launches');
+    expect(button()?.getAttribute('aria-label')).toBe('Play Apollo 11: its journey');
     const home = [...part.root.querySelectorAll('.cycle-moment')].at(-1);
     expect(home?.getAttribute('aria-current')).toBe('true');
     button()?.click();
@@ -341,12 +343,20 @@ describe('the launches played (#702)', () => {
   });
 
   it('Given a mission, When All launches is pressed, Then every launch plays again', async () => {
-    const { store, part } = await setUp(new Set(['spacecraft']), { mission: 'd00273' });
+    const { store, part, step, button } = await setUp(new Set(['spacecraft']), {
+      mission: 'd00273',
+    });
+    expect(button()?.getAttribute('aria-label')).toBe('Play Apollo 11: its journey');
+    button()?.click();
+    expect(button()?.getAttribute('aria-label')).toBe('Pause Apollo 11: its journey');
     const leave = part.root.querySelector<HTMLButtonElement>('.day-leave');
     expect(leave?.hidden).toBe(false);
     expect(leave?.textContent).toBe('All launches');
     leave?.click();
     expect(store.get().mission).toBeNull();
+    expect(step).toHaveBeenCalledOnce();
+    expect(frames).toHaveLength(0);
+    expect(button()?.getAttribute('aria-label')).toBe('Play the launches');
     expect(part.root.getAttribute('aria-label')).toMatch(/^Every launch/);
     expect(leave?.hidden).toBe(true);
     expect(part.extras.querySelector('select')?.value).toBe('1200');

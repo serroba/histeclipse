@@ -23,12 +23,17 @@ import { loadOzoneMaps } from '../../data/ozoneMaps';
 import { loadOzoneShell } from '../../data/ozoneShell';
 import { momentJulianDay, ozonePlays, type ViewState } from '../../state/viewState';
 import { julianDayNumber } from '../../time/julianDay';
+import { astronomicalYear } from '../../time/year';
+import { moveToYear } from '../../time/yearInput';
+import { element } from '../../ui/dom';
 import { createDayTrack, type DayView } from '../../ui/dayTrack';
 import { errorMessage } from '../../util/errors';
 import type { PartContext } from '../part';
 
 /** What the bar asks of the rest of the page. */
 export interface OzoneBarContext extends PartContext {
+  /** Give an explicit jump its own entry for browser Back. */
+  step(): void;
   /** The years' own track, and its speed beside the date: they give way while ozone runs the
    * time, and stop playing. */
   readonly history: { readonly root: HTMLElement; readonly extras: HTMLElement; stop(): void };
@@ -148,6 +153,52 @@ function barPlay(hooks: PlayHooks) {
   };
 }
 
+/** An omitted October is a gap in the evidence, not a pause in playback. */
+function ozoneGap(context: OzoneBarContext, stop: () => void) {
+  const what = element('span');
+  const action = element('strong');
+  const button = element(
+    'button',
+    { type: 'button', class: 'ozone-gap', hidden: '' },
+    what,
+    ' ',
+    action,
+  );
+  type Time = ViewState['time'];
+  let visit: { from: Time; to: Time } | null = null;
+  let next: number | undefined;
+  button.addEventListener('click', () => {
+    stop();
+    const from = context.store.get().time;
+    if (visit === null && next !== undefined) {
+      visit = { from, to: moveToYear(from, astronomicalYear(next)) };
+    }
+    if (visit === null) return;
+    const time = visit.to === from ? visit.from : visit.to;
+    context.step();
+    context.store.set((state) => ({ ...state, time, selection: null }));
+  });
+  return {
+    button,
+    show(time: Time | null, years?: OzoneYears) {
+      if (time !== visit?.to) visit = null;
+      const year = time?.date.year;
+      next =
+        year !== undefined && years?.omitted.includes(year) === true
+          ? years.maps.find((mapped) => mapped > year)
+          : undefined;
+      button.hidden = visit === null && next === undefined;
+      if (button.hidden) return;
+      what.textContent =
+        visit === null
+          ? `Too little data for a ${String(year)} ozone map`
+          : `Ozone in October ${String(year)}`;
+      action.textContent =
+        visit === null ? `Go to ${String(next)} CE` : `Back to ${String(visit.from.date.year)} CE`;
+    },
+  };
+}
+
 export function mountOzoneBar(context: OzoneBarContext): OzoneBarPart {
   const { store } = context;
   let loaded: Loaded | null = null;
@@ -178,6 +229,9 @@ export function mountOzoneBar(context: OzoneBarContext): OzoneBarPart {
     },
   });
 
+  const gap = ozoneGap(context, stop);
+  track.root.append(gap.button);
+
   function setMoment(jd: number): void {
     const time = momentAt(julianDayNumber(jd));
     shown = time;
@@ -190,6 +244,7 @@ export function mountOzoneBar(context: OzoneBarContext): OzoneBarPart {
 
   function show(state: ViewState): void {
     if (!ozonePlays(state)) {
+      gap.show(null);
       play.stop();
       track.render(null);
       return;
@@ -213,6 +268,7 @@ export function mountOzoneBar(context: OzoneBarContext): OzoneBarPart {
     context.history.root.setAttribute('data-lent', '');
     context.history.extras.hidden = true;
     context.history.stop();
+    gap.show(state.time, loaded.years);
     track.render(barView(loaded, momentJulianDay(state.time), play.playing, speed));
   }
 

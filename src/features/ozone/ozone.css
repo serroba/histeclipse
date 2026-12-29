@@ -108,3 +108,41 @@
   height: 10px;
   border-radius: 2px;
 }
+
+/* Let the two dates and the way across the gap stand beside Play. */
+.ozone-gap:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+  min-height: 44px;
+  padding: 3px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 4%);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ozone-gap strong {
+  color: #94e6e3;
+}
+
+/* On a phone the full list of events waits behind Year and speed in a gap.
+   The chart alone can leave the globe more than half the screen. */
+@media (max-width: 760px) {
+  .holocene-bar[data-fold='folded']
+    .ozone-track:where(:has(.ozone-gap:not([hidden])))
+    .cycle-moments {
+    display: none;
+  }
+  .globe-panels[data-position='half']:has(.ozone-panel:not([hidden])):where(
+      :not(:has(.globe-panels-list > :not(.ozone-panel, [hidden])))
+    ) {
+    height: auto;
+    max-height: min(48dvh, calc(100dvh - var(--clock-bottom) - var(--hud-bottom) - 28px));
+  }
+}

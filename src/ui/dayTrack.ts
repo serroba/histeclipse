@@ -150,17 +150,18 @@ function lastPassed(view: DayView): number {
   return at;
 }
 
-export function createDayTrack(
+/** The button shared with all launches now plays one named journey. */
+function playName(view: DayView, options: DayTrackOptions): string {
+  if (view.leave === true) return `${view.playing ? 'Pause' : 'Play'} ${view.title}`;
+  return view.playing ? options.stop : options.play;
+}
+
+function dayTransport(
   options: DayTrackOptions,
-  handlers: {
-    onDay(jd: number): void;
-    onPlay(play: boolean): void;
-    onSpeed(hours: number): void;
-    onLeave?(): void;
-  },
-): DayTrack {
+  handlers: Pick<DayHandlers, 'onPlay' | 'onDay'>,
+): Transport {
   // Space plays or stops and the arrows step a day, as on all that plays (`transport.ts`).
-  const transport = createTransport(
+  return createTransport(
     {
       play: { className: 'step history-play', words: { play: options.play, pause: options.stop } },
       slider: { class: 'history-slider', step: 'any' },
@@ -174,12 +175,24 @@ export function createDayTrack(
       },
     },
   );
+}
+
+interface DayHandlers {
+  onDay(jd: number): void;
+  onPlay(play: boolean): void;
+  onSpeed(hours: number): void;
+  onLeave?(): void;
+}
+
+export function createDayTrack(options: DayTrackOptions, handlers: DayHandlers): DayTrack {
+  const transport = dayTransport(options, handlers);
   const elements = buildTrack(options, transport);
   const { moments, speed, extras, root, leave } = elements;
   transport.join(root);
   let speeds: readonly number[] = options.speeds;
   leave.addEventListener('click', () => {
     handlers.onLeave?.();
+    if (leave.hidden === true) elements.play.focus({ preventScroll: true });
   });
   speed.addEventListener('change', () => {
     const picked = speeds.find((each) => String(each) === speed.value);
@@ -214,6 +227,10 @@ export function createDayTrack(
         drawn = null;
         return;
       }
+      const change = view.moments !== drawn || transport.playing !== view.playing;
+      const leaving = view.leave === true;
+      const rename = change || leave.hidden === leaving;
+      leave.hidden = !leaving;
       if (view.moments !== drawn) {
         drawn = view.moments;
         current = -1;
@@ -222,6 +239,8 @@ export function createDayTrack(
         });
       }
       transport.render(view.playing, view.jd);
+      if (rename && options.leave !== undefined)
+        elements.play.setAttribute('aria-label', playName(view, options));
       markCurrent(view);
       transport.slider.setAttribute(
         'aria-valuetext',
@@ -232,7 +251,6 @@ export function createDayTrack(
         speed.replaceChildren(...speedOptions(speeds));
       }
       speed.value = String(view.speed);
-      leave.hidden = view.leave !== true;
     },
   };
 }

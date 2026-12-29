@@ -25,6 +25,8 @@ import { launchesProgram, missionProgram, today, type Program } from './programs
 
 /** What the launches ask of the rest of the page. */
 export interface LaunchesContext extends PartContext {
+  /** Give an explicit jump its own entry for browser Back. */
+  step(): void;
   /** The years' own track, and its speed beside the date: they give way while the launches
    * run the time, and stop playing. */
   readonly history: { readonly root: HTMLElement; readonly extras: HTMLElement; stop(): void };
@@ -123,17 +125,16 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
   let program: Program | null = null;
   let speed = 0;
   let shown: ViewState['time'] | null = null;
-  const programs = programsLoader(context, () => {
+  const redraw = () => {
     show(store.get());
-  });
+  };
+  const programs = programsLoader(context, redraw);
   const play = dayPlay({
     pace: (jd) => program?.pace(jd, speed, sight(store.get())) ?? 1,
     at: () => momentJulianDay(store.get().time),
     go: setMoment,
     end: () => program?.last() ?? today(),
-    ended: () => {
-      show(store.get());
-    },
+    ended: redraw,
   });
   const track = launchTrack({
     onDay(jd) {
@@ -146,10 +147,11 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
     },
     onSpeed(next) {
       speed = next;
-      show(store.get());
+      redraw();
     },
     onLeave() {
       stop();
+      context.step();
       store.set((state) => ({ ...state, mission: null }));
     },
   });
