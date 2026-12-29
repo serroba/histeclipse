@@ -1,4 +1,5 @@
 import { collectProblems, expect, test } from './support';
+import { swipe } from './touch';
 
 test('Explore a planetary system, its publications and a second star @mobile', async ({
   page,
@@ -127,10 +128,19 @@ test('Stars with planets are ringed on a phone only while Planetary systems is o
   expect(await ring()).toBe('hidden');
   // Read the key, visit a listed system and come back to the same list and camera.
   const drawer = page.locator('.galaxy-drawer');
-  await drawer.getByRole('button', { name: 'Map key', exact: true }).tap();
+  const mapKey = drawer.getByRole('button', { name: 'Map key', exact: true });
+  await mapKey.tap();
   const key = drawer.locator('.galaxy-drawer-key');
   await expect(key).toContainText('Blue ring · Quiet black hole');
   await expect(key).toContainText('Orange ring · Feeding black hole');
+  // Start on a child button so the browser hands touch capture to the row.
+  const pull = async (handle: typeof drawer, dy: number) => {
+    const box = await handle.boundingBox();
+    if (!box) throw new Error('Missing Galaxy drawer handle');
+    await swipe(page, box.x + box.width / 2, box.y + box.height / 2, dy);
+  };
+  await pull(mapKey, 140);
+  await expect(drawer).toHaveAttribute('data-position', 'map');
   const planets = drawer.getByRole('button', { name: 'Planetary systems', exact: true });
   await planets.tap();
   await expect(drawer.getByRole('heading', { name: '759 planetary systems' })).toBeVisible();
@@ -143,6 +153,12 @@ test('Stars with planets are ringed on a phone only while Planetary systems is o
   await page.getByRole('button', { name: '← Nearby stars' }).tap();
   await expect(proxima).toBeInViewport();
   await expect(page).toHaveURL(/cam=20.0000,100.0000,148328000000/);
+  await pull(drawer.getByRole('heading', { name: '759 planetary systems' }), 140);
+  await expect(drawer).toHaveAttribute('data-position', 'map');
+  await expect(page).not.toHaveURL(/topic=/);
+  await pull(planets, -140);
+  await expect(drawer).toHaveAttribute('data-position', 'half');
+  await expect(proxima).toBeInViewport();
   await planets.tap();
   await expect(drawer).toHaveAttribute('data-position', 'map');
   expect(await ring()).toBe('hidden');

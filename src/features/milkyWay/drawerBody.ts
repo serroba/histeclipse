@@ -97,6 +97,7 @@ export function drawerBody(does: BodyDoes): {
   readonly root: HTMLElement;
   /** What takes picks: the lists and the map. */
   readonly picks: HTMLElement;
+  readonly header: HTMLElement;
   readonly size: HTMLButtonElement;
   /** The topic's words and list; the black holes' as far as their file has come. */
   fill(topic: DrawerTopic, shown: DrawerShown, nearby: boolean): void;
@@ -125,11 +126,12 @@ export function drawerBody(does: BodyDoes): {
   const here = hereBody(does.choose);
   const holes = blackHoleRows(does.pickHole);
   const panes = [topical, where.root, here.root];
+  const header = element('header', {}, title, size, shut);
   const scroll = element('div', { class: 'galaxy-drawer-scroll' }, ...panes);
   const root = element(
     'div',
     { class: 'galaxy-drawer-body', id: 'galaxy-drawer-body', hidden: '' },
-    element('header', {}, title, size, shut),
+    header,
     scroll,
   );
   let filled: GalaxyTopic | 'where' | 'here' | null = null;
@@ -145,6 +147,7 @@ export function drawerBody(does: BodyDoes): {
   return {
     root,
     picks: scroll,
+    header,
     size,
     fill(base, shown, nearby) {
       const topic = nearby ? nearbyDetails(base) : base;

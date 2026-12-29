@@ -208,14 +208,16 @@ shrinks where it nears the Sun or another nebula, and grows back closer in.
 
 On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
 Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**,
-**Planetary systems** and **Stars**. The row is the handle of the Galaxy's drawer. Tapping a
-topic brightens that kind, dims the rest and opens the drawer at half height, with the Galaxy
-framed in the space left over it. The drawer gives the topic's key, one sentence on what the
-pattern means, and its list, the nearest to the Sun first. **Expand**, or a pull up on the row,
-gives the list most of the screen: all 82 black holes, in the order picked, or every star with
-planets. Tapping the topic again, the drawer's **×**, a pull down or Escape closes it. Every dot
-stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
-goes there. **Planetary systems** starts with **Nearby systems**. **Black holes** offers **Watch a black
+**Planetary systems** and **Stars**. Drag the topic row or the grip and heading below it to
+move the drawer. Tapping a topic brightens that kind, dims the rest and opens the drawer at
+half height. The Galaxy fits in the space above it. The drawer gives the topic's key, what the
+pattern means and a list with the nearest objects first. **Expand** or a pull up gives the list
+most of the screen. You can scroll through all 82 black holes in the order you chose or
+browse every star with reported planets. Scrolling the list leaves the drawer in place.
+Swipe down from expanded to half view and again to leave just the row. A long pull can
+cross both positions. To close the drawer, tap the topic again, tap **×** or press Escape.
+Every dot stays tappable throughout. Opening a topic moves neither the camera nor the time.
+Tapping a line goes there. **Planetary systems** starts with **Nearby systems**. **Black holes** offers **Watch a black
 hole feed** and **Compare black hole winds** just below the key. The first takes you straight to
 the gas stream. **← Milky Way** shows V616 in the Galaxy, then **← Back** restores the list.
 **Stars** says which of the starlight is a model and which is measured star by star.
@@ -250,7 +252,8 @@ from the Sun. Each count includes disputed reports. Where the NASA Exoplanet Arc
 discovery, the row says how many reports are disputed. [The catalogue guide](exoplanets.md)
 explains the flags. Choose a marked star or a name in the list.
 **← Nearby stars** returns to the list at the same distance.
-Tap **Planetary systems** again to put the list away. **Stars** opens the same chart as in the whole
+Swipe down on the title or topic row to put the list away. Pull the row back up to reopen it.
+Tapping **Planetary systems** also toggles the list. **Stars** opens the same chart as in the whole
 Galaxy. The [nearby stars](../e2e/nearbyStars.spec.ts) and [planetary systems](../e2e/exoplanets.spec.ts)
 checks cover the way in and back.
 

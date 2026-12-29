@@ -276,7 +276,11 @@ it('pulls a sheet by a handle that holds buttons, leaving a tap to the button un
   send('pointermove', 400, 1300);
   expect(capture).toHaveBeenCalledOnce();
   expect(root.style.height).toBe('240px');
+  // On touch the button releases its implicit capture as the row takes over.
+  send('lostpointercapture', 400, 1301);
+  expect(settle).not.toHaveBeenCalled();
   send('pointermove', 250, 1700);
+  expect(root.style.height).toBe('390px');
   send('pointerup', 250, 2000);
   expect(settle).toHaveBeenLastCalledWith('half');
   button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));

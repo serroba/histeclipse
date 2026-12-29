@@ -39,6 +39,9 @@ part of that experience.
 2. Try it on a phone and check desktop when the controls are shared. Move time, open evidence,
    put it away and return. Try the keyboard and reduced motion for playback changes. Check that
    the subject stays recognisable while the scene moves and Pause responds immediately.
+   For a bottom sheet, swipe up and down from the visible handle and heading, including a
+   button inside a draggable row. Check each stop, scroll the content independently, then tap
+   a control after the swipe. Exercise touch input even when the buttons work.
 3. Record the route and result under **How it was tested** in the PR. For a layout change give
    the height available before and after, including the worst intermediate state. Explain any
    regression. Keep known gaps visible until the same route demonstrates the improvement.
@@ -63,7 +66,7 @@ env -u BASE_URL pnpm exec playwright test e2e/unfold.spec.ts --project=mobile -g
 | Temperature → warming level → Back    | [Climate futures](../e2e/climateFutures.spec.ts)                                                          | The measured map returns. Check the separate route through **Go to 2050** below           |
 | Extraction → 2050 → 2000              | [Time](../e2e/time.spec.ts) (#2189, #2184, #2077, #2186)                                                  | A scenario changes the global figure. Can I tell which year the lights show?              |
 | Metals → mined land → cube → globe    | [Time](../e2e/time.spec.ts) (#2075, #2078)                                                                | Keep the mine in sight, distinguish dates and return to the chosen metal and place        |
-| Nearby stars → system → back          | [Nearby stars](../e2e/nearbyStars.spec.ts), [planetary systems](../e2e/exoplanets.spec.ts)                | Read the key and disputed counts. Return to the list at the same distance                 |
+| Nearby stars → system → back          | [Nearby stars](../e2e/nearbyStars.spec.ts), [planetary systems](../e2e/exoplanets.spec.ts)                | Read the key and disputed counts. Return at the same distance, swipe down and reopen      |
 | Sagittarius A* → Earth                | [Journeys](../e2e/journeys.spec.ts)                                                                       | The return control stays clear of the header and the distance matches the landing         |
 | A missing year or a change of pace    | [Coverage](../e2e/coverage.spec.ts), [playback](../e2e/playback.spec.ts)                                  | A gap leads to available data. Reduced motion turns off automatic slowing near milestones |
 

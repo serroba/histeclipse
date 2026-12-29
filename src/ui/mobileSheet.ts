@@ -125,8 +125,11 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
     if (moved) settle(position());
     start = undefined;
   });
-  handle.addEventListener('lostpointercapture', () => {
-    if (start && moved) settle(position());
+  handle.addEventListener('lostpointercapture', (e) => {
+    // A touch starts captured by the button under the finger. When its parent takes
+    // over the drag, the button's loss of capture bubbles up to the new handle.
+    if (e.target !== handle || start?.id !== e.pointerId) return;
+    if (moved) settle(position());
     start = undefined;
   });
   handle.addEventListener(
