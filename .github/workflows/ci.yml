@@ -4,15 +4,22 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Browser and GPU tests on main, in batches (#2536): one run for all that merged since the last.
+  # Each merge used to start its own, and most were cancelled by the next merge. Odd hours keep
+  # clear of the nightly browser suite.
+  schedule:
+    - cron: '13 1-23/2 * * *'
+  workflow_dispatch: # the same batch, now
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Each push tests the full integration tree. Release runners from superseded
-  # commits, but a manual retry of older CI must not interrupt the current run.
-  cancel-in-progress: ${{ github.run_attempt == '1' }}
+  # A batch has its own group, so a merge neither waits for it nor cancels it.
+  group: ci-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'batch-' || '' }}${{ github.ref }}
+  # Release runners from superseded commits, but a manual retry of older CI must not
+  # interrupt the current run. A batch always finishes.
+  cancel-in-progress: ${{ github.run_attempt == '1' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
 
 jobs:
   changes:
@@ -21,6 +28,7 @@ jobs:
     timeout-minutes: 3
     permissions:
       contents: read
+      actions: read # whether an earlier batch already tested main's commit
       pull-requests: read # list every changed PR file, including rename sources
     outputs:
       web: ${{ steps.select.outputs.web }}
@@ -80,6 +88,24 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The browser tests this commit selects, for the CI metrics of pull requests based on it.
+      # It only lists them (about four seconds). Optional: it must never affect the result.
+      - name: List the acceptance tests for pull requests to compare with
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          pnpm exec playwright test --list --reporter=json > "$RUNNER_TEMP/discovered-e2e.json"
+          python3 .github/scripts/browser_work.py "$RUNNER_TEMP/discovered-e2e.json" "$RUNNER_TEMP/timings-list.json"
+        env:
+          E2E_SCOPE: acceptance
+      - if: github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: acceptance-list
+          path: ${{ runner.temp }}/timings-list.json
+          retention-days: 30
+          if-no-files-found: ignore
       - name: Field guide coverage and editorial drafts
         run: pnpm guides:check
         env:
@@ -154,8 +180,9 @@ jobs:
         run: pnpm coverage
 
   # Acceptance journeys and device-specific checks only; the full suite runs nightly.
-  # Eight shards spent 317–373 s in Playwright alone on the slowest runner.
-  # Leave room in the 300 s budget for setup and CI OK. Keep two workers per runner.
+  # On every pull request, and on main in batches (see schedule above).
+  # The target is ten minutes (e2e/CI-BUDGET.md). Keep the matrix while #2536 compares runs on it,
+  # and two workers per runner.
   e2e:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
@@ -403,13 +430,13 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
 
-  # After the browser tests on main, one issue lists the tests that ran near their time limit or
-  # needed a retry over the last five runs, so a slow test is seen before it turns main red
-  # (#1965). Reports only, from main's own runs; not in CI OK's needs.
+  # After each batch of browser tests on main, one issue lists the tests that ran near their time
+  # limit or needed a retry over the last five batches, so a slow test is seen before it turns main
+  # red (#1965). Reports only, from main's own runs; not in CI OK's needs.
   near-limit:
     name: Tests near their limit (report only)
     needs: [e2e]
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.e2e.result != 'skipped' }}
+    if: ${{ !cancelled() && github.event_name == 'schedule' && needs.e2e.result != 'skipped' }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -430,11 +457,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # Pushes to main only: reports from pull requests never reach the issue.
-          for id in $(gh run list --workflow ci.yml --branch main --event push --status completed \
+          # Batches on main only: reports from pull requests never reach the issue. A batch with
+          # nothing new to test has no reports, so go back until four have been read.
+          found=0
+          for id in $(gh run list --workflow ci.yml --branch main --event schedule --status completed \
               --limit 30 --json databaseId,conclusion \
-              --jq '[.[] | select(.conclusion == "success" or .conclusion == "failure")][:4][].databaseId'); do
-            gh run download "$id" --pattern 'timings-ci-[0-9]*' --dir "runs/$id" || true
+              --jq '.[] | select(.conclusion == "success" or .conclusion == "failure") | .databaseId'); do
+            if gh run download "$id" --pattern 'timings-ci-[0-9]*' --dir "runs/$id"; then
+              found=$((found + 1))
+              if [ "$found" -eq 4 ]; then break; fi
+            fi
           done
       - name: Keep the issue up to date
         env:

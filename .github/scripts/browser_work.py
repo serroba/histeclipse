@@ -26,7 +26,7 @@ def inventory(data: dict, revision: str) -> list[dict]:
 
 
 def baseline(repo: str, sha: str, directory: Path) -> list[dict]:
-    """Use only discovery from the exact base revision, even if a later test failed."""
+    """Use only discovery from the exact base revision, which each push to main lists (ci.yml's web job)."""
     if not re.fullmatch("[0-9a-f]{40}", sha):
         return []
 
@@ -38,7 +38,7 @@ def baseline(repo: str, sha: str, directory: Path) -> list[dict]:
         runs = json.loads(gh("list", "--workflow", "ci.yml", "--branch", "main", "--event", "push",
                              "--commit", sha, "--limit", "1", "--json", "databaseId"))
         if runs:
-            gh("download", str(int(runs[0]["databaseId"])), "--name", "timings-ci-1",
+            gh("download", str(int(runs[0]["databaseId"])), "--name", "acceptance-list",
                "--dir", str(directory))
             return inventory(json.loads((directory / "timings-list.json").read_text()), sha)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

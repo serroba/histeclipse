@@ -3,8 +3,9 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from browser_work import changes, inventory, measured, rerun, summary
+from browser_work import baseline, changes, inventory, measured, rerun, summary
 from ci_metrics import last_dependency
 
 
@@ -26,6 +27,24 @@ class BrowserWorkTest(unittest.TestCase):
         self.assertIn("| mobile | 2 | ? | ? | 2 | 20.0 |", changes(after, [], weights))
         with self.assertRaises(ValueError):
             inventory({"revision": "older", "tests": after}, "new")
+
+    def test_the_base_list_comes_from_its_own_push_to_main(self):
+        sha = "a" * 40
+        calls = []
+
+        def gh(args, **_):
+            calls.append(args)
+            if args[2] == "download":
+                folder = Path(args[args.index("--dir") + 1])
+                folder.mkdir(parents=True)
+                (folder / "timings-list.json").write_text(json.dumps({"revision": listed, "tests": [self.declaration]}))
+            return type("Result", (), {"stdout": '[{"databaseId": 7}]'})
+
+        for listed, expected in [(sha, [self.declaration]), ("b" * 40, [])]:
+            with TemporaryDirectory() as tmp, patch("browser_work.subprocess.run", side_effect=gh):
+                self.assertEqual(baseline("owner/repo", sha, Path(tmp) / "base"), expected)
+        self.assertIn("push", calls[0])
+        self.assertIn("acceptance-list", calls[1])
 
     def test_attempts_include_retries_and_skips_are_separate(self):
         skipped = dict(self.test, outcome="skipped", attempts=[{"status": "skipped"}])

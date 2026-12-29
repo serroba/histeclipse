@@ -27,7 +27,7 @@
     "test:e2e": "playwright test",
     "test:components": "playwright test --config playwright.components.config.ts",
     "coverage": "vitest run --coverage --pool=threads --isolate",
-    "check": "pnpm format:check && pnpm lint && pnpm lint:css && pnpm knip && pnpm typecheck && pnpm coverage && pnpm build && pnpm check:bodies",
+    "check": "pnpm format:check && pnpm lint && pnpm lint:css && pnpm lint:cite && pnpm guides:check && pnpm knip && pnpm typecheck && pnpm coverage && pnpm build && pnpm check:bodies",
     "vectors:save": "SAVE_VECTORS=1 vite build",
     "papers": "scripts/papers.sh",
     "prepare": "git config core.hooksPath .githooks || true",

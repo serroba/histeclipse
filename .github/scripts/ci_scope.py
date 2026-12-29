@@ -1,4 +1,5 @@
-"""Conservative PR job selection; unknown or incomplete changes run the full suite."""
+"""Which CI jobs run. Pull requests: a conservative selection, where unknown or incomplete changes run
+everything. Main: the fast jobs on each push, the browser and GPU tests in batches (#2536)."""
 from __future__ import annotations
 
 import json
@@ -10,10 +11,21 @@ from urllib.request import Request, urlopen
 JOBS = ("web", "e2e", "gpu", "pipeline", "plates", "workflows", "docs")
 # The workflow jobs each selection runs: unit tests with coverage run beside the rest of web (#1427).
 JOB_IDS = {**{job: (job,) for job in JOBS}, "gpu": ("e2e-macos-gpu",), "web": ("web", "coverage")}
+# The slow jobs, on nearly every runner there is: each pull request runs them before it merges.
+BROWSERS = ("e2e", "gpu")
 
 
 def full() -> dict[str, bool]:
     return {job: job != "docs" for job in JOBS}
+
+
+def pushed() -> dict[str, bool]:
+    return {job: enabled and job not in BROWSERS for job, enabled in full().items()}
+
+
+def batch(tested: bool) -> dict[str, bool]:
+    """Main's browser and GPU tests, unless an earlier batch already ran them on this commit."""
+    return {job: job in BROWSERS and not tested for job in JOBS}
 
 
 def documentation(path: str) -> bool:
@@ -41,13 +53,14 @@ def select(files: list[dict], expected: int | None) -> dict[str, bool]:
     return plan
 
 
-def validate(needs: dict) -> None:
+def validate(needs: dict, idle: bool = False) -> None:
+    """``idle``: a scheduled batch may select nothing, when main has not moved. Nothing else may."""
     if needs.get("changes", {}).get("result") != "success":
         raise ValueError("Change selection failed: CI cannot pass")
     plan = json.loads(needs["changes"]["outputs"]["plan"])
     if set(plan) != set(JOBS) or any(type(value) is not bool for value in plan.values()):
         raise ValueError("Incomplete or invalid job plan")
-    if not any(plan.values()):
+    if not any(plan.values()) and not idle:
         raise ValueError("Empty job plan")
     for job, selected in plan.items():
         for job_id in JOB_IDS[job]:
@@ -58,26 +71,50 @@ def validate(needs: dict) -> None:
                 raise ValueError(f"Unselected job {job_id} failed, was cancelled, or is missing: {result}")
 
 
+def get(path: str, token: str):
+    request = Request(f"https://api.github.com/repos/{path}",
+                      headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    with urlopen(request, timeout=20) as response:
+        return json.load(response)
+
+
 def pull_files(repo: str, number: int, token: str) -> list[dict]:
     files = []
     for page in range(1, 31):
-        request = Request(f"https://api.github.com/repos/{repo}/pulls/{number}/files?per_page=100&page={page}",
-                          headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
-        with urlopen(request, timeout=20) as response:
-            batch = json.load(response)
-        files.extend(batch)
-        if len(batch) < 100:
+        found = get(f"{repo}/pulls/{number}/files?per_page=100&page={page}", token)
+        files.extend(found)
+        if len(found) < 100:
             break
     return files
 
 
+def already_tested(repo: str, sha: str, token: str) -> bool:
+    """Whether a batch finished on this commit, green or red. A cancelled or timed-out one did not."""
+    runs = get(f"{repo}/actions/workflows/ci.yml/runs?event=schedule&head_sha={sha}&per_page=20", token)
+    return any(run["head_sha"] == sha and run["conclusion"] in ("success", "failure")
+               for run in runs["workflow_runs"])
+
+
 def main() -> None:
     if "--gate" in sys.argv:
-        validate(json.loads(os.environ["NEEDS"]))
+        validate(json.loads(os.environ["NEEDS"]), idle=os.environ["GITHUB_EVENT_NAME"] == "schedule")
         return
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
-    plan = full()  # Main pushes (and unknown event types) retain the complete integration check.
-    if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+    name = os.environ["GITHUB_EVENT_NAME"]
+    plan = full()  # Unknown event types retain the complete integration check.
+    if name == "push":
+        plan = pushed()
+    elif name == "workflow_dispatch" and os.environ["GITHUB_REF"] == "refs/heads/main":
+        # Only main: on a pull request's branch, CI OK would pass without lint, types or unit tests.
+        plan = batch(tested=False)
+    elif name == "schedule":
+        try:
+            tested = already_tested(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"], os.environ["GH_TOKEN"])
+        except Exception as error:
+            print(f"Earlier batches unavailable ({type(error).__name__}); running the browser tests")
+            tested = False
+        plan = batch(tested)
+    elif name == "pull_request":
         try:
             pr = event["pull_request"]
             files = pull_files(os.environ["GITHUB_REPOSITORY"], int(pr["number"]), os.environ["GH_TOKEN"])
@@ -88,7 +125,7 @@ def main() -> None:
         for job, selected in plan.items():
             output.write(f"{job}={json.dumps(selected)}\n")
         output.write(f"plan={json.dumps(plan, separators=(',', ':'))}\n")
-    print("Selected:", ", ".join(job for job, selected in plan.items() if selected))
+    print("Selected:", ", ".join(job for job, selected in plan.items() if selected) or "nothing new to test")
 
 
 if __name__ == "__main__":

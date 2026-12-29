@@ -1,6 +1,7 @@
 """Contract tests for the cohort and the distinction between latency, queue and cost."""
+from pathlib import Path
 import unittest
-from ci_metrics import GPU_JOB, comparable, measure, percentile
+from ci_metrics import GPU_JOB, TARGET_SECONDS, comparable, measure, percentile
 
 
 def job(name, start="2026-11-14T00:00:10Z", end="2026-11-14T00:02:10Z", conclusion="success"):
@@ -68,6 +69,11 @@ class MetricsTest(unittest.TestCase):
     def test_skipped_jobs_do_not_start_the_clock(self):
         skipped = job("Documentation formatting", start=self.run["created_at"], conclusion="skipped")
         self.assertEqual(measure(self.run, self.jobs + [skipped]), measure(self.run, self.jobs))
+
+    def test_the_target_is_the_ten_minutes_the_budget_states(self):
+        budget = (Path(__file__).parents[2] / "e2e/CI-BUDGET.md").read_text()
+        self.assertEqual(TARGET_SECONDS, 600)
+        self.assertIn("required PR checks within ten minutes", budget)
 
     def test_nearest_rank_small_and_full_samples(self):
         self.assertIsNone(percentile([], 0.95))

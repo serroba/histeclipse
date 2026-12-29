@@ -1,6 +1,6 @@
 # CI budget and measurement
 
-Target: required PR checks in about five minutes, with fewer total runner-minutes and no added
+Target: required PR checks within ten minutes, with fewer total runner-minutes and no added
 retry dependence. Queueing is reported separately. A green run is evidence of the current change,
 not a statistically established long-term p95.
 
@@ -9,8 +9,8 @@ not a statistically established long-term p95.
 The **CI metrics** summary reports the last required dependency, ties included. Its queue is
 job creation to start. Compare its execution with the required span and summed runner time.
 The Linux discovery table compares Playwright declarations by profile, file and title against
-the exact base commit on main. A cancelled push, expired artifact or older run without the
-list can leave the comparison unknown. A rename counts as an addition and removal.
+the exact base commit on main, whose push lists them in `acceptance-list` without running them.
+A cancelled push, expired artifact or older run without the list can leave the comparison unknown. A rename counts as an addition and removal.
 
 For the 636 executions discovered on 29 December 2026, use the [acceptance command](ACCEPTANCE.md#selected-execution-counts)
 to check the current counts. The estimates include the default for unseen cases. Measured
@@ -19,6 +19,33 @@ Check for missing partitions before comparing totals. Skipped cases count toward
 Failure commands are offered only when the profile, title, file and line match discovery at
 the tested revision. Check out that revision first. Follow the [nightly guide](README.md#choosing-a-rerun)
 for live smoke cases. Reports run outside the required gate.
+
+## Browser tests on main run in batches
+
+Every PR runs the browser and GPU tests before it merges. A push to main runs the rest: format,
+lint, types, unit coverage, build and the Python pipelines. The browser and GPU tests follow
+every two hours, once for all that merged since the last batch, or not at all if main has not
+moved. Deployment does not wait for them. It has its own [smoke checks](README.md#nightly-browser-suite).
+
+GitHub shares a fixed number of concurrent jobs among all runs (20 on a Free account, 40 on
+Pro), and one full run asks for about 20. From 17 to 29 December 2026, 219 of 500 runs on main
+were cancelled, after taking runners that open PRs were waiting for. A replay of
+eight days of pushes with 20 slots estimates 15% fewer runner-minutes and about a minute off the
+median PR wait. It is a simulation. Compare actual queues before relying on it.
+
+Two PRs can pass apart and fail together. A batch finds that up to about two hours later, and its
+red run is on main's commit in Actions. The cause is among the commits since the last green batch.
+Tests that failed or needed a retry are also listed in the near-limit issue. To check main at once:
+
+```sh
+gh workflow run ci.yml --ref main
+```
+
+On any other branch the same command runs every job, since **CI OK** is what lets a PR merge.
+
+The limit for one test is 60 seconds, twice Playwright's default. Of 44 acceptance shards that
+failed on PRs from 21 to 29 December, 19 had a test stopped at 30 seconds. Fifteen of the 35
+failed runs passed on the same commit when rerun.
 
 ## Browser transfer budget
 
@@ -184,13 +211,14 @@ explicit job plan. The policy is intentionally narrow:
 | Python/project inputs under `data-pipeline/` outside `plates/` | Main Python pipeline       |
 | Python/project inputs under `data-pipeline/plates/`            | Independent plate pipeline |
 | A mixture of the above                                         | Union of those jobs        |
-| Any other path, unavailable/incomplete file list, or main push | Full integration suite     |
+| Any other path, or an unavailable/incomplete file list         | Full integration suite     |
 
 Python/project inputs are `.py`, `.pyi`, `.toml`, `.lock`, `.ini`, `.cfg` and `.python-version`.
 Other pipeline assets (including JSON fixtures) keep repository-wide formatting checks.
 Runtime Markdown under `public/`, generated data, source, lockfiles outside Python projects,
 shared configuration and workflow/script changes all run the full suite. Documentation formatting
-still checks Markdown on selective PRs. Main pushes always run all integration checks.
+still checks Markdown on selective PRs. Pushes to main run every check except the browser
+and GPU tests, which [run in batches](#browser-tests-on-main-run-in-batches).
 
 The aggregate gate checks the selected plan against actual job results: an intentionally
 unselected job may be skipped, but any selected job skipped/failed/cancelled, missing result,
