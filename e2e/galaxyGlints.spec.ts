@@ -56,8 +56,8 @@ test('at the Milky Way stop each kind is a glint at rest, and ringed only while 
     await nebulae(page).toBe('dots');
   });
 
-  await test.step('When Arms or Planets is opened, Then neither kind is marked', async () => {
-    for (const name of [/^Arms/, /^Planets/]) {
+  await test.step('When Arms or Planetary systems is opened, Then neither kind is marked', async () => {
+    for (const name of [/^Arms/, /^Planetary systems/]) {
       await topic(name).click();
       await expect(globe).toHaveAttribute('data-black-holes', 'hidden');
       await nebulae(page).toBe('away');
@@ -65,7 +65,7 @@ test('at the Milky Way stop each kind is a glint at rest, and ringed only while 
   });
 
   await test.step('When the topic is closed, Then the glints are back', async () => {
-    await topic(/^Planets/).click();
+    await topic(/^Planetary systems/).click();
     await expect(globe).toHaveAttribute('data-black-holes', 'glints');
     await nebulae(page).toBe('glints');
   });

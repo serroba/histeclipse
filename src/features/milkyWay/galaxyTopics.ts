@@ -27,7 +27,7 @@ import type { GalaxyView } from './galaxyPanel';
 import type { HereShown } from './galaxyHere';
 import type { ChartStars } from './starFile';
 import { topicAt, WHOLE_TO, type TopicShown } from './topicLight';
-import { NONE, topicRow, type RowMarked } from './topicRow';
+import { nearbyTopic, NONE, topicRow, type RowMarked } from './topicRow';
 import './galaxyTopics.css';
 
 /** Where the names of every kind at once do not fit: phones held upright. */
@@ -35,7 +35,7 @@ const PHONE = '(max-width: 600px)';
 
 /** What the drawer shows: the topic, and the black holes as far as their file has come. */
 export interface DrawerShown {
-  /** Null where the Galaxy is not seen whole as it is today: no topics, the map alone. */
+  /** Null when today’s topics are unavailable, leaving only the map. */
   readonly topic: TopicShown | null;
   readonly holes: readonly BlackHole[] | null;
   readonly load: LayerLoad | null;
@@ -48,7 +48,7 @@ export interface DrawerShown {
   readonly lit?: StarKind | null;
   /**
    * "Where am I?", the map: its `view` while it is open, and whether the camera is `inside` the
-   * Galaxy, where the row is that one question.
+   * Galaxy, where the map has its own button.
    */
   readonly where?: { readonly inside: boolean; readonly view: GalaxyView | null } | null;
   /** What a tap on the Galaxy found (#2334): listed while no topic is open. */
@@ -116,7 +116,7 @@ function filled(
   else {
     const topic = DRAWER_TOPICS.find(({ id }) => id === at.topic);
     if (topic === undefined || input === null) return null;
-    body.fill(topic, input);
+    body.fill(topic, input, at.stars);
     return topic.id;
   }
   return null;
@@ -175,15 +175,14 @@ export function galaxyDrawer(
       last = filled(body, at, input) ?? last;
     }
     /**
-     * Shown while the Galaxy is seen as a whole, and inside it for the map: laid out again only
-     * when what it shows changes.
+     * Lay out the row again when a flight changes the topics available here.
      */
     function place(): void {
       const now = placed(input, host.camera.position.length());
       if (!(Object.keys(now) as (keyof RowMarked)[]).some((key) => now[key] !== at[key])) return;
       at = now;
       root.hidden = now === NONE;
-      height.shown = now.topic !== null;
+      height.shown = now.topic !== null || now.stars;
       makeRoom(host.container, now);
       show();
     }
@@ -222,15 +221,14 @@ function placed(input: DrawerShown | null, distance: number): RowMarked {
 }
 
 /**
- * Inside the Galaxy as it is today, among the stars measured one by one, Stars is there to open
- * beside "Where am I?": its chart lights a kind of star round the camera (#2341). The view has
- * no topic where the Galaxy's topics have no place: on a visit to a part of it, or in deep time.
+ * Among today’s stars the reader can identify rings, visit planetary systems and open the chart.
+ * A visit to a part of the Galaxy or a view in deep time has only the map.
  */
 function amongStars(at: RowMarked, input: DrawerShown | null): RowMarked {
   const asked = input?.topic ?? null;
   if (!at.inside || asked === null) return at;
-  return asked === 'stars'
-    ? { ...at, topic: 'stars', where: false, stars: true }
+  return nearbyTopic(asked)
+    ? { ...at, topic: asked, where: false, stars: true }
     : { ...at, stars: true };
 }
 
@@ -238,7 +236,7 @@ function amongStars(at: RowMarked, input: DrawerShown | null): RowMarked {
 export type HolesListed = Pick<DrawerShown, 'holes' | 'load' | 'want' | 'here' | 'stars'>;
 
 /** Whether the camera is in the Galaxy, past the Solar System and not yet beyond the whole. */
-function insideGalaxy(state: ViewState): boolean {
+export function insideGalaxy(state: ViewState): boolean {
   return (
     state.mode === 'globe' &&
     state.view === 'free' &&
@@ -270,8 +268,7 @@ function onPhone(
 
 /**
  * The drawer, on phones alone: what the Galaxy shows, with the topic open added to it. Its topics
- * are for the whole Galaxy as it is today: on a visit to one of its parts, in among its stars or
- * in deep time the drawer is "Where am I?", the map. Before the Galaxy had formed there is none.
+ * depend on how far out the camera is. In deep time only the map remains.
  */
 export function topicsOnPhones(
   context: FeatureContext<'cards'>,

@@ -65,15 +65,34 @@
   background: #ffd678;
 }
 
-[data-kind='planets'] > .galaxy-row-mark {
-  border-width: 1.5px;
-  border-color: #b5f3ff;
+[data-kind='sun-ring'] > .galaxy-row-mark {
+  border: 1px solid #ffd28c;
+}
+
+[data-kind='star-dots'] > .galaxy-row-mark {
+  border: none;
+  background:
+    radial-gradient(circle at 25% 35%, #91b9ff 2px, transparent 3px),
+    radial-gradient(circle at 75% 65%, #ffa363 2px, transparent 3px);
+}
+
+[data-kind='planets'] > .galaxy-row-mark,
+[data-topic='planets'][data-nearby]::before,
+.host-star::before {
+  border: 1px solid #7ae6ff;
+  /* One planet on the orbit, distinct from the thick, empty rings of black holes. */
+  background: radial-gradient(circle at 71% 29%, #7ae6ff 2.25px, transparent 2.75px) border-box;
 }
 
 .galaxy-row-note,
 .galaxy-row-second {
   font-size: 13px;
   color: #b9c9e3;
+}
+
+[data-kind='planets'] > .galaxy-row-second {
+  color: #ffd678;
+  font-weight: 600;
 }
 
 .galaxy-row-note {

@@ -134,7 +134,7 @@ for (const [width, height] of WIDE) {
         'Black holes',
         'Nebulae',
         'Arms',
-        'Planets',
+        'Planetary systems',
         'Stars',
       ]);
       await expect(panel.locator('[aria-pressed="true"]')).toHaveCount(0);
@@ -174,7 +174,7 @@ for (const [width, height] of WIDE) {
       await expect(panel.locator('.galaxy-drawer-list li button').first()).toBeVisible();
       await namesKeepTheRule(page);
 
-      await topic('Planets').click();
+      await topic('Planetary systems').click();
       await expect(globe).toHaveAttribute('data-black-holes', 'hidden');
       await expect(panel.locator('.galaxy-drawer-list li button').first()).toBeVisible();
       await namesKeepTheRule(page);

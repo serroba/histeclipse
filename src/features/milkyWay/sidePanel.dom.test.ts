@@ -201,6 +201,25 @@ describe('the Galaxy’s side panel on a wide screen (#2343)', () => {
     expect(root()?.dataset['open']).toBe('where');
   });
 
+  it('keeps the key and systems in reach when the camera comes in among today’s stars', () => {
+    const { panel, from, button, body, root } = mounted();
+    panel.update(shows({ inside: true }));
+    from(WHOLE_FROM / 2);
+    expect(root()?.dataset['open']).toBe('rest');
+    expect(button('arms')?.hidden).toBe(true);
+    expect(button('black-holes')?.textContent).toBe('Map key');
+    panel.update(shows({ inside: true, topic: 'black-holes', whole: 'black-holes' }));
+    expect(body()?.querySelector('h2')?.textContent).toBe('Map key');
+    expect(body()?.querySelector('.galaxy-drawer-key')?.textContent).toContain('Orange ring');
+    panel.update(shows({ inside: true, topic: 'planets', whole: 'planets' }));
+    expect(button('planets')?.getAttribute('aria-pressed')).toBe('true');
+    expect(body()?.querySelector('h2')?.textContent).toBe('759 planetary systems');
+    from(MILKY_WAY_DISTANCE);
+    expect(button('arms')?.hidden).toBe(false);
+    expect(button('black-holes')?.textContent).toBe('Black holes');
+    expect(body()?.querySelector('h2')?.textContent).toBe('Planetary systems');
+  });
+
   it('has nothing to read while it is folded away', () => {
     const { panel, root, stands } = mounted();
     panel.update(shows({ topic: 'stars', whole: 'stars' }));

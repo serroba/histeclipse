@@ -208,14 +208,14 @@ shrinks where it nears the Sun or another nebula, and grows back closer in.
 
 On a phone, the whole Galaxy names one kind of thing at a time. At rest only the Sun and
 Sagittarius A\* are named. The row over the time bar offers **Black holes**, **Nebulae**, **Arms**,
-**Planets** and **Stars**. The row is the handle of the Galaxy's drawer, the site's bottom sheet. Tapping a
+**Planetary systems** and **Stars**. The row is the handle of the Galaxy's drawer. Tapping a
 topic brightens that kind, dims the rest and opens the drawer at half height, with the Galaxy
 framed in the space left over it. The drawer gives the topic's key, one sentence on what the
 pattern means, and its list, the nearest to the Sun first. **Expand**, or a pull up on the row,
 gives the list most of the screen: all 82 black holes, in the order picked, or every star with
 planets. Tapping the topic again, the drawer's **×**, a pull down or Escape closes it. Every dot
 stays tappable throughout. Opening a topic moves neither the camera nor the time. Tapping a line
-goes there. **Planets** starts with **Nearby systems**. **Black holes** offers **Watch a black
+goes there. **Planetary systems** starts with **Nearby systems**. **Black holes** offers **Watch a black
 hole feed** and **Compare black hole winds** just below the key. The first takes you straight to
 the gas stream. **← Milky Way** shows V616 in the Galaxy, then **← Back** restores the list.
 **Stars** says which of the starlight is a model and which is measured star by star.
@@ -238,12 +238,25 @@ back to its row. A drag still turns the Galaxy, and a tap on a name is still tha
 **Black holes** open, a tap on a ring picks that black hole. Nothing needs the tap: every kind is
 in the row of topics.
 
-Inside the Galaxy, in among its stars or in deep time, a phone's row is one question: **Where am
-I?** It opens the Galaxy face on in the drawer, with the Sun's place in words, the arms to pick by
-name, and in deep time where the Sun was then. In among the stars as they are today, **Stars** is
-beside it: the same topic as out at the whole Galaxy, so that a kind picked from its chart is lit
-round the camera. Out at the whole Galaxy, **Map of the Galaxy** on
-the zoom opens the same map in a topic's place.
+At **Nearby stars** on a small phone, four controls sit in one row with a symbol above each
+label. **Map key** explains the marks in the sky. Thick blue rings mark quiet black
+holes with companion stars, orange rings mark feeding black holes seen in X-rays, and pink
+rings mark lone black holes. A fine gold ring marks the Sun. The colour of a star itself
+indicates temperature. Blue stars are hotter than orange stars.
+
+Open **Planetary systems** to see a thin cyan orbit with a dot around stars with reported planets.
+The list opens with four familiar systems, then gives the full catalogue in order of distance
+from the Sun. Each count includes disputed reports. Where the NASA Exoplanet Archive flags a
+discovery, the row says how many reports are disputed. [The catalogue guide](exoplanets.md)
+explains the flags. Choose a marked star or a name in the list.
+**← Nearby stars** returns to the list at the same distance.
+Tap **Planetary systems** again to put the list away. **Stars** opens the same chart as in the whole
+Galaxy. The [nearby stars](../e2e/nearbyStars.spec.ts) and [planetary systems](../e2e/exoplanets.spec.ts)
+checks cover the way in and back.
+
+**Where am I?** opens a face-on map with the Sun's place in words and the arms to pick by name.
+In deep time the map shows where the Sun was then. Out at the whole Galaxy, **Map of the Galaxy**
+on the zoom opens the same map in a topic's place.
 
 On a wide screen the Galaxy's side panel is the drawer, and the same rules hold. While the whole
 Galaxy is in view the panel stands as its row alone: **Where am I?** and the five topics. At rest
@@ -251,8 +264,8 @@ each black hole and nebula is a glint, and only the Sun and Sagittarius A\* are 
 topic opens its key, its words and its list under the row, and rings and names that kind alone in
 the picture. Picking it again, or its **×**, shuts it. **Where am I?**, like **Map of the Galaxy**
 on the zoom, opens and shuts the map. A click on the Galaxy lists what is there under **Here**.
-Picking moves neither the camera nor the time. In among the stars, or in deep time, the panel
-stands while the Milky Way layer is on.
+The same nearby controls stay in reach on a wide screen. In deep time the panel stands while
+the Milky Way layer is on.
 
 **Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
 out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
@@ -761,7 +774,7 @@ open separately. Browser coverage is in `e2e/connections.spec.ts`.
 
 ## 19. Read a planet's discovery paper (#1868, #1871, #1872)
 
-From the Milky Way choose **Nearby systems**, a host star and a planet. The planet's
+From the Milky Way open **Planetary systems**, choose a host star and select a planet. The planet's
 card links to its **Discovery paper** when the catalogue lists one. The link opens
 in a new tab. Reading evidence pauses the orbital clock. Back in the original tab,
 choose **System** to see that same moment across all the orbits. **Play** continues
