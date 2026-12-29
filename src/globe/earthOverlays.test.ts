@@ -146,3 +146,21 @@ describe('EarthOverlays', () => {
     expect(calls).toEqual(['clear', 'lower']);
   });
 });
+
+it('refines only an uncovered map and releases detail on a curtain or exit', () => {
+  const { made } = overlays();
+  const coast = made.history.add(HISTORY_PAINT_ORDER.climateProjection);
+  const above = made.history.add(HISTORY_PAINT_ORDER.states);
+  const relief = vi.fn();
+  const paint = Object.assign(vi.fn(), { relief });
+  coast.show(paint);
+  expect(made.relief).toBe(relief);
+  above.show(() => undefined);
+  expect(made.relief).toBeUndefined();
+  above.show(null);
+  expect(made.relief).toBe(relief);
+  coast.show(paint, () => undefined);
+  expect(made.relief).toBeUndefined();
+  coast.show(null);
+  expect(made.relief).toBeUndefined();
+});

@@ -5,8 +5,8 @@ import type { Page } from '@playwright/test';
 import { collectProblems, expect, globeRendered, GPU, meanColour, test } from './support';
 
 /**
- * Close up on the ice-age globe, today's heights come in tiles (#1016): only those in view, and
- * only there. Not at the usual distance, not on the older scales, not in the years.
+ * Close up on the ice-age globe or Climate futures' Coasts, today's heights come in tiles
+ * (#1016). Only those in view, never at the usual distance or on the older scales.
  */
 
 /** The relief tiles asked for, by path under their folder. */
@@ -105,6 +105,33 @@ test(
 const release = providers.relief.root + 'releases/';
 const closeUp = './?ma=0.021&scale=ice&cam=5,107,1.015';
 
+/** The pinned release and its one tile over the Sunda Shelf. */
+async function serveRelief(
+  page: Page,
+  detail?: (bytes: Buffer) => Promise<void>,
+): Promise<string[]> {
+  const requests: string[] = [];
+  await page.route(release + '**', async (route) => {
+    const url = route.request().url();
+    // In the years the Blue Marble may also ask for detail. Keep its local parent.
+    if (url.startsWith(release + 'ground-')) {
+      await route.fulfill({ status: 204 });
+      return;
+    }
+    const name = new URL(url).pathname.split('/').at(-1) ?? '';
+    if (!/^[a-z0-9-]+\.(json|webp)$/.test(name)) throw new Error('Unexpected terrain file');
+    requests.push(name);
+    const body = readFileSync('e2e/fixtures/relief/' + name);
+    if (name.endsWith('.webp')) await detail?.(body);
+    await route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      body,
+    });
+  });
+  return requests;
+}
+
 test('a direct close-up uses verified fine terrain @acceptance @mobile @live', async ({ page }) => {
   test.slow();
   const local = reliefRequests(page);
@@ -116,15 +143,7 @@ test('a direct close-up uses verified fine terrain @acceptance @mobile @live', a
     process.env['BASE_URL']?.startsWith('https:') !== true &&
     process.env['RELIEF_LIVE'] !== '1'
   ) {
-    await page.route(release + '**', async (route) => {
-      const name = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
-      if (!/^[a-z0-9-]+\.(json|webp)$/.test(name)) throw new Error('Unexpected terrain file');
-      await route.fulfill({
-        headers: { 'access-control-allow-origin': '*' },
-        contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
-        body: readFileSync('e2e/fixtures/relief/' + name),
-      });
-    });
+    await serveRelief(page);
   }
   await page.goto(closeUp);
   await globeRendered(page);
@@ -153,4 +172,88 @@ test('a direct close-up still draws the local map when Earth is offline @accepta
   await expect.poll(() => attempts.length).toBe(1);
   expect(local).toContain('3/12/3.webp');
   expect(local.some((path) => path.startsWith('4/'))).toBe(false);
+});
+
+const coast =
+  './?layers=futures&t=2075-06-01T12:00Z&climate=2:temperature:agreement:coasts:SSP2-4.5:::200cm&yw=1750,2100&climateTopic=sea&loc=9.35,106&cam=9.35,106,';
+
+test('a Coasts close-up draws local relief before verified detail and hides it on Back @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const local = reliefRequests(page);
+  const globe = page.getByTestId('globe');
+  const view = page.getByRole('region', { name: 'Projected coastlines' });
+  let showDetail: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    showDetail = resolve;
+  });
+  // At a Mekong river mouth, this strip is land on the parent and water at +2 m on the fine map.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const toggle = page.locator('.globe-panels .sheet-toggle');
+  async function river() {
+    const { red, blue } = await meanColour(page, { x: 226, y: 251, width: 12, height: 12 });
+    return blue - red;
+  }
+  const requests = await serveRelief(page, () => held);
+  try {
+    await page.goto(coast + '4');
+    await globeRendered(page);
+    await expect(view).toContainText('Turquoise · +200 cm');
+    await expect(globe).toHaveAttribute('data-relief-tiles', '0/0/0');
+    expect(requests).toEqual([]);
+    expect(local.filter((tile) => tile !== 'manifest.json')).toEqual([]);
+
+    await page.goto(coast + '1.035');
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-relief-tiles-level', '3', { timeout: 30_000 });
+    expect(local).toContain('3/12/3.webp');
+    await toggle.click();
+    await expect.poll(river).toBeLessThan(-30);
+    await expect
+      .poll(() => requests)
+      .toEqual(['manifest.json', 'relief-4.json', expect.stringMatching(/\.webp$/)]);
+  } finally {
+    showDetail();
+  }
+  await expect(globe).toHaveAttribute('data-relief-tiles-level', '4', { timeout: 30_000 });
+  await expect.poll(river).toBeGreaterThan(0);
+  await toggle.click();
+  await view.getByRole('button', { name: '500', exact: true }).click();
+  await expect(view).toContainText('Turquoise · +500 cm');
+  await expect(globe).toHaveAttribute('data-relief-tiles-level', '4');
+  expect(requests).toHaveLength(3);
+  await page.getByRole('button', { name: 'Back to Sea and ice' }).click();
+  await expect(view).toBeHidden();
+  await expect(globe).toHaveAttribute('data-relief-tiles', /^0\//);
+  await expect(globe).not.toHaveAttribute('data-relief-tiles-level', /.+/);
+  expect(problems).toEqual([]);
+});
+
+test('a Coasts close-up keeps the local relief when fine terrain fails verification @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const local = reliefRequests(page);
+  const requests = await serveRelief(page, (bytes) => {
+    // Change only the VP8L chunk's trailing pad byte. The image can still decode, so it is
+    // the digest check that must keep it off the globe.
+    bytes[bytes.length - 1] = 1;
+    return Promise.resolve();
+  });
+  await page.goto(coast + '1.015');
+  await globeRendered(page);
+  const globe = page.getByTestId('globe');
+  await expect.poll(() => requests.at(-1)).toMatch(/\.webp$/);
+  await expect(globe).toHaveAttribute('data-relief-tiles-level', '3', { timeout: 30_000 });
+  expect(local).toContain('3/12/3.webp');
+  expect(local.some((path) => path.startsWith('4/'))).toBe(false);
+  const view = page.getByRole('region', { name: 'Projected coastlines' });
+  await view.getByRole('button', { name: 'By warming' }).click();
+  await expect(view).toContainText('Global median 51 cm');
+  await expect(globe).toHaveAttribute('data-relief-tiles-level', '3');
+  expect(requests).toHaveLength(3);
+  expect(problems).toEqual([]);
 });

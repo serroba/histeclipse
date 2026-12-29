@@ -55,6 +55,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       const own = [
         'currents',
         'relief',
+        'mekong',
         'ground',
         'flares',
         'wells',

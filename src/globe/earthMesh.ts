@@ -101,6 +101,7 @@ export function createEarthMeshes(
     ...temperatureUniforms(),
     evenLight,
     overlayMap: { value: overlay },
+    overlayInset: { value: 0 },
     empiresActive: { value: 0 },
     ownLight: { value: 0 },
     iceOutlinesActive: { value: 0 },

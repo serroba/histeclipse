@@ -9,6 +9,8 @@ import { bibtexUrl, doiOf, SOURCES, WHY_IDS, type SourceId } from './registry';
 import { WHYS_CONTENT } from './whys';
 import NO_DOI from './noDoi.json' with { type: 'json' };
 import providers from '../data/scientificProviders.json' with { type: 'json' };
+import { dataPage, escaped } from '../data/dataPage';
+import { catalogueOf } from '../data/servedCatalog';
 import { servedCatalogue } from '../../vite.catalog';
 
 /**
@@ -117,6 +119,24 @@ describe('where everything comes from', () => {
     }
   });
 
+  it('links each independent release to all its credited sources in the catalogue', () => {
+    const page = dataPage(
+      catalogueOf([], () => null),
+      SOURCES,
+    );
+    const releases = page.split('</p>');
+    for (const pin of Object.values(providers)) {
+      const manifest = pin.root + 'releases/' + pin.release + '/manifest.json';
+      const entry = releases.find((text) => text.includes(manifest));
+      for (const id of pin.sources) {
+        const source = SOURCES[id as SourceId];
+        expect(entry, pin.release).toContain(
+          `href="${escaped(source.url)}">${escaped(source.name)}</a>`,
+        );
+      }
+    }
+  });
+
   it('uses every source somewhere', () => {
     const used = new Set<SourceId>(
       Object.values(WHYS).flatMap((why) => [
@@ -144,6 +164,20 @@ describe('where everything comes from', () => {
 });
 
 describe('citing a source', () => {
+  it('keeps the Mekong elevation and water mask credits separate in Climate futures', () => {
+    expect(WHYS.futures.reading).toEqual(
+      expect.arrayContaining(['mekongDeltaDTM', 'seeger2026', 'pronkDeltaDTM', 'copernicusWbm']),
+    );
+    expect(SOURCES.mekongDeltaDTM.nonCommercial).toBe(true);
+    expect(citation('mekongDeltaDTM')).toContain('CC BY-NC-SA 4.0');
+    expect(citation('mekongDeltaDTM')).toContain(doiOf(SOURCES.pronkDeltaDTM));
+    expect(citation('seeger2026')).toContain('10.1038/s41598-026-38315-y');
+    const mask = citation('copernicusWbm');
+    expect(mask).toContain('produced using Copernicus WorldDEM-30');
+    expect(mask).toContain('do not incur any liability');
+    expect(mask).not.toContain('CC BY-NC-SA');
+  });
+
   it('copies the full reference, where to find it, and its licence', () => {
     expect(citation('archaeoglobe')).toBe(
       'ArchaeoGLOBE Project (2019), Archaeological assessment reveals Earth’s early transformation through land use, Science 365, 897; Harvard Dataverse. https://doi.org/10.1126/science.aax1192 Licence: CC0 1.0.',

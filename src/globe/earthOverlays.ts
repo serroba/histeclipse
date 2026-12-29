@@ -68,6 +68,7 @@ export class EarthOverlays {
   readonly #historyLayers = new HistoryLayers({ make: createEmpireCanvas, clear: clearOverlay });
   /** What the shader is told of history's map on this side. */
   #told: Told = { active: false, ownLight: false };
+  #relief: HistoryPainter['relief'];
   #other: OtherSide | null = null;
   /** A dispersal model's settled land, the first of deep time's parts. */
   readonly #settled: PaintSlot<DeepPainter>;
@@ -100,7 +101,9 @@ export class EarthOverlays {
       // A side whose parts paint as before keeps its map: one path's map changing, with the
       // years, leaves the other's alone.
       if (sides.near) {
-        const layers = layered(this.history.shown());
+        const shown = this.history.shown();
+        this.#relief = shown.at(-1)?.painter.relief;
+        const layers = layered(shown);
         this.#told = told(layers);
         this.#uniforms()['ownLight'] = { value: this.#told.ownLight ? 1 : 0 };
         this.#paint('empiresActive', layers.length > 0, (canvas) => {
@@ -140,6 +143,11 @@ export class EarthOverlays {
             paintSettled(canvas, settled.grid, ka);
           },
     );
+  }
+
+  /** Keep the composed world map when a curtain or another painter covers the relief. */
+  get relief(): HistoryPainter['relief'] {
+    return this.twoSided ? undefined : this.#relief;
   }
 
   /** Whether history's map has another side: the scene draws the frame in two parts then. */

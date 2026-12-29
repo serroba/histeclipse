@@ -1966,6 +1966,12 @@
     "url": "https://doi.org/10.1017/9781009325844.005",
     "licence": "© IPCC"
   },
+  "copernicusWbm": {
+    "name": "Copernicus DEM GLO-30 water body masks",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5270/ESA-c5d3d65",
+    "licence": "Copernicus WorldDEM-30 licence, all rights reserved"
+  },
   "corbelli2010Andromeda": {
     "name": "Corbelli et al. 2010, the warp of Andromeda’s disc",
     "kind": "paper",
@@ -6325,6 +6331,13 @@
     "url": "https://doi.org/10.5194/gmd-13-3571-2020",
     "licence": "CC BY 4.0"
   },
+  "mekongDeltaDTM": {
+    "name": "Seeger & Minderhoud 2026, Mekong Delta heights",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.18347786",
+    "licence": "CC BY-NC-SA 4.0",
+    "nonCommercial": true
+  },
   "mellier2025Euclid": {
     "name": "Euclid Collaboration, Mellier et al. (2025), Euclid I. Overview",
     "kind": "paper",
@@ -8039,6 +8052,12 @@
     "url": "https://doi.org/10.1038/s42003-023-05568-6",
     "licence": "CC BY 4.0"
   },
+  "pronkDeltaDTM": {
+    "name": "Pronk 2024, DeltaDTM v1.1",
+    "kind": "dataset",
+    "url": "https://doi.org/10.4121/21997565.v4",
+    "licence": "CC BY 4.0"
+  },
   "proust2006Shapley": {
     "name": "Proust et al. 2006, the Shapley Supercluster",
     "kind": "paper",
@@ -8837,6 +8856,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.0509716103",
     "licence": "© The National Academy of Sciences; all rights reserved; cited only"
+  },
+  "seeger2026": {
+    "name": "Seeger & Minderhoud 2026, uncertainty in Mekong Delta heights",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-026-38315-y",
+    "licence": "CC BY 4.0"
   },
   "sekhavati2026": {
     "name": "Sekhavati et al. 2026",

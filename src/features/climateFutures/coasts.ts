@@ -2,6 +2,7 @@ import { citedText } from '../../ui/citedText';
 import { iceCommitment } from './iceCommitment';
 import { coastChoices } from './coastChoices';
 import { warmingSeaLevel } from './warmingSeaLevel';
+import { mekong } from './mekong';
 import { nearCoast } from './nearCoast';
 import { SCENARIO_LABELS } from '../../data/warmingTypes';
 import type { ElevationGrid } from '../../data/landSea';
@@ -13,6 +14,8 @@ import { iceStress } from './iceStory';
 import type { ClimateView } from './panel';
 import type { Change } from './shown';
 import { seaLevelAt } from './seaLevel';
+import { paintReliefCoasts } from './coastRelief';
+import type { ReliefPainter } from '../../globe/reliefPaint';
 import { coastPainter, type Rise } from './coastTrace';
 import './coasts.css';
 
@@ -54,12 +57,14 @@ function outline(host: LayerHost) {
     )
       return;
     slot ??= host.historyPaint(HISTORY_PAINT_ORDER.climateProjection);
-    slot.show(coastPainter(grid, rise));
+    const relief: ReliefPainter = (tiles) => paintReliefCoasts(tiles, rise);
+    slot.show(Object.assign(coastPainter(grid, rise), { relief }));
     shown = rise;
   };
 }
 
 function layout(pick: ReturnType<typeof controls>, choices: ReturnType<typeof coastChoices>) {
+  const pilot = mekong();
   const pin = element('span', { class: 'climate-fine' });
   const path = element('p', { class: 'climate-fine' });
   const value = element('strong', { 'aria-live': 'polite' });
@@ -81,6 +86,7 @@ function layout(pick: ReturnType<typeof controls>, choices: ReturnType<typeof co
     choices.height,
     value,
     key,
+    pilot.root,
     pin,
     nearby,
     pick.root,
@@ -98,7 +104,14 @@ function layout(pick: ReturnType<typeof controls>, choices: ReturnType<typeof co
       element(
         'p',
         {},
-        'White marks today’s ETOPO1 coast, standing in for 1995–2014. Teal shows where water reaches new ground, amber where ground emerges. The line follows land connected to the ocean on a 0.1° grid. It can jump as the water passes a whole metre. Tides, storms and defences affect exposure.',
+        'White marks today’s coast, standing in for 1995–2014. Teal shows where the ocean reaches new ground, amber where ground emerges. Tides, storms and defences affect exposure.',
+      ),
+      element(
+        'p',
+        {},
+        ...citedText(
+          'The world map samples [ETOPO1](etopo1) about every 11 km. Zoom in for [ETOPO 2022](etopo2022) terrain down to about 1.9 km where available. Both lines can shift as detail arrives. Heights still change in whole metres.',
+        ),
       ),
       element(
         'p',
@@ -108,7 +121,7 @@ function layout(pick: ReturnType<typeof controls>, choices: ReturnType<typeof co
       ...citedText('[IPCC AR6 · Chapter 9](foxKemper2021) · [Sea level data](garner2021)'),
     ),
   );
-  return { pin, path, value, key, root, nearby, warmingNote };
+  return { pin, path, value, key, root, nearby, warmingNote, pilot };
 }
 
 export type CoastReport = (
@@ -218,7 +231,7 @@ export function coasts(
   const pick = controls(render);
   const choices = coastChoices(change);
   const show = outline(host);
-  const { pin, path, value, key, root, nearby, warmingNote } = layout(pick, choices);
+  const { pin, path, value, key, root, nearby, warmingNote, pilot } = layout(pick, choices);
   const local = nearCoast(nearby, render);
   let current: ClimateView | null = null;
   function render() {
@@ -257,6 +270,8 @@ export function coasts(
       current = active;
       root.hidden = !active;
       choices.update(active?.selection ?? null);
+      const rise = active?.selection.coast;
+      pilot.update(rise?.kind === 'height' ? rise.cm : undefined, active !== null);
       if (active)
         pin.textContent =
           (active.picked ? 'Pin · ' : 'Centre · ') +

@@ -901,10 +901,14 @@ view beside the panel.
   (`sayOnStrip`).
 - **Coasts.** Open **Sea and ice → Coasts** or pick **Coasts** on the bar. The projection
   follows the year. **Try a rise** and **By warming** pause the years and keep the pin
-  and camera. A keyboard step or releasing the slider updates the shore. The map key
+  and camera. Zoom in to see both shores on finer terrain where available.
+  A keyboard step or releasing the slider updates the shore. The map key
   follows the choice even with the panel put away. **Projection** restores the path.
   Moving the year slider or pressing Play also returns to it. See the
   [coastline comparison and its limits](coasts-epic.md).
+  **Mekong Delta · 30 m** opens a fixed study area. Compare six heights, then use
+  **Back to Coasts** to return to the same pin, path and camera. The close-up uses
+  its own local sea-level reference and leaves the year alone.
 - **Two futures.** With two paths compared on the year's page, a curtain hangs down the globe
   (#2405): left of it the globe wears the map of the path the years follow, right of it the map
   of the path compared with it. Each side is named beside the grip on the line, with its path
