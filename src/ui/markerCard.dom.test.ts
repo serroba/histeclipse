@@ -243,7 +243,9 @@ it('keeps a card’s evidence and action available when its vignette fails', () 
 });
 
 it('keeps the reading position and expanded controls when a fossil picture arrives', () => {
-  const shown = createMarkerCard();
+  const resume = vi.fn();
+  const hold = vi.fn(() => resume);
+  const shown = createMarkerCard(hold);
   document.body.append(shown.dialog);
   const fossil = { ...card, fossilAge: '150 Ma' };
   shown.show(fossil);
@@ -267,6 +269,11 @@ it('keeps the reading position and expanded controls when a fossil picture arriv
   expect(expand.getAttribute('aria-expanded')).toBe('false');
   shown.dialog.querySelector<HTMLButtonElement>('.fossil-actions button:last-child')?.click();
   expect(shown.dialog.open).toBe(false);
+  expect(hold).toHaveBeenCalledOnce();
+  expect(resume).toHaveBeenCalledOnce();
+  shown.show(fossil);
+  shown.dialog.close();
+  expect(resume).toHaveBeenCalledOnce();
   shown.show(card);
   expect(shown.dialog.classList.contains('is-fossil')).toBe(false);
   shown.dialog.remove();

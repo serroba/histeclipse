@@ -154,10 +154,12 @@ describe('a tap on the globe (#811)', () => {
 });
 
 describe('pinnedPlace (#948)', () => {
-  it('Given a place, Then it is pinned in the years and not in deep time', () => {
+  it('pins the years and ice-age maps and rests the pin on older geography', () => {
     const place = { latitude: 38, longitude: 23.7 };
     const years = { ...defaultViewState(new Date('2026-01-01T00:00:00Z')), location: place };
     expect(pinnedPlace(years)).toEqual(place);
     expect(pinnedPlace({ ...years, ma: 540 })).toBeNull();
+    expect(pinnedPlace({ ...years, ma: 0.021, deepScale: 'ice' })).toEqual(place);
+    expect(pinnedPlace({ ...years, ma: 66, deepScale: 'ice' })).toBeNull();
   });
 });

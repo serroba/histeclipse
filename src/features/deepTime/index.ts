@@ -8,6 +8,7 @@
 import { deepChoices } from './choices';
 import { createSketchView } from './sketchView';
 import { frameDeepEarth } from './frame';
+import { createDeepPin } from './pin';
 import { magneticNorthLayer } from './magneticNorthLayer';
 import { reversals } from './reversals';
 import { magneticNorthPlaying } from '../../deepTime/earthState';
@@ -148,6 +149,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   // How far back time reaches, in each bar's scale row (#1116): going deeper is zooming out.
   const [historySpan, yearsSpan] = [createSpanSwitch(goToSpan), createSpanSwitch(goToSpan)];
   const curves = mountCurves(context);
+  const pin = createDeepPin(globe, store.get, leaveDeepTime);
   const deepBar = createDeepTimeBar(
     {
       onZoom: zoom,
@@ -182,6 +184,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     context.chips,
     historySpan.root,
     curves.root,
+    pin.root,
   );
   const glance = createDeepGlance(pressPlay, (ma) => {
     stopPlay();
@@ -237,6 +240,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
       return;
     }
     const story = context.storyDate();
+    pin.render(story === null && !state.investigation ? state : null);
     // The period of the moment shown: an own-time clock's, where one lends it (#1222).
     const period = periodAt(story?.ma ?? ma);
     // Playing, the date rounds to what can be read as it goes by (#1166).
@@ -382,6 +386,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
       context.step(joined);
     },
     held: heldPlay(play),
+    holdForReading: play.holdForReading,
     playing: play.playing,
     paused: () => paused,
     playSpeed: play.speed,

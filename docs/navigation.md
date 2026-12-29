@@ -576,6 +576,29 @@ the years); a fossil → the climate then (same moment, temperature on); a craft
 journey (unless it is the mission followed). Fossil cards keep their own action to explore a lineage.
 The relations live in `src/explore/related.ts`.
 
+### Follow a place into deep time (#1868, #1870)
+
+Pin Athens on Earth and choose **Ice ages**. Move the slider to 21,000 years ago.
+The coast moves while the pin stays at today's coordinates. Choose **540 Myr**.
+A dated find can have a reconstructed position, but a pin alone cannot identify
+the plate it travelled with. These maps hide the pin and explain why in the time
+bar. On a short phone, expand the bar or scroll its notes. **Show pin in…** returns
+to the named calendar year and centres the pin. The year follows the usual zoom
+rule, including any more recent Holocene year you chose. Back restores deep time.
+
+From **Explore → Life → Life through time**, try these questions in **Related** on
+a find's card. Opening a find pauses the story. **Resume** on the original
+card continues at the same pace. Each answer opens the other record in the same reader. **Stay at**
+keeps the time window. **Go to** names the new age. Browser Back restores the
+previous card and time cursor.
+
+- **The road to mammals** · From Lystrosaurus across the end-Permian, compare the
+  South China reefs or Antarctic polar forests. The boundary age helps compare
+  the records. The timing of the land and sea changes remains disputed.
+- **Apes before Homo** · From Site G at Laetoli, compare the hominin footprints
+  with three-toed horse prints. The two trails share a map point because the
+  exact site of the horse tracks is uncertain.
+
 ## 11. Changes to the epic's plan
 
 - **#726** builds `src/explore/` from the layer catalogue's `arrive` and search anchors; it does

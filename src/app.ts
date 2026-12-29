@@ -131,7 +131,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const ephemerides = lateEphemerides();
   // ΔT, loaded with the catalogues before anything is drawn (#606).
   const clock = lateDeltaT();
-  const markerCard = createMarkerCard();
+  const markerCard = createMarkerCard(() => deepTime.holdForReading());
   const partContext: PartContext = {
     base,
     fetchJson,

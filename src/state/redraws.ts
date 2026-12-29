@@ -14,6 +14,8 @@ export type Watch = (state: ViewState) => readonly unknown[];
 /** Deep time's globe and bar: the moment, its span, and every choice of how it is drawn. */
 export const DEEP_TIME: Watch = (s) => [
   s.ma,
+  // In deep time the note names the pin, even on maps where it has to hide.
+  s.ma === null || s.investigation ? null : s.location,
   s.time,
   s.years,
   s.layers,
@@ -68,7 +70,7 @@ export const FOCUS: Watch = (s) => [
 export const VIEWPOINT: Watch = (s) => [s.view, s.stand];
 export const LOCATION: Watch = (s) => [s.location];
 /** The place's pin: the place, and whether deep time hides it (#948). */
-const PLACE_PIN: Watch = (s) => [s.location, s.ma === null];
+const PLACE_PIN: Watch = (s) => [pinnedPlace(s)];
 
 /** The orbits drawn: they come and go as the view moves out and in, or turns elsewhere. */
 export const ORBITS: Watch = (s) => [

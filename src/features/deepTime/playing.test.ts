@@ -142,6 +142,23 @@ describe('playing deep time (#1076, #1077)', () => {
     expect(play.speed()).toBe(100);
   });
 
+  it('holds a find at the current age and restores its story tempo only on the same view', () => {
+    const { store, play, frames } = setUp({ ma: 300 });
+    expect(play.holdForReading()).toBeUndefined();
+    play.story(5);
+    play.start();
+    const resume = play.holdForReading();
+    frames(60);
+    expect(store.get().ma).toBe(300);
+    resume?.();
+    frames(60);
+    expect(store.get().ma).toBeCloseTo(295);
+    const stale = play.holdForReading();
+    store.set((state) => ({ ...state, ma: 252 }));
+    stale?.();
+    expect(play.playing()).toBe(false);
+  });
+
   it('Given a story’s tempo, Then its speed follows the moment shown (#1648)', () => {
     const { store, play } = setUp({ ma: 300 });
     play.story((ma) => ma / 100);

@@ -103,8 +103,86 @@ const growth: Stop = {
   centre: '52.13,-77.27',
 };
 
+const karoo: Stop = {
+  layer: 'synapsids',
+  pick: 'synapsid:lystrosaurus-across-ptb',
+  ma: 251.9,
+  centre: '-64.14,-18.89',
+  story: 'The road to mammals',
+};
+const microbialites: Stop = {
+  layer: 'reefs',
+  pick: 'reef:ptb-microbialites',
+  ma: 251.9,
+  centre: '11.08,95.16',
+  story: 'Reef builders',
+};
+const forest: Stop = {
+  layer: 'trees',
+  pick: 'tree:collinson-ridge',
+  ma: 252,
+  centre: '-82,72.07',
+  story: 'Trees',
+};
+
+const footprints: Stop = {
+  layer: 'apes',
+  pick: 'ape:laetoli-g',
+  ma: 3.66,
+  centre: '-3.27,34.69',
+  story: 'Apes before Homo',
+};
+const hoofprints: Stop = {
+  ...footprints,
+  layer: 'horses',
+  pick: 'horse:laetoli-hipparion-trackway',
+  story: 'Horses, not a straight line',
+};
+
 type Crossing = readonly [Stop, Stop, string, string, ('elsewhere' | 'dated' | 'maastrichtian')?];
 const crossings: Crossing[] = [
+  [
+    karoo,
+    microbialites,
+    'What grew on the dead reefs?',
+    'In South China, [microbes built new structures](kershaw2021) on the reefs. Both maps use the end-Permian boundary as a guide. The timing on land is disputed.',
+    'dated',
+  ],
+  [
+    microbialites,
+    karoo,
+    'Which animals survived on land?',
+    'In South Africa’s Karoo, [Lystrosaurus](botha2020) appears on both sides of the boundary. How the land and sea records line up is disputed.',
+    'dated',
+  ],
+  [
+    karoo,
+    forest,
+    'What happened to the polar forests?',
+    'At Collinson Ridge in Antarctica, [fossil trees](gulbranson2022) lie below the first local remains of Lystrosaurus. How long the trees survived is uncertain.',
+    'dated',
+  ],
+  [
+    forest,
+    karoo,
+    'Where else did Lystrosaurus live?',
+    'Compare the Antarctic rocks with [bones from the Karoo](botha2020) in South Africa. The map dates alone cannot tell us which population lived there first.',
+    'dated',
+  ],
+  [
+    footprints,
+    hoofprints,
+    'Who else left tracks at Laetoli?',
+    'See how a [three-toed horse](vincelette2023) left its prints. The map uses the same point for both trails because the exact site of the horse tracks is uncertain.',
+    'dated',
+  ],
+  [
+    hoofprints,
+    footprints,
+    'How did the hominins walk?',
+    'At Laetoli’s Site G, the [depth of each footprint](raichlen2010) gives clues to how weight shifted from heel to toe. These are separate trails.',
+    'dated',
+  ],
   [
     tanis,
     horn,

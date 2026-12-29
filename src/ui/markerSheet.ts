@@ -39,7 +39,8 @@ export function fossilReader(
   body: HTMLElement,
   header: HTMLElement,
   close: HTMLElement,
-): (age: string | undefined, another: boolean, hasRelated: boolean) => void {
+  hold?: () => (() => void) | undefined,
+): (age: string | undefined, another: boolean, hasRelated: boolean, changed: boolean) => void {
   const date = element('small', { class: 'fossil-age' });
   const expand = element('button', { type: 'button', 'aria-controls': 'fossil-reading' });
   const related = element('button', { type: 'button' }, 'Related');
@@ -84,12 +85,19 @@ export function fossilReader(
   expand.addEventListener('click', () => {
     expandTo(!dialog.classList.contains('is-expanded'));
   });
+  let playOn: (() => void) | undefined;
   resume.addEventListener('click', () => {
+    const play = playOn;
+    playOn = undefined;
     dialog.close();
+    play?.();
   });
-  return (age: string | undefined, another: boolean, hasRelated: boolean) => {
+  return (age: string | undefined, another: boolean, hasRelated: boolean, changed: boolean) => {
     related.hidden = !hasRelated;
     const reading = age !== undefined;
+    // A picture can refresh the same card. Never lend playback to another find or Back.
+    if (!reading) playOn = undefined;
+    else if (!dialog.open || changed) playOn = hold?.();
     if (another || !dialog.open || reading !== dialog.classList.contains('is-fossil'))
       expandTo(false);
     dialog.classList.toggle('is-fossil', reading);

@@ -306,10 +306,10 @@ function placeKeeper(dialog: HTMLDialogElement, body: HTMLElement, title: HTMLEl
   };
 }
 
-export function createMarkerCard(): MarkerCard {
+export function createMarkerCard(hold?: () => (() => void) | undefined): MarkerCard {
   const { dialog, title, body, viewer, header, close } = cardShell();
   const models = modelSlot(dialog);
-  const reader = fossilReader(dialog, body, header, close);
+  const reader = fossilReader(dialog, body, header, close, hold);
   const card: MarkerCard = {
     dialog,
     show({
@@ -328,9 +328,10 @@ export function createMarkerCard(): MarkerCard {
     }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
+      const restoring = dialog.hasAttribute('data-restoring-find');
       const continuing = continuesReader(dialog, body, guide);
       const keepPlace = placeKeeper(dialog, body, title);
-      reader(fossilAge, another && !continuing, Boolean(related?.length));
+      reader(fossilAge, another && !continuing, Boolean(related?.length), restoring || another);
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),

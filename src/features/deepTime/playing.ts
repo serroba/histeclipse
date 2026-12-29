@@ -51,6 +51,8 @@ export interface Playing {
   readonly playing: () => boolean;
   readonly start: () => void;
   readonly stop: () => void;
+  /** Only the reader that paused a story can restore its tempo. */
+  readonly holdForReading: () => (() => void) | undefined;
   /** How fast it plays, Ma a second, before easing: a story's speed, or the pace's. */
   readonly speed: () => number;
   readonly pace: () => Pace;
@@ -89,6 +91,29 @@ function stepAlong(
   return true;
 }
 
+function currentSpeed(parts: PlayingParts, storySpeed: StorySpeed | null, pace: Pace): number {
+  const state = parts.store.get();
+  const axis = storySpeed === null && state.ma !== null ? parts.axis(state) : null;
+  if (axis !== null && state.ma !== null) return speedAlong(axis, state.ma, paceShare(pace));
+  const { oldest, youngest } = parts.shown(state);
+  return storySpeedAt(storySpeed, state.ma ?? oldest) ?? paceSpeed(oldest - youngest, pace);
+}
+
+function easedSpeed(
+  layers: PlayLayers,
+  state: ViewState,
+  ma: number,
+  full: number,
+  pace: Pace,
+): number {
+  const share = easeAt(ma, full, [...MILESTONE_MARKS, ...layers.finds(state)]);
+  return Math.min(full * share, spanCap(ma, layers.spans(state), paceShare(pace)));
+}
+
+function sameMoment(before: ViewState, now: ViewState): boolean {
+  return now.ma === before.ma && now.deepScale === before.deepScale && now.layers === before.layers;
+}
+
 export function deepPlaying(parts: PlayingParts): Playing {
   const { store } = parts;
   let playing = false;
@@ -97,13 +122,7 @@ export function deepPlaying(parts: PlayingParts): Playing {
   let easing = !parts.lessMotion;
   let head = playhead();
   let along = axisPlayhead();
-  const speed = (): number => {
-    const state = store.get();
-    const axis = storySpeed === null && state.ma !== null ? parts.axis(state) : null;
-    if (axis !== null && state.ma !== null) return speedAlong(axis, state.ma, paceShare(pace));
-    const { oldest, youngest } = parts.shown(state);
-    return storySpeedAt(storySpeed, state.ma ?? oldest) ?? paceSpeed(oldest - youngest, pace);
-  };
+  const speed = (): number => currentSpeed(parts, storySpeed, pace);
   function stop(): void {
     if (!playing) return;
     playing = false;
@@ -126,32 +145,38 @@ export function deepPlaying(parts: PlayingParts): Playing {
       return;
     }
     const full = speed();
-    const share =
-      easing && storySpeed === null
-        ? easeAt(ma, full, [...MILESTONE_MARKS, ...parts.layers.finds(state)])
-        : 1;
-    const eased = easing && storySpeed === null;
-    const cap = eased
-      ? spanCap(ma, parts.layers.spans(state), paceShare(pace))
-      : Number.POSITIVE_INFINITY;
-    const next = Math.max(youngest, head.step(ma, Math.min(full * share, cap), seconds));
+    const rate =
+      easing && storySpeed === null ? easedSpeed(parts.layers, state, ma, full, pace) : full;
+    const next = Math.max(youngest, head.step(ma, rate, seconds));
     store.set((now) => ({ ...now, ma: next }));
     if (next <= youngest) stop();
   }
   const frames = parts.loop(tick);
+  function start(): void {
+    if (playing) return;
+    playing = true;
+    const { oldest, youngest } = parts.shown(store.get());
+    if ((store.get().ma ?? 0) <= youngest) store.set((state) => ({ ...state, ma: oldest }));
+    head = playhead();
+    along = axisPlayhead();
+    frames.start();
+    parts.changed();
+  }
   return {
     playing: () => playing,
-    start() {
-      if (playing) return;
-      playing = true;
-      const { oldest, youngest } = parts.shown(store.get());
-      if ((store.get().ma ?? 0) <= youngest) store.set((state) => ({ ...state, ma: oldest }));
-      head = playhead();
-      along = axisPlayhead();
-      frames.start();
-      parts.changed();
-    },
+    start,
     stop,
+    holdForReading() {
+      if (!playing) return undefined;
+      const before = store.get();
+      const tempo = storySpeed;
+      stop();
+      return () => {
+        if (playing || !sameMoment(before, store.get())) return;
+        storySpeed = tempo;
+        start();
+      };
+    },
     speed,
     pace: () => pace,
     setPace(picked) {
