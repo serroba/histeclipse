@@ -43,7 +43,7 @@ Read the [browser transfer budget](e2e/CI-BUDGET.md#browser-transfer-budget) bef
 
 ## Investigating CI performance
 
-Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI investigation guide](docs/telemetry.md#investigate-ci-performance) for queries, the 300-second required-check budget and how to identify which jobs delay a merge. The environment is `histeclipse-web` and the pipeline dataset is `histeclipse-ci`.
+Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI investigation guide](docs/telemetry.md#investigate-ci-performance) for queries, the ten-minute required-check budget and how to identify which jobs delay a merge. The environment is `histeclipse-web` and the pipeline dataset is `histeclipse-ci`.
 
 ## Pull requests
 
@@ -53,6 +53,7 @@ Open every pull request so that it merges itself once it is ready, and stay with
 - **When you cite a new paper**, run `pnpm papers` and commit what it writes. The pre-push hook and CI refuse a cited DOI whose authors search does not have. Never edit `public/data/papers.json` by hand or pick a side in its conflicts: run the command.
 - **Before you push**, run `pnpm check`, commit, and check that `git status --short` prints nothing.
 - **Turn on auto-merge when you open it**: `gh pr merge <number> --auto --squash`. `main` needs the "CI OK" check to pass and every review thread to be resolved. It needs no approving review, and the branch need not be up to date with `main`. Never merge with `--admin`.
+- **Browser tests on `main` run every two hours**, not on each merge. If a batch is red, [look among the merges since the last green one](e2e/CI-BUDGET.md#browser-tests-on-main-run-in-batches).
 - **Watch it to the end, and fix what blocks it**: failing checks, conflicts with `main`, and review comments. Don't leave a failed run for someone else to find.
 - **Answer every review comment.** Fix it, push, then resolve its thread. If you disagree, reply with your reason and leave the thread open for the maintainer. Never resolve a thread you haven't addressed.
 - **A stack of pull requests**, each based on the branch below it, lands with merge commits, not squash. Turn auto-merge on only for the lowest one: a higher one would merge into its parent's branch instead of `main`. When the lowest merges, GitHub moves the next one onto `main`; turn its auto-merge on then, with `gh pr merge <number> --auto --merge`.

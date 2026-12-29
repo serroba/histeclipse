@@ -102,7 +102,8 @@ graph, logs, individual test reports and checks still running.
    The similarly named web dataset holds browser spans.
 2. Use `run_query` for the last seven days and compare with the preceding seven
    days. Filter `ci.pipeline.name = CI` and `github.event = pull_request`.
-   For post-merge runs use `push` separately. For releases change the pipeline
+   For post-merge runs use `push` separately, and `schedule` for the batches of
+   browser tests on main. For releases change the pipeline
    to `Deploy`. Use exactly one span level per query.
 
 | Filter            | Calculate                                                           | Group by                                          |
@@ -145,7 +146,7 @@ gh api --paginate 'repos/serroba/histeclipse/actions/runs/RUN_ID/attempts/ATTEMP
 
 ### Explain the time
 
-- **Required checks** have a target of about 300 seconds. Use the **CI metrics**
+- **Required checks** have a target of 600 seconds. Use the **CI metrics**
   summary or [its calculation](../.github/scripts/ci_metrics.py) for the interval
   from the first required job start through **CI OK** completion. The workflow
   span includes initial waiting and can extend past the gate for report-only jobs.

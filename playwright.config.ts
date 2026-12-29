@@ -39,9 +39,10 @@ export default defineConfig<DisplayOptions>({
   // A render on a busy machine (a full run's workers, or software WebGL) can take more than
   // the default 5 s; a check that fails still fails, only later (#306).
   expect: { timeout: remoteBaseURL === undefined ? 10_000 : 20_000 },
-  // Against the live site each file comes over the network, often from a cold edge, where a
-  // local server answers at once: twice the time, for a test and a check (#1447).
-  ...(remoteBaseURL === undefined ? {} : { timeout: 60_000 }),
+  // Twice Playwright's default. Against the live site each file comes over the network, often from
+  // a cold edge (#1447). On CI's slower runners software WebGL held sound tests past 30 s, and
+  // each needed a rerun (#2536). A passing test takes no longer.
+  timeout: 60_000,
   reporter: isCI
     ? [
         ['github'],

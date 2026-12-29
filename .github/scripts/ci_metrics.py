@@ -13,6 +13,8 @@ from urllib.request import Request, urlopen
 import browser_work
 
 GPU_JOB = "GPU on macOS (production smoke and scene components)"
+# Required checks, from the first job's start to CI OK (e2e/CI-BUDGET.md).
+TARGET_SECONDS = 600
 SHARD = re.compile(r"balanced acceptance, (\d+)/(\d+)\)")
 
 
@@ -130,7 +132,7 @@ def main() -> None:
         rows.insert(0, sample)
     rows = comparable(rows, sample)
     p95 = percentile([row["wall"] for row in rows], 0.95)
-    lines = ["## CI budget", "", "Target: required checks around **300 s**, queue time reported separately.", ""]
+    lines = ["## CI budget", "", f"Target: required checks within **{TARGET_SECONDS} s**, queue time reported separately.", ""]
     if sample is not None:
         lines += [f"This run: **{sample['wall']:.0f} s** required span; **{sample['queue']:.0f} s** initial queue; "
                   f"**{sample['browser_minutes']:.1f}** browser runner-minutes, "
@@ -153,9 +155,9 @@ def main() -> None:
     except (OSError, KeyError, ValueError, TypeError):
         lines += ["Invalid or incomplete browser report. Browser work is unknown.", ""]
     if rows:
-        under = sum(row["wall"] < 300 for row in rows)
+        under = sum(row["wall"] <= TARGET_SECONDS for row in rows)
         lines += [f"With **{rows[0]['shards']} acceptance shards**, **{under}/{len(rows)}** successful full PR runs "
-                  "finished required checks in under five minutes.", ""]
+                  f"finished required checks within {TARGET_SECONDS // 60} minutes.", ""]
     lines += [f"Comparable successful PR runs in the last 20: **{len(rows)}**. " +
               (f"Nearest-rank p95: **{p95:.0f} s**." if p95 is not None else "No p95 yet."), "",
               "A sample under 20 is preliminary; do not claim long-term p95 from one green run.",

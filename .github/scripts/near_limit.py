@@ -111,7 +111,7 @@ def body(runs: list[Path], url: str) -> str:
     links = ", ".join(f"[{p.name}]({url}{p.name})" if url else p.name for p in counted)
     lines = [
         f"End-to-end tests on main that ran near their time limit or needed a retry, over the last "
-        f"{len(counted)} CI runs on main ({links}). Updated after each run on main; closed when both "
+        f"{len(counted)} CI runs on main ({links}). Updated after each batch of browser tests on main; closed when both "
         "lists are empty (#1965).",
         "",
     ]
