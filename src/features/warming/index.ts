@@ -13,16 +13,57 @@ import {
   recordsText,
   type TemperatureRecords,
 } from '../../data/temperatureRecords';
+import { loadWarmingSeries } from '../../data/warmingSeries';
+import type { YearsWindow } from '../../state/yearsWindow';
+import { warmingProjection, type WarmingProjection } from './projections';
 import { errorMessage } from '../../util/errors';
 import { feature } from '../feature';
 import { loadOnce } from '../../state/loadOnce';
 import { recordsChart } from './chartModel';
-import { createRecordsStrip } from './recordsStrip';
+import { createRecordsStrip, type RecordsStrip } from './recordsStrip';
+
+function temperatureReading(records: TemperatureRecords, year: number): string {
+  const spread = records.spread.find(([at]) => at === year);
+  if (!spread) return '1850–' + String(records.lastYear);
+  const [, low, high] = spread;
+  return (low === high ? low.toFixed(2) : low.toFixed(2) + ' to ' + high.toFixed(2)) + ' °C';
+}
+
+function renderRecords(
+  strip: RecordsStrip,
+  records: TemperatureRecords,
+  span: YearsWindow,
+  year: number,
+  enso: Enso | null,
+  projection: WarmingProjection | null,
+): string {
+  const forecast = year > records.lastYear ? projection : null;
+  const ensoSaid = enso === null || forecast ? null : ensoYearText(enso, year);
+  const said =
+    forecast?.caption ??
+    (ensoSaid === null ? recordsText(records, year) : `${recordsText(records, year)} ${ensoSaid}`);
+  strip.render({
+    reading: forecast?.reading ?? temperatureReading(records, year),
+    chart: recordsChart(records, span, year, enso, projection?.paths),
+    names: records.series.map(({ id, name }) => ({ id, name })),
+    text: forecast?.caption ?? recordsLine(records, year),
+    enso: ensoSaid,
+  });
+  return said;
+}
 
 export const warmingFeature = feature({
   id: 'warming',
   needs: ['yearsTrack'],
-  watches: (state) => [state.layers, state.mode, state.ma, state.focus, state.yearsWindow],
+  watches: (state) => [
+    state.layers,
+    state.mode,
+    state.ma,
+    state.focus,
+    state.yearsWindow,
+    state.climate.scenario,
+    state.climate.compare,
+  ],
   mount(context) {
     const strip = createRecordsStrip();
     context.yearsTrack.add(strip.root, strip.plot);
@@ -34,6 +75,12 @@ export const warmingFeature = feature({
         ),
       what: 'the temperature records',
       context,
+    });
+    const projections = loadOnce({
+      fetch: () => loadWarmingSeries(context.base, context.fetchJson),
+      what: 'warming projections',
+      context,
+      retryInNotice: true,
     });
     let enso: Enso | null = null;
     let ensoLoading = false;
@@ -67,7 +114,11 @@ export const warmingFeature = feature({
         const year = state.time.date.year;
         const records = load.value();
         const span = context.yearsTrack.shown(state);
-        const key = [on, load.status(), enso !== null, year, span.first, span.last].join(':');
+        const { scenario: picked, compare } = state.climate;
+        const paths = [projections.status(), picked, compare].join(':');
+        const key = [on, load.status(), enso !== null, year, span.first, span.last, paths].join(
+          ':',
+        );
         if (key === shownFor) return;
         shownFor = key;
         if (!on) {
@@ -84,17 +135,8 @@ export const warmingFeature = feature({
               : 'Loading the temperature records…';
           return;
         }
-        const ensoSaid = enso === null ? null : ensoYearText(enso, year);
-        said =
-          ensoSaid === null
-            ? recordsText(records, year)
-            : `${recordsText(records, year)} ${ensoSaid}`;
-        strip.render({
-          chart: recordsChart(records, span, year, enso),
-          names: records.series.map(({ id, name }) => ({ id, name })),
-          text: recordsLine(records, year),
-          enso: ensoSaid,
-        });
+        const projection = warmingProjection(projections, records, span, year, { picked, compare });
+        said = renderRecords(strip, records, span, year, enso, projection);
       },
       said: () => said,
       load: () => load.report(on),

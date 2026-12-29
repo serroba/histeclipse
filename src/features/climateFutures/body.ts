@@ -335,7 +335,12 @@ export function mountFutures(context: Context): FeatureInstance {
       const level = displayedLevel(index, selection);
       map = mapAt(data, following ? passedLevel(ahead) : level);
       const countries = loads.countries.value();
-      const measured = years.show(state, { ahead, projected: map, countries });
+      const measured = years.show(state, {
+        ahead,
+        projected: map,
+        countries,
+        failed: following && fieldFailed(loads, 'temperature', false),
+      });
       const row = rows.show(state, playingView, level, countries);
       // Two paths compared on the year's page: the other's map goes beyond a curtain (#2405).
       const showing = { year: playingView, step, row: row.on, distance: state.camera.distance };

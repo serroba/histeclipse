@@ -5,10 +5,10 @@
  * drawn over them, so a reader can see which the world has followed.
  */
 
-import { pathway, type Pathways } from '../../data/emissions';
-import type { SeaPaths } from '../../data/seaLevelYears';
-import type { WarmingSeries } from '../../data/warmingSeries';
-import { SCENARIO_LABELS, SCENARIOS, type ScenarioId } from '../../data/warmingTypes';
+import { pathway, type Pathways } from '../data/emissions';
+import type { SeaPaths } from '../data/seaLevelYears';
+import type { WarmingSeries } from '../data/warmingSeries';
+import { SCENARIO_LABELS, SCENARIOS, type ScenarioId } from '../data/warmingTypes';
 
 /** The first year the paths give. */
 export const PATHS_FROM = 2015;

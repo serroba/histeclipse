@@ -15,9 +15,11 @@ test('temperature records show side by side under the time bar, and stay while t
     await page.goto('./?t=2016-10-01T12:00Z&layers=warming,ozone&cam=-40,40,3');
     await globeRendered(page);
   });
-  await test.step('Then six records are drawn, reanalyses dashed, the year marked and their range said', async () => {
+  await test.step('Then six records are drawn, projections dashed, the year marked and their range said', async () => {
     await expect(records.locator('.records-line')).toHaveCount(6);
     await expect(records.locator('.records-line.is-reanalysis')).toHaveCount(2);
+    await expect(records.locator('.records-path')).toHaveCount(5);
+    await expect(records.locator('.records-path.is-picked')).toHaveCount(1);
     await expect(records.locator('.records-cursor')).toHaveCount(1);
     await expect(records).toContainText(
       /2016: \+\d\.\d\d to \+\d\.\d\d °C, 6 records\. Their own 95% ranges: \+\d\.\d\d to \+\d\.\d\d °C\./,
@@ -26,7 +28,7 @@ test('temperature records show side by side under the time bar, and stay while t
   });
   await test.step('And as ozone’s slider takes the place of the years’, the years they run over are said', async () => {
     await expect(page.locator('#history-track .history-slider')).toBeHidden();
-    await expect(page.locator('.strips-years')).toHaveText('1850 CE2025 CE');
+    await expect(page.locator('.strips-years')).toHaveText('1850 CE2099 CE');
   });
   await test.step('And under them El Niño and La Niña on a strip per index, the 2014–16 El Niño by both (#890)', async () => {
     await expect(records.locator('.enso-row')).toHaveCount(2);

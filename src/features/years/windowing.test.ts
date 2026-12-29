@@ -61,7 +61,7 @@ describe('the Years bar’s window (#749)', () => {
     const link = (layer: 'warming' | 'enso', yearsWindow: ViewState['yearsWindow']) => {
       const state = { ...start(2016), layers: withLayer(start(2016).layers, layer, true) };
       const store = createStore<ViewState>({ ...state, yearsWindow });
-      windowing(store, () => WHOLE).fitNew(store.get(), false);
+      windowing(store, () => ({ first: WHOLE.first, last: 2100 })).fitNew(store.get(), false);
       return store;
     };
     const named = { first: 1900, last: 2020 };
@@ -71,9 +71,34 @@ describe('the Years bar’s window (#749)', () => {
       link('enso', null),
     ];
     await settle();
-    expect(warming.get().yearsWindow).toEqual({ first: 1850, last: 2025 });
+    expect(warming.get().yearsWindow).toEqual({ first: 1850, last: 2099 });
     expect(kept.get().yearsWindow).toEqual(named);
     expect(enso.get().yearsWindow).toBeNull();
+  });
+
+  it('keeps an explicit range on the first curve, even when its record is shorter', async () => {
+    const yearsWindow = { first: 1750, last: 2100 };
+    const store = createStore<ViewState>({ ...start(2075), layers: new Set(), yearsWindow });
+    const bar = windowing(store, () => ({ first: -9699, last: 2100 }));
+    bar.fitNew(store.get(), false);
+    store.set({ ...store.get(), layers: new Set(['warming']) });
+    bar.fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual(yearsWindow);
+    expect(store.get().time.date.year).toBe(2075);
+  });
+
+  it('keeps the years under comparison when adding Carbon-14, even though its record goes back much further', async () => {
+    const yearsWindow = { first: 1750, last: 2100 };
+    const layers = new Set(['warming', 'air'] as const);
+    const store = createStore<ViewState>({ ...start(2075), layers, yearsWindow });
+    const bar = windowing(store, () => ({ first: -9699, last: 2100 }));
+    bar.fitNew(store.get(), false);
+    store.set({ ...store.get(), layers: withLayer(layers, 'radiocarbon', true) });
+    bar.fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual(yearsWindow);
+    expect(store.get().time.date.year).toBe(2075);
   });
 
   it('Given layers turned on while playing, in deep time, or without spans, Then no fit', async () => {

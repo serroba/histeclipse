@@ -12,9 +12,14 @@ import { presetWindow } from './timeAxis';
 import { climateChanged } from './slices/climate';
 import { layerTurned, type Layer, type ViewState } from './viewState';
 
-/** The three records whose strips can compare two paths (#2180). */
+/** The records whose strips can compare two paths (#2180). */
 export function carriesOn(layers: ReadonlySet<Layer>): boolean {
-  return layers.has('temperature') || layers.has('air') || layers.has('sealevel');
+  return (
+    layers.has('warming') ||
+    layers.has('temperature') ||
+    layers.has('air') ||
+    layers.has('sealevel')
+  );
 }
 
 /** Choosing a year or pressing Play returns from a fixed height to the path on the bar. */

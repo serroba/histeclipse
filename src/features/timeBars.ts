@@ -21,7 +21,7 @@ function together(tag: 'div' | 'span', ...children: HTMLElement[]): HTMLElement 
 export function mountTimeBars(context: LaunchesContext): LaunchesPart {
   const launches = mountLaunches(context);
   const ozone = mountOzoneBar(context);
-  const curves = mountCurves(context);
+  const curves = mountCurves(context, context.history.root);
   return {
     root: together('div', launches.root, ozone.root),
     extras: together('span', launches.extras, ozone.extras, curves.root),

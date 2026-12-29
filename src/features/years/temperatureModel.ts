@@ -26,7 +26,7 @@ import {
   temperaturePaths,
   type PathsPicked,
   type StripPaths,
-} from './stripPaths';
+} from '../../ui/stripPaths';
 
 /** The global records, newest first: the year's temperature is said from the first that has it. */
 const GLOBAL: readonly { readonly id: SeriesId; readonly name: string }[] = [

@@ -5,7 +5,17 @@ import { lazyFeature } from '../lazyFeature';
 import { overThames } from './overThames';
 
 /** The first year of the first measured map, 1851–1855: before it nothing is measured here. */
-const RECORD_FROM = 1851;
+export const RECORD_FROM = 1851;
+
+/** The curve borrows the temperature maps without opening either full map layer. */
+export function warmingGlobe(state: ViewState): boolean {
+  return (
+    state.layers.has('warming') &&
+    !state.layers.has('temperature') &&
+    !state.layers.has('futures') &&
+    hasRoom(state)
+  );
+}
 
 /** Whether the globe is one Climate futures can show on: Earth's, today's, with nothing followed. */
 function hasRoom(state: ViewState): boolean {
@@ -46,7 +56,8 @@ export function projecting(state: ViewState, present = PRESENT_YEAR): boolean {
  */
 export function temperatureYears(state: ViewState): boolean {
   return (
-    state.layers.has('temperature') &&
+    (state.layers.has('temperature') ||
+      (warmingGlobe(state) && state.warmingMap === 'temperature')) &&
     state.mode === 'globe' &&
     state.ma === null &&
     state.focus === 'earth' &&
@@ -64,7 +75,7 @@ export function temperatureAhead(state: ViewState, present = PRESENT_YEAR): bool
 export const climateFuturesFeature = lazyFeature({
   id: 'futures',
   needs: ['evenLight', 'camera', 'overPage', 'iceAgeEarth'],
-  wanted: (state) => showingFutures(state) || temperatureYears(state),
+  wanted: (state) => showingFutures(state) || temperatureYears(state) || warmingGlobe(state),
   watches: (state) => [
     ...(showingFutures(state)
       ? [
@@ -75,6 +86,7 @@ export const climateFuturesFeature = lazyFeature({
           overThames(state),
         ]
       : []),
+    ...(warmingGlobe(state) ? [state.warmingMap] : []),
     // The path picked is no change of moment: the map follows it when another is.
     ...(temperatureYears(state) ? [state.climate.scenario] : []),
   ],

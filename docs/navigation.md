@@ -181,11 +181,16 @@ Rules:
 - **Curves through time are the time bar's (#2245).** Air, sea level, carbon-14, warming since 1850
   and the Atlantic overturning are mainly lines through time, so **Curves** on the time bar lists the
   ones the span shown can draw, and a tick draws one along the slider, each year under its place on
-  it. Its list opens in the bar, so nothing covers the curves, and several of them scroll
-  there. Where ozone or the launches run the time, their slider takes the place of the years' and the
-  curves stay. Layers and the zoom rail do not offer them; one row in Layers' Climate group, found by
-  any curve's name, opens **Curves**. Links, chips, Explore and Search keep working. A layer says it
-  is a curve in its own file (`curve` in `src/layers`).
+  it. A first curve can fit its record when no range was chosen. Adding another keeps the years
+  shown. On a phone, tap **Done** to compare the selected curves. Tap a name or chevron to open
+  the record and again to return. Tap or drag along a plot to change the year. Where recent
+  changes are crowded together, **Show 1750–2100** spreads them out and offers a way back.
+  **Edit** reopens the checklist. **Show map** puts the plots away and leaves a button with the
+  number selected. Tap it to return to the curves. Play and zoom stay in reach. Where ozone or
+  the launches run the time, their slider takes the place of the years' and the curves stay.
+  Layers and the zoom rail do not offer them. One row in Layers'
+  Climate group, found by any curve's name, opens **Curves**. Links, chips, Explore and Search
+  keep working. A layer says it is a curve in its own file (`curve` in `src/layers`).
 - **What explains a curve is linked from it (#2245).** Where cosmic rays make carbon-14 is why its
   curve rises and falls, so the curve asks **Where is it made?**, which turns the glow over Earth on
   and off. While it is on, a line in the time bar says what is drawn and opens **How is it made?**,

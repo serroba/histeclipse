@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import pathwaysJson from '../../../public/data/ssp-pathways/index.json';
-import warmingJson from '../../../public/data/warming-series.json';
-import type { Pathways } from '../../data/emissions';
-import type { WarmingSeries } from '../../data/warmingSeries';
+import pathwaysJson from '../../public/data/ssp-pathways/index.json';
+import warmingJson from '../../public/data/warming-series.json';
+import type { Pathways } from '../data/emissions';
+import type { WarmingSeries } from '../data/warmingSeries';
 import { co2Paths, pathName, pathPoints, pathRow, pathsSaid, temperaturePaths } from './stripPaths';
 
 const pathways = pathwaysJson as unknown as Pathways;

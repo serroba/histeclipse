@@ -84,7 +84,7 @@ describe('the path on the date line and year bar', () => {
 
   it('brings back the saved path for another layer even beside a gap', () => {
     const state = { ...metals, climate: { ...metals.climate, scenario: 'SSP1-2.6' as const } };
-    for (const layer of ['futures', 'temperature', 'sealevel', 'air'] as const) {
+    for (const layer of ['futures', 'temperature', 'sealevel', 'air', 'warming'] as const) {
       const both = layerTurned(state, layer, true);
       expect(yearPath(both, 2026), layer).toBe('SSP1-2.6');
       expect(yearPath(layerTurned(both, layer, false), 2026), layer).toBeNull();

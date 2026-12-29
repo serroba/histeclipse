@@ -10,7 +10,10 @@ import { createCurvesMenu } from '../ui/curvesMenu';
 import type { PartContext } from './part';
 
 /** The switch, and how to show it for a view. */
-export function mountCurves({ store, why }: Pick<PartContext, 'store' | 'why'>): {
+export function mountCurves(
+  { store, why }: Pick<PartContext, 'store' | 'why'>,
+  yearsTrack?: HTMLElement,
+): {
   readonly root: HTMLElement;
   readonly show: (state: ViewState) => void;
 } {
@@ -19,6 +22,7 @@ export function mountCurves({ store, why }: Pick<PartContext, 'store' | 'why'>):
       store.set((state) => layerTurned(state, layer, on));
     },
     (layer, label) => why(() => layerWhy(layer, store.get().borders), label),
+    yearsTrack,
   );
   return {
     root: menu.root,

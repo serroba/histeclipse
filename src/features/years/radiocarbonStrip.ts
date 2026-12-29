@@ -5,13 +5,14 @@
  * doubled the air's carbon-14 (the bomb pulse), which is said in words, not drawn. Below it,
  * the eruptions the ice cores record (#274), each a tick as tall as the sulfur it sent up.
  *
- * DOM glue, covered by the Playwright suite; the points are worked out in `stripPoints`.
+ * The points are worked out in `stripPoints`.
  */
 
 import type { CalibrationCurve } from '../../data/radiocarbon';
 import { yearOfCalBP } from '../../data/radiocarbon';
 import type { RadiocarbonEvent } from '../../data/radiocarbonEvents';
 import { eruptionText, LARGEST_SULFUR, type Eruption } from '../../data/eruptions';
+import { curveDetail } from '../../ui/curveDetail';
 import { element } from '../../ui/dom';
 import { radiocarbonAsks } from './radiocarbonAsks';
 import './radiocarbonStrip.css';
@@ -47,6 +48,7 @@ export interface RadiocarbonStrip {
   render(
     view: {
       readonly curve: CalibrationCurve;
+      readonly year: number;
       readonly name: string;
       readonly first: number;
       readonly last: number;
@@ -85,7 +87,7 @@ export function createRadiocarbonStrip(
     {
       class: 'radiocarbon-strip',
       'data-testid': 'radiocarbon-strip',
-      role: 'img',
+      role: 'group',
       hidden: '',
     },
     element('div', { class: 'radiocarbon-plot' }, svg, marks),
@@ -116,6 +118,7 @@ export function createRadiocarbonStrip(
     );
   }
 
+  const reading = curveDetail(root, 'Carbon-14');
   let drawn = '';
   return {
     root,
@@ -124,6 +127,15 @@ export function createRadiocarbonStrip(
       root.hidden = view === null;
       shown = view;
       if (view === null) return;
+      const delta = view.curve.delta[view.curve.calBP.indexOf(1950 - view.year)];
+      reading.textContent =
+        view.name +
+        ' · ' +
+        (view.year > 1950
+          ? 'ends 1950'
+          : delta === undefined
+            ? 'No reading'
+            : delta.toFixed(1) + ' ‰');
       const key = `${view.name}:${String(view.first)}:${String(view.last)}:${String(view.eruptions?.length)}`;
       if (key === drawn) return;
       drawn = key;

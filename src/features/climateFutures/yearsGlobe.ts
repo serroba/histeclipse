@@ -14,7 +14,7 @@ import type { ViewState } from '../../state/viewState';
 import { valueAt } from '../../util/arrays';
 import type { Ring } from '../../util/polygons';
 import type { FeatureContext } from '../feature';
-import { temperatureAhead, temperatureYears } from '.';
+import { temperatureAhead, temperatureYears, warmingGlobe } from '.';
 import type { Ahead } from './ahead';
 import { aheadKey } from './aheadKey';
 import { coastsOf, measuredLayer } from './measuredLayer';
@@ -24,6 +24,7 @@ import type { MeasuredMap } from './record';
 interface Drawn {
   /** Where the path stands past today; null in the record's years, or before it is known. */
   readonly ahead: Ahead | null;
+  readonly failed: boolean;
   /** The projection on the globe, once loaded. */
   readonly projected: WarmingMap | undefined;
   readonly countries: ReturnType<typeof countryRings> | null;
@@ -37,16 +38,29 @@ export interface YearsGlobe {
   here(state: ViewState): HereFact | null;
 }
 
+function temperatureKey(context: Pick<FeatureContext, 'change' | 'globe'>, back: () => void) {
+  return context.globe.addLayer(
+    aheadKey(
+      (why) => {
+        context.change((state) => ({ ...state, why }));
+      },
+      back,
+      () => {
+        context.change((state) => ({
+          ...state,
+          warmingMap: state.warmingMap === 'natural' ? 'temperature' : 'natural',
+        }));
+      },
+    ),
+  );
+}
+
 export function yearsGlobe(
   context: Pick<FeatureContext, 'change' | 'globe'>,
   visit: ReturnType<typeof measurementVisit>,
 ): YearsGlobe {
   const layer = context.globe.addLayer(measuredLayer);
-  const key = context.globe.addLayer(
-    aheadKey((why) => {
-      context.change((state) => ({ ...state, why }));
-    }, visit.back),
-  );
+  const key = temperatureKey(context, visit.back);
   const { record } = visit;
   let measured: MeasuredMap | null = null;
   let reading = false;
@@ -54,14 +68,37 @@ export function yearsGlobe(
   let coasts: readonly Ring[] = [];
 
   /** The measured map to show: the year's, or past today the latest until a level is passed. */
-  function mapFor(state: ViewState, { ahead, projected }: Drawn): MeasuredMap | null {
+  function mapFor(state: ViewState, { ahead, projected, failed }: Drawn): MeasuredMap | null {
     if (!temperatureYears(state) || projected !== undefined) return null;
     if (!temperatureAhead(state) || ahead?.passed === null) {
       reading = true;
       return record.at(state.time.date.year);
     }
     // The projection is on its way: what was shown stays until it is here.
-    return record.last();
+    return failed ? null : record.last();
+  }
+
+  function updateKey(state: ViewState, drawn: Drawn, back: string | null): void {
+    if (warmingGlobe(state)) {
+      key.update({
+        measured,
+        ahead: drawn.projected || drawn.ahead?.passed === null ? drawn.ahead : null,
+        year: state.time.date.year,
+        curve: state.warmingMap,
+        failed: drawn.failed || record.load()?.state === 'failed',
+      });
+      return;
+    }
+    key.update(
+      temperatureYears(state) && (measured !== null || drawn.ahead !== null || back !== null)
+        ? {
+            measured,
+            ahead: drawn.ahead,
+            year: state.time.date.year,
+            ...(back === null ? {} : { back, failed: record.load()?.state === 'failed' }),
+          }
+        : null,
+    );
   }
 
   return {
@@ -74,16 +111,7 @@ export function yearsGlobe(
         coasts = coastsOf(outlines);
       }
       layer.update(measured === null ? null : { map: measured, coasts });
-      key.update(
-        temperatureYears(state) && (measured !== null || drawn.ahead !== null || back !== null)
-          ? {
-              measured,
-              ahead: drawn.ahead,
-              year: state.time.date.year,
-              ...(back === null ? {} : { back, failed: record.load()?.state === 'failed' }),
-            }
-          : null,
-      );
+      updateKey(state, drawn, back);
       return measured !== null;
     },
     load: () => (reading ? record.load() : null),

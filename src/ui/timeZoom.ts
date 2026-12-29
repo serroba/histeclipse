@@ -81,6 +81,9 @@ function listen(
         slide(across / width());
         return;
       }
+      // Scroll through a stack of curves without zooming out of the selected years.
+      const stack = event.target instanceof Element ? event.target.closest('.record-strips') : null;
+      if (stack !== null && !event.ctrlKey && stack.scrollHeight > stack.clientHeight) return;
       event.preventDefault();
       gather(wheelFactor(event));
     },

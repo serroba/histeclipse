@@ -44,11 +44,11 @@ describe('all subjects', () => {
     expect(state.time.date).toMatchObject({ year: 2050, month: 10, day: 1 });
     expect(at(subjectQuery('futures', 't=2016-02-29T12:00Z')).time.date.year).toBe(2050);
     expect(state.yearsWindow).toEqual({ first: 1750, last: 2100 });
-    // A year ahead already on the bar is kept; a record that ends before it opens today.
+    // Both Climate futures and Warming cover the selected year ahead.
     const ahead = at(subjectQuery('futures', from.replace('2016', '2080')));
     expect(ahead.time.date.year).toBe(2080);
     const warming = at(subjectQuery('warming', 't=2080-10-01T12:00Z&layers=futures'));
-    expect(warming.time.date.year).toBeLessThan(2050);
+    expect(warming.time.date.year).toBe(2080);
     expect(at(subjectQuery('warming', query)).layers).toEqual(new Set(['orbits', 'warming']));
   });
 

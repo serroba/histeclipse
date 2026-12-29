@@ -12,6 +12,7 @@ import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { aheadText, aheadTiming, aheadTitle, type Ahead } from './ahead';
 import { agreementKey, scale } from './panel';
 import type { MeasuredMap } from './record';
+import { curveMapKey } from './curveMapKey';
 import './ahead.css';
 
 export interface KeyView {
@@ -20,18 +21,19 @@ export interface KeyView {
   /** Where the path stands, past today. */
   readonly ahead: Ahead | null;
   readonly year: number;
+  readonly curve?: 'temperature' | 'natural';
   readonly back?: string;
   readonly failed?: boolean;
 }
 
-interface Words {
+export interface KeyWords {
   readonly title: string;
   readonly said: string;
   readonly timing: string;
 }
 
 /** What the key says of the map on the globe. */
-export function keyWords({ measured, ahead, year, failed }: KeyView): Words {
+export function keyWords({ measured, ahead, year, failed }: KeyView): KeyWords {
   if (measured === null) {
     return ahead === null
       ? {
@@ -71,8 +73,11 @@ function measuredScale(): HTMLElement {
 export function aheadKey(
   showSources: (why: 'temperature' | 'futures') => void,
   returnToProjection: () => void,
+  toggleMap?: () => void,
 ): LayerFactory<KeyView | null> {
   return (host) => {
+    const compact =
+      toggleMap && curveMapKey(host.container, toggleMap, showSources, measuredScale());
     const back = element('button', { type: 'button', class: 'climate-pick', hidden: '' });
     back.addEventListener('click', () => {
       returnToProjection();
@@ -110,33 +115,38 @@ export function aheadKey(
       back,
     );
     joinGlobePanels(host.container, root, 0);
+    function updatePanel(view: KeyView | null): void {
+      root.hidden = view === null;
+      if (view === null) {
+        sayOnStrip(root, null);
+        return;
+      }
+      const words = keyWords(view);
+      back.hidden = view.back === undefined;
+      back.textContent = view.back ?? '';
+      title.textContent = words.title;
+      sayOnStrip(root, view.measured === null ? null : words.title);
+      said.textContent = words.said;
+      timing.textContent = words.timing;
+      const { measured, ahead } = view;
+      why = measured === null ? 'futures' : 'temperature';
+      sources.textContent = measured === null ? 'IPCC sources' : 'Berkeley Earth and sources';
+      record.hidden = measured === null;
+      // Before the first level there is no projected map, so no key to read it by.
+      projection.hidden = measured !== null || ahead === null || ahead.passed === null;
+      sources.hidden = measured === null && ahead === null;
+      root.dataset['level'] =
+        ahead?.passed === null
+          ? 'none'
+          : measured === null
+            ? String(ahead?.passed.level ?? 'none')
+            : 'measured';
+    }
     return {
       update(view) {
-        root.hidden = view === null;
-        if (view === null) {
-          sayOnStrip(root, null);
-          return;
-        }
-        const words = keyWords(view);
-        back.hidden = view.back === undefined;
-        back.textContent = view.back ?? '';
-        title.textContent = words.title;
-        sayOnStrip(root, view.measured === null ? null : words.title);
-        said.textContent = words.said;
-        timing.textContent = words.timing;
-        const { measured, ahead } = view;
-        why = measured === null ? 'futures' : 'temperature';
-        sources.textContent = measured === null ? 'IPCC sources' : 'Berkeley Earth and sources';
-        record.hidden = measured === null;
-        // Before the first level there is no projected map, so no key to read it by.
-        projection.hidden = measured !== null || ahead === null || ahead.passed === null;
-        sources.hidden = measured === null && ahead === null;
-        root.dataset['level'] =
-          ahead?.passed === null
-            ? 'none'
-            : measured === null
-              ? String(ahead?.passed.level ?? 'none')
-              : 'measured';
+        const curve = view?.curve !== undefined;
+        compact?.(curve ? view : null, curve ? keyWords(view) : null);
+        updatePanel(curve ? null : view);
       },
     };
   };

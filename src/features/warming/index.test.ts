@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import ensoFile from '../../../public/data/enso/index.json';
+import paths from '../../../public/data/warming-series.json';
 import records from '../../../public/data/temperature-records/index.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
@@ -21,9 +22,13 @@ function fakeContext(options: { readonly failing?: 'records' | 'enso' } = {}) {
   const lane = document.createElement('div');
   const refresh = vi.fn();
   const notify = vi.fn();
+  const request = vi.fn();
   const context = {
     base: '/',
     fetchJson: (url: string) => {
+      request(url);
+      if (url.endsWith('warming-series.json'))
+        return Promise.resolve(new Response(JSON.stringify(paths)));
       const which = url.includes('enso') ? 'enso' : 'records';
       return options.failing === which
         ? Promise.reject(new Error('offline'))
@@ -43,7 +48,7 @@ function fakeContext(options: { readonly failing?: 'records' | 'enso' } = {}) {
     if (root === null) throw new Error('no strip');
     return root;
   };
-  return { context, strip, refresh, notify };
+  return { context, strip, refresh, notify, request };
 }
 
 describe('temperature records as a feature', () => {
@@ -75,6 +80,47 @@ describe('temperature records as a feature', () => {
     expect(strip().querySelector('.records-chart')).not.toBe(drawn);
     shown.show?.({ ...on, ma: 1 }, JD);
     expect(strip().hidden).toBe(true);
+  });
+
+  it('draws the five paths after the annual records and updates the selected path and comparison without moving the year', async () => {
+    const { context, strip, refresh, request } = fakeContext();
+    const feature = warmingFeature.mount(context, context);
+    const show = (year: number, state = on) => {
+      feature.show?.({ ...inYear(year, state), yearsWindow: { first: 1732, last: 2100 } }, JD);
+    };
+    feature.show?.(inYear(2020), JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    feature.show?.(inYear(2020), JD);
+    expect(request).not.toHaveBeenCalledWith('/data/warming-series.json');
+    show(2027);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(3);
+    });
+    show(2027);
+    const reading = () => strip().querySelector('.curve-value')?.textContent;
+    expect(reading()).toBe('+1.41 °C · projected');
+    expect(strip().querySelectorAll('.records-path')).toHaveLength(5);
+    expect(strip().querySelectorAll('.records-projection-band')).toHaveLength(1);
+    expect(strip().querySelector('.records-point')).not.toBeNull();
+    expect(feature.said?.()).toContain('20-year mean');
+    show(2075);
+    expect(reading()).toContain('+2.44 °C');
+    expect(feature.said?.()).toContain('1.95–3.10 °C');
+    show(2075, { ...on, climate: { ...on.climate, scenario: 'SSP5-8.5', compare: 'SSP1-2.6' } });
+    expect(reading()).toContain('+3.53 °C / +1.80 °C');
+    expect(strip().querySelector('.records-path.is-picked')?.getAttribute('data-path')).toBe(
+      'SSP5-8.5',
+    );
+    expect(strip().querySelectorAll('.records-projection-band')).toHaveLength(2);
+    show(2025);
+    expect(reading()).toBe('1.29 to 1.47 °C');
+    expect(strip().querySelector('.records-point')).toBeNull();
+    show(2100);
+    expect(reading()).toMatch(/end in 2099/);
+    expect(strip().querySelector('.records-point')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(3);
   });
 
   it('Given the records do not load, Then its chip says so, time playing does not fetch them again, and Try again does (#762)', async () => {

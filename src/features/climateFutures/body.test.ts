@@ -272,6 +272,32 @@ describe('past today with Temperature on, by the bar’s year and path (#2181)',
     expect(climateFuturesFeature.watches(other)).toEqual(['SSP5-8.5']);
   });
 
+  it('lets the Warming curve follow the path without a panel and restore natural Earth in place', async () => {
+    const { draw, layer, light, key, panel } = fixture();
+    vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
+    const curve: ViewState = { ...year(2075), layers: new Set(['warming', 'air']) };
+    expect(climateFuturesFeature.watches(curve)).toContain('SSP2-4.5');
+    await vi.waitFor(() => {
+      draw(curve);
+      expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[1] }));
+    });
+    expect(panel).toHaveBeenLastCalledWith(null);
+    expect(key).toHaveBeenLastCalledWith(
+      expect.objectContaining({ curve: 'temperature', year: 2075 }),
+    );
+    draw({ ...curve, climate: { ...curve.climate, scenario: 'SSP5-8.5' } });
+    expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[2] }));
+    draw({ ...curve, warmingMap: 'natural' });
+    expect(layer).toHaveBeenLastCalledWith(null);
+    expect(light).toHaveBeenLastCalledWith(false, 'futures');
+    expect(key).toHaveBeenLastCalledWith(expect.objectContaining({ curve: 'natural', year: 2075 }));
+    draw({ ...curve, warmingMap: 'natural', layers: new Set(['temperature', 'warming']) });
+    expect(layer).toHaveBeenLastCalledWith(expect.objectContaining({ map: levels[1] }));
+    expect(key).toHaveBeenLastCalledWith(expect.not.objectContaining({ curve: 'natural' }));
+    draw(off);
+    expect(key).toHaveBeenLastCalledWith(null);
+  });
+
   it('colours the globe at the level the path has passed, hatched, with its key', async () => {
     const { feature, draw, layer, panel, key, light, refresh } = fixture();
     vi.mocked(loadWarmingMaps).mockResolvedValue(levels);
