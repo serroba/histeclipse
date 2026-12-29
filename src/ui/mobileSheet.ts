@@ -148,6 +148,8 @@ interface Options {
   body: HTMLElement;
   clock: boolean;
   initial: SheetPosition;
+  /** A named subject above the clock. Keep its name on the grip even in map view. */
+  subject?: HTMLElement;
   card?: {
     header: HTMLElement;
     close: HTMLElement;
@@ -182,13 +184,14 @@ function sizes(root: HTMLElement, clock: boolean): Heights {
   return { map, half: Math.max(map, Math.min(half, full)), full };
 }
 
-function controls({ root, body, clock, card }: Options) {
+function controls(options: Options) {
+  const { root, body, clock, card, subject } = options;
   const label = element('span', { class: 'sheet-label' });
   const handle = element(
     'button',
     {
       type: 'button',
-      class: clock ? 'sheet-toggle deep-handle' : 'sheet-toggle',
+      class: clock && !subject ? 'sheet-toggle deep-handle' : 'sheet-toggle',
       'aria-controls': body.id,
     },
     element('span', { class: 'sheet-grip', 'aria-hidden': 'true' }),
@@ -196,7 +199,8 @@ function controls({ root, body, clock, card }: Options) {
   );
   const size = element('button', { type: 'button', class: 'sheet-size', 'aria-controls': body.id });
   const head = element('div', { class: 'science-head' }, handle, size);
-  root.prepend(head);
+  if (subject) body.before(head);
+  else root.prepend(head);
   const title = element('div', { class: 'sheet-title' });
   if (card) {
     head.append(card.close);
@@ -204,7 +208,19 @@ function controls({ root, body, clock, card }: Options) {
     title.append(card.header);
   }
   const folded = card ? 'Show evidence ↑' : clock ? 'Time and layers ↑' : 'Show panels ↑';
-  return { head, handle, label, size, title, folded };
+  const relabel = (position: SheetPosition): void => {
+    const open = position !== 'map';
+    if (subject) {
+      label.replaceChildren(subject, open ? ' ↓' : ' ↑');
+      handle.setAttribute(
+        'aria-label',
+        `${subject.textContent}: ${open ? 'Show map' : 'Show details'}`,
+      );
+      return;
+    }
+    says(handle, label, open ? 'Show map ↓' : folded, open ? null : (options.line?.() ?? null));
+  };
+  return { head, handle, size, title, labelPosition: relabel };
 }
 
 /** The strip's words: what a tap on it does, or the sheet's line with where a tap leads. */
@@ -226,17 +242,16 @@ export function mobileSheet(options: Options): {
   /** The line the strip says has changed. */
   relabel(): void;
 } {
-  const { root, clock, initial, card } = options;
-  const key = preferenceKey(clock);
+  const { root, clock, initial, card, subject } = options;
+  const key = subject ? 'histeclipse.mobile.bodies' : preferenceKey(clock);
   const saved = card ? null : stored(key);
   let chosen = saved !== null;
   let position = positions.find((p) => p === saved) ?? initial;
   let previous: SheetPosition = !card && stored(key + '.last') === 'full' ? 'full' : 'half';
-  const { head, handle, label, size, title, folded } = controls(options);
+  const { head, handle, size, title, labelPosition } = controls(options);
   const heights = () => sizes(root, clock);
-  const relabel = (): void => {
-    const open = position !== 'map';
-    says(handle, label, open ? 'Show map ↓' : folded, open ? null : (options.line?.() ?? null));
+  const relabel = () => {
+    labelPosition(position);
   };
   function show(where: SheetPosition) {
     position = where;
@@ -270,7 +285,7 @@ export function mobileSheet(options: Options): {
   }
   show(position);
   const sheet = { root, handle, heights, position: () => position, settle };
-  dragSheet(sheet);
+  dragSheet({ ...sheet, handle: subject ? head : handle, late: !!subject });
   if (card) dragSheet({ ...sheet, handle: title });
   handle.addEventListener('click', () => {
     settle(position === 'map' ? previous : 'map');
@@ -291,6 +306,7 @@ export function mobileSheet(options: Options): {
       if (!chosen && position === 'map') show('half');
     },
     dispose() {
+      if (subject) options.body.prepend(subject);
       if (card) {
         title.replaceWith(card.header);
         card.header.append(card.close);
