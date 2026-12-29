@@ -45,7 +45,8 @@ export function followChoice(
   dialog.addEventListener(
     'close',
     () => {
-      if (returned) events.abort();
+      // A queued close from the outward visit can arrive after Back reopens the dialog.
+      if (returned && !dialog.open) events.abort();
     },
     { signal: events.signal },
   );

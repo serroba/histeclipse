@@ -39,10 +39,10 @@ function query(text: string, accept = true) {
   return input;
 }
 const read = (selector: string) => document.querySelector(selector)?.textContent;
-function setup() {
+function setup(remember?: (raw: string) => void) {
   const visit = vi.fn<(a: Anchor) => void>(),
     back = vi.fn();
-  const app = workspace({ base: '', passages, visit, back });
+  const app = workspace({ base: '', passages, visit, back, ...(remember ? { remember } : {}) });
   const canvas = document.querySelector('canvas');
   if (!canvas) throw new Error('missing canvas');
   const grad = () => ({ addColorStop: vi.fn() });
@@ -410,4 +410,42 @@ it('keeps focus while stepping and pauses for a citation or tools', () => {
   expect(control('Expand details').getAttribute('aria-expanded')).toBe('false');
   control('Expand details').click();
   expect(control('Path tools').getAttribute('aria-expanded')).toBe('false');
+});
+
+it('rebuilds a paused reading from graph IDs after the page goes away', () => {
+  let saved = '';
+  const { canvas } = setup((raw) => {
+    saved = raw;
+  });
+  control('Find path').click();
+  query('dinosaurs');
+  control('Next step').click();
+  control('Next step').click();
+  control('Expand details').click();
+  canvas.dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
+  const side = document.querySelector<HTMLElement>('.cx-side');
+  if (!side) throw new Error('Missing inspector');
+  side.querySelector<HTMLElement>('.cx-more summary')?.click();
+  control('See in simulator').focus();
+  side.scrollTop = 67;
+  window.dispatchEvent(new Event('pagehide'));
+  expect(saved).not.toContain('Mass extinctions');
+  expect(saved).toContain('"zoom":1.2');
+  document.body.replaceChildren();
+  const { app } = setup();
+  control('Close connections').click();
+  expect(app.resume('broken')).toBe(false);
+  expect(app.resume(saved.replace('why:extinctions', 'why:missing'))).toBe(false);
+  expect(app.resume(saved)).toBe(true);
+  expect(read('.cx-side h2')).toBe('Mass extinctions');
+  expect(read('.cx-bar')).toContain('3 / 5');
+  expect(control('Play journey').disabled).toBe(false);
+  expect(control('Collapse details').getAttribute('aria-expanded')).toBe('true');
+  expect(document.querySelector('.cx-more[open]')).not.toBeNull();
+  expect(document.querySelector('.cx-side')?.scrollTop).toBe(67);
+  expect(document.activeElement).toBe(control('See in simulator'));
+  control('Explore here').click();
+  control('Previous selection').click();
+  expect(document.querySelector('.cx-more[open]')).not.toBeNull();
+  expect(document.querySelector('.cx-side')?.scrollTop).toBe(67);
 });

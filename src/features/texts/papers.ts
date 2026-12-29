@@ -90,8 +90,9 @@ function addWhys(passages: readonly Passage[], add: Add): void {
 }
 
 function planetPapers(): Paper[] {
-  const planets = references.map(([name, url], i): Paper => ({
-    id: 'ads:' + String(i),
+  // References can change order between releases. Both readers need a stable ID.
+  const planets = references.map(([name, url]): Paper => ({
+    id: 'ads:' + url,
     kind: 'paper',
     name,
     url,
@@ -169,6 +170,7 @@ function citedByDoi(
 }
 
 export interface Bibliography {
+  lookup(key: string): Paper | undefined;
   /** The papers whose name, authors' surnames, title, year or DOI hold every word typed. */
   readonly papers: (query: string) => Paper[];
   /** The people whose name holds every word typed; none until the authors' file is here. */
@@ -220,13 +222,17 @@ export function paperIndex(
       .sort((a, b) => b.rank - a.rank || a.paper.name.localeCompare(b.paper.name))
       .map((entry) => entry.paper);
   };
-  return { papers, people: (query, typing) => people?.find(query, typing) ?? [] };
+  return {
+    papers,
+    lookup: (key) => all.find((paper) => paper.id === key),
+    people: (query, typing) => people?.find(query, typing) ?? [],
+  };
 }
 
 export function showPapers(
   list: HTMLElement,
   papers: Paper[],
-  open: (anchor: Anchor) => void,
+  open: (anchor: Anchor, source: HTMLButtonElement) => void,
   connect: (id: string) => void,
 ): void {
   list.replaceChildren();
@@ -238,13 +244,13 @@ export function showPapers(
       for (const [i, { label, anchor }] of paper.destinations.entries()) {
         const button = element('button', { type: 'button', class: 'search-anchor' }, label);
         button.addEventListener('click', () => {
-          open(anchor);
+          open(anchor, button);
         });
         (i < 4 ? views : extra).append(button);
       }
       const row = element(
         'li',
-        { class: 'search-paper' },
+        { class: 'search-paper', 'data-paper': paper.id },
         element(
           'a',
           { href: paper.url, target: '_blank', rel: 'noopener noreferrer' },

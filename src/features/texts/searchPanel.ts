@@ -13,6 +13,7 @@ import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 import { launchConnections } from './connections/launcher';
 import { BibliographyLoad } from './bibliography';
+import { PaperReading } from './paperReading';
 import { peopleMatches } from './peopleMatches';
 import { viewMatches } from './viewMatches';
 import type { PaperAuthors } from '../../data/paperAuthors';
@@ -121,9 +122,7 @@ export function createSearchPanel(
   const views = viewMatches(discover, input);
   const people = peopleMatches((name) => {
     input.value = name;
-    readingPapers = true;
-    render();
-    input.focus();
+    scope(true);
   });
   const dialog = element(
     'dialog',
@@ -149,9 +148,7 @@ export function createSearchPanel(
   );
 
   let readingPapers = false;
-  const bibliography = new BibliographyLoad(loadAuthors, () => {
-    render();
-  });
+  const bibliography = new BibliographyLoad(loadAuthors, render);
   let index: WordIndex | null = null;
   let loading: Promise<void> | null = null;
   let failed = false;
@@ -170,7 +167,11 @@ export function createSearchPanel(
     () => input.value,
     status,
   );
-  scopes.append(connections.button, connections.resume);
+  const reading = new PaperReading(dialog, list, onOpen, () => {
+    readingPapers = true;
+    render();
+  });
+  scopes.append(connections.button, connections.resume, reading.button);
   function show(hits: readonly Hit[]): void {
     list.replaceChildren(
       ...hits.map(({ passage, matched }) => {
@@ -231,12 +232,13 @@ export function createSearchPanel(
   }
 
   function countPapers() {
-    const matches = bibliography.papers?.find.papers(input.value) ?? [];
+    const matches = reading.matches(input.value, bibliography.papers?.find);
     papers.textContent = matches.length ? `Papers (${String(matches.length)})` : 'Papers';
     return matches;
   }
 
   function renderPapers(query: string, matches: ReturnType<typeof countPapers>): void {
+    if (reading.keep) return;
     list.replaceChildren();
     if (bibliography.papers === null) {
       status.textContent = bibliography.failed
@@ -244,22 +246,15 @@ export function createSearchPanel(
         : 'Loading papers…';
       return;
     }
-    status.textContent = !query.trim()
-      ? 'Search by author, year, title or DOI to see where a study appears.'
-      : matches.length
-        ? String(matches.length) + ' found'
-        : 'No matching papers.';
+    status.textContent =
+      !query.trim() && !matches.length
+        ? 'Search by author, year, title or DOI to see where a study appears.'
+        : matches.length
+          ? String(matches.length) + ' found'
+          : 'No matching papers.';
     if (bibliography.authorsFailed)
       status.textContent += ' Could not load every author; reopen Search to retry.';
-    bibliography.papers.show(
-      list,
-      matches,
-      (anchor) => {
-        dialog.close();
-        onOpen(anchor);
-      },
-      connections.enter,
-    );
+    bibliography.papers.show(list, matches, reading.visit, connections.enter);
   }
 
   function wordStatus(words: readonly Hit[], paperCount: number): string {
@@ -273,7 +268,7 @@ export function createSearchPanel(
 
   /** The word results now; the merged ones once the model answers, if the query still stands. */
   function render(): void {
-    connections.button.disabled = index === null;
+    connections.button.disabled = connections.resume.disabled = index === null;
     const query = input.value;
     if (pause !== null) clearTimeout(pause);
     texts.setAttribute('aria-pressed', String(!readingPapers));
@@ -352,6 +347,7 @@ export function createSearchPanel(
   function open(): void {
     if (bibliography.incomplete && index) void loadPapers(index);
     if (!dialog.open) dialog.showModal();
+    if (reading.reopen()) return;
     input.focus();
     input.select();
     if (index === null && loading === null) {
@@ -373,18 +369,19 @@ export function createSearchPanel(
     render();
   }
 
+  function scope(choosePapers: boolean) {
+    reading.reset();
+    readingPapers = choosePapers;
+    render();
+    input.focus();
+  }
   button.addEventListener('click', open);
-  texts.addEventListener('click', () => {
-    readingPapers = false;
+  texts.addEventListener('click', scope.bind(null, false));
+  papers.addEventListener('click', scope.bind(null, true));
+  input.addEventListener('input', () => {
+    reading.reset();
     render();
-    input.focus();
   });
-  papers.addEventListener('click', () => {
-    readingPapers = true;
-    render();
-    input.focus();
-  });
-  input.addEventListener('input', render);
   meaningBox.addEventListener('change', () => {
     remember(meaningBox.checked);
     startMeaning();

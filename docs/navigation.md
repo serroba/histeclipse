@@ -821,9 +821,25 @@ Playback stays paused. From Search, **Return to connections** also restores the 
 text, scroll position and **See in simulator** focus. Turn a phone sideways to read
 the inspector beside the graph.
 
-The return uses the graph already in this page. Reloading a simulator link opens
-the simulator directly, without the graph or the search text. External publications
-open separately. Browser coverage is in `e2e/connections.spec.ts`.
+Reload a simulator link to see just that scene. Open **Search → Return to
+connections** to resume the last reading in this tab. Try it while reading the
+second paper on the path. Check the same step, camera angle, zoom, open citation
+and scroll position. **Previous selection** also restores the inspector after
+**Explore here**. A changed or missing path offers a fresh start. Similar text
+remains opt-in on a fresh page.
+
+In **Search**, enter **Teng 2023**, choose **Papers**, expand the additional
+views and open a planet near the bottom. Back restores the list, query and
+focused button. After reloading, open Search with an empty field. **Return to
+paper** brings back that reference with the same sections open. Try **Abbott
+2016** to follow a paper into a gravitational wave. External publications open
+separately. The viewer cannot remember a page inside a publisher’s site.
+
+This tab keeps the latest graph position and paper position separately. They
+use catalogue identifiers and display settings. Typed searches, reading positions
+and graph history stay out of shared links. With tab storage disabled, returns
+within the page still work. Browser coverage is in `e2e/connections.spec.ts` and
+`e2e/search.spec.ts`.
 
 ## 19. Read a planet's discovery paper (#1868, #1871, #1872)
 

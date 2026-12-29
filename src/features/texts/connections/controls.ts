@@ -88,7 +88,7 @@ export function modes(change: (mode: Mode) => void): { root: HTMLElement; show(m
   };
 }
 
-export function key(): HTMLElement {
+function key(): HTMLElement {
   const legend = element('div', { class: 'cx-key' });
   for (const kind of Object.keys(colors) as Kind[])
     legend.append(element('span', {}, marker(kind), kind));
@@ -117,4 +117,17 @@ export function key(): HTMLElement {
     ),
   );
   return element('footer', {}, legend, help);
+}
+
+export function connectionDialog(
+  header: HTMLElement,
+  controls: HTMLElement[],
+  scene: HTMLElement[],
+): HTMLDialogElement {
+  return element(
+    'dialog',
+    { class: 'cx', 'aria-label': 'Connections' },
+    header,
+    element('main', {}, element('div', { class: 'cx-toolbar' }, ...controls), ...scene, key()),
+  );
 }
