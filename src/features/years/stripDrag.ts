@@ -18,14 +18,29 @@ export function dragYears(
     const share = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
     onYear(Math.round(years.first + share * (years.last - years.first)));
   };
+  // Browsers send pointer moves before taking over a vertical scroll. Wait
+  // through finger jitter, then keep the first direction for this gesture.
+  let start: PointerEvent | null = null;
+  let scrolling = false;
   plot.addEventListener('pointerdown', (event) => {
+    start = event.pointerType === 'touch' ? event : null;
+    scrolling = false;
     plot.setPointerCapture(event.pointerId);
     if (event.pointerType !== 'touch') move(event);
   });
   plot.addEventListener('pointerup', (event) => {
-    if (event.pointerType === 'touch') move(event);
+    if (event.pointerType === 'touch' && !scrolling) move(event);
+    start = null;
   });
   plot.addEventListener('pointermove', (event) => {
-    if (plot.hasPointerCapture(event.pointerId)) move(event);
+    if (!plot.hasPointerCapture(event.pointerId)) return;
+    if (start) {
+      const x = Math.abs(event.clientX - start.clientX);
+      const y = Math.abs(event.clientY - start.clientY);
+      if (Math.max(x, y) < 6) return;
+      scrolling = y > x;
+      start = null;
+    }
+    if (!scrolling) move(event);
   });
 }

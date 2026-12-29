@@ -1,7 +1,7 @@
 /**
  * Curves on the time bar (#2245): which curves through time are drawn along it, ticked one by one.
- * The list opens in the bar itself, on rows of its own, so nothing covers it and the curves show
- * as they are ticked. A tick turns a layer on or off and moves nothing else.
+ * On a phone the checklist takes the place of a comparison. The curves stay selected while
+ * the reader returns to the map.
  */
 
 import { CURVES } from '../state/layerCatalog';
@@ -22,6 +22,7 @@ export function createCurvesMenu(
   onCurve: (layer: Layer, on: boolean) => void,
   /** The book that says where a curve comes from, beside its name. */
   why: (layer: Layer, label: string) => HTMLElement,
+  yearsTrack?: HTMLElement,
 ): CurvesMenu {
   made += 1;
   const id = `curves-${String(made)}`;
@@ -38,10 +39,65 @@ export function createCurvesMenu(
     // On a narrow window it stands for the word, so the button takes no row of its own.
     layerIcon('radiocarbon'),
     element('span', { class: 'curves-word' }, 'Curves'),
+    ...(yearsTrack ? [element('span', { class: 'curves-done' }, 'Done')] : []),
     count,
     uiIcon('caret', 14),
   );
-  const rows = CURVES.map((choice) => {
+  const rows = curveRows(onCurve, why);
+  const list = element(
+    'div',
+    {
+      class: 'curves-list',
+      id,
+      role: 'group',
+      'aria-label': 'Curves along the time bar',
+      hidden: '',
+    },
+    ...rows.map(({ row }) => row),
+  );
+  const root = element('div', { class: 'curves', hidden: '' }, toggle, list);
+  const comparison = yearsTrack && curveComparison(yearsTrack);
+  function choose(open: boolean): void {
+    toggle.setAttribute('aria-expanded', String(open));
+    list.hidden = !open;
+    if (!open) comparison?.done();
+  }
+  toggle.addEventListener('click', () => {
+    choose(list.hidden === true);
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && list.hidden === false) {
+      toggle.focus();
+      choose(false);
+    }
+  });
+  return {
+    root,
+    render(span, layers) {
+      root.hidden = span === null;
+      if (span === null) {
+        comparison?.count(0);
+        return;
+      }
+      let on = 0;
+      for (const { choice, box, row } of rows) {
+        const offered = choice.spans.includes(span);
+        row.hidden = !offered;
+        box.checked = layers.has(choice.id);
+        if (box.checked && offered) on += 1;
+      }
+      comparison?.count(span === 'years' ? on : 0);
+      count.hidden = on === 0;
+      count.textContent = String(on);
+    },
+  };
+}
+
+function curveRows(
+  onCurve: (layer: Layer, on: boolean) => void,
+  why: (layer: Layer, label: string) => HTMLElement,
+) {
+  return CURVES.map((choice) => {
     const box = element('input', { type: 'checkbox', class: 'layer-box' });
     box.addEventListener('change', () => {
       onCurve(choice.id, box.checked);
@@ -60,37 +116,81 @@ export function createCurvesMenu(
     );
     return { choice, box, row };
   });
-  const list = element(
-    'div',
-    {
-      class: 'curves-list',
-      id,
-      role: 'group',
-      'aria-label': 'Curves along the time bar',
-      hidden: '',
-    },
-    ...rows.map(({ row }) => row),
-  );
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-    list.hidden = !open;
+}
+
+/** Keep the years and all the selected records together when switching back to the map. */
+function curveComparison(track: HTMLElement) {
+  const view = element('button', {
+    type: 'button',
+    class: 'curves-view',
+    'aria-expanded': 'true',
+    'aria-controls': 'year-records',
   });
-  const root = element('div', { class: 'curves', hidden: '' }, toggle, list);
+  const edit = element(
+    'button',
+    { type: 'button', class: 'curves-edit', 'aria-label': 'Edit curves' },
+    'Edit',
+  );
+  const tools = element('div', { class: 'curves-tools', hidden: '' }, view, edit);
+  track.querySelector('.history-lane')?.before(tools);
+  function foldYear(): void {
+    track
+      .closest('.holocene-bar')
+      ?.querySelector<HTMLElement>('.bar-fold[aria-expanded="true"]')
+      ?.click();
+  }
+  let selected = 0;
+  function show(open: boolean): void {
+    view.setAttribute('aria-expanded', String(open));
+    view.textContent = open ? 'Show map' : `View ${String(selected)} curves`;
+  }
+  // The same handle works by touch, click and keyboard. Leave a swipe
+  // across a plot to the year slider, and a vertical one there to scrolling.
+  let start: Touch | undefined;
+  view.addEventListener(
+    'touchstart',
+    (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : undefined;
+    },
+    { passive: true },
+  );
+  view.addEventListener(
+    'touchend',
+    (event) => {
+      const end = event.changedTouches[0];
+      if (!start || !end) return;
+      const dy = end.clientY - start.clientY;
+      const dx = end.clientX - start.clientX;
+      start = undefined;
+      if (Math.abs(dy) < 28 || Math.abs(dx) >= Math.abs(dy)) return;
+      if (event.cancelable) event.preventDefault();
+      foldYear();
+      show(dy < 0);
+    },
+    { passive: false },
+  );
+  view.addEventListener('click', () => {
+    foldYear();
+    show(view.getAttribute('aria-expanded') === 'false');
+  });
+  edit.addEventListener('click', () => {
+    openCurves();
+  });
   return {
-    root,
-    render(span, layers) {
-      root.hidden = span === null;
-      if (span === null) return;
-      let on = 0;
-      for (const { choice, box, row } of rows) {
-        const offered = choice.spans.includes(span);
-        row.hidden = !offered;
-        box.checked = layers.has(choice.id);
-        if (box.checked && offered) on += 1;
-      }
-      count.hidden = on === 0;
-      count.textContent = String(on);
+    count(on: number) {
+      if (selected === on) return;
+      track
+        .querySelector('.curve-detail[aria-expanded="true"]')
+        ?.setAttribute('aria-expanded', 'false');
+      selected = on;
+      tools.hidden = on < 2;
+      show(true);
+    },
+    done() {
+      if (!view.checkVisibility()) return;
+      show(true);
+      foldYear();
+      view.focus();
     },
   };
 }

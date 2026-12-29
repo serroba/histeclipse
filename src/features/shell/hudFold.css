@@ -216,6 +216,7 @@
         .bottom[data-eclipse],
         .launch-track:not([hidden]) .day-leave:not([hidden]),
         .globe-panels-list > :not([hidden]),
+        .curves-tools:not([hidden]),
         .halo-chips:not([hidden])
       )
     )
@@ -259,6 +260,7 @@
   :where(
       [id='app']:has(
           .globe-panels-list > :not([hidden]),
+          .curves-tools:not([hidden]),
           .halo-chips:not([hidden]),
           .launch-track:not([hidden]) .day-leave:not([hidden])
         ):not(:has(.bottom[data-eclipse]))
@@ -300,6 +302,7 @@
         .bottom[data-deep='on'],
         .bottom[data-eclipse],
         .globe-panels-list > :not([hidden]),
+        .curves-tools:not([hidden]),
         .halo-chips:not([hidden])
       )
     )

@@ -10,6 +10,41 @@ import { aheadKey, keyWords } from './aheadKey';
 const index = raw as unknown as WarmingLevels;
 
 describe('the projected map’s key past today (#2181)', () => {
+  it('keeps the curve map key out of the sheet, labels the actual map, and offers the switch', () => {
+    const container = document.createElement('div');
+    const toggle = vi.fn();
+    const key = aheadKey(vi.fn(), vi.fn(), toggle)({ container } as unknown as LayerHost);
+    const curve = container.querySelector<HTMLElement>('.curve-map-key');
+    const button = curve?.querySelector<HTMLButtonElement>('[role="switch"]');
+    const projected = {
+      curve: 'temperature' as const,
+      measured: null,
+      ahead: aheadAt(index, 'SSP2-4.5', 2075),
+      year: 2075,
+    };
+    key.update(projected);
+    expect(container.querySelector<HTMLElement>('.climate-ahead')?.hidden).toBe(true);
+    expect(curve?.hidden).toBe(false);
+    expect(curve?.textContent).toContain('+2 °C level');
+    expect(button?.getAttribute('aria-checked')).toBe('true');
+    button?.click();
+    expect(toggle).toHaveBeenCalledOnce();
+    key.update({ ...projected, curve: 'natural', ahead: null });
+    expect(curve?.textContent).toContain('Natural Earth');
+    expect(button?.getAttribute('aria-checked')).toBe('false');
+    key.update({
+      ...projected,
+      year: 2027,
+      measured: { from: 2020, to: 2024 },
+      ahead: aheadAt(index, 'SSP2-4.5', 2027),
+    });
+    expect(curve?.textContent).toContain('2020–2024');
+    key.update({ ...projected, year: 1800, ahead: null });
+    expect(curve?.textContent).toContain('Maps from 1851');
+    key.update(null);
+    expect(curve?.hidden).toBe(true);
+  });
+
   it('names the level, shows the map’s own scale and hatching, and opens the sources', () => {
     const container = document.createElement('div');
     const sources = vi.fn();

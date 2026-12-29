@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Layer } from '../state/viewState';
 import { createCurvesMenu, openCurves } from './curvesMenu';
 
-function setUp() {
+function setUp(track?: HTMLElement) {
   const onCurve = vi.fn<(layer: Layer, on: boolean) => void>();
-  const menu = createCurvesMenu(onCurve, () => document.createElement('button'));
+  const menu = createCurvesMenu(onCurve, () => document.createElement('button'), track);
   const toggle = menu.root.querySelector<HTMLButtonElement>('.curves-toggle');
   const list = menu.root.querySelector<HTMLElement>('.curves-list');
   if (toggle === null || list === null) throw new Error('no menu');
@@ -48,6 +48,59 @@ describe('Curves on the time bar (#2245)', () => {
     expect(list.hidden).toBe(false);
     toggle.click();
     expect(list.hidden).toBe(true);
+  });
+
+  it('compares several curves, returns to the map and edits the same selection without changing layers', () => {
+    const bar = document.createElement('div');
+    bar.className = 'holocene-bar';
+    const fold = document.createElement('button');
+    fold.className = 'bar-fold';
+    fold.addEventListener('click', () => {
+      const open = bar.dataset['fold'] !== 'open';
+      fold.setAttribute('aria-expanded', String(open));
+      bar.dataset['fold'] = open ? 'open' : 'folded';
+    });
+    const track = document.createElement('div');
+    const lane = document.createElement('div');
+    lane.className = 'history-lane';
+    track.append(lane);
+    const { menu, toggle, list, onCurve } = setUp(track);
+    bar.append(track, fold, menu.root);
+    document.body.append(bar);
+    const tools = track.querySelector<HTMLElement>('.curves-tools');
+    const view = track.querySelector<HTMLButtonElement>('.curves-view');
+    const edit = track.querySelector<HTMLButtonElement>('.curves-edit');
+    if (!tools || !view || !edit) throw new Error('missing curve controls');
+    vi.spyOn(view, 'checkVisibility').mockReturnValue(true);
+    menu.render('years', new Set(['air']));
+    expect(tools.hidden).toBe(true);
+    fold.click();
+    toggle.click();
+    const layers = new Set<Layer>(['warming', 'amoc', 'sealevel', 'air', 'radiocarbon']);
+    menu.render('years', layers);
+    toggle.click();
+    expect(tools.hidden).toBe(false);
+    expect(bar.dataset['fold']).toBe('folded');
+    expect(document.activeElement).toBe(view);
+    expect(view.textContent).toBe('Show map');
+    view.click();
+    menu.render('years', layers);
+    expect(view.textContent).toBe('View 5 curves');
+    expect(view.getAttribute('aria-expanded')).toBe('false');
+    view.click();
+    expect(view.getAttribute('aria-expanded')).toBe('true');
+    edit.click();
+    expect(list.hidden).toBe(false);
+    expect(list.querySelectorAll('input:checked')).toHaveLength(5);
+    expect(document.activeElement).toBe(toggle);
+    toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(list.hidden).toBe(true);
+    expect(onCurve).not.toHaveBeenCalled();
+    menu.render('ice', layers);
+    expect(tools.hidden).toBe(true);
+    menu.render('years', layers);
+    menu.render(null, layers);
+    expect(tools.hidden).toBe(true);
   });
 
   it('When opened from Layers, Then the bar shown unfolds, and its list opens and has the focus', () => {

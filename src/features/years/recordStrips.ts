@@ -215,7 +215,7 @@ export function recordStrips(
     stack: (radiocarbon) =>
       element(
         'div',
-        { class: 'record-strips' },
+        { class: 'record-strips', id: 'year-records' },
         stops.root,
         mapStops.root,
         ends,

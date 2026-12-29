@@ -321,3 +321,43 @@ it reduced the graph height to zero. Side by side the inspector has 268 px and t
 graph measures 474 × 195 px, or 370 × 175 px with details expanded. At 568 × 320
 the expanded graph measures 320 × 128 px. At 320 × 568 in portrait, reading still
 takes priority. Collapse details to restore the graph from 24 to 241 px high.
+
+## Comparing five curves on a phone
+
+In the [portrait setup](#portrait-measurements), use reduced motion and start at
+`?t=2075-06-01T12:00Z&layers=&cam=20,-40,4&yw=1750,2100`. Open **Year and speed**
+if folded, then **Curves**. Tick all five in order. Check that the years stay put at each
+tick. Tap **Done**, then **Show Holocene**. The [route from Layers](../e2e/layers.spec.ts)
+opens the same checklist.
+
+Check the clearance in CSS pixels above the bar with all five selected in 2075 CE.
+The earlier measurements are from `49dcb2cc2`. Negative clearance means overlap.
+The last row measures the sea-level plot. Its right edge leaves room for a 44 px disclosure
+beside each plot, aligned with the end of the slider.
+
+| Holocene, 2075 CE           |  320 × 568 | 360 × 740 | 390 × 844 | 412 × 884 |
+| --------------------------- | ---------: | --------: | --------: | --------: |
+| Choosing curves             | −198 → 114 | −62 → 389 | −22 → 490 |   3 → 530 |
+| Reading all five            |    20 → 33 |  77 → 213 |  65 → 314 |  90 → 354 |
+| Show map, all five selected |        292 |       482 |       583 |       623 |
+| Plot width                  |  128 → 224 | 168 → 264 | 198 → 294 | 220 → 316 |
+
+Check that all five fit without scrolling. Tap **Show 1750–2100** and check that the
+short records spread out. Open **Warming** and check that the solid records end in 2025
+and dashed projections continue through 2099. At 2075 the Intermediate path should read
++2.44 °C above 1850–1900. Close **Warming** and swipe vertically on a plot, keeping 2075 selected.
+Open **AMOC** and return with Escape. Check **Show map** and the way back, then **Edit**
+and **Done**. Check the camera and date after returning to the Holocene. On the shortest
+phone only a sliver of the globe fits above five plots. Use **Show map** to recover it.
+
+At 2075 the globe shows the +2 °C map, the highest level reached on the Intermediate
+path. Tap the scale above the globe to see how it differs from the curve. Use its switch
+to return to natural Earth and back without changing the camera, year or layers.
+Choose the Very high path and check that the map shows +3 °C. Drag back to 1916
+for the measured 1916–1920 map. Before 1851 check that natural Earth returns.
+The key overlays the globe without changing the clearance above. At 320 × 568,
+choose **Show map** to make room for it.
+
+Back over 1750–2100, tap the centre of the sea-level plot for 1925, move one step with
+the left arrow, then play and pause. Opening **Year and speed** temporarily puts the
+plots away to make room for the presets, speed and paths.

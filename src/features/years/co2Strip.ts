@@ -6,13 +6,14 @@
  * Dragged along, it takes the years there, as the slider does.
  */
 
-import { co2Series, co2Text, type Atmosphere } from '../../data/atmosphere';
+import { co2InYear, co2Series, co2Text, type Atmosphere } from '../../data/atmosphere';
 import { pathway, type Pathways } from '../../data/emissions';
 import { pathColour } from '../../data/warmingTypes';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
+import { curveDetail, projectedValue } from '../../ui/curveDetail';
 import { element } from '../../ui/dom';
 import { elementAt } from '../../util/arrays';
 import { dragYears } from './stripDrag';
@@ -26,7 +27,7 @@ import {
   type PathLine,
   type PathsPicked,
   type StripPaths,
-} from './stripPaths';
+} from '../../ui/stripPaths';
 import './co2Strip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -47,6 +48,7 @@ export interface Co2StripView {
   readonly paths: StripPaths | null;
   /** What the caption says of the year shown. */
   readonly text: string;
+  readonly reading?: string;
 }
 
 /** The paths' CO₂, and which the reader follows and compares. */
@@ -114,14 +116,20 @@ export function co2View(
   ahead: Co2Ahead | null = null,
 ): Co2StripView {
   const preindustrial = atmosphere.gases.find(({ id }) => id === 'co2')?.preindustrial ?? 278;
+  const sample = co2InYear(atmosphere, year);
+  const ppm = (n: number) => String(Math.round(n)) + ' ppm';
+  const paths = ahead && co2Paths(ahead.pathways, first, last, ahead.picks);
   return {
+    reading:
+      projectedValue(paths, year, ppm) ||
+      (sample?.year === year ? ppm(sample.value) : 'No reading'),
     series: co2Series(atmosphere, first, last),
     first,
     last,
     preindustrial,
     measuredFrom: elementAt(atmosphere.co2Measured.points, 0)[0],
     year,
-    paths: ahead && co2Paths(ahead.pathways, first, last, ahead.picks),
+    paths,
     text:
       (ahead !== null && isAhead(year) ? co2PathText(ahead, year, preindustrial) : null) ??
       co2Text(atmosphere, year),
@@ -180,24 +188,26 @@ export function createCo2Strip(onYear: (year: number) => void, why?: HTMLElement
   const plot = element('div', { class: 'co2-plot' }, svg, join, cursor);
   const root = element(
     'div',
-    { class: 'co2-strip', 'data-testid': 'co2-strip', role: 'img', hidden: '' },
+    { class: 'co2-strip', 'data-testid': 'co2-strip', role: 'group', hidden: '' },
     plot,
     element('span', { class: 'co2-caption' }, label, ...(why === undefined ? [] : [why])),
   );
   let shown: Co2StripView | null = null;
+  const reading = curveDetail(root, 'CO₂');
   let drawn = '';
   dragYears(plot, () => shown, onYear);
   return {
     root,
     render(view) {
-      root.hidden = view === null || view.series.length < 2;
-      shown = view === null || root.hidden ? null : view;
+      root.hidden = view === null || (view.series.length < 2 && view.paths === null);
+      shown = root.hidden ? null : view;
       if (view === null || root.hidden) return;
       const now = (view.year - view.first) / (view.last - view.first || 1);
       cursor.hidden = now < 0 || now > 1;
       cursor.style.left = `${String(now * 100)}%`;
       // Taller with the paths, which reach far above the record: it keeps its shape under them.
       plot.classList.toggle('has-paths', view.paths !== null);
+      reading.textContent = view.reading ?? '';
       label.textContent = view.text;
       root.setAttribute(
         'aria-label',

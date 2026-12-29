@@ -15,7 +15,7 @@ import { pathColour, WARMING_LEVELS } from '../../data/warmingTypes';
 import { isAhead } from '../../time/present';
 import { element } from '../../ui/dom';
 import { dragYears } from './stripDrag';
-import { pathPoints, type StripPaths } from './stripPaths';
+import { pathPoints, type StripPaths } from '../../ui/stripPaths';
 import { celsiusText, INDUSTRY, stripRange, type TemperatureStripView } from './temperatureModel';
 import { LEVELS_BEHIND } from './warmingMarks';
 import './temperatureStrip.css';

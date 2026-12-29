@@ -12,6 +12,7 @@ import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { isAhead } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
+import { curveDetail, projectedValue } from '../../ui/curveDetail';
 import { element } from '../../ui/dom';
 import { dragYears } from './stripDrag';
 import {
@@ -23,7 +24,7 @@ import {
   seaLevelPaths,
   type PathsPicked,
   type StripPaths,
-} from './stripPaths';
+} from '../../ui/stripPaths';
 import './seaLevelStrip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -46,6 +47,7 @@ export interface SeaLevelStripView {
   readonly paths: StripPaths | null;
   /** What the caption says of the year shown. */
   readonly text: string;
+  readonly reading?: string;
 }
 
 /** The paths' sea level, and which the reader follows and compares. */
@@ -83,10 +85,9 @@ function recordAt({ years }: SeaRecord, year: number): SeaYear | null {
 export function seaLevelText(records: readonly SeaRecord[], year: number): string {
   const latest = records.find(({ id }) => id === 'noaa-lsa')?.years.at(-1)?.year ?? year;
   const at = Math.min(year, latest);
-  for (const { id, name } of SAID) {
-    const record = records.find((each) => each.id === id);
-    const row = record && recordAt(record, at);
-    if (!row) continue;
+  const reading = seaReading(records, at);
+  if (reading) {
+    const { row, name } = reading;
     const when = formatYear(astronomicalYear(at));
     const range =
       row.low === null || row.high === null
@@ -95,6 +96,15 @@ export function seaLevelText(records: readonly SeaRecord[], year: number): strin
     return `Sea level in ${when}: ${cmText(row.level)} against 1995–2014 (${name}${range})`;
   }
   return 'Sea level: these records start in 1000 BCE. The ice ages’ chart goes further back.';
+}
+
+function seaReading(records: readonly SeaRecord[], year: number) {
+  for (const { id, name } of SAID) {
+    const record = records.find((each) => each.id === id);
+    const row = record && recordAt(record, year);
+    if (row) return { row, name };
+  }
+  return null;
 }
 
 /** What the caption says of a `year` past today; null where the paths give nothing. */
@@ -128,12 +138,15 @@ export function seaLevelView(
     const kept = years.slice(Math.max(0, inside - 1), after < 0 ? years.length : after + 1);
     return kept.length < 2 ? [] : [{ id, years: kept }];
   });
+  const paths = ahead && seaLevelPaths(ahead.paths, first, last, ahead.picks);
+  const sample = seaReading(records, year)?.row;
   return {
+    reading: projectedValue(paths, year, cmText) || (sample ? cmText(sample.level) : 'No reading'),
     lines,
     first,
     last,
     year,
-    paths: ahead && seaLevelPaths(ahead.paths, first, last, ahead.picks),
+    paths,
     text:
       (ahead !== null && isAhead(year) ? seaLevelPathText(ahead, year) : null) ??
       seaLevelText(records, year),
@@ -268,11 +281,12 @@ export function createSeaLevelStrip(
   const label = element('span', { 'data-testid': 'sea-level-label' });
   const root = element(
     'div',
-    { class: 'sea-level-strip', 'data-testid': 'sea-level-strip', role: 'img', hidden: '' },
+    { class: 'sea-level-strip', 'data-testid': 'sea-level-strip', role: 'group', hidden: '' },
     plot,
     element('span', { class: 'sea-level-caption' }, label, ...(why === undefined ? [] : [why])),
   );
   let shown: SeaLevelStripView | null = null;
+  const reading = curveDetail(root, 'Sea level');
   let drawn = '';
   dragYears(plot, () => shown, onYear);
   return {
@@ -282,6 +296,7 @@ export function createSeaLevelStrip(
       root.hidden = empty;
       shown = empty ? null : view;
       if (view === null || empty) return;
+      reading.textContent = view.reading ?? '';
       label.textContent = view.text;
       root.setAttribute('aria-label', `Global sea level over the years shown. ${view.text}`);
       const at = (view.year - view.first) / (view.last - view.first || 1);

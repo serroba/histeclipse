@@ -6,6 +6,8 @@
  * range; folded, what El Niño or La Niña was on and whom to credit (each in full in the Why).
  */
 
+import { pathColour } from '../../data/warmingTypes';
+import { curveDetail } from '../../ui/curveDetail';
 import { element } from '../../ui/dom';
 import { stripRows } from '../../ui/ensoStrips';
 import { CHART_HEIGHT, CHART_WIDTH, type RecordsChart } from './chartModel';
@@ -38,11 +40,36 @@ function drawn(chart: RecordsChart): SVGSVGElement {
       svg('path', { d: line.d, class: `records-line is-${line.id} is-${line.kind}` }),
     ),
   );
+  if (chart.paths) {
+    root.append(
+      ...chart.paths.bands.map(({ id, points }) =>
+        svg('polygon', {
+          class: 'records-projection-band',
+          points,
+          fill: pathColour(id),
+          'data-path': id,
+        }),
+      ),
+      ...chart.paths.lines.map(({ id, role, drawn: points }) =>
+        svg('polyline', {
+          class: 'records-path is-' + role,
+          points,
+          stroke: pathColour(id),
+          'data-path': id,
+        }),
+      ),
+    );
+  }
   if (chart.cursorX !== null) {
     const at = String(chart.cursorX);
     root.append(
       svg('line', { x1: at, x2: at, y1: '0', y2: String(CHART_HEIGHT), class: 'records-cursor' }),
     );
+  }
+  if (chart.cursorX !== null && chart.projectionY !== null) {
+    // A round cap stays circular even as the SVG stretches to fill a phone.
+    const point = 'M' + String(chart.cursorX) + ',' + String(chart.projectionY) + 'h0';
+    root.append(svg('path', { d: point, class: 'records-point' }));
   }
   return root;
 }
@@ -52,6 +79,7 @@ interface RecordsView {
   /** The records' names, in the chart's order, for its key. */
   readonly names: readonly { readonly id: string; readonly name: string }[];
   readonly text: string;
+  readonly reading?: string;
   /** What El Niño and La Niña did that year, or null before 1950 or until loaded. */
   readonly enso: string | null;
 }
@@ -68,6 +96,11 @@ export function createRecordsStrip(): RecordsStrip {
   const plot = element('div', { class: 'records-plot' });
   const key = element('ul', { class: 'records-key', 'aria-label': 'The records' });
   const said = element('p', { class: 'records-said', 'aria-live': 'polite' });
+  const note = element(
+    'p',
+    { class: 'records-projection-note', hidden: '' },
+    'Dashed lines show IPCC AR6 warming projections. Shading shows the very likely range for the selected paths.',
+  );
   const enso = element('p', { class: 'records-enso' });
   const root = element(
     'section',
@@ -75,6 +108,7 @@ export function createRecordsStrip(): RecordsStrip {
     plot,
     element('p', { class: 'records-caption' }, 'Global temperature, °C above 1850–1900'),
     said,
+    note,
     key,
     element(
       'details',
@@ -88,6 +122,7 @@ export function createRecordsStrip(): RecordsStrip {
       ),
     ),
   );
+  const reading = curveDetail(root, 'Warming');
   let drawnFor = '';
   return {
     root,
@@ -95,11 +130,20 @@ export function createRecordsStrip(): RecordsStrip {
     render(view) {
       root.hidden = view === null;
       if (view === null) return;
+      reading.textContent = view.reading ?? '';
       said.textContent = view.text;
       enso.textContent = view.enso;
       enso.hidden = view.enso === null;
       const { chart } = view;
-      const at = [chart.first, chart.last, chart.cursorX, chart.strips.length].join(':');
+      note.hidden = chart.paths === null;
+      plot.classList.toggle('has-paths', chart.paths !== null);
+      const at = [
+        chart.first,
+        chart.last,
+        chart.cursorX,
+        chart.strips.length,
+        chart.paths?.key,
+      ].join(':');
       if (at === drawnFor) return;
       drawnFor = at;
       plot.replaceChildren(drawn(chart), ...stripRows(chart.strips, CHART_WIDTH, chart.cursorX));

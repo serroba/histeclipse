@@ -7,12 +7,12 @@ const WHOLE = { first: -9699, last: 2026 };
 describe('the years the bar shows (#749)', () => {
   it('Given a layer with its years, Then its span; none for one without', () => {
     expect(layerSpan('enso')).toEqual({ first: 1854, last: 2026 });
-    expect(layerSpan('warming')).toEqual({ first: 1850, last: 2025 });
+    expect(layerSpan('warming')).toEqual({ first: 1850, last: 2099 });
     expect(layerSpan('rocks')).toBeNull();
   });
 
   it('Given layers turned on, Then the years they cover between them; none without spans', () => {
-    expect(fitFor(['enso', 'warming'])).toEqual({ first: 1850, last: 2026 });
+    expect(fitFor(['enso', 'warming'])).toEqual({ first: 1850, last: 2099 });
     expect(fitFor(['rocks'])).toBeNull();
     expect(fitFor([])).toBeNull();
   });

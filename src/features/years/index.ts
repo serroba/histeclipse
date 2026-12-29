@@ -14,6 +14,7 @@ import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { aheadButton } from './aheadButton';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
+import { curveRange } from '../../ui/curveDetail';
 import { dragYears } from './stripDrag';
 import { recordStrips } from './recordStrips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
@@ -207,6 +208,7 @@ export function mountYears(context: YearsContext): YearsPart {
     const south = (state.location?.latitude ?? 1) < 0;
     const { first, last } = window.shown(state);
     radiocarbonStrip.render({
+      year: state.time.date.year,
       curve: south ? radiocarbon.curves.shcal20 : radiocarbon.curves.intcal20,
       name: south ? 'SHCal20' : 'IntCal20',
       first,
@@ -253,6 +255,13 @@ export function mountYears(context: YearsContext): YearsPart {
 
   // The years the bar shows (#749), and the fit when a layer with a span is turned on.
   const window = windowing(store, () => ({ first: historyFirst(), last: LAST_YEAR }));
+
+  const range = curveRange((years) => {
+    window.set(years);
+  });
+  historyTrack.root.append(range.button);
+  const carbon = radiocarbonStrip.root.querySelector<HTMLElement>('.radiocarbon-plot');
+  if (carbon) dragYears(carbon, () => window.shown(store.get()), goToYear);
 
   function setTime(time: Moment): void {
     store.set((state) => ({ ...state, time, selection: null }));
@@ -308,6 +317,12 @@ export function mountYears(context: YearsContext): YearsPart {
     if (travelling) trip.seen(state.layers);
     window.fitNew(state, historyPlaying);
     const shown = window.shown(state);
+    range.show(shown, state.time.date.year);
+    const cursor = (state.time.date.year - shown.first) / Math.max(1, shown.last - shown.first);
+    stack.style.setProperty(
+      '--curve-year',
+      cursor >= 0 && cursor <= 1 ? String(cursor * 100) + '%' : '-10px',
+    );
     ahead.show(state, shown.first);
     const past = isAhead(state.time.date.year);
     // The year's sea and ice are a record's: past today the globe keeps today's, and says so.

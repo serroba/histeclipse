@@ -3,7 +3,7 @@
  * and the fit when the reader turns on a layer with a span of years.
  */
 
-import type { Layer } from '../../layers/layers';
+import { CURVES, type Layer } from '../../layers/layers';
 import type { Store } from '../../state/store';
 import type { ViewState } from '../../state/viewState';
 import { clampWindow, fitFor, panned, layerSpan, type YearsWindow } from '../../state/yearsWindow';
@@ -41,6 +41,19 @@ const OWN_YEARS: readonly Layer[] = [
   'haze',
   'forestLoss',
 ];
+
+/** Keep the years already under comparison. Adding Carbon-14 to a modern
+ * record would otherwise stretch the axis across the whole Holocene. */
+function newRecords(
+  { layers, yearsWindow }: Pick<ViewState, 'layers' | 'yearsWindow'>,
+  was: ReadonlySet<Layer> | null,
+): Layer[] {
+  if (was === null) return OWN_YEARS.filter((layer) => layers.has(layer));
+  const comparing = yearsWindow !== null || CURVES.some(({ id }) => was.has(id) && layers.has(id));
+  return [...layers].filter(
+    (layer) => !was.has(layer) && !(comparing && CURVES.some(({ id }) => id === layer)),
+  );
+}
 
 /** The layers whose colours fill the globe over the years: states' fills would hide them (#2182). */
 const FILLS_GLOBE: readonly Layer[] = ['temperature', 'futures'];
@@ -222,11 +235,8 @@ export function windowing(
       const was = before;
       before = state.layers;
       if (playing || state.ma !== null || (was === null && state.yearsWindow !== null)) return;
-      const fit = fitFor(
-        [...state.layers].filter((layer) =>
-          was === null ? OWN_YEARS.includes(layer) : !was.has(layer),
-        ),
-      );
+      if (was === state.layers) return;
+      const fit = fitFor(newRecords(state, was));
       if (fit === null) return;
       const year = state.time.date.year;
       const around = { first: Math.min(fit.first, year), last: Math.max(fit.last, year) };

@@ -1,0 +1,124 @@
+.curve-map-key,
+.curve-map-detail {
+  position: fixed;
+  top: calc(max(var(--hud-bottom, 0px), var(--story-bottom, 0px)) + 6px);
+  right: max(10px, env(safe-area-inset-right));
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.curve-map-key {
+  z-index: 2;
+  width: clamp(132px, 100vw - 182px, 196px);
+  bottom: calc(var(--free-bottom, 0px) + 4px);
+  max-height: 48px;
+  container: warming-key / size;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.curve-map-key[hidden],
+.curve-map-key [hidden],
+.curve-map-detail [hidden],
+[data-panels='hidden'] .curve-map-key,
+.is-explaining .curve-map-key {
+  display: none;
+}
+
+.curve-map-key button {
+  pointer-events: auto;
+  background: rgb(9 17 33 / 92%);
+  border: 1px solid var(--panel-border);
+  color: var(--ink);
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.curve-map-key .curve-map-legend {
+  flex: 1;
+  border-radius: 16px 0 0 16px;
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.curve-map-range {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 400;
+  color: #ccd8ef;
+}
+
+.curve-map-range .climate-ramp {
+  flex: 1;
+  height: 6px;
+}
+
+.curve-map-key .curve-map-switch {
+  width: 46px;
+  border-radius: 0 16px 16px 0;
+  border-left: 0;
+  display: grid;
+  place-items: center;
+}
+
+.curve-map-switch span {
+  display: block;
+  width: 32px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #57647b;
+}
+
+.curve-map-switch span::before {
+  content: '';
+  display: block;
+  height: 14px;
+  width: 14px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.curve-map-switch[aria-checked='true'] span {
+  background: #93ebe6;
+}
+
+.curve-map-switch[aria-checked='true'] span::before {
+  margin-left: auto;
+  background: #10283a;
+}
+
+.curve-map-detail {
+  inset: calc(max(var(--hud-bottom, 0px), var(--story-bottom, 0px)) + 59px)
+    max(10px, env(safe-area-inset-right)) auto auto;
+  width: min(330px, 94vw);
+  max-height: calc(100dvh - var(--hud-bottom, 0px) - 75px);
+  overflow: auto;
+  background: #0b1324;
+  padding: 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #0006;
+}
+
+.curve-map-detail strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.curve-map-detail .climate-sources {
+  min-height: 44px;
+}
+
+@container warming-key (height < 44px) {
+  .curve-map-key .curve-map-legend,
+  .curve-map-key .curve-map-switch {
+    display: none;
+  }
+}

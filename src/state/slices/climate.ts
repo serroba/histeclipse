@@ -204,6 +204,8 @@ const PLAN_PARAM: Param<number | null> = {
 };
 
 export interface ClimateState {
+  /** The globe behind the Warming curve. Explicit map layers take precedence. */
+  readonly warmingMap: 'temperature' | 'natural';
   readonly climate: ClimateSelection;
   /** The evidence to return to when a subject has a map of its own (#2404). */
   readonly climateTopic: (typeof CLIMATE_TOPICS)[number];
@@ -212,12 +214,14 @@ export interface ClimateState {
 }
 
 export const CLIMATE_DEFAULTS: ClimateState = {
+  warmingMap: 'temperature',
   climate: DEFAULT_CLIMATE,
   climateTopic: 'here',
   planStep: null,
 };
 
 export const CLIMATE_PARAMS: Params<ClimateState> = {
+  warmingMap: choice('warmingMap', ['temperature', 'natural'], CLIMATE_DEFAULTS.warmingMap),
   climate: CLIMATE_PARAM,
   climateTopic: choice('climateTopic', CLIMATE_TOPICS, CLIMATE_DEFAULTS.climateTopic),
   planStep: PLAN_PARAM,

@@ -56,6 +56,24 @@ describe('zooming a time bar (#1074)', () => {
     expect(zooms[0]).toBeGreaterThan(1);
   });
 
+  it('scrolls through several records without zooming the slider, but still accepts a pinch', () => {
+    const { zooms, track, frame } = zoomControl();
+    const stack = document.createElement('div');
+    stack.className = 'record-strips';
+    Object.defineProperty(stack, 'scrollHeight', { value: 400 });
+    Object.defineProperty(stack, 'clientHeight', { value: 180 });
+    track.append(stack);
+    const wheel = { deltaY: 40, cancelable: true, bubbles: true };
+    expect(stack.dispatchEvent(new WheelEvent('wheel', wheel))).toBe(true);
+    frame();
+    expect(zooms).toEqual([]);
+    const pinch = new WheelEvent('wheel', wheel);
+    Object.defineProperty(pinch, 'ctrlKey', { value: true });
+    stack.dispatchEvent(pinch);
+    frame();
+    expect(zooms).toHaveLength(1);
+  });
+
   it('Given a sideways scroll, Then it does not zoom', () => {
     const { zooms, track, frame } = zoomControl();
     const sideways = new WheelEvent('wheel', { deltaX: 80, deltaY: 5, cancelable: true });

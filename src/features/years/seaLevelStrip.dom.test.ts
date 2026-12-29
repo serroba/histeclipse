@@ -33,6 +33,9 @@ describe('sea level under the years’ slider (#528)', () => {
     // Past the last full year measured, that year's; before the records, where to look.
     expect(seaLevelText(records, 2026)).toContain('Sea level in 2024 CE: +');
     expect(seaLevelText(records, -3000)).toContain('start in 1000 BCE');
+    expect(seaLevelView(records, 1750, 2100, 1900).reading).toBe('−16 cm');
+    expect(seaLevelView(records, 1750, 2100, 2075).reading).toBe('No projection');
+    expect(seaLevelView(records, 1750, 2100, 2075, { paths, picks }).reading).toBe('+37 cm');
     expect(cmText(0.2)).toBe('0 cm');
   });
 

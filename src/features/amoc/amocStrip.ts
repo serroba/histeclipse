@@ -6,6 +6,7 @@
  */
 
 import { citedText } from '../../ui/citedText';
+import { curveDetail } from '../../ui/curveDetail';
 import { element } from '../../ui/dom';
 import { ROW_HEIGHT, ROW_WIDTH, type AmocChart, type AmocRow } from './chartModel';
 import './amoc.css';
@@ -103,6 +104,7 @@ export function createAmocStrip(): AmocStrip {
       ),
     ),
   );
+  const reading = curveDetail(root, 'AMOC');
   let drawnFor = '';
   return {
     root,
@@ -111,6 +113,10 @@ export function createAmocStrip(): AmocStrip {
       root.hidden = view === null;
       if (view === null) return;
       const { chart } = view;
+      const count = chart.rows.filter((row) => row.value !== null).length;
+      reading.textContent = count
+        ? String(count) + ' of ' + String(chart.rows.length) + ' records'
+        : 'No reading this year';
       const key = `${String(chart.first)}:${String(chart.last)}:${String(chart.cursorX)}`;
       if (key === drawnFor) return;
       drawnFor = key;
