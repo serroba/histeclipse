@@ -39,6 +39,7 @@ import { presetWindow } from './timeAxis';
 import {
   CAMERA_DISTANCE_RANGE,
   DEFAULT_LOOK,
+  ENCELADUS_CAMERA,
   SKY_FOV_RANGE,
   ECLIPSE_KINDS,
   LAYERS,
@@ -112,13 +113,14 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   }
 
   const calendar = read<Calendar | null>('cal', parseCalendar, null);
+  const focus = read('focus', parseFocus, defaults.focus);
   let state: ViewState = {
     mode: read('mode', parseMode, defaults.mode),
     time: read('t', (raw) => parseMoment(raw, calendar), defaults.time),
     location: read<GeoPoint | null>('loc', parseGeoPoint, defaults.location),
-    camera: read('cam', parseCamera, defaults.camera),
+    camera: read('cam', parseCamera, focus === 'enceladus' ? ENCELADUS_CAMERA : defaults.camera),
     view: read('view', parseViewpoint, defaults.view),
-    focus: read('focus', parseFocus, defaults.focus),
+    focus,
     layers: read('layers', parseLayers, defaults.layers),
     selection: read<Selection | null>('sel', parseSelection, defaults.selection),
     look: read('look', parseLook, defaults.look),

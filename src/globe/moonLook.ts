@@ -209,7 +209,7 @@ export const MOON_MAPS: Readonly<Partial<Record<MoonName, MoonMap>>> = {
   enceladus: moonMap(
     'enceladus',
     4096,
-    'Cassini’s images, mosaicked by USGS Astrogeology (Bland, Becker and others). NASA/JPL-Caltech/SSI/USGS.',
+    'Cassini mosaic by Bland, Becker and others (NASA/JPL-Caltech/SSI/USGS). The jets are an illustration.',
   ),
   tethys: moonMap('tethys', 4096, `Cassini’s images, ${CASSINI_DLR}. NASA/JPL-Caltech/SSI/DLR.`),
   dione: moonMap(

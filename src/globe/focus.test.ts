@@ -61,6 +61,20 @@ describe('what the camera centres on (#796)', () => {
     expect(ROUND_EARTH.camera.distance).toBe(landing.distance);
   });
 
+  it('lands in sight of the south pole even when approaching Enceladus from the north', () => {
+    const world = {
+      ...frames(),
+      moonVisible: () => true,
+      place: () => null,
+      invalidate: vi.fn(),
+    };
+    const landing = arrival(world, 'enceladus', new Vector3(0, 100, 0));
+    expect(landing.target.latitude).toBeLessThan(0);
+    expect(landing.distance).toBeGreaterThan(
+      arrival(world, 'titan', new Vector3(0, 100, 0)).distance,
+    );
+  });
+
   it('Given a view, Then its focus is the craft named, else the body', () => {
     const none = {
       on: null,
