@@ -127,6 +127,32 @@ regression suites run [on localhost nightly](README.md#nightly-browser-suite) an
 been replaced. Follow [ACCEPTANCE.md](ACCEPTANCE.md) when adding coverage so the required suite
 does not grow by another complete desktop/mobile cross-product.
 
+## Compare the Air and Climate futures pilots
+
+For [#2536](https://github.com/serroba/histeclipse/issues/2536), take successful full PR runs
+before and after the change. Use separate folders for each run. Keep the 14 Linux artifacts
+under `timings-ci-1/` through `timings-ci-14/` with their original names. Save the GitHub API
+responses for `actions/runs/RUN/attempts/1` as `meta.json` and
+`actions/runs/RUN/attempts/1/jobs?per_page=100` as `jobs.json` alongside those folders.
+
+```sh
+python3 -B .github/scripts/compare_browser_work.py --before before/* --after after/*
+```
+
+The command only reads local JSON. Compare `pilots.afterSeconds` with `goalSeconds` (30% less
+than the baseline). Each side sums the median clean first passes per project, spec and nested
+title. A match requires selection in every run and a clean sample on each side. See
+`pilotCases` for sample counts. Added, removed and missing cases stay outside both sums.
+Check changed coverage before interpreting a reduction. The report also lists the five slowest
+matched cases outside the pilots, ranked by their median after the change.
+
+The run rows separate Linux attempt minutes including retries, extra retry attempts and their
+seconds, browser and total required runner-minutes, initial queue and required span through
+CI OK. Navigation totals are unknown if any executed attempt lacks counters.
+Without run metadata, event and queue are unknown. Review retries, failures and how the
+runs were chosen. Even after 30 distinct follow-up PR runs, a sustained claim needs a
+representative sample. The comparison makes no changes to selection or partitioning.
+
 ## Refreshing partition estimates
 
 The checked-in estimates list their training runs under `sourceRuns` in

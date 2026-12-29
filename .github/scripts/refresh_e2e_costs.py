@@ -24,15 +24,14 @@ def validate(reports: list[dict], partitions: int) -> None:
             raise ValueError(f"Run {run} needs one report per partition at one revision")
 
 
-def estimates(reports: list[dict], minimum: int = 3) -> dict:
+def successful_samples(reports: list[dict]) -> dict[str, dict[str, float]]:
+    """Unrounded seconds by scenario and run, using only clean passes."""
     samples: dict[str, dict[str, float]] = {}
-    runs: set[str] = set()
     seen: set[tuple[str, str]] = set()
     for report in reports:
         if report.get("schemaVersion") != 1 or report.get("platform") != "linux":
             raise ValueError("Expected Linux timingReporter schema 1 artifacts")
         run = str(report["runId"])
-        runs.add(run)
         for test in report["tests"]:
             project = test["project"]
             title = test["title"].removeprefix(f"{project} › ")
@@ -46,6 +45,12 @@ def estimates(reports: list[dict], minimum: int = 3) -> dict:
                     or attempts[0].get("retry", 0) != 0):
                 continue
             samples.setdefault(key, {})[run] = attempts[0]["durationMs"] / 1000
+    return samples
+
+
+def estimates(reports: list[dict], minimum: int = 3) -> dict:
+    samples = successful_samples(reports)
+    runs = {str(report["runId"]) for report in reports}
     costs = {key: round(median(values.values()), 1) for key, values in sorted(samples.items())
              if len(values) >= minimum}
     if not costs:
