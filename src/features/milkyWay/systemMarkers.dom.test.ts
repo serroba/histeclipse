@@ -59,6 +59,11 @@ function setup() {
 it('uses all 759 Hipparcos positions and rejects mismatched distances', () => {
   const hosts = targets(stars, systems);
   expect(hosts).toHaveLength(759);
+  expect(hosts.find((host) => host.hip === 1475)?.label).toBe(
+    'GJ 15 A · 2 reported planets · 1 disputed',
+  );
+  expect(hosts[0]?.label).toBe('Proxima Cen · 2 planets');
+  expect(hosts.some(({ label }) => label.endsWith(' · 1 planet'))).toBe(true);
   expect(hosts[0]?.distance).toBeCloseTo(4.24, 1);
   expect(targets({ ...stars, positions: new Float32Array(0) }, systems)).toEqual([]);
 });
@@ -186,6 +191,16 @@ it('gives its name way to the names of black holes and arms already there, its d
     );
   // The system itself is still there to tap.
   expect(dotAt(x, y)).toBe(true);
+  // A star name or the open list over the orbit would intercept its tap.
+  name.getBoundingClientRect = () => new DOMRect(x - 10, y - 8, 60, 16);
+  for (const obstacle of ['star-space-name', 'galaxy-drawer', 'galaxy-panel']) {
+    name.className = obstacle;
+    frame(20);
+    expect(dotAt(x, y)).toBe(false);
+  }
+  name.remove();
+  frame(20);
+  expect(dotAt(x, y)).toBe(true);
 });
 
 it('retains inner systems alongside the focus band and marks hosts independent of label collisions', async () => {
@@ -206,11 +221,11 @@ it('retains inner systems alongside the focus band and marks hosts independent o
   }
 });
 
-it('rings no star at rest, and each one shown while Planets is open', async () => {
+it('rings no star at rest, and each one shown while Planetary systems is open', async () => {
   const { frame, container, update, cloud } = setup();
   await vi.dynamicImportSettled();
   const layer = container.querySelector('.host-stars');
-  // A wide screen, or Planets open: marked.
+  // A wide screen, or Planetary systems open: marked.
   expect(layer?.classList.contains('at-rest')).toBe(false);
   update(cloud.matrix, false);
   frame(100);

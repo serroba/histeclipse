@@ -1,3 +1,4 @@
+import { planetReports } from '../../data/planetReports';
 import { hostProfile, planetProfile, type HipRow } from './profile';
 import { element } from '../../ui/dom';
 import { axis, label, references, type Focus, type System, type Planet } from './catalogue';
@@ -64,6 +65,12 @@ export function detailsToggle(): HTMLButtonElement {
   return toggle;
 }
 
+function companionSummary(list: readonly Planet[]): string {
+  const text = list.length === 1 ? '1 companion' : String(list.length) + ' companions';
+  const { status } = planetReports(list);
+  return status ? text + ' · ' + status : text;
+}
+
 export function facts(
   system: System,
   focus: Focus,
@@ -92,9 +99,8 @@ export function facts(
     box.append(...planetProfile(p), element('p', { class: 'exo-note' }, notes(p)));
   } else {
     const list = system.planets;
-    const text = list.length === 1 ? '1 companion' : String(list.length) + ' companions';
     const { best, sky } = hostProfile(system, row);
-    box.append(element('p', {}, text), best.values);
+    box.append(element('p', {}, companionSummary(list)), best.values);
     if (best.values.childElementCount) box.append(paper('Stellar data', best.p.stellar));
     box.append(element('h3', {}, 'Hipparcos · J2000'), sky);
     if (best.p.binary)

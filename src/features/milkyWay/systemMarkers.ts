@@ -1,5 +1,6 @@
 import { Vector3, type Matrix4, type Points } from 'three';
 import type { StarPoints } from '../../data/nearbyStars';
+import { planetReports } from '../../data/planetReports';
 import type { System } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
 import { approach } from './flight';
@@ -27,13 +28,14 @@ export function targets(stars: StarPoints, systems: readonly System[]): Target[]
     const position = new Vector3().fromArray(stars.positions, index * 3);
     const distance = position.length();
     if (!(Math.abs(distance * parallax - 3261.563777) < 0.001)) continue;
+    const { count, status } = planetReports(planets);
     found.push({
       index,
       hip,
       position,
       distance,
       name,
-      label: name + ' · ' + String(planets.length),
+      label: [name, count, status].filter(Boolean).join(' · '),
     });
   }
   return found.sort((a, b) => a.distance - b.distance);
@@ -63,15 +65,16 @@ function viewport(container: HTMLElement, width: number, height: number) {
   };
 }
 
-/** The names already on screen, of black holes, arms and constellations: a system's dot gives
- * way. Its own name is the rule's to place (`nameRule.ts`). */
-const NAMES = '.black-hole-name, .galaxy-space-name, .figure-space-name';
+/** Leave the orbit clear of other stars’ names and the open list so it can be tapped.
+ * The system’s own name is the rule’s to place (`nameRule.ts`). */
+const OBSTACLES =
+  '.black-hole-name, .galaxy-space-name, .figure-space-name, .star-space-name, .galaxy-drawer, .galaxy-panel';
 /** The room a system's dot takes, CSS px from its star. */
 const DOT = { left: 10, right: 10, half: 8 };
 /** Whether a dot would lie over a name already there. */
-function namesUnder(container: HTMLElement) {
+function coveredByControls(container: HTMLElement) {
   const origin = container.getBoundingClientRect();
-  const boxes = [...container.querySelectorAll(NAMES)]
+  const boxes = [...container.querySelectorAll(OBSTACLES)]
     .map((name) => name.getBoundingClientRect())
     .filter(({ width }) => width > 0);
   return (x: number, y: number, { left, right, half }: typeof DOT) => {
@@ -113,7 +116,7 @@ function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number)
     height = container.clientHeight;
   const maxSpots = width < 650 ? 18 : 65;
   const free = viewport(container, width, height);
-  const covers = namesUnder(container);
+  const covers = coveredByControls(container);
   const spots: Spot[] = [];
   const point = new Vector3();
   const ordered = focusOrder(all, range);

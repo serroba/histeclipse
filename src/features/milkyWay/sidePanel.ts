@@ -5,8 +5,7 @@
  * the Sun's place in words, or a topic: its key, what its pattern means, its list and whom to
  * credit. That kind then stands out in the Galaxy (`topicLight.ts`); the same button shuts it.
  * A click on the Galaxy lists what is there under "Here" (`galaxyHere.ts`). Picking moves neither
- * the camera nor the time. In among the stars, or in deep time, the panel stands while the Milky
- * Way layer is on.
+ * the camera nor the time. Among today’s stars a shorter row explains the marks there.
  */
 
 import type { LayerFactory } from '../../globe/layerHost';
@@ -19,8 +18,9 @@ import type { FeatureContext } from '../feature';
 import { drawerBody } from './drawerBody';
 import { DRAWER_TOPICS } from './drawerTopics';
 import type { GalaxyView } from './galaxyPanel';
-import type { DrawerShown } from './galaxyTopics';
-import { topicAt, type TopicShown } from './topicLight';
+import { insideGalaxy, type DrawerShown } from './galaxyTopics';
+import { markNearby, nearbyTopic } from './topicRow';
+import { topicAt, WHOLE_FROM, type TopicShown } from './topicLight';
 import './galaxyTopics.css';
 
 /**
@@ -34,18 +34,23 @@ export interface PanelShown extends Pick<
   readonly view: GalaxyView | null;
   readonly topic: GalaxyTopic | null;
   readonly whole: TopicShown | null;
+  /** Today’s neighbourhood is available when the camera comes in past the whole Galaxy. */
+  readonly inside?: boolean;
 }
 
 /** What the panel has open: a topic, the map, what a click found, or its row alone (`rest`). */
 export type PanelOpen = GalaxyTopic | 'where' | 'here' | 'rest';
 
 /**
- * What is open with the camera `distance` from Earth; null for no panel. The panel stands while
- * the Galaxy is seen whole, as a phone's row does, and wherever the Milky Way layer is on.
+ * What is open at this distance from Earth. The row follows the camera in among today’s stars.
  */
 export function panelOpen(next: PanelShown | null, distance: number): PanelOpen | null {
   if (next === null) return null;
   const whole = topicAt(next.whole, distance);
+  if (next.inside === true && distance <= WHOLE_FROM) {
+    if (nearbyTopic(next.topic)) return next.topic;
+    return next.view === null ? 'rest' : 'where';
+  }
   if (whole === null && next.view === null) return null;
   if (whole === 'rest' && (next.here ?? null) !== null) return 'here';
   if (next.topic !== null) return next.topic;
@@ -136,6 +141,7 @@ export function galaxyPanel(
   return (host) => {
     let input: PanelShown | null = null;
     let at: PanelOpen | null = null;
+    let nearby = false;
     const shut = (): void => {
       if (at === 'here') input?.here?.close();
       else if (at === 'where') does.where(false);
@@ -152,6 +158,7 @@ export function galaxyPanel(
       root.dataset['open'] = open;
       body.root.hidden = open === 'rest';
       for (const button of buttons) {
+        markNearby(button, nearby);
         const pressed = String(button.dataset['topic'] === open);
         button.setAttribute('aria-pressed', pressed);
         button.setAttribute('aria-expanded', pressed);
@@ -160,12 +167,15 @@ export function galaxyPanel(
       const found = next.here?.found;
       if (open === 'here' && found !== undefined) body.here(found);
       else if (open === 'where' && next.view !== null) body.where(next.view);
-      else if (topic !== undefined) body.fill(topic, { ...next, topic: topic.id });
+      else if (topic !== undefined) body.fill(topic, { ...next, topic: topic.id }, nearby);
     }
     /** Laid out again when what is shown changes, or with `fresh` words for the same. */
     function place(fresh: boolean): void {
-      const open = panelOpen(input, host.camera.position.length());
-      if (!fresh && open === at) return;
+      const distance = host.camera.position.length();
+      const open = panelOpen(input, distance);
+      const among = input?.inside === true && distance <= WHOLE_FROM;
+      if (!fresh && open === at && nearby === among) return;
+      nearby = among;
       at = open;
       root.hidden = open === null;
       host.container.toggleAttribute('data-galaxy-panel', open !== null);
@@ -248,7 +258,8 @@ export function panelBeside(
     const { topic, colourBy, lit } = last.state;
     const view = panelView(last.state, picked);
     const shown = !phone && (view !== null || last.whole !== null);
-    panel.update(shown ? { view, topic, whole: last.whole, colourBy, lit, ...rest } : null);
+    const inside = last.whole !== null && insideGalaxy(last.state);
+    panel.update(shown ? { view, topic, whole: last.whole, inside, colourBy, lit, ...rest } : null);
   }
   return {
     view: (state) => panelView(state, now().picked),

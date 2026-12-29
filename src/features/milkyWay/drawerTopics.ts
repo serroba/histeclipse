@@ -17,6 +17,7 @@ import {
   type Arm,
 } from '../../astro/milkyWay';
 import { valueOf, type BlackHole } from '../../data/blackHoles';
+import { planetReports } from '../../data/planetReports';
 import { systems } from '../../data/planetarySystems';
 import type { GalaxyTopic } from '../../state/slices/galaxy';
 import { nebulae } from '../nebulae';
@@ -53,8 +54,10 @@ function distance(ly: number): string {
   return `${ly < 100 ? String(Number(ly.toFixed(1))) : Math.round(ly).toLocaleString('en')} light-years`;
 }
 
-const plural = (count: number, one: string): string =>
-  `${String(count)} ${one}${count === 1 ? '' : 's'}`;
+const disputedReports = systems.reduce(
+  (sum, system) => sum + system.planets.filter((planet) => planet.disputed).length,
+  0,
+);
 
 /** Lines under a heading. */
 interface RowGroup {
@@ -102,37 +105,37 @@ function nebulaRows(): RowGroup[] {
   return [{ heading: 'Nearest first', rows }];
 }
 
-function systemRow(system: (typeof systems)[number], name = system.name): GalaxyRow {
+export function systemRow(system: (typeof systems)[number], name = system.name): GalaxyRow {
+  const { count, status } = planetReports(system.planets);
   return {
     name,
     kind: 'planets',
-    note: plural(system.planets.length, 'planet'),
+    note: count,
+    ...(status ? { second: status } : {}),
     first: distance(starLy(system.parallax)),
     to: { 'data-pick': `galaxy:system-${String(system.hip)}` },
   };
 }
 
-function systemRows(): RowGroup[] {
+function systemRows(nearby = false): RowGroup[] {
   const known = KNOWN_SYSTEMS.flatMap(({ hip, name }) =>
     systems.filter((each) => each.hip === hip).map((system) => systemRow(system, name)),
   );
   const all = [...systems].sort((a, b) => b.parallax - a.parallax).map((each) => systemRow(each));
-  return [
-    {
-      heading: 'Start here',
-      rows: [
-        {
-          name: 'Nearby systems',
-          kind: 'planets',
-          note: 'Go in among the Sun’s neighbours',
-          to: { 'data-pick': 'galaxy:nearby' },
-        },
-      ],
-    },
+  const groups: RowGroup[] = [
     { heading: 'Best known', rows: known },
     { heading: `All ${all.length.toLocaleString('en')}, nearest first`, rows: all },
   ];
+  if (!nearby) groups.unshift({ heading: 'Start here', rows: [NEARBY_SYSTEMS] });
+  return groups;
 }
+
+export const NEARBY_SYSTEMS: GalaxyRow = {
+  name: 'Nearby systems',
+  kind: 'planets',
+  note: 'Go in among the Sun’s neighbours',
+  to: { 'data-pick': 'galaxy:nearby' },
+};
 
 /** Where the Sun is, and the way in among its neighbours: the stars measured one by one. */
 function starRows(): RowGroup[] {
@@ -196,6 +199,29 @@ export interface DrawerTopic {
   readonly rows: (() => RowGroup[]) | null;
 }
 
+// The thick rings and the Sun’s fine outline share the sky with the stars themselves.
+// In the neighbourhood, use the same swatches as the lists and name each colour too.
+const NEARBY_KEY: DrawerTopic['key'] = [
+  { kind: 'quiet', text: 'Blue ring · Quiet black hole with a star' },
+  { kind: 'xray', text: 'Orange ring · Feeding black hole (X-rays)' },
+  { kind: 'lone', text: 'Pink ring · Lone black hole' },
+  { kind: 'sun-ring', text: 'Thin gold ring · Our Sun' },
+  { kind: 'planets', text: 'Orbit with a dot · Star with reported planets' },
+  { kind: 'star-dots', text: 'Star colours · Blue is hotter than orange.' },
+];
+
+export function nearbyDetails(topic: DrawerTopic): DrawerTopic {
+  if (topic.id === 'black-holes') return { ...topic, label: 'Map key', key: NEARBY_KEY };
+  if (topic.id !== 'planets') return topic;
+  return {
+    ...topic,
+    label: `${systems.length.toLocaleString('en')} planetary systems`,
+    key: [{ kind: 'planets', text: 'Choose a marked star or a name below.' }],
+    said: `NASA flags ${String(disputedReports)} planet reports as disputed.`,
+    rows: () => systemRows(true),
+  };
+}
+
 const farthest = (lys: readonly number[]): string =>
   (Math.ceil(Math.max(...lys) / 100) * 100).toLocaleString('en');
 
@@ -237,9 +263,9 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
   },
   {
     id: 'planets',
-    label: 'Planets',
-    key: [{ kind: 'planets', text: 'A star with planets found round it' }],
-    said: `Each ring is a star with planets found round it. All ${systems.length.toLocaleString('en')} listed here are within ${farthest(systems.map((system) => starLy(system.parallax)))} light-years of the Sun, so in the whole Galaxy they crowd into one spot.`,
+    label: 'Planetary systems',
+    key: [{ kind: 'planets', text: 'An orbit with a dot marks a star with reported planets.' }],
+    said: `All ${systems.length.toLocaleString('en')} listed here are within ${farthest(systems.map((system) => starLy(system.parallax)))} light-years of the Sun, so in the whole Galaxy they crowd into one spot.`,
     sources:
       'Planets: [NASA Exoplanet Archive](nasaExoplanetArchive). Their stars’ distances: [Hipparcos](hipparcos).',
     rows: systemRows,

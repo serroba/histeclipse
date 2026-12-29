@@ -41,6 +41,14 @@ describe('what the Galaxy’s drawer says of each topic (#2333)', () => {
     expect(all).toHaveLength(systems.length);
     expect(all[0]).toMatchObject({ name: 'Proxima Cen', first: '4.2 light-years' });
     expect(all.map(({ note }) => note)).toContain('1 planet');
+    expect(all[0]?.second).toBeUndefined();
+    expect(all.filter((row) => row.second !== undefined)).toHaveLength(25);
+    expect(all.find((row) => row.name === 'tau Cet')).toMatchObject({
+      note: '3 reported planets',
+      second: 'All disputed',
+    });
+    expect(all.find((row) => row.name === 'GJ 15 A')?.second).toBe('1 disputed');
+    expect(all.find((row) => row.name === 'Kapteyn')?.second).toBe('Disputed');
     expect(all.at(-1)?.first).toMatch(/^1,\d{3} light-years$/);
     expect(topic('planets')?.said).toContain(`All ${String(systems.length)} listed here`);
   });

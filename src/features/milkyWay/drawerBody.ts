@@ -8,7 +8,15 @@ import type { GalaxyTopic } from '../../state/slices/galaxy';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { blackHoleRows } from './blackHoleList';
-import { halfWithin, KNOWN_HOLES, STREAM_ROW, WINDS_ROW, type DrawerTopic } from './drawerTopics';
+import {
+  halfWithin,
+  KNOWN_HOLES,
+  nearbyDetails,
+  NEARBY_SYSTEMS,
+  STREAM_ROW,
+  WINDS_ROW,
+  type DrawerTopic,
+} from './drawerTopics';
 import { galaxyMapParts, type GalaxyView } from './galaxyPanel';
 import { rowButton, rowList } from './galaxyRows';
 import type { DrawerShown } from './galaxyTopics';
@@ -46,14 +54,7 @@ function whereParts(pickArm: (arm: string | null) => void) {
     map.menu,
     ...map.rest,
     element('h3', {}, 'From here'),
-    rowList([
-      rowButton({
-        name: 'Nearby systems',
-        kind: 'planets',
-        note: 'Go in among the Sun’s neighbours',
-        to: { 'data-pick': 'galaxy:nearby' },
-      }),
-    ]),
+    rowList([rowButton(NEARBY_SYSTEMS)]),
   );
   return {
     root,
@@ -98,7 +99,7 @@ export function drawerBody(does: BodyDoes): {
   readonly picks: HTMLElement;
   readonly size: HTMLButtonElement;
   /** The topic's words and list; the black holes' as far as their file has come. */
-  fill(topic: DrawerTopic, shown: DrawerShown): void;
+  fill(topic: DrawerTopic, shown: DrawerShown, nearby: boolean): void;
   /** The map in place of a topic. */
   where(view: GalaxyView): void;
   /** What a tap on the Galaxy found, in place of a topic (#2334). */
@@ -135,7 +136,7 @@ export function drawerBody(does: BodyDoes): {
   /** One pane at a time, under its title, from its top when it is new. */
   function turnTo(pane: HTMLElement, what: NonNullable<typeof filled>, name: string): boolean {
     for (const each of panes) each.hidden = each !== pane;
-    if (filled === what) return false;
+    if (filled === what && title.textContent === name) return false;
     filled = what;
     title.textContent = name;
     scroll.scrollTop = 0;
@@ -145,12 +146,14 @@ export function drawerBody(does: BodyDoes): {
     root,
     picks: scroll,
     size,
-    fill(topic, shown) {
+    fill(base, shown, nearby) {
+      const topic = nearby ? nearbyDetails(base) : base;
       const { holes: all, load, want } = shown;
       if (topic.rows === null && all === null) want?.();
       const told = colours.tell(topic, shown);
       if (turnTo(topical, topic.id, topic.label)) {
         list.replaceChildren(...listOf(topic, holes, said));
+        if (nearby && topic.id === 'black-holes') list.prepend(element('h3', {}, base.label));
         sources.replaceChildren(...citedText(topic.sources));
       }
       const more = topic.rows === null && all !== null ? [' ', halfWithin(all)] : [];

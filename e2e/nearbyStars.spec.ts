@@ -48,6 +48,13 @@ for (const [width, height] of [
       const names = await named.allTextContents();
       expect(names).toEqual(expect.arrayContaining(['Earth', 'Nearby stars', 'Milky Way']));
       await expect(page.getByRole('button', { name: 'Beyond the Milky Way' })).toBeHidden();
+      const row = page.locator(isMobile ? '.galaxy-topic-row' : '.galaxy-panel-topics');
+      await expect(row.getByRole('button', { name: 'Map key', exact: true })).toBeInViewport();
+      await expect(
+        row.getByRole('button', { name: 'Planetary systems', exact: true }),
+      ).toBeInViewport();
+      if (isMobile)
+        await expect(row.getByRole('button', { name: 'Where am I?' })).toBeInViewport({ ratio: 1 });
     });
     await test.step('When the Milky Way is chosen, Then the view is of the whole Galaxy', async () => {
       await goTo(page, rail, 'Out of the Milky Way, our Galaxy', isMobile);

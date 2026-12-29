@@ -1,3 +1,4 @@
+import { planetReports } from '../../data/planetReports';
 import { starPoints, type NearbyStars } from '../../data/nearbyStars';
 import { starColor } from '../../sky/starColor';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
@@ -33,7 +34,13 @@ function picker(choose: (key: string) => void) {
     count.textContent = String(matches.length) + ' systems';
     select.replaceChildren(
       ...matches.map((s) =>
-        element('option', { value: String(s.hip) }, label(s) + ' · ' + String(s.planets.length)),
+        element(
+          'option',
+          { value: String(s.hip) },
+          [label(s), String(s.planets.length), planetReports(s.planets).status]
+            .filter(Boolean)
+            .join(' · '),
+        ),
       ),
     );
     select.disabled = matches.length === 0;
@@ -153,9 +160,13 @@ function navigation(choose: (id: string) => void) {
     bar,
     show(s: System, focus: Focus) {
       const option = (p: Focus) => {
-        const b = button(p === 'star' ? '★ ' + s.name : (p?.name ?? 'System'), () => {
-          choose(String(s.hip) + (p === 'star' ? '~star' : p ? '~' + p.name : ''));
-        });
+        const name = p === 'star' ? '★ ' + s.name : (p?.name ?? 'System');
+        const b = button(
+          p !== null && p !== 'star' && p.disputed ? name + ' · Disputed' : name,
+          () => {
+            choose(String(s.hip) + (p === 'star' ? '~star' : p ? '~' + p.name : ''));
+          },
+        );
         b.setAttribute('aria-pressed', String(p === focus));
         return b;
       };

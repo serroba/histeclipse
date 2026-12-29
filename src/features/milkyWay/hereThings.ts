@@ -14,7 +14,7 @@ import { systems } from '../../data/planetarySystems';
 import type { GalaxyTopic } from '../../state/slices/galaxy';
 import { nebulae } from '../nebulae';
 import { BLACK_HOLE_KINDS } from './blackHoleFacts';
-import { KNOWN_HOLES, KNOWN_SYSTEMS } from './drawerTopics';
+import { KNOWN_HOLES, KNOWN_SYSTEMS, systemRow } from './drawerTopics';
 import { blackHoleAt } from './galaxyBlackHoles';
 import { sunInModel } from './galaxyPlacement';
 import type { GalaxyRow } from './galaxyRows';
@@ -131,20 +131,15 @@ function planets(stars: StarPoints, placeStar: HerePlaces['placeStar']): GalaxyT
   return systems
     .flatMap((system) => targets(stars, [system]).map((star) => ({ system, star })))
     .sort((a, b) => a.star.distance - b.star.distance)
-    .map(({ system: { hip, name, planets: found }, star }, order) => {
+    .map(({ system, star }, order) => {
+      const { hip } = system;
       const famous = KNOWN_SYSTEMS.findIndex((known) => known.hip === hip);
       return {
         kind: 'planets',
         key: String(hip),
         at: placeStar(star.position.toArray()),
         known: famous < 0 ? KNOWN_SYSTEMS.length + order : famous,
-        what: {
-          name: KNOWN_SYSTEMS[famous]?.name ?? name,
-          kind: 'planets',
-          note: `${String(found.length)} planet${found.length === 1 ? '' : 's'}`,
-          first: distance(star.distance),
-          to: { 'data-pick': `galaxy:system-${String(hip)}` },
-        },
+        what: systemRow(system, KNOWN_SYSTEMS[famous]?.name),
       };
     });
 }

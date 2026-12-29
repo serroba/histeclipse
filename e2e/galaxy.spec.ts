@@ -245,10 +245,10 @@ test('a phone’s drawer opens a topic from a link, with its whole list a pull a
   await drawer.getByRole('button', { name: 'Expand', exact: true }).click();
   await expect(drawer).toHaveAttribute('data-position', 'full');
   // Another topic keeps the height, and says what its pattern means.
-  await drawer.getByRole('button', { name: /^Planets/ }).click();
+  await drawer.getByRole('button', { name: /^Planetary systems/ }).click();
   await expect(page).toHaveURL(/topic=planets/);
   await expect(drawer).toHaveAttribute('data-position', 'full');
-  await expect(drawer).toContainText('a star with planets found round it');
+  await expect(drawer).toContainText('a star with reported planets');
   await drawer.getByRole('button', { name: /^Black holes/ }).click();
   // A line flies to the thing; Back returns to the Galaxy with the drawer as it was.
   await drawer.locator('[data-hole="gaia-bh27"]').click();

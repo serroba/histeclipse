@@ -96,8 +96,13 @@ test('among the stars a phone opens Stars beside “Where am I?”, and a pick c
   const sky = { x: 0, y: 110, width: 300, height: 280 };
   await page.goto(AMONG);
   await globeRendered(page);
-  await test.step('Given the camera among the stars, Then the row is the question and Stars, Stars open', async () => {
-    await expect(row.getByRole('button')).toHaveText(['Stars', 'Where am I?']);
+  await test.step('Given the camera among the stars, Then Stars is open beside the key, planets and map', async () => {
+    await expect(row.getByRole('button')).toHaveText(
+      ['Map key', 'Planetary systems', 'Stars', 'Where am I?'],
+      {
+        useInnerText: true,
+      },
+    );
     await expect(stars).toHaveAttribute('aria-pressed', 'true');
     await expect(said).toContainText('49,454 stars');
   });

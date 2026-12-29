@@ -96,6 +96,10 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   }
   search('no such planet');
   expect(select.disabled).toBe(true);
+  show('1475');
+  expect(stage.textContent).toContain('2 companions · 1 disputed');
+  expect(stage.querySelector('nav')?.textContent).toContain('GJ 15 A b · Disputed');
+  expect(stage.querySelector('nav')?.textContent).not.toContain('GJ 15 A c · Disputed');
   search('55 Cnc e');
   expect(store.get().exo).toBe('43587~55 Cnc e');
   expect(stage.textContent).toContain('NASA record for 55 Cnc e');

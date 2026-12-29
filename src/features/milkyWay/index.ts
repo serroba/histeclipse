@@ -28,7 +28,7 @@ import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { panelBeside, type PanelBeside } from './sidePanel';
-import { topicsOnPhones } from './galaxyTopics';
+import { insideGalaxy, topicsOnPhones } from './galaxyTopics';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
 import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
@@ -74,6 +74,8 @@ export const milkyWayFeature = feature({
     state.epoch,
     // What a phone names in the whole Galaxy (#2322).
     // …and what its colours say (#2339).
+    // Refresh the row on entering or leaving the stars, without watching every zoom step.
+    insideGalaxy(state),
     state.topic,
     state.colourBy,
     state.lit,

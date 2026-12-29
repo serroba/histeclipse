@@ -77,7 +77,7 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
   // It is among the planets: in the Galaxy's drawer on a phone (#2333), its side panel on a wide
   // screen (#2343).
-  await page.getByRole('button', { name: 'Planets', exact: true }).click();
+  await page.getByRole('button', { name: 'Planetary systems', exact: true }).click();
   const nearby = page.locator(
     `${isMobile ? '.galaxy-drawer' : '.galaxy-panel'} .galaxy-drawer-list [data-pick="galaxy:nearby"]`,
   );
@@ -112,14 +112,11 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
 });
 
-test('Stars with planets are ringed on a phone only while Planets is open @mobile', async ({
+test('Stars with planets are ringed on a phone only while Planetary systems is open @mobile', async ({
   page,
   isMobile,
 }) => {
-  test.skip(
-    !isMobile,
-    'In among the stars a wide screen has no topic to open: its stars with planets stay marked',
-  );
+  test.skip(!isMobile, 'A wide screen has the Galaxy’s side panel.');
   // Given the Sun's neighbours, a hundred light-years out, with nothing open
   await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000');
   const host = page.locator('.host-star').first();
@@ -128,7 +125,28 @@ test('Stars with planets are ringed on a phone only while Planets is open @mobil
   await expect(host).toBeVisible();
   await expect(page.locator('.host-stars')).toHaveClass(/at-rest/);
   expect(await ring()).toBe('hidden');
-  // When Planets is the open topic
+  // Read the key, visit a listed system and come back to the same list and camera.
+  const drawer = page.locator('.galaxy-drawer');
+  await drawer.getByRole('button', { name: 'Map key', exact: true }).tap();
+  const key = drawer.locator('.galaxy-drawer-key');
+  await expect(key).toContainText('Blue ring · Quiet black hole');
+  await expect(key).toContainText('Orange ring · Feeding black hole');
+  const planets = drawer.getByRole('button', { name: 'Planetary systems', exact: true });
+  await planets.tap();
+  await expect(drawer.getByRole('heading', { name: '759 planetary systems' })).toBeVisible();
+  await expect(drawer.getByText('All 759, nearest first')).toBeAttached();
+  await expect(drawer.getByRole('button', { name: /Tau Ceti/ })).toContainText('All disputed');
+  expect(await ring()).toBe('visible');
+  const proxima = drawer.getByRole('button', { name: /Proxima Centauri/ });
+  await proxima.tap();
+  await expect(page.locator('.exo-stage h2')).toContainText('Proxima');
+  await page.getByRole('button', { name: '← Nearby stars' }).tap();
+  await expect(proxima).toBeInViewport();
+  await expect(page).toHaveURL(/cam=20.0000,100.0000,148328000000/);
+  await planets.tap();
+  await expect(drawer).toHaveAttribute('data-position', 'map');
+  expect(await ring()).toBe('hidden');
+  // When Planetary systems is the open topic in a shared link
   await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000&topic=planets');
   // Then each wears its halo
   await expect(host).toBeVisible();

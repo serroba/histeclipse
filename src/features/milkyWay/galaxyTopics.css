@@ -292,3 +292,110 @@
 .galaxy-panel .galaxy-drawer-where .galaxy-said {
   order: 0;
 }
+
+/* In among the stars the marks double as the way to their keys and lists. */
+[data-nearby]:is([data-topic='black-holes'], [data-topic='planets'])::before {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  content: '';
+}
+
+[data-topic='black-holes'][data-nearby]::before {
+  border: 2px solid #59d8ff;
+  margin-right: 16px;
+  background: #091020;
+  box-shadow:
+    11px 0 0 -2px #091020,
+    11px 0 #ff9350;
+}
+
+:is(.galaxy-topic-row, .galaxy-panel-topics) [data-nearby][aria-pressed='true'] {
+  border-color: #a9c8ff;
+  background: #233864;
+  color: white;
+}
+
+.galaxy-topic-row .icon {
+  display: none;
+}
+
+/* Keep the four nearby actions together, with each label below its own symbol. */
+@media (max-width: 460px) {
+  .galaxy-topic-row:has([data-nearby]) button:not([hidden]) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 1px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+
+  /* Wider system fonts can exhaust the row. Let the longest label wrap first. */
+  .galaxy-topic-row [data-topic='planets'][data-nearby]:not([hidden]) {
+    flex-shrink: 1;
+    white-space: normal;
+    line-height: 1.1;
+  }
+
+  .galaxy-topic-row:has([data-nearby]) .icon {
+    display: block;
+    margin: -2px 0;
+  }
+
+  .galaxy-topic-row [data-topic='planets'][data-nearby]::before {
+    margin-right: 0;
+  }
+
+  .galaxy-topic-row [data-topic='black-holes'][data-nearby]::before {
+    margin-right: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .galaxy-drawer:has([data-nearby]) {
+    right: 6px;
+    left: 6px;
+    padding-inline: 4px;
+  }
+
+  .galaxy-drawer:has([data-nearby]) .galaxy-rows [data-kind='planets'] {
+    min-height: 48px;
+    padding-block: 3px;
+  }
+
+  .galaxy-drawer:has([data-nearby]) header {
+    padding-block: 2px;
+  }
+
+  .galaxy-drawer:has([data-nearby]) header button {
+    padding-inline: 4px;
+  }
+
+  .galaxy-drawer:has([data-nearby]) h2 {
+    font-size: 15px;
+  }
+
+  .galaxy-drawer:has([data-nearby]) .galaxy-rows h3 {
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 340px) {
+  .galaxy-topic-row:has([data-nearby]) {
+    gap: 3px;
+  }
+
+  .galaxy-topic-row:has([data-nearby]) button {
+    letter-spacing: -0.2px;
+  }
+}

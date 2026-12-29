@@ -91,7 +91,14 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(container.dataset['topics']).toBe('rest');
     expect(
       [...container.querySelectorAll('.galaxy-topic-row button')].map((each) => each.textContent),
-    ).toEqual(['Black holes 82', 'Nebulae 4', 'Arms 7', 'Planets', 'Stars', 'Where am I?']);
+    ).toEqual([
+      'Black holes 82',
+      'Nebulae 4',
+      'Arms 7',
+      'Planetary systems',
+      'Stars',
+      'Where am I?',
+    ]);
 
     topic('Nebulae')?.click();
     expect(choose).toHaveBeenLastCalledWith('nebulae');
@@ -301,7 +308,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
       lit,
     });
     at.from(1e12);
-    // The Galaxy as it is today, no topic open: the question, and Stars to open.
+    // The nearby topics are available without opening the map.
     drawer.update(among('rest'));
     expect(root()?.dataset['position']).toBe('map');
     expect(topic('Stars')?.hidden).toBe(false);
@@ -310,6 +317,29 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(topic('Where am I?')?.hidden).toBe(false);
     topic('Stars')?.click();
     expect(choose).toHaveBeenLastCalledWith('stars');
+    // The coloured rings are black holes. The thin orbit opens a separate catalogue.
+    topic('Map key')?.click();
+    expect(choose).toHaveBeenLastCalledWith('black-holes');
+    drawer.update(among('black-holes'));
+    const key = () => body()?.querySelector('.galaxy-drawer-key')?.textContent;
+    expect(key()).toContain('Blue ring · Quiet black hole');
+    expect(key()).toContain('Orange ring · Feeding black hole');
+    expect(key()).toContain('Thin gold ring · Our Sun');
+    expect(key()).toContain('Blue is hotter than orange');
+    topic('Planetary systems')?.click();
+    expect(choose).toHaveBeenLastCalledWith('planets');
+    drawer.update(among('planets'));
+    expect(topic('Planetary systems')?.getAttribute('aria-expanded')).toBe('true');
+    expect(key()).toContain('Choose a marked star');
+    expect(body()?.textContent).toContain('NASA flags 29 planet reports as disputed.');
+    expect(at.lines()).toHaveLength(systems.length + KNOWN_SYSTEMS.length);
+    expect(named(at.lines()[0] as HTMLElement)).toBe('Proxima Centauri');
+    // Flying out with the list open restores the shortcut and the full topic row.
+    at.from(MILKY_WAY_DISTANCE);
+    expect(named(at.lines()[0] as HTMLElement)).toBe('Nearby systems');
+    expect(topic('Black holes')?.textContent).toBe('Black holes 82');
+    at.from(1e12);
+    expect(at.lines()).toHaveLength(systems.length + KNOWN_SYSTEMS.length);
     // Another topic left open out in the whole Galaxy opens nothing in here.
     drawer.update(among('arms'));
     expect(root()?.dataset['position']).toBe('map');
@@ -334,6 +364,8 @@ describe('the Galaxy’s drawer (#2333)', () => {
     // On a visit to a part of the Galaxy, or in deep time, there are no topics: nor Stars.
     drawer.update({ ...among(null) });
     expect(topic('Stars')?.hidden).toBe(true);
+    expect(topic('Planetary systems')?.hidden).toBe(true);
+    expect(topic('Black holes')?.hidden).toBe(true);
     expect(root()?.dataset['position']).toBe('map');
   });
 
@@ -434,7 +466,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
     const { host, container, topic } = globe();
     const drawer = galaxyDrawer(does())(host);
     const row = container.querySelector<HTMLElement>('.galaxy-topic-row');
-    const planets = topic('Planets');
+    const planets = topic('Planetary systems');
     const holes = topic('Black holes');
     if (row === null || planets === undefined || holes === undefined) throw new Error('no row');
     Object.defineProperty(row, 'clientWidth', { value: 300 });
@@ -610,7 +642,7 @@ describe('the drawer on phones alone', () => {
     topics({ ...outside, topic: 'black-holes' }, space);
     expect(root()?.dataset['position']).toBe('full');
     expect(lines()).toHaveLength(2 + 3 + 82);
-    // In among the stars there is no drawer: the list opens on its own.
+    // The state has not yet followed the camera into the Galaxy.
     at.from(1e12);
     expect(drawer.browse()).toBe(false);
   });
