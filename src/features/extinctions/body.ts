@@ -7,6 +7,7 @@
 
 import { loadExtinctionSites, type ExtinctionSites } from '../../data/extinctions';
 import { CHICXULUB } from '../../explore/destinations';
+import { strikeMoment } from '../../deepTime/strikeClock';
 import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { extinctionLayer } from './extinctionLayer';
@@ -30,7 +31,7 @@ function present(
   context: FeatureContext<ExtinctionsNeeds>,
   data: ExtinctionSites,
   mark: ExtinctionMark,
-  at: { ma: number; onTimeline: boolean; play: boolean },
+  at: { ma: number; onTimeline: boolean; play: boolean; pausedAt: number | undefined },
 ) {
   const event = ownTimeOf(data, mark.extinction.id, at.ma);
   const watch =
@@ -38,7 +39,14 @@ function present(
       ? null
       : () => {
           context.ownTime.watch(
-            at.onTimeline ? { ...event, onTimeline: true, title: 'Chicxulub impact' } : event,
+            at.onTimeline
+              ? {
+                  ...event,
+                  onTimeline: true,
+                  title: 'Chicxulub impact',
+                  ...(at.pausedAt === undefined ? {} : { pausedAt: at.pausedAt }),
+                }
+              : event,
             at.ma,
           );
         };
@@ -73,12 +81,15 @@ export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): Fea
 
   /** A place's card, or a visitor asking to watch directly from the globe. */
   function openPlace(id: string): boolean {
-    const play = id.startsWith('watch:');
-    const mark = pickedMark(marks, play ? id.slice('watch:'.length) : id);
+    const pausedAt = id.startsWith('paused:') ? Number(id.slice('paused:'.length)) : undefined;
+    if (pausedAt !== undefined && (!onTimeline || !strikeMoment(pausedAt))) return false;
+    const play = pausedAt !== undefined || id.startsWith('watch:');
+    const site = pausedAt !== undefined ? 'chicxulub' : id.replace(/^watch:/, '');
+    const mark = pickedMark(marks, site);
     const data = load.value();
     if (mark === undefined || data === null || latest === null) return false;
     pending = null;
-    present(context, data, mark, { ma: latest, onTimeline, play });
+    present(context, data, mark, { ma: latest, onTimeline, play, pausedAt });
     return true;
   }
 
@@ -123,9 +134,10 @@ export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): Fea
       marks = extinctionMarks(data, state.ma);
       onGlobe.update(marks);
       said = extinctionsText(marks);
-      if (!lessMotion.matches) follow.at(marks);
       handOver(data, state.ma);
       if (pending !== null) openPlace(pending);
+      // A restored clock has its own camera. Let it claim the view before the default flight.
+      if (!lessMotion.matches) follow.at(marks);
     },
     pick(id) {
       pending = openPlace(id) ? null : id;

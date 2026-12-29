@@ -9,21 +9,26 @@ function button(text: string, action: () => void) {
 function list(
   stops: readonly Stop[],
   go: (stop: Stop) => void,
-  choose?: (stop: Stop, checked: boolean) => void,
+  selection?: { chosen: ReadonlySet<Stop>; choose: (stop: Stop, checked: boolean) => void },
 ) {
   const rows = element('ol');
   for (const stop of stops) {
     const link = button('', () => {
       go(stop);
     });
-    link.append(element('strong', {}, stop.title), element('span', {}, describeStop(stop)));
+    const description = describeStop(stop);
+    link.append(element('strong', {}, stop.title), element('span', {}, description));
     const row = element('li', {}, link);
-    if (choose) {
-      const check = element('input', { type: 'checkbox', 'aria-label': 'Include ' + stop.title });
-      check.addEventListener('change', () => {
-        choose(stop, check.checked);
+    if (selection) {
+      const check = element('input', {
+        type: 'checkbox',
+        'aria-label': 'Include ' + stop.title + ' · ' + description,
       });
-      row.append(check);
+      check.checked = selection.chosen.has(stop);
+      check.addEventListener('change', () => {
+        selection.choose(stop, check.checked);
+      });
+      row.append(element('label', {}, check));
     }
     rows.append(row);
   }
@@ -37,21 +42,22 @@ function shareControl(
 ) {
   return button('Create link', () => {
     const subset = log.list().filter((stop) => chosen.has(stop));
-    link.value =
+    const url =
       location.origin +
       location.pathname +
       '?v=1#life-trip=' +
       encodeURIComponent(JSON.stringify(subset));
+    link.value = url;
     link.hidden = false;
     link.select();
     note.textContent = 'Copy this link to share only the selected stops.';
-    if (!window.isSecureContext) return;
-    void navigator.clipboard.writeText(link.value).then(
+    if (!window.isSecureContext || !('clipboard' in navigator)) return;
+    void navigator.clipboard.writeText(url).then(
       () => {
-        note.textContent = 'Journey link copied.';
+        if (link.value === url) note.textContent = 'Journey link copied.';
       },
       () => {
-        link.select();
+        if (link.value === url) link.select();
       },
     );
   });
@@ -66,18 +72,11 @@ function emptyJourney() {
 
 function journeyHeader(
   body: HTMLElement,
-  dialog: HTMLDialogElement,
   invalid: boolean,
   incoming: readonly Stop[],
   go: (stop: Stop) => void,
-  current?: Stop,
 ) {
-  body.append(
-    button(current ? '← Back to ' + current.title : '← Back', () => {
-      dialog.close();
-    }),
-    element('h2', {}, 'My journey'),
-  );
+  body.append(element('h2', {}, 'My journey'));
   if (invalid)
     body.append(
       element(
@@ -87,6 +86,34 @@ function journeyHeader(
       ),
     );
   if (incoming.length) body.append(element('h3', {}, 'Shared with you'), list(incoming, go));
+}
+
+function sharing(log: ReturnType<typeof journeyLog>, note: HTMLElement) {
+  const link = element('input', { readonly: '', 'aria-label': 'Journey link', hidden: '' });
+  const chosen = new Set<Stop>();
+  const share = shareControl(log, chosen, link, note);
+  share.disabled = true;
+  function choose(stop: Stop, checked: boolean) {
+    if (checked) chosen.add(stop);
+    else chosen.delete(stop);
+    resetLink();
+  }
+  function resetLink() {
+    link.hidden = true;
+    link.value = '';
+    share.disabled = !chosen.size || chosen.size > shareLimit;
+    note.textContent = count();
+  }
+  function count() {
+    return chosen.size > shareLimit ? 'Choose up to six stops.' : String(chosen.size) + ' selected';
+  }
+  function reconcile() {
+    // At the 24-stop limit the oldest visit can fall off the list.
+    for (const stop of chosen) if (!log.list().includes(stop)) chosen.delete(stop);
+    resetLink();
+    return chosen.size > 0 ? ' · ' + count() : '';
+  }
+  return { link, share, selection: { chosen, choose }, reconcile };
 }
 
 export function showJourney(
@@ -99,56 +126,54 @@ export function showJourney(
   const dialog = element('dialog', { class: 'journey-page', 'aria-label': 'My journey' });
   const body = element('section');
   const note = element('p', { role: 'status' });
-  const link = element('input', { readonly: '', 'aria-label': 'Journey link', hidden: '' });
-  const chosen = new Set<Stop>();
-  const share = shareControl(log, chosen, link, note);
-  share.disabled = true;
+  const { link, share, selection, reconcile } = sharing(log, note);
   function go(stop: Stop) {
     if (restore(stop)) dialog.close();
     else note.textContent = 'This stop is unavailable. Choose another discovery.';
-  }
-  function choose(stop: Stop, checked: boolean) {
-    if (checked) chosen.add(stop);
-    else chosen.delete(stop);
-    link.hidden = true;
-    share.disabled = !chosen.size || chosen.size > shareLimit;
-    note.textContent =
-      chosen.size > shareLimit ? 'Choose up to six stops.' : String(chosen.size) + ' selected';
   }
   const save = button('Save current view', () => {
     if (!current) return;
     log.record(current, true);
     save.disabled = true;
-    chosen.clear();
-    share.disabled = true;
-    link.hidden = true;
+    note.textContent = 'Saved ' + describeStop(current) + reconcile();
     renderLocal();
-    note.textContent = 'Saved ' + describeStop(current);
+    focusLatest();
   });
   const clear = button('Clear journey', () => {
     log.clear();
-    chosen.clear();
-    link.hidden = true;
-    note.textContent = 'Journey cleared from this tab.';
+    reconcile();
     save.disabled = false;
-    share.disabled = true;
     renderLocal();
+    note.textContent = 'Journey cleared from this tab.';
+    back.focus();
   });
+  const back = button(current ? '← Back to ' + current.title : '← Back', () => {
+    dialog.close();
+  });
+  const actions = element('div', { class: 'journey-actions' }, share, clear);
   const local = element('div');
+  function focusLatest() {
+    local.querySelector<HTMLButtonElement>('li:last-child button')?.focus();
+  }
+  const latest = button('Latest stop ↓', focusLatest);
   function renderLocal() {
     const stops = log.list();
+    actions.hidden = !stops.length;
+    latest.hidden = stops.length < 4;
     if (!stops.length) {
       local.replaceChildren(emptyJourney());
       return;
     }
     local.replaceChildren(
-      element('p', {}, 'Revisit a discovery or select up to six stops to share in visit order.'),
-      list(stops, go, choose),
-      element('footer', {}, share, clear),
+      element('p', {}, 'Revisit a stop or select up to six to share in visit order.'),
+      list(stops, go, selection),
     );
   }
-  journeyHeader(body, dialog, invalid, incoming, go, current);
-  body.append(element('h3', {}, 'In this tab'), local, note, link);
+  journeyHeader(body, invalid, incoming, go);
+  body.append(
+    element('div', { class: 'journey-tab' }, element('h3', {}, 'In this tab'), latest),
+    local,
+  );
   if (current)
     body.insertBefore(
       element(
@@ -160,7 +185,7 @@ export function showJourney(
       local,
     );
   renderLocal();
-  dialog.append(body);
+  dialog.append(back, body, element('footer', {}, actions, note, link));
   document.body.append(dialog);
   dialog.addEventListener('close', () => {
     dialog.remove();

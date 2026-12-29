@@ -264,6 +264,21 @@ planet viewer’s canvas with evidence open, first on the planet and then on its
   planet and its system. The offset should hold until the visitor changes host, leaves
   the viewer or reloads.
 
+### Revisit an impact in My journey (#1866)
+
+Follow the [Chicxulub route](../e2e/dinosaurJourney.spec.ts) at 66 Ma. Open
+**Explore → My journey** during playback. Save the pause, move the clock, then
+return to the saved moment. Share just that stop in a fresh tab. Check the same
+phase and camera before pressing Play. Compare with a direct **Chicxulub** link
+that offers a start. Use the [shared journey checks](../e2e/sharedJourney.spec.ts)
+for the corresponding Jerusalem and Babylon returns.
+
+Try a full 24-stop list with two readings from the same night. **Latest stop**
+should focus the last visit. At 320 × 568 on `b7d507274`, selecting the first stop
+left its count over 2,000 px below the screen. At the last stop, Back was over
+2,000 px above it. Both controls now stay in view at either end. Select two stops,
+save a new moment and check that only stops still in the list remain selected.
+
 ### Making room for a planetary system (#1866)
 
 Repeat the HD 10180 route above. Pause, open **Sources & modelling** and choose
