@@ -55,6 +55,17 @@
   font-weight: 700;
 }
 
+.case-guide .case-clock {
+  flex: 1;
+  padding: 4px;
+  line-height: 1.2;
+}
+.case-clock span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .case-body {
   overflow: auto;
   overscroll-behavior: contain;

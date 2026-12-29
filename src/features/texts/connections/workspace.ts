@@ -53,7 +53,7 @@ class Explorer implements Workspace {
     this.close();
     this.options.back();
   };
-  private trip?: AbortController;
+  private trip?: ReturnType<typeof visitFromGraph>;
   private readonly visit = (anchor: Anchor, source: HTMLButtonElement): void => {
     this.trip?.abort();
     this.pause();
@@ -290,9 +290,9 @@ class Explorer implements Workspace {
         'From ' + this.state.node.title + ' · Search for a destination or choose a point.';
   };
   readonly resume = (): void => {
-    this.trip?.abort();
-    if (!this.dialog.open) this.dialog.showModal();
     this.lookup.close();
+    if (this.trip?.resumeHere() === true) return;
+    if (!this.dialog.open) this.dialog.showModal();
     this.render(false);
   };
   readonly open = (query: string, id?: string): void => {

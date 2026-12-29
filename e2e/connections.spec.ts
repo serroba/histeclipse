@@ -38,6 +38,7 @@ test('a study journey opens a simulator view and restores the graph @mobile @acc
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Search the texts' }).click();
   await search.getByRole('button', { name: 'Return to connections' }).click();
+  await expect(control('See in simulator')).toBeFocused();
   await expect(graph.getByRole('heading', { name: 'Mass extinctions' })).toBeVisible();
   await expect(graph.getByRole('status')).toContainText('5 stops');
   await control('Explore here').click();
@@ -123,4 +124,9 @@ test('a short phone keeps the subject and primary action in view @mobile', async
   await control('Expand details').click();
   await expect(control('Collapse details')).toBeInViewport();
   await expect(control('Next step')).toBeInViewport();
+  // Turning the phone with the details expanded used to collapse the graph to zero height.
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(graph.locator('canvas')).toBeVisible();
+  await expect(control('See in simulator')).toBeInViewport({ ratio: 1 });
+  await expect(control('Next step')).toBeInViewport({ ratio: 1 });
 });
