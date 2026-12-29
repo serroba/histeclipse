@@ -112,6 +112,7 @@ export interface DeepTimePart {
   readonly step: (joined?: boolean) => void;
   /** Held for a while by a feature, and resumed (#1174). */
   readonly held: HeldPlay;
+  readonly holdForReading: () => (() => void) | undefined;
   /** Play from `ma` on the span `deepScale`, at a story's speed or tempo (#1648), towards today. */
   readonly playFrom: (ma: number, deepScale: DeepScale, speed: StorySpeed) => void;
   readonly playing: () => boolean;

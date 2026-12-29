@@ -240,9 +240,11 @@ export function withLayer(layers: ReadonlySet<Layer>, layer: Layer, on: boolean)
   next.add(layer);
   return next;
 }
-/** The place to pin on the globe: none in deep time, whose maps today's place means nothing on (#948). */
+/** A fixed coordinate belongs on today's geography, also used for the ice ages (#1868). */
 export function pinnedPlace(state: ViewState): GeoPoint | null {
-  return state.ma === null ? state.location : null;
+  return state.ma === null || (state.deepScale === 'ice' && state.ma <= ICE_AGES_MA)
+    ? state.location
+    : null;
 }
 
 /**

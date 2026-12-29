@@ -1,11 +1,4 @@
-/**
- * "Why here?": what each layer on the map has at one place, said plainly, each fact tied to the
- * why of its source. Each layer's feature says its own (#909); this names the place.
- *
- * Pure; the panel that shows it is `ui/whySheet.ts`.
- */
-
-import type { GeoPoint } from '../../state/viewState';
+import type { GeoPoint } from '../state/viewState';
 
 /** A place in words: 36.4°N 43.2°E. */
 export function placeText(place: GeoPoint): string {

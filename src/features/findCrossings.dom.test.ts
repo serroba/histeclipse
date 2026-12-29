@@ -14,20 +14,28 @@ import feathers from '../../public/data/feathers.json';
 import flight from '../../public/data/flight.json';
 import tetrapods from '../../public/data/tetrapods.json';
 import seaReturns from '../../public/data/sea-returns.json';
+import apes from '../../public/data/apes.json';
+import reefs from '../../public/data/reefs.json';
+import synapsids from '../../public/data/synapsids.json';
+import trees from '../../public/data/trees.json';
 
 describe('Questions between stories', () => {
   it('checks both directions against the dated sites and their reconstructed positions', () => {
-    const data = { feathers, flight, tetrapods, seaReturns, horses, grasslands, dinosaurs };
+    const data = {
+      feathers,
+      flight,
+      tetrapods,
+      seaReturns,
+      horses,
+      grasslands,
+      dinosaurs,
+      apes,
+      reefs,
+      synapsids,
+      trees,
+    };
     const journeys: FindJourney[] = [];
-    for (const layer of [
-      'feathers',
-      'flight',
-      'tetrapods',
-      'seaReturns',
-      'horses',
-      'grasslands',
-      'dinosaurs',
-    ] as const) {
+    for (const layer of Object.keys(data) as (keyof typeof data)[]) {
       for (const site of data[layer].sites) {
         for (const q of findQuestions(layer, site.id, site.ma, (j) => {
           journeys.push(j);
@@ -36,7 +44,7 @@ describe('Questions between stories', () => {
         }
       }
     }
-    expect(journeys).toHaveLength(20);
+    expect(journeys).toHaveLength(26);
     for (const { from, to } of journeys) {
       const file = data[to.layer as keyof typeof data];
       const site = file.sites.find((s) => s.id === to.pick.split(':')[1]);
@@ -48,6 +56,29 @@ describe('Questions between stories', () => {
       expect(journeys.some((j) => j.from.pick === to.pick && j.to.pick === from.pick)).toBe(true);
     }
   });
+  it('keeps the boundary window for the reef comparison and dates the forest separately', () => {
+    const original = 'ma=251.9&dw=253,251&layers=temperature,synapsids';
+    const journeys = new Map<string, URLSearchParams>();
+    const questions = findQuestions('synapsids', 'lystrosaurus-across-ptb', 251.9, (journey) => {
+      journeys.set(journey.to.layer, new URLSearchParams(crossingQuery(original, journey)));
+    });
+    for (const q of questions) q.run();
+    expect(questions.find((q) => q.evidenceLayer === 'reefs')?.explain).toContain(
+      'Stay at 251.9 Ma',
+    );
+    expect(journeys.get('reefs')?.get('dw')).toBe('253,251');
+    expect(journeys.get('reefs')?.get('layers')).toBe('temperature,reefs');
+    expect(questions.find((q) => q.evidenceLayer === 'trees')?.explain).toContain('Go to 252 Ma');
+    expect(journeys.get('trees')?.has('dw')).toBe(false);
+    expect(journeys.get('trees')?.get('ma')).toBe('252');
+  });
+
+  it('offers the Laetoli trackways at their dated age even when the cursor is elsewhere', () => {
+    const where = (ma: number) => findQuestions('apes', 'laetoli-g', ma, vi.fn())[0]?.explain;
+    expect(where(3.66)).toContain('Stay at 3.66 Ma');
+    expect(where(3.18)).toContain('Go to 3.66 Ma');
+  });
+
   it('keeps the cursor only within the shared Hell Creek age range', () => {
     const question = (ma: number) =>
       findQuestions('dinosaurs', 'tyrannosaurus-hell-creek-juveniles', ma, vi.fn())[0]?.explain;

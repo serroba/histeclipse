@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { placeText } from './here';
+import { placeText } from './placeText';
 
 describe('why here', () => {
   it('says a place in degrees', () => {

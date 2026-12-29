@@ -308,5 +308,13 @@ describe('the place’s pin (#948)', () => {
     pin.draw(deep, years);
     expect(setLocation).toHaveBeenLastCalledWith(null);
     expect(pin.when?.({ ...deep, ma: 300 }, deep)).toBe(false);
+    const ice = { ...years, ma: 0.021, deepScale: 'ice' } as const;
+    expect(pin.when?.(ice, deep)).toBe(true);
+    pin.draw(ice, deep);
+    expect(setLocation).toHaveBeenLastCalledWith(place);
+    expect(pin.when?.({ ...ice, ma: 0.01 }, ice)).toBe(false);
+    expect(pin.when?.({ ...ice, deepScale: 'all' }, ice)).toBe(true);
+    // Changing a hidden pin still changes the way back in the bar.
+    expect(redraws(DEEP_TIME, { ...deep, location: null }, deep)).toBe(true);
   });
 });

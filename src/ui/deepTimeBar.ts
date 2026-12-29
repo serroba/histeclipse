@@ -153,6 +153,7 @@ export function createDeepTimeBar(
   chips: readonly DeepChip[] = [],
   scale?: HTMLElement, // The presets, first in the scale row over the track (#1116).
   curves?: HTMLElement, // The curves' switch, last in the moment's row (#2245).
+  pin?: HTMLElement, // A fixed coordinate and a way back to its calendar year (#1868).
 ): DeepTimeBar {
   // The slider's value is minus the time ago (Ma, or ka on the ice ages): right is towards now.
   const transport = createTransport(
@@ -292,6 +293,7 @@ export function createDeepTimeBar(
   const details = element(
     'div',
     { class: 'deep-details', id: 'deep-details', 'data-testid': 'deep-details' },
+    ...(pin ? [pin] : []),
     iceNotes.ice,
     unchartedNote,
     sketch.note,

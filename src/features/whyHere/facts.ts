@@ -5,7 +5,7 @@
  */
 
 import { periodAt } from '../../deepTime/periods';
-import { placeText } from './here';
+import { placeText } from '../../ui/placeText';
 import { PERIOD_EVIDENCE } from '../../sources/periodEvidence';
 import type { HereFact, WhyId } from '../../sources/registry';
 import { LAYERS, type Layer, type ViewState } from '../../state/viewState';
