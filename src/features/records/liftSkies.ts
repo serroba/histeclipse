@@ -1,17 +1,18 @@
 import type { Sky } from '../../data/sky';
 import { dragLook, LOWEST_LOOK, zoomLook } from '../../sky/look';
 import { createSkyScene, type SkyScene } from '../../sky/skyScene';
-import { SKY_FOV_RANGE, type SkyLook } from '../../state/viewState';
+import type { PairPan } from '../../state/investigation';
+import type { SkyLook } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import type { StudyFrame } from './studyCase';
 
+type Turn = (pan: PairPan | undefined) => void;
 type Change = (view: 'observer' | 'compare', year: number) => void;
 
 interface Pair {
   root: HTMLElement;
   hint: HTMLButtonElement;
-  readonly reset: () => void;
-  render(frames: readonly StudyFrame[], selected: number): void;
+  render(frames: readonly StudyFrame[], selected: number, pan?: PairPan): void;
   visible(show: boolean): void;
 }
 
@@ -47,16 +48,12 @@ function skyCard(change: Change) {
   return { field, root, describe, enter };
 }
 
-interface Pan {
-  azimuth: number;
-  altitude: number;
-  scale: number;
-}
-function adjusted(preview: SkyLook, pan: Pan): SkyLook {
+function adjusted(preview: SkyLook, pan: PairPan | undefined): SkyLook {
+  if (!pan) return preview;
   return {
     azimuth: (((preview.azimuth + pan.azimuth) % 360) + 360) % 360,
     altitude: Math.min(90, Math.max(LOWEST_LOOK, preview.altitude + pan.altitude)),
-    fov: Math.min(SKY_FOV_RANGE.max, preview.fov * pan.scale),
+    fov: pan.fov,
   };
 }
 
@@ -84,14 +81,14 @@ function keys(
 
 /** Allocate the two WebGL contexts only when the comparison rises. Share a
  * gesture relative to each camera's own aim, even as both skies advance. */
-export function liftSkies(sky: Sky, base: string, change: Change): Pair {
+export function liftSkies(sky: Sky, base: string, change: Change, turned: Turn): Pair {
   const cards = [skyCard(change), skyCard(change)];
   const root = element('div', { class: 'lift-pair' }, ...cards.map((card) => card.root));
   const hint = element('button', { class: 'lift-recentre', type: 'button' }, 'Centre both skies');
   const scenes: SkyScene[] = [];
   root.hidden = true;
   let frames: readonly StudyFrame[] = [];
-  let pan = { azimuth: 0, altitude: 0, scale: 1 };
+  let pan: PairPan | undefined;
   hint.hidden = true;
   function draw(panning = false) {
     scenes.forEach((scene, i) => {
@@ -103,10 +100,14 @@ export function liftSkies(sky: Sky, base: string, change: Change): Pair {
       if (!panning) scene.setMarks(marks, guide);
     });
   }
+  function turn(offset?: PairPan) {
+    pan = offset;
+    hint.hidden = !pan;
+    draw(true);
+    turned(pan);
+  }
   function reset() {
-    hint.hidden = true;
-    pan = { azimuth: 0, altitude: 0, scale: 1 };
-    draw();
+    turn();
   }
   hint.addEventListener('click', reset);
   function open() {
@@ -121,14 +122,12 @@ export function liftSkies(sky: Sky, base: string, change: Change): Pair {
       });
       const point = (next: SkyLook) => {
         const preview = frames[i]?.preview;
-        if (!preview) return;
-        pan = {
+        if (!preview || root.hidden !== false) return;
+        turn({
           azimuth: next.azimuth - preview.azimuth,
           altitude: next.altitude - preview.altitude,
-          scale: next.fov / preview.fov,
-        };
-        hint.hidden = false;
-        draw(true);
+          fov: next.fov,
+        });
       };
       scene.onLookChange(point);
       scene.onTap(enter);
@@ -139,17 +138,16 @@ export function liftSkies(sky: Sky, base: string, change: Change): Pair {
   return {
     root,
     hint,
-    reset,
-    render(next, selected) {
-      const newSite = frames[0]?.city !== next[0]?.city;
+    render(next, selected, offset) {
+      pan = offset;
+      hint.hidden = !pan;
       frames = next;
       cards.forEach((card, i) => {
         const frame = frames[i];
         if (frame) card.describe(frame, selected);
       });
       root.classList.toggle('lift-wide', (next[0]?.preview.fov ?? 0) > 2);
-      if (newSite) reset();
-      else if (root.hidden === false) draw();
+      if (root.hidden === false) draw();
     },
     visible(show) {
       if (root.hidden === !show) return;

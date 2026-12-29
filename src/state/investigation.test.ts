@@ -44,13 +44,17 @@ describe('an observer’s investigation in the shared link', () => {
   it('keeps the selected candidate, elapsed minute, reading and optional calendar assumptions', () => {
     const durations = [1, 0, 1, 3, 2, 1, 5, 90, 7, 0, 2];
     const shifts = [-3, 3];
+    const pan = { azimuth: -4.5, altitude: 1.25, fov: 0.85 };
     const tests: Investigation[] = [
       herod,
       babylon,
       { ...herod, view: 'guide', minute: 0, durations },
       { ...herod, view: 'days', minute: 360, day: 95, shifts },
       { ...herod, view: 'days', day: 125, shifts: [33, -27] },
-      { ...herod, view: 'days', candidate: 1, short: true, day: 29, durations, shifts },
+      { ...herod, view: 'days', candidate: 1, short: true, day: 29, durations, shifts, pan },
+      { ...babylon, target: 'Saturn', follow: 'β Virginis' },
+      { ...babylon, follow: 'Moon' },
+      { ...babylon, view: 'evidence', chapter: 'skies', target: 'β Virginis', pan },
       { ...herod, view: 'earth', candidate: 1, minute: 537.25, sunset: true },
       { ...babylon, view: 'compare', candidate: 588, reading: 8, overlay: false },
       { ...babylon, view: 'evidence', chapter: 'skies', minute: 511.813 },
@@ -90,6 +94,15 @@ describe('an observer’s investigation in the shared link', () => {
     'jerusalem:compare:588:90:10',
     'jerusalem:compare:588:90:8:maybe',
     'jerusalem:compare:588:90:8:on:more',
+    'herod:compare:aim:Mars',
+    'herod:observer:follow:Moon',
+    'jerusalem:compare:follow:Moon',
+    'jerusalem:observer:follow:Unknown',
+    'jerusalem:compare:aim:Mars:aim:Venus',
+    'jerusalem:compare:aim:Moon,0,0,0',
+    'jerusalem:compare:aim:Moon,NaN,0,15',
+    'jerusalem:compare:aim:Moon,0,121,15',
+    'jerusalem:compare:aim:Moon,0,0',
   ])('ignores a damaged case and keeps the rest of the view (%s)', (value) => {
     const { state, warnings } = parseViewState('?mode=sky&investigation=' + value, now);
     expect(state.mode).toBe('sky');
@@ -105,6 +118,14 @@ describe('an observer’s investigation in the shared link', () => {
     expect(isStep(active, { ...base, investigation: { ...babylon, candidate: 588 } })).toBe(true);
     expect(isStep(active, { ...base, investigation: { ...babylon, reading: 8 } })).toBe(true);
     expect(isStep(active, { ...base, investigation: { ...babylon, minute: 123 } })).toBe(false);
+    const pan = { azimuth: 4.5, altitude: 0, fov: 36 };
+    const compare = { ...base, investigation: { ...babylon, view: 'compare' as const } };
+    expect(
+      isStep(compare, {
+        ...base,
+        investigation: { ...compare.investigation, target: 'Mars', pan },
+      }),
+    ).toBe(false);
   });
 
   it('lets go when leaving for another clock or story', () => {

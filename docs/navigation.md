@@ -773,8 +773,13 @@ while the same comparison is open. On the Jerusalem evidence page, **Compare nig
 shows the moment in the night and **Days to Passover** shows the day. Both put the
 keyboard on the paused slider. Browser Back to a different candidate pauses playback.
 
-A fresh comparison opens with its usual framing. Saved stops omit manual sky pans,
-the tracked body, speed, direction and paper reading position. The cross-subject routes are in `e2e/sharedJourney.spec.ts`.
+A fresh comparison opens with its usual framing. Choose Mars, pan both skies
+and zoom in. Reload, use Back and Forward, or reopen a saved or shared stop.
+Both skies should open paused with Mars selected and the same framing.
+**Home** resets the framing around the selected body. In the single observer
+view, following a body survives a return visit until you look around freely or
+change candidate. Stops omit playback speed, direction and paper reading position.
+The cross-subject routes are in `e2e/sharedJourney.spec.ts`.
 
 ## 18. Follow a study into the simulator and back (#1869, #1872)
 

@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import catalogue from '../../../public/data/sky.json' with { type: 'json' };
 import type { Globe } from '../../globe/globe';
 import type { SkyMoment } from '../../sky/skyScene';
+import type { PairPan } from '../../state/investigation';
 import type { SkyLook } from '../../state/viewState';
 import { julianDayNumber } from '../../time/julianDay';
 import type { PartContext } from '../part';
@@ -87,6 +88,7 @@ function setup() {
   const change = vi.fn();
   const options = {
     root: document.body,
+    turned: vi.fn<(pan: PairPan | undefined) => void>(),
     globe: { addLayer, setCamera } as unknown as Globe,
     context: {
       base: '/',
@@ -169,7 +171,9 @@ it('keeps both cameras offset from their own Moon while time advances, and clear
   expect(b.dataset['marks']).toContain('Moon');
   a.dispatchEvent(new CustomEvent('turn', { detail: { azimuth: 80, altitude: 45, fov: 16 } }));
   expect(b.dataset['look']).toBe('{"azimuth":190,"altitude":45,"fov":16}');
-  lift.show('compare', [frame(568, 100), { ...frame(588, 210), marks: [], guide: [] }], 588);
+  const pan = options.turned.mock.lastCall?.[0];
+  expect(pan).toEqual({ azimuth: -10, altitude: 5, fov: 16 });
+  lift.show('compare', [frame(568, 100), { ...frame(588, 210), marks: [], guide: [] }], 588, pan);
   expect(a.dataset['look']).toBe('{"azimuth":90,"altitude":45,"fov":16}');
   expect(b.dataset['marks']).toBe('[[],[]]');
   expect(key('Tab')).toBe(true);
@@ -183,6 +187,7 @@ it('keeps both cameras offset from their own Moon while time advances, and clear
   key('Enter');
   expect(change).toHaveBeenLastCalledWith('observer', 588);
   key('Home');
+  expect(options.turned).toHaveBeenLastCalledWith(undefined);
   expect(b.dataset['look']).toBe('{"azimuth":210,"altitude":40,"fov":32}');
   key('ArrowLeft');
   find('.lift-recentre').click();

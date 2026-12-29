@@ -26,7 +26,7 @@ interface Parts {
 }
 
 interface Observer {
-  show(frame: StudyFrame | null): void;
+  show(frame: StudyFrame | null, follow?: string): void;
   aim(frame: StudyFrame, look: SkyLook): SkyLook;
   dispose(): void;
 }
@@ -62,6 +62,13 @@ export function observerTarget(frame: StudyFrame, name: string): StudyFrame['moo
   const planet = planets.find((p) => p.name === name);
   return planet
     ? horizontal(apparentDirection(horizon, aberrate(planet.direction, velocity)))
+    : null;
+}
+
+export function followLook(frame: StudyFrame, name: string): SkyLook | null {
+  const target = observerTarget(frame, name);
+  return target
+    ? { azimuth: target.azimuth, altitude: Math.max(target.altitude, 3), fov: 32 }
     : null;
 }
 
@@ -101,8 +108,14 @@ function camera(parts: Parts, current: () => StudyFrame | null) {
     following = false;
     menu.value = '';
   }
-  function move(close: boolean) {
+  function interrupt() {
     release();
+    const state = store.get();
+    if (state.investigation?.follow !== undefined)
+      store.set({ ...state, investigation: { ...state.investigation, follow: undefined } });
+  }
+  function move(close: boolean) {
+    interrupt();
     following = close;
     const from = store.get().look;
     const start = performance.now();
@@ -119,8 +132,8 @@ function camera(parts: Parts, current: () => StudyFrame | null) {
     step(start);
   }
   function aim(frame: StudyFrame, look: SkyLook) {
-    const target = observerTarget(frame, menu.value);
-    if (target) return { azimuth: target.azimuth, altitude: Math.max(target.altitude, 3), fov: 32 };
+    const target = followLook(frame, menu.value);
+    if (target) return target;
     if (frame.moon.altitude < 0 && following) {
       release();
       return horizonLook(frame);
@@ -132,17 +145,22 @@ function camera(parts: Parts, current: () => StudyFrame | null) {
     release();
     menu.value = choice;
     const frame = current();
-    if (frame && choice) store.set((s) => ({ ...s, look: aim(frame, s.look) }));
+    if (!frame) return;
+    store.set((s) => ({
+      ...s,
+      look: aim(frame, s.look),
+      investigation: s.investigation ? { ...s.investigation, follow: choice || undefined } : null,
+    }));
   });
   // The native sky owns pan and zoom. Interrupt any automatic tracking before it moves.
-  container.addEventListener('pointerdown', release);
-  container.addEventListener('wheel', release);
+  container.addEventListener('pointerdown', interrupt);
+  container.addEventListener('wheel', interrupt);
   function dispose() {
     release();
-    container.removeEventListener('pointerdown', release);
-    container.removeEventListener('wheel', release);
+    container.removeEventListener('pointerdown', interrupt);
+    container.removeEventListener('wheel', interrupt);
   }
-  return { move, aim, release, dispose, track };
+  return { move, aim, release, interrupt, dispose, track };
 }
 
 function controls({ bar, hud }: Parts, { move, track }: ReturnType<typeof camera>) {
@@ -235,7 +253,7 @@ function keyboard(parts: Parts, lens: ReturnType<typeof camera>, e: KeyboardEven
   else {
     const scale = e.key === '+' ? 2 / 3 : e.key === '-' ? 1.5 : 0;
     if (!dx && !dy && !scale) return;
-    lens.release();
+    lens.interrupt();
     const next = scale ? zoomLook(look, scale) : dragLook(look, dx, dy, 8);
     store.set((s) => ({ ...s, look: next }));
   }
@@ -317,13 +335,18 @@ export function createObserver(parts: Parts): Observer {
   ready.observe(sky.container, { attributes: true, attributeFilter: ['data-look'] });
   const resize = new ResizeObserver(refresh);
   for (const node of [sky.container, hud, bottom]) resize.observe(node);
-  function show(frame: StudyFrame | null) {
+  function show(frame: StudyFrame | null, follow?: string) {
     if (!current && !frame) return;
     if (current && frame && current.year !== frame.year) lens.release();
     current = frame;
     labels.show(frame);
-    if (frame) refresh();
-    else {
+    if (frame) {
+      if (follow !== undefined && lens.track.menu.value !== follow) {
+        lens.release();
+        lens.track.menu.value = follow;
+      }
+      refresh();
+    } else {
       lens.release();
       scene.overlay.remove();
       sky.setMarks([]);

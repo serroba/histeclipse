@@ -1,15 +1,18 @@
+import type { PairPan } from '../../state/investigation';
 import { momentAt } from '../../eclipses/describe';
 import {
+  DEFAULT_LOOK,
   defaultViewState,
   momentJulianDay,
   type Investigation,
   type ViewState,
+  type SkyLook,
 } from '../../state/viewState';
 import type { TabletSky } from '../../tablets/tabletSky';
 import { createDayTracks } from './dayTracks';
 import type { StudyContext } from './investigations';
 import { createLift } from './lift';
-import { createObserver, horizonLook, observerTarget } from './observer';
+import { createObserver, followLook, horizonLook, observerTarget } from './observer';
 import { createBar } from './studyBar';
 import { studyCases, type StudyFrame, type StudyCase, type Change } from './studyCase';
 import { createEvidence } from './studyEvidence';
@@ -84,6 +87,7 @@ async function interfaceFor(
   check: (may: boolean) => void,
   change: Change,
   leave: () => void,
+  turned: (pan: PairPan | undefined) => void,
 ) {
   const { root, globe } = context;
   const { hud, bottom } = context.layout();
@@ -91,6 +95,7 @@ async function interfaceFor(
     root,
     globe,
     context,
+    turned,
     change(view, candidate) {
       change(candidate !== undefined ? { view, candidate } : { view });
     },
@@ -100,7 +105,6 @@ async function interfaceFor(
     change(patch);
   });
   lift.content.append(tracks.root);
-  let target = '';
   const bar = createBar(
     change,
     leave,
@@ -108,9 +112,7 @@ async function interfaceFor(
       context.flush();
     },
     (name) => {
-      lift.recentre();
-      target = name;
-      change({});
+      change({ target: name === 'Moon' ? undefined : name, pan: undefined });
     },
   );
   const evidence = createEvidence(sky, change, check, bar.focusClock);
@@ -121,7 +123,6 @@ async function interfaceFor(
     root.classList.toggle('in-study', !!snapshot);
     if (!snapshot) {
       delete root.dataset['studyView'];
-      target = '';
       bar.show(null);
       lift.show(null, [], 0);
       evidence.show(null);
@@ -130,14 +131,29 @@ async function interfaceFor(
     }
     const { input, frame, frames } = snapshot;
     root.dataset['studyView'] = input.view;
-    if (!frame.reference || input.view === 'observer' || input.view === 'earth') target = '';
+    const target = input.target ?? '';
     bar.show(snapshot, target);
     if (input.view === 'days') tracks.show(input);
-    lift.show(input.view, cameras(frames, target), input.candidate);
+    lift.show(input.view, cameras(frames, target), input.candidate, input.pan);
     evidence.show(input, snapshot.model);
-    observer.show(input.view === 'observer' ? frame : null);
+    observer.show(input.view === 'observer' ? frame : null, input.follow ?? '');
   }
   return { show, observer, stop: bar.stop };
+}
+
+function studyState({ input, frame, time }: Snapshot, saved?: SkyLook): ViewState {
+  return {
+    ...defaultViewState(new Date()),
+    investigation: input,
+    mode: input.view === 'observer' ? 'sky' : 'globe',
+    years: frame.reference ? 'babylonian' : 'western',
+    time,
+    location: frame.place,
+    look: saved ?? followLook(frame, input.follow ?? '') ?? horizonLook(frame),
+    camera: { target: frame.place, distance: 3.35 },
+    figures: 'none',
+    layers: new Set(),
+  };
 }
 
 /** One navigation path for links, the app clock and every historical case.
@@ -150,40 +166,42 @@ export async function createStudy(
   const { store } = context;
   const observe = observations(context, sky);
   let current: Snapshot | null = null;
-  const ui = await interfaceFor(context, sky, check, change, leave);
+  const ui = await interfaceFor(context, sky, check, change, leave, turned);
+  // Both skies already drew the gesture. Remember it without recalculating the
+  // observing moment, repainting the clock or interrupting playback on every drag.
+  function turned(pan: PairPan | undefined) {
+    const state = store.get();
+    if (current?.input !== state.investigation || current.input.view !== 'compare') return;
+    const input = { ...current.input, pan };
+    current = { ...current, input };
+    store.set({ ...state, investigation: input });
+  }
   function leave() {
     store.set((s) => ({ ...s, investigation: null }));
   }
-  function enter(request: Investigation) {
-    const next = observe(request);
-    const { input, frame, time } = next;
-    const camera = { target: frame.place, distance: 3.35 };
-    store.set({
-      ...defaultViewState(new Date()),
-      investigation: input,
-      mode: input.view === 'observer' ? 'sky' : 'globe',
-      years: frame.reference ? 'babylonian' : 'western',
-      time,
-      location: frame.place,
-      look: horizonLook(frame),
-      camera,
-      figures: 'none',
-      layers: new Set(),
-    });
-    context.globe.setCamera(camera, 'instant');
+  function enter(request: Investigation, saved?: SkyLook) {
+    const state = studyState(observe(request), saved);
+    store.set(state);
+    context.globe.setCamera(state.camera, 'instant');
   }
   function change(patch: Partial<Investigation>) {
     const state = store.get();
     const old = state.investigation;
     if (!old) return;
-    const { input, frame, time } = observe({ ...old, ...patch });
+    const request = { ...old, ...patch };
+    if (request.view !== 'observer' || request.candidate !== old.candidate)
+      request.follow = undefined;
+    const { input, frame, time } = observe(request);
     const skyView = input.view === 'observer';
     const reset =
       old.view !== input.view ||
       old.candidate !== input.candidate ||
       old.reading !== input.reading ||
       old.sunset !== input.sunset;
-    const look = skyView && reset ? horizonLook(frame) : ui.observer.aim(frame, state.look);
+    const look =
+      skyView && reset
+        ? (followLook(frame, input.follow ?? '') ?? horizonLook(frame))
+        : ui.observer.aim(frame, state.look);
     store.set({ ...state, investigation: input, mode: skyView ? 'sky' : 'globe', time, look });
   }
   function render(state: ViewState) {
@@ -203,13 +221,17 @@ export async function createStudy(
         if (store.get().investigation !== input) return;
         context.join();
         if (same) leave();
-        else enter(next.input);
+        else {
+          const observer =
+            !state.location && input.view === 'observer' && state.look !== DEFAULT_LOOK;
+          enter(next.input, observer ? state.look : undefined);
+        }
       });
       return;
     }
     current = next;
     if (!same) ui.show(next);
-    else if (input.view === 'observer') ui.observer.show(next.frame);
+    else if (input.view === 'observer') ui.observer.show(next.frame, input.follow ?? '');
   }
   return { enter, render };
 }
