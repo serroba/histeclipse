@@ -55,7 +55,7 @@ export function readingLayout(
   meta: HTMLElement,
   side: HTMLElement,
   pause: () => void,
-): (onPath: boolean) => void {
+): (onPath: boolean, expanded?: boolean) => void {
   side.addEventListener('click', (e) => {
     if (e.target instanceof Element && e.target.closest('summary, a')) pause();
   });
@@ -92,11 +92,15 @@ export function readingLayout(
   }
   resize(false);
   dialog.append(element('div', { class: 'cx-inspector' }, meta, expand, side));
-  return (onPath) => {
+  return (onPath, expanded) => {
     if (dialog.hasAttribute('data-path') !== onPath) {
       hideTools();
       resize(false);
       dialog.toggleAttribute('data-path', onPath);
+    }
+    if (expanded !== undefined) {
+      hideTools();
+      resize(expanded);
     }
   };
 }

@@ -5,10 +5,11 @@ import { buildGraph, finder, type Vertex } from './graph';
 import { branches, dates, route, similar, surprise, type Mode } from './paths';
 import { journey, neighbourhood, timeline } from './layout';
 import { button, stage } from './stage';
-import { modes, search, key } from './controls';
-import { choices, listOf, pages, pathChoices, profile } from './inspector';
+import { modes, search, connectionDialog } from './controls';
+import { choices, explainStep, listOf, pages, pathChoices, profile } from './inspector';
 import { journeyControls, readingLayout } from './journeyControls';
 import { visitFromGraph } from './returnToGraph';
+import { bookmark, reopen, restoreReading, type State } from './reading';
 import './connections.css';
 
 const hints: Record<Mode, string> = {
@@ -17,21 +18,16 @@ const hints: Record<Mode, string> = {
   People: 'Names on publications within two steps. Matching names may belong to different people.',
   Time: 'Nearby dated views, oldest first. Spacing shows order. Ma means millions of years ago.',
 };
-interface State {
-  node: Vertex;
-  mode: Mode;
-  offset: number;
-  path: Vertex[];
-}
 interface Options {
   base: string;
   passages: readonly Passage[];
   visit: (anchor: Anchor) => void;
   back: () => void;
+  remember?: (raw: string) => void;
 }
 export interface Workspace {
   open(query: string, id?: string): void;
-  resume(): void;
+  resume(raw?: string): boolean;
 }
 
 function first(graph: ReturnType<typeof buildGraph>): Vertex {
@@ -46,7 +42,13 @@ class Explorer implements Workspace {
   private readonly options: Options;
   private readonly graph: ReturnType<typeof buildGraph>;
   private readonly find: ReturnType<typeof finder>;
+  private readonly position = (): string =>
+    bookmark(this.state, this.view.camera, this.side, this.dialog.hasAttribute('data-reading'));
+  private readonly save = (): void => {
+    if (this.dialog.open) this.options.remember?.(this.position());
+  };
   private readonly close = (): void => {
+    this.save();
     this.dialog.close();
   };
   private readonly back = (): void => {
@@ -61,6 +63,7 @@ class Explorer implements Workspace {
     const step = path.length
       ? String(path.indexOf(node) + 1) + ' / ' + String(path.length) + ' · '
       : '';
+    this.save();
     this.trip = visitFromGraph(
       this.dialog,
       source,
@@ -82,11 +85,11 @@ class Explorer implements Workspace {
   };
   private readonly undo = (): void => {
     const before = this.history.pop();
-    if (before) this.move(before, false);
+    if (before !== undefined) this.resume(before);
   };
-  private readonly move = (next: State, remember = true): void => {
+  private readonly move = (next: State): void => {
     this.pause();
-    if (remember) this.history.push(this.state);
+    if (this.side.childElementCount) this.history.push(this.position());
     this.state = next;
     this.targeting = false;
     this.lookup.close();
@@ -177,22 +180,7 @@ class Explorer implements Workspace {
       (path[0]?.title ?? '') +
       ' → ' +
       (path.at(-1)?.title ?? '');
-    const previous = path[i - 1];
-    const relation = previous?.links.find((l) => l.to === node);
-    if (previous && relation)
-      this.side
-        .querySelector('.cx-actions')
-        ?.after(
-          element(
-            'p',
-            { class: 'cx-reason' },
-            previous.title,
-            ' · ',
-            relation.label.toLowerCase(),
-            ' · ',
-            node.title,
-          ),
-        );
+    explainStep(this.side, path, node);
     this.transport.show(i, path.length);
     if (animate) this.side.scrollTop = 0;
     this.view.show(journey(node, path), animate);
@@ -226,8 +214,8 @@ class Explorer implements Workspace {
     this.side.scrollTop = 0;
     this.render();
   };
-  private readonly showLocal = (animate: boolean): void => {
-    const { mode, node, offset } = this.state;
+  private readonly showLocal = (animate: boolean, visible?: number): void => {
+    const { mode, node } = this.state;
     const related =
       mode === 'Universe' && this.likeness && this.vectors
         ? similar(this.graph, this.options.passages, this.vectors, node)
@@ -237,6 +225,7 @@ class Explorer implements Workspace {
     const ordered = time ? dates(list) : [];
     const count = time ? ordered.length : list.length;
     const size = time ? 5 : 8;
+    const offset = this.state.offset < count ? this.state.offset : 0;
     const items = choices(mode, list, ordered, offset);
     const scene = time
       ? timeline(node, list, ordered.slice(offset, offset + size))
@@ -250,7 +239,7 @@ class Explorer implements Workspace {
       this.showSimilar(related.length);
     this.side.append(
       element('h3', {}, (time ? 'Dated views' : 'Connections') + ' · ' + String(count)),
-      listOf(items, this.pick, this.view.highlight),
+      listOf(items, this.pick, this.view.highlight, undefined, visible),
     );
   };
   private readonly showSimilar = (count: number): void => {
@@ -270,7 +259,10 @@ class Explorer implements Workspace {
         ? 'Dotted lines compare wording, independently of citations.'
         : 'No similar texts found.';
   };
-  private readonly render = (animate = true): void => {
+  private readonly render = (
+    animate = true,
+    reading?: { rows: number; expanded: boolean },
+  ): void => {
     this.previous.disabled = !this.history.length;
     this.tabs.show(this.state.mode);
     this.pathButton.textContent = this.targeting ? 'Cancel' : 'Find path';
@@ -280,20 +272,30 @@ class Explorer implements Workspace {
     this.lookup.box.placeholder = this.targeting
       ? 'Find a destination…'
       : 'Find a topic, paper, name or view…';
-    this.layout(this.state.path.length > 0 && !this.targeting);
+    this.layout(this.state.path.length > 0 && !this.targeting, reading?.expanded);
     if (!this.state.path.length) this.transport.hide();
     this.side.replaceChildren(profile(this.state.node, this.meta, this.visit));
     if (this.state.path.length) this.showJourney(animate);
-    else this.showLocal(animate);
+    else this.showLocal(animate, reading?.rows);
     if (this.targeting)
       this.message.textContent =
         'From ' + this.state.node.title + ' · Search for a destination or choose a point.';
   };
-  readonly resume = (): void => {
+  readonly resume = (raw?: string): boolean => {
     this.lookup.close();
-    if (this.trip?.resumeHere() === true) return;
+    if (!this.dialog.open && this.trip?.resumeHere() === true) return true;
+    const reading = raw !== undefined ? reopen(this.graph, raw) : undefined;
+    if (raw !== undefined && !reading) return false;
+    this.pause();
+    if (reading) {
+      this.state = reading.state;
+      this.targeting = false;
+      Object.assign(this.view.camera, reading.place.camera);
+    }
     if (!this.dialog.open) this.dialog.showModal();
-    this.render(false);
+    this.render(false, reading?.place);
+    if (reading) restoreReading(this.side, reading.place);
+    return true;
   };
   readonly open = (query: string, id?: string): void => {
     this.trip?.abort();
@@ -308,7 +310,7 @@ class Explorer implements Workspace {
   };
 
   private state: State;
-  private readonly history: State[] = [];
+  private readonly history: string[] = [];
   private readonly view = stage(this.pick);
   private readonly lookup = search((q) => this.find(q), this.select);
   private readonly tabs = modes(this.setMode);
@@ -332,27 +334,10 @@ class Explorer implements Workspace {
     this.surpriseButton,
     button('Close connections', this.close, '×'),
   );
-  private readonly toolbar = element(
-    'div',
-    { class: 'cx-toolbar' },
-    this.previous,
-    this.tabs.root,
-    this.filter,
-  );
-  private readonly sky = element(
-    'main',
-    {},
-    this.toolbar,
-    this.message,
-    this.view.root,
-    this.bar,
-    key(),
-  );
-  private readonly dialog = element(
-    'dialog',
-    { class: 'cx', 'aria-label': 'Connections' },
+  private readonly dialog = connectionDialog(
     this.header,
-    this.sky,
+    [this.previous, this.tabs.root, this.filter],
+    [this.message, this.view.root, this.bar],
   );
   private readonly layout = readingLayout(
     this.dialog,
@@ -387,6 +372,11 @@ class Explorer implements Workspace {
     this.state = { node: first(this.graph), mode: 'Universe', offset: 0, path: [] };
     this.studies.checked = true;
     document.body.append(this.dialog);
+    this.dialog.addEventListener('cancel', this.save);
+    window.addEventListener('pagehide', this.save);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.save();
+    });
     this.dialog.addEventListener('keydown', (e) => {
       e.stopPropagation();
     });

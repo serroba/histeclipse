@@ -2,7 +2,7 @@ import { element } from '../../../ui/dom';
 import { gestures } from '../../../ui/orbitGestures';
 import { draw } from './draw';
 import type { Vertex } from './graph';
-import type { Pixel, Scene } from './layout';
+import type { Camera, Pixel, Scene } from './layout';
 
 export function button(title: string, action: () => void, short = title): HTMLButtonElement {
   const control = element('button', { type: 'button', title, 'aria-label': title }, short);
@@ -98,6 +98,7 @@ function controls(canvas: HTMLCanvasElement, redraw: () => void) {
 }
 
 interface Stage {
+  readonly camera: Camera;
   root: HTMLElement;
   show(next: Scene, animate?: boolean): void;
   highlight: (node?: Vertex) => void;
@@ -174,6 +175,7 @@ export function stage(choose: (node: Vertex) => void): Stage {
   }
   return {
     root,
+    camera,
     show,
     highlight,
     reset,

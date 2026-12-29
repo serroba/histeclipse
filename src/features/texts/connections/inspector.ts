@@ -64,11 +64,13 @@ export function listOf(
   select: (n: Vertex) => void,
   hover: (n?: Vertex) => void,
   active?: Vertex,
+  visible = 30,
 ): HTMLElement {
   const list = element('div', { class: 'cx-list' });
   let offset = 0;
   function append() {
-    for (const { node, detail } of items.slice(offset, offset + 30)) {
+    const batch = offset ? 30 : Math.max(30, visible);
+    for (const { node, detail } of items.slice(offset, offset + batch)) {
       const row = entry(node, detail, () => {
         select(node);
       });
@@ -81,7 +83,7 @@ export function listOf(
       });
       list.append(row);
     }
-    offset += 30;
+    offset += batch;
     if (items.length > offset) {
       const next = button('Show more', () => {
         next.remove();
@@ -148,4 +150,23 @@ export function choices(mode: Mode, list: Branch[], ordered: Vertex[], offset: n
       for (const leaf of leaves) items.push({ node: leaf.to, detail: 'Via ' + link.to.title });
   }
   return items;
+}
+
+export function explainStep(side: HTMLElement, path: Vertex[], node: Vertex): void {
+  const previous = path[path.indexOf(node) - 1];
+  const relation = previous?.links.find((l) => l.to === node);
+  if (previous && relation)
+    side
+      .querySelector('.cx-actions')
+      ?.after(
+        element(
+          'p',
+          { class: 'cx-reason' },
+          previous.title,
+          ' · ',
+          relation.label.toLowerCase(),
+          ' · ',
+          node.title,
+        ),
+      );
 }
