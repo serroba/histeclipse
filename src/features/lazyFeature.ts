@@ -50,9 +50,11 @@ export function lazyFeature<const Needs extends Capability>(front: FeatureFront<
         if (loading || body !== null) return;
         loading = true;
         failed = false;
+        const start = performance.now();
         front.body().then(
           (mount) => {
             body = mount(context);
+            performance.measure(`viewer.activate.${id}`, { start });
             if (waitingPick !== null) body.pick?.(waitingPick);
             waitingPick = null;
             context.refresh();

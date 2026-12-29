@@ -45,7 +45,9 @@ function whenGlobeRendered(appRoot: HTMLElement): Promise<number> {
     const observer = new MutationObserver(() => {
       if (appRoot.querySelector('[data-testid="globe"][data-rendered="true"]') !== null) {
         observer.disconnect();
-        resolve(performance.now());
+        const at = performance.now();
+        performance.measure('viewer.firstFrame', { start: 0, end: at });
+        resolve(at);
       }
     });
     observer.observe(appRoot, {
@@ -71,11 +73,13 @@ async function boot(appRoot: HTMLElement): Promise<void> {
     recordFirstRender(atMs);
   });
   const started = new Date();
+  const bootStart = performance.now();
   const outcome = await startApp(appRoot).then(
     () => ({ failed: false, failure: undefined as unknown }),
     (error: unknown) => ({ failed: true, failure: error }),
   );
   const ended = new Date();
+  if (!outcome.failed) performance.measure('viewer.boot', { start: bootStart });
   await telemetry;
   recordStart(started, ended, outcome.failed, outcome.failure);
   if (outcome.failed) {

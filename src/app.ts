@@ -5,8 +5,7 @@ import { mountExoplanets } from './features/exoplanets';
 import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
-import { LunarCatalog } from './data/lunarCatalog';
-import { SolarCatalog } from './data/solarCatalog';
+import { startupCatalogues } from './data/startupCatalogues';
 import { createDatingCard } from './ui/datingCard';
 import { focusOf, ROUND_EARTH } from './globe/focus';
 import { orbitsToggled } from './globe/smallBodies';
@@ -35,7 +34,6 @@ import { parseViewState } from './state/url';
 import { createRedrawRequests } from './state/redrawRequests';
 import { browserUrlWriter, createUrlSync } from './state/urlSync';
 import { awayFromEarth, toggledLayer, withLayer, type ViewState } from './state/viewState';
-import { DeltaT } from './time/deltaT';
 import { element } from './ui/dom';
 import { layOutPage } from './ui/pageLayout';
 import { earthShaderFor, FEATURES, FINDER_STORIES } from './features';
@@ -236,6 +234,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const waysLegend = createWaysLegend(whySheet.mark('ways', 'Ways of life'));
   const globeContainer = element('div', { class: 'globe', 'data-testid': 'globe' });
   const zoomLabels = autoHideZoomLabels(zoomRail.root, globeContainer);
+  const globeStart = performance.now();
   const globe = createGlobe(globeContainer, {
     camera: store.get().camera,
     textureUrl: `${base}textures/earth-blue-marble-2048.webp`,
@@ -244,6 +243,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     // Earth shader parts (#379): the first view's eclipses at once, the rest when made (#1426).
     earthParts: earthShaderFor(ECLIPSE_EARTH_PARTS, store.get()),
   });
+  performance.measure('viewer.globe', { start: globeStart });
   interior.connect(globe);
   const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held, globe);
   const boundaries = mountBoundaries({ ...partContext, globe, deepAgain: redraws.ask('deepTime') });
@@ -556,13 +556,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
     co2Archive,
     waysKey: waysLegend,
   };
+  const featuresStart = performance.now();
   const features = mountFeatures(FEATURES, featureCore, capabilities);
+  performance.measure('viewer.features', { start: featuresStart });
   const asteroids = mountAsteroids({ ...partContext, globe, showCard: markerCard.show });
-  const [deltaT, lunarCatalog, solarCatalog] = await Promise.all([
-    DeltaT.load(`${base}data/delta-t.json`, fetchJson),
-    LunarCatalog.load(`${base}data/lunar/`, fetchJson),
-    SolarCatalog.load(`${base}data/solar/`, fetchJson),
-  ]);
+  const [deltaT, lunarCatalog, solarCatalog] = await startupCatalogues(base, fetchJson);
   clock.bind(deltaT);
   famous.load();
 
@@ -692,7 +690,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     drawAll(drawn, state, previous);
   });
   mountJourney(store, opener, FEATURES, features.pick, markerCard);
+  const drawStart = performance.now();
   drawAll(drawn, store.get(), null);
+  performance.measure('viewer.draw', { start: drawStart });
   sync.flush();
 
   keepCentred({
