@@ -289,6 +289,36 @@ describe('Stage', () => {
     expect(sized.renderer.setSize).toHaveBeenCalledWith(10, 20, true);
   });
 
+  it.each([
+    [0, 0],
+    [0, 480],
+    [640, 0],
+  ])('keeps a %i × %i globe dirty until it has a drawable surface', (width, height) => {
+    const { made, container, renderer } = stage(false, width, height);
+    const afterRender = vi.fn();
+    const step = vi.fn(() => false);
+    made.add({ step, afterRender });
+    made.observeResize();
+    made.resize();
+    made.start(true);
+    made.invalidate();
+    next(1);
+    expect(step).toHaveBeenCalledTimes(2);
+    expect(renderer.render).not.toHaveBeenCalled();
+    expect(afterRender).not.toHaveBeenCalled();
+    expect(frames.pending()).toBe(false);
+
+    Object.defineProperties(container, {
+      clientWidth: { value: 640 },
+      clientHeight: { value: 480 },
+    });
+    frames.resize();
+    next(2);
+    expect(renderer.render).toHaveBeenCalledOnce();
+    expect(afterRender).toHaveBeenCalledOnce();
+    expect(frames.pending()).toBe(false);
+  });
+
   it('a resize asks for a drawing', () => {
     const { made, renderer } = stage();
     made.start(true);
