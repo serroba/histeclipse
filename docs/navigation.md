@@ -765,7 +765,13 @@ From the Milky Way choose **Nearby systems**, a host star and a planet. The plan
 card links to its **Discovery paper** when the catalogue lists one. The link opens
 in a new tab. Reading evidence pauses the orbital clock. Back in the original tab,
 choose **System** to see that same moment across all the orbits. **Play** continues
-from there. The orbital offset belongs to this open system and resets on reload.
+from there. Browser Back and Forward retrace visits to the system, star and planets.
+Within the same open system, the orbital clock keeps its offset as you follow that
+route. Switching hosts, leaving the viewer or reloading starts a fresh clock.
+
+On a phone, **Hide details** leaves the chosen body, the orbits and the clock in
+view. **Show details** restores the reading position for that body. Focus **Find a
+star or planet** to bring the system picker back while the details are folded.
 
 The test in `e2e/exoplanets.spec.ts` uses HD 10180 c and intercepts the publication
 URL locally to check the tab handoff independently of the external archive.

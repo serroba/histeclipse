@@ -49,7 +49,27 @@ function bodyKind(system: System, p: Planet | null) {
       : 'Host star';
 }
 
-export function facts(system: System, focus: Focus, row: HipRow): HTMLElement {
+/** Keep the reader's choice through a visit, including a move from one orbit to another. */
+export function detailsToggle(): HTMLButtonElement {
+  const toggle = element(
+    'button',
+    { type: 'button', class: 'exo-fold', 'aria-expanded': 'true' },
+    'Hide details',
+  );
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Hide details' : 'Show details';
+  });
+  return toggle;
+}
+
+export function facts(
+  system: System,
+  focus: Focus,
+  row: HipRow,
+  toggle = detailsToggle(),
+): HTMLElement {
   const p = focus === 'star' ? null : focus;
   const title = element('h2', {}, p?.name ?? system.name);
   const summary = element(
@@ -60,13 +80,8 @@ export function facts(system: System, focus: Focus, row: HipRow): HTMLElement {
       (3261.563777 / system.parallax).toFixed(1) +
       ' ly',
   );
-  const box = element(
-    'section',
-    { class: 'exo-info' },
-    element('div', { class: 'exo-kind' }, bodyKind(system, p)),
-    title,
-    summary,
-  );
+  const kind = element('div', { class: 'exo-kind' }, bodyKind(system, p));
+  const box = element('div', { class: 'exo-evidence' }, summary);
   if (p) {
     const ref = references[p.discovery];
     if (ref) {
@@ -103,7 +118,7 @@ export function facts(system: System, focus: Focus, row: HipRow): HTMLElement {
       );
   }
   box.append(sources(system, p));
-  return box;
+  return element('section', { class: 'exo-info' }, element('div', {}, kind, title), toggle, box);
 }
 
 function sources(system: System, p: Planet | null) {
