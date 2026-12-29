@@ -41,7 +41,12 @@ async function openWorldWarming(page: Page): Promise<void> {
 type Subject = 'Warming levels' | 'Coasts' | 'AMOC';
 
 /** Open a subject's own page from its row: the panel is its own, under its name. */
-async function openSubject(page: Page, name: Subject): Promise<void> {
+async function openSubject(page: Page, topic: Topic, name: Subject): Promise<void> {
+  await openTopic(page, topic);
+  await openVisibleSubject(page, name);
+}
+
+async function openVisibleSubject(page: Page, name: Subject): Promise<void> {
   const panel = page.getByRole('region', { name: 'Climate futures' });
   await panel.getByRole('button', { name: new RegExp(`^${name} · `) }).click();
   await expect(panel.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -227,8 +232,7 @@ test('compare IPCC warming levels at a place and share the rainfall map @accepta
   // It goes on to the years ahead, with the date and the bar in view (#2182).
   await expect(page.locator('.hud-date')).toHaveText('1 October 2050 CE · projected');
   await expect(page.locator('.holocene-bar')).toBeVisible();
-  await openTopic(page, 'Heat');
-  await openSubject(page, 'Warming levels');
+  await openSubject(page, 'Heat', 'Warming levels');
   await displayed('temperature:1.5:agreement');
   await panel.getByRole('button', { name: '2°C', exact: true }).click();
   await displayed('temperature:2:agreement');
@@ -290,8 +294,7 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
     await panel.getByRole('button', { name, exact: true }).click();
   };
   // When each path passes a level is told under the level's map, on the levels' page (#2403).
-  await openTopic(page, 'Heat');
-  await openSubject(page, 'Warming levels');
+  await openSubject(page, 'Heat', 'Warming levels');
   const when = panel.getByText('When each path passes this level');
   await when.click();
   await pick('2°C');
@@ -308,15 +311,13 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await expect(panel.locator('.timing-detail')).toContainText('Very high SSP5-8.5 · ');
   // The AMOC is a subject of the sea's: back to the year, and on from there (#2404).
   await panel.getByRole('button', { name: 'Back to Heat' }).click();
-  await openTopic(page, 'Sea and ice');
-  await openSubject(page, 'AMOC');
+  await openSubject(page, 'Sea and ice', 'AMOC');
   await expect(panel.getByRole('checkbox')).toBeHidden();
   await expect(panel.getByRole('button', { name: 'Temperature' })).toBeHidden();
   await expect(panel.getByRole('table')).toContainText('39%');
   await expect(panel.getByRole('link', { name: /Potsdam/ })).toBeVisible();
   await panel.getByRole('button', { name: 'Back to Sea and ice' }).click();
-  await openTopic(page, 'Heat');
-  await openSubject(page, 'Warming levels');
+  await openSubject(page, 'Heat', 'Warming levels');
   // The levels open on the one the path has reached by the bar's year, as the year's map is.
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
@@ -381,7 +382,7 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     /SSP1-1.9 in 2085, 2\.52 W\/m²/,
   );
   await expect(panel.locator('.climate-crossings button:disabled')).toHaveCount(3);
-  await openSubject(page, 'Warming levels');
+  await openVisibleSubject(page, 'Warming levels');
   await expect(panel.getByRole('button', { name: '1.5°C', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -1783,8 +1784,7 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
     './?layers=futures&cam=13,2,4&loc=13,2&climate=2:temperature:agreement:timeline:SSP2-4.5:2070:SSP5-8.5',
   );
   const panel = page.getByRole('region', { name: 'Climate futures' });
-  await openTopic(page, 'Sea and ice');
-  await openSubject(page, 'AMOC');
+  await openSubject(page, 'Sea and ice', 'AMOC');
   const effects = panel.getByRole('region', { name: 'Regional AMOC effects' });
   await expect(effects).toContainText('Pin · 13°N 2°E');
   await expect(effects).toContainText('Sahel');
