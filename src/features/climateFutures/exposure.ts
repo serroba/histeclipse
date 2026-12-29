@@ -121,7 +121,7 @@ function notes() {
 
 export function heatExposure(jump: (year: number) => void): ReturnType<typeof periodComparison> {
   return periodComparison(jump, {
-    title: 'Heatwaves, hot nights and humidity',
+    title: 'More heatwaves and hot nights?',
     name: 'Heat exposure',
     subject: 'Heat',
     className: 'heat-exposure',

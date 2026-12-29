@@ -125,7 +125,7 @@ export function cropPlan(
   );
   return foodPlan<CropSample>(
     {
-      title: 'Crop yields',
+      title: 'How could crop yields change?',
       className: 'crop-yields',
       subject: 'Crop',
       controls: [crop],

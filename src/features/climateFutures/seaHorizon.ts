@@ -93,7 +93,7 @@ export function seaHorizon(): {
   const root = element(
     'details',
     { class: 'sea-horizon plan-metric' },
-    element('summary', {}, 'Sea level in 2150'),
+    element('summary', {}, 'How far could seas rise by 2150?'),
     grid,
     horizonNote(),
     iceCommitment(),

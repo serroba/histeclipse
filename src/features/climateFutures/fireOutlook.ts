@@ -91,7 +91,7 @@ function notes() {
 
 export function firePanel(jump: (year: number) => void): ReturnType<typeof periodComparison> {
   return periodComparison(jump, {
-    title: 'Fire weather and season length',
+    title: 'How long could fire season last?',
     name: 'Fire weather',
     subject: 'Fire weather',
     className: 'fire-weather',

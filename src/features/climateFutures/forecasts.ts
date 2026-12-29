@@ -218,7 +218,7 @@ function yearPage(
   const shelf = shelfOf(told, asks.plan.play);
   const place = thePlace(change, clearPlace, shown, shelf.offer);
   const clock = timeline(change);
-  const world = planGroup<Parameters<typeof clock.update>>('The world’s warming and emissions', [
+  const world = planGroup<Parameters<typeof clock.update>>('How do emissions and warming change?', [
     {
       root: clock.world,
       update: (...given) => {
@@ -226,7 +226,6 @@ function yearPage(
       },
     },
   ]);
-  world.root.dataset['question'] = 'How do global emissions and warming change together?';
   let latest: readonly [ClimateView, WarmingLevels] | null = null;
   const leads = leadsTo(change, () => latest);
   const deck = topicDeck(

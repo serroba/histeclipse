@@ -19,14 +19,14 @@ interface Subject {
   /** The topic its row is in, and its way back. */
   readonly topic: Exclude<TopicId, 'here'>;
   readonly name: string;
-  /** What it shows, after its name on its row. */
-  readonly holds: string;
+  /** The question offered on the row and from the previous subject. */
+  readonly asks: string;
 }
 
 export const SUBJECTS: Readonly<Record<SubjectPage, Subject>> = {
-  map: { topic: 'heat', name: 'Warming levels', holds: 'the world at 1.5, 2, 3 and 4°C' },
-  coasts: { topic: 'sea', name: 'Coasts', holds: 'where the sea would reach' },
-  amoc: { topic: 'sea', name: 'AMOC', holds: 'the Atlantic’s overturning current' },
+  map: { topic: 'heat', name: 'Warming levels', asks: 'What changes from 1.5 to 4°C?' },
+  coasts: { topic: 'sea', name: 'Coasts', asks: 'Where could the sea reach?' },
+  amoc: { topic: 'sea', name: 'AMOC', asks: 'Could the Atlantic current slow down?' },
 };
 
 /** Whether a page is a subject's own. */
@@ -43,11 +43,11 @@ export function subjectLeads(
   open: (page: SubjectPage) => void,
 ): Readonly<Record<SubjectPage, HTMLButtonElement>> {
   const lead = (page: SubjectPage): HTMLButtonElement => {
-    const { name, holds } = SUBJECTS[page];
+    const { name, asks } = SUBJECTS[page];
     const row = element(
       'button',
       { type: 'button', class: 'subject-lead', 'data-subject': page },
-      `${name} · ${holds}`,
+      `${name} · ${asks}`,
     );
     row.addEventListener('click', () => {
       open(page);

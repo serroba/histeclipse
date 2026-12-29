@@ -62,7 +62,7 @@ function notes() {
 
 export function rainfallPanel(jump: (year: number) => void): ReturnType<typeof periodComparison> {
   return periodComparison(jump, {
-    title: 'Heavy rain and dry spells',
+    title: 'More downpours or longer dry spells?',
     name: 'Rainfall extremes',
     subject: 'Rainfall',
     className: 'rain-extremes',

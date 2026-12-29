@@ -32,7 +32,7 @@ export function impactGuide(): {
   const root = element(
     'details',
     { class: 'period-comparison plan-metric impact-guide' },
-    element('summary', {}, 'What the impact estimates assume'),
+    element('summary', {}, 'What do impact estimates assume?'),
     period,
     exposure,
     food,

@@ -69,7 +69,7 @@ export function amazon(jump: (year: number) => void): ReturnType<typeof amazonRi
   const root = element(
     'details',
     { class: 'plan-metric amazon' },
-    element('summary', {}, 'Amazon rainforest dieback'),
+    element('summary', {}, 'Why could Amazon trees die back?'),
     element(
       'p',
       {},

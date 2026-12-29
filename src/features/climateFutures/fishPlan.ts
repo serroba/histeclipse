@@ -136,7 +136,7 @@ export function fishPlan(
 ): ReturnType<typeof foodPlan<CatchSample>> {
   return foodPlan<CatchSample>(
     {
-      title: 'Marine fisheries',
+      title: 'How might fish catches change?',
       className: 'marine-fisheries',
       subject: 'Fisheries',
       controls: [],
