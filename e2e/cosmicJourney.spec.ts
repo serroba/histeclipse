@@ -7,6 +7,8 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
 }) => {
   test.slow();
   const problems = collectProblems(page);
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: start });
   const { root, release } = providers.universe;
   for (const file of ['manifest.json', 'landmarks.json']) {
     await page.route(root + 'releases/' + release + '/' + file, async (route) => {
@@ -87,8 +89,20 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   await credits.getByRole('button', { name: 'Back to timeline' }).click();
   await button('Cosmic web').click();
   await expect(story.locator('.cosmic-field')).toBeVisible();
+  // Play the final 20 seconds from Cosmic web. Advance the browser clock through
+  // the changes of scene, with the real player and renderer still in charge.
+  await page.clock.pauseAt(start + 120_000);
   await button('Play the universe').click();
-  await expect(story).toBeHidden({ timeout: 35000 });
+  const slider = story.getByRole('slider');
+  await page.clock.fastForward(7_000);
+  await expect(slider).toHaveAttribute('aria-valuetext', /Expansion speeds up$/);
+  await page.clock.fastForward(6_000);
+  await expect(slider).toHaveAttribute('aria-valuetext', /The universe today$/);
+  await page.clock.fastForward(5_000);
+  await expect(slider).toHaveAttribute('aria-valuetext', /The observable universe$/);
+  await page.clock.fastForward(2_100);
+  await expect(story).toBeHidden();
+  await page.clock.resume();
   await expect.poll(() => Number(params().get('cam')?.split(',')[2]) / 2.6e20).toBeCloseTo(1, 10);
   await expect(
     page.getByRole('button', { name: 'Zoom to The observable universe' }),
