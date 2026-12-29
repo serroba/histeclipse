@@ -9,7 +9,7 @@ export function visitFromGraph(
   label: string,
   visit: () => void,
   resume: () => void,
-): AbortController {
+): { signal: AbortSignal; abort(): void; resumeHere(): boolean } {
   const scroll = side.scrollTop;
   function restore() {
     resume();
@@ -40,12 +40,17 @@ export function visitFromGraph(
     if (sheet?.open === true) sheet.querySelector('.famous-header')?.after(back);
     else date?.after(back);
   }
+  // Search can return from a different view. Resume the same inspector without moving history.
+  function resumeHere(): boolean {
+    if (signal.aborted) return false;
+    events.abort();
+    if (!source.isConnected) return false;
+    restore();
+    return true;
+  }
   back.addEventListener('click', () => {
     if (historyVisit && here()) history.back();
-    else {
-      events.abort();
-      restore();
-    }
+    else resumeHere();
   });
   const observer = new MutationObserver(place);
   if (sheet) observer.observe(sheet, { attributes: true, attributeFilter: ['open'] });
@@ -55,5 +60,5 @@ export function visitFromGraph(
     back.remove();
   });
   place();
-  return events;
+  return { signal, abort: events.abort.bind(events), resumeHere };
 }

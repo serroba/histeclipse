@@ -754,9 +754,14 @@ a link in visit order. Existing Life links still work. A historical stop include
 the investigation settings. The app reconstructs its public observing site. Search text,
 personal locations and unselected stops stay out of the link.
 
-The comparisons reopen with their usual framing. Manual sky pans, the tracked body,
-speed, direction, the impact animation's elapsed time and paper reading position are
-outside the saved view. The cross-subject routes are in `e2e/sharedJourney.spec.ts`.
+While comparing nights, pan the paired skies or follow a planet over Babylon. Open
+**Evidence** and return to **Compare**. The view and the selected body stay in place
+while the same comparison is open. On the Jerusalem evidence page, **Compare nights**
+shows the moment in the night and **Days to Passover** shows the day. Both put the
+keyboard on the paused slider. Browser Back to a different candidate pauses playback.
+
+A fresh comparison opens with its usual framing. Saved stops omit manual sky pans,
+the tracked body, speed, direction and paper reading position. The cross-subject routes are in `e2e/sharedJourney.spec.ts`.
 
 ## 18. Follow a study into the simulator and back (#1869, #1872)
 
@@ -771,7 +776,9 @@ extinctions view at 251.9 Ma. Use **← Connections 3 / 5 · Mass extinctions** 
 evidence panel or on Earth to resume the same step. Browser Back also returns to
 the graph when the visit created a history entry. Forward revisits the simulator.
 The graph keeps its camera, expanded text, reading position and source button.
-Playback stays paused.
+Playback stays paused. From Search, **Return to connections** also restores the open
+text, scroll position and **See in simulator** focus. Turn a phone sideways to read
+the inspector beside the graph.
 
 The return uses the graph already in this page. Reloading a simulator link opens
 the simulator directly, without the graph or the search text. External publications

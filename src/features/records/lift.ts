@@ -152,18 +152,19 @@ export async function createLift(options: Options): Promise<Lift> {
     destination = 'earth';
     motion.travel(0, false);
   });
-  function clear() {
+  function clear(next: View = null) {
     frame = undefined;
     destination = null;
-    view = null;
+    view = next;
     motion.clear();
     ui.render(undefined, false, 0);
-    pair.render([], 0);
+    // Keep the paired pan and zoom while the reader checks the evidence.
+    if (next !== 'evidence' && next !== 'guide') pair.render([], 0);
   }
   function show(next: View, frames: readonly StudyFrame[], candidate: number) {
     const selected = frames.find((f) => f.year === candidate) ?? frames[0];
     if (!selected || (next !== 'earth' && next !== 'compare' && next !== 'days')) {
-      if (frame) clear();
+      if (next !== view || frame) clear(next);
       return;
     }
     const entering = next !== view || frame?.city !== selected.city;

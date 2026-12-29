@@ -1,5 +1,5 @@
 import type { Snapshot } from './study';
-import type { Investigation } from '../../state/viewState';
+import { changedStudy, type Investigation } from '../../state/investigation';
 import { element } from '../../ui/dom';
 import { copyFrom } from '../../ui/whySources';
 import { action } from './guide';
@@ -103,7 +103,7 @@ function settings(change: Change, select: (name: string) => void) {
     select(follow.value);
   });
   const diary = element('div', { class: 'study-options' }, night, overlay, follow);
-  function show({ input, frame, model }: Snapshot) {
+  function show({ input, frame, model }: Snapshot, target: string) {
     herod.hidden = model.controls !== 'eclipse';
     diary.hidden = model.controls !== 'diary';
     align.value = input.sunset ? 'sunset' : 'peak';
@@ -114,7 +114,7 @@ function settings(change: Change, select: (name: string) => void) {
       const bodies = ['Moon', frame.reference.name, ...frame.moment.planets.map((p) => p.name)];
       follow.append(...bodies.map((name) => element('option', { value: name }, name)));
     }
-    if (diary.hidden || follow.hidden) follow.selectedIndex = 0;
+    if (!follow.hidden && !diary.hidden) follow.value = target || 'Moon';
   }
   return { herod, diary, show };
 }
@@ -190,7 +190,10 @@ function playback(seek: (n: number) => void) {
       : '1× advances twelve minutes per second';
     row.hidden = input.view === 'guide' || input.view === 'evidence';
   }
-  return { row, stop, show };
+  function focusClock() {
+    slider.focus();
+  }
+  return { row, stop, show, focusClock };
 }
 
 export function createBar(
@@ -198,7 +201,12 @@ export function createBar(
   leave: () => void,
   flush: () => void,
   select: (name: string) => void,
-): { root: HTMLElement; stop: () => void; show(snapshot: Snapshot | null): void } {
+): {
+  root: HTMLElement;
+  stop: () => void;
+  show(snapshot: Snapshot | null, target?: string): void;
+  focusClock: () => void;
+} {
   let active: Investigation | null = null;
   const clock = playback((n) => {
     change(active?.view === 'days' ? { day: n } : { minute: n });
@@ -210,16 +218,16 @@ export function createBar(
   }, select);
   const root = element('div', { class: 'study-bar', hidden: '' }, nav.nav, clock.row);
   clock.row.append(options.herod, options.diary);
-  function show(snapshot: Snapshot | null) {
+  function show(snapshot: Snapshot | null, target = '') {
     const input = snapshot?.input ?? null;
-    if (input?.view !== active?.view || input?.id !== active?.id) clock.stop();
+    if (changedStudy(active, input)) clock.stop();
     active = input;
     root.hidden = !input;
     if (!snapshot || !input) return;
     nav.show(snapshot);
     clock.show(input, snapshot.duration);
-    options.show(snapshot);
+    options.show(snapshot, target);
     options.herod.hidden ||= input.view === 'days';
   }
-  return { root, show, stop: clock.stop };
+  return { root, show, stop: clock.stop, focusClock: clock.focusClock };
 }

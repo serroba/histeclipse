@@ -1,6 +1,7 @@
 import type { Investigation } from '../../state/viewState';
 import type { TabletSky } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
+import { clockLabel } from '../studyStops';
 import { action } from './guide';
 import { eclipseEvidence } from './herodGuide';
 import { diaryChapters } from './jerusalem';
@@ -12,6 +13,7 @@ export function createEvidence(
   sky: TabletSky,
   change: Change,
   check: (may: boolean) => void,
+  focusClock: () => void,
 ): {
   root: HTMLElement;
   show(input: Investigation | null, model?: StudyCase): void;
@@ -65,9 +67,7 @@ export function createEvidence(
       : 'Which eclipse came before Herod’s death?';
     body.dataset['chapter'] = editor ? 'timelines' : 'evidence';
     body.append(editor ? editorFor(input, change) : eclipseEvidence(load));
-    next('Days to Passover', () => {
-      change({ view: 'days' });
-    });
+    foot.append(...destinations(input, change, focusClock));
   }
   function show(input: Investigation | null, model?: StudyCase) {
     if (!input || (input.view !== 'evidence' && input.view !== 'guide')) {
@@ -75,7 +75,7 @@ export function createEvidence(
       root.hidden = true;
       return;
     }
-    const page = [input.id, input.view, input.chapter, input.reading, input.candidate].join('/');
+    const page = evidenceKey(input);
     if (page === key) return;
     key = page;
     body.replaceChildren(title);
@@ -87,6 +87,37 @@ export function createEvidence(
     body.focus({ preventScroll: true });
   }
   return { root, show };
+}
+
+function evidenceKey({
+  id,
+  view,
+  chapter,
+  reading,
+  candidate,
+  minute,
+  sunset,
+  day,
+}: Investigation) {
+  return [id, view, chapter, reading, candidate, minute, sunset, day].join('/');
+}
+
+function destinations(input: Investigation, change: Change, focusClock: () => void) {
+  const editor = input.view === 'guide';
+  function destination(view: 'compare' | 'days', label: string) {
+    const button = action(label, () => {
+      change({ view });
+      focusClock();
+    });
+    if (view === 'days') button.classList.add('case-next');
+    if (!editor) {
+      button.classList.add('case-clock');
+      button.append(element('span', {}, clockLabel({ ...input, view })));
+    }
+    return button;
+  }
+  const days = destination('days', 'Days to Passover');
+  return editor ? [days] : [destination('compare', 'Compare nights'), days];
 }
 
 function editorFor(input: Investigation, change: Change) {

@@ -100,7 +100,6 @@ async function interfaceFor(
     change(patch);
   });
   lift.content.append(tracks.root);
-  const evidence = createEvidence(sky, change, check);
   let target = '';
   const bar = createBar(
     change,
@@ -114,6 +113,7 @@ async function interfaceFor(
       change({});
     },
   );
+  const evidence = createEvidence(sky, change, check, bar.focusClock);
   const observer = createObserver({ context, sky: context.sky, hud, bottom, bar: bar.root });
   root.append(evidence.root);
   bottom.append(bar.root);
@@ -130,8 +130,8 @@ async function interfaceFor(
     }
     const { input, frame, frames } = snapshot;
     root.dataset['studyView'] = input.view;
-    if (input.view !== 'compare' || !frame.reference) target = '';
-    bar.show(snapshot);
+    if (!frame.reference || input.view === 'observer' || input.view === 'earth') target = '';
+    bar.show(snapshot, target);
     if (input.view === 'days') tracks.show(input);
     lift.show(input.view, cameras(frames, target), input.candidate);
     evidence.show(input, snapshot.model);

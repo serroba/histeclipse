@@ -280,3 +280,26 @@ The first row repeats the baseline above on `9d2701552`.
 | Before         | 155 / 155 | 264 / 243 | 385 / 364 | 440 / 419 |
 | Details open   | 180 / 159 | 291 / 270 | 389 / 368 | 444 / 423 |
 | Details folded | 307 / 286 | 461 / 440 | 583 / 562 | 654 / 633 |
+
+### Returning from evidence (#1866)
+
+- [Jerusalem](../e2e/herod.spec.ts) · Set **Compare** to 15 minutes before maximum.
+  Pan both skies, choose day 27 in **Days to Passover** and open **Evidence**.
+  Check the two return labels against the clock and the day. Return to the same
+  paused skies with the keyboard. Repeat with [Babylon](../e2e/jerusalem.spec.ts)
+  following Mars. A fresh tab should open with the default framing.
+- [Connections](../e2e/connections.spec.ts) · Follow **Impact craters** to
+  **dinosaurs**. Expand **Read more** at **Mass extinctions**, scroll, choose
+  **See in simulator**, then use **Return to connections** in Search.
+  Check the open text, reading position, focus and the next step.
+
+Compared with `b7d507274` in Chromium. The Jerusalem evidence footer stayed 65 px
+high. At 320 × 568, 360 × 740, 390 × 844 and 412 × 915, the reading area stayed
+412, 584, 687 and 758 px high respectively. On the shortest screen each paired
+sky is still only 91 px high.
+
+At 740 × 360 the Connections inspector used to fall below the screen. Expanding
+it reduced the graph height to zero. Side by side the inspector has 268 px and the
+graph measures 474 × 195 px, or 370 × 175 px with details expanded. At 568 × 320
+the expanded graph measures 320 × 128 px. At 320 × 568 in portrait, reading still
+takes priority. Collapse details to restore the graph from 24 to 241 px high.
