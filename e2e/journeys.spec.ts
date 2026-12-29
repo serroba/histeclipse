@@ -21,6 +21,7 @@ import {
   pickView,
   viewpoints,
 } from './support';
+import { swipe } from './touch';
 import { stubWikimedia } from './wikimedia';
 
 test('a newcomer starts exploring, picks a famous eclipse and looks at the sky that day @acceptance @mobile', async ({
@@ -1027,6 +1028,7 @@ test('Jupiter’s, Saturn’s and Mars’s moons go round them, each named, glid
 
 test('tapping a moon’s name flies to it, and the bar tells what is known of it', async ({
   page,
+  isMobile,
 }) => {
   // A planet, then a flight to its moon: slow on a phone drawn in software.
   test.slow();
@@ -1060,6 +1062,19 @@ test('tapping a moon’s name flies to it, and the bar tells what is known of it
     // Its own name gives way to it; its neighbours keep theirs.
     await expect(moons.getByRole('button', { name: 'Europa', exact: true })).toBeHidden();
   });
+  if (isMobile) {
+    await test.step('Swipe the name down for the map, then reopen the story from the grip', async () => {
+      const body = page.getByTestId('body-bar');
+      const name = body.locator('.body-bar-name');
+      const box = await name.boundingBox();
+      if (!box) throw new Error('Missing moon name');
+      await swipe(page, box.x + box.width / 2, box.y + box.height / 2, 100);
+      await expect(page.getByTestId('body-about')).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Play the cycle' })).toBeVisible();
+      await body.locator('.sheet-toggle').tap();
+      await expect(page.getByTestId('body-about')).toBeVisible();
+    });
+  }
   await test.step('And its book opens the moons’ sources: NASA’s page on it, and the paper', async () => {
     await page
       .getByTestId('body-bar')

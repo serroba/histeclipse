@@ -11,7 +11,6 @@
  */
 export const UNTESTED = [
   'src/app.ts',
-  'src/features/bodies/bodyBar.ts',
   'src/features/bodies/index.ts',
   'src/features/bodies/moonNameLayer.ts',
   'src/features/bodies/placeNameLayer.ts',

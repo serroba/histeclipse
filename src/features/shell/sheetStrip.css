@@ -51,7 +51,7 @@
         .stage-sheet[open]:not([data-view='globe'])
       )
     )
-    .deep-time[data-position]:not([hidden]) {
+    :is(.deep-time, .bottom > .holocene-bar)[data-position]:not([hidden]) {
     height: auto;
     padding-top: 4px;
   }

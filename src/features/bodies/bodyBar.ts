@@ -4,11 +4,12 @@
  * distance), what the picture of it is and whose, the key to its colours where they stand for
  * heights or kinds of rock, and the book to where that comes from.
  *
- * DOM glue, covered by the Playwright suite; what it says is worked out in `astro/bodyFacts.ts`.
+ * The facts come from `astro/bodyFacts.ts`.
  */
 
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
+import { mobileSheet, responsiveSheet } from '../../ui/mobileSheet';
 import './bodyBar.css';
 
 interface BodyView {
@@ -67,9 +68,9 @@ export function createBodyBar(why: HTMLElement): BodyBar {
     swatches,
     note,
   );
-  const root = element(
-    'p',
-    { class: 'body-bar', 'data-testid': 'body-bar', hidden: '' },
+  const details = element(
+    'div',
+    { id: 'body-details', class: 'body-details' },
     name,
     ' ',
     text,
@@ -79,12 +80,50 @@ export function createBodyBar(why: HTMLElement): BodyBar {
     picture,
     key,
   );
+  const root = element(
+    'div',
+    { class: 'body-bar', 'data-testid': 'body-bar', hidden: '' },
+    details,
+  );
+  // Only borrow the years bar while a body is in view. Earth has its own clock and sheets.
+  let sheet: ReturnType<typeof mobileSheet> | undefined;
+  let phone = false;
+  function syncSheet() {
+    const bar = root.parentElement;
+    if (phone && root.hidden === false && bar !== null) {
+      sheet ??= mobileSheet({
+        root: bar,
+        body: details,
+        subject: name,
+        clock: true,
+        initial: 'half',
+      });
+    } else {
+      sheet?.dispose();
+      sheet = undefined;
+    }
+  }
+  responsiveSheet((mobile) => {
+    phone = mobile;
+    syncSheet();
+    return () => {
+      phone = false;
+      syncSheet();
+    };
+  });
   return {
     root,
     render(view) {
-      root.hidden = view === null;
+      if (root.hidden !== (view === null)) {
+        root.hidden = view === null;
+        syncSheet();
+      }
       if (view === null) return;
-      name.textContent = view.name;
+      if (name.textContent !== view.name) {
+        name.textContent = view.name;
+        details.scrollTop = 0;
+        sheet?.relabel();
+      }
       text.textContent = view.text;
       picture.replaceChildren(...citedText(view.picture ?? ''));
       picture.hidden = view.picture === undefined;
