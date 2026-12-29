@@ -16,6 +16,7 @@
  */
 
 import ts from 'typescript';
+import { isDoiLink, withoutDoiLinks } from './doiLinks';
 
 /** The areas the counts are kept for, the first whose test a path passes. */
 export const AREAS = [
@@ -183,7 +184,7 @@ function hasDoi(object: Readonly<Record<string, unknown>>): boolean {
   const { doi, url, href } = object;
   return (
     typeof doi === 'string' ||
-    [url, href].some((link) => typeof link === 'string' && link.includes('doi.org/'))
+    [url, href].some((link) => typeof link === 'string' && isDoiLink(link))
   );
 }
 
@@ -240,8 +241,8 @@ interface PythonString {
   readonly key: string | null;
 }
 
-/** Only space and comments between two literals: Python reads them as one string. */
-const BETWEEN_LITERALS = /^(?:\s|#[^\n]*)*$/u;
+/** Only space and whole comments between two literals: Python reads them as one string. */
+const BETWEEN_LITERALS = /^\s*(?:#[^\n]*(?:\n\s*|$))*$/u;
 
 /** A call, a dict or a bracket: the fields given in it, and the strings that fill them. */
 interface Group {
@@ -275,7 +276,7 @@ function linksDoi(key: string, value: string, isName: boolean): boolean {
   if (key === 'doi') return true;
   if (key === 'source') return !isName && STUDY_ID.test(value);
   if (key !== 'url' && key !== 'href') return false;
-  return isName ? /doi/iu.test(value) : value.includes('doi.org/');
+  return isName ? /doi/iu.test(value) : isDoiLink(value);
 }
 
 /** A string: a docstring is skipped, a dict's key names a field, any other fills one. */
@@ -389,12 +390,4 @@ function isDocstring(text: string, start: number, end: number): boolean {
   const lineEnd = text.indexOf('\n', end);
   const after = text.slice(end, lineEnd === -1 ? text.length : lineEnd);
   return before.trim() === '' && after.trim() === '';
-}
-
-/** Markdown with its links to doi.org taken out: a study linked there is cited. */
-export function withoutDoiLinks(text: string): string {
-  return text.replace(
-    /\[[^\]\n]+\]\(https?:\/\/(?:dx\.)?doi\.org\/(?:[^\s()]|\([^\s()]*\))+\)/g,
-    ' ',
-  );
 }

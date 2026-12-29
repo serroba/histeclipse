@@ -113,7 +113,7 @@ export function cubesSaid(minerals: Minerals, id: MetalId, year: number): string
     const metres = metresWords(edgeBy(minerals, plot.id, held));
     return `${METAL_NAMES[plot.id].toLowerCase()} ${metres}`;
   });
-  const picked = cubeWords(minerals, id, held, true).replace('\n', ', ');
+  const picked = cubeWords(minerals, id, held, true).replaceAll('\n', ', ');
   if (known.length === 0) return `In ${String(held)} no cube stands yet. ${picked}.`;
   return `By ${String(held)}, as one solid cube at true size: ${picked}. One side of every cube: ${sizes.join(', ')}. The plain they stand on is not a real place.`;
 }

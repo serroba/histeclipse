@@ -78,6 +78,10 @@ describe('a build', () => {
 
   it('says why when there is no recipe or the recipe fails', async () => {
     expect((await answer(request('m31'))).reply).toEqual({ error: 'No body for m31' });
+    // A name every object has is no galaxy either.
+    expect((await answer(request('constructor'))).reply).toEqual({
+      error: 'No body for constructor',
+    });
     const { reply, transfer } = await answer(request('m51'), {
       m51: () => Promise.reject(new Error('too dark')),
     });

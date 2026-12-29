@@ -54,6 +54,6 @@ it('follows the bar’s year, goes to a step’s, and says what is not known', (
   expect(root.textContent).toContain('The plan115 cm');
   expect(root.textContent).toContain('gives no price year');
   expect(root.textContent).toContain('cannot tell the risk to a home');
-  const links = [...root.querySelectorAll('a')].map((link) => link.href);
-  expect(links.filter((href) => href.includes('gov.uk')).length).toBeGreaterThan(5);
+  const hosts = [...root.querySelectorAll('a')].map((link) => new URL(link.href).hostname);
+  expect(hosts.filter((host) => /(?:^|\.)gov\.uk$/u.test(host)).length).toBeGreaterThan(5);
 });

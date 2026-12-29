@@ -90,7 +90,8 @@ function volumesOf(
     const build = request.id === 'ngc7320' ? foreground : quintet;
     return (picture) => build(picture, request.sheet, request.place);
   }
-  const recipe = recipes[request.id];
+  // Only a galaxy listed here: `recipes[id]` would also find what every object has, `constructor`.
+  const recipe = Object.entries(recipes).find(([id]) => id === request.id)?.[1];
   return recipe && ((picture) => recipe(picture, request.place, request.galaxy, noPause));
 }
 

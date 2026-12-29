@@ -237,7 +237,7 @@ describe('the data the site serves', () => {
     (id) => {
       expect(byId.get(id)?.files).toEqual({ json: 1 });
       expect(byId.get(id)?.imageManifest).toMatch(
-        /^https:\/\/serroba.github.io\/histeclipse-earth\/releases\/[^/]+\/manifest.json$/,
+        /^https:\/\/serroba\.github\.io\/histeclipse-earth\/releases\/[^/]+\/manifest\.json$/,
       );
     },
   );

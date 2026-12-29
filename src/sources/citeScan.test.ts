@@ -7,9 +7,9 @@ import {
   jsonStrings,
   kindOf,
   pythonStrings,
-  withoutDoiLinks,
   wordsOf,
 } from './citeScan';
+import { withoutDoiLinks } from './doiLinks';
 
 describe('what the citation lint reads (#1643)', () => {
   it('Given a path, Then it is counted in the first area it belongs to', () => {
@@ -176,6 +176,35 @@ describe('what the citation lint reads (#1643)', () => {
       'NOAA',
       'Levitus et al. 2012',
     ]);
+  });
+
+  it('Given comments between two Python strings, Then only a pair with nothing else is one', () => {
+    const python = [
+      'a = ("Cox et al. "  # the first ## author',
+      '',
+      '     ########',
+      '     "2020")',
+      // As long a row between two statements once took longer than anyone would wait.
+      `b = "Smith et al. 2014"  ${'#'.repeat(80)}`,
+      '#'.repeat(80),
+      'c = "Kopp et al. 2023"',
+    ].join('\n');
+    expect(pythonStrings(python)).toEqual([
+      'Cox et al. 2020',
+      'Smith et al. 2014',
+      'Kopp et al. 2023',
+    ]);
+  });
+
+  it('Given a link that only holds doi.org in its path, Then the study is not linked', () => {
+    const url = 'https://example.org/doi.org/10.1/x';
+    expect(pythonStrings(`Series(label="Cox et al. 2020", url="${url}")`)).toEqual([
+      'Cox et al. 2020',
+      url,
+    ]);
+    expect(wordsOf('json', JSON.stringify({ label: 'Cox et al. 2020', url }))).toContain(
+      'Cox et al. 2020',
+    );
   });
 
   it('Given Markdown, Then a study linked to doi.org is taken out, and other links stay', () => {

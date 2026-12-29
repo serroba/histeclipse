@@ -119,7 +119,7 @@ export function takenSaid(taken: MaterialsTaken, year: number): string {
     'The halo carries all that people take from the land and the ground each year.',
     year < taken.first
       ? `The estimates start in ${String(taken.first)}.`
-      : `${takenCurve(taken).nowWords(year).replace('\n', ', ')}: ${shares}.`,
+      : `${takenCurve(taken).nowWords(year).replaceAll('\n', ', ')}: ${shares}.`,
     `Half of all taken since ${String(taken.first)} was taken since ${String(halfwayYear(taken))}.`,
   ].join(' ');
 }
