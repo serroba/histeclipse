@@ -1,8 +1,9 @@
 {
   "title": "The night sky",
-  "what": "Choose Stars to mark named stars and stars with reported planets. Blue rings with a dot open a path to the system. Distances and planetary models use modern catalogues. The stars as seen from the place picked, at the moment shown, and the Milky Way's band across a dark sky. A constellation’s name is a button: it goes out into space to see the figure’s stars where they are (see the Milky Way’s card).",
+  "what": "Choose Stars to mark named stars and stars with reported planets. Visit a marked star, then choose Find the Sun to look back. Blue rings with a dot also offer planetary systems. The stars as seen from the place picked, at the moment shown, and the Milky Way's band across a dark sky. A constellation’s name is a button: it goes out into space to see the figure’s stars where they are (see the Milky Way’s card).",
   "sources": [
     "hipparcos",
+    "yaleBrightStar",
     "iauStarNames",
     "nasaExoplanetArchive",
     "vondrak",
@@ -11,5 +12,5 @@
     "vsop87",
     "skyfield"
   ],
-  "how": "Each star carried back along its own motion through space, and the sky turned by precession to the date shown. The Milky Way's band lies along the Galaxy's plane, placed by the Galactic coordinate frame (Galactic System II, as Skyfield gives it), so it rises, sets and turns with the place, the hour and the time of year as the stars do; the site checks the frame against the north Galactic pole and Sagittarius A*. Its glow is a sketch, not a photograph: a band some 9° wide at half its brightness away from the centre, about twice as wide and three times as bright towards the Galactic centre in Sagittarius as away from it, without its dark lanes. It shows only when the sky is dark enough for stars of magnitude 4.5 and fainter, by the Sun's height alone, and fades near the horizon; moonlight and city light are not drawn."
+  "how": "Each star carried back along its own motion through space, and the sky turned by precession to the date shown. For the flight we switch to fixed Hipparcos positions at J2000. Stars move across the view as the camera travels. Their brightness is estimated from the changing distance. The Sun is marked even where it would be too faint to see. Additional stars are matched by position, brightness and colour in the Bright Star Catalogue. The Milky Way's band lies along the Galaxy's plane, placed by the Galactic coordinate frame (Galactic System II, as Skyfield gives it), so it rises, sets and turns with the place, the hour and the time of year as the stars do; the site checks the frame against the north Galactic pole and Sagittarius A*. Its glow is a sketch, not a photograph: a band some 9° wide at half its brightness away from the centre, about twice as wide and three times as bright towards the Galactic centre in Sagittarius as away from it, without its dark lanes. It shows only when the sky is dark enough for stars of magnitude 4.5 and fainter, by the Sun's height alone, and fades near the horizon; moonlight and city light are not drawn."
 }

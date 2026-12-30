@@ -75,6 +75,51 @@ function hostLabel(system: System, showName: boolean) {
   return showName ? label(system) : label(system).slice(system.name.length + 3);
 }
 
+function starFacts(system: System, row: HipRow, toggle: HTMLButtonElement) {
+  return element(
+    'section',
+    { class: 'exo-info' },
+    element(
+      'div',
+      {},
+      element('div', { class: 'exo-kind' }, 'Star · HIP ' + String(system.hip)),
+      element('h2', {}, system.name),
+    ),
+    toggle,
+    element(
+      'div',
+      { class: 'exo-evidence' },
+      element(
+        'p',
+        {},
+        String(Number((3261.563777 / system.parallax).toPrecision(3))) +
+          ' light-years from the Sun',
+      ),
+      element('p', {}, 'No planetary system listed here. The surface is illustrative.'),
+      element(
+        'p',
+        {},
+        'Visual magnitude from Earth ' + String(row[3]) + ' · Parallax ' + String(row[2]) + ' mas',
+      ),
+      link('Hipparcos · J2000', 'https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html'),
+    ),
+  );
+}
+
+function appendFlags(box: HTMLElement, list: Planet[]) {
+  const flags = [...new Set(list.map(notes).filter(Boolean))];
+  if (flags.length)
+    box.append(
+      element(
+        'p',
+        { class: 'exo-note' },
+        flags.length === 1 && list.length === 1
+          ? (flags[0] ?? '')
+          : 'Some records have uncertainties or missing elements. See each companion for details.',
+      ),
+    );
+}
+
 export function facts(
   system: System,
   focus: Focus,
@@ -82,6 +127,7 @@ export function facts(
   toggle = detailsToggle(),
   skyName?: string,
 ): HTMLElement {
+  if (!system.planets.length) return starFacts(system, row, toggle);
   const p = focus === 'star' ? null : focus;
   const title = element('h2', {}, p?.name ?? skyName ?? system.name);
   const summary = element(
@@ -116,17 +162,7 @@ export function facts(
           'The central light represents a stellar pair. Stellar values refer to the catalogued host.',
         ),
       );
-    const flags = [...new Set(list.map(notes).filter(Boolean))];
-    if (flags.length)
-      box.append(
-        element(
-          'p',
-          { class: 'exo-note' },
-          flags.length === 1 && list.length === 1
-            ? (flags[0] ?? '')
-            : 'Some records have uncertainties or missing elements. See each companion for details.',
-        ),
-      );
+    appendFlags(box, list);
   }
   box.append(sources(system, p));
   return element('section', { class: 'exo-info' }, element('div', {}, kind, title), toggle, box);

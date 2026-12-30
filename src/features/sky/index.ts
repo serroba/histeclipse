@@ -171,7 +171,12 @@ export function mountSky(context: SkyContext): SkyPart {
           import('./starPicker'),
           loadStarNames(base + 'data/star-names.json', fetchJson),
         ]);
-        return starPicker(container, ready, store, visitableStars(hipStars, index, names));
+        return starPicker(
+          container,
+          ready,
+          store,
+          visitableStars(hipStars, index, names, plainSky.stars.hr),
+        );
       },
       what: 'the star names',
       retryInNotice: true,
