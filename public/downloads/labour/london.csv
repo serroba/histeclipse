@@ -1,0 +1,9 @@
+table,start,end,category,case_filter,annual_hours
+10,1748,1761,paid,all,3070
+10,1829,1831,paid,all,3169
+11,1748,1761,paid,exclude_close,2298
+11,1829,1831,paid,exclude_close,2538
+13,1748,1761,unpaid,all,1086
+13,1748,1761,unpaid,exclude_close,1275
+13,1829,1831,unpaid,all,939
+13,1829,1831,unpaid,exclude_close,1086

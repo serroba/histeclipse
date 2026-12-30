@@ -30,6 +30,18 @@ describe('the Years bar’s window (#749)', () => {
     expect(store.get().time.date.year).toBe(1800);
   });
 
+  it('keeps the working hours window on direct entry', async () => {
+    const store = createStore<ViewState>({
+      ...start(2020),
+      layers: new Set(['energy']),
+      energyView: 'labour',
+    });
+    windowing(store, () => WHOLE).fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first: 2005, last: 2024 });
+    expect(store.get().time.date.year).toBe(2020);
+  });
+
   it('uses the range of both food editions on direct entry', async () => {
     const store = createStore<ViewState>({
       ...start(2011),

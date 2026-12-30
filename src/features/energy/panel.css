@@ -125,21 +125,19 @@
 
 .world-actions {
   display: grid;
-  grid-template-columns: 1.15fr minmax(66px, 1fr) minmax(66px, 0.9fr) 0.85fr;
-  gap: 6px;
+  grid-template-columns: minmax(min-content, 1.25fr) repeat(4, minmax(min-content, 1fr));
+  gap: 4px;
 }
 
 .world-actions button {
-  min-width: 0;
-  overflow-wrap: anywhere;
   min-height: 38px;
-  padding: 4px;
+  padding: 4px 2px;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
   background: #101a2f;
   color: var(--ink);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   cursor: pointer;
 }
 
@@ -191,16 +189,16 @@
   border-radius: 2px;
 }
 
-.wood-fuels > .energy-caption {
+:is(.wood-fuels, .labour-time) > .energy-caption {
   margin-block: 6px;
 }
-.wood-fuels .energy-reading {
+:is(.wood-fuels, .labour-time) .energy-reading {
   margin-top: 5px;
 }
-.wood-fuels .energy-plot svg {
+:is(.wood-fuels, .labour-time) .energy-plot svg {
   height: 42px;
 }
-.wood-fuels .energy-axis {
+:is(.wood-fuels, .labour-time) .energy-axis {
   font-size: 0.72rem;
   color: var(--ink-muted);
 }

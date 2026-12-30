@@ -970,6 +970,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.lithos.2003.07.003"
   },
+  "blsTimeUse": {
+    "name": "BLS · American Time Use Survey 2024",
+    "kind": "dataset",
+    "url": "https://www.bls.gov/news.release/archives/atus_06262025.htm",
+    "licence": "Public domain (US federal statistics)"
+  },
   "blueMarble": {
     "name": "NASA Blue Marble",
     "kind": "imagery",
@@ -3513,6 +3519,12 @@
     "url": "https://doi.org/10.5281/zenodo.5914709",
     "licence": "CC BY 4.0"
   },
+  "gary2025Labour": {
+    "name": "Gary 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/S002085902500001X",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  },
   "garza2025": {
     "name": "Garza et al. 2025",
     "kind": "paper",
@@ -4620,6 +4632,12 @@
     "name": "IKI: Spektr-RG",
     "kind": "reference",
     "url": "https://www.srg.cosmos.ru/"
+  },
+  "iloWorkingTime": {
+    "name": "ILO · Hours worked, November 2025",
+    "kind": "dataset",
+    "url": "https://ilostat.ilo.org/databases/iloest/description/",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
   },
   "imbie": {
     "name": "IMBIE",
@@ -7228,6 +7246,12 @@
     "url": "https://doi.org/10.1371/journal.pone.0128554",
     "licence": "CC BY 4.0"
   },
+  "nicolo2014Cycling": {
+    "name": "Nicolò et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0094990",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  },
   "niemitz2010": {
     "name": "Niemitz 2010",
     "kind": "paper",
@@ -9107,6 +9131,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.earscirev.2019.102967"
   },
+  "sheng2023Labour": {
+    "name": "Sheng 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/S0268416023000371",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  },
   "shields2005": {
     "name": "Shields 2005",
     "kind": "paper",
@@ -10017,6 +10047,12 @@
     "kind": "dataset",
     "url": "https://www2.census.gov/about/history/agency-history/innovations/data-collection/pop-clock/statab-hs-01.pdf",
     "licence": "Public domain US government data"
+  },
+  "usWorkingOxen": {
+    "name": "US Census · Working oxen, 1850–1890",
+    "kind": "dataset",
+    "url": "https://www2.census.gov/prod2/decennial/documents/1890b3_p3-07.pdf#page=32",
+    "licence": "Public domain (US federal statistics)"
   },
   "usgsCoreFlow": {
     "name": "USGS · Motion in the outer core",

@@ -1,3 +1,5 @@
+import { loadLabour, type LabourRecord } from '../../data/labour';
+import { labourTime } from './labourTime';
 import { loadFood, type FoodRecord } from '../../data/foodSupply';
 import { foodSupply } from './foodSupply';
 import { loadWood, type WoodRecord } from '../../data/woodFuel';
@@ -23,7 +25,7 @@ import { worldChart } from './worldChart';
 
 type Context = FeatureContext<EnergyNeeds>;
 interface Reading {
-  file: WorldEnergy | WorldElectricity | WoodRecord | FoodRecord | null;
+  file: WorldEnergy | WorldElectricity | WoodRecord | FoodRecord | LabourRecord | null;
   account: WorldAccount;
   year: number;
   returnYear: number;
@@ -92,6 +94,7 @@ function readings(file: WorldEnergy, go: (year: number) => void) {
 
 function content(body: HTMLElement, go: (year: number) => void) {
   let supply: ReturnType<typeof readings> | undefined;
+  let labour: ReturnType<typeof labourTime> | undefined;
   let food: ReturnType<typeof foodSupply> | undefined;
   let wood: ReturnType<typeof woodFuel> | undefined;
   let power: ReturnType<typeof generation> | undefined;
@@ -102,6 +105,7 @@ function content(body: HTMLElement, go: (year: number) => void) {
         electricity: 'World generation',
         biomass: 'Wood fuels',
         food: 'Food supply',
+        labour: 'Labour',
       }[row.account];
       body.textContent = row.failed
         ? what + ' unavailable. The country map still works.'
@@ -109,13 +113,15 @@ function content(body: HTMLElement, go: (year: number) => void) {
       return null;
     }
     const view =
-      'legacy' in row.file
-        ? (food ??= foodSupply(row.file, go))
-        : 'removals' in row.file
-          ? (wood ??= woodFuel(row.file, go))
-          : 'gross' in row.file
-            ? (power ??= generation(row.file, go))
-            : (supply ??= readings(row.file, go));
+      'weekly' in row.file
+        ? (labour ??= labourTime(row.file, go))
+        : 'legacy' in row.file
+          ? (food ??= foodSupply(row.file, go))
+          : 'removals' in row.file
+            ? (wood ??= woodFuel(row.file, go))
+            : 'gross' in row.file
+              ? (power ??= generation(row.file, go))
+              : (supply ??= readings(row.file, go));
     if (body.firstChild !== view.root) body.replaceChildren(view.root);
     return view.show(row.year, row.people);
   };
@@ -136,8 +142,9 @@ function worldPanel(
       electricity: 'Electricity output',
       biomass: 'Wood fuels',
       food: 'Food supply',
+      labour: 'Labour',
     };
-    const switches = Array.from({ length: 3 }, () =>
+    const switches = Array.from({ length: Object.keys(destinations).length - 1 }, () =>
       element('button', { type: 'button', class: 'world-switch' }),
     );
     let current: WorldAccount | null = null;
@@ -181,6 +188,7 @@ function worldPanel(
             electricity: 'World electricity',
             biomass: 'World wood fuels',
             food: 'World food supply',
+            labour: 'Human and animal labour',
           }[row.account];
           title.textContent = label + ' · ' + String(row.year);
           button.textContent = 'Country map · ' + String(row.returnYear);
@@ -333,7 +341,12 @@ function records(context: Context) {
     what: 'world food supply',
     context,
   });
-  return { population, sources: { world: data, electricity: power, biomass, food } };
+  const labour = loadOnce({
+    fetch: () => loadLabour(context.fetchJson, context.base),
+    what: 'world working hours',
+    context,
+  });
+  return { population, sources: { world: data, electricity: power, biomass, food, labour } };
 }
 
 function mountWorld(

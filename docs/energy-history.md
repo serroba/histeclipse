@@ -46,6 +46,33 @@ in 1949 and uses gross heat content. The UN uses net heat content and its covera
 includes additional territories for some flows. Do not combine these columns or
 draw them on modern borders.
 
+## Human and animal labour
+
+Choose **World supply → Labour** or [open 2024](https://histeclipse.limits.world/?layers=energy&energyView=labour&t=2024-06-01T12:00Z).
+Only [world.csv](../public/downloads/labour/world.csv) follows the shared year.
+Employment hours are time. Estimating mechanical work would also require
+measured power and active duration. Keep fuel, food and feed in their own accounts.
+
+The [source notes](../public/downloads/labour/README.txt) identify each edition,
+table, transformation and licence. To reproduce the world selection, take
+the World rows for 2005–2024 from the November 2025 ILO modelled estimates.
+Use the labels Total, Male and Female in both series. Match the same year and
+sex, convert thousands of weekly hours to hours, and preserve the reported
+mean per employed person. The two private input digests from 30 December 2026 are
+
+- HOW_2TOT_SEX_NB_A `600d7291225778f10ffaa79a447bc63c03b59674b674eeafa86ae90e596f9377`
+- HOW_2EMP_SEX_NB_A `9f498df694856b040e0ba7d0cdb8f21e0cbc2ebb9ca2b7ad80ffa9762012fdbd`
+
+The five other files are examples, each with its own units and dates.
+Check the working-ox column directly against the printed US row on page 619.
+Keep farm diaries, unverified trial extracts and reconstructed annual work
+outside the release. No country detail or provider requests are needed.
+
+Run `pnpm exec vitest run src/data/labour.test.ts src/features/energy/energy.dom.test.ts`.
+Check the gap, country return and on-demand requests locally with
+`pnpm test:e2e --project=desktop --project=mobile e2e/energy.spec.ts` and
+`BASE_URL` unset. Restore the downloads, sources and reader together on rollback.
+
 ## World food supply
 
 Open **Energy metabolism → World supply → Food supply** or start with

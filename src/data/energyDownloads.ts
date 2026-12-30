@@ -36,3 +36,16 @@ export const FOOD = {
     { label: 'Animal feed', href: foodFolder + 'feed.csv' },
   ],
 };
+
+const labourFolder = 'downloads/labour/';
+export const LABOUR = {
+  csv: labourFolder + 'world.csv',
+  notes: labourFolder + 'README.txt',
+  examples: {
+    oxen: labourFolder + 'oxen.csv',
+    care: labourFolder + 'care.csv',
+    malmo: labourFolder + 'malmo.csv',
+    london: labourFolder + 'london.csv',
+    cycling: labourFolder + 'cycling.csv',
+  },
+};

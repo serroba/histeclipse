@@ -556,3 +556,47 @@ describe('world food availability', () => {
     expect(state().time.date.year).toBe(1990);
   });
 });
+
+describe('human and animal labour', () => {
+  const labour = (year: number): ViewState => ({
+    ...on,
+    energyView: 'labour',
+    time: defaultViewState(new Date(String(year) + '-06-01')).time,
+  });
+  it('keeps the clock through gaps and reads only the world table', async () => {
+    const { show, refresh, container, instance, fetchJson, visit } = setup();
+    show(labour(1850));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    const panel = container.querySelector('.labour-time');
+    expect(instance.said?.()).toContain('No world hours estimate for 1850');
+    expect(panel?.textContent).toContain('1,700,744');
+    const jump = panel?.querySelector<HTMLButtonElement>(':scope > button');
+    jump?.click();
+    expect(visit).toHaveBeenCalledWith(2005, { first: 2005, last: 2024 });
+    show(labour(2005));
+    expect(instance.said?.()).toContain('120.06 billion hours per week');
+    show(labour(2024));
+    expect(instance.said?.()).toContain('40.91 hours per week per employed person');
+    expect(panel?.querySelectorAll('details')).toHaveLength(5);
+    show(labour(2025));
+    expect(jump?.textContent).toBe('Go to 2024');
+    expect(panel?.textContent).toContain('projections');
+    expect(fetchJson.mock.calls).toEqual([['/downloads/labour/world.csv']]);
+  });
+  it('keeps the country map available when the labour table fails', async () => {
+    const { show, refresh, container, fetchJson, state } = setup();
+    fetchJson.mockResolvedValueOnce(new Response('', { status: 503 }));
+    show(labour(2024));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    expect(container.textContent).toContain('Labour unavailable');
+    container.querySelector<HTMLButtonElement>('.world-actions button')?.click();
+    expect(state().energyView).toBe('countries');
+    expect(state().time.date.year).toBe(2024);
+  });
+});
