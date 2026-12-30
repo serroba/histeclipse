@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "World population for annual primary energy · 1965–2025",
+  "description": "World Bank population for each year of commercial supply. The annual rate uses all hours of the year, including leap days. No rate is given for 1800.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "people"
+    },
+    "first": {
+      "const": 1965
+    },
+    "last": {
+      "const": 2025
+    },
+    "worldPopulation": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "exclusiveMinimum": 0
+      },
+      "minItems": 61,
+      "maxItems": 61
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "worldPopulation"
+  ],
+  "additionalProperties": false
+}

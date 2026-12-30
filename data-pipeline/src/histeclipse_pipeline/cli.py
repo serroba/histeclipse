@@ -224,6 +224,8 @@ from histeclipse_pipeline.volcano_citations import resolve_volcano_citations
 from histeclipse_pipeline.volcanoes import fetch_volcanoes
 from histeclipse_pipeline.warm_past import fetch_warm_past
 from histeclipse_pipeline.warming_levels import fetch_warming_levels
+from histeclipse_pipeline.world_energy import write_world_energy
+from histeclipse_pipeline.world_energy_population import write_world_population
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -1093,6 +1095,20 @@ def energy_metabolism(args: Arguments) -> int:  # pragma: no cover - needs the a
     """Write annual final energy and matching midyear populations (#2567)."""
     count = write_overview(args.out, Path(".cache/energy"))
     return _say(f"wrote {count} reporting areas to {args.out}")
+
+
+def world_energy(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
+    """Write world commercial supply with an independent 1800 benchmark."""
+    count = write_world_energy(args.out, Path(".cache/energy-history"))
+    return _say(f"wrote {count} years of world energy supply to {args.out}")
+
+
+def world_energy_population(
+    args: Arguments,
+) -> int:  # pragma: no cover - needs the archived edition
+    """Write annual population matching world commercial energy."""
+    count = write_world_population(args.out, Path(".cache/energy"))
+    return _say(f"wrote {count} years of world population to {args.out}")
 
 
 def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -2128,6 +2144,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "energy-metabolism": (
         energy_metabolism,
         "write final energy consumption and population by reporting area from 1990",
+        "output file",
+    ),
+    "world-energy": (
+        world_energy,
+        "write commercial world energy supply from 1965 and a separate 1800 estimate",
+        "output file",
+    ),
+    "world-energy-population": (
+        world_energy_population,
+        "write world population matching commercial supply from 1965 to 2025",
         "output file",
     ),
     "great-acceleration": (

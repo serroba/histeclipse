@@ -258,3 +258,115 @@ describe('annual final energy on Earth', () => {
     expect(back?.hidden).toBe(true);
   });
 });
+
+describe('world primary energy', () => {
+  const globalAt = (year: number): ViewState => ({
+    ...on,
+    energyView: 'world',
+    time: defaultViewState(new Date(String(year) + '-06-01')).time,
+  });
+
+  it('opens only on request, shows source shares and restores the country and date', async () => {
+    const { show, state, setCamera, container, instance, refresh, fetchJson, visit } = setup();
+    const previous: ViewState = { ...on, energyBy: 'total', energyArea: 'DNK' };
+    show(previous);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    show();
+    expect(fetchJson).toHaveBeenCalledOnce();
+    container.querySelector<HTMLButtonElement>('.energy-world-entry')?.click();
+    show();
+    expect(state().yearsWindow).toEqual({ first: 1965, last: 2025 });
+    expect(instance.load?.()?.state).toBe('loading');
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
+    show();
+    const world = container.querySelector<HTMLElement>('.world-energy');
+    expect(world?.hidden).toBe(false);
+    expect(container.dataset['energy']).toBe('off');
+    expect(instance.here?.(state())).toBeNull();
+    expect(instance.load?.()).toBeNull();
+    show(globalAt(2022));
+    expect(world?.textContent).toContain('126.4 TWh above');
+    expect(world?.querySelectorAll('tbody tr')).toHaveLength(9);
+    expect(world?.querySelectorAll('svg path')).toHaveLength(9);
+    show(globalAt(1965));
+    expect(instance.said?.()).toContain('149.7 EJ · 1,430 W/person');
+    const slider = world?.querySelector('input');
+    if (!slider) throw new Error('No world slider');
+    slider.value = '2000';
+    slider.dispatchEvent(new Event('input'));
+    expect(visit).toHaveBeenCalledWith(2000, { first: 1965, last: 2025 });
+    show(globalAt(2025));
+    expect(world?.textContent).toContain('TWh below');
+    expect(instance.said?.()).toContain('600.3 EJ · 2,317 W/person');
+    world?.querySelector<HTMLButtonElement>('.world-years button')?.click();
+    expect(visit).toHaveBeenCalledWith(1800, { first: 1800, last: 2025 });
+    show(globalAt(1800));
+    expect(instance.said?.()).toContain('About 20 exajoules');
+    expect(world?.querySelector<HTMLElement>('.world-mix')?.hidden).toBe(true);
+    world?.querySelector<HTMLButtonElement>('button:not(.globe-panel-fold)')?.click();
+    show();
+    expect(state()).toEqual(previous);
+    expect(setCamera).toHaveBeenCalledWith(previous.camera, 'instant');
+    expect(fetchJson).toHaveBeenCalledTimes(3);
+  });
+
+  it('opens an early link without requesting borders, country data or population', async () => {
+    const { show, state, container, instance, fetchJson, visit, refresh } = setup();
+    show(globalAt(1800));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    const world = container.querySelector<HTMLElement>('.world-energy');
+    expect(world?.textContent).toContain('including traditional biomass');
+    expect(instance.said?.()).not.toContain('W/person');
+    show(globalAt(1900));
+    expect(instance.said?.()).toContain('Nearly 45 EJ');
+    expect(world?.textContent).toContain('about half');
+    expect(world?.textContent).toContain('CC BY-SA 4.0');
+    show(globalAt(1950));
+    expect(instance.said?.()).toContain('About 100 EJ');
+    show(globalAt(1850));
+    expect(instance.said?.()).toContain('No figure for 1850');
+    world?.querySelector<HTMLButtonElement>('.world-readings > button')?.click();
+    expect(visit).toHaveBeenCalledWith(1965, { first: 1965, last: 2025 });
+    show(globalAt(2026));
+    expect(world?.textContent).toContain('Go to annual supply · 2025');
+    expect(fetchJson.mock.calls).toEqual([['/data/world-energy.json']]);
+    world?.querySelector<HTMLButtonElement>('button:not(.globe-panel-fold)')?.click();
+    expect(state().energyView).toBe('countries');
+    expect(state().time.date.year).toBe(2024);
+  });
+
+  it('offers a retry for invalid data and retains supply when population is unavailable', async () => {
+    const { show, fetchJson, instance, refresh, container } = setup();
+    fetchJson.mockResolvedValueOnce(new Response('{}')).mockResolvedValueOnce(new Response('{}'));
+    show(globalAt(1800));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    expect(container.textContent).toContain('World supply unavailable');
+    const report = instance.load?.();
+    if (report?.state !== 'failed') throw new Error('Missing retry');
+    report.retry();
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(3);
+    });
+    show();
+    expect(instance.said?.()).toContain('About 20');
+    fetchJson.mockResolvedValueOnce(new Response('{}')).mockResolvedValueOnce(new Response('{}'));
+    show(globalAt(2000));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
+    show();
+    expect(instance.said?.()).toContain('EJ');
+    expect(instance.said?.()).not.toContain('W/person');
+    expect(instance.load?.()?.state).toBe('failed');
+  });
+});

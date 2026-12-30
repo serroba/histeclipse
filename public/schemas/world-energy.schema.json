@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "World primary energy supply · 1965–2025 and a separate 1800 estimate",
+  "description": "The 1800 estimate includes traditional biomass. The annual figures exclude it and use terawatt-hours. The nine sources can differ slightly from the published total. For 1801–1964 the viewer shows only two separate estimates from a different source, adapted under CC BY-SA 4.0. Reuse of the full reconstruction is unconfirmed. The country map measures final use from 1990.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "TWh"
+    },
+    "first": {
+      "const": 1965
+    },
+    "last": {
+      "const": 2025
+    },
+    "benchmark": {
+      "description": "A separate rounded estimate in EJ including traditional biomass.",
+      "type": "object",
+      "properties": {
+        "year": {
+          "const": 1800
+        },
+        "approximateEJ": {
+          "const": 20
+        }
+      },
+      "required": [
+        "year",
+        "approximateEJ"
+      ],
+      "additionalProperties": false
+    },
+    "supply": {
+      "description": "Published total energy supply, excluding traditional biomass.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "exclusiveMinimum": 0
+      },
+      "minItems": 61,
+      "maxItems": 61
+    },
+    "fuels": {
+      "description": "Reported categories can sum to a slightly different number.",
+      "type": "object",
+      "properties": {
+        "Coal": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Oil": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Gas": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Nuclear": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Hydropower": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Wind": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Solar": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Biofuels": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        },
+        "Other renewables": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 61,
+          "maxItems": 61
+        }
+      },
+      "required": [
+        "Coal",
+        "Oil",
+        "Gas",
+        "Nuclear",
+        "Hydropower",
+        "Wind",
+        "Solar",
+        "Biofuels",
+        "Other renewables"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "benchmark",
+    "supply",
+    "fuels"
+  ],
+  "additionalProperties": false
+}

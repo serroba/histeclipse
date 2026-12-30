@@ -110,3 +110,58 @@
 .energy-return > button:not(.globe-panel-fold) {
   margin-top: 6px;
 }
+
+.energy-panel > .energy-world-entry {
+  margin-block: 3px 8px;
+  color: var(--accent);
+}
+
+.world-readings > strong {
+  display: block;
+  margin-block: 8px 2px;
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
+.world-years {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--ink-muted);
+}
+
+.world-years button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #173948;
+  border-color: #80d7ef;
+}
+
+.world-years button,
+.world-readings > button {
+  margin-block: 6px;
+  padding: 6px 9px;
+  min-height: 36px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: #172239;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.world-mix .energy-plot svg {
+  height: 92px;
+}
+
+.world-mix .energy-axis {
+  color: var(--ink-muted);
+}
+
+.world-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}

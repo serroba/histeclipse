@@ -114,6 +114,8 @@ function reuseOfOne(terms: string): Reuse {
   if (RESTRICTED.test(terms)) return 'source';
   if (PUBLIC.test(terms)) return 'open';
   if (NONE_STATED.test(terms)) return 'source';
+  if (/^Energy Institute permits reuse with attribution and edition year\b/i.test(terms))
+    return 'open';
   if (/^UNdata permits redistribution with attribution\b/i.test(terms)) return 'open';
   return OPEN.test(terms) ? 'open' : 'unstated';
 }

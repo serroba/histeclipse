@@ -10,6 +10,7 @@ import './panel.css';
 
 interface Actions {
   compare: Compare;
+  world(): void;
   go(year: number, record: EnergyFile): void;
   pick(code: string): void;
   switchTo(measure: EnergyMeasure): void;
@@ -165,6 +166,19 @@ function mapStatus(view: View) {
   return '';
 }
 
+function worldEntry(actions: Actions) {
+  const world = element(
+    'button',
+    { type: 'button', class: 'energy-world-entry' },
+    'World supply · Estimates from 1800',
+  );
+  world.addEventListener('click', () => {
+    actions.world();
+  });
+
+  return world;
+}
+
 export function energyPanel(actions: Actions): LayerFactory<View | null> {
   return (host) => {
     const title = element('strong', { class: 'energy-title' });
@@ -191,6 +205,7 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
       },
       title,
       jump,
+      worldEntry(actions),
       key.root,
       summary,
       count,

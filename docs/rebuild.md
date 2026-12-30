@@ -207,6 +207,8 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline warm-past` | write temperature change at the Last Interglacial and mid-Pliocene (PMIP4, PlioMIP2) | `public/data/warmpast` | `data.ceda.ac.uk`<br>`doi.org`<br>`raw.githubusercontent.com` | none |
 | `histeclipse-pipeline warming-levels` | write projected temperature and rain change at 1.5-4 °C of warming (IPCC AR6) | `public/data/warming-levels` | `dap.ceda.ac.uk`<br>`doi.org` | none |
 | `histeclipse-pipeline ways` | write how people lived by region over 10,000 years (ArchaeoGLOBE, CC0) | `public/data/ways-of-life.json` | `dataverse.harvard.edu`<br>`doi.org` | none |
+| `histeclipse-pipeline world-energy` | write world commercial energy supply for 1965–2025 from the pinned Energy Institute and Our World in Data exports in .cache/energy-history, with a separate 1800 estimate ([Erker et al. 2019](https://doi.org/10.1186/s13705-019-0193-4)) | `public/data/world-energy.json` | nothing | none |
+| `histeclipse-pipeline world-energy-population` | write matching world population for 1965–2025 from the pinned World Bank archive in .cache/energy | `public/data/world-energy-population.json` | nothing | none |
 | `histeclipse-plate-boundaries` | write where the plates met: ridges, trenches and transforms | `public/data/plate-boundaries` | nothing | none |
 | `histeclipse-plate-motion` | write how far the plates have moved through the ice ages | `public/data/plates-motion.json` | nothing | none |
 | `histeclipse-plates` | write where the continents were, every 5 Myr back to 1.8 Ga ([Merdith et al. 2021](https://doi.org/10.1016/j.earscirev.2020.103477)) | `public/data/plates` | `doi.org`<br>`zenodo.org` | none |

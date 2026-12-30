@@ -2,12 +2,18 @@ import { choice, named, type Params } from '../slice';
 
 export type EnergyMeasure = 'person' | 'total';
 export interface EnergyState {
+  readonly energyView: 'countries' | 'world';
   readonly energyBy: EnergyMeasure;
   /** A choice from the list overrides the globe pin until the next tap. */
   readonly energyArea: string | null;
 }
-export const ENERGY_DEFAULTS: EnergyState = { energyBy: 'person', energyArea: null };
+export const ENERGY_DEFAULTS: EnergyState = {
+  energyView: 'countries',
+  energyBy: 'person',
+  energyArea: null,
+};
 export const ENERGY_PARAMS: Params<EnergyState> = {
+  energyView: choice('energyView', ['countries', 'world'], 'countries'),
   energyBy: choice('energyBy', ['person', 'total'], 'person'),
   energyArea: named(
     'energyArea',

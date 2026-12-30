@@ -379,6 +379,14 @@ The [format benchmark](https://github.com/serroba/histeclipse-universe/tree/main
 
 ## Updating energy balances
 
+Keep [world energy](energy-history.md) and matched population in the viewer. A world
+link reads the supply file and requests population only for years with annual supply.
+The [US history](https://github.com/serroba/histeclipse-earth#us-energy-history)
+uses separate download links. Preserve source notes, credits and missing-value codes.
+Publish Earth first, check both files and the manifest against the deployed commit,
+then update the usHistory pin. [Release 1.0.0](https://github.com/serroba/histeclipse-earth/actions/runs/52669326584)
+brought the Earth upload to 367,569,088 bytes. A failed download leaves both views usable.
+
 1. Follow the [energy archive checks](energy-metabolism.md#rebuild-from-the-private-archive).
    Keep UNdata and United Nations Statistics Division attribution. The World Bank
    population series belongs with the overview in the viewer. Never publish raw exports.

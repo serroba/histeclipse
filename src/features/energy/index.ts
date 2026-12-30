@@ -9,6 +9,7 @@ export const energyFeature = lazyFeature({
     state.mode,
     state.ma,
     state.focus,
+    state.energyView,
     state.energyBy,
     state.energyArea,
     state.location,

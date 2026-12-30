@@ -1,6 +1,8 @@
 # How much energy reaches people and businesses?
 
-[Energy metabolism](https://github.com/serroba/histeclipse/issues/2564) starts in 1990.
+The [country record](https://github.com/serroba/histeclipse/issues/2564) starts in 1990.
+Choose **World supply** for the [historical estimates and annual primary energy](energy-history.md).
+**Country map** returns to the selected country, measure, year and zoom.
 This is the source and accounting review for [#2565](https://github.com/serroba/histeclipse/issues/2565)
 and [#2566](https://github.com/serroba/histeclipse/issues/2566). The 1990–2024 map and country histories use a local overview.
 The [country balances](https://serroba.github.io/histeclipse-earth/releases/energy-1.2.0/manifest.json)

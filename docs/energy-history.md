@@ -5,7 +5,48 @@ starts with world primary energy. Keep the existing [final energy map](energy-me
 and its national accounts independent. A reader following a country back past 1990
 should be able to see a world benchmark without assigning it to a present-day country.
 
-## What a date represents
+## What a reader can see
+
+Open **Energy metabolism → World supply**. Choose a dated estimate or drag across the annual
+chart. The clock can cross a gap without plotting a zero. The country colours disappear.
+Use **Country map** to return to the selection, measure and camera. On a direct link there
+is no saved country date, so a date outside the map goes to the nearest endpoint.
+
+- [1800](https://histeclipse.limits.world/?layers=energy&energyView=world&t=1800-06-01T12:00Z)
+  has a rounded estimate of about 20 EJ including traditional biomass. Adapted from
+  [Erker and colleagues](https://doi.org/10.1186/s13705-019-0193-4), citing Grübler,
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Nearly 45 EJ in 1900 and about 100 EJ in 1950 are separate estimates adapted from
+  [Bożena Horbaczewska, Energy in economics, p. 2](https://doi.org/10.34659/eis.2026.97.2.1271),
+  citing a 2022 study by Smil. © 2026 Economics and Environment. These two estimates remain under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuel coverage is unclear.
+  They appear as attributed notes in the viewer, outside the annual download.
+- [Vaclav Smil, p. 70](https://doi.org/10.13128/Substantia-700) puts traditional biomass
+  around half of primary energy in 1900. Adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The denominators may differ. Never use that fraction to calculate a biomass quantity.
+- The [annual chart](https://histeclipse.limits.world/?layers=energy&energyView=world&t=2025-06-01T12:00Z)
+  shows Energy Institute Statistical Review of World Energy 2026 figures processed by
+  Our World in Data. It uses the [reported total](https://ourworldindata.org/grapher/primary-energy-cons)
+  excluding traditional biomass. It converts TWh to EJ by multiplying by 0.0036.
+  For watts per person multiply TWh by 10¹² and divide by hours in that year and the
+  [World Bank WDI world population](https://data.worldbank.org/indicator/SP.POP.TOTL)
+  ([terms](https://www.worldbank.org/ext/en/legal/terms-conditions/datasets)).
+  All 35 population observations from 1990 through 2024 match the map's world denominator.
+  If population fails the annual totals remain available.
+- Each share uses the sum of the nine categories. In 2022 this sum exceeded the
+  published total by 126.3872 TWh, about 0.08%. This was the largest absolute
+  difference. Leave the discrepancy visible. We have no explanation for it.
+
+The [US pilot](https://serroba.github.io/histeclipse-earth/releases/us-history-1.0.0/us-history.csv)
+covers 124 distinct years from 1635 to 2025. Read the [source notes](https://serroba.github.io/histeclipse-earth/releases/us-history-1.0.0/sources.json)
+before using it. Keep the US EIA, UNdata, UNSD and [O’Connor and Cleveland](https://doi.org/10.3390/en7127955)
+credits and CC BY 4.0 on the study inputs. The estimates in 1800 cover wind, water
+and coal. EIA places wood decade means at 1795 and 1805. EIA changes wood coverage
+in 1949 and uses gross heat content. The UN uses net heat content and its coverage
+includes additional territories for some flows. Do not combine these columns or
+draw them on modern borders.
+
+## Private reconstruction
 
 The [OWID chart](https://ourworldindata.org/grapher/global-primary-energy-by-source)
 used on 30 December 2026 has 78 world dates and ten source columns.
@@ -50,7 +91,7 @@ energy surplus. Check conversion within a single country's balance where availab
 
 ## Source rights and storage
 
-Keep this combined file **private**. The [Energy Institute guide, p. 16](https://www.energyinst.org/__data/assets/pdf_file/0005/1848245/2609-SR-USER-GUIDE31c.pdf#page=16)
+Keep the full ten-category reconstruction **private**. The [Energy Institute guide, p. 16](https://www.energyinst.org/__data/assets/pdf_file/0005/1848245/2609-SR-USER-GUIDE31c.pdf#page=16)
 permits reuse of the Statistical Review with credit and edition year. That covers
 the review's own figures. [OWID's reuse guidance](https://ourworldindata.org/faqs)
 requires checking each provider. Its [Smil record](https://github.com/owid/etl/blob/master/snapshots/papers/2023-12-12/smil_2017.csv.dvc)
@@ -62,11 +103,26 @@ sum on the strength of the review alone.
 
 Follow [the storage plan](scientific-providers.md#choosing-where-data-lives) and
 [#1996](https://github.com/serroba/histeclipse/issues/1996). Keep original files in
-the private archive. Once cleared, keep the compact world history and credits in
-the viewer. Use Earth for optional national detail on request. No new runtime
-requests, published data, provider pin changes or paid services in this step.
+the private archive. The compact world supply and population files together
+weigh 7,882 bytes. Earth serves the US CSV and its source notes only on request.
+Ordinary startup loads none of these data files.
 
 ## Offline rebuild
+
+For the public files, restore the mix inputs below and the [total CSV](https://ourworldindata.org/grapher/primary-energy-cons.csv)
+and [metadata](https://ourworldindata.org/grapher/primary-energy-cons.metadata.json)
+as `tes/tes.csv` and `tes/tes.metadata.json` under the same energy-history archive.
+The [writer](../data-pipeline/src/histeclipse_pipeline/world_energy.py) checks all four
+digests. Restore the [map population archive](energy-metabolism.md#rebuild-from-the-private-archive)
+in `.cache/energy`. Run from `data-pipeline/`.
+
+```sh
+uv run histeclipse-pipeline world-energy --out ../public/data/world-energy.json
+uv run histeclipse-pipeline world-energy-population --out ../public/data/world-energy-population.json
+uv run pytest --no-cov tests/test_world_energy.py tests/test_world_energy_population.py
+```
+
+### Private staging
 
 Restore the two inputs in `data-pipeline/.cache/energy-history/owid/` as
 [world.csv](https://ourworldindata.org/grapher/global-primary-energy-by-source.csv)
