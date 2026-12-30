@@ -12,9 +12,9 @@ export const estimatedStars = new Map([
   [26311, { name: 'Alnilam', bayer: 'ε Ori', bv: -0.19 }],
 ]);
 
-/** Visitors arrive at the system if one is listed. Otherwise look out from the star. */
+/** Visitors arrive at the system if one is listed. Otherwise face the star itself. Look around is a separate choice. */
 export function destinationFor(hip: number): string {
-  return String(hip) + (systems.some((s) => s.hip === hip) ? '' : '~sky');
+  return String(hip) + (systems.some((s) => s.hip === hip) ? '' : '~star');
 }
 
 /** Extend only the visitor's draw buffer. Keep every existing index and

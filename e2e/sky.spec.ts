@@ -346,7 +346,8 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await viewer.getByRole('button', { name: /^Rigel,/ }).click();
     await viewer.getByRole('button', { name: 'Visit star' }).click();
     await page.getByRole('button', { name: 'Skip flight' }).click();
-    await expect(page.getByRole('heading', { name: 'Sky from Rigel' })).toBeVisible();
+    await expect(page.locator('.exo-info h2')).toHaveText('Rigel');
+    await expect(page.locator('.exo-stellar canvas')).toBeVisible();
     await page.getByRole('button', { name: '← Constellation' }).click();
     await expect(angle).toHaveValue('90');
     await expect(viewer.locator('.figure-info')).toContainText('Rigel');
@@ -578,6 +579,10 @@ test('visit Pollux and its planet and return to the same sky over Sydney @mobile
   );
   await expect(stage.locator('.exo-marker')).toBeVisible();
   await expect(stage).not.toHaveClass(/approaching|arriving/);
+  await stage.getByRole('button', { name: 'Visit star Pollux' }).click();
+  await expect(stage.locator('.exo-stellar canvas')).toBeVisible();
+  await stage.getByRole('button', { name: 'System', exact: true }).click();
+  await expect(stage.locator('.exo-marker')).toBeVisible();
   await stage.getByRole('button', { name: 'Look around' }).click();
   await stage.getByRole('button', { name: 'Find the Sun' }).click();
   await expect(stage.locator('.outlook-status')).toContainText('33.7 ly away · magnitude 4.9');
@@ -619,12 +624,12 @@ test('visit a named star without a system, skip motion and return by browser Bac
   const original = page.url();
   await page.getByRole('button', { name: 'Visit star' }).click();
   const stage = page.getByRole('dialog', { name: 'Exoplanets' });
-  await expect(stage.locator('h2')).toHaveText('Sky from Piautos');
+  await expect(stage.locator('h2')).toHaveText('Piautos');
+  await expect(stage.locator('.exo-stellar canvas')).toBeVisible();
   await expect(stage).toContainText('No planetary system listed here');
   await expect(stage.getByRole('navigation')).toBeHidden();
   await expect(stage.locator('.star-flight')).toHaveCount(0);
-  await stage.getByRole('button', { name: 'Find the Sun' }).click();
-  await expect(stage.getByRole('button', { name: /Our Sun/ })).toBeVisible();
+  await expect(stage.locator('.outlook')).toHaveCount(0);
   await page.goBack();
   await expect(stage).toBeHidden();
   await expect(page).toHaveURL(original);
@@ -632,7 +637,7 @@ test('visit a named star without a system, skip motion and return by browser Bac
   expect(problems).toEqual([]);
 });
 
-test('Betelgeuse has a local sky, a close-up and a route back to Orion', async ({ page }) => {
+test('Betelgeuse fills the view before looking around and returning to Orion', async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto(
     './?mode=globe&t=2026-01-15T13:00Z&loc=-33.87,151.21&look=342.4,40.9,40&constellation=Ori',
@@ -641,7 +646,13 @@ test('Betelgeuse has a local sky, a close-up and a route back to Orion', async (
   await orion.getByRole('button', { name: /^Betelgeuse,/ }).click();
   await orion.getByText('Visit star').click();
   await page.getByRole('button', { name: 'Skip flight' }).click();
+  const star = page.locator('.exo-stellar canvas');
+  await expect(star).toBeVisible();
+  await expect(page.locator('.exo-info h2')).toHaveText('Betelgeuse');
+  await expect(page).toHaveURL(/exo=27989(%7E|~)star/);
   const sky = page.getByRole('region', { name: 'Sky from Betelgeuse' });
+  await expect(sky).toHaveCount(0);
+  await page.getByRole('button', { name: 'Look around' }).click();
   await expect(sky).toContainText('Roughly 427 ly');
   await expect(sky).toContainText('No planetary system listed here');
   await sky.getByText('Find the Sun').click();

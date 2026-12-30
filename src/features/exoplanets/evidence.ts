@@ -52,11 +52,11 @@ function bodyKind(system: System, p: Planet | null) {
 }
 
 /** Keep the reader's choice through a visit, including a move from one orbit to another. */
-export function detailsToggle(): HTMLButtonElement {
+export function detailsToggle(expanded = true): HTMLButtonElement {
   const toggle = element(
     'button',
-    { type: 'button', class: 'exo-fold', 'aria-expanded': 'true' },
-    'Hide details',
+    { type: 'button', class: 'exo-fold', 'aria-expanded': String(expanded) },
+    expanded ? 'Hide details' : 'Show details',
   );
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';

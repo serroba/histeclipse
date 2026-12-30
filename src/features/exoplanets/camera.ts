@@ -1,6 +1,7 @@
 import { PerspectiveCamera, type WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { zoomStep, type ZoomFlight } from '../../globe/cameraPoses';
+import { flightRadius } from './passage';
 import type { Sight } from './sight';
 
 /** Turning and zooming round what is looked at, which stays in the middle. */
@@ -85,11 +86,27 @@ export function fitScene(
   camera.updateProjectionMatrix();
 }
 
+// Focal length in CSS pixels, used for both sides of the transition.
+function focal(host: HTMLElement, camera: PerspectiveCamera) {
+  return host.clientHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
+}
+
+/** A ray grazing the sphere is perpendicular to the radius at the limb. */
+export function starlight(host: HTMLElement, eye: PerspectiveCamera, radius: number): void {
+  if (radius === 0) {
+    host.style.removeProperty('--limb');
+    return;
+  }
+  const ratio = eye.position.length() / radius;
+  const pixels = focal(host, eye) / Math.sqrt(ratio * ratio - 1);
+  host.style.setProperty('--limb', String(pixels) + 'px');
+}
+
 // Use a separate camera during arrival so its eased distance never triggers
 // the orbit controls' zoom-out threshold. Keep the star at the same bearing.
 export function entryCamera(host: HTMLElement): {
   readonly active: () => boolean;
-  view(camera: PerspectiveCamera): PerspectiveCamera;
+  view(camera: PerspectiveCamera, radius: number): PerspectiveCamera;
 } {
   const stage = host.closest('.exo-stage');
   const travelling = new PerspectiveCamera();
@@ -97,13 +114,19 @@ export function entryCamera(host: HTMLElement): {
   let start: number | undefined;
   return {
     active,
-    view(camera: PerspectiveCamera) {
+    view(camera: PerspectiveCamera, radius: number) {
       camera.updateMatrixWorld();
       if (!active()) return camera;
       if (stage?.classList.contains('approaching') === false) start ??= performance.now();
       const t = start === undefined ? 0 : Math.min(1, (performance.now() - start) / 900);
       travelling.copy(camera);
-      travelling.position.multiplyScalar(1 + 8 * (1 - t) ** 3);
+      let factor = 9;
+      if (stage?.classList.contains('from-space') === true) {
+        const disc = flightRadius(stage.clientWidth, stage.clientHeight, 1);
+        const distance = radius * Math.hypot(1, focal(host, camera) / disc);
+        factor = distance / camera.position.length();
+      }
+      travelling.position.multiplyScalar(1 + (factor - 1) * (1 - t) ** 3);
       travelling.updateMatrixWorld();
       return travelling;
     },

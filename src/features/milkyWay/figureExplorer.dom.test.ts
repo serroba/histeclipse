@@ -115,12 +115,12 @@ it('visits estimated and measured landmarks by HIP without hiding uncertainty', 
   click('[aria-label^="Betelgeuse,"]');
   expect(dialog.querySelector('.figure-info')?.textContent).toContain('roughly');
   click('.figure-info button');
-  expect(go.visit).toHaveBeenCalledWith('27989~sky');
+  expect(go.visit).toHaveBeenCalledWith('27989~star');
   click('[aria-label="Clear selection"]');
   move('67');
   click('[aria-label^="Rigel,"]');
   click('.figure-info button');
-  expect(go.visit).toHaveBeenCalledWith('24436~sky');
+  expect(go.visit).toHaveBeenCalledWith('24436~star');
   expect(takeStar(document)).toBeDefined();
   click('[aria-label="Clear selection"]');
   field.dispatchEvent(new MouseEvent('click', { clientX: 0, clientY: 0 }));

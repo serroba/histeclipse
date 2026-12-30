@@ -2,6 +2,11 @@ import { Vector3 } from 'three';
 import type { StarPoints } from '../../data/nearbyStars';
 import { valueAt } from '../../util/arrays';
 
+/** Keep the disc the same size where the flight and the 3D camera meet. */
+export function flightRadius(w: number, h: number, fraction: number): number {
+  return 3 + Math.min(w, h) * 0.034 * fraction ** 12;
+}
+
 /** A fixed, north-up camera frame. Depth along the flight is in light-years. */
 export function bearings(
   points: StarPoints,
@@ -90,7 +95,7 @@ export function passage(
       }
       ctx.globalAlpha = 1;
       landmarks(ctx, labels, w, h);
-      const radius = 3 + Math.min(w, h) * 0.034 * fraction ** 12;
+      const radius = flightRadius(w, h, fraction);
       const rgb = colour(target * 3);
       ctx.shadowColor = rgb;
       ctx.shadowBlur = 12 * ratio;

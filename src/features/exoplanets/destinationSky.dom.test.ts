@@ -35,7 +35,7 @@ it('appends only the checked estimates and preserves nearby row numbers', () => 
   expect(visitField(original, names, source).field.stars).toHaveLength(original.stars.length);
   expect(visitField(original, [], null).field).toBe(original);
   expect(visitField(original, [], { ...source, stars: [] }).names).toHaveLength(0);
-  expect(destinationFor(27989)).toBe('27989~sky');
+  expect(destinationFor(27989)).toBe('27989~star');
   expect(destinationFor(37826)).toBe('37826');
 });
 
