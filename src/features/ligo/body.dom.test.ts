@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { FIRST_HOUR_MS } from './nucleosynthesis';
 import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { GW150914_CARD, GW170817_CARD, HEAVY_ELEMENTS_CARD } from './eventCard';
@@ -365,18 +366,21 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     const slider = stage().querySelector<HTMLInputElement>('.glow-clock input');
     if (!slider) throw new Error('Missing kilonova clock');
     const view = views[0];
-    view?.options.onGlow?.(0);
+    view?.options.onGlow?.(FIRST_HOUR_MS);
     expect(document.querySelector('.glow-caption')?.textContent).toContain('Radioactive decay');
-    view?.options.onGlow?.(26000);
-    expect(slider.value).toBe('24000');
+    view?.options.onGlow?.(FIRST_HOUR_MS + 26000);
+    expect(slider.value).toBe(String(FIRST_HOUR_MS + 24000));
     expect(document.querySelector('.glow-caption')?.textContent).toContain('red glow');
     slider.value = '10000';
     slider.dispatchEvent(new Event('input'));
     expect(view?.view.setPlaying).toHaveBeenCalledWith(false);
     expect(view?.view.seek).toHaveBeenCalledWith(10000, undefined);
     view?.options.onGlow?.(10000);
+    expect(document.querySelector('.glow-caption')?.textContent).toContain('Copper-78');
+    expect(document.querySelector('.nucleus-key')?.textContent).toContain('29 protons');
+    view?.options.onGlow?.(FIRST_HOUR_MS + 10000);
     expect(document.querySelector('.glow-caption')?.textContent).toContain('polar plumes');
-    view?.options.onGlow?.(15000);
+    view?.options.onGlow?.(FIRST_HOUR_MS + 15000);
     expect(document.querySelector('.glow-caption')?.textContent).toContain('blue light fades');
     expect(stage().textContent).toContain('AT 2017gfo');
     expect(more()?.hidden).toBe(false);

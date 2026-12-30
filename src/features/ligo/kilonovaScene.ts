@@ -8,6 +8,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   Points,
@@ -16,6 +17,8 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { createNucleus } from './nucleusScene';
+import { FIRST_HOUR_MS } from './nucleosynthesis';
 import { seeded } from '../../story/seeded';
 import { EJECTA, glowAt, kilonovaMs, KILONOVA_MS, type Ejecta } from './kilonova';
 
@@ -47,7 +50,7 @@ export function ejectaPoints(part: Ejecta, count: number, random: () => number):
 export interface KilonovaScene {
   readonly group: Group;
   /** Make it glow as it did `days` after the merger. */
-  set(days: number, release?: number): void;
+  set(days: number, release?: number, inside?: number, retreat?: number): void;
   dispose(): void;
 }
 
@@ -177,9 +180,9 @@ export function createKilonovaScene(): KilonovaScene {
   let plumes: ReturnType<typeof fill> | undefined;
   return {
     group,
-    set(days, release = 1) {
+    set(days, release = 1, inside, retreat) {
       plumes ??= fill(group);
-      plumes.set(days, release);
+      plumes.set(days, release, inside, retreat);
     },
     dispose() {
       plumes?.dispose();
@@ -205,8 +208,15 @@ function fill(group: Group) {
   const stars = sky(random);
   stars.material.transparent = true;
   group.add(middle, stars);
+  let nucleus: ReturnType<typeof createNucleus> | undefined;
+  const patch = new Vector3(0.108, 0, -0.032);
   return {
-    set(days: number, release: number) {
+    set(days: number, release: number, inside?: number, retreat = 0) {
+      const depth =
+        inside === undefined ? 0 : Math.min(inside, FIRST_HOUR_MS - inside, 3250) * (1 - retreat);
+      const zoom = MathUtils.smoothstep(depth, 0, 2650);
+      const magnification = 1 + 8 * zoom ** 2;
+      const lightLeft = 1 - MathUtils.smoothstep(zoom, 0.46, 1);
       const glow = glowAt(days);
       const progress = kilonovaMs(days) / KILONOVA_MS.glow;
       // A gentle arc around the ejecta. The same clock drives expansion and
@@ -216,14 +226,30 @@ function fill(group: Group) {
         1.06 * progress,
         -0.26 * release + 0.32 * progress,
       );
-      middle.scale.setScalar(release);
-      stars.material.opacity = release;
+      // Keep the same expanding patch on the way in and on the way out.
+      middle.position.copy(patch).multiplyScalar(-zoom * magnification);
+      middle.scale.setScalar(release * lightLeft);
+      stars.material.opacity = release * lightLeft;
+      if (inside !== undefined && depth > 930) {
+        if (!nucleus) {
+          nucleus = createNucleus();
+          group.add(nucleus.group);
+        }
+        nucleus.group.visible = true;
+        nucleus.group.position.copy(middle.position).addScaledVector(patch, magnification);
+        nucleus.group.quaternion.copy(group.quaternion).invert();
+        nucleus.group.rotateX(-0.963);
+        nucleus.set(inside, depth, zoom);
+      } else if (nucleus) nucleus.group.visible = false;
       for (const { cloud, light, name } of clouds) {
-        cloud.scale.setScalar(0.46 * release + 0.67 * progress);
-        light.set(glow[name] * release, progress);
+        cloud.visible = lightLeft > 0;
+        cloud.position.copy(middle.position);
+        cloud.scale.setScalar(magnification * (0.46 * release + 0.67 * progress));
+        light.set(glow[name] * release * lightLeft ** 2.3, progress);
       }
     },
     dispose() {
+      nucleus?.dispose();
       for (const mesh of [stars, middle, ...clouds.map((c) => c.cloud)]) {
         mesh.geometry.dispose();
         mesh.material.dispose();

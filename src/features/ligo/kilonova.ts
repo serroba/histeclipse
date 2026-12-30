@@ -23,7 +23,7 @@ import type { WaveChapter } from '../../state/slices/display';
 import type { Bodies } from './events';
 import { COALESCENCE } from './journey';
 
-/** Two bookmarks on one clock. Zero begins the model at one hour.
+/** Two bookmarks on one clock. The light model starts at one hour.
  * The bridge from contact to that hour illustrates the change in scale. */
 export function atMerger(bodies: Bodies, chapter: WaveChapter): boolean {
   return bodies.kind === 'neutron stars' && (chapter === 'source' || chapter === 'kilonova');

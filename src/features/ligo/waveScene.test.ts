@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { WAVE_CHAPTERS } from '../../state/slices/display';
 import { WAVE_EVENTS } from './events';
 import { COALESCENCE, ORBIT_START, JOURNEY_MS } from './journey';
+import { FIRST_HOUR_MS } from './nucleosynthesis';
 import { KILONOVA_MS, kilonovaMs } from './kilonova';
 import { chirp, GW150914_STAND_IN, GW170817_MODEL } from './strain';
 import { mergerMs } from './wavePlay';
@@ -82,11 +83,40 @@ describe('what the wave view draws, chapter by chapter (#831, #833)', () => {
     drawn.dispose();
   });
 
+  it('retraces the same patch of ejecta, even when leaving mid-capture for Earth', () => {
+    const event = WAVE_EVENTS.gw170817;
+    const drawn = createWaveScene(event.bodies, event.journey);
+    drawn.show('kilonova');
+    drawn.set(wave, 1900, 0);
+    const patch = drawn.scene.getObjectByName('red ejecta');
+    const position = patch?.position.clone();
+    expect(position?.x).toBeLessThan(0);
+    expect(drawn.set(wave, 5000, 0).text).toContain('r-process');
+    const nucleus = drawn.scene.getObjectByName('r-process');
+    expect(nucleus?.visible).toBe(true);
+    expect(patch?.visible).toBe(false);
+    expect(drawn.set(wave, 10_000, 0).text).toContain('copper');
+    drawn.set(wave, FIRST_HOUR_MS - 1900, 0);
+    expect(patch?.position).toEqual(position);
+    expect(drawn.set(wave, FIRST_HOUR_MS, 0).text).toContain('1 h after');
+    expect(nucleus?.visible).toBe(false);
+    expect(patch?.position.length()).toBe(0);
+    drawn.set(wave, 1900, 0);
+    expect(patch?.position).toEqual(position);
+    drawn.show('journey');
+    drawn.set(wave, COALESCENCE, 0, 5000);
+    expect(nucleus?.visible).toBe(true);
+    drawn.set(wave, -500, 0, 5000);
+    expect(nucleus?.visible).toBe(false);
+    expect(patch?.visible).toBe(true);
+    drawn.dispose();
+  });
+
   it('keeps the kilonova’s own clock in days, held still a day and a half after (#992)', () => {
     const drawn = createWaveScene(WAVE_EVENTS.gw170817.bodies, WAVE_EVENTS.gw170817.journey);
     drawn.show('kilonova');
-    expect(drawn.lengthMs(wave)).toBe(KILONOVA_MS.glow + KILONOVA_MS.rest);
-    expect(drawn.stillMs(wave)).toBeCloseTo(kilonovaMs(1.5), 9);
+    expect(drawn.lengthMs(wave)).toBe(FIRST_HOUR_MS + KILONOVA_MS.glow + KILONOVA_MS.rest);
+    expect(drawn.stillMs(wave)).toBeCloseTo(FIRST_HOUR_MS + kilonovaMs(1.5), 9);
     expect(drawn.set(wave, drawn.stillMs(wave), 4.4)).toEqual({
       text: expect.stringContaining('Day 1.5') as string,
       t: null,

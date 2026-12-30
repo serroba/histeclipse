@@ -662,3 +662,45 @@
   font-size: 14px;
   line-height: 1.2;
 }
+
+.glow-caption .nucleus-jump {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  left: min(235px, calc(100vw - 144px));
+  width: 112px;
+  min-height: 44px;
+  padding: 4px;
+  font-size: 13px;
+  border-color: #ffda9073;
+  color: #ffda90;
+  background: #080e1ddd;
+}
+
+.glow-caption strong {
+  font-size: clamp(14px, 4.6vw, 19px);
+}
+
+.glow-caption:has(.nucleus-jump:not([hidden])) {
+  max-width: min(230px, calc(100% - 150px));
+}
+
+.nucleus-key {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nucleus-key span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #55acff;
+}
+
+.nucleus-key .proton-count::before {
+  margin-left: 12px;
+  background: #ff7844;
+}
