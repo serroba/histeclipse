@@ -1,15 +1,17 @@
+import { estimatedStars } from '../../data/starVisits';
 import type { StarPoints } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
-import { passage, sunMagnitude } from './passage';
+import { passage } from './passage';
 import './flight.css';
 
 interface Target {
   name: string;
   index: number;
+  hip: number;
 }
 const ly = (n: number) => String(Number(n.toPrecision(3))) + ' ly';
 
-function controls(name: string, home: boolean) {
+function controls({ name, hip }: Target) {
   const canvas = element('canvas', { 'aria-hidden': 'true' });
   const label = element('strong');
   const title = element('div', { class: 'flight-title' });
@@ -35,7 +37,9 @@ function controls(name: string, home: boolean) {
     'div',
     { class: 'flight-caption' },
     title,
-    'Hipparcos · Fixed positions in 2000',
+    estimatedStars.has(hip)
+      ? 'Hipparcos · Approximate distance · J2000'
+      : 'Hipparcos · Fixed positions in 2000',
   );
   const root = element(
     'section',
@@ -45,12 +49,8 @@ function controls(name: string, home: boolean) {
     label,
     foot,
   );
-  title.textContent = home ? 'Looking back from ' + name : 'Sun → ' + name;
-  label.textContent = home ? 'Our Sun' : name;
-  if (home) {
-    skip.textContent = 'Back to ' + name;
-    pause.hidden = seek.hidden = true;
-  }
+  title.textContent = 'Sun → ' + name;
+  label.textContent = name;
   return { root, canvas, label, title, reading, seek, pause, skip };
 }
 
@@ -61,13 +61,12 @@ export function flight(
   points: StarPoints,
   names: ReadonlyMap<number, string>,
   target: Target,
-  arrive?: () => void,
+  arrive: () => void,
 ): () => void {
-  const home = !arrive;
-  const ui = controls(target.name, home);
+  const ui = controls(target);
   const field = passage(ui.canvas, points, target.index, names);
   if (!field) {
-    arrive?.();
+    arrive();
     return ui.root.remove.bind(ui.root);
   }
   return animate(host, ui, field, arrive);
@@ -77,22 +76,18 @@ function animate(
   host: HTMLElement,
   ui: ReturnType<typeof controls>,
   field: NonNullable<ReturnType<typeof passage>>,
-  arrive?: () => void,
+  arrive: () => void,
 ) {
-  const home = !arrive;
   const { distance, draw } = field;
-  let at = home ? 1 : 0;
+  let at = 0;
   let last = 0,
     frame = 0;
   let fallback: number | undefined;
-  const previous = document.activeElement;
   host.after(ui.root);
   host.inert = true;
   function paint() {
-    draw(at, home);
-    const reading = home
-      ? ly(distance) + ' away · Sun at magnitude ' + sunMagnitude(distance).toFixed(1)
-      : ly(distance * at) + ' of ' + ly(distance);
+    draw(at);
+    const reading = ly(distance * at) + ' of ' + ly(distance);
     ui.reading.textContent = reading;
     ui.seek.value = String(Math.round(at * 1000));
     ui.seek.setAttribute('aria-valuetext', reading);
@@ -107,16 +102,11 @@ function animate(
     ui.root.remove();
   }
   function finish() {
-    if (arrive) {
-      cancelAnimationFrame(frame);
-      ui.root.inert = true;
-      ui.root.addEventListener('transitionend', dispose, { once: true });
-      fallback = window.setTimeout(dispose, 800);
-      arrive();
-    } else {
-      dispose();
-      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
-    }
+    cancelAnimationFrame(frame);
+    ui.root.inert = true;
+    ui.root.addEventListener('transitionend', dispose, { once: true });
+    fallback = window.setTimeout(dispose, 800);
+    arrive();
   }
   function step(now: number) {
     if (last) at = Math.min(1, at + Math.min(100, now - last) / 3400);
@@ -145,7 +135,7 @@ function animate(
   });
   ui.skip.addEventListener('click', finish);
   paint();
-  (home ? ui.skip : ui.pause).focus({ preventScroll: true });
-  if (!home) frame = requestAnimationFrame(step);
+  ui.pause.focus({ preventScroll: true });
+  frame = requestAnimationFrame(step);
   return dispose;
 }

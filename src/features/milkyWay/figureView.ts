@@ -128,8 +128,8 @@ export function figureView(
               dismiss = undefined;
               go.beside();
             },
-            visit: (hip) => {
-              context.change((current) => ({ ...current, exo: String(hip) + '~star' }));
+            visit: (exo) => {
+              context.change((current) => ({ ...current, exo }));
             },
           });
         })

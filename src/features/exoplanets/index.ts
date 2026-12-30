@@ -1,3 +1,4 @@
+import { loadFigureDepths } from '../../data/figureDepths';
 import { loadStarNames, namedStars } from '../../data/starNames';
 import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
@@ -81,17 +82,21 @@ export function mountExoplanets({
       void Promise.all([
         import('./viewer'),
         loadNearbyStars(base + 'data/nearby-stars.json', fetchJson),
-        outside === 'Sky' || outside === 'Constellation'
-          ? loadStarNames(base + 'data/star-names.json', fetchJson).catch(() => null)
-          : null,
+        loadFigureDepths(base + 'data/figure-depths.json', fetchJson).catch(() => null),
+        loadStarNames(base + 'data/star-names.json', fetchJson).catch(() => null),
       ])
-        .then(([{ createViewer }, stars, names]) => {
+        .then(([{ createViewer }, stars, depths, names]) => {
           if (visit !== generation) return;
           const named = names ? namedStars(names, stars.stars.length) : [];
-          viewer = createViewer(host, choose, stars, outside, named);
+          viewer = createViewer(host, choose, stars, outside, named, depths);
           const current = store.get();
           viewer.render(current);
-          if (landing && outside === 'Sky' && current.exo === state.exo)
+          if (
+            landing &&
+            (outside === 'Sky' || outside === 'Constellation') &&
+            current.exo === state.exo &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          )
             viewer.approach(landing.reveal);
           else landing?.reveal();
         })

@@ -69,7 +69,7 @@ export function absoluteMagnitude(vmag: number, parallaxMas: number): number {
 type Colour = (bv: number | null) => readonly [number, number, number];
 
 /** The stars ready to draw, each coloured by `colourOf` its B−V index. */
-export function starPoints(stars: NearbyStars, colourOf: Colour): StarPoints {
+export function starPoints(stars: Pick<NearbyStars, 'stars'>, colourOf: Colour): StarPoints {
   const count = stars.stars.length;
   const positions = new Float32Array(count * 3);
   const absolute = new Float32Array(count);

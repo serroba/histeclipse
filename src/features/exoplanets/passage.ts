@@ -2,8 +2,7 @@ import { Vector3 } from 'three';
 import type { StarPoints } from '../../data/nearbyStars';
 import { valueAt } from '../../util/arrays';
 
-/** A fixed, north-up camera frame. Depth along the flight is in light-years.
- * Looking home reverses both depth and right, so the sky isn't mirrored. */
+/** A fixed, north-up camera frame. Depth along the flight is in light-years. */
 export function bearings(
   points: StarPoints,
   target: number,
@@ -45,7 +44,7 @@ export function passage(
   points: StarPoints,
   target: number,
   names: ReadonlyMap<number, string>,
-): { distance: number; draw: (fraction: number, home: boolean) => void } | null {
+): { distance: number; draw: (fraction: number) => void } | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const { distance, positions } = bearings(points, target);
@@ -57,7 +56,7 @@ export function passage(
   }
   return {
     distance,
-    draw(fraction, home) {
+    draw(fraction) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       const ratio = Math.min(2, window.devicePixelRatio);
@@ -67,14 +66,13 @@ export function passage(
       }
       ctx.setTransform(ratio, 0, 0, ratio, (w * ratio) / 2, (h * ratio) / 2);
       ctx.clearRect(-w / 2, -h / 2, w, h);
-      const sign = home ? -1 : 1;
       const travel = distance * fraction;
       const focal = Math.max(w, h) * 0.63;
       const labels: [number, number, string][] = [];
       for (let i = 0; i < positions.length; i += 3) {
-        const z = sign * (valueAt(positions, i + 2) - travel);
+        const z = valueAt(positions, i + 2) - travel;
         if (z <= 0 || i === 3 * target) continue;
-        const x = valueAt(positions, i) * sign,
+        const x = valueAt(positions, i),
           y = -valueAt(positions, i + 1);
         const u = (x * focal) / z,
           v = (y * focal) / z;
@@ -92,8 +90,8 @@ export function passage(
       }
       ctx.globalAlpha = 1;
       landmarks(ctx, labels, w, h);
-      const radius = home ? 2 : 3 + Math.min(w, h) * 0.034 * fraction ** 12;
-      const rgb = home ? '#ffdfa1' : colour(target * 3);
+      const radius = 3 + Math.min(w, h) * 0.034 * fraction ** 12;
+      const rgb = colour(target * 3);
       ctx.shadowColor = rgb;
       ctx.shadowBlur = 12 * ratio;
       ctx.fillStyle = rgb;
