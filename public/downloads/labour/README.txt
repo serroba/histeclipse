@@ -42,7 +42,7 @@ solely responsible for the content and accuracy of the presentation.
 US farm inventories · oxen.csv
 ------------------------------
 
-US Census Office (1897), Compendium of the Eleventh Census, 1890, Part III,
+US Census Office. Compendium of the Eleventh Census, 1890, Part III (published in 1897),
 Agriculture, table 6, page 619. US federal statistics, public domain.
 https://www2.census.gov/prod2/decennial/documents/1890b3_p3-07.pdf#page=32
 https://www.census.gov/about/policies/citation.html
