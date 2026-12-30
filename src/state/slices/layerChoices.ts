@@ -5,6 +5,7 @@
  */
 
 import type { Params } from '../slice';
+import { ENERGY_DEFAULTS, ENERGY_PARAMS, type EnergyState } from './energy';
 import { CARBON_DEFAULTS, CARBON_PARAMS, type CarbonState } from './carbon';
 import { FARMLAND_DEFAULTS, FARMLAND_PARAMS, type FarmlandState } from './farmland';
 import { FERTILISER_DEFAULTS, FERTILISER_PARAMS, type FertiliserState } from './fertiliser';
@@ -22,6 +23,7 @@ import { RAIN_DEFAULTS, RAIN_PARAMS, type RainState } from './rain';
 export interface LayerChoices
   extends
     CarbonState,
+    EnergyState,
     RainState,
     FertiliserState,
     GroundwaterState,
@@ -33,6 +35,7 @@ export interface LayerChoices
 
 export const LAYER_CHOICE_DEFAULTS: LayerChoices = {
   ...CARBON_DEFAULTS,
+  ...ENERGY_DEFAULTS,
   ...RAIN_DEFAULTS,
   ...FERTILISER_DEFAULTS,
   ...GROUNDWATER_DEFAULTS,
@@ -45,6 +48,7 @@ export const LAYER_CHOICE_DEFAULTS: LayerChoices = {
 
 export const LAYER_CHOICE_PARAMS: Params<LayerChoices> = {
   ...CARBON_PARAMS,
+  ...ENERGY_PARAMS,
   ...RAIN_PARAMS,
   ...FERTILISER_PARAMS,
   ...GROUNDWATER_PARAMS,

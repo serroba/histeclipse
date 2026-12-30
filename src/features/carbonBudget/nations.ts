@@ -18,7 +18,7 @@ import type { CarbonMeasure } from '../../data/carbonMeasures';
 import type { ViewState } from '../../state/viewState';
 import { travelPace, type FeatureContext } from '../feature';
 import type { CarbonBudgetNeeds } from './here';
-import { nationsLayer, type PaintedCountry } from './nationsLayer';
+import { nationsLayer, type PaintedCountry } from '../../globe/countryLayer';
 import { carbonYear, colourOf, countryText, nationsView, type NationsView } from './nationsModel';
 
 interface NationsShown {

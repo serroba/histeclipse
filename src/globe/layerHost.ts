@@ -176,6 +176,7 @@ export const HISTORY_PAINT_ORDER = {
   ozone: 50,
   // On present-day geography: each country's carbon (#535), projected annual changes.
   nations: 55,
+  energy: 56,
   // The lights at night (#2081): over the ground and the sea, which they darken; under the climate's.
   nightLights: 58,
   climateProjection: 60,

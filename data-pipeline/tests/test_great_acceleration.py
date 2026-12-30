@@ -174,7 +174,13 @@ def maddison_file(rows: list[list[object]]) -> bytes:
     return _bytes(book)
 
 
-def wdi_zip(rows: list[tuple[str, dict[int, float]]], years: range, aggregates: set[str]) -> bytes:
+def wdi_zip(
+    rows: list[tuple[str, dict[int, float]]],
+    years: range,
+    aggregates: set[str],
+    *,
+    indicator: str = "X.Y.Z",
+) -> bytes:
     """A World Development Indicator's CSV download: the table and the countries' regions."""
     columns = ",".join(f'"{year}"' for year in years)
     lines = [
@@ -187,7 +193,7 @@ def wdi_zip(rows: list[tuple[str, dict[int, float]]], years: range, aggregates: 
     ]
     for code, values in rows:
         cells = ",".join(f'"{values[year]}"' if year in values else '""' for year in years)
-        lines.append(f'"{code} land","{code}","Something","X.Y.Z",{cells},')
+        lines.append(f'"{code} land","{code}","Something","{indicator}",{cells},')
     lines.append("")
     regions = ['"Country Code","Region","IncomeGroup",']
     regions += [f'"{code}","{"" if code in aggregates else "Somewhere"}","",' for code, _ in rows]

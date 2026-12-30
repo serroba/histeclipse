@@ -7,7 +7,7 @@ import { defaultViewState, withLayer, type ViewState } from '../../state/viewSta
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { mountCarbonBudget } from './body';
-import { nationsLayer, type PaintedCountry } from './nationsLayer';
+import { nationsLayer, type PaintedCountry } from '../../globe/countryLayer';
 import { colourOf, countryText, nationsView } from './nationsModel';
 import { budgetPanel, type BudgetPanelView } from './panel';
 import { century, fetchServed, testContext } from './testContext';
@@ -97,9 +97,12 @@ describe('the countries on the globe', () => {
     painter?.({ getContext: () => context } as unknown as HTMLCanvasElement, false);
     expect(context).toMatchObject({ fillStyle: '#fff' });
     painter?.({ getContext: () => null } as unknown as HTMLCanvasElement, false);
+    layer.update([{ shape, colour: '#fff', selected: true }]);
+    show.mock.calls[1]?.[0]?.({ getContext: () => context } as unknown as HTMLCanvasElement, false);
+    expect(context).toMatchObject({ strokeStyle: '#fff', lineWidth: 3 });
     layer.update([{ shape, colour: '#000' }]);
     layer.update(null);
-    expect(show).toHaveBeenCalledTimes(3);
+    expect(show).toHaveBeenCalledTimes(4);
     expect(show).toHaveBeenLastCalledWith(null);
     expect(container.dataset['nations']).toBe('off');
   });

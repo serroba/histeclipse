@@ -54,6 +54,8 @@ interface CataloguePart {
 interface CatalogueEntry {
   /** Where to resolve monthly images when only the grid header lives here. */
   readonly imageManifest?: string;
+  /** Optional national balances accompanying the annual overview. */
+  readonly detailManifest?: string;
   readonly id: string;
   /** From the site's root: a folder ends in `/`. */
   readonly path: string;
@@ -112,6 +114,7 @@ function reuseOfOne(terms: string): Reuse {
   if (RESTRICTED.test(terms)) return 'source';
   if (PUBLIC.test(terms)) return 'open';
   if (NONE_STATED.test(terms)) return 'source';
+  if (/^UNdata permits redistribution with attribution\b/i.test(terms)) return 'open';
   return OPEN.test(terms) ? 'open' : 'unstated';
 }
 
@@ -320,6 +323,12 @@ export function catalogueOf(
             : undefined;
       return {
         id,
+        ...(id === 'energy-metabolism'
+          ? {
+              detailManifest:
+                providers.energy.root + 'releases/' + providers.energy.release + '/manifest.json',
+            }
+          : {}),
         ...(pin ? { imageManifest: pin.root + 'releases/' + pin.release + '/manifest.json' } : {}),
         path: folder ? `data/${id}/` : `data/${own.length === 1 ? (own[0]?.path ?? id) : id}`,
         reuse: reuseOfAll(parts),

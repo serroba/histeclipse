@@ -1,0 +1,17 @@
+import { choice, named, type Params } from '../slice';
+
+export type EnergyMeasure = 'person' | 'total';
+export interface EnergyState {
+  readonly energyBy: EnergyMeasure;
+  /** A choice from the list overrides the globe pin until the next tap. */
+  readonly energyArea: string | null;
+}
+export const ENERGY_DEFAULTS: EnergyState = { energyBy: 'person', energyArea: null };
+export const ENERGY_PARAMS: Params<EnergyState> = {
+  energyBy: choice('energyBy', ['person', 'total'], 'person'),
+  energyArea: named(
+    'energyArea',
+    (id) => (/^(?:[A-Z]{3}|all)$/.test(id) ? id : undefined),
+    'a three-letter reporting area',
+  ),
+};

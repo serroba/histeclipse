@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Final energy use by country since 1990",
+  "description": "Annual energy delivered to end users, in terajoules. Totals for the covered areas include only places with matching population figures that year. UNdata marked the 30 December 2026 XML export as a test message. Its figures and estimate flags match the CSV export, but some 2023 figures differ from the printed UN Energy Balances.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "tj": {
+          "description": "Final energy use in terajoules for each year from first to last.",
+          "const": "TJ"
+        },
+        "population": {
+          "description": "Matching population in people for each year from first to last.",
+          "const": "people"
+        },
+        "count": {
+          "description": "Number of reporting areas contributing to both sums each year.",
+          "const": "reporting areas"
+        }
+      },
+      "required": [
+        "tj",
+        "population",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "first": {
+      "description": "First year in the annual lists.",
+      "const": 1990
+    },
+    "last": {
+      "description": "Last year in the annual lists.",
+      "type": "integer",
+      "minimum": 1990
+    },
+    "countries": {
+      "description": "By three-letter country code. A null in either list means unavailable.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The reporting area's name.",
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "description": "The UN balance's three-digit area code, including leading zeros.",
+            "type": "string",
+            "pattern": "^\\d{3}$"
+          },
+          "tj": {
+            "description": "Final energy use in terajoules for each year from first to last.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "population": {
+            "description": "Matching population in people for each year from first to last.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "estimates": {
+            "description": "Years the UN flags as estimates.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1990
+            }
+          },
+          "notes": {
+            "description": "Source footnotes and changes in geographic coverage, by year.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^\\d{4}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reason": {
+            "description": "Why this reporting area has no per-person figures.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "area",
+          "tj",
+          "population",
+          "estimates",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "worldPopulation": {
+      "description": "WDI midyear world population for coverage only.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "covered": {
+      "description": "Sums over areas with both numbers in a given year. Coverage changes over time.",
+      "type": "object",
+      "properties": {
+        "tj": {
+          "description": "Final energy use in terajoules for each year from first to last.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "population": {
+          "description": "Matching population in people for each year from first to last.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "count": {
+          "description": "Number of reporting areas contributing to both sums each year.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "required": [
+        "tj",
+        "population",
+        "count"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "first",
+    "last",
+    "countries",
+    "worldPopulation",
+    "covered"
+  ],
+  "additionalProperties": false
+}

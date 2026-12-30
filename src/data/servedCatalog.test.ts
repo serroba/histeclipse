@@ -16,6 +16,7 @@ function entry(files: readonly ServedFile[], contents: Readonly<Record<string, u
 describe('reuseOf', () => {
   it.each([
     ['CC BY 4.0', 'open'],
+    ['UNdata permits redistribution with attribution', 'open'],
     ['CC BY-SA 4.0', 'open'],
     ['CC0 1.0', 'open'],
     ['ODbL 1.0', 'open'],
@@ -243,6 +244,7 @@ describe('the data the site serves', () => {
   );
 
   it('offers what is openly licensed', () => {
+    expect(byId.get('energy-metabolism')?.reuse).toBe('open');
     expect(byId.get('ocean-currents')?.reuse).toBe('open');
     expect(byId.get('eruptions')?.reuse).toBe('open');
     expect(byId.get('empires')?.reuse).toBe('open');

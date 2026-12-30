@@ -122,6 +122,11 @@ describe('the data page', () => {
     expect(served).toContain('href="../references/"');
     expect(served).toContain('https://serroba.github.io/histeclipse-universe/releases/');
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
+    const energy = served.split('<tr id="energy-metabolism">')[1]?.split('</tr>')[0];
+    expect(energy).toContain('Country balances on Histeclipse Earth');
+    expect(energy).toContain('30 December 2026 XML export as a test message');
+    expect(energy).toContain('estimate flags match the CSV export');
+    expect(energy).toContain('2023 figures differ from the printed UN Energy Balances');
     const currents = served.split('<tr id="ocean-currents">')[1]?.split('</tr>')[0];
     expect(currents).toContain('histeclipse-earth/releases/currents-');
     expect(currents).toContain('CC BY 4.0');

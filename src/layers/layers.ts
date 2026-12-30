@@ -61,6 +61,7 @@ import { spacecraft } from './spacecraft';
 import { telescopes } from './telescopes';
 import { temperature } from './temperature';
 import { volcanoes } from './volcanoes';
+import { energy } from './energy';
 import { extraction } from './extraction';
 import { fertiliser } from './fertiliser';
 import { groundwater } from './groundwater';
@@ -132,6 +133,7 @@ const ALL = [
   apes,
   futures,
   extraction,
+  energy,
   metals,
   frozen,
   carbonBudget,
@@ -214,6 +216,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       genomes,
       humans,
       extraction,
+      energy,
       metals,
       dams,
       groundwater,
