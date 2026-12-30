@@ -62,3 +62,10 @@
 .sky-options[open] > summary::before {
   transform: rotate(90deg);
 }
+
+.sky-star-key {
+  align-self: center;
+  color: #a2e6f2;
+  font-size: 12px;
+  margin-left: 4px;
+}

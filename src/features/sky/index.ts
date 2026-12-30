@@ -5,6 +5,7 @@
  */
 
 import { sunPositionJ2000 } from '../../astro/precession';
+import { loadStarNames } from '../../data/starNames';
 import { loadSky } from '../../data/sky';
 import {
   CULTURE_INFO,
@@ -100,6 +101,19 @@ export function mountSky(context: SkyContext): SkyPart {
   );
   options.open = !window.matchMedia('(max-width: 600px)').matches;
 
+  const stars = element(
+    'button',
+    {
+      type: 'button',
+      'aria-pressed': 'false',
+      title: 'Mark named stars and stars with reported planets',
+    },
+    'Stars',
+  );
+  stars.disabled = true;
+  const key = element('span', { class: 'sky-star-key', hidden: '' }, 'Blue rings · planets');
+  aimSwitch.root.append(stars, key);
+  let updateStars: (() => void) | undefined;
   let scene: SkyScene | null = null;
   let insets = { top: 0, bottom: 0 };
   // The scene's code and the stars, loaded the first time the sky opens. A failed load waits for
@@ -150,9 +164,43 @@ export function mountSky(context: SkyContext): SkyPart {
       },
     });
     scene.setInsets(insets.top, insets.bottom);
+    const ready = scene;
+    const picker = loadOnce({
+      fetch: async () => {
+        const [{ starPicker, visitableStars }, names] = await Promise.all([
+          import('./starPicker'),
+          loadStarNames(base + 'data/star-names.json', fetchJson),
+        ]);
+        return starPicker(container, ready, store, visitableStars(hipStars, index, names));
+      },
+      what: 'the star names',
+      retryInNotice: true,
+      context: {
+        notify: (message, retry) => {
+          context.notify(message, retry);
+        },
+        refresh: refreshStars,
+      },
+    });
+    function refreshStars() {
+      stars.disabled = picker.status() === 'loading';
+      if (picker.status() === 'failed') stars.setAttribute('aria-pressed', 'false');
+      const enabled = stars.hidden === false && stars.getAttribute('aria-pressed') === 'true';
+      key.hidden = !enabled;
+      picker.value()?.show(enabled);
+    }
+    stars.addEventListener('click', () => {
+      stars.setAttribute('aria-pressed', String(stars.getAttribute('aria-pressed') !== 'true'));
+      picker.want();
+      refreshStars();
+    });
+    updateStars = refreshStars;
+    stars.disabled = false;
     scene.onTap((tapped) => {
-      if (tapped === null) context.togglePanels();
-      else if (!store.get().investigation) zoomToBody(tapped);
+      const closed = picker.value()?.clear();
+      if (tapped === null) {
+        if (closed !== true) context.togglePanels();
+      } else if (!store.get().investigation) zoomToBody(tapped);
     });
     scene.onLookChange((look) => {
       store.set((current) => ({ ...current, look }));
@@ -166,9 +214,9 @@ export function mountSky(context: SkyContext): SkyPart {
     const look = tapLook(tap);
     const glide = (glides += 1);
     store.set((state) => ({ ...state, look }));
-    void scene?.glideTo(look, SKY_GLIDE_MS).then(() => {
+    void scene?.glideTo(look, SKY_GLIDE_MS).then((completed) => {
       // Another tap, a drag or leaving the sky meanwhile cancels the way there.
-      if (glide !== glides || store.get().mode !== 'sky') return;
+      if (!completed || glide !== glides || store.get().mode !== 'sky') return;
       const { look: now } = store.get();
       if (now.azimuth !== look.azimuth || now.altitude !== look.altitude || now.fov !== look.fov)
         return;
@@ -220,6 +268,8 @@ export function mountSky(context: SkyContext): SkyPart {
 
   function render(state: ViewState): void {
     const inSky = state.mode === 'sky';
+    stars.hidden = !inSky || !!state.investigation;
+    updateStars?.();
     text.hidden = !inSky;
     options.hidden = !inSky;
     eclipse.hidden = true;

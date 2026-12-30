@@ -32,12 +32,20 @@ export function attachSkyGestures<Tapped>(
   const pointers = new Map<number, { x: number; y: number }>();
   let pinch: number | null = null;
   // A single press that has not moved far yet: a tap if it ends here.
-  let tap: { id: number; x: number; y: number } | null = null;
+  const surface = (target: EventTarget | null) =>
+    target instanceof HTMLElement && target.matches('canvas, .sky-star');
+  let tap: { star: HTMLButtonElement | null; id: number; x: number; y: number } | null = null;
   element.addEventListener('pointerdown', (event) => {
+    if (!surface(event.target)) return;
+    // Capture on the shared parent so a pinch can start on a star and end on the canvas.
+    const star = event.target instanceof HTMLButtonElement ? event.target : null;
     element.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     pinch = null;
-    tap = pointers.size === 1 ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+    tap =
+      pointers.size === 1
+        ? { star, id: event.pointerId, x: event.clientX, y: event.clientY }
+        : null;
   });
   element.addEventListener('pointermove', (event) => {
     const last = pointers.get(event.pointerId);
@@ -77,8 +85,10 @@ export function attachSkyGestures<Tapped>(
   element.addEventListener('pointerup', (event) => {
     release(event);
     if (tap?.id !== event.pointerId) return;
+    const { star } = tap;
     tap = null;
-    target.tapped(target.bodyAt(event.clientX, event.clientY));
+    if (star) star.click();
+    else target.tapped(target.bodyAt(event.clientX, event.clientY));
   });
   element.addEventListener('pointercancel', (event) => {
     release(event);
@@ -87,6 +97,7 @@ export function attachSkyGestures<Tapped>(
   element.addEventListener(
     'wheel',
     (event) => {
+      if (!surface(event.target)) return;
       event.preventDefault();
       target.setLook(zoomLook(target.look(), Math.exp(event.deltaY * 0.0015)));
     },

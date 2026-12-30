@@ -78,7 +78,6 @@ export const UNTESTED = [
   'src/globe/sunShaders.ts',
   'src/globe/temperatureShader.ts',
   'src/main.ts',
-  'src/sky/skyGestures.ts',
   'src/sky/skyLabels.ts',
   'src/sky/skyScene.ts',
   'src/sky/skyShaders.ts',

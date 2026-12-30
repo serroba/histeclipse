@@ -4,6 +4,11 @@
  * function of where the bodies are on screen.
  */
 
+import type { Vector3 } from 'three';
+import type { SkySun } from './skySun';
+import type { SkyMoon } from './skyMoon';
+import type { SkyPlanets } from './skyPlanets';
+import { toPixels } from './projection';
 import { horizontal } from './horizon';
 
 /** The bodies a tap can pick out of the sky. */
@@ -52,4 +57,42 @@ export function pickBody(
     best = { tapped: { body, azimuth, altitude, radius }, share };
   }
   return best?.tapped ?? null;
+}
+
+/** The same foreground objects reserve space for both gestures and stellar markers. */
+export function projectBodies(
+  {
+    sun,
+    moon,
+    planets,
+  }: {
+    sun: Pick<SkySun, 'disc'>;
+    moon: Pick<SkyMoon, 'mesh' | 'angularRadius'>;
+    planets: Pick<SkyPlanets, 'labels'>;
+  },
+  screenPoint: (position: Vector3) => readonly [number, number] | null,
+  width: number,
+  height: number,
+): TapTarget[] {
+  const bodies: { body: SkyBody; position: Vector3; radius: number }[] = [
+    ...(sun.disc.visible
+      ? [{ body: 'sun' as const, position: sun.disc.position, radius: 0.27 }]
+      : []),
+    ...(moon.mesh.visible
+      ? [{ body: 'moon' as const, position: moon.mesh.position, radius: moon.angularRadius }]
+      : []),
+    ...planets.labels
+      .filter(({ shown }) => shown)
+      .map(({ name, position }) => ({
+        body: name.toLowerCase() as SkyBody,
+        position,
+        radius: 0,
+      })),
+  ];
+  return bodies.flatMap(({ body, position, radius }) => {
+    const ndc = screenPoint(position);
+    if (ndc === null) return [];
+    const [x, y] = toPixels(ndc, width, height);
+    return [{ body, x, y, radius, scene: position }];
+  });
 }
