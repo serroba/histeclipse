@@ -9,7 +9,8 @@
  */
 
 import { dragSheet } from '../../ui/mobileSheet';
-import { KILONOVA_MS, kilonovaDays } from './kilonova';
+import { ORBIT_START, COALESCENCE } from './journey';
+import { atMerger, mergerChapter, KILONOVA_MS, kilonovaDays } from './kilonova';
 import { flightControls } from './flightControls';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -105,6 +106,14 @@ function chapterButtons(
   });
 }
 
+function chapterTabs(chapters: ReturnType<typeof chapterButtons>) {
+  return element(
+    'div',
+    { class: 'wave-chapters', role: 'group', 'aria-label': 'What to show' },
+    ...chapters.map(({ made }) => made),
+  );
+}
+
 function playbackRow(
   controls: StageControls,
   play: StoryPlay,
@@ -112,12 +121,14 @@ function playbackRow(
   why: HTMLElement,
 ): HTMLElement {
   const { aboutButton, moreButton } = words;
+  const back = button('Back', () => {
+    controls.step(-1);
+  });
+  back.classList.add('wave-back');
   return element(
     'div',
     { class: 'wave-controls' },
-    button('Back', () => {
-      controls.step(-1);
-    }),
+    back,
     play.button,
     button('Next', () => {
       controls.step(1);
@@ -169,14 +180,17 @@ function stageKeys(
   });
 }
 
-function glowCaption(days: number) {
+function glowCaption(ms: number) {
+  if (ms < COALESCENCE) return 'The final 12 milliseconds, slowed 375×.';
+  if (ms < 0) return 'The debris will glow as a kilonova.';
+  const days = kilonovaDays(ms);
   if (days < 0.2) return 'Radioactive decay heats the debris left by the merger.';
   if (days < 1.5) return 'Blue light escapes first from the fast polar plumes.';
   if (days < 5) return 'The blue light fades as the cloud expands.';
   return 'Heavy elements delay the slower wind’s red glow.';
 }
 
-function glowClock(controls: StageControls) {
+function glowClock(controls: StageControls, chapter: () => string | undefined) {
   const line = element('span');
   const caption = element(
     'div',
@@ -186,11 +200,11 @@ function glowClock(controls: StageControls) {
   );
   const slider = element('input', {
     type: 'range',
-    min: '0',
+    min: String(ORBIT_START),
     max: String(KILONOVA_MS.glow),
     step: '50',
     value: '0',
-    'aria-label': 'Time after the merger',
+    'aria-label': 'Merger and kilonova',
   });
   slider.addEventListener('input', () => {
     controls.seek(slider.valueAsNumber);
@@ -198,7 +212,7 @@ function glowClock(controls: StageControls) {
   const root = element(
     'div',
     { class: 'glow-clock', hidden: '' },
-    element('span', {}, '1 h'),
+    element('span', {}, 'Orbit'),
     slider,
     element('span', {}, '28 days'),
   );
@@ -207,10 +221,11 @@ function glowClock(controls: StageControls) {
     slider,
     caption,
     render(ms: number) {
-      const time = ms % (KILONOVA_MS.glow + KILONOVA_MS.rest);
-      const value = Math.min(Math.round(time / 50) * 50, KILONOVA_MS.glow);
+      const phase = mergerChapter(ms);
+      if (chapter() !== phase) controls.chapter(phase);
+      const value = Math.min(Math.round(ms / 50) * 50, KILONOVA_MS.glow);
       if (value !== slider.valueAsNumber) slider.valueAsNumber = value;
-      const text = glowCaption(kilonovaDays(ms));
+      const text = glowCaption(ms);
       if (line.textContent !== text) line.textContent = text;
     },
   };
@@ -219,19 +234,25 @@ function glowClock(controls: StageControls) {
 function chapterNotes(
   shown: WaveChapter,
   told: WaveEvent | null,
+  root: HTMLElement,
   scale: HTMLElement,
   soundNote: HTMLElement,
 ) {
   const note = told?.sound.note ?? '';
-  soundNote.textContent =
-    shown === 'kilonova'
-      ? 'Model · Expansion compressed · Chirp slowed 10×'
-      : `“Hear it” plays the chirp ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
+  const joined = told !== null && atMerger(told.bodies, shown);
+  root.classList.toggle('merger-story', joined);
+  const back = root.querySelector('.wave-back');
+  if (back) back.textContent = shown === 'journey' && told?.id === 'gw170817' ? 'Kilonova' : 'Back';
+  soundNote.textContent = joined
+    ? shown === 'source'
+      ? 'Model · Ripples enlarged · Chirp slowed 10×'
+      : 'Model · Expansion compressed · Chirp slowed 10×'
+    : `“Hear it” plays the chirp ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
   scale.textContent =
     shown === 'journey'
       ? 'The gold arcs illustrate the wave. The clock changes pace with distance. At Earth the grid shows the stretch magnified 4 × 10²⁰ times and slowed 100×.'
       : (told?.scaleNote ?? '');
-  scale.hidden = shown === 'kilonova';
+  scale.hidden = joined;
 }
 
 export function createWaveStage(why: HTMLElement, controls: StageControls): WaveStage {
@@ -244,7 +265,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     controls.onPlay(playing);
   });
   const flight = flightControls(controls);
-  const glow = glowClock(controls);
+  const glow = glowClock(controls, () => root.dataset['chapter']);
   const chapters = chapterButtons(controls.chapter);
   const words = eventWords(controls.about, controls.more);
   const { title, scale, soundNote, moreButton, tell } = words;
@@ -255,11 +276,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     'section',
     { class: 'wave-stage', 'aria-label': 'A gravitational wave passing', hidden: '' },
     title,
-    element(
-      'div',
-      { class: 'wave-chapters', role: 'group', 'aria-label': 'What to show' },
-      ...chapters.map(({ made }) => made),
-    ),
+    chapterTabs(chapters),
     flight.root,
     flight.reverse,
     plotSlot,
@@ -285,7 +302,8 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     },
     showChapter(shown) {
       if (root.classList.contains('expanded')) expand.click();
-      glow.caption.hidden = glow.root.hidden = shown !== 'kilonova';
+      const joined = told !== null && atMerger(told.bodies, shown);
+      glow.caption.hidden = glow.root.hidden = !joined;
       flight.root.hidden = shown !== 'journey';
       flight.reverse.hidden = shown !== 'detector' && shown !== 'journey';
       flight.visits.hidden = shown !== 'journey';
@@ -298,7 +316,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
       plotSlot.hidden = shown !== 'detector' || plotSlot.childElementCount === 0;
       moreButton.hidden = told?.more?.chapter !== shown;
       journeyButton.hidden = shown !== 'journey';
-      chapterNotes(shown, told, scale, soundNote);
+      chapterNotes(shown, told, root, scale, soundNote);
       root.dataset['chapter'] = shown;
     },
     setPlot(plot) {

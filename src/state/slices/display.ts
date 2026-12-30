@@ -91,7 +91,7 @@ export type Wave = (typeof WAVES)[number];
 
 /** The wave's story, in order (#833): its source, its journey, what it does to space, and how
  * Livingston heard it. */
-export const WAVE_CHAPTERS = ['source', 'journey', 'space', 'detector', 'kilonova'] as const;
+export const WAVE_CHAPTERS = ['source', 'kilonova', 'journey', 'space', 'detector'] as const;
 export type WaveChapter = (typeof WAVE_CHAPTERS)[number];
 
 /** Where Earthrise is seen from (#1465): lunar orbit, or standing at a place on the Moon. */

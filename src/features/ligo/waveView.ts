@@ -9,6 +9,7 @@ import { type Camera, MathUtils, PerspectiveCamera, type Scene, WebGLRenderer } 
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { departure, waveFlight, type Explorer } from './waveFlight';
+import { atMerger, mergerChapter } from './kilonova';
 import { ORBIT_START, COALESCENCE, journeyFrameLimit, journeyParts } from './journey';
 import type { Bodies } from './events';
 import type { Trip } from './trips';
@@ -34,13 +35,11 @@ export interface WaveViewOptions {
   readonly onGlow?: (ms: number) => void;
   readonly onProgress?: (ms: number) => void;
   readonly onOrigin?: () => void;
-  /** What made it: drawn in the source chapter. */
   readonly bodies: Bodies;
   /** Its journey to Earth: drawn in the journey chapter. */
   readonly journey: Trip;
   /** With less motion, hold at the merger or let the reader step from the galaxy to Earth. */
   readonly stillness: boolean;
-  /** The stage below the scene. Reframe as its text or controls wrap. */
   readonly stage?: HTMLElement;
   /** Told where the wave is, in words, whenever that changes. */
   readonly onMoment: (text: string, crossing: boolean) => void;
@@ -55,7 +54,6 @@ export interface WaveViewOptions {
 }
 
 export interface WaveView {
-  /** Show a chapter, from its start; the camera goes back to the story's. */
   setChapter(chapter: WaveChapter): void;
   setPlaying(playing: boolean): void;
   toggleJourney(): void;
@@ -158,7 +156,7 @@ function storyCamera(
     // A paused kilonova is static until the camera, clock or framing changes.
     update(ms: number) {
       controls.update();
-      if (chapter !== 'kilonova') return true;
+      if (chapter !== 'kilonova' && chapter !== 'source') return true;
       if (lastGlow === ms) return false;
       lastGlow = ms;
       return true;
@@ -198,14 +196,14 @@ function painter(
   const { wave } = options;
   const { travel } = journeyParts(options.journey);
 
-  return (chapter: WaveChapter, ms: number) => {
+  return (chapter: WaveChapter, ms: number, leaveAt?: number) => {
     const crossing = chapter === 'journey' && ms < travel;
     const opening = crossing && ms < 0;
-    flight.show(chapter === 'journey' ? Math.max(0, ms) : null);
+    flight.show(chapter === 'journey' ? Math.max(0, ms) : null, leaveAt !== undefined);
     host.classList.toggle('at-origin', opening);
     if (chapter === 'journey') options.onProgress?.(ms);
-    if (chapter === 'kilonova') options.onGlow?.(ms);
-    const shown = drawn.set(wave, ms, options.atLivingston);
+    if (atMerger(options.bodies, chapter)) options.onGlow?.(ms);
+    const shown = drawn.set(wave, ms, options.atLivingston, leaveAt);
     if (shown.t !== null) options.onTime?.(shown.t);
     if (shown.text !== said) {
       said = shown.text;
@@ -214,7 +212,7 @@ function painter(
     if ((chapter !== 'journey' || opening) && view.update(ms)) {
       renderer.render(
         drawn.scene,
-        opening ? departure(host, view.camera, flight, ms) : view.camera,
+        opening ? departure(host, view.camera, flight, ms, leaveAt !== undefined) : view.camera,
       );
     }
     host.dataset['drawn'] = 'true';
@@ -228,9 +226,12 @@ function prepareView(host: HTMLElement, options: WaveViewOptions) {
   const view = storyCamera(host, renderer, drawn, options.stage);
 
   host.dataset['playing'] = String(!options.stillness);
-  host.dataset['chapter'] = options.chapter;
-  drawn.show(options.chapter);
-  view.aim(options.chapter);
+  function enter(next: WaveChapter, keepAngle = false) {
+    host.dataset['chapter'] = next;
+    drawn.show(next);
+    if (!keepAngle) view.aim(next);
+  }
+  enter(options.chapter);
   const { travel } = journeyParts(options.journey);
   const glide = stopGlide(travel);
   let last: number | null = null;
@@ -243,16 +244,37 @@ function prepareView(host: HTMLElement, options: WaveViewOptions) {
   const flight = waveFlight(host, options.journey, drawn.arrival, options.explorer);
   const paint = painter(host, options, drawn, flight, view, renderer);
   function startMs(chapter: WaveChapter, previous?: WaveChapter, ended = false): number {
+    if (atMerger(options.bodies, chapter)) {
+      if (chapter === 'source') return ORBIT_START;
+      return options.stillness ? drawn.stillMs(options.wave) : COALESCENCE;
+    }
     if (chapter !== 'journey') return options.stillness ? drawn.stillMs(options.wave) : 0;
     // Coming from the full source chapter, pull away from the remnant
     // without repeating the orbit. An explicit chapter choice skips ahead.
+    if (previous === 'kilonova') return 0;
     if (previous === 'source') return ended ? COALESCENCE : 0;
     return ORBIT_START;
+  }
+  function turn(
+    next: WaveChapter,
+    current: WaveChapter,
+    ms: number,
+    ended: boolean,
+    playing: boolean,
+  ) {
+    if (next !== 'journey') flight.show(null);
+    const shared = atMerger(options.bodies, current) && atMerger(options.bodies, next);
+    const leaving = current === 'kilonova' && next === 'journey' && playing;
+    enter(next, shared || leaving);
+    // When the clock itself crossed the bookmark, keep its exact position.
+    if (shared && mergerChapter(ms) === next) return { time: ms };
+    if (leaving) return { time: COALESCENCE, from: ms };
+    return { time: startMs(next, current, ended) };
   }
   const dispose = () => {
     release(host, renderer, [flight, view, drawn]);
   };
-  return { renderer, drawn, view, flight, travel, paint, dispose, startMs, glide, elapsed };
+  return { renderer, drawn, view, flight, travel, paint, dispose, startMs, turn, glide, elapsed };
 }
 
 /** Tapping a landmark moves the same clock as playback. A drag or a scrub
@@ -291,6 +313,7 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
   let playing = !options.stillness;
   let ms = startMs(chapter);
   let ended = false;
+  let leaveAt: number | undefined;
   function setPlaying(next: boolean): void {
     glide.cancel();
     if (next && !playing && !options.stillness && ms >= 0) flight.resume(backwards ? 0 : travel);
@@ -309,31 +332,31 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       setPlaying(false);
       options.onOrigin?.();
     }
-    run.paint(chapter, ms);
+    if (ms >= 0) leaveAt = undefined;
+    run.paint(chapter, ms, leaveAt);
     if (playing && !ended && ms >= run.drawn.lengthMs(options.wave)) {
       ended = true;
       options.onChapterEnd?.();
     }
   });
 
-  function seek(time: number, next: WaveChapter | null = null): void {
+  function seek(time: number, reset = !atMerger(options.bodies, chapter)): void {
+    leaveAt = undefined;
     glide.cancel();
     flight.reset();
     if (time === ms && chapter === 'journey') flight.show(null);
     backwards = false;
     ms = time;
     ended = false;
-    if (chapter !== 'kilonova' || next !== null) run.view.aim(next);
+    if (reset) run.view.aim(chapter);
   }
 
   return {
     setChapter(next) {
-      if (next !== 'journey') flight.show(null);
-      const start = startMs(next, chapter, ended);
+      const change = run.turn(next, chapter, ms, ended, playing);
       chapter = next;
-      run.drawn.show(next);
-      host.dataset['chapter'] = next;
-      seek(start, next);
+      seek(change.time, false);
+      leaveAt = change.from;
     },
     setPlaying,
     seek(time, motion) {
@@ -358,7 +381,7 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       seek(ms < travel ? (options.stillness ? run.drawn.stillMs(options.wave) : travel) : 0);
     },
     restart() {
-      seek(chapter === 'journey' ? ORBIT_START : 0);
+      seek(chapter === 'journey' || atMerger(options.bodies, chapter) ? ORBIT_START : 0);
     },
     dispose: run.dispose,
   };

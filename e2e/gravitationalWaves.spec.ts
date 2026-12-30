@@ -124,8 +124,11 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await expect(view).toHaveAttribute('data-chapter', 'source');
     await expect(stage.getByRole('heading')).toHaveText('GW170817: two neutron stars merge');
     await expect(stage).toContainText('two neutron stars');
-    await expect(stage.getByTestId('wave-scale')).toContainText('under a thousandth');
-    await expect(stage.getByTestId('wave-moment')).toContainText(/Hz|merger|at rest/);
+    await expect(stage).toContainText('Ripples enlarged');
+    await expect(stage.getByRole('slider', { name: 'Merger and kilonova' })).toBeVisible();
+    await expect(stage.getByTestId('wave-moment')).toContainText(
+      /gravitational waves|spirals inward|merge/,
+    );
     expect(data).toEqual([]);
   });
   await test.step('When they ask about it, Then its card gives the neutron stars, the gamma rays and the kilonova', async () => {
@@ -163,14 +166,22 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await stage.getByRole('button', { name: 'The kilonova' }).click();
     await expect(view).toHaveAttribute('data-chapter', 'kilonova');
     await expect(page).toHaveURL(/chapter=kilonova/);
-    await expect(stage.getByTestId('wave-moment')).toContainText(/after the merger|Day/);
-    const clock = stage.getByRole('slider', { name: 'Time after the merger' });
+    await expect(stage.getByTestId('wave-moment')).toContainText(/first hour|after the merger|Day/);
+    const clock = stage.getByRole('slider', { name: 'Merger and kilonova' });
     await clock.press('End');
     await expect(view).toHaveAttribute('data-playing', 'false');
     await expect(clock).toHaveAttribute('aria-valuetext', /Day 28.*red and infrared/);
     await expect(view).toContainText('red glow');
     await clock.press('Home');
-    await expect(clock).toHaveAttribute('aria-valuetext', /1 h after the merger/);
+    await expect(clock).toHaveAttribute('aria-valuetext', /gravitational waves/);
+    await expect(view).toHaveAttribute('data-chapter', 'source');
+    await expect(page).toHaveURL(/wave=gw170817(?!.*chapter=kilonova)/);
+    await stage.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(view).toHaveAttribute('data-chapter', 'kilonova', { timeout: 30000 });
+    await expect(clock).toHaveAttribute('aria-valuetext', /after the merger|Day/, {
+      timeout: 30000,
+    });
+    await expect(page).toHaveURL(/chapter=kilonova/);
     await stage.getByRole('button', { name: 'Gold and platinum' }).click();
     const card = page.getByTestId('marker-card');
     await expect(card).toContainText('Strontium, the only element named directly');

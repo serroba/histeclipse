@@ -319,6 +319,15 @@
   opacity: calc(1 - var(--departure, 0));
 }
 
+.glow-caption:not([hidden])::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -24px auto -40px -16px;
+  width: 100vw;
+  background: linear-gradient(#02040a, rgb(2 4 10 / 70%), transparent);
+}
+
 .wave-3d.at-origin::after {
   content: '';
   position: absolute;
@@ -595,6 +604,7 @@
 }
 
 .glow-caption {
+  z-index: 1;
   pointer-events: none;
   max-width: min(335px, calc(100% - 32px));
 }
@@ -615,30 +625,39 @@
   accent-color: #ffc861;
 }
 
-.wave-stage[data-chapter='kilonova'] {
+.wave-stage.merger-story {
   gap: 4px;
   padding: 9px 12px;
 }
 
-.wave-stage[data-chapter='kilonova'] .wave-controls {
+.wave-stage.merger-story .wave-controls {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.wave-stage[data-chapter='kilonova'] .wave-controls > button:nth-child(3) {
+.merger-story[data-chapter='source'] .wave-controls > button:first-child,
+.merger-story[data-chapter='kilonova'] .wave-controls > button:nth-child(4) {
   display: none;
 }
 
-.wave-stage[data-chapter='kilonova'] .wave-control:not(.wave-chapter) {
+.merger-story[data-chapter='source'] .wave-controls > button:nth-child(6) {
+  grid-column: span 2;
+}
+
+.merger-story[data-chapter='source'] .wave-controls > button:nth-child(4) {
+  order: -1;
+}
+
+.wave-stage.merger-story .wave-control:not(.wave-chapter) {
   min-width: 0;
   padding-inline: 2px;
 }
 
-.wave-stage[data-chapter='kilonova'] .wave-controls > :nth-child(8) {
+.wave-stage.merger-story .wave-controls > :nth-child(8) {
   place-self: center;
 }
 
-.wave-stage[data-chapter='kilonova'] .wave-moment {
+.wave-stage.merger-story .wave-moment {
   min-height: 3.6em;
   font-size: 14px;
   line-height: 1.2;

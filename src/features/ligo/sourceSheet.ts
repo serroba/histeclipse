@@ -84,13 +84,14 @@ const VERTEX = /* glsl */ `
 const FRAGMENT = /* glsl */ `
   varying float phase;
   varying float shown;
+  uniform float sheetLight;
   void main() {
     vec3 rest = vec3(0.43, 0.53, 0.72);
     vec3 up = vec3(1.0, 0.78, 0.38);
     vec3 down = vec3(0.35, 0.7, 1.0);
     float k = clamp(abs(phase) * 2.5, 0.0, 1.0);
     vec3 colour = mix(rest, phase > 0.0 ? up : down, k);
-    gl_FragColor = vec4(colour, shown * (0.3 + 0.7 * k));
+    gl_FragColor = vec4(colour, sheetLight * shown * (0.3 + 0.7 * k));
   }
 `;
 
@@ -146,7 +147,7 @@ export function tidalStretch(radius: number, apart: number): number {
 export interface SourceSheet {
   readonly group: Group;
   /** Move the sheet and the bodies for the wave at `t`, s from the merger. */
-  set(wave: Waveform, t: number): void;
+  set(wave: Waveform, t: number, release?: number): void;
   dispose(): void;
 }
 
@@ -266,10 +267,12 @@ export function createSourceSheet(bodies: Bodies): SourceSheet {
   };
   const geometry = own(new BufferGeometry());
   geometry.setAttribute('position', new BufferAttribute(sheetSegments(), 3));
+  const sheetLight = { value: 1 };
   const material = own(
     new ShaderMaterial({
       defines: { BINS },
       uniforms: {
+        sheetLight,
         table: { value: new Float32Array(BINS * 2) },
         reach: { value: REACH },
         near: { value: NEAR },
@@ -283,13 +286,19 @@ export function createSourceSheet(bodies: Bodies): SourceSheet {
   const sheet = new LineSegments(geometry, material);
   sheet.frustumCulled = false;
   const [first, second, final] = bodiesOf(bodies, own);
+  const remnantSize = final.scale.x;
   group.add(sheet, first, second, final);
 
   let orbit: { readonly wave: Waveform; readonly of: Orbit } | null = null;
   const pairs = material.uniforms['table']?.value as Float32Array;
   return {
     group,
-    set(wave, t) {
+    set(wave, t, release = 0) {
+      sheetLight.value = 1 - release;
+      sheet.scale.setScalar(1 - 0.76 * release);
+      final.scale.setScalar(remnantSize * (1 - release) ** 2);
+      // The orbit and the newborn plumes tip together as the view widens.
+      group.rotation.x = -0.78 * release;
       if (orbit?.wave !== wave) orbit = { wave, of: orbitOf(wave) };
       // Spread the neutron stars' tenfold higher pitches across the same
       // number of rings so adjacent crests remain distinct on the model.

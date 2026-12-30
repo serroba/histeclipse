@@ -319,7 +319,7 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     const shown = [...stage().querySelectorAll<HTMLButtonElement>('.wave-chapter')]
       .filter((button) => button.hidden === false)
       .map((button) => button.textContent);
-    expect(shown).toEqual(['The source', 'The journey', 'Space', 'At Livingston', 'The kilonova']);
+    expect(shown).toEqual(['The source', 'The kilonova', 'The journey', 'Space', 'At Livingston']);
     click('Next');
     expect(store.get().waveChapter).toBe('space');
     click('At Livingston');
@@ -385,8 +385,19 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     expect(showCard).toHaveBeenLastCalledWith(HEAVY_ELEMENTS_CARD);
     click('The source');
     expect(more()?.hidden).toBe(true);
+    expect(slider.parentElement?.hidden).toBe(false);
+    expect(document.querySelector<HTMLElement>('.glow-caption')?.hidden).toBe(false);
+    view?.options.onGlow?.(-2000);
+    expect(store.get().waveChapter).toBe('kilonova');
+    view?.options.onGlow?.(-2050);
+    expect(store.get().waveChapter).toBe('source');
+    click('Next');
+    expect(store.get().waveChapter).toBe('kilonova');
+    view?.options.onChapterEnd?.();
+    expect(store.get().waveChapter).toBe('journey');
     expect(slider.parentElement?.hidden).toBe(true);
-    expect(document.querySelector<HTMLElement>('.glow-caption')?.hidden).toBe(true);
+    click('Kilonova');
+    expect(store.get().waveChapter).toBe('kilonova');
     store.set((state) => ({ ...state, wave: 'gw150914', waveChapter: 'source' }));
     await settled();
     expect(more()).toBeUndefined();

@@ -136,7 +136,11 @@ function caption(trip: Trip) {
   );
   return {
     root,
-    show(share: number) {
+    show(share: number, fromGlow: boolean) {
+      const detail = fromGlow
+        ? 'Following the gravitational wave'
+        : 'Slowed model · Ripples exaggerated';
+      if (scale.textContent !== detail) scale.textContent = detail;
       const name =
         share < 0.1
           ? trip.source
@@ -150,7 +154,8 @@ function caption(trip: Trip) {
                 ? 'Through the Solar System'
                 : 'Arrival at Earth';
       date.hidden = share < APPROACH_SHARE;
-      if (title.textContent !== name) title.textContent = name;
+      const label = fromGlow ? 'Leaving the kilonova' : name;
+      if (title.textContent !== label) title.textContent = label;
       root.classList.toggle('brief', share > 0.28);
     },
   };
@@ -201,7 +206,7 @@ function trace(
 
 interface WaveFlight {
   readonly origin: Vector3 | undefined;
-  show(ms: number | null): void;
+  show(ms: number | null, fromGlow?: boolean): void;
   resume(to?: number): void;
   reset(): void;
   dispose(): void;
@@ -240,8 +245,10 @@ export function waveFlight(
   const camera = guide(trip, arrival, travel);
   let origin: Vector3 | undefined;
   let last: number | null = null;
-  function show(ms: number | null) {
-    if (ms === last) return;
+  let leaving = false;
+  function show(ms: number | null, fromGlow = false) {
+    if (ms === last && leaving === fromGlow) return;
+    leaving = fromGlow;
     const atEarth = last !== null && last >= travel;
     last = ms;
     root.hidden = ms === null;
@@ -255,7 +262,7 @@ export function waveFlight(
     track.style.opacity =
       share === 0 ? '' : String(1 - MathUtils.smoothstep(share, APPROACH_SHARE, 0.972));
     track.hidden = share === 1;
-    heading.show(share);
+    heading.show(share, fromGlow);
     explorer.layer.update({
       place(scene) {
         if (!arrival.parent || arrival.parent.type === 'Scene') scene.onEarth.add(arrival);
@@ -292,6 +299,7 @@ export function departure(
   camera: PerspectiveCamera,
   flight: WaveFlight,
   ms: number,
+  fromGlow = false,
 ): PerspectiveCamera {
   const progress = MathUtils.smoothstep(ms, COALESCENCE, 0);
   const wide = camera.clone();
@@ -308,7 +316,7 @@ export function departure(
       h,
     );
   }
-  wide.position.multiplyScalar(0.88 * 28 ** progress);
+  wide.position.multiplyScalar((fromGlow ? 1 : 0.88) * 28 ** progress);
   wide.far = wide.position.length() + 12;
   wide.updateProjectionMatrix();
   host.style.setProperty('--departure', String(MathUtils.smoothstep(progress, 0.45, 1)));
