@@ -1,3 +1,4 @@
+import { estimatedStars } from '../../data/starVisits';
 import { planetReports } from '../../data/planetReports';
 import { hostProfile, planetProfile, type HipRow } from './profile';
 import { element } from '../../ui/dom';
@@ -92,7 +93,8 @@ function starFacts(system: System, row: HipRow, toggle: HTMLButtonElement) {
       element(
         'p',
         {},
-        String(Number((3261.563777 / system.parallax).toPrecision(3))) +
+        (estimatedStars.has(system.hip) ? 'Rough Hipparcos estimate · ' : '') +
+          String(Number((3261.563777 / system.parallax).toPrecision(3))) +
           ' light-years from the Sun',
       ),
       element('p', {}, 'No planetary system listed here. The surface is illustrative.'),

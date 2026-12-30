@@ -31,7 +31,13 @@ afterEach(() => {
 });
 
 it('identifies the sky row by HIP and keeps disputed reports distinct', () => {
-  expect(stars).toHaveLength(561);
+  expect(stars).toHaveLength(564);
+  expect(stars.find((s) => s.hip === 27989)).toMatchObject({
+    name: 'Betelgeuse',
+    designation: 'α Ori',
+    distance: 'roughly 427 ly',
+    planets: '',
+  });
   expect(stars.filter((s) => s.planets)).toHaveLength(117);
   expect(stars.find((s) => s.hip === 37826)).toMatchObject({
     name: 'Pollux',
@@ -125,7 +131,7 @@ it('hands the last sky position to the viewer, keeping the original look for ret
   const before = store.get();
   click('.sky-visit');
   await Promise.resolve();
-  expect(store.get()).toEqual({ ...before, exo: '37826~star' });
+  expect(store.get()).toEqual({ ...before, exo: '37826' });
   const held = takeStar(document);
   expect(held).toMatchObject({ x: 200, y: 340 });
   held?.release();
@@ -150,5 +156,5 @@ it('skips motion when requested', () => {
   const { scene, store, click } = setup();
   click('.sky-visit');
   expect(scene.glideTo).not.toHaveBeenCalled();
-  expect(store.get().exo).toBe('37826~star');
+  expect(store.get().exo).toBe('37826');
 });

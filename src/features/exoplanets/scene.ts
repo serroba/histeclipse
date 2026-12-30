@@ -1,3 +1,6 @@
+import { estimatedStars } from '../../data/starVisits';
+import { heatColor, temperatureFromBV } from '../../sky/starColor';
+import { lookAround, type Outlook } from './lookAround';
 import {
   AmbientLight,
   BufferGeometry,
@@ -154,7 +157,12 @@ function build(
   dispose(root);
   labels.replaceChildren();
   const background = sky(points, system.index);
-  const colour = new Color().fromArray(points.colours, system.index * 3);
+  const estimate = estimatedStars.get(system.hip);
+  // At close range show the thermal colour without the naked-eye
+  // desaturation used for tiny points in the night sky.
+  const colour = estimate
+    ? new Color(...heatColor(temperatureFromBV(estimate.bv), 1))
+    : new Color().fromArray(points.colours, system.index * 3);
   const sun = new Mesh(new SphereGeometry(1, 48, 32), photosphere(colour));
   const host = element('button', {
     type: 'button',
@@ -267,6 +275,7 @@ function place(
 
 export interface SceneView {
   show(subject: Subject): void;
+  look(view: Outlook): void;
   draw(jd: number): void;
   /** Go to a distance, in the scene's units. */
   readonly go: OrbitCamera['go'];
@@ -293,6 +302,7 @@ export function createScene(
   scene.add(root, light, new AmbientLight(0xb8c9ee, 0.68));
   let model: Built | undefined;
   let subject: Subject | undefined;
+  let closeSky: (() => void) | undefined;
   let lastJD = NaN;
   const drawnFrom = new Vector3();
   function measured(now: Subject): Sight {
@@ -309,7 +319,13 @@ export function createScene(
   observer.observe(host);
   fit();
   return {
+    look(view) {
+      closeSky?.();
+      closeSky = lookAround(host, renderer, points, view);
+    },
     show(next) {
+      closeSky?.();
+      closeSky = undefined;
       const { system, linear, focus } = next;
       if (!model || system !== subject?.system || linear !== subject.linear)
         model = build(root, system, linear, points, labels, visit);
@@ -335,6 +351,7 @@ export function createScene(
     },
     go: orbit.go,
     dispose() {
+      closeSky?.();
       observer.disconnect();
       orbit.dispose();
       dispose(root);

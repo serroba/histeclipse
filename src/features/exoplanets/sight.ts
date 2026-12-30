@@ -161,7 +161,7 @@ function bodySight({ system, focus, outside }: Subject, fills: number): Sight {
   const stops: ZoomStop[] = [
     { distance: fills, label: name, title: `The whole of ${name}` },
     !system.planets.length
-      ? wayOut(limit, outside, 'Back to the sky')
+      ? wayOut(limit, outside, outside)
       : wayOut(limit, planet ? 'Its system' : 'Its planets', `The whole system of ${system.name}`),
   ];
   const view: RulerView = {

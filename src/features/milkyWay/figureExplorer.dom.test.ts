@@ -109,17 +109,18 @@ function open() {
   return { go, dialog, field, slider, move, close, click };
 }
 
-it('picks a close-up by HIP, leaving uncertain landmarks selectable without a spurious visit', () => {
+it('visits estimated and measured landmarks by HIP without hiding uncertainty', () => {
   const { go, dialog, field, move, close, click } = open();
   expect(dialog.querySelectorAll('.is-belt')).toHaveLength(3);
   click('[aria-label^="Betelgeuse,"]');
   expect(dialog.querySelector('.figure-info')?.textContent).toContain('roughly');
-  expect(dialog.querySelector('.figure-info')?.textContent).not.toContain('Visit star');
+  click('.figure-info button');
+  expect(go.visit).toHaveBeenCalledWith('27989~sky');
   click('[aria-label="Clear selection"]');
   move('67');
   click('[aria-label^="Rigel,"]');
   click('.figure-info button');
-  expect(go.visit).toHaveBeenCalledWith(24436);
+  expect(go.visit).toHaveBeenCalledWith('24436~sky');
   expect(takeStar(document)).toBeDefined();
   click('[aria-label="Clear selection"]');
   field.dispatchEvent(new MouseEvent('click', { clientX: 0, clientY: 0 }));

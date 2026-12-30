@@ -1,13 +1,13 @@
 import type { NamedStar } from '../../data/starNames';
-import { flight } from './flight';
+import { journey } from './journey';
+import type { FigureDepths } from '../../data/figureDepths';
 import { planetReports } from '../../data/planetReports';
-import { starPoints, type NearbyStars } from '../../data/nearbyStars';
-import { starColor } from '../../sky/starColor';
+import type { NearbyStars } from '../../data/nearbyStars';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
 import { formatDate } from '../../time/format';
 import { element } from '../../ui/dom';
 import { animationLoop } from '../../util/animationLoop';
-import { axis, label, matching, systems, toScale, type System, type Focus } from './catalogue';
+import { axis, label, matching, toScale, type System, type Focus } from './catalogue';
 import { detailsToggle, facts } from './evidence';
 import { systemRuler } from './ruler';
 import { createScene } from './scene';
@@ -203,77 +203,21 @@ function hintFor(system: System, focus: Focus, exact: boolean): string {
   return orbits + ' · Enlarged bodies · Drag to rotate';
 }
 
-/** Keep a stable object for the 3D model and the archive name for the evidence. */
-function namedHosts(names: ReadonlyMap<number, string>) {
-  const named = new Map<System, System>();
-  for (const system of systems) {
-    const name = names.get(system.hip);
-    if (name !== undefined) named.set(system, { ...system, name });
-  }
-  return (system: System) => named.get(system) ?? system;
-}
-
-function journey(host: HTMLElement, stars: NearbyStars, named: readonly NamedStar[]) {
-  const skyNames = new Map(named.map((star) => [star.hip, star.name]));
-  const landmarks = new Map(named.map((star) => [star.index, star.name]));
-  const points = starPoints(stars, starColor);
-  const destinations = new Map(systems.map((s) => [s.hip, s]));
-  for (const { hip, index, name } of named) {
-    const row = stars.stars[index];
-    if (row && !destinations.has(hip))
-      destinations.set(hip, { hip, index, name, parallax: row[2], planets: [] });
-  }
-  const display = namedHosts(skyNames);
-  let closeFlight: (() => void) | undefined;
-  function showSun(s: System) {
-    closeFlight = flight(host, points, landmarks, display(s));
-  }
-
-  function stop() {
-    closeFlight?.();
-    closeFlight = undefined;
-  }
-  return {
-    skyNames,
-    points,
-    display,
-    showSun,
-    stop,
-    find(id: string | undefined, name: string | undefined) {
-      const s = destinations.get(Number(id));
-      if (s && (s.planets.length || name === 'star')) return s;
-      return undefined;
-    },
-    approach(current: System | undefined, focus: Focus, arrive: (space?: boolean) => void) {
-      if (!current || focus !== 'star') {
-        arrive();
-        return;
-      }
-      closeFlight = flight(host, points, landmarks, display(current), () => {
-        arrive(true);
-      });
-    },
-  };
-}
-
 function details(
   page: ReturnType<typeof controls>,
   s: System,
   focus: Focus,
   alias: string | undefined,
-  showSun: (s: System) => void,
   row: NearbyStars['stars'][number],
+  displayed: System,
 ) {
   const { panel, toggle, nav, time } = page;
   const info = facts(s, focus, row, toggle, alias);
-  if (focus === 'star')
-    info.querySelector('.exo-evidence')?.prepend(
-      button('Find the Sun', () => {
-        time.pause();
-        showSun(s);
-      }),
-    );
   panel.replaceChildren(info);
+  page.look.value = String(s.hip);
+  panel.scrollTop = 0;
+  nav.show(displayed, focus);
+  page.search.show(s);
   nav.bar.hidden = time.root.hidden = !s.planets.length;
 }
 function controls(
@@ -290,57 +234,97 @@ function controls(
   const linear = element('input', { type: 'checkbox' });
   const hint = element('span');
   const scale = element('label', {}, linear, ' Linear distances');
-  const description = element('div', { class: 'exo-hint' }, scale, hint);
+  const look = button('Look around', () => {
+    choose(look.value + '~sky');
+  });
+  look.className = 'exo-look';
+  const description = element('div', { class: 'exo-hint' }, look, scale, hint);
   pauseForEvidence(panel, time.pause);
   host.replaceChildren(search.root, field, panel, nav.bar, description, time.root);
-  return { search, time, nav, field, panel, toggle, linear, hint, scale };
+  return { search, time, nav, field, panel, toggle, linear, hint, scale, look };
+}
+
+function stage(
+  host: HTMLElement,
+  field: HTMLElement,
+  trip: ReturnType<typeof journey>,
+  choose: (key: string | null) => void,
+  get: () => { current: System | undefined; focus: Focus },
+  visiting: boolean,
+) {
+  const ruler = systemRuler(field, (distance, transition) => {
+    scene.go(distance, transition);
+  });
+  host.append(ruler.node);
+  const scene = createScene(
+    field,
+    trip.points,
+    ruler,
+    (p) => {
+      const { current } = get();
+      if (current) choose(String(current.hip) + '~' + (p === 'star' ? p : p.name));
+    },
+    () => {
+      const { current, focus } = get();
+      if (!current) return;
+      const id = String(current.hip);
+      choose(focus !== null && current.planets.length ? id : visiting ? id + '~sky' : null);
+    },
+  );
+  return { ruler, scene };
+}
+
+function showSubject(
+  page: ReturnType<typeof controls>,
+  scene: ReturnType<typeof createScene>,
+  current: System,
+  focus: Focus,
+  outside: string,
+) {
+  const { linear, scale, hint } = page;
+  const exact = linear.checked && !linear.disabled;
+  // One orbit is to scale either way: nothing to choose.
+  scale.hidden = focus !== null || current.planets.length === 1;
+  hint.textContent = hintFor(current, focus, exact);
+  scene.show({
+    system: current,
+    focus,
+    linear: exact,
+    outside,
+  });
 }
 
 export function createViewer(
   host: HTMLElement,
   choose: (key: string | null) => void,
-  stars: NearbyStars,
+  nearby: NearbyStars,
   outside: string,
   named: readonly NamedStar[],
+  depths: FigureDepths | null,
 ): Viewer {
-  const trip = journey(host, stars, named);
-  const { skyNames, points, display } = trip;
+  const visiting = outside === 'Sky' || outside === 'Constellation';
+  const trip = journey(host, nearby, named, depths, visiting);
+  const { skyNames, display, stars } = trip;
   const page = controls(host, choose, skyNames);
-  const { search, time, nav, field, panel, linear, hint, scale } = page;
-  const ruler = systemRuler(field, (distance, transition) => {
-    scene.go(distance, transition);
-  });
-  host.append(ruler.node);
+  const { time, field, panel, linear } = page;
   let current: System | undefined,
     focus: Focus = null,
     jd = 0;
-  const scene = createScene(
-    field,
-    points,
-    ruler,
-    (p) => {
-      if (current) choose(String(current.hip) + '~' + (p === 'star' ? p : p.name));
-    },
-    () => {
-      if (current) choose(focus !== null && current.planets.length ? String(current.hip) : null);
-    },
-  );
+  let looking = false;
+  const { scene, ruler } = stage(host, field, trip, choose, () => ({ current, focus }), visiting);
   function refresh() {
-    if (!current) return;
-    const exact = linear.checked && !linear.disabled;
-    // One orbit is to scale either way: nothing to choose.
-    scale.hidden = focus !== null || current.planets.length === 1;
-    hint.textContent = hintFor(current, focus, exact);
-    scene.show({ system: display(current), focus, linear: exact, outside });
+    if (current && !looking)
+      showSubject(page, scene, display(current), focus, visiting ? 'Local sky' : outside);
   }
   linear.addEventListener('change', refresh);
   const loop = animationLoop((seconds) => {
+    if (looking) return;
     scene.draw(jd + time.tick(seconds));
   }, 1 / 60);
   loop.start();
   return {
     approach(arrive) {
-      trip.approach(current, focus, arrive);
+      trip.approach(current, arrive);
     },
     render(state) {
       const [id, name] = (state.exo ?? '').split('~');
@@ -354,18 +338,24 @@ export function createViewer(
         return;
       }
       field.hidden = ruler.node.hidden = false;
-      const next = name === 'star' ? 'star' : (s.planets.find((p) => p.name === name) ?? null);
+      const next =
+        name === 'star' || name === 'sky'
+          ? 'star'
+          : (s.planets.find((p) => p.name === name) ?? null);
       jd = momentJulianDay(state.time);
       time.set(s, next, state, s !== current);
-      if (s === current && next === focus) return;
+      if (s === current && next === focus && looking === (name === 'sky')) return;
+      looking = name === 'sky';
       trip.stop();
       current = s;
       focus = next;
       linear.disabled = s.planets.some((p) => axis(p) === null);
-      details(page, s, focus, skyNames.get(s.hip), trip.showSun, row);
-      panel.scrollTop = 0;
-      nav.show(display(s), focus);
-      search.show(s);
+      if (looking) {
+        time.pause();
+        scene.look({ system: display(s), names: trip.landmarks, choose });
+        return;
+      }
+      details(page, s, focus, skyNames.get(s.hip), row, display(s));
       refresh();
     },
     dispose() {

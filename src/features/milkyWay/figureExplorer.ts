@@ -1,3 +1,4 @@
+import { estimatedStars, destinationFor } from '../../data/starVisits';
 import { systems } from '../../data/planetarySystems';
 import type { StarNames } from '../../data/starNames';
 import { horizonMatrix } from '../../sky/horizon';
@@ -15,25 +16,18 @@ import './figureExplorer.css';
 interface Journey {
   sky: () => void;
   beside(): void;
-  visit(hip: number): void;
+  visit(key: string): void;
 }
 
 const belt = new Set([25930, 26311, 26727]);
-// Familiar landmarks absent from the nearby-stars sample. These names
-// identify the drawing only and never create a close-up destination.
-const landmarks = new Map([
-  [27989, 'Betelgeuse'],
-  [25930, 'Mintaka'],
-  [26311, 'Alnilam'],
-]);
-
 function destinations(figure: FigureInSpace, file: StarNames | null, orion: boolean) {
   const names = new Map(systems.map((s) => [s.hip, s.name]));
   for (const [, hip, name] of file?.stars ?? []) names.set(hip, name);
+  for (const [hip, entry] of estimatedStars) names.set(hip, entry.name);
   return figure.stars
     .map((star) => ({
       star,
-      name: names.get(star.hip) ?? landmarks.get(star.hip) ?? 'HIP ' + String(star.hip),
+      name: names.get(star.hip) ?? 'HIP ' + String(star.hip),
       visit: names.has(star.hip),
       belt: orion && belt.has(star.hip),
     }))
@@ -141,7 +135,7 @@ function selection(field: HTMLElement, info: HTMLElement, go: Journey, redraw: (
                 y: dot.top + dot.height / 2,
                 release: () => undefined,
               });
-            go.visit(item.star.hip);
+            go.visit(destinationFor(item.star.hip));
           }),
         );
       info.append(clear);

@@ -1,3 +1,4 @@
+import { estimatedStars, destinationFor } from '../../data/starVisits';
 import { systems } from '../../data/planetarySystems';
 import { planetReports } from '../../data/planetReports';
 import type { HipStars } from '../../data/skyCultures';
@@ -29,10 +30,17 @@ export function visitableStars(
   const named = new Map(names.stars.map((row) => [row[1], row]));
   const hosts = new Map(systems.map((s) => [s.hip, s]));
   const stars: Star[] = [];
-  function add(id: number, sky: number | undefined, parallax: number | null | undefined) {
+  function identification(id: number) {
     const star = named.get(id);
+    const estimate = estimatedStars.get(id);
+    return {
+      name: star?.[2] ?? hosts.get(id)?.name ?? estimate?.name,
+      designation: star?.[3] ?? estimate?.bayer ?? 'HIP ' + String(id),
+    };
+  }
+  function add(id: number, sky: number | undefined, parallax: number | null | undefined) {
+    const { name, designation } = identification(id);
     const system = hosts.get(id);
-    const name = star?.[2] ?? system?.name;
     if (sky === undefined || name === undefined || typeof parallax !== 'number' || parallax <= 0)
       return;
     const report = system?.parallax === parallax ? planetReports(system.planets) : null;
@@ -42,8 +50,8 @@ export function visitableStars(
       index: sky,
       hip: id,
       name,
-      designation: star?.[3] ?? 'HIP ' + String(id),
-      distance,
+      designation,
+      distance: estimatedStars.has(id) ? 'roughly ' + distance : distance,
       planets: report ? [report.count, report.status].filter(Boolean).join(' · ') : '',
     });
   }
@@ -125,7 +133,7 @@ async function fly(
       release,
     });
   }
-  store.set((state) => ({ ...state, exo: String(target.star.hip) + '~star' }));
+  store.set((state) => ({ ...state, exo: destinationFor(target.star.hip) }));
 }
 
 function selection(container: HTMLElement, frame: () => StarFrame, visit: (mark: Mark) => void) {

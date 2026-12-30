@@ -402,7 +402,11 @@ it('shows a star without a listed system without inventing a planet, radius or o
   expect(stage.querySelector<HTMLElement>('.exo-clock')?.hidden).toBe(true);
   expect(stage.textContent).toContain('No planetary system listed here');
   expect(stage.textContent).not.toMatch(/NaN|Infinity|undefined/);
-  stage.querySelector<HTMLButtonElement>('.exo-evidence button')?.click();
+  stage.querySelector<HTMLButtonElement>('.exo-look')?.click();
+  expect(store.get().exo).toBe('32349~sky');
+  expect(stage.querySelector('.outlook-title')?.textContent).toContain('Sky from Sirius');
+  stage.querySelector<HTMLButtonElement>('.outlook-links button')?.click();
+  expect(store.get().exo).toBe('32349~star');
   store.set((s) => ({ ...s, exo: '37826~star' }));
   expect(stage.querySelector('h2')?.textContent).toBe('Pollux');
   expect(stage.querySelector('nav')?.hidden).toBe(false);
