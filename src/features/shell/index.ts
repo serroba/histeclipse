@@ -6,6 +6,7 @@
 
 export { openOverRegion } from './firstView';
 export { followHistory } from './history';
+export { foldForSky } from './hudFold';
 export { listenForInput } from './input';
 export { keepCentred } from './layout';
 export { createNotices } from './notices';

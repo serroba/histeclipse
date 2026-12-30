@@ -208,12 +208,13 @@
   }
 }
 
-/* A short date and toolbar leave the map in view while reading a chart. */
+/* A short date and toolbar leave room for the sky or a map beside a chart. */
 @media (max-width: 760px), (max-height: 500px) and (max-width: 1024px) {
   :where(
       [id='app']:has(
         .bottom[data-deep='on'],
         .bottom[data-eclipse],
+        .sky-options:not([hidden]),
         .launch-track:not([hidden]) .day-leave:not([hidden]),
         .globe-panels-list > :not([hidden]),
         .curves-tools:not([hidden]),
@@ -245,6 +246,7 @@
     &[data-fold='folded']
       :is(
         .hud-more,
+        .sky-options,
         .viewpoints,
         .hud-actions,
         .earth-life:where(:not([data-return-age], :has(.fossil-focus:not([hidden]))))
@@ -329,6 +331,56 @@
     .bar-fold {
     display: flex;
     margin: 0 auto;
+  }
+}
+
+/* Keep the way back to Orbit beside the sky's aiming controls. The calendar
+   waits behind the chevron unless it carries the eclipse's timing uncertainty. */
+@media (max-width: 600px) {
+  :where([id='app']:not(.at-observer)) .hud:has(.sky-options:where(:not([hidden]))) {
+    & .hud-fold {
+      top: 40px;
+    }
+    & .hud-fold::after {
+      inset: -2px -5px -8px;
+    }
+    & .viewpoints:not([hidden]) {
+      display: block;
+      float: left;
+      margin-right: 8px;
+    }
+    & .aim-switch .switch-label {
+      display: none;
+    }
+    & .aim-switch button {
+      min-width: 44px;
+    }
+    & .sky-caption {
+      clear: left;
+    }
+    @media (max-width: 400px) {
+      & .view-pick-lead {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+    }
+    @media (max-width: 349px) {
+      & .hud-when {
+        font-size: 14px;
+      }
+      & .view-pick {
+        padding-inline: 6px;
+        gap: 2px;
+      }
+      & .aim-switch button {
+        padding-inline: 5px;
+      }
+    }
+  }
+  :where([id='app']:not(:has(.bottom[data-eclipse])))
+    .hud[data-fold='folded']:where(:has(.sky-options:not([hidden])))
+    .hud-detail {
+    display: none;
   }
 }
 

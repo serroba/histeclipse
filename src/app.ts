@@ -88,6 +88,7 @@ import { mountTimelineScale } from './features/timelineScale';
 import {
   createNotices,
   createPanels,
+  foldForSky,
   followHistory,
   keepCentred,
   listenForInput,
@@ -587,7 +588,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   }
 
   /** The sky, entered or left: the globe makes way for it. */
-  function showSky(state: ViewState): void {
+  function showSky(state: ViewState, previous: ViewState | null): void {
+    foldForSky(hud, previous?.mode, state.mode);
     globeContainer.hidden = state.mode === 'sky';
     sky.render(state);
   }
