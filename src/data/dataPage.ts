@@ -101,7 +101,7 @@ function row(
   });
   if (dataset.detailManifest !== undefined)
     entries.push(
-      `<li>${link(dataset.detailManifest, 'Country balances on Histeclipse Earth')}</li>`,
+      `<li>${link(dataset.detailManifest, 'Country balances on Histeclipse Earth')} · Includes Denmark’s supply and conversion accounts for 1990–2024.</li>`,
     );
   if (dataset.imageManifest !== undefined)
     entries.push(`<li>${link(dataset.imageManifest, 'Monthly maps on Histeclipse Earth')}</li>`);

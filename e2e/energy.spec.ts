@@ -188,8 +188,26 @@ test('follow the two sides of final use and the electricity gap on one clock @mo
   await slider.press('ArrowLeft');
   await mode('Electricity supply');
   await expect(history).toContainText('9,029.427 TJ');
+  await expect(history).toContainText('Heat plants used 7,296.08 TJ');
+  await expect(history).toContainText('subtracts 1,733.346 TJ');
   await diagram.scrollIntoViewIfNeeded();
   await expect(diagram).toBeInViewport({ ratio: 0.9 });
+  for (const [label, figure] of [
+    ['Supply and trade', '627,832.336'],
+    ['Conversion and losses', '538,536.588'],
+    ['Final and non-energy use', '530,655.861'],
+    ['Heat balance', '107,021.994'],
+    ['Combined heat and power', '84,889.861'],
+  ] as const) {
+    await mode(label);
+    await expect(history.getByRole('table')).toContainText(figure);
+    await diagram.scrollIntoViewIfNeeded();
+    await expect(diagram).toBeInViewport({ ratio: 0.9 });
+  }
+  await slider.press('ArrowRight');
+  await expect(group).toHaveValue('Combined heat and power');
+  await expect(history).toContainText('2024');
+  await slider.press('ArrowLeft');
   await toggle.click();
   if (info.project.name === 'mobile') {
     await sheet.locator('.sheet-toggle').tap();

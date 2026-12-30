@@ -3,8 +3,8 @@
 [Energy metabolism](https://github.com/serroba/histeclipse/issues/2564) starts in 1990.
 This is the source and accounting review for [#2565](https://github.com/serroba/histeclipse/issues/2565)
 and [#2566](https://github.com/serroba/histeclipse/issues/2566). The 1990–2024 map and country histories use a local overview.
-The [country balances](https://serroba.github.io/histeclipse-earth/releases/energy-1.0.0/manifest.json)
-are available from Histeclipse Earth. Both come from the same archived responses.
+The [country balances](https://serroba.github.io/histeclipse-earth/releases/energy-1.1.0/manifest.json)
+are available from Histeclipse Earth. The overview and detail use the same edition of UNdata.
 
 ## Explore the record
 
@@ -33,11 +33,18 @@ The fixed group covers 52.01% of world population in 2024.
 In **Electricity, heat and fuels**, choose **Where does the energy go?** to compare
 carriers and sectors either side of the final total. Each country keeps the same scale
 through time. **Electricity supply** compares gross generation and imports against
-exports, energy sector use, network losses and deliveries. A grey gap shows a difference
-whose cause is unknown. Of 3,098 years with all six figures, 658 agree within 0.003 TJ,
+exports, energy sector use, network losses and deliveries. Grey shows the difference
+between those sides. Of 3,098 area-years with all six figures, 658 agree within 0.003 TJ,
 allowing for rounding each input to 0.001 TJ. A missing figure hides the grid diagram.
-The tables retain available values. A full account of fuel inputs to combined plants,
-stock changes and non-energy uses still needs more observations.
+The tables retain available values. Denmark has additional observations for the
+electricity used by heat plants and the statistical adjustment. Its grid balances
+within rounding in all 35 years.
+
+In **Denmark**, start with **Supply and trade**, follow **Conversion and losses** and
+**Final and non-energy use**, then choose **Where does the energy go?** to see how
+end users divide the same total. **Combined heat and power** and **Heat balance**
+show two of the steps in more detail. Use the year control to follow the same step.
+The other 217 reporting areas retain the original detail.
 
 From a country, open **Compare on Earth** to visit night lights, extraction or territorial
 emissions. The return button restores the country, camera and original year during this
@@ -269,6 +276,30 @@ The [Danish Energy Agency, pp. 15–16](https://ens.dk/media/6308/download#page=
 reports 41,650 + 16,659 + 25,112 = 83,421 TJ of CHP heat, 62% of gross district
 heating. The archive exceeds that figure by 1,468.861 TJ. The cause remains open.
 
+### Denmark from supply to use
+
+The [Danish balance](https://data.un.org/WS/rest/data/UNSD,DF_UNData_EnergyBalance,1.0/208...HSO?startPeriod=1990)
+contains 9,944 observations. The CSV and XML match. Release 1.1.0 adds 1,022
+observations across 31 series. The full response includes 700 existing observations
+that match the global files. The following checks use 2023 TJ, rounded to three decimals.
+
+- Production of 393,070.137 and imports of 919,481.529, less exports of 638,035.209
+  and international shipping and aviation fuel of 58,617.267, plus a stock draw of
+  11,933.146, give domestic supply of 627,832.336.
+- Subtract the signed statistical difference (−2,274.265). Apply signed transfers
+  (−584.905), net transformation (−17,499.329), own use (−38,831.453) and losses
+  (−34,654.326). The published consumption of 538,536.588 includes 7,880.728
+  of non-energy uses. The published final energy of 530,655.861 agrees within
+  0.001 TJ after removing them.
+- Combined heat and power plants took 147,587.391 of reported fuels (147,587.392 when
+  summing the individually rounded figures on the site) and produced
+  39,420.270 of electricity and 84,889.861 of heat. This leaves a net change of
+  −23,277.260. The fuel inputs do not identify the share of each producer type.
+- The grid difference of 9,029.427 agrees within 0.001 TJ with the 7,296.080 of
+  electricity consumed by heat plants plus a statistical difference of 1,733.346.
+  Subtract the latter in the grid account. Keep heat inputs absent in 1990–93 and
+  2008, when the reported statistical difference alone accounts for the grid gap.
+
 ### Release status and edition differences
 
 The public CSV and structure-specific XML agreed on
@@ -309,6 +340,9 @@ a replacement or overwrites a pin. For a fresh edition keep all of the following
    Save `final.csv` and `final.xml` at the archive root, and each other pair as
    `detail/<name>.csv` and `detail/<name>.xml`. The staged manifest records all these
    request URLs, digests and observation counts.
+   Also request [all Danish transactions in TJ](https://data.un.org/WS/rest/data/UNSD,DF_UNData_EnergyBalance,1.0/208...HSO?startPeriod=1990)
+   in both formats as `review/dk-audit.csv` and `review/dk-audit.xml`. Check the paired
+   responses and the overlapping observations before releasing additional columns.
 3. For generation save [the structure](https://data.un.org/WS/rest/dataflow/UNSD/DF_UNDATA_ENERGY/latest?references=all)
    in `generation/structure.xml` and request CSV for [output.csv](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A..7000+8000.01+019?startPeriod=1990),
    [powerSources.csv](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A..7000G+7000H+7000N+7000O+7000S+7000W.01?startPeriod=1990)
@@ -343,16 +377,16 @@ Ordinary Earth startup requests none of these files.
 
 | Destination          |                        Measured local files | Added GB per month at 1,000 / 10,000 cold opens |
 | -------------------- | ------------------------------------------: | ----------------------------------------------: |
-| Private archive      |                        25,840,698 raw bytes |                              No public requests |
+| Private archive      |                        27,429,522 raw bytes |                              No public requests |
 | histeclipse          |              174,061 bytes for the overview |                                   0.174 / 1.741 |
-| histeclipse-earth    | 1,886,320 bytes including the release index |                                   0.040 / 0.404 |
+| histeclipse-earth    | 1,899,528 bytes including the release index |                                   0.049 / 0.488 |
 | histeclipse-universe |                                No additions |                                           0 / 0 |
 
 Count one overview per visit. For optional detail count the 26,410-byte release index plus
-the largest single country (14,029 bytes). These are uncompressed estimates. In local
-gzip checks the manifest was 10,983 bytes and the largest compressed country was 6,320.
-Playback needs no further requests. Three complete detail releases would take about
-5.66 MB. Keep country histories and the map usable without the detail service.
+the largest single country (22,355 bytes). These are uncompressed estimates. In local
+gzip checks the manifest was 10,994 bytes and Denmark was 9,954.
+Playback needs no further requests. Releases 1.0.0 and 1.1.0 together use
+3,785,848 bytes. A third release of the same size would bring that to 5.69 MB. Keep country histories and the map usable without the detail service.
 Check actual encoded transfers and deployed bytes before increasing traffic.
 
 ### Baseline on 30 December 2026
@@ -368,7 +402,7 @@ Check actual encoded transfers and deployed bytes before increasing traffic.
   362,218,551 bytes across 7,342 files, leaving 387,781,449 bytes under the cap.
   All 220 energy release files matched commit `a6cc3c67` byte for byte with JSON and CORS
   headers checked from the viewer origin. The [registry](../src/data/scientificProviders.json)
-  pins the manifest. The 29,090-byte audit file is separate from a country request. The [Bandwidth check](https://github.com/serroba/histeclipse/actions/runs/52504991590)
+  now pins the 1.1.0 manifest. The 31,201-byte audit file is separate from a country request. The [Bandwidth check](https://github.com/serroba/histeclipse/actions/runs/52504991590)
   passed with no provider requests at startup.
 - [Browser demand and edge measurements](telemetry.md#bandwidth-by-project) cover
   29 November through 28 December 2026 UTC. Honeycomb recorded 41,628,887 viewer bytes
@@ -376,7 +410,7 @@ Check actual encoded transfers and deployed bytes before increasing traffic.
   bytes (6,637 of 6,637). All observed bytes fall in the last two weeks. Earth rose from
   270,498 to 6,800,102 bytes between those weeks. Direct provider downloads and missing
   lengths remain unknown. At the two usage levels, observed demand plus the increment
-  would be about 0.216 / 1.782 GB for the viewer, 0.048 / 0.411 GB for Earth and 0.117 GB
+  would be about 0.216 / 1.782 GB for the viewer, 0.056 / 0.495 GB for Earth and 0.117 GB
   for Universe. These are partial observations, unsuitable for estimating billing.
 - Separately, Cloudflare's sampled viewer edge estimate across all 30 days was 168.03 GB
   (143.63 GB hits, 22.66 GB misses, 1.74 GB other). This exceeds the 75 GB review point.

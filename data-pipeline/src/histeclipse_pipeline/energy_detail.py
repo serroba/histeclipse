@@ -15,6 +15,7 @@ from math import fsum
 from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.energy_balances import FIRST, SERIES, URL, read_balances
+from histeclipse_pipeline.energy_denmark import AREA, add_denmark
 from histeclipse_pipeline.energy_generation import PINS as GENERATION_PINS
 from histeclipse_pipeline.energy_generation import generation
 from histeclipse_pipeline.energy_overview import PINS as OVERVIEW_PINS
@@ -227,6 +228,11 @@ def stage_energy_detail(archive: Path, out: Path) -> None:
             "csvSha256": csv_digest,
             "observations": sum(map(len, series[name].values())),
         }
+    extra: dict[str, Json] = {}
+    if any(AREA in rows for rows in series["final"].values()):
+        extra["denmark"] = add_denmark(
+            archive / "review", series, {name: key for name, (key, _, _) in PINS.items()}
+        )
     production = generation(archive / "generation", series["final"])
     series.update(production)
     out.mkdir(parents=True, exist_ok=True)
@@ -247,6 +253,7 @@ def stage_energy_detail(archive: Path, out: Path) -> None:
         "first": FIRST,
         "last": years[-1],
         "inputs": inputs,
+        **extra,
         "generation": {
             "flow": "UNSD:DF_UNDATA_ENERGY(1.2)",
             "sha256": dict(GENERATION_PINS),

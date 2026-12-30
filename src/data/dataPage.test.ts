@@ -124,6 +124,8 @@ describe('the data page', () => {
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
     const energy = served.split('<tr id="energy-metabolism">')[1]?.split('</tr>')[0];
     expect(energy).toContain('Country balances on Histeclipse Earth');
+    expect(energy).toContain('Denmark’s supply and conversion accounts for 1990–2024');
+    expect(energy).toContain('/releases/energy-1.1.0/manifest.json');
     expect(energy).toContain('30 December 2026 XML export as a test message');
     expect(energy).toContain('estimate flags match the CSV export');
     expect(energy).toContain('2023 figures differ from the printed UN Energy Balances');

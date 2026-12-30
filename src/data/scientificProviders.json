@@ -171,8 +171,8 @@
   },
   "energy": {
     "root": "https://serroba.github.io/histeclipse-earth/",
-    "release": "energy-1.0.0",
-    "manifestSha256": "9e0dd8d4971351cc169a68962324467cfe3d34a84a784931b67501a665727ec4",
+    "release": "energy-1.1.0",
+    "manifestSha256": "58f4eb44e697a50969cf00105d08b0688bb1b623f88f298bcc6aa3e3f4078b07",
     "sources": ["unEnergyBalances"]
   },
   "moonImpact": {

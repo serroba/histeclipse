@@ -18,8 +18,10 @@ export function sankey(
   peak: number,
   title: string,
 ): SVGSVGElement {
+  // Reserve the 18-unit separation for each extra ribbon. Keep the plot width fixed.
+  const pad = 9 * Math.max(0, left.length - 4, right.length - 4);
   const plot = svg('svg', {
-    viewBox: '0 0 280 184',
+    viewBox: `0 0 280 ${String(184 + 2 * pad)}`,
     width: '100%',
     'aria-hidden': 'true',
     fill: 'var(--ink)',
@@ -30,7 +32,7 @@ export function sankey(
   plot.append(heading);
   if (peak <= 0 || total <= 0) return plot;
   const scale = 80 / peak;
-  const start = 102 - (total * scale) / 2;
+  const start = 102 + pad - (total * scale) / 2;
   function side(rows: readonly Ribbon[], input: boolean) {
     const visible = rows.filter((row) => row.tj > 0);
     let top = start;

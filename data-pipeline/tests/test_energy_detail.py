@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from histeclipse_pipeline.energy_denmark import COLUMNS
+from histeclipse_pipeline.energy_denmark import PINS as DANISH_PINS
 from histeclipse_pipeline.energy_detail import PINS, stage_energy_detail
 from histeclipse_pipeline.energy_generation import PINS as GENERATION_PINS
 from tests.json_values import read_json
@@ -33,7 +35,7 @@ VALUES = {
 }
 
 
-def _release(archive: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def _release(archive: Path, monkeypatch: pytest.MonkeyPatch, *, denmark: bool = False) -> None:
     (archive / "detail").mkdir()
     folder = archive / "generation"
     folder.mkdir()
@@ -54,11 +56,14 @@ def _release(archive: Path, monkeypatch: pytest.MonkeyPatch) -> None:
             "REF_AREA,COMMODITY,TRANSACTION,UNIT,"
             "TIME_PERIOD,OBS_VALUE,ESTIMATE,FOOTNOTES,UNIT_MULT\n"
         )
-        for area, year, tj in [
+        observations = [
             ("004", 1990, VALUES.get(name, 0)),
             ("004", 1992, 0),
             ("008", 1992, 3),
-        ]:
+        ]
+        if denmark and name == "final":
+            observations.append(("208", 1990, 90))
+        for area, year, tj in observations:
             if (area == "008" and name != "final") or (year == 1992 and name == "heat"):
                 continue
             status, note = ("Y", "Updated") if year == 1990 else ("N", "")
@@ -157,3 +162,94 @@ def test_changed_archive_fails_before_writing(
 def test_private_detail_stays_outside_public(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="outside public"):
         stage_energy_detail(tmp_path, tmp_path / "public" / "data")
+
+
+def _danish_release(archive: Path, monkeypatch: pytest.MonkeyPatch, fault: str = "") -> None:
+    _release(archive, monkeypatch, denmark=True)
+    folder = archive / "review"
+    folder.mkdir()
+    xml = "<Message><Header><Test>true</Test></Header>"
+    csv = (
+        "DATAFLOW,REF_AREA,COMMODITY,TRANSACTION,UNIT,"
+        "TIME_PERIOD,OBS_VALUE,ESTIMATE,FOOTNOTES,UNIT_MULT\n"
+    )
+    keys = {"final": PINS["final"][0], **COLUMNS}
+    # An unselected row must still be verified.
+    keys["memo"] = ".B10_RE.B25_FEC.HSO"
+    for name, key in keys.items():
+        _, commodity, transaction, unit = key.split(".")
+        tj = {"final": 90, "chpGas": -8, "electricityToHeat": -3}.get(name, 0)
+        if fault == "drift" and name == "final":
+            tj = 91
+        year = 1992 if fault == "year" and name == "chpGas" else 1990
+        row = (
+            f'<Series REF_AREA="208" COMMODITY="{commodity}" TRANSACTION="{transaction}" '
+            f'UNIT="{unit}"><Obs TIME_PERIOD="{year}" OBS_VALUE="{tj}" ESTIMATE="Y" '
+            'UNIT_MULT="0" FOOTNOTES="Updated"/></Series>'
+        )
+        xml += row
+        if fault == "duplicate" and name == "memo":
+            xml += row
+        if fault == "missing" and name == "memo":
+            continue
+        flag = "N" if fault == "estimate" and name == "memo" else "Y"
+        csv += (
+            f"UNSD:DF_UNData_EnergyBalance(1.0),208,{commodity},{transaction},"
+            f"{unit},{year},{tj},{flag},Updated,0\n"
+        )
+    for name, text in [("dk-audit.csv", csv), ("dk-audit.xml", xml + "</Message>")]:
+        _ = (folder / name).write_text(text)
+        monkeypatch.setitem(DANISH_PINS, name, sha256(text.encode()).hexdigest())
+
+
+def test_danish_balance_adds_signed_columns_only_to_denmark(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _danish_release(tmp_path, monkeypatch)
+    out = tmp_path / "staged"
+    stage_energy_detail(tmp_path, out)
+    country = read_json(out / "208.json")
+    assert isinstance(country, dict)
+    series = country["series"]
+    assert isinstance(series, dict)
+    assert set(series) == {"final", *COLUMNS}
+    assert series["chpGas"] == {
+        "tj": [-8, None, None],
+        "estimates": [1990],
+        "notes": {"1990": "Updated"},
+    }
+    assert series["electricityToHeat"] == {
+        "tj": [-3, None, None],
+        "estimates": [1990],
+        "notes": {"1990": "Updated"},
+    }
+    other = read_json(out / "004.json")
+    assert isinstance(other, dict)
+    assert isinstance(other["series"], dict)
+    assert not other["series"].keys() & COLUMNS.keys()
+    manifest = read_json(out / "manifest.json")
+    assert isinstance(manifest, dict)
+    audit = manifest["denmark"]
+    assert isinstance(audit, dict)
+    assert audit["observations"] == len(COLUMNS) + 2
+    assert audit["counts"] == dict.fromkeys(COLUMNS, 1)
+    assert audit["sha256"] == DANISH_PINS
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("duplicate", "repeated Danish series"),
+        ("missing", "Missing 1 Danish CSV"),
+        ("estimate", "CSV disagrees"),
+        ("drift", "differs from archived final"),
+        ("year", "unmatched Danish transaction chpGas"),
+    ],
+)
+def test_danish_source_must_agree_in_both_formats_and_with_prior_release(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str, message: str
+) -> None:
+    _danish_release(tmp_path, monkeypatch, fault)
+    with pytest.raises(ValueError, match=message):
+        stage_energy_detail(tmp_path, tmp_path / "staged")
+    assert not (tmp_path / "staged").exists()
