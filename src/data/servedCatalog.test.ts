@@ -244,6 +244,7 @@ describe('the data the site serves', () => {
   );
 
   it('offers what is openly licensed', () => {
+    expect(byId.get('world-energy')?.reuse).toBe('open');
     expect(byId.get('energy-metabolism')?.reuse).toBe('open');
     expect(byId.get('ocean-currents')?.reuse).toBe('open');
     expect(byId.get('eruptions')?.reuse).toBe('open');

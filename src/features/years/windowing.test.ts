@@ -18,6 +18,18 @@ const settle = (): Promise<void> =>
   });
 
 describe('the Years bar’s window (#749)', () => {
+  it('opens world supply links on their own years and keeps the separate benchmark in view', async () => {
+    const store = createStore<ViewState>({
+      ...start(1800),
+      layers: new Set(['energy']),
+      energyView: 'world',
+    });
+    windowing(store, () => WHOLE).fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first: 1800, last: 2025 });
+    expect(store.get().time.date.year).toBe(1800);
+  });
+
   it('fits a country record on entry and preserves a narrower zoom within it', () => {
     const store = createStore(start(2026));
     const bar = windowing(store, () => WHOLE);

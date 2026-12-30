@@ -122,6 +122,13 @@ describe('the data page', () => {
     expect(served).toContain('href="../references/"');
     expect(served).toContain('https://serroba.github.io/histeclipse-universe/releases/');
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
+    const world = served.split('<tr id="world-energy">')[1]?.split('</tr>')[0];
+    expect(world).toContain('Open 1800');
+    expect(world).toContain('1801–1964');
+    expect(world).toContain('world-energy.json');
+    expect(world).toContain('us-history-1.0.0/us-history.csv');
+    expect(world).toContain('us-history-1.0.0/sources.json');
+    expect(world).toContain('creativecommons.org/licenses/by/4.0/');
     const energy = served.split('<tr id="energy-metabolism">')[1]?.split('</tr>')[0];
     expect(energy).toContain('Country balances on Histeclipse Earth');
     expect(energy).toContain('Supply and conversion for 218 reporting areas from 1990 to 2024');

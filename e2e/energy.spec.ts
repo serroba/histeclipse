@@ -62,6 +62,39 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await expect(country).toHaveValue('DNK');
   await expect(chart).toHaveValue('2023');
   expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
+  expect(asked.some((url) => url.includes('world-energy'))).toBe(false);
+  await panel.getByRole('button', { name: /World supply/ }).click();
+  const world = page.getByTestId('world-energy');
+  await expect(world).toContainText('World primary energy · 2023');
+  await expect(world).toContainText('W/person');
+  await expect(panel).toBeHidden();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-energy', 'off');
+  const year = world.getByLabel('Year on the world supply chart');
+  await year.press('ArrowLeft');
+  await expect(year).toHaveValue('2022');
+  await expect(world.locator('tbody tr')).toHaveCount(9);
+  await expect(world).toContainText('126.4 TWh above');
+  await world.getByRole('button', { name: '1800', exact: true }).click();
+  await expect(page).toHaveURL(/1800-06-01/);
+  await expect(world).toContainText('About 20 exajoules');
+  await expect(world).toContainText('including traditional biomass');
+  await expect(year).toBeHidden();
+  await world.getByRole('button', { name: '1900', exact: true }).click();
+  await expect(world).toContainText('Nearly 45 EJ');
+  await expect(year).toBeHidden();
+  await world.getByRole('button', { name: '1950', exact: true }).click();
+  await expect(world).toContainText('About 100 EJ');
+  await world.getByText('US energy history · 1635–2025').click();
+  await expect(world.getByRole('link', { name: 'US history (CSV)' })).toHaveAttribute(
+    'href',
+    /us-history-1.0.0\/us-history.csv$/,
+  );
+  await expect(world).toContainText('There is no national total');
+  await world.getByRole('button', { name: /Country map/ }).click();
+  await expect(chart).toHaveValue('2023');
+  await expect(country).toHaveValue('DNK');
+  await expect(page).toHaveURL(/energyBy=total/);
+  expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
   expect(asked.filter((url) => url.includes('histeclipse-earth'))).toEqual([]);
   await turnOnLayer(page, 'Energy metabolism', false);
   await expect(panel).toBeHidden();
@@ -151,7 +184,12 @@ test('tap Brazil and pause annual energy playback @mobile', async ({ page }, inf
   await expect(page.getByTestId('globe')).toHaveAttribute('data-energy', /^\d+$/);
   const phone = info.project.name === 'mobile';
   const sheet = page.locator('.globe-panels');
-  if (phone) await sheet.locator('.sheet-toggle').tap();
+  if (phone) {
+    await sheet.locator('.sheet-toggle').tap();
+    await expect(sheet).toHaveAttribute('data-position', 'map');
+    // The sheet changes position before the globe has centred in the space it frees.
+    await expect.poll(async () => (await globeCentre(page)).y).toBeGreaterThan(300);
+  }
   await expect(panel.locator('.energy-title')).toContainText('2000');
   const { x, y } = await globeCentre(page);
   if (phone) await page.touchscreen.tap(x, y);

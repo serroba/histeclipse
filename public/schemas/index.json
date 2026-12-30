@@ -1603,6 +1603,22 @@
       ]
     },
     {
+      "id": "world-energy",
+      "title": "World primary energy supply · 1965–2025 and a separate 1800 estimate",
+      "schema": "world-energy.schema.json",
+      "files": [
+        "world-energy.json"
+      ]
+    },
+    {
+      "id": "world-energy-population",
+      "title": "World population for annual primary energy · 1965–2025",
+      "schema": "world-energy-population.schema.json",
+      "files": [
+        "world-energy-population.json"
+      ]
+    },
+    {
       "id": "world-fossils",
       "title": "London and New York fossil collections",
       "schema": "world-fossils.schema.json",

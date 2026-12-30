@@ -4,6 +4,7 @@
  */
 
 import { CURVES, type Layer } from '../../layers/layers';
+import { WORLD_YEARS } from '../../data/worldYears';
 import type { Store } from '../../state/store';
 import { followCoast } from '../../state/yearsAhead';
 import type { ViewState } from '../../state/viewState';
@@ -265,7 +266,11 @@ export function windowing(
       before = state.layers;
       if (playing || state.ma !== null || (was === null && state.yearsWindow !== null)) return;
       if (was === state.layers) return;
-      const fit = fitFor(newRecords(state, was));
+      const added = newRecords(state, was);
+      const fit =
+        added.length === 1 && added[0] === 'energy' && state.energyView === 'world'
+          ? WORLD_YEARS
+          : fitFor(added);
       if (fit === null) return;
       const year = state.time.date.year;
       const around = { first: Math.min(fit.first, year), last: Math.max(fit.last, year) };

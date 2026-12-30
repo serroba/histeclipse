@@ -169,6 +169,12 @@
     "manifestSha256": "1140e0c55718c165c5908e6695e85e5277c399afc8caa040ca859850cd7060a5",
     "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
   },
+  "usHistory": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "us-history-1.0.0",
+    "manifestSha256": "42e37449f6aef11ced70f675f9efb5abf7a2ed326545f8f2926a75ccc904466e",
+    "sources": ["eiaUsHistory", "oconnorCleveland2014", "unEnergyBalances"]
+  },
   "energy": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "energy-1.2.0",

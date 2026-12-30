@@ -6,6 +6,7 @@
  */
 
 import providers from './scientificProviders.json' with { type: 'json' };
+import { US_ENERGY } from './usEnergyHistory.ts';
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
 
@@ -99,6 +100,11 @@ function row(
       part.contract === undefined ? '' : ` (${link(fromPage(part.contract), 'contract')})`;
     return `<li>${link(fromPage(served), part.file)}${contract}</li>`;
   });
+  if (dataset.id === 'world-energy')
+    entries.push(
+      `<li>${link('../?layers=energy&energyView=world&t=1800-06-01T12:00Z', 'Open 1800')} · ${link('../?layers=energy&energyView=world&t=2025-06-01T12:00Z', 'Annual supply')} · ${link(US_ENERGY.licence, 'CC BY 4.0')}</li>`,
+      `<li>${link(US_ENERGY.csv, 'Separate US history (CSV)')} · ${link(US_ENERGY.notes, 'Units, credits and terms')}. Wind, water and coal inputs alone cannot give a US total in 1800. Territories and fuel definitions change.</li>`,
+    );
   if (dataset.detailManifest !== undefined)
     entries.push(
       `<li>${link(dataset.detailManifest, 'Country balances on Histeclipse Earth')} · Supply and conversion for 218 reporting areas from 1990 to 2024. Coverage of heat and joint generation varies.</li>`,

@@ -2699,6 +2699,12 @@
     "url": "https://www.eia.gov/international/data/",
     "licence": "Public domain (US government work); EIA asks for an acknowledgement with the date"
   },
+  "eiaUsHistory": {
+    "name": "U.S. Energy Information Administration · Historical energy consumption",
+    "kind": "dataset",
+    "url": "https://www.eia.gov/energyexplained/us-energy-facts/images/U.S._Primary_Energy_Consumption_1635-1945.pdf",
+    "licence": "Public domain U.S. government data (https://www.eia.gov/about/copyrights_reuse.php)"
+  },
   "eiffelTower": {
     "name": "Eiffel Tower: From 300 to 330 meters",
     "kind": "reference",
@@ -2774,10 +2780,22 @@
     "kind": "model",
     "url": "https://doi.org/10.1051/0004-6361:20030529"
   },
+  "energyInstituteReview2026": {
+    "name": "Energy Institute Statistical Review of World Energy 2026",
+    "kind": "dataset",
+    "url": "https://www.energyinst.org/statistical-review/",
+    "licence": "Energy Institute permits reuse with attribution and edition year (https://www.energyinst.org/__data/assets/pdf_file/0005/1848245/2609-SR-USER-GUIDE31c.pdf#page=16)"
+  },
   "era5": {
     "name": "ERA5",
     "kind": "dataset",
     "url": "https://doi.org/10.1002/qj.3803",
+    "licence": "CC BY 4.0"
+  },
+  "erker2019Energy": {
+    "name": "Erker et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1186/s13705-019-0193-4",
     "licence": "CC BY 4.0"
   },
   "erwin2011": {
@@ -4297,6 +4315,12 @@
     "url": "https://doi.org/10.26879/1110",
     "licence": "CC BY-NC-SA 4.0 (non-commercial)",
     "nonCommercial": true
+  },
+  "horbaczewska2026": {
+    "name": "Horbaczewska 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.34659/eis.2026.97.2.1271",
+    "licence": "CC BY-SA 4.0"
   },
   "horvath2014Wall": {
     "name": "Horváth et al. 2014, Hercules–Corona Borealis Great Wall",
@@ -7319,6 +7343,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1316979110"
   },
+  "oconnorCleveland2014": {
+    "name": "O’Connor and Cleveland 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.3390/en7127955",
+    "licence": "CC BY 4.0"
+  },
   "odea2016": {
     "name": "O’Dea et al. 2016",
     "kind": "paper",
@@ -7483,6 +7513,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.5281/zenodo.5142604",
     "licence": "CC BY 4.0 (per the Zenodo record)"
+  },
+  "owidWorldEnergy": {
+    "name": "Our World in Data · Global primary energy use by source",
+    "kind": "dataset",
+    "url": "https://ourworldindata.org/grapher/global-primary-energy-by-source",
+    "licence": "CC BY 4.0 for processing. Original data retain their source terms."
   },
   "oxrepMines2025": {
     "name": "Wilson 2025",
@@ -9156,6 +9192,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stab2340",
     "licence": "© 2021 The Authors. Oxford University Press Standard Journals Publication Model. Measurements cited from Tables 1 and 2"
+  },
+  "smil2019Biomass": {
+    "name": "Smil 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.13128/Substantia-700",
+    "licence": "CC BY 4.0"
   },
   "smith1816": {
     "name": "Smith 1816, Strata Identified by Organized Fossils",

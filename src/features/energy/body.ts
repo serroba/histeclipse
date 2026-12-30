@@ -16,6 +16,7 @@ import { energyHere, type EnergyNeeds } from './needs';
 import { formatted, paint } from './model';
 import { comparisons } from './comparisons';
 import { energyPanel } from './panel';
+import { worldView } from './worldView';
 
 type Context = FeatureContext<EnergyNeeds>;
 
@@ -70,7 +71,7 @@ function visible(file: EnergyFile | null, year: number) {
   return file !== null && year >= file.first && year <= file.last;
 }
 
-export function mountEnergy(context: Context): FeatureInstance {
+function controls(context: Context) {
   const { data, borders } = records(context);
   const layer = context.globe.addLayer(countryLayer('energy'));
   const related = comparisons(context, (code) => {
@@ -81,6 +82,9 @@ export function mountEnergy(context: Context): FeatureInstance {
   const panel = context.globe.addLayer(
     energyPanel({
       compare: related.compare,
+      world: () => {
+        world.open();
+      },
       loadDetail: countryBalances(context.fetchJson),
       go: (year, record) => {
         context.yearsTrack.visit(year, record);
@@ -93,6 +97,16 @@ export function mountEnergy(context: Context): FeatureInstance {
       },
     }),
   );
+  const world = worldView(context);
+  return { data, borders, layer, related, panel, world };
+}
+
+function countryLabel(file: EnergyFile, code: string | null) {
+  return code === null ? 'Covered areas' : (file.countries[code]?.name ?? code);
+}
+
+export function mountEnergy(context: Context): FeatureInstance {
+  const { data, borders, layer, related, panel, world } = controls(context);
   let on = false;
   let said: string | null = null;
   let tapped: string | null = null;
@@ -100,7 +114,10 @@ export function mountEnergy(context: Context): FeatureInstance {
   return {
     show(state) {
       related.show(state);
-      on = energyHere(state);
+      const active = energyHere(state);
+      const global = active && state.energyView === 'world';
+      world.show(state, global);
+      on = active && !global;
       if (on) {
         data.want();
         borders.want();
@@ -131,7 +148,7 @@ export function mountEnergy(context: Context): FeatureInstance {
       }
       const code = selected(state, shapes, file);
       layer.update(paint(file, shapes, year, measure, code));
-      const label = code === null ? 'Covered areas' : (file.countries[code]?.name ?? code);
+      const label = countryLabel(file, code);
       said = `${label} · ${String(year)} · ${formatted(file, year, measure, code ?? undefined)}`;
       tapped = code !== null && state.energyArea === null ? said : null;
       panel.update({
@@ -144,9 +161,9 @@ export function mountEnergy(context: Context): FeatureInstance {
         borders: borders.status(),
       });
     },
-    said: () => said,
+    said: () => world.said() ?? said,
     here: () =>
       tapped !== null ? { title: 'Energy metabolism', text: tapped, why: 'energy' } : null,
-    load: () => reportAll(on, [data, borders]),
+    load: () => world.load() ?? reportAll(on, [data, borders]),
   };
 }

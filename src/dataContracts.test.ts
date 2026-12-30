@@ -186,6 +186,7 @@ import {
 import { MaterialsTakenSchema } from './data/materialsTaken';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
+import { WorldEnergySchema, WorldPopulationSchema } from './data/worldEnergy';
 import { EnergyMetabolismSchema } from './data/energyMetabolism';
 import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
@@ -1791,6 +1792,22 @@ const CONTRACTS: readonly Contract[] = [
       'The weight of everything people have made and still use, by six materials, and of what they have thrown away, in gigatonnes, estimated to 2015 and projected to 2037; the mass of all living things, dry and wet, with its standard deviation; and the years they cross ([Elhacham et al. 2020](anthropogenicMass)): 2020, give or take six, for the dry mass.',
     schema: HumanMadeMassSchema,
     files: ['extraction/human-made-mass.json'],
+  },
+  {
+    id: 'world-energy',
+    title: 'World primary energy supply · 1965–2025 and a separate 1800 estimate',
+    description:
+      'The 1800 estimate includes traditional biomass. The annual figures exclude it and use terawatt-hours. The nine sources can differ slightly from the published total. For 1801–1964 the viewer shows only two separate estimates from a different source, adapted under CC BY-SA 4.0. Reuse of the full reconstruction is unconfirmed. The country map measures final use from 1990.',
+    schema: WorldEnergySchema,
+    files: ['world-energy.json'],
+  },
+  {
+    id: 'world-energy-population',
+    title: 'World population for annual primary energy · 1965–2025',
+    description:
+      'World Bank population for each year of commercial supply. The annual rate uses all hours of the year, including leap days. No rate is given for 1800.',
+    schema: WorldPopulationSchema,
+    files: ['world-energy-population.json'],
   },
   {
     id: 'energy-metabolism',
