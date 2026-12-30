@@ -206,6 +206,23 @@ describe('the wave passing, drawn (#829)', () => {
     view.dispose();
   });
 
+  it.each([WAVE_EVENTS.gw170817, WAVE_EVENTS.gw150914])(
+    'keeps each detector in order on a slow globe for $name',
+    (event) => {
+      const { view, fake, moments } = mount(false, event);
+      view.setChapter('journey');
+      // Two frames per second, even while the globe settles at Earth.
+      for (let now = 0; now <= 37000; now += 500) fake.loop?.(now);
+      const heard = moments
+        .filter((text) => text.includes('hears it'))
+        .map((text) => text.split(' · ')[1]?.split(' ')[0]);
+      expect([...new Set(heard)]).toEqual(
+        event.id === 'gw170817' ? ['Virgo', 'Livingston', 'Hanford'] : ['Livingston', 'Hanford'],
+      );
+      view.dispose();
+    },
+  );
+
   it('Given the view, When disposed, Then the renderer and its context are let go', () => {
     const { host, fake, view } = mount(false);
     fake.loop?.(0);

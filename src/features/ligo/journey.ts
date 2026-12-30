@@ -154,6 +154,14 @@ export function atYears(trip: Trip, years: number): number {
   return journeyParts(trip).travel * (DEPART + (GALAXY_SHARE - DEPART) * progress);
 }
 
+/** Let the journey clock keep up on a slow renderer. Near Livingston
+ * the shortest gap (about 3 ms at the detectors) plays in about 300 ms.
+ * Sample that part more finely so the detector order stays visible. */
+export function journeyFrameLimit(trip: Trip, ms: number): number {
+  const livingston = journeyParts(trip).travel - trip.window.from * SLOWED * 1000;
+  return Math.abs(ms - livingston) < 1100 ? 100 : 500;
+}
+
 /** GW150914's journey's parts. */
 export const JOURNEY_MS = journeyParts(GW150914_TRIP);
 

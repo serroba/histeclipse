@@ -9,7 +9,7 @@ import { type Camera, PerspectiveCamera, type Scene, WebGLRenderer } from 'three
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { waveFlight, type Explorer } from './waveFlight';
-import { journeyParts } from './journey';
+import { journeyFrameLimit, journeyParts } from './journey';
 import type { Bodies } from './events';
 import type { Trip } from './trips';
 import type { Waveform } from './strain';
@@ -238,7 +238,7 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
 
   renderer.setAnimationLoop((now) => {
     // Allow a slower globe frame without skipping a detector's brief signal.
-    const cap = chapter === 'journey' && ms < travel ? 350 : 100;
+    const cap = chapter === 'journey' ? journeyFrameLimit(options.journey, ms) : 100;
     const dt = last === null ? 0 : Math.min(cap, now - last);
     last = now;
     if (away) return;
