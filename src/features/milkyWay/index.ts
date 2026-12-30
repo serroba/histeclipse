@@ -52,6 +52,7 @@ export const milkyWayFeature = feature({
   picks: 'galaxy',
   watches: (state) => [
     state.layers,
+    state.wave,
     state.cosmos,
     state.outflow,
     state.mode,
@@ -165,7 +166,7 @@ export const milkyWayFeature = feature({
         holes.show(here.update(space));
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
-        stars.update(space?.ma === 0 ? starsIn(sunKm, space, haloShown(space.topic)) : null);
+        stars.update(visibleStars(state, sunKm, space));
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm);
       },
@@ -173,6 +174,17 @@ export const milkyWayFeature = feature({
     };
   },
 });
+
+function visibleStars(
+  state: ViewState,
+  sunKm: ReturnType<typeof sunPositionJ2000>,
+  space:
+    (Parameters<typeof starsIn>[1] & { ma: number; topic: Parameters<typeof haloShown>[0] }) | null,
+) {
+  return state.wave === null && space?.ma === 0
+    ? starsIn(sunKm, space, haloShown(space.topic))
+    : null;
+}
 
 /** The black holes stars left, the phone's drawer that lists them, and what a tap finds (#2334). */
 function listedHoles(

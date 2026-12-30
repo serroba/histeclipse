@@ -176,7 +176,7 @@ function sheetOf(
   return sheet;
 }
 
-export function createJourneyScene(trip: Trip = GW150914_TRIP): JourneyScene {
+export function createJourneyScene(trip: Trip = GW150914_TRIP, onGlobe = false): JourneyScene {
   const owned: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(item: T): T => {
     owned.push(item);
@@ -198,7 +198,7 @@ export function createJourneyScene(trip: Trip = GW150914_TRIP): JourneyScene {
     );
   };
   const earth = new Mesh(own(new SphereGeometry(1, 96, 64)), earthMaterial);
-  group.add(earth);
+  if (!onGlobe) group.add(earth);
 
   const detectors = trip.heard
     .reduce((sum, detector) => sum.add(toScene(placeOf(detector))), new Vector3())
@@ -230,7 +230,7 @@ export function createJourneyScene(trip: Trip = GW150914_TRIP): JourneyScene {
         const index = Math.round(along * (PATH.bins - 1));
         const h = pairAt(shared.data, index, 4);
         const surface: Triple = [place[0] * 1.01, place[1] * 1.01, place[2] * 1.01];
-        const shift = displacement(h, k, surface);
+        const shift = onGlobe ? ([0, 0, 0] as const) : displacement(h, k, surface);
         mark.position.copy(
           toScene([surface[0] + shift[0], surface[1] + shift[1], surface[2] + shift[2]]),
         );

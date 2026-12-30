@@ -14,7 +14,7 @@ export type { WaveContext } from './body';
 export function mountWave(context: WaveContext): MountedPart {
   return lazyPart<WaveContext>(
     {
-      watches: (state) => [state.wave, state.waveChapter],
+      watches: (state) => [state.wave, state.waveChapter, state.ma !== null],
       wanted: (state) => state.wave !== null,
       what: 'the gravitational wave',
       body: () => import('./body').then(({ mountWave: mountBody }) => mountBody),

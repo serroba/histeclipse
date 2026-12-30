@@ -68,6 +68,13 @@ function hereInset(why: Element | null): number {
   return box.width >= window.innerWidth - 1 ? window.innerHeight - box.top : 0;
 }
 
+function clockHeight(root: HTMLElement, bottom: HTMLElement) {
+  const journey = root.querySelector('.wave-stage[data-chapter="journey"]:not([hidden])');
+  const clock = journey
+    ? window.innerHeight - journey.getBoundingClientRect().top
+    : bottom.getBoundingClientRect().height;
+  return clock;
+}
 export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): void {
   foldHud(top);
   foldBar(bottom);
@@ -78,7 +85,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     const spans = box.width > window.innerWidth * 0.55;
     // Mobile science panels sit above the clock. Anchor them to the clock alone so
     // moving the globe into the remaining room cannot push the panels up again.
-    const clock = bottom.getBoundingClientRect().height;
+    const clock = clockHeight(root, bottom);
     root.style.setProperty('--clock-bottom', String(clock) + 'px');
     const panels = root.querySelector<HTMLElement>('.globe-panels[data-position]');
     const sheetBox = panels?.getBoundingClientRect();

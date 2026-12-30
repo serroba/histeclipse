@@ -351,3 +351,22 @@ it('keeps the selected marker available through clock changes and hides the earl
   vi.mocked(neighbourSky).mock.calls[0]?.[1](null);
   expect(select).toHaveBeenCalledWith(null);
 });
+
+it('starts the neutron-star journey from NGC 4993 and leaves the survey asleep during the flight', () => {
+  const { draw, container, change, sky, strip, layer, tap } = setup();
+  draw('galaxy-ngc4993');
+  const follow = [...container.querySelectorAll('button')].find(
+    (item) => item.textContent === 'Follow the gravitational wave to Earth',
+  );
+  follow?.click();
+  const start = change.mock.calls.at(-1)?.[0];
+  expect(start?.(defaultViewState(new Date('2017-08-17')))).toMatchObject({
+    wave: 'gw170817',
+    waveChapter: 'journey',
+  });
+  layer.draw(SURVEY * 2, null, IDENTITY, TODAY, false, false, true);
+  tap();
+  expect(sky.hit).not.toHaveBeenCalled();
+  expect(strip.update).not.toHaveBeenCalled();
+  layer.dispose();
+});

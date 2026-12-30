@@ -153,8 +153,9 @@ interface OuterSpace {
     key: string | null,
     orientation: Matrix3,
     ageGyr: number,
-    observed?: boolean,
+    observed: boolean,
     closeUp?: boolean,
+    travelling?: boolean,
   ): void;
   /** Fill the view with a modelled stage's glow before the oldest light, or clear it (#1954). */
   before(id: EarlyStageId | null): void;
@@ -171,6 +172,15 @@ function clockLight(ageGyr: number, observed: boolean) {
   const formed = galaxiesShown(ageGyr);
   const shell = observed ? lightConeMly(ageGyr) : undefined;
   return { formed, shell, lit: shell === undefined ? formed : 1 };
+}
+
+function waveButton(context: SpaceContext) {
+  const wave = element('button', { type: 'button' }, 'Follow the gravitational wave to Earth');
+  wave.onclick = () => {
+    context.change((state) => ({ ...state, wave: 'gw170817', waveChapter: 'journey' }), 'step');
+  };
+  const follow = element('div', { class: 'sky-actions' }, wave);
+  return follow;
 }
 
 /** Named galaxies and their controls use the orientation of the latest frame. */
@@ -202,6 +212,7 @@ function landmarks(
     select(null);
     context.camera.setCamera(cameraAlong([0, 0, 1], 240000, orientation()));
   });
+  const follow = waveButton(context);
   const info = nearbyControls(
     nearby,
     select,
@@ -220,7 +231,7 @@ function landmarks(
           : cameraAlong(direction, room * target.standOff * 1e6, IDENTITY);
       context.camera.setCamera(camera);
     },
-    (item) => (item.id === FOREGROUND ? [toGroup] : []),
+    (item) => (item.id === 'ngc4993' ? [follow] : item.id === FOREGROUND ? [toGroup] : []),
   );
   const picture = pictureInView(host, invalidate, context.fetchJson);
   const famous = famousSky(
@@ -275,6 +286,24 @@ function reveal(root: HTMLElement, container: HTMLElement) {
   container.dataset['extragalactic'] = 'true';
 }
 
+function hideSky(
+  { root, invalidate }: ReturnType<typeof surface>,
+  picture: ReturnType<typeof pictureInView>,
+  strip: ReturnType<typeof surveySky>,
+  host: LayerHost,
+  context: SpaceContext,
+) {
+  function hide() {
+    if (root.hidden === true) return;
+    root.hidden = true;
+    picture.releaseStellar();
+    retryUniverse(context.fetchJson);
+    delete host.container.dataset['extragalactic'];
+    strip.hide();
+    invalidate();
+  }
+  return hide;
+}
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
   const surfaceView = surface(host);
   const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surfaceView;
@@ -290,20 +319,18 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
     fly(target, true);
   });
   const detach = taps(host.container, (x, y) => {
-    if (root.hidden === true || sky.hit(x, y) || survey.hidden === true) return;
+    if (
+      root.hasAttribute('data-flight') ||
+      root.hidden === true ||
+      sky.hit(x, y) ||
+      survey.hidden === true
+    )
+      return;
     strip.hit(x, y);
   });
-  function hide() {
-    if (root.hidden === true) return;
-    root.hidden = true;
-    picture.releaseStellar();
-    retryUniverse(context.fetchJson);
-    delete host.container.dataset['extragalactic'];
-    strip.hide();
-    invalidate();
-  }
+  const hide = hideSky(surfaceView, picture, strip, host, context);
   return {
-    draw(distance, key, orientation, ageGyr, observed = false, closeUp = false) {
+    draw(distance, key, orientation, ageGyr, observed, closeUp, travelling) {
       turned = orientation;
       const seen = projection(host, ageGyr);
       const { formed, shell, lit } = clockLight(ageGyr, observed);
@@ -312,12 +339,19 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       if (!seen) return;
       const view = { ...seen, taken: distanceBeside(host.container) };
       reveal(root, host.container);
+      // Keep the catalogue under the wave without opening surveys on a fly-through.
+      root.toggleAttribute('data-flight', travelling === true);
+      if (travelling === true) {
+        const ctx = begin(view);
+        if (ctx) sky.draw(ctx, view, distance, null);
+        return;
+      }
       const far = distance > SURVEY;
       nearby.hidden = far;
       survey.hidden = !far;
       if (key !== previous) invalidate();
       previous = key;
-      famous.show(key, closeUp);
+      famous.show(key, closeUp === true);
       const viewer = far ? strip.update(key) : undefined;
       const target = viewer?.snapshot().cosmos ?? key;
       const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
@@ -327,7 +361,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       const pictured = picture.draw(view, key, ageGyr);
       if (!far) {
         strip.hide();
-        info(key, closeUp, picture.discFrame());
+        info(key, closeUp === true, picture.discFrame());
       }
       const ctx = begin(view);
       if (!ctx) return;
