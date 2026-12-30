@@ -709,6 +709,11 @@
       "writes": ["public/data/energy-metabolism.json"],
       "fetches": []
     },
+    "histeclipse-pipeline world-electricity": {
+      "what": "write reconstructed world electricity production for 1900–1959 and gross generation for 1985–2025 from the reviewed exports in .cache/energy-history/electricity",
+      "writes": ["public/data/world-electricity.json"],
+      "fetches": []
+    },
     "histeclipse-pipeline world-energy": {
       "what": "write world commercial energy supply for 1965–2025 from the pinned Energy Institute and Our World in Data exports in .cache/energy-history, with a separate 1800 estimate ([Erker et al. 2019](doi:10.1186/s13705-019-0193-4))",
       "writes": ["public/data/world-energy.json"],

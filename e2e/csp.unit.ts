@@ -39,6 +39,8 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       expect(pin.root).toMatch(/^https:\/\/[a-z0-9.-]+\/(?:[a-z0-9-]+\/)*$/);
       const named: Record<string, string> = {
         mineOutlines: 'mine-outlines-',
+        energyRates: 'energy-rates-',
+        seBalances: 'se-balances-',
         usHistory: 'us-history-',
         closeUps: 'closeup-',
         milkyWay: 'milkyway-',

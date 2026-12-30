@@ -1,0 +1,18 @@
+import providers from './scientificProviders.json' with { type: 'json' };
+
+function download(pin: { root: string; release: string }, name: string) {
+  const base = pin.root + 'releases/' + pin.release + '/';
+  return { csv: base + name + '.csv', notes: base + 'sources.json' };
+}
+export const US_ENERGY = {
+  ...download(providers.usHistory, 'us-history'),
+  licence: 'https://creativecommons.org/licenses/by/4.0/',
+};
+export const SWEDEN = download(providers.seBalances, 'se-balances');
+export const ENERGY_RATES = download(providers.energyRates, 'energy-rates');
+const folder = 'downloads/energy-production/';
+export const PRODUCTION = {
+  source: 'https://www.theshiftdataportal.org/energy/primary-energy',
+  csv: folder + 'production.csv',
+  notes: folder + 'README.txt',
+};

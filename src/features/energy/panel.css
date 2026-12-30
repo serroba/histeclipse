@@ -123,6 +123,28 @@
   font-size: 1.2rem;
 }
 
+.world-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.world-actions button {
+  min-height: 38px;
+  padding: 4px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: #101a2f;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.world-actions .world-switch {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .world-years {
   display: flex;
   align-items: center;

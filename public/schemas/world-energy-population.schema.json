@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "World population for annual primary energy · 1965–2025",
-  "description": "World Bank population for each year of commercial supply. The annual rate uses all hours of the year, including leap days. No rate is given for 1800.",
+  "description": "World Bank population for each year of commercial supply. The annual rate uses all hours of the year, including leap days. The separate 1800 comparison varies the assumed population.",
   "type": "object",
   "properties": {
     "schemaVersion": {

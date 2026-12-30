@@ -290,7 +290,7 @@ describe('world primary energy', () => {
     expect(instance.load?.()).toBeNull();
     show(globalAt(2022));
     expect(world?.textContent).toContain('126.4 TWh above');
-    expect(world?.querySelectorAll('tbody tr')).toHaveLength(9);
+    expect(world?.querySelectorAll('.world-mix tbody tr')).toHaveLength(9);
     expect(world?.querySelectorAll('svg path')).toHaveLength(9);
     show(globalAt(1965));
     expect(instance.said?.()).toContain('149.7 EJ · 1,430 W/person');
@@ -368,5 +368,84 @@ describe('world primary energy', () => {
     expect(instance.said?.()).toContain('EJ');
     expect(instance.said?.()).not.toContain('W/person');
     expect(instance.load?.()?.state).toBe('failed');
+  });
+});
+
+describe('world electricity on the shared clock', () => {
+  const electricity = (year: number): ViewState => ({
+    ...on,
+    energyView: 'electricity',
+    time: defaultViewState(new Date(String(year) + '-06-01')).time,
+  });
+
+  it('requests only production and keeps measurements on opposite sides of the gap', async () => {
+    const { show, instance, fetchJson, container, visit, refresh, state } = setup();
+    show(electricity(1900));
+    expect(instance.load?.()?.state).toBe('loading');
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    expect(instance.said?.()).toContain('6.359 TWh');
+    const chart = container.querySelector<HTMLElement>('.generation');
+    expect(chart?.closest('.world-energy')?.getAttribute('aria-label')).toBe('World energy');
+    expect(chart?.textContent).toContain('mix gross and net');
+    const slider = chart?.querySelector('input');
+    if (!slider) throw new Error('Missing generation slider');
+    slider.value = '1920';
+    slider.dispatchEvent(new Event('input'));
+    expect(visit).toHaveBeenCalledWith(1920, { first: 1900, last: 2025 });
+    show(electricity(1959));
+    expect(instance.said?.()).toContain('2,095 TWh');
+    for (const year of [1960, 1979, 1984]) {
+      show(electricity(year));
+      expect(instance.said?.()).toContain('No figure for ' + String(year));
+      expect(chart?.querySelectorAll(':scope > div[hidden] .energy-plot')).toHaveLength(2);
+      expect(chart?.textContent).toContain('1960–1984 blank');
+    }
+    show(electricity(1800));
+    expect(chart?.textContent).toContain('Explore reconstructed');
+    chart?.querySelector<HTMLButtonElement>('.world-years button')?.click();
+    expect(visit).toHaveBeenLastCalledWith(1900, { first: 1900, last: 2025 });
+    show(electricity(1985));
+    expect(instance.said?.()).toContain('9,886 TWh');
+    show(electricity(2025));
+    expect(instance.said?.()).toContain('32,200 TWh');
+    expect(fetchJson.mock.calls).toEqual([['/data/world-electricity.json']]);
+    const change = container.querySelector<HTMLButtonElement>('.world-switch');
+    change?.click();
+    expect(state().energyView).toBe('world');
+    expect(state().time.date.year).toBe(2025);
+    expect(state().yearsWindow).toEqual({ first: 1965, last: 2025 });
+    show();
+    change?.click();
+    show();
+    expect(state().yearsWindow).toEqual({ first: 1900, last: 2025 });
+    expect(instance.load?.()).toBeNull();
+    expect(instance.said?.()).toContain('32,200 TWh');
+  });
+
+  it('shows generation failure separately from the primary series', async () => {
+    const { show, container, instance, fetchJson, refresh } = setup();
+    fetchJson.mockResolvedValueOnce(new Response('', { status: 404 }));
+    show(electricity(1800));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    expect(instance.load?.()?.state).toBe('failed');
+    expect(container.textContent).toContain('World generation unavailable');
+    container.querySelector<HTMLButtonElement>('.world-switch')?.click();
+    show();
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    show();
+    expect(instance.said?.()).toContain('About 20');
+    expect(instance.load?.()).toBeNull();
+    const table = container.querySelector('.world-readings details table');
+    expect(table?.textContent).toContain('780 W/person');
+    expect(table?.textContent).toContain('660 W/person');
+    expect(table?.textContent).toContain('560 W/person');
   });
 });

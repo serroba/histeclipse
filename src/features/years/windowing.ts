@@ -4,7 +4,7 @@
  */
 
 import { CURVES, type Layer } from '../../layers/layers';
-import { WORLD_YEARS } from '../../data/worldYears';
+import { GENERATION_YEARS, WORLD_YEARS } from '../../data/worldYears';
 import type { Store } from '../../state/store';
 import { followCoast } from '../../state/yearsAhead';
 import type { ViewState } from '../../state/viewState';
@@ -195,6 +195,10 @@ function visitRecord(
   };
 }
 
+function worldSpan(view: 'world' | 'electricity') {
+  return view === 'world' ? WORLD_YEARS : GENERATION_YEARS;
+}
+
 export function windowing(
   store: Pick<Store<ViewState>, 'get' | 'set'>,
   whole: () => YearsWindow,
@@ -268,8 +272,8 @@ export function windowing(
       if (was === state.layers) return;
       const added = newRecords(state, was);
       const fit =
-        added.length === 1 && added[0] === 'energy' && state.energyView === 'world'
-          ? WORLD_YEARS
+        added.length === 1 && added[0] === 'energy' && state.energyView !== 'countries'
+          ? worldSpan(state.energyView)
           : fitFor(added);
       if (fit === null) return;
       const year = state.time.date.year;

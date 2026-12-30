@@ -72,18 +72,43 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   const year = world.getByLabel('Year on the world supply chart');
   await year.press('ArrowLeft');
   await expect(year).toHaveValue('2022');
-  await expect(world.locator('tbody tr')).toHaveCount(9);
+  await expect(world.locator('.world-mix tbody tr')).toHaveCount(9);
   await expect(world).toContainText('126.4 TWh above');
   await world.getByRole('button', { name: '1800', exact: true }).click();
   await expect(page).toHaveURL(/1800-06-01/);
   await expect(world).toContainText('About 20 exajoules');
   await expect(world).toContainText('including traditional biomass');
   await expect(year).toBeHidden();
+  await world.getByText('How much per person in 1800?').click();
+  await expect(world.getByText('660 W/person')).toBeVisible();
+  await world.getByText('How much per person in 1800?').click();
   await world.getByRole('button', { name: '1900', exact: true }).click();
   await expect(world).toContainText('Nearly 45 EJ');
   await expect(year).toBeHidden();
+  expect(asked.some((url) => url.includes('world-electricity.json'))).toBe(false);
+  await world.getByRole('button', { name: 'Electricity output' }).click();
+  await expect(page).toHaveURL(/energyView=electricity/);
+  await expect(world).toContainText('6.359 TWh');
+  const generation = world.getByLabel('Generation year · reconstruction');
+  await generation.press('End');
+  await expect(generation).toHaveValue('1959');
+  await expect(world).toContainText('2,095 TWh');
+  await world.getByRole('button', { name: '1985' }).click();
+  await expect(world).toContainText('9,886 TWh');
+  await world.getByRole('button', { name: 'Primary supply' }).click();
+  await expect(year).toHaveValue('1985');
   await world.getByRole('button', { name: '1950', exact: true }).click();
   await expect(world).toContainText('About 100 EJ');
+  await world.getByText('World production · 1900–1964').click();
+  await expect(world.getByRole('link', { name: 'Production (CSV)' })).toHaveAttribute(
+    'href',
+    /energy-production\/production.csv$/,
+  );
+  await world.getByText('Energy per person · US and Sweden').click();
+  await expect(world.getByRole('link', { name: 'Watts per person (CSV)' })).toHaveAttribute(
+    'href',
+    /energy-rates-1.0.0\/energy-rates.csv$/,
+  );
   await world.getByText('US energy history · 1635–2025').click();
   await expect(world.getByRole('link', { name: 'US history (CSV)' })).toHaveAttribute(
     'href',
