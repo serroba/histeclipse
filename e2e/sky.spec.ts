@@ -19,6 +19,7 @@ const BABYLON_NIGHT_3000_BCE = './?mode=sky&t=-2999-03-20T19:00&loc=32.5422,44.4
 
 /** Open the sky's constellation options, folded away on phones. */
 async function openSkyOptions(page: Page): Promise<void> {
+  await showLayerRail(page);
   const options = page.locator('details.sky-options');
   if ((await options.getAttribute('open')) === null) await options.locator('> summary').click();
 }
@@ -165,7 +166,8 @@ test('a tap on open sky clears the panels, as on the globe; another brings them 
   const bottom = page.locator('.bottom');
   let spot = { x: 0, y: 0 };
   await test.step('Given the night sky over Babylon', async () => {
-    await page.goto(BABYLON_NIGHT_3000_BCE);
+    // After a drag a constellation name can move under the second tap.
+    await page.goto(`${BABYLON_NIGHT_3000_BCE}&figures=none`);
     await skyRendered(page);
     spot = await freeSpot(page);
   });
@@ -208,6 +210,24 @@ test('on a phone held upright the sky opens low, with the horizon in view @mobil
       'data-look',
       /^180\.0,12\.0,(4|5)\d\.\d$/,
     );
+  });
+  await test.step('The sky keeps at least half the screen, with the viewpoint and stars in reach', async () => {
+    const free = await page.evaluate(() => {
+      const top = document.querySelector('.hud')?.getBoundingClientRect().bottom ?? innerHeight;
+      const bottom = document.querySelector('.bottom')?.getBoundingClientRect().top ?? 0;
+      return (bottom - top) / innerHeight;
+    });
+    expect(free).toBeGreaterThanOrEqual(0.5);
+    await expect(page.getByRole('button', { name: 'Stars', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View: Sky' })).toBeVisible();
+  });
+  await test.step('They can put the constellation settings away without moving the sky', async () => {
+    const original = page.url();
+    await openSkyOptions(page);
+    await expect(page.getByLabel('Sky culture')).toBeVisible();
+    await page.getByRole('button', { name: 'Fewer controls' }).tap();
+    await expect(page.locator('.sky-options')).toBeHidden();
+    await expect(page).toHaveURL(original);
   });
 });
 

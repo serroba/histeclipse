@@ -6,6 +6,7 @@
  * the stylesheet draws neither the buttons nor the folds.
  */
 
+import type { Mode } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import './hudFold.css';
 
@@ -49,6 +50,14 @@ export function foldHud(hud: HTMLElement): HTMLButtonElement {
     true,
   );
   return button;
+}
+
+/** Give the sky back the space used to reach it. Leave the controls alone while looking around. */
+export function foldForSky(hud: HTMLElement, previous: Mode | undefined, current: Mode): void {
+  if (previous !== 'globe' || current !== 'sky') return;
+  if (window.matchMedia('(max-width: 600px)').matches) {
+    hud.querySelector<HTMLButtonElement>('.hud-fold[aria-expanded="true"]')?.click();
+  }
 }
 
 /**

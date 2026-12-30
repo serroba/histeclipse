@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { foldBar, foldHud } from './hudFold';
+import { foldBar, foldForSky, foldHud } from './hudFold';
 
 describe('foldHud', () => {
   it('starts folded, with a button that says what it opens', () => {
@@ -23,6 +23,24 @@ describe('foldHud', () => {
     button.click();
     expect(hud.dataset['fold']).toBe('folded');
     expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('folds the controls used to enter Sky only on a phone', () => {
+    const hud = document.createElement('header');
+    const button = foldHud(hud);
+    button.click();
+    const media = vi.spyOn(window, 'matchMedia');
+    media.mockReturnValue({ matches: false } as MediaQueryList);
+    foldForSky(hud, 'globe', 'sky');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    media.mockReturnValue({ matches: true } as MediaQueryList);
+    foldForSky(hud, 'sky', 'sky');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    foldForSky(hud, 'globe', 'sky');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    foldForSky(hud, 'globe', 'sky');
+    expect(hud.dataset['fold']).toBe('folded');
+    media.mockRestore();
   });
 });
 

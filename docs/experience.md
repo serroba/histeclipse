@@ -59,6 +59,7 @@ env -u BASE_URL pnpm exec playwright test e2e/unfold.spec.ts --project=mobile -g
 | Journey                               | Existing check                                                                                            | What to look for                                                                                                                                                            |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Date → Layers → map                   | [Full view](../e2e/fullview.spec.ts), [time area](../e2e/timeArea.spec.ts), [sheet](../e2e/sheet.spec.ts) | Clear space on short phones, time in reach, focus and panel position restored                                                                                               |
+| Orbit → Sky → Orbit                   | [Sky](../e2e/sky.spec.ts)                                                                                 | Keep the horizon, time and direction visible. Open constellation settings with the date chevron, fold them away and return through the view picker                          |
 | Fossil → family tree → gap → fossil   | [Unfold](../e2e/unfold.spec.ts)                                                                           | The same find stays named and **Return to 122.5 Ma** works                                                                                                                  |
 | T. rex → Chicxulub → fossil           | [Dinosaur journey](../e2e/dinosaurJourney.spec.ts)                                                        | Same globe, find, temperature choice and camera on return                                                                                                                   |
 | Eclipse → ice ages → calendar         | [Journeys](../e2e/journeys.spec.ts), [years window](../e2e/yearsWindow.spec.ts)                           | The eclipse survives a preset change. Zooming across scales at the present keeps the date                                                                                   |
@@ -114,6 +115,19 @@ vertical clearance, not how much of the planet is drawn. In the local browser co
   console.log(Math.round(gap), 'CSS px', Math.round((100 * gap) / innerHeight), '%');
 }
 ```
+
+## Sky on a phone
+
+Start at `?t=2026-12-30T20:24Z&cam=20,0,3` and choose **Sky** from **View**.
+On a short phone open **More controls** first. Check that **Sun**, **Moon** and
+**Stars** share a row with the way back to **Orbit**. Turn on **Stars** and check
+the Planets key. Turn it off, then open **Constellations and whose sky** under the
+date chevron. Fold the header again and check the same direction, place and time.
+
+In the [portrait setup](#portrait-measurements), the height between the panels
+on `768059782` and with the compact header was 122 → 297 px at 320 × 568,
+294 → 468 px at 360 × 740, 325 → 461 px at 390 × 844 and 396 → 532 px at
+412 × 915. At 320 × 568 the open constellation settings leave 90 px.
 
 ## Sydney on mobile after [#2460](https://github.com/serroba/histeclipse/issues/2460)
 
