@@ -1,0 +1,47 @@
+ENERGY AND SOCIETY • COMPARISON TABLES
+Histeclipse, 30 December 2026. Independent selections and calculations. No endorsement by the data providers is implied. Retain this file with the CSVs. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
+
+These examples cover different places and periods. The figures cannot be combined into a measure of societal complexity or collapse. Blank observations are unavailable. Spending does not identify fuel or labour inputs. Changes in GDP per unit of energy do not establish the cause of a shock or its effect on welfare.
+
+US HIGHWAYS
+
+highways.csv • Federal Highway Administration, Highway Statistics. Selected national expenditures across levels of government, current million USD, 1945–2024. Federal statistical facts. Reporting years mix fiscal and calendar periods. Geography and classification can change. Recent figures can include preliminary values and local estimates. The early billions series was converted to millions. reporting_step_MUSD gives printed precision.
+1945–57 2003_discht https://www.fhwa.dot.gov/policy/ohim/hs03/htm/discht.cfm
+1958–99 2019_disbc https://www.fhwa.dot.gov/policyinformation/statistics/2019/disbc.cfm
+2000–23 2023_disbc https://www.fhwa.dot.gov/policyinformation/statistics/2023/disbc.cfm
+2024 2024_hf10 https://www.fhwa.dot.gov/policyinformation/statistics/2024/hf10.cfm
+Maintenance share divides the published maintenance amount by that amount plus capital outlay. This omits other spending. Maintenance includes traffic services. Capital includes replacement and rehabilitation as well as new construction. Do not read the pair as upkeep versus expansion.
+https://www.fhwa.dot.gov/ohim/summary95/text/hf.html
+
+EUROPEAN GOVERNMENT ACCOUNTS
+
+government.csv • Own selections, calculations, rounding and checks based on Eurostat, General government expenditure by function (COFOG), gov_10a_exp, accessed 30 December 2026. © European Union 2026. Eurostat bears no responsibility for this processing or the conclusions drawn.
+https://doi.org/10.2908/gov_10a_exp
+https://ec.europa.eu/eurostat/help/copyright-notice
+https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_exp_esms.htm
+Annual S13 general government. Shares are percentages of total expenditure in current euros. GF01 general public services includes debt transactions 0107 and general transfers 0108, removed in the ex column. 0101 plus 0103 combines executive, legislative, financial and external affairs with general services. This misses administration in other programmes. GF02 defence includes military defence 0201 and foreign military aid 0203. Columns ending D1_P2_pct restrict the numerator to employee compensation and intermediate consumption. Columns overlap. Never sum them.
+Only rows reconciling all three totals are included. Gaps in million euros subtract ten divisions from total, eight groups from GF01 and five from GF02. Allow 0.05 per printed amount including parent. 733 country-years and 13 EU27_2020 aggregate years passed. Never add the EU to member countries. 154 incomplete rows and three outside tolerance (2006 for Norway, 2013 and 2015 for the EU) are excluded. A blank share is unavailable. Status flags include b break, p provisional and m structurally unavailable. Reporting practices and revisions differ even without a flag. See metadata before comparing countries or inferring trends. Some negative Danish entries are under investigation.
+
+ENERGY PRODUCTIVITY AND RECOVERY
+
+annual.csv • Four separate series. Real GDP in billions divided by energy supply in EJ gives currency units per GJ. Reciprocal intensity is MJ per currency unit. Indices set 2019 to 100. One TWh equals 0.0036 EJ. A quadrillion Btu equals 1.05505585262 EJ. The alternative US series reports trillions of Btu. Compare changes within a series. Do not add the cases or splice price bases.
+World • Energy Institute, Statistical Review of World Energy 2026, processed by Our World in Data (CC BY 4.0 for processing). Physical content basis, excluding traditional biomass. Only the 1965 onward World series is used. The PPP case starts in 1990. This ratio differs in scope from the SDG energy intensity indicator.
+https://www.energyinst.org/statistical-review
+https://ourworldindata.org/grapher/primary-energy-cons
+World Bank, World Development Indicators, December 2026, CC BY 4.0. International Comparison Program, Eurostat, OECD, IMF, national accounts and World Bank estimates. Constant 2021 international dollars and constant 2015 US dollars respectively.
+https://data.worldbank.org/indicator/NY.GDP.MKTP.PP.KD
+https://data.worldbank.org/indicator/NY.GDP.MKTP.KD
+United States • US Energy Information Administration, Monthly Energy Review, December 2026, tables 1.7, A1 and B3. US Bureau of Economic Analysis GDP, chained 2017 USD. Federal series, 1949–2025. Captured energy and a sensitivity case valuing noncombustible renewable electricity by equivalent fossil generation input.
+https://www.eia.gov/totalenergy/data/monthly/
+https://www.eia.gov/about/copyrights_reuse.php
+
+recovery.csv • Histeclipse calculated the percentage gap above or below each benchmark. Benchmarks use the 2019 level, 99% and 101% of that level, the 2017–19 mean or the 2014–19 compound growth rate extended from 2019. For a 2020 shortfall, dates give the first subsequent year reaching the benchmark and the first year of two consecutive years reaching it. Blank dates mean no initial shortfall or no qualifying recovery through 2025. The trend is a sensitivity check, not a forecast.
+
+LIVING STANDARDS AND INSTITUTIONS
+
+outcomes.csv and sensitivity.csv • World Bank, World Development Indicators (16 December 2026) and Worldwide Governance Indicators (25 September 2026), CC BY 4.0. Histeclipse matched seven illustrative countries, calculated endpoint changes and compared the supplied 90% intervals. No global inference. Life expectancy at birth in years. Household and nonprofit institutions serving households final consumption per capita in constant 2015 US dollars. Compare changes within each country.
+https://data.worldbank.org/indicator/SP.DYN.LE00.IN
+https://data.worldbank.org/indicator/NE.CON.PRVT.PC.KD
+https://datacatalog.worldbank.org/search/dataset/0038026/worldwide-governance-indicators
+https://www.worldbank.org/en/programs/govindicators/documentation
+Government effectiveness and rule of law are perception-based estimates on a 0–100 scale. 2001 is unavailable. For each start and end year, higher and lower describe non-overlapping intervals. Overlap does not prove stability. Changing the years can change the conclusion. No causal claim or composite score.

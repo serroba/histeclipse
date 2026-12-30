@@ -1,0 +1,4 @@
+scenario,year_ce,domain_population_millions,dry_fuel_kg_person_day,dry_fuel_kg_person_365days
+low,100,55,1.5,547.5
+middle,100,82,3.0,1095.0
+high,100,137,5.0,1825.0

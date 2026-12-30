@@ -71,6 +71,19 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await expect(panel).toBeHidden();
   await expect(page.getByTestId('globe')).toHaveAttribute('data-energy', 'off');
   const year = world.getByLabel('Year on the world supply chart');
+  expect(asked.some((url) => url.includes('energy-society/'))).toBe(false);
+  await world.getByText('EU27 · From final to useful energy').click();
+  const useful = world.getByLabel('Useful per 100 final units year');
+  await expect(useful).toHaveAttribute('aria-valuetext', '2021, 81.2');
+  await useful.press('Home');
+  await world.getByLabel('EU27 end use').selectOption({ label: 'Households · Space cooling' });
+  await expect(useful).toHaveValue('2000');
+  await world.getByText('World · Energy return on fossil fuels').click();
+  await expect(world.getByLabel('Final energy return year')).toHaveAttribute(
+    'aria-valuetext',
+    '2020, 8.47×',
+  );
+  await expect(year).toHaveValue('2023');
   await year.press('ArrowLeft');
   await expect(year).toHaveValue('2022');
   await expect(world.locator('.world-mix tbody tr')).toHaveCount(9);
@@ -88,6 +101,14 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await world.getByRole('button', { name: 'Food supply' }).click();
   await expect(page).toHaveURL(/energyView=food/);
   await expect(world).toContainText('No world food estimate for 1800');
+  await world.getByText('World · Food available and dietary needs').click();
+  await expect(world.getByLabel('Daily supply per person year')).toHaveAttribute(
+    'aria-valuetext',
+    '2024, 3,026 kcal',
+  );
+  await world.getByText('US food supply · 1909–1999').click();
+  await expect(world.getByText(/The first covers eleven years/)).toBeVisible();
+  await expect(page).toHaveURL(/1800-06-01/);
   await world.getByRole('button', { name: 'Go to 1961' }).click();
   const food = world.getByLabel('Food supply year');
   await expect(food).toHaveValue('1961');
@@ -147,6 +168,8 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await world.getByRole('button', { name: 'Wood fuels' }).click();
   await expect(page).toHaveURL(/energyView=biomass/);
   await expect(world).toContainText('No world figure for 1800');
+  await world.getByText('Fuel in the Roman period · 100 CE').click();
+  await expect(world.getByText(/three daily amounts/)).toBeVisible();
   await expect(world).toContainText('clearing farmland');
   await world.getByText(/How much cleared wood/).click();
   await expect(world.getByText(/Acres alone/)).toBeVisible();

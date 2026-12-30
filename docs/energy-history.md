@@ -378,3 +378,40 @@ converting units. The parquet SHA-256 is
 `322561ebb546dd75746e7c1a03907bd64e89167f4f462e4d6a11f8a8c578a365`.
 This checks transcription within OWID, without independently validating the reconstruction.
 To roll back, restore the earlier private files and matching pins together.
+
+## Energy and society
+
+[Download eight tables](../public/downloads/energy-society/tables.zip) or read the
+[credits, methods and terms](../public/downloads/energy-society/sources.txt).
+The comparisons open inside the existing accounts. Their year controls leave the map,
+its selected country and the globe date alone. Each chart reads its CSV on first use.
+
+- [Primary supply](https://histeclipse.limits.world/?layers=energy&energyView=world&t=2021-06-01T12:00Z)
+  offers 24 EU27 end uses and a separate world fossil return. Compare final and useful
+  amounts within each use. Cooling measures heat removed. Reconcile totals by summing
+  the two flows separately before division. The fossil example uses 100 − 100/R for a
+  source at the stated return R. An average of product returns cannot recover the sum
+  of product energy costs. Capital is excluded.
+- [Food supply](https://histeclipse.limits.world/?layers=energy&energyView=food&t=2024-06-01T12:00Z)
+  keeps the original Food Balances chart. The separate dietary comparison uses three
+  indicators from the same FAO Food Security release. Preserve estimated flags, the
+  unpaired 2025 gap and the nine US periods. Averages cannot establish individual intake.
+- [Wood fuels](https://histeclipse.limits.world/?layers=energy&energyView=biomass&t=0100-06-01T12:00Z)
+  describes dry fuel assumptions for 100 CE. In Table 1 the low population is 55 million.
+  Footnote 1 appears as an extra digit in the spreadsheet. Use the typeset table and text.
+
+Check the published extracts with `shasum -a 256 -c SHA256SUMS` from
+`public/downloads/energy-society`. The ZIP contains those same files. No private
+workbooks or institutional records are included.
+
+### Comparing expenditure, output and living standards
+
+The [six comparison tables](../public/downloads/energy-society/indicators.zip)
+include their own checksums and [method notes](../public/downloads/energy-society/indicators.txt).
+They open only on request. Keep US highway spending and European government
+functions in financial units. The European sample retains 733 national and 13
+EU aggregate years that reconcile across all three totals. Never add the EU
+to its members. The productivity cases vary the GDP or energy convention.
+Recovery dates use five benchmarks for each of GDP and supply. The seven-country
+sample pairs living standards with governance intervals, leaving 2001 governance
+blank. These examples do not establish a mechanism of social collapse.

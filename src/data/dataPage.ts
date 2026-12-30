@@ -15,6 +15,7 @@ import {
   NATIONAL_BIOMASS,
   FOOD,
   LABOUR,
+  SOCIETY,
 } from './energyDownloads.ts';
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
@@ -73,6 +74,18 @@ function fromPage(path: string): string {
   return `../${path}`;
 }
 
+function societyDownloads() {
+  return [
+    `<li id="energy-society">${link('../' + SOCIETY.bundle, 'Energy and society · Eight tables (ZIP)')} · ${link('../' + SOCIETY.notes, 'Sources, methods and reuse terms')}. Each comparison has its own place, period and units. The CC BY 4.0 adaptations and US federal figures are credited by file.</li>`,
+    `<li>${link('../?layers=energy&energyView=world&t=2021-06-01T12:00Z', 'Explore energy conversion and returns')} · EU27, 2000–2021 (CSV) · ${link('../' + SOCIETY.uses, '24 end uses')} · ${link('../' + SOCIETY.totals, 'Four group totals')}. JRC models useful output. Cooling measures heat removed and can exceed its energy input.</li>`,
+    `<li>World fossil energy, 1971–2020 (CSV) · ${link('../' + SOCIETY.returns, 'Final energy returns')} · ${link('../' + SOCIETY.stages, 'Alternative boundaries')}. Aramendia and colleagues exclude capital costs. The weighted return cannot establish a world surplus.</li>`,
+    `<li>${link('../?layers=energy&energyView=food&t=2024-06-01T12:00Z', 'Compare food supply and needs')} (CSV) · ${link('../' + SOCIETY.dietary, 'FAO world requirements and supply, 2000–2024')} · ${link('../' + SOCIETY.us, 'USDA period averages, 1909–1999')} · ${link('../' + SOCIETY.overlap, 'Compare US estimates, 1970–1999')}. Separate releases and populations. These figures cannot measure individual intake.</li>`,
+    `<li>${link('../?layers=energy&energyView=biomass&t=0100-06-01T12:00Z', 'Fuel in the Roman period')} · ${link('../' + SOCIETY.roman, 'Dry fuel scenarios for 100 CE (CSV)')}. Gilgen and colleagues model a region extending beyond the empire. No measured consumption is implied.</li>`,
+    `<li>${link('../' + SOCIETY.indicators, 'Spending, productivity and living standards · Six tables (ZIP)')} · ${link('../' + SOCIETY.methods, 'Coverage, checks and credits')}. US highways (1945–2024) include traffic services in maintenance. The European accounts (1995–2025, uneven coverage) exclude 154 incomplete rows and three that failed to reconcile. Expenditure cannot tell us how much fuel or labour was used.</li>`,
+    `<li>The download compares world and US energy supply with GDP through 2025. Recovery dates depend on the benchmark. Seven countries have separate life expectancy, consumption and governance estimates for 2000–2024. Governance scores have uncertainty intervals and a gap in 2001. The sample cannot establish global trends or predict collapse.</li>`,
+  ];
+}
+
 function row(
   dataset: Catalogue['datasets'][number],
   sources: Readonly<Record<string, PageSource>>,
@@ -116,6 +129,7 @@ function row(
   if (dataset.id === 'world-energy')
     entries.push(
       `<li>${link('../?layers=energy&energyView=world&t=1800-06-01T12:00Z', 'Open 1800')} · ${link('../?layers=energy&energyView=world&t=2025-06-01T12:00Z', 'Annual supply')} · ${link(US_ENERGY.licence, 'CC BY 4.0')}</li>`,
+      ...societyDownloads(),
       `<li id="labour">${link('../?layers=energy&energyView=labour&t=2024-06-01T12:00Z', 'Human and animal labour')} · ${link('../' + LABOUR.csv, 'World weekly hours, 2005–2024 (CSV)')} · ${link('../' + LABOUR.notes, 'Sources, methods and terms')}. ILO modelled estimates for employment, November 2025, CC BY 4.0. Hours alone cannot measure mechanical work.</li>`,
       `<li>Independent timelines (CSV) · ${link('../' + LABOUR.examples.farm, 'World farm work shares, 1925–2012')} · ${link('../' + LABOUR.examples.sample, 'Annual hours in 24 economies, 1950–2023')}. Steenwyk and colleagues and Penn World Table 11.0, CC BY 4.0. The model estimates mechanical output. The hours sample excludes economies with gaps.</li>`,
       `<li>Early labour records (CSV) · ${link('../' + LABOUR.examples.washington, 'White House construction payroll, February 1795')} (summary of credited days, including enslaved workers) · ${link('../' + LABOUR.examples.earlyWeeks, 'Factory weeks, four dates from 1840 to 1860')} (Gilmore, adapted under CC BY-SA 4.0) · ${link('../' + LABOUR.examples.traction, 'Work by a four-horse team, Vermont, 1868')} (six measured passes, US public domain).</li>`,

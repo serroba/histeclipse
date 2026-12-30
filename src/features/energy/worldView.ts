@@ -1,3 +1,4 @@
+import { societyNotes } from './society';
 import { loadLabour, type LabourRecord } from '../../data/labour';
 import { labourTime } from './labourTime';
 import { loadFood, type FoodRecord } from '../../data/foodSupply';
@@ -92,7 +93,7 @@ function readings(file: WorldEnergy, go: (year: number) => void) {
   };
 }
 
-function content(body: HTMLElement, go: (year: number) => void) {
+function content(loader: Context, body: HTMLElement, go: (year: number) => void) {
   let supply: ReturnType<typeof readings> | undefined;
   let labour: ReturnType<typeof labourTime> | undefined;
   let food: ReturnType<typeof foodSupply> | undefined;
@@ -122,12 +123,19 @@ function content(body: HTMLElement, go: (year: number) => void) {
             : 'gross' in row.file
               ? (power ??= generation(row.file, go))
               : (supply ??= readings(row.file, go));
-    if (body.firstChild !== view.root) body.replaceChildren(view.root);
+    if (body.firstChild !== view.root) {
+      if (!view.root.querySelector('.energy-society')) {
+        const extra = societyNotes(loader, row.account);
+        if (extra) view.root.append(extra);
+      }
+      body.replaceChildren(view.root);
+    }
     return view.show(row.year, row.people);
   };
 }
 
 function worldPanel(
+  loader: Context,
   go: (year: number) => void,
   back: () => void,
   switchView: (next: WorldAccount) => void,
@@ -176,7 +184,7 @@ function worldPanel(
       body,
     );
     joinGlobePanels(host.container, panel, 3);
-    const show = content(body, go);
+    const show = content(loader, body, go);
     return {
       update(row) {
         const entering = panel.hidden;
@@ -357,6 +365,7 @@ function mountWorld(
 ) {
   return context.globe.addLayer(
     worldPanel(
+      context,
       (year) => {
         context.yearsTrack.visit(
           year,
