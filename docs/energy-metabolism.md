@@ -3,7 +3,7 @@
 [Energy metabolism](https://github.com/serroba/histeclipse/issues/2564) starts in 1990.
 This is the source and accounting review for [#2565](https://github.com/serroba/histeclipse/issues/2565)
 and [#2566](https://github.com/serroba/histeclipse/issues/2566). The 1990–2024 map and country histories use a local overview.
-The [country balances](https://serroba.github.io/histeclipse-earth/releases/energy-1.1.0/manifest.json)
+The [country balances](https://serroba.github.io/histeclipse-earth/releases/energy-1.2.0/manifest.json)
 are available from Histeclipse Earth. The overview and detail use the same edition of UNdata.
 
 ## Explore the record
@@ -36,15 +36,14 @@ through time. **Electricity supply** compares gross generation and imports again
 exports, energy sector use, network losses and deliveries. Grey shows the difference
 between those sides. Of 3,098 area-years with all six figures, 658 agree within 0.003 TJ,
 allowing for rounding each input to 0.001 TJ. A missing figure hides the grid diagram.
-The tables retain available values. Denmark has additional observations for the
-electricity used by heat plants and the statistical adjustment. Its grid balances
-within rounding in all 35 years.
+The tables retain available values. See **Electricity balance** for a separate
+account using signed plant flows. It includes electricity consumed by heat plants
+in the net plant figure. Counting that input twice would overstate losses.
 
-In **Denmark**, start with **Supply and trade**, follow **Conversion and losses** and
-**Final and non-energy use**, then choose **Where does the energy go?** to see how
-end users divide the same total. **Combined heat and power** and **Heat balance**
-show two of the steps in more detail. Use the year control to follow the same step.
-The other 217 reporting areas retain the original detail.
+Start with **Supply and trade**, follow **Conversion and losses** and **Final and
+non-energy use**, then open **Where does the energy go?** to see how end users divide
+the final total. **Combined heat and power** and **Heat balance** appear where the
+area has relevant figures. Keep the same step selected while changing years.
 
 From a country, open **Compare on Earth** to visit night lights, extraction or territorial
 emissions. The return button restores the country, camera and original year during this
@@ -184,6 +183,33 @@ The coverage audit lists missing population and territory or period exclusions s
 
 The indicator lists CC BY 4.0. Follow the [World Bank dataset terms](https://www.worldbank.org/ext/en/legal/terms-conditions/datasets), credit the Bank and named providers, link the terms and identify changes. The `worldBankWdi` citation includes the indicator, providers and release.
 
+### Fiscal years and population
+
+[UNdata's reporting conventions](https://data.un.org/_Docs/Energy_Statistics_Database_notes_UNdata.pdf#page=16)
+and the country notes for [India](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=45)
+and [Japan](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=50)
+place April to March under the starting year. The rows themselves have no date bounds.
+For each country the fiscal and calendar years differ in length in 18 of 35 cases.
+Changing the population denominator cannot turn a fiscal total into a calendar total.
+Keep these observations out of the matched sample.
+
+For a sensitivity check, place each WDI midyear population on 1 July and interpolate
+linearly to the next. Split each reporting year at July boundaries. Multiply the
+average of each segment's endpoint populations by its actual days. Divide final TJ
+times 10¹² by the sum of these person-days times 86,400. Require bracketing observations.
+For April 2024 to March 2025 this gives about 643.11 W per person in India and 2,414.75
+in Japan. These trial figures assume the reporting convention continued. The country
+notes cover India through 2023 and Japan through provisional 2024. The energy source's
+own estimate flags remain independent. Using calendar seconds and the label year's
+population changes the result by up to 0.82% and 0.40% respectively over 1990–2024.
+
+[Australia](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=9)
+uses July to June under the ending year. [UNSD excludes overseas territories](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=2).
+The 2023 and 2024 WDI counts match [national estimates](https://dbr.abs.gov.au/region.html?lyr=aus&rgn=AUS)
+whose [scope includes some external territories](https://www.abs.gov.au/methodologies/australias-population-country-birth-methodology/2022).
+Withhold the rate until the populations can be aligned. A single fiscal adjustment
+also cannot resolve reporting years that vary by fuel.
+
 ## What the 30 December 2026 import contains
 
 ### Coverage of the calculated rate
@@ -276,6 +302,30 @@ The [Danish Energy Agency, pp. 15–16](https://ens.dk/media/6308/download#page=
 reports 41,650 + 16,659 + 25,112 = 83,421 TJ of CHP heat, 62% of gross district
 heating. The archive exceeds that figure by 1,468.861 TJ. The cause remains open.
 
+### From supply to end users across 218 areas
+
+Release 1.2.0 adds 33 global series with 129,450 observations, including 22,352
+estimates. The 1,022 Danish observations already in 1.1.0 agree, leaving 128,428
+new observations. The following checks use all 7,367 area-years with final energy.
+
+| Account                  | Diagrams | With every term reported | Areas with a diagram |
+| ------------------------ | -------: | -----------------------: | -------------------: |
+| Supply and trade         |    7,367 |                    3,047 |                  218 |
+| Conversion and losses    |    7,367 |                    2,287 |                  218 |
+| Final and non-energy use |    6,441 |                    6,441 |                  204 |
+| Combined heat and power  |    1,446 |                       33 |                   53 |
+| Heat balance             |    2,426 |                       16 |                   85 |
+| Electricity balance      |    7,367 |                    2,981 |                  218 |
+
+The columns count diagrams and the subset with complete inputs. A partial diagram
+requires the stage totals and agreement within 0.0005 TJ per observed term. Missing
+flows could offset each other. The tables distinguish missing terms, zeros and
+estimates. A missing required total, incompatible sign or unresolved partial balance
+leaves a table. All-zero rows also stay in the table. The heat account uses the
+signed balance of all plants. In Japan in 2023 plants took in 90,970.419 TJ more heat
+than they supplied. Keep this on the use side. Adding separate joint and heat-only
+plant figures would double count flows.
+
 ### Denmark from supply to use
 
 The [Danish balance](https://data.un.org/WS/rest/data/UNSD,DF_UNData_EnergyBalance,1.0/208...HSO?startPeriod=1990)
@@ -303,7 +353,7 @@ that match the global files. The following checks use 2023 TJ, rounded to three 
 ### Release status and edition differences
 
 The public CSV and structure-specific XML agreed on
-all 105,842 balance observations across 21 series, including units, estimates and notes.
+all 235,292 balance observations across 54 series, including units, estimates and notes.
 Both formats come from the same service. Its XML envelope says `Test=true`.
 [SDMX guidance, §5.3](https://sdmx.org/wp-content/uploads/SDMx_Guidelines_for_DSDs_1.0.pdf#page=28)
 explains the flag. The data catalogue entry at `/data/#energy-metabolism` gives the
@@ -339,7 +389,8 @@ a replacement or overwrites a pin. For a fresh edition keep all of the following
    Ask for `text/csv` and `application/vnd.sdmx.structurespecificdata+xml;version=2.1`.
    Save `final.csv` and `final.xml` at the archive root, and each other pair as
    `detail/<name>.csv` and `detail/<name>.xml`. The staged manifest records all these
-   request URLs, digests and observation counts.
+   request URLs, digests and observation counts. Repeat for the [supply pins](../data-pipeline/src/histeclipse_pipeline/energy_supply.py)
+   using `supply/<name>.csv` and `supply/<name>.xml`.
    Also request [all Danish transactions in TJ](https://data.un.org/WS/rest/data/UNSD,DF_UNData_EnergyBalance,1.0/208...HSO?startPeriod=1990)
    in both formats as `review/dk-audit.csv` and `review/dk-audit.xml`. Check the paired
    responses and the overlapping observations before releasing additional columns.
@@ -377,32 +428,31 @@ Ordinary Earth startup requests none of these files.
 
 | Destination          |                        Measured local files | Added GB per month at 1,000 / 10,000 cold opens |
 | -------------------- | ------------------------------------------: | ----------------------------------------------: |
-| Private archive      |                        27,429,522 raw bytes |                              No public requests |
+| Private archive      |                        48,479,886 raw bytes |                              No public requests |
 | histeclipse          |              174,061 bytes for the overview |                                   0.174 / 1.741 |
-| histeclipse-earth    | 1,899,528 bytes including the release index |                                   0.049 / 0.488 |
+| histeclipse-earth    | 3,426,742 bytes including the release index |                                   0.053 / 0.529 |
 | histeclipse-universe |                                No additions |                                           0 / 0 |
 
-Count one overview per visit. For optional detail count the 26,410-byte release index plus
-the largest single country (22,355 bytes). These are uncompressed estimates. In local
-gzip checks the manifest was 10,994 bytes and Denmark was 9,954.
-Playback needs no further requests. Releases 1.0.0 and 1.1.0 together use
-3,785,848 bytes. A third release of the same size would bring that to 5.69 MB. Keep country histories and the map usable without the detail service.
+Count one overview per visit. Optional detail uses a 26,572-byte release index and
+one country (at most 26,359 bytes for the US). Local gzip sizes were 11,029 and 11,864
+bytes respectively. Playback needs no further requests. Releases 1.0.0 through 1.2.0 use
+7,212,590 bytes together. Keep the overview usable without the detail service.
 Check actual encoded transfers and deployed bytes before increasing traffic.
 
 ### Baseline on 30 December 2026
 
-- [Viewer Deploy](https://github.com/serroba/histeclipse/actions/runs/52621580979)
-  measured 673,989,599 bytes, leaving 126,010,401 under the cap.
-  The [PR comparison](https://github.com/serroba/histeclipse/actions/runs/52620328735)
-  measured 673,989,432 bytes before deployment.
-  [Earth](https://github.com/serroba/histeclipse-earth/actions/runs/52501731509)
-  measured 360,331,444 bytes and [Universe](https://github.com/serroba/histeclipse-universe/actions/runs/52182441098)
-  143,123,259. After [Earth PR 27](https://github.com/serroba/histeclipse-earth/pull/27),
-  [Pages deployed](https://github.com/serroba/histeclipse-earth/actions/runs/52642769465)
-  362,218,551 bytes across 7,342 files, leaving 387,781,449 bytes under the cap.
-  All 220 energy release files matched commit `a6cc3c67` byte for byte with JSON and CORS
+- [Viewer Deploy](https://github.com/serroba/histeclipse/actions/runs/52653936752)
+  measured 674,221,232 bytes, leaving 125,778,768 under the cap.
+  The [PR comparison](https://github.com/serroba/histeclipse/actions/runs/52652825723)
+  measured 674,221,065 bytes before deployment.
+  [Universe](https://github.com/serroba/histeclipse-universe/actions/runs/52182441098)
+  measured 143,123,259. After [Earth PR 29](https://github.com/serroba/histeclipse-earth/pull/29),
+  [Pages deployed](https://github.com/serroba/histeclipse-earth/actions/runs/52659264179)
+  367,545,186 bytes across 7,782 files, leaving 382,454,814 under the cap.
+  All 220 release files matched commit `835398f8` byte for byte with JSON and CORS
   headers checked from the viewer origin. The [registry](../src/data/scientificProviders.json)
-  now pins the 1.1.0 manifest. The 31,201-byte audit file is separate from a country request. The [Bandwidth check](https://github.com/serroba/histeclipse/actions/runs/52504991590)
+  pins the 1.2.0 manifest. The 39,379-byte audit file is separate from a country request.
+  The [Bandwidth check](https://github.com/serroba/histeclipse/actions/runs/52654649831)
   passed with no provider requests at startup.
 - [Browser demand and edge measurements](telemetry.md#bandwidth-by-project) cover
   29 November through 28 December 2026 UTC. Honeycomb recorded 41,628,887 viewer bytes
@@ -410,7 +460,7 @@ Check actual encoded transfers and deployed bytes before increasing traffic.
   bytes (6,637 of 6,637). All observed bytes fall in the last two weeks. Earth rose from
   270,498 to 6,800,102 bytes between those weeks. Direct provider downloads and missing
   lengths remain unknown. At the two usage levels, observed demand plus the increment
-  would be about 0.216 / 1.782 GB for the viewer, 0.056 / 0.495 GB for Earth and 0.117 GB
+  would be about 0.216 / 1.782 GB for the viewer, 0.060 / 0.536 GB for Earth and 0.117 GB
   for Universe. These are partial observations, unsuitable for estimating billing.
 - Separately, Cloudflare's sampled viewer edge estimate across all 30 days was 168.03 GB
   (143.63 GB hits, 22.66 GB misses, 1.74 GB other). This exceeds the 75 GB review point.

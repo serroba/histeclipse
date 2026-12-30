@@ -18,7 +18,7 @@ const watts = (value: number) => `${format.format(value)} W/person`;
 const total = (value: number) => `${format.format(value)} TJ`;
 
 function describeReading(row: NonNullable<ReturnType<typeof energyAt>>, measure: EnergyMeasure) {
-  const rate = row.wattsPerPerson === null ? 'No rate' : watts(row.wattsPerPerson);
+  const rate = row.wattsPerPerson === null ? 'No calendar-year rate' : watts(row.wattsPerPerson);
   const amount = total(row.tj);
   const rateFirst = measure === 'person' && row.wattsPerPerson !== null;
   return {

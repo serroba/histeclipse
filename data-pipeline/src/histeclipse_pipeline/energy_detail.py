@@ -15,11 +15,13 @@ from math import fsum
 from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.energy_balances import FIRST, SERIES, URL, read_balances
-from histeclipse_pipeline.energy_denmark import AREA, add_denmark
+from histeclipse_pipeline.energy_denmark import AREA, check_denmark
 from histeclipse_pipeline.energy_generation import PINS as GENERATION_PINS
 from histeclipse_pipeline.energy_generation import generation
 from histeclipse_pipeline.energy_overview import PINS as OVERVIEW_PINS
 from histeclipse_pipeline.energy_overview import check_csv
+from histeclipse_pipeline.energy_supply import PINS as SUPPLY_PINS
+from histeclipse_pipeline.energy_supply import SIGNED as SUPPLY_SIGNED
 from histeclipse_pipeline.header import header
 from histeclipse_pipeline.sky import verified
 
@@ -132,6 +134,7 @@ PINS = {
         "a88422d0c9d965b07c7a344b04169aa4ac0737edde577edb8f1b36acbb90687c",
         "c148baa1218ee2cdab835999ad96e6f16d31a51fb0b9af63885466fd85800d2c",
     ),
+    **SUPPLY_PINS,
 }
 RESIDUAL_TJ = 1e-6
 CARRIERS = (
@@ -146,6 +149,7 @@ CARRIERS = (
 )
 SECTORS = ("transport", "industry", "other")
 SIGNED = {
+    *SUPPLY_SIGNED,
     "electricityExports",
     "electricityLosses",
     "electricityOwnUse",
@@ -209,15 +213,14 @@ def _encode(data: dict[str, Json]) -> bytes:
     return json.dumps(data, separators=(",", ":"), allow_nan=False).encode()
 
 
-def stage_energy_detail(archive: Path, out: Path) -> None:
-    """Read hash-pinned XML and stage a manifest plus one JSON file per UN reporting area."""
-    if any(part.casefold() == "public" for part in out.resolve().parts):
-        msg = "Keep energy detail outside public until the release has been verified"
-        raise ValueError(msg)
+def _balances(archive: Path) -> tuple[dict[str, Balances], dict[str, Json]]:
+    """Require both pinned formats to agree, including estimates and reporting-area keys."""
     series: dict[str, Balances] = {}
     inputs: dict[str, Json] = {}
     for name, (key, digest, csv_digest) in PINS.items():
-        folder = archive if name == "final" else archive / "detail"
+        folder = archive
+        if name != "final":
+            folder /= "supply" if name in SUPPLY_PINS else "detail"
         data = verified((folder / f"{name}.xml").read_bytes(), digest, f"{name}.xml")
         csv = verified((folder / f"{name}.csv").read_bytes(), csv_digest, f"{name}.csv")
         series[name] = read_balances(data, series_key=key, signed=name in SIGNED)
@@ -228,16 +231,27 @@ def stage_energy_detail(archive: Path, out: Path) -> None:
             "csvSha256": csv_digest,
             "observations": sum(map(len, series[name].values())),
         }
-    extra: dict[str, Json] = {}
-    if any(AREA in rows for rows in series["final"].values()):
-        extra["denmark"] = add_denmark(
-            archive / "review", series, {name: key for name, (key, _, _) in PINS.items()}
-        )
+    final = series["final"]
+    for name, table in series.items():
+        if any(rows.keys() - final.get(year, {}).keys() for year, rows in table.items()):
+            msg = f"Unmatched area or year in energy balance {name}"
+            raise ValueError(msg)
+    if any(AREA in rows for rows in final.values()):
+        check_denmark(archive / "review", series, {name: key for name, (key, _, _) in PINS.items()})
+    return series, inputs
+
+
+def stage_energy_detail(archive: Path, out: Path) -> None:
+    """Read hash-pinned XML and stage a manifest plus one JSON file per UN reporting area."""
+    if any(part.casefold() == "public" for part in out.resolve().parts):
+        msg = "Keep energy detail outside public until the release has been verified"
+        raise ValueError(msg)
+    series, inputs = _balances(archive)
     production = generation(archive / "generation", series["final"])
     series.update(production)
     out.mkdir(parents=True, exist_ok=True)
-    years = range(FIRST, max(map(max, series.values())) + 1)
-    areas = {area for table in series.values() for items in table.values() for area in items}
+    years = range(FIRST, max(series["final"]) + 1)
+    areas = {area for rows in series["final"].values() for area in rows}
     files: dict[str, Json] = {}
     for area in sorted(areas):
         columns: dict[str, Json] = {}
@@ -253,7 +267,6 @@ def stage_energy_detail(archive: Path, out: Path) -> None:
         "first": FIRST,
         "last": years[-1],
         "inputs": inputs,
-        **extra,
         "generation": {
             "flow": "UNSD:DF_UNDATA_ENERGY(1.2)",
             "sha256": dict(GENERATION_PINS),

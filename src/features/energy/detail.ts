@@ -55,6 +55,10 @@ const groups = [
     label: 'Electricity supply',
     rows: {
       grossElectricity: 'Gross generation',
+      primaryElectricity: 'Primary electricity',
+      electricityOnly: 'Electricity-only plants',
+      electricityToHeat: 'Electricity into heat plants',
+      electricityStatisticalDifference: 'Statistical difference',
       netElectricity: 'Net generation',
       electricityImports: 'Imports',
       electricityExports: 'Exports',
@@ -64,7 +68,7 @@ const groups = [
       plantElectricity: 'Plant balance',
       chpElectricity: 'Of which combined plants (CHP)',
     },
-    note: 'Gross generation includes electricity used at plants. The balance shows exports, own use and losses as deductions.',
+    note: 'Gross generation includes use at plants. Primary electricity and plant entries describe the balance separately. Exports, own use and losses are deductions. Subtract the signed statistical difference.',
   },
   {
     label: 'Heat supply',
@@ -73,6 +77,7 @@ const groups = [
       netHeat: 'Net production',
       heat: 'Delivered to users',
       plantHeat: 'Plant balance',
+      heatOnly: 'Of which heat-only plants',
       chpHeat: 'Of which combined plants (CHP)',
     },
     note: 'Production includes heat supplied to industry. The final energy balance records deliveries to users.',
@@ -93,6 +98,16 @@ const groups = [
 ];
 
 const format = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+const signedTerms = new Set([
+  'plantHeat',
+  'chpHeat',
+  'heatOnly',
+  'plantElectricity',
+  'chpElectricity',
+  'electricityOnly',
+  'electricityToHeat',
+  'electricityStatisticalDifference',
+]);
 const signed = new Intl.NumberFormat('en', { maximumFractionDigits: 3, signDisplay: 'exceptZero' });
 const DANISH_CHP_HEAT_2023 = 83_421;
 
@@ -126,9 +141,15 @@ function plantNotes(file: BalanceFile, year: number, rows: object): HTMLElement[
   return notes;
 }
 
-function comparison(file: BalanceFile, year: number, group: number, final: number): HTMLElement {
+function comparison(
+  file: BalanceFile,
+  year: number,
+  menu: HTMLSelectElement,
+  final: number,
+): HTMLElement {
+  const group = menu.selectedIndex;
   if (group === groups.length) return flowView(file, year, final);
-  const stage = stages[group - groups.length - 1];
+  const stage = stages.find((entry) => entry.title === menu.value);
   if (stage) return supplyView(file, year, stage);
   const section = groups[group];
   if (!section) throw new Error('Unknown balance section');
@@ -140,7 +161,7 @@ function comparison(file: BalanceFile, year: number, group: number, final: numbe
     const note = series?.notes[year];
     const title = element('th', { scope: 'row' }, name + estimate);
     if (note !== undefined) title.append(element('small', {}, note));
-    const number = key.startsWith('plant') || key.startsWith('chp') ? signed : format;
+    const number = signedTerms.has(key) ? signed : format;
     rows.append(
       element(
         'tr',
@@ -184,16 +205,22 @@ function controls() {
     { type: 'button', 'aria-expanded': 'false' },
     'Electricity, heat and fuels',
   );
-  const supply = element(
-    'optgroup',
-    { label: 'Supply and conversion' },
-    ...stages.map((stage) => element('option', {}, stage.title)),
-  );
-  return { select, toggle, supply };
+  const supply = element('optgroup', { label: 'Supply and conversion' });
+  function offerStages(file: BalanceFile) {
+    // Keep the same choices through gaps. Changing years must never select a different stage.
+    const available = stages.filter((stage) =>
+      stage.evidence.some((key) => file.series[key] !== undefined),
+    );
+    if (available.length > 0) {
+      supply.replaceChildren(...available.map((stage) => element('option', {}, stage.title)));
+      select.append(supply);
+    }
+  }
+  return { select, toggle, supply, offerStages };
 }
 
 export function createDetail(load: (area: string) => Promise<unknown>): Detail {
-  const { select, toggle, supply } = controls();
+  const { select, toggle, supply, offerStages } = controls();
   const retry = element('button', { type: 'button' }, 'Retry');
   const status = element('span', { role: 'status' });
   const table = element('div');
@@ -209,9 +236,7 @@ export function createDetail(load: (area: string) => Promise<unknown>): Detail {
     const available = final !== null && data.series['final']?.tj[year - data.first] === final;
     select.hidden = !available;
     status.textContent = available ? '' : `No matching balance for ${String(year)}.`;
-    table.replaceChildren(
-      ...(available ? [comparison(data, year, select.selectedIndex, final)] : []),
-    );
+    table.replaceChildren(...(available ? [comparison(data, year, select, final)] : []));
   }
 
   async function request(): Promise<void> {
@@ -226,7 +251,7 @@ export function createDetail(load: (area: string) => Promise<unknown>): Detail {
       if (selected !== place) return;
       if (file.area !== place.area) throw new Error('Wrong reporting area');
       data = file;
-      if (file.area === '208' && file.series['supply']) select.append(supply);
+      offerStages(file);
       render();
     } catch {
       if (selected !== place) return;
