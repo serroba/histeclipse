@@ -96,7 +96,7 @@ const GW170817_APART = separationKm(1.46 + 1.27, GW170817_MODEL.from);
 export const WAVE_EVENTS: Readonly<Record<Wave, WaveEvent>> = {
   gw150914: {
     id: 'gw150914',
-    title: 'GW150914: space stretched by a passing wave',
+    title: 'GW150914: two black holes merge',
     name: 'GW150914',
     card: GW150914_CARD,
     why: 'gravitationalWaves',

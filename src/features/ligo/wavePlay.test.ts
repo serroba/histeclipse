@@ -67,6 +67,11 @@ describe('where the wave is, in words', () => {
     expect(momentText(wave, 0.01)).toBe('Ringing down, 0.010 s after · 250 Hz');
   });
 
+  it('describes emission at the source before the merger and propagation afterwards', () => {
+    expect(momentText(wave, wave.start - 1, true)).toContain('gravitational waves');
+    expect(momentText(wave, wave.end + 1, true)).toContain('travel on');
+  });
+
   it('says when space is at rest', () => {
     expect(momentText(wave, wave.start - 1)).toContain('not arrived');
     expect(momentText(wave, wave.end + 1)).toContain('passed');

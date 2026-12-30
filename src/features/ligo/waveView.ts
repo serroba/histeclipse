@@ -9,7 +9,7 @@ import { type Camera, MathUtils, PerspectiveCamera, type Scene, WebGLRenderer } 
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { waveFlight, type Explorer } from './waveFlight';
-import { journeyFrameLimit, journeyParts } from './journey';
+import { ORBIT_START, COALESCENCE, journeyFrameLimit, journeyParts } from './journey';
 import type { Bodies } from './events';
 import type { Trip } from './trips';
 import type { Waveform } from './strain';
@@ -125,7 +125,7 @@ function storyCamera(
     taken = true;
   });
   function place(): void {
-    const { from, target, back = 1 } = drawn.aims[chapter];
+    const { from, target, back = 1 } = drawn.aims[chapter === 'journey' ? 'source' : chapter];
     camera.position
       .copy(from)
       .multiplyScalar(distance * back)
@@ -178,6 +178,36 @@ function mountRenderer(host: HTMLElement, make: () => WaveRenderer): WaveRendere
   return renderer;
 }
 
+/** Pull the 3D close-up back towards the source projected by the explorer.
+ * The ordinary story camera keeps its own orbit, zoom and panel insets. */
+function departure(
+  host: HTMLElement,
+  camera: PerspectiveCamera,
+  flight: ReturnType<typeof waveFlight>,
+  ms: number,
+) {
+  const progress = MathUtils.smoothstep(ms, COALESCENCE, 0);
+  const wide = camera.clone();
+  const frame = camera.view;
+  const point = flight.origin;
+  if (frame && point) {
+    const { fullWidth: w, fullHeight: h, offsetY } = frame;
+    wide.setViewOffset(
+      w,
+      h,
+      (-point.x * w * progress) / 2,
+      MathUtils.lerp(offsetY, (point.y * h) / 2, progress),
+      w,
+      h,
+    );
+  }
+  wide.position.multiplyScalar(0.88 * 28 ** progress);
+  wide.far = wide.position.length() + 12;
+  wide.updateProjectionMatrix();
+  host.style.setProperty('--departure', String(MathUtils.smoothstep(progress, 0.45, 1)));
+  return wide;
+}
+
 function painter(
   host: HTMLElement,
   options: WaveViewOptions,
@@ -192,7 +222,9 @@ function painter(
 
   return (chapter: WaveChapter, ms: number) => {
     const crossing = chapter === 'journey' && ms < travel;
-    flight.show(chapter === 'journey' ? ms : null);
+    const opening = crossing && ms < 0;
+    flight.show(chapter === 'journey' ? Math.max(0, ms) : null);
+    host.classList.toggle('at-origin', opening);
     if (chapter === 'journey') options.onProgress?.(ms);
     const shown = drawn.set(wave, ms, options.atLivingston);
     if (shown.t !== null) options.onTime?.(shown.t);
@@ -200,9 +232,12 @@ function painter(
       said = shown.text;
       options.onMoment(shown.text, crossing);
     }
-    if (chapter !== 'journey') {
+    if (chapter !== 'journey' || opening) {
       view.controls.update();
-      renderer.render(drawn.scene, view.camera);
+      renderer.render(
+        drawn.scene,
+        opening ? departure(host, view.camera, flight, ms) : view.camera,
+      );
     }
     host.dataset['drawn'] = 'true';
   };
@@ -219,14 +254,27 @@ function prepareView(host: HTMLElement, options: WaveViewOptions) {
   drawn.show(options.chapter);
   view.aim(options.chapter);
   const { travel } = journeyParts(options.journey);
+  const glide = stopGlide(travel);
+  let last: number | null = null;
+  function elapsed(now: number, chapter: WaveChapter, ms: number) {
+    const cap = chapter === 'journey' ? journeyFrameLimit(options.journey, ms) : 100;
+    const dt = last === null ? 0 : Math.min(cap, now - last);
+    last = now;
+    return dt;
+  }
   const flight = waveFlight(host, options.journey, drawn.arrival, options.explorer);
   const paint = painter(host, options, drawn, flight, view, renderer);
-  const startMs = (chapter: WaveChapter): number =>
-    options.stillness && chapter !== 'journey' ? drawn.stillMs(options.wave) : 0;
+  function startMs(chapter: WaveChapter, previous?: WaveChapter, ended = false): number {
+    if (chapter !== 'journey') return options.stillness ? drawn.stillMs(options.wave) : 0;
+    // Coming from the full source chapter, pull away from the remnant
+    // without repeating the orbit. An explicit chapter choice skips ahead.
+    if (previous === 'source') return ended ? COALESCENCE : 0;
+    return ORBIT_START;
+  }
   const dispose = () => {
     release(host, renderer, [flight, view, drawn]);
   };
-  return { renderer, drawn, view, flight, travel, paint, dispose, startMs };
+  return { renderer, drawn, view, flight, travel, paint, dispose, startMs, glide, elapsed };
 }
 
 /** Tapping a landmark moves the same clock as playback. A drag or a scrub
@@ -257,39 +305,34 @@ function stopGlide(travel: number) {
 }
 
 export function mountWaveView(host: HTMLElement, options: WaveViewOptions): WaveView {
-  const ready = prepareView(host, options);
-  const { renderer, drawn, view, flight, travel, paint, dispose, startMs } = ready;
+  const run = prepareView(host, options);
+  const { flight, travel, startMs, glide } = run;
   let backwards = false;
   let away = false;
   let chapter = options.chapter;
   let playing = !options.stillness;
   let ms = startMs(chapter);
   let ended = false;
-  let last: number | null = null;
-  const glide = stopGlide(travel);
   function setPlaying(next: boolean): void {
     glide.cancel();
-    if (next && !playing && !options.stillness) flight.resume(backwards ? 0 : travel);
+    if (next && !playing && !options.stillness && ms >= 0) flight.resume(backwards ? 0 : travel);
     playing = next;
     host.dataset['playing'] = String(next);
   }
 
-  renderer.setAnimationLoop((now) => {
-    // Allow a slower globe frame without skipping a detector's brief signal.
-    const cap = chapter === 'journey' ? journeyFrameLimit(options.journey, ms) : 100;
-    const dt = last === null ? 0 : Math.min(cap, now - last);
-    last = now;
+  run.renderer.setAnimationLoop((now) => {
+    const dt = run.elapsed(now, chapter, ms);
     if (away) return;
     if (playing) ms += backwards ? -dt : dt;
     else ms = glide.advance(dt) ?? ms;
-    if (backwards && ms <= 0) {
-      ms = 0;
+    if (backwards && ms <= ORBIT_START) {
+      ms = ORBIT_START;
       backwards = false;
       setPlaying(false);
       options.onOrigin?.();
     }
-    paint(chapter, ms);
-    if (playing && !ended && ms >= drawn.lengthMs(options.wave)) {
+    run.paint(chapter, ms);
+    if (playing && !ended && ms >= run.drawn.lengthMs(options.wave)) {
       ended = true;
       options.onChapterEnd?.();
     }
@@ -302,16 +345,17 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
     backwards = false;
     ms = time;
     ended = false;
-    view.aim(next);
+    run.view.aim(next);
   }
 
   return {
     setChapter(next) {
       if (next !== 'journey') flight.show(null);
+      const start = startMs(next, chapter, ended);
       chapter = next;
-      drawn.show(next);
+      run.drawn.show(next);
       host.dataset['chapter'] = next;
-      seek(startMs(next), next);
+      seek(start, next);
     },
     setPlaying,
     seek(time, motion) {
@@ -323,7 +367,8 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       }
     },
     trace() {
-      if (options.stillness || ms <= 0 || ms >= travel) seek(options.stillness ? 0 : travel);
+      if (options.stillness) seek(ORBIT_START);
+      else if (ms <= 0 || ms >= travel) seek(travel);
       backwards = !options.stillness;
       setPlaying(backwards);
     },
@@ -332,12 +377,12 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       if (away) flight.show(null);
     },
     toggleJourney() {
-      seek(ms < travel ? (options.stillness ? drawn.stillMs(options.wave) : travel) : 0);
+      seek(ms < travel ? (options.stillness ? run.drawn.stillMs(options.wave) : travel) : 0);
     },
     restart() {
-      seek(0);
+      seek(chapter === 'journey' ? ORBIT_START : 0);
     },
-    dispose,
+    dispose: run.dispose,
   };
 }
 
@@ -346,6 +391,8 @@ function release(host: HTMLElement, renderer: WaveRenderer, parts: { dispose(): 
   for (const part of parts) part.dispose();
   renderer.dispose();
   renderer.forceContextLoss();
+  host.classList.remove('at-origin');
+  host.style.removeProperty('--departure');
   host.style.removeProperty('--wave-foot');
   renderer.domElement.remove();
   for (const name of ['playing', 'drawn', 'chapter']) Reflect.deleteProperty(host.dataset, name);

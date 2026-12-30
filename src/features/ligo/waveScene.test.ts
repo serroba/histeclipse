@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest';
 
 import { WAVE_CHAPTERS } from '../../state/slices/display';
 import { WAVE_EVENTS } from './events';
-import { JOURNEY_MS } from './journey';
+import { COALESCENCE, ORBIT_START, JOURNEY_MS } from './journey';
 import { KILONOVA_MS, kilonovaMs } from './kilonova';
-import { chirp, GW150914_STAND_IN } from './strain';
+import { chirp, GW150914_STAND_IN, GW170817_MODEL } from './strain';
 import { mergerMs } from './wavePlay';
 import { aimsFor, createWaveScene } from './waveScene';
 
@@ -32,6 +32,26 @@ describe('what the wave view draws, chapter by chapter (#831, #833)', () => {
     drawn.dressEarth(new Texture());
     drawn.dispose();
   });
+
+  it.each([WAVE_EVENTS.gw170817, WAVE_EVENTS.gw150914])(
+    'shows both bodies before the merger and one remnant at departure for $name',
+    (event) => {
+      const drawn = createWaveScene(event.bodies, event.journey, true);
+      const signal = event.id === 'gw170817' ? chirp(GW170817_MODEL) : wave;
+      drawn.show('journey');
+      const source = drawn.scene.children[0];
+      const bodies = () => source?.children.slice(1).map((body) => body.visible);
+      drawn.set(signal, ORBIT_START, 0);
+      expect(source?.visible).toBe(true);
+      expect(bodies()).toEqual([true, true, false]);
+      expect(drawn.set(signal, -3500, 0).text).toContain('energy');
+      drawn.set(signal, COALESCENCE, 0);
+      expect(bodies()).toEqual([false, false, true]);
+      drawn.set(signal, 0, 0);
+      expect(source?.visible).toBe(false);
+      drawn.dispose();
+    },
+  );
 
   it('keeps the kilonova’s own clock in days, held still a day and a half after (#992)', () => {
     const drawn = createWaveScene(WAVE_EVENTS.gw170817.bodies, WAVE_EVENTS.gw170817.journey);

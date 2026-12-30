@@ -102,6 +102,7 @@ function guide(trip: Trip, arrival: Group, travel: number) {
 function caption(trip: Trip) {
   const distance = trip.lightYears >= 1e9 ? '1.3 billion' : '130 million';
   const title = element('strong');
+  const scale = element('span', { class: 'origin-scale' }, 'Slowed model · Ripples exaggerated');
   const date = element(
     'span',
     {},
@@ -113,6 +114,7 @@ function caption(trip: Trip) {
     'div',
     { class: 'flight-caption' },
     title,
+    scale,
     date,
     element(
       'span',
@@ -194,6 +196,15 @@ function trace(
   track.style.width = String(length) + 'px';
   track.style.setProperty('--ripple', String((share * 30) % 1));
   track.classList.toggle('departing', share < 0.055);
+  return start;
+}
+
+interface WaveFlight {
+  readonly origin: Vector3 | undefined;
+  show(ms: number | null): void;
+  resume(to?: number): void;
+  reset(): void;
+  dispose(): void;
 }
 
 export function waveFlight(
@@ -201,7 +212,7 @@ export function waveFlight(
   trip: Trip,
   arrival: Group,
   explorer: Explorer,
-): { show(ms: number | null): void; resume(to?: number): void; reset(): void; dispose(): void } {
+): WaveFlight {
   const heading = caption(trip);
   const track = element(
     'div',
@@ -227,6 +238,7 @@ export function waveFlight(
   host.append(root);
   const { travel } = journeyParts(trip);
   const camera = guide(trip, arrival, travel);
+  let origin: Vector3 | undefined;
   let last: number | null = null;
   function show(ms: number | null) {
     if (ms === last) return;
@@ -240,7 +252,8 @@ export function waveFlight(
     }
     const share = Math.min(1, ms / travel);
     arrival.visible = share > APPROACH_SHARE;
-    track.style.opacity = String(1 - MathUtils.smoothstep(share, APPROACH_SHARE, 0.972));
+    track.style.opacity =
+      share === 0 ? '' : String(1 - MathUtils.smoothstep(share, APPROACH_SHARE, 0.972));
     track.hidden = share === 1;
     heading.show(share);
     explorer.layer.update({
@@ -249,15 +262,18 @@ export function waveFlight(
         if (!atEarth || share < 1) explorer.globe.setCamera(camera.place(scene, ms), 'instant');
       },
       draw(scene) {
-        if (share < 1) trace(scene, track, trip, share, arrival, home, site);
+        if (share < 1) origin = trace(scene, track, trip, share, arrival, home, site);
         else home.hidden = site.hidden = true;
       },
     });
   }
   return {
     show,
+    get origin() {
+      return origin;
+    },
     resume(to = travel) {
-      camera.resume(last, to);
+      camera.resume(last, Math.max(0, to));
     },
     reset() {
       camera.reset();

@@ -467,7 +467,13 @@ describe('following the explorer camera', () => {
     document.body.append(rail);
     const first = views[0];
     if (!first) throw new Error('missing view');
+    first.options.onProgress?.(-5000);
+    expect(stage().textContent).toContain('Follow wave now');
+    click('Follow wave now');
+    expect(first.view.seek).toHaveBeenLastCalledWith(0, undefined);
+    expect(first.view.setPlaying).toHaveBeenLastCalledWith(true);
     first.options.onProgress?.(750);
+    expect(stage().textContent).toContain('Trace back to origin');
     const slider = stage().querySelector<HTMLInputElement>('input');
     if (!slider) throw new Error('no transport');
     expect(slider.value).toBe('750');
