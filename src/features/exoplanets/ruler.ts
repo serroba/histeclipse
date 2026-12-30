@@ -44,7 +44,11 @@ export function systemRuler(
       if (sight === undefined || distance === said) return;
       said = distance;
       ruler.say(distance);
-      const { unknown, note } = sight;
+      const wide = (sight.lightYears?.(distance) ?? 0) > 0;
+      const unknown = wide ? undefined : sight.unknown;
+      const note = wide
+        ? 'Camera distance from the selected star. Stellar positions use Hipparcos at J2000. The star and its system are enlarged.'
+        : sight.note;
       if (unknown !== undefined) {
         reading.textContent = unknown;
         slider.setAttribute('aria-valuetext', unknown);

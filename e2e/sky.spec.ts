@@ -579,6 +579,12 @@ test('visit Pollux and its planet and return to the same sky over Sydney @mobile
   );
   await expect(stage.locator('.exo-marker')).toBeVisible();
   await expect(stage).not.toHaveClass(/approaching|arriving/);
+  const scale = stage.locator('.zoom-slider');
+  await scale.fill('1000');
+  await expect(stage.locator('.space-sun')).toContainText('33.7 ly');
+  await expect(stage.locator('.outlook')).toHaveCount(0);
+  await stage.getByRole('button', { name: 'Zoom back in on Pollux' }).click();
+  await expect(stage.locator('.exo-marker')).toBeVisible();
   await stage.getByRole('button', { name: 'Visit star Pollux' }).click();
   await expect(stage.locator('.exo-stellar canvas')).toBeVisible();
   await stage.getByRole('button', { name: 'System', exact: true }).click();
@@ -637,7 +643,33 @@ test('visit a named star without a system, skip motion and return by browser Bac
   expect(problems).toEqual([]);
 });
 
-test('Betelgeuse fills the view before looking around and returning to Orion', async ({ page }) => {
+async function pullBack(page: Page, mobile: boolean) {
+  const canvas = page.locator('.exo-stellar canvas');
+  if (!mobile) {
+    await canvas.hover();
+    await page.mouse.wheel(0, 3400);
+    return;
+  }
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('Missing star');
+  const cdp = await page.context().newCDPSession(page);
+  const fingers = (gap: number) =>
+    [-1, 1].map((side, id) => ({
+      x: box.x + box.width / 2 + side * gap,
+      y: box.y + box.height / 2,
+      id: id + 1,
+    }));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(116) });
+  for (const gap of [94, 55, 18])
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(gap) });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
+test('Betelgeuse fills the view before looking around and returning to Orion', async ({
+  page,
+  isMobile,
+}) => {
   const problems = collectProblems(page);
   await page.goto(
     './?mode=globe&t=2026-01-15T13:00Z&loc=-33.87,151.21&look=342.4,40.9,40&constellation=Ori',
@@ -650,6 +682,19 @@ test('Betelgeuse fills the view before looking around and returning to Orion', a
   await expect(star).toBeVisible();
   await expect(page.locator('.exo-info h2')).toHaveText('Betelgeuse');
   await expect(page).toHaveURL(/exo=27989(%7E|~)star/);
+  await expect(page.locator('.exo-stage')).not.toHaveClass(/approaching|arriving/);
+  const arrival = page.url();
+  await pullBack(page, isMobile);
+  const target = page.getByRole('button', { name: 'Zoom back in on Betelgeuse' });
+  await expect(target).toBeVisible();
+  await expect(page.locator('.space-sun')).toContainText('427 ly');
+  await expect(page.locator('.exo-content .zoom-slider')).toHaveAttribute(
+    'aria-valuetext',
+    /light-years from Betelgeuse/,
+  );
+  await page.locator('.exo-content').getByRole('button', { name: 'Zoom out' }).click();
+  await expect(page).toHaveURL(arrival);
+  await expect(star).toBeVisible();
   const sky = page.getByRole('region', { name: 'Sky from Betelgeuse' });
   await expect(sky).toHaveCount(0);
   await page.getByRole('button', { name: 'Look around' }).click();
@@ -665,6 +710,10 @@ test('Betelgeuse fills the view before looking around and returning to Orion', a
   await sky.getByRole('button', { name: 'Galactic centre', exact: true }).click();
   await expect(sky.locator('.is-target')).toContainText('Galactic centre');
   await sky.getByText('★ Betelgeuse').click();
+  await expect(target).toBeVisible();
+  await target.click();
+  await expect(target).toBeHidden();
+  await expect(star).toBeVisible();
   await expect(page.locator('.exo-info')).toContainText('Rough Hipparcos estimate');
   await page.getByRole('button', { name: 'Look around' }).click();
   await expect(sky).toBeVisible();

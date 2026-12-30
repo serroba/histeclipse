@@ -8,7 +8,7 @@ import type { Sight } from './sight';
 export interface OrbitCamera {
   readonly camera: PerspectiveCamera;
   /** Stand where the whole of it shows, on the side the system or a body is first seen from. */
-  stand(sight: Sight, body: boolean): void;
+  stand(sight: Sight, body: boolean, azimuth: number): void;
   /** The view changed shape: show as much of the same as before. */
   refit(sight: Sight): void;
   /** Go to a distance, with a glide or at once. */
@@ -32,16 +32,24 @@ export function orbitCamera(canvas: HTMLCanvasElement): OrbitCamera {
   });
   function hold(next: Sight): void {
     sight = next;
+    controls.zoomSpeed = next.lightYears ? 1.6 : 1;
     controls.minDistance = next.nearest;
     controls.maxDistance = next.limit;
     controls.update();
   }
   return {
     camera,
-    stand(next, body) {
+    stand(next, body, azimuth) {
       glide = undefined;
       if (body) camera.position.set(0.4, 0.3, 1);
       else camera.position.set(0.25, 1, 0.65);
+      // Begin side-on to the journey, so pulling back reveals the Sun to
+      // the left. Never rotate the camera in response to zoom.
+      if (next.lightYears) {
+        const radius = Math.hypot(camera.position.x, camera.position.z);
+        camera.position.x = radius * Math.sin(azimuth);
+        camera.position.z = radius * Math.cos(azimuth);
+      }
       camera.position.setLength(next.reach);
       hold(next);
     },
@@ -53,7 +61,10 @@ export function orbitCamera(canvas: HTMLCanvasElement): OrbitCamera {
     go(distance, transition) {
       const instant = transition === 'instant';
       // Dragging the ruler to its end stays in the view: a stop, a press or a pinch leaves it.
-      const to = instant ? Math.min(distance, (sight?.limit ?? Infinity) * 0.998) : distance;
+      const to =
+        instant && !sight?.lightYears
+          ? Math.min(distance, (sight?.limit ?? Infinity) * 0.998)
+          : distance;
       glide = { from: camera.position.length(), to, start: null, instant };
     },
     step() {
@@ -66,7 +77,8 @@ export function orbitCamera(canvas: HTMLCanvasElement): OrbitCamera {
       return camera.position.length();
     },
     // A hair under, for the camera's roundoff.
-    gone: () => camera.position.length() >= (sight?.limit ?? Infinity) * (1 - 1e-9),
+    gone: () =>
+      !sight?.lightYears && camera.position.length() >= (sight?.limit ?? Infinity) * (1 - 1e-9),
     dispose() {
       controls.dispose();
     },
@@ -92,14 +104,15 @@ function focal(host: HTMLElement, camera: PerspectiveCamera) {
 }
 
 /** A ray grazing the sphere is perpendicular to the radius at the limb. */
-export function starlight(host: HTMLElement, eye: PerspectiveCamera, radius: number): void {
+export function starlight(host: HTMLElement, eye: PerspectiveCamera, radius: number): number {
   if (radius === 0) {
     host.style.removeProperty('--limb');
-    return;
+    return 0;
   }
   const ratio = eye.position.length() / radius;
   const pixels = focal(host, eye) / Math.sqrt(ratio * ratio - 1);
   host.style.setProperty('--limb', String(pixels) + 'px');
+  return pixels;
 }
 
 // Use a separate camera during arrival so its eased distance never triggers
