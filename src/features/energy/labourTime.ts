@@ -21,6 +21,28 @@ function example(title: string, description: string, file: string, label: string
   );
 }
 
+function factoryWeeks(): HTMLDetailsElement {
+  return element(
+    'details',
+    {},
+    element('summary', {}, 'Factory weeks · 1840–1950'),
+    element(
+      'p',
+      {},
+      'The US series gives 68.4 hours a week in 1840, 63 in 1870 and 40.5 in 1950. Records mix actual, paid and scheduled hours and sometimes cover only men. Repeated values can reflect estimates.',
+    ),
+    element(
+      'p',
+      {},
+      'The early sample covers four series. Ireland and the United Kingdom may overlap. The later sample covers eight. Borders changed, so compare dates within each series.',
+    ),
+    'Gilmore · CC BY-SA 4.0 · ',
+    link(LABOUR.examples.earlyWeeks, '1840–1860 (CSV)'),
+    ' · ',
+    link(LABOUR.examples.manufacturing, '1870–1950 (CSV)'),
+  );
+}
+
 function evidence(file: LabourRecord) {
   const { oxen, care, malmo, london, cycling } = LABOUR.examples;
   return element(
@@ -37,10 +59,17 @@ function evidence(file: LabourRecord) {
     labourHistory(file, 'farm'),
     labourHistory(file, 'sample'),
     example(
-      'Factory weeks · Eight economies, 1870–1950',
-      'The US series gives 63 hours a week in 1870 and 40.5 in 1950. Records mix actual, paid and scheduled hours and sometimes cover only men. Borders changed. Compare the four dates within each series.',
-      LABOUR.examples.manufacturing,
-      'Gilmore · Manufacturing weeks · CC BY-SA 4.0',
+      'Building the White House · February 1795',
+      'A payroll for carpenters and joiners in Washington records 308½ days across 17 entries. Individual entries range from 7½ to 23 days. The roll includes enslaved workers whose wages went to their enslavers. It gives no hours per day.',
+      LABOUR.examples.washington,
+      'US National Archives · Payroll summary',
+    ),
+    factoryWeeks(),
+    example(
+      'Pulling a plough · Vermont, 1868',
+      'Four horses pulled a plough nearly 399 metres in six timed passes. Multiplying the recorded pulling force by the distance of each pass gives about 977 kilojoules in 387 seconds. That averages 2.52 kilowatts for the team while pulling. It tells us little about a full day with turns and rest.',
+      LABOUR.examples.traction,
+      'Brattleboro · Six plough trials',
     ),
     example(
       'Horse hours · 27 US farms, 1909–1914',
@@ -50,7 +79,7 @@ function evidence(file: LabourRecord) {
     ),
     example(
       'Why team size matters · US haying, 1921',
-      'On 354 farms with one tractor each, haying took 157 animal-hours per farm on average. Animals worked in pairs, so that represents 78½ hours of team work. Other tasks could use larger teams. We cannot infer energy without knowing force and distance.',
+      'On 354 farms with one tractor each, haying took 157 animal-hours per farm on average. Animals worked in pairs, so that represents 78½ hours of team work. Other tasks could use larger teams. Weighting each group by farm count reproduces the survey average of 482 hours per owned animal across all tasks.',
       LABOUR.examples.hay,
       'USDA · Four haying tasks',
     ),

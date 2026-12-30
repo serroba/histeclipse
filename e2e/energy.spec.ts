@@ -123,6 +123,12 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   expect(
     asked.filter((url) => url.includes('downloads/labour/')).map((url) => new URL(url).pathname),
   ).toEqual(['/downloads/labour/world.csv']);
+  await world.getByText(/Building the White House/).click();
+  await expect(world.getByText(/wages went to their enslavers/)).toBeVisible();
+  await world.getByText(/Building the White House/).click();
+  await world.getByText(/Pulling a plough/).click();
+  await expect(world.getByText(/977 kilojoules/)).toBeVisible();
+  await world.getByText(/Pulling a plough/).click();
   await world.getByText('Farm work · 1925–2012', { exact: true }).click();
   const machines = world.getByLabel('Machine share year');
   await expect(machines).toHaveValue('1968');
@@ -144,6 +150,7 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await expect(world).toContainText('clearing farmland');
   await world.getByText(/How much cleared wood/).click();
   await expect(world.getByText(/Acres alone/)).toBeVisible();
+  await expect(world.getByText(/60% of the charcoal sold/)).toBeVisible();
   await world.getByText(/How much cleared wood/).click();
   await world.getByText(/How much heat could/).click();
   await expect(world.getByText(/10.7–13.4 GJ/)).toBeVisible();

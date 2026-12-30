@@ -108,6 +108,40 @@ function national() {
   );
 }
 
+function clearedWood(): HTMLDetailsElement {
+  return element(
+    'details',
+    { class: 'energy-source' },
+    element('summary', {}, 'How much cleared wood became fuel?'),
+    element(
+      'p',
+      {},
+      'A ',
+      link(
+        'https://documents1.worldbank.org/curated/en/908111468758753568/pdf/multi_page.pdf#page=45',
+        '1987 report on Kenya',
+      ),
+      ' estimated that clearing for farming and grazing supplied about 60% of the charcoal sold. That tells us where marketed charcoal came from. It leaves open how much of the wood cleared became fuel.',
+    ),
+    element(
+      'p',
+      {},
+      'A ',
+      link('https://doi.org/10.2737/NE-RB-82', 'New York forest survey'),
+      ' suggests about 42% of wood from all land clearing went to fuel. Farming took 13% of the cleared area in 1968–1980. Acres alone cannot tell us how much fuel came from farms.',
+    ),
+    element(
+      'p',
+      {},
+      'In Zambia, a ',
+      link('https://doi.org/10.1016/j.worlddev.2021.105600', 'field survey'),
+      ' asked how often charcoal sites became farms. A ',
+      link('https://doi.org/10.3390/rs14143352', 'Lusaka model'),
+      ' needs the reverse share, how often new farms produced charcoal. We leave the historical share unknown.',
+    ),
+  );
+}
+
 function earlier() {
   return element(
     'p',
@@ -165,27 +199,7 @@ export function woodFuel(
     jump,
     history,
     example,
-    element(
-      'details',
-      { class: 'energy-source' },
-      element('summary', {}, 'How much cleared wood became fuel?'),
-      element(
-        'p',
-        {},
-        'A ',
-        link('https://doi.org/10.2737/NE-RB-82', 'New York forest survey'),
-        ' suggests about 42% of wood from all land clearing went to fuel. Farming took 13% of the cleared area in 1968–1980. Acres alone cannot tell us how much fuel came from farms.',
-      ),
-      element(
-        'p',
-        {},
-        'In Zambia, a ',
-        link('https://doi.org/10.1016/j.worlddev.2021.105600', 'field survey'),
-        ' asked how often charcoal sites became farms. A ',
-        link('https://doi.org/10.3390/rs14143352', 'Lusaka model'),
-        ' needs the reverse share, how often new farms produced charcoal. We leave the historical share unknown.',
-      ),
-    ),
+    clearedWood(),
     sources(),
     national(),
     download,

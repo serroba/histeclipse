@@ -580,7 +580,10 @@ describe('human and animal labour', () => {
     expect(instance.said?.()).toContain('120.06 billion hours per week');
     show(labour(2024));
     expect(instance.said?.()).toContain('40.91 hours per week per employed person');
-    expect(panel?.querySelectorAll('details')).toHaveLength(11);
+    expect(panel?.querySelectorAll('details')).toHaveLength(13);
+    expect(panel?.textContent).toContain('308½ days across 17 entries');
+    expect(panel?.textContent).toContain('wages went to their enslavers');
+    expect(panel?.textContent).toContain('Ireland and the United Kingdom may overlap');
     show(labour(2025));
     expect(jump?.textContent).toBe('Go to 2024');
     expect(panel?.textContent).toContain('projections');
@@ -608,6 +611,8 @@ describe('human and animal labour', () => {
     range.value = '2012';
     range.dispatchEvent(new Event('input'));
     expect(farm.textContent).toContain('85.2%');
+    expect(farm.textContent).toContain('excluding Oceania');
+    expect(farm.textContent).toContain('79.7%');
     expect(farm.textContent).toContain('Draught animals 5.4%');
     toggle(farm, false);
     toggle(farm, true);

@@ -2899,6 +2899,12 @@
     "kind": "reference",
     "url": "https://www.cosmos.esa.int/web/xmm-newton/technical-details-spacecraft"
   },
+  "esmap1987Kenya": {
+    "name": "UNDP and World Bank · Kenya, 1987",
+    "kind": "paper",
+    "url": "https://documents1.worldbank.org/curated/en/908111468758753568/pdf/multi_page.pdf",
+    "licence": "Report cited for context. No tables or images reproduced."
+  },
   "eso0705": {
     "name": "ESO: Comet McNaught’s tail (eso0705)",
     "kind": "reference",
@@ -6873,6 +6879,12 @@
     "kind": "reference",
     "url": "https://subarutelescope.org/en/about/"
   },
+  "nara1795Payroll": {
+    "name": "US National Archives · President’s House",
+    "kind": "dataset",
+    "url": "https://www.archives.gov/press/press-releases/2009/nr09-28-images",
+    "licence": "Summary of historical records. No images reproduced."
+  },
   "nasaAriel": {
     "name": "NASA: Ariel",
     "kind": "reference",
@@ -8694,6 +8706,12 @@
     "url": "https://doi.org/10.1371/journal.pone.0070877",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
+  "sadegh2020NeFEW": {
+    "name": "Sadegh et al. 2020 · NeFEW",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.scs.2020.102281",
+    "licence": "Cited for a comparison of geographic coverage. No toolbox files redistributed."
+  },
   "saganMullen1972": {
     "name": "Sagan & Mullen 1972",
     "kind": "paper",
@@ -10010,6 +10028,12 @@
     "url": "https://doi.org/10.1017/9781009325844.011",
     "licence": "© IPCC (citation only)"
   },
+  "tubiello2021Electricity": {
+    "name": "Tubiello and Pan · Farm electricity",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.4589227",
+    "licence": "CC BY 4.0"
+  },
   "tully2014Laniakea": {
     "name": "Tully et al. 2014, Laniakea",
     "kind": "paper",
@@ -10146,6 +10170,12 @@
     "name": "Usoskin et al. 2005",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2005JA011250"
+  },
+  "utica1868Plows": {
+    "name": "New York State Agricultural Society 1868",
+    "kind": "paper",
+    "url": "https://doi.org/10.5962/bhl.title.28823",
+    "licence": "Public domain (US publication, 1868)"
   },
   "uuPolarFeathers": {
     "name": "Uppsala University: feathered polar dinosaurs",

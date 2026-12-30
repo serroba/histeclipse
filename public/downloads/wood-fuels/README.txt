@@ -28,6 +28,11 @@ Traditional biomass research (https://github.com/serroba/histeclipse/issues/2597
 Wood from clearing land
 -----------------------
 
+Joint UNDP/World Bank Energy Sector Management Assistance Program. Kenya Urban Woodfuel Development Program, Feasibility Report No. 076/87, October 1987, section 2.18, pp. 12–13.
+https://documents1.worldbank.org/curated/en/908111468758753568/pdf/multi_page.pdf#page=45
+
+The report tentatively attributes about 60% of marketed charcoal production to clearing for farming or grazing. The denominator is charcoal sold. We cannot infer the fraction of cleared wood recovered, the amount used directly as firewood or a figure for other years or places. We cite this estimate for context only.
+
 Eric H. Wharton (1984). Identifying aboveground wood fiber potentials in New York State. USDA Forest Service, NE-82, discussion of clearing residues and Figure 7. https://doi.org/10.2737/NE-RB-82
 
 Histeclipse calculated an approximate fuel fraction for all clearing uses. Industry took 16% of the aboveground biomass. About half of the remainder went to fuel at the time of the report, giving about 42% of the total. The 13% for agriculture measures area cleared between the 1968 and 1980 inventories. Wood yield and recovery per acre could differ by land use. The survey cannot establish a fuel fraction specific to agriculture or an annual historical rate.
