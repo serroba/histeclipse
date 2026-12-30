@@ -24,6 +24,7 @@ import {
   journeyText,
 } from './journey';
 import { atMerger, KILONOVA_MS, kilonovaDays, kilonovaMs, kilonovaText } from './kilonova';
+import { FIRST_HOUR_MS, insideEjecta, reactionText } from './nucleosynthesis';
 import { createKilonovaScene } from './kilonovaScene';
 import { createJourneyScene } from './journeyScene';
 import type { Bodies } from './events';
@@ -131,6 +132,7 @@ function opening(
   bodies: Bodies,
   wave: Waveform,
   ms: number,
+  retreat = 0,
 ): Shown {
   const luminous = bodies.kind === 'neutron stars';
   const release = luminous ? MathUtils.smoothstep(ms, COALESCENCE, 0) : 0;
@@ -139,8 +141,11 @@ function opening(
   // Only the first hour and later use the physical clock. Before that
   // the same plumes grow from the remnant as the orbital grid recedes.
   if (release > 0) {
-    const days = kilonovaDays(Math.min(KILONOVA_MS.glow, Math.max(0, ms)));
-    glow.set(days, release);
+    const elapsed = Math.max(0, ms - FIRST_HOUR_MS);
+    const days = kilonovaDays(Math.min(KILONOVA_MS.glow, elapsed));
+    const inside = insideEjecta(ms);
+    glow.set(days, release, inside ? ms : undefined, retreat);
+    if (inside) return { text: reactionText(ms), t: null };
     if (ms >= 0) return { text: kilonovaText(days), t: null };
   }
   const before = luminous ? 0.012 : 0.105;
@@ -148,7 +153,7 @@ function opening(
   source.set(wave, Math.max(wave.start, t), release);
   if (luminous && t >= 0)
     return {
-      text: 'The stars merge and fling out matter. Time speeds up to the first hour.',
+      text: 'The stars merge and fling out neutron-rich matter. Follow it into the kilonova.',
       t: null,
     };
   const text =
@@ -203,13 +208,13 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
     lengthMs(wave) {
       if (shown === 'journey') return journeyMs(trip);
       if (atMerger(bodies, shown) || shown === 'kilonova')
-        return KILONOVA_MS.glow + KILONOVA_MS.rest;
+        return FIRST_HOUR_MS + KILONOVA_MS.glow + KILONOVA_MS.rest;
       return loopMs(wave);
     },
     stillMs(wave) {
       if (shown === 'journey') return parts.travel + parts.arrive;
       // A day and a half after: the blue at its brightest, strontium seen.
-      if (shown === 'kilonova') return kilonovaMs(1.5);
+      if (shown === 'kilonova') return FIRST_HOUR_MS + kilonovaMs(1.5);
       return mergerMs(wave);
     },
     set(wave, ms, atLivingston, leaveAt) {
@@ -218,7 +223,9 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
       if (shown === 'journey') {
         source.group.visible = kilonova.group.visible = false;
         if (ms < 0) {
-          const frame = opening(source, kilonova, bodies, wave, leaveAt ?? ms);
+          // Even a jump straight from a nucleus leaves via the surrounding gas.
+          const retreat = MathUtils.smoothstep(ms, COALESCENCE, COALESCENCE * 0.4);
+          const frame = opening(source, kilonova, bodies, wave, leaveAt ?? ms, retreat);
           return departureFrame(frame, ms, leaveAt);
         }
         const moment = journeyAt(ms, atLivingston, trip);

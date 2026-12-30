@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { FIRST_HOUR_MS } from './nucleosynthesis';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Group, PerspectiveCamera } from 'three';
@@ -177,7 +178,7 @@ describe('the wave passing, drawn (#829)', () => {
     view.setChapter('source');
     fake.loop?.(0);
     expect(moments.at(-1)).toContain('gravitational waves');
-    view.seek(12000);
+    view.seek(FIRST_HOUR_MS + 12000);
     view.setChapter('kilonova');
     fake.loop?.(50);
     expect(moments.at(-1)).toContain('Day 1');
@@ -198,13 +199,13 @@ describe('the wave passing, drawn (#829)', () => {
     const { view, fake, moments } = mount(false, WAVE_EVENTS.gw170817);
     view.setChapter('kilonova');
     view.setPlaying(false);
-    view.seek(24000);
+    view.seek(FIRST_HOUR_MS + 24000);
     fake.loop?.(0);
     expect(moments.at(-1)).toContain('Day 28');
     const held = fake.renders;
     fake.loop?.(50);
     expect(fake.renders).toBe(held);
-    view.seek(0);
+    view.seek(FIRST_HOUR_MS);
     fake.loop?.(100);
     expect(moments.at(-1)).toContain('1 h after the merger');
     view.setPlaying(true);
