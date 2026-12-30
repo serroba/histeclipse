@@ -8,6 +8,8 @@
  * DOM glue; the part (`index.ts`) says what each control does.
  */
 
+import { dragSheet } from '../../ui/mobileSheet';
+import { flightControls } from './flightControls';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { createStoryPlay, type StoryPlay } from '../../ui/transport';
@@ -23,6 +25,9 @@ const CHAPTER_NAMES: Readonly<Record<WaveChapter, string>> = {
 };
 
 export interface StageControls {
+  readonly seek: (ms: number) => void;
+  readonly visit: (ma: number) => void;
+  readonly trace: () => void;
   readonly onPlay: (playing: boolean) => void;
   readonly toggleJourney: () => void;
   readonly restart: () => void;
@@ -41,6 +46,8 @@ export interface WaveStage {
   readonly journeyButton: HTMLButtonElement;
   readonly moment: HTMLElement;
   readonly play: StoryPlay;
+  collapse(): void;
+  readonly flight: ReturnType<typeof flightControls>;
   /** Show what goes with a chapter: its words, its button pressed, the plot with the detector. */
   showChapter(chapter: WaveChapter): void;
   /** Put the plot of what was measured in its place, once it has loaded; null for none. */
@@ -124,6 +131,43 @@ function playbackRow(
   );
 }
 
+function detailsButton(stage: () => HTMLElement) {
+  const expand = button('Earth history & evidence', () => {
+    const open = stage().classList.toggle('expanded');
+    expand.textContent = open ? 'Hide details' : 'Earth history & evidence';
+    expand.setAttribute('aria-expanded', String(open));
+  });
+  expand.setAttribute('aria-expanded', 'false');
+  expand.classList.add('wave-expand');
+
+  return expand;
+}
+function stageKeys(
+  root: HTMLElement,
+  expand: HTMLElement,
+  play: StoryPlay,
+  controls: StageControls,
+) {
+  dragSheet({
+    root,
+    handle: expand,
+    heights: () => ({ map: 210, half: 260, full: window.innerHeight * 0.68 }),
+    position: () => (root.classList.contains('expanded') ? 'full' : 'half'),
+    settle(where) {
+      delete root.dataset['sheet'];
+      root.style.removeProperty('height');
+      if (root.classList.contains('expanded') !== (where === 'full')) expand.click();
+    },
+  });
+  play.join(play.button, (direction) => {
+    controls.step(direction);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (root.hasAttribute('hidden') || event.defaultPrevented || event.key !== 'Escape') return;
+    event.preventDefault();
+    controls.close();
+  });
+}
 export function createWaveStage(why: HTMLElement, controls: StageControls): WaveStage {
   const moment = element('p', { class: 'wave-moment', 'data-testid': 'wave-moment' });
   const journeyButton = button('See Earth', controls.toggleJourney);
@@ -133,10 +177,13 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     play.set(playing);
     controls.onPlay(playing);
   });
+  const flight = flightControls(controls);
   const chapters = chapterButtons(controls.chapter);
   const words = eventWords(controls.about, controls.more);
   const { title, scale, soundNote, moreButton, tell } = words;
   let told: WaveEvent | null = null;
+  const expand = detailsButton(() => root);
+  const row = playbackRow(controls, play, words, why);
   const root = element(
     'section',
     { class: 'wave-stage', 'aria-label': 'A gravitational wave passing', hidden: '' },
@@ -146,27 +193,34 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
       { class: 'wave-chapters', role: 'group', 'aria-label': 'What to show' },
       ...chapters.map(({ made }) => made),
     ),
-    about,
+    flight.root,
+    flight.reverse,
     plotSlot,
     element('div', { class: 'wave-position' }, moment, journeyButton),
+    expand,
+    flight.visits,
+    about,
     scale,
-    playbackRow(controls, play, words, why),
+    row,
     soundNote,
   );
-  play.join(root, (direction) => {
-    controls.step(direction);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (root.hasAttribute('hidden') || event.defaultPrevented || event.key !== 'Escape') return;
-    event.preventDefault();
-    controls.close();
-  });
+  stageKeys(root, expand, play, controls);
   return {
     root,
     moment,
     journeyButton,
     play,
+    flight,
+    collapse() {
+      if (root.classList.contains('expanded')) expand.click();
+    },
     showChapter(shown) {
+      if (root.classList.contains('expanded')) expand.click();
+      flight.root.hidden = shown !== 'journey';
+      flight.reverse.hidden = shown !== 'detector' && shown !== 'journey';
+      flight.visits.hidden = shown !== 'journey';
+      expand.hidden = shown !== 'journey';
+      flight.render(play.playing, 0);
       about.replaceChildren(...citedText(told?.about[shown] ?? ''));
       for (const { chapter, made } of chapters) {
         made.setAttribute('aria-pressed', String(chapter === shown));
@@ -177,7 +231,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
       journeyButton.hidden = shown !== 'journey';
       scale.textContent =
         shown === 'journey'
-          ? 'At Earth we slow the wave 100× and magnify the stretch 4 × 10²⁰ times.'
+          ? 'The gold arcs illustrate the wave. The clock changes pace with distance. At Earth the grid shows the stretch magnified 4 × 10²⁰ times and slowed 100×.'
           : (told?.scaleNote ?? '');
       scale.hidden = shown === 'kilonova';
       root.dataset['chapter'] = shown;
@@ -189,6 +243,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     setEvent(event) {
       told = event;
       tell(event);
+      flight.show(event);
       root.dataset['wave'] = event.id;
       for (const { chapter, made } of chapters) made.hidden = !event.chapters.includes(chapter);
     },

@@ -721,7 +721,7 @@ button:has(> .icon-label) > .icon {
 .is-explaining #app .hud,
 .is-explaining #app .bottom,
 .is-explaining #app .notices,
-.is-explaining #app .zoom-rail,
+.is-explaining:not(.is-wave-journey) #app .zoom-rail,
 .is-explaining #app .show-controls,
 .is-explaining #app .deep-glance {
   display: none;

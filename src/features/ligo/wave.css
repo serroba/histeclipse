@@ -227,198 +227,6 @@
   color: #ffc861;
 }
 
-/* The route uses the space above the controls, even when the stage wraps. */
-.wave-crossing {
-  position: absolute;
-  inset: 0 0 var(--wave-foot);
-  display: grid;
-  overflow: hidden;
-  place-items: center;
-  container-type: size;
-  background: radial-gradient(ellipse at 63% 55%, #0a142b, #02040a 72%);
-  cursor: default;
-}
-
-.wave-crossing[hidden] {
-  display: none;
-}
-
-.wave-route {
-  position: relative;
-  width: min(100%, 1050px);
-  height: min(100%, 680px);
-  font-size: clamp(14px, 2.2cqw, 18px);
-  line-height: 1.45;
-  color: #cad5eb;
-}
-
-.wave-origin,
-.wave-home {
-  position: absolute;
-  z-index: 1;
-  text-shadow:
-    0 1px 4px #02040a,
-    0 1px 8px #02040a;
-}
-
-.wave-origin {
-  bottom: 73%;
-  left: 7%;
-}
-
-.wave-origin strong,
-.wave-home strong {
-  display: block;
-  font-size: 1.25em;
-  color: white;
-}
-
-.wave-origin span {
-  display: block;
-  color: #ffc861;
-}
-
-.wave-home {
-  top: 67%;
-  left: 56%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.wave-map-note {
-  position: absolute;
-  bottom: 1%;
-  left: 7%;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.wave-map-note span {
-  display: block;
-  color: var(--ink);
-  font-size: clamp(13px, 1.8cqw, 16px);
-}
-
-.wave-disc {
-  position: absolute;
-  top: 61%;
-  left: 56%;
-  width: min(81%, 115cqh, 670px);
-  aspect-ratio: 1;
-}
-
-.wave-disc canvas {
-  position: absolute;
-  top: -50%;
-  width: 100%;
-  transform: rotate(-24deg);
-  background: radial-gradient(
-    ellipse 47% 23%,
-    #ffd494 0%,
-    #e89a6444 10%,
-    #6c90fa33 40%,
-    transparent
-  );
-}
-
-.wave-track {
-  position: absolute;
-  top: 37%;
-  left: 15%;
-  width: 41%;
-  height: 24%;
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1px),
-    #ffc861a6 50%,
-    transparent calc(50% + 1px)
-  );
-}
-
-.wave-track::after,
-.wave-binary,
-.wave-pulse {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-}
-
-.wave-track::after {
-  content: '';
-  top: 100%;
-  left: 100%;
-  width: 10px;
-  height: 10px;
-  background: white;
-  box-shadow:
-    0 0 0 5px #02040aab,
-    0 0 0 6px #fff,
-    0 0 24px 8px #5ab0ff;
-}
-
-.wave-binary {
-  width: 3.7em;
-  height: 3.7em;
-  transform: translate(-50%, -50%) rotate(-28deg);
-  border: 1px solid #ffc8614d;
-  box-shadow:
-    0 0 0 9px #ffc8610a,
-    0 0 0 20px #ffc86108,
-    0 0 45px #ff9a3c42;
-}
-
-.wave-binary::before,
-.wave-binary::after {
-  content: '';
-  position: absolute;
-  top: 27%;
-  left: 6%;
-  width: 44%;
-  height: 44%;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 0 3px 2px #ffd790,
-    0 0 15px 4px #ff8b29;
-}
-
-.wave-binary::after {
-  top: 31%;
-  left: 57%;
-  width: 37%;
-  height: 37%;
-}
-
-.wave-binary[data-kind='black holes']::before,
-.wave-binary[data-kind='black holes']::after {
-  background: #030409;
-}
-
-.wave-pulse {
-  width: 7px;
-  height: 7px;
-  background: #fff6df;
-  box-shadow: 0 0 7px 3px #ffad44;
-}
-
-.wave-pulse::before,
-.wave-pulse::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 3em;
-  height: 3em;
-  transform: translate(-75%, -50%) rotate(24deg);
-  border-right: 2px solid #ffce77;
-  border-radius: 50%;
-  filter: drop-shadow(0 0 5px #ffad44);
-}
-
-.wave-pulse::after {
-  left: 8px;
-  opacity: 0.6;
-}
-
 @media (max-width: 420px) {
   .wave-chapters {
     gap: 4px;
@@ -440,4 +248,298 @@
     gap: 3px;
     padding-block: 8px;
   }
+}
+
+/* The travelling wave shares the explorer's canvas and camera. */
+.is-wave-journey .wave-3d {
+  pointer-events: none;
+  background: transparent;
+}
+
+.is-wave-journey
+  :is(.wave-3d > canvas, .sky-notes, .globe-panels, .galaxy-drawer, .outside-name, .rail-icons),
+.flight-controls[hidden],
+.wave-return[hidden],
+.flight-visits[hidden],
+.flight-track[hidden] {
+  display: none;
+}
+
+.is-wave-journey .outside-sky > :not(canvas) {
+  display: none;
+}
+
+.is-wave-journey .outside-sky {
+  pointer-events: none;
+}
+
+.flight-caption {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 16px;
+  max-width: calc(100% - 86px);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  text-shadow:
+    0 1px 5px #000,
+    0 0 10px #000;
+}
+
+.flight-caption strong {
+  display: block;
+  font-size: 19px;
+  color: #ffda90;
+}
+
+.flight-caption span:not([hidden]) {
+  display: block;
+}
+
+.flight-caption.brief span:nth-child(n + 4) {
+  display: none;
+}
+
+.flight-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #ffce70, #ffc86144);
+  box-shadow: 0 0 12px #ffbf4b77;
+}
+
+.flight-track::after,
+.flight-track i {
+  position: absolute;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-70%, -50%);
+  border: 2px solid transparent;
+  border-right-color: #ffd582;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 4px #ffad44);
+}
+
+.flight-track i:nth-child(2) {
+  left: -10px;
+  opacity: 0.7;
+}
+
+.flight-track i:nth-child(3) {
+  left: -20px;
+  opacity: 0.4;
+}
+
+.flight-track.departing i {
+  transform: translate(-50%, -50%) scale(calc(0.6 + var(--ripple)));
+  border-color: #ffd582;
+  opacity: calc(1 - var(--ripple));
+}
+
+.flight-track.departing i:nth-child(2) {
+  left: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.flight-track.departing i:nth-child(3) {
+  left: 0;
+  width: 88px;
+  height: 88px;
+}
+
+/* An open band, never a pinpoint, for the two-detector event. */
+.flight-track[data-known='false'].departing i {
+  width: 100px;
+  height: 100px;
+  border-color: transparent #ffd582 transparent transparent;
+  transform: translate(-90%, -50%);
+  opacity: 1;
+}
+
+.flight-track[data-known='false'].departing i:nth-child(2) {
+  left: 8px;
+  opacity: 0.5;
+}
+
+.flight-track::after {
+  content: '';
+  right: 0;
+  width: 7px;
+  height: 7px;
+  transform: translate(50%, -50%);
+  border-color: #9edaff;
+  background: white;
+  box-shadow: 0 0 16px 5px #70afff;
+}
+
+.flight-timeline,
+.flight-stops,
+.flight-visits {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.flight-timeline input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  accent-color: #ffc861;
+}
+
+.flight-timeline button {
+  flex: 0 0 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  color: #ffc861;
+}
+
+.flight-stops .wave-control,
+.flight-visits .wave-control {
+  min-width: 0;
+  padding: 2px;
+  font-size: 13px;
+}
+
+.flight-stops button {
+  border: 0;
+  background: transparent;
+  color: #ffd582;
+}
+
+.wave-stage[data-chapter='journey'] {
+  grid-template-columns: 1fr auto;
+  max-height: 68dvh;
+  overflow-y: auto;
+  gap: 4px;
+}
+
+.wave-stage[data-chapter='journey'] > * {
+  grid-column: 1 / -1;
+}
+
+.wave-stage[data-chapter='journey'] .wave-title {
+  display: none;
+}
+
+.wave-stage[data-chapter='journey'] .wave-position {
+  grid-row: 1;
+}
+
+.wave-stage[data-chapter='journey'] .flight-controls {
+  grid-row: 2;
+}
+
+.wave-stage[data-chapter='journey'] .wave-reverse {
+  grid-column: 1;
+  grid-row: 3;
+  font-size: 13px;
+}
+
+.wave-stage[data-chapter='journey'] .wave-expand {
+  grid-column: 2;
+  grid-row: 3;
+  font-size: 13px;
+}
+
+.wave-stage[data-chapter='journey'] .wave-controls > button:nth-child(2),
+.wave-stage[data-chapter='journey']:not(.expanded)
+  :is(.wave-scale, .wave-chapters, .wave-sound-note, .flight-visits, .wave-about),
+.is-wave-journey
+  :where(.wave-stage:not(.expanded))
+  .wave-controls
+  > :not(:first-child, :nth-child(3), :nth-child(6), :last-child) {
+  display: none;
+}
+
+.wave-stage.expanded .wave-about {
+  display: block;
+}
+
+.wave-stage[data-chapter='journey'] .wave-controls > button {
+  font-size: 13px;
+  min-width: 52px;
+}
+
+.wave-stage[data-chapter='journey'] .wave-controls > button:nth-child(6) {
+  flex: 2;
+}
+
+.wave-return {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(var(--free-bottom) + 12px);
+  left: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  color: #ffda90;
+  background: var(--panel);
+  border: 1px solid #ffc861;
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.flight-home,
+.flight-site {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgb(4 9 20 / 75%);
+  color: #ffda90;
+  font-size: 13px;
+}
+
+.flight-home {
+  color: #dce7ff;
+}
+
+.wave-expand {
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.is-wave-journey
+  .zoom-rail:not(:focus-within, :active)
+  :is(.zoom-stop, .zoom-reading, .zoom-way-out),
+.is-wave-journey .zoom-rail:not(:focus-within, :active) .zoom-track::before {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-wave-journey .wave-position {
+  min-height: 42px;
+}
+
+.is-wave-journey .wave-position button {
+  display: none;
+}
+
+.is-wave-journey .wave-moment {
+  font-size: 14px;
+}
+
+.is-wave-journey .flight-stops button {
+  white-space: nowrap;
+  font-size: 12px;
+  flex: auto;
+}
+
+.is-wave-journey .wave-controls button {
+  padding-inline: 3px;
+}
+
+.is-wave-journey .wave-stage {
+  padding: 8px 10px;
+  border-color: var(--panel-border);
+}
+
+.wave-stage:not([data-chapter='journey']) {
+  max-height: 76dvh;
+  overflow-y: auto;
 }

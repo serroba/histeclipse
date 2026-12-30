@@ -51,7 +51,7 @@ function drawScene(
 ): void {
   const closeUp = state.close !== null && closeKey(state.close) === key;
   const observed = state.galaxies === 'observed';
-  scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, observed, closeUp);
+  scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, observed, closeUp, state.wave !== null);
   scene?.before(state.epoch);
 }
 

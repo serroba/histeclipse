@@ -60,8 +60,20 @@ test('GW150914 opens over the globe, its 3D view drawn and its scale stated, and
     await expect(stage.getByTestId('wave-moment')).toContainText('years to go');
     await expect(view.getByText(/Host galaxy unknown/)).toBeVisible();
     await expect(view.getByText(/13,000 times the width of the Milky Way/)).toBeVisible();
+    await expect(view.getByTestId('wave-canvas')).toBeHidden();
+    await expect(page.locator('.zoom-rail')).toBeVisible();
+    await stage.getByRole('button', { name: 'Milky Way', exact: true }).click();
+    await expect(view).toHaveAttribute('data-playing', 'false');
+    await expect(view).toContainText('Through the Milky Way');
+    await stage.getByRole('button', { name: 'Earth history & evidence' }).click();
+    await stage.getByRole('button', { name: /Chicxulub/ }).click();
+    await expect(page).toHaveURL(/ma=66/);
+    await page.getByRole('button', { name: 'Resume GW150914' }).click();
+    await expect(stage.getByTestId('wave-moment')).toContainText('66 million years');
+    await stage.getByRole('button', { name: 'Play', exact: true }).click();
     await expect(stage.getByTestId('wave-moment')).toContainText('Livingston hears it first', {
-      timeout: 30_000,
+      // The main explorer draws the entire flight, including on software WebGL.
+      timeout: 60_000,
     });
     await expect(stage.getByTestId('wave-moment')).toContainText(
       'Hanford hears it, 6.9 ms after Livingston',
@@ -122,15 +134,17 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await stage.getByRole('button', { name: 'The journey' }).click();
     await expect(view).toHaveAttribute('data-chapter', 'journey');
     await expect(stage.getByTestId('wave-moment')).toContainText('million years to go');
-    await expect(view.getByText(/NGC 4993/)).toBeVisible();
+    await expect(view.locator('.flight-caption').getByText(/NGC 4993/)).toBeVisible();
     await expect(stage.getByTestId('wave-moment')).toContainText('Virgo hears it first', {
-      timeout: 30_000,
+      // The main explorer draws the entire flight, including on software WebGL.
+      timeout: 60_000,
     });
     await expect(stage.getByTestId('wave-moment')).toContainText('Hanford hears it', {
       timeout: 30_000,
     });
   });
   await test.step('When they go to Livingston, Then what the three detectors recorded is plotted, time against frequency', async () => {
+    await stage.getByRole('button', { name: 'Earth history & evidence' }).click();
     await stage.getByRole('button', { name: 'At Livingston' }).click();
     await expect(view).toHaveAttribute('data-chapter', 'detector');
     const plot = stage.getByTestId('strain-plot');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  atYears,
   arrivalDirection,
   DELAY,
   delayBetween,
@@ -17,7 +18,7 @@ import {
   reached,
 } from './journey';
 import type { Waveform } from './strain';
-import { GW170817_TRIP } from './trips';
+import { GW150914_TRIP, GW170817_TRIP } from './trips';
 import { directionFrom, directionOf, journeyParts, placeOf, siderealDegrees } from './journey';
 
 describe('which way GW150914 came (#833)', () => {
@@ -180,4 +181,19 @@ describe('which way GW170817 came, and what was heard when (#993)', () => {
     expect(rest).toContain('GRB 170817A');
     expect(parts.rest).toBeGreaterThan(JOURNEY_MS.rest);
   });
+});
+
+describe('the flight clock', () => {
+  it.each([GW170817_TRIP, GW150914_TRIP])(
+    'locates the history stops and counts down into the Solar System',
+    (trip) => {
+      for (const years of [trip.lightYears, 66e6, 315000]) {
+        expect(journeyAt(atYears(trip, years), 0, trip).yearsToGo).toBeCloseTo(years, 2);
+      }
+      const { travel } = journeyParts(trip);
+      const text = (share: number) => journeyText(journeyAt(travel * share, 0, trip), trip);
+      expect(text(0.84)).toContain('min to go');
+      expect(text(0.99)).toContain('s to go');
+    },
+  );
 });

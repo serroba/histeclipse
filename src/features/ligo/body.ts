@@ -1,14 +1,15 @@
 /**
  * A gravitational wave passing (#829, epic #834; #990, epic #994), the part's body (#220): loaded
  * the first time the view names a wave, as its front (`index.ts`) asks. While the view names one
- * (`wave=gw150914`, or `wave=gw170817`), it is drawn over the globe, with a stage below
- * (`waveStage.ts`) saying what is shown, where the wave is, and how far the drawing is from the
- * truth. Two chapters: space and its ring of free masses, or LIGO Livingston with what both
- * detectors measured (#831). Each wave's story is told from its profile (`events.ts`). The 3D
+ * (`wave=gw150914`, or `wave=gw170817`), the journey uses the globe's own camera. The other
+ * chapters draw close-ups over the globe. Each wave's story is told from its profile (`events.ts`). The 3D
  * view's code and GW150914's measured wave (#830) are fetched the first time they are needed;
  * GW170817 plays a model. The sound is played only when asked for.
  */
 
+import { flightLayer, type Explorer } from './waveFlight';
+import { atYears } from './journey';
+import { wavePlaces, waveScreen } from './wavePlaces';
 import type { Globe } from '../../globe/globe';
 import type { Wave, WaveChapter } from '../../state/slices/display';
 import type { ViewState } from '../../state/viewState';
@@ -30,7 +31,9 @@ import './wave.css';
 
 /** What the wave asks of the rest of the page. */
 export interface WaveContext extends PartContext {
-  readonly globe: Pick<Globe, 'controlShower'>;
+  readonly globe: Pick<Globe, 'controlShower' | 'setCamera' | 'addLayer'>;
+  readonly stop: () => void;
+  readonly sync: { step(joined?: boolean): void };
   /** Open a card with an event's facts. */
   readonly showCard: (card: MarkerCardContent) => void;
   /** Loads the 3D view: its own chunk, or a stand-in in the tests. */
@@ -87,49 +90,43 @@ function soundOf(context: WaveContext): (wave: Waveform | null, raised: number) 
   };
 }
 
-/** The wave over the globe, or gone: the globe draws nothing under it meanwhile. */
-function cover(
-  on: boolean,
-  shown: readonly HTMLElement[],
-  globe: Pick<Globe, 'controlShower'>,
-): void {
-  for (const element of shown) element.hidden = !on;
-  document.documentElement.classList.toggle('is-explaining', on);
-  globe.controlShower(on ? 'cover' : 'uncover');
-}
-
-/** Earth's map, for the journey: the one the globe's story scenes use. */
-const EARTH_MAP = 'textures/earth-blue-marble-2048.webp';
-
 /** How the view is told to draw the measured wave, and tells the stage where it is; at the
  * end of each chapter the story goes on by itself, unless the reader asked for less motion. */
 function viewOptions(
-  stage: Pick<WaveStage, 'root' | 'moment' | 'journeyButton'>,
+  stage: WaveStage,
   loaded: Measured,
   start: {
     readonly event: WaveEvent;
     readonly chapter: WaveChapter;
     readonly stillness: boolean;
-    readonly base: string;
+    readonly explorer: Explorer;
   },
   story: { readonly plot: () => Plot | null; readonly step: (direction: 1) => void },
 ): WaveViewOptions {
   return {
     wave: loaded.wave,
+    explorer: start.explorer,
+    onProgress: (ms) => {
+      stage.flight.render(stage.play.playing, ms);
+    },
+    onOrigin: () => {
+      stage.play.set(false);
+      stage.flight.render(false);
+    },
     bodies: start.event.bodies,
     journey: start.event.journey,
     chapter: start.chapter,
     stillness: start.stillness,
-    earthMap: `${start.base}${EARTH_MAP}`,
     atLivingston: loaded.atLivingston,
     onChapterEnd: () => {
       if (!start.stillness) story.step(1);
     },
     stage: stage.root,
     onMoment: (text, crossing) => {
-      const label = crossing ? 'See Earth' : 'See galaxy';
+      const label = crossing ? 'See Earth' : 'See origin';
       if (stage.journeyButton.textContent !== label) stage.journeyButton.textContent = label;
       stage.moment.textContent = text;
+      stage.flight.describe(text);
     },
     onTime: (t) => {
       story.plot()?.setTime(loaded.atLivingston + t);
@@ -145,6 +142,7 @@ function stageFor(
     readonly view: () => WaveView | null;
     readonly wave: () => Waveform | null;
     readonly close: () => void;
+    readonly visit: (ma: number) => void;
     readonly still: () => boolean;
     /** Show a chapter: the view follows, as the link does. */
     readonly goTo: (chapter: WaveChapter) => void;
@@ -156,8 +154,22 @@ function stageFor(
     context.why(() => session.event().why, 'Gravitational waves'),
     {
       onPlay: (playing) => {
+        stage.play.set(playing);
+        stage.flight.render(playing);
         session.view()?.setPlaying(playing);
       },
+      seek(ms) {
+        stage.play.set(false);
+        session.view()?.setPlaying(false);
+        session.view()?.seek(ms);
+        stage.flight.render(false, ms);
+      },
+      trace() {
+        session.goTo('journey');
+        stage.play.set(!session.still());
+        session.view()?.trace();
+      },
+      visit: session.visit,
       toggleJourney: () => {
         session.view()?.toggleJourney();
       },
@@ -272,21 +284,17 @@ export function mountWave(context: WaveContext): MountedPart {
   const loadView = context.loadView ?? (() => import('./waveView'));
   const loadWave = waveLoader(context);
   const container = element('div', { class: 'wave-3d', 'data-testid': 'wave-3d', hidden: '' });
-  const close = (): void => {
-    store.set((state) => ({ ...state, wave: null }));
-  };
+  const explorer = { globe, layer: globe.addLayer(flightLayer) };
+  const places = wavePlaces(context);
   const still = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let view: WaveView | null = null;
   let measured: Measured | null = null;
   let plot: Plot | null = null;
-  const plotOf = plotter(
-    context,
-    () => shown,
-    (made) => {
-      plot = made;
-      stage.setPlot(made?.root ?? null);
-    },
-  );
+  function putPlot(made: Plot | null): void {
+    plot = made;
+    stage.setPlot(made?.root ?? null);
+  }
+  const plotOf = plotter(context, () => shown, putPlot);
   /** The wave open, or being opened; null when closed. */
   let shown: Wave | null = null;
   /** The wave whose story is told: the one open, or the last. */
@@ -296,59 +304,89 @@ export function mountWave(context: WaveContext): MountedPart {
     event: () => event,
     view: () => view,
     wave: () => measured?.wave ?? null,
-    close,
+    close: places.close,
+    visit(ma) {
+      view?.seek(atYears(event.journey, ma * 1e6));
+      places.visit(ma);
+    },
     still,
     goTo: chapters.goTo,
     step: chapters.step,
   });
 
+  const screen = waveScreen(context, container, stage, places.back, () => view);
   function open(wave: Wave, asked: WaveChapter): void {
     shown = wave;
     event = WAVE_EVENTS[wave];
     const first = openingChapter(event, asked);
     chapters.now = first;
-    cover(true, [container, stage.root], globe);
+    places.start(wave);
     const stillness = still();
     readied(stage, event, first, stillness);
+    screen.display(store.get().ma !== null);
     Promise.all([loadView(), loadWave(event)])
       .then(([code, loaded]) => {
         if (shown !== wave || view !== null) return;
-        const start = { event, chapter: chapters.now, stillness, base: context.base };
+        const start = { event, chapter: chapters.now, stillness, explorer };
         const story = { plot: () => plot, step: chapters.step };
         view = code.mountWaveView(container, viewOptions(stage, loaded, start, story));
+        view.setPlaying(stage.play.playing);
+        view.visit(screen.visiting);
         measured = loaded;
         plotOf(event, loaded.data);
       })
       .catch((error: unknown) => {
         context.notify(`Could not draw the wave: ${errorMessage(error)}`);
-        close();
+        places.close();
       });
   }
 
-  function turnTo(chapter: WaveChapter): void {
-    chapters.now = chapter;
-    stage.showChapter(chapter);
-    view?.setChapter(chapter);
-  }
-
-  function shut(): void {
-    shown = null;
-    view?.dispose();
-    view = null;
-    cover(false, [container, stage.root], globe);
-  }
-
+  return wavePart([container, stage.root, places.back], {
+    open,
+    shown: () => shown,
+    chapter: () => chapters.now,
+    event: () => event,
+    screen,
+    turnTo(chapter) {
+      chapters.now = chapter;
+      stage.showChapter(chapter);
+      view?.setChapter(chapter);
+      screen.display(screen.visiting);
+    },
+    shut() {
+      shown = null;
+      view?.dispose();
+      view = null;
+      screen.hide();
+    },
+  });
+}
+function wavePart(
+  elements: HTMLElement[],
+  session: {
+    open(wave: Wave, asked: WaveChapter): void;
+    shown(): Wave | null;
+    chapter(): WaveChapter;
+    event(): WaveEvent;
+    screen: ReturnType<typeof waveScreen>;
+    turnTo(chapter: WaveChapter): void;
+    shut(): void;
+  },
+): MountedPart {
   return {
-    watches: (state) => [state.wave, state.waveChapter],
-    elements: [container, stage.root],
+    watches: (state) => [state.wave, state.waveChapter, state.ma !== null],
+    elements,
     render(state: ViewState) {
+      const shown = session.shown();
+      const { screen } = session;
       if (state.wave === shown) {
-        const chapter = openingChapter(event, state.waveChapter);
-        if (shown !== null && chapter !== chapters.now) turnTo(chapter);
+        const chapter = openingChapter(session.event(), state.waveChapter);
+        if (shown !== null && chapter !== session.chapter()) session.turnTo(chapter);
+        if (shown && screen.visiting !== (state.ma !== null)) screen.display(state.ma !== null);
         return;
       }
-      if (shown !== null) shut();
-      if (state.wave !== null) open(state.wave, state.waveChapter);
+      if (shown !== null) session.shut();
+      if (state.wave !== null) session.open(state.wave, state.waveChapter);
     },
   };
 }

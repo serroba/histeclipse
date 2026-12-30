@@ -68,7 +68,9 @@ function mount(fails: 'view' | 'data' | null = null): Mounted {
       planetPositions: () => null,
       planetsSeen: () => [],
     },
-    globe: { controlShower },
+    stop: vi.fn(),
+    sync: { step: vi.fn() },
+    globe: { controlShower, setCamera: vi.fn(), addLayer: vi.fn() },
     showCard,
     audio: () => {
       played();
@@ -84,6 +86,9 @@ function mount(fails: 'view' | 'data' | null = null): Mounted {
                 setPlaying: vi.fn(),
                 toggleJourney: vi.fn(),
                 restart: vi.fn(),
+                seek: vi.fn(),
+                trace: vi.fn(),
+                visit: vi.fn(),
                 dispose: vi.fn(),
               };
               views.push({ options, view });
@@ -122,10 +127,9 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     const { part } = mount();
     part.render(defaultViewState(new Date('2026-01-01T00:00:00Z')));
     expect(stage().hidden).toBe(true);
-    expect(part.watches({ wave: 'gw150914', waveChapter: 'journey' } as ViewState)).toEqual([
-      'gw150914',
-      'journey',
-    ]);
+    expect(
+      part.watches({ wave: 'gw150914', waveChapter: 'journey', ma: null } as ViewState),
+    ).toEqual(['gw150914', 'journey', false]);
   });
 
   it('Given the wave named, Then the view opens over a covered globe, saying how far it is stretched', async () => {
@@ -280,7 +284,7 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     click('Next');
     expect(store.get().waveChapter).toBe('detector');
     expect(views[0]?.options.atLivingston).toBeGreaterThan(0.4);
-    expect(views[0]?.options.earthMap).toBe('/textures/earth-blue-marble-2048.webp');
+    expect(views[0]?.options.explorer).toBeDefined();
   });
 
   it('Given a link to a chapter, Then the story opens there', async () => {
@@ -293,7 +297,7 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     click('See Earth');
     expect(views[0]?.view.toggleJourney).toHaveBeenCalledOnce();
     views[0]?.options.onMoment('Reaching Earth', false);
-    click('See galaxy');
+    click('See origin');
     expect(views[0]?.view.toggleJourney).toHaveBeenCalledTimes(2);
     expect(store.get().waveChapter).toBe('journey');
   });
@@ -395,5 +399,95 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     const plot = stage().querySelector<HTMLElement>('.wave-plot');
     expect(plot?.querySelector('[data-testid="strain-h1"]')).not.toBeNull();
     expect(plot?.querySelector('[data-testid="recorded-h1"]')).toBeNull();
+  });
+});
+
+it('keeps the galaxy card and camera through the wave and a visit to early humanity', async () => {
+  const { store, views } = mount();
+  const before = { ...store.get(), cosmos: 'galaxy-ngc4993' };
+  store.set({ ...before, wave: 'gw170817', waveChapter: 'journey' });
+  await settled();
+  expect(store.get().cosmos).toBeNull();
+  click('Earth history & evidence');
+  click('Early humans · 315 ka');
+  expect(store.get().ma).toBe(0.315);
+  expect(store.get().layers.has('humans')).toBe(true);
+  expect(store.get().humanSpecies).toBe('sapiens');
+  expect(stage().hidden).toBe(true);
+  expect(views[0]?.view.visit).toHaveBeenLastCalledWith(true);
+  document.querySelector<HTMLButtonElement>('.wave-return')?.click();
+  expect(store.get().ma).toBeNull();
+  expect(stage().hidden).toBe(false);
+  expect(views[0]?.view.setPlaying).toHaveBeenLastCalledWith(false);
+  click('At Livingston');
+  click('Trace back to origin');
+  expect(store.get().waveChapter).toBe('journey');
+  expect(views[0]?.view.trace).toHaveBeenCalledOnce();
+  click('Close');
+  expect(store.get()).toEqual(before);
+  document.body.replaceChildren();
+});
+
+describe('following the explorer camera', () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+  it.each(['gw150914', 'gw170817'] as const)(
+    'visits the merger and impact during %s',
+    async (wave) => {
+      const { store, views } = mount();
+      store.set((s) => ({ ...s, wave, waveChapter: 'journey' }));
+      await settled();
+      const visit = (label: string) => {
+        click('Earth history & evidence');
+        click(label);
+        expect(stage().hidden).toBe(true);
+      };
+      const resume = () => document.querySelector<HTMLButtonElement>('.wave-return')?.click();
+      visit(wave === 'gw150914' ? 'Merger · 1.3 Ga' : 'Merger · 130 Ma');
+      expect(store.get().deepScale).toBe(wave === 'gw150914' ? 'eons' : 'all');
+      expect(store.get().ma).toBe(wave === 'gw150914' ? 1300 : 130);
+      resume();
+      visit('Chicxulub · 66 Ma');
+      expect(store.get().layers.has('impacts')).toBe(true);
+      expect(store.get().ma).toBe(66);
+      resume();
+      expect(views[0]?.view.seek).toHaveBeenCalledTimes(2);
+      expect(stage().classList.contains('expanded')).toBe(false);
+      click('Close');
+    },
+  );
+
+  it('pauses when the reader takes the rail, and allows scrubbing or choosing a stop', async () => {
+    const { store, views } = mount();
+    store.set((s) => ({ ...s, wave: 'gw170817', waveChapter: 'journey' }));
+    await settled();
+    const rail = document.createElement('div');
+    rail.className = 'zoom-rail';
+    document.body.append(rail);
+    const first = views[0];
+    if (!first) throw new Error('missing view');
+    first.options.onProgress?.(750);
+    const slider = stage().querySelector<HTMLInputElement>('input');
+    if (!slider) throw new Error('no transport');
+    expect(slider.value).toBe('750');
+    rail.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(first.view.setPlaying).toHaveBeenLastCalledWith(false);
+    slider.value = '2020';
+    slider.dispatchEvent(new Event('input'));
+    expect(first.view.seek).toHaveBeenLastCalledWith(2020);
+    click('Milky Way');
+    expect(first.view.seek).toHaveBeenLastCalledWith(6000);
+    first.options.onOrigin?.();
+    first.options.onMoment('At the source', true);
+    first.options.onMoment('At the source', true);
+    expect(slider.getAttribute('aria-valuetext')).toBe('At the source');
+    click('Earth history & evidence');
+    click('Next');
+    expect(stage().classList.contains('expanded')).toBe(false);
+    first.view.setPlaying.mockClear();
+    rail.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+    expect(first.view.setPlaying).not.toHaveBeenCalled();
+    click('Close');
   });
 });

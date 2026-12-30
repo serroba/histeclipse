@@ -125,10 +125,41 @@ export function journeyParts(trip: Trip): {
   readonly rest: number;
 } {
   return {
-    travel: 8000,
+    travel: 12000,
     arrive: (trip.window.to - trip.window.from) * SLOWED * 1000,
     rest: trip.after === undefined ? 1500 : 5000,
   };
+}
+
+/** Give the expanding front time to leave its galaxy. The last half spans
+ * our Galaxy down to the light travel time across Earth. Interpolate in log
+ * distance on both sides so even the Solar System can be explored. */
+export const GALAXY_SHARE = 0.5;
+const GALAXY_YEARS = 30_000;
+const YEAR_SECONDS = 365.25 * 86400;
+const DEPART = 0.1;
+
+export function remainingYears(trip: Trip, share: number): number {
+  if (share < GALAXY_SHARE) {
+    const progress = Math.max(0, share - DEPART) / (GALAXY_SHARE - DEPART);
+    return trip.lightYears * (GALAXY_YEARS / trip.lightYears) ** progress;
+  }
+  const progress = (share - GALAXY_SHARE) / (1 - GALAXY_SHARE);
+  return GALAXY_YEARS * (-trip.window.from / YEAR_SECONDS / GALAXY_YEARS) ** progress;
+}
+
+/** Time on the journey clock when a terrestrial milestone happened. */
+export function atYears(trip: Trip, years: number): number {
+  const progress = Math.log(years / trip.lightYears) / Math.log(GALAXY_YEARS / trip.lightYears);
+  return journeyParts(trip).travel * (DEPART + (GALAXY_SHARE - DEPART) * progress);
+}
+
+/** Let the journey clock keep up on a slow renderer. Near Livingston
+ * the shortest gap (about 3 ms at the detectors) plays in about 300 ms.
+ * Sample that part more finely so the detector order stays visible. */
+export function journeyFrameLimit(trip: Trip, ms: number): number {
+  const livingston = journeyParts(trip).travel - trip.window.from * SLOWED * 1000;
+  return Math.abs(ms - livingston) < 1100 ? 100 : 500;
 }
 
 /** GW150914's journey's parts. */
@@ -166,7 +197,7 @@ export function journeyAt(
   if (into < parts.travel) {
     const share = into / parts.travel;
     // Counted down on a log scale, so each power of ten gets its share of the time.
-    const yearsToGo = trip.lightYears ** (1 - share) - 1;
+    const yearsToGo = remainingYears(trip, share);
     return {
       phase: 'travel',
       yearsToGo,
@@ -245,7 +276,18 @@ function two(value: number): string {
 /** The journey in words, at a moment: the years to go, then the clock and who has heard it. */
 export function journeyText(moment: JourneyMoment, trip: Trip = GW150914_TRIP): string {
   if (moment.phase === 'travel') {
-    return `At light speed · ${years(moment.yearsToGo)} years to go`;
+    const left = moment.yearsToGo;
+    if (left >= 1.5) return `At light speed · ${years(left)} years to go`;
+    const seconds = left * YEAR_SECONDS;
+    const [unit, size] =
+      seconds >= 86400
+        ? (['d', 86400] as const)
+        : seconds >= 3600
+          ? (['h', 3600] as const)
+          : seconds >= 60
+            ? (['min', 60] as const)
+            : (['s', 1] as const);
+    return `At light speed · ${(seconds / size).toFixed(seconds < 10 ? 2 : 0)} ${unit} to go`;
   }
   const k = directionOf(trip);
   const { hour, minute, second } = trip.clock;

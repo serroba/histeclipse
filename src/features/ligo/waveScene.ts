@@ -97,6 +97,7 @@ interface Shown {
 
 export interface WaveScene {
   readonly scene: Scene;
+  readonly arrival: ReturnType<typeof createJourneyScene>['group'];
   readonly aims: Readonly<Record<WaveChapter, Aim>>;
   /** Show a chapter, and only it. */
   show(chapter: WaveChapter): void;
@@ -115,13 +116,13 @@ export interface WaveScene {
 }
 
 /** The scene for a wave made by `bodies`. */
-export function createWaveScene(bodies: Bodies, trip: Trip): WaveScene {
+export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): WaveScene {
   const scene = new Scene();
   const stack = sheets(SHEETS, STACK_DEPTH);
   const grid = createSpaceGrid(stack.depths);
   const rig = createDetectorRig(DETECTOR_SITES.L1);
   const source = createSourceSheet(bodies);
-  const journey = createJourneyScene(trip);
+  const journey = createJourneyScene(trip, onGlobe);
   const parts = journeyParts(trip);
   const kilonova = createKilonovaScene();
   const key = new DirectionalLight(0xffffff, 2.2);
@@ -143,6 +144,7 @@ export function createWaveScene(bodies: Bodies, trip: Trip): WaveScene {
   show('source');
   return {
     scene,
+    arrival: journey.group,
     aims: aimsFor(journey.heading, journey.detectors),
     show,
     lengthMs(wave) {

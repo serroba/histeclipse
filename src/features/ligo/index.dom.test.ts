@@ -14,7 +14,7 @@ const closed = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 describe('the gravitational wave’s front, loaded with the site (#220)', () => {
   it('watches the wave and its chapter, and loads the wave’s code only once one is named', async () => {
     const part = mountWave({ notify: vi.fn() } as unknown as WaveContext);
-    expect(part.watches(closed)).toEqual([closed.wave, closed.waveChapter]);
+    expect(part.watches(closed)).toEqual([closed.wave, closed.waveChapter, false]);
     part.render(closed);
     await Promise.resolve();
     expect(mountBody).not.toHaveBeenCalled();

@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
+import { Group, PerspectiveCamera } from 'three';
+import type { LayerCore } from '../../globe/layerHost';
+import { flightLayer } from './waveFlight';
 import { JOURNEY_MS } from './journey';
 import { WAVE_EVENTS } from './events';
 import { chirp, GW150914_STAND_IN } from './strain';
@@ -57,6 +60,17 @@ function mount(
   const moments: string[] = [];
   const ends: boolean[] = [];
   const view = mountWaveView(host, {
+    explorer: {
+      layer: flightLayer({
+        camera: new PerspectiveCamera(),
+        container: host,
+        spaceToScene: () => null,
+        afterRender: vi.fn(),
+        onEarth: new Group(),
+        requestRender: vi.fn(),
+      } as unknown as LayerCore),
+      globe: { setCamera: vi.fn() },
+    },
     wave,
     bodies: event.bodies,
     journey: event.journey,
@@ -129,88 +143,85 @@ describe('the wave passing, drawn (#829)', () => {
     expect(fake.renders).toBe(1);
   });
 
-  it('follows the countdown to the Sun, pauses, reaches Earth and reuses the same galaxy', () => {
+  it('moves the globe with the wave, yields the camera on pause and draws no second Earth', () => {
     const { host, fake, moments, view } = mount(false);
-    expect(host.querySelector('.wave-crossing')).toBeNull();
     view.setChapter('journey');
     fake.loop?.(0);
-    const route = host.querySelector<HTMLElement>('.wave-crossing');
+    const route = host.querySelector<HTMLElement>('.wave-flight');
     expect(route?.textContent).toContain('Host galaxy unknown');
     expect(route?.textContent).toContain('1.3 billion light-years');
     expect(route?.textContent).toContain('13,000 times the width');
-    const pulse = route?.querySelector<HTMLElement>('.wave-pulse');
-    for (let ms = 100; ms <= JOURNEY_MS.travel / 2; ms += 100) fake.loop?.(ms);
-    expect(pulse?.style.left).toBe('50%');
+    view.seek(JOURNEY_MS.travel / 2);
     view.setPlaying(false);
-    fake.loop?.(JOURNEY_MS.travel);
-    expect(pulse?.style.left).toBe('50%');
-    view.setPlaying(true);
-    for (let ms = 100; ms <= JOURNEY_MS.travel / 2; ms += 100) fake.loop?.(JOURNEY_MS.travel + ms);
+    fake.loop?.(100);
+    expect(route?.textContent).toContain('Through the Milky Way');
+    expect(moments.at(-1)).toContain('30 thousand years');
+    view.visit(true);
+    fake.loop?.(200);
     expect(route?.hidden).toBe(true);
-    expect(moments.at(-1)).toContain('reaching Earth');
-    expect(fake.renders).toBe(1);
-    view.restart();
-    fake.loop?.(2 * JOURNEY_MS.travel);
+    view.visit(false);
+    fake.loop?.(300);
     expect(route?.hidden).toBe(false);
-    expect(host.querySelectorAll('.wave-crossing')).toHaveLength(1);
+    view.seek(JOURNEY_MS.travel);
+    fake.loop?.(400);
+    expect(moments.at(-1)).toContain('reaching Earth');
+    expect(fake.renders).toBe(0);
     view.setChapter('space');
-    fake.loop?.(2 * JOURNEY_MS.travel + 100);
     expect(route?.hidden).toBe(true);
     view.dispose();
-    expect(host.querySelector('.wave-crossing')).toBeNull();
+    expect(host.querySelector('.wave-flight')).toBeNull();
   });
 
-  it('projects the disc just once and anchors its Sun at the end of the route', () => {
-    let points = 0;
-    const context = {
-      translate: vi.fn(),
-      fillRect: () => {
-        points += 1;
-      },
-    };
-    const getContext = vi
-      .spyOn(HTMLCanvasElement.prototype, 'getContext')
-      .mockReturnValue(context as unknown as CanvasRenderingContext2D);
-    try {
-      const { host, fake, view } = mount(false);
-      view.setChapter('journey');
-      fake.loop?.(0);
-      const disc = host.querySelector<HTMLCanvasElement>('.wave-disc canvas');
-      expect(context.translate).toHaveBeenCalledWith(480, 480);
-      // In the 40 kpc square the Sun lies 8.15 kpc left of centre.
-      expect(disc?.style.left).toBe('-29.625%');
-      const first = points;
-      expect(first).toBeGreaterThan(0);
-      fake.loop?.(100);
-      view.toggleJourney();
-      fake.loop?.(200);
-      view.toggleJourney();
-      fake.loop?.(300);
-      expect(points).toBe(first);
-      view.dispose();
-    } finally {
-      getContext.mockRestore();
-    }
+  it('traces back from Livingston, holds at the origin and plays forward again', () => {
+    const { host, view, fake, moments } = mount(false, WAVE_EVENTS.gw170817);
+    view.setChapter('journey');
+    view.trace();
+    fake.loop?.(0);
+    expect(moments.at(-1)).toContain('reaching Earth');
+    for (let ms = 100; ms <= JOURNEY_MS.travel; ms += 100) fake.loop?.(ms);
+    expect(host.dataset['playing']).toBe('false');
+    expect(moments.at(-1)).toContain('130 million years');
+    view.setPlaying(true);
+    for (let ms = 100; ms <= 3000; ms += 100) fake.loop?.(JOURNEY_MS.travel + ms);
+    expect(moments.at(-1)).not.toContain('130 million years');
+    view.dispose();
   });
 
   it('shows the identified galaxy and lets a reader step to Earth and back with reduced motion', () => {
     const { host, fake, view } = mount(true, WAVE_EVENTS.gw170817);
     view.setChapter('journey');
     fake.loop?.(0);
-    const route = host.querySelector<HTMLElement>('.wave-crossing');
+    const route = host.querySelector<HTMLElement>('.wave-flight');
     expect(route?.textContent).toContain('NGC 4993');
     expect(route?.textContent).toContain('130 million light-years');
     expect(route?.textContent).toContain('1,300 times the width');
     expect(route?.textContent).not.toContain('unknown');
     view.toggleJourney();
     fake.loop?.(100);
-    expect(route?.hidden).toBe(true);
+    expect(route?.textContent).toContain('Arrival at Earth');
     view.toggleJourney();
     fake.loop?.(200);
     expect(route?.hidden).toBe(false);
     expect(host.dataset['playing']).toBe('false');
     view.dispose();
   });
+
+  it.each([WAVE_EVENTS.gw170817, WAVE_EVENTS.gw150914])(
+    'keeps each detector in order on a slow globe for $name',
+    (event) => {
+      const { view, fake, moments } = mount(false, event);
+      view.setChapter('journey');
+      // Two frames per second, even while the globe settles at Earth.
+      for (let now = 0; now <= 37000; now += 500) fake.loop?.(now);
+      const heard = moments
+        .filter((text) => text.includes('hears it'))
+        .map((text) => text.split(' · ')[1]?.split(' ')[0]);
+      expect([...new Set(heard)]).toEqual(
+        event.id === 'gw170817' ? ['Virgo', 'Livingston', 'Hanford'] : ['Livingston', 'Hanford'],
+      );
+      view.dispose();
+    },
+  );
 
   it('Given the view, When disposed, Then the renderer and its context are let go', () => {
     const { host, fake, view } = mount(false);
