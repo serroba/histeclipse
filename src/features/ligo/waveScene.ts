@@ -91,7 +91,7 @@ export function aimsFor(heading: Vector3, detectors: Vector3): Readonly<Record<W
     kilonova: {
       target: new Vector3(0, 0, 0),
       from: new Vector3(0.3, 0.35, 0.89).normalize(),
-      back: 1.35,
+      back: 0.76,
     },
   };
 }

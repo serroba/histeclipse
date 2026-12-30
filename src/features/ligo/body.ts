@@ -106,6 +106,9 @@ function viewOptions(
   return {
     wave: loaded.wave,
     explorer: start.explorer,
+    onGlow: (ms) => {
+      stage.glow.render(ms);
+    },
     onProgress: (ms) => {
       stage.flight.render(stage.play.playing, ms);
     },
@@ -127,6 +130,7 @@ function viewOptions(
       if (stage.journeyButton.textContent !== label) stage.journeyButton.textContent = label;
       stage.moment.textContent = text;
       stage.flight.describe(text);
+      stage.glow.slider.setAttribute('aria-valuetext', text);
     },
     onTime: (t) => {
       story.plot()?.setTime(loaded.atLivingston + t);
@@ -314,6 +318,7 @@ export function mountWave(context: WaveContext): MountedPart {
     step: chapters.step,
   });
 
+  container.append(stage.glow.caption);
   const screen = waveScreen(context, container, stage, places.back, () => view);
   function open(wave: Wave, asked: WaveChapter): void {
     shown = wave;

@@ -286,6 +286,7 @@
   pointer-events: none;
 }
 
+.glow-caption,
 .flight-caption {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
@@ -299,6 +300,7 @@
     0 0 10px #000;
 }
 
+.glow-caption strong,
 .flight-caption strong {
   display: block;
   font-size: 19px;
@@ -590,4 +592,54 @@
 .wave-stage:not([data-chapter='journey']) {
   max-height: 76dvh;
   overflow-y: auto;
+}
+
+.glow-caption {
+  pointer-events: none;
+  max-width: min(335px, calc(100% - 32px));
+}
+
+.glow-clock:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.glow-clock input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  accent-color: #ffc861;
+}
+
+.wave-stage[data-chapter='kilonova'] {
+  gap: 4px;
+  padding: 9px 12px;
+}
+
+.wave-stage[data-chapter='kilonova'] .wave-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wave-stage[data-chapter='kilonova'] .wave-controls > button:nth-child(3) {
+  display: none;
+}
+
+.wave-stage[data-chapter='kilonova'] .wave-control:not(.wave-chapter) {
+  min-width: 0;
+  padding-inline: 2px;
+}
+
+.wave-stage[data-chapter='kilonova'] .wave-controls > :nth-child(8) {
+  place-self: center;
+}
+
+.wave-stage[data-chapter='kilonova'] .wave-moment {
+  min-height: 3.6em;
+  font-size: 14px;
+  line-height: 1.2;
 }

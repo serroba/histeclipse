@@ -172,6 +172,25 @@ describe('the wave passing, drawn (#829)', () => {
     expect(host.querySelector('.wave-flight')).toBeNull();
   });
 
+  it('holds at the chosen day and plays on from the same clock', () => {
+    const { view, fake, moments } = mount(false, WAVE_EVENTS.gw170817);
+    view.setChapter('kilonova');
+    view.setPlaying(false);
+    view.seek(24000);
+    fake.loop?.(0);
+    expect(moments.at(-1)).toContain('Day 28');
+    const held = fake.renders;
+    fake.loop?.(50);
+    expect(fake.renders).toBe(held);
+    view.seek(0);
+    fake.loop?.(100);
+    expect(moments.at(-1)).toContain('1 h after the merger');
+    view.setPlaying(true);
+    for (let now = 200; now <= 1600; now += 100) fake.loop?.(now);
+    expect(moments.at(-1)).toContain('2 h after the merger');
+    view.dispose();
+  });
+
   it('plays the last orbits on the journey slider, then releases the close-up to the sky', () => {
     const { host, fake, view, moments } = mount(false);
     view.setChapter('journey');
