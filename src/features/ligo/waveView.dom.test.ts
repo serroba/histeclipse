@@ -172,6 +172,28 @@ describe('the wave passing, drawn (#829)', () => {
     expect(host.querySelector('.wave-flight')).toBeNull();
   });
 
+  it('crosses the merger bookmark without restarting and pulls back from the chosen day', () => {
+    const { view, fake, moments } = mount(false, WAVE_EVENTS.gw170817);
+    view.setChapter('source');
+    fake.loop?.(0);
+    expect(moments.at(-1)).toContain('gravitational waves');
+    view.seek(12000);
+    view.setChapter('kilonova');
+    fake.loop?.(50);
+    expect(moments.at(-1)).toContain('Day 1');
+    view.setChapter('journey');
+    fake.loop?.(100);
+    expect(moments.at(-1)).toContain('left at the merger');
+    for (let t = 200; t <= 2200; t += 100) fake.loop?.(t);
+    expect(moments.at(-1)).toContain('million years');
+    view.setPlaying(false);
+    view.setChapter('kilonova');
+    view.setChapter('journey');
+    fake.loop?.(2300);
+    expect(moments.at(-1)).toContain('million years');
+    view.dispose();
+  });
+
   it('holds at the chosen day and plays on from the same clock', () => {
     const { view, fake, moments } = mount(false, WAVE_EVENTS.gw170817);
     view.setChapter('kilonova');

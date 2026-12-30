@@ -19,6 +19,20 @@
  * Pure: no DOM, no three.js.
  */
 
+import type { WaveChapter } from '../../state/slices/display';
+import type { Bodies } from './events';
+import { COALESCENCE } from './journey';
+
+/** Two bookmarks on one clock. Zero begins the model at one hour.
+ * The bridge from contact to that hour illustrates the change in scale. */
+export function atMerger(bodies: Bodies, chapter: WaveChapter): boolean {
+  return bodies.kind === 'neutron stars' && (chapter === 'source' || chapter === 'kilonova');
+}
+
+export function mergerChapter(ms: number): 'source' | 'kilonova' {
+  return ms < COALESCENCE ? 'source' : 'kilonova';
+}
+
 /** A component of the ejecta. */
 export interface Ejecta {
   readonly name: 'blue' | 'red';

@@ -47,7 +47,7 @@ export function ejectaPoints(part: Ejecta, count: number, random: () => number):
 export interface KilonovaScene {
   readonly group: Group;
   /** Make it glow as it did `days` after the merger. */
-  set(days: number): void;
+  set(days: number, release?: number): void;
   dispose(): void;
 }
 
@@ -177,9 +177,9 @@ export function createKilonovaScene(): KilonovaScene {
   let plumes: ReturnType<typeof fill> | undefined;
   return {
     group,
-    set(days) {
+    set(days, release = 1) {
       plumes ??= fill(group);
-      plumes.set(days);
+      plumes.set(days, release);
     },
     dispose() {
       plumes?.dispose();
@@ -203,17 +203,24 @@ function fill(group: Group) {
   );
   middle.name = 'remnant';
   const stars = sky(random);
+  stars.material.transparent = true;
   group.add(middle, stars);
   return {
-    set(days: number) {
+    set(days: number, release: number) {
       const glow = glowAt(days);
       const progress = kilonovaMs(days) / KILONOVA_MS.glow;
       // A gentle arc around the ejecta. The same clock drives expansion and
       // viewing angle so scrubbing back recovers the same view.
-      group.rotation.set(-0.32 + 0.82 * progress, 1.06 * progress, -0.32 + 0.39 * progress);
+      group.rotation.set(
+        -0.78 * release + 0.56 * progress,
+        1.06 * progress,
+        -0.26 * release + 0.32 * progress,
+      );
+      middle.scale.setScalar(release);
+      stars.material.opacity = release;
       for (const { cloud, light, name } of clouds) {
-        cloud.scale.setScalar(0.46 + 0.72 * progress);
-        light.set(glow[name], progress);
+        cloud.scale.setScalar(0.46 * release + 0.67 * progress);
+        light.set(glow[name] * release, progress);
       }
     },
     dispose() {

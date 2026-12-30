@@ -23,7 +23,7 @@ import {
   journeyParts,
   journeyText,
 } from './journey';
-import { KILONOVA_MS, kilonovaDays, kilonovaMs, kilonovaText } from './kilonova';
+import { atMerger, KILONOVA_MS, kilonovaDays, kilonovaMs, kilonovaText } from './kilonova';
 import { createKilonovaScene } from './kilonovaScene';
 import { createJourneyScene } from './journeyScene';
 import type { Bodies } from './events';
@@ -87,11 +87,11 @@ export function aimsFor(heading: Vector3, detectors: Vector3): Readonly<Record<W
     },
     // From above and to the south, north up the screen.
     detector: { target: middleOfArms(), from: new Vector3(0, 0.85, 0.53).normalize() },
-    // A little above the orbit's plane, so the blue streams to the poles and the red band show.
+    // The same camera watches the merger and its expanding debris.
     kilonova: {
       target: new Vector3(0, 0, 0),
-      from: new Vector3(0.3, 0.35, 0.89).normalize(),
-      back: 0.76,
+      from: new Vector3(0, 0.82, 0.57).normalize(),
+      back: 0.7,
     },
   };
 }
@@ -115,7 +115,7 @@ export interface WaveScene {
   stillMs(wave: Waveform): number;
   /** Move what the chapter shown has, `ms` into it; `atLivingston` is when the merger's wave
    * reached Livingston, s after 09:50:45 UTC. */
-  set(wave: Waveform, ms: number, atLivingston: number): Shown;
+  set(wave: Waveform, ms: number, atLivingston: number, leaveAt?: number): Shown;
   /** Points as wide on every screen. */
   scalePoints(pixelRatio: number): void;
   /** Dress Earth in its map. */
@@ -127,13 +127,30 @@ export interface WaveScene {
  * neutron stars. The outward spiral continues as the view widens. */
 function opening(
   source: ReturnType<typeof createSourceSheet>,
+  glow: ReturnType<typeof createKilonovaScene>,
   bodies: Bodies,
   wave: Waveform,
   ms: number,
 ): Shown {
-  const before = bodies.kind === 'neutron stars' ? 0.012 : 0.105;
+  const luminous = bodies.kind === 'neutron stars';
+  const release = luminous ? MathUtils.smoothstep(ms, COALESCENCE, 0) : 0;
+  source.group.visible = ms < 0;
+  glow.group.visible = release > 0;
+  // Only the first hour and later use the physical clock. Before that
+  // the same plumes grow from the remnant as the orbital grid recedes.
+  if (release > 0) {
+    const days = kilonovaDays(Math.min(KILONOVA_MS.glow, Math.max(0, ms)));
+    glow.set(days, release);
+    if (ms >= 0) return { text: kilonovaText(days), t: null };
+  }
+  const before = luminous ? 0.012 : 0.105;
   const t = ((ms - COALESCENCE) * before) / (COALESCENCE - ORBIT_START);
-  source.set(wave, Math.max(wave.start, t));
+  source.set(wave, Math.max(wave.start, t), release);
+  if (luminous && t >= 0)
+    return {
+      text: 'The stars merge and fling out matter. Time speeds up to the first hour.',
+      t: null,
+    };
   const text =
     t >= 0
       ? 'They merge. The waves travel on at the speed of light.'
@@ -141,6 +158,14 @@ function opening(
         ? 'Their orbit creates gravitational waves, ripples in spacetime.'
         : 'The waves carry energy away. The pair spirals inward faster.';
   return { text, t: null };
+}
+
+function departureFrame(frame: Shown, ms: number, leaveAt?: number): Shown {
+  if (leaveAt !== undefined)
+    return { text: 'The wave left at the merger. Follow it from NGC 4993 to Earth.', t: null };
+  if (ms >= COALESCENCE)
+    return { text: 'They merge. The waves travel on at the speed of light.', t: null };
+  return frame;
 }
 
 /** The scene for a wave made by `bodies`. */
@@ -162,7 +187,7 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
     detector: rig.group,
     kilonova: kilonova.group,
   };
-  scene.add(source.group, journey.group, grid.group, rig.group, kilonova.group, key);
+  scene.add(source.group, kilonova.group, journey.group, grid.group, rig.group, key);
   scene.add(new AmbientLight(0x8890a0, 0.8));
   let shown: WaveChapter = 'source';
   function show(chapter: WaveChapter): void {
@@ -177,7 +202,8 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
     show,
     lengthMs(wave) {
       if (shown === 'journey') return journeyMs(trip);
-      if (shown === 'kilonova') return KILONOVA_MS.glow + KILONOVA_MS.rest;
+      if (atMerger(bodies, shown) || shown === 'kilonova')
+        return KILONOVA_MS.glow + KILONOVA_MS.rest;
       return loopMs(wave);
     },
     stillMs(wave) {
@@ -186,15 +212,15 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
       if (shown === 'kilonova') return kilonovaMs(1.5);
       return mergerMs(wave);
     },
-    set(wave, ms, atLivingston) {
-      if (shown === 'kilonova') {
-        const days = kilonovaDays(ms);
-        kilonova.set(days);
-        return { text: kilonovaText(days), t: null };
-      }
+    set(wave, ms, atLivingston, leaveAt) {
+      if (atMerger(bodies, shown) || shown === 'kilonova')
+        return opening(source, kilonova, bodies, wave, ms);
       if (shown === 'journey') {
-        source.group.visible = ms < 0;
-        if (ms < 0) return opening(source, bodies, wave, ms);
+        source.group.visible = kilonova.group.visible = false;
+        if (ms < 0) {
+          const frame = opening(source, kilonova, bodies, wave, leaveAt ?? ms);
+          return departureFrame(frame, ms, leaveAt);
+        }
         const moment = journeyAt(ms, atLivingston, trip);
         if (moment.phase !== 'travel') journey.set(wave, moment);
         else if (onGlobe && ms > parts.travel * APPROACH_SHARE) {

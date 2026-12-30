@@ -53,6 +53,35 @@ describe('what the wave view draws, chapter by chapter (#831, #833)', () => {
     },
   );
 
+  it('lets the ejecta emerge through the last ripples and retraces both layers', () => {
+    const event = WAVE_EVENTS.gw170817;
+    const drawn = createWaveScene(event.bodies, event.journey);
+    const signal = chirp(GW170817_MODEL);
+    const [orbit, debris] = drawn.scene.children;
+    drawn.show('source');
+    drawn.set(signal, ORBIT_START, 0);
+    expect(orbit?.visible).toBe(true);
+    expect(debris?.visible).toBe(false);
+    drawn.show('kilonova');
+    drawn.set(signal, COALESCENCE / 2, 0);
+    expect(orbit?.visible).toBe(true);
+    expect(debris?.visible).toBe(true);
+    const sheet = orbit?.children[0];
+    const plume = debris?.getObjectByName('blue ejecta');
+    const width = plume?.scale.x ?? 0;
+    expect(width).toBeGreaterThan(0);
+    expect(sheet?.scale.x).toBeLessThan(1);
+    drawn.set(signal, 0, 0);
+    expect(orbit?.visible).toBe(false);
+    expect(plume?.scale.x).toBeGreaterThan(width);
+    drawn.set(signal, COALESCENCE / 2, 0);
+    expect(plume?.scale.x).toBe(width);
+    drawn.set(signal, ORBIT_START, 0);
+    expect(sheet?.scale.x).toBe(1);
+    expect(debris?.visible).toBe(false);
+    drawn.dispose();
+  });
+
   it('keeps the kilonova’s own clock in days, held still a day and a half after (#992)', () => {
     const drawn = createWaveScene(WAVE_EVENTS.gw170817.bodies, WAVE_EVENTS.gw170817.journey);
     drawn.show('kilonova');

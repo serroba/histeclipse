@@ -103,7 +103,7 @@ export const WAVE_EVENTS: Readonly<Record<Wave, WaveEvent>> = {
     chapters: ['source', 'journey', 'space', 'detector'],
     about: {
       source:
-        'Where it came from: two black holes, 36 and 29 times the Sun’s mass, orbiting ever faster until they merge into one of 62. The sheet is the plane of their orbit; the wave they send out spirals through it, two-armed, tighter as they speed up, weaker farther out. Heights show the strain the wave carries, not a dent in space. Near the black holes the wave cannot be worked out this way, and the sheet fades out: that part is not to scale.',
+        'Where it came from: two black holes, 36 and 29 times the Sun’s mass, orbiting ever faster until they merge into one of 62. The merger ejects the material that lights up as the kilonova. The sheet is the plane of their orbit; the wave they send out spirals through it, two-armed, tighter as they speed up, weaker farther out. Heights show the strain the wave carries, not a dent in space. Near the black holes the wave cannot be worked out this way, and the sheet fades out: that part is not to scale.',
       journey:
         'Two black holes merged far beyond the Milky Way. LIGO traced the wave to a broad band of the southern sky. The galaxy is unknown, so the approach to Earth shows one possible direction. Livingston (blue) heard it first, then Hanford (red) 6.9 ms later.',
       space:
@@ -132,10 +132,10 @@ export const WAVE_EVENTS: Readonly<Record<Wave, WaveEvent>> = {
     name: 'GW170817',
     card: GW170817_CARD,
     why: 'neutronStarMerger',
-    chapters: ['source', 'journey', 'space', 'detector', 'kilonova'],
+    chapters: ['source', 'kilonova', 'journey', 'space', 'detector'],
     about: {
       source:
-        'Where it came from: two neutron stars, about 1.5 and 1.3 times the Sun’s mass, each only some 24 km across: the collapsed cores of massive stars, as dense as an atom’s nucleus. Shown here are their last fifth of a second, of some 100 s the detectors heard: they go round each other hundreds of times a second, ever faster and closer, each pulled out of round by the other, until they touch and merge. The sheet is the plane of their orbit; the wave they send out spirals through it. Heights show the strain the wave carries, not a dent in space. The stars are drawn at their true size against their distance apart, not to the sheet’s scale, and near them the wave cannot be worked out this way: the sheet fades out there.',
+        'Where it came from: two neutron stars, about 1.5 and 1.3 times the Sun’s mass, each only some 24 km across: the collapsed cores of massive stars, as dense as an atom’s nucleus. The last 12 milliseconds of the roughly 100 seconds the detectors heard are slowed here. In those final orbits, they go round each other hundreds of times a second, ever faster and closer, each pulled out of round by the other, until they touch and merge. The merger ejects the material that lights up as the kilonova. The sheet is the plane of their orbit; the wave they send out spirals through it. Heights show the strain the wave carries, not a dent in space. The stars are drawn at their true size against their distance apart, not to the sheet’s scale, and near them the wave cannot be worked out this way: the sheet fades out there.',
       journey:
         'The light from two neutron stars merging pinpointed their galaxy, NGC 4993. Virgo (green) heard the wave first, then Livingston (blue) and Hanford (red). Gamma rays followed 1.7 seconds later.',
       space:
