@@ -126,7 +126,7 @@ const CENTRES = ['sgra', 'eht'] as const;
 type Centre = (typeof CENTRES)[number];
 
 /** The end of a sky culture's figure id: `Ori`, `UMa`, `001`. */
-const FIGURE_ID = /^[A-Za-z0-9_-]{1,16}$/;
+const FIGURE_ID = /^[\p{L}\p{M}0-9_-]{1,16}$/u;
 
 /** A craft's GCAT id: `d…` beyond Earth, `s…` about it. */
 const CRAFT_ID = /^[ds]\d{5}$/i;

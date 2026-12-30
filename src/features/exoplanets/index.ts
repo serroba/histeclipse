@@ -22,6 +22,7 @@ function bindExit(stage: HTMLDialogElement, exit: HTMLButtonElement, choose: (ke
 
 function wayBack(state: ViewState) {
   if (state.mode === 'sky') return 'Sky';
+  if (state.constellation !== null) return 'Constellation';
   return state.camera.distance > 7e8 ? 'Nearby stars' : 'Solar System';
 }
 
@@ -80,7 +81,7 @@ export function mountExoplanets({
       void Promise.all([
         import('./viewer'),
         loadNearbyStars(base + 'data/nearby-stars.json', fetchJson),
-        state.mode === 'sky'
+        outside === 'Sky' || outside === 'Constellation'
           ? loadStarNames(base + 'data/star-names.json', fetchJson).catch(() => null)
           : null,
       ])

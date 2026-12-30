@@ -123,9 +123,9 @@ export function ruledFigures(
   const figures = figureView(context, fly, point.figure);
   return {
     ...figures,
-    show(state, sunKm, first) {
+    show(state, sunKm, jdTT) {
       point.state(state);
-      figures.show(state, sunKm, first);
+      figures.show(state, sunKm, jdTT);
     },
   };
 }

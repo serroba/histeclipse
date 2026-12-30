@@ -324,8 +324,8 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given Orion high in the south on a January night', async () => {
-    await page.goto('./?mode=sky&t=2026-01-15T21:00Z&loc=40,-3&look=180,35,90');
+  await test.step('Given Orion clear of the sky controls on a January night', async () => {
+    await page.goto('./?mode=sky&t=2026-01-15T21:00Z&loc=40,-3&look=142,55,90');
     await skyRendered(page);
   });
   await test.step('When they pick its name', async () => {
@@ -333,23 +333,59 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await orion.focus();
     await page.keyboard.press('Enter');
   });
-  await test.step('Then the globe flies out beside it, its card says how far its stars are', async () => {
-    await expect(page).toHaveURL(/mode=globe/);
+  const viewer = page.getByRole('dialog', { name: 'Orion in 3D' });
+  const angle = viewer.getByRole('slider', { name: 'Viewing angle' });
+  await test.step('Then Orion starts as seen from Earth and turns to a side view', async () => {
     await expect(page).toHaveURL(/constellation=Ori/);
-    const card = page.getByRole('dialog', { name: 'Orion in 3D' });
-    await expect(card).toBeVisible();
-    await expect(card).toContainText(/Its \d+ stars lie from \d+ to [\d,]+ light-years/);
-    await expect(page.getByTestId('figure-labels').getByText('Orion')).toBeAttached();
-    // Centred on the figure, not on Earth: the camera orbits its stars' middle.
-    await expect(page.getByTestId('globe')).toHaveAttribute('data-focus', 'figure');
-    await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'figure');
+    await expect(angle).toHaveValue('0');
+    await expect(viewer.locator('.is-belt')).toHaveCount(3);
+    await viewer.getByRole('button', { name: 'See in 3D' }).click();
+    await expect(angle).toHaveValue('90');
   });
-  await test.step('And its card goes back to the sky', async () => {
-    await page.getByRole('button', { name: 'Back to the sky' }).click();
+  await test.step('A visit to Rigel returns to the same view', async () => {
+    await viewer.getByRole('button', { name: /^Rigel,/ }).click();
+    await viewer.getByRole('button', { name: 'Visit star' }).click();
+    await expect(page.locator('.exo-stage')).toContainText('Rigel');
+    await page.getByRole('button', { name: '← Constellation' }).click();
+    await expect(angle).toHaveValue('90');
+    await expect(viewer.locator('.figure-info')).toContainText('Rigel');
+  });
+  await test.step('And the sky is one tap away, even after a second visit', async () => {
+    await viewer.getByRole('button', { name: /Back to the sky/ }).click();
     await expect(page).toHaveURL(/mode=sky/);
     await expect(page).not.toHaveURL(/constellation=/);
+    await page.locator('.sky-label.is-pickable', { hasText: /^Orion$/ }).click();
+    await expect(angle).toHaveValue('0');
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
   });
   expect(problems).toEqual([]);
+});
+
+test('a shared Sydney constellation opens above its controls and restores the original sky', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(
+    './?v=1&mode=globe&t=2026-01-15T13:00Z&cal=gregorian&loc=-33.8700,151.2100&cam=71.3297,-90.8922,4763487438260.60&layers=&look=342.4,40.9,40.0&constellation=Ori',
+  );
+  const viewer = page.getByRole('dialog', { name: 'Orion in 3D' });
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toContainText('33.9°S 151.2°E');
+  await expect(viewer).toContainText('13:00 UT');
+  await viewer.getByRole('button', { name: 'See in 3D' }).click();
+  await expect(viewer.getByRole('slider')).toHaveValue('90');
+  const bottom = await viewer.locator('footer').evaluate((el) => el.getBoundingClientRect().top);
+  const lowest = await viewer
+    .locator('.figure-dot')
+    .evaluateAll((dots) => Math.max(...dots.map((el) => el.getBoundingClientRect().bottom)));
+  expect(lowest).toBeLessThan(bottom);
+  await viewer.getByRole('button', { name: 'From Earth' }).click();
+  await expect(viewer.getByRole('slider')).toHaveValue('0');
+  await viewer.getByRole('button', { name: /Back to the sky/ }).click();
+  await expect(page).toHaveURL(
+    /mode=sky.*t=2026-01-15T13:00Z.*loc=-33.8700,151.2100.*look=342.4,40.9,40.0/,
+  );
 });
 
 test('a link goes in to Sagittarius A*, its stars going round it, and its card goes back to Earth @acceptance', async ({
