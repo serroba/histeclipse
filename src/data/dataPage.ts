@@ -14,6 +14,7 @@ import {
   WOOD,
   NATIONAL_BIOMASS,
   FOOD,
+  LABOUR,
 } from './energyDownloads.ts';
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
@@ -115,6 +116,8 @@ function row(
   if (dataset.id === 'world-energy')
     entries.push(
       `<li>${link('../?layers=energy&energyView=world&t=1800-06-01T12:00Z', 'Open 1800')} · ${link('../?layers=energy&energyView=world&t=2025-06-01T12:00Z', 'Annual supply')} · ${link(US_ENERGY.licence, 'CC BY 4.0')}</li>`,
+      `<li id="labour">${link('../?layers=energy&energyView=labour&t=2024-06-01T12:00Z', 'Human and animal labour')} · ${link('../' + LABOUR.csv, 'World weekly hours, 2005–2024 (CSV)')} · ${link('../' + LABOUR.notes, 'Sources, methods and terms')}. ILO modelled estimates for employment, November 2025, CC BY 4.0. Hours alone cannot measure mechanical work.</li>`,
+      `<li>Separate examples (CSV) · ${link('../' + LABOUR.examples.oxen, 'US working oxen')} · ${link('../' + LABOUR.examples.care, 'US household work and care')} · ${link('../' + LABOUR.examples.malmo, 'Malmö payrolls')} · ${link('../' + LABOUR.examples.london, 'London testimony')} · ${link('../' + LABOUR.examples.cycling, 'Cycling trials')}. The US federal figures are public domain. The studies are CC BY 4.0. These records cannot fill gaps in world hours.</li>`,
       `<li id="food-supply">${link('../?layers=energy&energyView=food&t=2024-06-01T12:00Z', 'World food supply 1961–2024')} · ${link('../?layers=energy&energyView=food&t=2010-06-01T12:00Z', 'Compare FAO editions')} · ${link('../' + FOOD.csv, 'Food availability (CSV)')}. Estimates in kilocalories per person per day. The two editions use different methods and population estimates. Both appear in 2010–2013. These averages cannot tell us what people ate.</li>`,
       `<li>World agriculture (CSV) · ${FOOD.tables.map(({ label, href }) => link('../' + href, label)).join(' · ')}. Harvested area can count a field twice. Feed and food are separate uses. Livestock counts cannot tell us how much work animals did.</li>`,
       `<li>${link('../' + FOOD.bundle, 'All five food and agriculture tables (ZIP)')} · ${link('../' + FOOD.notes, 'FAO sources, units and terms')}. Adapted from FAOSTAT Food Balances and Crops and livestock products, ${link(US_ENERGY.licence, 'CC BY 4.0')}.</li>`,

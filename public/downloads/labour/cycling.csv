@@ -1,0 +1,5 @@
+seconds_loaded_per_minute,elapsed_seconds,loaded_seconds,loaded_watts,session_watts,reported_kJ,sd_kJ
+60,1800,1800,307,307,552,65
+40,1800,1200,400,267,480,42
+30,1800,900,464,232,418,46
+20,1800,600,573,191,344,40

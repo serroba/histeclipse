@@ -8,7 +8,8 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   const problems = collectProblems(page);
   const asked: string[] = [];
   page.on('request', (r) => {
-    if (/energy|wood-fuels|downloads\/food|histeclipse-earth/.test(r.url())) asked.push(r.url());
+    if (/energy|wood-fuels|downloads\/(food|labour)|histeclipse-earth/.test(r.url()))
+      asked.push(r.url());
   });
   await page.goto('./?t=2026-06-01T12:00Z&layers=');
   await globeRendered(page);
@@ -104,6 +105,24 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   expect(
     asked.filter((url) => url.includes('downloads/food/')).map((url) => new URL(url).pathname),
   ).toEqual(['/downloads/food/availability.csv']);
+  expect(asked.some((url) => url.includes('downloads/labour/'))).toBe(false);
+  await world.getByRole('button', { name: 'Labour', exact: true }).click();
+  await expect(page).toHaveURL(/energyView=labour/);
+  const hours = world.getByLabel('Weekly hours year');
+  await expect(hours).toHaveValue('2024');
+  await expect(world).toContainText('145.75 billion hours');
+  await expect(world).toContainText('40.91 hours per week');
+  await hours.press('Home');
+  await expect(world).toContainText('120.06 billion hours');
+  await world.getByText(/Working oxen · US farms/).click();
+  await expect(world.getByText(/The census counted/)).toBeVisible();
+  await expect(world.getByRole('link', { name: /Five US census counts/ })).toHaveAttribute(
+    'href',
+    /labour\/oxen.csv$/,
+  );
+  expect(
+    asked.filter((url) => url.includes('downloads/labour/')).map((url) => new URL(url).pathname),
+  ).toEqual(['/downloads/labour/world.csv']);
   await world.getByRole('button', { name: 'Primary supply' }).click();
   await world.getByRole('button', { name: '1800', exact: true }).click();
   await world.getByRole('button', { name: 'Wood fuels' }).click();

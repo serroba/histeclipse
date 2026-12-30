@@ -1075,7 +1075,7 @@ describe('serializeViewState', () => {
     metalLights: fc.constantFrom(...METAL_LIGHTS),
     metalsAs: fc.constantFrom(...METALS_AS),
     carbonBy: fc.constantFrom(...CARBON_MEASURES),
-    energyView: fc.constantFrom('countries', 'world', 'electricity', 'biomass', 'food'),
+    energyView: fc.constantFrom('countries', 'world', 'electricity', 'biomass', 'food', 'labour'),
     energyBy: fc.constantFrom('person', 'total'),
     energyArea: fc.constantFrom(null, 'all', 'DNK', 'AUS'),
     rainMap: fc.constantFrom(...RAIN_MAPS),
