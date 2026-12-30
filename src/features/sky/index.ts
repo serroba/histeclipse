@@ -111,7 +111,7 @@ export function mountSky(context: SkyContext): SkyPart {
     'Stars',
   );
   stars.disabled = true;
-  const key = element('span', { class: 'sky-star-key', hidden: '' }, 'Blue rings · planets');
+  const key = element('span', { class: 'sky-star-key', hidden: '' }, 'Planets');
   aimSwitch.root.append(stars, key);
   let updateStars: (() => void) | undefined;
   let scene: SkyScene | null = null;

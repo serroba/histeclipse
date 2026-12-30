@@ -9,6 +9,7 @@ import {
   globeCentre,
   globeRendered,
   GPU,
+  showLayerRail,
   skyRendered,
   test,
   pickView,
@@ -535,6 +536,16 @@ test('visit Pollux and its planet and return to the same sky over Sydney @mobile
   await expect(page).toHaveURL(original);
   await expect(sky).toHaveAttribute('data-look', '15.3,26.5,40.0');
   await expect(pollux).toBeVisible();
+  if (isMobile) {
+    // On a short phone the card can appear under the finger. One tap must only select.
+    await page.setViewportSize({ width: 320, height: 568 });
+    await showLayerRail(page);
+    await pollux.tap();
+    await expect(card).toContainText('33.7 ly');
+    await card.getByRole('button', { name: 'Close star details' }).tap();
+    await expect(card).toBeHidden();
+    await expect(stage).toBeHidden();
+  }
   await toggle.click();
   await expect(pollux).toBeHidden();
   expect(problems).toEqual([]);

@@ -13,7 +13,8 @@ interface Star {
   index: number;
   hip: number;
   name: string;
-  detail: string;
+  designation: string;
+  distance: string;
   planets: string;
 }
 
@@ -36,12 +37,13 @@ export function visitableStars(
       return;
     const report = system?.parallax === parallax ? planetReports(system.planets) : null;
     const distance = String(Number((3261.563777 / parallax).toPrecision(3))) + ' ly';
-    const detail = [star?.[3] ?? 'HIP ' + String(id), distance].join(' · ');
+
     stars.push({
       index: sky,
       hip: id,
       name,
-      detail,
+      designation: star?.[3] ?? 'HIP ' + String(id),
+      distance,
       planets: report ? [report.count, report.status].filter(Boolean).join(' · ') : '',
     });
   });
@@ -70,7 +72,8 @@ function starCard(star: Star, visit: () => void, dismiss: () => void) {
     'div',
     {},
     element('strong', {}, star.name),
-    element('div', {}, star.detail),
+    element('span', { class: 'sky-designation' }, star.designation + ' · '),
+    star.distance,
   );
   const card = element('section', { class: 'sky-star-card', 'aria-label': star.name }, info, close);
   if (star.planets) {
@@ -133,9 +136,11 @@ function selection(container: HTMLElement, frame: () => StarFrame, visit: (mark:
 
   function position(mark: Mark) {
     if (!card) return;
-    const above = mark.spot.y > (frame().top + frame().bottom) / 2 + 12;
-    card.style.top = above ? String(frame().top + 6) + 'px' : '';
-    card.style.bottom = above ? '' : String(container.clientHeight - frame().bottom + 6) + 'px';
+    const { top, bottom } = frame();
+    card.classList.toggle('is-compact', bottom - top < 210);
+    const above = mark.spot.y > (top + bottom) / 2 + 1;
+    card.style.top = above ? String(top + 6) + 'px' : '';
+    card.style.bottom = above ? '' : String(container.clientHeight - bottom + 6) + 'px';
   }
 
   function select(mark: Mark) {
@@ -178,14 +183,28 @@ function selection(container: HTMLElement, frame: () => StarFrame, visit: (mark:
   };
 }
 
+function starLayer(container: HTMLElement) {
+  const layer = element('div', { class: 'sky-star-layer' });
+  container.insertBefore(layer, container.querySelector('.sky-labels'));
+  // A tap is handled on pointerup. Suppress the touch browser's second hit test
+  // so it can't activate a control that just appeared beneath the finger.
+  layer.addEventListener(
+    'touchstart',
+    (event) => {
+      event.preventDefault();
+    },
+    { passive: false },
+  );
+  return layer;
+}
+
 export function starPicker(
   container: HTMLElement,
   scene: Pick<SkyScene, 'markStars' | 'glideTo' | 'setLook'>,
   store: PartContext['store'],
   stars: Star[],
 ): { clear(): boolean; show(on: boolean): void } {
-  const layer = element('div', { class: 'sky-star-layer' });
-  container.insertBefore(layer, container.querySelector('.sky-labels'));
+  const layer = starLayer(container);
   const hud = container.ownerDocument.querySelector('.hud');
   const marks = new Map<Star, Mark>();
   let frame: StarFrame;

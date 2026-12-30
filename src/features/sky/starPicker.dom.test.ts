@@ -33,7 +33,8 @@ it('identifies the sky row by HIP and keeps disputed reports distinct', () => {
   expect(stars.find((s) => s.hip === 37826)).toMatchObject({
     name: 'Pollux',
     index: pollux,
-    detail: 'β Gem · 33.7 ly',
+    designation: 'β Gem',
+    distance: '33.7 ly',
     planets: '1 planet',
   });
   expect(stars.find((s) => s.hip === 8102)?.planets).toBe('3 reported planets · All disputed');
@@ -68,6 +69,11 @@ it('closes a card with Escape or when the star moves out of sight and never inve
   const { container, draw, click, picker } = setup();
   const card = container.querySelector<HTMLElement>('section');
   expect(card?.style.top).toBe('46px');
+  draw({ ...frame, top: 275, bottom: 400 });
+  expect(card?.classList.contains('is-compact')).toBe(true);
+  const touch = new Event('touchstart', { bubbles: true, cancelable: true });
+  container.querySelector('.sky-star')?.dispatchEvent(touch);
+  expect(touch.defaultPrevented).toBe(true);
   card?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   expect(document.activeElement).toBe(container.querySelector('.sky-star'));
   click('.sky-star');
