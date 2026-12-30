@@ -254,7 +254,6 @@ function stage(
   trip: ReturnType<typeof journey>,
   choose: (key: string | null) => void,
   get: () => { current: System | undefined; focus: Focus },
-  visiting: boolean,
 ) {
   const ruler = systemRuler(field, (distance, transition) => {
     scene.go(distance, transition);
@@ -272,8 +271,9 @@ function stage(
       const { current, focus } = get();
       if (!current) return;
       const id = String(current.hip);
-      choose(focus !== null && current.planets.length ? id : visiting ? id + '~sky' : null);
+      choose(focus !== null && current.planets.length ? id : null);
     },
+    trip.landmarks,
   );
   return { ruler, scene };
 }
@@ -315,10 +315,9 @@ export function createViewer(
     focus: Focus = null,
     jd = 0;
   let looking = false;
-  const { scene, ruler } = stage(host, field, trip, choose, () => ({ current, focus }), visiting);
+  const { scene, ruler } = stage(host, field, trip, choose, () => ({ current, focus }));
   function refresh() {
-    if (current && !looking)
-      showSubject(page, scene, display(current), focus, visiting ? 'Local sky' : outside);
+    if (current && !looking) showSubject(page, scene, display(current), focus, outside);
   }
   linear.addEventListener('change', refresh);
   const loop = animationLoop((seconds) => {

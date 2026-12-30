@@ -105,3 +105,26 @@ describe('how far off a planetary system is seen from', () => {
     }
   });
 });
+
+it('keeps the camera on a visited system out to its Sun and back, with the same inner distances', () => {
+  const system = named('HD 10180');
+  const subject = { system, focus: null, linear: false, outside: 'Sky' };
+  const visit = sightOf(subject, PHONE),
+    map = see(system, null, false, PHONE);
+  expect(labels(visit).at(-1)).toBe('Nearby stars');
+  expect(visit.lightYears?.(visit.reach)).toBe(0);
+  expect(visit.view.kilometres(visit.reach)).toBe(map.view.kilometres(map.reach));
+  expect(visit.lightYears?.(visit.limit)).toBeGreaterThan(
+    (3.65 * 3261.563777) / system.parallax / PHONE,
+  );
+  expect(visit.view.scale.position(visit.limit)).toBe(1);
+  expect(sightOf({ ...subject, focus: 'star' }, PHONE).lightYears).toBeUndefined();
+  expect(map.lightYears).toBeUndefined();
+  const solo = sightOf(
+    { ...subject, system: { ...system, planets: [] }, focus: 'star', outside: 'Constellation' },
+    PHONE,
+  );
+  expect(solo.unknown).toBe('Size unknown');
+  expect(solo.view.kilometres(solo.reach)).toBe(0);
+  expect(solo.view.kilometres(solo.limit)).toBeGreaterThan(solo.view.kilometres(solo.limit / 2));
+});

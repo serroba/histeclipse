@@ -38,6 +38,8 @@ export interface Sight {
   readonly reach: number;
   readonly nearest: number;
   readonly limit: number;
+  /** Camera offset in light-years on the outer part of a stellar visit. */
+  readonly lightYears?: (distance: number) => number;
   readonly view: RulerView;
   /** What a tap on the distance says of this view, besides what its unit means. */
   readonly note: string;
@@ -187,5 +189,45 @@ function bodySight({ system, focus, outside }: Subject, fills: number): Sight {
 /** What the camera sees in a view this many times as wide as it is tall. */
 export function sightOf(subject: Subject, aspect: number): Sight {
   const fills = FILLS / Math.min(1, aspect);
-  return subject.focus === null ? systemSight(subject, fills) : bodySight(subject, fills);
+  const near = subject.focus === null ? systemSight(subject, fills) : bodySight(subject, fills);
+  const { outside, system, focus } = subject;
+  if (system.planets.length && outside !== 'Sky' && outside !== 'Constellation') return near;
+  // Body close-ups in a planetary system still lead back to its orbits first.
+  if (focus !== null && system.planets.length) return near;
+  return neighbourhood(
+    near,
+    fills * Math.max(42, (3261.563777 / system.parallax) * 1.12),
+    system.name,
+  );
+}
+
+// Compress the empty stretch between orbital distances and nearby stars. At
+// the far stop the frame fits the Sun even from the narrower side of a phone.
+// This only changes the camera's travel. The star positions stay to scale.
+function neighbourhood(near: Sight, farLy: number, subjectName: string): Sight {
+  const start = near.reach * 1.6;
+  const limit = near.reach * 9;
+  const stops = near.view.scale.stops.slice(0, -1);
+  stops.push({
+    label: 'Nearby stars',
+    title: 'Nearby stars around ' + subjectName,
+    distance: limit,
+    reached: start,
+  });
+  const lightYears = (distance: number) => {
+    if (distance <= start) return 0;
+    const t = Math.log(distance / start) / Math.log(limit / start);
+    return Math.expm1(t * Math.log1p(farLy));
+  };
+  return {
+    ...near,
+    limit,
+    lightYears,
+    view: {
+      ...near.view,
+      scale: evenTrack(near.nearest, limit, stops),
+      kilometres: (d) =>
+        near.view.kilometres(Math.min(d, start)) + lightYears(d) * 9_460_730_472_580.8,
+    },
+  };
 }

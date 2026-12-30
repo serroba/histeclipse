@@ -1,3 +1,4 @@
+import { neighbourhood } from './neighbourhood';
 import { estimatedStars } from '../../data/starVisits';
 import { heatColor, temperatureFromBV } from '../../sky/starColor';
 import { lookAround, type Outlook } from './lookAround';
@@ -15,7 +16,6 @@ import {
   MeshStandardMaterial,
   type PerspectiveCamera,
   Points,
-  PointsMaterial,
   Scene,
   SphereGeometry,
   Vector3,
@@ -29,31 +29,6 @@ import { entryCamera, fitScene, orbitCamera, starlight, type OrbitCamera } from 
 import type { SystemRuler } from './ruler';
 import { drawnSizes, sightOf, type Sight, type Subject } from './sight';
 import { paths, position, type Focus, type Path, type Planet, type System } from './catalogue';
-
-/** Transform the simulator's nearby stars to directions seen from this host. */
-function sky(points: StarPoints, index: number) {
-  const origin = new Vector3().fromArray(points.positions, index * 3);
-  const pos: number[] = [],
-    col: number[] = [];
-  const v = new Vector3();
-  for (let i = 0; i < points.count; i++) {
-    if (i === index) continue;
-    v.fromArray(points.positions, i * 3).sub(origin);
-    const apparent = (points.absolute[i] ?? 0) + 5 * Math.log10(v.length() / 32.6156);
-    if (apparent > 8) continue;
-    v.setLength(180);
-    pos.push(v.x, v.z, -v.y);
-    const light = Math.max(0.06, Math.min(1, (8 - apparent) * 0.21));
-    for (let j = 0; j < 3; j++) col.push((points.colours[i * 3 + j] ?? 1) * light);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(pos, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(col, 3));
-  return new Points(
-    geometry,
-    new PointsMaterial({ size: 1.4, sizeAttenuation: false, vertexColors: true }),
-  );
-}
 
 function ring(path: Path) {
   const points = [];
@@ -154,12 +129,13 @@ function build(
   system: System,
   linear: boolean,
   points: StarPoints,
+  space: ReturnType<typeof neighbourhood>,
   labels: HTMLElement,
   visit: (p: Planet | 'star') => void,
 ) {
   dispose(root);
   labels.replaceChildren();
-  const background = sky(points, system.index);
+  const background = space.build(system);
   const estimate = estimatedStars.get(system.hip);
   // At close range show the thermal colour without the naked-eye
   // desaturation used for tiny points in the night sky.
@@ -205,7 +181,7 @@ function build(
     labels.append(marker);
     return { track, ball, orbit, marker, radius };
   });
-  return { sun, background, bodies, sunRadius: sun.scale.x };
+  return { sun, bodies, sunRadius: sun.scale.x };
 }
 
 type Built = ReturnType<typeof build>;
@@ -245,8 +221,9 @@ function place(
   camera: PerspectiveCamera,
   light: DirectionalLight,
   labels: HTMLElement,
+  wide: boolean,
 ) {
-  labels.hidden = focus !== null;
+  labels.hidden = focus !== null || wide;
   const width = labels.clientWidth,
     height = labels.clientHeight;
   const used = [[width / 2, height / 2]];
@@ -266,6 +243,7 @@ function place(
         .normalize();
     } else {
       ball.position.set(...where);
+      if (wide) continue;
       const v = ball.position.clone().project(camera);
       marker.hidden = v.z > 1 || v.z < -1;
       tag(marker, v, width, height, used);
@@ -274,7 +252,6 @@ function place(
   model.sun.visible = focus === null || focus === 'star';
   model.sun.scale.setScalar(focus === 'star' ? 1 : model.sunRadius);
   if (focus === null) light.position.set(2, 4, 3);
-  model.background.position.copy(camera.position);
 }
 
 export interface SceneView {
@@ -286,13 +263,7 @@ export interface SceneView {
   dispose(): void;
 }
 
-export function createScene(
-  host: HTMLElement,
-  points: StarPoints,
-  ruler: Pick<SystemRuler, 'measure' | 'say'>,
-  visit: (p: Planet | 'star') => void,
-  back: () => void,
-): SceneView {
+function surroundings(host: HTMLElement, points: StarPoints, names: ReadonlyMap<number, string>) {
   const dolly = entryCamera(host);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
@@ -300,10 +271,39 @@ export function createScene(
   host.append(canvas, labels);
   const orbit = orbitCamera(canvas);
   const { camera } = orbit;
+  const space = neighbourhood(host, points, names, (d) => {
+    orbit.go(d, 'glide');
+  });
   const scene = new Scene(),
     root = new Group(),
     light = new DirectionalLight(0xfff4e5, 2.4);
   scene.add(root, light, new AmbientLight(0xb8c9ee, 0.68));
+  function paint(model: Built, focus: Focus, jd: number, eye: PerspectiveCamera, distance: number) {
+    const wide = space.update(eye, distance);
+    place(model, focus, jd, eye, light, labels, wide);
+    if (wide)
+      model.sun.scale.setScalar(
+        Math.max(model.sun.scale.x, (distance * 6) / Math.max(1, host.clientHeight)),
+      );
+    space.label(eye, starlight(host, eye, model.sun.visible ? model.sun.scale.x : 0));
+    renderer.render(scene, eye);
+  }
+  return { dolly, renderer, labels, orbit, camera, space, root, paint };
+}
+
+export function createScene(
+  host: HTMLElement,
+  points: StarPoints,
+  ruler: Pick<SystemRuler, 'measure' | 'say'>,
+  visit: (p: Planet | 'star') => void,
+  back: () => void,
+  names: ReadonlyMap<number, string>,
+): SceneView {
+  const { dolly, renderer, labels, orbit, camera, space, root, paint } = surroundings(
+    host,
+    points,
+    names,
+  );
   let model: Built | undefined;
   let subject: Subject | undefined;
   let closeSky: (() => void) | undefined;
@@ -311,6 +311,7 @@ export function createScene(
   const drawnFrom = new Vector3();
   function measured(now: Subject): Sight {
     const sight = sightOf(now, camera.aspect);
+    space.measure(sight);
     ruler.measure(sight);
     return sight;
   }
@@ -332,11 +333,17 @@ export function createScene(
       closeSky = undefined;
       const { system, linear, focus } = next;
       if (!model || system !== subject?.system || linear !== subject.linear)
-        model = build(root, system, linear, points, labels, visit);
+        model = build(root, system, linear, points, space, labels, visit);
+      const resume =
+        system === subject?.system && focus === subject.focus && linear === subject.linear;
       subject = next;
       lastJD = NaN;
       host.classList.toggle('exo-stellar', focus === 'star');
-      orbit.stand(measured(next), focus !== null);
+      if (resume) orbit.refit(measured(next));
+      else {
+        const origin = new Vector3().fromArray(points.positions, 3 * system.index);
+        orbit.stand(measured(next), focus !== null, Math.atan2(origin.y, origin.x));
+      }
     },
     draw(jd) {
       const distance = orbit.step();
@@ -350,9 +357,7 @@ export function createScene(
       lastJD = jd;
       const eye = dolly.view(camera, subject.focus === 'star' ? 1 : model.sunRadius);
       drawnFrom.copy(eye.position);
-      place(model, subject.focus, jd, eye, light, labels);
-      starlight(host, eye, model.sun.visible ? model.sun.scale.x : 0);
-      renderer.render(scene, eye);
+      paint(model, subject.focus, jd, eye, distance);
     },
     go: orbit.go,
     dispose() {
