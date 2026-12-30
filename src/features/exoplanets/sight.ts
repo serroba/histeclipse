@@ -148,17 +148,21 @@ function systemSight({ system, linear, outside }: Subject, fills: number): Sight
   };
 }
 
-function bodySight({ system, focus }: Subject, fills: number): Sight {
+function bodySight({ system, focus, outside }: Subject, fills: number): Sight {
   const planet = focus === 'star' ? null : focus;
   const name = planet?.name ?? system.name;
   const radius = planet
     ? planet.radius !== null && planet.radius * JUPITER_RADIUS_KM
-    : (hostSolution(system).stellarRadius ?? NaN) * SUN_RADIUS_KM;
+    : system.planets.length === 0
+      ? NaN
+      : (hostSolution(system).stellarRadius ?? NaN) * SUN_RADIUS_KM;
   const known = typeof radius === 'number' && Number.isFinite(radius);
   const limit = fills * LEAVES;
   const stops: ZoomStop[] = [
     { distance: fills, label: name, title: `The whole of ${name}` },
-    wayOut(limit, planet ? 'Its system' : 'Its planets', `The whole system of ${system.name}`),
+    !system.planets.length
+      ? wayOut(limit, outside, 'Back to the sky')
+      : wayOut(limit, planet ? 'Its system' : 'Its planets', `The whole system of ${system.name}`),
   ];
   const view: RulerView = {
     scale: evenTrack(CLEAR, limit, stops),

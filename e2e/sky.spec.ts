@@ -525,10 +525,20 @@ test('visit Pollux and its planet and return to the same sky over Sydney @mobile
   await expect(card).toContainText('33.7 ly');
   await card.getByRole('button', { name: 'Visit star' }).click();
   const stage = page.getByRole('dialog', { name: 'Exoplanets' });
+  const flight = stage.getByRole('region', { name: 'Stellar neighbourhood of Pollux' });
+  await flight.getByRole('button', { name: 'Pause' }).click();
+  const position = flight.getByRole('slider', { name: 'Distance from the Sun' });
+  await position.fill('500');
+  await expect(position).toHaveAttribute('aria-valuetext', '16.9 ly of 33.7 ly');
+  await flight.getByRole('button', { name: 'Resume' }).click();
+  await expect(flight).toBeHidden();
   await expect(stage.locator('h2')).toHaveText('Pollux');
   await expect(stage.getByRole('button', { name: '★ Pollux' })).toBeVisible();
   await expect(page).toHaveURL(/exo=37826(%7E|~)star/);
-  await expect(stage).not.toHaveClass(/arriving/);
+  await expect(stage).not.toHaveClass(/approaching|arriving/);
+  await stage.getByRole('button', { name: 'Find the Sun' }).click();
+  await expect(flight).toContainText('33.7 ly away · Sun at magnitude 4.9');
+  await flight.getByRole('button', { name: 'Back to Pollux' }).click();
   await stage.getByRole('button', { name: 'HD 62509 b', exact: true }).click();
   await expect(stage.locator('h2')).toHaveText('HD 62509 b');
   await stage.getByRole('button', { name: 'Back to the sky' }).click();
@@ -548,5 +558,33 @@ test('visit Pollux and its planet and return to the same sky over Sydney @mobile
   }
   await toggle.click();
   await expect(pollux).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test('visit a named star without a system, skip motion and return by browser Back @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?mode=sky&t=2026-01-15T13:00Z&loc=-33.87,151.21&look=15.3,26.5,40');
+  await skyRendered(page);
+  if (isMobile) await showLayerRail(page);
+  await page.getByRole('button', { name: 'Stars', exact: true }).click();
+  const star = page.getByRole('button', { name: 'Piautos', exact: true });
+  await star.click();
+  const original = page.url();
+  await page.getByRole('button', { name: 'Visit star' }).click();
+  const stage = page.getByRole('dialog', { name: 'Exoplanets' });
+  await expect(stage.locator('h2')).toHaveText('Piautos');
+  await expect(stage).toContainText('No planetary system listed here');
+  await expect(stage.getByRole('navigation')).toBeHidden();
+  await expect(stage.locator('.star-flight')).toHaveCount(0);
+  await stage.getByRole('button', { name: 'Find the Sun' }).click();
+  await expect(stage.getByText('Our Sun', { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(stage).toBeHidden();
+  await expect(page).toHaveURL(original);
+  await expect(star).toBeVisible();
   expect(problems).toEqual([]);
 });

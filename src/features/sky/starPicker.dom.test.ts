@@ -2,6 +2,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import hipData from '../../../public/data/hip-stars.json';
 import skyData from '../../../public/data/sky.json';
+import nearby from '../../../public/data/nearby-stars.json';
+import { systems } from '../../data/planetarySystems';
+import extra from './extraStars.json';
 import namesData from '../../../public/data/star-names.json';
 import { loadSky } from '../../data/sky';
 import { loadStarNames } from '../../data/starNames';
@@ -16,7 +19,7 @@ const sky = await loadSky('/sky', () => Promise.resolve(Response.json(skyData)))
 const hip = await loadHipStars('/hip', () => Promise.resolve(Response.json(hipData)));
 const names = await loadStarNames('/names', () => Promise.resolve(Response.json(namesData)));
 const { index } = withFigureStars(sky, hip);
-const stars = visitableStars(hip, index, names);
+const stars = visitableStars(hip, index, names, sky.stars.hr);
 const pollux = index.get(37826);
 const spot = { x: 200, y: 340, azimuth: 15.3, altitude: 26.5 };
 const frame: StarFrame = { top: 40, bottom: 480, spot: (i) => (i === pollux ? spot : null) };
@@ -28,8 +31,8 @@ afterEach(() => {
 });
 
 it('identifies the sky row by HIP and keeps disputed reports distinct', () => {
-  expect(stars).toHaveLength(452);
-  expect(stars.filter((s) => s.planets)).toHaveLength(42);
+  expect(stars).toHaveLength(561);
+  expect(stars.filter((s) => s.planets)).toHaveLength(117);
   expect(stars.find((s) => s.hip === 37826)).toMatchObject({
     name: 'Pollux',
     index: pollux,
@@ -39,9 +42,35 @@ it('identifies the sky row by HIP and keeps disputed reports distinct', () => {
   });
   expect(stars.find((s) => s.hip === 8102)?.planets).toBe('3 reported planets · All disputed');
   const changed = { ...hip, parallax: hip.parallax.map(() => 1) };
-  expect(visitableStars(changed, index, names).find((s) => s.hip === 37826)?.planets).toBe('');
+  expect(
+    visitableStars(changed, index, names, sky.stars.hr).find((s) => s.hip === 37826)?.planets,
+  ).toBe('');
 });
 
+it('adds isolated HR matches and skips unresolved doubles and multiple hosts', () => {
+  expect(stars.find((s) => s.hip === 113357)).toMatchObject({
+    index: sky.stars.hr.indexOf(8729),
+    planets: '1 planet',
+  });
+  expect(stars.find((s) => s.hip === 71681)).toBeUndefined();
+  expect(stars.find((s) => s.hip === 43587)).toBeUndefined();
+  expect(new Set(stars.map((s) => s.index)).size).toBe(stars.length);
+});
+it('keeps every additional match on the same measured star in both catalogues', () => {
+  const rows = new Map(names.stars.map(([row, id]) => [id, row]));
+  for (const host of systems) rows.set(host.hip, host.index);
+  for (const [id = 0, hr = 0, parallax] of extra) {
+    const at = sky.stars.hr.indexOf(hr);
+    const measured = nearby.stars[rows.get(id) ?? -1];
+    expect(measured?.[2]).toBe(parallax);
+    expect(index.has(id)).toBe(false);
+    expect(Math.abs(Number(measured?.[3]) - Number(sky.stars.vmag[at]))).toBeLessThanOrEqual(0.12);
+    expect(Math.abs(Number(measured?.[4]) - Number(sky.stars.bv[at]))).toBeLessThanOrEqual(0.1);
+    const dec = Number(sky.stars.dec[at]);
+    const dx = (Number(measured?.[0]) - Number(sky.stars.ra[at])) * Math.cos((dec * Math.PI) / 180);
+    expect(Math.hypot(dx, Number(measured?.[1]) - dec) * 3600).toBeLessThanOrEqual(6);
+  }
+});
 function setup(reached = true) {
   const store = createStore<ViewState>({ ...defaultViewState(new Date()), mode: 'sky' });
   const scene = {
@@ -83,7 +112,8 @@ it('closes a card with Escape or when the star moves out of sight and never inve
   expect(container.querySelector('section')).toBeNull();
   click('.sky-star');
   expect(container.textContent).toContain('Sirius');
-  expect(container.querySelector('.sky-visit')).toBeNull();
+  expect(container.querySelector('.sky-visit')).not.toBeNull();
+  expect(container.textContent).not.toContain('planet');
   click('.sky-star');
   expect(picker.clear()).toBe(false);
   picker.show(false);

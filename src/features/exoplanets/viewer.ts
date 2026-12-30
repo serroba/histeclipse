@@ -1,3 +1,5 @@
+import type { NamedStar } from '../../data/starNames';
+import { flight } from './flight';
 import { planetReports } from '../../data/planetReports';
 import { starPoints, type NearbyStars } from '../../data/nearbyStars';
 import { starColor } from '../../sky/starColor';
@@ -12,6 +14,7 @@ import { createScene } from './scene';
 
 export interface Viewer {
   render(state: ViewState): void;
+  approach(arrive: (fromSpace?: boolean) => void): void;
   dispose(): void;
 }
 
@@ -44,10 +47,9 @@ function picker(choose: (key: string) => void, names: ReadonlyMap<number, string
       ),
     );
     select.disabled = matches.length === 0;
-    if (input.value)
-      select.prepend(
-        element('option', { value: '' }, matches.length ? 'Choose a system' : 'No matches'),
-      );
+    select.prepend(
+      element('option', { value: '' }, matches.length ? 'Choose a system' : 'No matches'),
+    );
     select.value = '';
   }
   function go() {
@@ -80,7 +82,7 @@ function picker(choose: (key: string) => void, names: ReadonlyMap<number, string
         input.value = '';
         refresh();
       }
-      select.value = String(s.hip);
+      select.value = s.planets.length ? String(s.hip) : '';
     },
   };
 }
@@ -135,7 +137,7 @@ function clock() {
       span =
         focus !== null && focus !== 'star'
           ? (focus.period ?? 0)
-          : Math.max(...s.planets.map((p) => p.period ?? 0));
+          : Math.max(0, ...s.planets.map((p) => p.period ?? 0));
       if (changed) offset = 0;
       play.disabled = range.disabled = speed.disabled = !span;
       if (!span) {
@@ -211,13 +213,74 @@ function namedHosts(names: ReadonlyMap<number, string>) {
   return (system: System) => named.get(system) ?? system;
 }
 
-export function createViewer(
+function journey(host: HTMLElement, stars: NearbyStars, named: readonly NamedStar[]) {
+  const skyNames = new Map(named.map((star) => [star.hip, star.name]));
+  const landmarks = new Map(named.map((star) => [star.index, star.name]));
+  const points = starPoints(stars, starColor);
+  const destinations = new Map(systems.map((s) => [s.hip, s]));
+  for (const { hip, index, name } of named) {
+    const row = stars.stars[index];
+    if (row && !destinations.has(hip))
+      destinations.set(hip, { hip, index, name, parallax: row[2], planets: [] });
+  }
+  const display = namedHosts(skyNames);
+  let closeFlight: (() => void) | undefined;
+  function showSun(s: System) {
+    closeFlight = flight(host, points, landmarks, display(s));
+  }
+
+  function stop() {
+    closeFlight?.();
+    closeFlight = undefined;
+  }
+  return {
+    skyNames,
+    points,
+    display,
+    showSun,
+    stop,
+    find(id: string | undefined, name: string | undefined) {
+      const s = destinations.get(Number(id));
+      if (s && (s.planets.length || name === 'star')) return s;
+      return undefined;
+    },
+    approach(current: System | undefined, focus: Focus, arrive: (space?: boolean) => void) {
+      if (!current || focus !== 'star') {
+        arrive();
+        return;
+      }
+      closeFlight = flight(host, points, landmarks, display(current), () => {
+        arrive(true);
+      });
+    },
+  };
+}
+
+function details(
+  page: ReturnType<typeof controls>,
+  s: System,
+  focus: Focus,
+  alias: string | undefined,
+  showSun: (s: System) => void,
+  row: NearbyStars['stars'][number],
+) {
+  const { panel, toggle, nav, time } = page;
+  const info = facts(s, focus, row, toggle, alias);
+  if (focus === 'star')
+    info.querySelector('.exo-evidence')?.prepend(
+      button('Find the Sun', () => {
+        time.pause();
+        showSun(s);
+      }),
+    );
+  panel.replaceChildren(info);
+  nav.bar.hidden = time.root.hidden = !s.planets.length;
+}
+function controls(
   host: HTMLElement,
-  choose: (key: string | null) => void,
-  stars: NearbyStars,
-  outside: string,
+  choose: (id: string) => void,
   skyNames: ReadonlyMap<number, string>,
-): Viewer {
+) {
   const search = picker(choose, skyNames),
     time = clock(),
     nav = navigation(choose);
@@ -228,24 +291,38 @@ export function createViewer(
   const hint = element('span');
   const scale = element('label', {}, linear, ' Linear distances');
   const description = element('div', { class: 'exo-hint' }, scale, hint);
+  pauseForEvidence(panel, time.pause);
+  host.replaceChildren(search.root, field, panel, nav.bar, description, time.root);
+  return { search, time, nav, field, panel, toggle, linear, hint, scale };
+}
+
+export function createViewer(
+  host: HTMLElement,
+  choose: (key: string | null) => void,
+  stars: NearbyStars,
+  outside: string,
+  named: readonly NamedStar[],
+): Viewer {
+  const trip = journey(host, stars, named);
+  const { skyNames, points, display } = trip;
+  const page = controls(host, choose, skyNames);
+  const { search, time, nav, field, panel, linear, hint, scale } = page;
   const ruler = systemRuler(field, (distance, transition) => {
     scene.go(distance, transition);
   });
-  pauseForEvidence(panel, time.pause);
-  host.replaceChildren(search.root, field, panel, ruler.node, nav.bar, description, time.root);
-  const display = namedHosts(skyNames);
+  host.append(ruler.node);
   let current: System | undefined,
     focus: Focus = null,
     jd = 0;
   const scene = createScene(
     field,
-    starPoints(stars, starColor),
+    points,
     ruler,
     (p) => {
       if (current) choose(String(current.hip) + '~' + (p === 'star' ? p : p.name));
     },
     () => {
-      if (current) choose(focus !== null ? String(current.hip) : null);
+      if (current) choose(focus !== null && current.planets.length ? String(current.hip) : null);
     },
   );
   function refresh() {
@@ -262,11 +339,15 @@ export function createViewer(
   }, 1 / 60);
   loop.start();
   return {
+    approach(arrive) {
+      trip.approach(current, focus, arrive);
+    },
     render(state) {
       const [id, name] = (state.exo ?? '').split('~');
-      const s = systems.find((each) => String(each.hip) === id);
+      const s = trip.find(id, name);
       const row = s && stars.stars[s.index];
       if (!s || row?.[2] !== s.parallax) {
+        trip.stop();
         panel.textContent = 'No matching host. Choose another star.';
         field.hidden = ruler.node.hidden = true;
         current = undefined;
@@ -277,16 +358,18 @@ export function createViewer(
       jd = momentJulianDay(state.time);
       time.set(s, next, state, s !== current);
       if (s === current && next === focus) return;
+      trip.stop();
       current = s;
       focus = next;
       linear.disabled = s.planets.some((p) => axis(p) === null);
-      panel.replaceChildren(facts(s, focus, row, toggle, skyNames.get(s.hip)));
+      details(page, s, focus, skyNames.get(s.hip), trip.showSun, row);
       panel.scrollTop = 0;
       nav.show(display(s), focus);
       search.show(s);
       refresh();
     },
     dispose() {
+      trip.stop();
       loop.stop();
       scene.dispose();
     },

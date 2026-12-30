@@ -7,6 +7,7 @@ import type { StarFrame, StarSpot } from '../../sky/starFrame';
 import { element } from '../../ui/dom';
 import { holdStar } from '../../ui/starArrival';
 import type { PartContext } from '../part';
+import extraStars from './extraStars.json';
 import './starPicker.css';
 
 interface Star {
@@ -23,13 +24,12 @@ export function visitableStars(
   hip: HipStars,
   index: ReadonlyMap<number, number>,
   names: StarNames,
+  brightNumbers: readonly number[],
 ): Star[] {
   const named = new Map(names.stars.map((row) => [row[1], row]));
   const hosts = new Map(systems.map((s) => [s.hip, s]));
   const stars: Star[] = [];
-  hip.hip.forEach((id, row) => {
-    const sky = index.get(id);
-    const parallax = hip.parallax[row];
+  function add(id: number, sky: number | undefined, parallax: number | null | undefined) {
     const star = named.get(id);
     const system = hosts.get(id);
     const name = star?.[2] ?? system?.name;
@@ -46,7 +46,16 @@ export function visitableStars(
       distance,
       planets: report ? [report.count, report.status].filter(Boolean).join(' · ') : '',
     });
+  }
+  hip.hip.forEach((id, row) => {
+    add(id, index.get(id), hip.parallax[row]);
   });
+  // Isolated HR matches verified by scripts/sky_matches.py. No second
+  // copy of the neighbourhood catalogue is needed to show the rings.
+  const byHr = new Map(brightNumbers.map((hr, i) => [hr, i]));
+  for (const [hipId, hr, parallax] of extraStars) {
+    if (hipId !== undefined && hr !== undefined) add(hipId, byHr.get(hr), parallax);
+  }
   return stars.sort((a, b) => Number(!!b.planets) - Number(!!a.planets));
 }
 
@@ -76,12 +85,10 @@ function starCard(star: Star, visit: () => void, dismiss: () => void) {
     star.distance,
   );
   const card = element('section', { class: 'sky-star-card', 'aria-label': star.name }, info, close);
-  if (star.planets) {
-    info.append(element('div', {}, star.planets));
-    const go = element('button', { type: 'button', class: 'sky-visit' }, 'Visit star');
-    go.addEventListener('click', visit);
-    card.insertBefore(go, close);
-  }
+  if (star.planets) info.append(element('div', {}, star.planets));
+  const go = element('button', { type: 'button', class: 'sky-visit' }, 'Visit star');
+  go.addEventListener('click', visit);
+  card.insertBefore(go, close);
   return card;
 }
 

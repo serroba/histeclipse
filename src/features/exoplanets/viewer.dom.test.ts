@@ -4,7 +4,7 @@ import type * as Three from 'three';
 import nearby from '../../../public/data/nearby-stars.json';
 import { holdStar } from '../../ui/starArrival';
 import { createStore } from '../../state/store';
-import { defaultViewState } from '../../state/viewState';
+import { defaultViewState, type ViewState } from '../../state/viewState';
 import { references, systems } from './catalogue';
 import type { HipRow } from './profile';
 import { facts } from './evidence';
@@ -370,4 +370,42 @@ it('renders sourced cards for the complete catalogue without missing-value place
       expect(card.querySelector('details a')?.getAttribute('href')).toMatch(/^https:/);
     }
   }
+}, 15000);
+
+it('shows a star without a listed system without inventing a planet, radius or orbital period', async () => {
+  const store = createStore<ViewState>({
+    ...defaultViewState(new Date()),
+    mode: 'sky',
+    exo: '32349~star',
+  });
+  const part = mountExoplanets({
+    store,
+    base: '/',
+    fetchJson: async (url) =>
+      Response.json(
+        url.includes('star-names')
+          ? (await import('../../../public/data/star-names.json')).default
+          : nearby,
+      ),
+  });
+  document.body.append(...part.elements);
+  const stage = document.querySelector('dialog');
+  if (!stage) throw new Error('No stage');
+  store.subscribe(part.render);
+  const release = vi.fn();
+  holdStar(document, { x: 10, y: 50, release });
+  part.render(store.get());
+  await vi.waitFor(() => {
+    expect(stage.querySelector('h2')?.textContent).toBe('Sirius');
+  }, 5000);
+  expect(stage.querySelector('nav')?.hidden).toBe(true);
+  expect(stage.querySelector<HTMLElement>('.exo-clock')?.hidden).toBe(true);
+  expect(stage.textContent).toContain('No planetary system listed here');
+  expect(stage.textContent).not.toMatch(/NaN|Infinity|undefined/);
+  stage.querySelector<HTMLButtonElement>('.exo-evidence button')?.click();
+  store.set((s) => ({ ...s, exo: '37826~star' }));
+  expect(stage.querySelector('h2')?.textContent).toBe('Pollux');
+  expect(stage.querySelector('nav')?.hidden).toBe(false);
+  expect(release).toHaveBeenCalledOnce();
+  stage.dispatchEvent(new Event('cancel'));
 }, 15000);

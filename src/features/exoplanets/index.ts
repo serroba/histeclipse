@@ -1,4 +1,4 @@
-import { loadStarNames } from '../../data/starNames';
+import { loadStarNames, namedStars } from '../../data/starNames';
 import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
 import { mountTermTips } from '../../ui/terms';
@@ -7,6 +7,18 @@ import { arrival } from './arrival';
 import type { ViewState } from '../../state/viewState';
 import type { Viewer } from './viewer';
 import './systems.css';
+
+function bindExit(stage: HTMLDialogElement, exit: HTMLButtonElement, choose: (key: null) => void) {
+  const leave = (event: Event) => {
+    event.preventDefault();
+    choose(null);
+  };
+  exit.addEventListener('click', leave);
+  stage.addEventListener('cancel', leave);
+  stage.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+  });
+}
 
 function wayBack(state: ViewState) {
   if (state.mode === 'sky') return 'Sky';
@@ -29,18 +41,10 @@ export function mountExoplanets({
   const choose = (exo: string | null) => {
     store.set((state) => ({ ...state, exo }));
   };
-  exit.addEventListener('click', () => {
-    choose(null);
-  });
-  stage.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    choose(null);
-  });
-  stage.addEventListener('keydown', (event) => {
-    event.stopPropagation();
-  });
+  bindExit(stage, exit, choose);
   let viewer: Viewer | undefined;
   let generation = 0;
+  let departure: string;
   let landing: ReturnType<typeof arrival> | undefined;
   return {
     open() {
@@ -61,9 +65,11 @@ export function mountExoplanets({
         return;
       }
       if (stage.open) {
+        if (departure !== state.exo) landing?.finish();
         viewer?.render(state);
         return;
       }
+      departure = state.exo;
       const outside = wayBack(state);
       exit.textContent = outside === 'Sky' ? '← Back to the sky' : `← ${outside}`;
       landing = arrival(stage);
@@ -80,10 +86,13 @@ export function mountExoplanets({
       ])
         .then(([{ createViewer }, stars, names]) => {
           if (visit !== generation) return;
-          const aliases = new Map(names?.stars.map(([, hip, name]) => [hip, name]));
-          viewer = createViewer(host, choose, stars, outside, aliases);
-          viewer.render(store.get());
-          landing?.reveal();
+          const named = names ? namedStars(names, stars.stars.length) : [];
+          viewer = createViewer(host, choose, stars, outside, named);
+          const current = store.get();
+          viewer.render(current);
+          if (landing && outside === 'Sky' && current.exo === state.exo)
+            viewer.approach(landing.reveal);
+          else landing?.reveal();
         })
         .catch(() => {
           if (visit !== generation) return;

@@ -1,0 +1,118 @@
+.exo-stage.approaching:has(.star-flight) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.star-flight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: opacity 360ms;
+  background: radial-gradient(ellipse at center, #0b1728, #030711 68%);
+  text-align: center;
+  color: #acc1dc;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.star-flight canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.flight-caption,
+.flight-controls,
+.star-flight strong {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.flight-caption {
+  top: max(64px, 9%);
+  width: 95%;
+}
+.flight-title {
+  font-size: 20px;
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.star-flight strong {
+  top: calc(50% + min(6vmin, 50px));
+  color: #ffe2ab;
+  font-size: 15px;
+  text-shadow: 0 1px 5px black;
+}
+.star-flight strong::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: max(-50px, -6vmin);
+  transform: translate(-50%, -50%);
+  width: min(10vmin, 82px);
+  aspect-ratio: 1;
+  border: 1px solid #ffd99580;
+  border-radius: 50%;
+}
+.flight-controls {
+  bottom: max(16px, 6%);
+  display: flex;
+  align-items: center;
+  width: min(520px, 96%);
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.flight-controls div {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  color: var(--ink);
+}
+.flight-controls input {
+  width: 90%;
+  height: 32px;
+  accent-color: #a2e6f2;
+  cursor: pointer;
+}
+.flight-controls button {
+  min-height: 44px;
+}
+@media (max-height: 500px) and (min-width: 530px) {
+  .flight-caption {
+    top: 14px;
+  }
+  .flight-controls div {
+    width: 52%;
+  }
+  .flight-controls {
+    bottom: 8px;
+  }
+}
+.exo-stage .exo-clock[hidden],
+.exo-stage .exo-planets[hidden] {
+  display: none;
+}
+.exo-stage .exo-evidence > button {
+  min-height: 40px;
+  color: #a2e6f2;
+}
+.exo-stage.from-space.approaching {
+  opacity: 1;
+}
+.from-space:not(.approaching) .star-flight[inert] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exo-stage.approaching:has(.star-flight):not(.from-space) {
+    animation: star-crossfade 320ms ease-in-out;
+  }
+}
+@media (max-width: 600px) {
+  .exo-content:has(.exo-stellar) .zoom-reading {
+    position: static;
+    display: block;
+    transform: translate(calc(-100% - 12px), -50%);
+  }
+}
+.exo-stage.from-space.arriving:not(.approaching) {
+  animation: none;
+}
