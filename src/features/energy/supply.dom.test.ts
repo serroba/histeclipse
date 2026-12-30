@@ -8,7 +8,7 @@ import { stages, supplyView } from './supply';
 const file: BalanceFile = { ...denmark, units: 'TJ', schemaVersion: 1 };
 const use = elementAt(stages, 2);
 
-describe('Denmark supply and conversion', () => {
+describe('Country supply and conversion', () => {
   it('reconciles each year independently and keeps every diagram accessible as a table', () => {
     for (const stage of stages) {
       for (let year = 1990; year <= 2024; year++) {
@@ -28,12 +28,12 @@ describe('Denmark supply and conversion', () => {
     expect(text[0]).toContain('Stock changes+11,933.146');
     expect(text[0]).toContain('Domestic supply-627,832.336');
     expect(text[1]).toContain('Statistical adjustment+2,274.265');
-    expect(text[1]).toContain('Network losses-34,654.326');
+    expect(text[1]).toContain('Losses across all carriers-34,654.326');
     expect(text[2]).toContain('Final energy-530,655.861');
     expect(text[3]).toContain('Primary oilNo figure');
     expect(text[3]).toContain('Sum of available fuel inputs · +147,587.392 TJ');
     expect(text[3]).toContain('Electricity-39,420.27Heat-84,889.861Net plant balance-23,277.26');
-    expect(text[4]).toContain('Combined plants+84,889.861');
+    expect(text[4]).toContain('Net plant heat+130,452.599');
     expect(text[4]).toContain('Delivered heat-107,021.994');
     expect(text[4]).not.toContain('133,146.316');
   });
@@ -90,11 +90,20 @@ describe('Denmark supply and conversion', () => {
     expect(view(total - 1).textContent).toContain('Unexplained gap+1');
   });
 
-  it('offers the extra stages only for the extended Danish balance and follows the clock', async () => {
+  it('offers stages with evidence, follows the clock and clears unavailable stages', async () => {
     const load = vi
       .fn()
       .mockResolvedValueOnce(file)
-      .mockResolvedValueOnce({ ...file, area: '036' });
+      .mockResolvedValueOnce({
+        ...file,
+        area: '036',
+        series: {
+          final: denmark.series.final,
+          heat: denmark.series.heat,
+          heatOnly: denmark.series.heatOnly,
+        },
+      })
+      .mockResolvedValueOnce({ ...file, area: '426', series: { final: denmark.series.final } });
     const detail = createDetail(load);
     const root = detail.element;
     const toggle = root.querySelector('button');
@@ -103,7 +112,7 @@ describe('Denmark supply and conversion', () => {
     detail.show('208', 2023, 530655.861);
     toggle?.click();
     await vi.waitFor(() => {
-      expect(select.querySelectorAll('optgroup option')).toHaveLength(5);
+      expect(select.querySelectorAll('optgroup option')).toHaveLength(6);
     });
     select.value = 'Heat balance';
     select.dispatchEvent(new Event('change'));
@@ -116,6 +125,68 @@ describe('Denmark supply and conversion', () => {
     await vi.waitFor(() => {
       expect(root.querySelector('caption')?.textContent).toContain('By carrier');
     });
+    expect(select.querySelectorAll('optgroup option')).toHaveLength(1);
+    select.value = 'Heat balance';
+    select.dispatchEvent(new Event('change'));
+    expect(root.querySelector('caption')?.textContent).toContain('Heat balance · 2024');
+    expect(root.querySelector('svg')).toBeNull();
+    detail.show('426', 2024, 516177.7);
+    toggle?.click();
+    await vi.waitFor(() => {
+      expect(root.querySelector('caption')?.textContent).toContain('By carrier');
+    });
     expect(select.querySelector('optgroup')).toBeNull();
+  });
+
+  it('plots only reported trade when the total reconciles and shows what is missing', () => {
+    const column = (...tj: (number | null)[]) => ({ tj, estimates: [], notes: {} });
+    const partial: BalanceFile = {
+      ...file,
+      area: '392',
+      series: {
+        imports: column(20, 20, 20, 20),
+        exports: column(-4, -4, -4, -4),
+        supply: column(16, 28, null, 16),
+        stockChanges: column(null, null, null, 0),
+      },
+    };
+    const stage = elementAt(stages, 0);
+    const first = supplyView(partial, 1990, stage);
+    expect(first.querySelectorAll('path')).toHaveLength(3);
+    expect(first.textContent).toContain('Only reported flows');
+    expect(first.textContent).toContain('Stock changesNo figure');
+    expect(first.textContent).not.toContain('Denmark');
+    expect(supplyView(partial, 1993, stage).textContent).toContain('Stock changes0');
+    for (const year of [1991, 1992]) {
+      const view = supplyView(partial, year, stage);
+      expect(view.querySelector('svg')).toBeNull();
+      expect(view.textContent).toContain('Imports+20');
+      expect(view.textContent).toContain('Missing figures');
+    }
+  });
+
+  it('separates heat exports and refuses to turn a negative CHP entry into production', () => {
+    const column = (tj: number) => ({ tj: [tj], estimates: [], notes: {} });
+    const series = { heatExports: column(-7), heat: column(23), plantHeat: column(30) };
+    const view = supplyView({ ...file, series }, 1990, elementAt(stages, 4));
+    expect(view.textContent).toContain('Exports-7');
+    expect(view.querySelectorAll('path')).toHaveLength(3);
+    const chp = {
+      chpElectricity: column(7),
+      chpHeat: column(-1),
+      chpGas: column(-11),
+      chpBalance: column(-5),
+    };
+    expect(
+      supplyView({ ...file, series: chp }, 1990, elementAt(stages, 3)).querySelector('svg'),
+    ).toBeNull();
+  });
+
+  it('uses the signed plant entry once and keeps gross generation outside the balance', () => {
+    const text = supplyView(file, 2023, elementAt(stages, 5)).textContent;
+    expect(text).toContain('Net plant electricity+32,148.86');
+    expect(text).toContain('Delivered electricity-109,667.3');
+    expect(text).not.toContain('122,648.368');
+    expect(text).not.toContain('7,296.08');
   });
 });

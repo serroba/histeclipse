@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from histeclipse_pipeline.energy_denmark import COLUMNS
 from histeclipse_pipeline.energy_denmark import PINS as DANISH_PINS
 from histeclipse_pipeline.energy_detail import PINS, stage_energy_detail
 from histeclipse_pipeline.energy_generation import PINS as GENERATION_PINS
+from histeclipse_pipeline.energy_supply import PINS as SUPPLY_PINS
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -32,11 +32,25 @@ VALUES = {
     "plantHeat": 50,
     "chpElectricity": 30,
     "chpHeat": 50,
+    "chpGas": -8,
+    "electricityToHeat": -3,
+    "chpNuclear": -30,
+    "heatExports": -1,
+    "heatOnly": -4,
+    "heatOwnUse": 1,
+    "statisticalDifference": -3,
 }
 
 
-def _release(archive: Path, monkeypatch: pytest.MonkeyPatch, *, denmark: bool = False) -> None:
+def _release(
+    archive: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    denmark: bool = False,
+    unmatched: bool = False,
+) -> None:
     (archive / "detail").mkdir()
+    (archive / "supply").mkdir()
     folder = archive / "generation"
     folder.mkdir()
     for name in GENERATION_PINS:
@@ -61,8 +75,10 @@ def _release(archive: Path, monkeypatch: pytest.MonkeyPatch, *, denmark: bool = 
             ("004", 1992, 0),
             ("008", 1992, 3),
         ]
-        if denmark and name == "final":
-            observations.append(("208", 1990, 90))
+        if denmark and name in {"final", "chpGas", "electricityToHeat"}:
+            observations.append(("208", 1990, VALUES[name]))
+        if unmatched and name == "heatOnly":
+            observations.append(("004", 1991, 2))
         for area, year, tj in observations:
             if (area == "008" and name != "final") or (year == 1992 and name == "heat"):
                 continue
@@ -75,6 +91,8 @@ def _release(archive: Path, monkeypatch: pytest.MonkeyPatch, *, denmark: bool = 
             csv += f"{area},{commodity},{transaction},{unit},{year},{tj},{status},{note},0\n"
         xml += "</Message>"
         folder = archive if name == "final" else archive / "detail"
+        if name in SUPPLY_PINS:
+            folder = archive / "supply"
         _ = (folder / f"{name}.xml").write_text(xml)
         _ = (folder / f"{name}.csv").write_text(csv)
         monkeypatch.setitem(
@@ -173,7 +191,7 @@ def _danish_release(archive: Path, monkeypatch: pytest.MonkeyPatch, fault: str =
         "DATAFLOW,REF_AREA,COMMODITY,TRANSACTION,UNIT,"
         "TIME_PERIOD,OBS_VALUE,ESTIMATE,FOOTNOTES,UNIT_MULT\n"
     )
-    keys = {"final": PINS["final"][0], **COLUMNS}
+    keys = {k: PINS[k][0] for k in ("final", "chpGas", "electricityToHeat")}
     # An unselected row must still be verified.
     keys["memo"] = ".B10_RE.B25_FEC.HSO"
     for name, key in keys.items():
@@ -202,7 +220,7 @@ def _danish_release(archive: Path, monkeypatch: pytest.MonkeyPatch, fault: str =
         monkeypatch.setitem(DANISH_PINS, name, sha256(text.encode()).hexdigest())
 
 
-def test_danish_balance_adds_signed_columns_only_to_denmark(
+def test_global_balances_preserve_danish_observations_and_extend_signed_flows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _danish_release(tmp_path, monkeypatch)
@@ -212,7 +230,7 @@ def test_danish_balance_adds_signed_columns_only_to_denmark(
     assert isinstance(country, dict)
     series = country["series"]
     assert isinstance(series, dict)
-    assert set(series) == {"final", *COLUMNS}
+    assert set(series) == {"final", "chpGas", "electricityToHeat"}
     assert series["chpGas"] == {
         "tj": [-8, None, None],
         "estimates": [1990],
@@ -226,14 +244,36 @@ def test_danish_balance_adds_signed_columns_only_to_denmark(
     other = read_json(out / "004.json")
     assert isinstance(other, dict)
     assert isinstance(other["series"], dict)
-    assert not other["series"].keys() & COLUMNS.keys()
+    columns = other["series"]
+    assert SUPPLY_PINS.keys() <= columns.keys()
+    for key in ("chpNuclear", "heatExports", "heatOnly", "heatOwnUse", "statisticalDifference"):
+        assert columns[key] == {
+            "tj": [VALUES[key], None, 0],
+            "estimates": [1990],
+            "notes": {"1990": "Updated"},
+        }
     manifest = read_json(out / "manifest.json")
     assert isinstance(manifest, dict)
-    audit = manifest["denmark"]
-    assert isinstance(audit, dict)
-    assert audit["observations"] == len(COLUMNS) + 2
-    assert audit["counts"] == dict.fromkeys(COLUMNS, 1)
-    assert audit["sha256"] == DANISH_PINS
+    inputs = manifest["inputs"]
+    assert isinstance(inputs, dict)
+    assert inputs.keys() == PINS.keys()
+    for key in SUPPLY_PINS:
+        source = inputs[key]
+        assert isinstance(source, dict)
+        series_key, xml_pin, csv_pin = PINS[key]
+        assert source["observations"] == (3 if key in {"chpGas", "electricityToHeat"} else 2)
+        assert source["xmlSha256"] == xml_pin
+        assert source["csvSha256"] == csv_pin
+        assert str(source["url"]).endswith(series_key + "?startPeriod=1990")
+
+
+def test_global_supply_rejects_missing_final_energy_year(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _release(tmp_path, monkeypatch, unmatched=True)
+    with pytest.raises(ValueError, match="Unmatched area or year in energy balance heatOnly"):
+        stage_energy_detail(tmp_path, tmp_path / "staged")
+    assert not (tmp_path / "staged").exists()
 
 
 @pytest.mark.parametrize(
@@ -243,7 +283,7 @@ def test_danish_balance_adds_signed_columns_only_to_denmark(
         ("missing", "Missing 1 Danish CSV"),
         ("estimate", "CSV disagrees"),
         ("drift", "differs from archived final"),
-        ("year", "unmatched Danish transaction chpGas"),
+        ("year", "differs from archived chpGas"),
     ],
 )
 def test_danish_source_must_agree_in_both_formats_and_with_prior_release(

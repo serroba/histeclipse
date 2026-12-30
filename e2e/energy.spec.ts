@@ -114,12 +114,34 @@ test('one country balance loads on demand and survives an Earth retry @mobile', 
   await expect(history.locator('table')).toContainText('3,050.197');
   await panel.getByLabel('Year on the energy chart').press('ArrowLeft');
   await expect(history.locator('table')).toContainText('1,713.048');
+  await group.selectOption({ label: 'Supply and trade' });
+  await expect(history.locator('table')).toContainText('27,963.416');
+  await expect(history).toContainText('Only reported flows');
+  await expect(group.locator('option')).not.toContainText(['Heat balance']);
   await expect(page).toHaveURL(/energyArea=LSO/);
   await area.selectOption('JPN');
   await toggle.click();
   await group.selectOption({ label: 'Power sources' });
   await expect(history.locator('table')).toContainText('Nuclear');
-  expect(asked.slice(2)).toEqual(['426.json', '392.json']);
+  await expect(history).toContainText('No calendar-year rate');
+  await expect(history).toContainText('The reporting year starts in April.');
+  await group.selectOption({ label: 'Electricity balance' });
+  await expect(history.locator('table')).toContainText('3,150,169.506');
+  await group.selectOption({ label: 'Heat balance' });
+  await expect(history.locator('table')).toContainText('Net plant heat-90,970.419');
+  await area.selectOption('GEO');
+  await toggle.click();
+  await group.selectOption({ label: 'Heat balance' });
+  const slider = panel.getByLabel('Year on the energy chart');
+  await slider.fill('1998');
+  await expect(history.locator('table')).toContainText('Delivered heatNo figure');
+  await slider.press('ArrowRight');
+  await expect(history).toContainText('All available figures are zero');
+  await slider.press('ArrowRight');
+  await slider.press('ArrowRight');
+  await expect(history.locator('table')).toContainText('Delivered heat-17');
+  await expect(history.locator('.energy-detail svg')).toBeVisible();
+  expect(asked.slice(2)).toEqual(['426.json', '392.json', '268.json']);
 });
 
 test('tap Brazil and pause annual energy playback @mobile', async ({ page }, info) => {
