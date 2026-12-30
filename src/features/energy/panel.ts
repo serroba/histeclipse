@@ -3,11 +3,13 @@ import type { LayerFactory } from '../../globe/layerHost';
 import type { EnergyMeasure } from '../../state/slices/energy';
 import { element } from '../../ui/dom';
 import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
+import { compareChoices, type Compare } from './comparisons';
 import { createHistory } from './history';
-import { coverage, formatted, MISSING, steps } from './model';
+import { coverage, fixedGroup, formatted, MISSING, steps } from './model';
 import './panel.css';
 
 interface Actions {
+  compare: Compare;
   go(year: number, record: EnergyFile): void;
   pick(code: string): void;
   switchTo(measure: EnergyMeasure): void;
@@ -124,6 +126,38 @@ function evidence() {
   );
 }
 
+function comparison() {
+  const reading = element('strong');
+  const basis = element('div');
+  const root = element(
+    'details',
+    { class: 'energy-source energy-comparison' },
+    element('summary', {}, 'Coverage varies · Compare the same areas'),
+    reading,
+    basis,
+    'Only areas with energy and population in every year and no source or boundary notes.',
+  );
+  let current: EnergyFile | undefined;
+  let group: EnergyFile | null = null;
+  return {
+    root,
+    show(file: EnergyFile, year: number, measure: EnergyMeasure) {
+      if (file !== current) {
+        current = file;
+        group = fixedGroup(file);
+      }
+      root.hidden = group === null || year < file.first || year > file.last;
+      if (!group || root.hidden) return;
+      const start =
+        file.first === year
+          ? ''
+          : `${String(file.first)} · ${formatted(group, file.first, measure)} → `;
+      reading.textContent = `${start}${String(year)} · ${formatted(group, year, measure)}`;
+      basis.textContent = coverage(group, year);
+    },
+  };
+}
+
 function mapStatus(view: View) {
   if (view.borders === 'failed') return 'Outlines unavailable. Choose a country from the list.';
   if (view.borders !== 'loaded') return 'Loading outlines…';
@@ -138,12 +172,14 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
     const picker = choices(actions);
     const summary = element('div', { class: 'energy-summary' });
     const count = element('div', { class: 'energy-caption' });
+    const fixed = comparison();
     const status = element('div', { role: 'status' });
     const jump = element('button', { type: 'button' });
     let current: View | null = null;
     const go = (year: number) => {
       if (current) actions.go(year, current.file);
     };
+    const related = compareChoices(actions.compare);
     const history = createHistory(go, actions.loadDetail);
     const panel = element(
       'section',
@@ -158,9 +194,11 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
       key.root,
       summary,
       count,
+      fixed.root,
       picker.list,
       status,
       history.element,
+      related.root,
       evidence(),
     );
     joinGlobePanels(host.container, panel, 3);
@@ -191,8 +229,10 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
         count.hidden = outside;
         summary.textContent = 'Covered areas · ' + formatted(file, year, measure);
         count.textContent = coverage(file, year);
+        fixed.show(file, year, measure);
         picker.show(file, code);
         status.textContent = mapStatus(view);
+        related.show(file, code, year);
         if (code === null) history.hide();
         else history.show(file, code, year, measure);
         // In the short desktop column the chart can sit entirely below the fold.

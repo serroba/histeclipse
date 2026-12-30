@@ -4,6 +4,8 @@ import * as v from 'valibot';
 import { HEADER } from '../../data/header';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
+import { gridView } from './grid';
+import { flowView } from './flows';
 
 const Balance = v.strictObject({
   schemaVersion: v.literal(1),
@@ -22,7 +24,7 @@ const Balance = v.strictObject({
   ),
 });
 
-type File = v.InferOutput<typeof Balance>;
+export type BalanceFile = v.InferOutput<typeof Balance>;
 const groups = [
   {
     label: 'By carrier',
@@ -93,7 +95,7 @@ const format = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
 const signed = new Intl.NumberFormat('en', { maximumFractionDigits: 3, signDisplay: 'exceptZero' });
 const DANISH_CHP_HEAT_2023 = 83_421;
 
-function plantNotes(file: File, year: number, rows: object): HTMLElement[] {
+function plantNotes(file: BalanceFile, year: number, rows: object): HTMLElement[] {
   if (!('chpElectricity' in rows || 'chpHeat' in rows)) return [];
   const notes = [
     element(
@@ -123,7 +125,8 @@ function plantNotes(file: File, year: number, rows: object): HTMLElement[] {
   return notes;
 }
 
-function comparison(file: File, year: number, group: number): HTMLElement {
+function comparison(file: BalanceFile, year: number, group: number, final: number): HTMLElement {
+  if (group === groups.length) return flowView(file, year, final);
   const section = groups[group];
   if (!section) throw new Error('Unknown balance section');
   const rows = element('tbody');
@@ -147,7 +150,13 @@ function comparison(file: File, year: number, group: number): HTMLElement {
   return element(
     'div',
     {},
-    element('table', {}, element('caption', {}, `${section.label} · ${String(year)} · TJ`), rows),
+    ...('grossElectricity' in section.rows ? [gridView(file, year)] : []),
+    element(
+      'table',
+      { tabindex: '0' },
+      element('caption', {}, `${section.label} · ${String(year)} · TJ`),
+      rows,
+    ),
     element('div', {}, section.note),
     ...plantNotes(file, year, section.rows),
     ...citedText('[UNdata energy statistics and balances](unEnergyBalances)'),
@@ -165,6 +174,7 @@ function sectionMenu() {
     'select',
     { 'aria-label': 'Compare energy' },
     ...groups.map((group) => element('option', {}, group.label)),
+    element('option', {}, 'Where does the energy go?'),
   );
 }
 
@@ -181,7 +191,7 @@ export function createDetail(load: (area: string) => Promise<unknown>): Detail {
   const body = element('div', { hidden: '' }, status, retry, select, table);
   const root = element('div', { class: 'energy-detail' }, toggle, body);
   let selected: { area: string; year: number; final: number | null } | undefined;
-  let data: File | undefined;
+  let data: BalanceFile | undefined;
   let loading = false;
 
   function render(): void {
@@ -190,7 +200,9 @@ export function createDetail(load: (area: string) => Promise<unknown>): Detail {
     const available = final !== null && data.series['final']?.tj[year - data.first] === final;
     select.hidden = !available;
     status.textContent = available ? '' : `No matching balance for ${String(year)}.`;
-    table.replaceChildren(...(available ? [comparison(data, year, select.selectedIndex)] : []));
+    table.replaceChildren(
+      ...(available ? [comparison(data, year, select.selectedIndex, final)] : []),
+    );
   }
 
   async function request(): Promise<void> {

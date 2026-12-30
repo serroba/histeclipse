@@ -14,13 +14,18 @@ import { countryLayer } from '../../globe/countryLayer';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { energyHere, type EnergyNeeds } from './needs';
 import { formatted, paint } from './model';
+import { comparisons } from './comparisons';
 import { energyPanel } from './panel';
 
 type Context = FeatureContext<EnergyNeeds>;
 
-function select(context: Context, shapes: readonly CountryShape[], code: string) {
+function centreOf(shapes: readonly CountryShape[], code: string) {
   const shape = shapes.find((c) => c.code === code);
-  const centre = shape && labelPoint({ name: code, wikipedia: '', rings: shape.rings });
+  return shape && labelPoint({ name: code, wikipedia: '', rings: shape.rings });
+}
+
+function select(context: Context, shapes: readonly CountryShape[], code: string) {
+  const centre = centreOf(shapes, code);
   context.change((state) => {
     if (!centre) return { ...state, energyArea: code };
     const camera = {
@@ -68,8 +73,14 @@ function visible(file: EnergyFile | null, year: number) {
 export function mountEnergy(context: Context): FeatureInstance {
   const { data, borders } = records(context);
   const layer = context.globe.addLayer(countryLayer('energy'));
+  const related = comparisons(context, (code) => {
+    const shapes = borders.value() ?? [];
+    const centre = centreOf(shapes, code);
+    return centre && countryAt(shapes, centre) === code ? centre : null;
+  });
   const panel = context.globe.addLayer(
     energyPanel({
+      compare: related.compare,
       loadDetail: countryBalances(context.fetchJson),
       go: (year, record) => {
         context.yearsTrack.visit(year, record);
@@ -88,6 +99,7 @@ export function mountEnergy(context: Context): FeatureInstance {
   let shown = '';
   return {
     show(state) {
+      related.show(state);
       on = energyHere(state);
       if (on) {
         data.want();

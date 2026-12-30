@@ -9,7 +9,7 @@ import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
 import { mountEnergy } from './body';
 import { energyHere, type EnergyNeeds } from './needs';
-import { MISSING, paint, steps } from './model';
+import { fixedGroup, MISSING, paint, steps } from './model';
 
 const read = (path: string) => Promise.resolve(new Response(readFileSync('public' + path, 'utf8')));
 const century = await loadEmpireCentury('/data/empires/2000.json', read);
@@ -54,10 +54,59 @@ function setup(missing = false) {
     list.dispatchEvent(new Event('change'));
     show();
   };
-  return { container, instance, refresh, show, fetchJson, visit, pick, setCamera };
+  return {
+    state: () => state,
+    container,
+    instance,
+    refresh,
+    show,
+    fetchJson,
+    visit,
+    pick,
+    setCamera,
+  };
 }
 
 describe('annual final energy on Earth', () => {
+  it('keeps measured zeros and estimates but excludes any gap or change of scope', () => {
+    const group = fixedGroup(file);
+    expect(group?.covered.count).toEqual(file.covered.count.map(() => 147));
+    expect(group?.countries).not.toHaveProperty('IDN');
+    expect(group?.countries).not.toHaveProperty('RUS');
+    expect(group?.countries).not.toHaveProperty('AUS');
+    const country = file.countries['DNK'];
+    if (!country) throw new Error('Missing Denmark');
+    const zero = { ...country, tj: country.tj.map(() => 0), estimates: [1990] };
+    expect(fixedGroup({ ...file, countries: { DNK: zero } })?.covered.tj[0]).toBe(0);
+    expect(fixedGroup({ ...file, countries: {} })).toBeNull();
+  });
+
+  it('keeps the comparison open across years and measures without loading detail', async () => {
+    const { container, show, refresh, fetchJson } = setup();
+    show(on);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    show(on);
+    const comparison = container.querySelector<HTMLDetailsElement>('.energy-comparison');
+    if (!comparison) throw new Error('Missing comparison');
+    expect(comparison.open).toBe(false);
+    expect(comparison.querySelector('summary')?.textContent).toContain('Coverage varies');
+    comparison.open = true;
+    expect(comparison.textContent).toContain('147 areas · 52.01%');
+    expect(comparison.textContent).toContain('1990 · 908.4 W/person');
+    expect(comparison.textContent).toContain('2024 · 1,464 W/person');
+    const first = defaultViewState(new Date('1990-06-01')).time;
+    show({ ...on, energyBy: 'total', time: first });
+    expect(comparison.open).toBe(true);
+    expect(comparison.textContent).toContain('1990 · 78,060,000 TJ');
+    expect(comparison.textContent).toContain('147 areas · 51.42%');
+    expect(comparison.textContent).not.toContain('2024');
+    show({ ...on, time: defaultViewState(new Date('1980-01-01')).time });
+    expect(comparison.hidden).toBe(true);
+    expect(fetchJson).toHaveBeenCalledOnce();
+  });
+
   it('keeps a real zero in the first band and distinguishes an absent rate from a missing year', () => {
     const shapes = ['AUS', 'DNK', 'XYZ'].map((code) => ({ code, rings: [] }));
     const row = file.countries['DNK'];
@@ -110,6 +159,38 @@ describe('annual final energy on Earth', () => {
     expect(container.dataset['energy']).toBe('off');
     expect(instance.said?.()).toBeNull();
   });
+  it('opts in to one layer at a time and restores the starting country, year and camera', async () => {
+    const { state, show, refresh, fetchJson, container, setCamera } = setup();
+    const before = {
+      ...on,
+      energyArea: 'DNK',
+      time: defaultViewState(new Date('1990-06-01')).time,
+    };
+    show(before);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    show();
+    expect(container.textContent).toContain('The first night map is from 1992');
+    const back = container.querySelector<HTMLElement>('.energy-return');
+    const choices = container.querySelectorAll<HTMLButtonElement>('.energy-compare button');
+    expect(choices).toHaveLength(3);
+    for (const [i, layer] of (['nightLights', 'extraction', 'carbonBudget'] as const).entries()) {
+      choices[i]?.click();
+      show();
+      expect(state().layers).toEqual(new Set([layer]));
+      expect(state().time.date.year).toBe(i === 0 ? 1992 : 1990);
+      expect(state().camera).toEqual(before.camera);
+      expect(back?.hidden).toBe(false);
+      expect(back?.textContent).toContain('Back to Denmark · 1990');
+      back?.querySelector<HTMLButtonElement>('button:not(.globe-panel-fold)')?.click();
+      show();
+      expect(state()).toEqual(before);
+      expect(back?.hidden).toBe(true);
+      expect(setCamera).toHaveBeenCalledWith(before.camera, 'instant');
+    }
+    expect(fetchJson).toHaveBeenCalledOnce();
+  });
   it('offers a retry for missing outlines while country charts still work', async () => {
     const { container, instance, show, refresh } = setup(true);
     show(on);
@@ -120,5 +201,60 @@ describe('annual final energy on Earth', () => {
     expect(container.textContent).toContain('Outlines unavailable');
     expect(container.textContent).toContain('Denmark · 2024');
     expect(instance.load?.()?.state).toBe('failed');
+  });
+
+  it('keeps the country list in reach in short panels, including outside the record', async () => {
+    const { show, refresh, pick, container, visit } = setup();
+    show(on);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    const panel = container.querySelector<HTMLElement>('.energy-panel');
+    const list = panel?.querySelector('select');
+    if (!panel || !list) throw new Error('Missing panel');
+    Object.defineProperty(panel, 'scrollHeight', { value: 700 });
+    Object.defineProperty(list, 'offsetTop', { value: 170 });
+    show();
+    pick('DNK');
+    expect(panel.scrollTop).toBe(164);
+    pick('all');
+    expect(panel.scrollTop).toBe(0);
+    show({ ...on, energyArea: 'DNK', time: defaultViewState(new Date('2026-06-01')).time });
+    expect(panel.scrollTop).toBe(0);
+    const button = panel.querySelector<HTMLButtonElement>('button:not(.globe-panel-fold)');
+    button?.click();
+    expect(visit).toHaveBeenCalledWith(2024, expect.objectContaining({ last: 2024 }));
+    show(off);
+    button?.click();
+    expect(visit).toHaveBeenCalledOnce();
+  });
+
+  it('uses a tapped position for emissions and cancels the return after leaving Earth', async () => {
+    const { show, refresh, container, state } = setup();
+    const location = { latitude: -10, longitude: -52 };
+    show({ ...on, location });
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    show();
+    const choices = container.querySelectorAll<HTMLButtonElement>('.energy-compare button');
+    const back = container.querySelector<HTMLElement>('.energy-return');
+    choices[2]?.click();
+    show();
+    expect(state().location).toEqual(location);
+    expect(back?.textContent).toContain('Brazil');
+    show();
+    show({ ...state(), time: defaultViewState(new Date('2026-06-01')).time });
+    expect(back?.textContent).toContain('Record');
+    show({ ...state(), ma: 1 });
+    expect(back?.hidden).toBe(true);
+    back?.querySelector<HTMLButtonElement>('button:not(.globe-panel-fold)')?.click();
+    expect(state().ma).toBe(1);
+    show({ ...on, energyArea: 'TUV' });
+    choices[2]?.click();
+    show();
+    expect(state().location).toBeNull();
+    show(off);
+    expect(back?.hidden).toBe(true);
   });
 });

@@ -60,5 +60,34 @@ export function coverage(file: EnergyFile, year: number): string {
     (c) => typeof c.tj[year - file.first] === 'number',
   ).length;
   const share = (100 * row.population) / elementAt(file.worldPopulation, year - file.first);
-  return `${String(row.count)} of ${String(reporting)} areas · ${share.toFixed(2)}% of world population`;
+  const count =
+    row.count === reporting ? String(reporting) : `${String(row.count)} of ${String(reporting)}`;
+  return `${count} areas · ${share.toFixed(2)}% of world population`;
+}
+
+/** Compare the same areas across the whole record. Even a complete series can
+ * change scope, as Indonesia did when Timor-Leste began reporting separately. */
+export function fixedGroup(file: EnergyFile): EnergyFile | null {
+  const rows = Object.entries(file.countries).flatMap(([code, row]) => {
+    const { tj, population, notes } = row;
+    if (
+      Object.keys(notes).length > 0 ||
+      !tj.every((n) => n !== null) ||
+      !population.every((n) => n !== null)
+    )
+      return [];
+    return [{ code, row, tj, population }];
+  });
+  if (rows.length === 0) return null;
+  const sum = (key: 'tj' | 'population') =>
+    file.covered[key].map((_, i) => rows.reduce((n, row) => n + elementAt(row[key], i), 0));
+  return {
+    ...file,
+    countries: Object.fromEntries(rows.map(({ code, row }) => [code, row])),
+    covered: {
+      tj: sum('tj'),
+      population: sum('population'),
+      count: file.covered.count.map(() => rows.length),
+    },
+  };
 }

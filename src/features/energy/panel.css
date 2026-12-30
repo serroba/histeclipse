@@ -1,4 +1,5 @@
-.energy-panel {
+.energy-panel,
+.energy-return {
   padding: 11px 12px;
   border: 1px solid var(--panel-border);
   border-radius: 12px;
@@ -15,7 +16,8 @@
 }
 
 .energy-panel [hidden],
-.energy-panel[hidden] {
+.energy-panel[hidden],
+.energy-return[hidden] {
   display: none;
 }
 
@@ -32,7 +34,9 @@
 }
 
 .energy-panel > button:not(.globe-panel-fold),
+.energy-return > button:not(.globe-panel-fold),
 .energy-panel select,
+.energy-compare button,
 .energy-measures button {
   width: 100%;
   min-height: 36px;
@@ -94,4 +98,15 @@
 
 .energy-source a {
   color: var(--accent);
+}
+
+.energy-compare summary {
+  padding-top: 8px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.energy-compare button,
+.energy-return > button:not(.globe-panel-fold) {
+  margin-top: 6px;
 }

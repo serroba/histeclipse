@@ -23,6 +23,27 @@ opens the balance for the selected area. Changes of year use that same file. The
 link such as `?layers=energy&t=2023-06-01T12:00Z&energyArea=DNK&energyBy=total&cam=56,10,3`
 opens with Denmark selected. The country, year and measure survive a reload.
 
+### Make a comparison
+
+**Compare the same areas** holds the group fixed. The 147 reporting areas have energy
+and population figures every year with no recorded source or boundary notes. Changing
+membership accounts for about 96% of the increase in covered energy from 1991 to 1992.
+The fixed group covers 52.01% of world population in 2024.
+
+In **Electricity, heat and fuels**, choose **Where does the energy go?** to compare
+carriers and sectors either side of the final total. Each country keeps the same scale
+through time. **Electricity supply** compares gross generation and imports against
+exports, energy sector use, network losses and deliveries. A grey gap shows a difference
+whose cause is unknown. Of 3,098 years with all six figures, 658 agree within 0.003 TJ,
+allowing for rounding each input to 0.001 TJ. A missing figure hides the grid diagram.
+The tables retain available values. A full account of fuel inputs to combined plants,
+stock changes and non-energy uses still needs more observations.
+
+From a country, open **Compare on Earth** to visit night lights, extraction or territorial
+emissions. The return button restores the country, camera and original year during this
+visit. Night lights begin in 1992. For earlier years the button names the jump. Areas
+without a matching outline may have no corresponding national carbon figure.
+
 ## What we count
 
 Use the national balance's **final energy consumption**. This is energy delivered to end users
@@ -141,7 +162,7 @@ The coverage audit lists missing population and territory or period exclusions s
   Use the sum of the two WDI populations until then, with an explicit note. From 2002 each
   gets its own balance and population. The [general WDI country note](https://databank.worldbank.org/metadataglossary/world-development-indicators/country/IDN)
   warns of combined data through 1999. We checked this indicator separately. In the pinned ZIP,
-  sum `SP.POP.TOTL` for the 22 economies in East Asia & Pacific outside the high-income group
+  sum `SP.POP.TOTL` for the 22 economies in East Asia and the Pacific outside the high-income group
   using the country metadata. The result equals the `EAP` total in each year from 1990 to 2001
   only when both `IDN` and `TLS` are counted. Repeat this check when updating.
 - **Georgia.** [Geostat’s balance coverage](https://geostat.ge/media/63145/Energy-Balance.PDF#page=2)

@@ -109,6 +109,12 @@ test('one country balance loads on demand and survives an Earth retry @mobile', 
   await area.selectOption('LSO');
   await toggle.click();
   await expect(history.locator('table')).toContainText('No figure');
+  await group.selectOption({ label: 'Electricity supply' });
+  await expect(history.locator('table')).toContainText('2,091.686');
+  await expect(history.locator('table')).toContainText('3,050.197');
+  await panel.getByLabel('Year on the energy chart').press('ArrowLeft');
+  await expect(history.locator('table')).toContainText('1,713.048');
+  await expect(page).toHaveURL(/energyArea=LSO/);
   await area.selectOption('JPN');
   await toggle.click();
   await group.selectOption({ label: 'Power sources' });
@@ -137,4 +143,122 @@ test('tap Brazil and pause annual energy playback @mobile', async ({ page }, inf
   await track.getByRole('button', { name: 'Leave the travel view' }).click();
   if (phone) await sheet.locator('.sheet-toggle').tap();
   await expect(panel.getByLabel('Energy reporting area')).toHaveValue('BRA');
+});
+
+test('follow the two sides of final use and the electricity gap on one clock @mobile', async ({
+  page,
+}, info) => {
+  const asked: string[] = [];
+  await page.route(/histeclipse-earth\/releases\/energy-/, async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
+    asked.push(name);
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/energy/' + name),
+    });
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?layers=energy&t=2023-06-01T12:00Z&energyArea=DNK&cam=56,10,2.2');
+  await globeRendered(page);
+  const panel = page.getByTestId('energy-panel');
+  const sheet = page.locator('.globe-panels');
+  const history = panel.locator('.energy-history');
+  const slider = panel.getByLabel('Year on the energy chart');
+  const toggle = panel.getByRole('button', { name: 'Electricity, heat and fuels' });
+  const group = panel.getByLabel('Compare energy');
+  const mode = async (label: string) => {
+    await group.selectOption({ label });
+  };
+  await expect(history).toContainText('Denmark · 2023');
+  const fixed = panel.locator('.energy-comparison');
+  await fixed.locator('summary').click();
+  await expect(fixed).toContainText('147 areas');
+  await fixed.locator('summary').click();
+  await toggle.click();
+  await mode('Where does the energy go?');
+  const diagram = history.locator('.energy-detail svg');
+  await expect(diagram).toBeVisible();
+  await expect(history.getByRole('table')).toHaveCount(2);
+  await expect(history).toContainText('530,655.861 TJ');
+  await diagram.scrollIntoViewIfNeeded();
+  await expect(diagram).toBeInViewport({ ratio: 0.9 });
+  await slider.press('ArrowRight');
+  await expect(history).toContainText('Final energy · 2024');
+  await slider.press('ArrowLeft');
+  await mode('Electricity supply');
+  await expect(history).toContainText('9,029.427 TJ');
+  await diagram.scrollIntoViewIfNeeded();
+  await expect(diagram).toBeInViewport({ ratio: 0.9 });
+  await toggle.click();
+  if (info.project.name === 'mobile') {
+    await sheet.locator('.sheet-toggle').tap();
+    await expect(sheet).toHaveAttribute('data-position', 'map');
+    await expect(sheet.locator('.sheet-toggle')).toContainText('Denmark');
+    await sheet.locator('.sheet-toggle').tap();
+  }
+  await expect(slider).toHaveValue('2023');
+  await expect(page).toHaveURL(/energyArea=DNK/);
+  expect(asked).toEqual(['manifest.json', '208.json']);
+});
+test('compare Denmark with night lights and return, including the 1990 gap @mobile', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  let offline = false;
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const name = path.endsWith('.webp') ? '2024.webp' : path.slice(path.lastIndexOf('/') + 1);
+    asked.push(name);
+    await route.fulfill({
+      status: offline ? 503 : 200,
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: offline ? '{}' : readFileSync('e2e/fixtures/night-lights/' + name),
+    });
+  });
+  const panel = page.getByTestId('energy-panel');
+  const back = page.getByRole('region', { name: 'Energy comparison' });
+  const globe = page.getByTestId('globe');
+  for (const year of ['2024', '1990']) {
+    offline = year === '1990';
+    asked.length = 0;
+    await page.goto('./?t=' + year + '-06-01T12:00Z&layers=energy&energyArea=DNK&cam=56,10,2.75');
+    await globeRendered(page);
+    await panel.getByText('Compare on Earth').click();
+    if (offline) await expect(panel).toContainText('first night map is from 1992');
+    expect(asked).toEqual([]);
+    const camera = new URL(page.url()).searchParams.get('cam');
+    const lights = panel.getByRole('button', { name: /Night lights/ });
+    await lights.click();
+    await expect(back).toContainText('Denmark · ' + (offline ? '1992' : year));
+    await expect(page).toHaveURL(offline ? /1992-06-01/ : /2024-06-01/);
+    expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
+    if (offline) await expect.poll(() => asked.length).toBe(2);
+    else await expect(globe).toHaveAttribute('data-night-lights', 'on');
+    const restore = back.getByRole('button', { name: 'Back to Denmark · ' + year });
+    await restore.click();
+    await expect(panel.getByLabel('Energy reporting area')).toHaveValue('DNK');
+    await expect(panel.getByLabel('Year on the energy chart')).toHaveValue(year);
+    await expect(page).toHaveURL(new RegExp(year + '-06-01'));
+    expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
+    if (!offline) {
+      const first = [...asked];
+      await lights.click();
+      await expect(globe).toHaveAttribute('data-night-lights', 'on');
+      await restore.click();
+      await panel.getByRole('button', { name: 'Territorial CO₂' }).click();
+      await expect(page.getByTestId('budget-panel').locator('.budget-tapped')).toContainText(
+        'Denmark emitted',
+      );
+      await restore.click();
+      await panel.getByRole('button', { name: 'Fuel extraction' }).click();
+      await expect(page).toHaveURL(/fuel=dug/);
+      await expect(back).toContainText('primary energy');
+      await restore.click();
+      await expect(panel.getByLabel('Year on the energy chart')).toHaveValue(year);
+      expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
+      expect(asked).toEqual(first);
+    }
+  }
 });
