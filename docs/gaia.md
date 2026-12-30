@@ -49,6 +49,8 @@ From the Milky Way stop, the outline marked "Measured star by star" holds real s
 - **No star twice:** 760 are in the Hipparcos list too. They are marked in the file and hidden until the Hipparcos stars have faded.
 - **The edge:** the stars fade over the outer part of the 10,000 light-years, because the sample stops there and the Galaxy does not.
 
+In the constellation viewer, **Model** starts with Hipparcos stars nearby and reveals a simulated Milky Way on the way out. **Gaia** replaces that background with the pinned bright-star sample. **Both** puts the same mint points over a dimmer model. These colours identify the source. The constellation markers remain Hipparcos landmarks throughout. The camera, viewing scale and selection stay fixed when switching sources. A failed download keeps the previous view and leaves the controls available to retry.
+
 [How the files are published and pinned](scientific-providers.md#updating-gaias-stars).
 
 ## Black holes

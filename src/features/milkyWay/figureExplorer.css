@@ -226,8 +226,8 @@
 
 .figure-explorer footer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 6px;
   align-items: center;
 }
 
@@ -293,18 +293,72 @@
   text-align: center;
   font-size: 14px;
 }
+.figure-range,
+.figure-source-status {
+  grid-column: 1/-1;
+}
+.figure-source-status {
+  font-size: clamp(11px, 3.25vw, 13px);
+  text-align: center;
+  color: #afc4e4;
+  line-height: 18px;
+}
+.figure-source-status.has-gaia {
+  color: #84ffce;
+}
+.figure-source-status span {
+  color: #b1c8f8;
+}
+.figure-sources:not([hidden]) {
+  grid-area: 4/2;
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  display: flex;
+  gap: 2px;
+}
+.figure-sources button {
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 14px;
+  font-size: 14px;
+  color: #bdcce6;
+}
+.figure-sources button[aria-pressed='true'] {
+  color: #9afbd6;
+  background: #123336;
+  box-shadow: inset 0 0 0 1px #34625f;
+}
 .figure-explorer details {
+  grid-row: 4;
   max-height: 32dvh;
   overflow: auto;
   color: #c3d1ea;
   line-height: 1.45;
 }
 
+.figure-explorer details[open] summary {
+  position: sticky;
+  top: 0;
+  background: #060e1d;
+}
 .figure-explorer summary {
   line-height: 44px;
   font-size: 14px;
 }
 
+@media (max-width: 375px), (orientation: landscape) and (height < 600px) {
+  .figure-source-status {
+    font-size: 11px;
+  }
+  .figure-sources button {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  .figure-explorer summary {
+    font-size: 12px;
+  }
+}
 .figure-explorer details p {
   margin: 0 0 8px;
 }
@@ -321,6 +375,25 @@
   }
   .figure-explorer footer {
     align-self: end;
+  }
+}
+
+@media (orientation: portrait) and (height <= 660px) {
+  .figure-explorer {
+    padding-block: max(2px, env(safe-area-inset-top)) max(2px, env(safe-area-inset-bottom));
+  }
+  .figure-explorer h2 {
+    margin-top: 0;
+  }
+  .figure-explorer footer {
+    row-gap: 0;
+  }
+  .figure-explorer :where(.figure-guide, .figure-info) {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .figure-range input {
+    height: 32px;
   }
 }
 

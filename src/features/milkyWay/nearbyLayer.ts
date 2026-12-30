@@ -3,7 +3,7 @@
  * way to one's planets.
  */
 
-import { loadGaiaStars } from '../../data/gaiaStars';
+import { gaiaSample } from './gaiaSample';
 import type { StarPoints } from '../../data/nearbyStars';
 import type { GlobeLayer } from '../../globe/layerHost';
 import type { FeatureContext } from '../feature';
@@ -39,10 +39,7 @@ export function nearbyLayer(
         };
       },
       // From outside, Gaia's stars fill the mark (#2340); without their file it is as it was.
-      (host) =>
-        gaiaStars(host, measuredMark(host), () =>
-          loadGaiaStars(context.fetchJson).catch(() => null),
-        ),
+      (host) => gaiaStars(host, measuredMark(host), () => gaiaSample(context.fetchJson)),
     ),
   );
 }

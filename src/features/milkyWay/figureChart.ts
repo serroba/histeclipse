@@ -1,5 +1,6 @@
 import type { Quaternion } from 'three';
 import type { StarFile } from './starFile';
+import type { FigureSource } from './figureSources';
 import { figureBackdrop } from './figureBackdrop';
 import type { Move } from './figureCamera';
 import type { FigureFrame } from './figureProjection';
@@ -189,6 +190,7 @@ function names(
 
 /** Keep the real stars and their hit targets in one coordinate system. */
 interface Chart {
+  supported: boolean;
   draw: (
     value: number,
     selected: Landmark | undefined,
@@ -206,8 +208,9 @@ export function figureChart(
   pick: (item: Landmark) => void,
   load: StarFile['stars'],
   focus: () => void,
+  source: FigureSource,
 ): Chart {
-  const backdrop = figureBackdrop(field, load);
+  const backdrop = figureBackdrop(field, load, source);
   const project = figureProjection(figure, zenith);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const path = document.createElementNS(svg.namespaceURI, 'path');
@@ -267,6 +270,7 @@ export function figureChart(
     return frame;
   }
   return {
+    supported: !!backdrop,
     draw,
     dispose: () => {
       backdrop?.dispose();

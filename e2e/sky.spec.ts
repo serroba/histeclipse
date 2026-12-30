@@ -6,6 +6,7 @@ import {
   collectProblems,
   expect,
   freeSpot,
+  ON_A_SITE,
   globeCentre,
   globeRendered,
   GPU,
@@ -413,6 +414,22 @@ test('a shared Sydney constellation opens above its controls and restores the or
   await expect(viewer.getByRole('slider')).toHaveValue('180');
   await expect(viewer.locator('.figure-locator')).toHaveText('Orion');
   await expect(viewer.locator('.figure-field canvas')).toBeVisible();
+  if (!ON_A_SITE) {
+    // Local browser checks block the provider. An unavailable sample must
+    // keep the model identified and the selected frame unchanged.
+    const marker = viewer.locator('.figure-locator');
+    const place = await marker.boundingBox();
+    await viewer.getByRole('button', { name: 'Both', exact: true }).click();
+    await expect(viewer.getByRole('status')).toContainText('Gaia unavailable');
+    await expect(viewer.getByRole('button', { name: 'Model', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(await marker.boundingBox()).toEqual(place);
+    await viewer.locator('summary').click();
+    await expect(viewer.locator('details')).toContainText('10,000 light-years');
+    await viewer.locator('summary').click();
+  }
   await viewer.locator('.figure-locator').click();
   await expect(viewer.getByRole('slider')).toHaveValue('90');
   await viewer.getByRole('button', { name: 'From Earth' }).click();

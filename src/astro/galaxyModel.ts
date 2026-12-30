@@ -180,12 +180,15 @@ function armSpan(arm: Arm): [number, number] {
   return [tangencyAzimuth(arm) ?? arm.beta[0], arm.beta[1]];
 }
 
+// Finding a tangency walks the arm. Do it once per arm, not once per particle.
+const spansByArm = ARMS.map(armSpan);
+
 /** How near a point is to either end of what is known of its arm: 0 at the end, 1 by a tenth of
  * the way along, so that the arm fades out there rather than stops. */
 export function armEnds(arm: number, azimuth: number): number {
-  const known = ARMS[arm];
+  const known = spansByArm[arm];
   if (known === undefined) return 1;
-  const [from, to] = armSpan(known);
+  const [from, to] = known;
   const along = (azimuth / RAD - from) / (to - from);
   const t = Math.min(1, Math.max(0, Math.min(along, 1 - along) / 0.12));
   return t * t * (3 - 2 * t);
