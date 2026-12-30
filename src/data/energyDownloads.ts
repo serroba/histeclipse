@@ -16,3 +16,10 @@ export const PRODUCTION = {
   csv: folder + 'production.csv',
   notes: folder + 'README.txt',
 };
+
+export const NATIONAL_BIOMASS = download(providers.nationalBiomass, 'biomass');
+export const WOOD = {
+  csv: 'downloads/wood-fuels/world.csv',
+  notes: 'downloads/wood-fuels/README.txt',
+  source: 'https://www.fao.org/faostat/en/#data/FO',
+};

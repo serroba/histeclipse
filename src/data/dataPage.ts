@@ -6,7 +6,14 @@
  */
 
 import providers from './scientificProviders.json' with { type: 'json' };
-import { US_ENERGY, SWEDEN, ENERGY_RATES, PRODUCTION } from './energyDownloads.ts';
+import {
+  US_ENERGY,
+  SWEDEN,
+  ENERGY_RATES,
+  PRODUCTION,
+  WOOD,
+  NATIONAL_BIOMASS,
+} from './energyDownloads.ts';
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
 
@@ -107,6 +114,9 @@ function row(
   if (dataset.id === 'world-energy')
     entries.push(
       `<li>${link('../?layers=energy&energyView=world&t=1800-06-01T12:00Z', 'Open 1800')} · ${link('../?layers=energy&energyView=world&t=2025-06-01T12:00Z', 'Annual supply')} · ${link(US_ENERGY.licence, 'CC BY 4.0')}</li>`,
+      `<li id="wood-fuels">${link('../?layers=energy&energyView=biomass&t=1961-06-01T12:00Z', 'World wood fuels 1961–2025')} · ${link('../' + WOOD.csv, 'Wood and charcoal (CSV)')} · ${link('../' + WOOD.notes, 'Methods and terms')}. All figures are estimates. Wood removals already include charcoal feedstock. Industrial uses are included. Neither series measures household energy. FAO. 2026. FAOSTAT: Forestry Production and Trade. [Accessed on 30 December 2026]. ${link(WOOD.source, WOOD.source)} Licence: ${link(US_ENERGY.licence, 'CC-BY-4.0')}.</li>`,
+      `<li>${link('../?layers=energy&energyView=biomass&t=1800-06-01T12:00Z', 'Firewood in northwestern and central Europe, 1500–1830')}. The regional example varies the assumed moisture content. No world quantity follows from it.</li>`,
+      `<li>${link(NATIONAL_BIOMASS.csv, 'National biomass 1990–2024 (CSV, 1 MB)')} · ${link(NATIONAL_BIOMASS.notes, 'Coverage, flags and terms')}. UNdata, United Nations Statistics Division. Provisional records for six products in 212 reporting areas. Coverage varies. Household consumption is part of final use. Fuel categories cannot identify traditional use. Do not add these flows to existing balances.</li>`,
       `<li>${link('../' + PRODUCTION.csv, 'World primary production 1900–1964 (CSV)')} · ${link('../' + PRODUCTION.notes, 'Sources and limitations')}. ${link(PRODUCTION.source, '1991 tables by Etemad and Luciani')} via theshiftdataportal.org, accessed 30 December 2026. Combined exports, CC BY-SA 3.0. Seven sources only. Biomass and waste are missing.</li>`,
       `<li>${link(ENERGY_RATES.csv, 'US and Swedish watts per person (CSV)')} · ${link(ENERGY_RATES.notes, 'Population choices and credits')}. US primary consumption from 1949 and separate Swedish supply and final use from 1970. Bearbetad statistik från Energimyndighetens webbplats.</li>`,
       `<li>${link(SWEDEN.csv, 'Sweden 1970–2025 (CSV)')} · ${link(SWEDEN.notes, 'Scope and units')}. Bearbetad statistik från Energimyndighetens webbplats. Translated supply and final use with separate UNdata and UNSD figures.</li>`,

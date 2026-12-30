@@ -124,6 +124,13 @@ describe('the data page', () => {
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
     const world = served.split('<tr id="world-energy">')[1]?.split('</tr>')[0];
     expect(world).toContain('Open 1800');
+    expect(world).toContain('energyView=biomass');
+    expect(world).toContain('downloads/wood-fuels/world.csv');
+    expect(world).toContain('downloads/wood-fuels/README.txt');
+    expect(world).toContain('already include charcoal feedstock');
+    expect(world).toContain('national-biomass-1.0.0/biomass.csv');
+    expect(world).toContain('national-biomass-1.0.0/sources.json');
+    expect(world).toContain('Fuel categories cannot identify traditional use');
     expect(world).toContain('../downloads/energy-production/production.csv');
     expect(world).toContain('../downloads/energy-production/README.txt');
     expect(world).toContain('energy-rates-1.0.0/energy-rates.csv');

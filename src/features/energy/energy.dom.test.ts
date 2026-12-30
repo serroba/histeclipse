@@ -449,3 +449,56 @@ describe('world electricity on the shared clock', () => {
     expect(table?.textContent).toContain('560 W/person');
   });
 });
+
+describe('wood fuels on the shared clock', () => {
+  const wood = (year: number): ViewState => ({
+    ...on,
+    energyView: 'biomass',
+    time: defaultViewState(new Date(String(year) + '-06-01')).time,
+  });
+
+  it('preserves gaps, reports both units and never requests a national file', async () => {
+    const { show, instance, fetchJson, container, visit, refresh } = setup();
+    show(wood(1800));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    const panel = container.querySelector('.wood-fuels');
+    expect(instance.said?.()).toContain('No figure for 1800');
+    expect(panel?.textContent).toContain('13.9–17.3 GJ');
+    expect(panel?.textContent).toContain('10.7–13.4 GJ');
+    expect(panel?.querySelectorAll('div[hidden] .energy-plot')).toHaveLength(2);
+    const jump = panel?.querySelector<HTMLButtonElement>('button');
+    jump?.click();
+    expect(visit).toHaveBeenLastCalledWith(1961, { first: 1961, last: 2025 });
+    show(wood(1961));
+    expect(jump?.hidden).toBe(true);
+    expect(instance.said?.()).toContain('1.499 billion m³');
+    expect(instance.said?.()).toContain('million t');
+    show(wood(2025));
+    expect(Array.from(panel?.querySelectorAll('input') ?? [], (input) => input.value)).toEqual([
+      '2025',
+      '2025',
+    ]);
+    show(wood(2026));
+    expect(instance.said?.()).toContain('No figure for 2026');
+    jump?.click();
+    expect(visit).toHaveBeenLastCalledWith(2025, { first: 1961, last: 2025 });
+    expect(fetchJson.mock.calls).toEqual([['/downloads/wood-fuels/world.csv']]);
+  });
+
+  it('offers a way back after an unavailable forestry file', async () => {
+    const { show, instance, fetchJson, container, refresh, state } = setup();
+    fetchJson.mockResolvedValueOnce(new Response('', { status: 503 }));
+    show(wood(1961));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    expect(instance.load?.()?.state).toBe('failed');
+    expect(container.textContent).toContain('Wood fuels unavailable');
+    container.querySelector<HTMLButtonElement>('.world-switch')?.click();
+    expect(state().energyView).toBe('world');
+  });
+});

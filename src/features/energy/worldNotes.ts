@@ -154,3 +154,70 @@ export function rates(): HTMLDetailsElement {
     ),
   );
 }
+
+export function benchmarks(go: (year: number) => void): {
+  nav: HTMLElement;
+  credit: HTMLElement;
+  biomass: HTMLElement;
+  show(year: number): void;
+} {
+  const buttons = [1800, 1900, 1950].map((year) => {
+    const button = element('button', { type: 'button' }, String(year));
+    button.onclick = () => {
+      go(year);
+    };
+    return button;
+  });
+  const nav = element(
+    'div',
+    { class: 'world-years', role: 'group', 'aria-label': 'Separate historical estimates' },
+    element('span', {}, 'Estimates'),
+    ...buttons,
+  );
+  const credit = element(
+    'p',
+    { class: 'energy-source' },
+    'Adapted from ',
+    element(
+      'a',
+      { href: 'https://doi.org/10.34659/eis.2026.97.2.1271', target: '_blank', rel: 'noopener' },
+      'Bożena Horbaczewska, Energy in economics, p. 2',
+    ),
+    ', citing a 2022 study by Smil. © 2026 Economics and Environment. Both estimates remain under ',
+    element(
+      'a',
+      {
+        href: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        target: '_blank',
+        rel: 'noopener',
+      },
+      'CC BY-SA 4.0',
+    ),
+    '.',
+  );
+  const biomass = element(
+    'p',
+    { class: 'energy-source' },
+    'Separately, ',
+    element(
+      'a',
+      { href: 'https://doi.org/10.13128/Substantia-700', target: '_blank', rel: 'noopener' },
+      'Vaclav Smil’s 2019 study, p. 70',
+    ),
+    ', puts traditional biomass at about half of world primary energy in 1900. The two accounts may count fuels differently. Adapted under ',
+    element('a', { href: US_ENERGY.licence, target: '_blank', rel: 'noopener' }, 'CC BY 4.0'),
+    '.',
+  );
+  return {
+    nav,
+    credit,
+    biomass,
+    show(year: number) {
+      buttons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.textContent === String(year)));
+      });
+      credit.hidden = year !== 1900 && year !== 1950;
+      biomass.hidden = year !== 1900;
+    },
+  };
+}

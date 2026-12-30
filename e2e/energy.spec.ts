@@ -8,7 +8,7 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   const problems = collectProblems(page);
   const asked: string[] = [];
   page.on('request', (r) => {
-    if (r.url().includes('energy')) asked.push(r.url());
+    if (/energy|wood-fuels|histeclipse-earth/.test(r.url())) asked.push(r.url());
   });
   await page.goto('./?t=2026-06-01T12:00Z&layers=');
   await globeRendered(page);
@@ -82,6 +82,33 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await world.getByText('How much per person in 1800?').click();
   await expect(world.getByText('660 W/person')).toBeVisible();
   await world.getByText('How much per person in 1800?').click();
+  expect(asked.some((url) => url.includes('wood-fuels/world.csv'))).toBe(false);
+  await world.getByRole('button', { name: 'Wood fuels' }).click();
+  await expect(page).toHaveURL(/energyView=biomass/);
+  await expect(world).toContainText('No world figure for 1800');
+  await expect(world).toContainText('clearing farmland');
+  await world.getByText(/How much heat could/).click();
+  await expect(world.getByText(/10.7–13.4 GJ/)).toBeVisible();
+  await world.getByText(/How much heat could/).click();
+  await world.getByRole('button', { name: 'Go to 1961' }).click();
+  const wood = world.getByLabel('Wood removed for fuel year');
+  const charcoal = world.getByLabel('Charcoal produced year');
+  await expect(wood).toHaveValue('1961');
+  await expect(world).toContainText('1.499 billion m³');
+  await charcoal.press('End');
+  await expect(wood).toHaveValue('2025');
+  await expect(world).toContainText('58.6 million t');
+  await expect(world).toContainText('already in the first figure');
+  await expect(page).toHaveURL(/2025-06-01/);
+  await world.getByText('National biomass · 1990–2024').click();
+  await expect(world.getByText(/Provisional data/)).toBeVisible();
+  await expect(world.getByRole('link', { name: /National biomass/ })).toHaveAttribute(
+    'href',
+    /national-biomass-1\.0\.0\/biomass\.csv$/,
+  );
+  await world.getByText('National biomass · 1990–2024').click();
+  await world.getByRole('button', { name: 'Primary supply' }).click();
+  await expect(year).toHaveValue('2025');
   await world.getByRole('button', { name: '1900', exact: true }).click();
   await expect(world).toContainText('Nearly 45 EJ');
   await expect(year).toBeHidden();

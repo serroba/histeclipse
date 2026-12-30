@@ -46,6 +46,54 @@ in 1949 and uses gross heat content. The UN uses net heat content and its covera
 includes additional territories for some flows. Do not combine these columns or
 draw them on modern borders.
 
+## Wood fuels
+
+Open [Wood fuels in 1961](https://histeclipse.limits.world/?layers=energy&energyView=biomass&t=1961-06-01T12:00Z).
+The two plots share a date. Keep their scales and units separate. The [world CSV](../public/downloads/wood-fuels/world.csv)
+preserves the 1961–2025 FAO estimates for wood removed for fuel in solid m³ under bark
+and charcoal production in tonnes. Wood for charcoal is already in removals. Both series
+include industrial uses. Neither tells us how much fuel households burned. Use the
+published World rows even when the available countries do not sum to them.
+Retain the [FAO citation, CC BY 4.0 terms, definition changes and snapshot hash](../public/downloads/wood-fuels/README.txt).
+
+At [1800](https://histeclipse.limits.world/?layers=energy&energyView=biomass&t=1800-06-01T12:00Z)
+leave the world wood quantity blank. The [land-use reconstruction](https://doi.org/10.5194/gmd-13-5425-2020)
+credits some wood from clearing against demand before explicit harvest. Harvest alone
+cannot identify fuel use. Keep the underlying grids and calculations private pending
+[matched inputs and rights review](https://github.com/serroba/histeclipse/issues/2607).
+
+For northwestern and central Europe only, [table 3 of McGrath and colleagues](https://doi.org/10.5194/bg-12-4291-2015)
+cites a 1500–1830 estimate of 2–2.5 kg per person per day. Adapted under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), © 2015 the authors.
+Multiply by 365 and by 14.7 MJ/kg for 20% moisture by mass or 19 MJ/kg for oven-dry
+wood, then divide by 1,000 for GJ before stove losses. The original weight basis is
+unclear. Neither scenario establishes a dated world value.
+[Forest Research net heat values](https://www.forestresearch.gov.uk/tools-and-resources/fthr/biomass-energy-resources/reference-biomass/facts-figures/typical-calorific-values-of-fuels/),
+Crown Copyright, courtesy Forestry Commission (undated), under the
+[Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+The [national file and notes](https://histeclipse.limits.world/data/#wood-fuels) use UNdata,
+United Nations Statistics Division, Energy Statistics Database 1.2 and Energy Balances 1.0.
+Follow the [Earth release instructions](https://github.com/serroba/histeclipse-earth#national-biomass).
+Only 54,292 of 56,072 observations match a reporting area and year with total final energy.
+These six products cover 212 areas unevenly across 1990–2024. Preserve each conversion
+factor and status flag. The XML marked `Test=true` agrees with the same service’s CSV.
+That check cannot establish independent accuracy. Treat these data as provisional.
+Blanks mean missing observations. Household use is a subset of final use. Do not sum
+production, conversion and consumption, infer traditional use from product labels,
+or add these records to the existing balances.
+
+To rebuild, restore the reviewed [FAOSTAT ZIP](https://bulks-faostat.fao.org/production/Forestry_E_All_Data.zip)
+under `data-pipeline/.cache/energy-history/biomass/fao/`. The live URL can change.
+From `data-pipeline` run the following commands.
+
+```sh
+uv run histeclipse-pipeline wood-fuel --out ../public/downloads/wood-fuels/world.csv
+uv run pytest --no-cov tests/test_wood_fuel.py
+```
+
+Review changed definitions, years, flags, notes and permissions before changing the pin.
+
 ## World electricity generation
 
 [Open the electricity account](https://histeclipse.limits.world/?layers=energy&energyView=electricity&t=1900-06-01T12:00Z).

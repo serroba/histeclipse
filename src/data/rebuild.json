@@ -709,6 +709,11 @@
       "writes": ["public/data/energy-metabolism.json"],
       "fetches": []
     },
+    "histeclipse-pipeline wood-fuel": {
+      "what": "write separate world wood fuel removals and charcoal production estimates for 1961–2025 from the pinned FAOSTAT export in .cache/energy-history/biomass/fao",
+      "writes": ["public/downloads/wood-fuels/world.csv"],
+      "fetches": []
+    },
     "histeclipse-pipeline world-electricity": {
       "what": "write reconstructed world electricity production for 1900–1959 and gross generation for 1985–2025 from the reviewed exports in .cache/energy-history/electricity",
       "writes": ["public/data/world-electricity.json"],

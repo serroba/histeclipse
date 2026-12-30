@@ -125,7 +125,7 @@
 
 .world-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.25fr 1fr 1fr;
   gap: 6px;
 }
 
@@ -137,6 +137,7 @@
   background: #101a2f;
   color: var(--ink);
   font: inherit;
+  font-size: 0.76rem;
   cursor: pointer;
 }
 
@@ -186,4 +187,24 @@
   height: 10px;
   margin-right: 6px;
   border-radius: 2px;
+}
+
+.wood-fuels > .energy-caption {
+  margin-block: 6px;
+}
+.wood-fuels .energy-reading {
+  margin-top: 5px;
+}
+.wood-fuels .energy-plot svg {
+  height: 42px;
+}
+.wood-fuels .energy-axis {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.wood-fuels > div:first-of-type .energy-line {
+  stroke: #97dec5;
+}
+.wood-fuels > div:first-of-type .energy-plot path:first-child {
+  fill: #14483e;
 }

@@ -394,6 +394,13 @@ brought it to 367,598,228 bytes across 7,791 files, leaving 382,401,772 bytes.
 Verify the CSV, notes and manifest before updating `seBalances` or `energyRates`.
 Keep the Swedish credit with adapted statistics. See the [rates rebuild](https://github.com/serroba/histeclipse-earth#annual-energy-per-person).
 
+Keep both [world wood fuel series](energy-history.md#wood-fuels) and FAO credit in the viewer.
+The [national biomass release](https://github.com/serroba/histeclipse-earth/actions/runs/52688160204)
+brought Earth to 368,640,070 bytes across 7,794 files with 381,359,930 bytes free.
+Compare the live manifest, `biomass.csv` and `sources.json` with the deployed commit
+from the viewer origin before updating `nationalBiomass`. Preserve provisional status,
+flags, UNdata and UNSD attribution. Link to the files without preloading them.
+
 1. Follow the [energy archive checks](energy-metabolism.md#rebuild-from-the-private-archive).
    Keep UNdata and United Nations Statistics Division attribution. The World Bank
    population series belongs with the overview in the viewer. Never publish raw exports.

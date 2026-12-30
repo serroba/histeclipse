@@ -40,6 +40,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       const named: Record<string, string> = {
         mineOutlines: 'mine-outlines-',
         energyRates: 'energy-rates-',
+        nationalBiomass: 'national-biomass-',
         seBalances: 'se-balances-',
         usHistory: 'us-history-',
         closeUps: 'closeup-',

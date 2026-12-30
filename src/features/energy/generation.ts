@@ -1,69 +1,10 @@
 /** Annual generation. A chart has its own scale and ends where its evidence ends. */
 import type { WorldElectricity } from '../../data/worldElectricity';
 import { element } from '../../ui/dom';
-import { svg } from '../../ui/seaLevelChart';
-import { elementAt } from '../../util/arrays';
+import { productionChart } from './productionChart';
 
 const number = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
 const amount = (value: number) => number.format(value) + ' TWh';
-
-function productionChart(
-  record: WorldElectricity['gross'],
-  label: string,
-  go: (year: number) => void,
-) {
-  const { first, last, output } = record;
-  const peak = Math.max(...output);
-  const x = (i: number) => (8 + (264 * i) / (last - first)).toFixed(2);
-  const y = (v: number) => (64 - (59 * v) / peak).toFixed(2);
-  const plot = svg('svg', {
-    viewBox: '0 0 280 66',
-    preserveAspectRatio: 'none',
-    'aria-hidden': 'true',
-  });
-  const path = 'M' + output.map((v, i) => x(i) + ',' + y(v)).join('L');
-  const cursor = svg('line', { y1: '0', y2: '66', stroke: 'white', 'stroke-width': '1.5' });
-  plot.append(
-    svg('path', { d: path + 'L272,64L8,64Z', fill: '#164460' }),
-    svg('path', { d: path, class: 'energy-line' }),
-    cursor,
-  );
-  const slider = element('input', {
-    type: 'range',
-    min: String(first),
-    max: String(last),
-    step: '1',
-    'aria-label': 'Generation year · ' + label,
-  });
-  slider.oninput = () => {
-    go(Number(slider.value));
-  };
-  const root = element(
-    'div',
-    {},
-    element('div', { class: 'energy-plot' }, plot, slider),
-    element(
-      'div',
-      { class: 'energy-axis' },
-      element('span', {}, String(first)),
-      element('span', {}, '0–' + amount(peak)),
-      element('span', {}, String(last)),
-    ),
-  );
-  return {
-    root,
-    show(year: number) {
-      root.hidden = year < first || year > last;
-      if (root.hidden) return null;
-      const value = amount(elementAt(output, year - first));
-      slider.value = String(year);
-      slider.setAttribute('aria-valuetext', String(year) + ', ' + value);
-      cursor.setAttribute('x1', x(year - first));
-      cursor.setAttribute('x2', x(year - first));
-      return value;
-    },
-  };
-}
 
 function sources() {
   return element(
@@ -109,8 +50,8 @@ export function generation(
   file: WorldElectricity,
   go: (year: number) => void,
 ): { root: HTMLElement; show(year: number): string } {
-  const early = productionChart(file.reconstructed, 'reconstruction', go);
-  const modern = productionChart(file.gross, 'gross generation', go);
+  const early = productionChart(file.reconstructed, amount, 'Generation year · reconstruction', go);
+  const modern = productionChart(file.gross, amount, 'Generation year · gross generation', go);
   const value = element('strong');
   const note = element('div', { class: 'energy-caption' });
   const links = element('div', {
