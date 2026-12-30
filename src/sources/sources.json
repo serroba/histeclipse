@@ -970,6 +970,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.lithos.2003.07.003"
   },
+  "blsPayrolls": {
+    "name": "BLS · Manufacturing payrolls",
+    "kind": "dataset",
+    "url": "https://www.bls.gov/ces/",
+    "licence": "Public domain (US federal statistics)"
+  },
   "blsTimeUse": {
     "name": "BLS · American Time Use Survey 2024",
     "kind": "dataset",
@@ -1982,6 +1988,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/9781009325844.005",
     "licence": "© IPCC"
+  },
+  "cooper1917Horses": {
+    "name": "Cooper 1917",
+    "kind": "paper",
+    "url": "https://doi.org/10.5962/bhl.title.64491",
+    "licence": "Public domain (US Department of Agriculture, 1917)"
   },
   "copernicusWbm": {
     "name": "Copernicus DEM GLO-30 water body masks",
@@ -3667,6 +3679,12 @@
     "name": "Gillessen et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/aa5c41"
+  },
+  "gilmore2026Week": {
+    "name": "Gilmore · Manufacturing hours",
+    "kind": "dataset",
+    "url": "https://doi.org/10.34894/Z2TEHC",
+    "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)"
   },
   "gilmoreHill1997": {
     "name": "Gilmore & Hill 1997",
@@ -7841,6 +7859,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1206/0003-0090-411.1.1"
   },
+  "pelletier2021Sites": {
+    "name": "Pelletier et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.worlddev.2021.105600"
+  },
   "penalver2012": {
     "name": "Peñalver et al. 2012",
     "kind": "paper",
@@ -8240,6 +8263,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/358477a0",
     "licence": "© 1992 Springer Nature. Measurements only"
+  },
+  "pwt11Hours": {
+    "name": "Penn World Table 11.0",
+    "kind": "dataset",
+    "url": "https://doi.org/10.34894/FABVLR",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
   },
   "qiao2022": {
     "name": "Qiao et al. 2022",
@@ -8998,6 +9027,12 @@
     "url": "https://doi.org/10.1073/pnas.0509716103",
     "licence": "© The National Academy of Sciences; all rights reserved; cited only"
   },
+  "sedano2022Charcoal": {
+    "name": "Sedano et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.3390/rs14143352",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  },
   "seeger2026": {
     "name": "Seeger & Minderhoud 2026, uncertainty in Mekong Delta heights",
     "kind": "paper",
@@ -9476,6 +9511,12 @@
     "url": "https://doi.org/10.1073/pnas.1421052112",
     "licence": "free to read (PNAS open access option); no CC licence; cited only"
   },
+  "steenwyk2022Farm": {
+    "name": "Steenwyk et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s41247-022-00096-z",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  },
   "steer2017NedD": {
     "name": "Steer et al. 2017, distances in NED",
     "kind": "catalogue",
@@ -9909,6 +9950,12 @@
     "name": "Tkalčić & Phạm 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aau7649"
+  },
+  "tolley1924Teams": {
+    "name": "Tolley & Humphries 1924",
+    "kind": "paper",
+    "url": "https://doi.org/10.5962/bhl.title.64625",
+    "licence": "Public domain (US Department of Agriculture, 1924)"
   },
   "tomescuRothwell2022": {
     "name": "Tomescu & Rothwell 2022",
@@ -10461,6 +10508,12 @@
     "name": "Wetherill 1956",
     "kind": "paper",
     "url": "https://doi.org/10.1029/TR037i003p00320"
+  },
+  "wharton1984Wood": {
+    "name": "Wharton 1984",
+    "kind": "paper",
+    "url": "https://doi.org/10.2737/NE-RB-82",
+    "licence": "US Forest Service report. Histeclipse calculation from reported quantities."
   },
   "whitaker2026": {
     "name": "Whitaker et al. 2026, a black hole in Omega Centauri",

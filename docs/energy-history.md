@@ -63,10 +63,19 @@ mean per employed person. The two private input digests from 30 December 2026 ar
 - HOW_2TOT_SEX_NB_A `600d7291225778f10ffaa79a447bc63c03b59674b674eeafa86ae90e596f9377`
 - HOW_2EMP_SEX_NB_A `9f498df694856b040e0ba7d0cdb8f21e0cbc2ebb9ca2b7ad80ffa9762012fdbd`
 
-The five other files are examples, each with its own units and dates.
-Check the working-ox column directly against the printed US row on page 619.
-Keep farm diaries, unverified trial extracts and reconstructed annual work
-outside the release. No country detail or provider requests are needed.
+Expanding either comparison loads its CSV once and gives it a separate slider.
+Use the 24 complete series in Penn World Table 11.0 for [annual hours](../public/downloads/labour/hours-24.csv).
+For [farm work](../public/downloads/labour/farm-work.csv), use Figure 11 annual shares
+of physical output and check against Figure 10 over all 88 complete years.
+The source notes describe how to preserve both the date discrepancy and the
+distinction between mechanical output and fuel input.
+
+The US farm examples distinguish animal counts, hours per animal and
+hours worked by teams. Check the working-ox column against the printed
+US row on page 619. For the 1921 survey, divide only the four haying tasks
+by two. Preserve the differing Ohio hours in the source notes.
+Keep the Gilmore manufacturing adaptation under CC BY-SA 4.0.
+No private workbooks, thesis extracts or external providers are needed.
 
 Run `pnpm exec vitest run src/data/labour.test.ts src/features/energy/energy.dom.test.ts`.
 Check the gap, country return and on-demand requests locally with

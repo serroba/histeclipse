@@ -24,3 +24,12 @@ Check the figures
 The release catalogue (https://bulks-faostat.fao.org/production/datasets_E.json) dates the FO snapshot to 21 December 2026. The source export (https://bulks-faostat.fao.org/production/Forestry_E_All_Data.zip) is mutable. The reviewed ZIP has SHA-256 e2e9c4106136055fb389b293cf99fbbacd55c711e5f7ac7d649357d23bf0bb9c. Compare the two World rows with their unflagged equivalents. Coniferous and non-coniferous wood fuel removals (items 1627 and 1628) sum to the total in each year.
 
 Traditional biomass research (https://github.com/serroba/histeclipse/issues/2597) · How the records compare (https://github.com/serroba/histeclipse/issues/2605)
+
+Wood from clearing land
+-----------------------
+
+Eric H. Wharton (1984). Identifying aboveground wood fiber potentials in New York State. USDA Forest Service, NE-82, discussion of clearing residues and Figure 7. https://doi.org/10.2737/NE-RB-82
+
+Histeclipse calculated an approximate fuel fraction for all clearing uses. Industry took 16% of the aboveground biomass. About half of the remainder went to fuel at the time of the report, giving about 42% of the total. The 13% for agriculture measures area cleared between the 1968 and 1980 inventories. Wood yield and recovery per acre could differ by land use. The survey cannot establish a fuel fraction specific to agriculture or an annual historical rate.
+
+Sedano and colleagues (2022), sections 2.3.4 and 3.4, https://doi.org/10.3390/rs14143352 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), model supply for Lusaka. Their cited field study by Pelletier and colleagues (2021), https://doi.org/10.1016/j.worlddev.2021.105600, sampled charcoal sites. The fraction of those sites converted to agriculture cannot identify the fraction of all agricultural conversions producing charcoal. Neither fraction gives a share of wood mass. We apply no correction to the FAO series and no historical adjustment for wood cleared for farms.

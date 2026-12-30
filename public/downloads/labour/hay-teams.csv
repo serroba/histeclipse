@@ -1,0 +1,5 @@
+survey_year,farms,task,animals_per_team,mean_annual_animal_hours_per_farm,derived_mean_annual_team_hours_per_farm
+1921,354,mowing,2,50,25
+1921,354,raking,2,27,13.5
+1921,354,loading_and_hauling,2,46,23
+1921,354,sweeping_and_stacking,2,34,17

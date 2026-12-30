@@ -3,6 +3,7 @@ import type { LabourRecord } from '../../data/labour';
 import { LABOUR_YEARS } from '../../data/worldYears';
 import { element } from '../../ui/dom';
 import { elementAt } from '../../util/arrays';
+import { labourHistory } from './labourHistory';
 import { productionChart } from './productionChart';
 
 const link = (href: string, label: string) =>
@@ -20,7 +21,7 @@ function example(title: string, description: string, file: string, label: string
   );
 }
 
-function evidence() {
+function evidence(file: LabourRecord) {
   const { oxen, care, malmo, london, cycling } = LABOUR.examples;
   return element(
     'div',
@@ -32,10 +33,36 @@ function evidence() {
       ' · ',
       link(LABOUR.notes, 'Sources and terms'),
     ),
-    element('strong', {}, 'Separate examples · Each has its own dates'),
+    element('strong', {}, 'Historical comparisons · Separate timelines'),
+    labourHistory(file, 'farm'),
+    labourHistory(file, 'sample'),
+    example(
+      'Factory weeks · Eight economies, 1870–1950',
+      'The US series gives 63 hours a week in 1870 and 40.5 in 1950. Records mix actual, paid and scheduled hours and sometimes cover only men. Borders changed. Compare the four dates within each series.',
+      LABOUR.examples.manufacturing,
+      'Gilmore · Manufacturing weeks · CC BY-SA 4.0',
+    ),
+    example(
+      'Horse hours · 27 US farms, 1909–1914',
+      'Annual work averaged 1,053 hours per horse on the Illinois farms and 1,020 in New York. Two tables give Ohio as 866 and 867. Each group covers different years. These records give no measure of pulling force.',
+      LABOUR.examples.horses,
+      'USDA · Hours per horse',
+    ),
+    example(
+      'Why team size matters · US haying, 1921',
+      'On 354 farms with one tractor each, haying took 157 animal-hours per farm on average. Animals worked in pairs, so that represents 78½ hours of team work. Other tasks could use larger teams. We cannot infer energy without knowing force and distance.',
+      LABOUR.examples.hay,
+      'USDA · Four haying tasks',
+    ),
+    example(
+      'US manufacturing payrolls · 1939–1950',
+      'In January 1939, US factories reported 7.68 million production and nonsupervisory jobs averaging 36.7 paid hours a week. Payrolls count jobs, including second jobs. Paid time can include leave and standby.',
+      LABOUR.examples.payroll,
+      'Bureau of Labor Statistics monthly records',
+    ),
     example(
       'Working oxen · US farms, 1850–1890',
-      'The census counted 1,700,744 working oxen in 1850 and 1,117,494 in 1890. Farm coverage and territory changed. The counts tell us little about time spent pulling or the loads moved. We have no world series for animal work.',
+      'The census counted 1,700,744 working oxen in 1850 and 1,117,494 in 1890. Farm coverage and territory changed. The counts tell us little about time spent pulling or the loads moved. The farm model above estimates work from assumptions about time and power.',
       oxen,
       'Five US census counts',
     ),
@@ -90,7 +117,7 @@ export function labourTime(
     note,
     chart.root,
     jump,
-    evidence(),
+    evidence(file),
   );
   return {
     root,
@@ -102,7 +129,7 @@ export function labourTime(
         const message = 'No world hours estimate for ' + String(year);
         note.textContent =
           message +
-          '. This ILO series covers 2005–2024. Earlier local records cannot fill the gap. We omit 2025–2027 because the edition includes projections and the totals differ from the breakdown by sex.';
+          '. This ILO series covers 2005–2024. Explore the separate historical comparisons below. We omit 2025–2027 because the edition includes projections and the totals differ from the breakdown by sex.';
         jump.textContent = 'Go to ' + String(target);
         jump.onclick = () => {
           go(target);
@@ -110,7 +137,7 @@ export function labourTime(
         return message;
       }
       note.textContent =
-        'The ILO models weekly hours in employment, filling gaps in national reports. Hours alone cannot tell us how much energy people used or how much work animals did.';
+        'The ILO models weekly hours in the main job, filling gaps in national reports. Hours alone cannot tell us how much energy people used or how much work animals did.';
       total.textContent = value;
       mean.textContent = elementAt(file.means, year - first).toFixed(2) + ' hours per week';
       return value + ' per week · ' + mean.textContent + ' per employed person';

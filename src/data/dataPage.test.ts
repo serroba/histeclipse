@@ -127,6 +127,12 @@ describe('the data page', () => {
     expect(world).toContain('energyView=labour');
     for (const name of [
       'world.csv',
+      'farm-work.csv',
+      'hours-24.csv',
+      'manufacturing-weeks.csv',
+      'farm-horses.csv',
+      'hay-teams.csv',
+      'us-manufacturing.csv',
       'oxen.csv',
       'care.csv',
       'malmo.csv',

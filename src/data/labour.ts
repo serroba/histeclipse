@@ -1,16 +1,21 @@
 import { CatalogError, type Fetch } from '../util/fetchJson';
 import { LABOUR } from './energyDownloads';
+import { loadHistory, type LabourHistory } from './labourHistory';
 import { LABOUR_YEARS } from './worldYears';
 
-export interface LabourRecord {
+interface WorldHours {
   weekly: number[];
   means: number[];
+}
+
+export interface LabourRecord extends WorldHours {
+  history: (name: LabourHistory) => ReturnType<typeof loadHistory>;
 }
 
 const header =
   'year,weekly_hours,hours_per_employed_person,male_hours,female_hours,male_mean,female_mean';
 
-export function parseLabour(csv: string): LabourRecord {
+export function parseLabour(csv: string): WorldHours {
   const [fields, ...rows] = csv.trimEnd().split(/\r?\n/);
   const { first, last } = LABOUR_YEARS;
   if (fields !== header || rows.length !== last - first + 1)
@@ -45,5 +50,8 @@ export function parseLabour(csv: string): LabourRecord {
 export async function loadLabour(fetchFile: Fetch, base: string): Promise<LabourRecord> {
   const response = await fetchFile(base + LABOUR.csv);
   if (!response.ok) throw new CatalogError('World working hours download failed');
-  return parseLabour(await response.text());
+  return {
+    ...parseLabour(await response.text()),
+    history: (name) => loadHistory(fetchFile, base, name),
+  };
 }
