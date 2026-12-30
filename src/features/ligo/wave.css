@@ -257,12 +257,25 @@
 }
 
 .is-wave-journey
-  :is(.wave-3d > canvas, .sky-notes, .globe-panels, .galaxy-drawer, .outside-name, .rail-icons),
+  :is(
+    .asteroid-names,
+    .wave-3d > canvas,
+    .sky-notes,
+    .globe-panels,
+    .galaxy-drawer,
+    .outside-name,
+    .rail-icons
+  ),
 .flight-controls[hidden],
 .wave-return[hidden],
 .flight-visits[hidden],
 .flight-track[hidden] {
   display: none;
+}
+
+/* Fade labels clear of the journey caption. */
+.is-wave-journey .space-markers {
+  mask-image: linear-gradient(to bottom, transparent 80px, black 120px);
 }
 
 .is-wave-journey .outside-sky > :not(canvas) {

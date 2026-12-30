@@ -125,33 +125,51 @@ export function journeyParts(trip: Trip): {
   readonly rest: number;
 } {
   return {
-    travel: 12000,
+    travel: 20000,
     arrive: (trip.window.to - trip.window.from) * SLOWED * 1000,
     rest: trip.after === undefined ? 1500 : 5000,
   };
 }
 
-/** Give the expanding front time to leave its galaxy. The last half spans
- * our Galaxy down to the light travel time across Earth. Interpolate in log
- * distance on both sides so even the Solar System can be explored. */
-export const GALAXY_SHARE = 0.5;
-const GALAXY_YEARS = 30_000;
+/** The same clock drives the wave, camera, history visits and slider. Slow
+ * down at the disc and again on approach to Earth. Each pair of spans shares
+ * a slope in log distance, so there is no cut in speed at a landmark. */
+export const GALAXY_SHARE = 0.42;
+export const SOLAR_SHARE = 0.8;
 const YEAR_SECONDS = 365.25 * 86400;
-const DEPART = 0.1;
 
-export function remainingYears(trip: Trip, share: number): number {
-  if (share < GALAXY_SHARE) {
-    const progress = Math.max(0, share - DEPART) / (GALAXY_SHARE - DEPART);
-    return trip.lightYears * (GALAXY_YEARS / trip.lightYears) ** progress;
-  }
-  const progress = (share - GALAXY_SHARE) / (1 - GALAXY_SHARE);
-  return GALAXY_YEARS * (-trip.window.from / YEAR_SECONDS / GALAXY_YEARS) ** progress;
+type Stop = readonly [share: number, years: number, logSpeed: number];
+const GALAXY: Stop = [GALAXY_SHARE, 30_000, 12];
+const SOLAR: Stop = [SOLAR_SHARE, 1000 / YEAR_SECONDS, 38];
+export const APPROACH_SHARE = 0.92;
+const EARTH: Stop = [APPROACH_SHARE, 0.5 / YEAR_SECONDS, 30];
+
+/** Cubic Hermite interpolation in the logarithm of years remaining. */
+function between(share: number, [a, start, v]: Stop, [b, end, w]: Stop): number {
+  const t = (share - a) / (b - a);
+  const change = Math.log(end / start) * t * t * (3 - 2 * t);
+  const tangent = (b - a) * t * (1 - t) * (w * t - v * (1 - t));
+  return start * Math.exp(change + tangent);
 }
 
-/** Time on the journey clock when a terrestrial milestone happened. */
+export function remainingYears(trip: Trip, share: number): number {
+  if (share < GALAXY_SHARE) return between(share, [0, trip.lightYears, 0], GALAXY);
+  if (share < SOLAR_SHARE) return between(share, GALAXY, SOLAR);
+  if (share < EARTH[0]) return between(share, SOLAR, EARTH);
+  return between(share, EARTH, [1, -trip.window.from / YEAR_SECONDS, 0]);
+}
+
+/** Invert the same monotone clock only when a reader visits a history stop. */
 export function atYears(trip: Trip, years: number): number {
-  const progress = Math.log(years / trip.lightYears) / Math.log(GALAXY_YEARS / trip.lightYears);
-  return journeyParts(trip).travel * (DEPART + (GALAXY_SHARE - DEPART) * progress);
+  if (years >= trip.lightYears) return 0;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 48; i++) {
+    const middle = (low + high) / 2;
+    if (remainingYears(trip, middle) > years) low = middle;
+    else high = middle;
+  }
+  return journeyParts(trip).travel * high;
 }
 
 /** Let the journey clock keep up on a slow renderer. Near Livingston
@@ -201,7 +219,7 @@ export function journeyAt(
     return {
       phase: 'travel',
       yearsToGo,
-      waveTime: from - approach * (1 - share),
+      waveTime: Math.max(from - approach, -yearsToGo * YEAR_SECONDS),
       utc: null,
     };
   }

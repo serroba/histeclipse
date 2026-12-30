@@ -60,6 +60,10 @@ it.each([GW170817_TRIP, GW150914_TRIP])(
     expect(label?.hidden).toBe(true);
     show(0.84);
     expect(container.textContent).toContain('Through the Solar System');
+    show(0.95);
+    expect(arrival.visible).toBe(true);
+    expect(Number(track?.style.opacity)).toBeGreaterThan(0);
+    expect(Number(track?.style.opacity)).toBeLessThan(1);
     show(1);
     expect(arrival.visible).toBe(true);
     expect(track?.hidden).toBe(true);
@@ -74,6 +78,23 @@ it.each([GW170817_TRIP, GW150914_TRIP])(
     expect(container.children).toHaveLength(0);
   },
 );
+
+it('eases back from a pinch and turn without losing the route or missing a stop', () => {
+  const { camera, show, flight } = mount(GW170817_TRIP);
+  show(0.42);
+  camera.position.multiplyScalar(2);
+  camera.position.x *= -1;
+  const taken = camera.position.clone();
+  flight.resume(0.45 * journeyParts(GW170817_TRIP).travel);
+  show(0.42001);
+  expect(camera.position.distanceTo(taken) / taken.length()).toBeLessThan(0.001);
+  show(0.45);
+  const stop = camera.position.clone();
+  show(0.44);
+  show(0.45);
+  expect(camera.position.distanceTo(stop)).toBeLessThan(1);
+  flight.dispose();
+});
 
 it('reprojects when paused, clearing the track when it passes behind the eye', () => {
   const { show, render, camera, track, flight, setCamera } = mount(GW170817_TRIP);

@@ -25,6 +25,8 @@ type Triple = readonly [number, number, number];
 
 /** What the Galaxy shows: the moment, Ma (0 today), and the Sun's J2000 km from Earth then. */
 export interface GalaxyInput {
+  /** Keep the same sky up and Earth in the middle as a wave passes through the disc. */
+  readonly followingWave?: boolean;
   readonly ma: number;
   readonly sunKm: Triple;
   /** The camera is at the black hole (`centreLayer.ts`): its glow, blown up there, and the
@@ -144,7 +146,16 @@ export const galaxyLayer = needing(
       const distance = host.camera.position.length();
       const base = input === null ? 0 : galaxyShown(distance);
       const far = base > 0 && distance > 5e14;
-      const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) * formedOf(input);
+      // Keep some of the disc's own points in the sky until the detectors fill the view.
+      // Only the usual base controls the Solar System's visibility and names.
+      const sky =
+        input?.followingWave === true
+          ? 0.35 * Math.min(1, Math.max(0, Math.log10(distance / 5) / 2))
+          : 0;
+      const now =
+        Math.max(base, sky) *
+        Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) *
+        formedOf(input);
       const open = topicAt(input?.topic, distance);
       if (now === shown && far === beyond && open === topic) return;
       beyond = far;
@@ -184,7 +195,9 @@ export const galaxyLayer = needing(
         stars.known(next.known === true);
         group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
         group.matrixWorldNeedsUpdate = true;
-        host.frameGalaxy(group.matrix);
+        // Recentring on Sagittarius A* and rolling to galactic north would flip
+        // the approaching front to the other side of Earth, then flip it back.
+        host.frameGalaxy(next.followingWave === true ? null : group.matrix);
         guide(next.selected ?? null, next.ma);
         if (shown !== 0) shown = -1;
         fade();

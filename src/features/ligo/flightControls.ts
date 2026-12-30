@@ -1,6 +1,6 @@
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
-import { GALAXY_SHARE, journeyMs, journeyParts } from './journey';
+import { GALAXY_SHARE, SOLAR_SHARE, journeyMs, journeyParts } from './journey';
 import type { StageControls } from './waveStage';
 import type { WaveEvent } from './events';
 
@@ -50,12 +50,12 @@ export function flightControls(controls: StageControls): {
       transport.slider.max = String(journeyMs(trip));
       const stop = (name: string, share: number) =>
         action(name, () => {
-          controls.seek(travel * share);
+          controls.seek(travel * share, 'glide');
         });
       stops.replaceChildren(
         stop(trip.source?.galaxy ?? 'Origin', 0),
         stop('Milky Way', GALAXY_SHARE),
-        stop('Solar System', 0.84),
+        stop('Solar System', SOLAR_SHARE),
         stop('Earth', 1),
       );
       visits.replaceChildren(

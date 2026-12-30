@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   atYears,
+  GALAXY_SHARE,
+  SOLAR_SHARE,
+  APPROACH_SHARE,
+  remainingYears,
   arrivalDirection,
   DELAY,
   delayBetween,
@@ -192,7 +196,16 @@ describe('the flight clock', () => {
       }
       const { travel } = journeyParts(trip);
       const text = (share: number) => journeyText(journeyAt(travel * share, 0, trip), trip);
-      expect(text(0.84)).toContain('min to go');
+      const log = (share: number) => Math.log(remainingYears(trip, share));
+      for (let i = 1; i <= 1000; i++) expect(log(i / 1000)).toBeLessThan(log((i - 1) / 1000));
+      for (const stop of [GALAXY_SHARE, SOLAR_SHARE, APPROACH_SHARE]) {
+        const delta = 1e-6;
+        expect((log(stop) - log(stop - delta)) / delta).toBeCloseTo(
+          (log(stop + delta) - log(stop)) / delta,
+          2,
+        );
+      }
+      expect(text(SOLAR_SHARE)).toContain('min to go');
       expect(text(0.99)).toContain('s to go');
     },
   );

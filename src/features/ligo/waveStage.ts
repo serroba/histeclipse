@@ -25,7 +25,7 @@ const CHAPTER_NAMES: Readonly<Record<WaveChapter, string>> = {
 };
 
 export interface StageControls {
-  readonly seek: (ms: number) => void;
+  readonly seek: (ms: number, motion?: 'glide') => void;
   readonly visit: (ma: number) => void;
   readonly trace: () => void;
   readonly onPlay: (playing: boolean) => void;

@@ -1,4 +1,10 @@
-import { Texture, Vector3 } from 'three';
+import {
+  type BufferGeometry,
+  type LineSegments,
+  type ShaderMaterial,
+  Texture,
+  Vector3,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { WAVE_CHAPTERS } from '../../state/slices/display';
@@ -51,6 +57,22 @@ describe('what the wave view draws, chapter by chapter (#831, #833)', () => {
     });
     expect(drawn.stillMs(wave)).toBe(JOURNEY_MS.travel + JOURNEY_MS.arrive);
     expect(drawn.lengthMs(wave)).toBeGreaterThan(JOURNEY_MS.travel);
+    drawn.dispose();
+  });
+
+  it('brings up the detector sheet as Earth grows, also while tracing backwards', () => {
+    const event = WAVE_EVENTS.gw150914;
+    const drawn = createWaveScene(event.bodies, event.journey, true);
+    drawn.show('journey');
+    const material = (drawn.arrival.children[0] as LineSegments<BufferGeometry, ShaderMaterial>)
+      .material;
+    const reveal = (share: number) => {
+      drawn.set(wave, JOURNEY_MS.travel * share, 0.41);
+      return material.uniforms['reveal']?.value as number;
+    };
+    expect(reveal(0.96)).toBeCloseTo(0.5);
+    expect(reveal(1)).toBe(1);
+    expect(reveal(0.94)).toBeLessThan(0.5);
     drawn.dispose();
   });
 
