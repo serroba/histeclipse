@@ -704,3 +704,29 @@
   margin-left: 12px;
   background: #ff7844;
 }
+
+.element-choices:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--wave-foot) + 4px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.element-choices .wave-control {
+  flex: none;
+  padding: 4px 14px;
+  min-height: 44px;
+  border-radius: 22px;
+  font-size: 13px;
+  color: #cedef6;
+  background: #0b1522c9;
+}
+
+.element-choices .wave-control[aria-pressed='true'] {
+  color: #ffda90;
+  background: #261c10e6;
+  border-color: #efb34c;
+}

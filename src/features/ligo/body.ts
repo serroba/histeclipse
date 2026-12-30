@@ -318,7 +318,7 @@ export function mountWave(context: WaveContext): MountedPart {
     step: chapters.step,
   });
 
-  container.append(stage.glow.caption);
+  container.append(stage.glow.overlay);
   const screen = waveScreen(context, container, stage, places.back, () => view);
   function open(wave: Wave, asked: WaveChapter): void {
     shown = wave;

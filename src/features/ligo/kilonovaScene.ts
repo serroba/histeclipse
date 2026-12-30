@@ -213,10 +213,10 @@ function fill(group: Group) {
   return {
     set(days: number, release: number, inside?: number, retreat = 0) {
       const depth =
-        inside === undefined ? 0 : Math.min(inside, FIRST_HOUR_MS - inside, 3250) * (1 - retreat);
-      const zoom = MathUtils.smoothstep(depth, 0, 2650);
-      const magnification = 1 + 8 * zoom ** 2;
-      const lightLeft = 1 - MathUtils.smoothstep(zoom, 0.46, 1);
+        inside === undefined ? 0 : Math.min(inside, FIRST_HOUR_MS - inside, 3950) * (1 - retreat);
+      const zoom = MathUtils.smoothstep(depth, 0, 3650);
+      const magnification = 14 ** (zoom ** 1.55);
+      const lightLeft = 1 - MathUtils.smoothstep(zoom, 0.34, 1);
       const glow = glowAt(days);
       const progress = kilonovaMs(days) / KILONOVA_MS.glow;
       // A gentle arc around the ejecta. The same clock drives expansion and
@@ -227,10 +227,12 @@ function fill(group: Group) {
         -0.26 * release + 0.32 * progress,
       );
       // Keep the same expanding patch on the way in and on the way out.
-      middle.position.copy(patch).multiplyScalar(-zoom * magnification);
+      // Track the same knot throughout the zoom, with no sideways slip
+      // as magnification increases.
+      middle.position.copy(patch).multiplyScalar(1 - zoom - magnification);
       middle.scale.setScalar(release * lightLeft);
       stars.material.opacity = release * lightLeft;
-      if (inside !== undefined && depth > 930) {
+      if (inside !== undefined && depth > 0) {
         if (!nucleus) {
           nucleus = createNucleus();
           group.add(nucleus.group);
