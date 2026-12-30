@@ -46,6 +46,7 @@ from histeclipse_pipeline.empires import (
     write_empires,
 )
 from histeclipse_pipeline.energy_detail import stage_energy_detail
+from histeclipse_pipeline.energy_history import stage_world_history
 from histeclipse_pipeline.energy_imbalance import fetch_imbalance
 from histeclipse_pipeline.energy_overview import write_overview
 from histeclipse_pipeline.enso import fetch_enso
@@ -1082,6 +1083,12 @@ def energy_detail(args: Arguments) -> int:  # pragma: no cover - needs the archi
     return _say(f"staged national energy balances in {args.out}")
 
 
+def energy_history(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
+    """Stage source-dated world primary energy for private review (#2581)."""
+    count = stage_world_history(Path(".cache/energy-history"), args.out)
+    return _say(f"staged {count} world energy dates in {args.out}")
+
+
 def energy_metabolism(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
     """Write annual final energy and matching midyear populations (#2567)."""
     count = write_overview(args.out, Path(".cache/energy"))
@@ -2112,6 +2119,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         energy_detail,
         "stage final energy by carrier and sector, electricity trade and plant balances",
         "staging directory outside public",
+    ),
+    "energy-history": (
+        energy_history,
+        "stage world primary energy from 1800 for private review",
+        "output file inside .cache/energy-history/staged",
     ),
     "energy-metabolism": (
         energy_metabolism,

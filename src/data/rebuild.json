@@ -699,6 +699,11 @@
       "writes": ["a staging folder, for histeclipse-earth"],
       "fetches": []
     },
+    "histeclipse-pipeline energy-history": {
+      "what": "stage world primary energy benchmarks from 1800 for private review, using the pinned Our World in Data export in .cache/energy-history",
+      "writes": [".cache/energy-history/staged/world.json"],
+      "fetches": []
+    },
     "histeclipse-pipeline energy-metabolism": {
       "what": "write final energy use and matching population by area from 1990 (UNdata Energy Balances and World Development Indicators), from the pinned archive in .cache/energy",
       "writes": ["public/data/energy-metabolism.json"],
