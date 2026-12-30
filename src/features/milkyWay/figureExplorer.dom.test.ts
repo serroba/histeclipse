@@ -11,7 +11,9 @@ import { defaultViewState, momentJulianDay } from '../../state/viewState';
 import { takeStar } from '../../ui/starArrival';
 import { exploreFigure } from './figureExplorer';
 import { modernFigure, cultureFigure, type FigureInSpace } from './figureInSpace';
-import { Vector3 } from 'three';
+import { Vector3, Quaternion } from 'three';
+import { holdSky } from '../../ui/skyDeparture';
+import { approachCamera } from './figureCamera';
 import { R0_KPC, Z_SUN_PC } from '../../astro/milkyWay';
 import { figureProjection, galaxyToSky } from './figureProjection';
 
@@ -222,4 +224,94 @@ it('suppresses a tap after dragging off a star and lets the unselected marker re
   click('[aria-label^="HIP "]');
   expect(dialog.querySelector('.figure-info button')?.textContent).toBe('×');
   close();
+});
+
+it('matches the selected point and observer at both ends of a flight even after orbiting', () => {
+  const star = required(orion.stars.find((s) => s.hip === 27989));
+  const project = figureProjection(orion, [0, 0, 1]);
+  const spin = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 0.54);
+  const box = new DOMRect(16, 120, 360, 528);
+  const current = required(project(90, 360, 528, spin).stars.get(star.hip));
+  const to = { x: 196, y: 420 };
+  const frame = (t: number) =>
+    project(90, 360, 528, spin, { move: approachCamera(star, t, to), box });
+  expect(required(frame(0).stars.get(star.hip)).x).toBeCloseTo(current.x);
+  for (const t of [0.4, 0.8, 1]) {
+    const point = required(frame(t).stars.get(star.hip));
+    expect(point.x).toBeCloseTo(180);
+    expect(point.y).toBeCloseTo(300);
+  }
+  const pose = { ...to, lightYears: 1500, rotation: new Quaternion(), scale: 620 };
+  const far = project(90, 360, 528, spin, { move: approachCamera(star, 1, pose, pose), box });
+  expect(new Vector3(...star.position).applyMatrix4(far.view).z).toBeCloseTo(-1500);
+  expect(far.scale).toBeCloseTo(620);
+});
+
+it('holds the sky through entry, follows a wheel zoom and reverses through the original observer', () => {
+  vi.useFakeTimers();
+  const sky = {
+    release: vi.fn(),
+    restore: vi.fn(),
+    box: new DOMRect(0, 0, 390, 840),
+    top: 80,
+    bottom: 160,
+  };
+  holdSky(document, sky);
+  const { field, move, click, go, close, dialog } = open();
+  vi.advanceTimersByTime(920);
+  expect(sky.release).toHaveBeenCalledOnce();
+  move('90');
+  click('[aria-label^="Betelgeuse,"]');
+  const zoom = (deltaY: number) => field.dispatchEvent(new WheelEvent('wheel', { deltaY }));
+  zoom(-20);
+  expect(go.visit).not.toHaveBeenCalled();
+  zoom(-160);
+  expect(go.visit).toHaveBeenCalledOnce();
+  const track = required(takeStar(document)?.track);
+  track.draw(0.6, 8);
+  expect(dialog.classList.contains('in-flight')).toBe(true);
+  track.returnToFigure();
+  vi.advanceTimersByTime(820);
+  expect(dialog.classList.contains('in-flight')).toBe(false);
+  track.draw(1, 15);
+  track.returnToFigure({
+    lightYears: 1250,
+    x: 190,
+    y: 300,
+    scale: 400,
+    rotation: new Quaternion(),
+  });
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(dialog.classList.contains('in-flight')).toBe(false);
+  click('header button');
+  vi.advanceTimersByTime(1500);
+  expect(sky.restore).toHaveBeenCalledOnce();
+  expect(go.sky).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(900);
+  expect(go.sky).toHaveBeenCalledOnce();
+  close();
+  track.returnToFigure();
+  vi.useRealTimers();
+});
+
+it('returns to individual stars before visiting a galactic marker and respects reduced motion', () => {
+  const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  const { field, dialog, move, slider, click, go, close } = open();
+  field.dispatchEvent(new WheelEvent('wheel', { deltaY: -180 }));
+  expect(go.visit).not.toHaveBeenCalled();
+  click('[aria-label^="Rigel,"]');
+  move('180');
+  click('.figure-info button');
+  expect(slider.value).toBe('90');
+  expect(go.visit).toHaveBeenCalledOnce();
+  const track = required(takeStar(document)?.track);
+  track.draw(1, 18, 'orange');
+  expect(field.style.getPropertyValue('--destination')).toBe('orange');
+  track.returnToFigure();
+  expect(dialog.classList.contains('in-flight')).toBe(false);
+  move('0');
+  click('header button');
+  expect(go.sky).toHaveBeenCalledOnce();
+  close();
+  media.mockRestore();
 });

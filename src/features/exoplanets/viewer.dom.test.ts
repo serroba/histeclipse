@@ -413,3 +413,44 @@ it('shows a star without a listed system without inventing a planet, radius or o
   expect(release).toHaveBeenCalledOnce();
   stage.dispatchEvent(new Event('cancel'));
 }, 15000);
+
+it('hands a constellation flight back once, including after a cancelled return', async () => {
+  const store = createStore<ViewState>({
+    ...defaultViewState(new Date()),
+    mode: 'globe',
+    constellation: 'Ori',
+    exo: '7599',
+  });
+  const part = mountExoplanets({
+    store,
+    base: '/',
+    fetchJson: () => Promise.resolve(Response.json(nearby)),
+  });
+  document.body.append(...part.elements);
+  const stage = document.querySelector('dialog');
+  if (!stage) throw new Error('Missing dialog');
+  store.subscribe(part.render);
+  const track = { draw: vi.fn(), returnToFigure: vi.fn() };
+  holdStar(document, { x: 20, y: 30, track, release: vi.fn() });
+  part.render(store.get());
+  await vi.waitFor(() => {
+    expect(track.draw).toHaveBeenCalled();
+  }, 5000);
+  stage.querySelector<HTMLButtonElement>('.flight-controls button:last-child')?.click();
+  await vi.waitFor(() => {
+    expect(stage.classList.contains('arriving')).toBe(false);
+  }, 3500);
+  const leave = () => {
+    store.set((s) => ({ ...s, exo: null }));
+  };
+  leave();
+  expect(stage.classList.contains('receding')).toBe(true);
+  store.set((s) => ({ ...s, exo: '7599' }));
+  expect(stage.classList.contains('receding')).toBe(false);
+  expect(track.returnToFigure).not.toHaveBeenCalled();
+  leave();
+  await vi.waitFor(() => {
+    expect(stage.open).toBe(false);
+  }, 2500);
+  expect(track.returnToFigure).toHaveBeenCalledOnce();
+}, 15000);

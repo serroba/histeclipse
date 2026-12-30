@@ -323,3 +323,32 @@
     align-self: end;
   }
 }
+
+.figure-explorer::backdrop {
+  background: transparent;
+}
+.figure-explorer.in-flight
+  :where(
+    header,
+    footer,
+    .figure-heading,
+    svg,
+    .figure-sun,
+    .figure-core,
+    .figure-dot:not([aria-pressed='true']),
+    .figure-dot span
+  ) {
+  opacity: var(--context);
+}
+.figure-explorer.in-flight .figure-dot[aria-pressed='true'] {
+  outline: none;
+}
+.figure-explorer.in-flight .figure-dot[aria-pressed='true']::before {
+  background: var(--destination, white);
+  box-shadow:
+    0 0 8px var(--destination, white),
+    0 0 21px var(--destination, white);
+  width: var(--disc);
+  height: var(--disc);
+  position: absolute;
+}

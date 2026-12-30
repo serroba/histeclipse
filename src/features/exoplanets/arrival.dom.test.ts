@@ -2,9 +2,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { holdStar } from '../../ui/starArrival';
 import { PerspectiveCamera } from 'three';
-import { entryCamera, starlight } from './camera';
+import { entryCamera, starlight, orbitCamera } from './camera';
+import { sightOf } from './sight';
 import { flightRadius } from './passage';
-import { arrival } from './arrival';
+import { arrival, recede } from './arrival';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -78,3 +79,70 @@ it.each([1, 0.18])(
     expect(field.style.getPropertyValue('--limb')).toBe('');
   },
 );
+
+it('pulls the rendered disc back to the flight position and cancels a stale return', () => {
+  vi.useFakeTimers();
+  const { stage, flight, field } = landing();
+  stage.classList.add('exo-stage');
+  flight.finish();
+  const dolly = entryCamera(field);
+  const camera = new PerspectiveCamera(38, 1);
+  camera.position.z = 4;
+  Object.defineProperty(field, 'clientHeight', { value: 480 });
+  const close = vi.fn();
+  const stop = recede(stage, close);
+  expect(dolly.active()).toBe(true);
+  vi.advanceTimersByTime(320);
+  const middle = dolly.view(camera, 1);
+  expect(middle.position.z).toBeGreaterThan(4);
+  expect(field.style.translate).toContain('px');
+  stop();
+  vi.advanceTimersByTime(700);
+  expect(close).not.toHaveBeenCalled();
+  expect(dolly.active()).toBe(false);
+  recede(stage, close);
+  vi.advanceTimersByTime(700);
+  expect(close).toHaveBeenCalledOnce();
+  expect(stage.dataset['recede']).toBeUndefined();
+  field.remove();
+  recede(stage, close);
+  expect(close).toHaveBeenCalledTimes(2);
+});
+
+it('crosses the neighbourhood boundary only with a fresh outward gesture', () => {
+  const canvas = document.createElement('canvas');
+  const back = vi.fn();
+  const orbit = orbitCamera(canvas, back);
+  const sight = sightOf(
+    {
+      system: { name: 'Star', parallax: 5, index: 0, hip: 1, planets: [] },
+      focus: 'star',
+      linear: false,
+      outside: 'Constellation',
+    },
+    1,
+  );
+  orbit.stand(sight, true, 0);
+  function touch(kind: string, gap?: number) {
+    const event = new Event(kind);
+    const point = (clientX: number) => ({ clientX, clientY: 50 });
+    Object.defineProperty(event, 'touches', {
+      value: gap !== undefined ? [point(0), point(gap)] : [point(0)],
+    });
+    canvas.dispatchEvent(event);
+  }
+  touch('touchstart', 100);
+  orbit.camera.position.setLength(sight.limit);
+  touch('touchmove', 30);
+  expect(back).not.toHaveBeenCalled();
+  touch('touchstart');
+  touch('touchstart', 100);
+  touch('touchmove', 95);
+  touch('touchmove', 70);
+  touch('touchmove', 40);
+  expect(back).toHaveBeenCalledOnce();
+  for (const deltaY of [120, 8, -30, 2000, 2000])
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY }));
+  expect(back).toHaveBeenCalledTimes(3);
+  orbit.dispose();
+});

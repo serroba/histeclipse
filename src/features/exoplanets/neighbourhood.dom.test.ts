@@ -38,6 +38,7 @@ it('projects neighbours from the moving eye, measuring their labels from the fix
   const left = (name: string) =>
     Number.parseFloat(host.querySelector<HTMLElement>(name)?.style.left ?? '');
   draw(sight.limit);
+  expect(space.departure(camera)?.lightYears).toBeCloseTo(sight.lightYears?.(sight.limit) ?? 0);
   expect(marks?.textContent).toContain('Our Sun≈ 30 ly');
   expect(marks?.textContent).toContain('Neighbour≈ 30 ly');
   expect(marks?.textContent).not.toMatch(/Behind|Target/);

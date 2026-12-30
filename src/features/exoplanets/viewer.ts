@@ -1,3 +1,4 @@
+import type { NeighbourPose, StarTrack } from '../../ui/starArrival';
 import type { NamedStar } from '../../data/starNames';
 import { journey } from './journey';
 import type { FigureDepths } from '../../data/figureDepths';
@@ -13,8 +14,9 @@ import { systemRuler } from './ruler';
 import { createScene } from './scene';
 
 export interface Viewer {
+  departure(): NeighbourPose | undefined;
   render(state: ViewState): void;
-  approach(arrive: (fromSpace?: boolean) => void): void;
+  approach(arrive: (fromSpace?: boolean) => void, track?: StarTrack): void;
   dispose(): void;
 }
 
@@ -326,8 +328,9 @@ export function createViewer(
   }, 1 / 60);
   loop.start();
   return {
-    approach(arrive) {
-      trip.approach(current, arrive);
+    departure: () => scene.departure(),
+    approach(arrive, track) {
+      trip.approach(current, arrive, track);
     },
     render(state) {
       const [id, name] = (state.exo ?? '').split('~');

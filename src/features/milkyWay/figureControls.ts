@@ -55,17 +55,55 @@ function gestures(
   );
 }
 
-export function figureControls(
-  field: HTMLElement,
-  draw: () => void,
-): {
+interface Controls {
   range: HTMLElement;
   slider: HTMLInputElement;
   spin: Quaternion;
-  travel: (target: number) => void;
+  travel: (target: number, done?: () => void) => void;
   stop: () => void;
   describe: (text: string) => void;
-} {
+}
+
+function navigate(
+  field: HTMLElement,
+  slider: HTMLInputElement,
+  spin: Quaternion,
+  stop: () => void,
+  update: (value: number) => void,
+  visit: (start: boolean) => boolean,
+) {
+  let inward = 0;
+  let last = 0;
+  gestures(
+    field,
+    stop,
+    (delta) => {
+      const now = performance.now();
+      if (now - last > 300 || delta > 0) inward = 0;
+      last = now;
+      if (delta < 0 && slider.valueAsNumber <= 90) {
+        inward -= delta;
+        if (visit(inward > 12)) {
+          if (inward > 12) inward = 0;
+          return;
+        }
+      }
+      update(slider.valueAsNumber + delta);
+    },
+    (dx, dy) => {
+      if (slider.valueAsNumber === 0) return;
+      spin
+        .multiply(new Quaternion().setFromEuler(new Euler(-dy * 0.008, -dx * 0.008, 0)))
+        .normalize();
+      update(slider.valueAsNumber);
+    },
+  );
+}
+export function figureControls(
+  field: HTMLElement,
+  draw: () => void,
+  visit: (start: boolean) => boolean,
+): Controls {
   const spin = new Quaternion();
   const slider = element('input', {
     type: 'range',
@@ -85,7 +123,7 @@ export function figureControls(
     if (slider.valueAsNumber === 0) spin.identity();
     draw();
   }
-  function travel(target: number) {
+  function travel(target: number, done?: () => void) {
     stop();
     const start = performance.now(),
       from = slider.valueAsNumber;
@@ -93,6 +131,7 @@ export function figureControls(
       const t = Math.min(1, Math.max(0, (now - start) / (650 + Math.abs(target - from) * 7)));
       update(from + (target - from) * t * t * (3 - 2 * t));
       frame = t < 1 ? requestAnimationFrame(tick) : 0;
+      if (t === 1) done?.();
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) tick(Infinity);
     else frame = requestAnimationFrame(tick);
@@ -109,20 +148,7 @@ export function figureControls(
     stop();
     update(slider.valueAsNumber);
   });
-  gestures(
-    field,
-    stop,
-    (delta) => {
-      update(slider.valueAsNumber + delta);
-    },
-    (dx, dy) => {
-      if (slider.valueAsNumber === 0) return;
-      spin
-        .multiply(new Quaternion().setFromEuler(new Euler(-dy * 0.008, -dx * 0.008, 0)))
-        .normalize();
-      update(slider.valueAsNumber);
-    },
-  );
+  navigate(field, slider, spin, stop, update, visit);
   function describe(text: string) {
     slider.setAttribute('aria-valuetext', text);
     buttons.forEach((button, i) => {

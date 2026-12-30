@@ -1,3 +1,4 @@
+import type { StarTrack } from '../../ui/starArrival';
 import type { NamedStar } from '../../data/starNames';
 import type { FigureDepths } from '../../data/figureDepths';
 import { visitField } from '../../data/starVisits';
@@ -30,7 +31,11 @@ export function journey(
   landmarks: Map<number, string>;
   stop: () => void;
   find: (id: string | undefined, name: string | undefined) => System | undefined;
-  approach: (current: System | undefined, arrive: (space?: boolean) => void) => void;
+  approach: (
+    current: System | undefined,
+    arrive: (space?: boolean) => void,
+    track?: StarTrack,
+  ) => void;
 } {
   const { field: stars, names: named } = visitField(nearby, namedStars, depths);
   // Keep the catalogue name shown on a map marker when arriving from the Galaxy.
@@ -61,14 +66,21 @@ export function journey(
       if (s && (s.planets.length || name === 'star' || name === 'sky')) return s;
       return undefined;
     },
-    approach(current: System | undefined, arrive: (space?: boolean) => void) {
+    approach(current: System | undefined, arrive: (space?: boolean) => void, track?: StarTrack) {
       if (!current) {
         arrive();
         return;
       }
-      closeFlight = flight(host, points, landmarks, display(current), () => {
-        arrive(true);
-      });
+      closeFlight = flight(
+        host,
+        points,
+        landmarks,
+        display(current),
+        () => {
+          arrive(true);
+        },
+        track,
+      );
     },
   };
 }

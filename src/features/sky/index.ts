@@ -31,6 +31,7 @@ import { createFigureSwitch } from './figureSwitch';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
 import type { MountedPart, PartContext } from '../part';
+import { holdSky, takeSky } from '../../ui/skyDeparture';
 import './sky.css';
 
 /** How long the sky takes to turn and close in on a tapped body, ms, before going to it. */
@@ -115,6 +116,7 @@ export function mountSky(context: SkyContext): SkyPart {
   aimSwitch.root.append(stars, key);
   let updateStars: (() => void) | undefined;
   let scene: SkyScene | null = null;
+  let departing = false;
   let insets = { top: 0, bottom: 0 };
   // The scene's code and the stars, loaded the first time the sky opens. A failed load waits for
   // Try again in its notice, not asked again at every moment shown (#1130).
@@ -137,6 +139,32 @@ export function mountSky(context: SkyContext): SkyPart {
     },
     retryInNotice: true,
   });
+  function enterFigure(id: string) {
+    departing = true;
+    holdSky(container.ownerDocument, {
+      ...insets,
+      box: container.getBoundingClientRect(),
+      restore: () => {
+        scene?.setVisible(true);
+      },
+      release: () => {
+        departing = false;
+        if (store.get().mode !== 'sky') scene?.setVisible(false);
+      },
+    });
+    store.set((current) => ({
+      ...current,
+      mode: 'globe',
+      focus: 'earth',
+      view: 'free',
+      constellation: id,
+    }));
+  }
+  function keepSky(state: ViewState, inSky: boolean) {
+    if (departing && (inSky || state.constellation === null))
+      takeSky(container.ownerDocument)?.release();
+    if (!inSky && !departing) scene?.setVisible(false);
+  }
   function open(): void {
     if (scene !== null) return;
     skyLoad.want();
@@ -154,13 +182,7 @@ export function mountSky(context: SkyContext): SkyPart {
       moonTextureUrl: `${base}textures/moon-lroc-1k.jpg`,
       // A figure's name tapped: out into space, to see it among its stars (milkyWay's figure).
       pickFigure: (figure) => {
-        store.set((current) => ({
-          ...current,
-          mode: 'globe',
-          focus: 'earth',
-          view: 'free',
-          constellation: figure.id,
-        }));
+        enterFigure(figure.id);
       },
     });
     scene.setInsets(insets.top, insets.bottom);
@@ -282,8 +304,8 @@ export function mountSky(context: SkyContext): SkyPart {
     cultureSwitch.render(state.culture, inSky);
     aimSwitch.render(inSky, context.ephemerides.moon() !== null);
     const marks = context.marks(state);
+    keepSky(state, inSky);
     if (!inSky) {
-      scene?.setVisible(false);
       return;
     }
     open();

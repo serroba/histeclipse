@@ -20,10 +20,55 @@ export interface OrbitCamera {
   dispose(): void;
 }
 
-export function orbitCamera(canvas: HTMLCanvasElement): OrbitCamera {
+// Require a fresh gesture at the far stop. The pinch that revealed the
+// neighbourhood must leave time to explore it before returning to the figure.
+function beyond(canvas: HTMLCanvasElement, ready: () => boolean, back: () => void) {
+  let last = -Infinity;
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      const now = performance.now();
+      const fresh = now - last > 300 || event.deltaY > window.innerHeight;
+      last = now;
+      if (fresh && event.deltaY > 0 && ready()) back();
+    },
+    true,
+  );
+  function span(event: TouchEvent) {
+    const [a, b] = Array.from(event.touches);
+    return a && b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0;
+  }
+  let start = 0;
+  canvas.addEventListener(
+    'touchstart',
+    (event) => {
+      start = ready() ? span(event) : 0;
+    },
+    { passive: true },
+  );
+  canvas.addEventListener(
+    'touchmove',
+    (event) => {
+      const gap = span(event);
+      if (start > 0 && gap > 0 && gap < start * 0.85) {
+        start = 0;
+        back();
+      }
+    },
+    { passive: true },
+  );
+}
+
+export function orbitCamera(canvas: HTMLCanvasElement, back: () => void): OrbitCamera {
   const camera = new PerspectiveCamera(38, 1, 0.0005, 300);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
+  beyond(
+    canvas,
+    () =>
+      sight?.lightYears !== undefined && camera.position.length() >= controls.maxDistance * 0.999,
+    back,
+  );
   let sight: Sight | undefined;
   let glide: ZoomFlight | undefined;
   // A hand on the view takes over from a glide.
@@ -121,9 +166,9 @@ export function entryCamera(host: HTMLElement): {
   readonly active: () => boolean;
   view(camera: PerspectiveCamera, radius: number): PerspectiveCamera;
 } {
-  const stage = host.closest('.exo-stage');
+  const stage = host.closest<HTMLElement>('.exo-stage');
   const travelling = new PerspectiveCamera();
-  const active = () => stage?.classList.contains('arriving') === true;
+  const active = () => stage?.matches('.arriving,.receding') === true;
   let start: number | undefined;
   return {
     active,
@@ -134,12 +179,14 @@ export function entryCamera(host: HTMLElement): {
       const t = start === undefined ? 0 : Math.min(1, (performance.now() - start) / 900);
       travelling.copy(camera);
       let factor = 9;
-      if (stage?.classList.contains('from-space') === true) {
+      if (stage?.matches('.from-space,.receding') === true) {
         const disc = flightRadius(stage.clientWidth, stage.clientHeight, 1);
         const distance = radius * Math.hypot(1, focal(host, camera) / disc);
         factor = distance / camera.position.length();
       }
-      travelling.position.multiplyScalar(1 + (factor - 1) * (1 - t) ** 3);
+      const pull = stage?.dataset['recede'];
+      if (pull === undefined) travelling.position.multiplyScalar(1 + (factor - 1) * (1 - t) ** 3);
+      else travelling.position.multiplyScalar(factor ** Number(pull));
       travelling.updateMatrixWorld();
       return travelling;
     },

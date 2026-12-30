@@ -1,3 +1,4 @@
+import type { NeighbourPose } from '../../ui/starArrival';
 import { neighbourhood } from './neighbourhood';
 import { estimatedStars } from '../../data/starVisits';
 import { heatColor, temperatureFromBV } from '../../sky/starColor';
@@ -255,6 +256,7 @@ function place(
 }
 
 export interface SceneView {
+  departure(): NeighbourPose | undefined;
   show(subject: Subject): void;
   look(view: Outlook): void;
   draw(jd: number): void;
@@ -263,13 +265,18 @@ export interface SceneView {
   dispose(): void;
 }
 
-function surroundings(host: HTMLElement, points: StarPoints, names: ReadonlyMap<number, string>) {
+function surroundings(
+  host: HTMLElement,
+  points: StarPoints,
+  names: ReadonlyMap<number, string>,
+  back: () => void,
+) {
   const dolly = entryCamera(host);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
   const labels = element('div', { class: 'exo-labels' });
   host.append(canvas, labels);
-  const orbit = orbitCamera(canvas);
+  const orbit = orbitCamera(canvas, back);
   const { camera } = orbit;
   const space = neighbourhood(host, points, names, (d) => {
     orbit.go(d, 'glide');
@@ -288,7 +295,14 @@ function surroundings(host: HTMLElement, points: StarPoints, names: ReadonlyMap<
     space.label(eye, starlight(host, eye, model.sun.visible ? model.sun.scale.x : 0));
     renderer.render(scene, eye);
   }
-  return { dolly, renderer, labels, orbit, camera, space, root, paint };
+  function release() {
+    orbit.dispose();
+    dispose(root);
+    renderer.dispose();
+    renderer.forceContextLoss();
+    host.replaceChildren();
+  }
+  return { dolly, renderer, labels, orbit, camera, space, root, paint, release };
 }
 
 export function createScene(
@@ -299,10 +313,13 @@ export function createScene(
   back: () => void,
   names: ReadonlyMap<number, string>,
 ): SceneView {
-  const { dolly, renderer, labels, orbit, camera, space, root, paint } = surroundings(
+  const { dolly, renderer, labels, orbit, camera, space, root, paint, release } = surroundings(
     host,
     points,
     names,
+    () => {
+      if (subject?.outside === 'Constellation') back();
+    },
   );
   let model: Built | undefined;
   let subject: Subject | undefined;
@@ -359,15 +376,12 @@ export function createScene(
       drawnFrom.copy(eye.position);
       paint(model, subject.focus, jd, eye, distance);
     },
+    departure: () => (closeSky ? undefined : space.departure(camera)),
     go: orbit.go,
     dispose() {
       closeSky?.();
       observer.disconnect();
-      orbit.dispose();
-      dispose(root);
-      renderer.dispose();
-      renderer.forceContextLoss();
-      host.replaceChildren();
+      release();
     },
   };
 }
