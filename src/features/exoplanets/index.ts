@@ -4,7 +4,7 @@ import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
 import { mountTermTips } from '../../ui/terms';
 import type { PartContext, MountedPart } from '../part';
-import { arrival } from './arrival';
+import { arrival, recede } from './arrival';
 import type { ViewState } from '../../state/viewState';
 import type { Viewer } from './viewer';
 import './systems.css';
@@ -27,12 +27,7 @@ function wayBack(state: ViewState) {
   return state.camera.distance > 7e8 ? 'Nearby stars' : 'Solar System';
 }
 
-/** The catalogue and WebGL stage load only on the first visit. */
-export function mountExoplanets({
-  store,
-  base,
-  fetchJson,
-}: Pick<PartContext, 'store' | 'base' | 'fetchJson'>): MountedPart & { open: () => void } {
+function systemWindow(store: PartContext['store']) {
   const stage = element('dialog', { class: 'exo-stage', 'aria-label': 'Exoplanets' });
   const exit = element('button', { type: 'button', class: 'exo-exit' }, '← Solar System');
   const host = element('div', { class: 'exo-content' });
@@ -44,10 +39,34 @@ export function mountExoplanets({
     store.set((state) => ({ ...state, exo }));
   };
   bindExit(stage, exit, choose);
+  function clear() {
+    stage.close();
+    tips.remove();
+    host.replaceChildren();
+  }
+  return { stage, host, exit, tips, choose, clear };
+}
+
+/** The catalogue and WebGL stage load only on the first visit. */
+export function mountExoplanets({
+  store,
+  base,
+  fetchJson,
+}: Pick<PartContext, 'store' | 'base' | 'fetchJson'>): MountedPart & { open: () => void } {
+  const { stage, host, exit, tips, choose, clear } = systemWindow(store);
+  let interrupt: (() => void) | undefined;
   let viewer: Viewer | undefined;
   let generation = 0;
   let departure: string;
   let landing: ReturnType<typeof arrival> | undefined;
+  function close() {
+    interrupt = undefined;
+    landing?.track?.returnToFigure(viewer?.departure());
+    landing?.finish();
+    viewer?.dispose();
+    viewer = undefined;
+    clear();
+  }
   return {
     open() {
       choose('7599');
@@ -56,16 +75,15 @@ export function mountExoplanets({
     watches: (state) => [state.exo, state.time],
     render(state) {
       if (state.exo === null) {
-        if (!stage.open) return;
+        if (!stage.open || interrupt) return;
         generation++;
-        landing?.finish();
-        viewer?.dispose();
-        viewer = undefined;
-        stage.close();
-        tips.remove();
-        host.replaceChildren();
+        if (landing?.track && state.constellation !== null && viewer && !viewer.departure())
+          interrupt = recede(stage, close);
+        else close();
         return;
       }
+      interrupt?.();
+      interrupt = undefined;
       if (stage.open) {
         if (departure !== state.exo) landing?.finish();
         viewer?.render(state);
@@ -97,7 +115,7 @@ export function mountExoplanets({
             current.exo === state.exo &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches
           )
-            viewer.approach(landing.reveal);
+            viewer.approach(landing.reveal, landing.track);
           else landing?.reveal();
         })
         .catch(() => {

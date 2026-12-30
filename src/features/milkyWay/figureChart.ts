@@ -1,6 +1,7 @@
 import type { Quaternion } from 'three';
 import type { StarFile } from './starFile';
 import { figureBackdrop } from './figureBackdrop';
+import type { Move } from './figureCamera';
 import type { FigureFrame } from './figureProjection';
 import type { DepthStar } from '../../data/figureDepths';
 import { element } from '../../ui/dom';
@@ -187,6 +188,16 @@ function names(
 }
 
 /** Keep the real stars and their hit targets in one coordinate system. */
+interface Chart {
+  draw: (
+    value: number,
+    selected: Landmark | undefined,
+    spin: Quaternion,
+    move?: Move,
+  ) => FigureFrame | undefined;
+  dispose: () => void;
+}
+
 export function figureChart(
   field: HTMLElement,
   figure: FigureInSpace,
@@ -195,14 +206,7 @@ export function figureChart(
   pick: (item: Landmark) => void,
   load: StarFile['stars'],
   focus: () => void,
-): {
-  draw: (
-    value: number,
-    selected: Landmark | undefined,
-    spin: Quaternion,
-  ) => FigureFrame | undefined;
-  dispose: () => void;
-} {
+): Chart {
   const backdrop = figureBackdrop(field, load);
   const project = figureProjection(figure, zenith);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -219,10 +223,16 @@ export function figureChart(
   const gold = new Set(stars.filter((s) => s.belt).map((s) => s.star.hip));
 
   const locate = anchors(field, figure, focus);
-  function draw(value: number, selected: Landmark | undefined, spin: Quaternion) {
+  function draw(value: number, selected: Landmark | undefined, spin: Quaternion, move?: Move) {
     const { clientWidth: width, clientHeight: height } = field;
     if (!width || !height) return;
-    const frame = project(value, width, height, spin);
+    const frame = project(
+      value,
+      width,
+      height,
+      spin,
+      move ? { move, box: field.getBoundingClientRect() } : undefined,
+    );
     backdrop?.paint(frame, width, height);
     const grouped = locate(frame, selected);
     const points = frame.stars;

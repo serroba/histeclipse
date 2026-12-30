@@ -8,6 +8,7 @@ import { formatDate, formatTimeOfDay } from '../../time/format';
 import { placeText } from '../../ui/placeText';
 import { element } from '../../ui/dom';
 import { holdStar } from '../../ui/starArrival';
+import { figureTravel } from './figureTravel';
 import { figureControls } from './figureControls';
 import type { StarFile } from './starFile';
 import { certainties, type FigureInSpace } from './figureInSpace';
@@ -71,7 +72,7 @@ function evidence(figure: FigureInSpace, open: () => void) {
   );
 }
 
-function selection(field: HTMLElement, info: HTMLElement, go: Journey, redraw: () => void) {
+function selection(info: HTMLElement, visit: (item: Landmark) => void, redraw: () => void) {
   let selected: Landmark | undefined;
   const clear = action('×', () => {
     pick(undefined);
@@ -87,18 +88,7 @@ function selection(field: HTMLElement, info: HTMLElement, go: Journey, redraw: (
       if (item.visit)
         info.append(
           action('Visit star', () => {
-            const dot = field
-              .querySelector(
-                '.figure-locator:not([hidden]), .figure-dot[aria-pressed="true"]:not([hidden])',
-              )
-              ?.getBoundingClientRect();
-            if (dot)
-              holdStar(document, {
-                x: dot.left + dot.width / 2,
-                y: dot.top + dot.height / 2,
-                release: () => undefined,
-              });
-            go.visit(destinationFor(item.star.hip));
+            visit(item);
           }),
         );
       info.append(clear);
@@ -123,60 +113,50 @@ function heading(figure: FigureInSpace, state: ViewState) {
   );
 }
 
-/** The original figure stays mounted beneath a star visit, including its orientation, zoom and selection. */
-export function exploreFigure(
-  figure: FigureInSpace,
-  state: ViewState,
-  jdTT: JulianDay,
-  names: StarNames | null,
+function navigation(
+  field: HTMLElement,
+  controls: ReturnType<typeof figureControls>,
+  route: ReturnType<typeof figureTravel>,
   go: Journey,
-): () => void {
-  const orion = state.culture === 'modern' && state.constellation === 'Ori';
-  const stars = destinations(figure, names, orion);
-  const zenith = horizonMatrix(
-    state.location ?? state.camera.target,
-    momentJulianDay(state.time),
-    jdTT,
-  )[2];
-  const field = element('div', { class: 'figure-field' });
-  const controls = figureControls(field, draw);
-  const info = element('div', { class: 'figure-info', 'aria-live': 'polite', hidden: '' });
-  const caption = element('p', { class: 'figure-guide' });
-  const readout = element('span');
-  const notes = evidence(figure, () => {
-    dispose();
-    go.beside();
-  });
-  const dialog = element(
-    'dialog',
-    { class: 'figure-explorer', 'aria-label': figure.name + ' in 3D' },
-    element('header', {}, action('← Back to the sky', go.sky), readout),
-    heading(figure, state),
-    field,
-    element('footer', {}, caption, info, controls.range, notes),
-  );
-  const selected = selection(field, info, go, draw);
-  const plot = figureChart(field, figure, zenith, stars, selected.pick, go.load, () => {
-    controls.travel(90);
-  });
-  function draw() {
-    const value = controls.slider.valueAsNumber;
-    const frame = plot.draw(value, selected.current(), controls.spin);
-    if (!frame) return;
-    const text =
-      value === 0
-        ? 'From Earth'
-        : '≈ ' + Number(frame.across.toPrecision(2)).toLocaleString('en') + ' ly across';
-    readout.textContent = text;
-    controls.describe(text.replace(' ly', ' light-years'));
-    caption.hidden = !!selected.current();
-    caption.textContent =
-      value === 0
-        ? (orion ? 'Orion’s Belt is in gold. ' : '') + 'Tap a star or pinch to travel out.'
-        : frame.grouped
-          ? 'Modelled Milky Way · Tap the marker to return to the stars.'
-          : 'Drag to orbit · Pinch or scroll to see the Milky Way.';
+) {
+  function visit(item: Landmark) {
+    if (document.querySelector('.exo-stage[open]')) return;
+    controls.stop();
+    if (controls.slider.valueAsNumber > 90) {
+      controls.travel(90, () => {
+        visit(item);
+      });
+      return;
+    }
+    const dot = field.querySelector('.figure-dot[aria-pressed="true"]')?.getBoundingClientRect();
+    if (dot)
+      holdStar(document, {
+        x: dot.left + dot.width / 2,
+        y: dot.top + dot.height / 2,
+        track: route.track(item.star),
+        release: () => undefined,
+      });
+    go.visit(destinationFor(item.star.hip));
   }
+  function back() {
+    controls.stop();
+    if (controls.slider.valueAsNumber > 0)
+      controls.travel(0, () => {
+        route.back(go.sky);
+      });
+    else route.back(go.sky);
+  }
+  return { visit, back };
+}
+function show(
+  dialog: HTMLDialogElement,
+  field: HTMLElement,
+  route: ReturnType<typeof figureTravel>,
+  go: Journey,
+  draw: () => void,
+) {
+  for (const event of ['pointerdown', 'wheel', 'input'])
+    dialog.addEventListener(event, route.cancel, true);
   const observer = new ResizeObserver(draw);
   dialog.addEventListener('keydown', (e) => {
     e.stopPropagation();
@@ -191,8 +171,81 @@ export function exploreFigure(
 
   observer.observe(field);
   draw();
+  route.enter();
+  return observer;
+}
+/** The original figure stays mounted beneath a star visit, including its orientation, zoom and selection. */
+export function exploreFigure(
+  figure: FigureInSpace,
+  state: ViewState,
+  jdTT: JulianDay,
+  names: StarNames | null,
+  go: Journey,
+): () => void {
+  const orion = state.culture === 'modern' && state.constellation === 'Ori';
+  const stars = destinations(figure, names, orion);
+  const horizon = horizonMatrix(
+    state.location ?? state.camera.target,
+    momentJulianDay(state.time),
+    jdTT,
+  );
+  const field = element('div', { class: 'figure-field' });
+  const controls = figureControls(field, draw, (start) => {
+    const item = selected.current();
+    if (item?.visit !== true) return false;
+    if (start) visit(item);
+    return true;
+  });
+  const info = element('div', { class: 'figure-info', 'aria-live': 'polite', hidden: '' });
+  const caption = element('p', { class: 'figure-guide' });
+  const readout = element('span');
+  const notes = evidence(figure, () => {
+    dispose();
+    go.beside();
+  });
+  const dialog = element(
+    'dialog',
+    { class: 'figure-explorer', 'aria-label': figure.name + ' in 3D' },
+    element(
+      'header',
+      {},
+      action('← Back to the sky', () => {
+        back();
+      }),
+      readout,
+    ),
+    heading(figure, state),
+    field,
+    element('footer', {}, caption, info, controls.range, notes),
+  );
+  const route = figureTravel(dialog, field, horizon, state.look, draw);
+  const { visit, back } = navigation(field, controls, route, go);
+  const selected = selection(info, visit, draw);
+  const plot = figureChart(field, figure, horizon[2], stars, selected.pick, go.load, () => {
+    controls.travel(90);
+  });
+  function draw() {
+    caption.hidden = !!selected.current();
+    const value = controls.slider.valueAsNumber;
+    const frame = plot.draw(value, selected.current(), controls.spin, route.move());
+    if (!frame) return;
+    const text =
+      value === 0
+        ? 'From Earth'
+        : '≈ ' + Number(frame.across.toPrecision(2)).toLocaleString('en') + ' ly across';
+    readout.textContent = text;
+    controls.describe(text.replace(' ly', ' light-years'));
+    caption.textContent =
+      value === 0
+        ? (orion ? 'Orion’s Belt is in gold. ' : '') + 'Tap a star or pinch to travel out.'
+        : frame.grouped
+          ? 'Modelled Milky Way · Tap the marker to return to the stars.'
+          : 'Drag to orbit · Pinch or scroll to see the Milky Way.';
+  }
+  const observer = show(dialog, field, route, go, draw);
   function dispose() {
     controls.stop();
+    route.dispose();
     plot.dispose();
     observer.disconnect();
     dialog.close();

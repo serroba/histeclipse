@@ -5,9 +5,11 @@ import {
   Points,
   ShaderMaterial,
   Vector3,
+  Quaternion,
   type PerspectiveCamera,
 } from 'three';
 import { element } from '../../ui/dom';
+import type { NeighbourPose } from '../../ui/starArrival';
 import type { StarPoints } from '../../data/nearbyStars';
 import type { System } from './catalogue';
 import type { Sight } from './sight';
@@ -146,6 +148,7 @@ export function neighbourhood(
   names: ReadonlyMap<number, string>,
   go: (distance: number) => void,
 ): {
+  departure(eye: PerspectiveCamera): NeighbourPose | undefined;
   build(system: System): Field['field'];
   measure(sight: Sight): void;
   update(eye: PerspectiveCamera, distance: number): boolean;
@@ -162,6 +165,20 @@ export function neighbourhood(
     if (sight) go(sight.reach);
   });
   return {
+    departure(eye) {
+      if (!field || layer.hidden !== false) return;
+      const box = host.getBoundingClientRect();
+      return {
+        lightYears: field.offset.length(),
+        rotation: eye.quaternion
+          .clone()
+          .invert()
+          .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2)),
+        scale: box.height / (2 * Math.tan((eye.fov * Math.PI) / 360)),
+        x: box.left + box.width / 2,
+        y: box.top + box.height / 2,
+      };
+    },
     measure(next: Sight) {
       sight = next;
     },

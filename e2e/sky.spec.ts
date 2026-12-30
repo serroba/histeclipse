@@ -409,7 +409,7 @@ test('a shared Sydney constellation opens above its controls and restores the or
     .locator('.figure-dot')
     .evaluateAll((dots) => Math.max(...dots.map((el) => el.getBoundingClientRect().bottom)));
   expect(lowest).toBeLessThan(bottom);
-  await pullBack(page, isMobile, viewer.locator('.figure-field'));
+  await zoomStars(page, isMobile, viewer.locator('.figure-field'));
   await expect(viewer.getByRole('slider')).toHaveValue('180');
   await expect(viewer.locator('.figure-locator')).toHaveText('Orion');
   await expect(viewer.locator('.figure-field canvas')).toBeVisible();
@@ -676,10 +676,15 @@ test('visit a named star without a system, skip motion and return by browser Bac
   expect(problems).toEqual([]);
 });
 
-async function pullBack(page: Page, mobile: boolean, canvas = page.locator('.exo-stellar canvas')) {
+async function zoomStars(
+  page: Page,
+  mobile: boolean,
+  canvas = page.locator('.exo-stellar canvas'),
+  inward = false,
+) {
   if (!mobile) {
     await canvas.hover();
-    await page.mouse.wheel(0, 3400);
+    await page.mouse.wheel(0, inward ? -3400 : 3400);
     return;
   }
   const box = await canvas.boundingBox();
@@ -691,12 +696,59 @@ async function pullBack(page: Page, mobile: boolean, canvas = page.locator('.exo
       y: box.y + box.height / 2,
       id: id + 1,
     }));
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(116) });
-  for (const gap of [94, 55, 18])
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: fingers(inward ? 18 : 116),
+  });
+  for (const gap of inward ? [55, 94, 116] : [94, 55, 18])
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(gap) });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await cdp.detach();
 }
+
+test('zoom through the selected star and out to the same 3D constellation', async ({
+  page,
+  isMobile,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto(
+    './?mode=globe&t=2026-01-15T13:00Z&loc=-33.87,151.21&look=342.4,40.9,40&constellation=Ori',
+  );
+  const figure = page.getByRole('dialog', { name: 'Orion in 3D' });
+  await figure.getByRole('slider').fill('90');
+  const star = figure.getByRole('button', { name: /^Betelgeuse,/ });
+  await star.click();
+  const field = figure.locator('.figure-field');
+  const initial = await star.evaluate((node) => node.style.transform);
+  await zoomStars(page, isMobile, field, true);
+  const flight = page.locator('.star-flight');
+  await flight.getByText('Pause').click();
+  await expect(flight.locator('canvas')).toHaveCount(0);
+  await flight.getByRole('slider').fill('500');
+  const dot = page.locator('.figure-dot[aria-pressed="true"]');
+  await expect
+    .poll(async () =>
+      dot.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return Math.hypot(
+          box.x + box.width / 2 - innerWidth / 2,
+          box.y + box.height / 2 - innerHeight / 2,
+        );
+      }),
+    )
+    .toBeLessThan(1);
+  await flight.getByText('Skip flight').click();
+  await expect(page.locator('.exo-stage')).not.toHaveClass(/approaching|arriving/);
+  await zoomStars(page, isMobile);
+  await expect(page.locator('.space-sun')).toBeVisible();
+  await zoomStars(page, isMobile);
+  await expect(page.locator('.exo-stage')).not.toBeVisible();
+  await expect(figure).not.toHaveClass(/in-flight/);
+  await expect(figure.getByRole('slider')).toHaveValue('90');
+  await expect(dot).toHaveAttribute('aria-label', /^Betelgeuse,/);
+  expect(await dot.evaluate((node) => node.style.transform)).toBe(initial);
+  expect(problems).toEqual([]);
+});
 
 test('Betelgeuse fills the view before looking around and returning to Orion', async ({
   page,
@@ -716,7 +768,7 @@ test('Betelgeuse fills the view before looking around and returning to Orion', a
   await expect(page).toHaveURL(/exo=27989(%7E|~)star/);
   await expect(page.locator('.exo-stage')).not.toHaveClass(/approaching|arriving/);
   const arrival = page.url();
-  await pullBack(page, isMobile);
+  await zoomStars(page, isMobile);
   const target = page.getByRole('button', { name: 'Zoom back in on Betelgeuse' });
   await expect(target).toBeVisible();
   await expect(page.locator('.space-sun')).toContainText('427 ly');

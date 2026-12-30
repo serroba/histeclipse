@@ -4,6 +4,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { LY_PER_KPC, R0_KPC, Z_SUN_PC } from '../../astro/milkyWay';
 import type { Vector3 as Triple } from '../../astro/matrix';
+import type { Move } from './figureCamera';
 import type { FigureInSpace } from './figureInSpace';
 
 export interface Spot {
@@ -104,7 +105,13 @@ function bounds(spots: Spot[], sun: Spot, step: number) {
 export function figureProjection(figure: FigureInSpace, zenith: Triple) {
   const pose = frame(figure, zenith);
   const positions = figure.stars.map((s) => ({ hip: s.hip, v: new Vector3(...s.position) }));
-  return (value: number, width: number, height: number, spin = new Quaternion()): FigureFrame => {
+  return (
+    value: number,
+    width: number,
+    height: number,
+    spin = new Quaternion(),
+    motion?: { move: Move; box: DOMRect },
+  ): FigureFrame => {
     const step = value / 90;
     const { view, stereo, growth, depth } = pose(step, width, height, spin);
     function project(v: Vector3) {
@@ -130,7 +137,7 @@ export function figureProjection(figure: FigureInSpace, zenith: Triple) {
       p.x = p.x * scale + offset.x;
       p.y = p.y * scale + offset.y;
     }
-    return {
+    const result = {
       view,
       stereo,
       scale,
@@ -142,5 +149,19 @@ export function figureProjection(figure: FigureInSpace, zenith: Triple) {
       step,
       across: (width * depth) / scale,
     };
+    if (motion) {
+      motion.move(result, motion.box);
+      function relocate(v: Vector3) {
+        const p = v.clone().applyMatrix4(view);
+        const d = -p.z + result.stereo * p.length();
+        // Park landmarks behind the observer off screen, outside the hit area.
+        if (d <= 1e-6) return { x: -100, y: -100 };
+        return { x: offset.x + (result.scale * p.x) / d, y: offset.y - (result.scale * p.y) / d };
+      }
+      for (const { hip, v } of positions) stars.set(hip, relocate(v));
+      result.sun = relocate(new Vector3());
+      result.core = relocate(galacticCentre);
+    }
+    return result;
   };
 }

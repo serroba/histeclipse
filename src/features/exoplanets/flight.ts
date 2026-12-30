@@ -1,7 +1,8 @@
+import type { StarTrack } from '../../ui/starArrival';
 import { estimatedStars } from '../../data/starVisits';
 import type { StarPoints } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
-import { passage } from './passage';
+import { passage, flightRadius } from './passage';
 import './flight.css';
 
 interface Target {
@@ -62,8 +63,28 @@ export function flight(
   names: ReadonlyMap<number, string>,
   target: Target,
   arrive: () => void,
+  track?: StarTrack,
 ): () => void {
   const ui = controls(target);
+  if (track) {
+    ui.canvas.remove();
+    const tint = host
+      .querySelector<HTMLElement>('.exo-field')
+      ?.style.getPropertyValue('--starlight');
+    ui.title.textContent = 'Approaching ' + target.name;
+    ui.root.classList.add('following');
+    ui.seek.setAttribute('aria-label', 'Flight progress');
+    return animate(
+      host,
+      ui,
+      {
+        draw: (t) => {
+          track.draw(t, flightRadius(ui.root.clientWidth, ui.root.clientHeight, t), tint);
+        },
+      },
+      arrive,
+    );
+  }
   const field = passage(ui.canvas, points, target.index, names);
   if (!field) {
     arrive();
@@ -75,7 +96,7 @@ export function flight(
 function animate(
   host: HTMLElement,
   ui: ReturnType<typeof controls>,
-  field: NonNullable<ReturnType<typeof passage>>,
+  field: { distance?: number; draw: (fraction: number) => void },
   arrive: () => void,
 ) {
   const { distance, draw } = field;
@@ -87,7 +108,10 @@ function animate(
   host.inert = true;
   function paint() {
     draw(at);
-    const reading = ly(distance * at) + ' of ' + ly(distance);
+    const reading =
+      distance === undefined
+        ? String(Math.round(at * 100)) + '%'
+        : ly(distance * at) + ' of ' + ly(distance);
     ui.reading.textContent = reading;
     ui.seek.value = String(Math.round(at * 1000));
     ui.seek.setAttribute('aria-valuetext', reading);
@@ -103,6 +127,8 @@ function animate(
   }
   function finish() {
     cancelAnimationFrame(frame);
+    at = 1;
+    paint();
     ui.root.inert = true;
     ui.root.addEventListener('transitionend', dispose, { once: true });
     fallback = window.setTimeout(dispose, 800);

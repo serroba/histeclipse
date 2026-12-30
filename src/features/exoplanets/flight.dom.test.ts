@@ -114,3 +114,22 @@ it('can still open the viewer without a 2D context', () => {
   flight(document.body, points, names, target, arrive)();
   expect(arrive).toHaveBeenCalledOnce();
 });
+
+it('scrubs the existing observer camera and hands off the final disc on skip', () => {
+  vi.useFakeTimers();
+  const host = document.createElement('main');
+  document.body.append(host);
+  const track = { draw: vi.fn(), returnToFigure: vi.fn() };
+  const arrive = vi.fn();
+  const stop = flight(host, points, names, target, arrive, track);
+  expect(document.querySelector('canvas')).toBeNull();
+  const slider = document.querySelector('input');
+  if (!slider) throw new Error('Missing flight progress');
+  slider.value = '500';
+  slider.dispatchEvent(new Event('input'));
+  expect(track.draw).toHaveBeenLastCalledWith(0.5, 3, undefined);
+  document.querySelector<HTMLButtonElement>('.flight-controls button:last-child')?.click();
+  expect(track.draw).toHaveBeenLastCalledWith(1, 3, undefined);
+  expect(arrive).toHaveBeenCalledOnce();
+  stop();
+});

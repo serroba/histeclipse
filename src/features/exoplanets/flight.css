@@ -123,3 +123,29 @@
 .exo-stage.from-space.arriving:not(.approaching) {
   animation: none;
 }
+
+/* The figure camera stays visible and keeps drawing through the approach. */
+.exo-stage.approaching:has(.following),
+.star-flight.following {
+  background: transparent;
+  animation: none;
+}
+.exo-stage.approaching:has(.following) .exo-content {
+  opacity: 0;
+}
+.star-flight.following :where(.flight-caption, .flight-controls) {
+  animation: star-crossfade 380ms 190ms both;
+}
+.star-flight.following strong {
+  display: none;
+}
+.exo-stage.from-space:has(.following):not(.approaching) {
+  animation: star-crossfade 280ms ease-in-out both;
+}
+
+.exo-stage.receding {
+  pointer-events: none;
+}
+.exo-stage.receding :where(.exo-exit, .exo-content > :not(.exo-field), .exo-labels, .exo-space) {
+  animation: star-crossfade 200ms reverse both;
+}
