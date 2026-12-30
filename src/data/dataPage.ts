@@ -13,6 +13,7 @@ import {
   PRODUCTION,
   WOOD,
   NATIONAL_BIOMASS,
+  FOOD,
 } from './energyDownloads.ts';
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
@@ -114,6 +115,9 @@ function row(
   if (dataset.id === 'world-energy')
     entries.push(
       `<li>${link('../?layers=energy&energyView=world&t=1800-06-01T12:00Z', 'Open 1800')} · ${link('../?layers=energy&energyView=world&t=2025-06-01T12:00Z', 'Annual supply')} · ${link(US_ENERGY.licence, 'CC BY 4.0')}</li>`,
+      `<li id="food-supply">${link('../?layers=energy&energyView=food&t=2024-06-01T12:00Z', 'World food supply 1961–2024')} · ${link('../?layers=energy&energyView=food&t=2010-06-01T12:00Z', 'Compare FAO editions')} · ${link('../' + FOOD.csv, 'Food availability (CSV)')}. Estimates in kilocalories per person per day. The two editions use different methods and population estimates. Both appear in 2010–2013. These averages cannot tell us what people ate.</li>`,
+      `<li>World agriculture (CSV) · ${FOOD.tables.map(({ label, href }) => link('../' + href, label)).join(' · ')}. Harvested area can count a field twice. Feed and food are separate uses. Livestock counts cannot tell us how much work animals did.</li>`,
+      `<li>${link('../' + FOOD.bundle, 'All five food and agriculture tables (ZIP)')} · ${link('../' + FOOD.notes, 'FAO sources, units and terms')}. Adapted from FAOSTAT Food Balances and Crops and livestock products, ${link(US_ENERGY.licence, 'CC BY 4.0')}.</li>`,
       `<li id="wood-fuels">${link('../?layers=energy&energyView=biomass&t=1961-06-01T12:00Z', 'World wood fuels 1961–2025')} · ${link('../' + WOOD.csv, 'Wood and charcoal (CSV)')} · ${link('../' + WOOD.notes, 'Methods and terms')}. All figures are estimates. Wood removals already include charcoal feedstock. Industrial uses are included. Neither series measures household energy. FAO. 2026. FAOSTAT: Forestry Production and Trade. [Accessed on 30 December 2026]. ${link(WOOD.source, WOOD.source)} Licence: ${link(US_ENERGY.licence, 'CC-BY-4.0')}.</li>`,
       `<li>${link('../?layers=energy&energyView=biomass&t=1800-06-01T12:00Z', 'Firewood in northwestern and central Europe, 1500–1830')}. The regional example varies the assumed moisture content. No world quantity follows from it.</li>`,
       `<li>${link(NATIONAL_BIOMASS.csv, 'National biomass 1990–2024 (CSV, 1 MB)')} · ${link(NATIONAL_BIOMASS.notes, 'Coverage, flags and terms')}. UNdata, United Nations Statistics Division. Provisional records for six products in 212 reporting areas. Coverage varies. Household consumption is part of final use. Fuel categories cannot identify traditional use. Do not add these flows to existing balances.</li>`,

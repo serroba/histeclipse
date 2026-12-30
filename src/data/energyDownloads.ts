@@ -23,3 +23,16 @@ export const WOOD = {
   notes: 'downloads/wood-fuels/README.txt',
   source: 'https://www.fao.org/faostat/en/#data/FO',
 };
+
+const foodFolder = 'downloads/food/';
+export const FOOD = {
+  csv: foodFolder + 'availability.csv',
+  bundle: foodFolder + 'food-world-1961-2024.zip',
+  notes: foodFolder + 'README.txt',
+  tables: [
+    { label: 'Crop yields', href: foodFolder + 'crops.csv' },
+    { label: 'Wheat balance', href: foodFolder + 'wheat.csv' },
+    { label: 'Livestock', href: foodFolder + 'livestock.csv' },
+    { label: 'Animal feed', href: foodFolder + 'feed.csv' },
+  ],
+};

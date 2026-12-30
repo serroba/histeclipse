@@ -3062,11 +3062,29 @@
     "url": "https://doi.org/10.1093/emph/eoae017",
     "licence": "CC BY 4.0"
   },
+  "faoCropsLivestock": {
+    "name": "FAO · Crops and livestock products",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data/QCL",
+    "licence": "CC BY 4.0 with additional FAO statistical database terms (https://www.fao.org/contact-us/terms/db-terms-of-use/en)"
+  },
   "faoFishingAreas": {
     "name": "FAO Major Fishing Areas",
     "kind": "dataset",
     "url": "https://www.fao.org/fishery/geonetwork?uuid=ac02a460-da52-11dc-9d70-0017f293bd28",
     "licence": "CC BY 4.0"
+  },
+  "faoFoodBalances": {
+    "name": "FAO · Food Balances (2010-)",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data/FBS",
+    "licence": "CC BY 4.0 with additional FAO statistical database terms (https://www.fao.org/contact-us/terms/db-terms-of-use/en)"
+  },
+  "faoFoodLegacy": {
+    "name": "FAO · Food Balances (-2013, old methodology and population)",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data/FBSH",
+    "licence": "CC BY 4.0 with additional FAO statistical database terms (https://www.fao.org/contact-us/terms/db-terms-of-use/en)"
   },
   "faoStocks2025": {
     "name": "FAO 2025, the state of the world’s fish stocks",

@@ -124,6 +124,18 @@ describe('the data page', () => {
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
     const world = served.split('<tr id="world-energy">')[1]?.split('</tr>')[0];
     expect(world).toContain('Open 1800');
+    expect(world).toContain('id="food-supply"');
+    expect(world).toContain('energyView=food');
+    for (const name of [
+      'availability.csv',
+      'crops.csv',
+      'wheat.csv',
+      'feed.csv',
+      'livestock.csv',
+      'README.txt',
+      'food-world-1961-2024.zip',
+    ])
+      expect(world).toContain('../downloads/food/' + name);
     expect(world).toContain('energyView=biomass');
     expect(world).toContain('downloads/wood-fuels/world.csv');
     expect(world).toContain('downloads/wood-fuels/README.txt');

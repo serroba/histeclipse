@@ -46,6 +46,61 @@ in 1949 and uses gross heat content. The UN uses net heat content and its covera
 includes additional territories for some flows. Do not combine these columns or
 draw them on modern borders.
 
+## World food supply
+
+Open **Energy metabolism → World supply → Food supply** or start with
+[2024](https://histeclipse.limits.world/?layers=energy&energyView=food&t=2024-06-01T12:00Z).
+FAO estimates dietary energy available in kilocalories per person per day.
+Food can go uneaten and people have unequal access to it. Keep these estimates
+separate from recorded intake, dietary requirements, mechanical work and fuel use.
+
+The chart reads the [downloadable CSV](../public/downloads/food/availability.csv)
+only on entry. Each line uses FAOSTAT World (5000, M49 001), Grand Total 2901,
+element 664. The two editions differ in [methods and population](https://files-faostat.fao.org/production/FBS/Key%20differences%20between%20new%20and%20old%20FBS%20June2022%20.pdf).
+The earlier series covers 1961–2013. The current series covers 2010–2024.
+[Compare 2010](https://histeclipse.limits.world/?layers=energy&energyView=food&t=2010-06-01T12:00Z)
+to see both estimates. The current figures are 17.54–20.81 kcal lower in the
+four shared years. Do not join the lines or correct one from the other.
+Leave the clock where it is outside coverage and offer a jump to the nearer end.
+
+The [download notes](../public/downloads/food/README.txt) give credits, permissions,
+units, flag definitions and the sign of stock changes. Repeated harvests can cover
+a field more than once. Crop production, feed and the wheat supply account measure
+different flows. Keep the source residual separate from the balance check. Livestock
+inventories cannot establish work performed. The [evidence review](https://github.com/serroba/histeclipse/issues/2621)
+keeps regional reconstructions, external population, employment, conditional margins
+and raw exports private.
+
+### Rebuild and verify food downloads
+
+The approved historical archive keeps the reviewed FAOSTAT inputs and extraction
+scripts in `data-pipeline/.cache/energy-history/food/`. Restore the three
+[pinned snapshots](../public/downloads/food/sources.csv) under `balances/` (FBSH and FBS)
+and `crops/` (QCL). Follow the archive READMEs to restore the supplementary controls.
+From the repository root, rebuild the selected World rows offline.
+
+```sh
+archive=data-pipeline/.cache/energy-history/food
+(cd "$archive/balances" && python3 -B extract.py)
+(cd "$archive/crops" && python3 -B extract.py)
+(cd "$archive/audit" && python3 -B select_rows.py && python3 -B audit.py)
+sh "$archive/review/check.sh"
+(cd "$archive/review" && shasum -a 256 -c review.sha256)
+diff -r -x '*.zip' "$archive/review/world" public/downloads/food
+cmp "$archive/review/food-world-1961-2024.zip" public/downloads/food/food-world-1961-2024.zip
+```
+
+Without the private archive, verify the published files directly.
+
+```sh
+(cd public/downloads/food && shasum -a 256 -c SHA256SUMS && unzip -t food-world-1961-2024.zip)
+pnpm exec vitest run src/data/foodSupply.test.ts src/features/energy src/data/dataPage.test.ts
+```
+
+For a new edition, check changes to definitions, terms, flags, differences, coverage
+and the chart scale before updating the source manifest and hashes. Replace only the
+reviewed World tables and credits. Check the ZIP contents against the unpacked files.
+
 ## Wood fuels
 
 Open [Wood fuels in 1961](https://histeclipse.limits.world/?layers=energy&energyView=biomass&t=1961-06-01T12:00Z).

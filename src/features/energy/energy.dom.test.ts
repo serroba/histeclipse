@@ -502,3 +502,57 @@ describe('wood fuels on the shared clock', () => {
     expect(state().energyView).toBe('world');
   });
 });
+
+describe('world food availability', () => {
+  const food = (year: number): ViewState => ({
+    ...on,
+    energyView: 'food',
+    time: defaultViewState(new Date(String(year) + '-06-01')).time,
+  });
+  it('uses one clock for both editions, with explicit gaps and no population or country requests', async () => {
+    const { show, instance, fetchJson, container, visit, refresh } = setup();
+    show(food(1800));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    const panel = container.querySelector('.food-supply');
+    expect(instance.said?.()).toContain('No world food estimate for 1800');
+    const jump = panel?.querySelector<HTMLButtonElement>(':scope > button');
+    jump?.click();
+    expect(visit).toHaveBeenLastCalledWith(1961, { first: 1961, last: 2024 });
+    show(food(1961));
+    expect(instance.said?.()).toContain('Earlier 2,196.09');
+    expect(instance.said?.()).not.toContain('Current');
+    const slider = panel?.querySelector('input');
+    if (!slider) throw new Error('Missing food chart');
+    slider.value = '2013';
+    slider.dispatchEvent(new Event('input'));
+    expect(visit).toHaveBeenLastCalledWith(2013, { first: 1961, last: 2024 });
+    show(food(2013));
+    expect(slider.getAttribute('aria-valuetext')).toContain('Earlier 2,883.95 · Current 2,863.33');
+    expect(panel?.querySelectorAll('svg path')).toHaveLength(2);
+    panel?.querySelector<HTMLButtonElement>('.world-years button:last-child')?.click();
+    expect(visit).toHaveBeenLastCalledWith(2024, { first: 1961, last: 2024 });
+    show(food(2024));
+    expect(instance.said?.()).toContain('Current 3,024.16');
+    expect(instance.said?.()).not.toContain('Earlier');
+    show(food(2025));
+    expect(instance.said?.()).toContain('No world food estimate for 2025');
+    expect(jump?.textContent).toBe('Go to 2024');
+    expect(fetchJson.mock.calls).toEqual([['/downloads/food/availability.csv']]);
+  });
+  it('leaves a route to the map after a failed food request', async () => {
+    const { show, fetchJson, container, refresh, state } = setup();
+    fetchJson.mockResolvedValueOnce(new Response('', { status: 503 }));
+    show(food(1800));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    expect(container.textContent).toContain('Food supply unavailable');
+    container.querySelector<HTMLButtonElement>('.world-actions button')?.click();
+    expect(state().energyView).toBe('countries');
+    expect(state().time.date.year).toBe(1990);
+  });
+});
