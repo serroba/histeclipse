@@ -1,0 +1,33 @@
+source_label,year,manufacturing_hours_per_week
+Australia,1870,56.18
+Australia,1913,48.93
+Australia,1938,44.91
+Australia,1950,39.953333
+Canada,1870,57.24
+Canada,1913,56.3
+Canada,1938,47.3
+Canada,1950,42.3
+France,1870,66.05
+France,1913,56.837143
+France,1938,38.8
+France,1950,44.4
+Germany,1870,57
+Germany,1913,56.3
+Germany,1938,49.6
+Germany,1950,48.2
+Italy,1870,63.26
+Italy,1913,60
+Italy,1938,40.480769
+Italy,1950,43.835
+Netherlands,1870,65.01
+Netherlands,1913,60.85
+Netherlands,1938,47.7
+Netherlands,1950,48.8
+Switzerland,1870,65.39
+Switzerland,1913,57.707143
+Switzerland,1938,46.3
+Switzerland,1950,47.5
+United States,1870,63
+United States,1913,55.5
+United States,1938,35.6
+United States,1950,40.5

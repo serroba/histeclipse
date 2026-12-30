@@ -42,6 +42,12 @@ export const LABOUR = {
   csv: labourFolder + 'world.csv',
   notes: labourFolder + 'README.txt',
   examples: {
+    farm: labourFolder + 'farm-work.csv',
+    sample: labourFolder + 'hours-24.csv',
+    hay: labourFolder + 'hay-teams.csv',
+    horses: labourFolder + 'farm-horses.csv',
+    manufacturing: labourFolder + 'manufacturing-weeks.csv',
+    payroll: labourFolder + 'us-manufacturing.csv',
     oxen: labourFolder + 'oxen.csv',
     care: labourFolder + 'care.csv',
     malmo: labourFolder + 'malmo.csv',

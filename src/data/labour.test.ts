@@ -52,3 +52,57 @@ describe('ILO weekly hours, November 2025 edition', () => {
       expect(read(LABOUR.notes)).toContain(file.split('/').at(-1));
   });
 });
+
+describe('Separate historical comparisons', () => {
+  it('rejects gaps and invalid quantities and checks both annual series', async () => {
+    const { loadHistory } = await import('./labourHistory');
+    const fetchCsv = (text: string) => () => Promise.resolve(new Response(text));
+    const farm = read(LABOUR.examples.farm);
+    const sample = read(LABOUR.examples.sample);
+    const work = await loadHistory(fetchCsv(farm), '', 'farm');
+    expect(work.rows.findIndex((r) => r.primary > 50) + work.first).toBe(1968);
+    expect(work.rows.at(-1)).toEqual({ primary: 85.2, second: 9.4, third: 5.4 });
+    const time = await loadHistory(fetchCsv(sample), '', 'sample');
+    expect(time.rows.at(-1)?.primary).toBe(1734.6);
+    for (const invalid of [
+      farm.replace('year,', 'period,'),
+      farm.trim().split('\n').slice(0, -1).join('\n'),
+      farm.replace('1925,', '1926,'),
+      farm.replace('2.9,', '-2.9,'),
+      farm.replace('2.9,', '2.9,0,'),
+      farm.replace('2.9,', '34,'),
+    ])
+      await expect(loadHistory(fetchCsv(invalid), '', 'farm')).rejects.toThrow();
+    await expect(
+      loadHistory(fetchCsv(sample.replace('586.764', '586764')), '', 'sample'),
+    ).rejects.toThrow();
+  });
+  it('preserves each sample and its units', () => {
+    const { horses, manufacturing, payroll } = LABOUR.examples;
+    expect(read(horses).trim().split('\n').slice(1)).toEqual([
+      'Illinois,1912,1914,10,18,154,1053',
+      'Ohio,1909,1912,7,16,72,866',
+      'New York,1911,1914,10,18,90,1020',
+    ]);
+    expect(read(LABOUR.notes)).toContain('867 hours');
+    const hay = read(LABOUR.examples.hay)
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((row) => row.split(','));
+    expect(hay).toHaveLength(4);
+    for (const row of hay) expect(Number(row[4])).toBe(Number(row[3]) * Number(row[5]));
+    expect(hay.reduce((hours, row) => hours + Number(row[5]), 0)).toBe(78.5);
+    const weeks = read(manufacturing).trim().split('\n').slice(1);
+    expect(weeks).toHaveLength(32);
+    expect(weeks).toContain('United States,1870,63');
+    expect(weeks).toContain('United States,1950,40.5');
+    const months = read(payroll).trim().split('\n').slice(1);
+    expect(months).toHaveLength(144);
+    months.forEach((row, i) => {
+      const [month, jobs, paid, estimate] = row.split(',');
+      expect(month).toBe(new Date(Date.UTC(1939, i)).toISOString().slice(0, 7));
+      expect((Number(jobs) * Number(paid)) / 1000).toBeCloseTo(Number(estimate), 4);
+    });
+  });
+});

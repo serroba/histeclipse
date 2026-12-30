@@ -123,12 +123,28 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   expect(
     asked.filter((url) => url.includes('downloads/labour/')).map((url) => new URL(url).pathname),
   ).toEqual(['/downloads/labour/world.csv']);
+  await world.getByText('Farm work · 1925–2012', { exact: true }).click();
+  const machines = world.getByLabel('Machine share year');
+  await expect(machines).toHaveValue('1968');
+  await expect(world).toContainText('51.3%');
+  await machines.press('End');
+  await expect(world).toContainText('85.2%');
+  await world.getByText('Hours in 24 economies · 1950–2023', { exact: true }).click();
+  const sample = world.getByLabel('Annual hours per worker year');
+  await expect(sample).toHaveValue('1950');
+  await sample.press('End');
+  await expect(world).toContainText('1,734.6 h');
+  await expect(hours).toHaveValue('2005');
+  await expect(machines).toHaveValue('2012');
   await world.getByRole('button', { name: 'Primary supply' }).click();
   await world.getByRole('button', { name: '1800', exact: true }).click();
   await world.getByRole('button', { name: 'Wood fuels' }).click();
   await expect(page).toHaveURL(/energyView=biomass/);
   await expect(world).toContainText('No world figure for 1800');
   await expect(world).toContainText('clearing farmland');
+  await world.getByText(/How much cleared wood/).click();
+  await expect(world.getByText(/Acres alone/)).toBeVisible();
+  await world.getByText(/How much cleared wood/).click();
   await world.getByText(/How much heat could/).click();
   await expect(world.getByText(/10.7–13.4 GJ/)).toBeVisible();
   await world.getByText(/How much heat could/).click();

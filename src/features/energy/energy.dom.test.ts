@@ -580,11 +580,53 @@ describe('human and animal labour', () => {
     expect(instance.said?.()).toContain('120.06 billion hours per week');
     show(labour(2024));
     expect(instance.said?.()).toContain('40.91 hours per week per employed person');
-    expect(panel?.querySelectorAll('details')).toHaveLength(5);
+    expect(panel?.querySelectorAll('details')).toHaveLength(11);
     show(labour(2025));
     expect(jump?.textContent).toBe('Go to 2024');
     expect(panel?.textContent).toContain('projections');
     expect(fetchJson.mock.calls).toEqual([['/downloads/labour/world.csv']]);
+  });
+  it('loads each historical comparison on demand and keeps it independent of the globe', async () => {
+    const { show, refresh, container, instance, fetchJson, visit } = setup();
+    show(labour(1850));
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    show();
+    const [farm, sample] = container.querySelectorAll<HTMLDetailsElement>('.labour-history');
+    if (!farm || !sample) throw new Error('Missing labour comparisons');
+    function toggle(node: HTMLDetailsElement, open: boolean) {
+      node.open = open;
+      node.dispatchEvent(new Event('toggle'));
+    }
+    toggle(farm, true);
+    await vi.waitFor(() => {
+      expect(farm.textContent).toContain('51.3%');
+    });
+    const range = farm.querySelector('input');
+    if (!range) throw new Error('Missing farm slider');
+    range.value = '2012';
+    range.dispatchEvent(new Event('input'));
+    expect(farm.textContent).toContain('85.2%');
+    expect(farm.textContent).toContain('Draught animals 5.4%');
+    toggle(farm, false);
+    toggle(farm, true);
+    expect(fetchJson).toHaveBeenCalledTimes(2);
+    expect(visit).not.toHaveBeenCalled();
+    expect(instance.said?.()).toContain('No world hours estimate for 1850');
+    fetchJson.mockResolvedValueOnce(new Response('', { status: 503 }));
+    toggle(sample, true);
+    await vi.waitFor(() => {
+      expect(sample.textContent).toContain('reopen to retry');
+    });
+    toggle(sample, false);
+    toggle(sample, true);
+    await vi.waitFor(() => {
+      expect(sample.textContent).toContain('2,141.6 h');
+    });
+    show(labour(2024));
+    expect(range.value).toBe('2012');
+    expect(instance.said?.()).toContain('40.91 hours per week');
   });
   it('keeps the country map available when the labour table fails', async () => {
     const { show, refresh, container, fetchJson, state } = setup();
