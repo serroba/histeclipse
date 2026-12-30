@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { holdStar } from '../../ui/starArrival';
+import { PerspectiveCamera } from 'three';
+import { entryCamera, starlight } from './camera';
+import { flightRadius } from './passage';
 import { arrival } from './arrival';
 
 afterEach(() => {
@@ -51,3 +54,27 @@ it('releases a missing host immediately and never revives a cancelled flight', (
   expect(closed.release).toHaveBeenCalledOnce();
   expect(closed.stage.className).toBe('');
 });
+
+it.each([1, 0.18])(
+  'matches the disc of radius %s to the last flight frame before settling',
+  (radius) => {
+    const stage = document.createElement('dialog');
+    stage.className = 'exo-stage approaching arriving from-space';
+    const field = document.createElement('div');
+    stage.append(field);
+    Object.defineProperties(stage, { clientWidth: { value: 390 }, clientHeight: { value: 840 } });
+    Object.defineProperty(field, 'clientHeight', { value: 480 });
+    const camera = new PerspectiveCamera(38, 390 / 480);
+    camera.position.z = 4.5;
+    const dolly = entryCamera(field);
+    starlight(field, dolly.view(camera, radius), radius);
+    const limb = () => Number.parseFloat(field.style.getPropertyValue('--limb'));
+    expect(limb()).toBeCloseTo(flightRadius(390, 840, 1));
+    expect(camera.position.z).toBe(4.5);
+    stage.classList.remove('approaching', 'arriving');
+    starlight(field, dolly.view(camera, radius), radius);
+    expect(limb() * 2).toBeGreaterThan(radius === 1 ? 300 : 48);
+    starlight(field, camera, 0);
+    expect(field.style.getPropertyValue('--limb')).toBe('');
+  },
+);

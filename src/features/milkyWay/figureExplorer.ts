@@ -91,7 +91,7 @@ function motion(slider: HTMLInputElement, toggle: HTMLButtonElement, draw: () =>
       draw();
       frame = t < 1 ? requestAnimationFrame(step) : 0;
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) step(start + 1600);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) step(Infinity);
     else frame = requestAnimationFrame(step);
   });
   return stop;

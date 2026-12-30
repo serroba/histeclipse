@@ -60,7 +60,7 @@ export function drawnSizes(tracks: readonly Path[]): { extent: number; star: num
   const ecc = ({ planet }: Path) => planet.ecc ?? 0;
   const extent = Math.max(...tracks.map((track) => track.size * (1 + ecc(track))));
   const inner = Math.min(...tracks.map((track) => track.size * (1 - ecc(track))));
-  return { extent, star: Math.min(0.052, inner * 0.36) };
+  return { extent, star: Math.min(0.18, inner * 0.36) };
 }
 
 /** The letter a planet goes by in its system, as beside it in the picture. */

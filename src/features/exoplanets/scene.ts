@@ -25,7 +25,7 @@ import { NOISE } from '../../models/stellarNoise';
 import { giant } from '../../models/gaiaGiant';
 import type { StarPoints } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
-import { entryCamera, fitScene, orbitCamera, type OrbitCamera } from './camera';
+import { entryCamera, fitScene, orbitCamera, starlight, type OrbitCamera } from './camera';
 import type { SystemRuler } from './ruler';
 import { drawnSizes, sightOf, type Sight, type Subject } from './sight';
 import { paths, position, type Focus, type Path, type Planet, type System } from './catalogue';
@@ -138,9 +138,12 @@ function photosphere(colour: Color) {
       void main() {
         float mu = max(0.0, dot(normalize(direction), normalize(surface)));
         float textureWeight = 1.0 - smoothstep(0.012, 0.04, length(fwidth(localPoint)));
-        float grain = fbm(normalize(localPoint) * 56.0);
-        float granules = 1.0 + textureWeight * (grain - 0.47) * 0.72;
-        gl_FragColor = vec4(tint * (0.35 + 0.65 * mu) * granules, 1.0);
+        vec3 p = normalize(localPoint);
+        float cells = fbm(p * 5.0);
+        float grain = fbm(p * 56.0 + cells);
+        float heat = 0.96 + (cells - 0.47) * 0.95 + textureWeight * (grain - 0.47) * 0.85;
+        vec3 light = tint * (0.32 + 0.78 * mu) * heat;
+        gl_FragColor = vec4(light + smoothstep(1.06, 1.5, heat) * 0.28, 1.0);
         #include <colorspace_fragment>
       }`,
   });
@@ -161,9 +164,10 @@ function build(
   // At close range show the thermal colour without the naked-eye
   // desaturation used for tiny points in the night sky.
   const colour = estimate
-    ? new Color(...heatColor(temperatureFromBV(estimate.bv), 1))
+    ? new Color(...heatColor(temperatureFromBV(estimate.bv), 1)).convertSRGBToLinear()
     : new Color().fromArray(points.colours, system.index * 3);
-  const sun = new Mesh(new SphereGeometry(1, 48, 32), photosphere(colour));
+  const sun = new Mesh(new SphereGeometry(1, 96, 64), photosphere(colour));
+  labels.parentElement?.style.setProperty('--starlight', colour.getStyle());
   const host = element('button', {
     type: 'button',
     class: 'exo-host',
@@ -180,7 +184,7 @@ function build(
   const bodies = tracks.map((track) => {
     const { planet } = track;
     const ball = world(system, planet);
-    const radius = Math.min(0.024, track.size * (1 - (planet.ecc ?? 0)) * 0.16);
+    const radius = Math.min(0.047, track.size * (1 - (planet.ecc ?? 0)) * 0.16);
     ball.scale.setScalar(radius);
     const orbit = ring(track);
     orbit.visible = planet.period !== null;
@@ -344,9 +348,10 @@ export function createScene(
       if (!model || !subject) return;
       if (lastJD === jd && !dolly.active() && drawnFrom.equals(camera.position)) return;
       lastJD = jd;
-      drawnFrom.copy(camera.position);
-      const eye = dolly.view(camera);
+      const eye = dolly.view(camera, subject.focus === 'star' ? 1 : model.sunRadius);
+      drawnFrom.copy(eye.position);
       place(model, subject.focus, jd, eye, light, labels);
+      starlight(host, eye, model.sun.visible ? model.sun.scale.x : 0);
       renderer.render(scene, eye);
     },
     go: orbit.go,

@@ -224,13 +224,17 @@ function controls(
   host: HTMLElement,
   choose: (id: string) => void,
   skyNames: ReadonlyMap<number, string>,
+  visiting: boolean,
 ) {
   const search = picker(choose, skyNames),
     time = clock(),
     nav = navigation(choose);
   const field = element('div', { class: 'exo-field' });
   const panel = element('div', { class: 'exo-panel' });
-  const toggle = detailsToggle();
+  // Leave room for the orbit on short phones, keeping the name and detail toggle visible.
+  const compact =
+    visiting && window.matchMedia('(max-height: 700px) and (max-width: 800px)').matches;
+  const toggle = detailsToggle(!compact);
   const linear = element('input', { type: 'checkbox' });
   const hint = element('span');
   const scale = element('label', {}, linear, ' Linear distances');
@@ -305,7 +309,7 @@ export function createViewer(
   const visiting = outside === 'Sky' || outside === 'Constellation';
   const trip = journey(host, nearby, named, depths, visiting);
   const { skyNames, display, stars } = trip;
-  const page = controls(host, choose, skyNames);
+  const page = controls(host, choose, skyNames, visiting);
   const { time, field, panel, linear } = page;
   let current: System | undefined,
     focus: Focus = null,

@@ -107,6 +107,13 @@
   }
 }
 @media (max-width: 600px) {
+  /* Let the stellar disc fill the phone. Touch or focus the rail to show its labels. */
+  :where(.exo-content:has(.exo-stellar))
+    .zoom-rail:where(:not(:focus-within, :active, :hover))
+    :is(.zoom-stop, .zoom-reading) {
+    opacity: 0;
+    pointer-events: none;
+  }
   .exo-content:has(.exo-stellar) .zoom-reading {
     position: static;
     display: block;

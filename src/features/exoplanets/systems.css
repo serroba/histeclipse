@@ -166,8 +166,16 @@
 .exo-stage .exo-host:focus-visible {
   border-color: #ffd994;
 }
-.exo-stellar {
-  background: radial-gradient(closest-side, #ffd99455, transparent);
+/* Light falls off from the projected limb, behind the opaque star. */
+.exo-field:not(:has(.outlook)) {
+  --glow: color-mix(in srgb, var(--starlight) 54%, transparent);
+  background: radial-gradient(
+    circle var(--limb, 0px),
+    var(--glow) 99%,
+    color-mix(in srgb, var(--starlight) 16%, transparent) 108%,
+    color-mix(in srgb, var(--starlight) 5%, transparent) 132%,
+    transparent 195%
+  );
 }
 .exo-info h3 {
   font-size: 13px;
@@ -272,7 +280,7 @@
     padding-block: 0;
   }
   /* With the details away, a tap or Tab into Find brings the system picker back. */
-  :where(.exo-content:has(.exo-fold[aria-expanded='false']))
+  :where(.exo-content:has(.exo-fold[aria-expanded='false'], .exo-stellar))
     .exo-search:not(:focus-within)
     :where(select, span),
   .exo-fold[aria-expanded='false'] + .exo-evidence {
@@ -387,16 +395,6 @@
 }
 .exo-stage .exo-marker:hover span {
   color: var(--accent);
-}
-.exo-labels::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 110px;
-  height: 110px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #ffd99461, #ffa02b18 38%, transparent 70%);
 }
 
 .exo-stage::backdrop {
