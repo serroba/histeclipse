@@ -65,7 +65,7 @@ export function nucleusAt(ms: number): {
 }
 
 export function reactionText(ms: number): string {
-  if (ms < 3650) return 'Follow the glowing debris down to three separate nuclei.';
+  if (ms < 3650) return 'Inside the glowing debris, three nuclei drift through hot plasma.';
   if (ms < 7800) return 'Nickel captures neutrons faster than it decays. This is the r-process.';
   if (ms < PATHS[0].decay) return 'Nickel-78 is unstable. Watch the blue neutron glow.';
   if (ms < PATHS[1].start - 1000)

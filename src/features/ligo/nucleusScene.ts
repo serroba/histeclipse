@@ -12,6 +12,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { createPlasma } from './plasma';
 import { seeded } from '../../story/seeded';
 import { CAPTURES, PATHS, tracking } from './nucleosynthesis';
 
@@ -81,6 +82,8 @@ function particles() {
         float rim = pow(1. - clamp(v.z,0.,1.), 2.5);
         float glint = pow(max(0., dot(v,normalize(light+vec3(0.,0.,1.)))), 24.);
         vec3 rgb = tint * (.12 + 1.28 * diffuse + 2.8 * rim);
+        // Amber light from the surrounding gas catches the unlit edge.
+        rgb += vec3(.55,.14,.025) * max(0., -dot(v,light)) * sqrt(rim);
         gl_FragColor = vec4(rgb + vec3(.8,.9,1.) * (glint*.85 + rim*.23), 1.);
         #include <colorspace_fragment>
       }`,
@@ -150,7 +153,7 @@ function stream() {
       2 * Math.PI * random(),
     ),
     speed: random() - 0.5,
-    width: 0.01 + random() ** 4 * 0.09,
+    width: 0.012 + random() ** 4 * 0.17,
   }));
 }
 
@@ -237,7 +240,8 @@ export function createNucleus(): {
   group.name = 'r-process';
   const brush = particles();
   const { spheres, mist, draw } = brush;
-  group.add(spheres, mist);
+  const plasma = createPlasma();
+  group.add(spheres, mist, plasma.mesh);
   const clusters = PATHS.map((path, i) => cluster(brush, path, i));
   const drift = stream();
   const pos = new Vector3();
@@ -248,12 +252,13 @@ export function createNucleus(): {
       const approach = smooth(depth, 1050, 3950);
       const size = 0.001 + 0.999 * approach ** 2;
       group.scale.setScalar(size);
+      plasma.set(ms, zoom, focus);
       spheres.count = mist.count = 0;
       brush.centre.setScalar(0);
       brush.frame(1, 1);
       draw(mist, ORIGIN, 2.5, BLUE, 0.08);
       // A warm knot in the gas resolves into the foreground nucleus.
-      // The surrounding dust passes the viewer before the nucleus fills the frame.
+      // The surrounding plasma passes the viewer before the nucleus fills the frame.
       draw(mist, ORIGIN, 0.25 / size, GOLD, 1.5 * zoom * (1 - approach));
       // The glow around the filament spreads past the camera. A little
       // reflected amber light still picks out the debris at full zoom.
@@ -269,8 +274,8 @@ export function createNucleus(): {
           mist,
           pos,
           (width + 0.032) / Math.sqrt(size),
-          speed < -0.12 ? GOLD : BLUE,
-          zoom * (0.43 + 0.1 * pos.z * size),
+          speed < 0.34 ? GOLD : WHITE,
+          zoom * (0.19 + 0.055 * pos.z * size),
         );
       }
       for (const render of clusters) render(ms, focus);
@@ -280,6 +285,7 @@ export function createNucleus(): {
       }
     },
     dispose() {
+      plasma.dispose();
       for (const mesh of [spheres, mist]) {
         mesh.dispose();
         mesh.geometry.dispose();
