@@ -1,10 +1,17 @@
+import { loadStarNames } from '../../data/starNames';
 import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
 import { mountTermTips } from '../../ui/terms';
 import type { PartContext, MountedPart } from '../part';
 import { arrival } from './arrival';
+import type { ViewState } from '../../state/viewState';
 import type { Viewer } from './viewer';
 import './systems.css';
+
+function wayBack(state: ViewState) {
+  if (state.mode === 'sky') return 'Sky';
+  return state.camera.distance > 7e8 ? 'Nearby stars' : 'Solar System';
+}
 
 /** The catalogue and WebGL stage load only on the first visit. */
 export function mountExoplanets({
@@ -57,8 +64,8 @@ export function mountExoplanets({
         viewer?.render(state);
         return;
       }
-      const outside = state.camera.distance > 7e8 ? 'Nearby stars' : 'Solar System';
-      exit.textContent = `← ${outside}`;
+      const outside = wayBack(state);
+      exit.textContent = outside === 'Sky' ? '← Back to the sky' : `← ${outside}`;
       landing = arrival(stage);
       stage.append(tips);
       stage.showModal();
@@ -67,10 +74,14 @@ export function mountExoplanets({
       void Promise.all([
         import('./viewer'),
         loadNearbyStars(base + 'data/nearby-stars.json', fetchJson),
+        state.mode === 'sky'
+          ? loadStarNames(base + 'data/star-names.json', fetchJson).catch(() => null)
+          : null,
       ])
-        .then(([{ createViewer }, stars]) => {
+        .then(([{ createViewer }, stars, names]) => {
           if (visit !== generation) return;
-          viewer = createViewer(host, choose, stars, outside);
+          const aliases = new Map(names?.stars.map(([, hip, name]) => [hip, name]));
+          viewer = createViewer(host, choose, stars, outside, aliases);
           viewer.render(store.get());
           landing?.reveal();
         })

@@ -71,18 +71,23 @@ function companionSummary(list: readonly Planet[]): string {
   return status ? text + ' · ' + status : text;
 }
 
+function hostLabel(system: System, showName: boolean) {
+  return showName ? label(system) : label(system).slice(system.name.length + 3);
+}
+
 export function facts(
   system: System,
   focus: Focus,
   row: HipRow,
   toggle = detailsToggle(),
+  skyName?: string,
 ): HTMLElement {
   const p = focus === 'star' ? null : focus;
-  const title = element('h2', {}, p?.name ?? system.name);
+  const title = element('h2', {}, p?.name ?? skyName ?? system.name);
   const summary = element(
     'p',
     {},
-    (p ? label(system) : label(system).slice(system.name.length + 3)) +
+    hostLabel(system, p !== null || skyName !== undefined) +
       ' · ' +
       (3261.563777 / system.parallax).toFixed(1) +
       ' ly',

@@ -1,5 +1,9 @@
 # Other planetary systems
 
+In **Sky**, turn on **Stars** beside Sun and Moon. Tap a ring or focus it and press Enter to see a name and distance. Blue rings with a dot mark stars with reported planets. Try [Pollux in Gemini over Sydney](https://histeclipse.limits.world/?mode=sky&t=2026-01-15T13:00Z&loc=-33.87,151.21&look=15.3,26.5,40). Choose **Visit star**, then **HD 62509 b**. **Back to the sky** restores the original direction and zoom. Drag during the approach to interrupt it. Reduced motion goes straight to the star.
+
+The rings use the sky’s own brightness limit and positions at the chosen date. Only stars with a Hipparcos number in the sky figures and a name or planetary system here qualify. Zoom in to separate crowded stars. The distances and system models use modern catalogues even in a historical sky. The transition changes scale and does not simulate travel time.
+
 In Orbit, use the zoom rail to reach **Nearby stars** at 100 light-years. Open **Map key** to read the symbols, then **Planetary systems** to find stars with reported planets. From the whole Milky Way, **Planetary systems** opens the same list with a **Nearby systems** shortcut to the neighbourhood at 480 light-years.
 
 On a phone, opening **Planetary systems** marks selectable stars with a thin cyan orbit and a dot. The thick blue, orange and pink rings identify black holes. Choose a marked star or use the list, which starts with four familiar systems and then lists all 759 in order of distance from the Sun. **← Nearby stars** takes you back to the list and the sky you left. Tap **Planetary systems** again to close the list. You can also zoom out from a planet to the system and again to the stars. The flight switches from light-years to the system’s illustrative orbital scale.

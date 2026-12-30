@@ -1,9 +1,6 @@
 /**
  * The sky view: standing on the ground at a place and moment, looking up.
  *
- * Rendering-only code. The astronomy it relies on lives in tested modules (`horizon.ts`,
- * `look.ts`, `starColor.ts`, `astro/stars.ts`); this file is exercised by the Playwright suite.
- *
  * Everything sits on spheres around the observer, drawn back to front without depth testing:
  * the sky's glow, then stars, constellation figures and the Sun, and the ground last, which
  * hides whatever is below the horizon.
@@ -29,7 +26,6 @@ import {
   projectionFrame,
   widestFov,
   type ProjectionFrame,
-  toPixels,
 } from './projection';
 import { createSkyLabelLayer } from './skyLabels';
 import { toScene } from './skyFrame';
@@ -37,8 +33,9 @@ import { SkyFigures } from './skyFigures';
 import { SkyMoon } from './skyMoon';
 import { SkyPlanets, type SkyPlanet } from './skyPlanets';
 import { SkyNames, type SkyGuide, type SkyMark } from './skyNames';
+import { starFrame, type StarFrame } from './starFrame';
 import { SkyStars } from './skyStars';
-import { pickBody, type SkyBody, type SkyTap } from './skyTap';
+import { pickBody, projectBodies, type SkyTap } from './skyTap';
 import { SkySun } from './skySun';
 import { createSkyDome } from './skyDome';
 import { attachSkyGestures } from './skyGestures';
@@ -68,9 +65,10 @@ export type { SkyMark } from './skyNames';
 export interface SkyScene {
   setVisible(visible: boolean): void;
   setMoment(moment: SkyMoment): void;
-  setLook(look: SkyLook): void;
+  setLook(look: SkyLook, interrupt?: boolean): void;
   /** Turn and close in on a look over `ms`, then resolve; input or a new look cuts it short. */
-  glideTo(look: SkyLook, ms: number): Promise<void>;
+  glideTo(look: SkyLook, ms: number): Promise<boolean>;
+  markStars(draw: ((frame: StarFrame) => void) | null): void;
   setFigures(figures: Figures): void;
   /** Draw another culture's figures; null returns to the modern constellations. */
   setCulture(figures: readonly Figure[] | null): void;
@@ -78,10 +76,7 @@ export interface SkyScene {
   setInsets(top: number, bottom: number): void;
   /** Point out named bodies, as a record being checked names them; empty clears them. */
   setMarks(marks: readonly SkyMark[], guide?: SkyGuide): void;
-  /**
-   * Called when someone taps the sky (a press that barely moves): with the Sun, the Moon or the
-   * planet under the tap, where it stands, or null for the sky itself.
-   */
+  /** The body under a tap, or null for open sky. */
   onTap(listener: (tapped: SkyTap | null) => void): () => void;
   /** Called with the rounded look as the observer drags or zooms. */
   onLookChange(listener: (look: SkyLook) => void): () => void;
@@ -178,16 +173,16 @@ export function createSkyScene(
     readonly to: SkyLook;
     readonly ms: number;
     start: number | null;
-    readonly done: () => void;
+    readonly done: (completed: boolean) => void;
   } | null = null;
   const sameLook = (a: SkyLook, b: SkyLook): boolean => {
     const [x, y] = [roundLook(a), roundLook(b)];
     return x.azimuth === y.azimuth && x.altitude === y.altitude && x.fov === y.fov;
   };
-  function endGlide(): void {
+  function endGlide(completed = false): void {
     const ended = glide;
     glide = null;
-    ended?.done();
+    ended?.done(completed);
   }
   const listeners = new Set<(look: SkyLook) => void>();
 
@@ -224,14 +219,31 @@ export function createSkyScene(
     inView.copy(position).applyMatrix4(camera.matrixWorldInverse);
     return project(view, [inView.x, inView.y, inView.z]);
   }
+  let drawStars: ((frame: StarFrame) => void) | null = null;
   function placeLabels(): void {
+    const { clientWidth: width, clientHeight: height } = container;
     names.place({
-      width: container.clientWidth,
-      height: container.clientHeight,
+      width,
+      height,
       sun: sun.disc.visible ? sun.disc.position : null,
       planets,
       figures,
     });
+    drawStars?.(
+      starFrame(
+        {
+          positions: stars.positions,
+          magnitudes: sky.stars.vmag,
+          limit: stars.uniforms.limit.value,
+          project: screenPoint,
+          bodies: bodyTargets(width, height),
+          perDegree: pixelsPerDegree(view, width),
+        },
+        width,
+        height,
+        insets,
+      ),
+    );
   }
 
   stage.add({
@@ -241,7 +253,7 @@ export function createSkyScene(
         const progress = Math.min(1, (now - glide.start) / glide.ms);
         look = lookBetween(glide.from, glide.to, 1 - (1 - progress) ** 3);
         applyLook();
-        if (progress === 1) endGlide();
+        if (progress === 1) endGlide(true);
       }
       return false;
     },
@@ -253,33 +265,18 @@ export function createSkyScene(
   });
 
   const tapListeners = new Set<(tapped: SkyTap | null) => void>();
-  /** The body under a point of the page, nearest first, or null. */
+  function bodyTargets(width: number, height: number) {
+    return projectBodies({ sun, moon, planets }, screenPoint, width, height);
+  }
   function bodyAt(clientX: number, clientY: number): SkyTap | null {
     const box = renderer.domElement.getBoundingClientRect();
     const width = container.clientWidth;
-    const height = container.clientHeight;
-    const bodies: { body: SkyBody; position: Vector3; radius: number }[] = [
-      ...(sun.disc.visible
-        ? [{ body: 'sun' as const, position: sun.disc.position, radius: 0.27 }]
-        : []),
-      ...(moon.mesh.visible
-        ? [{ body: 'moon' as const, position: moon.mesh.position, radius: moon.angularRadius }]
-        : []),
-      ...planets.labels
-        .filter(({ shown }) => shown)
-        .map(({ name, position }) => ({
-          body: name.toLowerCase() as SkyBody,
-          position,
-          radius: 0,
-        })),
-    ];
-    const targets = bodies.flatMap(({ body, position, radius }) => {
-      const ndc = screenPoint(position);
-      if (ndc === null) return [];
-      const [x, y] = toPixels(ndc, width, height);
-      return [{ body, x, y, radius, scene: position }];
-    });
-    return pickBody(targets, clientX - box.left, clientY - box.top, pixelsPerDegree(view, width));
+    return pickBody(
+      bodyTargets(width, container.clientHeight),
+      clientX - box.left,
+      clientY - box.top,
+      pixelsPerDegree(view, width),
+    );
   }
   function setLookFromInput(next: SkyLook): void {
     endGlide();
@@ -288,7 +285,7 @@ export function createSkyScene(
     const rounded = roundLook(look);
     for (const listener of listeners) listener(rounded);
   }
-  attachSkyGestures(renderer.domElement, {
+  attachSkyGestures(container, {
     look: () => look,
     setLook: setLookFromInput,
     pixelsPerDegree: () => pixelsPerDegree(view, container.clientWidth),
@@ -351,7 +348,8 @@ export function createSkyScene(
       });
       stage.invalidate();
     },
-    setLook(next) {
+    setLook(next, interrupt = false) {
+      if (interrupt) endGlide();
       // While gliding, the look the link held when it began, or the one it ends on, is the
       // glide's own: let it run.
       if (glide !== null && (sameLook(next, glide.from) || sameLook(next, glide.to))) return;
@@ -359,6 +357,10 @@ export function createSkyScene(
       endGlide();
       look = next;
       applyLook();
+    },
+    markStars(draw) {
+      drawStars = draw;
+      stage.invalidate();
     },
     glideTo(next, ms) {
       endGlide();

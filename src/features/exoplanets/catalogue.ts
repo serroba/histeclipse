@@ -17,12 +17,12 @@ export function label(system: System): string {
   return system.name + ' · HIP ' + String(system.hip) + (alias !== undefined ? ' · ' + alias : '');
 }
 
-export function matching(query: string): System[] {
+export function matching(query: string, names?: ReadonlyMap<number, string>): System[] {
   const normal = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
   const key = normal(query);
   return systems.filter((system) =>
-    [label(system), ...system.planets.map((p) => p.name)].some((value) =>
-      normal(value).includes(key),
+    [names?.get(system.hip) ?? '', label(system), ...system.planets.map((p) => p.name)].some(
+      (value) => normal(value).includes(key),
     ),
   );
 }

@@ -9,6 +9,7 @@ import {
   globeCentre,
   globeRendered,
   GPU,
+  showLayerRail,
   skyRendered,
   test,
   pickView,
@@ -497,5 +498,55 @@ test('into the sky for a solar eclipse, the Sun close up, what is left of it in 
   await skyRendered(page);
   await expect(page).toHaveURL(/look=[\d.]+,[\d.]+,3\.0(&|$)/);
   await expect(page.getByTestId('sky-eclipse')).toContainText('97%');
+  expect(problems).toEqual([]);
+});
+
+test('visit Pollux and its planet and return to the same sky over Sydney @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto(
+    './?t=2026-01-15T13:00Z&cam=-33.87,151.21,4.5&loc=-33.87,151.21&look=15.3,26.5,40',
+  );
+  await globeRendered(page);
+  await pickView(page, 'Sky');
+  await skyRendered(page);
+  const sky = page.getByTestId('sky');
+  const toggle = page.getByRole('button', { name: 'Stars', exact: true });
+  const pollux = sky.getByRole('button', { name: /^Pollux · 1 planet/ });
+  await expect(pollux).toBeHidden();
+  await toggle.click();
+  await expect(pollux).toBeVisible();
+  const original = page.url();
+  if (isMobile) await pollux.tap();
+  else await pollux.press('Enter');
+  const card = sky.getByRole('region', { name: 'Pollux' });
+  await expect(card).toContainText('33.7 ly');
+  await card.getByRole('button', { name: 'Visit star' }).click();
+  const stage = page.getByRole('dialog', { name: 'Exoplanets' });
+  await expect(stage.locator('h2')).toHaveText('Pollux');
+  await expect(stage.getByRole('button', { name: '★ Pollux' })).toBeVisible();
+  await expect(page).toHaveURL(/exo=37826(%7E|~)star/);
+  await expect(stage).not.toHaveClass(/arriving/);
+  await stage.getByRole('button', { name: 'HD 62509 b', exact: true }).click();
+  await expect(stage.locator('h2')).toHaveText('HD 62509 b');
+  await stage.getByRole('button', { name: 'Back to the sky' }).click();
+  await expect(stage).toBeHidden();
+  await expect(page).toHaveURL(original);
+  await expect(sky).toHaveAttribute('data-look', '15.3,26.5,40.0');
+  await expect(pollux).toBeVisible();
+  if (isMobile) {
+    // On a short phone the card can appear under the finger. One tap must only select.
+    await page.setViewportSize({ width: 320, height: 568 });
+    await showLayerRail(page);
+    await pollux.tap();
+    await expect(card).toContainText('33.7 ly');
+    await card.getByRole('button', { name: 'Close star details' }).tap();
+    await expect(card).toBeHidden();
+    await expect(stage).toBeHidden();
+  }
+  await toggle.click();
+  await expect(pollux).toBeHidden();
   expect(problems).toEqual([]);
 });

@@ -62,3 +62,21 @@
 .sky-options[open] > summary::before {
   transform: rotate(90deg);
 }
+
+.sky-star-key {
+  align-self: center;
+  color: #a2e6f2;
+  font-size: 12px;
+  margin-left: 4px;
+}
+.sky-star-key::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -1px;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: radial-gradient(circle at 85% 15%, currentcolor 2px, transparent 2.5px);
+}

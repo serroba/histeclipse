@@ -21,7 +21,7 @@ function button(text: string, run: () => void) {
   return b;
 }
 
-function picker(choose: (key: string) => void) {
+function picker(choose: (key: string) => void, names: ReadonlyMap<number, string>) {
   const input = element('input', {
     type: 'search',
     placeholder: 'Find a star or planet…',
@@ -30,14 +30,14 @@ function picker(choose: (key: string) => void) {
   const select = element('select', { 'aria-label': 'Star system' });
   const count = element('span');
   function refresh() {
-    const matches = matching(input.value);
+    const matches = matching(input.value, names);
     count.textContent = String(matches.length) + ' systems';
     select.replaceChildren(
       ...matches.map((s) =>
         element(
           'option',
           { value: String(s.hip) },
-          [label(s), String(s.planets.length), planetReports(s.planets).status]
+          [names.get(s.hip), label(s), String(s.planets.length), planetReports(s.planets).status]
             .filter(Boolean)
             .join(' · '),
         ),
@@ -56,7 +56,7 @@ function picker(choose: (key: string) => void) {
   input.addEventListener('input', refresh);
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
-      const results = matching(input.value);
+      const results = matching(input.value, names);
       const match =
         results.find(
           (s) =>
@@ -201,13 +201,24 @@ function hintFor(system: System, focus: Focus, exact: boolean): string {
   return orbits + ' · Enlarged bodies · Drag to rotate';
 }
 
+/** Keep a stable object for the 3D model and the archive name for the evidence. */
+function namedHosts(names: ReadonlyMap<number, string>) {
+  const named = new Map<System, System>();
+  for (const system of systems) {
+    const name = names.get(system.hip);
+    if (name !== undefined) named.set(system, { ...system, name });
+  }
+  return (system: System) => named.get(system) ?? system;
+}
+
 export function createViewer(
   host: HTMLElement,
   choose: (key: string | null) => void,
   stars: NearbyStars,
   outside: string,
+  skyNames: ReadonlyMap<number, string>,
 ): Viewer {
-  const search = picker(choose),
+  const search = picker(choose, skyNames),
     time = clock(),
     nav = navigation(choose);
   const field = element('div', { class: 'exo-field' });
@@ -222,6 +233,7 @@ export function createViewer(
   });
   pauseForEvidence(panel, time.pause);
   host.replaceChildren(search.root, field, panel, ruler.node, nav.bar, description, time.root);
+  const display = namedHosts(skyNames);
   let current: System | undefined,
     focus: Focus = null,
     jd = 0;
@@ -242,7 +254,7 @@ export function createViewer(
     // One orbit is to scale either way: nothing to choose.
     scale.hidden = focus !== null || current.planets.length === 1;
     hint.textContent = hintFor(current, focus, exact);
-    scene.show({ system: current, focus, linear: exact, outside });
+    scene.show({ system: display(current), focus, linear: exact, outside });
   }
   linear.addEventListener('change', refresh);
   const loop = animationLoop((seconds) => {
@@ -268,9 +280,9 @@ export function createViewer(
       current = s;
       focus = next;
       linear.disabled = s.planets.some((p) => axis(p) === null);
-      panel.replaceChildren(facts(s, focus, row, toggle));
+      panel.replaceChildren(facts(s, focus, row, toggle, skyNames.get(s.hip)));
       panel.scrollTop = 0;
-      nav.show(s, focus);
+      nav.show(display(s), focus);
       search.show(s);
       refresh();
     },
