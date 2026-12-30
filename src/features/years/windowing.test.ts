@@ -30,6 +30,18 @@ describe('the Years bar’s window (#749)', () => {
     expect(store.get().time.date.year).toBe(1800);
   });
 
+  it('uses the range of both food editions on direct entry', async () => {
+    const store = createStore<ViewState>({
+      ...start(2011),
+      layers: new Set(['energy']),
+      energyView: 'food',
+    });
+    windowing(store, () => WHOLE).fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first: 1961, last: 2024 });
+    expect(store.get().time.date.year).toBe(2011);
+  });
+
   it('fits wood estimates without moving a shared date before 1961', async () => {
     const store = createStore<ViewState>({
       ...start(1800),

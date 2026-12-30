@@ -23,7 +23,10 @@
     "faoWoodFuel",
     "mcgrath2015Forests",
     "forestResearchHeat",
-    "hurtt2020LandUse"
+    "hurtt2020LandUse",
+    "faoFoodBalances",
+    "faoFoodLegacy",
+    "faoCropsLivestock"
   ],
   "how": "Final energy counts electricity, supplied heat and fuels used directly. Counting the fuel burned to generate that electricity again would count the same energy twice. We convert terajoules to joules and divide by the seconds in that year and by the matching population, allowing for leap years. The combined figures include only areas with both values. As coverage changes, so does the group being compared. The world chart shows annual commercial supply in exajoules. One terawatt-hour equals 0.0036 exajoules. The nine categories can differ slightly from the published total. We display that difference separately. For world watts per person we divide each annual total by that year’s hours and the World Bank world population.",
   "others": "The outlines show territory held in 2024 according to Cliopatria. Energy reporting areas can differ from those boundaries. A single colour gives the national figure everywhere inside the outline. Use the country list for small territories without an outline. Grey means the figure is unavailable. A reported zero falls in the lowest coloured band.",
@@ -37,6 +40,7 @@
     "The US and Swedish rates use different stages of energy use. We match annual totals to residents only where the territories agree.",
     "The separate world production download omits biomass and waste. Its seven reported sources cannot fill gaps in the supply chart.",
     "FAO estimates wood fuel removals in cubic metres and wood charcoal production in tonnes. The wood already includes feedstock for charcoal. These accounts cover industrial uses too. We cannot infer household energy from them.",
-    "Before 1920 the land-use model counts some wood from clearing farmland towards demand. Direct harvest alone misses that contribution. The regional fuelwood example depends on assumed moisture."
+    "Before 1920 the land-use model counts some wood from clearing farmland towards demand. Direct harvest alone misses that contribution. The regional fuelwood example depends on assumed moisture.",
+    "FAO estimates the food available per person. Averages hide how food is distributed and how much goes uneaten. A change in methods and population estimates gives two figures for each year from 2010 to 2013. Compare years within one edition."
   ]
 }

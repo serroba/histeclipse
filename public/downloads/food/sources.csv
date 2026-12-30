@@ -1,0 +1,4 @@
+domain,edition_date,url,sha256
+FBSH,2023-03-10,https://bulks-faostat.fao.org/production/FoodBalanceSheetsHistoric_E_All_Data.zip,659f97091f8df8d74ae8fc1f8747100093ff5f2775dbcc483814598b31cf83f9
+FBS,2026-12-21,https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data.zip,ec843c5963aecec9739e965ba4a55baebe300f45a0978cb5f86ccfadb6d24880
+QCL,2025-12-31,https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip,c5835418c18f9322e7decbd6800f93a216eaae3cdfa31acb08f0518c0c6d6853
