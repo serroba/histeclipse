@@ -125,7 +125,7 @@ export function journeyParts(trip: Trip): {
   readonly rest: number;
 } {
   return {
-    travel: 6000,
+    travel: 8000,
     arrive: (trip.window.to - trip.window.from) * SLOWED * 1000,
     rest: trip.after === undefined ? 1500 : 5000,
   };
@@ -245,7 +245,7 @@ function two(value: number): string {
 /** The journey in words, at a moment: the years to go, then the clock and who has heard it. */
 export function journeyText(moment: JourneyMoment, trip: Trip = GW150914_TRIP): string {
   if (moment.phase === 'travel') {
-    return `Crossing space at the speed of light: ${years(moment.yearsToGo)} years to go`;
+    return `At light speed · ${years(moment.yearsToGo)} years to go`;
   }
   const k = directionOf(trip);
   const { hour, minute, second } = trip.clock;

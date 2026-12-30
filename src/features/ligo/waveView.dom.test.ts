@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
+import { JOURNEY_MS } from './journey';
 import { WAVE_EVENTS } from './events';
 import { chirp, GW150914_STAND_IN } from './strain';
 import { framing, mountWaveView, type WaveRenderer } from './waveView';
@@ -41,7 +42,10 @@ function standIn(): StandIn {
 
 const wave = chirp(GW150914_STAND_IN);
 
-function mount(stillness: boolean): {
+function mount(
+  stillness: boolean,
+  event = WAVE_EVENTS.gw150914,
+): {
   host: HTMLElement;
   fake: StandIn;
   moments: string[];
@@ -54,8 +58,8 @@ function mount(stillness: boolean): {
   const ends: boolean[] = [];
   const view = mountWaveView(host, {
     wave,
-    bodies: WAVE_EVENTS.gw150914.bodies,
-    journey: WAVE_EVENTS.gw150914.journey,
+    bodies: event.bodies,
+    journey: event.journey,
     stillness,
     chapter: 'space',
     atLivingston: 0.41,
@@ -123,6 +127,89 @@ describe('the wave passing, drawn (#829)', () => {
     expect(host.dataset['chapter']).toBe('detector');
     fake.loop?.(0);
     expect(fake.renders).toBe(1);
+  });
+
+  it('follows the countdown to the Sun, pauses, reaches Earth and reuses the same galaxy', () => {
+    const { host, fake, moments, view } = mount(false);
+    expect(host.querySelector('.wave-crossing')).toBeNull();
+    view.setChapter('journey');
+    fake.loop?.(0);
+    const route = host.querySelector<HTMLElement>('.wave-crossing');
+    expect(route?.textContent).toContain('Host galaxy unknown');
+    expect(route?.textContent).toContain('1.3 billion light-years');
+    expect(route?.textContent).toContain('13,000 times the width');
+    const pulse = route?.querySelector<HTMLElement>('.wave-pulse');
+    for (let ms = 100; ms <= JOURNEY_MS.travel / 2; ms += 100) fake.loop?.(ms);
+    expect(pulse?.style.left).toBe('50%');
+    view.setPlaying(false);
+    fake.loop?.(JOURNEY_MS.travel);
+    expect(pulse?.style.left).toBe('50%');
+    view.setPlaying(true);
+    for (let ms = 100; ms <= JOURNEY_MS.travel / 2; ms += 100) fake.loop?.(JOURNEY_MS.travel + ms);
+    expect(route?.hidden).toBe(true);
+    expect(moments.at(-1)).toContain('reaching Earth');
+    expect(fake.renders).toBe(1);
+    view.restart();
+    fake.loop?.(2 * JOURNEY_MS.travel);
+    expect(route?.hidden).toBe(false);
+    expect(host.querySelectorAll('.wave-crossing')).toHaveLength(1);
+    view.setChapter('space');
+    fake.loop?.(2 * JOURNEY_MS.travel + 100);
+    expect(route?.hidden).toBe(true);
+    view.dispose();
+    expect(host.querySelector('.wave-crossing')).toBeNull();
+  });
+
+  it('projects the disc just once and anchors its Sun at the end of the route', () => {
+    let points = 0;
+    const context = {
+      translate: vi.fn(),
+      fillRect: () => {
+        points += 1;
+      },
+    };
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(context as unknown as CanvasRenderingContext2D);
+    try {
+      const { host, fake, view } = mount(false);
+      view.setChapter('journey');
+      fake.loop?.(0);
+      const disc = host.querySelector<HTMLCanvasElement>('.wave-disc canvas');
+      expect(context.translate).toHaveBeenCalledWith(480, 480);
+      // In the 40 kpc square the Sun lies 8.15 kpc left of centre.
+      expect(disc?.style.left).toBe('-29.625%');
+      const first = points;
+      expect(first).toBeGreaterThan(0);
+      fake.loop?.(100);
+      view.toggleJourney();
+      fake.loop?.(200);
+      view.toggleJourney();
+      fake.loop?.(300);
+      expect(points).toBe(first);
+      view.dispose();
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+
+  it('shows the identified galaxy and lets a reader step to Earth and back with reduced motion', () => {
+    const { host, fake, view } = mount(true, WAVE_EVENTS.gw170817);
+    view.setChapter('journey');
+    fake.loop?.(0);
+    const route = host.querySelector<HTMLElement>('.wave-crossing');
+    expect(route?.textContent).toContain('NGC 4993');
+    expect(route?.textContent).toContain('130 million light-years');
+    expect(route?.textContent).toContain('1,300 times the width');
+    expect(route?.textContent).not.toContain('unknown');
+    view.toggleJourney();
+    fake.loop?.(100);
+    expect(route?.hidden).toBe(true);
+    view.toggleJourney();
+    fake.loop?.(200);
+    expect(route?.hidden).toBe(false);
+    expect(host.dataset['playing']).toBe('false');
+    view.dispose();
   });
 
   it('Given the view, When disposed, Then the renderer and its context are let go', () => {

@@ -33,6 +33,7 @@ export interface Trip {
   /** Where its source is in the sky, and when the merger's wave reached Earth's middle; null
    * when only the delay between two detectors is known. */
   readonly source: {
+    readonly galaxy: string;
     readonly rightAscension: number;
     readonly declination: number;
     readonly utc: string;
@@ -62,6 +63,7 @@ export const GW150914_TRIP: Trip = {
 export const GW170817_TRIP: Trip = {
   lightYears: 1.3e8,
   source: {
+    galaxy: 'NGC 4993',
     rightAscension: (13 + 9 / 60 + 48.085 / 3600) * 15,
     declination: -(23 + 22 / 60 + 53.35 / 3600),
     utc: '2017-08-17T12:41:04.4Z',
