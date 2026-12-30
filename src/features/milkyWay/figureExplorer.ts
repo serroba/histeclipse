@@ -8,6 +8,8 @@ import { formatDate, formatTimeOfDay } from '../../time/format';
 import { placeText } from '../../ui/placeText';
 import { element } from '../../ui/dom';
 import { holdStar } from '../../ui/starArrival';
+import type { GaiaStars } from '../../data/gaiaStars';
+import { figureSources } from './figureSources';
 import { figureTravel } from './figureTravel';
 import { figureControls } from './figureControls';
 import type { StarFile } from './starFile';
@@ -17,6 +19,7 @@ import './figureExplorer.css';
 
 interface Journey {
   load: StarFile['stars'];
+  gaia: () => Promise<GaiaStars | null>;
   sky: () => void;
   beside(): void;
   visit(key: string): void;
@@ -66,7 +69,22 @@ function evidence(figure: FigureInSpace, open: () => void) {
     element(
       'p',
       {},
-      'Star positions use the J2000 catalogue. The Milky Way’s spiral arms and central glow are a model. At the widest scale, the Sun and the stars in this figure appear close together.',
+      'The white and gold constellation markers use Hipparcos in every view. The Sun and Galactic centre help you find your bearings.',
+    ),
+    element(
+      'p',
+      {},
+      'Gaia shows a sample of 249,775 bright stars in mint. Their positions come from Gaia DR4 measurements at epoch 2017.5. We selected stars within 10,000 light-years of the Sun with parallax at least ten times its uncertainty. Dust and the brightness cut leave many stars out.',
+    ),
+    element(
+      'p',
+      {},
+      'We show fewer points as you zoom out and fade the sample at its edge. A gap in the sample can still contain stars. ESA/Gaia/DPAC · CC BY-NC 3.0 IGO.',
+    ),
+    element(
+      'p',
+      {},
+      'Model shows Hipparcos stars up close and a simulated disc, bar and spiral arms farther out. The blue arms fade where the fitted paths end. Both overlays Gaia on the model. The date above sets your sky on Earth.',
     ),
     action('Open in the Milky Way', open),
   );
@@ -103,7 +121,12 @@ function heading(figure: FigureInSpace, state: ViewState) {
   return element(
     'div',
     { class: 'figure-heading' },
-    element('h2', {}, figure.name, element('small', {}, String(figure.stars.length) + ' stars')),
+    element(
+      'h2',
+      {},
+      figure.name,
+      element('small', {}, String(figure.stars.length) + ' Hipparcos stars'),
+    ),
     element(
       'div',
       {},
@@ -174,6 +197,49 @@ function show(
   route.enter();
   return observer;
 }
+function observerAt(state: ViewState, jdTT: JulianDay) {
+  return horizonMatrix(state.location ?? state.camera.target, momentJulianDay(state.time), jdTT);
+}
+function figureFooter(
+  figure: FigureInSpace,
+  range: HTMLElement,
+  sources: ReturnType<typeof figureSources>,
+  beside: () => void,
+) {
+  const info = element('div', { class: 'figure-info', 'aria-live': 'polite', hidden: '' });
+  const caption = element('p', { class: 'figure-guide' });
+  const notes = evidence(figure, beside);
+  const footer = element(
+    'footer',
+    {},
+    caption,
+    info,
+    range,
+    sources.status,
+    notes,
+    sources.choices,
+  );
+  return { info, caption, footer };
+}
+
+function figureDialog(
+  figure: FigureInSpace,
+  state: ViewState,
+  field: HTMLElement,
+  footer: HTMLElement,
+  readout: HTMLElement,
+  back: () => void,
+) {
+  return element(
+    'dialog',
+    { class: 'figure-explorer', 'aria-label': figure.name + ' in 3D' },
+    element('header', {}, action('← Back to the sky', back), readout),
+    heading(figure, state),
+    field,
+    footer,
+  );
+}
+
 /** The original figure stays mounted beneath a star visit, including its orientation, zoom and selection. */
 export function exploreFigure(
   figure: FigureInSpace,
@@ -184,11 +250,7 @@ export function exploreFigure(
 ): () => void {
   const orion = state.culture === 'modern' && state.constellation === 'Ori';
   const stars = destinations(figure, names, orion);
-  const horizon = horizonMatrix(
-    state.location ?? state.camera.target,
-    momentJulianDay(state.time),
-    jdTT,
-  );
+  const horizon = observerAt(state, jdTT);
   const field = element('div', { class: 'figure-field' });
   const controls = figureControls(field, draw, (start) => {
     const item = selected.current();
@@ -196,34 +258,35 @@ export function exploreFigure(
     if (start) visit(item);
     return true;
   });
-  const info = element('div', { class: 'figure-info', 'aria-live': 'polite', hidden: '' });
-  const caption = element('p', { class: 'figure-guide' });
   const readout = element('span');
-  const notes = evidence(figure, () => {
+  const sources = figureSources(go.gaia, draw);
+  const { info, caption, footer } = figureFooter(figure, controls.range, sources, () => {
     dispose();
     go.beside();
   });
-  const dialog = element(
-    'dialog',
-    { class: 'figure-explorer', 'aria-label': figure.name + ' in 3D' },
-    element(
-      'header',
-      {},
-      action('← Back to the sky', () => {
-        back();
-      }),
-      readout,
-    ),
-    heading(figure, state),
-    field,
-    element('footer', {}, caption, info, controls.range, notes),
-  );
+  const dialog = figureDialog(figure, state, field, footer, readout, () => {
+    back();
+  });
   const route = figureTravel(dialog, field, horizon, state.look, draw);
   const { visit, back } = navigation(field, controls, route, go);
   const selected = selection(info, visit, draw);
-  const plot = figureChart(field, figure, horizon[2], stars, selected.pick, go.load, () => {
+  const focus = () => {
     controls.travel(90);
-  });
+  };
+  const plot = figureChart(
+    field,
+    figure,
+    horizon[2],
+    stars,
+    selected.pick,
+    go.load,
+    focus,
+    sources.source,
+  );
+  if (!plot.supported) {
+    sources.choices.hidden = true;
+    sources.status.textContent = 'Only constellation markers available · WebGL required';
+  }
   function draw() {
     caption.hidden = !!selected.current();
     const value = controls.slider.valueAsNumber;
@@ -239,13 +302,14 @@ export function exploreFigure(
       value === 0
         ? (orion ? 'Orion’s Belt is in gold. ' : '') + 'Tap a star or pinch to travel out.'
         : frame.grouped
-          ? 'Modelled Milky Way · Tap the marker to return to the stars.'
+          ? 'Tap the marker to return to the stars.'
           : 'Drag to orbit · Pinch or scroll to see the Milky Way.';
   }
   const observer = show(dialog, field, route, go, draw);
   function dispose() {
     controls.stop();
     route.dispose();
+    sources.dispose();
     plot.dispose();
     observer.disconnect();
     dialog.close();

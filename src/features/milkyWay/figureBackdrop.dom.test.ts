@@ -3,6 +3,7 @@ import type * as Three from 'three';
 import { Matrix4, type Scene, type Points } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { figureBackdrop } from './figureBackdrop';
+import type { FigureSource } from './figureSources';
 import type { FigureFrame } from './figureProjection';
 
 const gpu = vi.hoisted(() => ({
@@ -95,4 +96,41 @@ it('still draws the galaxy with an unavailable catalogue and ignores late data a
   late?.dispose();
   await Promise.resolve();
   expect(gpu.render).toHaveBeenCalledOnce();
+});
+
+it('uses the same observer for Gaia, the model and their overlay without doubling Hipparcos', async () => {
+  const source: FigureSource = {
+    mode: 'Gaia',
+    sample: { ...stars, reach: 10000, count: 1, colour: new Float32Array([1]), hipparcos: [0] },
+  };
+  const plot = figureBackdrop(document.createElement('div'), () => Promise.resolve(stars), source);
+  if (!plot) throw new Error('No plot');
+  const wide = frame(2);
+  wide.across = 95000;
+  plot.paint(wide, 330, 420);
+  await Promise.resolve();
+  const scene = gpu.render.mock.lastCall?.[0];
+  const measured = scene?.children[0] as Points;
+  const hip = scene?.children[1] as Points;
+  expect(measured.geometry.getAttribute('position').array).toBe(stars.positions);
+  expect(measured.geometry.drawRange.count).toBe(1);
+  expect(hip.visible).toBe(false);
+  const release = vi.spyOn(measured.geometry, 'dispose');
+  source.mode = 'Both';
+  plot.paint(wide, 330, 420);
+  const model = scene?.children[2] as Points;
+  expect(model.visible && measured.visible).toBe(true);
+  expect((model.material as Three.ShaderMaterial).uniforms).toBe(
+    (measured.material as Three.ShaderMaterial).uniforms,
+  );
+  source.mode = 'Gaia';
+  plot.paint(wide, 330, 420);
+  expect(model.visible).toBe(false);
+  source.mode = 'Model';
+  plot.paint(frame(1), 330, 420);
+  expect(measured.visible).toBe(false);
+  expect(hip.visible).toBe(true);
+  expect(scene?.children).toHaveLength(3);
+  plot.dispose();
+  expect(release).toHaveBeenCalledOnce();
 });

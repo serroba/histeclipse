@@ -295,7 +295,7 @@ Universe serves the layers a close-up's 3D model is built from. [Andromeda](andr
 
 ### Updating Gaia's stars
 
-Universe serves a sample of the bright stars [Gaia](gaia.md#the-stars-seen-from-outside) measured within 10,000 light-years: 249,775 stars in six files of 2,005,006 bytes, about 2 GB for 1,000 readers who go out to the Galaxy. The viewer asks for them once the camera has stayed a second between 3,000 and 404,000 light-years from Earth, never at startup. The data are ESA's, [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/): non-commercial use, credit ESA/Gaia/DPAC.
+Universe serves a sample of the bright stars [Gaia](gaia.md#the-stars-seen-from-outside) measured within 10,000 light-years: 249,775 stars in six files of 2,005,006 bytes, about 2 GB for 1,000 readers who go out to the Galaxy. The viewer asks for them once the camera has stayed a second between 3,000 and 404,000 light-years from Earth, never at startup. The constellation viewer requests the same sample on **Gaia** or **Both**. Both views share the download and the decoded stars for the session. The data are ESA's, [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/): non-commercial use, credit ESA/Gaia/DPAC.
 
 1. Follow the [Universe publisher](https://github.com/serroba/histeclipse-universe#the-milky-ways-bright-stars), `scripts/gaia.py`. The raw tables and their checksums are in the archive, under `gaia-dr4/bright-stars`. Give a changed file a new `milkyway-<version>`.
 2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `milkyWay` pin.

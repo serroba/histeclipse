@@ -6,6 +6,7 @@
  */
 
 import type { JulianDay } from '../../time/julianDay';
+import { gaiaSample } from './gaiaSample';
 import { loadStarNames } from '../../data/starNames';
 import type { Matrix3 } from '../../astro/matrix';
 import { depthTable, loadFigureDepths, type DepthTable } from '../../data/figureDepths';
@@ -66,6 +67,12 @@ export interface FigureView {
   pick(): void;
 }
 
+function skyReturn(context: FeatureContext<'cards' | 'camera'>) {
+  return () => {
+    context.change((state) => ({ ...state, mode: 'sky', constellation: null }));
+  };
+}
+
 export function figureView(
   context: FeatureContext<'cards' | 'camera'>,
   fly: (camera: (turned: Matrix3) => GlobeCamera) => () => void,
@@ -78,9 +85,7 @@ export function figureView(
   let figure: FigureInSpace | null = null;
   let dismiss: (() => void) | undefined;
   let wanted: { key: string | null } = { key: null };
-  const sky = () => {
-    context.change((state) => ({ ...state, mode: 'sky', constellation: null }));
-  };
+  const sky = skyReturn(context);
   const goes = (shown: FigureInSpace): FigureGoes => ({
     beside: fly(() => vantage(shown)),
     sky,
@@ -126,7 +131,8 @@ export function figureView(
           const go = goes(found);
           dismiss = exploreFigure(found, state, jdTT, names, {
             load,
-            sky: go.sky,
+            gaia: () => gaiaSample(context.fetchJson),
+            sky,
             beside: () => {
               dismiss = undefined;
               go.beside();

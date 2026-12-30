@@ -96,7 +96,7 @@ function open() {
     state,
     momentJulianDay(state.time),
     names as unknown as StarNames,
-    { ...go, load: () => Promise.resolve(null) },
+    { ...go, load: () => Promise.resolve(null), gaia: () => Promise.resolve(null) },
   );
   const dialog = required(document.querySelector<HTMLDialogElement>('.figure-explorer'));
   const field = required(dialog.querySelector<HTMLElement>('.figure-field'));
