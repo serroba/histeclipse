@@ -1,6 +1,7 @@
 import {
   type BufferGeometry,
   type LineSegments,
+  type Mesh,
   type ShaderMaterial,
   Texture,
   Vector3,
@@ -110,6 +111,43 @@ describe('what the wave view draws, chapter by chapter (#831, #833)', () => {
     expect(nucleus?.visible).toBe(false);
     expect(patch?.visible).toBe(true);
     drawn.dispose();
+  });
+
+  it('enters the plasma with the glowing debris and retraces its currents on the merger clock', () => {
+    const event = WAVE_EVENTS.gw170817;
+    const drawn = createWaveScene(event.bodies, event.journey);
+    drawn.show('kilonova');
+    drawn.set(wave, 0, 0);
+    expect(drawn.scene.getObjectByName('ejecta plasma')).toBeUndefined();
+    expect(drawn.set(wave, 1900, 0).text).toContain('hot plasma');
+    const gas = drawn.scene.getObjectByName('ejecta plasma') as Mesh<
+      BufferGeometry,
+      ShaderMaterial
+    >;
+    const value = (key: string) => gas.material.uniforms[key]?.value as number;
+    const partial = value('immersion');
+    expect(partial).toBeGreaterThan(0);
+    expect(partial).toBeLessThan(1);
+    drawn.set(wave, 5100, 0);
+    expect(value('immersion')).toBe(1);
+    expect(value('focus')).toBe(0);
+    drawn.set(wave, 22_000, 0);
+    expect(value('focus')).toBe(2);
+    expect(value('seconds')).toBe(22);
+    drawn.set(wave, FIRST_HOUR_MS - 1900, 0);
+    expect(value('immersion')).toBe(partial);
+    drawn.set(wave, 5100, 0);
+    expect(value('focus')).toBe(0);
+    expect(value('seconds')).toBe(5.1);
+    drawn.set(wave, 500, 0);
+    expect(gas.visible).toBe(false);
+    const field = gas.material.uniforms['field']?.value as Texture;
+    let released = false;
+    field.addEventListener('dispose', () => {
+      released = true;
+    });
+    drawn.dispose();
+    expect(released).toBe(true);
   });
 
   it('keeps the kilonova’s own clock in days, held still a day and a half after (#992)', () => {
