@@ -77,6 +77,38 @@ describe('Separate historical comparisons', () => {
       loadHistory(fetchCsv(sample.replace('586.764', '586764')), '', 'sample'),
     ).rejects.toThrow();
   });
+  it('keeps monthly payroll entries apart from sparse weekly factory estimates', () => {
+    const { washington, earlyWeeks } = LABOUR.examples;
+    const rows = read(washington).trim().split('\n');
+    expect(rows.slice(1)).toEqual(['1795-02,carpenters_and_joiners,17,308.5,18.15,7.5,23,7']);
+    const weeks = read(earlyWeeks).trim().split('\n').slice(1);
+    const labels = ['Germany', 'Ireland', 'United Kingdom', 'United States'];
+    expect(weeks.map((row) => row.split(',').slice(0, 2).join(','))).toEqual(
+      labels.flatMap((name) => ['1840', '1845', '1850', '1860'].map((year) => name + ',' + year)),
+    );
+    expect(weeks).toContain('United States,1840,68.4');
+    expect(weeks).toContain('United Kingdom,1860,60.2625');
+  });
+  it('sums the work of the team across six passes without multiplying by the number of horses', () => {
+    const rows = read(LABOUR.examples.traction).trim().split('\n').slice(1);
+    expect(rows).toHaveLength(6);
+    let seconds = 0;
+    let yards = 0;
+    let work = 0;
+    rows.forEach((row, i) => {
+      const [pass, elapsed, distance, pull, estimated] = row.split(',');
+      expect(Number(pass)).toBe(103 + i);
+      const kj = (Number(distance) * 0.9144 * Number(pull) * 4.448222) / 1000;
+      expect(Number(estimated)).toBeCloseTo(kj, 2);
+      seconds += Number(elapsed);
+      yards += Number(distance);
+      work += kj;
+    });
+    expect(seconds).toBe(387);
+    expect(yards).toBe(436);
+    expect(work).toBeCloseTo(976.807, 3);
+    expect(work / seconds).toBeCloseTo(2.52, 2);
+  });
   it('preserves each sample and its units', () => {
     const { horses, manufacturing, payroll } = LABOUR.examples;
     expect(read(horses).trim().split('\n').slice(1)).toEqual([

@@ -44,8 +44,11 @@ export const LABOUR = {
   examples: {
     farm: labourFolder + 'farm-work.csv',
     sample: labourFolder + 'hours-24.csv',
+    traction: labourFolder + 'brattleboro-work.csv',
     hay: labourFolder + 'hay-teams.csv',
     horses: labourFolder + 'farm-horses.csv',
+    washington: labourFolder + 'presidents-house.csv',
+    earlyWeeks: labourFolder + 'manufacturing-weeks-before-1870.csv',
     manufacturing: labourFolder + 'manufacturing-weeks.csv',
     payroll: labourFolder + 'us-manufacturing.csv',
     oxen: labourFolder + 'oxen.csv',

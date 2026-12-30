@@ -74,7 +74,16 @@ The US farm examples distinguish animal counts, hours per animal and
 hours worked by teams. Check the working-ox column against the printed
 US row on page 619. For the 1921 survey, divide only the four haying tasks
 by two. Preserve the differing Ohio hours in the source notes.
-Keep the Gilmore manufacturing adaptation under CC BY-SA 4.0.
+The 482 annual hours per head in Table 23 weight farms equally.
+For the [Vermont trial](../public/downloads/labour/brattleboro-work.csv),
+multiply force by distance for each measured pass before adding work.
+Keep both Gilmore manufacturing samples under CC BY-SA 4.0. Preserve
+historical labels and skip missing years. The [February 1795 roll](../public/downloads/labour/presidents-house.csv)
+counts credited days. Preserve the note on enslavement and payment.
+
+The [electricity sensitivity check](../public/downloads/labour/README.txt)
+uses the March 2021 archive, the two Annex groups and the Figure 4 fits.
+Retain the published series in the chart. The archive begins in 1970.
 No private workbooks, thesis extracts or external providers are needed.
 
 Run `pnpm exec vitest run src/data/labour.test.ts src/features/energy/energy.dom.test.ts`.

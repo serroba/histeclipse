@@ -41,7 +41,12 @@
     "pelletier2021Sites",
     "gilmore2026Week",
     "cooper1917Horses",
-    "tolley1924Teams"
+    "tolley1924Teams",
+    "nara1795Payroll",
+    "esmap1987Kenya",
+    "utica1868Plows",
+    "tubiello2021Electricity",
+    "sadegh2020NeFEW"
   ],
   "how": "Final energy counts electricity, supplied heat and fuels used directly. Counting the fuel burned to generate that electricity again would count the same energy twice. We convert terajoules to joules and divide by the seconds in that year and by the matching population, allowing for leap years. The combined figures include only areas with both values. As coverage changes, so does the group being compared. The world chart shows annual commercial supply in exajoules. One terawatt-hour equals 0.0036 exajoules. The nine categories can differ slightly from the published total. We display that difference separately. For world watts per person we divide each annual total by that year’s hours and the World Bank world population.",
   "others": "The outlines show territory held in 2024 according to Cliopatria. Energy reporting areas can differ from those boundaries. A single colour gives the national figure everywhere inside the outline. Use the country list for small territories without an outline. Grey means the figure is unavailable. A reported zero falls in the lowest coloured band.",
@@ -58,6 +63,6 @@
     "Before 1920 the land-use model counts some wood from clearing farmland towards demand. Direct harvest alone misses that contribution. The regional fuelwood example depends on assumed moisture.",
     "FAO estimates the food available per person. Averages hide how food is distributed and how much goes uneaten. A change in methods and population estimates gives two figures for each year from 2010 to 2013. Compare years within one edition.",
     "The ILO models hours in the main job. A separate annual comparison follows 24 economies with continuous coverage. US payrolls include paid leave. None of these series can tell us how long people exerted force.",
-    "The farm model compares mechanical output from people, animals and machines. It uses assumptions about hours under load and motor efficiency. Totals differ across source tables. Adding this work to the fuels that powered it would count energy twice."
+    "The farm model compares mechanical output from people, animals and machines. It uses assumptions about hours under load and motor efficiency. Counting electricity for lighting and other uses as motor input could overstate machine work. Adding this work to the fuels that powered it would count energy twice."
   ]
 }

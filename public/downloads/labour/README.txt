@@ -60,8 +60,7 @@ Totals may differ from 100%. The digits help check the calculation.
 The human estimate includes forestry. The model allocates animals to
 agricultural tasks and uses assumptions about time and power. Engine work
 before 1971 relies on extrapolated fuel inputs. Some animal subtotals and
-regional fuel inputs disagree with the world figures. The treatment of
-electricity used for other purposes is uncertain. After 2012, missing fuel
+regional fuel inputs disagree with the world figures. After 2012, missing fuel
 inputs prevent a comparable total. We never treat missing inputs as zero.
 
 The tables first put machines above half in 1968. The text says 1966.
@@ -69,6 +68,49 @@ The broad shift is clearer than the year it happened. These are estimates
 of output from muscles and machines. They cannot measure jobs displaced,
 time under load or work reaching a particular plough. Keep this output
 separate from fuel, food, installed power and hours in employment.
+
+Which regions do the liquid fuels cover?
+
+M. Sadegh and colleagues (2020). Data and analysis toolbox for modeling
+the nexus of food, energy, and water. Sustainable Cities and Society 61.
+https://doi.org/10.1016/j.scs.2020.102281
+https://amir.eng.uci.edu/software/
+
+Histeclipse compared the model’s liquid-fuel input with the FAOSTAT
+transport fuel series preserved in NeFEW (EmissionsAg.mat, item 6810,
+element 72184). Subtract Oceania from the World row to reproduce the
+model total for 1986–2012. Reproducing 1970–1985 also requires replacing
+the Eastern Asia figures with an estimate based on 1986. These matches
+describe the arithmetic. They cannot establish the authors’ intent.
+The chart keeps the model’s coverage. It may understate liquid-fuel
+work relative to a total that includes every region. No underlying
+toolbox data are redistributed.
+
+How much electricity ran motors?
+
+Francesco Tubiello and Xueyao Pan (2021). Emissions from energy used in
+agriculture (on-farm). Zenodo, 8 March 2021, first version.
+https://doi.org/10.5281/zenodo.4589227
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+Histeclipse compared the study with this archived FAOSTAT release.
+For electricity (item 6807, element 72184), round the Annex I and
+non-Annex I values separately to four decimals in TJ, add them and
+divide by 1,000. The result reproduces the model’s electricity input
+in PJ for all 46 years from 1970 to 2015. Use the two groups, whose
+sum can differ from the World row. Multiplying this full input by the
+motor efficiency reproduces the motor output in Figure 10. Some farm
+electricity powers lights and other equipment.
+
+As a sensitivity test, first multiply each group’s electricity by its
+fitted share for physical work in Figure 4. Add the two results, apply
+the same motor efficiency and leave all other components unchanged.
+Recalculate the total output as well as the machine share. For 2012
+the result is about 79.7% compared with 85.2% in the published tables.
+Both calculations put machines above half in every year from 1970
+through 2012. The comparison cannot resolve the earlier crossover date.
+The alternative uses fitted allocations. Actual end uses are unknown.
+The CSV and chart preserve the original model.
 
 Annual working time · hours-24.csv
 -----------------------------------
@@ -93,7 +135,28 @@ tenths and both totals to thousandths. Compare within this sample only.
 The ILO weekly main-job measure uses different definitions. We do not
 join the series at 2005 or extrapolate backwards.
 
+White House construction · presidents-house.csv
+-------------------------------------------------
+
+US National Archives, Records of the Commissioners of the City of
+Washington. President’s House, roll of carpenters and joiners for
+February 1795, signed 7 March 1795. Historical facts from the roll.
+https://www.archives.gov/press/press-releases/2009/nr09-28-images
+https://www.archives.gov/files/press/press-releases/2009/images/oath-of-office/payroll-carpenters-presidents-house-xl.jpg
+
+Histeclipse counted the 17 entries and summed the days in the roll.
+Seven entries include half days. The mean is 308.5 divided by 17,
+rounded to two decimals. The third entry reads 22 after correction.
+Checking each day count against its daily rate reproduces the recorded
+total of 115 pounds, 11 shillings and 1 penny.
+
+The roll includes enslaved workers. Enslavers collected their wages.
+The number of entries describes one payroll, and the credited days
+give no daily duration, annual employment or measure of force.
+No names, signatures or images are reproduced.
+
 Manufacturing weeks · manufacturing-weeks.csv
+and manufacturing-weeks-before-1870.csv
 ----------------------------------------------
 
 Oisín Gilmore (2026). The working week in manufacturing since 1820.
@@ -101,16 +164,21 @@ DataverseNL, v1.2. https://doi.org/10.34894/Z2TEHC
 See also Gilmore (2021), chapter 3 of How Was Life? Volume II, OECD
 Publishing, Paris. https://doi.org/10.1787/3d96efc5-en
 
-Histeclipse selected all eight labels with values in 1870, 1913, 1938
-and 1950, reshaped the table and rounded to at most six decimal places.
-The source and this standalone adaptation are CC BY-SA 4.0.
+The earlier file selects four source labels with values at all four
+common dates before 1870 (1840, 1845, 1850 and 1860). The later file
+selects eight with values in 1870, 1913, 1938 and 1950. Histeclipse
+reshaped the tables and rounded to at most six decimal places.
+Use column dates. Some dates precede the country codes in the workbook.
+The Irish and UK series may overlap. Repeated weekly figures, including
+60 for Ireland, cannot establish separate observations in each year.
+The source and both standalone adaptations are CC BY-SA 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/
 
 Series labels need not represent today's borders, particularly Germany.
 Records can refer to hours worked, paid or normally scheduled and can
 cover only men or particular occupations. No employment weighting or
 annual conversion. The data cannot represent all workers. Download and
-reuse this file separately under the ShareAlike terms above.
+reuse each file separately under the ShareAlike terms above.
 
 US manufacturing jobs · us-manufacturing.csv
 ---------------------------------------------
@@ -130,6 +198,29 @@ by 1,000 for approximate weekly hours in millions. The source values
 are rounded. Each row represents the reference pay period for that
 month. Paid time can include leave and standby. People with two jobs
 can appear twice. Never sum the weekly rates to form an annual total.
+
+Four horses pulling a plough · brattleboro-work.csv
+-----------------------------------------------------
+
+New York State Agricultural Society (1868). Report on the trial of plows.
+Brattleboro supplement by John Stanton Gould and Henry Waterman,
+pp. 263–265 and 278–279. US public domain.
+https://doi.org/10.5962/bhl.title.28823
+https://upload.wikimedia.org/wikipedia/commons/9/9e/Books_from_the_Library_of_Congress_%28IA_reportontrialofp01newy%29.pdf#page=306
+
+Brattleboro, Vermont, 2–4 June 1868. Histeclipse selected passes
+103–108 with four horses pulling together in two pairs. For each pass,
+multiply the distance in yards by 0.9144 metres per yard and the
+reported pull in pounds-force by 4.448222 newtons per pound-force.
+Multiply metres by newtons. Divide by 1,000 and round to 0.01 kJ.
+
+The six passes total 436 yards in 387 seconds. Use the individual
+observations. Some printed summaries differ, including the mean time
+of 110 seconds for the first pair of passes, which average 110.5.
+Total estimated work divided by elapsed pulling time gives mean
+team power. This assumes the reported force represents the pull
+along each pass. It gives neither individual effort nor food energy.
+No rest, turn time or annual extrapolation is included.
 
 US farm horse hours · farm-horses.csv
 --------------------------------------
@@ -162,6 +253,16 @@ team-hours. Together the four tasks account for 157 animal-hours or 78.5
 team-hours per farm. The numbers are averages across the sampled farms,
 not hours for each animal or a national estimate. Other tasks used teams
 of varying sizes. No measured drawbar work follows from these durations.
+
+For all work by owned animals, Table 23 groups farms by size and
+region. Weight each of the 19 reported hours-per-head figures by
+the number of farms in its group. The sum of the products is 170,584.
+Divide by 354 farms and round to reproduce 482 annual hours per head.
+This weights groups by farm count. Within-group methods are unclear.
+Multiplying 3,856 hours per farm by 354 farms and dividing by the
+2,935 animals present at the survey gives about 465 hours per animal.
+The inventory can change during the year. Neither rate tells us how
+many hours a particular animal spent under load.
 
 US farm inventories · oxen.csv
 ------------------------------

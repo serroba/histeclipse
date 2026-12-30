@@ -18,7 +18,7 @@ const series = {
     scope:
       'World model of mechanical work in agriculture and forestry. Machines include engines and electric motors.',
     limit:
-      'Machines first exceed half in 1968 in the tables and 1966 in the text. Fuel use before 1971 is extrapolated. Animal totals disagree and the share of electricity used by motors is uncertain. Keep this output separate from the fuel that powered it.',
+      'Machines first exceed half in 1968 in the tables and 1966 in the text. Animal totals disagree. Fuel use before 1971 is extrapolated. The 1986–2012 liquid-fuel totals match a series excluding Oceania. From 1970 the model appears to count all farm electricity as motor input. The chart shows the published model. Applying the study’s estimates of how much electricity ran motors lowers the 2012 machine share from 85.2% to about 79.7% in a separate test.',
     credit: 'Steenwyk and colleagues · Work shares',
   },
   sample: {

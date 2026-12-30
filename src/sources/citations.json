@@ -1959,7 +1959,12 @@
   "wharton1984Wood": "Wharton, E. H. (1984). Identifying aboveground wood fiber potentials in New York State. USDA Forest Service, Resource Bulletin NE-82, Figure 7 and discussion of clearing residues.",
   "sedano2022Charcoal": "Sedano, F., Mizu-Siampale, A., Duncanson, L. & Liang, M. (2022). Influence of Charcoal Production on Forest Degradation in Zambia. Remote Sensing 14, 3352. Sections 2.3.4 and 3.4.",
   "pelletier2021Sites": "Pelletier, J., Hamalambo, B., Trainor, A. & Barrett, C. B. (2021). How land tenure and labor relations mediate charcoal’s environmental footprint in Zambia. World Development 146, 105600. Sampling frame for the charcoal sites.",
-  "gilmore2026Week": "Gilmore, O. (2026). The working week in manufacturing since 1820. DataverseNL, version 1.2. Selected series for 1870, 1913, 1938 and 1950.",
+  "gilmore2026Week": "Gilmore, O. (2026). The working week in manufacturing since 1820. DataverseNL, version 1.2. Selected series for 1840, 1845, 1850, 1860, 1870, 1913, 1938 and 1950.",
   "cooper1917Horses": "Cooper, M. R. (1917). Cost of keeping farm horses and cost of horse labor. USDA Bulletin 560. Tables 1, 12 and 13 cover 316 horses on 27 farms.",
-  "tolley1924Teams": "Tolley, H. R. & Humphries, W. R. (1924). Tractors and horses in the winter wheat belt, Oklahoma, Kansas, Nebraska. USDA Bulletin 1202, Table 22 and pp. 20–21."
+  "tolley1924Teams": "Tolley, H. R. & Humphries, W. R. (1924). Tractors and horses in the winter wheat belt, Oklahoma, Kansas, Nebraska. USDA Bulletin 1202, Tables 22 and 23.",
+  "nara1795Payroll": "US National Archives, Records of the Commissioners of the City of Washington. President’s House, carpenters and joiners, February 1795. Payroll signed 7 March 1795.",
+  "esmap1987Kenya": "Joint UNDP/World Bank Energy Sector Management Assistance Program (1987). Kenya Urban Woodfuel Development Program, Feasibility Report No. 076/87, section 2.18, pp. 12–13.",
+  "utica1868Plows": "New York State Agricultural Society (1868). Report on the trial of plows. Brattleboro supplement by J. S. Gould and H. Waterman, pp. 263–265 and 278–279. Passes 103–108.",
+  "tubiello2021Electricity": "Tubiello, F. & Pan, X. (2021). Emissions from energy used in agriculture (on-farm). Zenodo, 8 March 2021. Electricity, item 6807 and element 72184, Annex I and non-Annex I groups.",
+  "sadegh2020NeFEW": "Sadegh, M., AghaKouchak, A., Mallakpour, I., et al. (2020). Data and analysis toolbox for modeling the nexus of food, energy, and water. Sustainable Cities and Society 61, 102281. Archived FAOSTAT transport fuel series in NeFEW."
 }
