@@ -1603,6 +1603,14 @@
       ]
     },
     {
+      "id": "world-electricity",
+      "title": "World electricity generation · 1900–1959 and 1985–2025",
+      "schema": "world-electricity.schema.json",
+      "files": [
+        "world-electricity.json"
+      ]
+    },
+    {
       "id": "world-energy",
       "title": "World primary energy supply · 1965–2025 and a separate 1800 estimate",
       "schema": "world-energy.schema.json",

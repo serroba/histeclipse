@@ -6,7 +6,7 @@
  */
 
 import providers from './scientificProviders.json' with { type: 'json' };
-import { US_ENERGY } from './usEnergyHistory.ts';
+import { US_ENERGY, SWEDEN, ENERGY_RATES, PRODUCTION } from './energyDownloads.ts';
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
 
@@ -100,9 +100,16 @@ function row(
       part.contract === undefined ? '' : ` (${link(fromPage(part.contract), 'contract')})`;
     return `<li>${link(fromPage(served), part.file)}${contract}</li>`;
   });
+  if (dataset.id === 'world-electricity')
+    entries.push(
+      `<li>${link('../?layers=energy&energyView=electricity&t=1900-06-01T12:00Z', 'Reconstructed generation')} · ${link('../?layers=energy&energyView=electricity&t=1985-06-01T12:00Z', 'Gross generation from 1985')}</li>`,
+    );
   if (dataset.id === 'world-energy')
     entries.push(
       `<li>${link('../?layers=energy&energyView=world&t=1800-06-01T12:00Z', 'Open 1800')} · ${link('../?layers=energy&energyView=world&t=2025-06-01T12:00Z', 'Annual supply')} · ${link(US_ENERGY.licence, 'CC BY 4.0')}</li>`,
+      `<li>${link('../' + PRODUCTION.csv, 'World primary production 1900–1964 (CSV)')} · ${link('../' + PRODUCTION.notes, 'Sources and limitations')}. ${link(PRODUCTION.source, '1991 tables by Etemad and Luciani')} via theshiftdataportal.org, accessed 30 December 2026. Combined exports, CC BY-SA 3.0. Seven sources only. Biomass and waste are missing.</li>`,
+      `<li>${link(ENERGY_RATES.csv, 'US and Swedish watts per person (CSV)')} · ${link(ENERGY_RATES.notes, 'Population choices and credits')}. US primary consumption from 1949 and separate Swedish supply and final use from 1970. Bearbetad statistik från Energimyndighetens webbplats.</li>`,
+      `<li>${link(SWEDEN.csv, 'Sweden 1970–2025 (CSV)')} · ${link(SWEDEN.notes, 'Scope and units')}. Bearbetad statistik från Energimyndighetens webbplats. Translated supply and final use with separate UNdata and UNSD figures.</li>`,
       `<li>${link(US_ENERGY.csv, 'Separate US history (CSV)')} · ${link(US_ENERGY.notes, 'Units, credits and terms')}. Wind, water and coal inputs alone cannot give a US total in 1800. Territories and fuel definitions change.</li>`,
     );
   if (dataset.detailManifest !== undefined)

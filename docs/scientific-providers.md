@@ -387,6 +387,13 @@ Publish Earth first, check both files and the manifest against the deployed comm
 then update the usHistory pin. [Release 1.0.0](https://github.com/serroba/histeclipse-earth/actions/runs/52669326584)
 brought the Earth upload to 367,569,088 bytes. A failed download leaves both views usable.
 
+Keep the generation chart and separate production download in the viewer.
+Preserve CC BY-SA 3.0 on the production extract. The [Sweden release](https://github.com/serroba/histeclipse-earth/actions/runs/52671992710)
+brought Earth to 367,583,384 bytes. The [rates release](https://github.com/serroba/histeclipse-earth/actions/runs/52678159487)
+brought it to 367,598,228 bytes across 7,791 files, leaving 382,401,772 bytes.
+Verify the CSV, notes and manifest before updating `seBalances` or `energyRates`.
+Keep the Swedish credit with adapted statistics. See the [rates rebuild](https://github.com/serroba/histeclipse-earth#annual-energy-per-person).
+
 1. Follow the [energy archive checks](energy-metabolism.md#rebuild-from-the-private-archive).
    Keep UNdata and United Nations Statistics Division attribution. The World Bank
    population series belongs with the overview in the viewer. Never publish raw exports.

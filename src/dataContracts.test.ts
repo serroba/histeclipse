@@ -186,6 +186,7 @@ import {
 import { MaterialsTakenSchema } from './data/materialsTaken';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
+import { WorldElectricitySchema } from './data/worldElectricity';
 import { WorldEnergySchema, WorldPopulationSchema } from './data/worldEnergy';
 import { EnergyMetabolismSchema } from './data/energyMetabolism';
 import { ClusterSchema } from './features/nebulae/cluster';
@@ -1794,6 +1795,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['extraction/human-made-mass.json'],
   },
   {
+    id: 'world-electricity',
+    title: 'World electricity generation · 1900–1959 and 1985–2025',
+    description:
+      'Annual production in TWh at the generator. The reconstruction targets gross output and includes estimates and interpolation, with uneven coverage before 1920. We omit 1960–1984 because the source uses inputs with unconfirmed reuse rights. The modern series reports gross generation. Electricity is an output of conversion and must never be added to primary supply.',
+    schema: WorldElectricitySchema,
+    files: ['world-electricity.json'],
+  },
+  {
     id: 'world-energy',
     title: 'World primary energy supply · 1965–2025 and a separate 1800 estimate',
     description:
@@ -1805,7 +1814,7 @@ const CONTRACTS: readonly Contract[] = [
     id: 'world-energy-population',
     title: 'World population for annual primary energy · 1965–2025',
     description:
-      'World Bank population for each year of commercial supply. The annual rate uses all hours of the year, including leap days. No rate is given for 1800.',
+      'World Bank population for each year of commercial supply. The annual rate uses all hours of the year, including leap days. The separate 1800 comparison varies the assumed population.',
     schema: WorldPopulationSchema,
     files: ['world-energy-population.json'],
   },

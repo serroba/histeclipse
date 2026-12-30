@@ -124,6 +124,16 @@ describe('the data page', () => {
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
     const world = served.split('<tr id="world-energy">')[1]?.split('</tr>')[0];
     expect(world).toContain('Open 1800');
+    expect(world).toContain('../downloads/energy-production/production.csv');
+    expect(world).toContain('../downloads/energy-production/README.txt');
+    expect(world).toContain('energy-rates-1.0.0/energy-rates.csv');
+    expect(world).toContain('energy-rates-1.0.0/sources.json');
+    expect(world).toContain('se-balances-1.0.0/se-balances.csv');
+    expect(world).toContain('se-balances-1.0.0/sources.json');
+    const generation = served.split('<tr id="world-electricity">')[1]?.split('</tr>')[0];
+    expect(generation).toContain('energyView=electricity');
+    expect(generation).toContain('1960–1984');
+    expect(generation).toContain('world-electricity.json');
     expect(world).toContain('1801–1964');
     expect(world).toContain('world-energy.json');
     expect(world).toContain('us-history-1.0.0/us-history.csv');

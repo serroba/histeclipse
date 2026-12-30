@@ -169,6 +169,18 @@
     "manifestSha256": "1140e0c55718c165c5908e6695e85e5277c399afc8caa040ca859850cd7060a5",
     "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
   },
+  "energyRates": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "energy-rates-1.0.0",
+    "manifestSha256": "ae4eacc7046ccb8fa43417d5f331b7c6527a1288f51abca5379215bebea58ec8",
+    "sources": ["eiaUsHistory", "energimyndighetenBalances", "usCensusResidents", "worldBankWdi"]
+  },
+  "seBalances": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "se-balances-1.0.0",
+    "manifestSha256": "cfe8520362d393e3f12f71e4cac28d97534c157b7c9aff48ffc1b3ce8d20a12b",
+    "sources": ["energimyndighetenBalances", "unEnergyBalances"]
+  },
   "usHistory": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "us-history-1.0.0",

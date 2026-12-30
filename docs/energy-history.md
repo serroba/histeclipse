@@ -46,6 +46,71 @@ in 1949 and uses gross heat content. The UN uses net heat content and its covera
 includes additional territories for some flows. Do not combine these columns or
 draw them on modern borders.
 
+## World electricity generation
+
+[Open the electricity account](https://histeclipse.limits.world/?layers=energy&energyView=electricity&t=1900-06-01T12:00Z).
+The two charts have independent scales. The clock, selection and view survive a
+change of account. The figures count annual world generation in TWh.
+
+| Years     | Source and processing                                                                                                                                                                                  | Boundary and publication                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1900–1959 | © 2023 The Authors, [Pinto and colleagues](https://doi.org/10.1016/j.energy.2023.126775), [table B10](https://ars.els-cdn.com/content/image/1-s2.0-S036054422300169X-mmc2.xlsx), via Our World in Data | Selected the authors’ reconstructed world production, 60 estimates. Early coverage is uneven. Some years include interpolation without flags. |
+| 1960–1984 | [Input inventory, table A1](https://ars.els-cdn.com/content/image/1-s2.0-S036054422300169X-mmc1.docx) identifies IEA production inputs from 1960.                                                      | Leave blank. The combined export still follows B10 through 1984 despite the general 1965 transition date. No extrapolation.                   |
+| 1985–2025 | Energy Institute Statistical Review of World Energy 2026 via Our World in Data, separate review table                                                                                                  | 41 annual gross figures, before station use. Credit the edition. Combined exports can switch providers again.                                 |
+
+[Article terms](https://eprints.whiterose.ac.uk/id/eprint/196240/) and the
+[publisher’s standard agreement, p. 2](https://legacyfileshare.elsevier.com/em/standard-cc-by-jpla.pdf#page=2)
+support using the authors’ own published supplement under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+This assessment covers only the reconstructed aggregate. Keep underlying country
+tables private. Exclude consumption and fuel shares even for earlier years because
+they can depend on later IEA losses, own use and fuel mixes. [OWID’s merge](https://github.com/owid/etl/blob/master/etl/steps/data/garden/energy/2026-06-30/electricity_mix.py#L569)
+fills missing values across providers. Check each series on a revision.
+
+The authors target alternator output. Some early inputs such as the
+[US Census series](https://www2.census.gov/library/publications/1975/compendia/hist_stats_colonial-1970/hist_stats_colonial-1970p2-chS.pdf#page=10)
+report net production. Check the 60 rows against B10, Folha2 CN15:CO74
+(maximum relative difference below 0.000007%). Compare the same dates without
+interpolation with [UN world supplies](https://unstats.un.org/unsd/energystats/pubs/documents/Series_J_No_1.World_Energy_Supplies-1929-1950.pdf#page=37)
+for 1929, 1937, 1949 (PDF p. 22) and 1950, and [UN Statistical Yearbook table 124](https://unstats.un.org/unsd/publications/statistical-yearbook/files/SYB12.pdf#page=292)
+for 1948 and 1951–59. Divide million kWh by 1,000 to obtain TWh. B10 is
+1.99% below the UN figure in 1948 and 0.04–0.63% below in 1951–59.
+The 1950 figure is 8.53% higher. The [UN footnote](https://unstats.un.org/unsd/energystats/pubs/documents/Series_J_No_1.World_Energy_Supplies-1929-1950.pdf#page=35)
+excludes Northern American industrial generation. Including the reported omission
+would reduce the discrepancy to 1.11%. Leave both originals unchanged.
+
+## Matching population and settlement
+
+- For 1800 hold the rounded 20 EJ constant. Divide joules by population and
+  31,536,000 seconds. The [Census compilation](https://www.census.gov/data/tables/time-series/demo/international-programs/historical-est-worldpop.html)
+  gives outer scenarios of 813 and 1,125 million, about 780 and 560 W/person.
+  [HYDE 3.5](https://doi.org/10.24416/UU01-F45D44) gives 960.3 million, about
+  660 W/person, with roughly 80 million urban residents. These scenarios vary
+  only population. Do not interpret them as confidence limits on energy.
+- [OWID population](https://ourworldindata.org/grapher/population) reaches
+  10,000 BCE (source −10000, viewer −9999). Leave year zero unresolved.
+  Modern borders and overlapping historical states prevent a national join.
+  The viewer has decennial HYDE settlement estimates from 1750 to 1940,
+  then [UN urban estimates](https://population.un.org/wup/) from 1950.
+  Built surfaces from 1985 and night lights from 1992 cannot count residents.
+  Never turn an interpolated population into an observation of energy use.
+- WDI covers all 61 annual world supply dates. Switching to rounded
+  [UN population](https://population.un.org/wpp/) changes rates by at most
+  0.57% in 1991. The UN figures for 2024 and 2025 are projections.
+- The [national rates](https://serroba.github.io/histeclipse-earth/releases/energy-rates-1.0.0/energy-rates.csv)
+  use July US residents including Alaska and Hawaii, from [Census P25-465, table 2](https://www2.census.gov/library/publications/1971/demographics/P25-465.pdf#page=14)
+  for 1949 and [HS-1](https://www2.census.gov/about/history/agency-history/innovations/data-collection/pop-clock/statab-hs-01.pdf)
+  for 1950–79. WDI matches the count including military abroad for 1960–79,
+  lowering the 1968 result by 0.65%. Use WDI from 1980. In 1997 it exceeds
+  the rounded Census count by 10,000. The reason remains unclear.
+- [Swedish balances](https://serroba.github.io/histeclipse-earth/releases/se-balances-1.0.0/se-balances.csv)
+  match WDI from 1970. Using successive year-end counts from [Statistics Sweden](https://www.statistikdatabasen.scb.se/Resources/PX/bulk/ssd/en/TAB4365_en.zip)
+  changes the rates by less than 0.008%. International aviation leaves both
+  supply and final use in 1990. Wind and hydro are grouped through 1989.
+  Bearbetad statistik från Energimyndighetens webbplats. We translated the
+  table and calculated annual watts per resident. See [units, conversions and terms](https://serroba.github.io/histeclipse-earth/releases/energy-rates-1.0.0/sources.json).
+  Keep earlier dates empty. The 1800 Swedish territory is uncertain and the US
+  fuel estimates lack a common national boundary.
+
 ## Private reconstruction
 
 The [OWID chart](https://ourworldindata.org/grapher/global-primary-energy-by-source)
@@ -101,15 +166,35 @@ describes a default licence for some external records. Confirm reuse or replace
 the historical inputs before a public release. Do not publish the post-1965 combined
 sum on the strength of the review alone.
 
+The [original digitisation](https://github.com/owid/walden/commit/6b03c44601e51e0210baa9bc0d770fab8602f246)
+and [metadata migration](https://github.com/owid/etl/commit/912190b5992506b5f7b699754b774b72eefe0641)
+trace the source to Appendix A. We found no specific grant for redistribution
+or derivatives. Keep calculated shares and rates based on those cells private too.
+
+For a separate production account, the [Shift portal](https://www.theshiftdataportal.org/legal-notice)
+permits attributed redistribution. [World production](../public/downloads/energy-production/production.csv)
+uses annual Mtoe from [1991 tables by Etemad and Luciani](https://www.theshiftdataportal.org/energy/primary-energy) via theshiftdataportal.org,
+accessed 30 December 2026. Seven categories sum to the published total for
+1900–1964. Five including biomass and waste have no values. Follow the
+[rebuild instructions and CC BY-SA 3.0 terms](../public/downloads/energy-production/README.txt).
+Retain peat, reported zeros and blanks. This cannot replace missing supply figures.
+
 Follow [the storage plan](scientific-providers.md#choosing-where-data-lives) and
 [#1996](https://github.com/serroba/histeclipse/issues/1996). Keep original files in
 the private archive. The compact world supply and population files together
-weigh 7,882 bytes. Earth serves the US CSV and its source notes only on request.
+weigh 7,882 bytes. Generation adds 1,968 bytes. Production and its notes add 11,108 bytes.
+Earth serves the US, Sweden and rates downloads only on request.
 Ordinary startup loads none of these data files.
 
 ## Offline rebuild
 
-For the public files, restore the mix inputs below and the [total CSV](https://ourworldindata.org/grapher/primary-energy-cons.csv)
+Under `data-pipeline/.cache/energy-history/electricity/` restore [generation.csv](https://ourworldindata.org/grapher/electricity-generation.csv),
+[generation.metadata.json](https://ourworldindata.org/grapher/electricity-generation.metadata.json)
+and [ei.parquet](https://catalog.ourworldindata.org/garden/energy_institute/2026-06-30/statistical_review_of_world_energy/statistical_review_of_world_energy.parquet).
+The [generation writer](../data-pipeline/src/histeclipse_pipeline/world_electricity.py)
+pins all three files and requires one positive value per selected year.
+
+For supply, restore the mix inputs below and the [total CSV](https://ourworldindata.org/grapher/primary-energy-cons.csv)
 and [metadata](https://ourworldindata.org/grapher/primary-energy-cons.metadata.json)
 as `tes/tes.csv` and `tes/tes.metadata.json` under the same energy-history archive.
 The [writer](../data-pipeline/src/histeclipse_pipeline/world_energy.py) checks all four
@@ -117,9 +202,10 @@ digests. Restore the [map population archive](energy-metabolism.md#rebuild-from-
 in `.cache/energy`. Run from `data-pipeline/`.
 
 ```sh
+uv run histeclipse-pipeline world-electricity --out ../public/data/world-electricity.json
 uv run histeclipse-pipeline world-energy --out ../public/data/world-energy.json
 uv run histeclipse-pipeline world-energy-population --out ../public/data/world-energy-population.json
-uv run pytest --no-cov tests/test_world_energy.py tests/test_world_energy_population.py
+uv run pytest --no-cov tests/test_world_energy.py tests/test_world_energy_population.py tests/test_world_electricity.py
 ```
 
 ### Private staging

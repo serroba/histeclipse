@@ -224,6 +224,7 @@ from histeclipse_pipeline.volcano_citations import resolve_volcano_citations
 from histeclipse_pipeline.volcanoes import fetch_volcanoes
 from histeclipse_pipeline.warm_past import fetch_warm_past
 from histeclipse_pipeline.warming_levels import fetch_warming_levels
+from histeclipse_pipeline.world_electricity import write_world_electricity
 from histeclipse_pipeline.world_energy import write_world_energy
 from histeclipse_pipeline.world_energy_population import write_world_population
 
@@ -1095,6 +1096,12 @@ def energy_metabolism(args: Arguments) -> int:  # pragma: no cover - needs the a
     """Write annual final energy and matching midyear populations (#2567)."""
     count = write_overview(args.out, Path(".cache/energy"))
     return _say(f"wrote {count} reporting areas to {args.out}")
+
+
+def world_electricity(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
+    """Keep reconstructed and modern electricity output apart."""
+    count = write_world_electricity(args.out, Path(".cache/energy-history/electricity"))
+    return _say(f"wrote {count} years of world electricity production to {args.out}")
 
 
 def world_energy(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
@@ -2144,6 +2151,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "energy-metabolism": (
         energy_metabolism,
         "write final energy consumption and population by reporting area from 1990",
+        "output file",
+    ),
+    "world-electricity": (
+        world_electricity,
+        "write two separate periods of world electricity production",
         "output file",
     ),
     "world-energy": (

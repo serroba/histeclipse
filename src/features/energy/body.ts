@@ -115,7 +115,7 @@ export function mountEnergy(context: Context): FeatureInstance {
     show(state) {
       related.show(state);
       const active = energyHere(state);
-      const global = active && state.energyView === 'world';
+      const global = active && state.energyView !== 'countries';
       world.show(state, global);
       on = active && !global;
       if (on) {

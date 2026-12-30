@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import * as v from 'valibot';
 import { expect, it } from 'vitest';
 import { EnergyMetabolismSchema } from './energyMetabolism';
+import { GreatAccelerationSchema } from './greatAcceleration';
+import { WorldElectricitySchema } from './worldElectricity';
 import { WorldEnergySchema, WorldPopulationSchema } from './worldEnergy';
 
 const read = (file: string): unknown =>
@@ -42,4 +44,31 @@ it('keeps the published total separate and rejects extra inputs, changed units a
     Math.abs(Object.values(supply.fuels).reduce((sum, row) => sum + (row[i] ?? 0), 0) - total),
   );
   expect(Math.max(...residuals)).toBeCloseTo(126.3872, 4);
+});
+
+it('requires the published generator periods and a separate gross series', () => {
+  const generation = v.parse(WorldElectricitySchema, read('world-electricity'));
+  const early = generation.reconstructed;
+  expect(early.output).toHaveLength(60);
+  expect(early.output.at(-1)).toBeCloseTo(2095.3735, 3);
+  expect(generation.gross.output).toHaveLength(41);
+  expect(generation.gross.output.at(-1)).toBeCloseTo(32201.906, 2);
+  expect(
+    v.is(WorldElectricitySchema, { ...generation, reconstructed: { ...early, last: 1984 } }),
+  ).toBe(false);
+  expect(
+    v.is(WorldElectricitySchema, { ...generation, gross: { ...generation.gross, output: [] } }),
+  ).toBe(false);
+  expect(v.is(WorldElectricitySchema, { ...generation, units: 'EJ' })).toBe(false);
+});
+
+it('uses the original 1800 HYDE population and urban estimates in the sensitivity example', () => {
+  const { curves } = v.parse(GreatAccelerationSchema, read('great-acceleration'));
+  const point = (id: string) => {
+    const curve = curves.find((c) => c.id === id);
+    if (!curve) throw new Error(id);
+    return curve.values[1800 - curve.first];
+  };
+  expect(point('population')).toBe(960.3);
+  expect(point('urban')).toBe(80.22);
 });

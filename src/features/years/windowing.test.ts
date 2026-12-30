@@ -30,6 +30,17 @@ describe('the Years bar’s window (#749)', () => {
     expect(store.get().time.date.year).toBe(1800);
   });
 
+  it('fits the whole electricity record on a shared link', async () => {
+    const store = createStore<ViewState>({
+      ...start(1940),
+      layers: new Set(['energy']),
+      energyView: 'electricity',
+    });
+    windowing(store, () => WHOLE).fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first: 1900, last: 2025 });
+  });
+
   it('fits a country record on entry and preserves a narrower zoom within it', () => {
     const store = createStore(start(2026));
     const bar = windowing(store, () => WHOLE);

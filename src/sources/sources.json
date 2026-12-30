@@ -1608,6 +1608,12 @@
     "url": "https://doi.org/10.1016/j.jhevol.2024.103557",
     "licence": "Read as the HAL copy; no open licence printed; cited only"
   },
+  "censusWorldHistory": {
+    "name": "US Census Bureau · Historical estimates of world population",
+    "kind": "dataset",
+    "url": "https://www.census.gov/data/tables/time-series/demo/international-programs/historical-est-worldpop.html",
+    "licence": "Public domain US government summary figures"
+  },
   "ceresEbaf": {
     "name": "CERES EBAF top-of-atmosphere fluxes (NASA)",
     "kind": "dataset",
@@ -2779,6 +2785,12 @@
     "name": "ELP/MPP02",
     "kind": "model",
     "url": "https://doi.org/10.1051/0004-6361:20030529"
+  },
+  "energimyndighetenBalances": {
+    "name": "Energimyndigheten · Annual energy balances",
+    "kind": "dataset",
+    "url": "https://www.energimyndigheten.se/statistik/officiell-energistatistik/energibalanser/arlig-energibalans/",
+    "licence": "Reuse with attribution and notice of changes (https://www.energimyndigheten.se/statistik/statistik/anvandarvillkor/)"
   },
   "energyInstituteReview2026": {
     "name": "Energy Institute Statistical Review of World Energy 2026",
@@ -7514,6 +7526,12 @@
     "url": "https://doi.org/10.5281/zenodo.5142604",
     "licence": "CC BY 4.0 (per the Zenodo record)"
   },
+  "owidElectricity": {
+    "name": "Our World in Data · Electricity generation",
+    "kind": "dataset",
+    "url": "https://ourworldindata.org/grapher/electricity-generation",
+    "licence": "CC BY 4.0 for processing. The original providers retain their terms."
+  },
   "owidWorldEnergy": {
     "name": "Our World in Data · Global primary energy use by source",
     "kind": "dataset",
@@ -7914,6 +7932,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2021GC010130",
     "licence": "CC BY-NC 4.0"
+  },
+  "pinto2023Electricity": {
+    "name": "Pinto et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.energy.2023.126775",
+    "licence": "CC BY 4.0"
   },
   "planavsky2014": {
     "name": "Planavsky et al. 2014",
@@ -9052,6 +9076,12 @@
     "url": "https://www.theshiftdataportal.org/",
     "licence": "CC BY-SA 3.0"
   },
+  "shiftProduction": {
+    "name": "The Shift Data Portal · World primary energy production",
+    "kind": "dataset",
+    "url": "https://www.theshiftdataportal.org/energy/primary-energy",
+    "licence": "CC BY-SA 3.0. Credit the original publication and theshiftdataportal.org with the access date."
+  },
   "shirey1998": {
     "name": "Shirey & Walker 1998",
     "kind": "paper",
@@ -9939,6 +9969,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2016.2416",
     "licence": "CC BY 4.0"
+  },
+  "usCensusResidents": {
+    "name": "US Census Bureau · Resident population",
+    "kind": "dataset",
+    "url": "https://www2.census.gov/about/history/agency-history/innovations/data-collection/pop-clock/statab-hs-01.pdf",
+    "licence": "Public domain US government data"
   },
   "usgsCoreFlow": {
     "name": "USGS · Motion in the outer core",
