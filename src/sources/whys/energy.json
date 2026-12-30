@@ -1,0 +1,10 @@
+{
+  "title": "Energy metabolism",
+  "what": "How much energy reaches end users each year? The national total includes homes, transport and industry. An average in watts per person spreads that energy evenly over the year and across the population. It cannot tell you how much electricity one household uses.",
+  "sources": ["unEnergyBalances", "worldBankWdi", "cliopatria", "danishEnergy2023"],
+  "how": "Final energy counts electricity, supplied heat and fuels used directly. Counting the fuel burned to generate that electricity again would count the same energy twice. We convert terajoules to joules and divide by the seconds in that year and by the matching population, allowing for leap years. The combined figures include only areas with both values. As coverage changes, so does the group being compared.",
+  "others": "The outlines show territory held in 2024 according to Cliopatria. Energy reporting areas can differ from those boundaries. A single colour gives the national figure everywhere inside the outline. Use the country list for small territories without an outline. Grey means the figure is unavailable. A reported zero falls in the lowest coloured band.",
+  "certainty": [
+    "UNdata marked the 30 December 2026 XML export as a test message. We checked the figures and estimate flags against the same service’s CSV export. They agree. Some 2023 figures differ from the printed UN Energy Balances."
+  ]
+}

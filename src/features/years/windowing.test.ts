@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createStore } from '../../state/store';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
@@ -18,6 +18,25 @@ const settle = (): Promise<void> =>
   });
 
 describe('the Years bar’s window (#749)', () => {
+  it('fits a country record on entry and preserves a narrower zoom within it', () => {
+    const store = createStore(start(2026));
+    const bar = windowing(store, () => WHOLE);
+    const step = vi.fn();
+    const span = { first: 1990, last: 2024 };
+    bar.visit(2024, span, step);
+    expect(store.get().yearsWindow).toEqual(span);
+    expect(step).toHaveBeenCalledOnce();
+    bar.set({ first: 2000, last: 2015 });
+    bar.visit(2010, span, step);
+    expect(store.get().time.date.year).toBe(2010);
+    expect(store.get().yearsWindow?.first).toBe(2000);
+    bar.visit(1990, span, step);
+    expect(store.get().yearsWindow).toEqual(span);
+    bar.visit(1991, undefined, step);
+    expect(store.get().time.date.year).toBe(1991);
+    expect(step).toHaveBeenCalledTimes(2);
+  });
+
   it('Given no window, or one past the track, Then the whole track or the window held to it', () => {
     const store = createStore(start(2026));
     const bar = windowing(store, () => WHOLE);

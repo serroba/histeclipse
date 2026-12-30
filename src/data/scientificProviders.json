@@ -169,6 +169,12 @@
     "manifestSha256": "1140e0c55718c165c5908e6695e85e5277c399afc8caa040ca859850cd7060a5",
     "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
   },
+  "energy": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "energy-1.0.0",
+    "manifestSha256": "9e0dd8d4971351cc169a68962324467cfe3d34a84a784931b67501a665727ec4",
+    "sources": ["unEnergyBalances"]
+  },
   "moonImpact": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "moon-impact-1.0.0",

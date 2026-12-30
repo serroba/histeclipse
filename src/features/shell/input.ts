@@ -59,6 +59,7 @@ export function placePicked(
   return {
     ...state,
     location,
+    energyArea: state.layers.has('energy') ? null : state.energyArea,
     ...(asking ? { why: 'here' as const } : {}),
     time: solar ? eclipseMomentAt(selected, location) : state.time,
   };

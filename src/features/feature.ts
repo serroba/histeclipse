@@ -185,6 +185,8 @@ export interface Capabilities {
    */
   readonly yearsTrack: {
     states(said: string | null): void;
+    /** Stop playback and move the shared clock, fitting a record when entered from outside. */
+    visit(year: number, record: { readonly first: number; readonly last: number }): void;
     add(strip: HTMLElement, plot: HTMLElement): void;
     shown(state: ViewState): { readonly first: number; readonly last: number };
   };

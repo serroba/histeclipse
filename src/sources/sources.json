@@ -2172,6 +2172,11 @@
     "url": "https://doi.org/10.1111/j.1469-185X.2011.00176.x",
     "licence": "© The Authors and the Cambridge Philosophical Society; cited only"
   },
+  "danishEnergy2023": {
+    "name": "Danish Energy Agency · Energy Statistics 2023",
+    "kind": "reference",
+    "url": "https://ens.dk/media/6308/download#page=16"
+  },
   "danjonScale": {
     "name": "NASA: the Danjon scale of lunar eclipse brightness",
     "kind": "reference",
@@ -9840,6 +9845,12 @@
     "name": "Ukwatta & Woźniak 2016, clustering of gamma-ray bursts",
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stv2350"
+  },
+  "unEnergyBalances": {
+    "name": "UNdata · Energy Balances and Energy Statistics Database, United Nations Statistics Division",
+    "kind": "dataset",
+    "url": "https://unstats.un.org/unsd/energy/balance/default.htm",
+    "licence": "UNdata permits redistribution with attribution (https://data.un.org/Host.aspx?Content=UNdataUse)"
   },
   "unWpp2024": {
     "name": "UN World Population Prospects 2024",

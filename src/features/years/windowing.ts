@@ -5,6 +5,7 @@
 
 import { CURVES, type Layer } from '../../layers/layers';
 import type { Store } from '../../state/store';
+import { followCoast } from '../../state/yearsAhead';
 import type { ViewState } from '../../state/viewState';
 import { clampWindow, fitFor, panned, layerSpan, type YearsWindow } from '../../state/yearsWindow';
 import type { Moment } from '../../time/moment';
@@ -29,6 +30,7 @@ const TRAVEL_LAYERS: readonly Layer[] = ['empires', 'ways'];
  */
 const OWN_YEARS: readonly Layer[] = [
   'warming',
+  'energy',
   'amoc',
   'dams',
   'nightLights',
@@ -79,6 +81,8 @@ export function travelBrings(layers: ReadonlySet<Layer>): Layer[] {
 }
 
 export interface Windowing {
+  /** Keep the current zoom while scrubbing. Entering a record from outside is a Back step. */
+  visit(year: number, record: YearsWindow | undefined, step: () => void): void;
   /** The years the bar shows: the window picked, held to the track, or the whole track. */
   shown(state: ViewState): YearsWindow;
   /**
@@ -166,6 +170,30 @@ function slidBy(window: YearsWindow, share: number, whole: YearsWindow): YearsWi
   return next !== null && (next.first !== window.first || next.last !== window.last) ? next : null;
 }
 
+function visitRecord(
+  store: Pick<Store<ViewState>, 'get' | 'set'>,
+  shown: Windowing['shown'],
+): Windowing['visit'] {
+  return (year, record, step) => {
+    const state = store.get();
+    const current = state.time.date.year;
+    const visible = shown(state);
+    const jump =
+      record !== undefined &&
+      (current < record.first ||
+        current > record.last ||
+        year < visible.first ||
+        year > visible.last);
+    if (jump) step();
+    store.set({
+      ...followCoast(state),
+      time: moveToYear(state.time, astronomicalYear(year)),
+      selection: null,
+      yearsWindow: jump ? { first: record.first, last: record.last } : state.yearsWindow,
+    });
+  };
+}
+
 export function windowing(
   store: Pick<Store<ViewState>, 'get' | 'set'>,
   whole: () => YearsWindow,
@@ -208,6 +236,7 @@ export function windowing(
   return {
     shown,
     set,
+    visit: visitRecord(store, shown),
     pan(share) {
       const next = slidBy(shown(store.get()), (owed += share), whole());
       if (next === null) return;

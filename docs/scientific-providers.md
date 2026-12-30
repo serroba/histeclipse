@@ -88,6 +88,8 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 
 [Earth](https://github.com/serroba/histeclipse-earth) publishes derived maps. This viewer owns pipeline code, small grid headers, the catalogue, tests and [pins](../src/data/scientificProviders.json). Check [#1996](https://github.com/serroba/histeclipse/issues/1996) and [#1900](https://github.com/serroba/histeclipse/issues/1900) for deployment measurements and progress.
 
+The [energy metabolism import](energy-metabolism.md) keeps annual figures and population in the viewer. Earth serves the [optional national balances](#updating-energy-balances). Keep the snapshot date, XML test flag and edition differences visible with the figures. The overview works independently.
+
 | Product              | Pin or location            | What to update                                                                                     |
 | -------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
 | NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.                      |
@@ -374,3 +376,22 @@ The [format benchmark](https://github.com/serroba/histeclipse-universe/tree/main
 4. Run `pnpm exec vitest run src/data/scientificSources.test.ts e2e/csp.unit.ts src/sources/registry.test.ts` and `pnpm exec playwright test e2e/universe.spec.ts`. Preview the build with `pnpm preview`. Open the viewer against the real host, verify a paper link and switch objects while watching the network. No provider requests should precede opening the view.
 5. For the first deployment of a new host, coordinate the Cloudflare response header with the frontend rollout. Use `pnpm csp` to generate the exact production policy. The only addition for Universe is `https://serroba.github.io/histeclipse-universe/releases/` in `connect-src`. Keep script and image permissions unchanged. Verify the live policy and viewer after deployment. A version change under the same path needs no header change.
 6. For rollback, restore the last known good frontend pin and matching fixture. If removing the provider entirely, restore the production policy alongside the app.
+
+## Updating energy balances
+
+1. Follow the [energy archive checks](energy-metabolism.md#rebuild-from-the-private-archive).
+   Keep UNdata and United Nations Statistics Division attribution. The World Bank
+   population series belongs with the overview in the viewer. Never publish raw exports.
+2. Follow the [Earth release instructions](https://github.com/serroba/histeclipse-earth#energy-balances).
+   Use a new version for a correction. Keep old releases. Compare the deployed manifest,
+   `energy.json` audit and country files with the deployed commit from the viewer origin,
+   including CORS, byte counts and hashes. [Release 1.0.0](https://github.com/serroba/histeclipse-earth/actions/runs/52642769465)
+   added 1,886,320 bytes of release data. Earth reached 362,218,551 bytes in total.
+3. Update `energy` in `src/data/scientificProviders.json`, the matching overview, the catalogue
+   and the manifest and example country files in `e2e/fixtures/energy/`. Opening a country
+   history uses the overview. Asking for detail fetches the manifest once and one country
+   by three-digit UN code. Keep failures and retries independent of the clock and chart.
+4. Run the [local checks](../e2e/energy.spec.ts) with `BASE_URL` unset. Verify Denmark,
+   a country with no heat series, a gap and retry. For a rollback restore the previous
+   overview, pin and fixtures together. For this first release remove the optional
+   loader from the panel to withdraw detail while retaining the local history.

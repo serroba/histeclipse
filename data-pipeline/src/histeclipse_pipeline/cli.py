@@ -45,7 +45,9 @@ from histeclipse_pipeline.empires import (
     parse_polities,
     write_empires,
 )
+from histeclipse_pipeline.energy_detail import stage_energy_detail
 from histeclipse_pipeline.energy_imbalance import fetch_imbalance
+from histeclipse_pipeline.energy_overview import write_overview
 from histeclipse_pipeline.enso import fetch_enso
 from histeclipse_pipeline.enso_composites import fetch_enso_composites
 from histeclipse_pipeline.enso_early import fetch_enso_early
@@ -1074,6 +1076,18 @@ def minerals(args: Arguments) -> int:  # pragma: no cover - needs network access
     return _say(f"wrote {materials} materials and {countries} countries to {args.out}")
 
 
+def energy_detail(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
+    """Stage the optional country balances separately from the overview (#2570)."""
+    stage_energy_detail(Path(".cache/energy"), args.out)
+    return _say(f"staged national energy balances in {args.out}")
+
+
+def energy_metabolism(args: Arguments) -> int:  # pragma: no cover - needs the archived edition
+    """Write annual final energy and matching midyear populations (#2567)."""
+    count = write_overview(args.out, Path(".cache/energy"))
+    return _say(f"wrote {count} reporting areas to {args.out}")
+
+
 def great_acceleration(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the Great Acceleration's curves, each rebuilt from open sources (#2073)."""
     count = fetch_great_acceleration(args.out, Path(".cache/great-acceleration"))
@@ -2093,6 +2107,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         fuel_dug,
         "write the coal, oil and gas each country dug, 1900 to 1979 and since 1980",
         "output directory",
+    ),
+    "energy-detail": (
+        energy_detail,
+        "stage final energy by carrier and sector, electricity trade and plant balances",
+        "staging directory outside public",
+    ),
+    "energy-metabolism": (
+        energy_metabolism,
+        "write final energy consumption and population by reporting area from 1990",
+        "output file",
     ),
     "great-acceleration": (
         great_acceleration,

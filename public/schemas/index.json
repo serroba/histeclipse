@@ -305,6 +305,14 @@
       ]
     },
     {
+      "id": "energy-metabolism",
+      "title": "Final energy use by country since 1990",
+      "schema": "energy-metabolism.schema.json",
+      "files": [
+        "energy-metabolism.json"
+      ]
+    },
+    {
       "id": "enso",
       "title": "El Niño and La Niña",
       "schema": "enso.schema.json",

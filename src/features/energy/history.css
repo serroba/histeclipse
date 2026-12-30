@@ -1,0 +1,111 @@
+.energy-history {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-border);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-history strong,
+.energy-detail caption,
+.energy-detail td {
+  color: var(--ink);
+}
+
+.energy-reading,
+.energy-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.energy-reading strong {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.energy-plot {
+  position: relative;
+  margin-top: 6px;
+  background: linear-gradient(transparent 49%, var(--panel-border) 50%, transparent 51%);
+  border-block: 1px solid var(--panel-border);
+}
+
+.energy-plot svg {
+  display: block;
+  width: 100%;
+  height: 64px;
+}
+
+.energy-line {
+  fill: none;
+  stroke: #80d7ef;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.energy-plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+.energy-plot:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.energy-axis {
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+}
+
+.energy-history button,
+.energy-history select {
+  min-height: 40px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #172239;
+  font: inherit;
+  cursor: pointer;
+}
+
+.energy-detail table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: 6px;
+}
+
+.energy-detail caption,
+.energy-detail th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.energy-detail th,
+.energy-detail td {
+  padding-block: 4px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.energy-detail th small {
+  display: block;
+}
+
+.energy-detail td {
+  text-align: right;
+}

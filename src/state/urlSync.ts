@@ -63,6 +63,7 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     // On to the estuary to follow London's plan, and away again (#2395): its steps are not.
     (before.planStep === null) !== (after.planStep === null) ||
     changedStudy(before.investigation, after.investigation) ||
+    (after.layers.has('energy') && before.location !== after.location) ||
     before.mode !== after.mode ||
     before.view !== after.view ||
     before.focus !== after.focus ||

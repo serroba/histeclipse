@@ -186,6 +186,7 @@ import {
 import { MaterialsTakenSchema } from './data/materialsTaken';
 import { MineralsByCountrySchema, MineralsSchema } from './data/minerals';
 import { GreatAccelerationSchema } from './data/greatAcceleration';
+import { EnergyMetabolismSchema } from './data/energyMetabolism';
 import { ClusterSchema } from './features/nebulae/cluster';
 import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
@@ -1790,6 +1791,14 @@ const CONTRACTS: readonly Contract[] = [
       'The weight of everything people have made and still use, by six materials, and of what they have thrown away, in gigatonnes, estimated to 2015 and projected to 2037; the mass of all living things, dry and wet, with its standard deviation; and the years they cross ([Elhacham et al. 2020](anthropogenicMass)): 2020, give or take six, for the dry mass.',
     schema: HumanMadeMassSchema,
     files: ['extraction/human-made-mass.json'],
+  },
+  {
+    id: 'energy-metabolism',
+    title: 'Final energy use by country since 1990',
+    description:
+      'Annual energy delivered to end users, in terajoules. Totals for the covered areas include only places with matching population figures that year. UNdata marked the 30 December 2026 XML export as a test message. Its figures and estimate flags match the CSV export, but some 2023 figures differ from the printed UN Energy Balances.',
+    schema: EnergyMetabolismSchema,
+    files: ['energy-metabolism.json'],
   },
   {
     id: 'great-acceleration',

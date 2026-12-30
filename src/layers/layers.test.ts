@@ -117,7 +117,7 @@ describe('the layers', () => {
     // groundwater and the fishing (#2081), the ocean's acidity (#504), the built-up land (#2349),
     // the land's water (#506), the haze (#507), the forest lost and
     // the farmland (#503).
-    expect(LAYERS.slice(-37)).toEqual([
+    expect(LAYERS.slice(-38)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -137,6 +137,7 @@ describe('the layers', () => {
       'apes',
       'futures',
       'extraction',
+      'energy',
       'metals',
       'frozen',
       'carbonBudget',

@@ -1,0 +1,366 @@
+# How much energy reaches people and businesses?
+
+[Energy metabolism](https://github.com/serroba/histeclipse/issues/2564) starts in 1990.
+This is the source and accounting review for [#2565](https://github.com/serroba/histeclipse/issues/2565)
+and [#2566](https://github.com/serroba/histeclipse/issues/2566). The 1990–2024 map and country histories use a local overview.
+The [country balances](https://serroba.github.io/histeclipse-earth/releases/energy-1.0.0/manifest.json)
+are available from Histeclipse Earth. Both come from the same archived responses.
+
+## Explore the record
+
+On Earth open **Layers → People → Energy metabolism**. Keep the current year, or use
+the named endpoint if the clock is outside the record. Play the years, pause and tap a
+country. **Watts per person** and **Total (TJ)** have separate scales. Each tick gives
+the lower limit of a colour. Grey marks a missing figure, including a total without a
+matching population when looking at watts. The coverage line uses the World Bank world
+population for that year. The map uses the same 2024 outlines as the national carbon map.
+Use the country list for a reporting area with no separate outline.
+
+Drag the chart or use its arrow keys to change the year on Earth. **Home** and **End**
+reach the endpoints. A gap offers a year with a reading. **Electricity, heat and fuels**
+opens the balance for the selected area. Changes of year use that same file. The
+**Coverage and source notes** section explains the edition and coverage limits. A
+link such as `?layers=energy&t=2023-06-01T12:00Z&energyArea=DNK&energyBy=total&cam=56,10,3`
+opens with Denmark selected. The country, year and measure survive a reload.
+
+## What we count
+
+Use the national balance's **final energy consumption**. This is energy delivered to end users
+for energy purposes, including transport and industry. The Great Acceleration curve measures
+primary energy further upstream. A rise or fall in either series alone says little about
+household living standards.
+
+- Start with the published total. When checking it by carrier, add delivered electricity,
+  supplied heat and fuels used directly only if the split is complete. Sector totals are
+  another breakdown of that same energy. Electric heating already appears under electricity.
+- Production, imports, exports, international marine and aviation bunkers and changes in
+  stocks belong to the supply account. Domestic transport counts towards final use.
+  Keep transformation, energy industries' own use, distribution losses, non-energy uses
+  and statistical differences separate. Record any discrepancy before applying a rounding
+  tolerance. Never turn an unexplained residual into waste heat.
+- For example, suppose a combined heat and power plant takes 100 TJ and produces 30 TJ
+  of electricity and 50 TJ of heat. Network losses are 2 and 5 TJ. Another 7 TJ of imported
+  electricity reaches users, who also burn 10 TJ directly. Final use is 35 + 45 + 10 = 90 TJ.
+  The plant's fuel has already been accounted for. Exports or imports of electricity alone
+  cannot tell us where a particular household's electricity came from.
+
+Average watts per person are annual TJ × 10¹² divided by elapsed seconds and the matching
+population. In a 365-day year, 8.76 MWh per person gives 1,000 W. In a leap year it takes
+8.784 MWh. Use the actual reporting interval. The calculator takes the **start** year and
+month, so July 2023 through June 2024 includes 29 February.
+
+Keep each number's source, period and status. A reported zero remains zero. Retain the UN
+estimate flag and notes. A missing or suppressed value has no numeric value. Preserve any
+published reason for suppression. Omit the rate for an unknown or invalid denominator, but keep
+the energy. Label rates and covered sums as calculations. Break trends at gaps, revisions of
+scope and changes in method. Never interpolate an absent observation.
+
+## Which energy series to use
+
+Use the United Nations Statistics Division (UNSD) [UNdata Energy Balance flow, version 1.0](https://data.un.org/WS/rest/dataflow/UNSD/DF_UNData_EnergyBalance/1.0?references=all).
+It gives a common unit across fuels and separates energy use from feedstocks. The SDMX key is
+`REF_AREA.COMMODITY.TRANSACTION.UNIT`. Select `.B09_TE.B25_FEC.HSO` for all areas, all products,
+final **energy** consumption in TJ. The broader `B24_NA` includes non-energy use (`B52_11`).
+Never add the renewables memo (`B10_RE`) to the product total.
+
+### Coverage checked on 30 December 2026
+
+The [availability query](https://data.un.org/WS/rest/availableconstraint/UNSD,DF_UNData_EnergyBalance,1.0/.B09_TE.B25_FEC.HSO/all/all?mode=exact&startPeriod=1990)
+reports keys and counts for 1990–2024. Replace the commodity and transaction in that URL to repeat each check.
+These counts include estimates and say nothing about whether a given value is zero.
+
+| Series in TJ                                    | Commodity | Transaction | Distinct areas | Area-years |
+| ----------------------------------------------- | --------- | ----------- | -------------: | ---------: |
+| Final energy, all products                      | `B09_TE`  | `B25_FEC`   |            218 |      7,367 |
+| Final electricity                               | `B07_EL`  | `B25_FEC`   |            218 |      7,367 |
+| Final heat                                      | `B08_HT`  | `B25_FEC`   |             85 |      2,436 |
+| Final natural gas                               | `B04_NG`  | `B25_FEC`   |            110 |      3,339 |
+| Households                                      | `B09_TE`  | `B50_1231`  |            218 |      7,367 |
+| Transport                                       | `B09_TE`  | `B40_122`   |            218 |      7,367 |
+| Manufacturing, construction and non-fuel mining | `B09_TE`  | `B26_121`   |            207 |      6,894 |
+| Transformation                                  | `B09_TE`  | `B10_08`    |            218 |      7,355 |
+
+Setting both period bounds to one year shows how the reporting areas change.
+Compare the [1990 final energy keys](https://data.un.org/WS/rest/availableconstraint/UNSD,DF_UNData_EnergyBalance,1.0/.B09_TE.B25_FEC.HSO/all/all?mode=exact&startPeriod=1990&endPeriod=1990)
+and [2024 heat keys](https://data.un.org/WS/rest/availableconstraint/UNSD,DF_UNData_EnergyBalance,1.0/.B08_HT.B25_FEC.HSO/all/all?mode=exact&startPeriod=2024&endPeriod=2024).
+
+| Reporting areas | 1990 | 1992 | 2000 | 2010 | 2020 | 2024 |
+| --------------- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Final energy    |  178 |  205 |  208 |  211 |  218 |  218 |
+| Final heat      |   37 |   53 |   64 |   76 |   83 |   85 |
+
+The rise in the number of records cannot establish growth in heat consumption.
+The selection has no world row (`001`). Report a covered sum and the matching population each year.
+Check [country notes](https://data.un.org/_Docs/Energy_Statistics_Database_notes_UNdata.pdf)
+for changes in territory, reporting period and method. For instance, `251` covers France and Monaco.
+Do not silently join this to France alone (`250`). Russia (`643`) has no 1990 key in this selection.
+
+The response and schema have separate pins. Preserve leading zeros in area codes,
+`ESTIMATE` (Y/N), `FOOTNOTES` and `UNIT_MULT`. This flow uses multiplier codes 0, 1, 2 and 3 for
+units, thousands, millions and billions. Check the actual rows, overlaps, revisions and annual coverage
+before publication. Keep missing heat distinct from zero. Supplied heat describes a carrier and cannot
+measure all heating in homes. A net transformation balance alone cannot identify gross generation or
+trace a particular fuel through the electricity grid.
+
+### Rights and independent checks
+
+- [UNdata terms](https://data.un.org/Host.aspx?Content=UNdataUse) and the [database notice, p. 4](https://data.un.org/_Docs/Energy_Statistics_Database_notes_UNdata.pdf#page=4)
+  allow redistribution of data and metadata with credit. Cite **UNdata, United Nations Statistics Division,
+  Energy Balances**, the release and access date. Identify our calculations separately. The [commodity
+  statistics API](https://unstats.un.org/unsd/energystats/data/UNSD_Energy_Statistics_API_Manual.pdf)
+  (`DF_UNDATA_ENERGY`) can check generation and trade. It has different units, multipliers and status codes.
+- Compare European countries with [Eurostat complete balances](https://ec.europa.eu/eurostat/databrowser/product/view/nrg_bal_c)
+  from 1990, using [energy use](https://ec.europa.eu/eurostat/cache/metadata/en/nrg_ind_fecf_esmsip2.htm)
+  (`FC_E`) in TJ for all products, electricity (`E7000`) and heat (`H8000`). [Credit Eurostat](https://ec.europa.eu/eurostat/help/copyright-notice)
+  and check third-party and geographic restrictions before any redistribution.
+- Check district heat and combined generation against [Danish Energy Agency, Energy Statistics 2023, pp. 14–16](https://ens.dk/media/6308/download#page=14).
+  Match gross production, net production and final consumption separately. Page 2 permits attributed quotation.
+  Use the report for verification and leave its tables and artwork out of the release.
+- Do not substitute [IEA total final consumption, p. 13](https://www.iea.org/files/aec94c37-55fc-43f0-ac0c-9552384a7f26/WORLDBAL_Documentation_July2026.pdf#page=13).
+  It includes non-energy use, and international bunkers enter its world account differently from country accounts.
+
+## Population and reporting territories
+
+Use the World Bank’s [World Development Indicators, SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL) for the full history. The [indicator definition](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SP.POP.TOTL) gives annual midyear estimates of residents in people, regardless of citizenship or legal status. Its 1960–2025 range does not guarantee every country-year. Use the same year for calendar-year energy. Check [fiscal periods](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=1) separately. Australia’s year ends in June and India’s starts in April. Keep the total and withhold watts per person until the period and denominator are aligned.
+
+Pin one release and its checksum. [Revisions can change earlier years](https://datahelpdesk.worldbank.org/knowledgebase/articles/114939-how-are-revisions-managed). Compare overlapping estimates with [UN World Population Prospects 2024](https://population.un.org/wpp/) through 2023. The Great Acceleration curve uses that edition’s medium projection from 2024 onward. Avoid splicing it into gaps.
+
+Reuse `read_wdi` in `data-pipeline/src/histeclipse_pipeline/great_acceleration.py`. It selects economies with a nonempty region in the ZIP’s country metadata and keeps `WLD` separate. Use an explicit list of matched areas on the energy side. [UNdata’s country notes](https://data.un.org/_Docs/Energy_Statistics_Database_notes_UNdata.pdf#page=4) explain departures from [M49](https://unstats.un.org/unsd/methodology/m49/overview/). Check those notes against the chosen edition, keeping the reporting code, years and product scope. Names, map outlines and label positions cannot establish a match.
+
+| Case to test         | Expected result                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Czechoslovakia (200) | [WDI lists Czechia and Slovakia separately in 1990](https://databank.worldbank.org/reports.aspx?country=SVK%2CCZE%2CPOL%2CHUN&source=2). The [1992 balance](https://data.un.org/WS/rest/availableconstraint/UNSD,DF_UNData_EnergyBalance,1.0/.B09_TE.B25_FEC.HSO/all/all?mode=exact&startPeriod=1992&endPeriod=1992) has both successors. The flow has no predecessor row. Leave 1990–91 blank. Test overlapping reports with synthetic data only. |
+| Denmark (208)        | Exclude Greenland and the Faroe Islands. Keep their figures separate.                                                                                                                                                                                                                                                                                                                                                                              |
+| France (251)         | Account for Monaco and the change in overseas coverage in 2011. Withhold the rate if the populations cannot be matched.                                                                                                                                                                                                                                                                                                                            |
+| Switzerland (757)    | Check Liechtenstein’s inclusion for oil separately from other fuels. Flag any mixed coverage.                                                                                                                                                                                                                                                                                                                                                      |
+| Taiwan               | [WDI lacks a separate row](https://datahelpdesk.worldbank.org/knowledgebase/articles/114933-where-are-your-data-on-taiwan). Keep any separately reported energy total without a rate.                                                                                                                                                                                                                                                              |
+
+The coverage audit lists missing population and territory or period exclusions separately. For a subset, use only disjoint, matched pairs in both sums. Reserve `WLD` for a comparable world total.
+
+- **Indonesia and Timor-Leste.** [UNSD counts both in Indonesia through 2001](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=2).
+  Use the sum of the two WDI populations until then, with an explicit note. From 2002 each
+  gets its own balance and population. The [general WDI country note](https://databank.worldbank.org/metadataglossary/world-development-indicators/country/IDN)
+  warns of combined data through 1999. We checked this indicator separately. In the pinned ZIP,
+  sum `SP.POP.TOTL` for the 22 economies in East Asia & Pacific outside the high-income group
+  using the country metadata. The result equals the `EAP` total in each year from 1990 to 2001
+  only when both `IDN` and `TLS` are counted. Repeat this check when updating.
+- **Georgia.** [Geostat’s balance coverage](https://geostat.ge/media/63145/Energy-Balance.PDF#page=2)
+  from 2013 matches the area under government administration in [WDI](https://databank.worldbank.org/metadataglossary/world-development-indicators/country/GEO).
+  [UNSD lists Geostat as a source](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=38).
+  Keep earlier totals without a rate because territorial coverage changed.
+- **Large gaps.** Retain annual totals for India and Japan, whose reporting years start in
+  April. For the US, oil statistics include territories outside the 50 states and DC.
+  UK coal and oil supplies include shipments to Crown Dependencies. In both cases the
+  [scope varies by fuel](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=3).
+  Adding those territories’ populations to every fuel would introduce a different mismatch.
+
+The indicator lists CC BY 4.0. Follow the [World Bank dataset terms](https://www.worldbank.org/ext/en/legal/terms-conditions/datasets), credit the Bank and named providers, link the terms and identify changes. The `worldBankWdi` citation includes the indicator, providers and release.
+
+## What the 30 December 2026 import contains
+
+### Coverage of the calculated rate
+
+There are 6,312 usable energy and population pairs. Of the remaining observations,
+307 have no matching WDI population and 748 have differences in geography or reporting
+period. Each retains the energy total and an explanation. The denominator changes as
+areas enter or leave coverage. A trend for this changing subset cannot establish a
+trend for the whole world. Compare a fixed group for changes over time.
+
+| Year | Matched / reporting areas | Share of WDI world population | Share of reported energy | Matched energy, EJ |
+| ---- | ------------------------: | ----------------------------: | -----------------------: | -----------------: |
+| 1990 |                 150 / 178 |                        55.04% |                   46.12% |             80.163 |
+| 2000 |                 179 / 208 |                        63.15% |                   55.01% |            137.103 |
+| 2010 |                 182 / 211 |                        62.76% |                   60.56% |            186.597 |
+| 2020 |                 185 / 218 |                        63.03% |                   63.20% |            215.956 |
+| 2024 |                 186 / 218 |                        63.19% |                   63.97% |            243.714 |
+
+The [area rules](../data-pipeline/src/histeclipse_pipeline/energy_territories.py) include
+changes for Indonesia, New Zealand, Rwanda, Ukraine and Samoa. Check the
+[UNSD country metadata](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf),
+[Ukraine notes](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/06cn.pdf#page=2)
+and [New Zealand electricity periods, p. 121](https://www.iea.org/files/cb3a6a93-3e09-4866-b978-1ed00cc3375f/DocumentationforElectricityInformationJuly2026edition.pdf#page=121)
+when updating the historical series.
+
+### Final use and transformation
+
+The [overview](../public/data/energy-metabolism.json) has 7,367 annual observations in
+218 reporting areas. UNSD flagged 2,565 as estimated. All 7,367 have final electricity
+and household observations. Heat has 2,436 observations across 85 areas. Georgia, for
+example, lacks heat data in 1990–98 and reports zero in 1999. The status of each series
+belongs to that series alone.
+
+The [optional detail](../data-pipeline/src/histeclipse_pipeline/energy_detail.py) covers
+electricity trade, own use and losses, signed plant and combined heat and power entries,
+eight carriers and three broad sectors. Only 217 observations have all eight carriers.
+All 217 reconcile with the total to within 0.000001 TJ before rounding. The same holds for
+all 6,894 complete industry, transport and other sector splits. Households are part of
+other. Missing entries stay missing. Negative plant balances occur, so do not label these
+as gross generation or infer how electricity from a given fuel reached a specific sector.
+
+### Gross and net generation
+
+The [production reader](../data-pipeline/src/histeclipse_pipeline/energy_generation.py)
+uses the Energy Statistics Database flow `DF_UNDATA_ENERGY` v1.2. It joins 40,358
+observations to the balances by exact reporting code and year. Preserve the 26 other
+codes and partial 2025 series in the archive. For each source keep estimate flags.
+The commodity files supply GWh for electricity and TJ for heat. Multiply GWh by 3.6 once.
+
+- [Gross electricity](https://data.un.org/Data.aspx?d=EDATA&f=cmID%3AEL%3BtrID%3A01)
+  and net electricity each match 7,358 observations. Leave Lesotho 1990–98 empty.
+  Electricity from combustion has 7,302 records. The other six sources are hydro,
+  wind, solar, nuclear, geothermal and ocean energy. Keep fuel subcategories separate.
+- [Gross heat](https://data.un.org/Data.aspx?d=EDATA&f=cmID%3AST%3BtrID%3A01)
+  has 1,841 matches and [net heat](https://data.un.org/Data.aspx?d=EDATA&f=cmID%3AST%3BtrID%3A019)
+  1,842. This includes heat supplied to industry. Final heat in a balance has a
+  different scope. Chile reports zero net heat for 2012 but no gross figure.
+  Net exceeds gross in 17 heat observations by at most 1 TJ. Retain both and avoid
+  deriving own use by subtraction.
+- Check Denmark in 2023. The commodity series gives 34,068.991 GWh gross and
+  33,224.443 GWh net electricity, and 133,146.316 TJ gross and 132,536.435 TJ net
+  heat. These are alternate measures of production. Keep them apart from signed plant
+  balances and from what end users consume.
+
+### Combined heat and power (CHP)
+
+[UN accounting rules](https://unstats.un.org/unsd/energy/ires/IRES-web.pdf#page=119)
+give transformation inputs a negative sign and outputs a positive sign. The CHP row
+(`B12_08821`) is already in the plant balance (`B11_088`). In Denmark in 2023, CHP
+electricity exceeded the signed plant balance of +32,148.860 TJ. Never divide by
+that balance to get a generation share or add CHP to final use.
+
+Compare the archived balances with the [UN print edition](https://unstats.un.org/unsd/energystats/pubs/balance/2023/bcf.pdf).
+
+| 2023 CHP (TJ)       | Archived electricity | Archived heat | Printed electricity | Printed heat |
+| ------------------- | -------------------: | ------------: | ------------------: | -----------: |
+| Denmark (PDF p. 40) |          +39,420.270 |   +84,889.861 |             +39,420 |      +83,428 |
+| Canada (PDF p. 6)   |          +65,008.800 |   +19,268.000 |             +65,502 |      +19,569 |
+
+The balance code names main activity producers. Yet both archived rows match the
+sum of combustible CHP production by main activity producers (`015CC`) and
+autoproducers (`016CC`) in [plantTypes.csv](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A..7000+8000.015CC+016CC+015CE+016CE+015CH+016CH+015PH+016PH?startPeriod=1990).
+For Canada, (17,961 + 97) GWh × 3.6 gives 65,008.8 TJ and 19,170 + 98 gives
+19,268 TJ of heat. Across
+1990–2024, where both producers report, only 972 of 1,290 electricity comparisons
+and 677 of 892 heat comparisons agree within 0.001 TJ. The full balance series
+includes 66 negative CHP heat entries among 1,582 observations.
+
+The [Danish Energy Agency, pp. 15–16](https://ens.dk/media/6308/download#page=16)
+reports 41,650 + 16,659 + 25,112 = 83,421 TJ of CHP heat, 62% of gross district
+heating. The archive exceeds that figure by 1,468.861 TJ. The cause remains open.
+
+### Release status and edition differences
+
+The public CSV and structure-specific XML agreed on
+all 105,842 balance observations across 21 series, including units, estimates and notes.
+Both formats come from the same service. Its XML envelope says `Test=true`.
+[SDMX guidance, §5.3](https://sdmx.org/wp-content/uploads/SDMx_Guidelines_for_DSDs_1.0.pdf#page=28)
+explains the flag. The data catalogue entry at `/data/#energy-metabolism` gives the
+snapshot date, the flag, the CSV check and the difference from the printed edition.
+The map and country histories share that note in the evidence panel. The live
+database can revise earlier years without changing its structure version.
+
+Compare final energy consumption in TJ with the [2023 UN Energy Balances](https://unstats.un.org/unsd/energystats/pubs/balance/2023/bcf.pdf).
+The two editions differ by more than the printed table's rounding. Keep them separate.
+
+| Reporting area | PDF page | Printed 2023 | December 2026 export for 2023, rounded | Difference |
+| -------------- | -------: | -----------: | -------------------------------------: | ---------: |
+| Canada         |        6 |    7,201,983 |                              7,205,339 |     +3,356 |
+| Chile          |       11 |    1,213,144 |                              1,199,807 |    −13,337 |
+| China          |       13 |   89,148,203 |                             88,762,324 |   −385,879 |
+| Denmark        |       40 |      529,243 |                                530,656 |     +1,413 |
+
+For China the entire difference at this precision matches the change in estimated
+biofuels and waste, from 5,044,390 to 4,658,511 TJ. Electricity and heat agree at
+31,581,889 and 7,988,234 TJ. Keep original observations and flags until the revisions can
+be confirmed. Do not rescale the series to match the older book.
+
+## Rebuild from the private archive
+
+Restore the dated inputs under `data-pipeline/.cache/energy/`. No rebuild downloads
+a replacement or overwrites a pin. For a fresh edition keep all of the following.
+
+1. Save the [flow definition](https://data.un.org/WS/rest/dataflow/UNSD/DF_UNData_EnergyBalance/1.0?references=all)
+   as `structure.xml` and the [population ZIP](https://api.worldbank.org/v2/en/indicator/SP.POP.TOTL?downloadformat=csv)
+   as `population.zip`. This edition of WDI was last updated on 16 December 2026.
+2. For each key in [the detail pins](../data-pipeline/src/histeclipse_pipeline/energy_detail.py)
+   replace the series in [the overview URL](../data-pipeline/src/histeclipse_pipeline/energy_balances.py).
+   Ask for `text/csv` and `application/vnd.sdmx.structurespecificdata+xml;version=2.1`.
+   Save `final.csv` and `final.xml` at the archive root, and each other pair as
+   `detail/<name>.csv` and `detail/<name>.xml`. The staged manifest records all these
+   request URLs, digests and observation counts.
+3. For generation save [the structure](https://data.un.org/WS/rest/dataflow/UNSD/DF_UNDATA_ENERGY/latest?references=all)
+   in `generation/structure.xml` and request CSV for [output.csv](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A..7000+8000.01+019?startPeriod=1990),
+   [powerSources.csv](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A..7000G+7000H+7000N+7000O+7000S+7000W.01?startPeriod=1990)
+   and [combustion.csv](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A..7000T+8000T.?startPeriod=1990)
+   in the same folder. Detailed plant types and heat sources stay in the archive with
+   queries and digests in `generation/README.md`.
+4. Compare the old and new schema, reporting periods, geography and earlier observations.
+   Review changed and new territory pairs against the [country metadata](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf).
+   Revise [the area table](../data-pipeline/src/histeclipse_pipeline/energy_territories.py) and its
+   tests as needed. Keep old releases. Update the SHA-256 pins, access dates,
+   status, credits and coverage tests together.
+5. In `data-pipeline/` run the commands below. Check the staged manifest's coverage,
+   carrier and sector residuals and all country file digests. Compare releases before
+   publishing any detail separately on Earth. Keep the current overview usable on its own.
+
+```sh
+uv run histeclipse-pipeline energy-metabolism --out ../public/data/energy-metabolism.json
+uv run histeclipse-pipeline energy-detail --out .cache/energy/staged
+uv run pytest --no-cov tests/test_energy_{balances,detail,generation,metabolism,overview,territories}.py
+```
+
+At the repository root run `pnpm exec vitest run src/data/energyMetabolism.test.ts src/dataContracts.test.ts src/sources/dataHeaders.test.ts`.
+Follow the [provider update and rollback steps](scientific-providers.md#updating-energy-balances).
+Run `env -u BASE_URL pnpm exec playwright test e2e/energy.spec.ts` for both screen sizes.
+The fixtures exercise an unavailable provider without fetching production files.
+
+## Approved placement and cost
+
+The approved split follows [the publishing guide](scientific-providers.md#choosing-where-data-lives)
+and [#1996](https://github.com/serroba/histeclipse/issues/1996). No prefetch or paid capacity.
+Ordinary Earth startup requests none of these files.
+
+| Destination          |                        Measured local files | Added GB per month at 1,000 / 10,000 cold opens |
+| -------------------- | ------------------------------------------: | ----------------------------------------------: |
+| Private archive      |                        25,840,698 raw bytes |                              No public requests |
+| histeclipse          |              174,061 bytes for the overview |                                   0.174 / 1.741 |
+| histeclipse-earth    | 1,886,320 bytes including the release index |                                   0.040 / 0.404 |
+| histeclipse-universe |                                No additions |                                           0 / 0 |
+
+Count one overview per visit. For optional detail count the 26,410-byte release index plus
+the largest single country (14,029 bytes). These are uncompressed estimates. In local
+gzip checks the manifest was 10,983 bytes and the largest compressed country was 6,320.
+Playback needs no further requests. Three complete detail releases would take about
+5.66 MB. Keep country histories and the map usable without the detail service.
+Check actual encoded transfers and deployed bytes before increasing traffic.
+
+### Baseline on 30 December 2026
+
+- [Viewer Deploy](https://github.com/serroba/histeclipse/actions/runs/52621580979)
+  measured 673,989,599 bytes, leaving 126,010,401 under the cap.
+  The [PR comparison](https://github.com/serroba/histeclipse/actions/runs/52620328735)
+  measured 673,989,432 bytes before deployment.
+  [Earth](https://github.com/serroba/histeclipse-earth/actions/runs/52501731509)
+  measured 360,331,444 bytes and [Universe](https://github.com/serroba/histeclipse-universe/actions/runs/52182441098)
+  143,123,259. After [Earth PR 27](https://github.com/serroba/histeclipse-earth/pull/27),
+  [Pages deployed](https://github.com/serroba/histeclipse-earth/actions/runs/52642769465)
+  362,218,551 bytes across 7,342 files, leaving 387,781,449 bytes under the cap.
+  All 220 energy release files matched commit `a6cc3c67` byte for byte with JSON and CORS
+  headers checked from the viewer origin. The [registry](../src/data/scientificProviders.json)
+  pins the manifest. The 29,090-byte audit file is separate from a country request. The [Bandwidth check](https://github.com/serroba/histeclipse/actions/runs/52504991590)
+  passed with no provider requests at startup.
+- [Browser demand and edge measurements](telemetry.md#bandwidth-by-project) cover
+  29 November through 28 December 2026 UTC. Honeycomb recorded 41,628,887 viewer bytes
+  (77 of 683 requests had sizes), 7,070,600 Earth bytes (60 of 60) and 117,110,144 Universe
+  bytes (6,637 of 6,637). All observed bytes fall in the last two weeks. Earth rose from
+  270,498 to 6,800,102 bytes between those weeks. Direct provider downloads and missing
+  lengths remain unknown. At the two usage levels, observed demand plus the increment
+  would be about 0.216 / 1.782 GB for the viewer, 0.048 / 0.411 GB for Earth and 0.117 GB
+  for Universe. These are partial observations, unsuitable for estimating billing.
+- Separately, Cloudflare's sampled viewer edge estimate across all 30 days was 168.03 GB
+  (143.63 GB hits, 22.66 GB misses, 1.74 GB other). This exceeds the 75 GB review point.
+  The marked live tests accounted for about 155.48 GB within that total. Including automation,
+  forecast 168.20 / 169.77 GB at the edge. Misses are a proxy for origin traffic, about
+  22.83 / 24.40 GB if every extra download missed. Never add the edge and browser figures.
+  Recheck marked traffic after 30 complete days of local regressions. Refresh the forecast
+  and review actual loads before expanding traffic.

@@ -99,6 +99,10 @@ function row(
       part.contract === undefined ? '' : ` (${link(fromPage(part.contract), 'contract')})`;
     return `<li>${link(fromPage(served), part.file)}${contract}</li>`;
   });
+  if (dataset.detailManifest !== undefined)
+    entries.push(
+      `<li>${link(dataset.detailManifest, 'Country balances on Histeclipse Earth')}</li>`,
+    );
   if (dataset.imageManifest !== undefined)
     entries.push(`<li>${link(dataset.imageManifest, 'Monthly maps on Histeclipse Earth')}</li>`);
   return [

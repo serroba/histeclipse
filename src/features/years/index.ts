@@ -21,7 +21,7 @@ import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { carriesOn, followCoast, yearPath } from '../../state/yearsAhead';
 import { layerTurned, type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
-import { moveToYear } from '../../time/yearInput';
+import type { YearsWindow } from '../../state/yearsWindow';
 import { blankText, createHistoryTrack, EARTH_AHEAD, trackNote } from '../../ui/historyTrack';
 import { yearPlayhead } from '../../time/yearPlay';
 import type { PlaySpeed, SpeedLevel } from '../../time/playSpeeds';
@@ -84,9 +84,8 @@ export function mountYears(context: YearsContext): YearsPart {
   // The Holocene's ages under its slider; a tap goes to an age's start.
   const historyBands = createPeriodBands(
     (ma) => {
-      stopHistory();
       // To the age's start, or the years shown's first where it starts before them.
-      setYear(Math.max(window.shown(store.get()).first, yearOfMa(ma)));
+      goToYear(Math.max(window.shown(store.get()).first, yearOfMa(ma)));
     },
     // In the years, a moment is its year (the ends without the CE everyone assumes); the
     // round marks are every other millennium.
@@ -272,18 +271,12 @@ export function mountYears(context: YearsContext): YearsPart {
     return { speeds, speed: speed.level };
   }
 
-  function setYear(year: number): void {
-    store.set((state) => ({
-      ...followCoast(state),
-      time: moveToYear(state.time, astronomicalYear(year)),
-      selection: null,
-    }));
-  }
-
-  /** The reader picked a year: play stops there. */
-  function goToYear(year: number): void {
+  /** The reader picked a year on the bar or on a chart beside it. */
+  function goToYear(year: number, record?: YearsWindow): void {
     stopHistory();
-    setYear(year);
+    window.visit(year, record, () => {
+      context.step();
+    });
   }
 
   function startHistory(): void {
@@ -379,6 +372,7 @@ export function mountYears(context: YearsContext): YearsPart {
     travelling: () => travelling,
     curves: radiocarbonCurves,
     lane: {
+      visit: goToYear,
       add(strip, plot) {
         stack.append(strip);
         dragYears(plot, () => window.shown(store.get()), goToYear);

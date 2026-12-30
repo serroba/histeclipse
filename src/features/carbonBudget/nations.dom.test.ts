@@ -7,7 +7,7 @@ import { defaultViewState, withLayer, type ViewState } from '../../state/viewSta
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { mountCarbonBudget } from './body';
-import { nationsLayer, type PaintedCountry } from './nationsLayer';
+import { nationsLayer, type PaintedCountry } from '../../globe/countryLayer';
 import { colourOf, countryText, nationsView } from './nationsModel';
 import { budgetPanel, type BudgetPanelView } from './panel';
 import { century, fetchServed, testContext } from './testContext';

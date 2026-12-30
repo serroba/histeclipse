@@ -498,7 +498,7 @@ class Indicator:
     countries: dict[str, Series]
 
 
-def read_wdi(data: bytes) -> Indicator:
+def read_wdi(data: bytes, *, expected_indicator: str | None = None) -> Indicator:
     """Read a World Development Indicator's CSV download, dropping aggregates but the world."""
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         names = archive.namelist()
@@ -515,6 +515,9 @@ def read_wdi(data: bytes) -> Indicator:
     for row in rows[1:]:
         if len(row) < 2:  # noqa: PLR2004 - a name and a code at least
             continue
+        if expected_indicator is not None and row[3:4] != [expected_indicator]:
+            msg = f"Expected WDI indicator {expected_indicator} for {row[1]}"
+            raise ValueError(msg)
         values = {
             year: float(row[column])
             for column, year in years.items()

@@ -13,6 +13,7 @@ src/data/exoplanets.json
 e2e/fixtures/universe/manifest.json
 
 e2e/fixtures/earth/*.json
+e2e/fixtures/energy/*.json
 e2e/fixtures/currents/*.json
 e2e/fixtures/relief/*.json
 e2e/fixtures/mekong/*.json
