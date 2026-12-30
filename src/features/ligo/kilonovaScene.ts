@@ -1,36 +1,25 @@
 /**
- * The kilonova AT 2017gfo (#992), in three.js: what GW170817 flung out, as a cloud of points
- * about the merged remnant, seen from a little above the orbit's plane. As Kasen et al. (2017)
- * picture it, the fast "blue" ejecta (0.3c) stream out toward the poles and the slower, heavier
- * "red" ejecta (0.1c), where gold and platinum would be, lie about the orbit's plane. Each point
- * is placed by its speed: the cloud expands as its speeds say, keeping its shape, so it is drawn
- * at one size and the clock says how large it truly is. Each part glows as the model in
- * `kilonova.ts` says, against its own peak.
- *
- * Builds and moves objects only: the view draws them.
+ * AT 2017gfo (#992). Sample the two velocity distributions once, then let
+ * the cloud expand in 3D. The view recedes as the days go by. Filaments,
+ * colours and stars are illustrative, the clock and light use kilonova.ts.
  */
-
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  Color,
   Group,
   Mesh,
   MeshBasicMaterial,
   Points,
   PointsMaterial,
+  ShaderMaterial,
   SphereGeometry,
+  Vector3,
 } from 'three';
-
 import { seeded } from '../../story/seeded';
-import { EJECTA, glowAt, type Ejecta } from './kilonova';
+import { EJECTA, glowAt, kilonovaMs, KILONOVA_MS, type Ejecta } from './kilonova';
 
-/** How far out, scene units, ejecta at the blue's speed are drawn. */
 export const CLOUD = 1.2;
-const POINTS: Readonly<Record<Ejecta['name'], number>> = { blue: 1400, red: 2200 };
-/** The colours the two glow: hot blue-white, and deep red. */
-const COLOURS: Readonly<Record<Ejecta['name'], number>> = { blue: 0x8fc4ff, red: 0xff5a36 };
 
 /**
  * Where each point of a component starts, as its speed: the blue within 45° of either pole, the
@@ -62,54 +51,176 @@ export interface KilonovaScene {
   dispose(): void;
 }
 
+/** Soft patches of gas. Each patch has a position in the plume and a width.
+ * Stretch its projected light along its direction of travel. */
+function gasGeometry(part: Ejecta, random: () => number) {
+  const geometry = new BufferGeometry();
+  const corners: number[] = [];
+  const triangles: number[] = [];
+  const centres: number[] = [];
+  const shapes: number[] = [];
+  const blue = part.name === 'blue';
+  const radius = (CLOUD * part.speed) / EJECTA[0].speed;
+  const directions = ejectaPoints(part, blue ? 250 : 200, random);
+  const axis = new Vector3();
+  const record = (
+    x: number,
+    y: number,
+    z: number,
+    size: number,
+    stretch: number,
+    light: number,
+  ) => {
+    const base = centres.length / 3;
+    triangles.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    corners.push(-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0);
+    for (let n = 0; n < 4; n++) {
+      centres.push(x, y, z);
+      shapes.push(radius * size, stretch, light);
+    }
+  };
+  for (let i = 0; i < directions.length; i += 3) {
+    axis.fromArray(directions, i);
+    const strength = 0.35 + random() ** 3 * 2.5;
+    const width = 0.009 + random() ** 2 * 0.05;
+    const bend = blue ? (random() - 0.5) * 0.55 : 1.2 + random() * 0.45;
+    for (let k = 0; k < 20; k++) {
+      const s = 1 - 0.66 * random();
+      const jitter = () => (random() + random() - 1) * width * s;
+      const curl = bend * (1 - s);
+      const x = s * (axis.x - axis.z * curl) + jitter() * radius;
+      const y = s * axis.y + jitter() * radius;
+      const z = s * (axis.z + axis.x * curl) + jitter() * radius;
+      if (k === 0) record(x, y, z, blue ? 0.088 : 0.18, 1.45, 0.09 * strength);
+      else if (k < 10) record(x, y, z, 0.018 + width * 0.4, 2.3, 0.095 * strength);
+      else record(x, y, z, 0.004 + random() * 0.009, 1.8, 0.38 * strength);
+    }
+  }
+  record(0, 0, 0, 1, 1, blue ? 0.14 : 0.55);
+  record(0, 0, 0, 0.38, 1, 0.7);
+  geometry.setIndex(triangles);
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(corners), 3));
+  geometry.setAttribute('centre', new BufferAttribute(new Float32Array(centres), 3));
+  geometry.setAttribute('shape', new BufferAttribute(new Float32Array(shapes), 3));
+  return geometry;
+}
+
+function lightMaterial(blue: boolean) {
+  const intensity = { value: 0 };
+  const colour = { value: new Vector3() };
+  const material = new ShaderMaterial({
+    uniforms: { intensity, colour },
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    vertexShader: `
+      attribute vec3 centre;
+      attribute vec3 shape;
+      uniform vec3 colour;
+      uniform float intensity;
+      varying vec2 patchCoord;
+      varying vec3 light;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(centre,1.0);
+        vec2 radial = (mat3(modelViewMatrix)*centre).xy;
+        vec2 axis = length(radial) < 0.00001 ? vec2(1.,0.) : normalize(radial);
+        float width = shape.x * length(modelViewMatrix[0].xyz);
+        p.xy += width * (axis * position.x * shape.y + vec2(-axis.y,axis.x) * position.y);
+        gl_Position = projectionMatrix * p;
+        patchCoord = position.xy;
+        light = colour * intensity * shape.z;
+      }
+    `,
+    fragmentShader: `
+      varying vec2 patchCoord;
+      varying vec3 light;
+      void main() {
+        float r2 = dot(patchCoord,patchCoord);
+        float falloff = max(0., 1. - r2);
+        gl_FragColor = vec4(light, falloff*falloff*falloff*falloff);
+      }
+    `,
+  });
+  return {
+    material,
+    set(brightness: number, progress: number) {
+      material.opacity = brightness ** 0.44;
+      intensity.value = material.opacity * (blue ? 1.65 : 1.9);
+      if (blue) colour.value.set(0.33, 0.66, 1);
+      else colour.value.set(1, 0.56 - progress * 0.29, 0.18 - progress * 0.115);
+    },
+  };
+}
+
+/** A distant, sparse sky gives a reference when turning the view. */
+function sky(random: () => number) {
+  const stars = new BufferGeometry();
+  const positions: number[] = [];
+  const colours: number[] = [];
+  const point = new Vector3();
+  for (let i = 0; i < 9000; i++) {
+    point.setFromSphericalCoords(60, Math.acos(2 * random() - 1), 2 * Math.PI * random());
+    positions.push(point.x, point.y, point.z);
+    const strength = 0.01 + 0.65 * random() ** 9;
+    colours.push(strength * 0.65, strength * 0.8, strength);
+  }
+  stars.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  stars.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
+  return new Points(
+    stars,
+    new PointsMaterial({ size: 1, sizeAttenuation: false, vertexColors: true }),
+  );
+}
+
 export function createKilonovaScene(): KilonovaScene {
   const group = new Group();
-  const owned: { dispose(): void }[] = [];
-  const own = <T extends { dispose(): void }>(item: T): T => {
-    owned.push(item);
-    return item;
-  };
-  const random = seeded(170_817);
-  const clouds = EJECTA.map((part) => {
-    const geometry = own(new BufferGeometry());
-    geometry.setAttribute(
-      'position',
-      new BufferAttribute(ejectaPoints(part, POINTS[part.name], random), 3),
-    );
-    const material = own(
-      new PointsMaterial({
-        color: new Color(COLOURS[part.name]),
-        size: part.name === 'blue' ? 0.035 : 0.045,
-        sizeAttenuation: true,
-        transparent: true,
-        opacity: 0,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    const cloud = new Points(geometry, material);
-    cloud.name = `${part.name} ejecta`;
-    group.add(cloud);
-    return { name: part.name, material };
-  });
-  // What the merger left at the middle: most likely a black hole within a second, drawn small and
-  // dark (`events.ts` gives the other reading).
-  const middle = new Mesh(
-    own(new SphereGeometry(0.03, 16, 12)),
-    own(new MeshBasicMaterial({ color: 0x000000 })),
-  );
-  middle.name = 'remnant';
-  group.add(middle);
+  let plumes: ReturnType<typeof fill> | undefined;
   return {
     group,
     set(days) {
+      plumes ??= fill(group);
+      plumes.set(days);
+    },
+    dispose() {
+      plumes?.dispose();
+    },
+  };
+}
+
+function fill(group: Group) {
+  const random = seeded(170_817);
+  const clouds = EJECTA.map((part) => {
+    const light = lightMaterial(part.name === 'blue');
+    const cloud = new Mesh(gasGeometry(part, random), light.material);
+    cloud.name = `${part.name} ejecta`;
+    cloud.frustumCulled = false;
+    group.add(cloud);
+    return { cloud, light, name: part.name };
+  });
+  const middle = new Mesh(
+    new SphereGeometry(0.007, 16, 12),
+    new MeshBasicMaterial({ color: 0x000000 }),
+  );
+  middle.name = 'remnant';
+  const stars = sky(random);
+  group.add(middle, stars);
+  return {
+    set(days: number) {
       const glow = glowAt(days);
-      for (const { name, material } of clouds) {
-        material.opacity = 0.08 + 0.92 * Math.sqrt(name === 'blue' ? glow.blue : glow.red);
+      const progress = kilonovaMs(days) / KILONOVA_MS.glow;
+      // A gentle arc around the ejecta. The same clock drives expansion and
+      // viewing angle so scrubbing back recovers the same view.
+      group.rotation.set(-0.32 + 0.82 * progress, 1.06 * progress, -0.32 + 0.39 * progress);
+      for (const { cloud, light, name } of clouds) {
+        cloud.scale.setScalar(0.46 + 0.72 * progress);
+        light.set(glow[name], progress);
       }
     },
     dispose() {
-      for (const item of owned) item.dispose();
+      for (const mesh of [stars, middle, ...clouds.map((c) => c.cloud)]) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
     },
   };
 }

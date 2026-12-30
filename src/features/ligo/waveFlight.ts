@@ -1,6 +1,6 @@
 /** A journey on the explorer's camera. Paths are projected after the globe draws,
  * including when a reader takes the camera and the journey clock is paused. */
-import { type Group, MathUtils, Quaternion, Vector3 } from 'three';
+import { type Group, type PerspectiveCamera, MathUtils, Quaternion, Vector3 } from 'three';
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { equatorial, KM_PER_MLY } from '../../globe/galaxyProjection';
 import { vectorToGeo } from '../../globe/geo';
@@ -8,7 +8,7 @@ import type { Globe } from '../../globe/globe';
 import type { LayerCore, GlobeLayer } from '../../globe/layerHost';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
-import { APPROACH_SHARE, directionOf, journeyParts, remainingYears } from './journey';
+import { APPROACH_SHARE, COALESCENCE, directionOf, journeyParts, remainingYears } from './journey';
 import { toScene } from './journeyScene';
 import type { Trip } from './trips';
 
@@ -283,4 +283,34 @@ export function waveFlight(
       root.remove();
     },
   };
+}
+
+/** Pull the 3D close-up back towards the source projected by the explorer.
+ * The ordinary story camera keeps its own orbit, zoom and panel insets. */
+export function departure(
+  host: HTMLElement,
+  camera: PerspectiveCamera,
+  flight: WaveFlight,
+  ms: number,
+): PerspectiveCamera {
+  const progress = MathUtils.smoothstep(ms, COALESCENCE, 0);
+  const wide = camera.clone();
+  const frame = camera.view;
+  const point = flight.origin;
+  if (frame && point) {
+    const { fullWidth: w, fullHeight: h, offsetY } = frame;
+    wide.setViewOffset(
+      w,
+      h,
+      (-point.x * w * progress) / 2,
+      MathUtils.lerp(offsetY, (point.y * h) / 2, progress),
+      w,
+      h,
+    );
+  }
+  wide.position.multiplyScalar(0.88 * 28 ** progress);
+  wide.far = wide.position.length() + 12;
+  wide.updateProjectionMatrix();
+  host.style.setProperty('--departure', String(MathUtils.smoothstep(progress, 0.45, 1)));
+  return wide;
 }

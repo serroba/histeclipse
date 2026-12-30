@@ -164,6 +164,13 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await expect(view).toHaveAttribute('data-chapter', 'kilonova');
     await expect(page).toHaveURL(/chapter=kilonova/);
     await expect(stage.getByTestId('wave-moment')).toContainText(/after the merger|Day/);
+    const clock = stage.getByRole('slider', { name: 'Time after the merger' });
+    await clock.press('End');
+    await expect(view).toHaveAttribute('data-playing', 'false');
+    await expect(clock).toHaveAttribute('aria-valuetext', /Day 28.*red and infrared/);
+    await expect(view).toContainText('red glow');
+    await clock.press('Home');
+    await expect(clock).toHaveAttribute('aria-valuetext', /1 h after the merger/);
     await stage.getByRole('button', { name: 'Gold and platinum' }).click();
     const card = page.getByTestId('marker-card');
     await expect(card).toContainText('Strontium, the only element named directly');

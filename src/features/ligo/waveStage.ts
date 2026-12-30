@@ -9,6 +9,7 @@
  */
 
 import { dragSheet } from '../../ui/mobileSheet';
+import { KILONOVA_MS, kilonovaDays } from './kilonova';
 import { flightControls } from './flightControls';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -47,6 +48,7 @@ export interface WaveStage {
   readonly moment: HTMLElement;
   readonly play: StoryPlay;
   collapse(): void;
+  readonly glow: ReturnType<typeof glowClock>;
   readonly flight: ReturnType<typeof flightControls>;
   /** Show what goes with a chapter: its words, its button pressed, the plot with the detector. */
   showChapter(chapter: WaveChapter): void;
@@ -82,8 +84,6 @@ function eventWords(
     moreButton: Object.assign(button('', more), { hidden: true }),
     tell: (event: WaveEvent): void => {
       words.title.textContent = event.title;
-      const note = event.sound.note;
-      words.soundNote.textContent = `“Hear it” plays the chirp ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
       words.aboutButton.textContent = `About ${event.name}`;
       words.moreButton.textContent = event.more?.label ?? '';
       words.moreButton.hidden = true;
@@ -168,6 +168,72 @@ function stageKeys(
     controls.close();
   });
 }
+
+function glowCaption(days: number) {
+  if (days < 0.2) return 'Radioactive decay heats the debris left by the merger.';
+  if (days < 1.5) return 'Blue light escapes first from the fast polar plumes.';
+  if (days < 5) return 'The blue light fades as the cloud expands.';
+  return 'Heavy elements delay the slower wind’s red glow.';
+}
+
+function glowClock(controls: StageControls) {
+  const line = element('span');
+  const caption = element(
+    'div',
+    { class: 'glow-caption', hidden: '' },
+    element('strong', {}, 'AT 2017gfo · NGC 4993'),
+    line,
+  );
+  const slider = element('input', {
+    type: 'range',
+    min: '0',
+    max: String(KILONOVA_MS.glow),
+    step: '50',
+    value: '0',
+    'aria-label': 'Time after the merger',
+  });
+  slider.addEventListener('input', () => {
+    controls.seek(slider.valueAsNumber);
+  });
+  const root = element(
+    'div',
+    { class: 'glow-clock', hidden: '' },
+    element('span', {}, '1 h'),
+    slider,
+    element('span', {}, '28 days'),
+  );
+  return {
+    root,
+    slider,
+    caption,
+    render(ms: number) {
+      const time = ms % (KILONOVA_MS.glow + KILONOVA_MS.rest);
+      const value = Math.min(Math.round(time / 50) * 50, KILONOVA_MS.glow);
+      if (value !== slider.valueAsNumber) slider.valueAsNumber = value;
+      const text = glowCaption(kilonovaDays(ms));
+      if (line.textContent !== text) line.textContent = text;
+    },
+  };
+}
+
+function chapterNotes(
+  shown: WaveChapter,
+  told: WaveEvent | null,
+  scale: HTMLElement,
+  soundNote: HTMLElement,
+) {
+  const note = told?.sound.note ?? '';
+  soundNote.textContent =
+    shown === 'kilonova'
+      ? 'Model · Expansion compressed · Chirp slowed 10×'
+      : `“Hear it” plays the chirp ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
+  scale.textContent =
+    shown === 'journey'
+      ? 'The gold arcs illustrate the wave. The clock changes pace with distance. At Earth the grid shows the stretch magnified 4 × 10²⁰ times and slowed 100×.'
+      : (told?.scaleNote ?? '');
+  scale.hidden = shown === 'kilonova';
+}
+
 export function createWaveStage(why: HTMLElement, controls: StageControls): WaveStage {
   const moment = element('p', { class: 'wave-moment', 'data-testid': 'wave-moment' });
   const journeyButton = button('See Earth', controls.toggleJourney);
@@ -178,6 +244,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     controls.onPlay(playing);
   });
   const flight = flightControls(controls);
+  const glow = glowClock(controls);
   const chapters = chapterButtons(controls.chapter);
   const words = eventWords(controls.about, controls.more);
   const { title, scale, soundNote, moreButton, tell } = words;
@@ -197,6 +264,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     flight.reverse,
     plotSlot,
     element('div', { class: 'wave-position' }, moment, journeyButton),
+    glow.root,
     expand,
     flight.visits,
     about,
@@ -211,11 +279,13 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     journeyButton,
     play,
     flight,
+    glow,
     collapse() {
       if (root.classList.contains('expanded')) expand.click();
     },
     showChapter(shown) {
       if (root.classList.contains('expanded')) expand.click();
+      glow.caption.hidden = glow.root.hidden = shown !== 'kilonova';
       flight.root.hidden = shown !== 'journey';
       flight.reverse.hidden = shown !== 'detector' && shown !== 'journey';
       flight.visits.hidden = shown !== 'journey';
@@ -227,13 +297,8 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
       }
       plotSlot.hidden = shown !== 'detector' || plotSlot.childElementCount === 0;
       moreButton.hidden = told?.more?.chapter !== shown;
-      // The wave's stretch is no part of the kilonova, whose own scale its words give.
       journeyButton.hidden = shown !== 'journey';
-      scale.textContent =
-        shown === 'journey'
-          ? 'The gold arcs illustrate the wave. The clock changes pace with distance. At Earth the grid shows the stretch magnified 4 × 10²⁰ times and slowed 100×.'
-          : (told?.scaleNote ?? '');
-      scale.hidden = shown === 'kilonova';
+      chapterNotes(shown, told, scale, soundNote);
       root.dataset['chapter'] = shown;
     },
     setPlot(plot) {

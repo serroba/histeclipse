@@ -8,7 +8,7 @@
 import { type Camera, MathUtils, PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import { waveFlight, type Explorer } from './waveFlight';
+import { departure, waveFlight, type Explorer } from './waveFlight';
 import { ORBIT_START, COALESCENCE, journeyFrameLimit, journeyParts } from './journey';
 import type { Bodies } from './events';
 import type { Trip } from './trips';
@@ -31,6 +31,7 @@ export interface WaveRenderer {
 export interface WaveViewOptions {
   readonly wave: Waveform;
   readonly explorer: Explorer;
+  readonly onGlow?: (ms: number) => void;
   readonly onProgress?: (ms: number) => void;
   readonly onOrigin?: () => void;
   /** What made it: drawn in the source chapter. */
@@ -45,7 +46,6 @@ export interface WaveViewOptions {
   readonly onMoment: (text: string, crossing: boolean) => void;
   /** Told the wave's time, s from the merger, every frame drawn that plays the wave. */
   readonly onTime?: (t: number) => void;
-  /** The chapter shown first. */
   readonly chapter: WaveChapter;
   /** When the merger's wave reached Livingston, s after 09:50:45 UTC: the journey's clock. */
   readonly atLivingston: number;
@@ -110,17 +110,16 @@ function storyCamera(
   renderer: WaveRenderer,
   drawn: Pick<WaveScene, 'scalePoints' | 'aims'>,
   stage: HTMLElement | undefined,
-): {
-  readonly camera: PerspectiveCamera;
-  readonly controls: OrbitControls;
-  aim(chapter: WaveChapter | null): void;
-  dispose(): void;
-} {
+) {
   const camera = new PerspectiveCamera(40, 1, 0.05, 100);
   const controls = readerControls(camera, renderer.domElement);
   let chapter: WaveChapter = 'space';
   let distance = 6;
   let taken = false;
+  let lastGlow: number | undefined;
+  controls.addEventListener('change', () => {
+    lastGlow = undefined;
+  });
   controls.addEventListener('start', () => {
     taken = true;
   });
@@ -134,6 +133,7 @@ function storyCamera(
     controls.update();
   }
   function fit(): void {
+    lastGlow = undefined;
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
     const pixelRatio = Math.min(window.devicePixelRatio, 2);
@@ -155,8 +155,16 @@ function storyCamera(
   if (stage) watcher.observe(stage);
   return {
     camera,
-    controls,
-    aim(next) {
+    // A paused kilonova is static until the camera, clock or framing changes.
+    update(ms: number) {
+      controls.update();
+      if (chapter !== 'kilonova') return true;
+      if (lastGlow === ms) return false;
+      lastGlow = ms;
+      return true;
+    },
+    aim(next: WaveChapter | null) {
+      lastGlow = undefined;
       chapter = next ?? chapter;
       taken = false;
       place();
@@ -178,36 +186,6 @@ function mountRenderer(host: HTMLElement, make: () => WaveRenderer): WaveRendere
   return renderer;
 }
 
-/** Pull the 3D close-up back towards the source projected by the explorer.
- * The ordinary story camera keeps its own orbit, zoom and panel insets. */
-function departure(
-  host: HTMLElement,
-  camera: PerspectiveCamera,
-  flight: ReturnType<typeof waveFlight>,
-  ms: number,
-) {
-  const progress = MathUtils.smoothstep(ms, COALESCENCE, 0);
-  const wide = camera.clone();
-  const frame = camera.view;
-  const point = flight.origin;
-  if (frame && point) {
-    const { fullWidth: w, fullHeight: h, offsetY } = frame;
-    wide.setViewOffset(
-      w,
-      h,
-      (-point.x * w * progress) / 2,
-      MathUtils.lerp(offsetY, (point.y * h) / 2, progress),
-      w,
-      h,
-    );
-  }
-  wide.position.multiplyScalar(0.88 * 28 ** progress);
-  wide.far = wide.position.length() + 12;
-  wide.updateProjectionMatrix();
-  host.style.setProperty('--departure', String(MathUtils.smoothstep(progress, 0.45, 1)));
-  return wide;
-}
-
 function painter(
   host: HTMLElement,
   options: WaveViewOptions,
@@ -226,14 +204,14 @@ function painter(
     flight.show(chapter === 'journey' ? Math.max(0, ms) : null);
     host.classList.toggle('at-origin', opening);
     if (chapter === 'journey') options.onProgress?.(ms);
+    if (chapter === 'kilonova') options.onGlow?.(ms);
     const shown = drawn.set(wave, ms, options.atLivingston);
     if (shown.t !== null) options.onTime?.(shown.t);
     if (shown.text !== said) {
       said = shown.text;
       options.onMoment(shown.text, crossing);
     }
-    if (chapter !== 'journey' || opening) {
-      view.controls.update();
+    if ((chapter !== 'journey' || opening) && view.update(ms)) {
       renderer.render(
         drawn.scene,
         opening ? departure(host, view.camera, flight, ms) : view.camera,
@@ -345,7 +323,7 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
     backwards = false;
     ms = time;
     ended = false;
-    run.view.aim(next);
+    if (chapter !== 'kilonova' || next !== null) run.view.aim(next);
   }
 
   return {

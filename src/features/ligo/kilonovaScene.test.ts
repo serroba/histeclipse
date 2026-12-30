@@ -1,4 +1,4 @@
-import type { Points, PointsMaterial } from 'three';
+import type { Mesh, ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { EJECTA } from './kilonova';
@@ -37,10 +37,28 @@ describe('the kilonova, as drawn (#992)', () => {
     expect(north).toBeLessThan(350);
   });
 
+  it('builds only for this chapter, expands both flows and retraces the same view', () => {
+    const scene = createKilonovaScene();
+    expect(scene.group.children).toHaveLength(0);
+    scene.set(1 / 24);
+    const blue = scene.group.getObjectByName('blue ejecta');
+    const red = scene.group.getObjectByName('red ejecta');
+    const start = blue?.scale.x ?? 0;
+    const angle = scene.group.quaternion.clone();
+    scene.set(28);
+    expect(blue?.scale.x).toBeGreaterThan(2 * start);
+    expect(red?.scale.x).toEqual(blue?.scale.x);
+    expect(scene.group.quaternion.equals(angle)).toBe(false);
+    scene.set(1 / 24);
+    expect(scene.group.quaternion.equals(angle)).toBe(true);
+    expect(blue?.scale.x).toEqual(start);
+    scene.dispose();
+  });
+
   it('glows blue early and red late', () => {
     const drawn = createKilonovaScene();
     const opacity = (name: string): number =>
-      ((drawn.group.getObjectByName(name) as Points).material as PointsMaterial).opacity;
+      ((drawn.group.getObjectByName(name) as Mesh).material as ShaderMaterial).opacity;
     drawn.set(1);
     const early = { blue: opacity('blue ejecta'), red: opacity('red ejecta') };
     drawn.set(14);
