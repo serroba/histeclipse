@@ -610,7 +610,7 @@ describe('a constellation in 3D', () => {
   const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
     show.mock.calls.map(([card]) => card.title);
 
-  it('Given a link to one, Then it is drawn where the link put the camera; one asked for after is flown to, its card opened', async () => {
+  it('explores a link and a second culture in place, with a separate flight to the full map', async () => {
     const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);
     // Nothing yet to open a card for.
@@ -622,11 +622,16 @@ describe('a constellation in 3D', () => {
       expect(titles(show)).toEqual(['Orion in 3D']);
     });
     expect(setCamera).not.toHaveBeenCalled();
-    // Another culture's, tapped in the sky: flown to, and its card opened.
+    // Another culture replaces the explorer without taking over the globe.
     shown.show?.(globe('001', 'chinese'), JD);
     await vi.waitFor(() => {
-      expect(titles(show)).toEqual(['Orion in 3D', 'Net in 3D']);
+      expect(document.querySelector('.figure-explorer h2')?.textContent).toContain('Net');
     });
+    expect(setCamera).not.toHaveBeenCalled();
+    document.querySelector<HTMLButtonElement>('.figure-explorer details button')?.click();
+    expect(document.querySelector('.figure-explorer')).toBeNull();
+    shown.pick?.('figure');
+    expect(titles(show)).toEqual(['Orion in 3D', 'Net in 3D']);
     expect(setCamera).toHaveBeenCalledOnce();
     expect(change.mock.calls.at(-1)?.[0](on).camera).toEqual(setCamera.mock.calls[0]?.[0]);
     // Its steps: back to the sky, and put away.
@@ -653,16 +658,38 @@ describe('a constellation in 3D', () => {
       expect(titles(show)).toHaveLength(3);
     });
     expect(setCamera).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('.figure-explorer h2')?.textContent).toContain('Net');
+    shown.show?.(off, JD);
+    expect(document.querySelector('.figure-explorer')).toBeNull();
   });
 
-  it('Given one asked for and another before it is found, Then only the last is flown to', async () => {
-    const { shown, context, show } = mounted();
+  it('resumes a shared star visit in the figure without opening a second modal over the star', async () => {
+    const { shown, context, change } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(serve);
+    const state = globe('Ori');
+    shown.show?.({ ...state, exo: '24436~star' }, JD);
+    expect(document.querySelector('.figure-explorer')).toBeNull();
+    shown.show?.(state, JD);
+    await vi.waitFor(() => {
+      expect(document.querySelector('.figure-explorer')).not.toBeNull();
+    });
+    document.querySelector<HTMLButtonElement>('.figure-explorer header button')?.click();
+    expect(change.mock.calls.at(-1)?.[0](state)).toEqual({
+      ...state,
+      mode: 'sky',
+      constellation: null,
+    });
+    shown.show?.(off, JD);
+  });
+
+  it('when quickly changing figures opens only the last one', async () => {
+    const { shown, context } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);
     shown.show?.(off, JD);
     shown.show?.(globe('Cyg'), JD);
     shown.show?.(globe('Lyr'), JD);
     await vi.waitFor(() => {
-      expect(titles(show)).toEqual(['Lyra in 3D']);
+      expect(document.querySelector('.figure-explorer h2')?.textContent).toContain('Lyra');
     });
   });
 
@@ -671,11 +698,11 @@ describe('a constellation in 3D', () => {
     vi.mocked(context.fetchJson).mockImplementation(serve);
     shown.show?.(globe('Nope'), JD);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledWith('No figure Nope to show in 3D');
+      expect(notify).toHaveBeenCalledWith(expect.stringContaining('No figure Nope to show in 3D'));
     });
     shown.show?.(globe('001', 'egyptian'), JD);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledWith('No figure 001 to show in 3D');
+      expect(notify).toHaveBeenCalledWith(expect.stringContaining('No figure 001 to show in 3D'));
     });
     expect(show).not.toHaveBeenCalled();
   });

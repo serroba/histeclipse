@@ -1,10 +1,12 @@
 /**
  * A constellation's figure in 3D, among its stars (the sky view’s names lead here): found by the
- * view's culture and figure id, drawn by `figureLayer.ts`, and, when a new one is asked for,
- * flown to and its card opened. The stars' depths and the figures' files are fetched once each,
+ * view's culture and figure id, drawn by `figureLayer.ts`, and explored from Earth to a side view.
+ * The stars' depths and the figures' files are fetched once each,
  * the first time a figure is wanted.
  */
 
+import type { JulianDay } from '../../time/julianDay';
+import { loadStarNames } from '../../data/starNames';
 import type { Matrix3 } from '../../astro/matrix';
 import { depthTable, loadFigureDepths, type DepthTable } from '../../data/figureDepths';
 import { loadSky, type Sky } from '../../data/sky';
@@ -57,8 +59,8 @@ function figureSource(
 
 /** The figure's part of the feature: shown each moment, its card on a tap of its name. */
 export interface FigureView {
-  /** Show the view's figure, if any; `first` for the page's first view, which is not flown to. */
-  show(state: ViewState, sunKm: Triple, first: boolean): void;
+  /** Show the view's figure, if any. */
+  show(state: ViewState, sunKm: Triple, jdTT: JulianDay): void;
   /** Its name tapped: its card again. */
   pick(): void;
 }
@@ -71,55 +73,75 @@ export function figureView(
 ): FigureView {
   const shape = context.globe.addLayer(figureLayer);
   const find = figureSource(context.base, context.fetchJson);
-  // The figure in view, once found; the one last flown to; and the view's own, now.
-  let figure: { readonly key: string; readonly shown: FigureInSpace } | null = null;
-  let flownTo: string | null = null;
-  let wanted: string | null = null;
+  let figure: FigureInSpace | null = null;
+  let dismiss: (() => void) | undefined;
+  let wanted: { key: string | null } = { key: null };
+  const sky = () => {
+    context.change((state) => ({ ...state, mode: 'sky', constellation: null }));
+  };
   const goes = (shown: FigureInSpace): FigureGoes => ({
     beside: fly(() => vantage(shown)),
-    sky: () => {
-      context.change((state) => ({ ...state, mode: 'sky', constellation: null }));
-    },
+    sky,
     close: () => {
       context.change((state) => ({ ...state, constellation: null }));
     },
   });
   return {
-    show(state, sunKm, first) {
+    show(state, sunKm, jdTT) {
       const id = figureOf(state);
-      if (id === null) {
-        wanted = null;
-        figure = null;
-        inView(null);
-        shape.update(null);
+      const key = id === null ? null : state.culture + ':' + id;
+      if (key === wanted.key && (figure || state.exo === null)) {
+        if (figure) shape.update({ figure, sunKm });
         return;
       }
-      const key = `${state.culture}:${id}`;
-      wanted = key;
-      if (figure?.key === key) {
-        shape.update({ figure: figure.shown, sunKm });
-        return;
-      }
-      void find(state.culture, id).then((found) => {
-        // Gone, or another asked for, meanwhile.
-        if (wanted !== key) return;
-        if (found === null) {
-          context.notify(`No figure ${id} to show in 3D`);
-          return;
-        }
-        figure = { key, shown: found };
-        inView(found);
-        shape.update({ figure: found, sunKm });
-        if (flownTo === key) return;
-        flownTo = key;
-        // The figure a page opens with is where its link put the camera; later ones are flown to.
-        if (first) return;
-        goes(found).beside();
-        context.cards.show(figureCard(found, goes(found)));
-      });
+      dismiss?.();
+      dismiss = undefined;
+      figure = null;
+      wanted = { key: null };
+      inView(null);
+      shape.update(null);
+      // On a link straight to a star, wait for its modal to close.
+      if (id === null || key === null || state.exo !== null) return;
+      const request = { key };
+      wanted = request;
+      void Promise.all([
+        find(state.culture, id),
+        import('./figureExplorer'),
+        loadStarNames(context.base + 'data/star-names.json', context.fetchJson).catch(() => null),
+      ])
+        .then(([found, { exploreFigure }, names]) => {
+          if (wanted !== request) return;
+          if (!found) {
+            sky();
+            context.notify(
+              'No figure ' + id + ' to show in 3D. Two connected stars with distances are needed.',
+            );
+            return;
+          }
+          figure = found;
+          inView(found);
+          shape.update({ figure: found, sunKm });
+          const go = goes(found);
+          dismiss = exploreFigure(found, state, jdTT, names, {
+            sky: go.sky,
+            beside: () => {
+              dismiss = undefined;
+              go.beside();
+            },
+            visit: (hip) => {
+              context.change((current) => ({ ...current, exo: String(hip) + '~star' }));
+            },
+          });
+        })
+        .catch(() => {
+          if (wanted === request) {
+            sky();
+            context.notify('Could not load the constellation viewer.');
+          }
+        });
     },
     pick() {
-      if (figure !== null) context.cards.show(figureCard(figure.shown, goes(figure.shown)));
+      if (figure !== null) context.cards.show(figureCard(figure, goes(figure)));
     },
   };
 }

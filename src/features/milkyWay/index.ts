@@ -59,6 +59,7 @@ export const milkyWayFeature = feature({
     state.ma,
     state.culture,
     state.constellation,
+    state.exo !== null,
     state.galactic,
     // A black hole a star left, close up over it all.
     state.hole,
@@ -167,7 +168,7 @@ export const milkyWayFeature = feature({
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(visibleStars(state, sunKm, space));
-        figures.show(state, sunKm, before === null);
+        figures.show(state, sunKm, jdTT as JulianDay);
         centre.show(state, jdTT, sunKm);
       },
       pick: picks(context, { file, go, holes, figures, centre, travel }),

@@ -382,6 +382,8 @@ describe('parseViewState', () => {
   it('reads and writes the figure shown in 3D among its stars, with its culture', () => {
     const { state } = parseViewState('constellation=001&culture=chinese', NOW);
     expect(state.constellation).toBe('001');
+    const indian = serializeViewState({ ...state, culture: 'indian', constellation: 'R̥kṣa' });
+    expect(parseViewState(indian, NOW).state.constellation).toBe('R̥kṣa');
     expect(state.culture).toBe('chinese');
     expect(serializeViewState(state)).toContain('constellation=001');
     expect(serializeViewState({ ...state, constellation: null })).not.toContain('constellation=');
