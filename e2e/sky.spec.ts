@@ -334,16 +334,22 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await page.keyboard.press('Enter');
   });
   const viewer = page.getByRole('dialog', { name: 'Orion in 3D' });
-  const angle = viewer.getByRole('slider', { name: 'Viewing angle' });
+  const angle = viewer.getByRole('slider', { name: 'Viewing scale' });
   await test.step('Then Orion starts as seen from Earth and turns to a side view', async () => {
     await expect(page).toHaveURL(/constellation=Ori/);
     await expect(angle).toHaveValue('0');
     await expect(viewer.locator('.is-belt')).toHaveCount(3);
-    await viewer.getByRole('button', { name: 'See in 3D' }).click();
+    await viewer.getByRole('button', { name: '3D stars' }).click();
     await expect(angle).toHaveValue('90');
   });
   await test.step('A visit to Rigel returns to the same view', async () => {
     await viewer.getByRole('button', { name: /^Rigel,/ }).click();
+    await viewer.getByRole('button', { name: 'Milky Way', exact: true }).click();
+    await expect(angle).toHaveValue('180');
+    await expect(viewer.locator('.figure-sun')).toBeVisible();
+    await expect(viewer.locator('.figure-core')).toBeVisible();
+    await viewer.getByRole('button', { name: 'Rigel', exact: true }).click();
+    await expect(angle).toHaveValue('90');
     await viewer.getByRole('button', { name: 'Visit star' }).click();
     await page.getByRole('button', { name: 'Skip flight' }).click();
     await expect(page.locator('.exo-info h2')).toHaveText('Rigel');
@@ -366,6 +372,7 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
 
 test('a shared Sydney constellation opens above its controls and restores the original sky', async ({
   page,
+  isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(
@@ -375,13 +382,19 @@ test('a shared Sydney constellation opens above its controls and restores the or
   await expect(viewer).toBeVisible();
   await expect(viewer).toContainText('33.9°S 151.2°E');
   await expect(viewer).toContainText('13:00 UT');
-  await viewer.getByRole('button', { name: 'See in 3D' }).click();
+  await viewer.getByRole('button', { name: '3D stars' }).click();
   await expect(viewer.getByRole('slider')).toHaveValue('90');
   const bottom = await viewer.locator('footer').evaluate((el) => el.getBoundingClientRect().top);
   const lowest = await viewer
     .locator('.figure-dot')
     .evaluateAll((dots) => Math.max(...dots.map((el) => el.getBoundingClientRect().bottom)));
   expect(lowest).toBeLessThan(bottom);
+  await pullBack(page, isMobile, viewer.locator('.figure-field'));
+  await expect(viewer.getByRole('slider')).toHaveValue('180');
+  await expect(viewer.locator('.figure-locator')).toHaveText('Orion');
+  await expect(viewer.locator('.figure-field canvas')).toBeVisible();
+  await viewer.locator('.figure-locator').click();
+  await expect(viewer.getByRole('slider')).toHaveValue('90');
   await viewer.getByRole('button', { name: 'From Earth' }).click();
   await expect(viewer.getByRole('slider')).toHaveValue('0');
   await viewer.getByRole('button', { name: /Back to the sky/ }).click();
@@ -643,8 +656,7 @@ test('visit a named star without a system, skip motion and return by browser Bac
   expect(problems).toEqual([]);
 });
 
-async function pullBack(page: Page, mobile: boolean) {
-  const canvas = page.locator('.exo-stellar canvas');
+async function pullBack(page: Page, mobile: boolean, canvas = page.locator('.exo-stellar canvas')) {
   if (!mobile) {
     await canvas.hover();
     await page.mouse.wheel(0, 3400);

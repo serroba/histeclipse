@@ -16,6 +16,7 @@ import type { Fetch } from '../../util/fetchJson';
 import type { FeatureContext } from '../feature';
 import { figureCard, type FigureGoes } from './figureCard';
 import { cultureFigure, modernFigure, vantage, type FigureInSpace } from './figureInSpace';
+import type { StarFile } from './starFile';
 import { figureLayer } from './figureLayer';
 
 type Triple = readonly [number, number, number];
@@ -70,6 +71,7 @@ export function figureView(
   fly: (camera: (turned: Matrix3) => GlobeCamera) => () => void,
   /** Told of the figure in view, once found, and of none. */
   inView: (figure: FigureInSpace | null) => void,
+  load: StarFile['stars'],
 ): FigureView {
   const shape = context.globe.addLayer(figureLayer);
   const find = figureSource(context.base, context.fetchJson);
@@ -123,6 +125,7 @@ export function figureView(
           shape.update({ figure: found, sunKm });
           const go = goes(found);
           dismiss = exploreFigure(found, state, jdTT, names, {
+            load,
             sky: go.sky,
             beside: () => {
               dismiss = undefined;

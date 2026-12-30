@@ -118,9 +118,10 @@ export function ruledFigures(
   context: FeatureContext<'cards' | 'camera' | 'zoomRail'>,
   fly: Parameters<typeof figureView>[1],
   toGalaxy: () => void,
+  load: Parameters<typeof figureView>[3],
 ): FigureView {
   const point = pointTeller(context.zoomRail, toGalaxy);
-  const figures = figureView(context, fly, point.figure);
+  const figures = figureView(context, fly, point.figure, load);
   return {
     ...figures,
     show(state, sunKm, jdTT) {
