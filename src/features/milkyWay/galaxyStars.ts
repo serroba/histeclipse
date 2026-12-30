@@ -121,6 +121,7 @@ interface Brightness {
 interface Shown {
   readonly ma: number;
   readonly atCentre?: boolean;
+  readonly followingWave?: boolean;
 }
 
 interface GalaxyStars {
@@ -149,16 +150,16 @@ export function galaxyStars(host: LayerHost, group: Group): GalaxyStars {
   let share = 0;
   let dimmed: Brightness = { old: 1, arms: 1 };
   let patternsNow = 0;
-  let atCentre = false;
+  let inside = false;
   /** How far out of the disc the camera is, 0 to 1. */
   let out = 1;
 
-  /** The points, as much of them as show: all where there is no light; with it, only round the
-   * black hole at the centre, coming in as the light fades away. */
+  /** The points, as much of them as show: all where there is no light; with it, inside the disc
+   * on the way to the centre or with a wave, as the light fades away. */
   function asPoints(): void {
-    const points = share * (!light ? 1 : atCentre ? 1 - out : 0);
+    const points = share * (!light ? 1 : inside ? 1 - out : 0);
     old.points.visible = patterns.points.visible = points > 0;
-    glow.visible = !light && !atCentre;
+    glow.visible = !light && !inside;
     old.material.opacity = points * dimmed.old;
     glow.material.opacity = points * 0.8 * dimmed.old;
     patterns.material.opacity = points * dimmed.arms * patternsNow;
@@ -178,7 +179,7 @@ export function galaxyStars(host: LayerHost, group: Group): GalaxyStars {
       share = to;
       dimmed = brightness;
       patternsNow = input === null ? 0 : patternsShown(input.ma);
-      atCentre = input?.atCentre === true;
+      inside = input?.atCentre === true || input?.followingWave === true;
       asPoints();
     },
     known(known) {
@@ -188,7 +189,7 @@ export function galaxyStars(host: LayerHost, group: Group): GalaxyStars {
     draw() {
       if (!light || !group.visible) return;
       const from = outside(host.camera, group.matrix);
-      if (atCentre && from !== out) host.requestRender();
+      if (inside && from !== out) host.requestRender();
       out = from;
       asPoints();
       const arms = dimmed.arms * patternsNow;

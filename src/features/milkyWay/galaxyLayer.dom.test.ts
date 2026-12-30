@@ -64,6 +64,27 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(galaxyOf(scene)?.visible).toBe(false);
   });
 
+  it('keeps the wave on one bearing with stars behind the Solar System, then restores normal framing', () => {
+    const { fake, camera, scene, frameGalaxy, container, frame } = host();
+    const layer = galaxyLayer(fake);
+    const today = { ma: 0, sunKm: SUN_KM };
+    camera.position.z = 2e14;
+    layer.update({ ...today, followingWave: true });
+    expect(frameGalaxy).toHaveBeenLastCalledWith(null);
+    camera.position.z = 1e6;
+    frame();
+    expect(galaxyOf(scene)?.visible).toBe(true);
+    expect(container.dataset['galactic']).toBeUndefined();
+    camera.position.z = 4.7;
+    frame();
+    expect(galaxyOf(scene)?.visible).toBe(false);
+    layer.update(today);
+    expect(frameGalaxy).toHaveBeenLastCalledWith(galaxyOf(scene)?.matrix);
+    camera.position.z = 1e6;
+    frame();
+    expect(galaxyOf(scene)?.visible).toBe(false);
+  });
+
   it('before it formed on the universe’s clock, is not drawn, yet the view out there stays its own (#1950)', () => {
     const { fake, scene, camera, container, frame } = host();
     const layer = galaxyLayer(fake);

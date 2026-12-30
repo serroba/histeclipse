@@ -1,6 +1,6 @@
 /** A journey on the explorer's camera. Paths are projected after the globe draws,
  * including when a reader takes the camera and the journey clock is paused. */
-import { type Group, Quaternion, Vector3 } from 'three';
+import { type Group, MathUtils, Quaternion, Vector3 } from 'three';
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { equatorial, KM_PER_MLY } from '../../globe/galaxyProjection';
 import { vectorToGeo } from '../../globe/geo';
@@ -8,7 +8,7 @@ import type { Globe } from '../../globe/globe';
 import type { LayerCore, GlobeLayer } from '../../globe/layerHost';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
-import { directionOf, journeyParts, remainingYears } from './journey';
+import { APPROACH_SHARE, directionOf, journeyParts, remainingYears } from './journey';
 import { toScene } from './journeyScene';
 import type { Trip } from './trips';
 
@@ -53,18 +53,49 @@ function directions(host: LayerCore, trip: Trip, arrival: Group) {
 
 function cameraFor(host: LayerCore, trip: Trip, share: number, arrival: Group) {
   const { from, across } = directions(host, trip, arrival);
-  const approach = Math.min(1, Math.max(0, (share - 0.58) / 0.4));
+  const approach = MathUtils.smoothstep(share, 0.27, 0.94);
   const atEarth = new Vector3(...(trip.source ? [0.46, 0.72, 0.52] : [-0.1, 0.66, 0.75]));
-  const eye = across
-    .addScaledVector(from, 0.25)
-    .normalize()
-    .lerp(atEarth, approach * approach * (3 - 2 * approach))
-    .normalize();
+  const eye = across.addScaledVector(from, 0.25).normalize().lerp(atEarth, approach).normalize();
   const distance = remainingYears(trip, share) * RADII;
-  const settle = Math.min(1, Math.max(0, (share - 0.9) / 0.1));
+  const settle = MathUtils.smoothstep(share, APPROACH_SHARE, 1);
+  const framing = 4.1 + 1.15 * MathUtils.smoothstep(share, 0, 0.32);
   return {
-    target: vectorToGeo(eye.toArray()),
-    distance: 4.7 + (4.1 + 1.15 * Math.min(1, share / 0.35)) * distance * (1 - settle),
+    eye,
+    distance: 4.7 + framing * distance * (1 - settle),
+  };
+}
+
+/** After a drag or pinch, carry the reader's rotation and zoom along the route.
+ * Ease both offsets away over the next second, or by the next stop if sooner. */
+function guide(trip: Trip, arrival: Group, travel: number) {
+  let scene: LayerCore | undefined;
+  let offset: ((pose: ReturnType<typeof cameraFor>, ms: number) => void) | undefined;
+  return {
+    place(host: LayerCore, ms: number) {
+      scene = host;
+      const pose = cameraFor(host, trip, Math.min(1, ms / travel), arrival);
+      offset?.(pose, ms);
+      return { target: vectorToGeo(pose.eye.toArray()), distance: pose.distance };
+    },
+    reset() {
+      offset = undefined;
+    },
+    resume(ms: number | null, to: number) {
+      if (ms === null || !scene || Math.min(travel, ms) === to) return;
+      const start = Math.min(travel, ms);
+      const eye = arrival.worldToLocal(scene.camera.position.clone());
+      const route = cameraFor(scene, trip, start / travel, arrival);
+      const ratio = eye.length() / route.distance;
+      if (ratio === 0) return;
+      const turn = new Quaternion().setFromUnitVectors(route.eye, eye.normalize());
+      const duration = Math.min(1200, Math.abs(to - start));
+      offset = (pose, now) => {
+        const weight = 1 - MathUtils.smoothstep(Math.abs(now - start), 0, duration);
+        pose.eye.applyQuaternion(new Quaternion().slerp(turn, weight));
+        pose.distance *= ratio ** weight;
+        if (weight === 0) offset = undefined;
+      };
+    },
   };
 }
 
@@ -105,18 +136,18 @@ function caption(trip: Trip) {
     root,
     show(share: number) {
       const name =
-        share < 0.15
+        share < 0.1
           ? trip.source
             ? 'Two neutron stars merge'
             : 'Two black holes merge'
-          : share < 0.45
+          : share < 0.36
             ? 'Between galaxies'
-            : share < 0.73
+            : share < 0.72
               ? 'Through the Milky Way'
-              : share < 0.92
+              : share < APPROACH_SHARE
                 ? 'Through the Solar System'
                 : 'Arrival at Earth';
-      date.hidden = share < 0.92;
+      date.hidden = share < APPROACH_SHARE;
       if (title.textContent !== name) title.textContent = name;
       root.classList.toggle('brief', share > 0.28);
     },
@@ -152,17 +183,17 @@ function trace(
   const y = (start.y - end.y) * h;
   const length = Math.hypot(x, y);
   track.hidden = length < 3 || length > Math.max(w, h) * 5;
-  if (!track.hidden && share < 0.44) {
+  if (!track.hidden && share < 0.35) {
     home.hidden = false;
     home.style.transform = `translate(${String((1 + end.x) * w + 15)}px,${String((1 - end.y) * h - 10)}px)`;
     site.hidden = false;
-    site.textContent = share > 0.11 ? 'Wavefront' : (trip.source?.galaxy ?? 'Possible direction');
+    site.textContent = share > 0.055 ? 'Wavefront' : (trip.source?.galaxy ?? 'Possible direction');
     site.style.transform = `translate(${String((1 + start.x) * w)}px,${String((1 - start.y) * h + (y < 0 ? 43 : -57))}px) translateX(-50%)`;
   }
   track.style.transform = `translate(${String((1 + start.x) * w)}px,${String((1 - start.y) * h)}px) rotate(${String(Math.atan2(y, x))}rad)`;
   track.style.width = String(length) + 'px';
   track.style.setProperty('--ripple', String((share * 30) % 1));
-  track.classList.toggle('departing', share < 0.11);
+  track.classList.toggle('departing', share < 0.055);
 }
 
 export function waveFlight(
@@ -170,7 +201,7 @@ export function waveFlight(
   trip: Trip,
   arrival: Group,
   explorer: Explorer,
-): { show(ms: number | null): void; dispose(): void } {
+): { show(ms: number | null): void; resume(to?: number): void; reset(): void; dispose(): void } {
   const heading = caption(trip);
   const track = element(
     'div',
@@ -195,6 +226,7 @@ export function waveFlight(
   );
   host.append(root);
   const { travel } = journeyParts(trip);
+  const camera = guide(trip, arrival, travel);
   let last: number | null = null;
   function show(ms: number | null) {
     if (ms === last) return;
@@ -207,14 +239,14 @@ export function waveFlight(
       return;
     }
     const share = Math.min(1, ms / travel);
-    arrival.visible = share === 1;
+    arrival.visible = share > APPROACH_SHARE;
+    track.style.opacity = String(1 - MathUtils.smoothstep(share, APPROACH_SHARE, 0.972));
     track.hidden = share === 1;
     heading.show(share);
     explorer.layer.update({
       place(scene) {
         if (!arrival.parent || arrival.parent.type === 'Scene') scene.onEarth.add(arrival);
-        if (!atEarth || share < 1)
-          explorer.globe.setCamera(cameraFor(scene, trip, share, arrival), 'instant');
+        if (!atEarth || share < 1) explorer.globe.setCamera(camera.place(scene, ms), 'instant');
       },
       draw(scene) {
         if (share < 1) trace(scene, track, trip, share, arrival, home, site);
@@ -224,6 +256,12 @@ export function waveFlight(
   }
   return {
     show,
+    resume(to = travel) {
+      camera.resume(last, to);
+    },
+    reset() {
+      camera.reset();
+    },
     dispose() {
       show(null);
       root.remove();

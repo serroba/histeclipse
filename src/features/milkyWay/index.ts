@@ -282,6 +282,7 @@ function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) 
   return {
     ma,
     sunKm,
+    followingWave: state.wave !== null && state.ma === null,
     selected: state.galactic,
     known: state.colourBy === 'known',
     // A kind of star lit from the chart, which true colours alone show (#2341).

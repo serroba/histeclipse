@@ -5,7 +5,7 @@
  * motion; the reader can drag it round and zoom. Loaded the first time the wave is opened.
  */
 
-import { type Camera, PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
+import { type Camera, MathUtils, PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { waveFlight, type Explorer } from './waveFlight';
@@ -59,7 +59,7 @@ export interface WaveView {
   setChapter(chapter: WaveChapter): void;
   setPlaying(playing: boolean): void;
   toggleJourney(): void;
-  seek(ms: number): void;
+  seek(ms: number, motion?: 'glide'): void;
   trace(): void;
   visit(away: boolean): void;
   restart(): void;
@@ -209,29 +209,67 @@ function painter(
 }
 
 /** Draws the wave into `host`, filling it. If WebGL cannot be had, throws: the part says so. */
-export function mountWaveView(host: HTMLElement, options: WaveViewOptions): WaveView {
-  const { wave } = options;
+function prepareView(host: HTMLElement, options: WaveViewOptions) {
   const renderer = mountRenderer(host, options.renderer ?? webgl);
   const drawn = createWaveScene(options.bodies, options.journey, true);
   const view = storyCamera(host, renderer, drawn, options.stage);
 
+  host.dataset['playing'] = String(!options.stillness);
+  host.dataset['chapter'] = options.chapter;
   drawn.show(options.chapter);
   view.aim(options.chapter);
   const { travel } = journeyParts(options.journey);
   const flight = waveFlight(host, options.journey, drawn.arrival, options.explorer);
+  const paint = painter(host, options, drawn, flight, view, renderer);
+  const startMs = (chapter: WaveChapter): number =>
+    options.stillness && chapter !== 'journey' ? drawn.stillMs(options.wave) : 0;
+  const dispose = () => {
+    release(host, renderer, [flight, view, drawn]);
+  };
+  return { renderer, drawn, view, flight, travel, paint, dispose, startMs };
+}
+
+/** Tapping a landmark moves the same clock as playback. A drag or a scrub
+ * can take over from the exact frame on screen. */
+function stopGlide(travel: number) {
+  let move: ((dt: number) => number) | null = null;
+  return {
+    start(ms: number, time: number) {
+      const start = Math.min(ms, travel);
+      const duration = 450 + (2400 * Math.abs(time - start)) / travel;
+      let elapsed = 0;
+      move = (dt) => {
+        elapsed += Math.min(dt, 150);
+        if (elapsed >= duration) {
+          move = null;
+          return time;
+        }
+        return MathUtils.lerp(start, time, MathUtils.smoothstep(elapsed, 0, duration));
+      };
+    },
+    advance(dt: number) {
+      return move?.(dt);
+    },
+    cancel() {
+      move = null;
+    },
+  };
+}
+
+export function mountWaveView(host: HTMLElement, options: WaveViewOptions): WaveView {
+  const ready = prepareView(host, options);
+  const { renderer, drawn, view, flight, travel, paint, dispose, startMs } = ready;
   let backwards = false;
   let away = false;
   let chapter = options.chapter;
   let playing = !options.stillness;
-  const startMs = (): number =>
-    options.stillness && chapter !== 'journey' ? drawn.stillMs(wave) : 0;
-  let ms = startMs();
+  let ms = startMs(chapter);
   let ended = false;
   let last: number | null = null;
-  const paint = painter(host, options, drawn, flight, view, renderer);
-  host.dataset['playing'] = String(playing);
-  host.dataset['chapter'] = options.chapter;
+  const glide = stopGlide(travel);
   function setPlaying(next: boolean): void {
+    glide.cancel();
+    if (next && !playing && !options.stillness) flight.resume(backwards ? 0 : travel);
     playing = next;
     host.dataset['playing'] = String(next);
   }
@@ -243,6 +281,7 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
     last = now;
     if (away) return;
     if (playing) ms += backwards ? -dt : dt;
+    else ms = glide.advance(dt) ?? ms;
     if (backwards && ms <= 0) {
       ms = 0;
       backwards = false;
@@ -250,13 +289,15 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       options.onOrigin?.();
     }
     paint(chapter, ms);
-    if (playing && !ended && ms >= drawn.lengthMs(wave)) {
+    if (playing && !ended && ms >= drawn.lengthMs(options.wave)) {
       ended = true;
       options.onChapterEnd?.();
     }
   });
 
   function seek(time: number, next: WaveChapter | null = null): void {
+    glide.cancel();
+    flight.reset();
     if (time === ms && chapter === 'journey') flight.show(null);
     backwards = false;
     ms = time;
@@ -270,12 +311,19 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       chapter = next;
       drawn.show(next);
       host.dataset['chapter'] = next;
-      seek(startMs(), next);
+      seek(startMs(next), next);
     },
     setPlaying,
-    seek,
+    seek(time, motion) {
+      if (!motion || options.stillness || time === ms) seek(time);
+      else {
+        backwards = ended = false;
+        flight.resume(time);
+        glide.start(ms, time);
+      }
+    },
     trace() {
-      seek(options.stillness ? 0 : travel);
+      if (options.stillness || ms <= 0 || ms >= travel) seek(options.stillness ? 0 : travel);
       backwards = !options.stillness;
       setPlaying(backwards);
     },
@@ -284,14 +332,12 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       if (away) flight.show(null);
     },
     toggleJourney() {
-      seek(ms < travel ? (options.stillness ? drawn.stillMs(wave) : travel) : 0);
+      seek(ms < travel ? (options.stillness ? drawn.stillMs(options.wave) : travel) : 0);
     },
     restart() {
       seek(0);
     },
-    dispose() {
-      release(host, renderer, [flight, view, drawn]);
-    },
+    dispose,
   };
 }
 

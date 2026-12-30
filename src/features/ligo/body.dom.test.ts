@@ -475,9 +475,9 @@ describe('following the explorer camera', () => {
     expect(first.view.setPlaying).toHaveBeenLastCalledWith(false);
     slider.value = '2020';
     slider.dispatchEvent(new Event('input'));
-    expect(first.view.seek).toHaveBeenLastCalledWith(2020);
+    expect(first.view.seek).toHaveBeenLastCalledWith(2020, undefined);
     click('Milky Way');
-    expect(first.view.seek).toHaveBeenLastCalledWith(6000);
+    expect(first.view.seek).toHaveBeenLastCalledWith(8400, 'glide');
     first.options.onOrigin?.();
     first.options.onMoment('At the source', true);
     first.options.onMoment('At the source', true);

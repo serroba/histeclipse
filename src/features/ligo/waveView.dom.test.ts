@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Group, PerspectiveCamera } from 'three';
 import type { LayerCore } from '../../globe/layerHost';
 import { flightLayer } from './waveFlight';
-import { JOURNEY_MS } from './journey';
+import { GALAXY_SHARE, JOURNEY_MS } from './journey';
 import { WAVE_EVENTS } from './events';
 import { chirp, GW150914_STAND_IN } from './strain';
 import { framing, mountWaveView, type WaveRenderer } from './waveView';
@@ -151,7 +151,7 @@ describe('the wave passing, drawn (#829)', () => {
     expect(route?.textContent).toContain('Host galaxy unknown');
     expect(route?.textContent).toContain('1.3 billion light-years');
     expect(route?.textContent).toContain('13,000 times the width');
-    view.seek(JOURNEY_MS.travel / 2);
+    view.seek(JOURNEY_MS.travel * GALAXY_SHARE);
     view.setPlaying(false);
     fake.loop?.(100);
     expect(route?.textContent).toContain('Through the Milky Way');
@@ -170,6 +170,29 @@ describe('the wave passing, drawn (#829)', () => {
     expect(route?.hidden).toBe(true);
     view.dispose();
     expect(host.querySelector('.wave-flight')).toBeNull();
+  });
+
+  it('flies to a stop on the same clock, allowing interruption and instant scrubbing', () => {
+    const { view, fake, moments } = mount(false);
+    view.setChapter('journey');
+    view.setPlaying(false);
+    fake.loop?.(0);
+    view.seek(JOURNEY_MS.travel, 'glide');
+    for (let now = 100; now <= 1400; now += 100) fake.loop?.(now);
+    expect(moments.at(-1)).toContain('thousand years');
+    view.setPlaying(false);
+    const held = moments.length;
+    fake.loop?.(1500);
+    expect(moments).toHaveLength(held);
+    view.seek(0, 'glide');
+    for (let now = 1600; now <= 3400; now += 100) fake.loop?.(now);
+    expect(moments.at(-1)).toContain('1.30 billion');
+    view.seek(JOURNEY_MS.travel, 'glide');
+    fake.loop?.(3500);
+    view.seek(JOURNEY_MS.travel * GALAXY_SHARE);
+    fake.loop?.(3600);
+    expect(moments.at(-1)).toContain('30 thousand years');
+    view.dispose();
   });
 
   it('traces back from Livingston, holds at the origin and plays forward again', () => {
@@ -199,7 +222,7 @@ describe('the wave passing, drawn (#829)', () => {
     view.toggleJourney();
     fake.loop?.(100);
     expect(route?.textContent).toContain('Arrival at Earth');
-    view.toggleJourney();
+    view.seek(0, 'glide');
     fake.loop?.(200);
     expect(route?.hidden).toBe(false);
     expect(host.dataset['playing']).toBe('false');
@@ -212,7 +235,7 @@ describe('the wave passing, drawn (#829)', () => {
       const { view, fake, moments } = mount(false, event);
       view.setChapter('journey');
       // Two frames per second, even while the globe settles at Earth.
-      for (let now = 0; now <= 37000; now += 500) fake.loop?.(now);
+      for (let now = 0; now <= JOURNEY_MS.travel + 25000; now += 500) fake.loop?.(now);
       const heard = moments
         .filter((text) => text.includes('hears it'))
         .map((text) => text.split(' · ')[1]?.split(' ')[0]);

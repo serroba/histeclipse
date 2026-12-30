@@ -158,11 +158,11 @@ function stageFor(
         stage.flight.render(playing);
         session.view()?.setPlaying(playing);
       },
-      seek(ms) {
+      seek(ms, motion) {
         stage.play.set(false);
         session.view()?.setPlaying(false);
-        session.view()?.seek(ms);
-        stage.flight.render(false, ms);
+        session.view()?.seek(ms, motion);
+        stage.flight.render(false);
       },
       trace() {
         session.goTo('journey');

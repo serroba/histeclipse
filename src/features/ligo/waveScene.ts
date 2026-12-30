@@ -10,11 +10,11 @@
  * Builds and moves objects only: the view (`waveView.ts`) draws them.
  */
 
-import { AmbientLight, DirectionalLight, Scene, type Texture, Vector3 } from 'three';
+import { MathUtils, AmbientLight, DirectionalLight, Scene, type Texture, Vector3 } from 'three';
 
 import type { WaveChapter } from '../../state/slices/display';
 import { bearingDirection, createDetectorRig, DETECTOR_SITES } from './detectorRig';
-import { journeyAt, journeyMs, journeyParts, journeyText } from './journey';
+import { APPROACH_SHARE, journeyAt, journeyMs, journeyParts, journeyText } from './journey';
 import { KILONOVA_MS, kilonovaDays, kilonovaMs, kilonovaText } from './kilonova';
 import { createKilonovaScene } from './kilonovaScene';
 import { createJourneyScene } from './journeyScene';
@@ -167,6 +167,9 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
       if (shown === 'journey') {
         const moment = journeyAt(ms, atLivingston, trip);
         if (moment.phase !== 'travel') journey.set(wave, moment);
+        else if (onGlobe && ms > parts.travel * APPROACH_SHARE) {
+          journey.set(wave, moment, MathUtils.smoothstep(ms / parts.travel, APPROACH_SHARE, 1));
+        }
         return { text: journeyText(moment, trip), t: null };
       }
       const t = waveTimeAt(wave, ms);

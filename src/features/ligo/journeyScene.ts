@@ -85,11 +85,12 @@ const SHEET_VERTEX = /* glsl */ `
 `;
 
 const SHEET_FRAGMENT = /* glsl */ `
+  uniform float reveal;
   varying float crest;
   void main() {
     vec3 rest = vec3(0.43, 0.53, 0.72);
     vec3 colour = mix(rest, crest > 0.0 ? vec3(1.0, 0.78, 0.38) : vec3(0.35, 0.7, 1.0), clamp(abs(crest) * 3.0, 0.0, 1.0));
-    gl_FragColor = vec4(colour, 0.32 + 0.5 * clamp(abs(crest) * 3.0, 0.0, 1.0));
+    gl_FragColor = vec4(colour, reveal * (0.32 + 0.5 * clamp(abs(crest) * 3.0, 0.0, 1.0)));
   }
 `;
 
@@ -119,7 +120,7 @@ export interface JourneyScene {
   readonly heading: Vector3;
   /** Midway between the two detectors, in the scene's axes. */
   readonly detectors: Vector3;
-  set(wave: Waveform, moment: JourneyMoment): void;
+  set(wave: Waveform, moment: JourneyMoment, reveal?: number): void;
   /** Dress Earth in its map, once it has loaded. */
   dressEarth(map: Texture): void;
   dispose(): void;
@@ -203,11 +204,15 @@ export function createJourneyScene(trip: Trip = GW150914_TRIP, onGlobe = false):
   const detectors = trip.heard
     .reduce((sum, detector) => sum.add(toScene(placeOf(detector))), new Vector3())
     .normalize();
-  group.add(sheetOf(heading, detectors, shared.uniforms, own));
+  const reveal = { value: 1 };
+  group.add(sheetOf(heading, detectors, { ...shared.uniforms, reveal }, own));
 
   const marks = trip.heard.map((detector) => {
     const material = own(
-      new MeshBasicMaterial({ color: new Color(MARKS[detector]).multiplyScalar(0.35) }),
+      new MeshBasicMaterial({
+        transparent: onGlobe,
+        color: new Color(MARKS[detector]).multiplyScalar(0.35),
+      }),
     );
     const mark = new Mesh(own(new SphereGeometry(0.035, 16, 10)), material);
     const place = placeOf(detector);
@@ -219,7 +224,8 @@ export function createJourneyScene(trip: Trip = GW150914_TRIP, onGlobe = false):
     group,
     heading,
     detectors,
-    set(wave, moment) {
+    set(wave, moment, opacity = 1) {
+      reveal.value = opacity;
       shared.data.set(
         pathTable(wave, moment.waveTime, PATH, k, { stride: 4, scale: EXAGGERATION }),
       );
@@ -234,6 +240,7 @@ export function createJourneyScene(trip: Trip = GW150914_TRIP, onGlobe = false):
         mark.position.copy(
           toScene([surface[0] + shift[0], surface[1] + shift[1], surface[2] + shift[2]]),
         );
+        material.opacity = opacity;
         const lit = reached(moment, place, k);
         material.color.set(MARKS[detector]).multiplyScalar(lit ? 1.6 : 0.35);
       }
