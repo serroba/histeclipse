@@ -14,6 +14,10 @@ export const GW150914_CARD: MarkerCardContent = {
       'Heard by',
       'LIGO Livingston, Louisiana, then LIGO Hanford, Washington, 6.9 ms later (+0.5, −0.4 ms): the wave came from the southern sky',
     ],
+    [
+      'Where in the sky',
+      'The two detectors narrowed the search to about 600 square degrees, mostly in the southern sky. The host galaxy is unknown.',
+    ],
     ['The two black holes', '36 (+5, −4) and 29 (± 4) times the Sun’s mass'],
     ['The one they made', '62 (± 4) times the Sun’s mass, spinning'],
     [

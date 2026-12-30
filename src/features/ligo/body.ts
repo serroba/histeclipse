@@ -104,7 +104,7 @@ const EARTH_MAP = 'textures/earth-blue-marble-2048.webp';
 /** How the view is told to draw the measured wave, and tells the stage where it is; at the
  * end of each chapter the story goes on by itself, unless the reader asked for less motion. */
 function viewOptions(
-  stage: Pick<WaveStage, 'root' | 'moment'>,
+  stage: Pick<WaveStage, 'root' | 'moment' | 'journeyButton'>,
   loaded: Measured,
   start: {
     readonly event: WaveEvent;
@@ -125,8 +125,10 @@ function viewOptions(
     onChapterEnd: () => {
       if (!start.stillness) story.step(1);
     },
-    covered: () => stage.root.offsetHeight + 24,
-    onMoment: (text) => {
+    stage: stage.root,
+    onMoment: (text, crossing) => {
+      const label = crossing ? 'See Earth' : 'See galaxy';
+      if (stage.journeyButton.textContent !== label) stage.journeyButton.textContent = label;
       stage.moment.textContent = text;
     },
     onTime: (t) => {
@@ -155,6 +157,9 @@ function stageFor(
     {
       onPlay: (playing) => {
         session.view()?.setPlaying(playing);
+      },
+      toggleJourney: () => {
+        session.view()?.toggleJourney();
       },
       restart: () => {
         session.view()?.restart();
@@ -308,7 +313,7 @@ export function mountWave(context: WaveContext): MountedPart {
     Promise.all([loadView(), loadWave(event)])
       .then(([code, loaded]) => {
         if (shown !== wave || view !== null) return;
-        const start = { event, chapter: first, stillness, base: context.base };
+        const start = { event, chapter: chapters.now, stillness, base: context.base };
         const story = { plot: () => plot, step: chapters.step };
         view = code.mountWaveView(container, viewOptions(stage, loaded, start, story));
         measured = loaded;

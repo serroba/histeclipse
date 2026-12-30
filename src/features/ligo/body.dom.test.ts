@@ -82,6 +82,7 @@ function mount(fails: 'view' | 'data' | null = null): Mounted {
               const view = {
                 setChapter: vi.fn(),
                 setPlaying: vi.fn(),
+                toggleJourney: vi.fn(),
                 restart: vi.fn(),
                 dispose: vi.fn(),
               };
@@ -137,7 +138,7 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     expect(document.documentElement.classList.contains('is-explaining')).toBe(true);
     expect(document.querySelector('[data-testid="wave-scale"]')?.textContent).toContain('10²⁰');
     expect(views).toHaveLength(1);
-    views[0]?.options.onMoment('The merger · 150 Hz');
+    views[0]?.options.onMoment('The merger · 150 Hz', false);
     expect(document.querySelector('[data-testid="wave-moment"]')?.textContent).toBe(
       'The merger · 150 Hz',
     );
@@ -288,6 +289,13 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     await settled();
     expect(views[0]?.options.chapter).toBe('journey');
     expect(stage().dataset['chapter']).toBe('journey');
+    views[0]?.options.onMoment('1.30 billion years to go', true);
+    click('See Earth');
+    expect(views[0]?.view.toggleJourney).toHaveBeenCalledOnce();
+    views[0]?.options.onMoment('Reaching Earth', false);
+    click('See galaxy');
+    expect(views[0]?.view.toggleJourney).toHaveBeenCalledTimes(2);
+    expect(store.get().waveChapter).toBe('journey');
   });
 
   it('Given GW170817 named (#990), Then its story opens with its neutron stars, its own words and card, fetching only what was recorded', async () => {

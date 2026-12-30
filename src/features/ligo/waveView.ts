@@ -15,6 +15,8 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+import { journeyOverlay } from './galacticJourney';
+import { journeyParts } from './journey';
 import type { Bodies } from './events';
 import type { Trip } from './trips';
 import type { Waveform } from './strain';
@@ -39,12 +41,12 @@ export interface WaveViewOptions {
   readonly bodies: Bodies;
   /** Its journey to Earth: drawn in the journey chapter. */
   readonly journey: Trip;
-  /** Whether the reader asked for less motion: then it settles at the merger and holds. */
+  /** With less motion, hold at the merger or let the reader step from the galaxy to Earth. */
   readonly stillness: boolean;
-  /** How much of the view's foot the stage covers, px: the ring is framed above it. */
-  readonly covered?: () => number;
+  /** The stage below the scene. Reframe as its text or controls wrap. */
+  readonly stage?: HTMLElement;
   /** Told where the wave is, in words, whenever that changes. */
-  readonly onMoment: (text: string) => void;
+  readonly onMoment: (text: string, crossing: boolean) => void;
   /** Told the wave's time, s from the merger, every frame drawn that plays the wave. */
   readonly onTime?: (t: number) => void;
   /** The chapter shown first. */
@@ -62,6 +64,7 @@ export interface WaveView {
   /** Show a chapter, from its start; the camera goes back to the story's. */
   setChapter(chapter: WaveChapter): void;
   setPlaying(playing: boolean): void;
+  toggleJourney(): void;
   restart(): void;
   dispose(): void;
 }
@@ -109,7 +112,7 @@ function storyCamera(
   host: HTMLElement,
   renderer: WaveRenderer,
   drawn: Pick<WaveScene, 'scalePoints' | 'aims'>,
-  covered: (() => number) | undefined,
+  stage: HTMLElement | undefined,
 ): {
   readonly camera: PerspectiveCamera;
   readonly controls: OrbitControls;
@@ -141,7 +144,9 @@ function storyCamera(
     renderer.setSize(width, height, true);
     drawn.scalePoints(pixelRatio);
     camera.aspect = width / height;
-    const framed = framing(width, height, covered?.() ?? 0);
+    const foot = stage ? stage.offsetHeight + 24 : 0;
+    host.style.setProperty('--wave-foot', `${String(foot)}px`);
+    const framed = framing(width, height, foot);
     camera.setViewOffset(width, height, 0, framed.lift, width, height);
     camera.updateProjectionMatrix();
     distance = framed.distance;
@@ -150,6 +155,7 @@ function storyCamera(
   fit();
   const watcher = new ResizeObserver(fit);
   watcher.observe(host);
+  if (stage) watcher.observe(stage);
   return {
     camera,
     controls,
@@ -165,68 +171,89 @@ function storyCamera(
   };
 }
 
+function mountRenderer(host: HTMLElement, make: () => WaveRenderer): WaveRenderer {
+  const renderer = make();
+  renderer.setClearColor(NIGHT);
+  renderer.domElement.setAttribute('data-testid', 'wave-canvas');
+  host.append(renderer.domElement);
+  return renderer;
+}
+
+function loadEarth(drawn: WaveScene, url: string | undefined): void {
+  if (url === undefined) return;
+  new TextureLoader().load(url, (map) => {
+    map.colorSpace = SRGBColorSpace;
+    drawn.dressEarth(map);
+  });
+}
+
 /** Draws the wave into `host`, filling it. If WebGL cannot be had, throws: the part says so. */
 export function mountWaveView(host: HTMLElement, options: WaveViewOptions): WaveView {
   const { wave } = options;
-  const renderer = (options.renderer ?? webgl)();
-  renderer.setClearColor(NIGHT);
+  const renderer = mountRenderer(host, options.renderer ?? webgl);
   const drawn = createWaveScene(options.bodies, options.journey);
-  const canvas = renderer.domElement;
-  canvas.setAttribute('data-testid', 'wave-canvas');
-  host.append(canvas);
-  const view = storyCamera(host, renderer, drawn, options.covered);
+  const view = storyCamera(host, renderer, drawn, options.stage);
 
   drawn.show(options.chapter);
   view.aim(options.chapter);
-  if (options.earthMap !== undefined) {
-    new TextureLoader().load(options.earthMap, (map) => {
-      map.colorSpace = SRGBColorSpace;
-      drawn.dressEarth(map);
-    });
-  }
-  const playing = { now: !options.stillness };
-  const startMs = (): number => (options.stillness ? drawn.stillMs(wave) : 0);
+  loadEarth(drawn, options.earthMap);
+  const { travel } = journeyParts(options.journey);
+  const overview = journeyOverlay(host, options.journey, options.bodies);
+  let chapter = options.chapter;
+  let playing = !options.stillness;
+  const startMs = (): number =>
+    options.stillness && chapter !== 'journey' ? drawn.stillMs(wave) : 0;
   let ms = startMs();
   let ended = false;
   let last: number | null = null;
   let said = '';
-  host.dataset['playing'] = String(playing.now);
+  host.dataset['playing'] = String(playing);
   host.dataset['chapter'] = options.chapter;
   renderer.setAnimationLoop((now) => {
     const dt = last === null ? 0 : Math.min(100, now - last);
     last = now;
-    if (playing.now) ms += dt;
+    if (playing) ms += dt;
+    const crossing = chapter === 'journey' && ms < travel;
+    overview.show(crossing ? ms / travel : null);
     const shown = drawn.set(wave, ms, options.atLivingston);
     if (shown.t !== null) options.onTime?.(shown.t);
     if (shown.text !== said) {
       said = shown.text;
-      options.onMoment(shown.text);
+      options.onMoment(shown.text, crossing);
     }
     if (!ended && ms >= drawn.lengthMs(wave)) {
       ended = true;
       options.onChapterEnd?.();
     }
-    view.controls.update();
-    renderer.render(drawn.scene, view.camera);
+    if (!crossing) {
+      view.controls.update();
+      renderer.render(drawn.scene, view.camera);
+    }
     host.dataset['drawn'] = 'true';
   });
 
+  function seek(time: number, next: WaveChapter | null = null): void {
+    ms = time;
+    ended = false;
+    view.aim(next);
+  }
+
   return {
     setChapter(next) {
+      chapter = next;
       drawn.show(next);
       host.dataset['chapter'] = next;
-      ms = startMs();
-      ended = false;
-      view.aim(next);
+      seek(startMs(), next);
     },
     setPlaying(next) {
-      playing.now = next;
+      playing = next;
       host.dataset['playing'] = String(next);
     },
+    toggleJourney() {
+      seek(ms < travel ? (options.stillness ? drawn.stillMs(wave) : travel) : 0);
+    },
     restart() {
-      ms = 0;
-      ended = false;
-      view.aim(null);
+      seek(0);
     },
     dispose() {
       renderer.setAnimationLoop(null);
@@ -234,7 +261,9 @@ export function mountWaveView(host: HTMLElement, options: WaveViewOptions): Wave
       drawn.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
-      canvas.remove();
+      overview.dispose();
+      host.style.removeProperty('--wave-foot');
+      renderer.domElement.remove();
       for (const name of ['playing', 'drawn', 'chapter'])
         Reflect.deleteProperty(host.dataset, name);
     },

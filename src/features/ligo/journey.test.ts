@@ -47,9 +47,7 @@ describe('the journey, as played (#841)', () => {
     const start = journeyAt(0, 0.41);
     expect(start.phase).toBe('travel');
     expect(start.yearsToGo).toBeCloseTo(1.3e9 - 1, -3);
-    expect(journeyText(start)).toBe(
-      'Crossing space at the speed of light: 1.30 billion years to go',
-    );
+    expect(journeyText(start)).toBe('At light speed · 1.30 billion years to go');
     expect(journeyText(journeyAt(JOURNEY_MS.travel / 2, 0.41))).toMatch(/thousand years to go$/);
     expect(journeyText(journeyAt(JOURNEY_MS.travel * 0.2, 0.41))).toMatch(/million years/);
     const a = journeyAt(JOURNEY_MS.travel + 1000, 0.41);
@@ -165,7 +163,7 @@ describe('which way GW170817 came, and what was heard when (#993)', () => {
   it('counts down 130 million years, says who hears it in turn, then the gamma rays', () => {
     const parts = journeyParts(trip);
     expect(journeyText(journeyAt(0, 4.4155, trip), trip)).toBe(
-      'Crossing space at the speed of light: 130 million years to go',
+      'At light speed · 130 million years to go',
     );
     const said = new Set<string>();
     for (let ms = parts.travel; ms < parts.travel + parts.arrive; ms += 5) {

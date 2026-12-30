@@ -164,7 +164,7 @@ export function createWaveScene(bodies: Bodies, trip: Trip): WaveScene {
       }
       if (shown === 'journey') {
         const moment = journeyAt(ms, atLivingston, trip);
-        journey.set(wave, moment);
+        if (moment.phase !== 'travel') journey.set(wave, moment);
         return { text: journeyText(moment, trip), t: null };
       }
       const t = waveTimeAt(wave, ms);

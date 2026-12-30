@@ -58,6 +58,8 @@ test('GW150914 opens over the globe, its 3D view drawn and its scale stated, and
     await expect(view).toHaveAttribute('data-chapter', 'journey');
     await expect(page).toHaveURL(/chapter=journey/);
     await expect(stage.getByTestId('wave-moment')).toContainText('years to go');
+    await expect(view.getByText(/Host galaxy unknown/)).toBeVisible();
+    await expect(view.getByText(/13,000 times the width of the Milky Way/)).toBeVisible();
     await expect(stage.getByTestId('wave-moment')).toContainText('Livingston hears it first', {
       timeout: 30_000,
     });
@@ -120,6 +122,7 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await stage.getByRole('button', { name: 'The journey' }).click();
     await expect(view).toHaveAttribute('data-chapter', 'journey');
     await expect(stage.getByTestId('wave-moment')).toContainText('million years to go');
+    await expect(view.getByText(/NGC 4993/)).toBeVisible();
     await expect(stage.getByTestId('wave-moment')).toContainText('Virgo hears it first', {
       timeout: 30_000,
     });

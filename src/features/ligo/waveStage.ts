@@ -24,6 +24,7 @@ const CHAPTER_NAMES: Readonly<Record<WaveChapter, string>> = {
 
 export interface StageControls {
   readonly onPlay: (playing: boolean) => void;
+  readonly toggleJourney: () => void;
   readonly restart: () => void;
   readonly close: () => void;
   readonly about: () => void;
@@ -37,6 +38,7 @@ export interface StageControls {
 
 export interface WaveStage {
   readonly root: HTMLElement;
+  readonly journeyButton: HTMLButtonElement;
   readonly moment: HTMLElement;
   readonly play: StoryPlay;
   /** Show what goes with a chapter: its words, its button pressed, the plot with the detector. */
@@ -73,7 +75,6 @@ function eventWords(
     moreButton: Object.assign(button('', more), { hidden: true }),
     tell: (event: WaveEvent): void => {
       words.title.textContent = event.title;
-      words.scale.textContent = event.scaleNote;
       const note = event.sound.note;
       words.soundNote.textContent = `“Hear it” plays the chirp ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
       words.aboutButton.textContent = `About ${event.name}`;
@@ -97,8 +98,35 @@ function chapterButtons(
   });
 }
 
+function playbackRow(
+  controls: StageControls,
+  play: StoryPlay,
+  words: ReturnType<typeof eventWords>,
+  why: HTMLElement,
+): HTMLElement {
+  const { aboutButton, moreButton } = words;
+  return element(
+    'div',
+    { class: 'wave-controls' },
+    button('Back', () => {
+      controls.step(-1);
+    }),
+    play.button,
+    button('Next', () => {
+      controls.step(1);
+    }),
+    button('Start again', controls.restart),
+    button('Hear it', controls.hear),
+    aboutButton,
+    moreButton,
+    why,
+    button('Close', controls.close),
+  );
+}
+
 export function createWaveStage(why: HTMLElement, controls: StageControls): WaveStage {
   const moment = element('p', { class: 'wave-moment', 'data-testid': 'wave-moment' });
+  const journeyButton = button('See Earth', controls.toggleJourney);
   const about = element('p', { class: 'wave-about' });
   const plotSlot = element('div', { class: 'wave-plot', hidden: '' });
   const play = createStoryPlay('wave-control', (playing) => {
@@ -107,7 +135,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
   });
   const chapters = chapterButtons(controls.chapter);
   const words = eventWords(controls.about, controls.more);
-  const { title, scale, soundNote, aboutButton, moreButton, tell } = words;
+  const { title, scale, soundNote, moreButton, tell } = words;
   let told: WaveEvent | null = null;
   const root = element(
     'section',
@@ -120,25 +148,9 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     ),
     about,
     plotSlot,
-    moment,
+    element('div', { class: 'wave-position' }, moment, journeyButton),
     scale,
-    element(
-      'div',
-      { class: 'wave-controls' },
-      button('Back', () => {
-        controls.step(-1);
-      }),
-      play.button,
-      button('Next', () => {
-        controls.step(1);
-      }),
-      button('Start again', controls.restart),
-      button('Hear it', controls.hear),
-      aboutButton,
-      moreButton,
-      why,
-      button('Close', controls.close),
-    ),
+    playbackRow(controls, play, words, why),
     soundNote,
   );
   play.join(root, (direction) => {
@@ -152,6 +164,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
   return {
     root,
     moment,
+    journeyButton,
     play,
     showChapter(shown) {
       about.replaceChildren(...citedText(told?.about[shown] ?? ''));
@@ -161,6 +174,11 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
       plotSlot.hidden = shown !== 'detector' || plotSlot.childElementCount === 0;
       moreButton.hidden = told?.more?.chapter !== shown;
       // The wave's stretch is no part of the kilonova, whose own scale its words give.
+      journeyButton.hidden = shown !== 'journey';
+      scale.textContent =
+        shown === 'journey'
+          ? 'At Earth we slow the wave 100× and magnify the stretch 4 × 10²⁰ times.'
+          : (told?.scaleNote ?? '');
       scale.hidden = shown === 'kilonova';
       root.dataset['chapter'] = shown;
     },
