@@ -169,6 +169,12 @@
     "manifestSha256": "1140e0c55718c165c5908e6695e85e5277c399afc8caa040ca859850cd7060a5",
     "sources": ["xu2026MinedLand", "xu2026MinedLandPaper", "tangWerner2023", "maus2022Polygons"]
   },
+  "nationalBiomass": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "national-biomass-1.0.0",
+    "manifestSha256": "7c071df38165ff2ceab9c61bc4aaa62c19daa6a2465af392db05d32d9995e2b7",
+    "sources": ["unEnergyBalances"]
+  },
   "energyRates": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "energy-rates-1.0.0",

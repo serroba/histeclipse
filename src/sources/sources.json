@@ -3073,6 +3073,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.4060/cd5538en"
   },
+  "faoWoodFuel": {
+    "name": "FAO · Forestry Production and Trade",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data/FO",
+    "licence": "CC BY 4.0 with additional FAO statistical database terms (https://www.fao.org/contact-us/terms/db-terms-of-use/en)"
+  },
   "faostat": {
     "name": "FAOSTAT · fertilisers by nutrient, forestry production, land use",
     "kind": "dataset",
@@ -3232,6 +3238,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5281/zenodo.19485190",
     "licence": "CC BY 4.0"
+  },
+  "forestResearchHeat": {
+    "name": "Forest Research · Typical calorific values of fuels",
+    "kind": "dataset",
+    "url": "https://www.forestresearch.gov.uk/tools-and-resources/fthr/biomass-energy-resources/reference-biomass/facts-figures/typical-calorific-values-of-fuels/",
+    "licence": "Crown Copyright, courtesy Forestry Commission (undated), licensed under the Open Government Licence v3.0."
   },
   "fornai2021": {
     "name": "Fornai et al. 2021",
@@ -4468,6 +4480,12 @@
     "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/species.json",
     "licence": "Non-commercial use with credit",
     "nonCommercial": true
+  },
+  "hurtt2020LandUse": {
+    "name": "Hurtt et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/gmd-13-5425-2020",
+    "licence": "CC BY 4.0 for the article. No model grids redistributed here."
   },
   "hutchings1994": {
     "name": "Hutchings & Myers 1994",
@@ -6302,6 +6320,12 @@
     "name": "McGhee et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2012.12.019"
+  },
+  "mcgrath2015Forests": {
+    "name": "McGrath et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/bg-12-4291-2015",
+    "licence": "CC BY 3.0"
   },
   "mchorse2017": {
     "name": "McHorse, Biewener & Pierce 2017",

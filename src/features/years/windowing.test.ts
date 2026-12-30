@@ -30,6 +30,18 @@ describe('the Years bar’s window (#749)', () => {
     expect(store.get().time.date.year).toBe(1800);
   });
 
+  it('fits wood estimates without moving a shared date before 1961', async () => {
+    const store = createStore<ViewState>({
+      ...start(1800),
+      layers: new Set(['energy']),
+      energyView: 'biomass',
+    });
+    windowing(store, () => WHOLE).fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first: 1800, last: 2025 });
+    expect(store.get().time.date.year).toBe(1800);
+  });
+
   it('fits the whole electricity record on a shared link', async () => {
     const store = createStore<ViewState>({
       ...start(1940),
