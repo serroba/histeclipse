@@ -37,7 +37,7 @@ const series = {
 };
 
 // Each comparison keeps its own clock, even in a gap in the world series.
-export function labourHistory(file: LabourRecord, name: LabourHistory) {
+export function labourHistory(file: LabourRecord, name: LabourHistory): HTMLDetailsElement {
   const s = series[name];
   const display = element('div');
   const panel = element(

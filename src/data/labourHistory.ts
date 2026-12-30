@@ -21,7 +21,11 @@ export interface HistoricalRow {
   third: number;
 }
 
-export async function loadHistory(fetchFile: Fetch, base: string, name: LabourHistory) {
+export async function loadHistory(
+  fetchFile: Fetch,
+  base: string,
+  name: LabourHistory,
+): Promise<{ first: number; last: number; rows: HistoricalRow[] }> {
   const { first, last, header } = tables[name];
   const response = await fetchFile(base + LABOUR.examples[name]);
   if (!response.ok) throw new CatalogError('Labour history download failed');
