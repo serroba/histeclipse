@@ -40,6 +40,25 @@ describe('Electricity grid', () => {
     const view = gridView({ ...denmark, schemaVersion: 1, units: 'TJ' }, 2023);
     expect(view.textContent).toContain('Supply exceeds listed uses by 9,029.427 TJ');
     expect(view.querySelectorAll('path')).toHaveLength(7);
+    expect(view.textContent).toContain('Heat plants used 7,296.08 TJ');
+    expect(view.textContent).toContain('subtracts 1,733.346 TJ');
+    expect(view.textContent).toContain('Net change');
+  });
+  it('reconciles Denmark without interpreting a missing heat input as a zero', () => {
+    const file: BalanceFile = { ...denmark, schemaVersion: 1, units: 'TJ' };
+    for (let year = 1990; year <= 2024; year++) {
+      expect(gridView(file, year).textContent).toContain('agree within rounding');
+    }
+    const first = gridView(file, 1990);
+    expect(first.textContent).toContain('No separate electricity input');
+    expect(first.textContent).toContain('adds 14.4 TJ');
+  });
+  it('keeps an unexplained gap when additional terms cannot reconcile it', () => {
+    const file = synthetic();
+    file.series['electricityStatisticalDifference'] = { tj: [1], estimates: [], notes: {} };
+    file.series['electricityToHeat'] = { tj: [-1], estimates: [], notes: {} };
+    file.series['grossElectricity'] = { tj: [107], estimates: [], notes: {} };
+    expect(gridView(file, 2000).textContent).toContain('grey gap');
   });
   it('checks the rounding boundary in either direction and suppresses incompatible signs', () => {
     const file = synthetic();

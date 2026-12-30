@@ -38,12 +38,35 @@ function account(file: BalanceFile, i: number) {
   const gap = Math.abs(difference) > 3 ? difference / 1000 : 0;
   if (gap !== 0) {
     const side = gap > 0 ? right : left;
-    side.push({ label: 'Gap', tj: Math.abs(gap), colour: '#828da3' });
+    const label = adjustment(file, i, gap) !== null ? 'Net change' : 'Gap';
+    side.push({ label, tj: Math.abs(gap), colour: '#828da3' });
   }
   return { left, right, gap, total: Math.max(supply, uses) };
 }
 
 const format = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+
+// A reported difference is subtracted from supply. Never label it a loss or inflate the
+// gross generation figure by adding plant outputs again. Missing heat inputs stay missing.
+function adjustment(file: BalanceFile, i: number, gap: number): string | null {
+  const difference = file.series['electricityStatisticalDifference']?.tj[i];
+  if (typeof difference !== 'number') return null;
+  const heat = file.series['electricityToHeat']?.tj[i];
+  // Allow half a thousandth of a TJ for each of the eight published terms.
+  if (Math.abs(Math.round((gap - difference + (heat ?? 0)) * 1000)) > 4) return null;
+  const plant =
+    typeof heat === 'number'
+      ? 'Heat plants used ' + format.format(-heat) + ' TJ of electricity.'
+      : 'No separate electricity input is reported for heat plants.';
+  const effect = difference < 0 ? 'adds ' : 'subtracts ';
+  return (
+    plant +
+    ' The statistical adjustment ' +
+    effect +
+    format.format(Math.abs(difference)) +
+    ' TJ. The grey ribbon shows the net change. The figures agree within rounding.'
+  );
+}
 
 /** The electricity supply table directly below the diagram gives all six values. */
 export function gridView(file: BalanceFile, year: number): HTMLElement {
@@ -64,7 +87,9 @@ export function gridView(file: BalanceFile, year: number): HTMLElement {
       ? 'Supply and uses agree within rounding.'
       : (gap > 0 ? 'Supply exceeds listed uses by ' : 'Listed uses exceed supply by ') +
         format.format(Math.abs(gap)) +
-        ' TJ. The grey gap may include other transformations and differences between sources. Its cause is unknown.';
+        ' TJ. ' +
+        (adjustment(file, year - file.first, gap) ??
+          'The grey gap can include other transformations and differences between sources. These figures alone cannot explain it.');
   return element(
     'div',
     {},

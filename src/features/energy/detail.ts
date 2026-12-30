@@ -6,6 +6,7 @@ import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { gridView } from './grid';
 import { flowView } from './flows';
+import { stages, supplyView } from './supply';
 
 const Balance = v.strictObject({
   schemaVersion: v.literal(1),
@@ -127,6 +128,8 @@ function plantNotes(file: BalanceFile, year: number, rows: object): HTMLElement[
 
 function comparison(file: BalanceFile, year: number, group: number, final: number): HTMLElement {
   if (group === groups.length) return flowView(file, year, final);
+  const stage = stages[group - groups.length - 1];
+  if (stage) return supplyView(file, year, stage);
   const section = groups[group];
   if (!section) throw new Error('Unknown balance section');
   const rows = element('tbody');
@@ -169,22 +172,28 @@ interface Detail {
   hide(): void;
 }
 
-function sectionMenu() {
-  return element(
+function controls() {
+  const select = element(
     'select',
     { 'aria-label': 'Compare energy' },
     ...groups.map((group) => element('option', {}, group.label)),
     element('option', {}, 'Where does the energy go?'),
   );
-}
-
-export function createDetail(load: (area: string) => Promise<unknown>): Detail {
   const toggle = element(
     'button',
     { type: 'button', 'aria-expanded': 'false' },
     'Electricity, heat and fuels',
   );
-  const select = sectionMenu();
+  const supply = element(
+    'optgroup',
+    { label: 'Supply and conversion' },
+    ...stages.map((stage) => element('option', {}, stage.title)),
+  );
+  return { select, toggle, supply };
+}
+
+export function createDetail(load: (area: string) => Promise<unknown>): Detail {
+  const { select, toggle, supply } = controls();
   const retry = element('button', { type: 'button' }, 'Retry');
   const status = element('span', { role: 'status' });
   const table = element('div');
@@ -217,6 +226,7 @@ export function createDetail(load: (area: string) => Promise<unknown>): Detail {
       if (selected !== place) return;
       if (file.area !== place.area) throw new Error('Wrong reporting area');
       data = file;
+      if (file.area === '208' && file.series['supply']) select.append(supply);
       render();
     } catch {
       if (selected !== place) return;
@@ -241,6 +251,8 @@ export function createDetail(load: (area: string) => Promise<unknown>): Detail {
     selected = undefined;
     loading = false;
     data = undefined;
+    if (select.selectedIndex > groups.length) select.selectedIndex = 0;
+    supply.remove();
     body.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
     table.replaceChildren();

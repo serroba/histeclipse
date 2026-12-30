@@ -387,11 +387,15 @@ The [format benchmark](https://github.com/serroba/histeclipse-universe/tree/main
    `energy.json` audit and country files with the deployed commit from the viewer origin,
    including CORS, byte counts and hashes. [Release 1.0.0](https://github.com/serroba/histeclipse-earth/actions/runs/52642769465)
    added 1,886,320 bytes of release data. Earth reached 362,218,551 bytes in total.
+   [Release 1.1.0](https://github.com/serroba/histeclipse-earth/actions/runs/52651608137)
+   added the Danish accounts. Earth now serves 364,118,335 bytes across 7,562 files,
+   leaving 385,881,665 bytes. The new release uses 1,899,528 bytes including its audit.
+   A cold Denmark request takes 48,765 bytes before compression.
 3. Update `energy` in `src/data/scientificProviders.json`, the matching overview, the catalogue
    and the manifest and example country files in `e2e/fixtures/energy/`. Opening a country
    history uses the overview. Asking for detail fetches the manifest once and one country
    by three-digit UN code. Keep failures and retries independent of the clock and chart.
 4. Run the [local checks](../e2e/energy.spec.ts) with `BASE_URL` unset. Verify Denmark,
    a country with no heat series, a gap and retry. For a rollback restore the previous
-   overview, pin and fixtures together. For this first release remove the optional
-   loader from the panel to withdraw detail while retaining the local history.
+   overview, pin and fixtures together. Rolling back to 1.0.0 removes the five
+   Denmark stages. Existing global data and the general flow diagrams still work.
