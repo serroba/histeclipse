@@ -1,0 +1,42 @@
+ENERGY AND SOCIETY
+Histeclipse research extract • 30 December 2026 • Eight CSV files
+
+Each table has its own geography, boundary and units. The figures cannot be added across files. Keep the sources and qualifications with the tables. All licensed adaptations below cite the CC BY 4.0 terms at https://creativecommons.org/licenses/by/4.0/. The original publishers do not endorse this work.
+
+US FOOD AVAILABILITY
+
+food/usda-periods.csv • Supply over nine US reporting periods. Calendar years are inclusive. The first covers eleven years. Values are available calories and nutrients, before household waste. Factual values selected from Gerrior, S. and Bente, L. (2002), Nutrient Content of the U.S. Food Supply, 1909–99, A Summary Report, USDA CNPP, Home Economics Research Report 55, Table 2a, printed page 16. Federal source, numerical facts only.
+https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-LPS25158/pdf/GOVPUB-A-PURL-LPS25158.pdf
+
+food/us-overlap.csv • Histeclipse calculated period means for three full decades from FAOSTAT FBSH and subtracted them from USDA's published values. Editions and methods differ. No continuous series is implied.
+FAO. 2023. FAOSTAT Food Balances (−2013, old methodology and population). Accessed 30 December 2026. CC BY 4.0.
+https://www.fao.org/faostat/en/#data/FBSH
+
+WORLD FOOD AVAILABILITY AND REQUIREMENTS
+
+food/world-matched.csv • FAO. 2026. FAOSTAT Suite of Food Security Indicators. Accessed 30 December 2026. CC BY 4.0.
+https://www.fao.org/faostat/en/#data/FS
+https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+World 5000, element 6128, indicators 220001, 21056 and 21057. Histeclipse selected and reshaped the 25 shared years. E denotes FAO estimates. The supply series is used in estimating the prevalence of undernourishment. Daily minimum and average dietary requirements are for the population mix. None measures any one person's intake or the distribution of food. Keep the separate Food Balances grand total on its original basis.
+
+END USES
+
+useful/end-uses.csv and useful/totals.csv • European Commission, Joint Research Centre, M. Rózsai, M. Jaxa-Rozen, R. Salvucci, P. Sikora, J. Tattini and F. Neuwahl (2024), JRC-IDEES-2021, v2021-1.00. CC BY 4.0. The Commission accepts no responsibility for subsequent use.
+https://doi.org/10.5281/zenodo.15895830
+https://data.jrc.ec.europa.eu/dataset/82322924-506a-4c9a-8532-2bdd30d69bf5
+Histeclipse selected 24 modelled end uses and four published totals, regrouped records and calculated signed differences and ratios. Same 27 EU countries throughout, using membership from 2020. Units are thousands of tonnes of oil equivalent. Useful heat removed by cooling can exceed final input. Exergy, transport, upstream electricity losses and output at the plough are outside the comparison. Agriculture includes forestry and fishing. Equipment rows cover specific end uses. Household and service totals cover thermal uses only. Do not sum totals with their parts.
+
+RETURNS ON FOSSIL ENERGY
+
+returns/final.csv and returns/boundaries.csv • Adapted from Emmanuel Aramendia, Paul E. Brockway, Jonathan B. Norman, Matthew K. Heun, Zeke Marshall and Peter G. Taylor (2024), Final- and useful-stage energy returns on investment (EROI) of fossil fuels, and final-stage EROI equivalent of renewable energy, v1. Figshare. CC BY 4.0 according to the versioned DataCite record.
+https://doi.org/10.6084/m9.figshare.25311358.v1
+https://api.datacite.org/dois/10.6084/m9.figshare.25311358.v1
+https://doi.org/10.1038/s41560-024-01518-6
+Histeclipse selected and reshaped the global fossil mix, rounded ratios and calculated normalized illustrations and efficiency proxies. Direct and indirect supply costs exclude capital. Indirect costs outside 1995–2015 use the mean intensity from those years. Retention at a stated final-stage return R is 100 − 100/R per 100 output units. Product weighting prevents treating this as absolute world net energy. Primary, final and useful outputs overlap. Useful output per final unit invested has different units in its numerator and denominator. The two manufacturing equivalents are modelled thresholds for matching fossil net useful output. Do not interpret them as measured renewable returns.
+
+ROMAN-PERIOD FUEL ASSUMPTIONS
+
+cases/roman-scenarios.csv • A. Gilgen et al. (2019), Effects of land use and anthropogenic aerosol emissions in the Roman Empire, Climate of the Past, 15, 1885–1911. CC BY 4.0. Table 1 and sections 2.5.1–2.
+https://doi.org/10.5194/cp-15-1885-2019
+https://cp.copernicus.org/articles/15/1885/2019/cp-15-1885-2019-t01.png
+Selected three aerosol model scenarios. Histeclipse multiplied daily dry fuel by 365. Study area 10–50° E and 20–60° N. The domain extends beyond the empire. Fuel includes wood, wood for charcoal and agricultural waste. Low population is 55 million from the typeset table and text. The spreadsheet concatenates 55 with footnote 1. These are assumptions for the year 100 CE.

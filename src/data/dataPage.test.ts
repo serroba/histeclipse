@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SOCIETY } from './energyDownloads';
 import { servedDataPage } from '../../vite.catalog.ts';
 import { DATA_PAGE_CSS, dataPage, size } from './dataPage';
 import { catalogueOf, type Catalogue, type ContractRef, type ServedFile } from './servedCatalog';
@@ -124,6 +125,10 @@ describe('the data page', () => {
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
     const world = served.split('<tr id="world-energy">')[1]?.split('</tr>')[0];
     expect(world).toContain('Open 1800');
+    expect(world).toContain('id="energy-society"');
+    for (const path of Object.values(SOCIETY)) expect(world).toContain('../' + path);
+    expect(world).toContain('weighted return cannot establish');
+    expect(world).toContain('beyond the empire');
     expect(world).toContain('energyView=labour');
     for (const name of [
       'world.csv',

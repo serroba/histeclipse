@@ -428,6 +428,12 @@
     "url": "https://doi.org/10.5285/98af2184e13e4b91893ab72f301790db",
     "licence": "CC BY 4.0"
   },
+  "aramendia2024Returns": {
+    "name": "Aramendia et al. · Energy returns",
+    "kind": "dataset",
+    "url": "https://doi.org/10.6084/m9.figshare.25311358.v1",
+    "licence": "CC BY 4.0"
+  },
   "araujo2021": {
     "name": "Araújo et al. 2021 (preprint)",
     "kind": "paper",
@@ -3092,6 +3098,12 @@
     "url": "https://www.fao.org/faostat/en/#data/QCL",
     "licence": "CC BY 4.0 with additional FAO statistical database terms (https://www.fao.org/contact-us/terms/db-terms-of-use/en)"
   },
+  "faoDietaryNeeds": {
+    "name": "FAO · Food security indicators",
+    "kind": "dataset",
+    "url": "https://www.fao.org/faostat/en/#data/FS",
+    "licence": "CC BY 4.0"
+  },
   "faoFishingAreas": {
     "name": "FAO Major Fishing Areas",
     "kind": "dataset",
@@ -3668,6 +3680,12 @@
     "name": "Giesers et al. 2019, binaries in NGC 3201",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201936203"
+  },
+  "gilgen2019Roman": {
+    "name": "Gilgen et al. · Roman fuel scenarios",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/cp-15-1885-2019",
+    "licence": "CC BY 4.0"
   },
   "gill2014": {
     "name": "Gill et al. 2014",
@@ -4949,6 +4967,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.2151/jmsj.2024-004",
     "licence": "Reproduced with the source acknowledged, as the C3S website allows; JMA asks for JRA-3Q to be cited and acknowledged, and supplies its own JRA-3Q downloads for non-commercial use"
+  },
+  "jrcEnergyUses": {
+    "name": "European Commission · JRC-IDEES-2021",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.15895830",
+    "licence": "CC BY 4.0"
   },
   "jud2018": {
     "name": "Jud et al. 2018",
@@ -10124,6 +10148,12 @@
     "kind": "dataset",
     "url": "https://www2.census.gov/prod2/decennial/documents/1890b3_p3-07.pdf#page=32",
     "licence": "Public domain (US federal statistics)"
+  },
+  "usda2002Supply": {
+    "name": "USDA · US food supply",
+    "kind": "dataset",
+    "url": "https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-LPS25158/pdf/GOVPUB-A-PURL-LPS25158.pdf",
+    "licence": "US federal report, numerical facts only"
   },
   "usgsCoreFlow": {
     "name": "USGS · Motion in the outer core",

@@ -254,3 +254,10 @@
 .labour-history .energy-line {
   stroke: #97dec5;
 }
+
+.energy-society select {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  padding-block: 5px;
+}

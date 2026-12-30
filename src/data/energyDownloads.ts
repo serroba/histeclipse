@@ -58,3 +58,19 @@ export const LABOUR = {
     cycling: labourFolder + 'cycling.csv',
   },
 };
+
+const society = 'downloads/energy-society/';
+export const SOCIETY = {
+  uses: society + 'useful/end-uses.csv',
+  totals: society + 'useful/totals.csv',
+  returns: society + 'returns/final.csv',
+  stages: society + 'returns/boundaries.csv',
+  dietary: society + 'food/world-matched.csv',
+  us: society + 'food/usda-periods.csv',
+  overlap: society + 'food/us-overlap.csv',
+  roman: society + 'cases/roman-scenarios.csv',
+  notes: society + 'sources.txt',
+  bundle: society + 'tables.zip',
+  indicators: society + 'indicators.zip',
+  methods: society + 'indicators.txt',
+};
