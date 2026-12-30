@@ -144,7 +144,7 @@ export const milkyWayFeature = feature({
       panel.again();
     });
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
-    const figures = ruledFigures(context, fly, faceOn);
+    const figures = ruledFigures(context, fly, faceOn, file.stars);
 
     return {
       show(state, jdTT) {

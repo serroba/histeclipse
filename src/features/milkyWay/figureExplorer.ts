@@ -8,12 +8,14 @@ import { formatDate, formatTimeOfDay } from '../../time/format';
 import { placeText } from '../../ui/placeText';
 import { element } from '../../ui/dom';
 import { holdStar } from '../../ui/starArrival';
-import { elementAt } from '../../util/arrays';
+import { figureControls } from './figureControls';
+import type { StarFile } from './starFile';
 import { certainties, type FigureInSpace } from './figureInSpace';
 import { distance, figureChart, type Landmark } from './figureChart';
 import './figureExplorer.css';
 
 interface Journey {
+  load: StarFile['stars'];
   sky: () => void;
   beside(): void;
   visit(key: string): void;
@@ -63,53 +65,10 @@ function evidence(figure: FigureInSpace, open: () => void) {
     element(
       'p',
       {},
-      'Positions use the J2000 catalogue. Tap a star for its distance from the Sun. The Milky Way map shows uncertain distances in amber.',
+      'Star positions use the J2000 catalogue. The Milky Way’s spiral arms and central glow are a model. At the widest scale, the Sun and the stars in this figure appear close together.',
     ),
     action('Open in the Milky Way', open),
   );
-}
-
-function motion(slider: HTMLInputElement, toggle: HTMLButtonElement, draw: () => void) {
-  let frame = 0;
-  let target = 0;
-  function stop() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  }
-  slider.addEventListener('input', () => {
-    stop();
-    draw();
-  });
-  toggle.addEventListener('click', () => {
-    const from = slider.valueAsNumber;
-    target = (frame ? target : from) > 0 ? 0 : 90;
-    stop();
-    const start = performance.now();
-    function step(now: number) {
-      const t = Math.max(0, Math.min(1, (now - start) / 1600));
-      slider.value = String(from + (target - from) * t * t * (3 - 2 * t));
-      draw();
-      frame = t < 1 ? requestAnimationFrame(step) : 0;
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) step(Infinity);
-    else frame = requestAnimationFrame(step);
-  });
-  return stop;
-}
-
-function guide(figure: FigureInSpace, orion: boolean) {
-  const first = elementAt(figure.stars, 0);
-  const last = elementAt(figure.stars, figure.stars.length - 1);
-  const limits =
-    'The nearest star is ' +
-    distance(first) +
-    ' away. The farthest is ' +
-    distance(last) +
-    ' away.';
-  if (!orion) return limits;
-  const middle = figure.stars.find((star) => star.hip === 26311);
-  if (!middle) return limits;
-  return 'Alnilam, the middle belt star, lies ' + distance(middle) + ' away, behind the other two.';
 }
 
 function selection(field: HTMLElement, info: HTMLElement, go: Journey, redraw: () => void) {
@@ -128,7 +87,11 @@ function selection(field: HTMLElement, info: HTMLElement, go: Journey, redraw: (
       if (item.visit)
         info.append(
           action('Visit star', () => {
-            const dot = field.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+            const dot = field
+              .querySelector(
+                '.figure-locator:not([hidden]), .figure-dot[aria-pressed="true"]:not([hidden])',
+              )
+              ?.getBoundingClientRect();
             if (dot)
               holdStar(document, {
                 x: dot.left + dot.width / 2,
@@ -160,23 +123,7 @@ function heading(figure: FigureInSpace, state: ViewState) {
   );
 }
 
-function controls() {
-  const slider = element('input', {
-    type: 'range',
-    min: '0',
-    max: '90',
-    step: '0.1',
-    value: '0',
-    'aria-label': 'Viewing angle',
-  });
-  const toggle = element('button', { type: 'button', class: 'figure-turn' });
-  const info = element('div', { class: 'figure-info', 'aria-live': 'polite', hidden: '' });
-  const caption = element('p', { class: 'figure-guide' });
-  const readout = element('span');
-  return { slider, toggle, info, caption, readout };
-}
-
-/** The original figure stays mounted beneath a star visit, including its angle and selection. */
+/** The original figure stays mounted beneath a star visit, including its orientation, zoom and selection. */
 export function exploreFigure(
   figure: FigureInSpace,
   state: ViewState,
@@ -192,7 +139,10 @@ export function exploreFigure(
     jdTT,
   )[2];
   const field = element('div', { class: 'figure-field' });
-  const { slider, toggle, info, caption, readout } = controls();
+  const controls = figureControls(field, draw);
+  const info = element('div', { class: 'figure-info', 'aria-live': 'polite', hidden: '' });
+  const caption = element('p', { class: 'figure-guide' });
+  const readout = element('span');
   const notes = evidence(figure, () => {
     dispose();
     go.beside();
@@ -203,38 +153,30 @@ export function exploreFigure(
     element('header', {}, action('← Back to the sky', go.sky), readout),
     heading(figure, state),
     field,
-    element(
-      'footer',
-      {},
-      caption,
-      info,
-      element(
-        'div',
-        { class: 'figure-range' },
-        slider,
-        element('div', {}, 'From Earth', element('span', {}, 'Side view')),
-      ),
-      toggle,
-      notes,
-    ),
+    element('footer', {}, caption, info, controls.range, notes),
   );
   const selected = selection(field, info, go, draw);
-  const plot = figureChart(field, figure, zenith, stars, selected.pick);
-  const story = guide(figure, orion);
+  const plot = figureChart(field, figure, zenith, stars, selected.pick, go.load, () => {
+    controls.travel(90);
+  });
   function draw() {
-    const angle = slider.valueAsNumber;
-    readout.textContent = angle === 0 ? 'From Earth' : String(Math.round(angle)) + '° from Earth';
-    toggle.textContent = angle === 0 ? 'See in 3D' : 'From Earth';
+    const value = controls.slider.valueAsNumber;
+    const frame = plot.draw(value, selected.current(), controls.spin);
+    if (!frame) return;
+    const text =
+      value === 0
+        ? 'From Earth'
+        : '≈ ' + Number(frame.across.toPrecision(2)).toLocaleString('en') + ' ly across';
+    readout.textContent = text;
+    controls.describe(text.replace(' ly', ' light-years'));
     caption.hidden = !!selected.current();
     caption.textContent =
-      angle === 0
-        ? orion
-          ? 'Follow the three gold stars in Orion’s Belt.'
-          : 'Pick a star or turn the figure to see its depth.'
-        : story;
-    plot(angle, selected.current());
+      value === 0
+        ? (orion ? 'Orion’s Belt is in gold. ' : '') + 'Tap a star or pinch to travel out.'
+        : frame.grouped
+          ? 'Modelled Milky Way · Tap the marker to return to the stars.'
+          : 'Drag to orbit · Pinch or scroll to see the Milky Way.';
   }
-  const stop = motion(slider, toggle, draw);
   const observer = new ResizeObserver(draw);
   dialog.addEventListener('keydown', (e) => {
     e.stopPropagation();
@@ -250,7 +192,8 @@ export function exploreFigure(
   observer.observe(field);
   draw();
   function dispose() {
-    stop();
+    controls.stop();
+    plot.dispose();
     observer.disconnect();
     dialog.close();
     dialog.remove();

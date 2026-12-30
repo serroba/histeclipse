@@ -11,7 +11,9 @@ import { defaultViewState, momentJulianDay } from '../../state/viewState';
 import { takeStar } from '../../ui/starArrival';
 import { exploreFigure } from './figureExplorer';
 import { modernFigure, cultureFigure, type FigureInSpace } from './figureInSpace';
-import { figureProjection } from './figureProjection';
+import { Vector3 } from 'three';
+import { R0_KPC, Z_SUN_PC } from '../../astro/milkyWay';
+import { figureProjection, galaxyToSky } from './figureProjection';
 
 function required<T>(value: T | null | undefined): T {
   if (value === undefined || value === null) throw new Error('Missing figure fixture');
@@ -36,8 +38,8 @@ function check(figure: FigureInSpace) {
     [300, 510],
     [720, 260],
   ] as const) {
-    for (const angle of [0, 1, 30, 60, 90]) {
-      const dots = project(angle, w, h);
+    for (const angle of [0, 1, 30, 60, 90, 120, 150, 180]) {
+      const dots = project(angle, w, h).stars;
       if (
         dots.size !== figure.stars.length ||
         [...dots.values()].some(({ x, y }) => !(x >= 24 && x <= w - 24 && y >= 24 && y <= h - 24))
@@ -77,9 +79,9 @@ it('separates two stars along one sightline, including at the zenith', () => {
       position: axis.map((x) => x * hip) as [number, number, number],
     }));
     const project = figureProjection({ ...orion, stars }, axis);
-    const earth = project(0, 400, 500);
+    const earth = project(0, 400, 500).stars;
     expect(earth.get(1)).toEqual(earth.get(2));
-    const side = project(90, 400, 500);
+    const side = project(90, 400, 500).stars;
     expect(required(side.get(1)).x).toBeLessThan(required(side.get(2)).x);
     expect(required(side.get(1)).y).toBeGreaterThan(required(side.get(2)).y);
   }
@@ -92,7 +94,7 @@ function open() {
     state,
     momentJulianDay(state.time),
     names as unknown as StarNames,
-    go,
+    { ...go, load: () => Promise.resolve(null) },
   );
   const dialog = required(document.querySelector<HTMLDialogElement>('.figure-explorer'));
   const field = required(dialog.querySelector<HTMLElement>('.figure-field'));
@@ -139,18 +141,85 @@ it('visits estimated and measured landmarks by HIP without hiding uncertainty', 
 it('lets a slider interrupt a turn and respects reduced motion', () => {
   const { slider, click, move, close } = open();
   const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(33);
-  click('.figure-turn');
+  click('[data-stop="90"]');
   frames.mock.calls[0]?.[0](performance.now() + 800);
   expect(slider.valueAsNumber).toBeGreaterThan(0);
-  click('.figure-turn');
+  click('[data-stop="180"]');
   move('26');
   expect(slider.value).toBe('26');
   frames.mockRestore();
   const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
-  click('.figure-turn');
+  click('[data-stop="0"]');
   expect(slider.value).toBe('0');
-  click('.figure-turn');
+  click('[data-stop="90"]');
   expect(slider.value).toBe('90');
   media.mockRestore();
+  close();
+});
+
+it('puts the Sun in the same place in the disc model and measured catalogue', () => {
+  const sun = new Vector3(0, R0_KPC, Z_SUN_PC.value / 1000).applyMatrix4(galaxyToSky);
+  expect(sun.length()).toBeLessThan(0.001);
+  const project = figureProjection(orion, [0, 0, 1]);
+  const wide = project(180, 330, 430);
+  expect(wide.core.x).toBeCloseTo(165);
+  expect(wide.core.y).toBeCloseTo(215);
+  expect(wide.sun.y).toBeGreaterThan(wide.core.y);
+  expect(wide.grouped).toBe(true);
+  expect(project(90, 330, 430).grouped).toBe(false);
+});
+
+it('orbits on drag and groups a selected star on pinch without losing it on return', () => {
+  const { field, click, move, slider, close } = open();
+  field.setPointerCapture = vi.fn();
+  const send = (kind: string, pointerId: number, clientX: number) =>
+    field.dispatchEvent(new PointerEvent('pointer' + kind, { pointerId, clientX }));
+  click('[aria-label^="Betelgeuse,"]');
+  move('90');
+  const star = required(field.querySelector<HTMLElement>('[aria-pressed="true"]'));
+  const before = star.style.transform;
+  send('down', 1, 20);
+  send('move', 1, 22);
+  expect(star.style.transform).toBe(before);
+  send('move', 1, 76);
+  expect(star.style.transform).not.toBe(before);
+  const rotated = star.style.transform;
+  send('down', 2, 300);
+  send('move', 2, 100);
+  send('up', 1, 76);
+  send('cancel', 2, 100);
+  expect(slider.value).toBe('180');
+  expect(star.hidden).toBe(true);
+  const locator = required(field.querySelector<HTMLElement>('.figure-locator'));
+  expect(locator.textContent).toBe('Betelgeuse');
+  field.dispatchEvent(new WheelEvent('wheel', { deltaY: -30, deltaMode: 1 }));
+  expect(slider.value).toBe('90');
+  expect(star.hidden).toBe(false);
+  expect(star.style.transform).toBe(rotated);
+  close();
+});
+
+it('suppresses a tap after dragging off a star and lets the unselected marker return to 3D', () => {
+  const { field, slider, close, click, dialog } = open();
+  field.setPointerCapture = vi.fn();
+  const star = required(field.querySelector<HTMLElement>('[aria-label^="Rigel,"]'));
+  const event = (type: string, clientX: number) =>
+    new PointerEvent(type, { bubbles: true, pointerId: 7, clientX });
+  star.dispatchEvent(event('pointerdown', 120));
+  field.dispatchEvent(event('pointermove', 70));
+  star.dispatchEvent(event('lostpointercapture', 70));
+  field.dispatchEvent(event('lostpointercapture', 70));
+  field.dispatchEvent(event('pointermove', 150));
+  star.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  expect(dialog.querySelector('.figure-info strong')).toBeNull();
+  expect(slider.value).toBe('0');
+  field.dispatchEvent(new WheelEvent('wheel', { deltaY: 2000 }));
+  expect(field.querySelector('.figure-locator')?.textContent).toBe('Orion');
+  const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  click('.figure-locator');
+  expect(slider.value).toBe('90');
+  media.mockRestore();
+  click('[aria-label^="HIP "]');
+  expect(dialog.querySelector('.figure-info button')?.textContent).toBe('×');
   close();
 });

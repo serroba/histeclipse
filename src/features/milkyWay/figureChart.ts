@@ -1,3 +1,7 @@
+import type { Quaternion } from 'three';
+import type { StarFile } from './starFile';
+import { figureBackdrop } from './figureBackdrop';
+import type { FigureFrame } from './figureProjection';
 import type { DepthStar } from '../../data/figureDepths';
 import { element } from '../../ui/dom';
 import type { FigureInSpace } from './figureInSpace';
@@ -36,6 +40,10 @@ function placeName(
     [-w - 12, -h / 2],
     [-w / 2, -h - 10],
     [-w / 2, 10],
+    [12, 4],
+    [12, -h - 4],
+    [-w - 12, 4],
+    [-w - 12, -h - 4],
   ] as const) {
     const x = spot.x + left;
     const y = spot.y + top;
@@ -85,7 +93,7 @@ function spot(points: Map<number, Spot>, star: DepthStar): Spot {
 function touch(field: HTMLElement, stars: Landmark[], pick: (item: Landmark) => void) {
   let spots = new Map<number, Spot>();
   field.addEventListener('click', (event) => {
-    if (event.target !== field) return;
+    if (event.target !== field || !spots.size) return;
     const box = field.getBoundingClientRect();
     let nearest: Landmark | undefined;
     let radius = 24;
@@ -104,6 +112,80 @@ function touch(field: HTMLElement, stars: Landmark[], pick: (item: Landmark) => 
   };
 }
 
+function place(target: HTMLElement, point: Spot) {
+  target.style.transform = 'translate(' + String(point.x) + 'px,' + String(point.y) + 'px)';
+}
+
+function anchors(field: HTMLElement, figure: FigureInSpace, focus: () => void) {
+  const sun = element('div', { class: 'figure-sun' }, element('span', {}, 'Sun'));
+  const core = element('div', { class: 'figure-core' }, 'Galactic centre');
+  const label = element('span');
+  const locator = element('button', { class: 'figure-locator', type: 'button' }, label);
+  locator.addEventListener('click', focus);
+  field.append(sun, core, locator);
+  return (frame: FigureFrame, selected: Landmark | undefined) => {
+    const grouped = frame.grouped;
+    sun.hidden = frame.step < 0.31;
+    place(sun, frame.sun);
+    core.hidden =
+      frame.step < 1.5 ||
+      frame.core.x < 62 ||
+      frame.core.x > field.clientWidth - 62 ||
+      frame.core.y < 40 ||
+      frame.core.y > field.clientHeight ||
+      Math.hypot(frame.core.x - frame.sun.x, frame.core.y - frame.sun.y) < 55;
+    place(core, frame.core);
+    locator.hidden = !grouped;
+    if (grouped) {
+      const values = [...frame.stars.values()];
+      const centre = { x: 0, y: 0 };
+      for (const point of values) {
+        centre.x += point.x / values.length;
+        centre.y += point.y / values.length;
+      }
+      const aim = selected ? spot(frame.stars, selected.star) : centre;
+      label.textContent = selected?.name ?? figure.name;
+      place(locator, aim);
+    }
+    return grouped;
+  };
+}
+
+function names(
+  marks: ReturnType<typeof marker>[],
+  frame: FigureFrame,
+  width: number,
+  height: number,
+  selected: Landmark | undefined,
+) {
+  const points = frame.stars;
+  for (const { size, label } of marks) {
+    size.w = label.offsetWidth;
+    size.h = label.offsetHeight;
+  }
+  const taken = [...points.values()].map(({ x, y }) => ({
+    x: x - 9,
+    y: y - 9,
+    width: 18,
+    height: 18,
+  }));
+  if (frame.step >= 0.31)
+    taken.push({ x: frame.sun.x - 20, y: frame.sun.y - 9, width: 40, height: 42 });
+  let left = 8;
+  const ordered = selected
+    ? [...marks].sort((a, b) => Number(b.item === selected) - Number(a.item === selected))
+    : marks;
+  for (const { button, label, item, size } of ordered) {
+    const point = spot(points, item.star);
+    place(button, point);
+    button.setAttribute('aria-pressed', String(selected === item));
+    const named = item === selected || item.visit || item.belt || item.star.vmag < 1;
+    const show = named && left > 0 && placeName(point, width, height, label, size, taken);
+    if (show) left--;
+    label.classList.toggle('is-muted', !show);
+  }
+}
+
 /** Keep the real stars and their hit targets in one coordinate system. */
 export function figureChart(
   field: HTMLElement,
@@ -111,30 +193,54 @@ export function figureChart(
   zenith: Vector3,
   stars: Landmark[],
   pick: (item: Landmark) => void,
-) {
+  load: StarFile['stars'],
+  focus: () => void,
+): {
+  draw: (
+    value: number,
+    selected: Landmark | undefined,
+    spin: Quaternion,
+  ) => FigureFrame | undefined;
+  dispose: () => void;
+} {
+  const backdrop = figureBackdrop(field, load);
   const project = figureProjection(figure, zenith);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const path = document.createElementNS(svg.namespaceURI, 'path');
   const belt = document.createElementNS(svg.namespaceURI, 'path');
-  svg.append(path, belt);
+  const cluster = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  cluster.setAttribute('stroke', '#9ff');
+  cluster.setAttribute('stroke-linecap', 'round');
+  cluster.setAttribute('stroke-width', '3');
+  svg.append(cluster, path, belt);
   field.append(svg);
   const marks = stars.map((item) => marker(field, item, pick));
   const update = touch(field, stars, pick);
   const gold = new Set(stars.filter((s) => s.belt).map((s) => s.star.hip));
-  return (angle: number, selected: Landmark | undefined): void => {
+
+  const locate = anchors(field, figure, focus);
+  function draw(value: number, selected: Landmark | undefined, spin: Quaternion) {
     const { clientWidth: width, clientHeight: height } = field;
-    const points = project(angle, width, height);
-    update(points);
-    for (const { size, label } of marks) {
-      size.w = label.offsetWidth;
-      size.h = label.offsetHeight;
+    if (!width || !height) return;
+    const frame = project(value, width, height, spin);
+    backdrop?.paint(frame, width, height);
+    const grouped = locate(frame, selected);
+    const points = frame.stars;
+    update(grouped ? new Map<number, Spot>() : points);
+    for (const { button } of marks) button.hidden = grouped;
+    cluster.setAttribute(
+      'd',
+      grouped
+        ? [...points.values()].map((p) => 'M' + String(p.x) + ' ' + String(p.y) + 'h0.01').join('')
+        : '',
+    );
+    if (grouped) {
+      path.setAttribute('d', '');
+      belt.setAttribute('d', '');
+      return frame;
     }
-    const taken = [...points.values()].map(({ x, y }) => ({
-      x: x - 9,
-      y: y - 9,
-      width: 18,
-      height: 18,
-    }));
+    path.setAttribute('opacity', String(Math.max(0.16, 1 - frame.step)));
+    names(marks, frame, width, height, selected);
     let lines = '';
     let highlight = '';
     for (const [a, b] of figure.segments) {
@@ -147,15 +253,13 @@ export function figureChart(
     }
     path.setAttribute('d', lines);
     belt.setAttribute('d', highlight);
-    let left = 8;
-    for (const { button, label, item, size } of marks) {
-      const point = spot(points, item.star);
-      button.style.transform = 'translate(' + String(point.x) + 'px,' + String(point.y) + 'px)';
-      button.setAttribute('aria-pressed', String(selected === item));
-      const named = item.visit || item.belt || item.star.vmag < 1;
-      const show = named && left > 0 && placeName(point, width, height, label, size, taken);
-      if (show) left--;
-      label.classList.toggle('is-muted', !show);
-    }
+
+    return frame;
+  }
+  return {
+    draw,
+    dispose: () => {
+      backdrop?.dispose();
+    },
   };
 }

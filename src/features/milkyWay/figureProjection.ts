@@ -1,19 +1,50 @@
-/** Orbit the actual Hipparcos positions, starting on the observer's line of sight.
- * The camera backs out as it turns. Fit after projection so the controls never
- * cover a star, even for a very long figure on a narrow screen. */
-import { Vector3 } from 'three';
+/** A single observer for the sky, the measured stars and the Galaxy.
+ * All distances are in light-years relative to the Sun on J2000 axes. */
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { J2000_TO_GALACTIC } from '../../astro/galactic';
+import { LY_PER_KPC, R0_KPC, Z_SUN_PC } from '../../astro/milkyWay';
 import type { Vector3 as Triple } from '../../astro/matrix';
-import type { DepthStar } from '../../data/figureDepths';
 import type { FigureInSpace } from './figureInSpace';
 
 export interface Spot {
   x: number;
   y: number;
 }
+export interface FigureFrame {
+  view: Matrix4;
+  stereo: number;
+  scale: number;
+  offset: Spot;
+  stars: Map<number, Spot>;
+  sun: Spot;
+  core: Spot;
+  grouped: boolean;
+  step: number;
+  across: number;
+}
 
-function basis(stars: readonly DepthStar[], zenith: Triple) {
+const [gx, gy, gz] = J2000_TO_GALACTIC.map((axis) => new Vector3(...axis)) as [
+  Vector3,
+  Vector3,
+  Vector3,
+];
+const galacticCentre = gx
+  .clone()
+  .multiplyScalar(R0_KPC * LY_PER_KPC)
+  .addScaledVector(gz, (-Z_SUN_PC.value * LY_PER_KPC) / 1000);
+
+// The model's X is Galactic longitude 90°, its Y runs out towards the Sun.
+export const galaxyToSky = new Matrix4()
+  .makeBasis(gy, gx.clone().negate(), gz)
+  .scale(new Vector3().setScalar(LY_PER_KPC))
+  .setPosition(galacticCentre);
+const above = new Quaternion()
+  .setFromRotationMatrix(new Matrix4().makeBasis(gy.clone().negate(), gx, gz))
+  .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.42));
+
+function earthView(figure: FigureInSpace, zenith: Triple) {
   const forward = new Vector3();
-  for (const star of stars) forward.add(new Vector3(...star.position).normalize());
+  for (const star of figure.stars) forward.add(new Vector3(...star.position).normalize());
   forward.normalize();
   const right = forward.clone().cross(new Vector3(...zenith));
   if (right.lengthSq() < 1e-10)
@@ -22,59 +53,94 @@ function basis(stars: readonly DepthStar[], zenith: Triple) {
       Math.abs(forward.z) < 0.9 ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0),
     );
   right.normalize();
-  return { forward, right, up: right.clone().cross(forward) };
-}
-
-function fit(points: Spot[], width: number, height: number) {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const left = Math.min(...xs);
-  const top = Math.min(...ys);
-  const w = Math.max(...xs) - left;
-  const h = Math.max(...ys) - top;
-  const pad = Math.min(48, width / 6, height / 6);
-  const scale = Math.min(
-    (width - 2 * pad) / Math.max(w, 1e-9),
-    (height - 2 * pad) / Math.max(h, 1e-9),
+  const up = right.clone().cross(forward);
+  const facing = new Quaternion().setFromRotationMatrix(
+    new Matrix4().makeBasis(right, up, forward.clone().negate()),
   );
-  for (const p of points) {
-    p.x = width / 2 + (p.x - left - w / 2) * scale;
-    p.y = height / 2 + (p.y - top - h / 2) * scale;
-  }
+  return { forward, facing };
 }
 
-/** Zero is the familiar sky. At 90 degrees distance runs towards the upper
- * right, along the long dimension of this particular screen. */
+// Retain the horizon orientation at departure and use the long diagonal
+// to separate stars along the same line of sight on narrow screens.
+function frame(figure: FigureInSpace, zenith: Triple) {
+  const { forward, facing } = earthView(figure, zenith);
+  const reach = Math.max(...figure.stars.map((s) => s.lightYears));
+  const pivot = forward.clone().multiplyScalar(reach / 2);
+  return (step: number, w: number, h: number, spin: Quaternion) => {
+    const turn = Math.min(step, 1);
+    const wide = Math.max(0, step - 1);
+    const growth = Math.expm1(wide * 4) / Math.expm1(4);
+    const diagonal = Math.min(1.32, Math.atan2(h, w) * 1.18);
+    const axis = new Vector3(-Math.sin(diagonal), Math.cos(diagonal), 0);
+    const angle = (turn * turn * Math.PI) / 2;
+    const rotation = facing
+      .clone()
+      .multiply(new Quaternion().setFromAxisAngle(axis, angle * 0.78))
+      .slerp(above, wide)
+      .multiply(new Quaternion().slerp(spin, Math.sin(angle)));
+    const centre = pivot.clone().lerp(galacticCentre, growth);
+    const depth = reach * (0.5 + Math.sin(angle)) + growth * 190000;
+    const eye = new Vector3(0, 0, depth).applyQuaternion(rotation).add(centre);
+    const view = new Matrix4().makeRotationFromQuaternion(rotation).setPosition(eye).invert();
+    const stereo = 1 - Math.sin(angle);
+    return { view, stereo, growth, depth };
+  };
+}
+
+function bounds(spots: Spot[], sun: Spot, step: number) {
+  const xs = spots.map((p) => p.x),
+    ys = spots.map((p) => p.y);
+  const include = Math.min(1, Math.max(0, (step - 0.08) * 4));
+  function edge(v: number, expanded: number) {
+    return v + (expanded - v) * include;
+  }
+  const left = edge(Math.min(...xs), Math.min(...xs, sun.x));
+  const right = edge(Math.max(...xs), Math.max(...xs, sun.x));
+  const top = edge(Math.min(...ys), Math.min(...ys, sun.y));
+  const bottom = edge(Math.max(...ys), Math.max(...ys, sun.y));
+  return { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left, h: bottom - top };
+}
+
 export function figureProjection(figure: FigureInSpace, zenith: Triple) {
-  const { forward, right, up } = basis(figure.stars, zenith);
-  const reach = Math.max(...figure.stars.map((star) => star.lightYears));
-  const middle = reach / 2;
-  const positions = figure.stars.map((star) => {
-    const v = new Vector3(...star.position);
-    return { star, x: v.dot(right), y: v.dot(up), z: v.dot(forward) - middle };
-  });
-  return (degrees: number, width: number, height: number): Map<number, Spot> => {
-    const diagonal = Math.min(1.32, Math.atan2(height, width) * 1.18);
-    const dx = Math.cos(diagonal);
-    const dy = Math.sin(diagonal);
-    const a = (degrees * Math.PI) / 180;
-    const c = Math.cos(a);
-    const s = Math.sin(a);
-    const points = new Map<number, Spot>();
-    for (const { star, x, y, z } of positions) {
-      const along = x * dx + y * dy;
-      const across = y * dx - x * dy;
-      const side = along * c + z * s;
-      // Match the sky's stereographic projection at departure (r + z).
-      // Ease into perspective as the camera leaves the observer.
-      const depth = middle + reach * s + z * c - along * s;
-      const distance = Math.max(reach * 1e-10, depth + (1 - s) * Math.hypot(side, across, depth));
-      points.set(star.hip, {
-        x: (side * dx - across * dy) / distance,
-        y: -(side * dy + across * dx) / distance,
-      });
+  const pose = frame(figure, zenith);
+  const positions = figure.stars.map((s) => ({ hip: s.hip, v: new Vector3(...s.position) }));
+  return (value: number, width: number, height: number, spin = new Quaternion()): FigureFrame => {
+    const step = value / 90;
+    const { view, stereo, growth, depth } = pose(step, width, height, spin);
+    function project(v: Vector3) {
+      const p = v.clone().applyMatrix4(view);
+      const d = Math.max(1e-8, -p.z + stereo * p.length());
+      return { x: p.x / d, y: -p.y / d };
     }
-    fit([...points.values()], width, height);
-    return points;
+    const stars = new Map(positions.map(({ hip, v }) => [hip, project(v)]));
+    const sun = step === 0 ? { x: 0, y: 0 } : project(new Vector3());
+    const core = project(galacticCentre);
+    const box = bounds([...stars.values()], sun, step);
+    const pad = Math.min(46, width / 6, height / 6);
+    const local = Math.max(1e-7, box.w / (width - 2 * pad), box.h / (height - 2 * pad));
+    // Widen the frame to include the disc while moving the aim point to the core.
+    const size = (growth * 94000) / (depth * Math.max(1, Math.min(width, height)));
+    const scale = 1 / (local + size);
+    const weight = local * scale * (1 - growth);
+    const offset = {
+      x: width / 2 - box.x * scale * weight,
+      y: height / 2 - box.y * scale * weight,
+    };
+    for (const p of [...stars.values(), sun, core]) {
+      p.x = p.x * scale + offset.x;
+      p.y = p.y * scale + offset.y;
+    }
+    return {
+      view,
+      stereo,
+      scale,
+      offset,
+      sun,
+      stars,
+      core,
+      grouped: step > 1 && scale * Math.max(box.w, box.h) < 86,
+      step,
+      across: (width * depth) / scale,
+    };
   };
 }
