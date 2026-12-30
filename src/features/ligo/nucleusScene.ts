@@ -13,7 +13,7 @@ import {
   Vector3,
 } from 'three';
 import { seeded } from '../../story/seeded';
-import { CAPTURES, DECAY } from './nucleosynthesis';
+import { CAPTURES, PATHS, tracking } from './nucleosynthesis';
 
 const smooth = MathUtils.smoothstep;
 const BLUE = new Color(0x429aff);
@@ -31,7 +31,20 @@ function shell(count: number, radius: number) {
   });
 }
 
-function sites() {
+function sites(mass: number) {
+  if (mass === 197)
+    return {
+      core: [
+        new Vector3(),
+        ...shell(12, 0.19),
+        ...shell(36, 0.36),
+        ...shell(60, 0.53),
+        ...shell(88, 0.7),
+      ],
+      arrivals: [],
+    };
+  if (mass === 88)
+    return { core: [...shell(4, 0.12), ...shell(24, 0.31), ...shell(60, 0.5)], arrivals: [] };
   const core = [...shell(4, 0.12), ...shell(20, 0.296), ...shell(54, 0.484)];
   // Reserve three visible surface positions for the incoming neutrons.
   const arrivals = [
@@ -50,7 +63,7 @@ function sites() {
  * halos for the surrounding gas, captures and escaping particles. */
 function particles() {
   const spheres = new InstancedMesh(
-    new SphereGeometry(1, 24, 16),
+    new SphereGeometry(1, 18, 12),
     new ShaderMaterial({
       vertexShader: `
       varying vec3 tint, n;
@@ -72,7 +85,7 @@ function particles() {
         #include <colorspace_fragment>
       }`,
     }),
-    96,
+    384,
   );
   const mist = new InstancedMesh(
     new PlaneGeometry(2, 2),
@@ -98,19 +111,31 @@ function particles() {
         gl_FragColor = vec4(tint, f*f*f*f);
       }`,
     }),
-    256,
+    384,
   );
+  const centre = new Vector3();
   const stamp = new Object3D();
+  let scale = 1;
+  let brightness = 1;
   const tint = new Color();
   for (const mesh of [spheres, mist]) mesh.frustumCulled = false;
   function draw(mesh: InstancedMesh, at: Vector3, radius: number, color: Color, power = 1) {
-    stamp.position.copy(at);
-    stamp.scale.setScalar(radius);
+    stamp.position.copy(centre).addScaledVector(at, scale);
+    stamp.scale.setScalar(radius * scale);
     stamp.updateMatrix();
     mesh.setMatrixAt(mesh.count, stamp.matrix);
-    mesh.setColorAt(mesh.count++, tint.copy(color).multiplyScalar(power));
+    mesh.setColorAt(mesh.count++, tint.copy(color).multiplyScalar(power * brightness));
   }
-  return { spheres, mist, draw };
+  return {
+    spheres,
+    mist,
+    draw,
+    centre,
+    frame(size: number, strength: number) {
+      scale = size;
+      brightness = strength;
+    },
+  };
 }
 
 type Brush = ReturnType<typeof particles>;
@@ -134,10 +159,10 @@ const ORIGIN = new Vector3();
 const ELECTRON = new Vector3(-1.7, 1.16, 0.5);
 const ANTINEUTRINO = new Vector3(1.4, -0.82, 1);
 
-function decay(brush: Brush, site: Vector3, ms: number) {
+function decay(brush: Brush, site: Vector3, dt: number) {
   const { draw, mist, spheres } = brush;
-  const dt = ms - DECAY;
-  const strength = smooth(dt, -1550, -300) * (1 - smooth(dt, 0, 1600));
+
+  const strength = smooth(dt, -1700, -400) * (1 - smooth(dt, 0, 1600));
   if (!strength) return;
   draw(mist, site, 0.52, dt < 0 ? BLUE : GOLD, strength);
   draw(mist, site, 0.24, WHITE, 0.65 * strength);
@@ -172,6 +197,37 @@ function capture(brush: Brush, site: Vector3, dt: number) {
   }
 }
 
+/** Keep neighbours in the same volume as the camera moves. The outgoing
+ * nucleus slips behind the next one without changing its identity. */
+function cluster(brush: Brush, path: (typeof PATHS)[number], index: number) {
+  const { core, arrivals } = sites(path.mass);
+  const turning = core.reduce((a, b) => (a.z > b.z ? a : b));
+  const others = core.filter((p) => p !== turning);
+  const pos = new Vector3();
+  const { spheres, mist, draw, centre } = brush;
+  return (ms: number, focus: number) => {
+    const offset = index - focus;
+    const near = 1 - smooth(Math.abs(offset), 0, 1.18);
+    const dt = ms - path.decay;
+    const angle = dt * 0.000108;
+    centre.set(offset * 0.94, Math.sin(offset * 1.74) * 0.37, -Math.abs(offset) * 0.92);
+    brush.frame((0.25 + 0.64 * near) * (path.mass === 197 ? 0.84 : 1), 0.16 + 0.84 * near);
+    draw(mist, ORIGIN, 1.48, path.mass === 197 ? GOLD : BLUE, 0.22);
+    others.forEach((p, i) => {
+      // 31 is coprime with all three site counts (74, 87 and 196).
+      const proton = (i * 31) % others.length < path.protons;
+      draw(spheres, pos.copy(p).applyAxisAngle(UP, angle), RADIUS, proton ? CORAL : BLUE);
+    });
+    pos.copy(turning).applyAxisAngle(UP, angle);
+    draw(spheres, pos, RADIUS, dt < 0 ? BLUE : CORAL);
+    decay(brush, pos, dt);
+    arrivals.forEach((p, i) => {
+      const at = CAPTURES[i];
+      if (at !== undefined) capture(brush, pos.copy(p).applyAxisAngle(UP, angle), ms - at);
+    });
+  };
+}
+
 export function createNucleus(): {
   group: Group;
   set(ms: number, depth: number, zoom: number): void;
@@ -182,38 +238,42 @@ export function createNucleus(): {
   const brush = particles();
   const { spheres, mist, draw } = brush;
   group.add(spheres, mist);
-  const { core, arrivals } = sites();
+  const clusters = PATHS.map((path, i) => cluster(brush, path, i));
   const drift = stream();
   const pos = new Vector3();
-  const turning = core.reduce((a, b) => (a.z > b.z ? a : b));
-  const others = core.filter((p) => p !== turning);
   return {
     group,
     set(ms, depth, zoom) {
-      group.scale.setScalar(0.001 + 0.999 * smooth(depth, 930, 3250) ** 2);
-      const angle = (ms - DECAY) * 0.000092;
+      const focus = tracking(ms);
+      const approach = smooth(depth, 1050, 3950);
+      const size = 0.001 + 0.999 * approach ** 2;
+      group.scale.setScalar(size);
       spheres.count = mist.count = 0;
-      draw(mist, ORIGIN, 2.4, BLUE, 0.23);
+      brush.centre.setScalar(0);
+      brush.frame(1, 1);
+      draw(mist, ORIGIN, 2.5, BLUE, 0.08);
+      // A warm knot in the gas resolves into the foreground nucleus.
+      // The surrounding dust passes the viewer before the nucleus fills the frame.
+      draw(mist, ORIGIN, 0.25 / size, GOLD, 1.5 * zoom * (1 - approach));
+      // The glow around the filament spreads past the camera. A little
+      // reflected amber light still picks out the debris at full zoom.
+      pos.set(-0.56, 0.2, -0.8).multiplyScalar(1 / size);
+      draw(mist, pos, 1.9 / size, GOLD, zoom * (0.04 + 0.35 * (1 - approach)));
+      pos.set(0.6, -0.34, -0.74).multiplyScalar(1 / size);
+      draw(mist, pos, 1.82 / size, BLUE, zoom * (0.11 + 0.33 * (1 - approach)));
       for (const { start, speed, width } of drift) {
-        pos.copy(start).applyAxisAngle(UP, speed * ms * 0.00023);
-        draw(mist, pos, width + 0.025, BLUE, zoom * (0.42 + 0.1 * pos.z));
-      }
-      others.forEach((p, i) => {
-        // Distribute exactly 28 protons among the 74 unchanged sites.
+        pos.copy(start).applyAxisAngle(UP, speed * ms * 0.0002);
+        pos.x -= focus * 0.38;
+        pos.multiplyScalar((0.1 + 0.9 * approach) / size);
         draw(
-          spheres,
-          pos.copy(p).applyAxisAngle(UP, angle),
-          RADIUS,
-          (i * 29) % others.length < 28 ? CORAL : BLUE,
+          mist,
+          pos,
+          (width + 0.032) / Math.sqrt(size),
+          speed < -0.12 ? GOLD : BLUE,
+          zoom * (0.43 + 0.1 * pos.z * size),
         );
-      });
-      pos.copy(turning).applyAxisAngle(UP, angle);
-      draw(spheres, pos, RADIUS, ms < DECAY ? BLUE : CORAL);
-      decay(brush, pos, ms);
-      arrivals.forEach((p, i) => {
-        const at = CAPTURES[i];
-        if (at !== undefined) capture(brush, pos.copy(p).applyAxisAngle(UP, angle), ms - at);
-      });
+      }
+      for (const render of clusters) render(ms, focus);
       for (const mesh of [spheres, mist]) {
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

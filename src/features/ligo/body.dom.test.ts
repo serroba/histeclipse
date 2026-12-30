@@ -354,6 +354,47 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     expect(stage().querySelector('.wave-title')?.textContent).toContain('GW150914');
   });
 
+  it('keeps the cloud time while exploring separate nuclei, playing or paused', async () => {
+    const { views, store } = mount();
+    store.set((state) => ({ ...state, wave: 'gw170817', waveChapter: 'kilonova' }));
+    await settled();
+    const view = views[0];
+    const show = (ms: number) => view?.options.onGlow?.(ms);
+    const caption = document.querySelector('.glow-caption');
+    const choices = document.querySelector<HTMLElement>('.element-choices');
+    const jump = document.querySelector<HTMLButtonElement>('.nucleus-jump');
+    const time = FIRST_HOUR_MS + 7000;
+    show(time);
+    jump?.click();
+    expect(view?.view.seek).toHaveBeenLastCalledWith(0, undefined);
+    show(0);
+    expect(caption?.textContent).toContain('Time scales vary');
+    show(4200);
+    expect(choices?.hidden).toBe(false);
+    choices?.querySelectorAll('button')[1]?.click();
+    expect(view?.view.seek).toHaveBeenLastCalledWith(13600, undefined);
+    expect(view?.view.setPlaying).toHaveBeenLastCalledWith(true);
+    show(16000);
+    expect(caption?.textContent).toContain('Strontium-88');
+    expect(caption?.textContent).toContain('minutes');
+    expect(choices?.querySelector('[aria-pressed=true]')?.textContent).toBe('Strontium');
+    click('Pause');
+    choices?.querySelectorAll('button')[2]?.click();
+    expect(view?.view.seek).toHaveBeenLastCalledWith(19800, undefined);
+    expect(view?.view.setPlaying).toHaveBeenLastCalledWith(false);
+    show(23000);
+    expect(caption?.textContent).toContain('Gold-197');
+    expect(caption?.textContent).toContain('79 protons');
+    jump?.click();
+    expect(view?.view.seek).toHaveBeenLastCalledWith(time, undefined);
+    show(time);
+    expect(choices?.hidden).toBe(true);
+    jump?.click();
+    expect(view?.view.seek).toHaveBeenLastCalledWith(3900, undefined);
+    show(27000);
+    expect(caption?.textContent).toContain('first hour');
+  });
+
   it('Given GW170817’s kilonova (#992), Then its gold and platinum card is offered there, and only there', async () => {
     const { views, store, showCard } = mount();
     const more = (): HTMLButtonElement | undefined =>

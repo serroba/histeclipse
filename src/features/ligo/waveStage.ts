@@ -9,9 +9,8 @@
  */
 
 import { dragSheet } from '../../ui/mobileSheet';
-import { ORBIT_START, COALESCENCE } from './journey';
-import { atMerger, mergerChapter, KILONOVA_MS, kilonovaDays } from './kilonova';
-import { FIRST_HOUR_MS, DECAY, nucleusAt, insideEjecta } from './nucleosynthesis';
+import { glowClock } from './glowClock';
+import { atMerger } from './kilonova';
 import { flightControls } from './flightControls';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -181,104 +180,6 @@ function stageKeys(
   });
 }
 
-function glowCaption(ms: number) {
-  if (ms < COALESCENCE) return 'The final 12 milliseconds, slowed 375×.';
-  if (ms < 0) return 'The debris will glow as a kilonova.';
-  if (insideEjecta(ms)) {
-    if (ms < 2500) return 'Zooming in · Before the first hour';
-    if (ms >= 13_500) return 'Returning to the cloud · Time speeds up';
-    if (ms >= DECAY) return 'An electron and an antineutrino escape.';
-    return 'One possible path · Time slowed';
-  }
-  const days = kilonovaDays(Math.min(KILONOVA_MS.glow, ms - FIRST_HOUR_MS));
-  if (days < 0.2) return 'Radioactive decay heats the debris left by the merger.';
-  if (days < 1.5) return 'Blue light escapes first from the fast polar plumes.';
-  if (days < 5) return 'The blue light fades as the cloud expands.';
-  return 'Heavy elements delay the slower wind’s red glow.';
-}
-
-function reactionKey() {
-  const neutrons = element('span', { class: 'neutron-count' });
-  const protons = element('span', { class: 'proton-count' });
-  const key = element('div', { class: 'nucleus-key', hidden: '' }, neutrons, protons);
-  const title = element('strong');
-  return {
-    key,
-    title,
-    render(ms: number) {
-      const inside = ms >= 2500 && ms < 13_500;
-      if (key.hidden === inside) key.hidden = !inside;
-      const state = nucleusAt(ms);
-      const heading = inside
-        ? `${state.name}-${String(state.mass)} · Example`
-        : 'AT 2017gfo · NGC 4993';
-      if (title.textContent === heading) return;
-      title.textContent = heading;
-      neutrons.textContent = `${String(state.neutrons)} neutrons`;
-      protons.textContent = `${String(state.protons)} protons`;
-    },
-  };
-}
-
-function glowClock(controls: StageControls, chapter: () => string | undefined, play: StoryPlay) {
-  const end = FIRST_HOUR_MS + KILONOVA_MS.glow;
-  const reaction = reactionKey();
-  let returnTo = FIRST_HOUR_MS;
-  let within = false;
-  const jump = button('See nucleus', () => {
-    const playing = play.playing;
-    controls.seek(within ? returnTo : playing ? 0 : 3500);
-    if (playing) controls.onPlay(true);
-  });
-  jump.classList.add('nucleus-jump');
-  const line = element('span');
-  const caption = element(
-    'div',
-    { class: 'glow-caption', hidden: '' },
-    jump,
-    reaction.title,
-    line,
-    reaction.key,
-  );
-  const slider = element('input', {
-    type: 'range',
-    min: String(ORBIT_START),
-    max: String(end),
-    step: '50',
-    value: '0',
-    'aria-label': 'Merger and kilonova',
-  });
-  slider.addEventListener('input', () => {
-    controls.seek(slider.valueAsNumber);
-  });
-  const root = element(
-    'div',
-    { class: 'glow-clock', hidden: '' },
-    element('span', {}, 'Orbit'),
-    slider,
-    element('span', {}, '28 days'),
-  );
-  return {
-    root,
-    slider,
-    caption,
-    render(ms: number) {
-      const phase = mergerChapter(ms);
-      if (chapter() !== phase) controls.chapter(phase);
-      const value = Math.min(Math.round(ms / 50) * 50, end);
-      if (!insideEjecta(ms)) returnTo = Math.max(ms, FIRST_HOUR_MS);
-      within = insideEjecta(ms);
-      reaction.render(ms);
-      if (jump.hidden !== ms < 0) jump.hidden = ms < 0;
-      const label = within ? 'Back to cloud' : 'See nucleus';
-      if (jump.textContent !== label) jump.textContent = label;
-      if (value !== slider.valueAsNumber) slider.valueAsNumber = value;
-      const text = glowCaption(ms);
-      if (line.textContent !== text) line.textContent = text;
-    },
-  };
-}
-
 function chapterNotes(
   shown: WaveChapter,
   told: WaveEvent | null,
@@ -313,7 +214,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     controls.onPlay(playing);
   });
   const flight = flightControls(controls);
-  const glow = glowClock(controls, () => root.dataset['chapter'], play);
+  const glow = glowClock(controls, () => root.dataset['chapter'], play, button);
   const chapters = chapterButtons(controls.chapter);
   const words = eventWords(controls.about, controls.more);
   const { title, scale, soundNote, moreButton, tell } = words;
@@ -351,7 +252,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     showChapter(shown) {
       if (root.classList.contains('expanded')) expand.click();
       const joined = told !== null && atMerger(told.bodies, shown);
-      glow.caption.hidden = glow.root.hidden = !joined;
+      glow.overlay.hidden = glow.caption.hidden = glow.root.hidden = !joined;
       flight.root.hidden = shown !== 'journey';
       flight.reverse.hidden = shown !== 'detector' && shown !== 'journey';
       flight.visits.hidden = shown !== 'journey';

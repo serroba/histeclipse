@@ -167,15 +167,19 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await expect(view).toHaveAttribute('data-chapter', 'kilonova');
     await expect(page).toHaveURL(/chapter=kilonova/);
     await expect(stage.getByTestId('wave-moment')).toContainText(
-      /neutron-rich|neutrons|r-process|Nickel|copper|gold|after the merger|Day/,
+      /neutron-rich|glowing debris|r-process|Nickel|copper|rubidium|strontium|gold|after the merger|Day/,
     );
     const clock = stage.getByRole('slider', { name: 'Merger and kilonova' });
     await clock.press('End');
     await expect(view).toHaveAttribute('data-playing', 'false');
     await expect(clock).toHaveAttribute('aria-valuetext', /Day 28.*red and infrared/);
     await expect(view).toContainText('red glow');
-    await view.getByRole('button', { name: 'See nucleus' }).click();
+    await view.getByRole('button', { name: 'See elements' }).click();
     await expect(view).toContainText('Nickel-75');
+    await view.getByRole('button', { name: 'Strontium', exact: true }).click();
+    await expect(view).toContainText('Rubidium-88');
+    await view.getByRole('button', { name: 'Gold', exact: true }).click();
+    await expect(view).toContainText('Platinum-197');
     await expect(view).toHaveAttribute('data-playing', 'false');
     await view.getByRole('button', { name: 'Back to cloud' }).click();
     await expect(clock).toHaveAttribute('aria-valuetext', /Day 28/);
