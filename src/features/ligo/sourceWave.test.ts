@@ -111,6 +111,11 @@ describe('an orbit the wave cannot give', () => {
     expect(orbit.separation(0.01)).toBe(0);
   });
 
+  it('interpolates an orbit between the sampled angles', () => {
+    const orbit = orbitOf({ ...tone(10), start: -0.1 }, 0.01);
+    expect(orbit.angle(-0.085)).toBeCloseTo((orbit.angle(-0.09) + orbit.angle(-0.08)) / 2, 10);
+  });
+
   it('turns the other way for a wave turning the other way', () => {
     const backwards: Waveform = {
       ...tone(50),

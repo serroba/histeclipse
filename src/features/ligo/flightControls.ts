@@ -1,6 +1,6 @@
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
-import { GALAXY_SHARE, SOLAR_SHARE, journeyMs, journeyParts } from './journey';
+import { GALAXY_SHARE, ORBIT_START, SOLAR_SHARE, journeyMs, journeyParts } from './journey';
 import type { StageControls } from './waveStage';
 import type { WaveEvent } from './events';
 
@@ -22,7 +22,7 @@ export function flightControls(controls: StageControls): {
   const transport = createTransport(
     {
       play: { className: 'wave-control' },
-      slider: { min: '0', step: '10', 'aria-label': 'Wave journey' },
+      slider: { min: String(ORBIT_START), step: '10', 'aria-label': 'Wave journey' },
       over: true,
     },
     {
@@ -35,7 +35,14 @@ export function flightControls(controls: StageControls): {
   const root = element('div', { class: 'flight-controls', hidden: '' }, timeline, stops);
   transport.join(root);
   const visits = element('div', { class: 'flight-visits' });
-  const reverse = action('Trace back to origin', controls.trace);
+  let atSource = false;
+  const reverse = action('Trace back to origin', () => {
+    if (atSource) {
+      const playing = transport.playing;
+      controls.seek(0);
+      controls.onPlay(playing);
+    } else controls.trace();
+  });
   reverse.classList.add('wave-reverse');
   return {
     root,
@@ -43,6 +50,11 @@ export function flightControls(controls: StageControls): {
     reverse,
     render(playing: boolean, ms?: number) {
       transport.render(playing, ms);
+      if (ms === undefined) return;
+      const opening = ms < 0;
+      if (atSource === opening) return;
+      atSource = opening;
+      reverse.textContent = opening ? 'Follow wave now' : 'Trace back to origin';
     },
     show(event: WaveEvent) {
       const { journey: trip } = event;
@@ -53,7 +65,9 @@ export function flightControls(controls: StageControls): {
           controls.seek(travel * share, 'glide');
         });
       stops.replaceChildren(
-        stop(trip.source?.galaxy ?? 'Origin', 0),
+        action(trip.source?.galaxy ?? 'Origin', () => {
+          controls.seek(ORBIT_START, 'glide');
+        }),
         stop('Milky Way', GALAXY_SHARE),
         stop('Solar System', SOLAR_SHARE),
         stop('Earth', 1),

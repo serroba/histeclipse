@@ -259,7 +259,7 @@
 .is-wave-journey
   :is(
     .asteroid-names,
-    .wave-3d > canvas,
+    .wave-3d:not(.at-origin) > canvas,
     .sky-notes,
     .globe-panels,
     .galaxy-drawer,
@@ -309,8 +309,43 @@
   display: block;
 }
 
-.flight-caption.brief span:nth-child(n + 4) {
+.wave-3d.at-origin > canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: grab;
+  opacity: calc(1 - var(--departure, 0));
+}
+
+.wave-3d.at-origin::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  background: linear-gradient(#02040a, transparent);
+  opacity: calc(1 - var(--departure, 0));
+  pointer-events: none;
+}
+
+.wave-3d.at-origin .flight-caption {
+  z-index: 1;
+  padding-bottom: 22px;
+}
+
+.wave-3d.at-origin .origin-scale {
+  position: absolute;
+  bottom: 0;
+  color: #ffda90;
+}
+
+.wave-3d:not(.at-origin) .flight-caption .origin-scale,
+.at-origin .flight-caption span:nth-child(n + 5),
+.flight-caption.brief span:nth-child(n + 5) {
   display: none;
+}
+
+.at-origin :is(.flight-track, .flight-home, .flight-site) {
+  opacity: var(--departure, 0);
 }
 
 .flight-track {

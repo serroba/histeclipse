@@ -36,14 +36,14 @@ import type { Waveform } from './strain';
 
 /** How far out the sheet reaches, and where the wave is drawn from, in sheet units. */
 export const REACH = 6;
-const NEAR = 0.8;
+const NEAR = 0.65;
 /** The wave's speed across the sheet, units per second of the wave's own time: at 100 Hz, a
  * wavelength of 1.2 units. Not to scale: light would cross 3,000 km in that time. */
 const SOURCE_SPEED = 120;
 /** How many distances the shader is given the wave at. */
 export const BINS = 96;
 /** The height of the wave's peak at `NEAR`, sheet units. */
-const HEIGHT = 1.2;
+const HEIGHT = 0.85;
 const RINGS = 80;
 const SPOKES = 64;
 const AROUND = 160;
@@ -152,6 +152,44 @@ export interface SourceSheet {
 
 type Own = <T extends { dispose(): void }>(item: T) => T;
 
+/** A soft edge for the model bodies. The gradient follows the sphere as
+ * the tidal pull elongates it, fading to zero at the silhouette. */
+function halo(
+  geometry: SphereGeometry,
+  own: Own,
+  tint: number,
+  scale: number,
+  strength: number,
+): Mesh {
+  const material = own(
+    new ShaderMaterial({
+      uniforms: { tint: { value: new Color(tint) }, strength: { value: strength } },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      side: BackSide,
+      vertexShader: `
+      varying vec3 facing;
+      void main() {
+        facing = normalMatrix * normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+      fragmentShader: `
+      varying vec3 facing;
+      uniform vec3 tint;
+      uniform float strength;
+      void main() {
+        float edge = abs(normalize(facing).z);
+        gl_FragColor = vec4(tint, strength * pow(edge, 7.0));
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  const glow = new Mesh(geometry, material);
+  glow.scale.setScalar(scale);
+  return glow;
+}
+
 /** A black hole: a dark sphere its horizon's size, ringed faintly so it shows on the night. */
 function blackHole(size: number, own: Own): Group {
   const hole = new Group();
@@ -162,15 +200,15 @@ function blackHole(size: number, own: Own): Group {
     geometry,
     own(
       new MeshBasicMaterial({
-        color: new Color(0x8fa6d8),
+        color: new Color(0xffdb9b),
         side: BackSide,
         transparent: true,
-        opacity: 0.5,
+        opacity: 0.92,
       }),
     ),
   );
-  rim.scale.setScalar(1.12);
-  hole.add(dark, rim);
+  rim.scale.setScalar(1.055);
+  hole.add(dark, rim, halo(geometry, own, 0xffa238, 2.1, 0.55));
   hole.scale.setScalar(size);
   return hole;
 }
@@ -188,24 +226,8 @@ function neutronStar(size: number, own: Own, hot = false): Group {
     geometry,
     own(new MeshBasicMaterial({ color: new Color(hot ? 0xfff1d6 : 0xeef4ff) })),
   );
-  const halo = (scale: number, opacity: number): Mesh => {
-    const glow = new Mesh(
-      geometry,
-      own(
-        new MeshBasicMaterial({
-          color: new Color(hot ? 0xffb35c : 0x7fb2ff),
-          side: BackSide,
-          transparent: true,
-          opacity,
-          blending: AdditiveBlending,
-          depthWrite: false,
-        }),
-      ),
-    );
-    glow.scale.setScalar(scale);
-    return glow;
-  };
-  star.add(body, halo(1.5, 0.35), halo(2.4, 0.12));
+  const tint = hot ? 0xffb35c : 0x7fb2ff;
+  star.add(body, halo(geometry, own, tint, 1.55, 1.2), halo(geometry, own, tint, 3.3, 0.43));
   star.scale.setScalar(size);
   return star;
 }
@@ -269,7 +291,10 @@ export function createSourceSheet(bodies: Bodies): SourceSheet {
     group,
     set(wave, t) {
       if (orbit?.wave !== wave) orbit = { wave, of: orbitOf(wave) };
-      const table = radialTable(wave, t, SOURCE_SPEED, REACH, BINS);
+      // Spread the neutron stars' tenfold higher pitches across the same
+      // number of rings so adjacent crests remain distinct on the model.
+      const speed = bodies.kind === 'neutron stars' ? 10 * SOURCE_SPEED : SOURCE_SPEED;
+      const table = radialTable(wave, t, speed, REACH, BINS);
       const scale = wave.peak > 0 ? HEIGHT / wave.peak : 0;
       table.forEach((value, index) => {
         pairs[index] = value * scale;

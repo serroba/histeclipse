@@ -91,8 +91,10 @@ export function orbitOf(wave: Waveform, step = 1 / 8192): Orbit {
   return {
     two: (t) => t < 0,
     angle(t) {
-      const index = Math.min(times.length - 1, Math.max(0, Math.round((t - wave.start) / step)));
-      return angles[index] ?? 0;
+      const at = Math.min(times.length - 1, Math.max(0, (t - wave.start) / step));
+      const index = Math.floor(at);
+      const left = angles[index] ?? 0;
+      return left + ((angles[index + 1] ?? left) - left) * (at - index);
     },
     separation(t) {
       const pitch = wave.frequency(Math.min(t, 0));

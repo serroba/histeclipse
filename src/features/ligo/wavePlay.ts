@@ -66,7 +66,10 @@ export function strainOfSheets(
 }
 
 /** Where the wave is, in words: before the merger, at it, or ringing down after. */
-export function momentText(wave: Waveform, t: number): string {
+export function momentText(wave: Waveform, t: number, source = false): string {
+  if (source && t < wave.start)
+    return 'Before the merger, their orbit already sends out gravitational waves.';
+  if (source && t > wave.end) return 'After the merger, the waves travel on.';
   if (t < wave.start) return 'Space at rest: the wave has not arrived.';
   if (t > wave.end) return 'Space at rest again: the wave has passed.';
   const hertz = Math.round(wave.frequency(t));

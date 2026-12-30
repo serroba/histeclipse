@@ -115,6 +115,11 @@ export function directionOf(trip: Trip): Triple {
  */
 const SLOWED = 100;
 
+/** On the journey slider, zero is departure. Negative times show the last
+ * orbits and the change of scale from the binary to the wider sky. */
+export const ORBIT_START = -6500;
+export const COALESCENCE = -2000;
+
 /** A journey's parts, ms on screen: crossing space, sweeping Earth, then a rest, longer when
  * there is something to say after. While it travels, the wave's own time runs on by its window's
  * `approach`, from before its first part is near Earth, so Earth is at rest while the years
@@ -176,6 +181,7 @@ export function atYears(trip: Trip, years: number): number {
  * the shortest gap (about 3 ms at the detectors) plays in about 300 ms.
  * Sample that part more finely so the detector order stays visible. */
 export function journeyFrameLimit(trip: Trip, ms: number): number {
+  if (ms < 0) return 160;
   const livingston = journeyParts(trip).travel - trip.window.from * SLOWED * 1000;
   return Math.abs(ms - livingston) < 1100 ? 100 : 500;
 }

@@ -14,7 +14,15 @@ import { MathUtils, AmbientLight, DirectionalLight, Scene, type Texture, Vector3
 
 import type { WaveChapter } from '../../state/slices/display';
 import { bearingDirection, createDetectorRig, DETECTOR_SITES } from './detectorRig';
-import { APPROACH_SHARE, journeyAt, journeyMs, journeyParts, journeyText } from './journey';
+import {
+  COALESCENCE,
+  ORBIT_START,
+  APPROACH_SHARE,
+  journeyAt,
+  journeyMs,
+  journeyParts,
+  journeyText,
+} from './journey';
 import { KILONOVA_MS, kilonovaDays, kilonovaMs, kilonovaText } from './kilonova';
 import { createKilonovaScene } from './kilonovaScene';
 import { createJourneyScene } from './journeyScene';
@@ -63,9 +71,9 @@ export function aimsFor(heading: Vector3, detectors: Vector3): Readonly<Record<W
   return {
     // The source from above its orbit and to one side, far enough back to see the spiral leave.
     source: {
-      target: new Vector3(0, 0, 0.4),
-      from: new Vector3(0, 0.5, 0.87).normalize(),
-      back: 1.9,
+      target: new Vector3(),
+      from: new Vector3(0, 0.82, 0.57).normalize(),
+      back: 0.7,
     },
     journey: {
       target: new Vector3(0, 0, 0),
@@ -113,6 +121,26 @@ export interface WaveScene {
   /** Dress Earth in its map. */
   dressEarth(map: Texture): void;
   dispose(): void;
+}
+
+/** The last few orbits, slowed enough to follow even for the much faster
+ * neutron stars. The outward spiral continues as the view widens. */
+function opening(
+  source: ReturnType<typeof createSourceSheet>,
+  bodies: Bodies,
+  wave: Waveform,
+  ms: number,
+): Shown {
+  const before = bodies.kind === 'neutron stars' ? 0.012 : 0.105;
+  const t = ((ms - COALESCENCE) * before) / (COALESCENCE - ORBIT_START);
+  source.set(wave, Math.max(wave.start, t));
+  const text =
+    t >= 0
+      ? 'They merge. The waves travel on at the speed of light.'
+      : ms < -4000
+        ? 'Their orbit creates gravitational waves, ripples in spacetime.'
+        : 'The waves carry energy away. The pair spirals inward faster.';
+  return { text, t: null };
 }
 
 /** The scene for a wave made by `bodies`. */
@@ -165,6 +193,8 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
         return { text: kilonovaText(days), t: null };
       }
       if (shown === 'journey') {
+        source.group.visible = ms < 0;
+        if (ms < 0) return opening(source, bodies, wave, ms);
         const moment = journeyAt(ms, atLivingston, trip);
         if (moment.phase !== 'travel') journey.set(wave, moment);
         else if (onGlobe && ms > parts.travel * APPROACH_SHARE) {
@@ -177,7 +207,7 @@ export function createWaveScene(bodies: Bodies, trip: Trip, onGlobe = false): Wa
       else if (shown === 'space') grid.set(strainOfSheets(wave, t, stack));
       // The strain Livingston measured is the wave's h₊ as the ring plays it.
       else rig.set(wave.at(t).plus * EXAGGERATION, wave.peak * EXAGGERATION);
-      return { text: momentText(wave, t), t };
+      return { text: momentText(wave, t, shown === 'source'), t };
     },
     scalePoints: (pixelRatio) => {
       grid.scalePoints(pixelRatio);

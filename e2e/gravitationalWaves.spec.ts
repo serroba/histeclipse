@@ -62,6 +62,12 @@ test('GW150914 opens over the globe, its 3D view drawn and its scale stated, and
     await expect(view.getByText(/13,000 times the width of the Milky Way/)).toBeVisible();
     await expect(view.getByTestId('wave-canvas')).toBeHidden();
     await expect(page.locator('.zoom-rail')).toBeVisible();
+    await stage.getByRole('slider', { name: 'Wave journey' }).press('Home');
+    await expect(view.getByTestId('wave-canvas')).toBeVisible();
+    await expect(stage.getByTestId('wave-moment')).toContainText('gravitational waves');
+    await stage.getByRole('button', { name: 'Follow wave now' }).click();
+    await expect(view.getByTestId('wave-canvas')).toBeHidden();
+    await expect(stage.getByTestId('wave-moment')).toContainText('1.30 billion years');
     await stage.getByRole('button', { name: 'Milky Way', exact: true }).click();
     await expect(view).toHaveAttribute('data-playing', 'false');
     await expect(view).toContainText('Through the Milky Way');

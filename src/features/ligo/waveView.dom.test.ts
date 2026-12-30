@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Group, PerspectiveCamera } from 'three';
 import type { LayerCore } from '../../globe/layerHost';
 import { flightLayer } from './waveFlight';
-import { GALAXY_SHARE, JOURNEY_MS } from './journey';
+import { COALESCENCE, ORBIT_START, GALAXY_SHARE, JOURNEY_MS } from './journey';
 import { WAVE_EVENTS } from './events';
 import { chirp, GW150914_STAND_IN } from './strain';
 import { framing, mountWaveView, type WaveRenderer } from './waveView';
@@ -165,11 +165,39 @@ describe('the wave passing, drawn (#829)', () => {
     view.seek(JOURNEY_MS.travel);
     fake.loop?.(400);
     expect(moments.at(-1)).toContain('reaching Earth');
-    expect(fake.renders).toBe(0);
+    expect(fake.renders).toBe(1);
     view.setChapter('space');
     expect(route?.hidden).toBe(true);
     view.dispose();
     expect(host.querySelector('.wave-flight')).toBeNull();
+  });
+
+  it('plays the last orbits on the journey slider, then releases the close-up to the sky', () => {
+    const { host, fake, view, moments } = mount(false);
+    view.setChapter('journey');
+    fake.loop?.(0);
+    expect(host.classList.contains('at-origin')).toBe(true);
+    expect(moments.at(-1)).toContain('gravitational waves');
+    view.setPlaying(false);
+    view.seek(COALESCENCE);
+    fake.loop?.(100);
+    expect(moments.at(-1)).toContain('merge');
+    view.seek(-700);
+    fake.loop?.(200);
+    expect(Number(host.style.getPropertyValue('--departure'))).toBeGreaterThan(0);
+    view.seek(0);
+    fake.loop?.(300);
+    expect(host.classList.contains('at-origin')).toBe(false);
+    expect(moments.at(-1)).toContain('billion years');
+    expect(fake.renders).toBe(3);
+    view.restart();
+    fake.loop?.(400);
+    expect(host.classList.contains('at-origin')).toBe(true);
+    view.setChapter('source');
+    view.setChapter('journey');
+    fake.loop?.(500);
+    expect(host.classList.contains('at-origin')).toBe(false);
+    view.dispose();
   });
 
   it('flies to a stop on the same clock, allowing interruption and instant scrubbing', () => {
@@ -177,6 +205,7 @@ describe('the wave passing, drawn (#829)', () => {
     view.setChapter('journey');
     view.setPlaying(false);
     fake.loop?.(0);
+    view.seek(0);
     view.seek(JOURNEY_MS.travel, 'glide');
     for (let now = 100; now <= 1400; now += 100) fake.loop?.(now);
     expect(moments.at(-1)).toContain('thousand years');
@@ -201,11 +230,14 @@ describe('the wave passing, drawn (#829)', () => {
     view.trace();
     fake.loop?.(0);
     expect(moments.at(-1)).toContain('reaching Earth');
-    for (let ms = 100; ms <= JOURNEY_MS.travel; ms += 100) fake.loop?.(ms);
+    const total = JOURNEY_MS.travel - ORBIT_START;
+    for (let ms = 100; ms <= total; ms += 100) fake.loop?.(ms);
     expect(host.dataset['playing']).toBe('false');
-    expect(moments.at(-1)).toContain('130 million years');
+    expect(moments.at(-1)).toContain('gravitational waves');
     view.setPlaying(true);
-    for (let ms = 100; ms <= 3000; ms += 100) fake.loop?.(JOURNEY_MS.travel + ms);
+    for (let ms = 100; ms <= -ORBIT_START; ms += 100) fake.loop?.(total + ms);
+    expect(moments.at(-1)).toContain('130 million years');
+    for (let ms = 100; ms <= 3000; ms += 100) fake.loop?.(total - ORBIT_START + ms);
     expect(moments.at(-1)).not.toContain('130 million years');
     view.dispose();
   });
@@ -235,7 +267,9 @@ describe('the wave passing, drawn (#829)', () => {
       const { view, fake, moments } = mount(false, event);
       view.setChapter('journey');
       // Two frames per second, even while the globe settles at Earth.
-      for (let now = 0; now <= JOURNEY_MS.travel + 25000; now += 500) fake.loop?.(now);
+      // Even here, the opening advances at most 160 ms per rendered frame.
+      const opening = Math.ceil(-ORBIT_START / 160) * 500;
+      for (let now = 0; now <= opening + JOURNEY_MS.travel + 25000; now += 500) fake.loop?.(now);
       const heard = moments
         .filter((text) => text.includes('hears it'))
         .map((text) => text.split(' · ')[1]?.split(' ')[0]);

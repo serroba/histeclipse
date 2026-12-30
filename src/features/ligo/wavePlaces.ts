@@ -106,7 +106,7 @@ export function waveScreen(
       stage.root.hidden === false &&
       stage.root.dataset['chapter'] === 'journey' &&
       e.target instanceof Element &&
-      e.target.closest('.zoom-rail, [data-testid="globe"]')
+      e.target.closest('.zoom-rail, [data-testid="globe"], .wave-3d.at-origin canvas')
     )
       hold();
   }
