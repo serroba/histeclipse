@@ -666,3 +666,73 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   await page.goBack();
   await expect(choice).toHaveValue('Eastern Han');
 });
+
+test('compare societal rates, align years and inspect historical scenarios @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?t=2023-06-01T12:00Z&layers=energy&energyArea=DNK&cam=56,10,2.2&yw=1990,2024');
+  await globeRendered(page);
+  const open = page.getByRole('link', { name: 'Compare two societies' });
+  await expect(open).toHaveAttribute('href', /a=DNK&year=2023/);
+  const original = page.url();
+  const requested: string[] = [];
+  await page.route(/histeclipse-earth\/releases\/energy-/, async (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
+    requested.push(file);
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/energy/' + file),
+    });
+  });
+  const path = await open.getAttribute('href');
+  if (path === null) throw new Error('Missing comparison link');
+  await page.goto(path);
+  await expect(page.locator('article').first()).toContainText('Denmark · 2023');
+  await page.getByRole('combobox', { name: 'Measure' }).selectOption('person');
+  await page.getByRole('button', { name: 'Next year' }).click();
+  await expect(page.locator('article').first()).toContainText('2,731 W/person');
+  expect(requested).toEqual([]);
+  const denmark = page.locator('article').first();
+  await denmark.getByText('Energy imports and fuel mix').click();
+  await expect(denmark).toContainText('69.4% imported');
+  await expect(denmark).toContainText('Shares of final energy');
+  expect(requested).toEqual(['manifest.json', '208.json']);
+  const axis = page.getByLabel('Align by');
+  await axis.selectOption('peak');
+  await expect(page.locator('article').first()).toContainText('Highest observed');
+  await page.goBack();
+  await expect(page).toHaveURL(original);
+  await expect(open).toBeVisible();
+  await page.goto('./compare/?a=CZE&b=SSD&axis=formation&year=1');
+  await expect(page.locator('article').first()).toContainText('Czechia · 1994');
+  await expect(page.locator('article').last()).toContainText('South Sudan · 2012');
+  await page.getByRole('link', { name: 'US wheat and energy' }).click();
+  await expect(page.locator('summary').last()).toContainText('US wheat · 2024');
+  await page.getByRole('link', { name: 'World supply' }).click();
+  await expect(page.locator('strong')).toHaveText('19.04 TW');
+  await expect(page.locator('meter')).toHaveCount(9);
+  await page.getByRole('link', { name: '1800–1914' }).click();
+  await expect(page.locator('article').first()).toContainText('5,024 W/person');
+  const yearControl = page.getByLabel('Comparison year');
+  await yearControl.press('Home');
+  await expect(page.locator('article').first()).toContainText('1,646 W/person');
+  await expect(page.locator('article').last()).toContainText('1,500 W/person');
+  await page.getByLabel('Energy inputs').selectOption('coal');
+  await page.reload();
+  await expect(page.locator('article').first()).toContainText('1,275 W/person');
+  await expect(page.locator('article').last()).toContainText('3.17 W/person');
+  await page.getByRole('link', { name: 'Historical cases' }).click();
+  await expect(page.locator('article').first()).toContainText('1,662–1,908 W/person');
+  await page.getByLabel('First observation').selectOption('1900');
+  await page.getByLabel('Second society').selectOption('rome');
+  await page.reload();
+  await expect(page.getByLabel('First observation')).toHaveValue('1900');
+  await expect(page.locator('article').last()).toContainText('330 W/person');
+  await page.getByLabel('First society').selectOption('eastern-han');
+  await page.getByLabel('First observation').selectOption('138 CE · Rinan plan');
+  await expect(page.locator('article').first()).toContainText('600,000 hu');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+});

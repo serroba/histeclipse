@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Compare societies · Histeclipse</title>
+    <meta
+      name="description"
+      content="Compare energy use per person and total power across reporting areas. Explore historical evidence from Han grain accounts to industrial coal."
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <a id="globe" href="../?layers=energy">← Histeclipse</a
+      ><a href="../accounts/">Societal accounts ↗</a>
+    </header>
+    <main>
+      <p class="kicker">Energy metabolism</p>
+      <h1>Compare societies</h1>
+      <nav aria-label="Energy accounts">
+        <a id="final" href="?view=final">Final energy</a>
+        <a id="world" href="?view=world">World supply</a>
+        <a id="industry" href="?view=industry">1800–1914</a>
+        <a id="history" href="?view=history">Historical cases</a>
+      </nav>
+      <div id="content"><p role="status">Loading observations…</p></div>
+      <noscript><a href="../accounts/">Download observations and source notes</a></noscript>
+    </main>
+  </body>
+</html>

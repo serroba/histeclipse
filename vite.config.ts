@@ -20,6 +20,7 @@ export default defineConfig({
   // The galaxy build's worker (#2038) is a module, as the site's own are.
   worker: { format: 'es' },
   build: {
+    rolldownOptions: { input: { index: 'index.html', comparison: 'compare/index.html' } },
     target: 'es2023',
     // check:bodies reads the maps before Pages moves them to a separate artifact (#1996).
     sourcemap: 'hidden',

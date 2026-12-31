@@ -1,0 +1,78 @@
+Historical comparisons · Histeclipse
+
+snapshots.csv selects years and columns from two Histeclipse Earth releases.
+Run python3 scripts/compare_snapshots.py /path/to/docs/releases to reproduce.
+Empty cells mean unavailable here. There is no interpolation. See the releases
+for full resolution, sources, licences, territorial notes and revisions.
+https://serroba.github.io/histeclipse-earth/releases/us-history-1.0.0/sources.json
+https://serroba.github.io/histeclipse-earth/releases/energy-rates-1.0.0/sources.json
+
+US 1800–1840 · © Peter A. O’Connor and Cutler J. Cleveland (2014), U.S. Energy
+Transitions 1780–2010, Tables 1, 2 and 4. Reconstructed inputs in PJ.
+https://doi.org/10.3390/en7127955 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+US 1850–1945 · US Energy Information Administration (EIA), U.S. Primary Energy
+Consumption 1635–1945, October 2026. One quad is 1.05505585262 EJ.
+US from 1949 · EIA Monthly Energy Review, December 2026, Table 1.3. July
+residents including Alaska and Hawaii from US Census Bureau P-25 No. 465
+table 2 (1949), Historical Table HS-1 (1950–1979), then World Bank WDI.
+Public domain US government data. https://www.eia.gov/totalenergy/data/monthly/
+Sweden from 1970 · Bearbetad statistik från Energimyndighetens webbplats.
+18 November 2026 revision. Selected Swedish national supply and final TJ.
+https://www.energimyndigheten.se/statistik/statistik/anvandarvillkor/
+World Bank World Development Indicators SP.POP.TOTL, 16 December 2026.
+UN Population Division, national statistical offices, Eurostat and UNSD.
+US from 1980, Sweden from 1970. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://data.worldbank.org/indicator/SP.POP.TOTL
+
+For annual power divide joules by seconds in the calendar year. Divide W by
+matching residents for W/person. Keep the national definitions separate.
+Britain and Rome · illustrative input equivalents added by Histeclipse.
+D. A. Thomas in W. J. Ashley, The Tariff Problem, 1903 edition, pp. 100–101.
+https://archive.org/download/tariffproblem00ashl/page/n112.jpg
+Assume long tons (1,016.0469088 kg) for UK coal retained after exports.
+[A. Gilgen et al. (2019)](https://doi.org/10.5194/cp-15-1885-2019)
+Climate of the Past 15, 1885–1911, Table 1. CC BY 4.0.
+Keep the population and dry fuel of each scenario paired. Convert as if
+all dry fuel were oven-dry wood. This is a sensitivity exercise only.
+Forest Research, typical net heat values, house coal 27–31 MJ/kg and dry
+wood 19 MJ/kg. No historical grade or conversion efficiency is inferred.
+https://www.forestresearch.gov.uk/tools-and-resources/fthr/biomass-energy-resources/reference-biomass/facts-figures/typical-calorific-values-of-fuels/
+See ../accounts/sources.txt for the coal, FAO wheat and historical evidence
+credits and ../energy-society/sources.txt for Roman scenario details.
+The Western and Eastern Han summaries follow the credited Wikisource editions
+under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Ban Gu and collaborators, Hanshu 69 and 21, and Fan Ye, Hou Hanshu 86.
+Credit Chinese Wikisource contributors at these revisions. Histeclipse
+summarised the proposals and calculated plot and ration requirements.
+https://zh.wikisource.org/w/index.php?oldid=14154136
+https://zh.wikisource.org/w/index.php?oldid=14153990
+https://zh.wikisource.org/w/index.php?oldid=14158290
+
+industry.csv · England and Wales and Sweden, 1800–1914
+Mar Rubio-Varas and Beatriz Muñoz-Delgado, 2019. Data for LONG-TERM
+DIVERSIFICATION PATHS AND ENERGY TRANSITIONS IN EUROPE, Mendeley Data, v2.
+https://data.mendeley.com/datasets/dx7fwfj28g/2
+https://doi.org/10.17632/dx7fwfj28g.2
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The 2007 series by Paul Warde and the 2002 series by Astrid Kander
+in the 2013 volume Power to the People, as compiled in the v2 deposit.
+https://histecon.fas.harvard.edu/energyhistory/energydata.html Histeclipse selected and rounded columns in Energy use and
+EMCI.xlsx sheets England &walesFinal and SwedenFinal. These estimates use
+the England and Wales series in the Mendeley deposit.
+
+Rebuild with python3 scripts/industrial_comparison.py /path/to/workbook.xlsx
+Column K reports PJ per year. Divide PJ times 10^15 by the calendar year's
+seconds and the corresponding estimated population (M or W) for W/person.
+The builder checks the cached GJ/person values in N and X and the sum of
+reported components B through J before rounding. Precision is for checks.
+The extract shows selected inputs and omits some smaller components, so
+the four displayed categories need not add to the total. Fuelwood and CRW
+(combustible renewables and waste) are one source category. England and
+Wales has a reported zero in 1850 and blanks thereafter in that column.
+Water and wind coverage also varies. A gap in coverage cannot establish
+that households stopped using a fuel. Do not impute missing fuel quantities.
+
+Food and draught feed are inputs. Removing them tests sensitivity to
+coverage. Keep these scenarios separate from modern commercial supply and
+final consumption. These reconstructions differ in coverage and may include
+modelled or interpolated years. Histeclipse adds no intervening values.

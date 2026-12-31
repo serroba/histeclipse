@@ -1,29 +1,12 @@
 /** A country balance is optional. The overview stays available through gaps and retries (#2571). */
 import * as v from 'valibot';
 
-import { HEADER } from '../../data/header';
+import { Balance } from '../../data/countryBalances';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { gridView } from './grid';
 import { flowView } from './flows';
 import { stages, supplyView } from './supply';
-
-const Balance = v.strictObject({
-  schemaVersion: v.literal(1),
-  ...HEADER,
-  units: v.literal('TJ'),
-  sdmxTest: v.boolean(),
-  area: v.string(),
-  first: v.pipe(v.number(), v.integer()),
-  series: v.record(
-    v.string(),
-    v.strictObject({
-      tj: v.array(v.nullable(v.pipe(v.number(), v.finite()))),
-      estimates: v.array(v.number()),
-      notes: v.record(v.string(), v.string()),
-    }),
-  ),
-});
 
 export type BalanceFile = v.InferOutput<typeof Balance>;
 const groups = [

@@ -12,6 +12,8 @@ const examples = [
     label: '31–38 CE · Water-powered bellows at Nanyang',
   },
   { first: 100, last: 100, profile: 'Rome', label: '100 CE · Regional fuel scenario' },
+  { first: 113, last: 113, profile: 'Eastern Han', label: '113 CE · Ao granary' },
+  { first: 138, last: 138, profile: 'Eastern Han', label: '138 CE · Military grain plan' },
   { first: 600, last: 850, profile: 'Tikal', label: '600–850 CE · Wood demand model' },
   {
     first: 1850,
@@ -25,11 +27,20 @@ const examples = [
 export function historicalAccounts(): { root: HTMLElement; show(year: number): void } {
   const evidence = element('a', { target: '_blank', rel: 'noopener' });
   const limit = element('span');
-  const root = element('div', { class: 'energy-source' }, evidence, limit);
+  const compare = element('a', { target: '_blank', rel: 'noopener' }, 'Compare societies ↗');
+  const root = element('div', { class: 'energy-source' }, evidence, limit, element('br'), compare);
   return {
     root,
     show(year: number) {
       const example = examples.find((row) => year >= row.first && year <= row.last);
+      const profile = example?.profile.toLowerCase().replaceAll(' ', '-') ?? '';
+      compare.href =
+        './compare/?' +
+        new URLSearchParams({
+          view: year >= 1965 || year === 1800 ? 'world' : 'history',
+          a: profile,
+          year: String(year),
+        }).toString();
       limit.textContent =
         year < 1800
           ? ' · Local records and models cannot establish a whole empire’s power use.'
