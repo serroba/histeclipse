@@ -181,7 +181,9 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     () => away,
   );
   const live =
-    guide && space.orbit && liveClock(space.orbit.periodDays, (turns) => scene?.turn(turns));
+    guide &&
+    space.orbit &&
+    liveClock(space.orbit.periodDays, (turns, watched) => scene?.turn(turns, watched));
   const time = live ?? clock(space, jd, (now) => scene?.time(now));
   function drawn(now: Drawn): void {
     away = now.view.away;
@@ -228,7 +230,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     const first = streamView(space) ?? orbitView(space) ?? besideView(space);
     scene = holeScene(field, space, first, drawn);
     if (live) {
-      scene.turn(0);
+      scene.turn(0, 0);
       live.begin();
     } else scene.time(jd);
   } catch {

@@ -107,6 +107,17 @@ describe('a black hole close up', () => {
     expect(caption()).toContain('all directions');
     expect(stage.textContent).not.toContain('Hot spot');
     expect(live().textContent).toContain('Time stopped');
+    expect(caption()).toContain('bends both plasma jets');
+    const scene = gpu.draw.mock.lastCall?.[0] as Scene;
+    const screen = scene.children[0] as Three.Mesh<Three.PlaneGeometry, Three.ShaderMaterial>;
+    const jetTime = () => screen.material.uniforms['watched']?.value as number;
+    expect(jetTime()).toBe(0);
+    press('Activity of the plasma jets · Seen');
+    const note = stage.querySelector('.grade-note');
+    expect(note?.textContent).toContain('Radio telescopes');
+    expect(note?.querySelector('a')?.href).toBe('https://doi.org/10.1038/s41550-026-02828-3');
+    press('Motion of the plasma jets · Modelled');
+    expect(note?.textContent).toContain('exaggerate the bend');
     const focus = press('Focus the wind');
     expect(focus.getAttribute('aria-pressed')).toBe('true');
     expect(caption()).toContain('Amber');
@@ -118,11 +129,19 @@ describe('a black hole close up', () => {
     expect(focus.hidden).toBe(false);
     press('Focus the wind');
     expect(caption()).toContain('5.6 days');
+    expect(caption()).toContain('bend away from the star');
     press('Stellar wind');
     expect(caption()).toContain('all directions');
     live().click();
     expect(live().title).toBe('Stop time');
     vi.advanceTimersByTime(200);
+    live().click();
+    vi.advanceTimersToNextFrame();
+    const paused = jetTime();
+    expect(paused).toBeGreaterThan(0);
+    press('Shadow');
+    vi.advanceTimersByTime(200);
+    expect(jetTime()).toBe(paused);
     close();
     expect(closed).toHaveBeenCalledOnce();
   });
@@ -319,6 +338,7 @@ describe('following the gas from a donor star', () => {
 
   it('holds the stream in frame as time runs, then lets the star orbit and zooms to the shadow', () => {
     const { stage, press, scale, live, close } = open('v616-mon');
+    expect(stage.textContent).not.toContain('plasma jets');
     expect(stage.textContent).toContain('5.9 solar masses · 35 km across the horizon');
     expect(stage.textContent).toContain('0.34 solar masses');
     expect(stage.textContent).toContain('same volume as the model star');

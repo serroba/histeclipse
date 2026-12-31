@@ -99,6 +99,19 @@ fade as they leave the view or reach a sphere the size of the estimated disc. Th
 omits collisions, changes to the wind due to X-rays and tidal distortion of the star.
 It predicts neither a capture rate nor a particular point of impact.
 
+[Prabu et al. (2026)](https://doi.org/10.1038/s41550-026-02828-3) tracked the two
+radio jets bending away from the star. The wind should do most of the bending within
+about one orbital separation. In **Orbit**, watch the bend follow the star. **Stellar
+wind** turns with the pair. Both wind settings show the jets.
+
+In `windShader.ts`, at height ±h in units of the separation, each jet shifts
+0.27 h²/(h + 0.65) away from the star. This starts perpendicular to the disc and
+approaches a constant slope. We exaggerate the width and bend for visibility. We use
+half the speed of light for the brightness contrast and slow the moving highlights
+so the eye can follow them. Their colours and pace are illustrative. Near the shadow
+we use the same bent light paths as the disc and neglect the wind deflection at
+that scale. We omit the much longer trail left by earlier orbital phases.
+
 ### Close up
 
 `hole=<key>` in a link opens a black hole's close-up, for example

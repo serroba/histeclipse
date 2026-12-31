@@ -21,3 +21,60 @@ export const SUPERGIANT = /* glsl */ `
     return depth;
   }
 `;
+
+/** In the pair's frame z is height above the disc and the donor is on +x. Treat each
+ * jet as a thin luminous cone with a bright core. The colours, width and outward
+ * motion of its knots are illustrative. Only the live clock advances them. */
+export const JETS = /* glsl */ `
+  uniform float watched;
+
+  // Height and signed distance across the jet in horizon radii.
+  vec3 jetLight(float z, float across, float toward, float footprint) {
+    float h = abs(z);
+    float width_ = 0.48 + 0.051*h + 1.7*footprint;
+    float x = across/width_;
+    if (h < 2.0 || abs(x) > 3.8) return vec3(0.0);
+    float along = log(h) - watched*1.15;
+    float knots = grain(vec3(along*4.0, 3.2, 1.0));
+    float threads = grain(vec3(x*6.0, along*8.0, 7.0));
+    float body = exp(-x*x*1.7);
+    float spine = exp(-x*x*17.0);
+    float halo = exp(-x*x*0.39);
+    vec3 light = vec3(0.34,0.055,0.68)*halo*0.36
+      + vec3(0.50,0.34,1.0)*body*(0.18+1.35*threads)
+      + vec3(0.49,1.0,1.2)*spine*(0.48+threads);
+    // Doppler brightening for a continuous jet at about half light speed.
+    float boost = 0.75 / pow(1.0-0.5*toward,2.0);
+    float fade = smoothstep(2.0,3.7,h)*(1.0-smoothstep(0.55,2.4,h/separation));
+    return light*fade*boost*(0.29+1.75*knots*knots);
+  }
+
+  // The wind pushes both jets away from the star. Let the slope build up over
+  // roughly one separation, exaggerating it for visibility ([Prabu et al. 2026](doi:10.1038/s41550-026-02828-3)).
+  // Find the closest point on the bent axis by projecting its local tangent
+  // perpendicular to the ray. As in binary(), distances here are separations.
+  vec3 jets(vec3 origin, vec3 ray, float until) {
+    const float bend = 0.27;
+    const float scale = 0.65;
+    float z = 0.0;
+    vec3 axis, tangent;
+    for (int i=0; i<3; i++) {
+      float h = abs(z);
+      float push = bend*h/(h+scale);
+      axis = vec3(-push*h,0,z);
+      tangent = vec3(-sign(z)*push*(1.0+scale/(h+scale)),0,1);
+      vec3 projected = tangent-ray*dot(tangent,ray);
+      z += dot(origin-axis,projected)/max(1e-6,dot(projected,projected));
+    }
+    float h = abs(z);
+    if (h > 2.4) return vec3(0.0);
+    axis = vec3(-bend*h*h/(h+scale),0,z);
+    float depth = dot(axis-origin,ray);
+    if (depth <= 0.0 || depth >= until) return vec3(0.0);
+    vec3 off = axis-origin-depth*ray;
+    float across = length(off)*(dot(off,cross(tangent,ray))<0.0 ? -1.0 : 1.0);
+    float toward = -sign(z)*dot(normalize(tangent),ray);
+    float fade = smoothstep(0.0,0.38,depth/length(origin));
+    return fade*jetLight(z*separation,across*separation,toward,pixel*depth*separation);
+  }
+`;

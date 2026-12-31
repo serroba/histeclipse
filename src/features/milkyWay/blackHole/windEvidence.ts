@@ -9,6 +9,22 @@ export const WIND_PARTS: Part[] = [
     sources: ['brigitte2025CygX1', 'ramachandran2025CygX1'],
   },
   {
+    part: 'activity',
+    of: 'the plasma jets',
+    grade: 'seen',
+    note: 'Radio telescopes tracked two jets pointing away from the disc. Both bend away from the blue supergiant as it orbits. The jet coming towards us looks brighter.',
+    sources: ['prabu2026CygX1'],
+  },
+  {
+    part: 'motion',
+    of: 'the plasma jets',
+    grade: 'modelled',
+    note: 'The star’s wind pushes the plasma sideways. Most of the bend should happen within about the distance between the star and the black hole. We draw the jets starting outside the horizon, at right angles to the disc.',
+    error:
+      'We exaggerate the bend and width to make them visible. The colours and moving streaks show the direction of flow. Their speed is illustrative.',
+    sources: ['prabu2026CygX1'],
+  },
+  {
     part: 'motion',
     of: 'the gas',
     grade: 'modelled',

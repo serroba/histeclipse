@@ -17,9 +17,14 @@ export interface LiveClock {
   readonly stop: () => void;
 }
 
-/** `moved` is told the orbits made since the start: no one has seen where the star is on a day. */
-export function liveClock(days: number, moved: (turns: number) => void): LiveClock {
+/** The orbit uses the model time. Jet highlights use seconds watched so they remain
+ * visible even at the fastest clock speed. Both stop when the reader pauses. */
+export function liveClock(
+  days: number,
+  moved: (turns: number, watched: number) => void,
+): LiveClock {
   let turns = 0;
+  let watched = 0;
   let speed = 1;
   let running = false;
   const [fast, felt] = [element('span'), element('span')];
@@ -37,8 +42,10 @@ export function liveClock(days: number, moved: (turns: number) => void): LiveClo
     if (felt.textContent !== second) felt.textContent = second;
   }
   const loop = animationLoop((seconds) => {
-    turns += (Math.min(seconds, 0.2) * speed) / (days * 86_400);
-    moved(turns);
+    const step = Math.min(seconds, 0.2);
+    watched += step;
+    turns += (step * speed) / (days * 86_400);
+    moved(turns, watched);
   }, 1 / 40);
   function set(on: boolean) {
     running = on;

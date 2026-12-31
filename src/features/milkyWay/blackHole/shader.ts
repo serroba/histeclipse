@@ -189,14 +189,42 @@ export const FRAGMENT = /* glsl */ `
             vec3 at = (cos(round_) * er + sin(round_) * et) / u;
             over(seen, gas(at, spin, length(at - from), max(0.3, abs(way.y))));
           }
+          #ifdef WIND
+            // Halfway between disc crossings the ray is closest in angle to
+            // a pole. Composite in path order so the disc hides the far jet.
+            float pole = round_ - 0.5*PI;
+            if (pole > 0.0) {
+              float latitude = cos(pole)*er.y + sin(pole)*et.y;
+              if (abs(latitude)>0.88) {
+                float inverseR = pathAt(b,pole);
+                if (inverseR>0.0) {
+                  float across = cross(er,et).y/inverseR;
+                  // Looking nearly down the jet, fade the foreground plasma
+                  // as it reaches the eye so it cannot wash out the shadow.
+                  float fade = smoothstep(0.0,0.36,pole)*smoothstep(0.88,0.98,abs(latitude));
+                  seen += fade*jetLight(latitude/inverseR,across,sign(latitude)*er.y,pixel*away);
+                }
+              }
+            }
+          #endif
         }
       } else {
+        #ifdef WIND
+          mat3 frame = turning();
+          vec3 jet = jets(from*frame/separation,way*frame,1e5);
+          // The disc lies in front of the far jet, behind the near one.
+          bool farJet = er.y*et.y < 0.0;
+          if (farJet) seen += jet;
+        #endif
         float after = -passing.y / leaving.y;
         if (after > 0.0 && !fallen)
           over(seen, gas(passing + leaving * after, spin, nearest + after, leaving.y));
         float first = -from.y / way.y;
         if (first > 0.0 && first <= nearest)
           over(seen, gas(from + way * first, spin, first, way.y));
+        #ifdef WIND
+          if (!farJet) seen += jet;
+        #endif
       }
     }
     if (before) {
