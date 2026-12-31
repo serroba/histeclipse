@@ -18,7 +18,7 @@
   justify-content: space-between;
   padding: 8px;
 }
-.neb-playing :is(.neb-panel, nav, .neb-status, .neb-tag, .neb-views, .zoom-rail, img),
+.neb-playing :is(.neb-drawer, .neb-status, .neb-tag, .zoom-rail, img),
 .neb-playing header > :last-child {
   display: none;
 }
