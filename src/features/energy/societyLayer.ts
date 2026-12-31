@@ -8,6 +8,7 @@ import {
   DoubleSide,
   Group,
   InstancedMesh,
+  InstancedBufferAttribute,
   Mesh,
   MeshBasicMaterial,
   Object3D,
@@ -26,6 +27,7 @@ export interface Mark {
   // Radius units above the surface. Evidence pins have no quantitative height.
   height: number | null;
   label?: string;
+  proxy?: boolean;
   focus?: () => void;
 }
 interface Sector {
@@ -48,6 +50,8 @@ function columns(root: Group) {
     material,
     256,
   );
+  const dashed = new InstancedBufferAttribute(new Float32Array(256), 1);
+  bars.geometry.setAttribute('dashed', dashed);
   const caps = new InstancedMesh(new SphereGeometry(1, 12, 8), material, 256);
   bars.frustumCulled = caps.frustumCulled = false;
   const stamp = new Object3D();
@@ -56,7 +60,8 @@ function columns(root: Group) {
     draw(marks: Mark[], spikes: boolean) {
       bars.material = spikes ? heat : material;
       let n = 0;
-      for (const { point, height, colour, label } of marks) {
+      for (const { point, height, colour, label, proxy = false } of marks) {
+        dashed.setX(n, proxy ? 1 : 0);
         const normal = new Vector3(...geoToVector(point));
         const radius = label === undefined ? 0.007 : 0.011;
         const h = height ?? 0;
@@ -67,11 +72,15 @@ function columns(root: Group) {
         bars.setMatrixAt(n, stamp.matrix);
         bars.setColorAt(n, new Color(colour).multiplyScalar(0.75));
         stamp.position.copy(normal).multiplyScalar(1.003 + (spikes ? 0 : h));
-        stamp.scale.setScalar(radius * 1.25);
+        stamp.scale.setScalar(proxy ? 0.019 : radius * 1.25);
         stamp.updateMatrix();
         caps.setMatrixAt(n, stamp.matrix);
-        caps.setColorAt(n++, new Color(spikes && label === undefined ? '#fff4c6' : colour));
+        caps.setColorAt(
+          n++,
+          new Color(proxy ? '#39ecff' : spikes && label === undefined ? '#fff4c6' : colour),
+        );
       }
+      dashed.needsUpdate = true;
       for (const mesh of [bars, caps]) {
         mesh.count = n;
         mesh.instanceMatrix.needsUpdate = true;

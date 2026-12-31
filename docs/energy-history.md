@@ -525,9 +525,11 @@ through time** visits four dates on the same clock.
 Each spike locates a reporting area approximately. Its height and tip
 colour follow the square root of the rate. At half the reference height,
 the rate is a quarter of the reference value. Colours saturate at 10,000
-W per person or 3,000 GW. Taller spikes continue to grow. Missing a matched
-population can remove a spike in per-person mode even when total power is
-available. The mapped count excludes unlocated records and missing values.
+W per person or 3,000 GW. Taller spikes continue to grow. Dashed spikes
+with cyan dots and ≈ mark [approximate per-person rates](energy-metabolism.md#approximate-rates-on-the-globe).
+Open **Estimate** below a reading for the reporting period or territory
+mismatch. Classic columns use cyan tips. The mapped count includes estimates
+and excludes unlocated records and missing values.
 
 Violet pins locate selected accounts approximately. Read the dated evidence
 to distinguish a proposal, a transfer and a model from measured consumption.
@@ -548,7 +550,7 @@ the components, while the annual power figure uses the published total.
 [Compare societies](https://histeclipse.limits.world/compare/) opens separately so
 the globe keeps its camera, layers and year. Share the resulting URL to reproduce
 the selected areas, dates, units and alignment. The final energy view reads the
-same UN balances, population matches and reporting notes as the globe. The
+same UN balances and keeps only matched populations for per-person charts. The
 world view reads the Energy Institute series, with 1800 kept separate. Primary
 supply includes conversion inputs that cannot be added to final use.
 

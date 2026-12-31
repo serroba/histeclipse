@@ -1,4 +1,5 @@
-import { button, compact, link } from './societyReadings';
+import { amount } from './estimatedRates';
+import { button, link } from './societyReadings';
 import { elementAt } from '../../util/arrays';
 import type { ViewState, GeoPoint } from '../../state/viewState';
 import { element as el } from '../../ui/dom';
@@ -111,8 +112,10 @@ function milestones(
     });
     step.dataset['year'] = String(year);
     for (const area of pair) {
-      const value = area?.series.find((p) => p.year === year)?.[metric];
-      const label = typeof value !== 'number' ? '—' : compact.format(value);
+      const label = amount(
+        area?.series.find((p) => p.year === year),
+        metric,
+      );
       step.append(el('span', {}, label));
     }
     return step;

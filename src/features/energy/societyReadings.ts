@@ -1,4 +1,5 @@
 import { elementAt } from '../../util/arrays';
+import { amount } from './estimatedRates';
 import { fullHeight, reference } from './spikeAtlas';
 import { fmt } from '../../data/energyTables';
 import { decade, globalSupply, type Metric, type Point } from '../../data/societyRates';
@@ -10,7 +11,7 @@ import { colours } from './worldChart';
 import type { Area, Evidence, Records } from './societyData';
 
 const highlight = ['#66ffdf', '#ffbc63'];
-export const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
+
 export const link = (href: string, name: string): HTMLAnchorElement =>
   el('a', { href, target: '_blank', rel: 'noopener' }, name);
 export const caption = (text: string): HTMLElement => el('div', { class: 'energy-caption' }, text);
@@ -28,9 +29,9 @@ function change(series: Point[], year: number, m: Metric) {
 function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
   const { name, point, series } = area;
   const row = series.find((r) => r.year === year);
-  const n = row?.[m] ?? null;
-  const text =
-    n === null ? 'Unavailable' : compact.format(n) + (m === 'person' ? ' W/person' : ' GW');
+  const value = amount(row, m);
+  const proxy = m === 'person' ? row?.proxy : undefined;
+  const text = value === '—' ? 'Unavailable' : value + (m === 'person' ? ' W/person' : ' GW');
   const title = name + ' · ' + text;
   const focus = () => {
     if (point) fly(point);
@@ -41,8 +42,8 @@ function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
   const detail = el(
     'details',
     {},
-    el('summary', {}, change(series, year, m)),
-    row?.flag ?? '',
+    el('summary', {}, (proxy !== undefined ? 'Estimate · ' : '') + change(series, year, m)),
+    proxy ?? row?.flag ?? '',
     ' ',
     row?.note ?? '',
   );
@@ -91,8 +92,7 @@ function evidence(item: Evidence, body: HTMLElement, marks: Mark[], fly: Fly, ma
   });
 }
 
-function columnHeight(area: Area, year: number, m: Metric, spikes: boolean) {
-  const value = area.series.find((r) => r.year === year)?.[m];
+function columnHeight(value: number | null | undefined, m: Metric, spikes: boolean) {
   return value === null || value === undefined
     ? null
     : spikes
@@ -103,7 +103,13 @@ function shortName(area: Area) {
   if (area.code === 'US') return 'US primary';
   return area.code === 'SE' ? area.name : area.code === 'EW' ? 'Eng. & Wales' : area.code;
 }
-function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean) {
+function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean, marks: Mark[]) {
+  if (marks.some((mark) => mark.proxy === true))
+    body.append(
+      caption(
+        '≈ Estimated W/person. Dates or boundaries differ. Open a country’s estimate for details. Charts and matched totals exclude these estimates.',
+      ),
+    );
   body.append(
     caption(
       atlas
@@ -158,6 +164,13 @@ function evidencePins(
   }
   return romanMap;
 }
+function measure(area: Area, year: number, m: Metric, spikes: boolean) {
+  const reading = area.series.find((r) => r.year === year);
+  return {
+    height: columnHeight(reading?.[m], m, spikes),
+    proxy: m === 'person' && reading?.proxy !== undefined,
+  };
+}
 export function compareRates(
   state: ViewState,
   records: Records,
@@ -172,11 +185,11 @@ export function compareRates(
   for (const area of areas) {
     const index = selected.indexOf(area.code);
     const colour = highlight[index] ?? '#73caff';
-    const height = columnHeight(area, year, m, atlas !== undefined);
+    const { height, proxy } = measure(area, year, m, atlas !== undefined);
     const point = area.point;
     if (index === -1) {
       if (state.energyDisplay !== 'pair' && point && height !== null)
-        marks.push({ point, colour, height });
+        marks.push({ point, colour, height, proxy });
       continue;
     }
     const row = entry(area, year, m, colour, fly);
@@ -185,6 +198,7 @@ export function compareRates(
         point,
         colour,
         height,
+        proxy,
         ...(atlas && state.energyDisplay === 'clear'
           ? {}
           : { label: shortName(area) + ' · ' + row.text }),
@@ -195,7 +209,7 @@ export function compareRates(
     if (!point) box.append(caption('No matching outline'));
     body.append(box);
   }
-  if (areas.length) accountingNote(state, body, atlas !== undefined);
+  if (areas.length) accountingNote(state, body, atlas !== undefined, marks);
   const romanMap = evidencePins(cases, body, marks, fly, !areas.length);
   return { marks, sectors: [], romanMap, ...(atlas ? { atlas } : {}) };
 }

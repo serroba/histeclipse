@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
-import { Group, InstancedMesh } from 'three';
+import { type BufferGeometry, Group, InstancedMesh } from 'three';
 import * as v from 'valibot';
 import { describe, expect, it, vi } from 'vitest';
 import { EnergyMetabolismSchema } from '../../data/energyMetabolism';
@@ -706,13 +706,28 @@ describe('metabolic rates anchored to Earth', () => {
       menu.dispatchEvent(new Event('change'));
       show();
     }
-    expect(panel?.textContent).toContain('168 areas mapped');
+    expect(panel?.textContent).toContain('187 areas mapped');
+    expect(panel?.textContent).toContain('Dashed spikes · 19 estimates');
     expect(panel?.querySelector('.spike-scale')?.textContent).toContain('10,000+');
     choose('3D display', 'clear');
     expect(pins).toHaveBeenLastCalledWith([]);
     choose('3D display', 'pair');
     expect(mesh.count).toBe(2);
     choose('First area', 'IND');
+    expect(mesh.count).toBe(2);
+    expect(panel?.textContent).toContain('India · ≈643 W/person');
+    expect(panel?.textContent).toContain('1 estimate (≈)');
+    expect(panel?.querySelector('.energy-steps')?.textContent).toContain('≈643');
+    choose('First area', 'AUS');
+    expect(panel?.textContent).toContain('Australia · ≈3,800 W/person');
+    expect(panel?.textContent).toContain('Energy excludes overseas territories');
+    const bars: BufferGeometry = mesh.geometry as BufferGeometry;
+    expect(bars.getAttribute('dashed').getX(0)).toBe(1);
+    choose('Power measure', 'power');
+    expect(panel?.textContent).not.toContain('≈');
+    expect(bars.getAttribute('dashed').getX(0)).toBe(0);
+    choose('Power measure', 'person');
+    choose('First area', 'UKR');
     expect(mesh.count).toBe(1);
     expect(panel?.textContent).toContain('1 area mapped');
     expect(panel?.querySelector('.energy-steps')?.textContent).toContain('—');
