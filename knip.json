@@ -3,6 +3,7 @@
   "ignore": ["eslint.boundaries.js"],
   "ignoreExportsUsedInFile": false,
   "entry": [
+    "compare/main.ts",
     "search/sitePassages.ts",
     "public/explore/search.js",
     "public/accounts/accounts.js",

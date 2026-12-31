@@ -76,6 +76,12 @@ function legend(actions: Actions) {
 }
 
 function choices(actions: Actions) {
+  const pair = element(
+    'a',
+    { class: 'energy-pair', target: '_blank', rel: 'noopener' },
+    'Compare two societies ↗',
+  );
+
   const list = element('select', { 'aria-label': 'Energy reporting area' });
   list.addEventListener('change', () => {
     actions.pick(list.value);
@@ -83,7 +89,17 @@ function choices(actions: Actions) {
   let current: EnergyFile | undefined;
   return {
     list,
-    show(file: EnergyFile, code: string | null) {
+    pair,
+    show({ file, code, year, measure }: View, outside: boolean) {
+      pair.href =
+        './compare/?' +
+        new URLSearchParams({
+          a: code ?? 'DNK',
+          year: String(year),
+          metric: measure === 'person' ? 'person' : 'power',
+          ...(outside ? { view: year >= 1965 || year === 1800 ? 'world' : 'history' } : {}),
+        }).toString();
+
       if (file !== current) {
         current = file;
         const areas = Object.entries(file.countries).sort(([, a], [, b]) =>
@@ -211,6 +227,7 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
       count,
       fixed.root,
       picker.list,
+      picker.pair,
       status,
       history.element,
       related.root,
@@ -245,7 +262,7 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
         summary.textContent = 'Covered areas · ' + formatted(file, year, measure);
         count.textContent = coverage(file, year);
         fixed.show(file, year, measure);
-        picker.show(file, code);
+        picker.show(view, outside);
         status.textContent = mapStatus(view);
         related.show(file, code, year);
         if (code === null) history.hide();

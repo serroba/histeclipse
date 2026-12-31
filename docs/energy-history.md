@@ -497,3 +497,37 @@ a reported zero. The sum of reported uses is partial whenever any use is missing
 Only compare all seven uses with domestic supply when every component is present.
 The companion raw-wheat series is a separate check in tonnes. The source notes give
 the three archive digests, filters, original units and conditions for reuse.
+
+## Comparing societies
+
+[Compare societies](https://histeclipse.limits.world/compare/) opens separately so
+the globe keeps its camera, layers and year. Share the resulting URL to reproduce
+the selected areas, dates, units and alignment. The final energy view reads the
+same UN balances, population matches and reporting notes as the globe. The
+world view reads the Energy Institute series, with 1800 kept separate. Primary
+supply includes conversion inputs that cannot be added to final use.
+
+- Annual power equals joules divided by seconds. A decade change is 100 times
+  the ratio of the end and start rates minus 100. Require all eleven observations,
+  a positive base and no change in reporting scope. A peak uses the first
+  maximum of the chosen measure in the complete displayed window.
+- The formation comparison uses calendar offsets from the creation of
+  [Czechia and Slovakia](https://www.un.org/en/about-us/member-states/czechoslovakia)
+  and [South Sudan](https://www.un.org/en/about-us/member-states/south-sudan).
+  Earlier observations are excluded. South Sudan has no figure in year zero.
+  These anchors describe states and cannot date a civilisation.
+- Historical cards have independent observation selectors. The coal and
+  wood equivalents vary assumptions about heat input. Grain, traction,
+  timber growth and food remain outside those calculations. Never add
+  charcoal to the wood used to make it or labour to the food that sustained it.
+- Rebuild the small set of common US and Swedish observations with
+  `python3 scripts/compare_snapshots.py /path/to/histeclipse-earth/docs/releases`.
+  Keep [credits and limits](../public/downloads/comparison/sources.txt) with it.
+  Detailed tables remain on Earth. US wheat loads only for US comparisons.
+
+Open **Energy imports and fuel mix** on either area to read the same pinned
+Earth release as the map. Check the reporting code and exact final TJ for the
+selected year. Show gross imports divided by primary production plus imports
+only for reported, nonnegative amounts with a positive sum. Both raw terms
+and signed flows retain their own flags. Carrier shares use final consumption
+as their denominator. Neither measure is a share of world primary supply.

@@ -9,5 +9,5 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["src", "search", "public/explore/search.js", "public/accounts/accounts.js"]
+  "include": ["compare", "src", "search", "public/explore/search.js", "public/accounts/accounts.js"]
 }

@@ -96,6 +96,7 @@
   cursor: pointer;
 }
 
+.energy-pair,
 .energy-source a {
   color: var(--accent);
 }
