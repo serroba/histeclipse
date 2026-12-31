@@ -305,9 +305,12 @@
 }
 
 .galaxy-visit button + button {
-  border-left: 1px solid var(--panel-border);
   color: #ffd678;
   white-space: normal;
+}
+
+.galaxy-visit button:not([hidden]) + button {
+  border-left: 1px solid var(--panel-border);
 }
 
 .galaxy-visit button[hidden] {

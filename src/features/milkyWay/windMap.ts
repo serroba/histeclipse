@@ -11,7 +11,6 @@ const X = 240;
 const Y = 164;
 const PER_KPC = 22;
 const SUN_Y = Y + PER_KPC * R0_KPC;
-export const DISC = { x: X, y: Y, sunY: SUN_Y, perKpc: PER_KPC };
 const STARS: Record<Population, string> = {
   young: '#77bfff6b',
   thin: '#fff1d74b',
@@ -20,7 +19,7 @@ const STARS: Record<Population, string> = {
   bar: '#ffb16938',
 };
 
-export function galaxyBackground(): HTMLCanvasElement {
+function galaxyBackground(): HTMLCanvasElement {
   const canvas = element('canvas', { width: '960', height: '800', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;

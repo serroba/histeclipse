@@ -1,6 +1,7 @@
 import { blackHoleName } from '../../astro/blackHoleNames';
 import { ARMS, galacticName, type Arm } from '../../astro/milkyWay';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
+import { MAGNETAR_START } from '../../state/slices/sheets';
 import { GALAXY_VIEW } from '../../state/slices/display';
 import { BODY_RADIUS } from '../../globe/bodyRadius';
 import { atMilkyWayOrBeyond } from '../../ui/railScale';
@@ -14,6 +15,7 @@ type Stop = Pick<
   | 'camera'
   | 'focus'
   | 'galactic'
+  | 'flare'
   | 'centre'
   | 'on'
   | 'constellation'
@@ -50,6 +52,8 @@ function visitControls(
         bar.hidden = name === undefined;
         if (name === undefined || id === null) return;
         bar.dataset['destination'] = id;
+        // Zooming out of the flare releases the star at the Milky Way stop.
+        back.hidden = id === 'flare';
         about.textContent = name + ' ⓘ';
         about.setAttribute('aria-label', 'About ' + name);
         about.onclick = () => {
@@ -74,6 +78,7 @@ function savedStop({
   constellation,
   ma,
   galactic,
+  flare,
   centre,
   close,
   cosmos,
@@ -88,6 +93,7 @@ function savedStop({
     constellation,
     ma,
     galactic,
+    flare,
     centre,
     close,
     cosmos,
@@ -112,6 +118,7 @@ function arrive(
     ageGyr: null,
     focus: id === 'sun' ? 'sun' : 'earth',
     ma: arm ? state.ma : null,
+    flare: id === 'flare' ? MAGNETAR_START : null,
     galactic: centre || id === 'sun' ? null : id,
     centre,
     camera: camera ?? state.camera,
@@ -120,6 +127,7 @@ function arrive(
 
 interface GalaxyTravel {
   show(state: ViewState): void;
+  back(): void;
   readonly goInside: (centre?: 'sgra' | 'eht') => void;
   /** One history step to a close-up, with its own system selected when the reader leaves. */
   readonly visitHole: (key: string) => void;
@@ -200,6 +208,7 @@ export function galaxyTravel(
       active = visible ? id : null;
       controls.update(active);
     },
+    back: returnToView,
     goInside: (centre: 'sgra' | 'eht' = 'sgra') => {
       visit('centre', centre);
     },

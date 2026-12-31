@@ -40,6 +40,10 @@ describe('what the ruler names round a point in space', () => {
   });
 
   it('at a black hole a star left, or a spiral arm: that, then the Galaxy', () => {
+    expect(ruler({ galactic: 'flare' })).toEqual([
+      ['SGR 1806−20', '2,500 light-years'],
+      ['Milky Way', '160,000 light-years'],
+    ]);
     expect(ruler({ galactic: 'gaia-bh1' })).toEqual([
       ['Gaia BH1', '2,500 light-years'],
       ['Milky Way', '160,000 light-years'],

@@ -1,10 +1,11 @@
-import { MathUtils } from 'three';
-import { SOURCE } from './flareGalaxy';
+import { Vector3 } from 'three';
+import type { LayerHost } from '../../globe/layerHost';
+import { MAGNETAR } from './flareGalaxy';
+import { sunInModel } from './galaxyPlacement';
 import { element } from '../../ui/dom';
 import { svg } from './galaxyPanel';
 import { magnetar } from './magnetar';
-import { DISC, galaxyBackground } from './windMap';
-import { DISTANCE, IGNITION, DIRECT, ECHO, MOON, secondsAt, type FlareMoment } from './flareTime';
+import { DIRECT, ECHO, MOON, secondsAt, type FlareMoment } from './flareTime';
 
 const cyan = '#85f4ff';
 const gold = '#ffce74';
@@ -16,72 +17,12 @@ const label = (x: number, y: number, text: string) =>
 const line = (d: string, stroke: string) =>
   svg('path', { d, fill: 'none', stroke, 'stroke-width': '2' });
 
-function galacticScene() {
-  const sky = svg('svg', { viewBox: '0 0 480 400' });
-  const root = element('div', { class: 'wind-map flare-galaxy' }, galaxyBackground(), sky);
-  const { x, y, sunY } = DISC;
-  const { x: sx, y: sy } = SOURCE;
-  const distance = Math.hypot(sx - x, sy - sunY);
-  const front = disc(sx, sy, 0, '#70edff0c');
-  front.setAttribute('class', 'flare-front');
-  const ray = line('', cyan);
-  const point = disc(sx, sy, 4, 'white');
-  sky.append(
-    svg('path', {
-      d: `M${sx.toFixed(1)} ${sy.toFixed(1)}L240 ${sunY.toFixed(1)}`,
-      class: 'wind-ruler',
-    }),
-    front,
-    ray,
-    line('M207 154L171 113H36', cyan),
-    label(36, 103, 'SGR 1806−20'),
-    disc(sx, sy, 15, '#8ffaff44'),
-    disc(sx, sy, 7, cyan),
-    disc(x, y, 3, 'white'),
-    label(253, 170, 'Galactic centre'),
-    disc(x, sunY, 12, '#ffcd7240'),
-    disc(x, sunY, 5, gold),
-    label(259, 350, 'Solar System'),
-    point,
-  );
-  const route = svg('svg', { viewBox: '0 0 480 400', class: 'flare-route', 'aria-hidden': 'true' });
-  const guide = line('M225 250L240 343', gold);
-  guide.setAttribute('stroke-dasharray', '4 5');
-  route.append(
-    guide,
-    line('M233 335L240 343L244 332', gold),
-    disc(x, sunY, 7, gold),
-    label(259, 350, 'Solar System'),
-    label(251, 303, DISTANCE.toLocaleString('en') + ' light-years'),
-    line('M155 91L117 44H23', cyan),
-    label(23, 33, 'SGR 1806−20'),
-  );
-  return {
-    root,
-    sx,
-    sy,
-    sky,
-    route,
-    show(fraction: number) {
-      const endX = sx + (x - sx) * fraction;
-      const endY = sy + (sunY - sy) * fraction;
-      front.setAttribute('r', String(distance * fraction));
-      ray.setAttribute(
-        'd',
-        `M${sx.toFixed(1)} ${sy.toFixed(1)}L${endX.toFixed(1)} ${endY.toFixed(1)}`,
-      );
-      point.setAttribute('cx', String(endX));
-      point.setAttribute('cy', String(endY));
-    },
-  };
-}
-
 /** Project the viewer's two equirectangular maps onto shaded spheres once.
  * A coloured disc behind each one keeps the geometry legible without images. */
 function globe(url: string, x: number, y: number, radius: number) {
   const canvas = element('canvas', { width: '320', height: '320' });
   canvas.style.left = `${String((x - radius) / 4.8)}%`;
-  canvas.style.top = `${String((y - radius) / 4)}%`;
+  canvas.style.top = `${String((y - radius) / 1.92)}%`;
   canvas.style.width = `${String(radius / 2.4)}%`;
   const image = new Image();
   image.onload = () => {
@@ -114,33 +55,33 @@ function globe(url: string, x: number, y: number, radius: number) {
 }
 
 function localScene(base: string) {
-  const sky = svg('svg', { viewBox: '0 0 480 400' });
+  const sky = svg('svg', { viewBox: '0 0 480 192' });
   const root = element(
     'div',
     { class: 'flare-local' },
     sky,
-    globe(base + 'textures/earth-blue-marble-2048.webp', 136, 260, 75),
-    globe(base + 'textures/moon-lroc-1k.jpg', 398, 119, 26),
+    globe(base + 'textures/earth-blue-marble-2048.webp', 110, 126, 50),
+    globe(base + 'textures/moon-lroc-1k.jpg', 398, 49, 26),
   );
   const front = line('', cyan);
   front.setAttribute('class', 'flare-front');
   // The incoming hemisphere ionises first. Draw from the sub-flare point
   // towards both limbs as the plane advances across the atmosphere.
-  const atmosphere = svg('path', { d: 'M55 260A81 81 0 0 1 136 179M55 260A81 81 0 0 0 136 341' });
+  const atmosphere = svg('path', { d: 'M55 126A55 55 0 0 1 110 71M55 126A55 55 0 0 0 110 181' });
   atmosphere.setAttribute('class', 'flare-air');
-  const echo = disc(372, 119, 0, 'none');
+  const echo = disc(372, 49, 0, 'none');
   echo.setAttribute('class', 'flare-echo');
-  const receiver = disc(55, 130, 13, gold);
-  const pulse = disc(55, 130, 13, cyan);
-  const path = line('M372 119L55 130', gold);
+  const receiver = disc(55, 60, 13, gold);
+  const pulse = disc(55, 60, 13, cyan);
+  const path = line('M372 49L55 60', gold);
   path.setAttribute('stroke-dasharray', '4 6');
-  const scatter = disc(372, 119, 7, gold);
+  const scatter = disc(372, 49, 7, gold);
   sky.append(
-    disc(136, 260, 81, '#3677a4'),
-    disc(136, 260, 75, '#133d66'),
-    disc(398, 119, 26, '#a2a5af'),
-    line('M165 53H267l-9 -7M267 53l-9 7', cyan),
-    label(164, 40, 'Gamma rays'),
+    disc(110, 126, 55, '#3677a4'),
+    disc(110, 126, 50, '#133d66'),
+    disc(398, 49, 26, '#a2a5af'),
+    line('M174 39H310l-9 -7M310 39l-9 7', cyan),
+    label(186, 27, 'Gamma rays'),
     atmosphere,
     front,
     path,
@@ -148,23 +89,23 @@ function localScene(base: string) {
     scatter,
     receiver,
     pulse,
-    line('M34 130H76', '#b9d6ff'),
-    disc(55, 130, 6, 'white'),
-    label(22, 108, 'INTEGRAL'),
-    label(373, 78, 'Moon'),
-    label(111, 371, 'Earth'),
-    label(262, 245, 'Upper atmosphere'),
-    line('M260 253H242L215 265', '#90d6ff'),
+    line('M34 60H76', '#b9d6ff'),
+    disc(55, 60, 6, 'white'),
+    label(11, 34, 'INTEGRAL'),
+    label(371, 99, 'Moon'),
+    label(7, 176, 'Earth'),
+    label(201, 145, 'Upper atmosphere'),
+    line('M196 138H181L165 127', '#90d6ff'),
   );
   return {
     root,
     show(tick: number) {
       const x = 55 + (317 * secondsAt(tick)) / secondsAt(MOON);
       // The Earth blocks part of the incident plane. Rays higher up continue to the Moon.
-      const d = (x < 398 ? 'M0 0' : 'M0 0V93M0 145') + (x <= 136 ? 'V400' : 'V185M0 335V400');
+      const d = (x < 398 ? 'M0 0' : 'M0 0V23M0 75') + (x <= 110 ? 'V192' : 'V76M0 176V192');
       front.setAttribute('transform', `translate(${String(x)} 0)`);
       front.setAttribute('d', d);
-      const arc = 81 * Math.acos(Math.min(1, Math.max(0, (136 - x) / 81)));
+      const arc = 55 * Math.acos(Math.min(1, Math.max(0, (110 - x) / 55)));
       atmosphere.setAttribute('stroke-dasharray', String(arc) + ' 130');
       atmosphere.style.opacity =
         tick < DIRECT ? '0' : String(Math.max(0.54, 1 - (tick - DIRECT) / 140));
@@ -178,88 +119,99 @@ function localScene(base: string) {
   };
 }
 
-interface FlareScene {
-  figure: HTMLElement;
-  frame: HTMLElement;
-  release: () => void;
-  show(m: FlareMoment): void;
-}
-
-export function flareScene(base: string): FlareScene {
-  const galaxy = galacticScene();
-  const local = localScene(base);
-  const caption = element('figcaption');
-  const source = element('div', { class: 'flare-star' });
-  const frame = element(
-    'div',
-    { class: 'flare-frame' },
-    galaxy.root,
-    source,
-    galaxy.route,
-    local.root,
-  );
-  const figure = element('figure', { class: 'flare-scene' }, frame, caption);
-  galaxy.route.style.opacity = '0';
-  let star: ReturnType<typeof magnetar>;
-  function openStar() {
-    const canvas = element('canvas', {
-      'aria-label': 'SGR 1806−20 and its magnetic field',
-      role: 'img',
-    });
-    source.hidden = false;
-    source.replaceChildren(canvas);
-    star = magnetar(canvas);
-    // Without a second WebGL context the Galaxy map still locates the source.
-    if (!star) source.hidden = true;
-  }
-  function showStar(tick: number) {
-    if (!source.firstChild) openStar();
-    if (!star) {
-      caption.textContent = 'SGR 1806−20 · 3D view unavailable';
-      return;
-    }
-    source.hidden = false;
-    const pull = MathUtils.smoothstep(tick, -80, 0);
-    const fade = MathUtils.smoothstep(tick, -36, 0);
-    const scale = 0.72 - 0.66 * pull;
-    // Shrink in place, leaving the route and the Sun fixed as the scales change.
-    const dx = galaxy.sx / 480 - 0.5;
-    const dy = galaxy.sy / 400 - 0.5;
-    source.style.opacity = String(1 - fade);
-    galaxy.sky.style.opacity = String(MathUtils.smoothstep(tick, -38, -19));
-    galaxy.route.style.opacity = String(1 - MathUtils.smoothstep(tick, -38, -19));
-    star.draw(tick, scale, dx, dy);
-    caption.textContent =
-      tick < IGNITION ? 'Star enlarged · Drag to turn it' : 'Star enlarged · Gamma-ray pulse';
+/** The two ends and the light between them in the orbiting globe's own
+ * projection. Leave the globe free for dragging and the rail free for zoom. */
+function route(host: LayerHost) {
+  const sky = svg('svg', { class: 'flare-route', 'aria-hidden': 'true' });
+  const guide = line('', gold);
+  guide.setAttribute('stroke-dasharray', '4 5');
+  const ray = line('', cyan);
+  const dot = disc(0, 0, 4, 'white');
+  const source = disc(0, 0, 5, cyan);
+  const sun = disc(0, 0, 5, gold);
+  const name = label(0, 0, 'SGR 1806−20');
+  const solar = label(0, 0, 'Solar System');
+  sky.append(guide, ray, source, sun, dot, name, solar);
+  const point = new Vector3();
+  const project = (v: Vector3) => {
+    const { clientWidth: w, clientHeight: h } = host.container;
+    point.copy(v).applyMatrix4(host.camera.matrixWorldInverse);
+    const behind = point.z >= 0;
+    point.applyMatrix4(host.camera.projectionMatrix);
+    const x = ((1 + point.x) * w) / 2;
+    const y = ((1 - point.y) * h) / 2;
+    return { x, y, behind, xy: String(x) + ' ' + String(y) };
+  };
+  type Place = ReturnType<typeof project>;
+  function place(node: SVGElement, p: Place, text = false) {
+    const right = p.x > host.container.clientWidth / 2;
+    if (text) node.setAttribute('text-anchor', right ? 'end' : 'start');
+    const x = p.x + (text ? (right ? -10 : 10) : 0);
+    const y = p.y + (text ? 4 : 0);
+    node.setAttribute('transform', 'translate(' + String(x) + ' ' + String(y) + ')');
   }
   return {
-    figure,
-    frame,
+    sky,
+    draw(at: Vector3, home: Vector3, m: FlareMoment) {
+      const a = project(at);
+      const b = project(home);
+      const hide = a.behind || b.behind || host.camera.position.distanceTo(at) < 2e13;
+      sky.style.display = hide ? 'none' : '';
+      if (hide) return;
+      const pos = project(new Vector3().lerpVectors(at, home, m.local ? 1 : m.travelled));
+      guide.setAttribute('d', 'M' + a.xy + 'L' + b.xy);
+      ray.setAttribute('d', 'M' + a.xy + 'L' + pos.xy);
+      place(dot, pos);
+      place(source, a);
+      place(name, a, true);
+      place(sun, b);
+      place(solar, b, true);
+      solar.style.display = Math.abs(a.y - b.y) < 19 && Math.abs(a.x - b.x) < 115 ? 'none' : '';
+    },
+  };
+}
+
+export function flareScene(
+  host: LayerHost,
+  base: string,
+): {
+  inset: HTMLElement;
+  show(m: FlareMoment): void;
+  release(): void;
+} {
+  const local = localScene(base);
+  const path = route(host);
+  const at = new Vector3();
+  const home = new Vector3();
+  let star: ReturnType<typeof magnetar> | undefined;
+  let moment: FlareMoment | undefined;
+  host.afterRender(() => {
+    if (!moment || !star) return;
+    const galaxy = host.scene.getObjectByName('galaxy');
+    if (galaxy?.visible !== true) return;
+    at.set(...MAGNETAR).applyMatrix4(galaxy.matrix);
+    home.set(...sunInModel(0)).applyMatrix4(galaxy.matrix);
+    star.draw(at, moment);
+    path.draw(at, home, moment);
+  });
+  return {
+    inset: local.root,
+    show(m: FlareMoment) {
+      if (!star) {
+        star = magnetar(host);
+        host.container.append(path.sky);
+      }
+      moment = m;
+      local.root.hidden = !m.local;
+      if (m.local) local.show(m.tick);
+      host.requestRender();
+    },
     release() {
       star?.dispose();
       star = undefined;
-      galaxy.sky.style.opacity = '1';
-      galaxy.route.style.opacity = '0';
-      source.replaceChildren();
-    },
-    show(m: FlareMoment) {
-      galaxy.root.hidden = m.local;
-      figure.classList.toggle('is-local', m.local);
-      local.root.hidden = !m.local;
-      if (m.tick >= 0) {
-        source.hidden = true;
-        galaxy.route.style.opacity = '0';
-        galaxy.sky.style.opacity = '1';
-      }
-      if (m.local) local.show(m.tick);
-      else galaxy.show(m.travelled);
-      if (m.tick < 0) {
-        showStar(m.tick);
-        return;
-      }
-      caption.textContent = m.local
-        ? 'Blue flash · Gold echo · Sizes exaggerated'
-        : 'Milky Way model · The blue ring travels at light speed';
+      moment = undefined;
+      path.sky.remove();
+      host.requestRender();
     },
   };
 }

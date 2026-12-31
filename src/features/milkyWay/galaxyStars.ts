@@ -18,8 +18,6 @@ import {
   NormalBlending,
   Points,
   PointsMaterial,
-  Matrix4,
-  type PerspectiveCamera,
 } from 'three';
 import {
   galaxyModel,
@@ -123,6 +121,7 @@ interface Brightness {
 interface Shown {
   readonly ma: number;
   readonly atCentre?: boolean;
+  readonly selected?: string | null;
   readonly followingWave?: boolean;
 }
 
@@ -134,7 +133,7 @@ interface GalaxyStars {
   /** Colour says how we know it: the model in grey. */
   known(known: boolean): void;
   /** Draw the light, if that is how they are drawn, over the frame. */
-  draw(flare?: PerspectiveCamera | null): void;
+  draw(): void;
 }
 
 /** The stars, added to `group`, which places them. */
@@ -178,23 +177,19 @@ export function galaxyStars(host: LayerHost, group: Group): GalaxyStars {
       else light?.moved(ma);
     },
     show(to, brightness, input) {
-      share = to;
+      share = input?.selected === 'flare' ? to * 0.72 : to;
       dimmed = brightness;
       patternsNow = input === null ? 0 : patternsShown(input.ma);
-      inside = input?.atCentre === true || input?.followingWave === true;
+      inside =
+        input?.atCentre === true || input?.selected === 'flare' || input?.followingWave === true;
       asPoints();
     },
     known(known) {
       grey = known;
       look(known);
     },
-    draw(flare) {
-      host.container.toggleAttribute('data-flare-disc', Boolean(light && group.visible && flare));
+    draw() {
       if (!light || !group.visible) return;
-      if (flare) {
-        light.draw(flare, new Matrix4(), 0.78, [1, 1, 1, 1, 1], false);
-        return;
-      }
       const from = outside(host.camera, group.matrix);
       if (inside && from !== out) host.requestRender();
       out = from;

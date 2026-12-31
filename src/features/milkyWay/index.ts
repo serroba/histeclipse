@@ -8,7 +8,6 @@
  * Outside this folder, import from here only (#487).
  */
 
-import { MAGNETAR_START } from '../../state/slices/sheets';
 import { ARMS } from '../../astro/milkyWay';
 import { patternsShown } from '../../astro/galaxyModel';
 import { outerLayer } from './outerLayer';
@@ -30,8 +29,7 @@ import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { panelBeside, type PanelBeside } from './sidePanel';
 import { insideGalaxy, topicsOnPhones } from './galaxyTopics';
-import { flareJourney } from './flareJourney';
-import type { FlareLens } from './flareGalaxy';
+import { visitFlare } from './flareJourney';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
 import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
@@ -51,7 +49,7 @@ const SYSTEM = 'system-';
 
 export const milkyWayFeature = feature({
   id: 'milkyWay',
-  needs: ['cards', 'camera', 'zoomRail'],
+  needs: ['cards', 'camera', 'zoomRail', 'overPage'],
   picks: 'galaxy',
   watches: (state) => [
     state.layers,
@@ -91,8 +89,6 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const lens: FlareLens = { camera: null };
-    const flare = context.globe.addLayer(flareJourney(context, lens));
     const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
@@ -140,6 +136,9 @@ export const milkyWayFeature = feature({
       },
       holes.closeUp,
     );
+    const flare = visitFlare(context, () => {
+      travel.back();
+    });
     const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
@@ -157,8 +156,8 @@ export const milkyWayFeature = feature({
         travel.show(state);
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
-        const map = panel.view(state);
-        flare.update(state.flare);
+        const map = state.galactic === 'flare' ? null : panel.view(state);
+        const visiting = flare(state);
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
@@ -166,8 +165,8 @@ export const milkyWayFeature = feature({
         // A wide screen's panel stands where a phone's drawer does (#2343).
         panel.show(state, seen?.topic ?? null);
         const space = knownAt(seen);
-        galaxy.update(space && state.flare !== null ? { ...space, lens } : space);
-        holes.show(here.update(space));
+        galaxy.update(space);
+        holes.show(here.update(visiting ? null : space));
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(visibleStars(state, sunKm, space));
@@ -197,7 +196,7 @@ function visibleStars(
   space:
     (Parameters<typeof starsIn>[1] & { ma: number; topic: Parameters<typeof haloShown>[0] }) | null,
 ) {
-  return state.wave === null && space?.ma === 0
+  return state.galactic !== 'flare' && state.wave === null && space?.ma === 0
     ? starsIn(sunKm, space, haloShown(space.topic))
     : null;
 }
@@ -253,7 +252,6 @@ function picks(
     if (id.startsWith(COLOUR_PICK)) context.change(colouredBy(id));
     else if (id.startsWith(LIT_PICK)) context.change(litBy(id));
     else if (id === 'nearby') to.go.exoplanets();
-    else if (id === 'flare') context.change((state) => ({ ...state, flare: MAGNETAR_START }));
     else if (id === 'winds') to.go.winds();
     else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();

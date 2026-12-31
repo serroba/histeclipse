@@ -262,8 +262,9 @@ export function orbitsSince(ma: number): number {
   return sunAngleBack(ma) / 360;
 }
 
-/** The name of a spiral arm or a black hole a star left: the point in focus, the rail, the cards. */
+/** The name of a Galactic destination: the point in focus, the rail, the cards. */
 export function galacticName(id: string | null): string | undefined {
   if (id === null) return undefined;
+  if (id === 'flare') return 'SGR 1806−20';
   return blackHoleName(id) ?? ARMS.find((arm) => arm.id === id)?.name;
 }

@@ -1,7 +1,7 @@
 import type { Destination } from './destinations';
 
 export const FLARE_VIEW =
-  'cam=27.13,122.87,360000000000000&t=2004-12-27T21:30Z&layers=milkyWay&topic=stars&flare=-180';
+  'galactic=flare&cam=27.13,-167.14,3710000000000&t=2004-12-27T21:30Z&layers=milkyWay&topic=stars&flare=-180';
 
 export const FLARE_DESTINATION: Destination = {
   id: 'magnetar-flare',

@@ -34,7 +34,7 @@ import { oneOf, readSlice, writeSlice } from './slice';
 import { DEEP_PARAMS } from './slices/deep';
 import { closeKey, DISPLAY_PARAMS, GALAXY_VIEW, isGalaxyView, parseSite } from './slices/display';
 import { HISTORY_PARAMS } from './slices/history';
-import { SHEETS_PARAMS } from './slices/sheets';
+import { SHEETS_PARAMS, FLARE_WIDE, FLARE_DISTANCE } from './slices/sheets';
 import { presetWindow } from './timeAxis';
 import {
   CAMERA_DISTANCE_RANGE,
@@ -146,9 +146,23 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
     state = { ...state, yearsWindow: presetWindow('industrial', LAST_YEAR) };
   }
+  // Older flare links carried the overview camera behind the journey. Fly the
+  // same orbit as a visit from Stars, at the scale of the shared frame.
+  if (state.flare !== null && state.galactic === null)
+    state = {
+      ...state,
+      ...GALAXY_VIEW,
+      galactic: 'flare',
+      close: null,
+      cosmos: null,
+      camera: {
+        target: { latitude: 27.13, longitude: -167.14 },
+        distance: state.flare < FLARE_WIDE ? 3.71e12 : FLARE_DISTANCE,
+      },
+    };
   // Older links could keep the black hole selected all the way to the horizon.
   if ((state.centre !== null || state.galactic !== null) && wholeGalaxy(state.camera.distance))
-    state = { ...state, centre: null, galactic: null, constellation: null };
+    state = { ...state, centre: null, galactic: null, flare: null, constellation: null };
   // A close-up selects the body it is of, whatever else the link says (#2036).
   if (state.close !== null) state = { ...state, cosmos: closeKey(state.close) };
   // The universe's clock among the galaxies reads the age alone (#1950); the distances' scale

@@ -277,6 +277,25 @@ export function galaxyCard(
   go: GalaxyGoes,
   holes: readonly BlackHole[] = [],
 ): MarkerCardContent | null {
+  if (key === 'flare')
+    return {
+      title: 'SGR 1806−20',
+      facts: [
+        ['What', 'A magnetar, a neutron star with an intense magnetic field.'],
+        [
+          'Where',
+          'Near the Galactic centre, about 28,400 light-years from the Solar System. The distance is uncertain by thousands of light-years.',
+        ],
+        [
+          'The flare',
+          'On 27 December 2004 the flash reached Earth’s upper atmosphere. INTEGRAL detected an echo from the Moon 2.8 seconds later.',
+        ],
+      ],
+      note: 'The star and its field are greatly enlarged. Drag to orbit the star. Play the flare to follow the wave out to the Solar System.',
+      links: [SOURCES.mcgillMagnetars, SOURCES.bibby2008, SOURCES.mereghetti2005].map(
+        ({ name, url }) => ({ label: name, href: url }),
+      ),
+    };
   if (key === 'centre') return centreCard(pictures, go);
   if (key === 'sun') return sunCard(go);
   const own = STELLAR_BLACK_HOLES.find((each) => each.key === key);

@@ -63,23 +63,6 @@ const BRIGHT = { old: 1, arms: 1 } as const;
 const TODAY = { ma: 0 } as const;
 
 describe('the Galaxy drawn as light', () => {
-  it('uses the same starlight for the flare and returns to the original view', () => {
-    const { host, stars } = setup('EXT_color_buffer_float');
-    stars.place(0);
-    stars.show(1, BRIGHT, TODAY);
-    const bearing = host.camera.matrixWorld.clone();
-    const lens = new PerspectiveCamera(36, 1, 1, 200);
-    lens.position.z = 80;
-    lens.updateMatrixWorld();
-    stars.draw(lens);
-    expect(host.container.hasAttribute('data-flare-disc')).toBe(true);
-    expect(host.drawOver).toHaveBeenCalledOnce();
-    expect(host.camera.matrixWorld).toEqual(bearing);
-    stars.draw();
-    expect(host.container.hasAttribute('data-flare-disc')).toBe(false);
-    expect(host.drawOver).toHaveBeenCalledTimes(2);
-  });
-
   it('stays points where the browser cannot add light up', () => {
     const { host, stars, points } = setup(null);
     stars.place(0);

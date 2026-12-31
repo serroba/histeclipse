@@ -236,15 +236,18 @@ example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide
 panel.
 
 In **Stars**, tap **SGR 1806−20** in the Milky Way or choose **The magnetar flare** in the list.
-The star is enlarged at its estimated position, with a line to the Solar System.
-**Explore → Space** and the event on 27 December 2004 lead there too. [Open the journey](https://histeclipse.limits.world/?explore=magnetar-flare)
-and drag the star to turn it. **Next stop** shows the pulse, then the Galaxy. **Star** returns
-to the close-up. The model illustrates one possible change in the magnetic field.
-Play or step through the [journey](../src/features/milkyWay/flareJourney.dom.test.ts) from the ice age to Apollo 11.
-Watch sea level and the remaining light travel distance change together. The clock switches
-to seconds near Earth. Follow the blue flash past Earth and the gold echo back from the Moon.
-**Sources** pauses playback and explains the timing. A shared link opens paused at the chosen
-point. **← Milky Way** restores the previous Galaxy view. Browser Back retraces the way in.
+The camera flies to the star as it does to a black hole. The star and its magnetic field are
+enlarged at the estimated position. Drag to orbit, zoom with the rail or tap the name for evidence.
+**Explore → Space** and the event on 27 December 2004 lead there too. [Open the journey](https://histeclipse.limits.world/?explore=magnetar-flare).
+
+Press **Play** on the timeline or use **Next stop** to see the pulse. The camera pulls back
+along your line of sight as the blue shell expands. Follow the line to the Solar System and
+watch sea level change on Earth. Near Earth the timeline switches to seconds. An enlarged
+diagram shows the atmosphere and the Moon’s echo while the Galaxy remains in view.
+**Star** returns to the close-up. **Sources** pauses playback and explains the model.
+Shared links keep the orbit and the paused moment. Pinch two fingers together or scroll out
+to the whole Milky Way to leave the flare. You can also use the **Milky Way** stop on the
+zoom rail. Browser Back retraces the way in.
 
 A tap on the whole Galaxy itself, or a click on a wide screen, asks what is there. The dots are a few pixels wide
 and lie on one another, so the tap searches a patch about a finger wide round itself. The drawer

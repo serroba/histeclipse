@@ -61,6 +61,10 @@ export function earthPanel(context: FeatureCore): {
   const when = element('strong');
   const distance = element('span', { class: 'flare-distance' });
   const title = element('h3');
+  const more = element('button', { type: 'button', class: 'flare-more', 'aria-expanded': 'false' });
+  more.onclick = () => {
+    more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') !== 'true'));
+  };
   const story = element('p');
   const sea = seaHistory(context);
   const panel = element(
@@ -69,7 +73,7 @@ export function earthPanel(context: FeatureCore): {
     scale,
     when,
     distance,
-    element('div', { 'aria-live': 'polite', 'aria-atomic': 'true' }, title, story),
+    element('div', { 'aria-live': 'polite', 'aria-atomic': 'true' }, title, more, story),
     sea.root,
   );
   let current: FlareMoment['stop'] | undefined;
@@ -78,17 +82,18 @@ export function earthPanel(context: FeatureCore): {
     show(m: FlareMoment) {
       scale.textContent =
         m.tick < 0
-          ? 'Slow motion · Earth around ' + earthYear(m.year)
+          ? 'Star enlarged · Earth around ' + earthYear(m.year)
           : m.local
-            ? 'Model · seconds from direct pulse'
+            ? 'Earth and Moon enlarged · seconds from pulse'
             : 'On Earth · estimated timeline';
       when.textContent = m.when;
       distance.textContent = m.readout;
       sea.show(m.year);
       if (current === m.stop) return;
       current = m.stop;
-      title.textContent = m.stop.title;
-      const date = m.local || m.tick < 0 ? '' : earthYear(m.stop.year) + ' · ';
+      title.textContent = more.textContent = m.stop.title;
+      const date =
+        m.local || m.tick < 0 || m.year === m.stop.year ? '' : earthYear(m.stop.year) + ' · ';
       story.textContent = date + m.stop.story;
     },
   };
@@ -105,11 +110,11 @@ export function flareSources(): HTMLDialogElement {
       'We know when the pulse arrived. [Bibby et al. 2008](bibby2008) put the star cluster at 8.7 kiloparsecs, about 28,400 light-years away. Their range of 7.2 to 10.5 kiloparsecs allows roughly 23,500 to 34,200 years of travel. The departure and every pairing with Earth history use the central estimate.',
     ),
     citedParagraph(
-      'We place SGR 1806−20 along the direction in the [McGill Online Magnetar Catalog](mcgillMagnetars), at Galactic longitude 10.00° and latitude −0.24°. We enlarge the star and its field at that location. The ring cuts through a stationary model of the Milky Way seen from above, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
+      'We place SGR 1806−20 along the direction in the [McGill Online Magnetar Catalog](mcgillMagnetars), at Galactic longitude 10.00° and latitude −0.24°. We enlarge the star and its field at that location. The wave expands through a stationary model of the Milky Way, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
     ),
     element('h3', {}, 'What could have powered the flash?'),
     citedParagraph(
-      'The opening shows one possibility proposed by [Palmer et al. 2005](palmer2005). A sudden rearrangement of the magnetic field may have released stored energy. The loops illustrate a twisted dipole relaxing. We have no close-up images of the event. The surface, colours and viewpoint are artistic choices. The model stretches the initial 0.2-second pulse and compresses distances as we pull back.',
+      'The opening shows one possibility proposed by [Palmer et al. 2005](palmer2005). A sudden rearrangement of the magnetic field may have released stored energy. The loops illustrate a twisted dipole relaxing. We have no close-up images of the event. The surface, colours and viewpoint are artistic choices. The model stretches the initial 0.2-second pulse and magnifies the star so you can orbit it in the Galaxy.',
     ),
     element('h3', {}, 'Meanwhile on Earth'),
     citedParagraph(

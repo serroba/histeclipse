@@ -8,6 +8,7 @@ import { IDENTITY } from '../../astro/matrix';
 import { ARMS, armRadius, LY_PER_KPC, type Arm } from '../../astro/milkyWay';
 import type { LayerHost } from '../../globe/layerHost';
 import type { GlobeCamera } from '../../state/viewState';
+import { MAGNETAR } from './flareGalaxy';
 import { galaxyNames } from './galaxyPlacement';
 import { cameraAlong } from './galaxyViews';
 
@@ -73,8 +74,9 @@ export function galacticGuide(
     line.visible = arm !== undefined;
     if (key === null) return;
     if (!arm) {
-      const hole = galaxyNames(0, false).find((item) => item.key === id);
-      if (hole) host.holdPoint(key, new Vector3(...hole.at).applyMatrix4(group.matrix));
+      const at =
+        id === 'flare' ? MAGNETAR : galaxyNames(0, false).find((item) => item.key === id)?.at;
+      if (at) host.holdPoint(key, new Vector3(...at).applyMatrix4(group.matrix));
       return;
     }
     if (placed?.arm !== arm || placed.ma !== ma) {

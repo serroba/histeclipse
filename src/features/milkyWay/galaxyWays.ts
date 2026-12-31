@@ -34,6 +34,7 @@ export function flier(
     context.change((state) => ({
       ...state,
       ...GALAXY_VIEW,
+      flare: null,
       constellation: state.constellation,
       cosmos: null,
       close: null,

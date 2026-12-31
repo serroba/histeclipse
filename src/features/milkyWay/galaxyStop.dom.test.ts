@@ -144,6 +144,17 @@ describe('the Milky Way stop, as the Galaxy has it (#2331)', () => {
     expect(zoomTo).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves a flight to the magnetar alone as its controls take the clock’s place', () => {
+    const element = globe(844, 390, 0, 100);
+    const { told, zoomTo, moved, show } = mounted();
+    told()?.arrive();
+    moved(told()?.distance ?? 0);
+    show({ ...defaultViewState(NOW), galactic: 'flare', flare: -180 });
+    element.style.setProperty('--free-bottom', '190px');
+    resized();
+    expect(zoomTo).not.toHaveBeenCalled();
+  });
+
   it('Given the reader zoomed for themself after arriving, or went elsewhere, Then the fit no longer moves the camera', () => {
     const element = globe(844, 390, 0, 100);
     const { told, zoomTo, moved } = mounted();

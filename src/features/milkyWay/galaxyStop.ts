@@ -87,6 +87,13 @@ export function galaxyStop(
     fitted = next;
     tell();
     if (kept === null) return;
+    // A visit can change the space under the globe before its flight lands.
+    // Do not queue another overview zoom behind the new destination.
+    const at = now();
+    if (at === null || focusOf(at.state) !== 'earth') {
+      kept = null;
+      return;
+    }
     keep();
     context.camera.zoomTo(fitted);
   }

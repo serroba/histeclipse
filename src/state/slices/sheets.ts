@@ -54,6 +54,10 @@ export type InteriorView = (typeof INTERIOR_VIEWS)[number];
 
 // Negative ticks precede the original Galaxy journey, preserving shared positions.
 export const MAGNETAR_START = -180;
+// Where to start pulling out, and how far from the magnetar to show the
+// whole wave without leaving its orbit. Old shared links use the same fit.
+export const FLARE_WIDE = -60;
+export const FLARE_DISTANCE = 1.98e14;
 
 export interface SheetsState {
   /** The outflow compared with the Milky Way, by the galaxy's name in Smethurst et al. */
