@@ -1,9 +1,10 @@
-import { link } from './societyReadings';
+import { button, compact, link } from './societyReadings';
 import { elementAt } from '../../util/arrays';
 import type { ViewState, GeoPoint } from '../../state/viewState';
 import { element as el } from '../../ui/dom';
 import type { FeatureContext } from '../feature';
 import type { EnergyNeeds } from './needs';
+import { nationalYears } from './societyData';
 import type { Records } from './societyData';
 type Context = FeatureContext<EnergyNeeds>;
 interface Actions {
@@ -29,7 +30,7 @@ export function selectors(
   actions: Actions,
   state: ViewState,
   { areas, selected }: Records,
-): HTMLSelectElement[] {
+): HTMLElement[] {
   const metric = list(
     'Power measure',
     [
@@ -60,6 +61,23 @@ export function selectors(
     basis.value = state.energyBasis;
     return [metric, basis];
   }
+  const display = list(
+    '3D display',
+    [
+      ['spikes', 'All spikes'],
+      ['clear', 'No labels'],
+      ['pair', 'Pair only'],
+      ['columns', 'Classic columns'],
+    ],
+    (value) => {
+      context.change((s) => ({
+        ...s,
+        energyDisplay:
+          value === 'pair' || value === 'clear' || value === 'columns' ? value : 'spikes',
+      }));
+    },
+  );
+  display.value = state.energyDisplay;
   const menus = selected.map((code, i) => {
     const choices: [string, string][] = areas.map((a) => [a.code, a.name]);
     const menu = list(i === 0 ? 'First area' : 'Second area', choices, (value) => {
@@ -75,7 +93,38 @@ export function selectors(
     menu.value = code;
     return menu;
   });
-  return [metric, ...menus];
+  return [metric, display, ...menus, milestones(context, areas, selected, state.energyBy)];
+}
+
+function milestones(
+  context: Context,
+  areas: Records['areas'],
+  selected: string[],
+  measure: ViewState['energyBy'],
+) {
+  const metric = measure === 'person' ? 'person' : 'power';
+  const pair = selected.map((code) => areas.find((a) => a.code === code));
+  const heading = selected.join(' / ') + (metric === 'person' ? ' · W per person' : ' · GW');
+  const dates = [1990, 2000, 2010, 2024].map((year) => {
+    const step = button(String(year), () => {
+      context.yearsTrack.visit(year, nationalYears);
+    });
+    step.dataset['year'] = String(year);
+    for (const area of pair) {
+      const value = area?.series.find((p) => p.year === year)?.[metric];
+      const label = typeof value !== 'number' ? '—' : compact.format(value);
+      step.append(el('span', {}, label));
+    }
+    return step;
+  });
+  return el(
+    'details',
+    { class: 'energy-steps' },
+    el('summary', {}, 'Follow this pair through time'),
+    el('div', {}, heading),
+    el('div', { class: 'energy-dates' }, ...dates),
+    el('small', {}, 'Select a year to see it on Earth. A dash means no matching value.'),
+  );
 }
 
 export function links(state: ViewState, { areas, selected, cases }: Records): HTMLElement {

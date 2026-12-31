@@ -143,6 +143,7 @@ export type HistoryPainter = ((canvas: HTMLCanvasElement, statesOver: boolean) =
 
 /** The order the history map's parts are painted in, lower first; the states go over them all. */
 export const HISTORY_PAINT_ORDER = {
+  energyBackdrop: -1, // Dim the globe below any other overlays while comparing energy rates.
   rocks: 0,
   ways: 10,
   dates: 20,

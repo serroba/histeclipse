@@ -516,6 +516,19 @@ reporting areas use 2024 label positions where available. England and Wales
 and Sweden use fixed regional anchors. The borders give historical context
 and never change the area used for a calculation.
 
+For 1990–2024, use **All spikes** to see mapped final consumption.
+**No labels** clears the two names for an unobstructed view. **Pair only**
+isolates the two reporting areas. **Classic columns** restores the terrain
+and blue columns. Use **Fit globe** after zooming in. **Follow this pair
+through time** visits four dates on the same clock.
+
+Each spike locates a reporting area approximately. Its height and tip
+colour follow the square root of the rate. At half the reference height,
+the rate is a quarter of the reference value. Colours saturate at 10,000
+W per person or 3,000 GW. Taller spikes continue to grow. Missing a matched
+population can remove a spike in per-person mode even when total power is
+available. The mapped count excludes unlocated records and missing values.
+
 Violet pins locate selected accounts approximately. Read the dated evidence
 to distinguish a proposal, a transfer and a model from measured consumption.
 The [British ports in 1700](https://histeclipse.limits.world/?layers=empires,energy&energyView=societies&t=1700-06-01T12:00Z&cam=53.3,-1,1.52&yw=1700,1800)
