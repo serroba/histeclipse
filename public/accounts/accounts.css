@@ -98,6 +98,9 @@ nav a:hover {
   outline: 3px solid #bb6522;
   outline-offset: 3px;
 }
+#choice {
+  max-width: 100%;
+}
 select {
   border-radius: 0.5rem;
   max-width: 100%;

@@ -6,7 +6,7 @@
     <title>What sustains a society? · Histeclipse</title>
     <meta
       name="description"
-      content="Trace US energy use and wheat, British coal and world material stocks. Compare the evidence for five societies and see the limits of each source."
+      content="Compare world energy shares, changing borders, trade and timber growth. See the evidence for five societies and see the limits of each source."
     />
     <link rel="icon" href="../favicon.svg" />
     <link rel="stylesheet" href="accounts.css" />
@@ -20,10 +20,15 @@
     <main>
       <h1>What sustains a society?</h1>
       <p class="intro">
-        Follow energy from fuel to end use, see how a harvest supports exports, or compare the
-        evidence for five societies. Each account keeps its own dates and boundaries.
+        Compare a country’s share of world energy with changes in population, food trade and timber
+        growth. Each account has its own dates and boundaries.
       </p>
       <nav aria-label="Accounts">
+        <a href="#primary">World shares</a>
+        <a href="#reconciliation">Why totals differ</a>
+        <a href="#borders">Changing borders</a>
+        <a href="#trade">US power and wheat</a>
+        <a href="#timber">Timber growth</a>
         <a href="#energy">US energy</a><a href="#wheat">US wheat</a><a href="#coal">UK coal</a
         ><a href="#materials">World materials</a><a href="#diet">Food needs</a
         ><a href="#profiles">Five societies</a>
@@ -78,6 +83,7 @@
         <div id="profiles-grid" hidden></div>
         <div id="records" hidden></div>
         <aside id="limit"></aside>
+        <a href="../downloads/accounts/sources.txt">Check sources and calculations</a>
       </article>
       <details>
         <summary>How much electricity does the same amount of light take?</summary>
@@ -102,6 +108,16 @@
       <details id="files">
         <summary>Download individual tables</summary>
         <ul>
+          <li>
+            World energy · <a href="../downloads/accounts/primary.csv">Areas and regions</a> ·
+            <a href="../downloads/accounts/reconciliation.csv">Supply differences</a>
+          </li>
+          <li>
+            Matched comparisons ·
+            <a href="../downloads/accounts/borders.csv">Indonesia and Timor-Leste</a> ·
+            <a href="../downloads/accounts/trade.csv">US power and wheat</a> ·
+            <a href="../downloads/accounts/timber.csv">US timber growth and removals</a>
+          </li>
           <li>
             US energy · <a href="../downloads/accounts/benchmarks.csv">1900–1945 snapshots</a> ·
             <a href="../downloads/accounts/energy.csv">1949–2025 totals</a> ·
@@ -132,7 +148,7 @@
       </details>
     </main>
     <footer>
-      <a href="../downloads/accounts/accounts.zip" download>Download 16 tables (ZIP)</a
+      <a href="../downloads/accounts/accounts.zip" download>Download 21 tables (ZIP)</a
       ><a href="../downloads/accounts/sources.txt">Sources, methods and reuse terms</a
       ><a href="../downloads/accounts/SHA256SUMS">Checksums</a>
     </footer>

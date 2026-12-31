@@ -2,7 +2,7 @@
 // Read only the selected account. A second selection cancels the previous request.
 /** @typedef {Record<string,string>} Row */
 /** @typedef {{title:string, scope:string, limit:string, label?:string, options?:string[], file?:string}} Intro */
-/** @typedef {Intro & {start:number,end:number,step?:number,initial?:number,metric:string,series:(row:Row,index:number)=>number,format:(value:number,index:number)=>string,facts:(row:Row,index:number)=>[string,string][],reading:(row:Row,index:number)=>string}} Chart */
+/** @typedef {Intro & {start:number,end:number,step?:number,initial?:number,metric:string,series:(row:Row,index:number)=>number,format:(value:number,index:number)=>string,facts:(row:Row,index:number)=>[string,string][],reading:(row:Row,index:number,base:Row)=>string}} Chart */
 /** @param {string} id */
 function byId(id) {
   const el = document.getElementById(id);
@@ -43,8 +43,206 @@ const tableRoot = '../downloads/accounts/';
 function energyFormat(x, i) {
   return i ? number(x, 0) + ' W per resident' : number(x) + ' EJ';
 }
+/** @param {Row} r @param {number} i */
+function supply(r, i) {
+  const area = primaryAreas[i];
+  if (area === undefined) throw new Error('Missing reporting area');
+  return amount(r, area);
+}
+/** @param {Row} r */
+function seconds(r) {
+  const year = amount(r, 'year');
+  return (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 1000;
+}
+/** @param {number} x @param {number} i */
+function powerFormat(x, i) {
+  if (i === 0) return number(x) + ' GW';
+  if (i === 1) return number(x, 0) + ' W per resident';
+  return number(x / 1e6) + ' million people';
+}
+/** @param {Row} r @param {string} field @param {number} i */
+function powerSeries(r, field, i) {
+  return amount(r, i === 0 ? field : i === 1 ? 'watts_per_resident' : 'residents');
+}
+// Compare average power so a leap day cannot create growth by itself.
+/** @param {number} now @param {number} base */
+function relativeChange(now, base) {
+  if (base <= 0) throw new Error('Missing baseline');
+  const delta = 100 * (now / base - 1);
+  return (delta > 0 ? '+' : '') + number(delta) + '%';
+}
+/** @param {Row} r @param {Row} base @param {string} power */
+function powerChanges(r, base, power) {
+  if (r === base) return '';
+  /** @param {string} field */
+  const change = (field) => relativeChange(amount(r, field), amount(base, field));
+  return (
+    'Since ' +
+    cell(base, 'year') +
+    ', average power changed by ' +
+    change(power) +
+    ', population by ' +
+    change('residents') +
+    ' and power per resident by ' +
+    change('watts_per_resident') +
+    '. '
+  );
+}
+const powerOptions = ['Average power', 'Watts per resident', 'Population'];
+/** @type {string[]} */
+const primaryAreas = [];
 /** @type {Record<string, Chart | Intro>} */
 const panels = {
+  primary: {
+    title: 'How much of world supply does each area use?',
+    scope:
+      'Choose one of 79 areas or seven regions from the Energy Institute Statistical Review of World Energy 2026. Each share uses the same commercial primary energy measure for the area and the world. The total excludes traditional biomass.',
+    label: 'Area or region',
+    options: primaryAreas,
+    start: 2015,
+    end: 2025,
+    series: (r, i) => (100 * supply(r, i)) / amount(r, 'world_ej'),
+    metric: 'Share of world primary supply',
+    format: (x) => number(x, 3) + '%',
+    facts: (r, i) => [
+      [number((supply(r, i) * 1e9) / seconds(r)) + ' GW', 'Average primary power'],
+      [number(supply(r, i)) + ' EJ', 'Annual primary supply'],
+      [number((amount(r, 'world_ej') * 1e6) / seconds(r)) + ' TW', 'World average power'],
+    ],
+    reading: (r, i, base) =>
+      (r === base
+        ? ''
+        : 'Since 2015, average primary power in ' +
+          (primaryAreas[i] ?? '') +
+          ' changed by ' +
+          relativeChange(supply(r, i) / seconds(r), supply(base, i) / seconds(base)) +
+          '. ') +
+      'World supply was ' +
+      number(amount(r, 'world_ej')) +
+      ' EJ. Subtracting the seven regions leaves ' +
+      number(amount(r, 'region_gap_ej'), 6) +
+      ' EJ. Twelve groups account for ' +
+      number(amount(r, 'groups_ej')) +
+      ' EJ outside the 79 named areas. Subtracting those groups and the named areas from the world leaves ' +
+      number(amount(r, 'area_gap_ej'), 4) +
+      ' EJ after rounding.',
+    limit:
+      'The regions include the areas. Choose one level at a time. We leave grouped amounts and rounding differences unassigned. The UN map measures final energy after conversion and cannot supply missing shares.',
+  },
+  reconciliation: {
+    title: 'Why do the totals differ?',
+    scope:
+      'Subtract the sum of UN domestic energy supplies from the Energy Institute world total. A negative gap means the domestic sum is larger. The two sources treat fuels, international transport and reporting boundaries differently.',
+    start: 1990,
+    end: 2024,
+    label: 'International transport',
+    options: ['As reported', 'Add ship and aircraft fuels'],
+    series: (r, i) => amount(r, i ? 'difference_after_reported_bunkers_ej' : 'raw_difference_ej'),
+    metric: 'World less domestic supply',
+    format: (x) => number(x, 3) + ' EJ',
+    facts: (r) => [
+      [number(amount(r, 'ei_world_ej'), 3) + ' EJ', 'World commercial primary supply'],
+      [number(amount(r, 'un_supply_ej'), 3) + ' EJ', 'UN domestic sum before adjustment'],
+      [
+        cell(r, 'complete_supply_terms') + ' of ' + cell(r, 'areas'),
+        'Areas reporting all six supply inputs',
+      ],
+    ],
+    reading: (r) =>
+      'The UN flags ' +
+      cell(r, 'estimated_supply') +
+      ' supply estimates. Ships account for ' +
+      number(amount(r, 'reported_shipping_ej')) +
+      ' EJ across ' +
+      cell(r, 'shipping_records') +
+      ' reports and aircraft for ' +
+      number(amount(r, 'reported_aviation_ej')) +
+      ' EJ across ' +
+      cell(r, 'aviation_records') +
+      '. Imports and exports have ' +
+      cell(r, 'imports_records') +
+      ' and ' +
+      cell(r, 'exports_records') +
+      ' reports respectively.',
+    limit:
+      'The second view adds recorded international fuels to domestic supply. Missing terms stay unknown. Fuel coverage, conversion methods, trade and reporting years still differ. The gap cannot measure losses or support country shares.',
+  },
+  borders: {
+    title: 'What changes when the reporting area splits?',
+    scope:
+      'Follow Indonesia and Timor-Leste together from 1990. Through 2001 the UN included both in one balance. From 2002 we add their separate final energy totals and populations before calculating watts per resident.',
+    start: 1990,
+    end: 2024,
+    initial: 2002,
+    options: powerOptions,
+    label: 'Measure',
+    series: (r, i) => powerSeries(r, 'final_gw', i),
+    metric: 'Indonesia and Timor-Leste combined',
+    format: powerFormat,
+    facts: (r) => [
+      [powerFormat(amount(r, 'final_gw'), 0), 'Average final power'],
+      [powerFormat(amount(r, 'watts_per_resident'), 1), 'Final power per person'],
+      [number(amount(r, 'residents'), 0), 'Estimated midyear residents'],
+    ],
+    reading: (r, _i, base) =>
+      powerChanges(r, base, 'final_gw') +
+      (cell(r, 'tls_separate_tj')
+        ? 'The UN gives Indonesia ' +
+          number(amount(r, 'idn_reported_tj'), 0) +
+          ' TJ and Timor-Leste ' +
+          number(amount(r, 'tls_separate_tj'), 0) +
+          ' TJ.'
+        : 'The single balance covers both territories. There is no separate figure for Timor-Leste.') +
+      (cell(r, 'estimate')
+        ? ' The UN flags the ' +
+          (cell(r, 'estimate') === 'TLS' ? 'Timor-Leste' : 'Indonesia') +
+          ' balance as estimated.'
+        : ''),
+    limit:
+      'This comparison holds the combined area fixed. The two reporting systems may differ in coverage. It cannot separate their earlier histories or isolate the effect of independence.',
+  },
+  trade: {
+    title: 'How much wheat comes from abroad?',
+    scope:
+      'Compare US wheat imports with the harvest plus imports, before exports and stock changes. Switch to average end-use power or population for the same years. The power account covers the 50 states and DC.',
+    start: 2010,
+    end: 2024,
+    label: 'Measure',
+    options: ['Import share', ...powerOptions],
+    series: (r, i) => (i === 0 ? amount(r, 'import_pct') : powerSeries(r, 'us_end_use_gw', i - 1)),
+    metric: 'United States',
+    format: (x, i) => (i === 0 ? number(x) + '% of incoming wheat' : powerFormat(x, i - 1)),
+    facts: (r) => [
+      [number(amount(r, 'wheat_imports_kt') / 1000, 3) + ' Mt', 'Wheat imported'],
+      [number(amount(r, 'wheat_exports_kt') / 1000, 3) + ' Mt', 'Wheat exported'],
+      [
+        number(amount(r, 'wheat_stock_build_kt') / 1000, 3) + ' Mt',
+        'Change in stocks · negative means a draw',
+      ],
+    ],
+    reading: (r, _i, base) =>
+      powerChanges(r, base, 'us_end_use_gw') +
+      'The harvest supplied ' +
+      number(amount(r, 'wheat_production_kt') / 1000, 3) +
+      ' million tonnes (Mt). Net exports were ' +
+      number(amount(r, 'wheat_net_exports_kt') / 1000, 3) +
+      ' Mt. Economy-wide end use averaged ' +
+      powerFormat(amount(r, 'us_end_use_gw'), 0) +
+      ', or ' +
+      powerFormat(amount(r, 'watts_per_resident'), 1) +
+      '.',
+    limit:
+      'FAO estimates domestic supply and imputes trade and harvest amounts. Imports show exposure to trade. They cannot tell us which imports could be replaced. National power covers all uses, so we cannot assign it to wheat production.',
+  },
+  timber: {
+    title: 'Did timber growth keep up with removals?',
+    scope:
+      'Compare annual net growth and removals of growing stock on US timberland. The figures cover all owners within each selected region. A negative balance means removals exceeded net growth.',
+    label: 'Forest Service region',
+    options: ['United States', 'North', 'South', 'Rocky Mountain', 'Pacific Coast'],
+    limit:
+      'US Forest Service inventory dates represent survey periods. Growth already accounts for mortality and trees losing commercial quality. Removals include harvest, land clearing and management. Sampling and rounding affect the estimates. These volumes alone cannot establish forest depletion, sustainability or fuel use.',
+  },
   energy: {
     title: 'Where does US energy go?',
     start: 1949,
@@ -219,7 +417,7 @@ const panels = {
 /** @type {Map<string,string>} */
 const years = new Map();
 /** @type {Map<string,string>} */
-const choices = new Map();
+const choices = new Map([['primary', 'China']]);
 /** @type {AbortController|undefined} */
 let pending;
 /** @param {string} value @param {string} label */
@@ -358,6 +556,23 @@ function compareRecords(rows, question) {
     }
   }
 }
+/** @param {Row[]} rows @param {string} region */
+function timber(rows, region) {
+  const list = byId('records');
+  list.replaceChildren();
+  for (const r of rows.filter((row) => cell(row, 'region') === region)) {
+    const row = document.createElement('div');
+    row.className = 'record';
+    /** @param {string} key */
+    const volume = (key) => number(amount(r, key) / 1e6, 3) + ' billion ft³';
+    row.append(
+      tile(cell(r, 'year'), 'Inventory reference year'),
+      tile(volume('balance_kcf'), 'Net growth less removals per year'),
+      tile(volume('net_growth_kcf') + ' grown', volume('removals_kcf') + ' removed per year'),
+    );
+    list.append(row);
+  }
+}
 /** @param {number[]} values @param {number} index */
 function draw(values, index) {
   const low = Math.min(0, ...values),
@@ -384,21 +599,22 @@ function mount(key, p, rows) {
     loss = slider('loss');
   if (!(options instanceof HTMLSelectElement)) throw new Error('Missing options');
   const profile = !('start' in p);
-  byId('records').hidden = key !== 'records';
+  byId('records').hidden = key !== 'records' && key !== 'timber';
   byId('chart').hidden = profile;
   byId('profiles-grid').hidden = key !== 'profiles';
   byId('choice').hidden = !p.options;
   byId('reduction').hidden = key !== 'diet';
   show('choice-label', p.label ?? '');
   options.replaceChildren(...(p.options ?? []).map((s) => new Option(s, s)));
-  if (profile) options.value = choices.get(key) ?? options.value;
+  if (p.options) options.value = choices.get(key) ?? options.value;
   show('title', p.title);
   show('scope', p.scope);
   show('limit', p.limit);
   const update = () => {
+    if (p.options) choices.set(key, options.value);
     if (profile) {
-      choices.set(key, options.value);
-      if (key === 'records') compareRecords(rows, options.value);
+      if (key === 'timber') timber(rows, options.value);
+      else if (key === 'records') compareRecords(rows, options.value);
       else profiles(rows, options.value);
       return;
     }
@@ -439,7 +655,7 @@ function mount(key, p, rows) {
     );
     time.setAttribute('aria-valuetext', cell(r, 'year') + ' · ' + label);
     byId('facts').replaceChildren(...p.facts(r, i).map((pair) => tile(...pair)));
-    show('reading', p.reading(r, i));
+    show('reading', p.reading(r, i, records[0] ?? r));
     draw(values, current);
   };
   if (!profile) {
@@ -452,7 +668,7 @@ function mount(key, p, rows) {
   }
   time.oninput = loss.oninput = update;
   options.onchange = () => {
-    if (profile)
+    if (profile || key === 'primary')
       history.replaceState(
         null,
         '',
@@ -467,11 +683,7 @@ async function select() {
     key = Object.hasOwn(panels, hash) ? hash : 'energy',
     p = panels[key];
   if (!p) return;
-  const selected =
-    key === 'records' || key === 'profiles'
-      ? p.options?.find((opt) => opt.toLowerCase().replaceAll(' ', '-') === topic)
-      : undefined;
-  if (selected !== undefined) choices.set(key, selected);
+
   pending?.abort();
   const controller = new AbortController();
   pending = controller;
@@ -497,9 +709,19 @@ async function select() {
       if (parts.length !== fields.length || l.includes('"')) throw new Error('Unexpected record');
       return Object.fromEntries(fields.map((k, i) => [k, parts[i] ?? '']));
     });
+    if (key === 'primary') {
+      const areas = fields.slice(5).filter((name) => !name.startsWith('Group - '));
+      if (areas.length !== 86 || !areas.includes('China')) throw new Error('Unexpected coverage');
+      primaryAreas.splice(0, primaryAreas.length, ...areas);
+    }
+    const selected = p.options?.find((opt) => opt.toLowerCase().replaceAll(' ', '-') === topic);
+    if (selected !== undefined) choices.set(key, selected);
     mount(key, p, rows);
     article.hidden = false;
-    if (selected !== undefined) {
+    if (
+      selected !== undefined ||
+      (hash === key && p.options && window.matchMedia('(max-width: 570px)').matches)
+    ) {
       byId('options').focus({ preventScroll: true });
       byId('title').scrollIntoView({ block: 'start' });
     }

@@ -421,7 +421,7 @@ blank. These examples do not establish a mechanism of social collapse.
 [Open the accounts](https://histeclipse.limits.world/accounts/) from World supply,
 Food or Biomass. The page requests one CSV per selected view. Changing the account
 keeps the globe's date separate. The [source notes](../public/downloads/accounts/sources.txt)
-give the dates, geography, units and reuse terms for each of the 16 tables.
+give the dates, geography, units and reuse terms for each of the 21 tables.
 The ZIP holds those same tables with their notes and SHA-256 checksums.
 
 Each [profile](../public/downloads/accounts/profiles.csv) has eight dimensions.
@@ -462,3 +462,23 @@ sample means at six depths. It cannot establish drinking water exposure.
 
 The seven CSVs used by the page have simple unquoted fields. Retain that format,
 update the archive, and check the source links when revising the accounts.
+
+### Matched physical comparisons
+
+- [Changing borders](https://histeclipse.limits.world/accounts/#borders) uses the
+  [population coverage rules](energy-metabolism.md) for Indonesia and Timor-Leste.
+  Recalculate the combined rate from the sums. The single pre-2002 balance already
+  covers both territories. Never extrapolate the later split.
+- [US power and wheat](https://histeclipse.limits.world/accounts/#trade) joins
+  2010–2024 annual end use and population with the modern wheat balance by year.
+  Gross imports divided by harvest plus imports measure exposure before stock
+  changes and exports. Keep the FAO imputations visible and energy separate.
+- [Timber growth](https://histeclipse.limits.world/accounts/#timber) pairs the
+  all-owner totals from Forest Service tables 34 and 35. Compare the same
+  region and reference year. Retain all four dates without interpolation.
+  A national surplus can coexist with a regional deficit.
+
+The [download notes](../public/downloads/accounts/sources.txt) give column
+definitions, source editions, rights and rounding checks. On refresh, verify
+the world totals against the viewer and both partitions independently. Run
+`pnpm exec vitest run src/data/worldEnergy.test.ts src/data/societalAccounts.test.ts`.

@@ -597,4 +597,41 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   await choice.selectOption('Western Han');
   await page.reload();
   await expect(choice).toHaveValue('Western Han');
+  await tab('World shares');
+  await expect(value).toHaveText('27.018%');
+  await expect(page.locator('#facts')).toContainText('19.04 TW');
+  await choice.selectOption('United States');
+  await expect(value).toHaveText('15.630%');
+  await page.reload();
+  await expect(choice).toHaveValue('United States');
+  await year.press('Home');
+  await expect(year).toHaveValue('2015');
+  await tab('Why totals differ');
+  await expect(value).toHaveText('-30.341 EJ');
+  await choice.selectOption({ index: 1 });
+  await expect(value).toHaveText('-47.227 EJ');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await tab('Changing borders');
+  await expect(value).toHaveText('108.53 GW');
+  await expect(page.locator('#reading')).toContainText('estimated');
+  await year.press('ArrowLeft');
+  await expect(page.locator('#reading')).toContainText('single balance');
+  await choice.selectOption('Population');
+  await expect(value).toHaveText('219.91 million people');
+  await tab('US power and wheat');
+  await expect(value).toContainText('18.97%');
+  await expect(page.locator('#reading')).toContainText(
+    'power changed by +6.40%, population by +9.90% and power per resident by -3.19%',
+  );
+  await choice.selectOption('Watts per resident');
+  await expect(value).toHaveText('7,399 W per resident');
+  await tab('Timber growth');
+  await expect(evidence).toContainText('11.968 billion');
+  await choice.selectOption('Rocky Mountain');
+  await expect(evidence).toContainText('-0.106 billion');
+  await expect(evidence.locator('.record')).toHaveCount(4);
+  await page.goBack();
+  await expect(value).toHaveText('7,399 W per resident');
 });
