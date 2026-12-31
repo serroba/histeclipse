@@ -34,8 +34,11 @@ function jetPoint(x: number, y: number, z = 0): Point {
   return position('hh47', 0.5 + 0.42 * x, 0.5 + ((0.42 * 1798) / 670) * y, depth);
 }
 
+// Draw ranges shared with the time view. Keep the jet, bow and cavity distinct.
+export const jetCount = 82000,
+  bowCount = 44000;
 export function hh47({ add, random, scatter, landmarks }: Field): void {
-  for (let i = 0; i < 82000; i++) {
+  for (let i = 0; i < jetCount; i++) {
     const x = random() * 1.84 - 0.92,
       t = tau * random();
     const pulse = 0.5 + 0.5 * Math.cos(61 * x + 2 * Math.sin(17 * x));
@@ -49,7 +52,7 @@ export function hh47({ add, random, scatter, landmarks }: Field): void {
     );
   }
   // Nested, rippled paraboloids open back toward the driving source.
-  for (let i = 0; i < 44000; i++) {
+  for (let i = 0; i < bowCount; i++) {
     const t = tau * random(),
       r = 0.205 * Math.sqrt(random());
     const x =
@@ -106,8 +109,10 @@ function ring(t: number, r: number, h: number): Point {
   return [x * Math.cos(angle) - y * Math.sin(angle), y * Math.cos(angle) + x * Math.sin(angle), z];
 }
 
+export const ringCount = 80000,
+  outerCount = 58000;
 export function sn1987a({ add, random, scatter, landmarks }: Field): void {
-  for (let i = 0; i < 80000; i++) {
+  for (let i = 0; i < ringCount; i++) {
     const t = tau * random(),
       ripple = 0.009 * Math.cos(17 * t) + 0.006 * Math.sin(29 * t);
     const hot = i % 3 === 0;
@@ -121,7 +126,7 @@ export function sn1987a({ add, random, scatter, landmarks }: Field): void {
       hot ? 0.015 : 0.025,
     );
   }
-  for (let i = 0; i < 58000; i++) {
+  for (let i = 0; i < outerCount; i++) {
     const t = tau * random(),
       side = i % 2 === 0 ? 1 : -1;
     const r = 0.71 + 0.045 * Math.cos(3 * t) + 0.036 * scatter();

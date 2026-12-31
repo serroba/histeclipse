@@ -7026,6 +7026,12 @@
     "url": "https://science.nasa.gov/mission/hubble/observatory/missions-to-hubble/",
     "licence": "NASA, public domain"
   },
+  "nasaHubbleSn1987a": {
+    "name": "NASA · Shock waves in SN 1987A",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/missions/hubble/new-hubble-observations-of-supernova-1987a-trace-shock-wave/",
+    "licence": "NASA media guidelines"
+  },
   "nasaHyperion": {
     "name": "NASA: Hyperion",
     "kind": "reference",
@@ -7117,6 +7123,12 @@
     "kind": "reference",
     "url": "https://www.nasa.gov/mission/skylab-4"
   },
+  "nasaStars": {
+    "name": "NASA · How stars form and evolve",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/universe/stars/",
+    "licence": "NASA media guidelines"
+  },
   "nasaSwiftTuttle": {
     "name": "NASA: 109P/Swift–Tuttle",
     "kind": "reference",
@@ -7168,6 +7180,12 @@
     "kind": "reference",
     "url": "https://webb.nasa.gov/content/about/faqs/facts.html",
     "licence": "NASA, public domain"
+  },
+  "nasaWebbL1527": {
+    "name": "NASA · A protostar and its disk",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/asset/webb/l1527-and-protostar-nircam-image/",
+    "licence": "NASA media guidelines"
   },
   "nasaWebbNgc346": {
     "name": "NASA Webb, NGC 346",

@@ -73,17 +73,24 @@ export function stellarFilms(
   active: () => string | undefined,
   show: (item: Nebula) => Promise<void>,
 ): HTMLButtonElement {
-  const open = element(
-    'button',
-    { type: 'button', 'aria-haspopup': 'dialog' },
-    'Star birth & supernova',
-  );
+  const open = element('button', { type: 'button' }, 'Hubble films');
   open.addEventListener('click', () => {
-    const dialog = element('dialog', { class: 'neb-films', 'aria-label': 'Stellar time-lapses' });
+    const viewer = open.closest('dialog');
+    if (!viewer) return;
+    const dialog = element('section', { class: 'neb-films', 'aria-label': 'Stellar time-lapses' });
     const close = element('button', { type: 'button' }, 'Close');
-    close.onclick = () => {
-      dialog.close();
-    };
+    function exit() {
+      video.pause();
+      viewer?.removeEventListener('cancel', cancel, true);
+      dialog.remove();
+      open.focus();
+    }
+    function cancel(event: Event) {
+      event.preventDefault();
+      exit();
+    }
+    close.onclick = exit;
+    viewer.addEventListener('cancel', cancel, true);
     const video = player();
     const caption = element('div', { 'aria-live': 'polite' });
     const error = element('p', {}, 'Playback unavailable. Open the NASA video below.');
@@ -105,7 +112,7 @@ export function stellarFilms(
         explore.onclick = () => {
           const target = nebulae.find((item) => item.id === film.id);
           if (!target) return;
-          dialog.close();
+          exit();
           void show(target);
         };
         caption.replaceChildren(...description(film), explore);
@@ -114,17 +121,13 @@ export function stellarFilms(
     });
     dialog.append(
       element('div', { class: 'neb-film-controls' }, ...buttons, close),
-      element('div', { class: 'neb-band' }, 'Hubble time-lapses · Separate fields'),
+      element('div', { class: 'neb-band' }, 'Observed · Hubble time-lapses · Separate fields'),
       video,
       error,
       caption,
     );
-    dialog.onclose = () => {
-      video.pause();
-      dialog.remove();
-    };
-    open.closest('dialog')?.append(dialog);
-    dialog.showModal();
+    viewer.append(dialog);
+    close.focus();
     buttons[active() === 'sn1987a' ? 1 : 0]?.click();
   });
   return open;

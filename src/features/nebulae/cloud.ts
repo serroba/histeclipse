@@ -196,8 +196,9 @@ function carina({ add, scatter, random, landmarks }: Field) {
 
 // Damiani et al., Fig. 31: irregular near and far fragments at Herschel 36,
 // separated from a more distant molecular cloud.
+export const backgroundCount = 108000;
 function lagoon({ add, star, scatter, random, landmarks }: Field) {
-  for (let i = 0; i < 108000; i++) {
+  for (let i = 0; i < backgroundCount; i++) {
     const a = random() * 2 * Math.PI,
       r = Math.sqrt(random());
     const x = r * Math.cos(a),
@@ -243,7 +244,7 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
 // Maximum samples, including inner haze and three layers per star.
 const budget = {
   carina: 183000 + 183000 / 4,
-  lagoon: 108000 + 96000 + 4,
+  lagoon: backgroundCount + 96000 + 4,
   pillars: 192000,
   hh47: 162000,
   sn1987a: 178000,

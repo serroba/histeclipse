@@ -1,0 +1,154 @@
+.nebulae .neb-watch {
+  background: #153951;
+  color: #bceeff;
+  border-color: #488bb0;
+}
+.neb-watch::before {
+  content: '▶';
+  font-size: 0.8em;
+  margin-right: 8px;
+}
+.nebulae[open].neb-playing {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.neb-playing header {
+  position: static;
+  justify-content: space-between;
+  padding: 8px;
+}
+.neb-playing :is(.neb-panel, nav, .neb-status, .neb-tag, .neb-views, .zoom-rail, img),
+.neb-playing header > :last-child {
+  display: none;
+}
+.neb-playing .neb-stage {
+  position: relative;
+}
+.neb-playing .neb-field canvas {
+  visibility: visible;
+}
+.neb-illustration {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #c2d9f5;
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+.neb-timeline {
+  box-sizing: border-box;
+  width: min(100%, 664px);
+  padding: 8px 14px max(12px, env(safe-area-inset-bottom));
+  background: #091324;
+  border: 1px solid #223953;
+  border-radius: 18px 18px 0 0;
+  justify-self: center;
+  max-height: 36dvh;
+  overflow: auto;
+}
+.neb-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.neb-track button {
+  min-width: 74px;
+  color: #bceeff;
+}
+.neb-track input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  accent-color: #8bdeff;
+  cursor: pointer;
+}
+.neb-stops {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  margin: 4px 0 8px;
+}
+.nebulae .neb-stops button {
+  border-color: transparent;
+  padding: 2px;
+  font-size: 13px;
+  color: #afc6e3;
+}
+.neb-narration {
+  min-height: 7em;
+  line-height: 1.4;
+}
+.neb-narration strong {
+  color: #f6ce92;
+}
+.neb-narration a {
+  float: right;
+  margin-left: 6px;
+  color: #8bdeff;
+  font-size: 13px;
+}
+.neb-narration p {
+  margin: 4px 0 0;
+}
+.nebulae[open]:has(> .neb-films) > :not(.neb-films) {
+  display: none;
+}
+.nebulae[open]:has(> .neb-films) {
+  display: grid;
+  place-items: center;
+  grid-template-rows: 1fr;
+}
+@media (max-width: 380px) {
+  .neb-timeline {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .nebulae .neb-stops button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .nebulae.neb-playing {
+    grid-template: auto 1fr / 1fr min(47%, 400px);
+  }
+  .neb-playing header {
+    grid-column: 1 / -1;
+  }
+  .neb-illustration {
+    left: 26%;
+  }
+  .neb-timeline {
+    max-height: calc(100dvh - 56px);
+    padding: 8px;
+  }
+}
+.neb-playing header .neb-watch {
+  display: none;
+}
+@media (min-width: 761px) {
+  /* Keep the right end of the header clear of the side view's upper pillar. */
+  .nebulae .neb-watch {
+    margin-right: auto;
+  }
+  .neb-status {
+    left: 187px;
+    max-width: calc(100% - 520px);
+  }
+}
+@media (max-width: 540px) {
+  .nebulae header {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .nebulae header button {
+    padding-inline: 4px;
+    font-size: clamp(11px, 3.25vw, 13px);
+  }
+  .neb-watch::before {
+    margin-right: 3px;
+  }
+}
