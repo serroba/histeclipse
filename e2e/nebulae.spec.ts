@@ -14,24 +14,27 @@ async function nebula(page: Page, id: string) {
   return page.locator(`:is(.galaxy-drawer, .galaxy-panel) [data-nebula="${id}"]`);
 }
 
-async function checkMotion(slider: Locator) {
-  const changed = await slider.evaluate((input: HTMLInputElement) => {
-    const canvas = input.closest('dialog')?.querySelector('canvas');
-    const sample = document.createElement('canvas');
-    sample.width = sample.height = 80;
-    const ctx = sample.getContext('2d');
-    if (!ctx || !canvas) throw new Error('Missing animation canvas');
-    const pixels = (at: string) => {
-      input.value = at;
-      input.dispatchEvent(new Event('input'));
-      ctx.clearRect(0, 0, 80, 80);
-      ctx.drawImage(canvas, 0, 0, 80, 80);
-      return ctx.getImageData(0, 0, 80, 80).data;
-    };
-    const first = pixels('0'),
-      later = pixels('3.5');
-    return Array.from(first).filter((v, i) => Math.abs(v - Number(later[i])) > 12).length;
-  });
+async function checkMotion(slider: Locator, from = '0', to = '3.5') {
+  const changed = await slider.evaluate(
+    (input: HTMLInputElement, times) => {
+      const canvas = input.closest('dialog')?.querySelector('canvas');
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = 80;
+      const ctx = sample.getContext('2d');
+      if (!ctx || !canvas) throw new Error('Missing animation canvas');
+      const pixels = (at: string) => {
+        input.value = at;
+        input.dispatchEvent(new Event('input'));
+        ctx.clearRect(0, 0, 80, 80);
+        ctx.drawImage(canvas, 0, 0, 80, 80);
+        return ctx.getImageData(0, 0, 80, 80).data;
+      };
+      const first = pixels(times.from),
+        later = pixels(times.to);
+      return Array.from(first).filter((v, i) => Math.abs(v - Number(later[i])) > 12).length;
+    },
+    { from, to },
+  );
   expect(changed).toBeGreaterThan(40);
 }
 
@@ -247,7 +250,16 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   await checkMotion(clock);
   await click('Core');
   await expect(clock).toHaveAttribute('aria-valuetext', /Neutron star/);
+  await click('Black hole');
+  await expect(clock).toHaveAttribute('aria-valuetext', /Black hole/);
+  await expect(clock).toHaveValue('4');
+  await click('Blast');
+  await expect(viewer.locator('.neb-narration')).toContainText('falls back');
+  await checkMotion(clock, '3.4', '4');
+  await click('Neutron star');
+  await expect(clock).toHaveAttribute('aria-valuetext', /Neutron star/);
   await click('Sun-like star');
+  await expect(viewer.locator('.neb-endings')).toBeHidden();
   await expect(clock).toHaveAttribute('aria-valuetext', /White dwarf/);
   await click('← Star formation');
   await expect(clock).toHaveValue(disk);

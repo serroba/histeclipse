@@ -9,8 +9,8 @@
  * towards us is brighter and bluer; its light loses energy climbing out.
  */
 
-import { CAPTURE } from '../lensing';
-import { FINEST, PATH_REACH, PATHS, ROUND, STEPS, TURNS } from './rays';
+import { pathLookup } from '../../../sky/lightPaths';
+import { FINEST, TURNS } from './rays';
 import { STREAM } from './streamShader';
 
 const float = (value: number): string => {
@@ -37,20 +37,7 @@ const TABLES = /* glsl */ `
     float b = texelFetch(turns, ivec2(min(int(low) + 1, ${String(TURNS - 1)}), 0), 0).r;
     return mix(a, b, k - low);
   }
-  float cube3(float x) { return pow(max(x, 0.0), 1.0 / 3.0); }
-  // One over the distance from the hole of the ray aimed at b, an angle round it.
-  float pathAt(float b, float round_) {
-    float x = b < CAPTURE ? 0.5 - 0.5 * cube3(1.0 - b / CAPTURE)
-      : 0.5 + 0.5 * cube3((b - CAPTURE) / (REACH - CAPTURE));
-    vec2 at = vec2(clamp(round_ / ${float(ROUND)}, 0.0, 1.0) * ${float(STEPS - 1)},
-      clamp(x, 0.0, 1.0) * ${float(PATHS - 1)});
-    ivec2 low = ivec2(floor(at));
-    ivec2 high = min(low + 1, ivec2(${String(STEPS - 1)}, ${String(PATHS - 1)}));
-    vec2 f = at - vec2(low);
-    float a = mix(texelFetch(paths, low, 0).r, texelFetch(paths, ivec2(high.x, low.y), 0).r, f.x);
-    float c = mix(texelFetch(paths, ivec2(low.x, high.y), 0).r, texelFetch(paths, high, 0).r, f.x);
-    return mix(a, c, f.y);
-  }
+${pathLookup}
 `;
 
 const THINGS = /* glsl */ `
@@ -109,8 +96,6 @@ const THINGS = /* glsl */ `
 
 export const FRAGMENT = /* glsl */ `
   #include <common>
-  #define CAPTURE ${float(CAPTURE)}
-  #define REACH ${float(PATH_REACH)}
   varying vec2 vAt;
   uniform mat4 unproject;
   uniform mat3 facing;

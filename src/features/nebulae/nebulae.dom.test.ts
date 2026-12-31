@@ -442,11 +442,34 @@ it.each(['Pillars of Creation', 'SN 1987A', 'HH 47', 'Carina Nebula', 'Lagoon Ne
     expect(clock()?.getAttribute('aria-valuetext')).toContain('White dwarf');
     click('Massive star');
     expect(clock()?.getAttribute('aria-valuetext')).toContain('Neutron star');
+    click('Black hole');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('Black hole');
+    expect(document.querySelector('.neb-endings [aria-pressed=true]')?.textContent).toBe(
+      'Black hole',
+    );
+    expect(eye()).toEqual(orbit);
+    click('Blast');
+    const blast = clock();
+    if (!blast) throw new Error('Missing blast slider');
+    blast.value = '3.72';
+    blast.dispatchEvent(new Event('input'));
+    expect(document.querySelector('.neb-narration')?.textContent).toContain('falls back');
+    click('Sun-like star');
+    expect(document.querySelector('.neb-endings')?.hasAttribute('hidden')).toBe(true);
+    click('Massive star');
+    expect(clock()?.value).toBe('3.72');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('falls back');
+    click('Neutron star');
+    expect(clock()?.value).toBe('3.72');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('Core-collapse');
+    click('Black hole');
+    click('Core');
     click('Replay');
     click('Pause');
     expect(clock()?.value).toBe('0');
     leave();
     expect(document.activeElement?.textContent).toBe('Star lives');
+    expect(document.querySelector('.neb-endings')).toBeNull();
     expect(clock()).toBe(slider);
     expect(clock()?.value).toBe('1.75');
     eye().forEach((value, i) => {

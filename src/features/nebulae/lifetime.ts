@@ -9,6 +9,7 @@ import {
   type BufferGeometry,
 } from 'three';
 import { glow, stellarGas } from './evolutionShader';
+import { fallbackDisk } from './fallback';
 import type { Life } from './lives';
 import { turbulence } from './sky';
 
@@ -17,21 +18,23 @@ function rise(a: number, b: number, t: number) {
   return u * u * (3 - 2 * u);
 }
 
-/** Illustration units. Enlarge both compact remnants so they remain visible.
+/** Illustration units. Enlarge the compact remnants so they remain visible.
  * The giant's envelope disperses over several winds, or abruptly in a blast.
  * Evaluate from the slider directly so rewind visits exactly the same state. */
 export function stellarPhase(
   path: Life,
   t: number,
-): { radius: number; giant: number; loss: number; flash: number } {
-  const massive = path === 'massive';
+): { radius: number; giant: number; loss: number; flash: number; hole: number } {
+  const massive = path !== 'sun';
   const giant = rise(1.65, 2.22, t);
   const loss = massive ? rise(2.8, 3.02, t) : rise(2.48, 3.12, t);
-  const flash = massive ? rise(2.91, 3, t) * (1 - rise(3, 3.33, t)) : 0;
+  const hole = path === 'fallback' ? rise(3.58, 3.88, t) : 0;
+  const peak = path === 'fallback' ? 0.25 : 1;
+  const flash = massive ? peak * rise(2.91, 3, t) * (1 - rise(3, 3.33, t)) : 0;
   const size = rise(0.28, 0.97, t) * (massive ? 0.32 : 0.21) + giant * (massive ? 0.32 : 0.31);
   const pulse = massive ? 0 : 0.023 * giant * Math.sin(29 * t);
   const radius = (size + pulse) * (1 - loss) + (massive ? 0.021 : 0.046) * loss;
-  return { radius, giant, loss, flash };
+  return { radius: radius * (1 - hole), giant, loss, flash, hole };
 }
 
 // Sample the surface in the star's own frame. Granulation, colour and
@@ -60,6 +63,22 @@ const emission = `
   }
 `;
 
+function starUniforms(pixels: { value: number }) {
+  return {
+    pixels,
+    t: { value: 0 },
+    age: { value: 0 },
+    tint: { value: new Vector3() },
+    noiseMap: { value: turbulence() },
+    massive: { value: false },
+    fallback: { value: false },
+    hole: { value: 0 },
+    radius: { value: 0 },
+    loss: { value: 0 },
+    flash: { value: 0 },
+  };
+}
+
 export function lifetime(
   samples: BufferGeometry,
   pixels: { value: number },
@@ -69,19 +88,9 @@ export function lifetime(
   dispose: () => void;
 } {
   const group = new Group();
-  const noiseMap = turbulence();
-  const tint = new Vector3();
-  const uniforms = {
-    pixels,
-    t: { value: 0 },
-    age: { value: 0 },
-    tint: { value: tint },
-    noiseMap: { value: noiseMap },
-    massive: { value: false },
-    radius: { value: 0 },
-    loss: { value: 0 },
-    flash: { value: 0 },
-  };
+  const uniforms = starUniforms(pixels);
+  const tint = uniforms.tint.value;
+  let disk: ReturnType<typeof fallbackDisk> | undefined;
   const star = new Mesh(
     new SphereGeometry(1, 64, 40),
     new ShaderMaterial({ uniforms, vertexShader: surface, fragmentShader: emission }),
@@ -105,8 +114,18 @@ export function lifetime(
   return {
     group,
     seek(path, t) {
-      const massive = path === 'massive';
-      const { radius, giant, loss, flash } = stellarPhase(path, t);
+      const massive = path !== 'sun';
+      const { radius, giant, loss, flash, hole } = stellarPhase(path, t);
+      uniforms.fallback.value = path === 'fallback';
+      uniforms.hole.value = hole;
+      if (hole > 0 && !disk) {
+        disk = fallbackDisk(uniforms.age, uniforms.noiseMap);
+        group.add(disk.mesh);
+      }
+      if (disk) {
+        disk.mesh.visible = hole > 0;
+        disk.horizon.value = 0.057 * hole;
+      }
       uniforms.t.value = Math.min(4, t * 4);
       uniforms.age.value = t;
       uniforms.massive.value = massive;
@@ -125,7 +144,8 @@ export function lifetime(
       star.material.dispose();
       gas.geometry.dispose();
       gas.material.dispose();
-      noiseMap.dispose();
+      disk?.dispose();
+      uniforms.noiseMap.value.dispose();
     },
   };
 }

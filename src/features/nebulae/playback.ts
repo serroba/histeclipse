@@ -1,7 +1,6 @@
 import { element } from '../../ui/dom';
 import type { Nebula } from './catalogue';
-import { SOURCES } from '../../sources/registry';
-import { lives, starNames, type Life } from './lives';
+import { lives, starNames, lifeSource, type Life, type Ending } from './lives';
 import type { Animation } from './evolution';
 import type { Model } from './scene';
 import { stories, evidence, invitations } from './chapters';
@@ -46,7 +45,7 @@ function timeline(item: Nebula, seek: Animation['seek'], path?: Life, initial = 
       const [label, pace, text] = chapter;
       title.textContent = pace;
       detail.textContent = text;
-      source.href = path ? SOURCES.nasaStars.url : evidence(item, index);
+      source.href = path ? lifeSource(path, index) : evidence(item, index);
       slider.setAttribute('aria-valuetext', label + ' · ' + pace);
       stops.forEach((stop, i) => {
         stop.setAttribute('aria-pressed', String(i === index));
@@ -106,20 +105,52 @@ function autoplay(bar: ReturnType<typeof timeline>) {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) bar.start();
 }
 
-/** Keep the field's clock paused while comparing the two examples. */
+function endings(select: (path: Life) => void) {
+  let choice: Ending = 'massive';
+  const neutron = button('Neutron star');
+  const hole = button('Black hole');
+  const node = element(
+    'div',
+    { class: 'neb-endings', role: 'group', 'aria-label': 'Massive star ending' },
+    'Ending',
+    neutron,
+    hole,
+  );
+  neutron.onclick = () => {
+    select('massive');
+  };
+  hole.onclick = () => {
+    select('fallback');
+  };
+  return {
+    node,
+    choice: () => choice,
+    show(path: Life) {
+      node.hidden = path === 'sun';
+      if (path !== 'sun') choice = path;
+      neutron.setAttribute('aria-pressed', String(choice === 'massive'));
+      hole.setAttribute('aria-pressed', String(choice === 'fallback'));
+    },
+  };
+}
+
+/** Keep the field's clock paused while comparing the examples. */
 function comparison(
   item: Nebula,
   seek: Animation['seek'],
   field: ReturnType<typeof timeline>,
+  tag: HTMLElement,
   back: HTMLButtonElement,
   films: HTMLButtonElement,
 ) {
+  const fieldLabel = tag.textContent;
   const open = button('Star lives');
   open.className = 'neb-lives';
   const close = button('← ' + invitations[item.id]);
   const sun = button(starNames.sun);
   const massive = button(starNames.massive);
   films.before(open);
+  const ending = endings(select);
   let active: ReturnType<typeof timeline> | undefined;
   function select(path: Life) {
     active?.pause();
@@ -127,7 +158,8 @@ function comparison(
     (active ?? field).node.replaceWith(next.node);
     active = next;
     sun.setAttribute('aria-pressed', String(path === 'sun'));
-    massive.setAttribute('aria-pressed', String(path === 'massive'));
+    massive.setAttribute('aria-pressed', String(path !== 'sun'));
+    ending.show(path);
     return next;
   }
   function leave() {
@@ -135,8 +167,9 @@ function comparison(
     active.pause();
     active.node.replaceWith(field.node);
     active = undefined;
-    for (const control of [close, sun, massive]) control.remove();
+    for (const control of [close, sun, massive, ending.node]) control.remove();
     back.hidden = open.hidden = films.hidden = false;
+    tag.textContent = fieldLabel;
     seek(field.position());
     open.focus();
     return true;
@@ -145,21 +178,23 @@ function comparison(
     select('sun');
   };
   massive.onclick = () => {
-    select('massive');
+    select(ending.choice());
   };
   close.onclick = leave;
   open.onclick = () => {
     field.pause();
     back.hidden = open.hidden = films.hidden = true;
     films.before(close, sun, massive);
-    autoplay(select(item.id === 'pillars' || item.id === 'hh47' ? 'sun' : 'massive'));
+    tag.textContent = '3D illustration · Time varies · Remnants enlarged';
+    tag.closest('dialog')?.querySelector('.neb-stage')?.append(ending.node);
+    autoplay(select(item.id === 'pillars' || item.id === 'hh47' ? 'sun' : ending.choice()));
   };
   return {
     leave,
     dispose() {
       active?.pause();
       active?.node.remove();
-      for (const control of [close, sun, massive, open]) control.remove();
+      for (const control of [close, sun, massive, open, ending.node]) control.remove();
       films.hidden = false;
     },
   };
@@ -184,7 +219,7 @@ export function playback(
     const tag = illustrationTag();
     back.onclick = end;
     films.before(back);
-    const stars = comparison(item, motion.seek, bar, back, films);
+    const stars = comparison(item, motion.seek, bar, tag, back, films);
     films.addEventListener('click', bar.pause);
     dialog.classList.add('neb-playing');
     dialog.append(bar.node, tag);

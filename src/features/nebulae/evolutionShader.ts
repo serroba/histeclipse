@@ -183,12 +183,13 @@ export function closeUp(body: 'pillars' | 'sn1987a' | 'carina' | 'lagoon'): stri
 
 // Compress the existing birth sequence into the first lifetime chapter.
 // Then show a diffuse atmosphere, winds in nested shells, or fast ejecta
-// with an irregular shock front. Both endings use the same viewing scale.
+// with an irregular shock front. The central black hole is enlarged separately.
 export const stellarGas =
   common +
   `
 uniform float age,radius,loss,flash;
-uniform bool massive;
+uniform bool massive,fallback;
+uniform float hole;
 uniform vec3 tint;
 void forming(){${birth}}
 void main(){
@@ -198,7 +199,7 @@ void main(){
     return;
   }
   if(gl_VertexID==0){
-    sun(vec3(0.),.38+1.7*flash,tint*(loss*1.5+3.*flash));
+    sun(vec3(0.),.38+1.7*flash,tint*(loss*1.5+3.*flash)*(1.-hole));
     return;
   }
   float u=position.x, v=position.y, w=position.z;
@@ -217,6 +218,19 @@ void main(){
   vec3 col;
   float power;
   if(massive){
+    // In the weaker blast, bound gas turns around before the compact
+    // remnant collapses. The fastest material continues outwards.
+    if(fallback && w<.76){
+      float phase=clamp((age-2.86)/(.73+.29*w),0.,1.);
+      float d=(.34+.17*w+.062*fold)*4.*phase*(1.-phase);
+      float late=smoothstep(.46,1.,phase);
+      float az=a+late*late*1.4;
+      vec3 p=vec3(r*cos(az),b*(1.-.8*late),r*sin(az))*d;
+      float knots=.5+.5*sin(12.*a+9.*b+3.*fold);
+      float gain=(.009+.086*pow(knots,5.))*grain*loss*smoothstep(.035,.23,d);
+      emitPoint(p,.032,mix(gold,vec3(1.,.9,.57),late)*gain);
+      return;
+    }
     float travel=clamp((age-2.91)/1.09,0.,1.);
     float edge=.23+.65*sqrt(travel);
     float filament=.5+.5*sin(9.*a+8.*b+4.*fold);
@@ -226,7 +240,7 @@ void main(){
     if(w>.76){
       size=edge*(1.+.064*fold+.024*grain);
       col=ice;
-      power=(.034+.096*grain)*loss;
+      power=(.034+.096*grain)*loss*(fallback?.42:1.);
     }
   }else{
     float expansion=clamp((age-2.49)/1.51,0.,1.);
