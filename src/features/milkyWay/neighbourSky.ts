@@ -14,7 +14,7 @@ const home = new Vector3(...modelToJ2000([0, 0, 0], sunInModel(0), [0, 0, 0])).d
 
 /** RC3 position angle is east of north on Earth's sky. Project a short tangent with
  * the galaxy so the axis turns with the camera. The oval is a glyph, not a 3D model. */
-function locate(item: Neighbour) {
+export function locate(item: Neighbour): { centre: Vector3; tip: Vector3 } {
   const { ra, dec, distanceMly, positionAngle } = item;
   const centre = equatorial(ra, dec, distanceMly);
   const angle = ((positionAngle ?? 0) * Math.PI) / 180;
@@ -25,7 +25,7 @@ function locate(item: Neighbour) {
   return { centre, tip };
 }
 
-function paint(
+export function paint(
   ctx: Pen,
   point: Point,
   radius: number,
@@ -33,7 +33,7 @@ function paint(
   angle: number,
   colour: string,
   selected: boolean,
-) {
+): void {
   ctx.save();
   ctx.translate(point.x, point.y);
   if (selected) {

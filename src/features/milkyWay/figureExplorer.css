@@ -54,7 +54,19 @@
   margin-top: 6px;
 }
 
+.figure-explorer h2.wide-view {
+  height: 1.17em;
+}
+.figure-explorer h2.wide-view span {
+  font-size: min(1em, 5.9vw);
+  white-space: nowrap;
+}
+.figure-explorer h2.wide-view small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .figure-explorer h2 {
+  line-height: 1.17;
   margin: 6px 0 0;
   font-size: clamp(22px, 3.5vh, 32px);
 }
@@ -281,8 +293,9 @@
 }
 .figure-range button {
   flex: 1;
+  min-width: 0;
   border-radius: 24px;
-  font-size: 14px;
+  font-size: clamp(12px, 3.5vw, 14px);
 }
 .figure-range button[aria-pressed='true'] {
   background: #90e7e4;
@@ -424,4 +437,29 @@
   width: var(--disc);
   height: var(--disc);
   position: absolute;
+}
+
+.figure-explorer
+  .beyond
+  :is(.figure-sources:not(.figure-return), .figure-source-status:not(.figure-coverage)),
+.figure-range button[hidden] {
+  display: none;
+}
+.figure-field canvas.figure-outer {
+  mask-image: none;
+}
+.figure-locator.is-home::before {
+  content: '';
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  background: #ffe2a4;
+  box-shadow: 0 0 10px 2px #ffc363;
+}
+.figure-explorer details a {
+  color: #90e7e4;
+  display: block;
+}
+.figure-explorer .figure-return button {
+  color: #90e7e4;
 }

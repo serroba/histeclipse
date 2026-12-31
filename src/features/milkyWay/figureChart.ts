@@ -1,5 +1,6 @@
 import type { Quaternion } from 'three';
 import type { StarFile } from './starFile';
+import { HOME } from './figureScale';
 import type { FigureSource } from './figureSources';
 import { figureBackdrop } from './figureBackdrop';
 import type { Move } from './figureCamera';
@@ -118,6 +119,17 @@ function place(target: HTMLElement, point: Spot) {
   target.style.transform = 'translate(' + String(point.x) + 'px,' + String(point.y) + 'px)';
 }
 
+function hideCore(field: HTMLElement, frame: FigureFrame) {
+  return (
+    frame.step < 1.5 ||
+    frame.core.x < 62 ||
+    frame.core.x > field.clientWidth - 62 ||
+    frame.core.y < 40 ||
+    frame.core.y > field.clientHeight ||
+    Math.hypot(frame.core.x - frame.sun.x, frame.core.y - frame.sun.y) < 55
+  );
+}
+
 function anchors(field: HTMLElement, figure: FigureInSpace, focus: () => void) {
   const sun = element('div', { class: 'figure-sun' }, element('span', {}, 'Sun'));
   const core = element('div', { class: 'figure-core' }, 'Galactic centre');
@@ -127,15 +139,10 @@ function anchors(field: HTMLElement, figure: FigureInSpace, focus: () => void) {
   field.append(sun, core, locator);
   return (frame: FigureFrame, selected: Landmark | undefined) => {
     const grouped = frame.grouped;
-    sun.hidden = frame.step < 0.31;
+    const distant = frame.step > HOME / 90;
+    sun.hidden = frame.step < 0.31 || distant;
     place(sun, frame.sun);
-    core.hidden =
-      frame.step < 1.5 ||
-      frame.core.x < 62 ||
-      frame.core.x > field.clientWidth - 62 ||
-      frame.core.y < 40 ||
-      frame.core.y > field.clientHeight ||
-      Math.hypot(frame.core.x - frame.sun.x, frame.core.y - frame.sun.y) < 55;
+    core.hidden = distant || hideCore(field, frame);
     place(core, frame.core);
     locator.hidden = !grouped;
     if (grouped) {
@@ -146,8 +153,15 @@ function anchors(field: HTMLElement, figure: FigureInSpace, focus: () => void) {
         centre.y += point.y / values.length;
       }
       const aim = selected ? spot(frame.stars, selected.star) : centre;
-      label.textContent = selected?.name ?? figure.name;
-      place(locator, aim);
+      label.textContent = distant ? 'Milky Way' : (selected?.name ?? figure.name);
+      locator.classList.toggle('is-home', distant);
+      if (distant) locator.setAttribute('aria-label', 'Return to the Milky Way');
+      else locator.removeAttribute('aria-label');
+      const t = Math.max(0, Math.min(1, (frame.step - 2) * 2.25));
+      place(locator, {
+        x: aim.x + (frame.core.x - aim.x) * t,
+        y: aim.y + (frame.core.y - aim.y) * t,
+      });
     }
     return grouped;
   };
@@ -190,7 +204,7 @@ function names(
 
 /** Keep the real stars and their hit targets in one coordinate system. */
 interface Chart {
-  supported: boolean;
+  backdrop: ReturnType<typeof figureBackdrop>;
   draw: (
     value: number,
     selected: Landmark | undefined,
@@ -270,7 +284,7 @@ export function figureChart(
     return frame;
   }
   return {
-    supported: !!backdrop,
+    backdrop,
     draw,
     dispose: () => {
       backdrop?.dispose();

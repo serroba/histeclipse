@@ -1,3 +1,4 @@
+import { HORIZON } from '../../astro/expansion';
 import { estimatedStars, destinationFor } from '../../data/starVisits';
 import { systems } from '../../data/planetarySystems';
 import type { StarNames } from '../../data/starNames';
@@ -11,6 +12,9 @@ import { holdStar } from '../../ui/starArrival';
 import type { GaiaStars } from '../../data/gaiaStars';
 import { figureSources } from './figureSources';
 import { figureTravel } from './figureTravel';
+import type { Fetch } from '../../util/fetchJson';
+import { figureUniverse, outerGuide } from './figureUniverse';
+import { spanText, UNIVERSE, HOME } from './figureScale';
 import { figureControls } from './figureControls';
 import type { StarFile } from './starFile';
 import { certainties, type FigureInSpace } from './figureInSpace';
@@ -18,6 +22,7 @@ import { distance, figureChart, type Landmark } from './figureChart';
 import './figureExplorer.css';
 
 interface Journey {
+  request: Fetch;
   load: StarFile['stars'];
   gaia: () => Promise<GaiaStars | null>;
   sky: () => void;
@@ -86,6 +91,27 @@ function evidence(figure: FigureInSpace, open: () => void) {
       {},
       'Model shows Hipparcos stars up close and a simulated disc, bar and spiral arms farther out. The blue arms fade where the fitted paths end. Both overlays Gaia on the model. The date above sets your sky on Earth.',
     ),
+    element(
+      'p',
+      {},
+      'Beyond our galaxy, names mark selected neighbours. The HECATEv2 sample uses catalogue distances. DESI DR1 and 6dF use measured redshifts and an expansion model to estimate distances today. Survey gaps can look empty.',
+    ),
+    element(
+      'p',
+      {},
+      'The outer ring marks our observable horizon today. The Planck-based expansion model puts it about ' +
+        HORIZON.toFixed(1) +
+        ' billion light-years from us in every direction. Space may continue beyond it.',
+    ),
+    element(
+      'a',
+      {
+        href: 'https://serroba.github.io/histeclipse-universe/desi.html#acknowledgments',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+      'DESI credits and survey limits ↗',
+    ),
     action('Open in the Milky Way', open),
   );
 }
@@ -124,7 +150,7 @@ function heading(figure: FigureInSpace, state: ViewState) {
     element(
       'h2',
       {},
-      figure.name,
+      element('span', {}, figure.name),
       element('small', {}, String(figure.stars.length) + ' Hipparcos stars'),
     ),
     element(
@@ -197,6 +223,16 @@ function show(
   route.enter();
   return observer;
 }
+function directions(value: number, orion: boolean, grouped: boolean) {
+  return value === 0
+    ? (orion ? 'Orion’s Belt is in gold. ' : '') + 'Tap a star or pinch to travel out.'
+    : value > HOME
+      ? outerGuide(value)
+      : grouped
+        ? 'Tap the marker to return to the stars.'
+        : 'Drag to orbit · Pinch or scroll to see the Milky Way.';
+}
+
 function observerAt(state: ViewState, jdTT: JulianDay) {
   return horizonMatrix(state.location ?? state.camera.target, momentJulianDay(state.time), jdTT);
 }
@@ -271,7 +307,7 @@ export function exploreFigure(
   const { visit, back } = navigation(field, controls, route, go);
   const selected = selection(info, visit, draw);
   const focus = () => {
-    controls.travel(90);
+    controls.travel(controls.slider.valueAsNumber > HOME ? 180 : 90);
   };
   const plot = figureChart(
     field,
@@ -283,7 +319,10 @@ export function exploreFigure(
     focus,
     sources.source,
   );
-  if (!plot.supported) {
+  const beyond = figureUniverse(field, footer, plot.backdrop, go.request, draw, () => {
+    controls.travel(90);
+  });
+  if (!plot.backdrop) {
     sources.choices.hidden = true;
     sources.status.textContent = 'Only constellation markers available · WebGL required';
   }
@@ -292,24 +331,25 @@ export function exploreFigure(
     const value = controls.slider.valueAsNumber;
     const frame = plot.draw(value, selected.current(), controls.spin, route.move());
     if (!frame) return;
+    beyond.draw(frame);
     const text =
       value === 0
         ? 'From Earth'
-        : '≈ ' + Number(frame.across.toPrecision(2)).toLocaleString('en') + ' ly across';
+        : value === UNIVERSE
+          ? 'Ø ' + (2 * HORIZON).toFixed(1) + ' billion ly'
+          : spanText(frame.across);
     readout.textContent = text;
-    controls.describe(text.replace(' ly', ' light-years'));
-    caption.textContent =
-      value === 0
-        ? (orion ? 'Orion’s Belt is in gold. ' : '') + 'Tap a star or pinch to travel out.'
-        : frame.grouped
-          ? 'Tap the marker to return to the stars.'
-          : 'Drag to orbit · Pinch or scroll to see the Milky Way.';
+    controls.describe(
+      text.replace('Ø', 'Observable universe · Diameter').replace(' ly', ' light-years'),
+    );
+    caption.textContent = directions(value, orion, frame.grouped);
   }
   const observer = show(dialog, field, route, go, draw);
   function dispose() {
     controls.stop();
     route.dispose();
     sources.dispose();
+    beyond.dispose();
     plot.dispose();
     observer.disconnect();
     dialog.close();

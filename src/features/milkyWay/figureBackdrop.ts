@@ -12,6 +12,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import type { LayerHost } from '../../globe/layerHost';
 import type { FigureSource } from './figureSources';
 import { gaiaDrawn } from './gaiaLight';
 import { armEnds, galaxyModel, positionsAt } from '../../astro/galaxyModel';
@@ -138,13 +139,27 @@ function observerUniforms(density: number) {
   };
 }
 
+function overlayPass(renderer: WebGLRenderer): LayerHost['drawOver'] {
+  return (layer, observer) => {
+    renderer.autoClear = false;
+    try {
+      renderer.render(layer, observer);
+    } finally {
+      renderer.autoClear = true;
+    }
+  };
+}
+interface Backdrop {
+  paint: (frame: FigureFrame, width: number, height: number) => void;
+  drawOver: LayerHost['drawOver'];
+  dispose: () => void;
+}
+
 export function figureBackdrop(
   field: HTMLElement,
   load: StarFile['stars'],
   source: FigureSource = { mode: 'Model', sample: null },
-):
-  | { paint: (frame: FigureFrame, width: number, height: number) => void; dispose: () => void }
-  | undefined {
+): Backdrop | undefined {
   const canvas = document.createElement('canvas');
   const context =
     typeof WebGL2RenderingContext === 'undefined'
@@ -168,7 +183,7 @@ export function figureBackdrop(
     nearby = cloud(uniforms, data);
     nearby.visible = source.mode === 'Model' && step < 1.48;
     scene.add(nearby);
-    renderer.render(scene, camera);
+    if (step < 1.48) renderer.render(scene, camera);
   });
   function paint(frame: FigureFrame, width: number, height: number) {
     const size = uniforms.viewport.value;
@@ -187,12 +202,13 @@ export function figureBackdrop(
   }
   function updateClouds(frame: FigureFrame, width: number) {
     const { mode, sample } = source;
-    uniforms.contrast.value = mode === 'Both' ? 0.48 : 1;
+    uniforms.contrast.value =
+      (mode === 'Both' ? 0.48 : 1) * Math.max(0, Math.min(1, (2.48 - step) * 3));
     if (!galaxy && mode !== 'Gaia' && step > 0.65) {
       galaxy = cloud(uniforms, disc());
       scene.add(galaxy);
     }
-    if (galaxy) galaxy.visible = mode !== 'Gaia' && step > 0.65;
+    if (galaxy) galaxy.visible = mode !== 'Gaia' && step > 0.65 && step < 2.48;
     if (nearby) nearby.visible = mode === 'Model' && step < 1.48;
     if (!sample) return;
     if (!gaia) {
@@ -215,5 +231,9 @@ export function figureBackdrop(
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { paint, dispose };
+  return {
+    paint,
+    dispose,
+    drawOver: overlayPass(renderer),
+  };
 }

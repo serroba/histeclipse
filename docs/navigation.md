@@ -321,6 +321,14 @@ stops at that galaxy, then at those of the usual stops far enough out to take in
 the Moon or Saturn would be untrue there. From the Milky Way stop of something in our Galaxy, the
 Galaxy's own view leads on. **↑ Earth**, over the ruler, goes home from any of them in one tap.
 
+From the night sky, tap a constellation name. Pinch, scroll or drag **Viewing scale**
+through its stars and the Milky Way to the Local Group, Virgo, the cosmic web and
+the observable horizon. The three scale buttons move along the route. Drag to orbit.
+The Milky Way marker takes you back to our galaxy. **My stars** returns to your
+constellation with the same rotation and selected star. **Back to the sky** restores
+the original place, time and direction. This route shows an overview of the surveys.
+Use the globe route below to inspect individual galaxies.
+
 **Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view
 is among the galaxies: the next step out. It opens the Local Group. Nearer in, the next stop out
 is the Milky Way itself, and the button is not there.

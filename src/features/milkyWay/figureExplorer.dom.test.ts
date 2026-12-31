@@ -96,7 +96,12 @@ function open() {
     state,
     momentJulianDay(state.time),
     names as unknown as StarNames,
-    { ...go, load: () => Promise.resolve(null), gaia: () => Promise.resolve(null) },
+    {
+      ...go,
+      request: vi.fn(),
+      load: () => Promise.resolve(null),
+      gaia: () => Promise.resolve(null),
+    },
   );
   const dialog = required(document.querySelector<HTMLDialogElement>('.figure-explorer'));
   const field = required(dialog.querySelector<HTMLElement>('.figure-field'));
@@ -190,7 +195,9 @@ it('orbits on drag and groups a selected star on pinch without losing it on retu
   send('move', 2, 100);
   send('up', 1, 76);
   send('cancel', 2, 100);
-  expect(slider.value).toBe('180');
+  expect(slider.valueAsNumber).toBeGreaterThan(180);
+  expect(required(field.querySelector('.figure-locator')).textContent).toBe('Milky Way');
+  move('180');
   expect(star.hidden).toBe(true);
   const locator = required(field.querySelector<HTMLElement>('.figure-locator'));
   expect(locator.textContent).toBe('Betelgeuse');
@@ -215,7 +222,7 @@ it('suppresses a tap after dragging off a star and lets the unselected marker re
   star.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
   expect(dialog.querySelector('.figure-info strong')).toBeNull();
   expect(slider.value).toBe('0');
-  field.dispatchEvent(new WheelEvent('wheel', { deltaY: 2000 }));
+  field.dispatchEvent(new WheelEvent('wheel', { deltaY: 1385 }));
   expect(field.querySelector('.figure-locator')?.textContent).toBe('Orion');
   const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   click('.figure-locator');

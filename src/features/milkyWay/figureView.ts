@@ -131,6 +131,7 @@ export function figureView(
           const go = goes(found);
           dismiss = exploreFigure(found, state, jdTT, names, {
             load,
+            request: context.fetchJson,
             gaia: () => gaiaSample(context.fetchJson),
             sky,
             beside: () => {
