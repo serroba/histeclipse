@@ -23,6 +23,7 @@ export const flarePassage: Passage = {
   text: 'Turn a 3D model of the magnetar SGR 1806−20 and follow its gamma rays across the Milky Way. Watch sea level rise during their flight. On 27 December 2004 the pulse disturbed Earth’s ionosphere and the Moon sent back an echo.',
   sources: [
     'bibby2008',
+    'mcgillMagnetars',
     'mereghetti2005',
     'palmer2005',
     'inan2007',

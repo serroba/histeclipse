@@ -319,6 +319,8 @@ class Board {
       const mark = marks.get(key) ?? [box.x, box.y + box.h / 2];
       // Where its mark is, for whoever asks where the thing itself is drawn: a name may lie
       // a line above or below it.
+      if (offered.kind === 'magnetar')
+        made.style.setProperty('--mark-offset', String(mark[1] - box.y - box.h / 2) + 'px');
       made.dataset['mark'] = `${String(Math.round(mark[0]))},${String(Math.round(mark[1]))}`;
       return [
         { at: offered.at, button: made, dx: box.x - mark[0], dy: box.y + box.h / 2 - mark[1] },

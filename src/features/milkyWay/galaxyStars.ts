@@ -18,6 +18,8 @@ import {
   NormalBlending,
   Points,
   PointsMaterial,
+  Matrix4,
+  type PerspectiveCamera,
 } from 'three';
 import {
   galaxyModel,
@@ -132,7 +134,7 @@ interface GalaxyStars {
   /** Colour says how we know it: the model in grey. */
   known(known: boolean): void;
   /** Draw the light, if that is how they are drawn, over the frame. */
-  draw(): void;
+  draw(flare?: PerspectiveCamera | null): void;
 }
 
 /** The stars, added to `group`, which places them. */
@@ -186,8 +188,13 @@ export function galaxyStars(host: LayerHost, group: Group): GalaxyStars {
       grey = known;
       look(known);
     },
-    draw() {
+    draw(flare) {
+      host.container.toggleAttribute('data-flare-disc', Boolean(light && group.visible && flare));
       if (!light || !group.visible) return;
+      if (flare) {
+        light.draw(flare, new Matrix4(), 0.78, [1, 1, 1, 1, 1], false);
+        return;
+      }
       const from = outside(host.camera, group.matrix);
       if (inside && from !== out) host.requestRender();
       out = from;

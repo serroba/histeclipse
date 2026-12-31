@@ -338,3 +338,31 @@
     margin-top: 6px;
   }
 }
+
+.galaxy-space-name[data-pick='galaxy:flare'] {
+  color: #91f4ff;
+  font-weight: 700;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000,
+    0 0 6px #00112f;
+}
+
+.galaxy-space-name[data-pick='galaxy:flare']::before {
+  content: '';
+  position: absolute;
+  top: calc(50% + var(--mark-offset, 0px));
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #dcffff;
+  box-shadow:
+    0 0 0 2px #065594,
+    0 0 10px 4px #03eaff;
+  transform: translate(-50%, -50%);
+}
+
+.galaxy-space-name.is-left[data-pick='galaxy:flare']::before {
+  left: 100%;
+}

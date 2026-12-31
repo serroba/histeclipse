@@ -8,8 +8,6 @@ import {
   Mesh,
   OrthographicCamera,
   PlaneGeometry,
-  Points,
-  PointsMaterial,
   Scene,
   ShaderMaterial,
   SphereGeometry,
@@ -52,14 +50,6 @@ function fieldLines() {
   lines.setAttribute('strength', new Float32BufferAttribute(strength, 1));
   lines.setIndex(edges);
   return lines;
-}
-
-function stars() {
-  const random = seeded(2004);
-  const points = new BufferGeometry();
-  const positions = Array.from({ length: 4800 }, () => 16 * random() - 8);
-  points.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  return new Points(points, new PointsMaterial({ color: 0x7295cf, size: 1.5, depthWrite: false }));
 }
 
 interface Magnetar {
@@ -121,9 +111,7 @@ export function magnetar(canvas: HTMLCanvasElement): Magnetar | undefined {
   );
   const system = new Group();
   system.add(star, field);
-  const sky = stars();
-  sky.renderOrder = -1;
-  scene.add(system, sky, halo);
+  scene.add(system, halo);
   const render = () => {
     renderer.render(scene, camera);
   };
@@ -140,12 +128,14 @@ export function magnetar(canvas: HTMLCanvasElement): Magnetar | undefined {
       flash.value =
         MathUtils.smoothstep(tick, IGNITION, FLASH + 3) *
         (1 - MathUtils.smoothstep(tick, FLASH + 3, -36));
-      wave.value = tick < IGNITION ? 0 : 1 + (tick - IGNITION) * 0.033;
+      // In the enlarged view keep the pulse within the star's own field.
+      wave.value =
+        tick < IGNITION ? 0 : scale * (1 + MathUtils.smoothstep(tick, IGNITION, FLASH + 12));
       render();
     },
     dispose() {
       controls.dispose();
-      for (const part of [star, field, sky, halo]) {
+      for (const part of [star, field, halo]) {
         part.geometry.dispose();
         part.material.dispose();
       }

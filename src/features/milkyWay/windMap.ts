@@ -11,7 +11,7 @@ const X = 240;
 const Y = 164;
 const PER_KPC = 22;
 const SUN_Y = Y + PER_KPC * R0_KPC;
-export const DISC = { x: X, sunY: SUN_Y, perKpc: PER_KPC };
+export const DISC = { x: X, y: Y, sunY: SUN_Y, perKpc: PER_KPC };
 const STARS: Record<Population, string> = {
   young: '#77bfff6b',
   thin: '#fff1d74b',

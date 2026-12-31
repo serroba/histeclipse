@@ -21,14 +21,14 @@ export const STOPS = [
     year: START,
     title: 'A twisted magnetic field',
     story:
-      'This neutron star is a magnetar. The loops trace its powerful magnetic field. A sudden change in the field may have powered the flare.',
+      'This magnetar lies near the Galactic centre. Its loops trace a neutron star’s intense magnetic field. A sudden change in that field may have powered the flare.',
   },
   {
     tick: FLASH,
     year: START,
     title: 'A fifth of a second',
     story:
-      'As the loops unwind in this model, a pulse of gamma rays escapes. Follow the blue wave as the view widens from the star to the Milky Way.',
+      'As the loops unwind in this model, a pulse of gamma rays escapes. The star shrinks to a point so we can follow the wave across the Milky Way.',
   },
   {
     tick: 0,

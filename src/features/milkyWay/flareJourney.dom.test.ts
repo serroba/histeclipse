@@ -67,21 +67,21 @@ function visit(available = true) {
   layer.update(null);
   expect(fetchJson).not.toHaveBeenCalled();
   layer.update(0);
-  const dialog = document.querySelector<HTMLDialogElement>('.flare-journey');
-  const slider = dialog?.querySelector('input');
-  if (!dialog || !slider) throw new Error('Missing flare controls');
+  const journey = document.querySelector<HTMLElement>('.flare-journey');
+  const slider = journey?.querySelector('input');
+  if (!journey || !slider) throw new Error('Missing flare controls');
   const click = (name: string) =>
-    [...dialog.querySelectorAll('button')]
+    [...journey.querySelectorAll('button')]
       .find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name)
       ?.click();
-  return { layer, dialog, click, slider, saved: () => tick };
+  return { layer, journey, click, slider, saved: () => tick };
 }
 
 it('steps from the star to a shareable pulse and preserves the original Galaxy stop', () => {
-  const { dialog, layer, slider, click, saved } = visit();
+  const { journey, layer, slider, click, saved } = visit();
   click('Star');
   expect(saved()).toBe(-180);
-  expect(dialog.querySelector('.flare-jumps [aria-pressed="true"]')?.textContent).toBe('Star');
+  expect(journey.querySelector('.flare-jumps [aria-pressed="true"]')?.textContent).toBe('Star');
   expect(slider.getAttribute('aria-valuetext')).toContain('SGR 1806−20');
   click('Next stop');
   expect(slider.getAttribute('aria-valuetext')).toContain('0.2 s pulse');
@@ -90,7 +90,7 @@ it('steps from the star to a shareable pulse and preserves the original Galaxy s
   expect(parseViewState('?flare=-181', now).state.flare).toBeNull();
   click('Next stop');
   expect(saved()).toBe(0);
-  expect(dialog.textContent).toContain('Chauvet');
+  expect(journey.textContent).toContain('Chauvet');
   click('Previous stop');
   expect(saved()).toBe(-100);
   click('Galaxy');
@@ -99,24 +99,25 @@ it('steps from the star to a shareable pulse and preserves the original Galaxy s
 });
 
 it('steps from the ice age through the pulse to the echo, opens the evidence and exits', async () => {
-  const { layer, dialog, click, slider, saved } = visit();
-  expect(dialog.open).toBe(true);
+  const { layer, journey, click, slider, saved } = visit();
+  expect(journey.hidden).toBe(false);
+  expect(document.body.classList.contains('following-flare')).toBe(true);
   await vi.waitFor(() => {
-    expect(dialog.textContent).toContain('m below today');
+    expect(journey.textContent).toContain('m below today');
   });
   click('Next stop');
-  expect(dialog.textContent).toContain('Siberia');
+  expect(journey.textContent).toContain('Siberia');
   expect(
-    Number(dialog.querySelector('.flare-galaxy .flare-front')?.getAttribute('r')),
+    Number(journey.querySelector('.flare-galaxy .flare-front')?.getAttribute('r')),
   ).toBeGreaterThan(40);
   click('Atmosphere');
   expect(slider.getAttribute('aria-valuetext')).toContain('0.00 s');
-  expect(dialog.querySelector<HTMLElement>('.flare-galaxy')?.hidden).toBe(true);
+  expect(journey.querySelector<HTMLElement>('.flare-galaxy')?.hidden).toBe(true);
   click('Moon');
   expect(saved()).toBe(MOON);
   slider.value = '930';
   slider.dispatchEvent(new Event('input'));
-  const radius = () => Number(dialog.querySelector('.flare-echo')?.getAttribute('r'));
+  const radius = () => Number(journey.querySelector('.flare-echo')?.getAttribute('r'));
   expect(radius()).toBeCloseTo(158.6, 1);
   click('Echo');
   expect(radius()).toBeCloseTo(317.2, 1);
@@ -128,20 +129,21 @@ it('steps from the ice age through the pulse to the echo, opens the evidence and
   evidence.querySelector('button')?.click();
   click('Previous stop');
   expect(saved()).toBe(MOON);
-  click('Exit');
-  expect(dialog.open).toBe(false);
+  click('← Milky Way');
+  expect(journey.hidden).toBe(true);
+  expect(document.body.classList.contains('following-flare')).toBe(false);
   layer.update(DIRECT);
   expect(slider.value).toBe(String(DIRECT));
-  dialog.dispatchEvent(new Event('cancel'));
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   expect(saved()).toBeNull();
   layer.dispose?.();
-  expect(dialog.isConnected).toBe(false);
+  expect(journey.isConnected).toBe(false);
 });
 
 it('plays without the sea curve, pauses, ends, replays and cancels the frame on close', async () => {
-  const { dialog, layer, click, slider } = visit(false);
+  const { journey, layer, click, slider } = visit(false);
   await vi.waitFor(() => {
-    expect(dialog.textContent).toContain('Sea level unavailable');
+    expect(journey.textContent).toContain('Sea level unavailable');
   });
   vi.useFakeTimers();
   click('Play');
@@ -169,7 +171,7 @@ it('shades both globes from the incoming side and leaves the corners transparent
   ) {
     maps.push(this);
   });
-  const { layer, click, slider, dialog } = visit();
+  const { layer, click, slider, journey } = visit();
   click('Atmosphere');
   const rendered: Uint8ClampedArray[] = [];
   const context = {
@@ -192,7 +194,7 @@ it('shades both globes from the incoming side and leaves the corners transparent
     expect(pixels[left + 3]).toBe(255);
     expect(pixels[left]).toBeGreaterThan(pixels[right] ?? 0);
   }
-  const rim = dialog.querySelector('.flare-air');
+  const rim = journey.querySelector('.flare-air');
   const arc = () => Number(rim?.getAttribute('stroke-dasharray')?.split(' ')[0]);
   expect(arc()).toBeCloseTo(0);
   slider.value = String(DIRECT + 15);
