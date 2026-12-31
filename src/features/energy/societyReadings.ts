@@ -1,4 +1,6 @@
 import { elementAt } from '../../util/arrays';
+import { citedText } from '../../ui/citedText';
+import { coverageDots, earlierScope, statusOf } from './coverageKey';
 import { amount } from './estimatedRates';
 import { fullHeight, reference } from './spikeAtlas';
 import { fmt } from '../../data/energyTables';
@@ -26,6 +28,25 @@ function change(series: Point[], year: number, m: Metric) {
   if (delta === null) return 'No comparable decade';
   return (delta > 0 ? '+' : '') + fmt(delta, 1) + '% since ' + String(year - 10);
 }
+function describeGap(
+  detail: HTMLDetailsElement,
+  area: Area,
+  row: Point | undefined,
+  year: number,
+  m: Metric,
+) {
+  detail.open = true;
+  if (typeof row?.power === 'number') {
+    detail.append(' Reporting boundaries differ. Total power is available in GW.');
+    return;
+  }
+  const first = area.series.find((p) => p[m] !== null);
+  if (first && first.year > year)
+    detail.append(
+      ' First separate reading here in ' + String(first.year) + '.' + earlierScope(area.code),
+    );
+}
+
 function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
   const { name, point, series } = area;
   const row = series.find((r) => r.year === year);
@@ -42,11 +63,18 @@ function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
   const detail = el(
     'details',
     {},
-    el('summary', {}, (proxy !== undefined ? 'Estimate · ' : '') + change(series, year, m)),
+    el(
+      'summary',
+      {},
+      value === '—'
+        ? statusOf(row, m)
+        : (proxy !== undefined ? 'Estimate · ' : '') + change(series, year, m),
+    ),
     proxy ?? row?.flag ?? '',
     ' ',
     row?.note ?? '',
   );
+  if (value === '—') describeGap(detail, area, row, year, m);
   return { title, text, control, detail, focus };
 }
 
@@ -104,17 +132,19 @@ function shortName(area: Area) {
   return area.code === 'SE' ? area.name : area.code === 'EW' ? 'Eng. & Wales' : area.code;
 }
 function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean, marks: Mark[]) {
-  if (marks.some((mark) => mark.proxy === true))
+  if (marks.some((mark) => mark.proxy === true || mark.status === 'Estimated'))
     body.append(
       caption(
-        '≈ Estimated W/person. Dates or boundaries differ. Open a country’s estimate for details. Charts and matched totals exclude these estimates.',
+        '≈ Estimated W/person. Population sources, dates or boundaries differ. Open a country’s estimate for details. Charts and matched totals exclude these estimates.',
       ),
     );
   body.append(
     caption(
-      atlas
-        ? 'One spike per mapped reporting area. Height follows the square root of the rate. Read the tip colour against the same scale each year. Areas without a matching value stay blank.'
-        : 'Tap a rate to locate it. Height follows the square root of the rate. Missing values have no column.',
+      atlas && state.energyDisplay === 'coverage'
+        ? 'Choose an area by coverage in either list. Dots show data availability, regardless of consumption. Gaps do not mean zero use.'
+        : atlas
+          ? 'One spike per mapped reporting area. Height follows the square root of the rate. Read the tip colour against the same scale each year. Areas without a matching value stay blank.'
+          : 'Tap a rate to locate it. Height follows the square root of the rate. Missing values have no column.',
     ),
   );
 
@@ -131,10 +161,24 @@ function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean, mar
       caption(
         old
           ? 'Reconstructed inputs. Full estimates include food and draught feed. Coverage changes in 1851, 1856, 1864 and 1895. After 1914 only Sweden has a verified territory. Keep separate from modern final use.'
-          : 'UN final use. Tap land to select a reporting area. Positions follow 2024 outlines.',
+          : 'UN final use. Tap land or a marker. Positions use 2024 outlines or representative points for small areas.',
       ),
     );
   }
+}
+function provenance(body: HTMLElement) {
+  body.append(
+    el(
+      'details',
+      { class: 'energy-source' },
+      el('summary', {}, 'Population and map sources'),
+      ...citedText(
+        'Population from [World Bank](worldBankWdi) and [UN DESA World Population Prospects 2024](unWpp2024) for ten island areas. We converted population to person-days. UN estimates end in 2023. The 2024 values use the medium projection. Small-area points use [Natural Earth](naturalEarth) 1:10m map units.',
+      ),
+      ' ',
+      link('https://creativecommons.org/licenses/by/3.0/igo/', 'UN licence · CC BY 3.0 IGO ↗'),
+    ),
+  );
 }
 function spikeMap(records: Records, state: ViewState) {
   if (!records.shapes || state.energyDisplay === 'columns') return;
@@ -171,21 +215,21 @@ function measure(area: Area, year: number, m: Metric, spikes: boolean) {
     proxy: m === 'person' && reading?.proxy !== undefined,
   };
 }
-export function compareRates(
+function readings(
   state: ViewState,
   records: Records,
   body: HTMLElement,
   fly: Fly,
-): Metabolism {
+  atlas: boolean,
+  m: Metric,
+) {
   const marks: Mark[] = [];
-  const { areas, cases, selected } = records;
-  const atlas = spikeMap(records, state);
+  const { areas, selected } = records;
   const year = state.time.date.year;
-  const m = state.energyBy === 'person' ? 'person' : 'power';
   for (const area of areas) {
     const index = selected.indexOf(area.code);
     const colour = highlight[index] ?? '#73caff';
-    const { height, proxy } = measure(area, year, m, atlas !== undefined);
+    const { height, proxy } = measure(area, year, m, atlas);
     const point = area.point;
     if (index === -1) {
       if (state.energyDisplay !== 'pair' && point && height !== null)
@@ -209,9 +253,25 @@ export function compareRates(
     if (!point) box.append(caption('No matching outline'));
     body.append(box);
   }
-  if (areas.length) accountingNote(state, body, atlas !== undefined, marks);
+  return marks;
+}
+export function compareRates(
+  state: ViewState,
+  records: Records,
+  body: HTMLElement,
+  fly: Fly,
+): Metabolism {
+  const { areas, cases } = records;
+  const atlas = spikeMap(records, state);
+  const year = state.time.date.year;
+  const m = state.energyBy === 'person' ? 'person' : 'power';
+  const marks = readings(state, records, body, fly, atlas !== undefined, m);
+  if (records.shapes) provenance(body);
+  const displayed =
+    atlas && state.energyDisplay === 'coverage' ? coverageDots(records, year, m, fly) : marks;
+  if (areas.length) accountingNote(state, body, atlas !== undefined, displayed);
   const romanMap = evidencePins(cases, body, marks, fly, !areas.length);
-  return { marks, sectors: [], romanMap, ...(atlas ? { atlas } : {}) };
+  return { marks: displayed, sectors: [], romanMap, ...(atlas ? { atlas } : {}) };
 }
 
 export function planetSupply(

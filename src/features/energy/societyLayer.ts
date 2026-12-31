@@ -28,6 +28,7 @@ export interface Mark {
   height: number | null;
   label?: string;
   proxy?: boolean;
+  status?: string;
   focus?: () => void;
 }
 interface Sector {
@@ -42,6 +43,11 @@ export interface Metabolism {
 }
 
 const up = new Vector3(0, 1, 0);
+function capColour(mark: Mark, spikes: boolean) {
+  if (mark.status !== undefined) return mark.colour;
+  if (mark.proxy === true) return '#39ecff';
+  return spikes && mark.label === undefined ? '#fff4c6' : mark.colour;
+}
 function columns(root: Group) {
   const material = new MeshBasicMaterial();
   const heat = spikeMaterial();
@@ -60,7 +66,8 @@ function columns(root: Group) {
     draw(marks: Mark[], spikes: boolean) {
       bars.material = spikes ? heat : material;
       let n = 0;
-      for (const { point, height, colour, label, proxy = false } of marks) {
+      for (const mark of marks) {
+        const { point, height, colour, label, proxy = false, status } = mark;
         dashed.setX(n, proxy ? 1 : 0);
         const normal = new Vector3(...geoToVector(point));
         const radius = label === undefined ? 0.007 : 0.011;
@@ -72,13 +79,10 @@ function columns(root: Group) {
         bars.setMatrixAt(n, stamp.matrix);
         bars.setColorAt(n, new Color(colour).multiplyScalar(0.75));
         stamp.position.copy(normal).multiplyScalar(1.003 + (spikes ? 0 : h));
-        stamp.scale.setScalar(proxy ? 0.019 : radius * 1.25);
+        stamp.scale.setScalar(status !== undefined ? 0.015 : proxy ? 0.019 : radius * 1.25);
         stamp.updateMatrix();
         caps.setMatrixAt(n, stamp.matrix);
-        caps.setColorAt(
-          n++,
-          new Color(proxy ? '#39ecff' : spikes && label === undefined ? '#fff4c6' : colour),
-        );
+        caps.setColorAt(n++, new Color(capColour(mark, spikes)));
       }
       dashed.needsUpdate = true;
       for (const mesh of [bars, caps]) {

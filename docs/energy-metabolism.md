@@ -246,7 +246,7 @@ also cannot resolve reporting years that vary by fuel.
 
 ### Approximate rates on the globe
 
-The 3D comparison adds 683 estimates for 22 reporting areas over 1990–2024.
+The 3D comparison adds 1,044 estimates for 34 reporting areas over 1990–2024.
 The matched sample, country charts and all energy totals stay unchanged.
 A cyan dot, gaps in the spike and ≈ identify a proxy denominator. The UN
 flag for an estimated energy total is independent. Open **Estimate** under
@@ -271,17 +271,71 @@ does not quantify uncertainty. Small differences and rankings can be misleading.
   boundaries documented above, including fuel-specific differences. No
   attempt is made to split the fuel totals across territories. Keep the
   French coverage break in 2011 and all changes between methods.
-- **Gaps.** Leave earlier Georgia, Ukraine from 2014, Moldova and ten areas
-  without their own WDI series blank where population boundaries remain
-  unresolved or separate counts are unavailable. Missing energy stays blank.
+- **Moldova.** Use [WDI](https://databank.worldbank.org/metadataglossary/world-development-indicators/country/MDA)
+  as a proxy for 1992–2024. Both exclude Transnistria. The UN energy balance also
+  excludes Bender and WDI does not separately confirm this boundary. WDI applies
+  growth for the whole country through 1994. Preserve breaks in 1995 and at the
+  2014 and 2024 census changes. See the [national energy definition](https://statbank.statistica.md/pxweb/Resources/PX/Databases/40%20Statistica%20economica/15%20ENE/serii%20anuale/Balanta_energetica_en.pdf)
+  and [2024 census coverage](https://statistica.gov.md/en/final-results-of-the-2024-population-and-housing-census-geographical-10121_61877.html).
+- **Georgia.** For 1992–2012 use the WDI population under government administration
+  as a proxy. The [UN sources](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=38)
+  change in 2007. WDI describes changes around 2008–09. The
+  [IEA country notes](https://iea.blob.core.windows.net/assets/08e3af5c-a438-4e50-b44d-1419cb7ff309/WORLDBAL_Documentation.pdf#page=402)
+  warn about electricity delivered to Abkhazia and a change of reporting office in 2013.
+  Block decade comparisons across these breaks. The earlier proxy stays outside matched sums.
+- **Island areas.** Use [UN DESA World Population Prospects 2024](https://population.un.org/wpp/)
+  ([CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/)) for the ten
+  reporting areas without separate WDI populations. Match the three-letter and
+  numeric UN codes. Multiply the medium series in thousands by 1,000 and use
+  midyear residents and calendar days, except for Saint Helena. There use April
+  through March and the fiscal interpolation above. The population may also cover
+  outlying islands. WPP estimates end in 2023. The 2024 rates include a projection,
+  as does Saint Helena in 2023 because the interval needs the next midyear count.
+- **Ukraine.** Show total power and keep the rate blank from 2014. The reporting
+  note on Crimea and Sevastopol, [differences by fuel and region](https://iea.blob.core.windows.net/assets/08e3af5c-a438-4e50-b44d-1419cb7ff309/WORLDBAL_Documentation.pdf#search=Ukraine)
+  and [wartime estimates](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=101)
+  leave no defensible population match in this release.
 
-Rebuild with `python3 scripts/energy_proxies.py data-pipeline/.cache/energy/population.zip`
+Rebuild with `python3 scripts/energy_proxies.py data-pipeline/.cache/energy/population.zip /path/to/WPP2024_TotalPopulationBySex.csv.gz`
 from the repository root. The script checks the SHA-256 of the same WDI
-release as the matched series. The energy feature bundles whole person-days.
+release as the matched series and the [WPP archive](https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20%28Standard%29/CSV_FILES/WPP2024_TotalPopulationBySex.csv.gz) used by Great Acceleration. The energy feature bundles whole person-days.
 Divide final TJ times 10¹² by person-days times 86,400 for W/person. Credit
 [World Bank WDI and providers](https://data.worldbank.org/indicator/SP.POP.TOTL)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the
 population inputs and UNdata and UNSD for the balances.
+
+### Display coverage by year
+
+Choose [Coverage](https://histeclipse.limits.world/?layers=energy&energyView=societies&energyDisplay=coverage&energyArea=AUS&energyPeer=COK&cam=-16,156,5.1&t=2024-06-01T12:00Z&yw=1990,2024) to group both menus by data availability.
+Each dot represents one of the same 218 reporting areas. In total GW mode the
+legend checks for an energy balance alone. In W/person mode it distinguishes
+a matched population from a proxy and a missing denominator. UN estimates of
+energy itself remain in the country details. Dots for gaps have no quantitative
+height. Changing coverage is not a change in world consumption.
+
+| Year | Matched | Approximate | No population match | No balance |
+| ---- | ------: | ----------: | ------------------: | ---------: |
+| 1990 |     150 |          28 |                   0 |         40 |
+| 2000 |     179 |          29 |                   0 |         10 |
+| 2010 |     182 |          29 |                   0 |          7 |
+| 2013 |     188 |          30 |                   0 |          0 |
+| 2024 |     186 |          31 |                   1 |          0 |
+
+Across all 35 years the four categories contain 6,312, 1,044, 11 and 263
+observations or gaps respectively. The 263 absent balances precede the first
+reported year for 40 areas. Do not apportion a combined balance to successor
+states or imply that a state existed before its formation. The denominator of
+218 includes combined accounts such as France with Monaco. It does not count
+every country or territory separately.
+
+The globe uses 189 existing shapes and 29 points from [Natural Earth 1:10m
+Admin 0 map units 5.1.1](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_map_units.zip)
+([public domain](https://www.naturalearthdata.com/about/terms-of-use/)).
+Run `uv run --no-project --with pyshp==2.3.1 --with shapely==2.2.0 python scripts/energy_locations.py /path/to/ne.zip`.
+The script checks every point against the map unit. Use the largest island
+in the Caribbean Netherlands for the combined account because its label is
+offshore. A point locates a reporting area without assigning a political
+boundary or measuring energy use at that precise site.
 
 ## What the 30 December 2026 import contains
 

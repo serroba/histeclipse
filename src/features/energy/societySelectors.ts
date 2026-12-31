@@ -68,13 +68,16 @@ export function selectors(
       ['spikes', 'All spikes'],
       ['clear', 'No labels'],
       ['pair', 'Pair only'],
+      ['coverage', 'Coverage'],
       ['columns', 'Classic columns'],
     ],
     (value) => {
       context.change((s) => ({
         ...s,
         energyDisplay:
-          value === 'pair' || value === 'clear' || value === 'columns' ? value : 'spikes',
+          value === 'coverage' || value === 'pair' || value === 'clear' || value === 'columns'
+            ? value
+            : 'spikes',
       }));
     },
   );
@@ -91,6 +94,7 @@ export function selectors(
       );
       if (point) actions.fly(point);
     });
+    menu.classList.add('coverage-area');
     menu.value = code;
     return menu;
   });

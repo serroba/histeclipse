@@ -12,16 +12,16 @@ it('applies reviewed person-days only to unmatched observations, preserving the 
   for (const code of Object.keys(days)) {
     for (const point of globeSeries(file, code)) {
       const strict = energyAt(file, point.year, code);
-      expect(point.power).toBe(strict?.gigawatts);
+      expect(point.power).toBe(strict?.gigawatts ?? null);
       if (point.proxy !== undefined) {
         expect(strict?.wattsPerPerson).toBeNull();
         expect(point.population).toBeNull();
         expect(point.person).toBeGreaterThan(0);
         count++;
-      } else expect(point.person).toBe(strict?.wattsPerPerson);
+      } else expect(point.person).toBe(strict?.wattsPerPerson ?? null);
     }
   }
-  expect(count).toBe(683);
+  expect(count).toBe(1044);
   expect(energyAt(file, 2024)?.count).toBe(186);
 });
 it('uses the June ending year in Australia and April starting year in India and Japan', () => {
@@ -40,7 +40,17 @@ it('preserves scope breaks and explains why an estimate is approximate', () => {
   expect(globeSeries(file, 'WSM').at(-1)?.proxy).toBeUndefined();
   expect(decade(globeSeries(file, 'FRA'), 2015, 'person')).toBeNull();
   expect(decade(globeSeries(file, 'NZL'), 2000, 'person')).toBeNull();
-  expect(globeSeries(file, 'GEO')[20]?.person).toBeNull();
+  expect(globeSeries(file, 'GEO')[20]?.proxy).toContain('Abkhazia');
+  expect(globeSeries(file, 'GEO')[23]?.proxy).toBeUndefined();
+  expect(globeSeries(file, 'MDA')[2]?.proxy).toContain('growth');
+  expect(decade(globeSeries(file, 'GEO'), 2010, 'person')).toBeNull();
+  expect(decade(globeSeries(file, 'MDA'), 2024, 'person')).toBeNull();
+  expect(globeSeries(file, 'MDA').at(-1)?.person).toBeCloseTo(1340.79, 2);
   expect(globeSeries(file, 'UKR').at(-1)?.person).toBeNull();
-  expect(globeSeries(file, 'COK')[0]?.person).toBeNull();
+  expect(globeSeries(file, 'COK')[0]?.proxy).toContain('midyear estimate');
+  expect(globeSeries(file, 'COK').at(-1)?.person).toBeCloseTo(893.563e12 / (13729 * 366 * 86400));
+  expect(globeSeries(file, 'COK').at(-1)?.proxy).toContain('projection');
+  expect(globeSeries(file, 'SHN')[32]?.proxy).not.toContain('projected');
+  expect(globeSeries(file, 'SHN')[33]?.proxy).toContain('projected');
+  expect(globeSeries(file, 'BES')[21]?.person).toBeNull();
 });

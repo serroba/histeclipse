@@ -5,7 +5,8 @@ import type { EnergyFile } from '../../data/energyMetabolism';
 import { newcastle, london, sagalassos } from '../../data/societyHistory';
 import { num, parseTable } from '../../data/energyTables';
 import { industrial } from '../../data/industrialRates';
-import { countryAt, type CountryShape } from '../../data/nationalCarbon';
+import { reportingAt, reportingPoints } from './reportingPoints';
+import type { CountryShape } from '../../data/nationalCarbon';
 import {
   britain,
   eastern,
@@ -187,13 +188,13 @@ function reporting(file: EnergyFile, shapes: CountryShape[]) {
     .map(([code, { name }]) => ({
       code,
       name,
-      point: points.get(code),
+      point: points.get(code) ?? reportingPoints[code],
       series: globeSeries(file, code),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 function pair(state: ViewState, file: EnergyFile, shapes: CountryShape[]) {
-  const pick = state.energyArea ?? (state.location && countryAt(shapes, state.location));
+  const pick = state.energyArea ?? (state.location && reportingAt(shapes, state.location));
   const first = pick !== null && file.countries[pick] ? pick : 'DNK';
   const other = state.energyPeer;
   return [

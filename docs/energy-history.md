@@ -519,7 +519,7 @@ and never change the area used for a calculation.
 For 1990–2024, use **All spikes** to see mapped final consumption.
 **No labels** clears the two names for an unobstructed view. **Pair only**
 isolates the two reporting areas. **Classic columns** restores the terrain
-and blue columns. Use **Fit globe** after zooming in. **Follow this pair
+and blue columns. **Coverage** replaces heights with availability dots and groups the two lists by the selected year’s status. Use **Fit globe** after zooming in. **Follow this pair
 through time** visits four dates on the same clock.
 
 Each spike locates a reporting area approximately. Its height and tip

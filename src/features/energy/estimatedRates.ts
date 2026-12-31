@@ -8,7 +8,27 @@ interface ProxyDays {
 }
 const proxies: Record<string, ProxyDays> = days;
 
-function basis(method: string, code: string) {
+function basis(method: string, code: string, year: number) {
+  if (method === 'wpp') {
+    const purpose = year >= 2024 ? 'medium projection' : 'midyear estimate';
+    if (code === 'SHN')
+      return (
+        'Saint Helena uses April to March. UN WPP population is interpolated across the year and may include other islands.' +
+        (year >= 2023 ? ' Includes projected population.' : '')
+      );
+    return (
+      'UN World Population Prospects 2024 ' +
+      purpose +
+      ' replaces the missing World Bank count. Small populations make this rate sensitive to revisions.'
+    );
+  }
+  if (code === 'MDA')
+    return (
+      'Energy excludes Transnistria and Bender. World Bank population excludes Transnistria. The treatment of Bender may differ.' +
+      (year < 1995 ? ' Population uses growth for the whole country.' : '')
+    );
+  if (code === 'GEO')
+    return 'World Bank population follows government control. Coverage changed around 2008. Electricity delivered to Abkhazia may be counted differently.';
   if (method === 'fiscal') {
     return (
       'Population interpolated between World Bank midyear counts over the assumed reporting year.' +
@@ -38,7 +58,10 @@ export function globeSeries(file: EnergyFile, code: string): Point[] {
       continue;
     row.person = (tj * 1e12) / (personDays * 86400);
     const status = area.estimates.includes(row.year) ? 'UN energy estimate.' : 'UN balance.';
-    row.proxy = [status, area.reason, basis(source.method, code)].join(' ');
+    const reason = source.method === 'wpp' || code === 'MDA' ? '' : area.reason;
+    row.proxy = [status, reason, basis(source.method, code, row.year)].filter(Boolean).join(' ');
+    if (code === 'MDA' && [1995, 2014, 2024].includes(row.year)) row.breakBefore = true;
+    if (code === 'GEO' && [2007, 2008, 2009].includes(row.year)) row.breakBefore = true;
   }
   return series;
 }

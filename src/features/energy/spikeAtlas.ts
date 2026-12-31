@@ -1,3 +1,5 @@
+import type { ViewState } from '../../state/viewState';
+import type { Metabolism } from './societyLayer';
 import { Color, ShaderMaterial } from 'three';
 import type { CountryShape } from '../../data/nationalCarbon';
 import { traceRings } from '../../globe/empireCanvas';
@@ -127,11 +129,7 @@ export function atlasPaint(host: LayerHost): (atlas?: Atlas) => void {
   };
 }
 
-export function estimateKey(
-  legend: HTMLElement,
-  marks: { proxy?: boolean }[],
-  spikes: boolean,
-): void {
+function estimateKey(legend: HTMLElement, marks: { proxy?: boolean }[], spikes: boolean): void {
   const estimates = marks.filter((mark) => mark.proxy === true).length;
   if (estimates) {
     const key = spikes ? 'Dashed spikes' : 'Cyan tips';
@@ -143,4 +141,12 @@ export function estimateKey(
       ),
     );
   }
+}
+
+export function showSpikeKey(legend: HTMLElement, state: ViewState, frame: Metabolism): void {
+  legend.replaceChildren();
+  if (state.projection !== 'globe') return;
+  if (frame.atlas)
+    legend.append(scale(state.energyBy === 'person' ? 'person' : 'power', frame.marks.length));
+  estimateKey(legend, frame.marks, frame.atlas !== undefined);
 }
