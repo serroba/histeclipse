@@ -706,24 +706,28 @@ describe('metabolic rates anchored to Earth', () => {
       menu.dispatchEvent(new Event('change'));
       show();
     }
-    expect(panel?.textContent).toContain('217 areas mapped');
-    expect(panel?.textContent).toContain('Dashed spikes · 31 estimates');
+    expect(panel?.textContent).toContain('218 areas mapped');
+    expect(panel?.textContent).toContain('Dashed spikes · 32 estimates');
     expect(panel?.querySelector('.spike-scale')?.textContent).toContain('10,000+');
     choose('3D display', 'coverage');
     expect(panel?.textContent).toContain('186 matched');
-    expect(panel?.textContent).toContain('31 estimated');
+    expect(panel?.textContent).toContain('32 estimated');
     expect(panel?.textContent).toContain('1 no population match');
     expect(panel?.querySelector('optgroup[label="No population match"]')?.textContent).toContain(
       'Ukraine',
     );
-    expect(mesh.count).toBe(218);
+    expect(mesh.count).toBe(219);
     choose('Power measure', 'power');
-    expect(panel?.textContent).toContain('218 reported');
+    expect(panel?.textContent).toContain('219 reported');
     choose('Power measure', 'person');
     choose('3D display', 'clear');
     expect(pins).toHaveBeenLastCalledWith([]);
     choose('3D display', 'pair');
     expect(mesh.count).toBe(2);
+    choose('First area', 'TWN');
+    expect(panel?.textContent).toContain('Taiwan · ≈2,730 W/person');
+    expect(panel?.textContent).toContain('Taiwan national series');
+    expect(panel?.textContent).not.toContain('Charts and methods');
     choose('First area', 'IND');
     expect(mesh.count).toBe(2);
     expect(panel?.textContent).toContain('India · ≈643 W/person');
@@ -757,7 +761,7 @@ describe('metabolic rates anchored to Earth', () => {
     choose('Second area', 'DNK');
     choose('Power measure', 'power');
     expect(state().energyArea).toBe('SWE');
-    expect(panel?.textContent).toContain('218 areas mapped');
+    expect(panel?.textContent).toContain('219 areas mapped');
     expect(panel?.textContent).toContain(' GW');
     show({ ...state(), projection: 'map' });
     expect(root?.visible).toBe(false);

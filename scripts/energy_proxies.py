@@ -54,12 +54,12 @@ def person_days(code, year, row):
 ISLANDS = {"AIA", "BES", "BLM", "COK", "FLK", "MSR", "NIU", "SHN", "SPM", "WLF"}
 
 
-def islands(path, countries):
+def populations(path, countries, codes):
     if hashlib.sha256(path.read_bytes()).hexdigest() != (
         "66b84489fd7875b62de9b40d960b803b8c8439367c98deab89c2f770970925b9"
     ):
         raise ValueError("Expected WPP 2024 Total Population by Sex")
-    people = {c: {} for c in ISLANDS}
+    people = {c: {} for c in codes}
     with gzip.open(path, "rt", encoding="utf-8-sig") as raw:
         for row in csv.DictReader(raw):
             c, y = row["ISO3_code"], row["Time"]
@@ -84,7 +84,7 @@ def build(archive, wpp):
     data = json.loads((ROOT / "public/data/energy-metabolism.json").read_text())
     if (data["first"], data["last"]) != (1990, 2024):
         raise ValueError("Review reporting periods before extending these estimates")
-    wdi.update(islands(wpp, data["countries"]))
+    wdi.update(populations(wpp, data["countries"], ISLANDS))
     results = {}
     for code in sorted(FISCAL.keys() | MIXED | TERRITORY | ISLANDS):
         area = data["countries"][code]
