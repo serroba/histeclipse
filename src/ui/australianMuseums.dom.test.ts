@@ -6,6 +6,7 @@ import { atlasHits, victoriaHits } from './museumRecords';
 import { countries, regions, countryOf } from './museumMap';
 import { galleryHits } from './fossilGallery';
 import { sydneyGallery } from './sydneyGallery';
+import { openSawfly } from './sydneyFossils';
 import { openAustralianMuseums } from './australianMuseums';
 
 const context = {
@@ -445,4 +446,32 @@ it('shows credited Life specimens alongside gallery photos in New Haven', async 
   expect(one('.life-museum-credit').getAttribute('href')).toContain('creativecommons.org');
   expect(one('.life-museum a[href*="gbif.org/occurrence/"]')).toBeTruthy();
   expect(one('.au-grid').textContent).toContain('Brontosaurus');
+});
+
+it.each(['', 'am-f145093-4f', 'am-f145094-5ef', 'am-f145093-5ef-extra'])(
+  'does not approximate an unknown evidence key %s',
+  (key) => {
+    openSawfly(context.base, key);
+    expect(one('dialog').textContent).toContain('unavailable');
+    expect(document.querySelector('img, a')).toBeNull();
+    one('.famous-close').click();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  },
+);
+
+it('keeps a readable citation and direct source if the plate or clipboard is unavailable', () => {
+  vi.stubGlobal('isSecureContext', false);
+  try {
+    openSawfly(context.base, 'am-f145093-4e');
+    expect(one('section').textContent).toContain('Fig. 4E');
+    one('button[aria-pressed=false]').click();
+    one('section img').dispatchEvent(new Event('error'));
+    expect(one('section').textContent).toContain('Image unavailable');
+    expect(one('section').textContent).toContain('Fig. 5E–F');
+    expect(one('.source-direct').getAttribute('href')).toMatch(/#F5$/);
+    expect(one('section > a').getAttribute('href')).toMatch(/#life-evidence=am-f145093-5ef$/);
+    expect(document.querySelector('img')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
