@@ -13,6 +13,38 @@ async function nebula(page: Page, id: string) {
   return page.locator(`:is(.galaxy-drawer, .galaxy-panel) [data-nebula="${id}"]`);
 }
 
+/** Under reduced motion, two manually selected stages must still change the same canvas. */
+async function compareStages(page: Page) {
+  const viewer = page.locator('dialog.nebulae');
+  await viewer.locator('.neb-watch').click();
+  await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  const slider = viewer.getByRole('slider');
+  await expect(slider).toHaveValue('0');
+  await expect(viewer.locator('canvas')).toBeVisible();
+  const changed = await slider.evaluate((input: HTMLInputElement) => {
+    const canvas = input.closest('dialog')?.querySelector('canvas');
+    const sample = document.createElement('canvas');
+    sample.width = sample.height = 80;
+    const ctx = sample.getContext('2d');
+    if (!ctx || !canvas) throw new Error('Missing animation canvas');
+    const pixels = (at: string) => {
+      input.value = at;
+      input.dispatchEvent(new Event('input'));
+      ctx.clearRect(0, 0, 80, 80);
+      ctx.drawImage(canvas, 0, 0, 80, 80);
+      return ctx.getImageData(0, 0, 80, 80).data;
+    };
+    const first = pixels('0'),
+      later = pixels('3.5');
+    return Array.from(first).filter((v, i) => Math.abs(v - Number(later[i])) > 12).length;
+  });
+  expect(changed).toBeGreaterThan(40);
+  await slider.press('End');
+  await expect(viewer.getByRole('button', { name: 'Replay' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer.locator('.neb-watch')).toBeFocused();
+}
+
 for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
   test(
     'Compare the telescope image and 3D model of ' + name + ' @mobile @acceptance',
@@ -62,6 +94,8 @@ for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
       await expect(tag).toHaveAttribute('aria-pressed', 'false');
       const cut = viewer.getByRole('button', { name: 'Cutaway' });
       await cut.click();
+      await expect(cut).toHaveAttribute('aria-pressed', 'true');
+      await compareStages(page);
       await expect(cut).toHaveAttribute('aria-pressed', 'true');
       await cut.click();
       const away = viewer.getByTestId('zoom-readout');
@@ -142,9 +176,14 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   await expect
     .poll(() => active.evaluate((el) => Math.abs(parseFloat((el as HTMLElement).style.left) - 50)))
     .toBeLessThan(0.1);
-  await click('Reset');
-  await expect(active).toHaveCount(0);
-  await click('Star birth & supernova');
+  await viewer.locator('.neb-watch').click();
+  const clock = viewer.getByRole('slider');
+  await expect.poll(async () => Number(await clock.inputValue())).toBeGreaterThan(0);
+  await click('Pause');
+  await click('Disk');
+  await expect(clock).toHaveValue('2');
+  await click('Play');
+  await click('Hubble films');
   for (const name of ['Star birth', 'Supernova']) {
     await click(name);
     const film = viewer.locator('video');
@@ -157,6 +196,12 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   }
   await click('Close');
   await expect(viewer.locator('video')).toHaveCount(0);
+  await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(clock).toHaveAttribute('aria-valuetext', /Disk/);
+  await click('← Pillars of Creation');
+  await expect(active).toHaveText('Protostar · 2');
+  await click('Reset');
+  await expect(active).toHaveCount(0);
   await expect(viewer.locator('canvas')).toBeVisible();
 });
 
@@ -174,13 +219,14 @@ test('Orbit HH 47 and enter the remnant from its Hubble film @mobile @acceptance
     ['SN 1987A', 'Hot spots'],
   ] as const) {
     if (name === 'SN 1987A') {
-      await click('Star birth & supernova');
+      await click('Hubble films');
       await click('Supernova');
       await click('Explore SN 1987A in 3D');
     }
     await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await click(target);
+    await compareStages(page);
     await expect(viewer.locator('.neb-panel strong')).toHaveText(target);
     await click('Side');
     await click('Cutaway');
@@ -189,7 +235,7 @@ test('Orbit HH 47 and enter the remnant from its Hubble film @mobile @acceptance
     await expect(viewer.getByRole('img')).toBeVisible();
     await click('Explore in 3D');
   }
-  await click('Star birth & supernova');
+  await click('Hubble films');
   await expect(viewer.locator('video')).toHaveAttribute('src', /sn1987a\./);
 });
 

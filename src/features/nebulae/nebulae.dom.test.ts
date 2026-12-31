@@ -238,7 +238,7 @@ it.each([
     await waitFor(() => {
       expect(document.querySelector('canvas')).not.toBeNull();
     });
-    click('Star birth & supernova');
+    click('Hubble films');
     if (id === 'sn1987a') click('Supernova');
     const film = document.querySelector('video');
     expect(film?.src).toContain(id + '.' + format);
@@ -269,7 +269,7 @@ it.each([
     click('Explore in 3D');
     expect(document.querySelector('.neb-panel strong')?.textContent).toBe(tag);
     click('Reset');
-    click('Star birth & supernova');
+    click('Hubble films');
     expect(document.querySelector('video')?.src).toContain(id + '.' + format);
     click('Close');
     leave();
@@ -369,3 +369,88 @@ it('has the ruler of every view in space, with the camera\u2019s true distance',
     expect(document.querySelector('dialog')).toBeNull();
   });
 }, 15_000);
+
+it.each(['Pillars of Creation', 'SN 1987A', 'HH 47', 'Carina Nebula', 'Lagoon Nebula'])(
+  'scrubs the %s illustration in place and restores the same camera and selection',
+  async (name) => {
+    stillness();
+    openNebulae();
+    click(name);
+    const invitation = () => document.querySelector<HTMLButtonElement>('.neb-watch');
+    await waitFor(() => {
+      expect(invitation()?.hidden).toBe(false);
+    });
+    const canvas = document.querySelector('canvas');
+    const tag = document.querySelector<HTMLButtonElement>('.neb-tag');
+    // At this start time (start + 650) - start is slightly under 650.
+    const now = vi.spyOn(performance, 'now').mockReturnValue(374.59499999999855);
+    tag?.click();
+    now.mockRestore();
+    const eye = () => {
+      const call = gpu.draw.mock.calls.at(-1) as [Three.Scene, Three.Camera];
+      return call[1].position.toArray();
+    };
+    const original = eye();
+    await new Promise(requestAnimationFrame);
+    expect(eye()).toEqual(original);
+    invitation()?.click();
+    const clock = () => document.querySelector<HTMLInputElement>('.neb-track input');
+    await waitFor(() => {
+      expect(clock()?.value).toBe('0');
+    });
+    expect(document.querySelector('canvas')).toBe(canvas);
+    expect(document.querySelector('.neb-track button')?.textContent).toBe('Play');
+    const slider = clock();
+    if (!slider) throw new Error('Missing slider');
+    for (const stage of document.querySelectorAll<HTMLButtonElement>('.neb-stops button')) {
+      stage.click();
+      expect(slider.getAttribute('aria-valuetext')).toContain(stage.textContent);
+      expect(document.querySelector('.neb-narration a')?.getAttribute('href')).toMatch(/^https:/);
+    }
+    expect(slider.value).toBe('4');
+    click('Replay');
+    click('Pause');
+    slider.value = '1.75';
+    slider.dispatchEvent(new Event('input'));
+    click('Hubble films');
+    leave();
+    expect(document.querySelector('video')).toBeNull();
+    expect(clock()?.value).toBe('1.75');
+    leave();
+    expect(clock()).toBeNull();
+    expect(tag?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(invitation());
+    eye().forEach((value, i) => {
+      expect(value).toBeCloseTo(Number(original[i]), 6);
+    });
+    leave();
+  },
+  15000,
+);
+
+it('finishes once and returns to the labelled telescope image', async () => {
+  stillness();
+  openNebulae();
+  await waitFor(() => {
+    expect(document.querySelector('.neb-tag')).not.toBeNull();
+  });
+  click('Telescope image');
+  click('NGC 3324');
+  click('Star cluster');
+  await waitFor(() => {
+    expect(document.querySelector('.neb-track input')).not.toBeNull();
+  });
+  const slider = document.querySelector<HTMLInputElement>('.neb-track input');
+  if (!slider) throw new Error('Missing slider');
+  slider.value = '3.99';
+  slider.dispatchEvent(new Event('input'));
+  click('Play');
+  await waitFor(() => {
+    expect(document.querySelector('.neb-track button')?.textContent).toBe('Replay');
+  });
+  expect(slider.value).toBe('4');
+  click('← Carina Nebula');
+  expect(document.querySelector('img')?.hidden).toBe(false);
+  expect(document.querySelector('.neb-panel strong')?.textContent).toBe('NGC 3324');
+  leave();
+});

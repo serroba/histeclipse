@@ -1,5 +1,6 @@
+import type { animation } from './evolution';
 import { frames } from './fieldStars';
-import { distance, travel } from './focus';
+import { distance, travel, timeView } from './focus';
 import { particles } from './projection';
 import type { Approach } from './journey';
 import { offscreen } from './offscreen';
@@ -12,6 +13,7 @@ import type { Cloud } from './cloud';
 export { volume } from './cloud';
 
 export interface Model extends Approach {
+  animate(build: typeof animation): { seek: (chapter: number) => void; end: () => void };
   refresh(): void;
   reset(): void;
   side(): void;
@@ -259,6 +261,31 @@ function orbits(
   };
 }
 
+function placeRuler(
+  item: Nebula,
+  field: HTMLElement,
+  photo: HTMLImageElement,
+  { canvas, controls }: ReturnType<typeof stage>,
+  orbit: ReturnType<typeof orbits>,
+  draw: () => void,
+  active: () => Scene | undefined,
+) {
+  const ruler = nebulaRuler(item, canvas, orbit.go);
+  ruler.say(controls.getDistance());
+  controls.addEventListener('change', () => {
+    draw();
+    if (!active()) ruler.say(controls.getDistance());
+  });
+  // Beside the picture, not in it: the way in and out scales what is in it.
+  field.after(ruler.node);
+  const refresh = () => {
+    ruler.node.hidden = photo.hidden !== true;
+    draw();
+  };
+  refresh();
+  return { ruler, refresh };
+}
+
 export function createModel(
   field: HTMLElement,
   item: Nebula,
@@ -268,7 +295,8 @@ export function createModel(
   leave: () => void,
 ): Model {
   const { id } = item;
-  const { renderer, camera, canvas, controls, scene } = stage(field, id);
+  const stageView = stage(field, id);
+  const { renderer, camera, canvas, controls, scene } = stageView;
   const model = particles(cloud, id, photo);
   const volume = offscreen(renderer, model.volume);
   volume.quad.renderOrder = -0.5;
@@ -277,9 +305,16 @@ export function createModel(
   const tags = markers(field, cloud, camera, select, photo, id, (point) => {
     flight.focus(point);
   });
-  const showing = () => photo.hidden === true && canvas.isConnected;
+  const motion = timeView(id, model, cloud.light, stageView, flight, () => {
+    draw();
+  });
   const draw = () => {
-    if (showing()) {
+    const active = motion.scene();
+    if (active) {
+      renderer.render(active, camera);
+      return;
+    }
+    if (photo.hidden === true && canvas.isConnected) {
       volume.render(camera, 0.5 * canvasFit.sharpen(volume.scale));
       renderer.render(scene, camera);
     }
@@ -290,26 +325,12 @@ export function createModel(
   canvasFit.fit();
   model.listen(draw);
   orbit.angle(0, 0);
-  const ruler = nebulaRuler(item, canvas, orbit.go);
-  const measured = () => {
-    ruler.say(controls.getDistance());
-  };
-  measured();
-  controls.addEventListener('change', () => {
-    draw();
-    measured();
-  });
-  // Beside the picture, not in it: the way in and out scales what is in it.
-  field.after(ruler.node);
-  const refresh = () => {
-    ruler.node.hidden = photo.hidden !== true;
-    draw();
-  };
-  refresh();
+  const rail = placeRuler(item, field, photo, stageView, orbit, draw, motion.scene);
   return {
     at: orbit.at,
-    farthest: orbit.farthest,
-    refresh,
+    farthest: () => !motion.scene() && orbit.farthest(),
+    animate: motion.start,
+    refresh: rail.refresh,
     reset() {
       tags.clear();
       orbit.angle(0, 0);
@@ -333,7 +354,7 @@ export function createModel(
       model.dispose();
       volume.dispose();
       tags.dispose();
-      ruler.node.remove();
+      rail.ruler.node.remove();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

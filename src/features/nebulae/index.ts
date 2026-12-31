@@ -1,3 +1,5 @@
+import { formation } from './chapters';
+import { playback } from './playback';
 import { stellarFilms } from './films';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -6,6 +8,7 @@ import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
 import { centred, journey, type Passage } from './journey';
 import './nebulae.css';
+import './playback.css';
 export { nebulae, type Nebula } from './catalogue';
 export { centred, journey } from './journey';
 export type { Passage, Way } from './journey';
@@ -23,14 +26,6 @@ function describe(panel: HTMLElement, item: Nebula) {
   };
 }
 
-const formation = {
-  pillars:
-    'https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/',
-  carina:
-    'https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/',
-  lagoon:
-    'https://science.nasa.gov/asset/hubble/lagoon-nebula-visible-light-view-vs-infrared-view/',
-};
 function sourceLinks(item: Nebula) {
   if (item.id === 'sn1987a') return [];
   if (item.id === 'hh47')
@@ -102,7 +97,7 @@ function information(item: Nebula, name: string, detail: string) {
       element(
         'p',
         {},
-        'Turned away from the front, the gas is lit by a simple physical model rather than the picture. Ultraviolet from the hot stars ionises the gas it reaches and is used up in a thin skin. Ionised gas glows in its spectral lines, brightest where it is densest. The ionisation front glows where the starlight runs out, and dust behind it stays dark. Dust also dims and reddens the light that passes through it. Each kind of light takes the colour its filter has in the telescope picture. This is an illustration, not a simulation of the radiation: the densities come from the model and fine structure close up is drawn from turbulence, not observed. Nothing moves, because changes on this scale take from decades at SN 1987A to tens of thousands of years at the Pillars.',
+        'Turned away from the front, the gas is lit by a simple physical model rather than the picture. Ultraviolet from the hot stars ionises the gas it reaches and is used up in a thin skin. Ionised gas glows in its spectral lines, brightest where it is densest. The ionisation front glows where the starlight runs out, and dust behind it stays dark. Dust also dims and reddens the light that passes through it. Each kind of light takes the colour its filter has in the telescope picture. This is an illustration, not a simulation of the radiation: the densities come from the model and fine structure close up is drawn from turbulence, not observed. The time view illustrates how these structures can develop. Stage lengths, colours and the sizes of stars are illustrative. The Hubble films show observations of two separate fields.',
       ),
       ...('measured' in item ? [citedParagraph(item.measured)] : []),
       element(
@@ -163,6 +158,11 @@ function telescopePhoto(item: Nebula, onError: () => void) {
   return { photo, failed: () => failed };
 }
 
+function mark(choices: HTMLButtonElement[], item: Nebula) {
+  choices.forEach((b, i) => {
+    b.setAttribute('aria-pressed', String(nebulae[i] === item));
+  });
+}
 function tabs(show: (item: Nebula) => Promise<void>) {
   return nebulae.map((item) =>
     button(item.name, () => {
@@ -170,19 +170,6 @@ function tabs(show: (item: Nebula) => Promise<void>) {
     }),
   );
 }
-function header(
-  toggle: HTMLButtonElement,
-  show: (item: Nebula) => Promise<void>,
-  panel: HTMLElement,
-) {
-  return element(
-    'header',
-    {},
-    stellarFilms(() => panel.dataset['field'], show),
-    toggle,
-  );
-}
-
 /**
  * Open the nebulae, flown into from `passage`'s marker, or out of the middle of the screen. There
  * is no way back but zooming out: past the farthest orbit the same zoom carries on to the map.
@@ -193,10 +180,9 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
   const panel = element('section', { class: 'neb-panel', 'aria-live': 'polite' });
   const status = element('div', { class: 'neb-status', role: 'status' });
   let model: Model | undefined;
+  const films = stellarFilms(() => panel.dataset['field'], show);
+  const story = playback(dialog, films, () => model);
   const trip = journey(dialog, passage(dialog, field), () => model);
-  const leave = () => {
-    trip.leave();
-  };
   let current: HTMLImageElement | undefined;
   const toggle = button('Telescope image', () => {
     if (!current) return;
@@ -215,12 +201,11 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
   }
   const choices = tabs(show);
   async function show(item: Nebula) {
+    story.end();
     panel.dataset['field'] = item.id;
     model?.dispose();
     model = undefined;
-    choices.forEach((b, i) => {
-      b.setAttribute('aria-pressed', String(nebulae[i] === item));
-    });
+    mark(choices, item);
     const { photo, failed } = telescopePhoto(item, () => {
       if (current !== photo) return;
       toggle.disabled = true;
@@ -230,6 +215,7 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     current = photo;
     views.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false');
     field.replaceChildren(photo);
+    const invite = story.invite(item);
     const select = describe(panel, item);
     select();
     toggle.disabled = true;
@@ -239,7 +225,10 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
       const scene = await import('./scene');
       const cloud = await scene.volume(item.id);
       if (current !== photo) return;
-      model = scene.createModel(field, item, cloud, photo, select, leave);
+      model = scene.createModel(field, item, cloud, photo, select, () => {
+        trip.leave();
+      });
+      invite.hidden = false;
       toggle.disabled = failed();
       view(true);
       if (failed()) status.textContent = imageMissing;
@@ -249,13 +238,14 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     }
   }
   dialog.append(
-    header(toggle, show, panel),
+    element('header', {}, films, toggle),
     element('div', { class: 'neb-stage' }, field, status, views),
     panel,
     element('nav', { 'aria-label': 'Nebulae' }, ...choices),
     mountTermTips(dialog),
   );
   listen(dialog, () => {
+    story.end();
     current = undefined;
     model?.dispose();
     dialog.remove();

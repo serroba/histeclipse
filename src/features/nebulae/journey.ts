@@ -167,6 +167,7 @@ export function journey(
   }
   /** Whether a zoom by `out` (positive is out) moves along the way rather than the orbit. */
   function along(out: number) {
+    if (dialog.querySelector('.neb-films')) return false;
     if (flying) return true;
     return t < 1 || (out > 0 && view()?.farthest() !== false);
   }
@@ -220,6 +221,7 @@ export function journey(
       { capture: true },
     );
   dialog.addEventListener('cancel', (event) => {
+    if (event.defaultPrevented) return;
     event.preventDefault();
     if (t > 0) fly(0, DEPART);
   });

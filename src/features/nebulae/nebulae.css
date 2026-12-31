@@ -294,9 +294,6 @@
   max-height: 92dvh;
   overflow: auto;
 }
-.neb-films::backdrop {
-  background: #020611d9;
-}
 .neb-film-controls {
   display: flex;
   gap: 6px;

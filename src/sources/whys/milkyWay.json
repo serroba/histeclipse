@@ -305,6 +305,9 @@
     "Before the oldest light nothing is seen: the clock’s earlier stages are modelled. Their temperatures come from calculations on a lattice ([D’Onofrio & Rummukainen 2016](donofrio2016Crossover), [HotQCD 2019](bazavov2019Qcd)) and from the reviews of the Particle Data Group, which test the model against the helium and deuterium measured today ([Fields, Molaro & Sarkar](pdgBbn)); their times follow from those temperatures ([Olive & Peacock](pdgBigBang)). How inflation ended, and when, depends on the model, and none is chosen ([Ellis & Wands](pdgInflation))."
   ],
   "reading": [
+    "nasaStars",
+    "nasaWebbL1527",
+    "nasaHubbleSn1987a",
     "nasaCosmicHistory",
     "esaPlanckHistory",
     "camb2000",
