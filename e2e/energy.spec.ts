@@ -634,4 +634,35 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   await expect(evidence.locator('.record')).toHaveCount(4);
   await page.goBack();
   await expect(value).toHaveText('7,399 W per resident');
+  await page.getByRole('link', { name: 'Which measurements are missing?' }).click();
+  const gaps = page.locator('#evidence-list');
+  await expect(gaps).toContainText('0 thousand tonnes');
+  await expect(gaps).toContainText('four years are blank');
+  await expect(gaps.getByRole('link', { name: 'Annual checks (CSV)' })).toHaveAttribute(
+    'href',
+    /wheat-uses\.csv$/,
+  );
+  await choice.selectOption('Legacy wheat');
+  await expect(gaps).toContainText('53 incomplete calculations');
+  await choice.selectOption('England and Wales');
+  await expect(gaps).toContainText('28.2 million hundredweight');
+  await choice.selectOption('Rome');
+  await expect(gaps).toContainText('392 quinariae');
+  await expect(gaps).toContainText('missing intake');
+  await choice.selectOption('Western Han');
+  await expect(gaps.locator('section')).toHaveCount(2);
+  await expect(gaps).toContainText('199,630 hu per month');
+  await expect(gaps).toContainText('Proposed grain requirement');
+  await choice.selectOption('Eastern Han');
+  await page.reload();
+  await expect(gaps).toContainText('900,000 hu');
+  await expect(gaps).toContainText('no separate receipt');
+  await expect(page.locator('#limit')).toContainText('explicit zero');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await tab('Historical records');
+  await expect(evidence).toBeVisible();
+  await page.goBack();
+  await expect(choice).toHaveValue('Eastern Han');
 });

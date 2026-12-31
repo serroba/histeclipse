@@ -1,5 +1,5 @@
 SOCIETAL ACCOUNTS • Histeclipse • 31 December 2026
-The 21 tables have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
+The 23 tables have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
 
 US ENERGY
 
@@ -197,3 +197,56 @@ trade.csv • US EIA, World Bank WDI and FAO FAOSTAT FBS 2026 as credited for en
 timber.csv • S. N. Oswalt, W. B. Smith, P. D. Miles and S. A. Pugh, Forest Resources of the United States, 2017, USDA Forest Service, 2019, GTR WO-97, tables 34 and 35 and glossary. US federal statistics, public domain in the United States. Selected all-owner growing stock on timberland. No illustrations or third-party material included.
 https://research.fs.usda.gov/download/treesearch/57903.pdf
 Annual volumes in thousand cubic feet (kcf). The inventory reference years are discrete. Net growth averages change between inventories after mortality and trees becoming cull. Removals include harvest, management and clearing. Subtract removals from net growth within each region and date. Use the published national total independently, allowing rounding of regional sums. Survey timing and sampling uncertainty limit comparisons. No confidence intervals are supplied here. These are neither fuel volumes nor a national sustainability threshold.
+
+HISTORICAL EVIDENCE REVIEW • 31 December 2026
+
+evidence.csv • Six questions, seven entries and 62 incomplete calculations. The two Western Han recipients have separate entries. checks counts calculations affected, including each edition-year separately. known is the example identified by kind. Only compare quantities in the same unit and accounting boundary. matched_value and complete_gap are intentionally blank. The missing side cannot be inferred from a reported quantity or a convenient difference. The findings describe the sources reviewed. New evidence could change them.
+
+US WHEAT • evidence.csv and wheat-uses.csv
+FAO. 2023. FAOSTAT Food Balances (-2013, old methodology and population), FBSH. FAO. 2026. FAOSTAT Food Balances (2010–), FBS, and Supply Utilization Accounts (2010–), SCL. Accessed 31 December 2026. CC BY 4.0. Histeclipse selected records, compared coverage and calculated the annual checks. No endorsement implied.
+https://www.fao.org/faostat/en/#data/FBSH
+https://www.fao.org/faostat/en/#data/FBS
+https://www.fao.org/faostat/en/#data/SCL
+https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+https://creativecommons.org/licenses/by/4.0/
+https://files-faostat.fao.org/production/FBS/Key%20differences%20between%20new%20and%20old%20FBS%20June2022%20.pdf
+
+Read the flagged wide CSV from each archive. SHA-256 in the same order as the links below.
+https://bulks-faostat.fao.org/production/FoodBalanceSheetsHistoric_E_All_Data.zip
+https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data.zip
+https://bulks-faostat.fao.org/production/SUA_Crops_Livestock_E_All_Data.zip
+659f97091f8df8d74ae8fc1f8747100093ff5f2775dbcc483814598b31cf83f9
+ec843c5963aecec9739e965ba4a55baebe300f45a0978cb5f86ccfadb6d24880
+2939760208bfc0d522be3573d8b217d73ebad01886e8a6c65389c43a83c5a5d9
+
+Select US area 231, wheat and products 2511. For FBSH, the element dictionary lists both codes, but the data table has no residual rows (5170) at all. Of 8,479 loss rows (5123), 201 refer to wheat and 49 refer to the US. None meets both tests. Count source rows, including aggregates, without summing areas. The former method often put statistical discrepancies into a balancing component. A residual in the new series cannot repair an old account.
+For FBS, 5123 has blank values and flags for 2010–2013. Other non-food uses (5154) in 2011 is an explicit imputed zero. Residuals are signed imputed amounts and cannot stand in for losses. The companion SCL record for raw wheat (item 15, loss 5016) has the same four blanks. For 2014–24, divide its imputed tonnes by 1,000 and round to the nearest whole thousand tonnes. All eleven match the FBS figures. This is a related series with different product scope. Do not substitute it for wheat and products. USDA retail and consumer losses cover later stages, outside this FAO measure.
+https://www.ers.usda.gov/publications/43836
+
+Fields ending in _kt use thousand metric tonnes. reported_uses_kt sums only populated food (5142), feed (5521), seed (5527), processing (5131), other non-food uses (5154), losses (5123) and residuals (5170). Use wheat.csv and wheat-legacy.csv for the original components and imputation notes. Their domestic_less_reported_uses_kt subtracts the available terms only. In wheat-uses.csv, complete_gap_kt subtracts that sum from domestic supply (5301) only when all seven uses exist. A partial sum can match the total by chance or rounding. The full check remains blank for 53 old and four new years. scl_raw_wheat_loss_t uses tonnes and is outside the check. No legacy match attempted. No overlapping years combined.
+
+ENGLAND AND WALES • 1900
+Contains Parliamentary information licensed under the Open Parliament Licence v3.0. Histeclipse calculations from the Commons answers of 8 October 1924 (vol 177 cc570–571W) and 23 July 1926 (vol 198 c1573W). No endorsement implied.
+https://www.parliament.uk/site-information/copyright/open-parliament-licence/
+https://api.parliament.uk/historic-hansard/written-answers/1924/oct/08/arable-land-wheat-and-permanent-grass
+https://api.parliament.uk/historic-hansard/written-answers/1926/jul/23/wheat-barley-and-oats
+Period method in Encyclopaedia Britannica, Agriculture, 1902 supplement and 1911 edition, The Produce of British Crops. The Board’s local estimators reported autumn production. The divisor was area returned by occupiers on 4 June. The historical acreage and yield tables do not separately certify acres harvested. Assuming common coverage, 1,796,210 acres × 15.7 hundredweight per acre gives 28,200,497 hundredweight before rounding. Report about 28.2 million. This recovers an estimate from a rounded rate.
+https://en.wikisource.org/w/index.php?oldid=10095393
+https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Agriculture/The_Produce_of_British_Crops
+UK Board of Trade, Seventeenth Abstract of Labour Statistics of the United Kingdom, printed p. 44, Wheat, 1900 row. Historical Crown publication. Numerical facts only, no scans. The table allows two bushels per acre for seed and converts 72 units of flour to 100 units of wheat. Home-grown 57.0 plus imported 182.5 gives 239.5 million bushels. All Ireland and Scotland are inside this boundary. The table supplies neither internal movements across the England and Wales boundary nor regional inventories. Keep the different units and territories separate.
+https://s3.amazonaws.com/escoe-website/wp-content/uploads/2019/11/25203805/17th-Abstract-of-Labour-Statistics-1915.pdf#page=68
+
+ROME • ALSIETINA
+Sextus Julius Frontinus, De aquis, book II, 1925 Loeb text and Charles E. Bennett translation, via Bill Thayer’s LacusCurtius. Public-domain numerical facts and Histeclipse arithmetic. The inherited register predates Frontinus’s administration. The eight credits in §§65–70 and 72–73 add to 12,363 quinariae (841 + 1,541 + 2,162 + 400 + 649 + 652 + 2,855 + 3,263). Section 64 gives 12,755 in aggregate. Section 71 explicitly lacks a registered intake. Its reported 392 is a delivery. Section 85 concerns distribution outside the city. Using either the delivery or the network difference as intake would be circular. No conversion of pipe-based units to a modern rate.
+https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Frontinus/De_Aquis/2*.html#2.71
+https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html#2.64
+
+HAN GRAIN • Credit Ban Gu and collaborators, Fan Ye, the compilers of Tongdian, Wenxian Tongkao and Cefu Yuangui, and Chinese Wikisource contributors at the linked revisions. Ancient works in the public domain. Histeclipse selected and summarised the Han entries in English. Han selections and notes released under CC BY-SA 4.0. No modern transcriptions or images from restricted collections.
+https://creativecommons.org/licenses/by-sa/4.0/
+Western Han • Hanshu 69 with Tongdian 2 and Wenxian Tongkao 7. Separate an earlier procurement of 400,000 hu from a field requirement of 199,630 hu per month. The 27,363 hu per month for 10,281 people belongs to a garrison proposal. Reported coverage for 10,000 people over a year gives no dated receipt in hu for either group. The retellings preserve the memorial and cannot serve as independent accounts. No ration, shortfall or realised saving calculated.
+https://zh.wikisource.org/w/index.php?oldid=14154136
+https://zh.wikisource.org/w/index.php?oldid=14196502
+https://zh.wikisource.org/w/index.php?oldid=7904716
+Eastern Han • Hou Hanshu 5, Yongchu 7, ninth lunar month. The annotation citing Dongguan ji supplies 900,000 hu sent to Ao. Cefu Yuangui 498 repeats that attribution. The other relief allocations in the annals concern other recipients. A warehouse balance needs actual receipts and issues, opening and closing quantities and matching dates. No separate register identified in this review.
+https://zh.wikisource.org/w/index.php?oldid=14158186
+https://zh.wikisource.org/w/index.php?oldid=14199305

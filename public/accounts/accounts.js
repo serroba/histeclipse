@@ -285,7 +285,7 @@ const panels = {
     scope:
       'US wheat and products in million metric tonnes. Compare the harvest left after domestic supply with exports after imports. A stock drawdown can bridge the gap.',
     limit:
-      'FAO estimates include imputed quantities. A positive balance cannot establish household food security. The 1961–2013 edition uses different methods and the opposite stock sign. Keep it separate.',
+      'FAO estimates include imputed quantities. A positive balance cannot establish household food security. Losses are blank for 2010–2013. The supply calculation cannot recover them. The 1961–2013 edition uses different methods and the opposite stock sign.',
     metric: 'Production less domestic supply',
     series: (r) => amount(r, 'production_less_domestic_kt') / 1000,
     format: (x) => number(x, 3) + ' million tonnes',
@@ -385,6 +385,22 @@ const panels = {
     ],
     reading: () =>
       'Positive values mean the adjusted mean supply exceeds the selected requirement. The dashed line marks zero.',
+  },
+  evidence: {
+    title: 'What can the records tell us?',
+    label: 'Source review',
+    options: [
+      'Modern wheat',
+      'Legacy wheat',
+      'England and Wales',
+      'Rome',
+      'Western Han',
+      'Eastern Han',
+    ],
+    scope:
+      'Six questions account for 62 incomplete calculations. The two US wheat editions account for 57 because one missing measurement can affect many years. Choose a case to see what survives and what is missing.',
+    limit:
+      'A blank means we found no matching figure in the sources checked. Only an explicit zero counts as zero. These gaps cannot measure a shortage or establish why a society declined.',
   },
   records: {
     title: 'What did it take to sustain a society?',
@@ -556,6 +572,44 @@ function compareRecords(rows, question) {
     }
   }
 }
+// Source rows keep the comparison blank whenever no independent measurement survives.
+/** @param {Row[]} rows @param {string} topic */
+function evidence(rows, topic) {
+  const list = byId('evidence-list');
+  const selected = rows.filter((r) => cell(r, 'topic') === topic);
+  if (!selected.length) throw new Error('Missing evidence');
+  list.replaceChildren();
+  for (const r of selected) {
+    const section = document.createElement('section');
+    const title = document.createElement('h3');
+    title.textContent = cell(r, 'subject') + ' · ' + cell(r, 'period');
+    const details = document.createElement('div');
+    details.className = 'measurements';
+    const count = amount(r, 'checks');
+    details.append(
+      tile(number(amount(r, 'known'), 0) + ' ' + cell(r, 'unit'), cell(r, 'kind')),
+      tile('Missing', cell(r, 'missing')),
+    );
+    const result = document.createElement('p');
+    result.textContent = cell(r, 'finding') + ' ' + cell(r, 'limit');
+    const label = document.createElement('small');
+    label.textContent =
+      String(count) + (count === 1 ? ' incomplete calculation' : ' incomplete calculations');
+    section.append(
+      title,
+      label,
+      details,
+      result,
+      sourceLink(r, cell(r, 'locator')),
+      ' · ',
+      sourceLink({ source: cell(r, 'comparison') }, cell(r, 'reference')),
+    );
+    if (topic === 'Modern wheat' || topic === 'Legacy wheat') {
+      section.append(' · ', sourceLink({ source: 'wheat-uses.csv' }, 'Annual checks (CSV)'));
+    }
+    list.append(section);
+  }
+}
 /** @param {Row[]} rows @param {string} region */
 function timber(rows, region) {
   const list = byId('records');
@@ -600,6 +654,12 @@ function mount(key, p, rows) {
   if (!(options instanceof HTMLSelectElement)) throw new Error('Missing options');
   const profile = !('start' in p);
   byId('records').hidden = key !== 'records' && key !== 'timber';
+  byId('evidence-list').hidden = key !== 'evidence';
+  byId('gaps-link').hidden = key !== 'wheat' && key !== 'records' && key !== 'trade';
+  byId('gaps-link').setAttribute(
+    'href',
+    key === 'records' ? '#evidence' : '#evidence/modern-wheat',
+  );
   byId('chart').hidden = profile;
   byId('profiles-grid').hidden = key !== 'profiles';
   byId('choice').hidden = !p.options;
@@ -613,7 +673,8 @@ function mount(key, p, rows) {
   const update = () => {
     if (p.options) choices.set(key, options.value);
     if (profile) {
-      if (key === 'timber') timber(rows, options.value);
+      if (key === 'evidence') evidence(rows, options.value);
+      else if (key === 'timber') timber(rows, options.value);
       else if (key === 'records') compareRecords(rows, options.value);
       else profiles(rows, options.value);
       return;

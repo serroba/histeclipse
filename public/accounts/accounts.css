@@ -181,6 +181,13 @@ svg {
   min-width: 40px;
   height: 2rem;
 }
+#evidence-list section {
+  margin-top: 1.5rem;
+}
+.measurements {
+  margin-top: 0.75rem;
+}
+.measurements,
 #facts,
 #profiles-grid {
   display: grid;
