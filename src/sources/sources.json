@@ -896,6 +896,12 @@
     "url": "https://doi.org/10.1038/s41598-019-45308-7",
     "licence": "CC BY 4.0"
   },
+  "bibby2008": {
+    "name": "Bibby et al. 2008, distance to SGR 1806−20",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1745-3933.2008.00453.x",
+    "licence": "None stated. Facts cited only."
+  },
   "bijl2013": {
     "name": "Bijl et al. 2013",
     "kind": "paper",
@@ -1715,6 +1721,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.0609975104",
     "licence": "free to read (PNAS open access option); no licence stated; cited only"
+  },
+  "chauvetUnesco": {
+    "name": "UNESCO, Chauvet Cave",
+    "kind": "reference",
+    "url": "https://whc.unesco.org/en/list/1426/",
+    "licence": "CC BY-SA 3.0 IGO (description)"
   },
   "chen2006": {
     "name": "Chen et al. 2006",
@@ -4698,6 +4710,12 @@
     "kind": "catalogue",
     "url": "https://impact.uwo.ca"
   },
+  "inan2007": {
+    "name": "Inan et al. 2007, the magnetar flare in Earth’s ionosphere",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2006GL029145",
+    "licence": "None stated. Facts cited only."
+  },
   "intcal20": {
     "name": "IntCal20",
     "kind": "dataset",
@@ -6524,6 +6542,12 @@
     "name": "Merdith et al. 2021",
     "kind": "model",
     "url": "https://doi.org/10.1016/j.earscirev.2020.103477"
+  },
+  "mereghetti2005": {
+    "name": "Mereghetti et al. 2005, the giant flare and its lunar echo",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/430669",
+    "licence": "None stated. Facts cited only."
   },
   "merrihue1966": {
     "name": "Merrihue & Turner 1966",
@@ -9697,6 +9721,12 @@
     "name": "Stone et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-019-0928-3"
+  },
+  "stonehengeTimeline": {
+    "name": "English Heritage, a timeline of Stonehenge",
+    "kind": "reference",
+    "url": "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/timeline/",
+    "licence": "None stated. Facts cited only."
   },
   "straume2025": {
     "name": "Straume et al. 2025",

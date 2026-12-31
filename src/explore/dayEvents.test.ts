@@ -20,7 +20,12 @@ describe('single days on the years bar (#837)', () => {
   });
 
   it('Given the registry, Then each event names a destination there is', () => {
-    expect(DAY_EVENTS.map(({ label }) => label.split(':')[0])).toEqual(['GW150914', 'GW170817']);
+    expect(DAY_EVENTS.map(({ anchor }) => new URLSearchParams(anchor.view).get('explore'))).toEqual(
+      ['gravitational-waves', 'neutron-star-merger', 'magnetar-flare'],
+    );
+    const [flare] = dayEventsIn(2004);
+    expect(flare).toMatchObject({ month: 12, day: 27, label: 'SGR 1806−20 · Magnetar flare' });
+    expect(new URLSearchParams(flare?.anchor.view).get('flare')).toBe('0');
   });
 
   it("Given every event, Then its view's moment falls on its own day", () => {

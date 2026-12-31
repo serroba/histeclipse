@@ -23,6 +23,7 @@ export interface DayEvent {
 const EVENTS: Readonly<
   Record<string, { readonly date: readonly [number, number, number]; readonly label: string }>
 > = {
+  'magnetar-flare': { date: [2004, 12, 27], label: 'SGR 1806−20 · Magnetar flare' },
   'gravitational-waves': { date: [2015, 9, 14], label: 'GW150914: first gravitational wave' },
   'neutron-star-merger': { date: [2017, 8, 17], label: 'GW170817: two neutron stars merge' },
 };
