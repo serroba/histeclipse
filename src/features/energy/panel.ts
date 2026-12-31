@@ -32,11 +32,11 @@ function legend(actions: Actions) {
     role: 'group',
     'aria-label': 'Colour countries by final energy use',
   });
-  const buttons = (['person', 'total'] as const).map((id) => {
+  const buttons = (['person', 'total', 'power'] as const).map((id) => {
     const button = element(
       'button',
       { type: 'button' },
-      id === 'person' ? 'Watts per person' : 'Total (TJ)',
+      id === 'person' ? 'Watts per person' : id === 'power' ? 'Power (GW)' : 'Total (TJ)',
     );
     button.addEventListener('click', () => {
       actions.switchTo(id);
@@ -112,7 +112,7 @@ function evidence() {
     element(
       'p',
       {},
-      'Reporting areas can differ from the 2024 outlines. Choose small territories from the list. Totals are in terajoules (TJ).',
+      'Reporting areas can differ from the 2024 outlines. Choose small territories from the list. Totals are in terajoules (TJ). Power in gigawatts (GW) averages that energy over the year. For mixed or fiscal calendars we use a mean year of 365.2425 days. World supply is measured before conversion, so these rates cannot give national shares of that total.',
     ),
     element(
       'p',

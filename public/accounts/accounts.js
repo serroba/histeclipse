@@ -452,8 +452,12 @@ function mount(key, p, rows) {
   }
   time.oninput = loss.oninput = update;
   options.onchange = () => {
-    if (key === 'records')
-      history.replaceState(null, '', '#records/' + options.value.toLowerCase());
+    if (profile)
+      history.replaceState(
+        null,
+        '',
+        '#' + key + '/' + options.value.toLowerCase().replaceAll(' ', '-'),
+      );
     update();
   };
   update();
@@ -464,7 +468,9 @@ async function select() {
     p = panels[key];
   if (!p) return;
   const selected =
-    key === 'records' ? p.options?.find((opt) => opt.toLowerCase() === topic) : undefined;
+    key === 'records' || key === 'profiles'
+      ? p.options?.find((opt) => opt.toLowerCase().replaceAll(' ', '-') === topic)
+      : undefined;
   if (selected !== undefined) choices.set(key, selected);
   pending?.abort();
   const controller = new AbortController();

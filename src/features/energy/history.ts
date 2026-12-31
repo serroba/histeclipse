@@ -4,6 +4,7 @@ import type { EnergyMeasure } from '../../state/slices/energy';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { svg } from '../../ui/seaLevelChart';
+import { changeSince } from './changeSince';
 import { createDetail } from './detail';
 import './history.css';
 
@@ -15,6 +16,7 @@ interface History {
 
 const format = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
 const watts = (value: number) => `${format.format(value)} W/person`;
+const power = (value: number) => format.format(value) + ' GW';
 const total = (value: number) => `${format.format(value)} TJ`;
 
 function describeReading(row: NonNullable<ReturnType<typeof energyAt>>, measure: EnergyMeasure) {
@@ -22,31 +24,46 @@ function describeReading(row: NonNullable<ReturnType<typeof energyAt>>, measure:
   const amount = total(row.tj);
   const rateFirst = measure === 'person' && row.wattsPerPerson !== null;
   return {
-    primary: rateFirst ? rate : amount,
-    secondary: rateFirst ? amount : rate,
-    note: [
-      row.estimated === true ? 'UN estimate' : 'Reported',
-      row.population === null
-        ? (row.reason ?? row.note ?? 'No matching population')
-        : `${row.population.toLocaleString('en')} people`,
-      row.population !== null ? row.note : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    primary:
+      measure === 'power'
+        ? (row.approximate ? '≈ ' : '') + power(row.gigawatts)
+        : rateFirst
+          ? rate
+          : amount,
+    secondary:
+      measure === 'power' && row.wattsPerPerson === null ? amount : rateFirst ? amount : rate,
+    note: readingNote(row, measure),
   };
 }
 
-/** Build once per series. While time plays only the cursor and reading move. */
-function trend(file: EnergyFile, code: string, measure: EnergyMeasure, go: (year: number) => void) {
+function readingNote(row: NonNullable<ReturnType<typeof energyAt>>, measure: EnergyMeasure) {
+  return [
+    measure === 'power' && row.approximate ? 'Mean year' : null,
+    row.estimated === true ? 'UN estimate' : 'Reported',
+    row.population === null
+      ? (row.reason ?? row.note ?? 'No matching population')
+      : `${row.population.toLocaleString('en')} people`,
+    row.population !== null ? row.note : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function drawTrend(file: EnergyFile, code: string, measure: EnergyMeasure) {
   const { first, last } = file;
   const readings = Array.from({ length: last - first + 1 }, (_, i) =>
     energyAt(file, first + i, code),
   );
   const perPerson =
     measure === 'person' && readings.some((row) => typeof row?.wattsPerPerson === 'number');
-  const values = readings.map((row) => (perPerson ? row?.wattsPerPerson : row?.tj) ?? null);
+  const values = readings.map(
+    (row) =>
+      (measure === 'power' ? row?.gigawatts : perPerson ? row?.wattsPerPerson : row?.tj) ?? null,
+  );
   const high = Math.max(...values.map((value) => value ?? 0));
-  const label = perPerson ? watts : total;
+  const label = measure === 'power' ? power : perPerson ? watts : total;
+  const changes = new Map<number, string>();
+  let start = 0;
   const x = (year: number) => (8 + (264 * (year - first)) / Math.max(1, last - first)).toFixed(2);
   const chart = svg('svg', {
     viewBox: '0 0 280 64',
@@ -62,10 +79,25 @@ function trend(file: EnergyFile, code: string, measure: EnergyMeasure, go: (year
     years.push(year);
     const point = `${x(year)},${(59 - (54 * value) / (high || 1)).toFixed(2)}`;
     // A change of reporting area, e.g. Indonesia in 2002, also breaks the line.
-    const joined = typeof values[i - 1] === 'number' && readings[i - 1]?.note === readings[i]?.note;
+    const joined =
+      !(code === 'FRA' && year === 2011) &&
+      typeof values[i - 1] === 'number' &&
+      readings[i - 1]?.note === readings[i]?.note;
+    if (!joined) start = i;
+    const baseline = values[start];
+    if (typeof baseline === 'number' && (measure === 'power' || perPerson)) {
+      changes.set(year, changeSince(value, baseline, first + start, year));
+    }
     line += `${joined ? 'L' : 'M'}${point}h0`;
   });
   chart.append(svg('path', { d: line, class: 'energy-line' }), cursor);
+  return { chart, cursor, values, years, changes, label, high, x };
+}
+
+/** Build once per series. While time plays only the cursor and reading move. */
+function trend(file: EnergyFile, code: string, measure: EnergyMeasure, go: (year: number) => void) {
+  const { first, last } = file;
+  const { chart, cursor, values, years, changes, label, high, x } = drawTrend(file, code, measure);
   const slider = element('input', {
     type: 'range',
     min: String(first),
@@ -76,6 +108,7 @@ function trend(file: EnergyFile, code: string, measure: EnergyMeasure, go: (year
   slider.addEventListener('input', () => {
     go(Number(slider.value));
   });
+  const change = element('div');
   const back = element('button', { type: 'button', hidden: '' });
   const root = element(
     'div',
@@ -88,11 +121,13 @@ function trend(file: EnergyFile, code: string, measure: EnergyMeasure, go: (year
       element('span', {}, `0–${label(high)}`),
       element('span', {}, String(last)),
     ),
+    change,
     back,
   );
   return {
     root,
     update(year: number) {
+      change.textContent = changes.get(year) ?? '';
       const value = values[year - first] ?? null;
       const onChart = year >= first && year <= last;
       slider.hidden = !onChart;
@@ -137,7 +172,7 @@ export function createHistory(
       'div',
       {},
       ...citedText(
-        '[UN final energy](unEnergyBalances) includes homes, businesses and transport. Average power uses the [midyear population](worldBankWdi).',
+        '[UN final energy](unEnergyBalances) includes homes, businesses and transport. Power is the annual average. Rates per person use the [midyear population](worldBankWdi).',
       ),
     ),
   );

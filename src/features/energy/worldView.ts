@@ -1,3 +1,4 @@
+import { historicalAccounts } from './historicalAccounts';
 import { societyNotes } from './society';
 import { loadLabour, type LabourRecord } from '../../data/labour';
 import { labourTime } from './labourTime';
@@ -15,7 +16,7 @@ import { WORLD_SPANS, WORLD_YEARS, type WorldAccount } from '../../data/worldYea
 import type { LayerLoad } from '../../state/activeLayers';
 import { loadOnce, reportAll } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
-import { astronomicalYear } from '../../time/year';
+import { astronomicalYear, formatYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { element } from '../../ui/dom';
 import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
@@ -23,6 +24,9 @@ import { getJson } from '../../util/fetchJson';
 import type { FeatureContext } from '../feature';
 import type { EnergyNeeds } from './needs';
 import { worldChart } from './worldChart';
+
+const displayYear = (year: number) =>
+  year < 1000 ? formatYear(astronomicalYear(year)) : String(year);
 
 type Context = FeatureContext<EnergyNeeds>;
 interface Reading {
@@ -41,12 +45,19 @@ function readings(file: WorldEnergy, go: (year: number) => void) {
   const estimates = benchmarks(go);
   const population = population1800(file.benchmark.approximateEJ);
   const annual = element('button', { type: 'button' });
+  const latest = element('button', { type: 'button' }, 'Latest world rate · ' + String(file.last));
+  latest.onclick = () => {
+    go(file.last);
+  };
+  const profiles = historicalAccounts();
   const root = element(
     'div',
     { class: 'world-readings' },
     amount,
     note,
+    profiles.root,
     annual,
+    latest,
     estimates.nav,
     population,
     estimates.credit,
@@ -65,16 +76,19 @@ function readings(file: WorldEnergy, go: (year: number) => void) {
       const available = year >= file.first && year <= file.last;
       chart.root.hidden = !available;
       estimates.show(year);
+      profiles.show(year);
       population.hidden = !early;
       annual.hidden = available;
+      latest.hidden = year >= file.last;
       const target = year > file.last ? file.last : file.first;
       annual.textContent = 'Go to annual supply · ' + String(target);
       annual.onclick = () => {
         go(target);
       };
       if (available) {
-        amount.textContent = chart.update(year, people);
-        note.textContent = 'Commercial supply before conversion. Excludes traditional biomass.';
+        amount.replaceChildren(...chart.update(year, people));
+        note.textContent =
+          'Annual average power before conversion. Commercial supply excludes traditional biomass.';
       } else if (early) {
         amount.textContent = 'About ' + String(file.benchmark.approximateEJ) + ' exajoules (EJ)';
         note.textContent =
@@ -84,7 +98,7 @@ function readings(file: WorldEnergy, go: (year: number) => void) {
         note.textContent =
           'Rounded world primary energy estimate in exajoules. The source does not specify which traditional fuels it counts. Avoid direct comparison with 1800 or the annual series.';
       } else {
-        amount.textContent = 'No figure for ' + String(year);
+        amount.textContent = 'No figure for ' + displayYear(year);
         note.textContent =
           'We show estimates for 1800, 1900 and 1950 and annual supply for 1965–2025. Gaps do not mean zero use.';
       }
@@ -198,7 +212,7 @@ function worldPanel(
             food: 'World food supply',
             labour: 'Human and animal labour',
           }[row.account];
-          title.textContent = label + ' · ' + String(row.year);
+          title.textContent = label + ' · ' + displayYear(row.year);
           button.textContent = 'Country map · ' + String(row.returnYear);
           if (current !== row.account) offerOthers(row.account);
           const value = show(row);

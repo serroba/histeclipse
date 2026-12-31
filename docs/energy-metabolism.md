@@ -25,6 +25,29 @@ opens the balance for the selected area. Changes of year use that same file. The
 link such as `?layers=energy&t=2023-06-01T12:00Z&energyArea=DNK&energyBy=total&cam=56,10,3`
 opens with Denmark selected. The country, year and measure survive a reload.
 
+### Follow societal metabolism
+
+[Power (GW)](https://histeclipse.limits.world/?layers=energy&energyArea=CHN&energyBy=power&t=2024-06-01T12:00Z)
+shows the average rate of final energy use. Multiply the reported TJ by 1,000 and divide
+by the number of seconds in the calendar year. The approximation sign marks fiscal
+or mixed calendars, where we divide by a mean Gregorian year of 365.2425 days.
+A missing population prevents a per-person comparison but can leave power available.
+Growth in either rate is the percentage change since the first continuous reading
+under the same coverage. Missing years, changed source notes and the 2011 change
+in France start new runs. A zero baseline has no percentage change.
+
+Choose **Compare on Earth → States and empires** to see the borders at that date.
+The readout stays with the reporting area. **Back** restores its chart, date and camera.
+From the active **States and empires** row in Layers, choose **Explore energy use**
+for 1990–2024. A pinned place uses 2024 outlines. Other dates offer **World energy and
+historical accounts**. The dated examples link to public society profiles. The examples
+are independent of the pin and never assign an energy rate to a historical border.
+
+**World supply** gives the average commercial primary rate in TW. Divide reported
+TWh by 8,760 hours or 8,784 in a leap year. The annual comparison starts in 1965.
+The fuel chart retains EJ and the latest observation has a dated shortcut. Country
+final rates cannot be summed or divided by that primary total to obtain national shares.
+
 ### Make a comparison
 
 **Compare the same areas** holds the group fixed. The 147 reporting areas have energy

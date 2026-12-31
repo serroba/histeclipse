@@ -1,6 +1,6 @@
 {
   "title": "Energy metabolism",
-  "what": "How much energy reaches end users each year? The national total includes homes, transport and industry. An average in watts per person spreads that energy evenly over the year and across the population. It cannot tell you how much electricity one household uses. World primary energy measures supply before conversion. Switch to the country map to follow what reaches end users.",
+  "what": "How much energy reaches end users each year? The national total includes homes, transport and industry. An average in watts per person spreads that energy evenly over the year and across the population. It cannot tell you how much electricity one household uses. Power in gigawatts averages final energy use over a year. Changes start with the first comparable reading after a gap or a change in coverage. World primary power in terawatts measures supply before conversion. Switch to the country map to follow what reaches end users.",
   "sources": [
     "unEnergyBalances",
     "worldBankWdi",

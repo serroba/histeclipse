@@ -107,7 +107,30 @@ export const EnergyMetabolismSchema = v.pipe(
   v.check(sumsMatch, 'Covered totals count each area with energy and population once'),
 );
 
+// These balances include a fiscal year or carriers on different calendars.
+// Use a mean Gregorian year instead of assuming which February the balance covers.
+const mixedCalendars = new Set([
+  'AFG',
+  'AUS',
+  'BGD',
+  'BTN',
+  'MMR',
+  'IND',
+  'IRN',
+  'JPN',
+  'NPL',
+  'NZL',
+  'PAK',
+  'RWA',
+  'SWZ',
+  'TON',
+  'EGY',
+  'WSM',
+]);
+
 interface EnergyReading {
+  readonly gigawatts: number;
+  readonly approximate: boolean;
   readonly tj: number;
   readonly population: number | null;
   readonly wattsPerPerson: number | null;
@@ -126,10 +149,14 @@ export function energyAt(file: EnergyFile, year: number, code?: string): EnergyR
   const tj = elementAt(row.tj, i);
   if (tj === null) return null;
   const population = elementAt(row.population, i);
-  const days = isLeapYear(astronomicalYear(year), 'gregorian') ? 366 : 365;
+  // In New Zealand, Rwanda and Samoa only the flagged years lack a matched calendar.
+  const approximate = population === null && code !== undefined && mixedCalendars.has(code);
+  const days = approximate ? 365.2425 : isLeapYear(astronomicalYear(year), 'gregorian') ? 366 : 365;
   const wattsPerPerson = population === null ? null : (tj * 1e12) / (days * 86_400) / population;
   return {
     tj,
+    gigawatts: (tj * 1000) / (days * 86_400),
+    approximate,
     population,
     wattsPerPerson,
     ...('count' in row

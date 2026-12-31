@@ -23,6 +23,12 @@ const evidence = {
     last: 2025,
     note: 'Each light marks a country’s annual coal, oil and gas production in PJ. This primary energy can be exported or lost in conversion before it reaches users.',
   },
+  empires: {
+    name: 'States and empires',
+    first: 1990,
+    last: 2024,
+    note: 'The borders follow the clock. Energy follows the selected reporting area on 2024 outlines. An earlier state may cover different land and people.',
+  },
   carbonBudget: {
     name: 'Territorial CO₂',
     first: 1850,
@@ -45,11 +51,13 @@ export function compareChoices(compare: Compare): {
     element('summary', {}, 'Compare on Earth'),
     gap,
   );
-  const buttons = (['nightLights', 'extraction', 'carbonBudget'] as const).map((topic) => {
-    const button = element('button', { type: 'button' });
-    root.append(button);
-    return { button, topic };
-  });
+  const buttons = (['nightLights', 'extraction', 'carbonBudget', 'empires'] as const).map(
+    (topic) => {
+      const button = element('button', { type: 'button' });
+      root.append(button);
+      return { button, topic };
+    },
+  );
   return {
     root,
     show(file: EnergyFile, code: string | null, year: number) {
@@ -150,9 +158,9 @@ export function comparisons(
         time: moveToYear(state.time, astronomicalYear(year)),
         selection: null,
         ...(topic === 'extraction' ? ({ fuel: 'dug', halo: 'co2' } as const) : {}),
-        ...(topic === 'carbonBudget'
+        ...(topic === 'carbonBudget' || topic === 'empires'
           ? ({
-              carbonBy: 'emitted',
+              ...(topic === 'carbonBudget' ? ({ carbonBy: 'emitted' } as const) : {}),
               location: state.energyArea === null ? state.location : locate(code),
             } as const)
           : {}),

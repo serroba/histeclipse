@@ -56,7 +56,7 @@ export function coverageNotes(): HTMLDetailsElement {
     element(
       'p',
       {},
-      'Energy Institute Statistical Review of World Energy 2026, processed by Our World in Data. One exajoule (EJ) is about 278 terawatt-hours. For average watts per person we use the World Bank population and the hours in each year.',
+      'Energy Institute Statistical Review of World Energy 2026, processed by Our World in Data. One exajoule (EJ) is about 278 terawatt-hours. Dividing the published total in terawatt-hours by the hours in that year gives terawatts (TW). For average watts per person we use the World Bank population and the hours in each year.',
     ),
     element(
       'a',

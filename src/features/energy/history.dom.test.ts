@@ -58,6 +58,25 @@ describe('one country on the Earth clock', () => {
     expect(root.hidden).toBe(true);
   });
 
+  it('reports average power and restarts growth at changes of coverage', () => {
+    const history = createHistory(vi.fn());
+    const root = history.element;
+    history.show(file, 'CHN', 2024, 'power');
+    expect(root.textContent).toContain('2,899 GW');
+    expect(root.textContent).toContain('+330.1% since 1990');
+    history.show(file, 'FRA', 2024, 'power');
+    expect(root.textContent).toContain('since 2011');
+    history.show(file, 'IDN', 2002, 'power');
+    expect(root.textContent).not.toContain('since');
+    history.show(file, 'IDN', 2003, 'person');
+    expect(root.textContent).toContain('since 2002');
+    history.show(file, 'IND', 2024, 'power');
+    expect(root.textContent).toContain('Mean year');
+    expect(root.textContent).toContain('April');
+    history.show(file, 'RUS', 1990, 'power');
+    expect(root.textContent).not.toContain('since');
+  });
+
   it('breaks the line on boundaries and gaps, with a way to reach a known year', () => {
     const go = vi.fn();
     const history = createHistory(go);
