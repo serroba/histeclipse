@@ -45,10 +45,19 @@ export function mapLink(
     sweden: 1970,
   };
   const modern = code !== undefined && /^[A-Z]{3}$/.test(code);
-  const target = world ? 2025 : old ? 1850 : modern ? 2024 : (reference[code ?? ''] ?? year);
+  const target = world
+    ? 2025
+    : old
+      ? year > 1914
+        ? 1915
+        : 1850
+      : modern
+        ? 2024
+        : (reference[code ?? ''] ?? year);
   const stop = stops.find((s) => s.year === target);
   const map = world || modern ? 'energy' : 'empires,energy';
-  const view = world ? 'planet' : 'societies';
+  const accounts = (code === 'united-states' || code === 'sweden') && year >= 1949;
+  const view = world ? 'planet' : accounts ? 'accounts' : 'societies';
   const url = new URL('../', location.href);
   const query = url.searchParams;
   query.set('layers', map);
@@ -58,9 +67,10 @@ export function mapLink(
   if (stop)
     query.set('cam', [stop.point.latitude, stop.point.longitude, stop.distance ?? 2.1].join(','));
   if (old) {
-    query.set('yw', '1800,1914');
+    query.set('yw', '1800,1969');
     query.set('energyBasis', basis);
-  } else if (world) query.set('yw', '1965,2025');
+  } else if (accounts) query.set('yw', '1949,2025');
+  else if (world) query.set('yw', '1965,2025');
   else if (modern) {
     query.set('yw', '1990,2024');
     query.set('energyArea', code);

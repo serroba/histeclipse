@@ -2,7 +2,8 @@ import { elementAt } from '../../util/arrays';
 import { england, sweden, stops } from '../../data/societyPlaces';
 import { labelPoint } from '../../data/empires';
 import type { EnergyFile } from '../../data/energyMetabolism';
-import { parseTable } from '../../data/energyTables';
+import { newcastle, london, sagalassos } from '../../data/societyHistory';
+import { num, parseTable } from '../../data/energyTables';
 import { industrial } from '../../data/industrialRates';
 import { countryAt, type CountryShape } from '../../data/nationalCarbon';
 import {
@@ -14,7 +15,7 @@ import {
   western,
   type Snapshot,
 } from '../../data/societyCases';
-import { national, type Point } from '../../data/societyRates';
+import { seconds, national, type Point } from '../../data/societyRates';
 import { type WorldEnergy, WorldEnergySchema, WorldPopulationSchema } from '../../data/worldEnergy';
 import { WORLD_YEARS } from '../../data/worldYears';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
@@ -41,7 +42,7 @@ export interface Records {
   cases: Evidence[];
   selected: string[];
 }
-export const industryYears = { first: 1800, last: 1914 };
+export const industryYears = { first: 1800, last: 1969 };
 export const nationalYears = { first: 1990, last: 2024 };
 export function inSpan(year: number, span: { first: number; last: number }): boolean {
   return year >= span.first && year <= span.last;
@@ -51,6 +52,24 @@ async function rows(context: Context, path: string) {
   if (!response.ok) throw new Error(path);
   return parseTable(await response.text(), path).rows;
 }
+function annual(data: string[][], se: boolean): Point[] {
+  return data
+    .filter((r) => Number(r[0]) >= (se ? 1970 : 1949))
+    .map((r) => {
+      const { year, detail, limit } = snapshot(r, se);
+      const power = (num(r, se ? 10 : 8) * 1000) / seconds(year);
+      const population = num(r, se ? 9 : 7);
+      return {
+        year,
+        power,
+        population,
+        person: (power * 1e9) / population,
+        flag: detail,
+        note: limit,
+        breakBefore: year === (se ? 1990 : 1980),
+      };
+    });
+}
 function reports(context: Context) {
   return loadOnce({
     context,
@@ -58,8 +77,9 @@ function reports(context: Context) {
     fetch: async () => {
       const data = await rows(context, 'comparison/snapshots');
       return {
-        us: data.map((r) => snapshot(r, false)),
-        se: data.filter((r) => Number(r[0]) >= 1970).map((r) => snapshot(r, true)),
+        us: data.filter((r) => Number(r[0]) < 1949).map((r) => snapshot(r, false)),
+        primary: annual(data, false),
+        supply: annual(data, true),
       };
     },
   });
@@ -91,14 +111,15 @@ export function sources(
     coal = table('accounts/coal'),
     roman = table('energy-society/cases/roman-scenarios'),
     modern = reports(context);
-  function needed(year: number, planet: boolean) {
+  function needed(year: number, planet: boolean, accounts: boolean) {
+    if (accounts) return [modern];
     if (planet) return inSpan(year, WORLD_YEARS) ? [world, people] : [];
     const files: LoadOnce<unknown>[] = [];
     if (inSpan(year, nationalYears)) files.push(data, borders);
     if (inSpan(year, industryYears)) files.push(industry);
     if (year === 100) files.push(roman);
     if (year >= 1850 && year <= 1900 && year % 10 === 0) files.push(coal);
-    if (year >= 1800 && year <= 2025) files.push(modern);
+    if (year >= 1800 && year < 1949) files.push(modern);
     return files;
   }
   return { data, borders, world, people, industry, coal, roman, modern, needed };
@@ -112,30 +133,50 @@ export interface Sources {
   coal: LoadOnce<string[][]>;
   roman: LoadOnce<string[][]>;
   modern: ReturnType<typeof reports>;
-  needed(year: number, planet: boolean): LoadOnce<unknown>[];
+  needed(year: number, planet: boolean, accounts: boolean): LoadOnce<unknown>[];
 }
 
 function accounts(s: Sources, year: number) {
   const cases: Evidence[] = [];
-  function add(id: string, name: string, start: number, items: Snapshot[]) {
-    const point = stops.find((stop) => stop.year === start)?.point;
-    const rows = items.filter(
-      (row) =>
-        year >= row.year && year <= (row.year === 31 ? 38 : row.year === 600 ? 850 : row.year),
-    );
+  function add(
+    id: string,
+    name: string,
+    start: number,
+    items: Snapshot[],
+    point = stops.find((stop) => stop.year === start)?.point,
+  ) {
+    const rows = items.filter((row) => year >= row.year && year <= (row.end ?? row.year));
     if (point && rows.length) cases.push({ name, point, rows, id });
   }
-  add('western-han', 'Jincheng', -60, western);
+  for (const row of western)
+    add('western-han', elementAt(row.label.split(' · '), 1), row.year, [row]);
+  add('newcastle', 'Newcastle', 1700, newcastle, { latitude: 54.97, longitude: -1.61 });
+  add('london', 'London', 1700, london, { latitude: 51.51, longitude: -0.1 });
   for (const row of eastern)
     add('eastern-han', elementAt(row.label.split(' · '), 1), row.year, [row]);
-  add('tikal', 'Tikal', 600, tikal);
+  add('tikal', 'Tikal', 600, [...tikal].reverse());
   add('rome', 'Rome', 100, s.roman.value()?.map(rome) ?? []);
   add('industrial-britain', 'UK and Ireland', 1900, s.coal.value()?.map(britain) ?? []);
   add('united-states', 'United States', 1949, s.modern.value()?.us ?? []);
-  add('sweden', 'Sweden', 1970, s.modern.value()?.se ?? []);
+  add('sagalassos', 'Sagalassos', 101, [sagalassos]);
   return cases;
 }
 
+function accountsOnly(s: Sources, year: number): Records {
+  const data = s.modern.value();
+  const areas: Area[] = [];
+  if (data && year >= 1949 && year <= 2025) {
+    areas.push({
+      code: 'US',
+      name: 'United States · Primary',
+      point: { latitude: 39, longitude: -98 },
+      series: data.primary,
+    });
+    if (year >= 1970)
+      areas.push({ code: 'SE', name: 'Sweden · Supply', point: sweden, series: data.supply });
+  }
+  return { areas, selected: areas.map((a) => a.code), cases: [] };
+}
 function reporting(file: EnergyFile, shapes: CountryShape[]) {
   const points = new Map(
     shapes.map(({ code, rings }) => [code, labelPoint({ name: code, wikipedia: '', rings })]),
@@ -167,6 +208,7 @@ export function observations(s: Sources): (state: ViewState) => Records {
   let mapped: Area[] | undefined, previous: CountryShape[] | undefined;
   return (state) => {
     const year = state.time.date.year;
+    if (state.energyView === 'accounts') return accountsOnly(s, year);
     const cases = accounts(s, year);
     const file = s.data.value(),
       rows = s.industry.value();
@@ -182,8 +224,8 @@ export function observations(s: Sources): (state: ViewState) => Records {
         areas: [
           { name: 'England and Wales', code: 'EW', point: england, series: series('EW') },
           { name: 'Sweden', code: 'SE', point: sweden, series: series('SE') },
-        ],
-        selected: ['EW', 'SE'],
+        ].slice(year > 1914 ? 1 : 0),
+        selected: year > 1914 ? ['SE'] : ['EW', 'SE'],
         cases,
       };
     }

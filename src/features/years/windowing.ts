@@ -49,6 +49,7 @@ function fitEnergy(state: ViewState, added: Layer[]) {
   return added.length === 1 &&
     added[0] === 'energy' &&
     state.energyView !== 'countries' &&
+    state.energyView !== 'accounts' &&
     state.energyView !== 'societies' &&
     state.energyView !== 'planet'
     ? WORLD_SPANS[state.energyView]

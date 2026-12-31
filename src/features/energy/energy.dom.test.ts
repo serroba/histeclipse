@@ -724,7 +724,7 @@ describe('metabolic rates anchored to Earth', () => {
     expect(state().layers.has('empires')).toBe(true);
     choose('Power measure', 'person');
     expect(panel?.textContent).toContain('3,010 W/person');
-    expect(mesh.count).toBe(4);
+    expect(mesh.count).toBe(5);
     expect(mesh.instanceMatrix.array[5]).not.toBe(0);
     choose('Energy inputs', 'fuels');
     expect(panel?.textContent).not.toContain('3,010 W/person');
@@ -734,25 +734,48 @@ describe('metabolic rates anchored to Earth', () => {
     panel?.querySelector<HTMLButtonElement>('.metabolism-reading button')?.click();
     const slider = panel?.querySelector('input');
     slider?.dispatchEvent(new Event('input'));
-    expect(visit).toHaveBeenCalledWith(1850, { first: 1800, last: 1914 });
+    expect(visit).toHaveBeenCalledWith(1850, { first: 1800, last: 1969 });
     await jump(100);
     expect(mesh.count).toBe(1);
     expect(mesh.instanceMatrix.array[5]).toBeCloseTo(0);
     expect(panel?.textContent).toContain('330 W/person');
     expect(panel?.textContent).toContain('crosses imperial borders');
-    for (const year of [-60, 31, 113, 138, 600]) {
+    expect(root?.children).toHaveLength(3);
+    for (const year of [105, 113, 125, 138, 144, 145, 146, 1700, 1750]) {
+      await jump(year);
+      expect(mesh.count).toBe(2);
+      expect(root?.children).toHaveLength(2);
+      if (year === 125) expect(panel?.textContent).toContain('14.26 mu/person');
+      if (year === 1700) expect(panel?.textContent).toContain('650,000 tons');
+    }
+    for (const year of [-60, -1, 2, 31, 101, 600, 850]) {
       await jump(year);
       expect(mesh.count).toBe(1);
       expect(panel?.textContent).toContain('Violet pins');
     }
     show({
       ...state(),
-      time: { ...state().time, date: { ...state().time.date, year: astronomicalYear(851) } },
+      time: { ...state().time, date: { ...state().time.date, year: astronomicalYear(901) } },
     });
     expect(mesh.count).toBe(0);
     expect(panel?.textContent).toContain('No observation');
+    await jump(1915);
+    expect(panel?.textContent).toContain('Annual inputs');
+    expect(panel?.querySelectorAll('.metabolism-reading')).toHaveLength(1);
     await jump(1949);
-    expect(panel?.textContent).toContain('United States');
+    expect(panel?.textContent).toContain('6,916 W/person');
+    expect(mesh.count).toBe(1);
+    await jump(1970);
+    expect(mesh.count).toBe(2);
+    panel?.querySelector<HTMLButtonElement>('.metabolism-reading button')?.click();
+    expect(state().energyView).toBe('accounts');
+    expect(panel?.textContent).toContain('Includes international aviation');
+    show(inYear(1989, 'societies'));
+    expect(panel?.textContent).toContain('National accounts · 1989');
+    show(inYear(1990, 'accounts'));
+    expect(panel?.textContent).toContain('Excludes international aviation');
+    show(inYear(2025, 'accounts'));
+    expect(mesh.count).toBe(2);
     await jump(2025);
     expect(mesh.count).toBe(0);
     expect(root?.children).toHaveLength(11);

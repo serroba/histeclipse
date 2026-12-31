@@ -19,7 +19,7 @@ def observations(book, sheet, area, population, rate):
         if not fields.get('A', '').isdigit():
             continue
         year = int(fields['A'])
-        if not 1800 <= year <= 1914:
+        if not 1800 <= year <= (1969 if area == 'SE' else 1914):
             continue
         total, people = float(fields['K']), float(fields[population])
         # Check the cached workbook total against reported components only.
@@ -36,7 +36,7 @@ with ZipFile(BOOK) as workbook:
     records = []
     for args in [(9, 'EW', 'M', 'N'), (2, 'SE', 'W', 'X')]:
         rows = list(observations(workbook, *args))
-        if [r[1] for r in rows] != list(range(1800, 1915)):
+        if [r[1] for r in rows] != list(range(1800, 1970 if args[1] == 'SE' else 1915)):
             raise ValueError('Unexpected observation window')
         records.extend(rows)
 with OUT.open('w', encoding='utf-8', newline='') as stream:

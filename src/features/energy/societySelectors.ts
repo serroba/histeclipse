@@ -1,3 +1,4 @@
+import { link } from './societyReadings';
 import { elementAt } from '../../util/arrays';
 import type { ViewState, GeoPoint } from '../../state/viewState';
 import { element as el } from '../../ui/dom';
@@ -40,7 +41,8 @@ export function selectors(
     },
   );
   metric.value = state.energyBy === 'person' ? 'person' : 'power';
-  if (areas.length === 2) {
+  if (state.energyView === 'accounts') return [metric];
+  if (areas.length <= 2) {
     const basis = list(
       'Energy inputs',
       [
@@ -74,4 +76,63 @@ export function selectors(
     return menu;
   });
   return [metric, ...menus];
+}
+
+export function links(state: ViewState, { areas, selected, cases }: Records): HTMLElement {
+  const year = state.time.date.year,
+    planet = state.energyView === 'planet';
+  if (state.energyView === 'accounts')
+    return el(
+      'div',
+      { class: 'energy-source' },
+      link(
+        'compare/?view=history&a=united-states&b=sweden&year=' + String(year),
+        'Compare accounts ↗',
+      ),
+      ' · ',
+      link('downloads/comparison/sources.txt', 'Credits ↗'),
+    );
+  if (areas.length === 1)
+    return el(
+      'div',
+      { class: 'energy-source' },
+      link('downloads/comparison/industry.csv', 'Annual inputs ↗'),
+      ' · ',
+      link('downloads/comparison/sources.txt', 'Credits ↗'),
+    );
+  const view = planet
+    ? 'world'
+    : areas.length === 2
+      ? 'industry'
+      : areas.length
+        ? 'final'
+        : 'history';
+  const params = new URLSearchParams({
+    view,
+    year: String(year),
+    metric: state.energyBy === 'person' ? 'person' : 'power',
+  });
+  if (view === 'industry') params.set('basis', state.energyBasis);
+  if (view === 'final')
+    selected.forEach((id, i) => {
+      params.set(i === 0 ? 'a' : 'b', id);
+    });
+  if (view === 'history' && cases[0]) params.set('a', cases[0].id);
+  return el(
+    'div',
+    { class: 'energy-source' },
+    link(
+      'compare/?' + params.toString(),
+      view === 'history' ? 'Compare accounts ↗' : 'Charts and methods ↗',
+    ),
+    ' · ',
+    link(
+      planet
+        ? 'data/#world-energy'
+        : view === 'final'
+          ? 'data/#energy-metabolism'
+          : 'downloads/comparison/sources.txt',
+      'Credits ↗',
+    ),
+  );
 }

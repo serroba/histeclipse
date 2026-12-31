@@ -12,6 +12,13 @@ Transitions 1780–2010, Tables 1, 2 and 4. Reconstructed inputs in PJ.
 https://doi.org/10.3390/en7127955 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 US 1850–1945 · US Energy Information Administration (EIA), U.S. Primary Energy
 Consumption 1635–1945, October 2026. One quad is 1.05505585262 EJ.
+EIA's territorial note covers the Lower 48 and DC for wood by 1810.
+Petroleum and gas also cover Alaska by 1885. The geographic proxy for
+coal uses producing states, even though the apparent consumption measure
+adds imports and subtracts exports. Consumers elsewhere can use coal.
+Hydropower coverage is uncertain for 1890 and 1895. No single population
+is verified for these totals, even at the end of the historical table.
+https://www.eia.gov/energyexplained/us-energy-facts/estimated-consumption-1635-1945.php
 US from 1949 · EIA Monthly Energy Review, December 2026, Table 1.3. July
 residents including Alaska and Hawaii from US Census Bureau P-25 No. 465
 table 2 (1949), Historical Table HS-1 (1950–1979), then World Bank WDI.
@@ -48,7 +55,7 @@ https://zh.wikisource.org/w/index.php?oldid=14154136
 https://zh.wikisource.org/w/index.php?oldid=14153990
 https://zh.wikisource.org/w/index.php?oldid=14158290
 
-industry.csv · England and Wales and Sweden, 1800–1914
+industry.csv · England and Wales 1800–1914 and Sweden 1800–1969
 Mar Rubio-Varas and Beatriz Muñoz-Delgado, 2019. Data for LONG-TERM
 DIVERSIFICATION PATHS AND ENERGY TRANSITIONS IN EUROPE, Mendeley Data, v2.
 https://data.mendeley.com/datasets/dx7fwfj28g/2
@@ -76,3 +83,73 @@ Food and draught feed are inputs. Removing them tests sensitivity to
 coverage. Keep these scenarios separate from modern commercial supply and
 final consumption. These reconstructions differ in coverage and may include
 modelled or interpolated years. Histeclipse adds no intervening values.
+
+Annual accounts and changes of scope
+
+Sweden continues alone from 1915. We have no verified matching territory
+for later English and Welsh fuel totals. We interrupt decade comparisons
+across changes in the workbook's reported components. For England and
+Wales these are wood and water/wind in 1851 and oil in 1856. For Sweden
+they are oil in 1864 and hydro in 1895. Coal alone has no such break.
+We stop before the 1970 national balance. Food, feed and fuel estimates
+cannot extend a modern supply series back in time.
+
+The US extract takes decadal points to 1840, five-year observations for
+1850–1945 and every year from 1949 to 2025. The annual Swedish national
+balance starts in 1970 and ends in 2025. We check US quads against TJ,
+all three per-person series against the releases to 0.001 W/person and
+the aviation flag by year. We suppress decade comparisons crossing the
+US population-source change in 1980 or Sweden's aviation change in 1990.
+Swedish final use appears in the details. Column heights compare changes
+in scale. The US and Swedish totals follow different accounting rules.
+
+British coal ports · W. Stanley Jevons, The Coal Question, second edition
+(1866), chapter XII, Newcastle shipments and London imports. Histeclipse
+transcribed quantities from two public-domain tables and applied the
+same illustrative long ton and house coal assumptions as above. Calendar
+years use Gregorian leap rules. The shipments need not have gone to London.
+https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ.html?chapter_num=14
+
+Rome · The outlined study map in [Gilgen et al.](https://doi.org/10.5194/cp-15-1885-2019) spans 10°W–50°E, 20–60°N.
+The HYDE11 population paragraph prints 10–50°E. No attempt to redistribute
+population or resolve this discrepancy. Annual dry mass assumes 365 days.
+[E. Janssen et al. (2017)](https://doi.org/10.1016/j.jasrep.2016.12.029)
+Fuel for debating ancient economies. Original description of the model
+scope only. No material from the authors' model or figures is reproduced.
+https://biblio.naturalsciences.be/library-1/rbins-staff-publications-2017/Janssen2017592
+
+Han cultivation · Chinese Wikisource contributors, Hanshu 28 and Hou
+Hanshu 113. Adapted register summaries and ratios under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+https://zh.wikisource.org/w/index.php?oldid=14154011
+https://zh.wikisource.org/w/index.php?oldid=14157997
+Use 100 historical mu per qing and 240 square bu per mu. Add only stated
+remainders. Divide by the households or registered people in that passage.
+B. Lander, p. 3, on surveying units
+https://cccp.uchicago.edu/archive/2010Creel-LucePaleographyWorkshop/Lander%20-%20Han%20dynasty%20texts%20on%20the%20surveying%20of%20river%20dykes.pdf#page=3
+K. Deng, LSE working paper 76/03, appendices 1–2, for the year assignments
+https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf#page=70
+The year 2 is conventional. The transmitted reign name conflicts with the
+105 assignment. At 125 the selected text reads 13 extra mu. Other readings
+cannot establish the precision or completeness of administrative reports.
+The separate Jincheng proposal divides 27,363 hu by 10,281 people.
+It gives no grain weights, delivery record or actual ration.
+
+Tikal · [D. L. Lentz et al. (2021)](https://doi.org/10.1038/s41598-021-91620-6), Scientific Reports. CC BY 4.0.
+https://www.nature.com/articles/s41598-021-91620-6
+https://creativecommons.org/licenses/by/4.0/
+We summarised evidence of trees in two sediment samples, WA09 at Temple
+Reservoir and WA01 at Palace Reservoir. The shared endpoint at 850 is a
+period convention. Neither is a forest inventory. A wood balance needs
+accessible area times annual regrowth and annual removals in the same
+catchment and dry mass units. Count construction separately from fuel,
+allow for trade and stock changes and leave unobserved quantities blank.
+
+Western Han grain · Museum of the Institute of History and Philology,
+Academia Sinica, fifth-month Wansui register. Findspot A8 Mu-durbeljin.
+The heading is on 55.24+137.20. The entries are 286.8, 55.17 and 39.6.
+We retain the quantity in the museum's units, with the trailing shao
+left as a fraction. Original description of facts only. No images or
+museum text reproduced. See also the separate twelfth-month record.
+https://museum.sinica.edu.tw/en/exhibition/93/item/1005/
+https://museum.sinica.edu.tw/en/exhibition/93/item/1004/

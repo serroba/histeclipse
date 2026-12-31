@@ -49,10 +49,12 @@ function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
 }
 
 function evidence(item: Evidence, body: HTMLElement, marks: Mark[], fly: Fly, main: boolean) {
+  const first = elementAt(item.rows, 0);
+  const summary = item.id === 'rome' ? 'Fuel scenarios' : first.headline;
   const card = el(
     'details',
     { class: 'energy-source' },
-    el('summary', {}, item.name + ' · ' + elementAt(item.rows, 0).basis),
+    el('summary', {}, item.name + ' · ' + first.basis),
   );
   card.open = main;
   const focus = () => {
@@ -83,7 +85,7 @@ function evidence(item: Evidence, body: HTMLElement, marks: Mark[], fly: Fly, ma
     point: item.point,
     colour: '#efc3ff',
     height: null,
-    label: item.name + ' · Evidence',
+    label: item.name + ' · ' + summary,
     focus,
   });
 }
@@ -95,7 +97,27 @@ function columnHeight(area: Area, year: number, m: Metric) {
     : 0.12 * Math.sqrt(value / (m === 'person' ? 2000 : 350));
 }
 function shortName(area: Area) {
+  if (area.code === 'US') return 'US primary';
   return area.code === 'SE' ? area.name : area.code === 'EW' ? 'Eng. & Wales' : area.code;
+}
+function accountingNote(state: ViewState, body: HTMLElement) {
+  const year = state.time.date.year;
+  if (state.energyView === 'accounts')
+    body.append(
+      caption(
+        'US gross primary consumption and Swedish supply use different definitions. Compare changes within each series. The US population source changes in 1980. Sweden excludes international aviation from 1990.',
+      ),
+    );
+  else {
+    const old = year < 1990;
+    body.append(
+      caption(
+        old
+          ? 'Reconstructed inputs. Full estimates include food and draught feed. Coverage changes in 1851, 1856, 1864 and 1895. After 1914 only Sweden has a verified territory. Keep separate from modern final use.'
+          : 'UN final use. Tap land to select a reporting area. Positions follow 2024 outlines.',
+      ),
+    );
+  }
 }
 export function compareRates(
   state: ViewState,
@@ -136,24 +158,20 @@ export function compareRates(
         'Tap a rate to locate it. Height follows the square root of the rate. Missing values have no column.',
       ),
     );
-    const old = year < 1990;
-    body.append(
-      caption(
-        old
-          ? 'Reconstructed inputs. Full estimates include food and draught feed. Coverage differs and changes in 1851. Keep separate from modern final use.'
-          : 'UN final use. Tap land to select a reporting area. Positions follow 2024 outlines.',
-      ),
-    );
+    accountingNote(state, body);
   }
+  const romanMap = cases.some((c) => c.id === 'rome');
   if (cases.length) {
     body.append(
       caption(
-        'Violet pins locate evidence approximately. They do not measure an empire or follow its borders.',
+        romanMap
+          ? 'Violet pins locate evidence. The outline is the study map. The paper gives a different western limit for population. Neither boundary defines the empire.'
+          : 'Violet pins locate evidence approximately. They do not measure an empire or follow its borders.',
       ),
     );
     for (const item of cases) evidence(item, body, marks, fly, !areas.length);
   }
-  return { marks, sectors: [] };
+  return { marks, sectors: [], romanMap };
 }
 
 export function planetSupply(

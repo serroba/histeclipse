@@ -195,7 +195,13 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
               ),
               energyArea: null,
               energyBy: 'power',
-              energyView: powerMap ? 'countries' : historical ? 'societies' : 'world',
+              energyView: powerMap
+                ? 'countries'
+                : historical
+                  ? state.time.date.year >= 1970
+                    ? 'accounts'
+                    : 'societies'
+                  : 'world',
               projection: historical ? 'globe' : state.projection,
             }),
             'step',

@@ -1,9 +1,11 @@
+import { earlyRegister, laterRegisters } from './societyHistory';
 import { fmt, num } from './energyTables';
 import { elementAt } from '../util/arrays';
 import { coalRange, seconds, woodEquivalent } from './societyRates';
 
 export interface Snapshot {
   year: number;
+  end?: number;
   label: string;
   headline: string;
   basis: string;
@@ -58,10 +60,12 @@ export function rome(row: string[]): Snapshot {
       ' kg of dry fuel per person per day for ' +
       fmt(millions) +
       ' million people gives ' +
+      fmt((kg * millions * 365) / 1000, 1) +
+      ' million tonnes in 365 days, equivalent to ' +
       fmt(gw, 1) +
       ' GW across the study region at 19 MJ/kg.',
     limit:
-      'The study region crosses imperial borders. Each population belongs to one fuel assumption. Treating wood, charcoal inputs and crop waste as oven-dry wood tests the conversion only. Food, feed and useful work remain separate.',
+      'The study region crosses imperial borders. The map spans 10°W to 50°E but the HYDE11 population passage starts at 10°E. The outline shows the map only. Each population belongs to one fuel assumption. Treating wood, charcoal inputs and crop waste as oven-dry wood tests the conversion only. Food, feed and useful work remain separate.',
     source: '../accounts/#profiles/rome',
   };
 }
@@ -131,15 +135,28 @@ export const western: Snapshot[] = [
     headline: '27,363 hu/month',
     basis: 'Proposed garrison grain',
     detail:
-      'The proposal covers 10,281 people. Giving every person 20 mu would require 205,620 mu. The memorial says at least 200,000 mu were available. The actual area could be larger.',
+      'The plan lists 10,281 people and a separate 308 hu of salt per month. The grain provision averages 2.66 hu per listed person per month, before losses or other uses. Giving every person 20 mu would require 205,620 mu. The memorial says at least 200,000 mu were available. The actual area could be larger.',
     limit:
       'The field command required 199,630 hu per month for a different mix of people and animals. Deliveries, grain weights and ration shares are unknown. The register around 2 CE cannot supply this denominator.',
     source: '../accounts/#evidence/western-han',
   },
+  {
+    year: -1,
+    label: '2 BCE · Juyan',
+    headline: '3 grain entries',
+    basis: 'Wansui · Fifth-month register',
+    detail:
+      'Three wooden slips list different recipients with the same grain allowance of 3 dan, 3 dou, 3 sheng and a fraction. Two carry the same fourth-month date. The museum dates the register to 2 BCE.',
+    limit:
+      'The pin locates the frontier region around the find, A8 Mu-durbeljin. These entries cannot show what was eaten, how many people depended on each ration or the total harvest. Do not apply them to the later land register.',
+    source: 'https://museum.sinica.edu.tw/en/exhibition/93/item/1005/',
+  },
+  earlyRegister,
 ];
 export const eastern: Snapshot[] = [
   {
     year: 31,
+    end: 38,
     label: '31–38 CE · Nanyang',
     headline: 'Water power',
     basis: 'Bellows for casting tools',
@@ -169,17 +186,31 @@ export const eastern: Snapshot[] = [
       'The plan was rejected. Officers, animals and grain losses are outside this calculation. There is no observed energy flow.',
     source: 'https://zh.wikisource.org/w/index.php?oldid=14158290',
   },
-];
+  ...laterRegisters,
+].sort((a, b) => a.year - b.year);
 export const tikal: Snapshot[] = [
   {
     year: 600,
+    end: 850,
     label: '600–850 CE · Late Classic',
     headline: 'Wood balance open',
-    basis: 'Tikal · Modelled resource catchment',
+    basis: 'Modelled resource catchment',
     detail:
-      'The model relates settlement demand to forest growth in a larger zone. The combined demand includes both construction timber and fuel. The scenarios depend on assumed population and access to woodland.',
+      'The model relates settlement demand to forest growth in a larger zone. Separate fuel for cooking, ceramics and lime from construction timber. The Temple Reservoir sample WA09 contains evidence of ramón and other trees nearby. The scenarios depend on assumed population and access to woodland.',
     limit:
       'No common moisture basis, measured harvest, imports or stock changes. Numerical model inputs await reuse clearance. A settlement estimate cannot establish regional consumption or depletion.',
     source: '../accounts/#profiles/tikal',
+  },
+  {
+    year: 850,
+    end: 900,
+    label: '850–900 CE · Terminal Classic',
+    headline: 'Palace Reservoir',
+    basis: 'Local tree evidence',
+    detail:
+      'Sediment sample WA01 contains DNA from the mahogany family, with tree size unresolved near the Palace Reservoir. The earlier Temple Reservoir sample came from a different location.',
+    limit:
+      'Plant DNA cannot establish annual growth or harvest. Comparing these two sites cannot show a decline in forest cover or a citywide fuel deficit.',
+    source: 'https://www.nature.com/articles/s41598-021-91620-6',
   },
 ];
