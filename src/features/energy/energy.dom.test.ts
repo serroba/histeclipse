@@ -309,6 +309,8 @@ describe('world primary energy', () => {
     show(globalAt(2025));
     expect(world?.textContent).toContain('TWh below');
     expect(world?.textContent).toContain('+301% since 1965');
+    expect(world?.querySelector('a[href="accounts/#primary"]')).not.toBeNull();
+    expect(world?.querySelector('a[href="accounts/#reconciliation"]')).not.toBeNull();
     expect(instance.said?.()).toContain('19.04 TW · 600.3 EJ · 2,317 W/person');
     world?.querySelector<HTMLButtonElement>('.world-years button')?.click();
     expect(visit).toHaveBeenCalledWith(1800, { first: 1800, last: 2025 });

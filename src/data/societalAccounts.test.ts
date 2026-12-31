@@ -13,7 +13,7 @@ const table = (file: string) =>
 it('keeps every credited table on the accounts page with the reviewed digest', () => {
   const html = readFileSync('public/accounts/index.html', 'utf8');
   const sums = read('SHA256SUMS').trimEnd().split('\n');
-  expect(sums).toHaveLength(17);
+  expect(sums).toHaveLength(22);
   for (const item of sums) {
     const [sum, path] = item.split('  ');
     if (path === undefined || path === '') throw new Error('Missing path');
@@ -22,7 +22,20 @@ it('keeps every credited table on the accounts page with the reviewed digest', (
   }
 });
 it('keeps profiles separate and all chart inputs rectangular and unquoted', () => {
-  for (const name of ['energy', 'dietary', 'materials', 'wheat', 'coal', 'profiles', 'records']) {
+  for (const name of [
+    'energy',
+    'dietary',
+    'materials',
+    'wheat',
+    'coal',
+    'profiles',
+    'records',
+    'primary',
+    'reconciliation',
+    'trade',
+    'borders',
+    'timber',
+  ]) {
     const raw = read(name + '.csv');
     expect(raw).not.toContain('"');
     const widths = new Set(
@@ -126,4 +139,48 @@ it('separates reported bounds, inferred work and physical measurements', () => {
   expect(entry('Industrial Britain', 'Maintenance')?.[7]).toBe('Statutory minimum');
   expect(entry('Tikal', 'Labour')?.slice(5, 7)).toEqual(['', '']);
   expect(entry('Tikal', 'Outcomes')?.slice(5, 8)).toEqual(['4.30', 'µg/g', 'Sediment assay']);
+});
+
+it('retains imputed trade, stock signs and calendar-year end use for the matched US period', () => {
+  const pilot = table('trade');
+  expect(pilot).toHaveLength(15);
+  for (const [i, row] of pilot.entries()) {
+    const [year, residents, gw, watts, imports, exports, net, build, supply, flag, harvest, share] =
+      row;
+    const energy = table('energy').find((r) => r[0] === year);
+    const wheat = table('wheat')[i];
+    expect(Number(year)).toBe(2010 + i);
+    expect(residents).toBe(energy?.[1]);
+    expect(Number(gw)).toBeCloseTo((Number(energy?.[8]) * 1e9) / (Number(energy?.[3]) * 86400), 4);
+    expect(Number(watts)).toBeCloseTo((Number(gw) * 1e9) / Number(residents), 2);
+    expect([harvest, imports, exports, build, supply, flag]).toEqual([
+      wheat?.[1],
+      wheat?.[2],
+      wheat?.[3],
+      wheat?.[5],
+      wheat?.[6],
+      wheat?.[18],
+    ]);
+    expect(Number(net)).toBe(Number(exports) - Number(imports));
+    expect(Number(share)).toBeCloseTo(
+      (100 * Number(imports)) / (Number(harvest) + Number(imports)),
+      5,
+    );
+  }
+});
+
+it('matches timberland growth to removals in the same inventory and region', () => {
+  const data = table('timber');
+  expect(data).toHaveLength(20);
+  for (const date of ['1976', '1996', '2006', '2016']) {
+    const [total, ...regions] = data.filter((row) => row[0] === date);
+    expect(total?.[1]).toBe('United States');
+    expect(new Set(regions.map((row) => row[1])).size).toBe(4);
+    for (const column of [2, 3]) {
+      const sum = regions.reduce((n, row) => n + Number(row[column]), 0);
+      expect(Math.abs(sum - Number(total?.[column]))).toBeLessThanOrEqual(2);
+    }
+  }
+  for (const [, , growth, removals, margin] of data)
+    expect(Number(margin)).toBe(Number(growth) - Number(removals));
 });

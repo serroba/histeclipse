@@ -48,6 +48,15 @@ TWh by 8,760 hours or 8,784 in a leap year. The annual comparison starts in 1965
 The fuel chart retains EJ and the latest observation has a dated shortcut. Country
 final rates cannot be summed or divided by that primary total to obtain national shares.
 
+[World shares](https://histeclipse.limits.world/accounts/#primary) compares like with like
+for 2015–2025. Use the Energy Institute total in both numerator and denominator.
+The seven regions form one partition. The 79 named areas and twelve groups form
+a separate partition. Leave both signed rounding differences visible.
+[Why totals differ](https://histeclipse.limits.world/accounts/#reconciliation) compares
+the UN domestic sum against the world series from 1990 through 2024. Adding
+reported international transport fuels back to domestic supply tests one
+boundary. Many balances omit one or more terms. Do not fill the remaining gap.
+
 ### Make a comparison
 
 **Compare the same areas** holds the group fixed. The 147 reporting areas have energy

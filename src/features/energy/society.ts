@@ -206,7 +206,18 @@ export function societyNotes(loader: Loader, account: WorldAccount): HTMLElement
       ),
     );
     if (account === 'world')
-      section.append(comparison('uses', loader), comparison('returns', loader), indicators());
+      section.append(
+        element(
+          'p',
+          {},
+          link(SOCIETY.accounts + '#primary', 'World shares by area · 2015–2025'),
+          ' · ',
+          link(SOCIETY.accounts + '#reconciliation', 'Why totals differ'),
+        ),
+        comparison('uses', loader),
+        comparison('returns', loader),
+        indicators(),
+      );
     else section.append(comparison('dietary', loader), regionalFood());
   } else if (account === 'biomass') section.append(romanFuel());
   else return null;

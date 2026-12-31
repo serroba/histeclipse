@@ -72,3 +72,83 @@ it('uses the original 1800 HYDE population and urban estimates in the sensitivit
   expect(point('population')).toBe(960.3);
   expect(point('urban')).toBe(80.22);
 });
+
+const accountRows = (name: string) =>
+  readFileSync('public/downloads/accounts/' + name + '.csv', 'utf8')
+    .trimEnd()
+    .split('\n')
+    .slice(1)
+    .map((row) => row.split(','));
+it('checks both partitions independently against published primary supply without scaling shares', () => {
+  const rows = accountRows('primary');
+  expect(rows).toHaveLength(11);
+  const sum = (values: number[]) => values.reduce((n, v) => n + v, 0);
+  for (const [i, row] of rows.entries()) {
+    const [year, world, regionGap, areaGap, grouped, ...amounts] = row.map(Number);
+    expect(year).toBe(2015 + i);
+    expect(world).toBeCloseTo(Number(supply.supply[2015 + i - supply.first]) * 0.0036, 8);
+    expect(amounts).toHaveLength(79 + 7 + 12);
+    expect(amounts.every((n) => n > 0 && n < Number(world))).toBe(true);
+    expect(grouped).toBeCloseTo(sum(amounts.slice(86)), 7);
+    expect(regionGap).toBeCloseTo(Number(world) - sum(amounts.slice(79, 86)), 8);
+    expect(areaGap).toBeCloseTo(Number(world) - sum(amounts.slice(0, 79)) - Number(grouped), 8);
+    expect(Math.abs(Number(regionGap))).toBeLessThan(0.0001);
+    expect(Math.abs(Number(areaGap))).toBeLessThan(12 * 0.005);
+  }
+});
+it('preserves the signed difference and partial international transport coverage', () => {
+  const rows = accountRows('reconciliation');
+  expect(rows).toHaveLength(35);
+  for (const [i, row] of rows.entries()) {
+    const [
+      year,
+      areas,
+      complete,
+      ,
+      final,
+      domestic,
+      world,
+      gap,
+      marine,
+      ships,
+      air,
+      planes,
+      adjusted,
+    ] = row.map(Number);
+    const totals = Object.values(delivered.countries)
+      .map((c) => c.tj[i])
+      .filter((n) => typeof n === 'number');
+    expect(year).toBe(1990 + i);
+    expect(areas).toBe(totals.length);
+    expect(final).toBeCloseTo(totals.reduce((a, b) => a + b, 0) / 1e6, 7);
+    expect(world).toBeCloseTo(Number(supply.supply[1990 + i - supply.first]) * 0.0036, 8);
+    expect(gap).toBeCloseTo(Number(world) - Number(domestic), 8);
+    expect(adjusted).toBeCloseTo(Number(gap) - Number(marine) - Number(air), 8);
+    for (const count of [complete, ships, planes])
+      expect(Number(count)).toBeLessThanOrEqual(totals.length);
+  }
+});
+it('counts Timor-Leste exactly once either side of the 2002 reporting change', () => {
+  const rows = accountRows('borders');
+  const { IDN, TLS } = delivered.countries;
+  if (!IDN || !TLS) throw new Error('Missing area');
+  expect(rows).toHaveLength(35);
+  for (const [i, row] of rows.entries()) {
+    const [year, idn, tls, popA, popB, residents, energy, gw, watts, flag] = row;
+    const y = 1990 + i;
+    expect(Number(year)).toBe(y);
+    expect([idn, tls, popA, popB]).toEqual(
+      [IDN.tj[i], TLS.tj[i], IDN.population[i], TLS.population[i]].map((v) => String(v ?? '')),
+    );
+    expect(tls === '').toBe(y < 2002);
+    expect(popB === '').toBe(y < 2002);
+    expect(Number(residents)).toBe(y < 2002 ? Number(popA) : Number(popA) + Number(popB));
+    expect(Number(energy)).toBeCloseTo(y < 2002 ? Number(idn) : Number(idn) + Number(tls), 3);
+    expect(Number(gw)).toBeCloseTo(
+      (Number(energy) * 1e6) / (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)),
+      6,
+    );
+    expect(Number(watts)).toBeCloseTo((Number(gw) * 1e9) / Number(residents), 3);
+    expect(flag).toBe(IDN.estimates.includes(y) ? 'IDN' : TLS.estimates.includes(y) ? 'TLS' : '');
+  }
+});

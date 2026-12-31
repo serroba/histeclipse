@@ -1,5 +1,5 @@
 SOCIETAL ACCOUNTS • Histeclipse • 31 December 2026
-The 15 data tables and the profile register have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
+The 21 tables have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
 
 US ENERGY
 
@@ -170,3 +170,30 @@ https://www.nature.com/articles/s41598-020-67044-z
 
 Both articles are CC BY 4.0. The records cover different reservoirs. No images or separately credited third-party work included.
 https://creativecommons.org/licenses/by/4.0/
+
+WORLD SUPPLY AND MATCHED COMPARISONS • Histeclipse calculations, 31 December 2026
+
+primary.csv and the world column in reconciliation.csv • Energy Institute Statistical Review of World Energy 2026, total energy supply. Reuse with attribution under the Statistical Review user guide, p. 16. Our World in Data processing under CC BY 4.0. Selected 2015–2025 observations from the review, checked against its printed EJ table. Excludes other OWID historical series and country extensions.
+https://www.energyinst.org/statistical-review
+https://www.energyinst.org/__data/assets/pdf_file/0005/1848245/2609-SR-USER-GUIDE31c.pdf#page=16
+https://www.energyinst.org/__data/assets/file/0007/1827619/Methodology.pdf
+https://ourworldindata.org/grapher/primary-energy-cons
+OWID CSV SHA-256 b25ca84c081eec47de11cc7be7b4cb5edcbc68e3ba70f1e181b13a62780b9751
+All quantities after year in primary.csv are exajoules (EJ). Multiply TWh by 0.0036. Commercial supply excludes traditional biomass. The physical energy content approach counts fuel heat, nuclear heat and gross electricity from sources such as wind and hydro. Oil includes international marine and aviation fuels. The same edition supplies the area, seven regions marked (EI) and world total. These reporting areas need not correspond to political boundaries. Divide area EJ by world EJ for the share. Average power divides annual joules by calendar seconds, including leap days. One EJ is 10^18 joules, one GW is 10^9 watts and one TW is 10^12 watts.
+Each of 79 named areas, seven regions and the world agrees with the printed table within 0.0051 EJ. The last twelve columns retain the review’s grouped rows at 0.01 EJ precision. groups_ej sums these. region_gap_ej subtracts the seven regions from the world. area_gap_ej subtracts the named areas and twelve groups from the world. The maximum absolute gaps are below 0.0001 EJ and 0.016 EJ respectively, within rounding. The two partitions overlap. Never add regions to areas or distribute the gaps.
+
+reconciliation.csv and borders.csv • UNdata, United Nations Statistics Division, Energy Balances, release through 2024, accessed 30 December 2026, with attribution. Histeclipse energy release 1.2.0. Calculations and selections by Histeclipse.
+https://data.un.org/Host.aspx?Content=UNdataUse
+https://serroba.github.io/histeclipse-earth/releases/energy-1.2.0/manifest.json
+https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=2
+reconciliation.csv • Each reported final total matches the UN area, year and TJ on the map. Summed all 7,367 corresponding reported supplies over 35 annual groups. Divide TJ by one million for EJ. The UN domestic supply check adds signed production, imports, exports, marine bunkers, aviation bunkers and stock changes. Only 3,047 rows report all six terms. These reconcile within 0.0035 TJ per row. estimated_supply counts flagged totals. Imports and exports retain their signs. Record counts indicate coverage. Missing terms remain unknown. Final energy excludes conversion losses and non-energy use and is shown separately.
+raw_difference_ej subtracts UN domestic supply from the Energy Institute world total. The transport sensitivity further subtracts the magnitudes of reported international fuel deductions. Trade need not cancel. Coverage of biomass, conversion and non-energy uses, fiscal years, territories and transport still differ. Neither gap quantifies waste. Neither can be allocated to individual countries.
+borders.csv • World Bank WDI SP.POP.TOTL, 16 December 2026, CC BY 4.0. Midyear estimates from UN Population Division, national statistical offices, Eurostat and UNSD. idn_matched_population includes Timor-Leste through 2001 to match the UN energy boundary. Blank separate Timor-Leste cells mean included in Indonesia. From 2002 add both separate totals. Divide final TJ times 1,000 by calendar seconds for GW, then multiply GW by 10^9 and divide by combined residents for W per resident. estimate identifies the UN energy estimate by area code. Blank indicates no such flag. No separate early Timor-Leste rate is inferred.
+https://data.worldbank.org/indicator/SP.POP.TOTL
+https://histeclipse.limits.world/data/energy-metabolism.json
+
+trade.csv • US EIA, World Bank WDI and FAO FAOSTAT FBS 2026 as credited for energy.csv and wheat.csv above. Matched calendar years 2010–2024. July population estimates, EIA end-use EJ converted to GW and W per resident. The UN map has different territorial coverage for US oil. Wheat in thousand tonnes (kt). E means estimated domestic supply. Production, imports, exports and stock changes are imputed. import_pct is 100 times imports divided by production plus imports, before exports and stock movements. It cannot measure reliance on irreplaceable imports or allocate national energy to wheat.
+
+timber.csv • S. N. Oswalt, W. B. Smith, P. D. Miles and S. A. Pugh, Forest Resources of the United States, 2017, USDA Forest Service, 2019, GTR WO-97, tables 34 and 35 and glossary. US federal statistics, public domain in the United States. Selected all-owner growing stock on timberland. No illustrations or third-party material included.
+https://research.fs.usda.gov/download/treesearch/57903.pdf
+Annual volumes in thousand cubic feet (kcf). The inventory reference years are discrete. Net growth averages change between inventories after mortality and trees becoming cull. Removals include harvest, management and clearing. Subtract removals from net growth within each region and date. Use the published national total independently, allowing rounding of regional sums. Survey timing and sampling uncertainty limit comparisons. No confidence intervals are supplied here. These are neither fuel volumes nor a national sustainability threshold.
