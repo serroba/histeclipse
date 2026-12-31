@@ -351,6 +351,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const cosmos = mountCosmos(partContext, stop);
   const explore = mountExplore({
     view: () => store.get(),
+    skyTime: { store, stop, step, deltaT: clock.deltaT },
     insideEarth: interior.open,
     cosmos: cosmos.open,
     fetchJson,

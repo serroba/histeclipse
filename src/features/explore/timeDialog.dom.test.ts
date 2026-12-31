@@ -1,15 +1,26 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import table from '../../../public/data/delta-t.json';
+import { createStore } from '../../state/store';
 import { parseViewState } from '../../state/url';
+import { DeltaT } from '../../time/deltaT';
 import type { TimeEntry } from '../../time/timeEntry';
 import { createTimeDialog } from './timeDialog';
 
 const at = (query: string) => parseViewState(query, new Date('2026-11-15T00:00:00Z')).state;
 
-function mount() {
+function mount(query = '') {
+  const store = createStore(at(query));
+  const stop = vi.fn();
+  const step = vi.fn();
   const entries: TimeEntry[] = [];
-  const time = createTimeDialog((entry) => entries.push(entry), 2026);
+  const time = createTimeDialog((entry) => entries.push(entry), 2026, {
+    store,
+    stop,
+    step,
+    deltaT: () => new DeltaT(table),
+  });
   const date = document.createElement('time');
   date.textContent = '1 January 2026 CE';
   const trigger = time.trigger(date);
@@ -23,7 +34,7 @@ function mount() {
     input().value = text;
     time.dialog.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
   };
-  return { time, trigger, entries, input, submit };
+  return { time, trigger, entries, input, submit, store, stop, step };
 }
 
 afterEach(() => {
@@ -31,6 +42,51 @@ afterEach(() => {
 });
 
 describe('Go to a time', () => {
+  it('offers night at the selected place without typing or changing the date or direction', () => {
+    const { time, trigger, store, stop, step } = mount(
+      'mode=sky&t=2026-12-31T05:48Z&loc=-33.9,151.2&cam=20,0,3&look=135,25,60&yw=1750,2100',
+    );
+    const before = store.get();
+    trigger.click();
+    const night = time.dialog.querySelector<HTMLButtonElement>('.sky-times button');
+    expect(night?.textContent).toMatch(/Night sky 13:5\d UT/);
+    expect(document.activeElement).toBe(night);
+    expect(time.dialog.querySelector('details')?.open).toBe(false);
+    night?.click();
+    expect(time.dialog.open).toBe(false);
+    expect(stop).toHaveBeenCalledOnce();
+    expect(step).toHaveBeenCalledOnce();
+    expect(store.get()).toEqual({ ...before, time: { ...before.time, minuteOfDay: 13 * 60 + 58 } });
+  });
+
+  it('uses the globe centre without a pin and keeps solar noon on the same UT day near the date line', () => {
+    const { time, trigger, store } = mount('mode=sky&t=-0043-03-15T10:00Z&cam=0,-179,3');
+    trigger.click();
+    const day = time.dialog.querySelector<HTMLButtonElement>('.sky-times button:last-child');
+    expect(day?.textContent).toMatch(/Daylight (23:5\d|00:0\d) UT/);
+    const date = store.get().time.date;
+    day?.click();
+    expect(store.get().time.date).toEqual(date);
+    expect(store.get().time.minuteOfDay).toBeLessThan(1440);
+  });
+
+  it('names the available light at high latitudes and leaves year entry open outside Sky', () => {
+    const { time, trigger, store } = mount('mode=sky&t=2026-06-21T12:00Z&loc=78,18');
+    trigger.click();
+    const times = time.dialog.querySelector<HTMLElement>('.sky-times');
+    expect(times?.textContent).toContain('Midnight sun');
+    store.set(at('mode=sky&t=2026-06-21T12:00Z&loc=60,18'));
+    time.render(store.get());
+    expect(times?.textContent).toContain('Twilight');
+    store.set(at('mode=sky&t=2026-12-21T12:00Z&loc=78,18'));
+    time.render(store.get());
+    expect(times?.textContent).toContain('Polar night');
+    store.set(at(''));
+    time.render(store.get());
+    expect(times?.hidden).toBe(true);
+    expect(time.dialog.querySelector('details')?.open).toBe(true);
+  });
+
   it('Given the date, When it is pressed, Then the dialog opens with the field focused, and again closes it', () => {
     const { time, trigger, input } = mount();
     expect(trigger.textContent).toBe('1 January 2026 CE');
