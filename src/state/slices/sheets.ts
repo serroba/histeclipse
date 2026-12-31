@@ -55,6 +55,8 @@ export type InteriorView = (typeof INTERIOR_VIEWS)[number];
 export interface SheetsState {
   /** The outflow compared with the Milky Way, by the galaxy's name in Smethurst et al. */
   readonly outflow: WindId | null;
+  /** The magnetar journey in thousandths of its running time. */
+  readonly flare: number | null;
   readonly interior: InteriorView | null;
   /** The why panel open: what it explains, or every source; null when closed. */
   readonly why: WhyView | null;
@@ -78,6 +80,7 @@ export interface SheetsState {
 
 export const SHEETS_DEFAULTS: SheetsState = {
   outflow: null,
+  flare: null,
   interior: null,
   why: null,
   craters: null,
@@ -88,6 +91,14 @@ export const SHEETS_DEFAULTS: SheetsState = {
 };
 
 export const SHEETS_PARAMS: Params<SheetsState> = {
+  flare: {
+    key: 'flare',
+    parse(raw) {
+      if (!/^\d{1,4}$/.test(raw) || Number(raw) > 1000) throw new Error('expected 0 to 1000');
+      return Number(raw);
+    },
+    format: (value) => (value === null ? null : String(value)),
+  },
   outflow: choiceOrNull('outflow', WIND_IDS),
   interior: choiceOrNull('interior', INTERIOR_VIEWS),
   why: choiceOrNull('why', WHY_VIEWS),

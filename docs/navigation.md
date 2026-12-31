@@ -235,6 +235,14 @@ Each topic ends with whom to credit. The address keeps the topic open (for
 example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide screen the side
 panel.
 
+Under **Stars**, choose **The magnetar flare** to follow the wave from SGR 1806−20.
+**Explore → Space** and the event on 27 December 2004 lead there too. Play or step through
+the [journey](../src/features/milkyWay/flareJourney.dom.test.ts) from the ice age to Apollo 11.
+Watch sea level and the remaining light travel distance change together. The clock switches
+to seconds near Earth. Follow the blue flash past Earth and the gold echo back from the Moon.
+**Sources** pauses playback and explains the timing. A shared link opens paused at the chosen
+point. **Exit** returns to the Galaxy. Browser Back retraces the way in.
+
 A tap on the whole Galaxy itself, or a click on a wide screen, asks what is there. The dots are a few pixels wide
 and lie on one another, so the tap searches a patch about a finger wide round itself. The drawer
 opens on **Here**: the stars, the black holes, the nebulae, the stars with planets and the arms in

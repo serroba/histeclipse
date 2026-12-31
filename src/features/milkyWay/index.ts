@@ -29,6 +29,7 @@ import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { panelBeside, type PanelBeside } from './sidePanel';
 import { insideGalaxy, topicsOnPhones } from './galaxyTopics';
+import { flareJourney } from './flareJourney';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
 import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
@@ -55,6 +56,7 @@ export const milkyWayFeature = feature({
     state.wave,
     state.cosmos,
     state.outflow,
+    state.flare,
     state.mode,
     state.ma,
     state.culture,
@@ -87,6 +89,7 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
+    const flare = context.globe.addLayer(flareJourney(context));
     const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
@@ -115,13 +118,9 @@ export const milkyWayFeature = feature({
     const stars = nearbyLayer(context, here.stars, file);
     const fly = flier(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
-    const stop = galaxyStop(context, () =>
+    const faceOn = faceOnFlight(context, fly, () =>
       last === null || turned === null ? null : { state: last, turned },
     );
-    const faceOn = (): void => {
-      stop.keep();
-      fly(stop.faceOn)();
-    };
     const centre = centreView(context);
     const travel = galaxyTravel(
       context,
@@ -156,6 +155,7 @@ export const milkyWayFeature = feature({
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
         const map = panel.view(state);
+        flare.update(state.flare);
         winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
@@ -175,6 +175,18 @@ export const milkyWayFeature = feature({
     };
   },
 });
+
+function faceOnFlight(
+  context: FeatureContext<'camera' | 'zoomRail'>,
+  fly: ReturnType<typeof flier>,
+  now: Parameters<typeof galaxyStop>[1],
+) {
+  const stop = galaxyStop(context, now);
+  return () => {
+    stop.keep();
+    fly(stop.faceOn)();
+  };
+}
 
 function visibleStars(
   state: ViewState,
@@ -238,6 +250,7 @@ function picks(
     if (id.startsWith(COLOUR_PICK)) context.change(colouredBy(id));
     else if (id.startsWith(LIT_PICK)) context.change(litBy(id));
     else if (id === 'nearby') to.go.exoplanets();
+    else if (id === 'flare') context.change((state) => ({ ...state, flare: 0 }));
     else if (id === 'winds') to.go.winds();
     else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();

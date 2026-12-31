@@ -6,6 +6,7 @@
  * layers load their own data once the view turns them on.
  */
 
+import { FLARE_DESTINATION } from './flareDestination';
 import type { Topic } from './topics';
 import type { Body } from '../state/viewState';
 import { PRESENT_YEAR } from '../time/present';
@@ -192,6 +193,7 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'years', from: 2026, to: 2026 },
     view: `${BLACK_HOLE_CAMERA}&t=2026-06-01T12:00Z&galactic=v616-mon&hole=v616-mon`,
   },
+  FLARE_DESTINATION,
   {
     id: 'black-hole-winds',
     label: 'Black hole winds',

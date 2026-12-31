@@ -11,6 +11,7 @@ const X = 240;
 const Y = 164;
 const PER_KPC = 22;
 const SUN_Y = Y + PER_KPC * R0_KPC;
+export const DISC = { x: X, sunY: SUN_Y, perKpc: PER_KPC };
 const STARS: Record<Population, string> = {
   young: '#77bfff6b',
   thin: '#fff1d74b',
@@ -19,7 +20,7 @@ const STARS: Record<Population, string> = {
   bar: '#ffb16938',
 };
 
-function background() {
+export function galaxyBackground(): HTMLCanvasElement {
   const canvas = element('canvas', { width: '960', height: '800', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
@@ -42,7 +43,7 @@ function background() {
 
 export function windMap(): { figure: HTMLDivElement; show(wind: GalaxyWind): void } {
   const overlay = svg('svg', { viewBox: '0 0 480 400', role: 'img' });
-  const figure = element('div', { class: 'wind-map' }, background(), overlay);
+  const figure = element('div', { class: 'wind-map' }, galaxyBackground(), overlay);
   const centre = { cx: String(X), cy: String(Y) };
   const sun = { cx: String(X), cy: String(SUN_Y) };
   const band = svg('circle', { ...centre, class: 'wind-band' });

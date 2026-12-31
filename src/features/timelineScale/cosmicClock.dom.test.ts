@@ -60,6 +60,19 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+it('holds the age of the universe while following the magnetar flare', () => {
+  const tick = frames();
+  const { store, button } = setup();
+  store.set((state) => ({ ...state, galaxies: 'observed' }));
+  button('Play the universe').click();
+  tick(200);
+  const held = store.get().ageGyr;
+  store.set((state) => ({ ...state, flare: 0 }));
+  tick(200, 10);
+  expect(store.get().ageGyr).toBe(held);
+  expect(button('Play the universe')).toBeDefined();
+});
+
 it('reads today without an age in the address', () => {
   expect(ageOf({ ...defaultViewState(NOW), ageGyr: null })).toBe(COSMIC_END);
   const { slider, button } = setup();

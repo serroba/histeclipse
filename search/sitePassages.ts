@@ -75,7 +75,12 @@ import { loadHumanClaims } from '../src/data/humanClaims';
 import { humanPassages } from '../src/features/humans/passages';
 
 // From its own module, as the extinctions' are.
-import { blackHolePassages, famousPassages, windPassage } from '../src/features/milkyWay/passages';
+import {
+  blackHolePassages,
+  famousPassages,
+  flarePassage,
+  windPassage,
+} from '../src/features/milkyWay/passages';
 
 import eclipses from '../public/data/famous-eclipses.json';
 import spacecraft from '../public/data/spacecraft.json';
@@ -152,6 +157,7 @@ export async function sitePassages(): Promise<Passages> {
       ...grassPassages(await loadStoryFinds('grasslands.json', serve(grassSites))),
       ...apePassages(await loadStoryFinds('apes.json', serve(apeSites))),
       ...humanPassages(await loadHumanClaims('claims.json', serve(humanClaims))),
+      flarePassage,
       windPassage,
       ...famousPassages(),
       ...blackHolePassages(await loadBlackHoles('black-holes.json', serve(blackHoles))),
