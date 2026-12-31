@@ -13,7 +13,7 @@ const table = (file: string) =>
 it('keeps every credited table on the accounts page with the reviewed digest', () => {
   const html = readFileSync('public/accounts/index.html', 'utf8');
   const sums = read('SHA256SUMS').trimEnd().split('\n');
-  expect(sums).toHaveLength(16);
+  expect(sums).toHaveLength(17);
   for (const item of sums) {
     const [sum, path] = item.split('  ');
     if (path === undefined || path === '') throw new Error('Missing path');
@@ -22,7 +22,7 @@ it('keeps every credited table on the accounts page with the reviewed digest', (
   }
 });
 it('keeps profiles separate and all chart inputs rectangular and unquoted', () => {
-  for (const name of ['energy', 'dietary', 'materials', 'wheat', 'coal', 'profiles']) {
+  for (const name of ['energy', 'dietary', 'materials', 'wheat', 'coal', 'profiles', 'records']) {
     const raw = read(name + '.csv');
     expect(raw).not.toContain('"');
     const widths = new Set(
@@ -59,4 +59,42 @@ it('checks energy stages and the signed wheat stock change independently', () =>
       );
     }
   }
+});
+
+it('keeps source boundaries, missing amounts and limits in the historical records', () => {
+  const profiles = table('profiles');
+  const rows = table('records');
+  expect(rows).toHaveLength(36);
+  for (const [
+    society,
+    dimension,
+    period,
+    place,
+    indicator,
+    value,
+    unit,
+    kind,
+    limit,
+    source,
+    locator,
+  ] of rows) {
+    expect([period, place, indicator, kind, limit, source, locator].every(Boolean)).toBe(true);
+    expect(profiles.some((r) => r[0] === society && r[1] === dimension && r[4] !== 'Gap')).toBe(
+      true,
+    );
+    expect(Boolean(unit)).toBe(Boolean(value));
+    if (value !== '') expect(Number(value)).toBeGreaterThan(0);
+    expect(source).toMatch(/^(https:\/\/|(?:wheat|renewal|federal)\.csv$)/);
+  }
+  const limits = rows.filter((r) => r[7] === 'At most');
+  expect(limits.map((r) => [r[5], r[6]])).toEqual([
+    ['15', 'days'],
+    ['10', 'days'],
+  ]);
+  expect(
+    rows.filter((r) => r[0] === 'Tikal' && r[1] === 'Maintenance').every((r) => r[5] === ''),
+  ).toBe(true);
+  const roll = rows.filter((r) => r[7] === 'Strength report').map((r) => Number(r[5]));
+  expect(roll).toEqual([752, 752 - 456, 752 - 456 - 31]);
+  expect(profiles.filter((r) => r[4] === 'Gap')).toHaveLength(14);
 });

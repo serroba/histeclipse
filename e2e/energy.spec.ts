@@ -520,6 +520,27 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );
+  await tab('Historical records');
+  const evidence = page.locator('#records');
+  await expect(evidence).toContainText('33 contexts');
+  await expect(evidence).toContainText('At most');
+  await expect(evidence.getByRole('link', { name: /line 38/ })).toHaveAttribute(
+    'href',
+    /TabVindol180/,
+  );
+  await choice.selectOption({ label: 'Maintenance' });
+  await expect(evidence).toContainText('36 days');
+  await expect(evidence).toContainText('No quantity');
+  await choice.selectOption({ label: 'Institutions' });
+  await expect(evidence).toContainText('265 people');
+  await expect(evidence).toContainText('No matching record');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await tab('Five societies');
+  await expect(choice).toHaveValue('Eastern Han');
+  await tab('Historical records');
+  await expect(choice).toHaveValue('Institutions');
   await tab('US energy');
   await expect(year).toHaveValue('1949');
 });

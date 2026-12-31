@@ -267,3 +267,43 @@ footer {
     r: 11px;
   }
 }
+
+#records h3 {
+  font:
+    normal 1.65rem Georgia,
+    serif;
+  margin: 1.65rem 0 0.6rem;
+}
+.record {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 1.65fr;
+  align-items: start;
+  gap: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.record small,
+.record a {
+  display: block;
+  font-size: 0.91rem;
+}
+.record a {
+  margin-top: 0.35rem;
+}
+.record div:nth-child(2) b {
+  font-size: 1.2rem;
+  color: var(--green);
+}
+@media (max-width: 700px) {
+  .record {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+  .record div:nth-child(2) {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+}
