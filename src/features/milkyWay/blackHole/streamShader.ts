@@ -1,4 +1,4 @@
-import { SUPERGIANT } from './windShader';
+import { JETS, SUPERGIANT } from './windShader';
 import { NECK, SEGMENTS } from './transfer';
 import { DEEPEST, RINGS, RINGS_EACH } from './turning';
 
@@ -42,6 +42,7 @@ export const STREAM = /* glsl */ `
   const vec3 donor = vec3(1,0,0);
 #ifdef WIND
   ${SUPERGIANT}
+  ${JETS}
 #else
   // Positive inside the Roche lobe. Its gradient gives the local surface normal.
   float potential(vec3 p) {
@@ -266,15 +267,17 @@ export const STREAM = /* glsl */ `
         float blur=pixel*meet/(rim*max(0.1,abs(ray.z))*max(0.0001,r));
         vec3 discLight=rings(normalize(p),r,blur);
         seen=seen*smoothstep(0.81,1.02,r)+discLight;
-        if(r<0.98) depth=meet+0.025;
+        if(r<0.98) depth=meet;
       }
     }
     // Forward scatter. Even a bright unresolved centre has no visible shadow here.
     if(dot(-origin,ray)<starDepth)
       seen+=vec3(0.35,0.56,1.0)*(0.13*exp(-centre*8.0)+2.7*exp(-centre*45.0));
-#ifndef WIND
+#ifdef WIND
+    seen+=jets(origin,ray,depth);
+#else
     if(length(cross(vec3(0.56,0.08,0)-origin,ray))<0.32)
-      seen+=ribbon(origin,ray,depth);
+      seen+=ribbon(origin,ray,depth < starDepth ? depth+0.025 : depth);
     // The hot spot: drawn out along the rim, the way the disc carries the gas it is given.
     vec3 spot=vec3(trail[N],0)-origin;
     if(dot(spot,ray)>0.0 && dot(spot,ray)<starDepth) {

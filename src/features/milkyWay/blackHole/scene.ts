@@ -65,7 +65,7 @@ export interface HoleScene {
   /** Put the star where it is on Julian day `jd`. */
   readonly time: (jd: number) => void;
   /** Turn the pair, and the gas between, by orbits since the clock began. */
-  readonly turn: (turns: number) => void;
+  readonly turn: (turns: number, watched: number) => void;
   /** Glide to a view. */
   readonly go: (view: View) => void;
   readonly zoom: Controls['zoom'];
@@ -100,6 +100,7 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
       starColour: { value: new Vector3(...heatColor(star?.kelvin ?? 5772, 0.7)) },
       disc: { value: disc === null ? new Vector2() : new Vector2(disc.inner, disc.outer) },
       hottest: { value: HOTTEST },
+      ...(space.wind && { watched: { value: 0 } }),
       ...(stream && {
         mu: { value: stream.fraction },
         trail: { value: stream.path },
@@ -230,7 +231,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
   const follow = tables(material, space.disc !== null);
   const { uniforms } = material;
   const impact = space.stream?.path.slice(-2);
-  function draw(view: View, star: Vector3, flow: number, focused: boolean): Drawn {
+  function draw(view: View, star: Vector3, flow: number, watched: number, focused: boolean): Drawn {
     const { away } = view;
     const eye = eyeOf(view);
     // The camera stands one length from the hole, whatever the zoom: numbers stay small.
@@ -255,6 +256,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
       pixel: perPixel / renderer.getPixelRatio(),
       close_: away < CLOSE,
       flow,
+      watched,
       haste: (speed * 2 * Math.PI) / ((space.orbit?.periodDays ?? 1) * 86_400),
       orbitLine: 1 - (view.follow ?? 0),
       star,
@@ -294,6 +296,14 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
   };
 }
 
+/** Fill a wide canvas with the pair, easing back to the true scale inside the orbit. */
+function pairFit(canvas: HTMLCanvasElement, view: View, space: HoleSpace): number {
+  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const fit = Math.min(1.23, Math.max(1, aspect * 0.86));
+  const extra = (view.follow ?? 0) * Math.min(1, view.away / (space.orbit?.a ?? 1));
+  return 1 + (fit - 1) * extra;
+}
+
 export function holeScene(
   host: HTMLElement,
   space: HoleSpace,
@@ -309,6 +319,7 @@ export function holeScene(
   const shown = picture(renderer, space);
   const star = new Vector3();
   let phase = 0;
+  let watched = 0;
   let focused = false;
   let pulled = 1;
   let asked = 0;
@@ -317,13 +328,8 @@ export function holeScene(
     asked = requestAnimationFrame(() => {
       asked = 0;
       const view = look.view();
-      const fit = Math.min(
-        1.23,
-        Math.max(1, (canvas.clientWidth / Math.max(1, canvas.clientHeight)) * 0.86),
-      );
-      const extra = (view.follow ?? 0) * Math.min(1, view.away / (space.orbit?.a ?? 1));
-      const away = (view.away * pulled) / (1 + (fit - 1) * extra);
-      drawn(shown.draw({ ...view, away }, star, phase, focused));
+      const away = (view.away * pulled) / pairFit(canvas, view, space);
+      drawn(shown.draw({ ...view, away }, star, phase, watched, focused));
     });
   }
   const look = controls(canvas, first, nearestView(space), ask);
@@ -345,7 +351,8 @@ export function holeScene(
       star.set(...space.orbit.at(jd));
       ask();
     },
-    turn(turns) {
+    turn(turns, elapsed) {
+      watched = elapsed;
       if (space.orbit === null) return;
       const next = turns * 2 * Math.PI;
       look.track(next - phase);

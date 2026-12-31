@@ -433,6 +433,22 @@
     white-space: nowrap;
   }
 }
+/* Point in from the star's side so the label stays clear of the upper jet. */
+.wind-stage .binary-label.centre {
+  transform: translate(calc(-100% - 12px), -100%);
+  align-items: flex-end;
+}
+.wind-stage .binary-label.centre.right {
+  transform: translate(12px, -100%);
+  align-items: flex-start;
+}
+.wind-stage .binary-label.centre::after {
+  transform: rotate(-24deg);
+  transform-origin: top;
+}
+.wind-stage .binary-label.centre.right::after {
+  transform: rotate(24deg);
+}
 /* On a phone, give the longer “Stellar wind” label enough room. */
 .wind-stage nav button {
   flex-basis: auto;

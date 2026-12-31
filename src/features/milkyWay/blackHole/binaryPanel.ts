@@ -74,10 +74,10 @@ function captions(space: HoleSpace) {
   const [inner, rim] = [disc?.inner ?? 0, disc?.outer ?? 0];
   return {
     stream: space.wind
-      ? 'The blue supergiant blows gas in all directions. The black hole draws some of this wind into a disc.'
+      ? 'The blue supergiant blows gas in all directions. Its wind feeds the disc and bends both plasma jets.'
       : `Gas spills from the tip of the star and falls for about ${fallTime(space)}. Where it strikes the disc, a hot spot glows.`,
     orbit: space.wind
-      ? 'The pair turns once every 5.6 days. The wind bends as the star moves.'
+      ? 'The pair turns once every 5.6 days. Watch the jets bend away from the star as it moves.'
       : `One orbit takes ${streamPeriod(orbit?.periodDays ?? 0)}. The stream turns with the pair.`,
     disc(acrossKm: number) {
       const edge = acrossKm / 2 / horizonKm;
@@ -149,6 +149,7 @@ export function binaryLabels(space: HoleSpace): {
       const clear = at !== null && Math.abs(at.x - centre.x) > Math.max(108, now.starPx * 1.7);
       const visible = !near && tracking && clear && at.shown;
       star.put(at, visible, -now.starPx - 12);
+      if (space.wind) hole.node.classList.toggle('right', at !== null && centre.x < at.x);
       hole.put(
         centre,
         visible,
