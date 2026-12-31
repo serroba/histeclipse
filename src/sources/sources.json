@@ -4672,6 +4672,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/38669"
   },
+  "ieaAreaNotes": {
+    "name": "IEA · World Energy Statistics geographic notes",
+    "kind": "reference",
+    "url": "https://www.iea.org/files/2c90ff4a-8b1a-4df6-9649-cc5bfa35d527/WORLDBES_Documentation_July2026.pdf",
+    "licence": "All rights reserved. Reference only."
+  },
+  "ieaFinalSectors": {
+    "name": "IEA · Energy Statistics Data Browser",
+    "kind": "dataset",
+    "url": "https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser",
+    "licence": "CC BY 4.0 under https://www.iea.org/terms/creative-commons-cc-licenses"
+  },
   "iers": {
     "name": "IERS",
     "kind": "dataset",
@@ -5749,6 +5761,12 @@
     "name": "Lichtenberg et al. 2021",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2020JE006711",
+    "licence": "CC BY 4.0"
+  },
+  "liechtensteinEnergy": {
+    "name": "Amt für Statistik Liechtenstein · Consumption or imports",
+    "kind": "dataset",
+    "url": "https://www.statistikportal.li/de/publikation/551-energie/2025/01/v-1/p47682",
     "licence": "CC BY 4.0"
   },
   "liepold2025Holm15A": {
@@ -8675,6 +8693,13 @@
     "kind": "reference",
     "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-11109"
   },
+  "rmiFuel": {
+    "name": "Marshall Islands · Household and commercial fuels",
+    "kind": "dataset",
+    "url": "https://rmi-data.sprep.org/dataset/unfccc-republic-marshall-islands",
+    "licence": "SPREP Public Licence, CC BY-NC-SA 4.0. Adapted fuel observations under the same terms.",
+    "nonCommercial": true
+  },
   "robertson2013": {
     "name": "Robertson et al. 2013",
     "kind": "paper",
@@ -10162,6 +10187,18 @@
     "name": "University of Chicago and Yerkes Observatory",
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
+  },
+  "ukraineBenchmark": {
+    "name": "Dolishniy Institute · Population in government-controlled Ukraine",
+    "kind": "reference",
+    "url": "https://ird.gov.ua/irdp/p20220041.pdf#page=25",
+    "licence": "No open licence stated. Numerical comparison only."
+  },
+  "ukrainePresent": {
+    "name": "State Statistics Service of Ukraine · Present population",
+    "kind": "dataset",
+    "url": "https://stat.gov.ua/sites/default/files/2026-09/zb_chnas_21.pdf#page=7",
+    "licence": "CC BY 4.0, https://stat.gov.ua/en"
   },
   "ukwattaWozniak2016": {
     "name": "Ukwatta & Woźniak 2016, clustering of gamma-ray bursts",

@@ -1,3 +1,4 @@
+import { otherAreas, supplement } from './historicRates';
 import { earlierRates } from './earlyEurope';
 import { elementAt } from '../../util/arrays';
 import { england, sweden, stops } from '../../data/societyPlaces';
@@ -186,19 +187,22 @@ function reporting(file: EnergyFile, shapes: CountryShape[]) {
   const points = new Map(
     shapes.map(({ code, rings }) => [code, labelPoint({ name: code, wikipedia: '', rings })]),
   );
-  const areas = Object.entries(file.countries).map(([code, { name }]) => ({
+  const areas: Area[] = Object.entries(file.countries).map(([code, { name }]) => ({
     code,
     name,
     point: points.get(code) ?? reportingPoints[code],
-    series: earlierRates(globeSeries(file, code), code),
+    series: supplement(earlierRates(globeSeries(file, code), code), code),
   }));
   if (!file.countries['TWN'])
     areas.push({ code: 'TWN', name: 'Taiwan', point: points.get('TWN'), series: taiwanSeries() });
+  areas.push(...otherAreas());
   return areas.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 function pair(state: ViewState, areas: Area[], shapes: CountryShape[]) {
   const known = (code: string) => areas.some((area) => area.code === code);
-  const pick = state.energyArea ?? (state.location && reportingAt(shapes, state.location));
+  const pick =
+    state.energyArea ??
+    (state.location && reportingAt(shapes, state.location, state.time.date.year));
   const first = pick !== null && known(pick) ? pick : 'DNK';
   const other = state.energyPeer;
   return [
