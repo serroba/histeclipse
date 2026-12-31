@@ -533,7 +533,17 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   await expect(evidence).toContainText('No quantity');
   await choice.selectOption({ label: 'Institutions' });
   await expect(evidence).toContainText('265 people');
-  await expect(evidence).toContainText('No matching record');
+  await expect(evidence).toContainText('Mines inspectors and assistants');
+  await tab('Five societies');
+  await page.getByRole('link', { name: 'Compare outcomes' }).click();
+  await expect(choice).toHaveValue('Outcomes');
+  await expect(evidence).toContainText('1,012 deaths');
+  await expect(evidence).toContainText('4.3 µg/g');
+  await expect(evidence).toContainText('drinking water exposure');
+  await expect(evidence.locator('h3')).toHaveCount(6);
+  await choice.selectOption('Energy');
+  await expect(evidence).toContainText('Water drove bellows');
+  await choice.selectOption('Institutions');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );

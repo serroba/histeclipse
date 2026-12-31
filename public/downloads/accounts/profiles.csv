@@ -9,41 +9,41 @@ United States,Institutions,FY 2021,US federal operations,Limited,federal.csv,Sit
 United States,Outcomes,2000–2024,US residents,Limited,../energy-society/indicators.zip,Life expectancy and real consumption averages conceal distribution.
 Industrial Britain,Population,1850–1900,UK including all Ireland,Limited,coal.csv,Published per-person ratios. The rounded ratios do not identify exact headcounts.
 Industrial Britain,Energy,1850–1900,UK including all Ireland,Estimated,coal.csv,Six coal snapshots after exports and bunkers. No estimate of useful heat.
-Industrial Britain,Food,,,Gap,,No matched record in this collection.
+Industrial Britain,Food,1900,England and Wales,Limited,https://api.parliament.uk/historic-hansard/written-answers/1926/jul/23/wheat-barley-and-oats,Estimated wheat yield was 15.7 hundredweight per acre. A yield alone cannot measure food reaching households.
 Industrial Britain,Labour,Before 1870,Selected manufacturing accounts,Limited,../labour/manufacturing-weeks-before-1870.csv,Industrial hours cover selected workers. Their territory differs from the coal series.
-Industrial Britain,Materials,,,Gap,,No matched record in this collection.
-Industrial Britain,Maintenance,,,Gap,,No matched record in this collection.
-Industrial Britain,Institutions,,,Gap,,No matched record in this collection.
-Industrial Britain,Outcomes,,,Gap,,No matched record in this collection.
+Industrial Britain,Materials,1900,UK including all Ireland,Limited,https://api.parliament.uk/historic-hansard/written-answers/1911/may/25/pig-iron-output,UK pig iron output was estimated at 9 million tons. Exports and use in steelmaking prevent treating this as a domestic stock addition.
+Industrial Britain,Maintenance,1 January 1888,UK mines covered by the 1887 Act,Limited,https://www.legislation.gov.uk/ukpga/Vict/50-51/58/pdfs/ukpga_18870058_en.pdf#page=24,The law generally required daily checks of specified machinery in use. Actual attendance and repairs are unknown.
+Industrial Britain,Institutions,10 June 1886,UK Home Office mines inspectorate,Limited,https://api.parliament.uk/historic-hansard/commons/1886/jun/10/inspector-of-mines-south-wales,The Home Secretary reported 14 inspectors and 19 assistants. The count covers the service as a whole. Staff time per mine is unknown.
+Industrial Britain,Outcomes,1900,Great Britain,Limited,https://api.parliament.uk/historic-hansard/written-answers/1936/mar/17/mines-accidents,The Coal Mines Acts covered mines reporting 1 012 deaths across Great Britain. The return gives no injury figures for that year or exposure rate.
 Rome,Population,100 CE,Atmospheric study region,Scenario,../energy-society/cases/roman-scenarios.csv,Each model population belongs to its fuel scenario. The region crosses imperial borders.
 Rome,Energy,100 CE,Atmospheric study region,Scenario,../energy-society/cases/roman-scenarios.csv,Three dry fuel assumptions for a pollution model. No observed imperial total.
 Rome,Food,200 BCE–70 CE snapshots,City of Rome,Limited,https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Tacitus/Annals/12B*.html#43,Individual consignments and crisis reports show how Rome was provisioned. They give no empire-wide harvest balance.
 Rome,Labour,97–105 CE,Vindolanda,Limited,https://romaninscriptionsofbritain.org/inscriptions/TabVindol155,A duty report lists 343 people including 12 shoemakers and 18 bath builders. No hours are recorded. The date and the word for the workplace have revised readings.
-Rome,Materials,,,Gap,,No matched record in this collection.
+Rome,Materials,70–79 CE · inscription date,Londinium · Regis House,Limited,https://romaninscriptionsofbritain.org/inscriptions/Brit.27.11,Three lead ingots weigh about 237 kg together. Their stamps help date the find. Annual extraction and the final use of the lead are unknown.
 Rome,Maintenance,Around 100 CE,Aqueducts of Rome,Limited,https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html#2.116,Frontinus names public and imperial crews of enslaved workers. Their duties overlap operations and repair.
 Rome,Institutions,11 BCE,Rome,Limited,https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html#2.99,A water commissioner and two assistants are named. Separate rules for attendants do not identify total labour costs.
 Rome,Outcomes,18 May · c. 92–97 CE,First Tungrian cohort,Limited,https://romaninscriptionsofbritain.org/inscriptions/TabVindol154,The strength report classifies 31 of 296 present as unfit for duty. This is a military snapshot with some restored digits. It cannot represent civilian health.
 Western Han,Population,Around 2 CE,Registered households,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Selected registers count people and households. Enumeration and boundaries change.
-Western Han,Energy,,,Gap,,No matched record in this collection.
+Western Han,Energy,Late reign of Emperor Wu,Capital region farming programme,Limited,https://zh.wikisource.org/w/index.php?oldid=14153998,Farmers were taught to pull ploughs where oxen were scarce. Team sizes and energy use are unknown.
 Western Han,Food,Around 2 CE,Registered cultivated land,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Area per registered person does not determine yields or food intake.
 Western Han,Labour,Wufeng memorial · 57–54 BCE,Capital grain routes,Limited,https://zh.wikisource.org/w/index.php?oldid=14153998,The speaker names sixty thousand transport personnel. Repeat assignments and the number of days each person served are unknown.
-Western Han,Materials,,,Gap,,No matched record in this collection.
+Western Han,Materials,Jianshi to Heping · 29–28 BCE,Yellow River breach,Limited,https://zh.wikisource.org/w/index.php?oldid=14154013,Crews used bamboo baskets filled with stones. The record gives the basket length but no mass of materials.
 Western Han,Maintenance,Jianshi to Heping · 29–28 BCE,Yellow River,Limited,https://zh.wikisource.org/w/index.php?oldid=14154013,A flood repair is reported as taking 36 days. A decree describes three ten-day periods. Elapsed time and service credits differ.
 Western Han,Institutions,Wufeng memorial · 57–54 BCE,Capital grain routes,Limited,https://zh.wikisource.org/w/index.php?oldid=14153998,Geng Shouchang describes earlier grain transport and a plan to reduce it. The promised savings are unverified.
-Western Han,Outcomes,,,Gap,,No matched record in this collection.
+Western Han,Outcomes,Jianshi to Heping · 29–28 BCE,Yellow River flood zone,Limited,https://zh.wikisource.org/w/index.php?oldid=14154013,More than 97 000 people reportedly moved to higher ground. Later survival and return are unknown.
 Eastern Han,Population,57–146 CE,Registered households,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Selected registers count people and households. Enumeration and boundaries change.
-Eastern Han,Energy,,,Gap,,No matched record in this collection.
+Eastern Han,Energy,Du Shi’s tenure · 31–38 CE,Nanyang,Limited,https://zh.wikisource.org/w/index.php?oldid=14158140,Water drove bellows for casting farm tools. The account gives no power rating or energy use.
 Eastern Han,Food,57–146 CE,Registered cultivated land,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Area per registered person does not determine yields or food intake.
 Eastern Han,Labour,69–70 CE,Bian Canal and Yellow River,Limited,https://zh.wikisource.org/w/index.php?oldid=14158258,A large mobilisation is described in round numbers. Neither an exact count nor time per worker is available.
-Eastern Han,Materials,,,Gap,,No matched record in this collection.
+Eastern Han,Materials,Coinage change · 190 CE,Luoyang and Chang’an,Limited,https://zh.wikisource.org/w/index.php?oldid=14158244,Metal from statues was taken for smaller coins. The amount recovered is unknown.
 Eastern Han,Maintenance,69–70 CE,Bian Canal and Yellow River,Limited,https://zh.wikisource.org/w/index.php?oldid=14158258,Wang Jing directed channel and embankment work. The account combines repair and construction.
 Eastern Han,Institutions,Eastern Han · undated,Grand granary office,Limited,https://zh.wikisource.org/w/index.php?oldid=14158010,A commentary reports 99 staff. No same-year link to grain shipments has been established.
-Eastern Han,Outcomes,,,Gap,,No matched record in this collection.
-Tikal,Population,600–850 CE,Tikal settlement,Limited,https://doi.org/10.1073/pnas.1408631111,The model population belongs to the settlement. The resource zone has no matching census.
-Tikal,Energy,600–850 CE,Tikal resource catchment,Limited,https://doi.org/10.1073/pnas.1408631111,Wood demand combines uses. The study cannot supply a fuel rate for all Maya polities.
+Eastern Han,Outcomes,Second century CE,Wuyuan county,Limited,https://zh.wikisource.org/w/index.php?oldid=14158140,A biography credits opening granaries with sustaining more than 3 000 households. Neither the number of individuals nor later survival is known.
+Tikal,Population,600–850 CE,Tikal settlement,Limited,https://pmc.ncbi.nlm.nih.gov/articles/PMC4284545/,The model population belongs to the settlement. The resource zone has no matching census.
+Tikal,Energy,600–850 CE,Tikal resource catchment,Limited,https://pmc.ncbi.nlm.nih.gov/articles/PMC4284545/,Wood demand combines uses. The study cannot supply a fuel rate for all Maya polities.
 Tikal,Food,Early Classic to Postclassic,Tikal,Limited,https://www.nature.com/articles/s41598-021-91620-6,Maize is identified in 33 archaeological contexts across the pooled phase code. This establishes presence only.
-Tikal,Labour,,,Gap,,No matched record in this collection.
+Tikal,Labour,Late Preclassic to Late Classic,Corriental Reservoir,Limited,https://www.nature.com/articles/s41598-020-75023-7,Minerals suggest collection and transport for a proposed filter. The distance to a possible source cannot establish work hours.
 Tikal,Materials,Classic period,Palace Reservoir,Limited,https://www.nature.com/articles/s41598-021-91620-6,Rock and masonry with clay are documented in the dam. No material mass or replacement rate is known.
 Tikal,Maintenance,Late Classic,Palace Reservoir,Limited,https://www.nature.com/articles/s41598-021-91620-6,Sluices allowed water control and maintenance. Sediments suggest periodic clearing but cannot tell us how much work it took.
 Tikal,Institutions,445 CE,Tikal · Stela 31,Limited,https://www.mesoweb.com/stuart/notes/Tikal.pdf,A monument identifies a ruler and a dedication. It supplies no evidence for the cost of governing.
-Tikal,Outcomes,,,Gap,,No matched record in this collection.
+Tikal,Outcomes,Late Classic · 600–830 CE,Temple Reservoir,Limited,https://www.nature.com/articles/s41598-020-67044-z,Median sediment mercury was 4.30 µg/g across seven samples at six depths. Exposure and health effects are unknown.
