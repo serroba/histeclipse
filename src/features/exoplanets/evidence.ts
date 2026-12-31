@@ -178,7 +178,7 @@ function sources(system: System, p: Planet | null) {
     element(
       'p',
       {},
-      'Orbits share an illustrative plane and orientation. Positions use published periods and periastron times where available. The model omits gravitational interactions. Sizes, colours and textures are illustrative. The star uses Hipparcos colour where available and simulated granulation.',
+      'We draw all orbits in one plane and choose their orientations for illustration. We use published periods and periastron times where available. Crossing paths or overlapping planets here do not predict collisions. The model omits gravitational interactions. Sizes, colours and textures are illustrative. The star uses Hipparcos colour where available and simulated granulation.',
     ),
     element(
       'p',

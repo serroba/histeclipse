@@ -40,11 +40,11 @@ export function axis(p: Planet): number | null {
 export const toScale = ({ planets }: System, linear: boolean): boolean =>
   linear || planets.length === 1;
 
-/** The overview draws an orbit this power of its true size, so near and far ones both show. */
+/** Apply one increasing scale to every distance from the star, including along an orbit. */
 export const COMPRESSION = 0.32;
 
-/** A compact scale for the overview. Keep each ellipse's eccentricity, including the focus. */
 export function paths(system: System, linear: boolean): Path[] {
+  const power = toScale(system, linear) ? 1 : COMPRESSION;
   const radii = system.planets.map(axis);
   const largest = Math.max(0, ...radii.map((a) => a ?? 0));
   const sorted = system.planets
@@ -54,26 +54,47 @@ export function paths(system: System, linear: boolean): Path[] {
     const a = radii[index];
     const radius =
       a !== null && a !== undefined ? a / largest : (sorted.indexOf(planet) + 1) / sorted.length;
-    const size = linear ? radius : Math.pow(radius, COMPRESSION);
-    return { planet, size, angle: index * 2.399963, phase: index * 1.7 };
+    const e = planet.ecc ?? 0;
+    return {
+      planet,
+      power,
+      size: radius ** power,
+      inner: (radius * (1 - e)) ** power,
+      outer: (radius * (1 + e)) ** power,
+      angle: index * 2.399963,
+      phase: index * 1.7,
+    };
   });
 }
 
 export interface Path {
   planet: Planet;
+  power: number;
   size: number;
+  inner: number;
+  outer: number;
   angle: number;
   phase: number;
 }
+
+/** Both the orbit line and the moving planet use this point at eccentric anomaly E. */
+export function orbitPoint(path: Path, E: number): [number, number, number] {
+  const { planet, size, power, angle } = path;
+  const e = planet.ecc ?? 0;
+  const cos = Math.cos(E);
+  // In units of the semimajor axis the distance is r = 1 - e cos E. Scale the
+  // vector by r^power / r. Compressing only the axis can make nested paths cross.
+  const scale = size * (1 - e * cos) ** (power - 1);
+  const x = scale * (cos - e),
+    z = -scale * Math.sqrt(1 - e * e) * Math.sin(E);
+  return [x * Math.cos(angle) - z * Math.sin(angle), 0, x * Math.sin(angle) + z * Math.cos(angle)];
+}
+
 export function position(path: Path, jd: number): [number, number, number] {
-  const { planet: p, size, angle, phase } = path;
-  const e = p.ecc ?? 0;
+  const { planet: p, phase } = path;
   const mean =
     p.period !== null
       ? 2 * Math.PI * ((jd - (p.epoch ?? 2451545)) / p.period) + (p.epoch === null ? phase : 0)
       : phase;
-  const E = eccentricAnomaly(mean, e);
-  const x = size * (Math.cos(E) - e),
-    z = -size * Math.sqrt(1 - e * e) * Math.sin(E);
-  return [x * Math.cos(angle) - z * Math.sin(angle), 0, x * Math.sin(angle) + z * Math.cos(angle)];
+  return orbitPoint(path, eccentricAnomaly(mean, p.ecc ?? 0));
 }
