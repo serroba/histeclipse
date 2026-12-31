@@ -29,25 +29,18 @@ import { element } from '../../ui/dom';
 import { entryCamera, fitScene, orbitCamera, starlight, type OrbitCamera } from './camera';
 import type { SystemRuler } from './ruler';
 import { drawnSizes, sightOf, type Sight, type Subject } from './sight';
-import { paths, position, type Focus, type Path, type Planet, type System } from './catalogue';
+import type { Focus, Path, Planet, System } from './catalogue';
+import { orbitPoint, paths, position } from './catalogue';
 
 function ring(path: Path) {
   const points = [];
-  const e = path.planet.ecc ?? 0;
   for (let i = 0; i < 256; i++) {
-    const a = (i * Math.PI) / 128;
-    points.push(
-      new Vector3(Math.cos(a) - e, 0, -Math.sqrt(1 - e * e) * Math.sin(a)).multiplyScalar(
-        path.size,
-      ),
-    );
+    points.push(new Vector3(...orbitPoint(path, (i * Math.PI) / 128)));
   }
-  const line = new LineLoop(
+  return new LineLoop(
     new BufferGeometry().setFromPoints(points),
     new LineBasicMaterial({ color: 0x6385aa, transparent: true, opacity: 0.6 }),
   );
-  line.rotation.y = -path.angle;
-  return line;
 }
 
 function world(system: System, planet: Planet) {
@@ -161,10 +154,8 @@ function build(
   const bodies = tracks.map((track) => {
     const { planet } = track;
     const ball = world(system, planet);
-    const radius = Math.min(0.047, track.size * (1 - (planet.ecc ?? 0)) * 0.16);
-    ball.scale.setScalar(radius);
+    const radius = Math.min(0.047, track.inner * 0.16);
     const orbit = ring(track);
-    orbit.visible = planet.period !== null;
     root.add(ball, orbit);
     const marker = element(
       'button',
@@ -180,7 +171,7 @@ function build(
       visit(planet);
     });
     labels.append(marker);
-    return { track, ball, orbit, marker, radius };
+    return { track, ball, orbit, marker, radius, projected: new Vector3() };
   });
   return { sun, bodies, sunRadius: sun.scale.x };
 }
@@ -189,12 +180,11 @@ type Built = ReturnType<typeof build>;
 
 /** Prefer a short label just beyond the body, moving it around close conjunctions. */
 function tag(marker: HTMLElement, v: Vector3, width: number, height: number, used: number[][]) {
-  const x = ((1 + v.x) * width) / 2,
-    y = ((1 - v.y) * height) / 2;
+  const { x, y } = v;
   marker.style.left = String(x) + 'px';
   marker.style.top = String(y) + 'px';
   for (let i = 0; i < 16; i++) {
-    const angle = Math.atan2(-v.y, v.x) + (i * Math.PI) / 4;
+    const angle = Math.atan2(y - height / 2, x - width / 2) + (i * Math.PI) / 4;
     const dx = Math.cos(angle) * (i < 8 ? 18 : 34),
       dy = Math.sin(angle) * (i < 8 ? 18 : 34);
     const u = x + dx,
@@ -205,13 +195,38 @@ function tag(marker: HTMLElement, v: Vector3, width: number, height: number, use
         w < 9 ||
         u > width - 9 ||
         w > height - 9 ||
-        used.some(([a = 0, b = 0]) => Math.hypot(a - u, b - w) < 18))
+        used.some(([a = 0, b = 0]) => Math.hypot(a - u, b - w) < 17.5))
     )
       continue;
     marker.style.setProperty('--dx', String(dx) + 'px');
     marker.style.setProperty('--dy', String(dy) + 'px');
     used.push([u, w]);
     break;
+  }
+}
+
+function markPlanets({ bodies }: Built, camera: PerspectiveCamera, labels: HTMLElement) {
+  const width = labels.clientWidth,
+    height = labels.clientHeight;
+  const used = [[width / 2, height / 2]];
+  // Reserve every planet's centre before choosing where to put the first letter.
+  for (const { ball, marker, projected } of bodies) {
+    projected.copy(ball.position).project(camera);
+    marker.hidden = projected.z > 1 || projected.z < -1;
+    if (marker.hidden) continue;
+    projected.x = ((1 + projected.x) * width) / 2;
+    projected.y = ((1 - projected.y) * height) / 2;
+    used.push([projected.x, projected.y]);
+  }
+  for (const { ball, radius, marker, projected } of bodies) {
+    // Leave at least a fifth of the centre distance clear in the orbital plane.
+    let size = radius;
+    for (const other of bodies) {
+      if (ball !== other.ball)
+        size = Math.min(size, 0.4 * ball.position.distanceTo(other.ball.position));
+    }
+    ball.scale.setScalar(size);
+    if (marker.hidden === false) tag(marker, projected, width, height, used);
   }
 }
 
@@ -225,9 +240,6 @@ function place(
   wide: boolean,
 ) {
   labels.hidden = focus !== null || wide;
-  const width = labels.clientWidth,
-    height = labels.clientHeight;
-  const used = [[width / 2, height / 2]];
   for (const { track, ball, orbit, marker, radius } of model.bodies) {
     const active = focus === track.planet;
     ball.visible = active || focus === null;
@@ -244,12 +256,9 @@ function place(
         .normalize();
     } else {
       ball.position.set(...where);
-      if (wide) continue;
-      const v = ball.position.clone().project(camera);
-      marker.hidden = v.z > 1 || v.z < -1;
-      tag(marker, v, width, height, used);
     }
   }
+  if (focus === null && !wide) markPlanets(model, camera, labels);
   model.sun.visible = focus === null || focus === 'star';
   model.sun.scale.setScalar(focus === 'star' ? 1 : model.sunRadius);
   if (focus === null) light.position.set(2, 4, 3);

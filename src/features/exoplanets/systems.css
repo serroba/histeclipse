@@ -145,7 +145,9 @@
   cursor: grab;
   touch-action: none;
 }
+/* Keep each letter and planet above nearby transparent buttons, below the ruler. */
 .exo-labels {
+  isolation: isolate;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -154,7 +156,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  margin: -18px 0 0 -18px;
   width: 36px;
   min-height: 36px;
   pointer-events: auto;
@@ -184,7 +186,7 @@
 }
 .exo-stage .exo-marker {
   position: absolute;
-  transform: translate(-50%, -50%);
+  margin: -16px 0 0 -16px;
   padding: 0;
   width: 32px;
   min-height: 32px;
@@ -385,8 +387,19 @@
   }
 }
 
+.exo-stage .exo-marker::before,
+.exo-stage .exo-host::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 4px);
+  z-index: 1;
+}
 .exo-stage .exo-marker span {
   display: block;
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  margin: auto;
   transform: translate(var(--dx), var(--dy));
   font-size: 14px;
   text-shadow:
@@ -444,34 +457,4 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 600;
-}
-
-/* Nearby planets' transparent buttons can cover one another. Centre the 32px
-   and 36px buttons without creating stacking contexts, so the bodies and their
-   letters receive taps above neighbouring buttons. Keep the ruler above both. */
-@media (max-width: 800px) {
-  .exo-labels {
-    isolation: isolate;
-  }
-  .exo-stage .exo-marker {
-    transform: none;
-    margin: -16px 0 0 -16px;
-  }
-  .exo-stage .exo-host {
-    transform: none;
-    margin: -18px 0 0 -18px;
-  }
-  .exo-stage .exo-marker::before,
-  .exo-stage .exo-host::before {
-    content: '';
-    position: absolute;
-    inset: calc(50% - 4px);
-    z-index: 1;
-  }
-  .exo-stage .exo-marker span {
-    position: relative;
-    z-index: 2;
-    width: 18px;
-    margin: auto;
-  }
 }

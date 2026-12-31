@@ -11,7 +11,7 @@ import { facts } from './evidence';
 import { mountExoplanets } from './index';
 
 // Keep the actual three.js geometry, controls and projection. Only replace the GPU.
-const gpu = vi.hoisted(() => ({ draw: vi.fn(), release: vi.fn() }));
+const gpu = vi.hoisted(() => ({ draw: vi.fn<(scene: Three.Scene) => void>(), release: vi.fn() }));
 vi.mock('three', async (original) => ({
   ...(await original<typeof Three>()),
   WebGLRenderer: class {
@@ -232,6 +232,39 @@ function lessMotion() {
   );
 }
 
+it('keeps enlarged planets separate as Kepler-444 plays through close approaches', async () => {
+  const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+  const { stage, store } = visit(nearby);
+  const { time } = defaultViewState(new Date('2026-12-31T06:16Z'));
+  store.set((state) => ({ ...state, exo: '94931', time }));
+  await vi.waitFor(() => {
+    expect(stage.querySelectorAll('.exo-marker')).toHaveLength(5);
+  }, 5000);
+  const slider = stage.querySelector<HTMLInputElement>('.exo-clock input');
+  if (!slider) throw new Error('Missing clock');
+  // b and f at +4.26 days, then d and e passing much closer, then back again.
+  for (const value of ['4374', '6270', '4374']) {
+    slider.value = value;
+    slider.dispatchEvent(new Event('input'));
+    frames.mock.calls.at(-1)?.[0](performance.now() + frames.mock.calls.length * 100);
+    const root = gpu.draw.mock.lastCall?.[0].children.find((node) => node.type === 'Group');
+    const planets = root?.children.filter(
+      (node) => node.type === 'Mesh' && node.position.length() > 0,
+    );
+    if (!planets) throw new Error('Missing planets');
+    expect(planets).toHaveLength(5);
+    for (const [index, planet] of planets.entries()) {
+      expect(planet.scale.x).toBeGreaterThan(0);
+      for (const other of planets.slice(0, index)) {
+        expect(planet.position.distanceTo(other.position)).toBeGreaterThan(
+          planet.scale.x + other.scale.x,
+        );
+      }
+    }
+  }
+  stage.querySelector('button')?.click();
+});
+
 it('says how far off the reader is, on the ruler every view in space has', async () => {
   lessMotion();
   const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
@@ -254,8 +287,9 @@ it('says how far off the reader is, on the ruler every view in space has', async
     tick();
   };
   tick();
-  expect(reading.textContent).toBe('16 AU');
-  expect(slider.getAttribute('aria-valuetext')).toBe('16 AU from HD 10180');
+  // The outermost planet h reaches 3.381 × 1.095 AU, seen from 3.65 times that far.
+  expect(reading.textContent).toBe('14 AU');
+  expect(slider.getAttribute('aria-valuetext')).toBe('14 AU from HD 10180');
   press('c');
   expect(reading.textContent).toBe('0.2 AU');
   expect(reading.title).toContain('closer together');

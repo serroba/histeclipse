@@ -59,9 +59,8 @@ export interface Subject {
 
 /** How far the outermost orbit reaches, and how large to draw the star, clear of the innermost. */
 export function drawnSizes(tracks: readonly Path[]): { extent: number; star: number } {
-  const ecc = ({ planet }: Path) => planet.ecc ?? 0;
-  const extent = Math.max(...tracks.map((track) => track.size * (1 + ecc(track))));
-  const inner = Math.min(...tracks.map((track) => track.size * (1 - ecc(track))));
+  const extent = Math.max(...tracks.map((track) => track.outer));
+  const inner = Math.min(...tracks.map((track) => track.inner));
   return { extent, star: Math.min(0.18, inner * 0.36) };
 }
 
@@ -112,9 +111,9 @@ function systemSight({ system, linear, outside }: Subject, fills: number): Sight
   const reach = extent * fills;
   const limit = reach * LEAVES;
   const orbits = tracks
-    .map(({ planet, size }) => ({
+    .map(({ planet, size, outer }) => ({
       // Farther for a long orbit, so all of it shows.
-      distance: size * fills * Math.max(1, (1 + (planet.ecc ?? 0)) / ROOM),
+      distance: fills * Math.max(size, outer / ROOM),
       label: letter(planet),
       title: `The whole orbit of ${planet.name}`,
     }))
