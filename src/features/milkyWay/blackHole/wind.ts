@@ -14,6 +14,21 @@ export interface Wind {
   readonly terminal: number;
 }
 
+// The initial speed is assumed. The terminal speed and exponent come from the
+// high/soft state fit of Ramachandran et al. (2025).
+const LAUNCH = 20;
+const TERMINAL = 1200;
+const BETA = 1.7;
+
+/** The same radial law in km/s for the reader and in orbital units for the integrator. */
+function speedAt(base: number, launch: number, gain: number) {
+  return launch + gain * base ** BETA;
+}
+
+export function windSpeedKmS(stellarRadii: number): number {
+  return speedAt(Math.max(0, 1 - 1 / stellarRadii), LAUNCH, TERMINAL - LAUNCH);
+}
+
 export function stellarWind(
   fraction: number,
   rim: number,
@@ -27,20 +42,17 @@ export function stellarWind(
     pace: Math.sqrt((1 - fraction) / rim ** 3),
     radius: radius / orbit.a,
     rim,
-    // A small initial speed to get off the surface. The terminal speed and exponent are
-    // the high/soft state fit of Ramachandran et al. (2025), applied to the catalogue orbit.
-    launch: 20 / speed,
-    terminal: 1200 / speed,
+    launch: LAUNCH / speed,
+    terminal: TERMINAL / speed,
   };
 }
 
-const BETA = 1.7;
 /** v dv/dr for the radial wind law. This already includes the net effect of starlight and
  * stellar gravity. It leaves out changes in the gas caused by X-rays and collisions. */
 function outward(wind: Wind, r: number) {
   const base = Math.max(0, 1 - wind.radius / r);
   const gain = wind.terminal - wind.launch;
-  const speed = wind.launch + gain * base ** BETA;
+  const speed = speedAt(base, wind.launch, gain);
   return (speed * gain * BETA * base ** (BETA - 1) * wind.radius) / r ** 2;
 }
 

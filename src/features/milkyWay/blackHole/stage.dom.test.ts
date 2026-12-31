@@ -100,6 +100,64 @@ function open(key: string) {
   return { stage, press, scale, live, close, closed };
 }
 
+describe('observations and maths in a binary', () => {
+  it.each([
+    {
+      key: 'cygnus-x1',
+      evidence: '5.6 days ÷ 4 ≈ 1.4 days',
+      references: [
+        'https://doi.org/10.1038/s41550-026-02828-3',
+        'https://arxiv.org/html/2512.09645v1#S0.F1',
+        'https://arxiv.org/pdf/2504.05885#page=9',
+        'https://doi.org/10.1051/0004-6361/202554184',
+        'https://doi.org/10.1051/0004-6361/202450910',
+      ],
+      initial: 'r = 2.0  →  383 km/s',
+      low: '20 km/s',
+      high: '827 km/s',
+    },
+    {
+      key: 'v616-mon',
+      evidence: 'Mass in Suns ≈ 3.15 / sin³(i)',
+      references: [
+        'https://doi.org/10.1051/0004-6361/201014088',
+        'https://arxiv.org/pdf/1004.0435#page=4',
+        'https://doi.org/10.1093/mnras/stx2071',
+        'https://arxiv.org/pdf/1708.08209#page=4',
+        'https://arxiv.org/pdf/1708.08209#page=5',
+      ],
+      initial: 'i = 54.1°  →  5.93 Suns',
+      low: '11.86 Suns',
+      high: '3.15 Suns',
+    },
+  ])(
+    'links the measurements and lets readers try the calculation for $key',
+    ({ key, evidence, references, initial, low, high }) => {
+      const { stage, close, live } = open(key);
+      const panel = stage.querySelector('.binary-evidence details:last-child');
+      const trial = panel?.querySelector('input');
+      if (!panel || !trial) throw new Error('missing evidence');
+      expect(panel.querySelector('summary')?.textContent).toBe('Observations & maths');
+      expect(panel.textContent).toContain(evidence);
+      expect([...panel.querySelectorAll('a')].map((a) => a.href)).toEqual(
+        expect.arrayContaining(references),
+      );
+      const prediction = () => panel.querySelector('output')?.textContent;
+      expect(prediction()).toBe(initial);
+      for (const [value, result] of [
+        [trial.min, low],
+        [trial.max, high],
+      ] as const) {
+        trial.value = value;
+        trial.dispatchEvent(new Event('input'));
+        expect(prediction()).toContain(result);
+      }
+      expect(live().textContent).toContain('Time stopped');
+      close();
+    },
+  );
+});
+
 describe('a black hole close up', () => {
   it('compares winds even with time stopped, follows the pair and returns from the shadow', () => {
     const { stage, press, live, close, closed } = open('cygnus-x1');
@@ -339,7 +397,6 @@ describe('following the gas from a donor star', () => {
   it('holds the stream in frame as time runs, then lets the star orbit and zooms to the shadow', () => {
     const { stage, press, scale, live, close } = open('v616-mon');
     expect(stage.textContent).not.toContain('plasma jets');
-    expect(stage.querySelector('.maxi-evidence')).toBeNull();
     expect(stage.textContent).toContain('5.9 solar masses · 35 km across the horizon');
     expect(stage.textContent).toContain('0.34 solar masses');
     expect(stage.textContent).toContain('same volume as the model star');
@@ -366,6 +423,7 @@ describe('following the gas from a donor star', () => {
 
   it('uses the shorter orbit and the evidence for XTE J1118+480', () => {
     const { stage, press, scale, live, close } = open('xte-j1118');
+    expect(stage.querySelector('.binary-evidence')).toBeNull();
     const caption = () => stage.querySelector('.binary-caption')?.textContent;
     const note = () => stage.querySelector('.grade-note')?.textContent;
     expect(stage.textContent).toContain('6.9–8.2 solar masses · 41–48 km across the horizon');
@@ -440,7 +498,7 @@ describe('following the gas from a donor star', () => {
 describe('MAXI J1820+070 in outburst', () => {
   it('connects the optical periods, impact power and spin prediction to their papers', () => {
     const { stage, close } = open('maxi-j1820');
-    const panel = stage.querySelector('.maxi-evidence details:last-child');
+    const panel = stage.querySelector('.binary-evidence details:last-child');
     const trial = panel?.querySelector('input');
     if (!panel || !trial) throw new Error('missing MAXI evidence');
     expect(panel.querySelector('summary')?.textContent).toBe('Observations & maths');
