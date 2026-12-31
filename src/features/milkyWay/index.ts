@@ -8,6 +8,7 @@
  * Outside this folder, import from here only (#487).
  */
 
+import { MAGNETAR_START } from '../../state/slices/sheets';
 import { ARMS } from '../../astro/milkyWay';
 import { patternsShown } from '../../astro/galaxyModel';
 import { outerLayer } from './outerLayer';
@@ -250,7 +251,7 @@ function picks(
     if (id.startsWith(COLOUR_PICK)) context.change(colouredBy(id));
     else if (id.startsWith(LIT_PICK)) context.change(litBy(id));
     else if (id === 'nearby') to.go.exoplanets();
-    else if (id === 'flare') context.change((state) => ({ ...state, flare: 0 }));
+    else if (id === 'flare') context.change((state) => ({ ...state, flare: MAGNETAR_START }));
     else if (id === 'winds') to.go.winds();
     else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();

@@ -1,3 +1,4 @@
+import { MAGNETAR_START } from '../../state/slices/sheets';
 import type { LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
@@ -5,7 +6,7 @@ import { animationLoop } from '../../util/animationLoop';
 import type { FeatureCore } from '../feature';
 import { earthPanel, flareSources } from './flareEarth';
 import { flareScene } from './flareScene';
-import { DIRECT, ECHO, flareMoment, LOCAL, MOON, type FlareMoment } from './flareTime';
+import { DIRECT, ECHO, flareMoment, MOON, type FlareMoment } from './flareTime';
 import './flareJourney.css';
 
 function button(text: string, act: () => void) {
@@ -15,11 +16,19 @@ function button(text: string, act: () => void) {
 }
 
 const STAGES = [
+  ['Star', MAGNETAR_START],
   ['Galaxy', 0],
   ['Atmosphere', DIRECT],
   ['Moon', MOON],
   ['Echo', ECHO],
 ] as const;
+
+const sliderOptions = {
+  min: String(MAGNETAR_START),
+  max: String(ECHO),
+  step: '1',
+  'aria-label': 'Follow the wavefront',
+};
 
 function layout(
   context: FeatureCore,
@@ -33,7 +42,7 @@ function layout(
     {
       play: { className: 'flare-play' },
       over: true,
-      slider: { min: '0', max: String(ECHO), step: '1', 'aria-label': 'Follow the wavefront' },
+      slider: sliderOptions,
     },
     { onPlay: toggle, onSlide: seek },
   );
@@ -76,11 +85,12 @@ function layout(
     dialog,
     sources,
     transport,
+    release: scene.release,
     draw(m: FlareMoment, playing: boolean) {
       moment = m;
       scene.show(m);
       earth.show(m);
-      previous.disabled = m.tick === 0;
+      previous.disabled = m.tick === MAGNETAR_START;
       next.disabled = m.tick === ECHO;
       transport.render(playing, m.tick);
       transport.slider.value = String(m.tick);
@@ -89,7 +99,9 @@ function layout(
         m.when + ', ' + m.readout + ', ' + m.stop.title,
       );
       if (!playing) transport.play.setAttribute('aria-label', m.tick === ECHO ? 'Replay' : 'Play');
-      const active = m.tick < LOCAL ? 0 : m.tick < MOON ? 1 : m.tick < ECHO ? 2 : 3;
+      const active = STAGES.findLastIndex(
+        ([, tick]) => tick <= (m.local ? Math.max(DIRECT, m.tick) : m.tick),
+      );
       jumps.forEach((jump, i) => {
         jump.setAttribute('aria-pressed', String(i === active));
       });
@@ -122,7 +134,7 @@ function player(context: FeatureCore) {
   }
   function toggle(playing: boolean) {
     if (playing) {
-      if (position >= ECHO) seek(0);
+      if (position >= ECHO) seek(MAGNETAR_START);
       loop.start();
     }
     draw(playing);
@@ -135,6 +147,7 @@ function player(context: FeatureCore) {
     document.removeEventListener('visibilitychange', visibility);
     view.sources.close();
     view.dialog.close();
+    view.release();
   }
   return {
     show(tick: number) {

@@ -236,8 +236,10 @@ example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide
 panel.
 
 Under **Stars**, choose **The magnetar flare** to follow the wave from SGR 1806−20.
-**Explore → Space** and the event on 27 December 2004 lead there too. Play or step through
-the [journey](../src/features/milkyWay/flareJourney.dom.test.ts) from the ice age to Apollo 11.
+**Explore → Space** and the event on 27 December 2004 lead there too. [Open the journey](https://histeclipse.limits.world/?explore=magnetar-flare)
+and drag the star to turn it. **Next stop** shows the pulse, then the Galaxy. **Star** returns
+to the close-up. The model illustrates one possible change in the magnetic field.
+Play or step through the [journey](../src/features/milkyWay/flareJourney.dom.test.ts) from the ice age to Apollo 11.
 Watch sea level and the remaining light travel distance change together. The clock switches
 to seconds near Earth. Follow the blue flash past Earth and the gold echo back from the Moon.
 **Sources** pauses playback and explains the timing. A shared link opens paused at the chosen

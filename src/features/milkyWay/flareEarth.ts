@@ -76,16 +76,19 @@ export function earthPanel(context: FeatureCore): {
   return {
     panel,
     show(m: FlareMoment) {
-      scale.textContent = m.local
-        ? 'Model · seconds from direct pulse'
-        : 'On Earth · estimated timeline';
+      scale.textContent =
+        m.tick < 0
+          ? 'Slow motion · Earth around ' + earthYear(m.year)
+          : m.local
+            ? 'Model · seconds from direct pulse'
+            : 'On Earth · estimated timeline';
       when.textContent = m.when;
       distance.textContent = m.readout;
       sea.show(m.year);
       if (current === m.stop) return;
       current = m.stop;
       title.textContent = m.stop.title;
-      const date = m.local ? '' : earthYear(m.stop.year) + ' · ';
+      const date = m.local || m.tick < 0 ? '' : earthYear(m.stop.year) + ' · ';
       story.textContent = date + m.stop.story;
     },
   };
@@ -103,6 +106,10 @@ export function flareSources(): HTMLDialogElement {
     ),
     citedParagraph(
       'The ring cuts through a stationary model of the Milky Way seen from above, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
+    ),
+    element('h3', {}, 'What could have powered the flash?'),
+    citedParagraph(
+      'The opening shows one possibility proposed by [Palmer et al. 2005](palmer2005). A sudden rearrangement of the magnetic field may have released stored energy. The loops illustrate a twisted dipole relaxing. We have no close-up images of the event. The surface, colours and viewpoint are artistic choices. The model stretches the initial 0.2-second pulse and compresses distances as we pull back.',
     ),
     element('h3', {}, 'Meanwhile on Earth'),
     citedParagraph(

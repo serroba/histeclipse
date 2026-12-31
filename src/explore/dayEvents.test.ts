@@ -1,3 +1,4 @@
+import { MAGNETAR_START } from '../state/slices/sheets';
 import { describe, expect, it } from 'vitest';
 
 import { DAY_EVENTS, dayEventsIn } from './dayEvents';
@@ -25,7 +26,7 @@ describe('single days on the years bar (#837)', () => {
     );
     const [flare] = dayEventsIn(2004);
     expect(flare).toMatchObject({ month: 12, day: 27, label: 'SGR 1806−20 · Magnetar flare' });
-    expect(new URLSearchParams(flare?.anchor.view).get('flare')).toBe('0');
+    expect(new URLSearchParams(flare?.anchor.view).get('flare')).toBe(String(MAGNETAR_START));
   });
 
   it("Given every event, Then its view's moment falls on its own day", () => {

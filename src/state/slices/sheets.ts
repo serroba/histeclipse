@@ -52,10 +52,13 @@ export const INTERIOR_VIEWS = [
 ] as const;
 export type InteriorView = (typeof INTERIOR_VIEWS)[number];
 
+// Negative ticks precede the original Galaxy journey, preserving shared positions.
+export const MAGNETAR_START = -180;
+
 export interface SheetsState {
   /** The outflow compared with the Milky Way, by the galaxy's name in Smethurst et al. */
   readonly outflow: WindId | null;
-  /** The magnetar journey in thousandths of its running time. */
+  /** Journey ticks. Zero starts the Galaxy crossing after the magnetar close-up. */
   readonly flare: number | null;
   readonly interior: InteriorView | null;
   /** The why panel open: what it explains, or every source; null when closed. */
@@ -94,7 +97,8 @@ export const SHEETS_PARAMS: Params<SheetsState> = {
   flare: {
     key: 'flare',
     parse(raw) {
-      if (!/^\d{1,4}$/.test(raw) || Number(raw) > 1000) throw new Error('expected 0 to 1000');
+      if (!/^-?\d{1,4}$/.test(raw) || Number(raw) < MAGNETAR_START || Number(raw) > 1000)
+        throw new Error('Invalid flare position');
       return Number(raw);
     },
     format: (value) => (value === null ? null : String(value)),
