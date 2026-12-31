@@ -121,8 +121,11 @@ vertical clearance, not how much of the planet is drawn. In the local browser co
 
 Start at `?t=2026-12-30T20:24Z&cam=20,0,3` and choose **Sky** from **View**.
 On a short phone open **More controls** first. Check that **Sun**, **Moon** and
-**Stars** share a row with the way back to **Orbit**. Turn on **Stars** and check
-the Planets key. Turn it off, then open **Constellations and whose sky** under the
+**Stars** share a row with the way back to **Orbit**. Tap the date, choose
+**Daylight**, then tap the date again and choose **Night sky**. Check that the stars
+appear without typing and that the place, date and direction stay put. Go Back
+twice to the original time. Turn on **Stars** and check the Planets key.
+Turn it off, then open **Constellations and whose sky** under the
 date chevron. Fold the header again and check the same direction, place and time.
 
 In the [portrait setup](#portrait-measurements), the height between the panels

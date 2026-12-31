@@ -42,6 +42,28 @@ test('the Sky button stands you where the globe is looking, and back again @acce
   await expect(page).toHaveURL(new RegExp(`look=180\\.0,${altitude}\\.0,90\\.0`));
   await expect(page.getByText('Standing at 32.50° N, 44.40° E, facing S.')).toBeVisible();
 
+  await test.step('The date offers daylight and night here, and Back restores the original time', async () => {
+    const original = page.url();
+    const date = page.locator('.hud-date-button');
+    const dialog = page.getByRole('dialog', { name: 'Go to a time' });
+    const sky = page.getByTestId('sky');
+    await date.click();
+    await dialog.getByRole('button', { name: 'Daylight' }).click();
+    await expect(sky).toHaveAttribute('data-stars-seen', '0');
+    await date.click();
+    const night = dialog.getByRole('button', { name: 'Night sky' });
+    await expect(night).toBeFocused();
+    await night.click();
+    await expect(dialog).toBeHidden();
+    await expect(sky).toHaveAttribute('data-stars-seen', /^[1-9]/);
+    await expect(page).toHaveURL(/t=2025-03-20T/);
+    await expect(page).toHaveURL(/loc=32\.5000,44\.4000/);
+    await page.goBack();
+    await expect(sky).toHaveAttribute('data-stars-seen', '0');
+    await page.goBack();
+    await expect(page).toHaveURL(original);
+  });
+
   await pickView(page, 'Orbit');
   await expect(page.getByTestId('sky')).toBeHidden();
   await expect(page.getByTestId('globe')).toBeVisible();

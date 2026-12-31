@@ -12,6 +12,7 @@ import { formatDate, formatMa } from '../../time/format';
 import { LAST_YEAR } from '../../time/present';
 import { parseTimeEntry, type TimeEntry } from '../../time/timeEntry';
 import { element } from '../../ui/dom';
+import { offersSkyTimes, skyTimes, type SkyTimeContext } from './skyTimes';
 
 /** Each range, as the dialog says it. */
 const RANGES: Readonly<Record<Span, string>> = {
@@ -54,10 +55,11 @@ function form(onEntry: (entry: TimeEntry) => void, present: number, close: () =>
     enterkeyhint: 'go',
   });
   const error = element('p', { class: 'time-entry-error', role: 'alert', hidden: '' });
+  const label = element('label', { for: 'time-entry-input' }, 'A year or an age');
   const root = element(
     'form',
     { class: 'time-entry' },
-    element('label', { for: 'time-entry-input' }, 'A year or an age'),
+    label,
     element(
       'div',
       { class: 'time-entry-row' },
@@ -85,36 +87,96 @@ function form(onEntry: (entry: TimeEntry) => void, present: number, close: () =>
     close();
     onEntry(read.entry);
   });
-  return { root, input };
+  return { root, input, label };
 }
 
-export function createTimeDialog(onEntry: (entry: TimeEntry) => void, present: number): TimeDialog {
+function timeStatus() {
+  const showing = element('p', { class: 'time-showing' });
+  const gaps = element('ul', { class: 'time-gaps', 'aria-label': 'Layers with no data here' });
+  function render(state: ViewState) {
+    const date = state.ma === null ? formatDate(state.time) : formatMa(state.ma);
+    showing.textContent = `Showing ${date}, in ${rangeWords(state)}.`;
+    const missing = activeLayers(state).flatMap((layer) =>
+      layer.why === null ? [] : [`${layer.label}: ${layer.why}. ${layer.reach}`],
+    );
+    gaps.hidden = missing.length === 0;
+    gaps.replaceChildren(...missing.map((line) => element('li', {}, line)));
+  }
+  return { showing, gaps, render };
+}
+
+const DATE_LABEL = 'Go to another date or age';
+
+function dateButton(date: Node) {
+  if (date instanceof Element && date.id === '') date.id = 'hud-date';
+  return element(
+    'button',
+    {
+      type: 'button',
+      class: 'hud-date-button',
+      'aria-haspopup': 'dialog',
+      'aria-controls': 'time-dialog',
+      'aria-expanded': 'false',
+      // Named for what it does, the date shown as its description: other controls name years.
+      'aria-label': DATE_LABEL,
+      'aria-describedby': 'hud-date',
+      title: DATE_LABEL,
+    },
+    date,
+  );
+}
+
+function timeHeader(shut: () => void) {
   const close = element(
     'button',
     { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
     '×',
   );
-  const showing = element('p', { class: 'time-showing' });
-  const gaps = element('ul', { class: 'time-gaps', 'aria-label': 'Layers with no data here' });
+  close.addEventListener('click', shut);
+  return element(
+    'header',
+    { class: 'famous-header' },
+    element('h2', { id: 'time-title' }, 'Go to a time'),
+    close,
+  );
+}
+
+export function createTimeDialog(
+  onEntry: (entry: TimeEntry) => void,
+  present: number,
+  context?: SkyTimeContext,
+): TimeDialog {
+  const status = timeStatus();
   const shut = (): void => {
     if (dialog.open) dialog.close();
   };
   const entry = form(onEntry, present, shut);
+  const times = context && skyTimes(context, shut);
+  const summary = element('summary', { hidden: '' }, 'Choose a year or age');
+  const years = element(
+    'details',
+    { class: 'time-years', open: '' },
+    summary,
+    entry.root,
+    status.showing,
+  );
   const dialog = element(
     'dialog',
     { id: 'time-dialog', class: 'famous-dialog time-dialog', 'aria-labelledby': 'time-title' },
-    element(
-      'header',
-      { class: 'famous-header' },
-      element('h2', { id: 'time-title' }, 'Go to a time'),
-      close,
-    ),
-    entry.root,
-    showing,
-    gaps,
+    timeHeader(shut),
+    ...(times ? [times.root] : []),
+    years,
+    status.gaps,
   );
   const triggers: HTMLButtonElement[] = [];
-  close.addEventListener('click', shut);
+  function prepare() {
+    const first = times?.render() ?? null;
+    const yearOnly = first === null;
+    if (!dialog.open || yearOnly !== summary.hidden) years.open = yearOnly;
+    summary.hidden = yearOnly;
+    entry.label.classList.toggle('visually-hidden', !yearOnly);
+    return first ?? entry.input;
+  }
   dialog.addEventListener('close', () => {
     for (const trigger of triggers) trigger.setAttribute('aria-expanded', 'false');
   });
@@ -127,43 +189,29 @@ export function createTimeDialog(onEntry: (entry: TimeEntry) => void, present: n
   return {
     dialog,
     trigger(date) {
-      if (date instanceof Element && date.id === '') date.id = 'hud-date';
-      const button = element(
-        'button',
-        {
-          type: 'button',
-          class: 'hud-date-button',
-          'aria-haspopup': 'dialog',
-          'aria-controls': 'time-dialog',
-          'aria-expanded': 'false',
-          // Named for what it does, the date shown as its description: other controls name years.
-          'aria-label': 'Go to another date or age',
-          'aria-describedby': 'hud-date',
-          title: 'Go to another date or age',
-        },
-        date,
-      );
+      const button = dateButton(date);
       button.addEventListener('click', () => {
         if (dialog.open) {
           shut();
           return;
         }
         for (const other of document.querySelectorAll<HTMLDialogElement>(SAME_SIDE)) other.close();
+        if (context) status.render(context.store.get());
+        const focus = prepare();
         dialog.show();
         button.setAttribute('aria-expanded', 'true');
-        entry.input.focus();
+        focus.focus();
       });
       triggers.push(button);
       return button;
     },
     render(state) {
-      const date = state.ma === null ? formatDate(state.time) : formatMa(state.ma);
-      showing.textContent = `Showing ${date}, in ${rangeWords(state)}.`;
-      const missing = activeLayers(state).flatMap((layer) =>
-        layer.why === null ? [] : [`${layer.label}: ${layer.why}. ${layer.reach}`],
-      );
-      gaps.hidden = missing.length === 0;
-      gaps.replaceChildren(...missing.map((line) => element('li', {}, line)));
+      if (dialog.open) prepare();
+      status.render(state);
+      for (const trigger of triggers) {
+        trigger.title = offersSkyTimes(state) ? 'Choose a time of day, year or age' : DATE_LABEL;
+        trigger.setAttribute('aria-label', trigger.title);
+      }
     },
   };
 }

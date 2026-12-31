@@ -24,6 +24,7 @@ import { createExplorePanel, type ExploreActions } from './explorePanel';
 import { exploreSearch } from './exploreSearch';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
+import type { SkyTimeContext } from './skyTimes';
 import { dinosaurJourney } from './dinosaurJourney';
 import { journeyEntries } from './journeyEntries';
 
@@ -31,6 +32,7 @@ import { journeyEntries } from './journeyEntries';
 export interface ExploreContext {
   /** Read the globe when Explore opens, including changes that do not redraw Layers. */
   readonly view?: () => ViewState;
+  readonly skyTime?: SkyTimeContext;
   /** Open a view laid over the reader's, or the reader's changed, as a step. */
   readonly opener: Pick<ViewOpener, 'anchor' | 'query'>;
   readonly pick: (key: string) => void;
@@ -93,9 +95,13 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       storyless(fitQuery(destination.view, current, destination.frame), stories, destination.view),
     );
   }, journey);
-  const time = createTimeDialog((entry) => {
-    context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));
-  }, PRESENT_YEAR);
+  const time = createTimeDialog(
+    (entry) => {
+      context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));
+    },
+    PRESENT_YEAR,
+    context.skyTime,
+  );
   return {
     discover: exploreSearch(actions, panel.dialog),
     evidence: journey.evidence,

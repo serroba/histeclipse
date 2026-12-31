@@ -351,6 +351,47 @@
   background: rgb(10 16 32);
 }
 
+.sky-times:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  padding: 0 18px 6px;
+}
+
+.sky-times button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sky-times .icon {
+  color: var(--accent);
+}
+
+.sky-times button:first-child .icon {
+  color: #a2e6f2;
+}
+
+.sky-times small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.time-years > summary:not([hidden]) {
+  padding: 0 18px;
+  line-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .time-entry,
 .time-showing,
 .time-gaps {
