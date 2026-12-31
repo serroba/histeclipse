@@ -1,4 +1,5 @@
 import { elementAt } from '../../util/arrays';
+import { fullHeight, reference } from './spikeAtlas';
 import { fmt } from '../../data/energyTables';
 import { decade, globalSupply, type Metric, type Point } from '../../data/societyRates';
 import type { WorldEnergy } from '../../data/worldEnergy';
@@ -9,7 +10,7 @@ import { colours } from './worldChart';
 import type { Area, Evidence, Records } from './societyData';
 
 const highlight = ['#66ffdf', '#ffbc63'];
-const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
+export const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
 export const link = (href: string, name: string): HTMLAnchorElement =>
   el('a', { href, target: '_blank', rel: 'noopener' }, name);
 export const caption = (text: string): HTMLElement => el('div', { class: 'energy-caption' }, text);
@@ -90,17 +91,27 @@ function evidence(item: Evidence, body: HTMLElement, marks: Mark[], fly: Fly, ma
   });
 }
 
-function columnHeight(area: Area, year: number, m: Metric) {
+function columnHeight(area: Area, year: number, m: Metric, spikes: boolean) {
   const value = area.series.find((r) => r.year === year)?.[m];
   return value === null || value === undefined
     ? null
-    : 0.12 * Math.sqrt(value / (m === 'person' ? 2000 : 350));
+    : spikes
+      ? fullHeight * Math.sqrt(value / reference[m])
+      : 0.12 * Math.sqrt(value / (m === 'person' ? 2000 : 350));
 }
 function shortName(area: Area) {
   if (area.code === 'US') return 'US primary';
   return area.code === 'SE' ? area.name : area.code === 'EW' ? 'Eng. & Wales' : area.code;
 }
-function accountingNote(state: ViewState, body: HTMLElement) {
+function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean) {
+  body.append(
+    caption(
+      atlas
+        ? 'One spike per mapped reporting area. Height follows the square root of the rate. Read the tip colour against the same scale each year. Areas without a matching value stay blank.'
+        : 'Tap a rate to locate it. Height follows the square root of the rate. Missing values have no column.',
+    ),
+  );
+
   const year = state.time.date.year;
   if (state.energyView === 'accounts')
     body.append(
@@ -119,47 +130,21 @@ function accountingNote(state: ViewState, body: HTMLElement) {
     );
   }
 }
-export function compareRates(
-  state: ViewState,
-  records: Records,
+function spikeMap(records: Records, state: ViewState) {
+  if (!records.shapes || state.energyDisplay === 'columns') return;
+  return {
+    shapes: state.layers.has('empires') ? noOutlines : records.shapes,
+    selected: state.energyDisplay === 'clear' ? [] : records.selected,
+  };
+}
+const noOutlines: NonNullable<Records['shapes']> = [];
+function evidencePins(
+  cases: Evidence[],
   body: HTMLElement,
+  marks: Mark[],
   fly: Fly,
-): Metabolism {
-  const marks: Mark[] = [];
-  const { areas, cases, selected } = records;
-  const year = state.time.date.year;
-  const m = state.energyBy === 'person' ? 'person' : 'power';
-  for (const area of areas) {
-    const index = selected.indexOf(area.code);
-    const colour = highlight[index] ?? '#73caff';
-    const height = columnHeight(area, year, m);
-    const point = area.point;
-    if (index === -1) {
-      if (point && height !== null) marks.push({ point, colour, height });
-      continue;
-    }
-    const row = entry(area, year, m, colour, fly);
-    if (point && height !== null)
-      marks.push({
-        point,
-        colour,
-        height,
-        label: shortName(area) + ' · ' + row.text,
-        focus: row.focus,
-      });
-    const box = el('div', { class: 'metabolism-reading' }, row.control, row.detail);
-    box.style.order = String(index);
-    if (!point) box.append(caption('No matching outline'));
-    body.append(box);
-  }
-  if (areas.length) {
-    body.append(
-      caption(
-        'Tap a rate to locate it. Height follows the square root of the rate. Missing values have no column.',
-      ),
-    );
-    accountingNote(state, body);
-  }
+  main: boolean,
+) {
   const romanMap = cases.some((c) => c.id === 'rome');
   if (cases.length) {
     body.append(
@@ -169,9 +154,50 @@ export function compareRates(
           : 'Violet pins locate evidence approximately. They do not measure an empire or follow its borders.',
       ),
     );
-    for (const item of cases) evidence(item, body, marks, fly, !areas.length);
+    for (const item of cases) evidence(item, body, marks, fly, main);
   }
-  return { marks, sectors: [], romanMap };
+  return romanMap;
+}
+export function compareRates(
+  state: ViewState,
+  records: Records,
+  body: HTMLElement,
+  fly: Fly,
+): Metabolism {
+  const marks: Mark[] = [];
+  const { areas, cases, selected } = records;
+  const atlas = spikeMap(records, state);
+  const year = state.time.date.year;
+  const m = state.energyBy === 'person' ? 'person' : 'power';
+  for (const area of areas) {
+    const index = selected.indexOf(area.code);
+    const colour = highlight[index] ?? '#73caff';
+    const height = columnHeight(area, year, m, atlas !== undefined);
+    const point = area.point;
+    if (index === -1) {
+      if (state.energyDisplay !== 'pair' && point && height !== null)
+        marks.push({ point, colour, height });
+      continue;
+    }
+    const row = entry(area, year, m, colour, fly);
+    if (point && height !== null)
+      marks.push({
+        point,
+        colour,
+        height,
+        ...(atlas && state.energyDisplay === 'clear'
+          ? {}
+          : { label: shortName(area) + ' · ' + row.text }),
+        focus: row.focus,
+      });
+    const box = el('div', { class: 'metabolism-reading' }, row.control, row.detail);
+    box.style.order = String(index);
+    if (!point) box.append(caption('No matching outline'));
+    body.append(box);
+  }
+  if (areas.length) accountingNote(state, body, atlas !== undefined);
+  const romanMap = evidencePins(cases, body, marks, fly, !areas.length);
+  return { marks, sectors: [], romanMap, ...(atlas ? { atlas } : {}) };
 }
 
 export function planetSupply(

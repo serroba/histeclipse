@@ -3,6 +3,7 @@ import {
   LineBasicMaterial,
   LineLoop,
   Color,
+  type Material,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -18,6 +19,7 @@ import type { GeoPoint } from '../../core/geo';
 import { geoToVector } from '../../globe/geo';
 import { SURFACE_PRIORITY, type LayerFactory } from '../../globe/layerHost';
 
+import { atlasPaint, spikeMaterial, type Atlas } from './spikeAtlas';
 export interface Mark {
   point: GeoPoint;
   colour: string;
@@ -34,18 +36,25 @@ export interface Metabolism {
   marks: Mark[];
   sectors: Sector[];
   romanMap?: boolean;
+  atlas?: Atlas;
 }
 
 const up = new Vector3(0, 1, 0);
 function columns(root: Group) {
   const material = new MeshBasicMaterial();
-  const bars = new InstancedMesh(new CylinderGeometry(0.78, 1, 1, 12), material, 256);
+  const heat = spikeMaterial();
+  const bars = new InstancedMesh<CylinderGeometry, Material>(
+    new CylinderGeometry(0.78, 1, 1, 12),
+    material,
+    256,
+  );
   const caps = new InstancedMesh(new SphereGeometry(1, 12, 8), material, 256);
   bars.frustumCulled = caps.frustumCulled = false;
   const stamp = new Object3D();
   root.add(bars, caps);
   return {
-    draw(marks: Mark[]) {
+    draw(marks: Mark[], spikes: boolean) {
+      bars.material = spikes ? heat : material;
       let n = 0;
       for (const { point, height, colour, label } of marks) {
         const normal = new Vector3(...geoToVector(point));
@@ -57,11 +66,11 @@ function columns(root: Group) {
         stamp.updateMatrix();
         bars.setMatrixAt(n, stamp.matrix);
         bars.setColorAt(n, new Color(colour).multiplyScalar(0.75));
-        stamp.position.copy(normal).multiplyScalar(1.003 + h);
+        stamp.position.copy(normal).multiplyScalar(1.003 + (spikes ? 0 : h));
         stamp.scale.setScalar(radius * 1.25);
         stamp.updateMatrix();
         caps.setMatrixAt(n, stamp.matrix);
-        caps.setColorAt(n++, new Color(colour));
+        caps.setColorAt(n++, new Color(spikes && label === undefined ? '#fff4c6' : colour));
       }
       for (const mesh of [bars, caps]) {
         mesh.count = n;
@@ -75,6 +84,7 @@ function columns(root: Group) {
         mesh.dispose();
       }
       material.dispose();
+      heat.dispose();
     },
   };
 }
@@ -131,6 +141,7 @@ export const societyLayer: LayerFactory<Metabolism | null> = (host) => {
   group.visible = false;
   host.onEarth.add(group);
   const outline = studyMap();
+  const paint = atlasPaint(host);
   const bars = columns(group),
     ring = orbit(group);
   const layer = document.createElement('div');
@@ -142,7 +153,8 @@ export const societyLayer: LayerFactory<Metabolism | null> = (host) => {
       group.visible = frame !== null;
       if (frame?.romanMap === true) group.add(outline);
       else outline.removeFromParent();
-      bars.draw(frame?.marks ?? []);
+      paint(frame?.atlas);
+      bars.draw(frame?.marks ?? [], frame?.atlas !== undefined);
       ring.draw(frame?.sectors ?? []);
       pins.show(
         frame?.marks.flatMap(({ point, colour, label, focus }) => {
@@ -163,6 +175,7 @@ export const societyLayer: LayerFactory<Metabolism | null> = (host) => {
       host.requestRender();
     },
     dispose() {
+      paint();
       outline.geometry.dispose();
       outline.material.dispose();
       bars.dispose();

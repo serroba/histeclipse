@@ -1,4 +1,5 @@
 import { stops } from '../../data/societyPlaces';
+import { scale } from './spikeAtlas';
 import { list, selectors, links } from './societySelectors';
 
 import { WORLD_YEARS } from '../../data/worldYears';
@@ -162,7 +163,16 @@ function content(
     ? planetSupply(world, people.worldPopulation, year, body)
     : { marks: [], sectors: [] };
 }
+function overview(context: Context) {
+  context.change((state) => {
+    const camera = { ...state.camera, distance: window.innerWidth < 700 ? 6.6 : 5.6 };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    context.camera.setCamera(camera, reduce ? 'instant' : 'glide');
+    return { ...state, camera };
+  }, 'step');
+}
 function controls(context: Context, actions: Actions) {
+  const legend = el('div', { class: 'energy-legend' });
   const title = el('strong', { class: 'energy-title' });
   const menu = list(
     'Explore metabolism',
@@ -176,6 +186,9 @@ function controls(context: Context, actions: Actions) {
       menu.value = '';
     },
   );
+  const fit = button('Fit globe', () => {
+    overview(context);
+  });
   const slider = el('input', { type: 'range', 'aria-label': 'Metabolism year' });
   slider.oninput = () => {
     context.yearsTrack.visit(Number(slider.value), {
@@ -200,14 +213,15 @@ function controls(context: Context, actions: Actions) {
       hidden: '',
     },
     title,
-    menu,
+    legend,
+    el('div', { class: 'energy-period' }, menu, fit),
     slider,
     switches,
     globe,
     body,
     el('div', { class: 'metabolism-actions' }, borders, button('Back to energy', actions.back)),
   );
-  return { title, slider, switches, body, panel, borders, globe };
+  return { title, legend, fit, slider, switches, body, panel, borders, globe };
 }
 function heading(state: ViewState) {
   const year = state.time.date.year;
@@ -223,6 +237,19 @@ function heading(state: ViewState) {
   return stage + ' · ' + date(year);
 }
 
+function showScale(
+  ui: ReturnType<typeof controls>,
+  state: ViewState,
+  frame: Metabolism,
+  records: Records,
+) {
+  ui.fit.hidden = state.projection !== 'globe' || !records.shapes;
+  ui.legend.replaceChildren(
+    ...(frame.atlas && state.projection === 'globe'
+      ? [scale(state.energyBy === 'person' ? 'person' : 'power', frame.marks.length)]
+      : []),
+  );
+}
 function view(
   context: Context,
   actions: Actions,
@@ -261,6 +288,7 @@ function view(
           ...records.selected,
           state.energyBy,
           state.energyBasis,
+          state.energyDisplay,
         ].join('/');
         if (next !== key) {
           switches.replaceChildren(
@@ -269,10 +297,16 @@ function view(
           panel.scrollTop = 0;
           key = next;
         }
+        for (const step of switches.querySelectorAll('[data-year]'))
+          step.setAttribute(
+            'aria-pressed',
+            String(step.getAttribute('data-year') === String(year)),
+          );
         borders.setAttribute('aria-pressed', String(state.layers.has('empires')));
         globe.hidden = state.projection === 'globe';
         body.replaceChildren();
         const frame: Metabolism = content(state, s, records, body, actions);
+        showScale(ui, state, frame, records);
         layer.update(globe.hidden ? frame : null);
         const loading = reportAll(true, s.needed(year, planet, state.energyView === 'accounts'));
         if (loading)
@@ -336,6 +370,7 @@ export function societyView(context: Context, s: Sources): Comparison {
         energyView,
         energyBy,
         energyBasis,
+        state.energyDisplay,
         energyArea,
         energyPeer,
         location?.latitude,

@@ -26,7 +26,7 @@
 .metabolism-panel input {
   display: block;
   width: 100%;
-  margin: 9px 0 5px;
+  margin: 8px 0;
   accent-color: #66ffdf;
 }
 .metabolism-actions,
@@ -87,4 +87,74 @@
 .metabolism-power {
   font-size: 1rem;
   color: #66ffdf;
+}
+
+.energy-period {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+.energy-period button {
+  flex-shrink: 0;
+}
+.metabolism-panel .energy-period select {
+  min-width: 0;
+  margin-top: 0;
+}
+.spike-scale {
+  color: #d3dff3;
+  font-size: 0.73rem;
+  letter-spacing: 0.015em;
+  margin-bottom: 4px;
+}
+.spike-scale > div:not(.energy-ramp) {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}
+.spike-scale span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.spike-scale strong {
+  color: #fff1bc;
+}
+.energy-ramp {
+  height: 6px;
+  border-radius: 6px;
+  margin-block: 5px 3px;
+}
+.metabolism-panel .metabolism-switches select {
+  margin-top: 0;
+}
+.energy-steps {
+  flex-basis: 100%;
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+}
+.energy-steps summary {
+  padding: 5px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+.energy-dates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 6px;
+  gap: 4px;
+}
+.metabolism-panel .energy-dates button {
+  padding-inline: 1px;
+  overflow-wrap: anywhere;
+}
+.energy-dates span {
+  display: block;
+  color: #66ffdf;
+}
+.energy-dates span + span {
+  color: #ffbc63;
+}
+.metabolism-panel .energy-dates button[aria-pressed='true'] {
+  border-color: var(--accent);
 }

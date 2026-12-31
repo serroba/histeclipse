@@ -38,6 +38,7 @@ export interface Evidence {
   id: string;
 }
 export interface Records {
+  shapes?: CountryShape[];
   areas: Area[];
   cases: Evidence[];
   selected: string[];
@@ -216,7 +217,7 @@ export function observations(s: Sources): (state: ViewState) => Records {
       const shapes = s.borders.value() ?? [];
       if (!mapped || previous !== shapes) mapped = reporting(file, shapes);
       previous = shapes;
-      return { areas: mapped, selected: pair(state, file, shapes), cases };
+      return { areas: mapped, shapes, selected: pair(state, file, shapes), cases };
     }
     if (inSpan(year, industryYears) && rows) {
       const series = (code: string) => industrial(rows, code, state.energyBasis);
