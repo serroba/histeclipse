@@ -153,3 +153,29 @@
     margin-right: 3px;
   }
 }
+.neb-endings:not([hidden]) {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid #314663;
+  border-radius: 15px;
+  color: #afc6e3;
+  background: #091324eb;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.nebulae .neb-endings button {
+  -webkit-tap-highlight-color: transparent;
+  border-color: transparent;
+  padding: 4px 10px;
+}
+.nebulae .neb-endings button[aria-pressed='true'] {
+  color: #ffdda7;
+  border-color: #e9ad68;
+  background: #382b20;
+}

@@ -15,6 +15,7 @@
  * shader looks each pixel's ray up in it.
  */
 
+import { CAPTURE } from '../../sky/lightPaths';
 import {
   BackSide,
   type Camera,
@@ -27,6 +28,7 @@ import {
   type Texture,
   Vector3,
 } from 'three';
+export { CAPTURE } from '../../sky/lightPaths';
 
 /** Angle steps along a ray's path, radians: long far out, where it runs nearly straight, short
  * near the photon sphere (u = 2/3); and the most steps, after which it is held fallen in (it has
@@ -40,9 +42,6 @@ const stepAt = (u: number): number => {
   const t = Math.min(1, Math.max(0, u / 0.4));
   return FAR_STEP + (NEAR_STEP - FAR_STEP) * t * t * (3 - 2 * t);
 };
-
-/** The impact parameter, in r_s, inside which light falls in: √27 / 2. */
-export const CAPTURE = Math.sqrt(27) / 2;
 
 /**
  * Follow a ray from `r0` (in r_s) from the black hole, leaving at angle `psi` from the way to it,
