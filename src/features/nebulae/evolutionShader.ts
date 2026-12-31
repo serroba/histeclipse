@@ -188,7 +188,7 @@ export const stellarGas =
   common +
   `
 uniform float age,radius,loss,flash;
-uniform bool massive,fallback;
+uniform bool massive,fallback,direct;
 uniform float hole;
 uniform vec3 tint;
 void forming(){${birth}}
@@ -199,7 +199,7 @@ void main(){
     return;
   }
   if(gl_VertexID==0){
-    sun(vec3(0.),.38+1.7*flash,tint*(loss*1.5+3.*flash)*(1.-hole));
+    sun(vec3(0.),.38+1.7*flash,tint*(direct?0.:loss*1.5+3.*flash)*(1.-hole));
     return;
   }
   float u=position.x, v=position.y, w=position.z;
@@ -218,6 +218,23 @@ void main(){
   vec3 col;
   float power;
   if(massive){
+    if(direct){
+      // Most gas starts inwards. Only a loose, cool outer layer drifts
+      // out. The red dust is a false-colour infrared cue.
+      float elapsed=max(0.,age-2.85);
+      float start=.52+.14*w+.045*fold;
+      float fall=clamp(elapsed/(.34+.86*w),0.,1.);
+      float d=start*(1.-fall*fall);
+      float gain=.034*loss*grain*smoothstep(.09,.34,d);
+      vec3 colour=mix(gold,vec3(1.,.75,.46),fall);
+      if(w>.77){
+        d=start+.18*elapsed*(.7+.3*grain);
+        gain=.056*loss*(1.-.29*elapsed)*grain*(.85+.42*fold);
+        colour=vec3(1.,.26,.085);
+      }
+      emitPoint(n*d,.045,colour*gain);
+      return;
+    }
     // In the weaker blast, bound gas turns around before the compact
     // remnant collapses. The fastest material continues outwards.
     if(fallback && w<.76){

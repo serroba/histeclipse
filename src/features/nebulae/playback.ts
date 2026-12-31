@@ -1,6 +1,6 @@
 import { element } from '../../ui/dom';
 import type { Nebula } from './catalogue';
-import { lives, starNames, lifeSource, type Life, type Ending } from './lives';
+import { endings, lives, starNames, lifeSource, type Life, type Ending } from './lives';
 import type { Animation } from './evolution';
 import type { Model } from './scene';
 import { stories, evidence, invitations } from './chapters';
@@ -105,31 +105,28 @@ function autoplay(bar: ReturnType<typeof timeline>) {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) bar.start();
 }
 
-function endings(select: (path: Life) => void) {
+function endingPicker(select: (path: Life) => void) {
   let choice: Ending = 'massive';
-  const neutron = button('Neutron star');
-  const hole = button('Black hole');
+  const controls = endings.map(([path, label]) => {
+    const control = button(label);
+    control.onclick = () => {
+      select(path);
+    };
+    return { path, control };
+  });
   const node = element(
     'div',
     { class: 'neb-endings', role: 'group', 'aria-label': 'Massive star ending' },
-    'Ending',
-    neutron,
-    hole,
+    ...controls.map(({ control }) => control),
   );
-  neutron.onclick = () => {
-    select('massive');
-  };
-  hole.onclick = () => {
-    select('fallback');
-  };
   return {
     node,
     choice: () => choice,
     show(path: Life) {
       node.hidden = path === 'sun';
       if (path !== 'sun') choice = path;
-      neutron.setAttribute('aria-pressed', String(choice === 'massive'));
-      hole.setAttribute('aria-pressed', String(choice === 'fallback'));
+      for (const item of controls)
+        item.control.setAttribute('aria-pressed', String(choice === item.path));
     },
   };
 }
@@ -150,7 +147,7 @@ function comparison(
   const sun = button(starNames.sun);
   const massive = button(starNames.massive);
   films.before(open);
-  const ending = endings(select);
+  const ending = endingPicker(select);
   let active: ReturnType<typeof timeline> | undefined;
   function select(path: Life) {
     active?.pause();

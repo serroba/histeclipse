@@ -161,7 +161,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 3px 3px 12px;
+  padding: 3px;
   border: 1px solid #314663;
   border-radius: 15px;
   color: #afc6e3;
@@ -172,10 +172,17 @@
 .nebulae .neb-endings button {
   -webkit-tap-highlight-color: transparent;
   border-color: transparent;
-  padding: 4px 10px;
+  padding: 4px clamp(5px, 2vw, 12px);
 }
 .nebulae .neb-endings button[aria-pressed='true'] {
   color: #ffdda7;
   border-color: #e9ad68;
   background: #382b20;
+}
+
+@media (max-width: 380px), (max-width: 620px) and (orientation: landscape) {
+  .nebulae .neb-endings button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
 }

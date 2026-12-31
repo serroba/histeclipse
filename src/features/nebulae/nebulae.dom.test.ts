@@ -442,10 +442,10 @@ it.each(['Pillars of Creation', 'SN 1987A', 'HH 47', 'Carina Nebula', 'Lagoon Ne
     expect(clock()?.getAttribute('aria-valuetext')).toContain('White dwarf');
     click('Massive star');
     expect(clock()?.getAttribute('aria-valuetext')).toContain('Neutron star');
-    click('Black hole');
+    click('Fallback');
     expect(clock()?.getAttribute('aria-valuetext')).toContain('Black hole');
     expect(document.querySelector('.neb-endings [aria-pressed=true]')?.textContent).toBe(
-      'Black hole',
+      'Fallback',
     );
     expect(eye()).toEqual(orbit);
     click('Blast');
@@ -462,8 +462,24 @@ it.each(['Pillars of Creation', 'SN 1987A', 'HH 47', 'Carina Nebula', 'Lagoon Ne
     click('Neutron star');
     expect(clock()?.value).toBe('3.72');
     expect(clock()?.getAttribute('aria-valuetext')).toContain('Core-collapse');
-    click('Black hole');
+    click('Direct collapse');
+    expect(clock()?.value).toBe('3.72');
+    expect(clock()?.getAttribute('aria-valuetext')).toBe('Fade · Direct collapse');
+    const source = () => document.querySelector<HTMLAnchorElement>('.neb-narration a')?.href;
+    expect(source()).toContain('#page=3');
+    expect(eye()).toEqual(orbit);
+    click('Fallback');
+    expect(source()).toContain('#page=4');
+    expect(clock()?.value).toBe('3.72');
+    click('Direct collapse');
     click('Core');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('Black hole by direct collapse');
+    expect(source()).toContain('jpl.nasa.gov');
+    click('Sun-like star');
+    click('Massive star');
+    expect(document.querySelector('.neb-endings [aria-pressed=true]')?.textContent).toBe(
+      'Direct collapse',
+    );
     click('Replay');
     click('Pause');
     expect(clock()?.value).toBe('0');

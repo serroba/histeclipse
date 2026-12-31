@@ -32,3 +32,19 @@ it('shows the same giant, then a weaker blast and a delayed collapse after fallb
   expect(stellarPhase('fallback', 4)).toMatchObject({ hole: 1, radius: 0, flash: 0 });
   expect(stellarPhase('massive', 4).hole).toBe(0);
 });
+
+it('fades without a supernova flash and forms a black hole before the fallback example', () => {
+  for (const t of [0, 0.72, 1, 2, 2.8]) {
+    expect(stellarPhase('direct', t)).toEqual(stellarPhase('fallback', t));
+  }
+  let previous = stellarPhase('direct', 2.8);
+  for (let i = 281; i <= 400; i++) {
+    const now = stellarPhase('direct', i / 100);
+    expect(now.flash).toBe(0);
+    expect(now.radius).toBeLessThanOrEqual(previous.radius);
+    expect(now.hole).toBeGreaterThanOrEqual(previous.hole);
+    previous = now;
+  }
+  expect(stellarPhase('direct', 3.3)).toMatchObject({ hole: 1, radius: 0 });
+  expect(stellarPhase('fallback', 3.3).hole).toBe(0);
+});

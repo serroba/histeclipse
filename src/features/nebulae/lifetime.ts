@@ -9,7 +9,7 @@ import {
   type BufferGeometry,
 } from 'three';
 import { glow, stellarGas } from './evolutionShader';
-import { fallbackDisk } from './fallback';
+import { blackHole } from './remnant';
 import type { Life } from './lives';
 import { turbulence } from './sky';
 
@@ -19,7 +19,7 @@ function rise(a: number, b: number, t: number) {
 }
 
 /** Illustration units. Enlarge the compact remnants so they remain visible.
- * The giant's envelope disperses over several winds, or abruptly in a blast.
+ * The visible surface fades as the envelope disperses or falls in.
  * Evaluate from the slider directly so rewind visits exactly the same state. */
 export function stellarPhase(
   path: Life,
@@ -27,6 +27,13 @@ export function stellarPhase(
 ): { radius: number; giant: number; loss: number; flash: number; hole: number } {
   const massive = path !== 'sun';
   const giant = rise(1.65, 2.22, t);
+  // The fading photosphere hides the prompt collapse. There is no
+  // luminous compact star waiting for ejecta to return in this example.
+  if (path === 'direct') {
+    const loss = rise(2.85, 3.24, t);
+    const size = 0.32 * (rise(0.28, 0.97, t) + giant);
+    return { radius: size * (1 - loss), giant, loss, flash: 0, hole: rise(3.06, 3.22, t) };
+  }
   const loss = massive ? rise(2.8, 3.02, t) : rise(2.48, 3.12, t);
   const hole = path === 'fallback' ? rise(3.58, 3.88, t) : 0;
   const peak = path === 'fallback' ? 0.25 : 1;
@@ -53,13 +60,17 @@ const emission = `
   uniform highp sampler3D noiseMap;
   uniform vec3 tint;
   uniform float age,flash,loss;
+  uniform bool direct;
   varying vec3 local;
   varying float facing;
   void main(){
     vec3 p=local*.13+vec3(0.,age*.06,0.);
     float cells=texture(noiseMap,p).r+.5*texture(noiseMap,3.*p).r+.26*texture(noiseMap,8.*p).r;
     float strength=(.49+.51*sqrt(facing))*(.55+.63*cells);
-    gl_FragColor=vec4(tint*strength+vec3(.18*loss+flash),1.);
+    vec3 colour=tint*strength;
+    if(direct) colour*=1.-loss;
+    else colour+=vec3(.18*loss+flash);
+    gl_FragColor=vec4(colour,1.);
   }
 `;
 
@@ -72,6 +83,7 @@ function starUniforms(pixels: { value: number }) {
     noiseMap: { value: turbulence() },
     massive: { value: false },
     fallback: { value: false },
+    direct: { value: false },
     hole: { value: 0 },
     radius: { value: 0 },
     loss: { value: 0 },
@@ -90,7 +102,7 @@ export function lifetime(
   const group = new Group();
   const uniforms = starUniforms(pixels);
   const tint = uniforms.tint.value;
-  let disk: ReturnType<typeof fallbackDisk> | undefined;
+  let remnant: ReturnType<typeof blackHole> | undefined;
   const star = new Mesh(
     new SphereGeometry(1, 64, 40),
     new ShaderMaterial({ uniforms, vertexShader: surface, fragmentShader: emission }),
@@ -117,14 +129,15 @@ export function lifetime(
       const massive = path !== 'sun';
       const { radius, giant, loss, flash, hole } = stellarPhase(path, t);
       uniforms.fallback.value = path === 'fallback';
+      uniforms.direct.value = path === 'direct';
       uniforms.hole.value = hole;
-      if (hole > 0 && !disk) {
-        disk = fallbackDisk(uniforms.age, uniforms.noiseMap);
-        group.add(disk.mesh);
+      if (hole > 0 && !remnant) {
+        remnant = blackHole(uniforms);
+        group.add(remnant.mesh);
       }
-      if (disk) {
-        disk.mesh.visible = hole > 0;
-        disk.horizon.value = 0.057 * hole;
+      if (remnant) {
+        remnant.mesh.visible = hole > 0;
+        remnant.horizon.value = 0.057 * hole;
       }
       uniforms.t.value = Math.min(4, t * 4);
       uniforms.age.value = t;
@@ -134,7 +147,8 @@ export function lifetime(
       uniforms.flash.value = flash;
       if (massive) tint.set(0.55, 0.79, 1.35);
       else tint.set(1.14, 0.83, 0.47);
-      tint.lerp(red, giant).lerp(hot, loss);
+      tint.lerp(red, giant);
+      if (path !== 'direct') tint.lerp(hot, loss);
       star.visible = radius > 0;
       star.scale.setScalar(radius);
       star.rotation.y = t * 1.8;
@@ -144,7 +158,7 @@ export function lifetime(
       star.material.dispose();
       gas.geometry.dispose();
       gas.material.dispose();
-      disk?.dispose();
+      remnant?.dispose();
       uniforms.noiseMap.value.dispose();
     },
   };
