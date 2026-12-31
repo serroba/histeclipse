@@ -35,7 +35,7 @@ export function mapLink(
   peer?: string,
   metric = 'person',
   basis = 'all',
-): string {
+): URL {
   const stamp = (year < 0 ? '-' : '') + String(Math.abs(year)).padStart(4, '0');
   const world = code === 'WORLD';
   const old = code === 'EW' || code === 'SE';
@@ -49,22 +49,27 @@ export function mapLink(
   const stop = stops.find((s) => s.year === target);
   const map = world || modern ? 'energy' : 'empires,energy';
   const view = world ? 'planet' : 'societies';
-  let query =
-    '../?layers=' +
-    map +
-    '&energyView=' +
-    view +
-    '&t=' +
-    stamp +
-    '-06-01T12:00Z&energyBy=' +
-    metric;
+  const url = new URL('../', location.href);
+  const query = url.searchParams;
+  query.set('layers', map);
+  query.set('energyView', view);
+  query.set('t', stamp + '-06-01T12:00Z');
+  query.set('energyBy', metric);
   if (stop)
-    query += '&cam=' + [stop.point.latitude, stop.point.longitude, stop.distance ?? 2.1].join(',');
-  if (old) return query + '&yw=1800,1914&energyBasis=' + basis;
-  if (world) return query + '&yw=1965,2025';
-  if (modern)
-    return (
-      query + '&yw=1990,2024&energyArea=' + code + (peer !== undefined ? '&energyPeer=' + peer : '')
-    );
-  return query;
+    query.set('cam', [stop.point.latitude, stop.point.longitude, stop.distance ?? 2.1].join(','));
+  if (old) {
+    query.set('yw', '1800,1914');
+    query.set('energyBasis', basis);
+  } else if (world) query.set('yw', '1965,2025');
+  else if (modern) {
+    query.set('yw', '1990,2024');
+    query.set('energyArea', code);
+    if (peer !== undefined) query.set('energyPeer', peer);
+  }
+  return url;
+}
+
+export function globeYear(url: URL): void {
+  const anchor = document.querySelector<HTMLAnchorElement>('#globe');
+  if (anchor) anchor.search = url.search;
 }

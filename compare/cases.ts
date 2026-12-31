@@ -1,6 +1,6 @@
 import { element as el } from '../src/ui/dom';
 import { elementAt } from '../src/util/arrays';
-import { field, link, mapLink, num, p, params, save, select, table } from './helpers';
+import { field, globeYear, link, mapLink, num, p, params, save, select, table } from './helpers';
 import {
   britain,
   rome,
@@ -64,8 +64,7 @@ export async function cases(root: HTMLElement): Promise<void> {
       date.disabled = rows.length === 1;
       function render() {
         const row = elementAt(rows, date.selectedIndex);
-        if (area === a)
-          document.getElementById('globe')?.setAttribute('href', mapLink(row.year, area.value));
+        if (area === a) globeYear(mapLink(row.year, area.value));
         display.replaceChildren(
           el('h2', {}, row.basis),
           el('strong', {}, row.headline),
@@ -74,7 +73,7 @@ export async function cases(root: HTMLElement): Promise<void> {
           p(
             link(row.source, 'Evidence ↗'),
             ' · ',
-            link(mapLink(row.year, area.value), 'Globe at start of period ↗'),
+            link(mapLink(row.year, area.value).href, 'Globe at start of period ↗'),
           ),
         );
       }

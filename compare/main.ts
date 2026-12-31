@@ -13,7 +13,20 @@ import {
   type Metric,
 } from '../src/data/societyRates';
 import { plot, type Track } from './plot';
-import { link, p, field, params, fmt, save, select, read, table, num, mapLink } from './helpers';
+import {
+  link,
+  p,
+  field,
+  params,
+  fmt,
+  save,
+  select,
+  read,
+  table,
+  num,
+  globeYear,
+  mapLink,
+} from './helpers';
 import { addTrade } from './trade';
 import { industrial } from '../src/data/industrialRates';
 import { industryNotes } from './industry';
@@ -311,8 +324,8 @@ async function annual(root: HTMLElement) {
           m,
           basis.value,
         );
-        if (track === tracks[0]) document.getElementById('globe')?.setAttribute('href', href);
-        const card = summary(track, cursor, m, code, axis.value, href);
+        if (track === tracks[0]) globeYear(href);
+        const card = summary(track, cursor, m, code, axis.value, href.href);
         const country = file?.countries[code];
         const year = track.origin + cursor;
         const final = country ? country.tj[year - file.first] : null;
