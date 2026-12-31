@@ -339,6 +339,7 @@ describe('following the gas from a donor star', () => {
   it('holds the stream in frame as time runs, then lets the star orbit and zooms to the shadow', () => {
     const { stage, press, scale, live, close } = open('v616-mon');
     expect(stage.textContent).not.toContain('plasma jets');
+    expect(stage.querySelector('.maxi-evidence')).toBeNull();
     expect(stage.textContent).toContain('5.9 solar masses · 35 km across the horizon');
     expect(stage.textContent).toContain('0.34 solar masses');
     expect(stage.textContent).toContain('same volume as the model star');
@@ -437,14 +438,59 @@ describe('following the gas from a donor star', () => {
 });
 
 describe('MAXI J1820+070 in outburst', () => {
+  it('connects the optical periods, impact power and spin prediction to their papers', () => {
+    const { stage, close } = open('maxi-j1820');
+    const panel = stage.querySelector('.maxi-evidence details:last-child');
+    const trial = panel?.querySelector('input');
+    if (!panel || !trial) throw new Error('missing MAXI evidence');
+    expect(panel.querySelector('summary')?.textContent).toBe('Observations & maths');
+    expect(panel.textContent).toContain('(0.703 − 0.68549) / 0.68549 ≈ 2.6%');
+    expect(panel.textContent).toContain('4 × 10³² erg/s');
+    expect(panel.textContent).toContain('q = 0.072 ± 0.012');
+    expect(panel.textContent).toContain('q ≈ 0.065');
+    expect([...panel.querySelectorAll('a')].map((a) => a.href)).toEqual([
+      'https://doi.org/10.1093/mnras/stab3033',
+      'https://arxiv.org/pdf/2108.05447#page=4',
+      'https://arxiv.org/pdf/2108.05447#page=6',
+      'https://arxiv.org/pdf/2108.05447#page=11',
+      'https://doi.org/10.3847/2041-8213/ab863a',
+      'https://doi.org/10.3847/2041-8213/ab39df',
+      'https://doi.org/10.1086/160960',
+      'https://arxiv.org/pdf/2003.02360#page=3',
+    ]);
+    const prediction = () => panel.querySelector('output')?.textContent;
+    expect(prediction()).toContain('84 km/s');
+    for (const [value, speed] of [
+      [trial.min, '68 km/s'],
+      [trial.max, '99 km/s'],
+    ] as const) {
+      trial.value = value;
+      trial.dispatchEvent(new Event('input'));
+      expect(prediction()).toContain(speed);
+    }
+    close();
+  });
+
   it('keeps the launch distinct from the four Chandra detections, even when motion is reduced', () => {
     const { stage, press, live, close } = open('maxi-j1820');
-    expect(stage.textContent).toContain('7 July 2018');
+    expect(stage.querySelector('.binary-caption')?.textContent).toContain('Roche lobe overflow');
+    const overflow = stage.querySelector<HTMLElement>('.binary-caption .term');
+    expect(overflow?.textContent).toBe('Roche lobe overflow');
+    overflow?.click();
+    expect(stage.querySelector('.term-tip')?.textContent).toContain('inner Lagrange point');
+    overflow?.click();
+    expect(stage.textContent).toContain('ASASSN-18ey');
     expect(stage.textContent).not.toContain('Hot spot');
     expect(live().title).toBe('Let time run');
     const scene = gpu.draw.mock.lastCall?.[0] as Scene;
     const screen = scene.children[0] as Three.Mesh<Three.PlaneGeometry, Three.ShaderMaterial>;
-    expect(screen.material.defines).toEqual({ FLOW_DISC: 1, OUTBURST: 1 });
+    expect(screen.material.defines).toEqual({ FLOW_DISC: 1, OUTBURST: 1, OVERFLOW: 1 });
+    expect(screen.material.uniforms['trail']?.value).toBeInstanceOf(Float32Array);
+    press('Activity of the gas stream · Modelled');
+    expect(stage.querySelector('.grade-note')?.textContent).toContain('narrow neck');
+    expect(stage.querySelector('.grade-note')?.querySelectorAll('a')[1]?.href).toBe(
+      'https://doi.org/10.1093/mnras/stab3033',
+    );
     press('Motion of the plasma jets · Seen');
     expect(stage.querySelector<HTMLAnchorElement>('.grade-note a')?.href).toBe(
       'https://doi.org/10.3847/2041-8213/ab88b6',
@@ -452,6 +498,9 @@ describe('MAXI J1820+070 in outburst', () => {
     press('Orbit');
     expect(stage.textContent).toContain('small star feeds');
     press('Launch');
+    expect(stage.textContent).toContain('7 July 2018');
+    press('Gas stream');
+    expect(stage.querySelector('.binary-caption')?.textContent).toContain('Roche lobe overflow');
     press('Chandra X-rays');
     const readings = () =>
       [...stage.querySelectorAll('.xray-knot:not([hidden]) b')].map((b) => b.textContent);

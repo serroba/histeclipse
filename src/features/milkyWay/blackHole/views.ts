@@ -61,7 +61,12 @@ export function streamView(space: HoleSpace): View | null {
   if (!space.stream || !space.orbit) return null;
   // Allow a full separation for the disc on a phone. Pull back for a larger rim.
   const span = Math.max(1, 2 * space.stream.rim);
-  return { round: 1.54, up: 0.52, away: 2.14 * span * space.orbit.a, follow: 1 };
+  return {
+    round: 1.54,
+    up: space.outburst ? -0.6 : 0.52,
+    away: 2.14 * span * space.orbit.a,
+    follow: 1,
+  };
 }
 
 /** Beside the black hole, the Galaxy's bright middle behind it for its light to be bent. */

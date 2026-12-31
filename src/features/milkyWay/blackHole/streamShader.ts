@@ -42,8 +42,10 @@ export const STREAM = /* glsl */ `
   const vec3 donor = vec3(1,0,0);
 #if defined(WIND) || defined(OUTBURST)
   #define JETS
-  ${ROUND_STAR}
   ${JETS}
+#endif
+#ifndef OVERFLOW
+  ${ROUND_STAR}
 #else
   // Positive inside the Roche lobe. Its gradient gives the local surface normal.
   float potential(vec3 p) {
@@ -161,15 +163,18 @@ export const STREAM = /* glsl */ `
     vec3 streak = streaks(point,r,blur);
     float billow = streak.x, band = streak.y;
     float lit = 0.07 + 3.45*pow(dot(streak,vec3(0.46,0.37,0.17)),3.1);
-#ifdef OUTBURST
-    vec3 tint = mix(vec3(1.1,0.66,0.43),vec3(0.32,0.17,0.71),smoothstep(0.05,0.86,r));
-    return tint*lit*(1.0-smoothstep(0.78,1.0,r));
-#elif defined(WIND)
+#ifdef WIND
     vec3 tint = mix(vec3(1.2,0.92,0.61),vec3(0.75,0.19,0.045),smoothstep(0.1,0.92,r));
     return tint*lit*(1.0-smoothstep(0.86,1.0,r));
+#elif defined(OUTBURST)
+    vec3 tint = mix(vec3(1.1,0.66,0.43),vec3(0.32,0.17,0.71),smoothstep(0.05,0.86,r));
 #else
     vec3 tint = mix(vec3(0.17,0.43,0.98),vec3(0.27,0.13,0.56),smoothstep(0.22,0.8,r));
     tint = mix(tint,vec3(0.71,0.17,0.12),smoothstep(0.67,1.0,r));
+#endif
+#if defined(OUTBURST) && !defined(OVERFLOW)
+    return tint*lit*(1.0-smoothstep(0.78,1.0,r));
+#elif defined(OVERFLOW)
     // The rim swells where the stream lands, and the swelling is carried round with the gas.
     vec2 spot = normalize(trail[N]);
     float arc = atan(dot(point,vec2(-spot.y,spot.x)),dot(point,spot));
@@ -184,12 +189,12 @@ export const STREAM = /* glsl */ `
 #endif
   }
 
-#ifndef JETS
+#ifdef OVERFLOW
   // The gas from the neck to the rim: the light along this sight line, by how near it passes the
   // middle of the stream. The first piece lies inside the star, and widens as the star does.
   vec3 ribbon(vec3 origin, vec3 ray, float until) {
     float best=1.0, along=0.0, since=0.0, inside=0.0;
-    vec3 side = vec3(0);
+    vec3 side = vec3(0), tangent = vec3(0);
     for(int i=-1;i<N;i++) {
       vec3 first=i<0 ? vec3(trail[0].x+0.07,0,0) : vec3(trail[i],0.0);
       vec3 a=first-origin;
@@ -202,6 +207,7 @@ export const STREAM = /* glsl */ `
       if(depth>0.0 && depth<until && dot(off,off)<best) {
         best=dot(off,off);
         side=off;
+        tangent=d;
         inside=i<0 ? 1.0-t : 0.0;
         along=i<0 ? 0.0 : (float(i)+t)/float(N);
         // The gas gains speed evenly with distance, so time runs as a logarithm of it.
@@ -229,6 +235,17 @@ export const STREAM = /* glsl */ `
     // Brighter threads near the middle, and a thin haze about it.
     lit+=vec3(1.0,0.66,0.34)*pow(body,2.0)*glow*apart*pow(strands,3.0)*3.4;
     lit+=vec3(0.26,0.052,0.010)*exp(-off_*1.05)*(0.45+0.55*along)*mix(1.0,0.6+0.8*strands,apart);
+#ifdef OUTBURST
+    // Trace fine strands of the same stream. Carry bright patches with the
+    // gas using its flight time, stretching them out towards the impact.
+    float edge = dot(side,cross(ray,tangent))<0.0 ? -off_ : off_;
+    float lanes = edge*1.55 + 0.56*grain(vec3(edge,left*5.0,5.0));
+    float strand = exp(-25.0*pow(abs(fract(lanes)-0.5),2.0));
+    float flash = grain(vec3(floor(lanes),left*10.0,8.2));
+    lit *= 1.0-0.35*apart;
+    lit += vec3(1.0,0.64,0.32)*exp(-edge*edge*0.46)*strand*(0.18+3.8*flash*flash)
+      * (1.0-smoothstep(1.0,2.6,off_))*smoothstep(0.0,0.12,along);
+#endif
     return lit*(1.0-smoothstep(0.0,0.6,inside));
   }
 
@@ -279,7 +296,8 @@ export const STREAM = /* glsl */ `
       seen+=vec3(0.35,0.56,1.0)*(0.13*exp(-centre*8.0)+2.7*exp(-centre*45.0));
 #ifdef JETS
     seen+=jets(origin,ray,depth);
-#else
+#endif
+#ifdef OVERFLOW
     if(length(cross(vec3(0.56,0.08,0)-origin,ray))<0.32)
       seen+=ribbon(origin,ray,depth < starDepth ? depth+0.025 : depth);
     // The hot spot: drawn out along the rim, the way the disc carries the gas it is given.

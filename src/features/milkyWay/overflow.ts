@@ -15,7 +15,8 @@ export interface Overflow {
   readonly spotRange?: readonly [number, number];
   readonly spot: SourceId;
   readonly star: SourceId;
-  readonly lines: string;
+  /** Spectral lines mapping an observed hot spot. Omit for a modelled impact. */
+  readonly lines?: string;
   readonly discovery: string;
   readonly tiltRange?: readonly [number, number];
   readonly alias?: string;
@@ -37,6 +38,22 @@ const SYSTEMS = new Map<string, Overflow>([
     },
   ],
   [
+    'maxi-j1820',
+    {
+      // [Torres et al. (2020)](doi:10.3847/2041-8213/ab863a) infer q assuming a
+      // synchronously rotating donor filling its Roche lobe. The disc size is
+      // illustrative. [Thomas et al. (2022)](doi:10.1093/mnras/stab3033)
+      // discuss stream impact and possible overflow of a warped rim.
+      ratio: 0.072,
+      uncertainty: 0.012,
+      fills: 0.7,
+      spot: 'thomas2022Maxi',
+      star: 'torres2020',
+      discovery:
+        'The star stretches towards the black hole. Gas spills from its tip into the disc, a process called Roche lobe overflow. The pair erupted in 2018.',
+    },
+  ],
+  [
     'xte-j1118',
     {
       ratio: 0.024,
@@ -55,7 +72,7 @@ const SYSTEMS = new Map<string, Overflow>([
 
 export const overflow = (key: string): Overflow | undefined => SYSTEMS.get(key);
 
-/** Both measured periods are known to a minute or better. */
+/** The measured periods are known to a minute or better. */
 export function streamPeriod(days: number): string {
   const minutes = Math.round(days * 1440);
   return `${String(Math.floor(minutes / 60))} hours ${String(minutes % 60)} minutes`;

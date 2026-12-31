@@ -103,6 +103,13 @@ export function moreFacts(hole: BlackHole): readonly Fact[] {
 /** When it was first seen in X-rays, or first reported from its star's motion. */
 export function foundFact({ found, kind, key }: BlackHole): readonly Fact[] {
   if (found === undefined) return [];
+  if (key === 'maxi-j1820')
+    return [
+      [
+        'How it was found',
+        'The 2018 outburst appeared in visible light as ASASSN-18ey and in X-rays as MAXI J1820+070.',
+      ],
+    ];
   if (kind === 'xray') return [['How it was found', `First seen in X-rays, in ${String(found)}.`]];
   if (kind === 'lone') return [['How it was found', `First reported in ${String(found)}.`]];
   const gaia = key.startsWith('gaia-') ? ', as the Gaia spacecraft measured it' : '';

@@ -9969,6 +9969,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature17197"
   },
+  "thomas2022Maxi": {
+    "name": "Thomas et al. 2022, Roche lobe overflow in the 2018 outburst of MAXI J1820+070",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stab3033",
+    "licence": "Cited for the interpretation and measurements only"
+  },
   "thomasson1979": {
     "name": "Thomasson 1979",
     "kind": "paper",

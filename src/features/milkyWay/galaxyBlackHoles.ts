@@ -166,6 +166,8 @@ export interface BlackHoleGoes {
 }
 
 function closeUpDescription(key: string): string {
+  if (key === 'maxi-j1820')
+    return 'Follow gas from the stretched star to the disc and see the 2018 jets';
   if (overflow(key)) return 'Follow the gas from the star to the hot spot on the disc';
   if (key === 'cygnus-x1') return 'See how the black hole captures gas from the star’s wind';
   return 'Close up, bending the light behind it';

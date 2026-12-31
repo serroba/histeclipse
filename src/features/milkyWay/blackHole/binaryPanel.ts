@@ -1,12 +1,30 @@
 import { element } from '../../../ui/dom';
+import { term } from '../../../ui/terms';
 import { briefDistance } from '../blackHoleFacts';
 import { streamPeriod } from '../overflow';
 import { gradeChips } from '../gradeChips';
 import { lapSeconds } from './turning';
 import { companion, dimensions, fallTime, often } from './words';
+import { maxiEvidence } from './maxiEvidence';
 import { holeBody } from './parts';
 import type { HoleSpace } from './space';
 import type { Drawn, Placed } from './scene';
+
+const OVERFLOW = 'Roche lobe overflow';
+
+function showCaption(caption: HTMLElement, words: string) {
+  if (caption.textContent === words) return;
+  const index = words.indexOf(OVERFLOW);
+  if (index < 0) {
+    caption.textContent = words;
+    return;
+  }
+  const name = term(
+    OVERFLOW,
+    'The star fills its Roche lobe, the region where it can hold on to gas. Gas escapes at the inner Lagrange point (L1).',
+  );
+  caption.replaceChildren(words.slice(0, index), name, words.slice(index + OVERFLOW.length));
+}
 
 function binaryPanel(space: HoleSpace) {
   const { alias, lines } = space.stream?.evidence ?? {};
@@ -14,12 +32,25 @@ function binaryPanel(space: HoleSpace) {
   evidence.addEventListener('click', () => {
     evidence.querySelector('.grade-note:not([hidden])')?.scrollIntoView({ block: 'nearest' });
   });
-  const summary = element('summary', {}, 'Mass, size and evidence');
+  const summary = element(
+    'summary',
+    {},
+    space.outburst && space.stream ? 'Mass & size' : 'Mass, size and evidence',
+  );
   const details = element(
     'details',
     {},
     summary,
     element('p', {}, companion(space)),
+    ...(space.outburst && space.stream
+      ? [
+          element(
+            'p',
+            {},
+            'Astronomers called the 2018 outburst ASASSN-18ey in visible light and MAXI J1820+070 in X-rays. The stream shows Roche lobe overflow. The bright threads and the glow where they meet the disc are illustrative.',
+          ),
+        ]
+      : []),
     ...(space.hole.suns.best === undefined
       ? [
           element(
@@ -60,7 +91,7 @@ function binaryPanel(space: HoleSpace) {
       ...(alias !== undefined ? [element('small', {}, space.hole.name)] : []),
     ),
     element('p', { class: 'hole-dimensions' }, dimensions(space)),
-    details,
+    maxiEvidence(space, details),
   );
   const reveal = () => {
     details.open = true;
@@ -75,9 +106,11 @@ function captions(space: HoleSpace) {
   const { orbit, disc, horizonKm } = space;
   const [inner, rim] = [disc?.inner ?? 0, disc?.outer ?? 0];
   return {
-    stream: space.wind
-      ? 'The blue supergiant blows gas in all directions. Its wind feeds the disc and bends both plasma jets.'
-      : `Gas spills from the tip of the star and falls for about ${fallTime(space)}. Where it strikes the disc, a hot spot glows.`,
+    stream: space.outburst
+      ? `In ${OVERFLOW}, gas spills from the star’s stretched tip. In this model it takes about ${fallTime(space)} to reach the accretion disc.`
+      : space.wind
+        ? 'The blue supergiant blows gas in all directions. Its wind feeds the disc and bends both plasma jets.'
+        : `Gas spills from the tip of the star and falls for about ${fallTime(space)}. Where it strikes the disc, a hot spot glows.`,
     orbit: space.wind
       ? 'The pair turns once every 5.6 days. Watch the jets bend away from the star as it moves.'
       : `One orbit takes ${streamPeriod(orbit?.periodDays ?? 0)}. The stream turns with the pair.`,
@@ -116,15 +149,16 @@ export function binaryLabels(space: HoleSpace): {
 } {
   const { panel, reveal } = binaryPanel(space);
   const star = label(space.wind ? 'Blue supergiant' : 'Donor star', 'donor', reveal);
-  const spot = space.stream && label('Hot spot', 'spot', reveal);
+  const spot = space.stream && label(space.outburst ? 'Stream impact' : 'Hot spot', 'spot', reveal);
   const hole = label('Black hole', 'centre', reveal);
   const says = captions(space);
   function describe(now: Drawn, near: boolean, tracking: boolean) {
     const inDisc = now.star?.shown !== true && now.shadowPx < 24;
+    if (space.outburst && tracking && !near) return says.stream;
     if (space.outburst && !inDisc)
       return near
-        ? 'On 7 July 2018, two jets of plasma shot away from the disc. Chandra picked them up four months later.'
-        : 'The small star feeds the disc. During the 2018 outburst, plasma escaped in opposite directions above and below it.';
+        ? 'On 7 July 2018, during the outburst known as ASASSN-18ey, two plasma jets shot away from the disc. Chandra saw them four months later.'
+        : 'The small star feeds the disc through Roche lobe overflow. During the 2018 outburst, jets carried plasma away above and below the disc.';
     return inDisc
       ? says.disc(now.across * space.horizonKm)
       : near
@@ -135,7 +169,7 @@ export function binaryLabels(space: HoleSpace): {
             ? says.stream
             : says.orbit;
   }
-  const caption = element('p', { class: 'binary-caption' }, says.stream);
+  const caption = element('p', { class: 'binary-caption' });
   const node = element(
     'div',
     { class: 'binary-guide' },
@@ -150,7 +184,7 @@ export function binaryLabels(space: HoleSpace): {
     draw(now: Drawn, near: boolean) {
       const tracking = (now.view.follow ?? 0) > 0.5;
       const words = describe(now, near, tracking);
-      if (caption.textContent !== words) caption.textContent = words;
+      showCaption(caption, words);
       const { star: at, hole: centre, spot: hit } = now;
       const clear = at !== null && Math.abs(at.x - centre.x) > Math.max(108, now.starPx * 1.7);
       const visible = !near && tracking && clear && at.shown;
