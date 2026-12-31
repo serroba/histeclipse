@@ -1,6 +1,6 @@
 import { elementAt } from '../src/util/arrays';
 import { fmt } from './helpers';
-import type { Point, Metric } from './model';
+import type { Point, Metric } from '../src/data/societyRates';
 
 export interface Track {
   name: string;

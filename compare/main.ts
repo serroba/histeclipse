@@ -4,11 +4,19 @@ import { WorldEnergySchema, WorldPopulationSchema } from '../src/data/worldEnerg
 import { element as el } from '../src/ui/dom';
 import { elementAt } from '../src/util/arrays';
 import { population1800 } from '../src/features/energy/population1800';
-import { national, globalSupply, formations, decade, peak, type Metric } from './model';
+import {
+  national,
+  globalSupply,
+  formations,
+  decade,
+  peak,
+  type Metric,
+} from '../src/data/societyRates';
 import { plot, type Track } from './plot';
 import { link, p, field, params, fmt, save, select, read, table, num, mapLink } from './helpers';
 import { addTrade } from './trade';
-import { industrial, industryNotes } from './industry';
+import { industrial } from '../src/data/industrialRates';
+import { industryNotes } from './industry';
 import { cases } from './cases';
 
 const content = document.querySelector<HTMLElement>('#content');
@@ -28,7 +36,14 @@ function number(value: number | null, unit: string) {
     : fmt(value, value < 1 ? 4 : value < 100 ? 2 : 0) + ' ' + unit;
 }
 
-function summary(track: Track, cursor: number, metric: Metric, code: string, axis: string) {
+function summary(
+  track: Track,
+  cursor: number,
+  metric: Metric,
+  code: string,
+  axis: string,
+  href: string,
+) {
   const { name, origin, points } = track;
   const year = cursor + origin;
   const row = points.find((r) => r.year === year);
@@ -72,13 +87,7 @@ function summary(track: Track, cursor: number, metric: Metric, code: string, axi
     ),
     el('small', {}, row.flag + ' ' + row.note),
   );
-  if (row.power !== null)
-    card.append(
-      link(
-        mapLink(year, industry || world ? undefined : code),
-        'Open ' + String(year) + ' on the globe ↗',
-      ),
-    );
+  if (row.power !== null) card.append(link(href, 'Open ' + String(year) + ' on the globe ↗'));
   return card;
 }
 
@@ -295,7 +304,15 @@ async function annual(root: HTMLElement) {
     cards.replaceChildren(
       ...tracks.map((track, i) => {
         const code = elementAt(codes, i);
-        const card = summary(track, cursor, m, code, axis.value);
+        const href = mapLink(
+          track.origin + cursor,
+          code,
+          code === a.value ? b.value : a.value,
+          m,
+          basis.value,
+        );
+        if (track === tracks[0]) document.getElementById('globe')?.setAttribute('href', href);
+        const card = summary(track, cursor, m, code, axis.value, href);
         const country = file?.countries[code];
         const year = track.origin + cursor;
         const final = country ? country.tj[year - file.first] : null;

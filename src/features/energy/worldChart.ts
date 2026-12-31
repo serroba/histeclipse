@@ -8,7 +8,7 @@ import { element } from '../../ui/dom';
 import { svg } from '../../ui/seaLevelChart';
 import { elementAt } from '../../util/arrays';
 
-const colours = {
+export const colours = {
   Coal: '#aca3d7',
   Oil: '#f6a46e',
   Gas: '#6ac8ed',

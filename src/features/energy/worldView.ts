@@ -7,7 +7,9 @@ import { foodSupply } from './foodSupply';
 import { loadWood, type WoodRecord } from '../../data/woodFuel';
 import { woodFuel } from './woodFuel';
 import { benchmarks, coverageNotes, rates, production, sweden, usHistory } from './worldNotes';
-import { WorldPopulationSchema, WorldEnergySchema, type WorldEnergy } from '../../data/worldEnergy';
+import type { Sources } from './societyData';
+import { accountOf, isSociety } from '../../state/slices/energy';
+import type { WorldEnergy } from '../../data/worldEnergy';
 import type { LayerFactory } from '../../globe/layerHost';
 import { WorldElectricitySchema, type WorldElectricity } from '../../data/worldElectricity';
 import { generation } from './generation';
@@ -23,6 +25,7 @@ import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { getJson } from '../../util/fetchJson';
 import type { FeatureContext } from '../feature';
 import type { EnergyNeeds } from './needs';
+import { societyEntry } from './panel';
 import { worldChart } from './worldChart';
 
 const displayYear = (year: number) =>
@@ -149,6 +152,7 @@ function content(loader: Context, body: HTMLElement, go: (year: number) => void)
 }
 
 function worldPanel(
+  open: () => void,
   loader: Context,
   go: (year: number) => void,
   back: () => void,
@@ -195,6 +199,7 @@ function worldPanel(
       },
       title,
       element('div', { class: 'world-actions' }, button, ...switches),
+      societyEntry(open),
       body,
     );
     joinGlobePanels(host.container, panel, 3);
@@ -258,13 +263,17 @@ function switchAccount(context: Context, account: WorldAccount) {
 }
 
 /** Return to the selected country, date and zoom even after exploring earlier years. */
-export function worldView(context: Context): {
+export function worldView(
+  context: Context,
+  open: () => void,
+  shared: Sources,
+): {
   open(): void;
   show(state: ViewState, on: boolean): void;
   said(): string | null;
   load(): LayerLoad | null;
 } {
-  const { population, sources } = records(context);
+  const { population, sources } = records(context, shared);
   let account: WorldAccount = 'world';
   let annual = false;
   let before: ViewState | null = null;
@@ -272,6 +281,7 @@ export function worldView(context: Context): {
   let active = false;
   let key = '';
   const panel = mountWorld(
+    open,
     context,
     () => account,
     () => before,
@@ -296,10 +306,10 @@ export function worldView(context: Context): {
     },
     show(state: ViewState, on: boolean) {
       active = on;
-      account = state.energyView === 'countries' ? 'world' : state.energyView;
+      account = accountOf(state);
       const record = sources[account];
       if (on) record.want();
-      else before = null;
+      else if (!isSociety(state)) before = null;
       const year = state.time.date.year;
       annual = on && account === 'world' && year >= WORLD_YEARS.first && year <= WORLD_YEARS.last;
       if (annual) population.want();
@@ -326,23 +336,8 @@ export function worldView(context: Context): {
   };
 }
 
-function records(context: Context) {
-  const data = loadOnce({
-    fetch: () =>
-      getJson(context.fetchJson, context.base + 'data/world-energy.json', WorldEnergySchema),
-    what: 'world energy supply',
-    context,
-  });
-  const population = loadOnce({
-    fetch: () =>
-      getJson(
-        context.fetchJson,
-        context.base + 'data/world-energy-population.json',
-        WorldPopulationSchema,
-      ),
-    what: 'world population',
-    context,
-  });
+function records(context: Context, shared: Sources) {
+  const { world: data, people: population } = shared;
   const power = loadOnce({
     fetch: () =>
       getJson(
@@ -372,6 +367,7 @@ function records(context: Context) {
 }
 
 function mountWorld(
+  open: () => void,
   context: Context,
   account: () => WorldAccount,
   previous: () => ViewState | null,
@@ -379,6 +375,7 @@ function mountWorld(
 ) {
   return context.globe.addLayer(
     worldPanel(
+      open,
       context,
       (year) => {
         context.yearsTrack.visit(

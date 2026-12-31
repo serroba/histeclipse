@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
+import { Group, InstancedMesh } from 'three';
 import * as v from 'valibot';
 import { describe, expect, it, vi } from 'vitest';
 import { EnergyMetabolismSchema } from '../../data/energyMetabolism';
@@ -10,7 +11,7 @@ import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
 import { mountEnergy } from './body';
 import { energyHere, type EnergyNeeds } from './needs';
-import { fixedGroup, MISSING, paint, steps } from './model';
+import { formatted, fixedGroup, MISSING, paint, steps } from './model';
 
 const read = (path: string) => Promise.resolve(new Response(readFileSync('public' + path, 'utf8')));
 const century = await loadEmpireCentury('/data/empires/2000.json', read);
@@ -23,7 +24,15 @@ const on: ViewState = { ...off, layers: new Set(['energy']) };
 
 function setup(missing = false) {
   const container = document.createElement('div');
-  const host = { container, historyPaint: () => ({ show: vi.fn() }) } as unknown as LayerHost;
+  const earth = new Group();
+  const pins = vi.fn();
+  const host = {
+    container,
+    onEarth: earth,
+    surfaceLabels: () => ({ show: pins }),
+    requestRender: vi.fn(),
+    historyPaint: () => ({ show: vi.fn() }),
+  } as unknown as LayerHost;
   const setCamera = vi.fn();
   const visit = vi.fn();
   const refresh = vi.fn();
@@ -56,6 +65,8 @@ function setup(missing = false) {
     show();
   };
   return {
+    earth,
+    pins,
     state: () => state,
     container,
     instance,
@@ -666,5 +677,191 @@ describe('human and animal labour', () => {
     container.querySelector<HTMLButtonElement>('.world-actions button')?.click();
     expect(state().energyView).toBe('countries');
     expect(state().time.date.year).toBe(2024);
+  });
+});
+
+describe('metabolic rates anchored to Earth', () => {
+  it('draws only supported columns, hides them on a map and keeps the world ring separate', async () => {
+    const { earth, show, container, state, instance, pins, visit } = setup();
+    show(on);
+    expect(earth.children).toHaveLength(0);
+    container.querySelector<HTMLButtonElement>('.energy-globe-entry')?.click();
+    show();
+    const root = earth.children[0];
+    const mesh = root?.children[0];
+    if (!(mesh instanceof InstancedMesh)) throw new Error('No rate columns');
+    async function ready() {
+      await vi.waitFor(() => {
+        expect(instance.load?.()).toBeNull();
+      });
+      show();
+    }
+    await ready();
+    expect(mesh.count).toBeGreaterThan(130);
+    const panel = container.querySelector<HTMLElement>('.metabolism-panel');
+    function choose(label: string, value: string) {
+      const menu = panel?.querySelector<HTMLSelectElement>('select[aria-label="' + label + '"]');
+      if (!menu) throw new Error(label);
+      menu.value = value;
+      menu.dispatchEvent(new Event('change'));
+      show();
+    }
+    choose('First area', 'CHN');
+    expect(state().energyPeer).toBe('DNK');
+    choose('First area', 'SWE');
+    choose('Second area', 'DNK');
+    choose('Power measure', 'power');
+    expect(state().energyArea).toBe('SWE');
+    expect(panel?.textContent).toContain(' GW');
+    show({ ...state(), projection: 'map' });
+    expect(root?.visible).toBe(false);
+    const jump = async (year: number) => {
+      choose('Explore metabolism', String(year));
+      await ready();
+    };
+    await jump(1850);
+    expect(root?.visible).toBe(true);
+    expect(state().layers.has('empires')).toBe(true);
+    choose('Power measure', 'person');
+    expect(panel?.textContent).toContain('3,010 W/person');
+    expect(mesh.count).toBe(4);
+    expect(mesh.instanceMatrix.array[5]).not.toBe(0);
+    choose('Energy inputs', 'fuels');
+    expect(panel?.textContent).not.toContain('3,010 W/person');
+    choose('Energy inputs', 'all');
+    choose('Energy inputs', 'coal');
+    expect(state().energyBasis).toBe('coal');
+    panel?.querySelector<HTMLButtonElement>('.metabolism-reading button')?.click();
+    const slider = panel?.querySelector('input');
+    slider?.dispatchEvent(new Event('input'));
+    expect(visit).toHaveBeenCalledWith(1850, { first: 1800, last: 1914 });
+    await jump(100);
+    expect(mesh.count).toBe(1);
+    expect(mesh.instanceMatrix.array[5]).toBeCloseTo(0);
+    expect(panel?.textContent).toContain('330 W/person');
+    expect(panel?.textContent).toContain('crosses imperial borders');
+    for (const year of [-60, 31, 113, 138, 600]) {
+      await jump(year);
+      expect(mesh.count).toBe(1);
+      expect(panel?.textContent).toContain('Violet pins');
+    }
+    show({
+      ...state(),
+      time: { ...state().time, date: { ...state().time.date, year: astronomicalYear(851) } },
+    });
+    expect(mesh.count).toBe(0);
+    expect(panel?.textContent).toContain('No observation');
+    await jump(1949);
+    expect(panel?.textContent).toContain('United States');
+    await jump(2025);
+    expect(mesh.count).toBe(0);
+    expect(root?.children).toHaveLength(11);
+    expect(panel?.textContent).toContain('19.04 TW');
+    show({ ...state(), time: defaultViewState(new Date('1965-06-01')).time });
+    expect(panel?.textContent).toContain('No comparable decade');
+    show({ ...state(), time: defaultViewState(new Date('1964-06-01')).time });
+    expect(panel?.textContent).toContain('No observation');
+    panel?.querySelector<HTMLButtonElement>('.metabolism-actions button:last-child')?.click();
+    show();
+    expect(root?.visible).toBe(false);
+    expect(root?.children).toHaveLength(2);
+    expect(pins).toHaveBeenLastCalledWith(null);
+    expect(state()).toEqual(on);
+  });
+});
+
+function inYear(year: number, energyView: ViewState['energyView']): ViewState {
+  return {
+    ...on,
+    energyView,
+    time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(year) } },
+  };
+}
+
+describe('entry points for 3D rates', () => {
+  it.each([
+    [2026, 'countries', 'planet', 2025],
+    [2020, 'world', 'planet', 2020],
+    [1852, 'world', 'societies', 1852],
+    [100, 'world', 'societies', 100],
+    [851, 'world', 'societies', 851],
+  ] as const)(
+    'returns from the globe to the initial energy account in %s',
+    (year, from, to, target) => {
+      const { show, state, container } = setup();
+      const initial = inYear(year, from);
+      show(initial);
+      container
+        .querySelector<HTMLButtonElement>(
+          (from === 'world' ? '.world-energy ' : '[data-testid="energy-panel"] ') +
+            '.energy-globe-entry',
+        )
+        ?.click();
+      show();
+      expect(state().energyView).toBe(to);
+      expect(state().time.date.year).toBe(target);
+      container.querySelector<HTMLButtonElement>('.metabolism-actions button:last-child')?.click();
+      expect(state()).toEqual(initial);
+    },
+  );
+  it('keeps a missing year empty when opened by link with no borders available', async () => {
+    const { show, container, instance, state } = setup(true);
+    show({ ...inYear(1990, 'societies'), energyArea: 'RUS', projection: 'map' });
+    await vi.waitFor(() => {
+      expect(instance.load?.()?.state).toBe('failed');
+    });
+    show();
+    const panel = container.querySelector('.metabolism-panel');
+    expect(panel?.textContent).toContain('Russia');
+    expect(panel?.textContent).toContain('Unavailable');
+    expect(panel?.textContent).toContain('No matching outline');
+    panel?.querySelector<HTMLButtonElement>(':scope > button:not(.globe-panel-fold)')?.click();
+    expect(state().projection).toBe('globe');
+    panel?.querySelector<HTMLButtonElement>('.metabolism-actions button')?.click();
+    expect(state().layers.has('empires')).toBe(true);
+    panel?.querySelector<HTMLButtonElement>('.metabolism-actions button:last-child')?.click();
+    expect(state().energyView).toBe('countries');
+  });
+  it('resolves a modern globe tap and leaves the second area distinct', async () => {
+    const { show, container, instance } = setup();
+    show({ ...inYear(2024, 'societies'), location: { latitude: 35, longitude: 105 } });
+    await vi.waitFor(() => {
+      expect(instance.load?.()).toBeNull();
+    });
+    show();
+    expect(container.querySelector<HTMLSelectElement>('[aria-label="First area"]')?.value).toBe(
+      'CHN',
+    );
+    expect(container.querySelector<HTMLSelectElement>('[aria-label="Second area"]')?.value).toBe(
+      'DNK',
+    );
+  });
+  it('keeps evidence separate from a missing reconstruction and recovers on a single retry', async () => {
+    const { show, container, instance, fetchJson, state } = setup();
+    fetchJson.mockResolvedValueOnce(new Response('', { status: 503 }));
+    show(inYear(1850, 'societies'));
+    await vi.waitFor(() => {
+      expect(instance.load?.()?.state).toBe('failed');
+    });
+    show();
+    const panel = container.querySelector('.metabolism-panel');
+    expect(panel?.textContent).toContain('Some data could not load');
+    expect(panel?.textContent).not.toContain('3,010 W/person');
+    const load = instance.load?.();
+    if (load?.state === 'failed') load.retry();
+    await vi.waitFor(() => {
+      expect(instance.load?.()).toBeNull();
+    });
+    show();
+    expect(panel?.textContent).toContain('3,010 W/person');
+    panel?.querySelector<HTMLButtonElement>('.metabolism-actions button:last-child')?.click();
+    expect(state().energyView).toBe('world');
+  });
+  it('marks unavailable power, unmatched population and calendar approximations', () => {
+    expect(formatted(file, 1990, 'power', 'RUS')).toBe('No figure');
+    expect(formatted(file, 1990, 'total', 'RUS')).toBe('No figure');
+    expect(formatted(file, 1990, 'person', 'RUS')).toBe('No figure');
+    expect(formatted(file, 2024, 'power', 'DNK')).toContain('GW');
+    expect(formatted(file, 2024, 'total', 'DNK')).toContain('TJ');
   });
 });

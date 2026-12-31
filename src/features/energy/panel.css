@@ -112,6 +112,7 @@
   margin-top: 6px;
 }
 
+.energy-panel > .energy-globe-entry,
 .energy-panel > .energy-world-entry {
   margin-block: 3px 8px;
   color: var(--accent);

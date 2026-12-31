@@ -5,6 +5,7 @@
  * and named on the map; and what the states have at the place picked.
  */
 
+import { hasHistoricalAccount } from '../../data/societyPlaces';
 import { standingKey } from './paintKey';
 import { LAST_YEAR } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
@@ -78,6 +79,7 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
   // Whether the borders are on, a load is on its way, or one failed and waits for Try again (#762).
   let bordersOn = false;
   let powerMap = false;
+  let historical = false;
   let offerEnergy = false;
   let pending: string | null = null;
   let failed = false;
@@ -100,6 +102,7 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
     const year = state.time.date.year;
     const key = on ? `${source}:${String(year)}` : null;
     bordersOn = on;
+    historical = hasHistoricalAccount(year);
     powerMap = year >= 1990 && year <= 2024;
     offerEnergy = on && !state.layers.has('energy');
     if (key === empiresShown || (on && failed)) return;
@@ -179,7 +182,9 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
       return {
         label: powerMap
           ? 'Explore energy use · 2024 outlines'
-          : 'World energy and historical accounts',
+          : historical
+            ? 'Compare on the 3D globe'
+            : 'World energy and historical accounts',
         run: () => {
           context.change(
             (state) => ({
@@ -190,7 +195,8 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
               ),
               energyArea: null,
               energyBy: 'power',
-              energyView: powerMap ? 'countries' : 'world',
+              energyView: powerMap ? 'countries' : historical ? 'societies' : 'world',
+              projection: historical ? 'globe' : state.projection,
             }),
             'step',
           );

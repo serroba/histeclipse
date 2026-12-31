@@ -71,7 +71,7 @@ async function drawnAt(state: ViewState) {
 
 describe('the borders of past states, the feature’s body', () => {
   it('offers modern power or historical accounts without moving a pinned place or date', async () => {
-    for (const year of [100, 2024]) {
+    for (const year of [100, 1200, 2024]) {
       const before = at(persepolis, year);
       const { shown, context } = await drawnAt(before);
       const change = vi.fn((update: (s: ViewState) => ViewState) => update(before));
@@ -83,7 +83,9 @@ describe('the borders of past states, the feature’s body', () => {
       expect(next.camera).toEqual(before.camera);
       expect(next.layers.has('energy')).toBe(true);
       expect(next.energyBy).toBe('power');
-      expect(next.energyView).toBe(year === 100 ? 'world' : 'countries');
+      expect(next.energyView).toBe(
+        year === 100 ? 'societies' : year === 1200 ? 'world' : 'countries',
+      );
       shown.show?.(next, JD);
       expect(shown.action?.()).toBeNull();
     }

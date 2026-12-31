@@ -11,6 +11,7 @@ import './panel.css';
 interface Actions {
   compare: Compare;
   world(): void;
+  societies: () => void;
   go(year: number, record: EnergyFile): void;
   pick(code: string): void;
   switchTo(measure: EnergyMeasure): void;
@@ -182,6 +183,15 @@ function mapStatus(view: View) {
   return '';
 }
 
+export function societyEntry(open: () => void): HTMLButtonElement {
+  const button = element(
+    'button',
+    { type: 'button', class: 'energy-globe-entry' },
+    'Compare on the 3D globe',
+  );
+  button.onclick = open;
+  return button;
+}
 function worldEntry(actions: Actions) {
   const world = element(
     'button',
@@ -221,6 +231,7 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
       },
       title,
       jump,
+      societyEntry(actions.societies),
       worldEntry(actions),
       key.root,
       summary,
