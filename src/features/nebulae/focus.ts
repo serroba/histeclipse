@@ -73,7 +73,7 @@ export function timeView(
   draw: () => void,
 ): {
   scene: () => Scene | undefined;
-  start: (build: typeof animation) => { seek: (chapter: number) => void; end: () => void };
+  start: (build: typeof animation) => { seek: Animation['seek']; end: () => void };
 } {
   let motion: Animation | undefined;
   return {
@@ -88,15 +88,29 @@ export function timeView(
       controls.target.set(0, 0, 0);
       camera.position.set(0, id === 'pillars' ? 1.25 : 0, id === 'sn1987a' ? 1.85 : distance);
       controls.update();
+      let fieldEye: Vector3 | undefined;
+      const nearest = controls.minDistance;
       return {
-        seek(chapter: number) {
-          active.seek(chapter);
+        seek(chapter, path) {
+          active.seek(chapter, path);
+          if (path && !fieldEye) {
+            fieldEye = camera.position.clone();
+            controls.minDistance = 1.1;
+            camera.position.set(0, 1.25, distance);
+            controls.update();
+          } else if (!path && fieldEye) {
+            camera.position.copy(fieldEye);
+            fieldEye = undefined;
+            controls.minDistance = nearest;
+            controls.update();
+          }
           draw();
         },
         end() {
           motion = undefined;
           active.dispose();
           canvas.setAttribute('aria-label', label);
+          controls.minDistance = nearest;
           controls.reset();
           draw();
         },

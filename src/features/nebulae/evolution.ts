@@ -2,6 +2,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Group,
   Points,
   Scene,
   ShaderMaterial,
@@ -10,10 +11,12 @@ import {
 import type { Nebula } from './catalogue';
 import type { Particles } from './projection';
 import { closeUp, glow, movingGas } from './evolutionShader';
+import { lifetime } from './lifetime';
+import type { Life } from './lives';
 
 export interface Animation {
   scene: Scene;
-  seek: (chapter: number) => void;
+  seek: (chapter: number, path?: Life) => void;
   dispose: () => void;
 }
 
@@ -32,6 +35,9 @@ export function animation(id: Nebula['id'], model: Particles, source: number[]):
   // Borrow the field's sky and point buffers. Leave its photograph, markers,
   // catalogue stars and volume untouched for the return to the observation.
   scene.add(model.atmosphere.clone(false));
+  const field = new Group();
+  scene.add(field);
+  let star: ReturnType<typeof lifetime> | undefined;
   const t = { value: 0 };
   const uniforms = { t, pixels: model.pixels, source: { value: new Vector3(...source) } };
   const materials: ShaderMaterial[] = [];
@@ -49,7 +55,7 @@ export function animation(id: Nebula['id'], model: Particles, source: number[]):
     materials.push(material);
     const points = new Points(geometry, material);
     points.frustumCulled = false;
-    scene.add(points);
+    field.add(points);
   }
   let extra: BufferGeometry | undefined;
   if (id !== 'pillars') layer(model.gas.geometry, movingGas(id));
@@ -59,10 +65,22 @@ export function animation(id: Nebula['id'], model: Particles, source: number[]):
   }
   return {
     scene,
-    seek(chapter) {
-      t.value = chapter;
+    seek(chapter, path) {
+      field.visible = path === undefined;
+      if (path) {
+        if (!star) {
+          star = lifetime(samples(48000), model.pixels);
+          scene.add(star.group);
+        }
+        star.group.visible = true;
+        star.seek(path, chapter);
+      } else {
+        if (star) star.group.visible = false;
+        t.value = chapter;
+      }
     },
     dispose() {
+      star?.dispose();
       extra?.dispose();
       for (const material of materials) material.dispose();
     },

@@ -416,6 +416,43 @@ it.each(['Pillars of Creation', 'SN 1987A', 'HH 47', 'Carina Nebula', 'Lagoon Ne
     leave();
     expect(document.querySelector('video')).toBeNull();
     expect(clock()?.value).toBe('1.75');
+    const fieldEye = eye();
+    click('Star lives');
+    const startsSmall = name === 'Pillars of Creation' || name === 'HH 47';
+    expect(clock()?.getAttribute('aria-label')).toBe(
+      startsSmall ? 'Sun-like star' : 'Massive star',
+    );
+    expect(clock()?.value).toBe('0');
+    expect(document.querySelector('.neb-track button')?.textContent).toBe('Play');
+    click('Sun-like star');
+    const age = clock();
+    if (!age) throw new Error('Missing lifetime slider');
+    age.value = '1.47';
+    age.dispatchEvent(new Event('input'));
+    expect(age.getAttribute('aria-valuetext')).toContain('Billions');
+    const orbit = eye();
+    click('Massive star');
+    expect(clock()?.value).toBe('1.47');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('Millions');
+    expect(eye()).toEqual(orbit);
+    click('Blast');
+    click('Sun-like star');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('Planetary nebula');
+    click('Core');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('White dwarf');
+    click('Massive star');
+    expect(clock()?.getAttribute('aria-valuetext')).toContain('Neutron star');
+    click('Replay');
+    click('Pause');
+    expect(clock()?.value).toBe('0');
+    leave();
+    expect(document.activeElement?.textContent).toBe('Star lives');
+    expect(clock()).toBe(slider);
+    expect(clock()?.value).toBe('1.75');
+    eye().forEach((value, i) => {
+      expect(value).toBeCloseTo(Number(fieldEye[i]), 6);
+    });
+    expect(document.querySelector('canvas')).toBe(canvas);
     leave();
     expect(clock()).toBeNull();
     expect(tag?.getAttribute('aria-pressed')).toBe('true');

@@ -108,6 +108,8 @@ The animations use the same canvas and camera. The slider measures progress thro
 - **Star cluster** shows gas collapsing in pockets in Carina. The points stand for young stars around NGC 3324. The clearing grows towards the model of the Gum 31 shell.
 - **Stellar winds** follows the opening around Herschel 36 in the Lagoon. The background molecular cloud stays in place as the shell expands.
 
+Choose **Star lives** in any animation to follow two [examples of stellar evolution](https://science.nasa.gov/universe/stars/). Switch between **Sun-like star** and **Massive star** to pause at the same stage and viewing angle. Their clocks differ by orders of magnitude. Try **Fusion** to compare how long they burn hydrogen, then **Core** to compare the white dwarf in a planetary nebula with a neutron star in supernova debris. Both remnants are enlarged. Some massive stars leave black holes. These examples are independent of the individual stars in the field. Go back once to resume exploring the original animation at the same stage and angle.
+
 **Hubble films** pauses the illustration. Close the film to return to the same stage or choose the named field below the film to switch to its 3D model.
 
 The two silent Hubble time-lapses are separate examples of [stellar evolution](https://science.nasa.gov/universe/stars/). They cover a young star’s jet and a supernova remnant. They do not show the entire collapse of a cloud or the moment of explosion. Both 1280 × 720 MP4 files are unchanged from NASA’s releases. They and their pages are the `hubble-timelapses` source.

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { collectProblems, expect, test } from './support';
 
 const mapUrl = './?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000';
@@ -13,14 +13,7 @@ async function nebula(page: Page, id: string) {
   return page.locator(`:is(.galaxy-drawer, .galaxy-panel) [data-nebula="${id}"]`);
 }
 
-/** Under reduced motion, two manually selected stages must still change the same canvas. */
-async function compareStages(page: Page) {
-  const viewer = page.locator('dialog.nebulae');
-  await viewer.locator('.neb-watch').click();
-  await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  const slider = viewer.getByRole('slider');
-  await expect(slider).toHaveValue('0');
-  await expect(viewer.locator('canvas')).toBeVisible();
+async function checkMotion(slider: Locator) {
   const changed = await slider.evaluate((input: HTMLInputElement) => {
     const canvas = input.closest('dialog')?.querySelector('canvas');
     const sample = document.createElement('canvas');
@@ -39,6 +32,17 @@ async function compareStages(page: Page) {
     return Array.from(first).filter((v, i) => Math.abs(v - Number(later[i])) > 12).length;
   });
   expect(changed).toBeGreaterThan(40);
+}
+
+/** Under reduced motion, two manually selected stages must still change the same canvas. */
+async function compareStages(page: Page) {
+  const viewer = page.locator('dialog.nebulae');
+  await viewer.locator('.neb-watch').click();
+  await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  const slider = viewer.getByRole('slider');
+  await expect(slider).toHaveValue('0');
+  await expect(viewer.locator('canvas')).toBeVisible();
+  await checkMotion(slider);
   await slider.press('End');
   await expect(viewer.getByRole('button', { name: 'Replay' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -198,6 +202,22 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   await expect(viewer.locator('video')).toHaveCount(0);
   await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(clock).toHaveAttribute('aria-valuetext', /Disk/);
+  const disk = await clock.inputValue();
+  await click('Star lives');
+  await expect.poll(async () => Number(await clock.inputValue())).toBeGreaterThan(0);
+  await checkMotion(clock);
+  await click('Fusion');
+  await expect(clock).toHaveAttribute('aria-valuetext', /Billions/);
+  await click('Massive star');
+  await expect(clock).toHaveAttribute('aria-valuetext', /Millions/);
+  await checkMotion(clock);
+  await click('Core');
+  await expect(clock).toHaveAttribute('aria-valuetext', /Neutron star/);
+  await click('Sun-like star');
+  await expect(clock).toHaveAttribute('aria-valuetext', /White dwarf/);
+  await click('← Star formation');
+  await expect(clock).toHaveValue(disk);
+  await expect(viewer.getByRole('button', { name: 'Star lives' })).toBeFocused();
   await click('← Pillars of Creation');
   await expect(active).toHaveText('Protostar · 2');
   await click('Reset');
