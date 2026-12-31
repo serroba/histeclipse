@@ -13,7 +13,7 @@ const table = (file: string) =>
 it('keeps every credited table on the accounts page with the reviewed digest', () => {
   const html = readFileSync('public/accounts/index.html', 'utf8');
   const sums = read('SHA256SUMS').trimEnd().split('\n');
-  expect(sums).toHaveLength(22);
+  expect(sums).toHaveLength(24);
   for (const item of sums) {
     const [sum, path] = item.split('  ');
     if (path === undefined || path === '') throw new Error('Missing path');
@@ -35,6 +35,8 @@ it('keeps profiles separate and all chart inputs rectangular and unquoted', () =
     'trade',
     'borders',
     'timber',
+    'evidence',
+    'wheat-uses',
   ]) {
     const raw = read(name + '.csv');
     expect(raw).not.toContain('"');
@@ -183,4 +185,76 @@ it('matches timberland growth to removals in the same inventory and region', () 
   }
   for (const [, , growth, removals, margin] of data)
     expect(Number(margin)).toBe(Number(growth) - Number(removals));
+});
+
+it('distinguishes a missing FAO row from a blank year and a reported zero', () => {
+  const annual = table('wheat-uses');
+  expect(annual).toHaveLength(68);
+  expect(annual.filter((r) => r[10] === '')).toHaveLength(57);
+  const old = table('wheat-legacy');
+  const modern = table('wheat');
+  for (const [i, r] of annual.entries()) {
+    const [
+      edition,
+      year,
+      supply,
+      reported,
+      other,
+      loss,
+      lossStatus,
+      residual,
+      residualStatus,
+      raw,
+      gap,
+    ] = r;
+    const legacy = i < 53;
+    const source = legacy ? old[i] : modern[i - 53];
+    if (!source) throw new Error('Missing wheat year');
+    expect([edition, year, supply, other, loss, residual]).toEqual([
+      legacy ? 'FBSH' : 'FBS',
+      source[0],
+      source[6],
+      source[11],
+      source[12],
+      source[13],
+    ]);
+    const uses = source.slice(7, 14).filter((v) => v !== '');
+    expect(Number(reported)).toBe(uses.reduce((n, v) => n + Number(v), 0));
+    expect(gap).toBe(uses.length === 7 ? String(Number(supply) - Number(reported)) : '');
+    expect(residualStatus).toBe(legacy ? 'no data rows' : 'imputed');
+    if (legacy || Number(year) < 2014) {
+      expect([loss, raw, lossStatus]).toEqual(['', '', legacy ? 'no item row' : 'blank year']);
+    } else {
+      expect(lossStatus).toBe('imputed');
+      expect(Number(loss)).toBeGreaterThan(0);
+      expect(Math.round(Number(raw) / 1000)).toBe(Number(loss));
+    }
+  }
+  expect(annual[54]?.slice(0, 7)).toEqual(['FBS', '2011', '33045', '33045', '0', '', 'blank year']);
+});
+
+it('preserves six evidence questions and the missing side of all 62 calculations', () => {
+  const rows = table('evidence');
+  expect(rows).toHaveLength(7);
+  expect(new Set(rows.map((r) => r[0])).size).toBe(6);
+  expect(rows.reduce((n, r) => n + Number(r[2]), 0)).toBe(62);
+  for (const r of rows) {
+    expect(r.slice(8, 10)).toEqual(['', '']);
+    expect(r.slice(0, 8).every(Boolean)).toBe(true);
+    expect(r.slice(10).every(Boolean)).toBe(true);
+    for (const url of [r[12], r[14]]) expect(url).toMatch(/^https:\/\//);
+  }
+  const records = table('records');
+  for (const row of rows.filter((r) => r[0]?.endsWith('Han') === true)) {
+    expect(
+      records.some(
+        (r) => r[0] === row[0] && r[5] === row[4] && r[6] === row[5] && r[9] === row[12],
+      ),
+    ).toBe(true);
+  }
+  const byTopic = (name: string) => rows.find((row) => row[0] === name);
+  expect(Number(byTopic('England and Wales')?.[4]) * 15.7).toBeCloseTo(28200497, 0);
+  const credits = [841, 1541, 2162, 400, 649, 652, 2855, 3263];
+  expect(12755 - credits.reduce((sum, v) => sum + v, 0)).toBe(392);
+  expect(byTopic('Rome')?.slice(4, 7)).toEqual(['392', 'quinariae', 'Reported delivery']);
 });

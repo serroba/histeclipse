@@ -6,7 +6,7 @@
     <title>What sustains a society? · Histeclipse</title>
     <meta
       name="description"
-      content="Compare world energy shares, changing borders, trade and timber growth. See the evidence for five societies and see the limits of each source."
+      content="Compare world energy shares, changing borders, trade and timber growth. Explore historical records and the limits of each source."
     />
     <link rel="icon" href="../favicon.svg" />
     <link rel="stylesheet" href="accounts.css" />
@@ -33,6 +33,7 @@
         ><a href="#materials">World materials</a><a href="#diet">Food needs</a
         ><a href="#profiles">Five societies</a>
         <a href="#records">Historical records</a>
+        <a href="#evidence">Evidence gaps</a>
       </nav>
       <noscript>Use the downloads below to explore the records without JavaScript.</noscript>
       <p id="status" role="status"></p>
@@ -82,6 +83,8 @@
         </div>
         <div id="profiles-grid" hidden></div>
         <div id="records" hidden></div>
+        <div id="evidence-list" aria-live="polite" hidden></div>
+        <a id="gaps-link" href="#evidence" hidden>Which measurements are missing?</a>
         <aside id="limit"></aside>
         <a href="../downloads/accounts/sources.txt">Check sources and calculations</a>
       </article>
@@ -108,6 +111,10 @@
       <details id="files">
         <summary>Download individual tables</summary>
         <ul>
+          <li>
+            Evidence gaps · <a href="../downloads/accounts/evidence.csv">Six source reviews</a> ·
+            <a href="../downloads/accounts/wheat-uses.csv">US wheat uses by edition and year</a>
+          </li>
           <li>
             World energy · <a href="../downloads/accounts/primary.csv">Areas and regions</a> ·
             <a href="../downloads/accounts/reconciliation.csv">Supply differences</a>
@@ -148,7 +155,7 @@
       </details>
     </main>
     <footer>
-      <a href="../downloads/accounts/accounts.zip" download>Download 21 tables (ZIP)</a
+      <a href="../downloads/accounts/accounts.zip" download>Download 23 tables (ZIP)</a
       ><a href="../downloads/accounts/sources.txt">Sources, methods and reuse terms</a
       ><a href="../downloads/accounts/SHA256SUMS">Checksums</a>
     </footer>

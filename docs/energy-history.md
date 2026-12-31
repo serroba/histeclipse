@@ -421,7 +421,7 @@ blank. These examples do not establish a mechanism of social collapse.
 [Open the accounts](https://histeclipse.limits.world/accounts/) from World supply,
 Food or Biomass. The page requests one CSV per selected view. Changing the account
 keeps the globe's date separate. The [source notes](../public/downloads/accounts/sources.txt)
-give the dates, geography, units and reuse terms for each of the 21 tables.
+give the dates, geography, units and reuse terms for each of the 23 tables.
 The ZIP holds those same tables with their notes and SHA-256 checksums.
 
 Each [profile](../public/downloads/accounts/profiles.csv) has eight dimensions.
@@ -482,3 +482,18 @@ The [download notes](../public/downloads/accounts/sources.txt) give column
 definitions, source editions, rights and rounding checks. On refresh, verify
 the world totals against the viewer and both partitions independently. Run
 `pnpm exec vitest run src/data/worldEnergy.test.ts src/data/societalAccounts.test.ts`.
+
+### Reviewing missing evidence
+
+[Evidence gaps](https://histeclipse.limits.world/accounts/#evidence) groups 62 incomplete
+calculations under six questions. The two Western Han entries distinguish a field force
+from a proposed garrison. The [review table](../public/downloads/accounts/evidence.csv)
+retains the observed quantity, what it measures, what is missing and the source pair.
+Never fill either blank from a delivery, requirement or difference between totals.
+
+For [wheat uses](../public/downloads/accounts/wheat-uses.csv), keep the four overlapping
+years twice, keyed by edition and year. Distinguish a missing row, a blank cell and
+a reported zero. The sum of reported uses is partial whenever any use is missing.
+Only compare all seven uses with domestic supply when every component is present.
+The companion raw-wheat series is a separate check in tonnes. The source notes give
+the three archive digests, filters, original units and conditions for reuse.
