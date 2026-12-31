@@ -158,3 +158,12 @@
 .metabolism-panel .energy-dates button[aria-pressed='true'] {
   border-color: var(--accent);
 }
+.energy-estimates {
+  font-size: 0.75rem;
+  color: #b4edff;
+}
+.energy-estimates::before {
+  content: '●';
+  color: #39ecff;
+  margin-right: 5px;
+}

@@ -15,7 +15,8 @@ import {
   western,
   type Snapshot,
 } from '../../data/societyCases';
-import { seconds, national, type Point } from '../../data/societyRates';
+import { globeSeries } from './estimatedRates';
+import { seconds, type Point } from '../../data/societyRates';
 import { type WorldEnergy, WorldEnergySchema, WorldPopulationSchema } from '../../data/worldEnergy';
 import { WORLD_YEARS } from '../../data/worldYears';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
@@ -187,7 +188,7 @@ function reporting(file: EnergyFile, shapes: CountryShape[]) {
       code,
       name,
       point: points.get(code),
-      series: national(file, code),
+      series: globeSeries(file, code),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }

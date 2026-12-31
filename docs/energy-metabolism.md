@@ -241,8 +241,47 @@ population changes the result by up to 0.82% and 0.40% respectively over 1990–
 uses July to June under the ending year. [UNSD excludes overseas territories](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=2).
 The 2023 and 2024 WDI counts match [national estimates](https://dbr.abs.gov.au/region.html?lyr=aus&rgn=AUS)
 whose [scope includes some external territories](https://www.abs.gov.au/methodologies/australias-population-country-birth-methodology/2022).
-Withhold the rate until the populations can be aligned. A single fiscal adjustment
+Keep this rate out of matched comparisons. A single fiscal adjustment
 also cannot resolve reporting years that vary by fuel.
+
+### Approximate rates on the globe
+
+The 3D comparison adds 683 estimates for 22 reporting areas over 1990–2024.
+The matched sample, country charts and all energy totals stay unchanged.
+A cyan dot, gaps in the spike and ≈ identify a proxy denominator. The UN
+flag for an estimated energy total is independent. Open **Estimate** under
+a country for its specific limitation. Rounding to three significant digits
+does not quantify uncertainty. Small differences and rankings can be misleading.
+
+- **Fiscal years.** Apply the interpolation above to Australia, Bangladesh
+  and Nepal (July to June ending in the label year), Eswatini (April to March
+  ending in that year), India and Japan (starting in April), Pakistan
+  (starting in July), Afghanistan and Iran (starting 21 March). Assume the
+  [UN conventions](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf)
+  apply throughout. Require both midyear counts around every segment. The
+  result retains the fiscal period and any territorial mismatch. For example,
+  Australia in 2013 covers July 2012 through June 2013.
+- **Mixed periods.** Use the labelled year's WDI population and 365.2425 days
+  where fuels differ in Bhutan, Egypt, Tonga, New Zealand (1990–93), Rwanda
+  (2018–24) and Samoa (2017–23). Use the same approximation for Myanmar
+  because the starting versus ending year is uncertain. These rates can be
+  biased when population or energy use changes rapidly.
+- **Different territories.** Use national WDI population and calendar days
+  for France, Italy, Norway, Switzerland, the UK and the US. Keep the energy
+  boundaries documented above, including fuel-specific differences. No
+  attempt is made to split the fuel totals across territories. Keep the
+  French coverage break in 2011 and all changes between methods.
+- **Gaps.** Leave earlier Georgia, Ukraine from 2014, Moldova and ten areas
+  without their own WDI series blank where population boundaries remain
+  unresolved or separate counts are unavailable. Missing energy stays blank.
+
+Rebuild with `python3 scripts/energy_proxies.py data-pipeline/.cache/energy/population.zip`
+from the repository root. The script checks the SHA-256 of the same WDI
+release as the matched series. The energy feature bundles whole person-days.
+Divide final TJ times 10¹² by person-days times 86,400 for W/person. Credit
+[World Bank WDI and providers](https://data.worldbank.org/indicator/SP.POP.TOTL)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the
+population inputs and UNdata and UNSD for the balances.
 
 ## What the 30 December 2026 import contains
 

@@ -1,5 +1,5 @@
 import { stops } from '../../data/societyPlaces';
-import { scale } from './spikeAtlas';
+import { estimateKey, scale } from './spikeAtlas';
 import { list, selectors, links } from './societySelectors';
 
 import { WORLD_YEARS } from '../../data/worldYears';
@@ -249,6 +249,7 @@ function showScale(
       ? [scale(state.energyBy === 'person' ? 'person' : 'power', frame.marks.length)]
       : []),
   );
+  if (state.projection === 'globe') estimateKey(ui.legend, frame.marks, frame.atlas !== undefined);
 }
 function view(
   context: Context,

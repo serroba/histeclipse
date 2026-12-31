@@ -47,10 +47,13 @@ export function spikeMaterial(): ShaderMaterial {
     },
     vertexShader: `
       varying float level;
+      varying float segment;
       #include <common>
       #include <logdepthbuf_pars_vertex>
+      attribute float dashed;
       uniform float heightScale;
       void main(){
+        segment = dashed * (position.y + 0.5);
         float h = length(instanceMatrix[1].xyz) / heightScale;
         level = h * (0.12 + 0.88 * (position.y + 0.5));
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
@@ -58,10 +61,12 @@ export function spikeMaterial(): ShaderMaterial {
       }`,
     fragmentShader: `
       varying float level;
+      varying float segment;
       #include <logdepthbuf_pars_fragment>
       uniform vec3 ramp[5];
       void main(){
         #include <logdepthbuf_fragment>
+        if (fract(segment * 4.) > .68 && segment < .92) discard;
         float v = 4. * clamp(level,0.,1.);
         int k = min(3,int(floor(v)));
         gl_FragColor=vec4(mix(ramp[k],ramp[k+1],v-float(k)),1.);
@@ -120,4 +125,22 @@ export function atlasPaint(host: LayerHost): (atlas?: Atlas) => void {
         : null,
     );
   };
+}
+
+export function estimateKey(
+  legend: HTMLElement,
+  marks: { proxy?: boolean }[],
+  spikes: boolean,
+): void {
+  const estimates = marks.filter((mark) => mark.proxy === true).length;
+  if (estimates) {
+    const key = spikes ? 'Dashed spikes' : 'Cyan tips';
+    legend.append(
+      el(
+        'div',
+        { class: 'energy-estimates' },
+        key + ' · ' + String(estimates) + (estimates === 1 ? ' estimate' : ' estimates') + ' (≈)',
+      ),
+    );
+  }
 }

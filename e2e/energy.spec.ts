@@ -761,6 +761,13 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await expect(panel).toContainText('Final energy · 1990');
   await panel.locator('[data-year="2024"]').click();
   await expect(panel).toContainText('Final energy · 2024');
+  const firstArea = panel.getByLabel('First area');
+  await firstArea.selectOption('AUS');
+  await expect(panel).toContainText('Australia · ≈3,800 W/person');
+  await expect(panel).toContainText('Dashed spikes · 1 estimate');
+  await panel.locator('.metabolism-reading summary').filter({ hasText: 'Estimate' }).click();
+  await expect(panel.getByText(/Population interpolated/)).toBeVisible();
+  await firstArea.selectOption('DNK');
   await display.selectOption('columns');
   await expect(panel.locator('.spike-scale')).toHaveCount(0);
   await display.selectOption('spikes');
