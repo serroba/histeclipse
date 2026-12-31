@@ -1,4 +1,4 @@
-import type { animation } from './evolution';
+import type { Animation, animation } from './evolution';
 import { frames } from './fieldStars';
 import { distance, travel, timeView } from './focus';
 import { particles } from './projection';
@@ -13,7 +13,7 @@ import type { Cloud } from './cloud';
 export { volume } from './cloud';
 
 export interface Model extends Approach {
-  animate(build: typeof animation): { seek: (chapter: number) => void; end: () => void };
+  animate(build: typeof animation): { seek: Animation['seek']; end: () => void };
   refresh(): void;
   reset(): void;
   side(): void;

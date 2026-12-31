@@ -180,3 +180,61 @@ export function closeUp(body: 'pillars' | 'sn1987a' | 'carina' | 'lagoon'): stri
     `void main(){${{ pillars: birth, sn1987a: explosion, carina: cluster, lagoon: cluster }[body]}}`
   );
 }
+
+// Compress the existing birth sequence into the first lifetime chapter.
+// Then show a diffuse atmosphere, winds in nested shells, or fast ejecta
+// with an irregular shock front. Both endings use the same viewing scale.
+export const stellarGas =
+  common +
+  `
+uniform float age,radius,loss,flash;
+uniform bool massive;
+uniform vec3 tint;
+void forming(){${birth}}
+void main(){
+  if(age<1. && gl_VertexID>0){
+    forming();
+    light*=(massive?1.55:1.)*(1.-smoothstep(.74,1.,age));
+    return;
+  }
+  if(gl_VertexID==0){
+    sun(vec3(0.),.38+1.7*flash,tint*(loss*1.5+3.*flash));
+    return;
+  }
+  float u=position.x, v=position.y, w=position.z;
+  float a=tau*u, b=v*2.-1., r=sqrt(1.-b*b);
+  vec3 n=vec3(r*cos(a),b,r*sin(a));
+  float fold=sin(9.*n.x+4.*n.z)*cos(12.*n.y-3.*n.x)+.45*sin(28.*n.z+17.*n.y);
+  float grain=.55+.45*sin(55.*n.x+62.*n.y+9.*fold);
+  float air=smoothstep(1.,1.1,age)*(1.-smoothstep(.01,.65,loss));
+  if(gl_VertexID<13000){
+    float d=radius*(1.+.4*w*w+.044*fold);
+    emitPoint(n*d,.056,tint*.046*radius*air*(.4+.6*grain));
+    return;
+  }
+  float angle=sin(6.*a+3.*b);
+  float size;
+  vec3 col;
+  float power;
+  if(massive){
+    float travel=clamp((age-2.91)/1.09,0.,1.);
+    float edge=.23+.65*sqrt(travel);
+    float filament=.5+.5*sin(9.*a+8.*b+4.*fold);
+    size=edge*(.76+.12*fold+.06*grain)*(.68+.3*sqrt(w));
+    col=mix(vec3(.24,.4,1.),vec3(1.,.27,.08),smoothstep(.1,.67,w+.24*fold));
+    power=(.008+.29*pow(filament,6.))*(.18+.82*grain)*loss;
+    if(w>.76){
+      size=edge*(1.+.064*fold+.024*grain);
+      col=ice;
+      power=(.034+.096*grain)*loss;
+    }
+  }else{
+    float expansion=clamp((age-2.49)/1.51,0.,1.);
+    float edge=.51+.32*expansion;
+    bool outer=w>.58;
+    size=edge*(outer?1.:.69)*(.9+.16*b*b+.038*fold+.018*angle+.063*fract(w*2.7));
+    col=outer?vec3(1.,.33,.12):vec3(.12,.83,.96);
+    power=(outer?.028:.048)*(.44+grain)*loss;
+  }
+  emitPoint(n*size,.035,col*power);
+}`;

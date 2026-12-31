@@ -18,7 +18,7 @@ export const invitations = {
   lagoon: 'Stellar winds',
 };
 
-type Chapter = readonly [label: string, pace: string, description: string];
+export type Chapter = readonly [label: string, pace: string, description: string];
 export const stories: Record<Nebula['id'], readonly Chapter[]> = {
   pillars: [
     [
