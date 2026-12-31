@@ -105,7 +105,7 @@ export function flareSources(): HTMLDialogElement {
       'We know when the pulse arrived. [Bibby et al. 2008](bibby2008) put the star cluster at 8.7 kiloparsecs, about 28,400 light-years away. Their range of 7.2 to 10.5 kiloparsecs allows roughly 23,500 to 34,200 years of travel. The departure and every pairing with Earth history use the central estimate.',
     ),
     citedParagraph(
-      'The ring cuts through a stationary model of the Milky Way seen from above, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
+      'We place SGR 1806−20 along the direction in the [McGill Online Magnetar Catalog](mcgillMagnetars), at Galactic longitude 10.00° and latitude −0.24°. We enlarge the star and its field at that location. The ring cuts through a stationary model of the Milky Way seen from above, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
     ),
     element('h3', {}, 'What could have powered the flash?'),
     citedParagraph(

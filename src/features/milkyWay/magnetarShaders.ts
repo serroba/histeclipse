@@ -95,6 +95,6 @@ export const HALO = /* glsl */ `
     float front = length(offset)-wave;
     float pulse = exp(-abs(front)*90.)+.45*exp(-abs(front)*16.);
     col += vec3(.44,.95,1.)*pulse*step(.01,wave);
-    gl_FragColor = vec4(col,1.);
+    gl_FragColor = vec4(col,clamp(max(col.b,col.r)*1.7,0.,1.));
   }
 `;

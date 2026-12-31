@@ -10,6 +10,7 @@
  */
 
 import { Group } from 'three';
+import { MAGNETAR, type FlareLens } from './flareGalaxy';
 import { patternsShown } from '../../astro/galaxyModel';
 import { ARMS } from '../../astro/milkyWay';
 import { needing } from '../../globe/layerCapabilities';
@@ -27,6 +28,8 @@ type Triple = readonly [number, number, number];
 export interface GalaxyInput {
   /** Keep the same sky up and Earth in the middle as a wave passes through the disc. */
   readonly followingWave?: boolean;
+  /** The same disc, seen face on while following the flare. */
+  readonly lens?: FlareLens;
   readonly ma: number;
   readonly sunKm: Triple;
   /** The camera is at the black hole (`centreLayer.ts`): its glow, blown up there, and the
@@ -89,10 +92,15 @@ function namesInView(
 ): RuledName[] | null {
   if (input === null || shown < 0.9 || input.atCentre === true) return null;
   const { ma, selected } = input;
+  const flare: RuledName[] =
+    topic === 'stars' && ma === 0
+      ? [{ key: 'flare', kind: 'magnetar', name: 'SGR 1806−20', at: MAGNETAR, topic: true }]
+      : [];
   const open = topic !== null && topic !== 'rest';
   // The one picked keeps its name whatever topic is open (#2332).
-  return (
-    galaxyNames(ma, patternsShown(ma) > 0.5)
+  return [
+    ...flare,
+    ...galaxyNames(ma, patternsShown(ma) > 0.5)
       .filter(({ key }) => namedUnder(topic, key) || key === selected)
       // The gold arc marks a selected arm.
       .filter(({ key }) => key !== selected || kindOf(key) !== 'arm')
@@ -103,8 +111,8 @@ function namesInView(
         topic: open,
         // Of the arms, the outer first: their names lie apart, clear of the crowd at the centre.
         weight: kindOf(name.key) === 'arm' ? Math.hypot(name.at[0], name.at[1]) : 0,
-      }))
-  );
+      })),
+  ];
 }
 
 function galaxyLabels(host: LayerHost) {
@@ -176,7 +184,7 @@ export const galaxyLayer = needing(
 
     host.afterRender(() => {
       fade();
-      stars.draw();
+      stars.draw(input?.lens?.camera);
     });
 
     return {

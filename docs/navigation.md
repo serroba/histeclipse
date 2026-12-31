@@ -235,7 +235,8 @@ Each topic ends with whom to credit. The address keeps the topic open (for
 example, `?topic=nebulae`), and such a link opens the drawer on it, or on a wide screen the side
 panel.
 
-Under **Stars**, choose **The magnetar flare** to follow the wave from SGR 1806−20.
+In **Stars**, tap **SGR 1806−20** in the Milky Way or choose **The magnetar flare** in the list.
+The star is enlarged at its estimated position, with a line to the Solar System.
 **Explore → Space** and the event on 27 December 2004 lead there too. [Open the journey](https://histeclipse.limits.world/?explore=magnetar-flare)
 and drag the star to turn it. **Next stop** shows the pulse, then the Galaxy. **Star** returns
 to the close-up. The model illustrates one possible change in the magnetic field.
@@ -243,7 +244,7 @@ Play or step through the [journey](../src/features/milkyWay/flareJourney.dom.tes
 Watch sea level and the remaining light travel distance change together. The clock switches
 to seconds near Earth. Follow the blue flash past Earth and the gold echo back from the Moon.
 **Sources** pauses playback and explains the timing. A shared link opens paused at the chosen
-point. **Exit** returns to the Galaxy. Browser Back retraces the way in.
+point. **← Milky Way** restores the previous Galaxy view. Browser Back retraces the way in.
 
 A tap on the whole Galaxy itself, or a click on a wide screen, asks what is there. The dots are a few pixels wide
 and lie on one another, so the tap searches a patch about a finger wide round itself. The drawer

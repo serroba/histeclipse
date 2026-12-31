@@ -1,10 +1,10 @@
 import { MathUtils } from 'three';
-import { LY_PER_KPC } from '../../astro/milkyWay';
+import { SOURCE } from './flareGalaxy';
 import { element } from '../../ui/dom';
 import { svg } from './galaxyPanel';
 import { magnetar } from './magnetar';
 import { DISC, galaxyBackground } from './windMap';
-import { IGNITION, DIRECT, DISTANCE, ECHO, MOON, secondsAt, type FlareMoment } from './flareTime';
+import { DISTANCE, IGNITION, DIRECT, ECHO, MOON, secondsAt, type FlareMoment } from './flareTime';
 
 const cyan = '#85f4ff';
 const gold = '#ffce74';
@@ -19,12 +19,9 @@ const line = (d: string, stroke: string) =>
 function galacticScene() {
   const sky = svg('svg', { viewBox: '0 0 480 400' });
   const root = element('div', { class: 'wind-map flare-galaxy' }, galaxyBackground(), sky);
-  const { x, sunY, perKpc } = DISC;
-  // The cluster lies towards G10.0−0.3. Ignore the small latitude in this face-on view.
-  const angle = (10 * Math.PI) / 180;
-  const distance = (DISTANCE / LY_PER_KPC) * perKpc;
-  const sx = x - Math.sin(angle) * distance;
-  const sy = sunY - Math.cos(angle) * distance;
+  const { x, y, sunY } = DISC;
+  const { x: sx, y: sy } = SOURCE;
+  const distance = Math.hypot(sx - x, sy - sunY);
   const front = disc(sx, sy, 0, '#70edff0c');
   front.setAttribute('class', 'flare-front');
   const ray = line('', cyan);
@@ -40,18 +37,31 @@ function galacticScene() {
     label(36, 103, 'SGR 1806−20'),
     disc(sx, sy, 15, '#8ffaff44'),
     disc(sx, sy, 7, cyan),
-    disc(x, 164, 3, 'white'),
+    disc(x, y, 3, 'white'),
     label(253, 170, 'Galactic centre'),
     disc(x, sunY, 12, '#ffcd7240'),
     disc(x, sunY, 5, gold),
     label(259, 350, 'Solar System'),
     point,
   );
+  const route = svg('svg', { viewBox: '0 0 480 400', class: 'flare-route', 'aria-hidden': 'true' });
+  const guide = line('M225 250L240 343', gold);
+  guide.setAttribute('stroke-dasharray', '4 5');
+  route.append(
+    guide,
+    line('M233 335L240 343L244 332', gold),
+    disc(x, sunY, 7, gold),
+    label(259, 350, 'Solar System'),
+    label(251, 303, DISTANCE.toLocaleString('en') + ' light-years'),
+    line('M155 91L117 44H23', cyan),
+    label(23, 33, 'SGR 1806−20'),
+  );
   return {
     root,
     sx,
     sy,
     sky,
+    route,
     show(fraction: number) {
       const endX = sx + (x - sx) * fraction;
       const endY = sy + (sunY - sy) * fraction;
@@ -168,17 +178,28 @@ function localScene(base: string) {
   };
 }
 
-export function flareScene(base: string): {
+interface FlareScene {
   figure: HTMLElement;
+  frame: HTMLElement;
   release: () => void;
   show(m: FlareMoment): void;
-} {
+}
+
+export function flareScene(base: string): FlareScene {
   const galaxy = galacticScene();
   const local = localScene(base);
   const caption = element('figcaption');
   const source = element('div', { class: 'flare-star' });
-  const frame = element('div', { class: 'flare-frame' }, galaxy.root, source, local.root);
+  const frame = element(
+    'div',
+    { class: 'flare-frame' },
+    galaxy.root,
+    source,
+    galaxy.route,
+    local.root,
+  );
   const figure = element('figure', { class: 'flare-scene' }, frame, caption);
+  galaxy.route.style.opacity = '0';
   let star: ReturnType<typeof magnetar>;
   function openStar() {
     const canvas = element('canvas', {
@@ -198,31 +219,36 @@ export function flareScene(base: string): {
       return;
     }
     source.hidden = false;
-    const pull = MathUtils.smoothstep(tick, -64, 0);
+    const pull = MathUtils.smoothstep(tick, -80, 0);
     const fade = MathUtils.smoothstep(tick, -36, 0);
-    const scale = 1 - 0.94 * pull;
-    // Land on the source marker, keeping the Galaxy fixed behind the retreating star.
-    const dx = (galaxy.sx / 480 - 0.5) * pull;
-    const dy = (galaxy.sy / 400 - 0.5) * pull;
+    const scale = 0.72 - 0.66 * pull;
+    // Shrink in place, leaving the route and the Sun fixed as the scales change.
+    const dx = galaxy.sx / 480 - 0.5;
+    const dy = galaxy.sy / 400 - 0.5;
     source.style.opacity = String(1 - fade);
-    galaxy.sky.style.opacity = String(MathUtils.smoothstep(tick, -15, 0));
+    galaxy.sky.style.opacity = String(MathUtils.smoothstep(tick, -38, -19));
+    galaxy.route.style.opacity = String(1 - MathUtils.smoothstep(tick, -38, -19));
     star.draw(tick, scale, dx, dy);
     caption.textContent =
-      tick < IGNITION ? '3D model · Drag to turn the star' : 'Blue wave · Initial gamma-ray pulse';
+      tick < IGNITION ? 'Star enlarged · Drag to turn it' : 'Star enlarged · Gamma-ray pulse';
   }
   return {
     figure,
+    frame,
     release() {
       star?.dispose();
       star = undefined;
       galaxy.sky.style.opacity = '1';
+      galaxy.route.style.opacity = '0';
       source.replaceChildren();
     },
     show(m: FlareMoment) {
       galaxy.root.hidden = m.local;
+      figure.classList.toggle('is-local', m.local);
       local.root.hidden = !m.local;
       if (m.tick >= 0) {
         source.hidden = true;
+        galaxy.route.style.opacity = '0';
         galaxy.sky.style.opacity = '1';
       }
       if (m.local) local.show(m.tick);

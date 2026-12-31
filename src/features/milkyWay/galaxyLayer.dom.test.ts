@@ -130,6 +130,22 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(light()).toEqual([old, young]);
   });
 
+  it('offers the magnetar at its position in Stars today, and leaves it out of other topics', () => {
+    const { fake, camera, container, frame } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    const pin = () => container.querySelector('[data-pick="galaxy:flare"]');
+    layer.update({ ma: 0, sunKm: SUN_KM, topic: 'stars' });
+    frame();
+    expect(pin()?.textContent).toBe('SGR 1806−20');
+    layer.update({ ma: 0, sunKm: SUN_KM, topic: 'arms' });
+    frame();
+    expect(pin()).toBeNull();
+    layer.update({ ma: 10, sunKm: SUN_KM, topic: 'stars' });
+    frame();
+    expect(pin()).toBeNull();
+  });
+
   it('turns grey, light kept, while colour says how we know it (#2339)', () => {
     const { fake, scene, camera, container, frame, requestRender } = host();
     const layer = galaxyLayer(fake);

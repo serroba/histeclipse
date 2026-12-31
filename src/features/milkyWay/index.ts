@@ -31,6 +31,7 @@ import { galaxyLayer } from './galaxyLayer';
 import { panelBeside, type PanelBeside } from './sidePanel';
 import { insideGalaxy, topicsOnPhones } from './galaxyTopics';
 import { flareJourney } from './flareJourney';
+import type { FlareLens } from './flareGalaxy';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
 import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
@@ -90,7 +91,8 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const flare = context.globe.addLayer(flareJourney(context));
+    const lens: FlareLens = { camera: null };
+    const flare = context.globe.addLayer(flareJourney(context, lens));
     const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
@@ -164,7 +166,7 @@ export const milkyWayFeature = feature({
         // A wide screen's panel stands where a phone's drawer does (#2343).
         panel.show(state, seen?.topic ?? null);
         const space = knownAt(seen);
-        galaxy.update(space);
+        galaxy.update(space && state.flare !== null ? { ...space, lens } : space);
         holes.show(here.update(space));
         holes.visit(state.hole, momentJulianDay(state.time));
         outer.update({ state, turned, available: outerAvailable(state) });

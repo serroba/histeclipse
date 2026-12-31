@@ -1,10 +1,11 @@
 import { MAGNETAR_START } from '../../state/slices/sheets';
-import type { LayerFactory } from '../../globe/layerHost';
+import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { animationLoop } from '../../util/animationLoop';
 import type { FeatureCore } from '../feature';
 import { earthPanel, flareSources } from './flareEarth';
+import { flareCamera, type FlareLens } from './flareGalaxy';
 import { flareScene } from './flareScene';
 import { DIRECT, ECHO, flareMoment, MOON, type FlareMoment } from './flareTime';
 import './flareJourney.css';
@@ -39,11 +40,7 @@ function layout(
   const earth = earthPanel(context);
   const sources = flareSources();
   const transport = createTransport(
-    {
-      play: { className: 'flare-play' },
-      over: true,
-      slider: sliderOptions,
-    },
+    { play: { className: 'flare-play' }, over: true, slider: sliderOptions },
     { onPlay: toggle, onSlide: seek },
   );
   const previous = button('‹', () => {
@@ -66,23 +63,27 @@ function layout(
   const exit = () => {
     context.change((state) => ({ ...state, flare: null }));
   };
-  const dialog = element(
-    'dialog',
-    { class: 'flare-journey', 'aria-label': 'The magnetar flare' },
-    element('header', {}, element('h2', {}, 'The magnetar flare'), evidence, button('Exit', exit)),
+  const journey = element(
+    'section',
+    { class: 'flare-journey', hidden: '', 'aria-label': 'The magnetar flare' },
+    element(
+      'header',
+      {},
+      button('← Milky Way', exit),
+      element('h2', {}, 'The magnetar flare'),
+      evidence,
+    ),
     element('div', { class: 'flare-body' }, scene.figure, earth.panel),
     element('div', { class: 'flare-controls' }, transport.play, previous, transport.slider, next),
     element('div', { class: 'flare-jumps' }, ...jumps),
   );
-  dialog.oncancel = (event) => {
-    event.preventDefault();
-    exit();
-  };
-  document.body.append(dialog, sources);
-  transport.join(dialog);
+  document.body.append(journey, sources);
+  transport.join(journey);
   let moment = flareMoment(0);
   return {
-    dialog,
+    journey,
+    frame: scene.frame,
+    exit,
     sources,
     transport,
     release: scene.release,
@@ -109,9 +110,50 @@ function layout(
   };
 }
 
+/** Give the journey the existing Galaxy canvas. Its labels and camera are
+ * restored together, including the Stars drawer and the reader's focus. */
+function frameJourney(host: LayerHost, lens: FlareLens, view: ReturnType<typeof layout>) {
+  let previous: Element | null = null;
+  function fit() {
+    const rect = view.frame.getBoundingClientRect();
+    if (!rect.width || !host.container.clientWidth) return;
+    lens.camera = flareCamera(rect, host.container.getBoundingClientRect());
+    host.requestRender();
+  }
+  const resize = new ResizeObserver(fit);
+  function escape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || view.sources.open) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    view.exit();
+  }
+  return {
+    enter() {
+      previous = document.activeElement;
+      view.journey.hidden = false;
+      document.body.classList.add('following-flare');
+      document.addEventListener('keydown', escape, true);
+      resize.observe(view.frame);
+      view.journey.addEventListener('scroll', fit);
+      window.addEventListener('resize', fit);
+      fit();
+    },
+    leave() {
+      resize.disconnect();
+      view.journey.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+      document.removeEventListener('keydown', escape, true);
+      lens.camera = null;
+      document.body.classList.remove('following-flare');
+      view.journey.hidden = true;
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+    },
+  };
+}
+
 /** Animate locally. Save progress roughly once per second and exactly on pause or seek,
  * without rerunning the whole viewer for every frame of the wave. */
-function player(context: FeatureCore) {
+function player(context: FeatureCore, host: LayerHost, lens: FlareLens) {
   let position = 0;
   let saved = 0;
   const view = layout(context, seek, toggle);
@@ -142,17 +184,19 @@ function player(context: FeatureCore) {
   const visibility = () => {
     if (document.hidden) toggle(false);
   };
+  const display = frameJourney(host, lens, view);
   function close() {
+    if (view.journey.hidden === true) return;
     loop.stop();
     document.removeEventListener('visibilitychange', visibility);
     view.sources.close();
-    view.dialog.close();
+    display.leave();
     view.release();
   }
   return {
     show(tick: number) {
-      if (!view.dialog.open) {
-        view.dialog.showModal();
+      if (view.journey.hidden === true) {
+        display.enter();
         view.transport.play.focus({ preventScroll: true });
         document.addEventListener('visibilitychange', visibility);
       } else if (tick === saved) return;
@@ -163,18 +207,21 @@ function player(context: FeatureCore) {
     dispose() {
       close();
       view.sources.remove();
-      view.dialog.remove();
+      view.journey.remove();
     },
   };
 }
 
-export function flareJourney(context: FeatureCore): LayerFactory<number | null> {
-  return () => {
+export function flareJourney(
+  context: FeatureCore,
+  lens: FlareLens = { camera: null },
+): LayerFactory<number | null> {
+  return (host) => {
     let journey: ReturnType<typeof player> | undefined;
     return {
       update(tick) {
         if (tick === null) journey?.close();
-        else (journey ??= player(context)).show(tick);
+        else (journey ??= player(context, host, lens)).show(tick);
       },
       dispose() {
         journey?.dispose();

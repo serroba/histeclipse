@@ -166,6 +166,7 @@
   "magellanVenus": "image or texture",
   "maunaLoa": "NOAA data file, updated in place; no DOI issued for the annual means",
   "maxwell1992": "journal article from 1992, published without a DOI",
+  "mcgillMagnetars": "live catalogue table of coordinates with no DOI for the table",
   "meeus": "book without a DOI",
   "messengerColour": "image or texture",
   "messengerMap": "image or texture",
