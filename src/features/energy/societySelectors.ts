@@ -1,3 +1,5 @@
+import { type Visit } from './balanceNotes';
+import { isContext, isGroup, hasIEA } from './historicRates';
 import { eurostat, hasEarlier } from './earlyEurope';
 import { annualEnergy } from './taiwan';
 import { amount } from './estimatedRates';
@@ -136,6 +138,27 @@ function milestones(
   );
 }
 
+export function visitBalance(context: Context, actions: Actions, records: Records): Visit {
+  return (slot, code, year) => {
+    const current = elementAt(records.selected, slot);
+    const other = elementAt(records.selected, 1 - slot);
+    const peer = other === code ? current : other;
+    if (current !== code) {
+      context.change(
+        (s) => ({
+          ...s,
+          energyArea: slot === 0 ? code : peer,
+          energyPeer: slot === 1 ? code : peer,
+        }),
+        'step',
+      );
+      const point = records.areas.find((a) => a.code === code)?.point;
+      if (point) actions.fly(point);
+    }
+    if (current === code) context.yearsTrack.visit(year, nationalYears);
+  };
+}
+
 function sourceLinks(selected: string[], year: number) {
   const european = selected.some((code) => hasEarlier(code, year));
   if (selected.includes('TWN') || european)
@@ -147,6 +170,20 @@ function sourceLinks(selected: string[], year: number) {
         : []),
       ...(european ? [link(eurostat, 'Eurostat balance ↗'), ' · '] : []),
       link('data/#energy-metabolism', 'UN series credits ↗'),
+    );
+  if (
+    selected.some(
+      (c) =>
+        isContext(c) ||
+        isGroup(c) ||
+        hasIEA(c, year) ||
+        (c === 'UKR' && (year === 2019 || year === 2020)),
+    )
+  )
+    return el(
+      'div',
+      { class: 'energy-source' },
+      'Globe supplement. Country charts keep the original UN series.',
     );
   return null;
 }

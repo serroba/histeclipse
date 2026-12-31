@@ -246,9 +246,10 @@ also cannot resolve reporting years that vary by fuel.
 
 ### Approximate rates on the globe
 
-Within the UN record the 3D comparison adds 1,044 estimates for 34 reporting areas over 1990–2024.
+The UN series has 1,044 population proxies for 34 reporting areas over 1990–2024.
+Two conditional estimates for Ukraine are separate from that baseline.
 Taiwan adds another 35 national estimates and Eurostat supplies 19 earlier
-observations, described below.
+observations. IEA sector sums add 29 earlier individual and 61 combined balances.
 The matched sample, country charts and all energy totals stay unchanged.
 A cyan dot, gaps in the spike and ≈ identify a proxy denominator. The UN
 flag for an estimated energy total is independent. Open **Estimate** under
@@ -293,10 +294,18 @@ does not quantify uncertainty. Small differences and rankings can be misleading.
   through March and the fiscal interpolation above. The population may also cover
   outlying islands. WPP estimates end in 2023. The 2024 rates include a projection,
   as does Saint Helena in 2023 because the interval needs the next midyear count.
-- **Ukraine.** Show total power and keep the rate blank from 2014. The reporting
-  note on Crimea and Sevastopol, [differences by fuel and region](https://iea.blob.core.windows.net/assets/08e3af5c-a438-4e50-b44d-1419cb7ff309/WORLDBAL_Documentation.pdf#search=Ukraine)
-  and [wartime estimates](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=101)
-  leave no defensible population match in this release.
+- **Ukraine.** In 2019 and 2020 subtract 4.634 million from the
+  [2019](https://stat.gov.ua/sites/default/files/2026-09/zb_chnas_20.pdf#page=6) and
+  [2020](https://stat.gov.ua/sites/default/files/2026-09/zb_chnas_21.pdf#page=7)
+  average populations present (42,027,809 and 41,745,385, Ukrstat, CC BY 4.0).
+  This is our sensitivity estimate. It holds the [December 2019 difference](https://ird.gov.ua/irdp/p20220041.pdf#page=25)
+  fixed for two years. It combines measurement and territorial differences.
+  The [energy account](https://stat.gov.ua/sites/default/files/2026-10/zb_per_20.pdf#page=5)
+  excludes Crimea, Sevastopol and occupied parts of Donetsk and Luhansk.
+  There is no aligned annual population for 2014–18. Leave 2021–24 blank too
+  given [changed estimates](https://iea.blob.core.windows.net/assets/2144706e-a521-4353-a9c0-2ff3b170669f/WORLDBAL_Documentation_July2025.pdf#page=613),
+  displacement and [wartime uncertainty](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=101).
+  Total power remains available.
 
 Rebuild with `python3 scripts/energy_proxies.py data-pipeline/.cache/energy/population.zip /path/to/WPP2024_TotalPopulationBySex.csv.gz`
 from the repository root. The script checks the SHA-256 of the same WDI
@@ -309,15 +318,15 @@ population inputs and UNdata and UNSD for the balances.
 ### Display coverage by year
 
 Choose [Coverage](https://histeclipse.limits.world/?layers=energy&energyView=societies&energyDisplay=coverage&energyArea=AUS&energyPeer=COK&cam=-16,156,5.1&t=2024-06-01T12:00Z&yw=1990,2024) to group both menus by data availability.
-The 219 dots cover 218 UN reporting areas and Taiwan. In total GW mode the
+The main roster covers 218 UN reporting areas and Taiwan. Five additional
+markers show other evidence. Up to four more locate combined accounts. In total GW mode the
 legend checks for an energy balance alone. In W/person mode it distinguishes
 a matched population from a proxy and a missing denominator. UN estimates of
 energy itself remain in the country details. Dots for gaps have no quantitative
 height. Changing coverage is not a change in world consumption.
 
-The table isolates the UN series. For the complete globe add one approximate
-rate in every year for Taiwan. Reclassify ten gaps in 1990 and nine in 1991
-as estimated rates using Eurostat. In 2024 this gives 219 total power
+The table isolates the UN baseline before the two conditional Ukraine rates
+and the Taiwan, Eurostat and IEA additions. The full 2024 view has 219 total power
 readings and 218 rates per person, including 32 estimates.
 
 | Year | Matched | Approximate | No population match | No balance |
@@ -359,12 +368,52 @@ Use Germany for 1990 and Croatia, Czechia, Estonia, Latvia, Lithuania, North
 Macedonia, Slovakia, Slovenia and Ukraine for 1990–91. These are retrospective
 territories, including places that were then part of larger states. Retain the
 UN figure from its first observation. At the first overlap Eurostat differs
-from the UN by −2.41% to +5.62%. Mark the source break. Leave earlier Serbia
-blank pending reconciliation with Montenegro and Kosovo. Never apportion a
-predecessor balance. Charts and aggregates retain the UN observations alone.
+from the UN by −2.41% to +5.62%. Mark the source break. Earlier Serbia belongs to a joint
+account. Charts and aggregates retain the UN observations alone.
 
-The globe now has 7,410 rates from 7,421 energy observations. Of 7,665 possible
-area-years, 244 lack a separate balance and 11 lack a population match.
+### Earlier and combined balances
+
+The main roster has 7,450 balances and 7,441 rates in 7,665 area-years.
+Of 215 slots without a separate balance, 154 link to one of 61 joint
+observations. Another nine balances lack a population match. Never add a
+combined rate to national counts or divide it among successor states.
+
+Use the [IEA Energy Statistics Data Browser](https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser?country=ETHIOPIA&fuel=Energy%20consumption&indicator=TFCShareBySector)
+public charts, 2026, [CC BY 4.0](https://www.iea.org/terms/creative-commons-cc-licenses).
+This is a work derived by Histeclipse from IEA material and Histeclipse is solely liable and responsible for this derived work. The derived work is not endorsed by the IEA or its Member countries in any manner.
+
+Rebuild with `uv run --no-project --with pyshp==2.3.1 python -B scripts/energy_gaps.py folder wpp.gz`.
+Use the WPP file above. In the private folder save the chart JSON from
+[sector](https://api.iea.org/stats/indicator/TFCShareBySector?countries=ETHIOPIA&startYear=1990)
+and [fuel](https://api.iea.org/stats/indicator/TFCbySource?countries=ETHIOPIA&startYear=1990)
+under `iea/ISO3.json` and `sources/ISO3.json` respectively. Use
+[stats keys](https://api.iea.org/stats/countries) for each code in the script.
+Save [Natural Earth populated places](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_populated_places_simple.zip)
+as `places.zip` for government seat markers. Keep the original editions for
+hash checks.
+
+Check sector totals against products within 4 TJ rounding, then exclude
+non-energy use. Follow the [area definitions](https://www.iea.org/files/2c90ff4a-8b1a-4df6-9649-cc5bfa35d527/WORLDBES_Documentation_July2026.pdf).
+Sum midyear WPP populations for former Sudan and the Netherlands Antilles
+through 2011, Serbia and Montenegro through 2004 (including Kosovo only
+through 1999), and Ethiopia with Eritrea through 1991. For Ethiopian July–June
+periods use the mean of consecutive July counts and label by start year.
+Break comparisons when scope changes.
+
+### Other evidence on the globe
+
+- Save the JSON response for [Liechtenstein, Amt für Statistik, table 551.101](https://www.statistikportal.li/de/publikation/551-energie/2025/01/v-1/p47682)
+  as `liechtenstein.json`. Select annual totals in MWh under CC BY 4.0.
+  Inputs to generation can overlap with delivered electricity.
+- [Marshall Islands OEPPC, Second National Communication, tables 16–17](https://rmi-data.sprep.org/dataset/unfccc-republic-marshall-islands)
+  gives partial fuel estimates. Keep the reorganised selection for 2000, 2005
+  and 2010 in `marshall.json` under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  Commercial kerosene is missing. Commercial LPG repeats household LPG.
+- [UN reporting scope](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf)
+  includes Monaco in France, San Marino and the Holy See in Italy, and
+  Liechtenstein in Swiss oil statistics. Links to local reports and wider
+  balances preserve those distinctions. None of these five markers contributes
+  power, a population rate or a zero to a comparison.
 
 ### Taiwan's national supplement
 

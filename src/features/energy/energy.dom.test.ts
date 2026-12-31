@@ -716,7 +716,7 @@ describe('metabolic rates anchored to Earth', () => {
     expect(panel?.querySelector('optgroup[label="No population match"]')?.textContent).toContain(
       'Ukraine',
     );
-    expect(mesh.count).toBe(219);
+    expect(mesh.count).toBe(224);
     choose('Power measure', 'power');
     expect(panel?.textContent).toContain('219 reported');
     choose('Power measure', 'person');
@@ -879,13 +879,14 @@ describe('entry points for 3D rates', () => {
   );
   it('keeps a missing year empty when opened by link with no borders available', async () => {
     const { show, container, instance, state } = setup(true);
-    show({ ...inYear(1990, 'societies'), energyArea: 'RUS', projection: 'map' });
+    show({ ...inYear(1990, 'societies'), energyArea: 'NAM', energyPeer: 'RUS', projection: 'map' });
     await vi.waitFor(() => {
       expect(instance.load?.()?.state).toBe('failed');
     });
     show();
     const panel = container.querySelector('.metabolism-panel');
-    expect(panel?.textContent).toContain('Russia');
+    expect(panel?.textContent).toContain('Russian Federation · ≈5,210 W/person');
+    expect(panel?.textContent).toContain('Namibia · Unavailable');
     expect(panel?.textContent).toContain('Unavailable');
     expect(panel?.textContent).toContain('No matching outline');
     panel?.querySelector<HTMLButtonElement>(':scope > button:not(.globe-panel-fold)')?.click();

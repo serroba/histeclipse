@@ -1,3 +1,4 @@
+import { isGroup, isContext } from './historicRates';
 import type { Metric, Point } from '../../data/societyRates';
 import { element as el } from '../../ui/dom';
 import type { Mark } from './societyLayer';
@@ -9,6 +10,9 @@ const colours = {
   'No population match': '#ffb449',
   'No balance': '#e392ff',
   Reported: '#78efb4',
+  Combined: '#ffd36d',
+  'Other evidence': '#a9b6cc',
+  'Outside period': '#a9b6cc',
 };
 type Status = keyof typeof colours;
 
@@ -17,6 +21,12 @@ export function statusOf(value: Point | undefined, metric: Metric): Status {
   if (metric === 'power') return 'Reported';
   if (value.person === null) return 'No population match';
   return value.proxy === undefined ? 'Matched' : 'Estimated';
+}
+
+function category(area: Records['areas'][number], year: number, metric: Metric): Status {
+  const row = area.series.find((p) => p.year === year);
+  if (isGroup(area.code)) return row ? 'Combined' : 'Outside period';
+  return isContext(area.code) ? 'Other evidence' : statusOf(row, metric);
 }
 
 export function coverageDots(
@@ -29,13 +39,12 @@ export function coverageDots(
   for (const area of records.areas) {
     const point = area.point;
     if (!point) continue;
-    const status = statusOf(
-      area.series.find((row) => row.year === year),
-      metric,
-    );
+    const status = category(area, year, metric);
+    if (status === 'Outside period') continue;
     const dot: Mark = { point, colour: colours[status], height: null, status };
     if (records.selected.includes(area.code)) {
-      dot.label = area.code + ' · ' + status;
+      dot.label =
+        (isGroup(area.code) ? area.name.replace(/ · .*/, '') : area.code) + ' · ' + status;
       dot.focus = () => {
         fly(point);
       };
@@ -88,15 +97,21 @@ export function groupCoverage(
 ): void {
   const groups = new Map<string, HTMLOptGroupElement>();
   for (const area of records.areas) {
-    const status = statusOf(
-      area.series.find((p) => p.year === year),
-      metric,
-    );
+    const status = category(area, year, metric);
     const group = groups.get(status) ?? el('optgroup', { label: status });
     group.append(el('option', { value: area.code }, area.name));
     groups.set(status, group);
   }
-  const ordered = ['No population match', 'No balance', 'Estimated', 'Matched', 'Reported'];
+  const ordered = [
+    'No population match',
+    'No balance',
+    'Combined',
+    'Other evidence',
+    'Estimated',
+    'Matched',
+    'Reported',
+    'Outside period',
+  ];
   for (const menu of controls.querySelectorAll<HTMLSelectElement>('.coverage-area')) {
     const selected = menu.value;
     menu.replaceChildren(
