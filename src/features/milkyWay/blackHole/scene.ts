@@ -75,10 +75,18 @@ export interface HoleScene {
   readonly dispose: () => void;
 }
 
+function effects({ stream, wind, outburst }: HoleSpace) {
+  return {
+    ...((stream ?? wind ?? outburst) && { FLOW_DISC: 1 }),
+    ...(wind && { WIND: 1 }),
+    ...(outburst && { OUTBURST: 1 }),
+  };
+}
+
 function rayMaterial(space: HoleSpace, sky: unknown) {
-  const { star, disc, stream } = space;
+  const { star, disc, stream, wind, outburst } = space;
   return new ShaderMaterial({
-    defines: space.wind ? { FLOW_DISC: 1, WIND: 1 } : stream ? { FLOW_DISC: 1 } : {},
+    defines: effects(space),
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     depthTest: false,
@@ -100,7 +108,7 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
       starColour: { value: new Vector3(...heatColor(star?.kelvin ?? 5772, 0.7)) },
       disc: { value: disc === null ? new Vector2() : new Vector2(disc.inner, disc.outer) },
       hottest: { value: HOTTEST },
-      ...(space.wind && { watched: { value: 0 } }),
+      ...((wind ?? outburst) && { watched: { value: 0 } }),
       ...(stream && {
         mu: { value: stream.fraction },
         trail: { value: stream.path },
@@ -108,7 +116,7 @@ function rayMaterial(space: HoleSpace, sky: unknown) {
         surface: { value: stream.surface },
         pull: { value: stream.pull },
       }),
-      ...((stream ?? space.wind) && {
+      ...((stream ?? wind ?? outburst) && {
         orbitLine: { value: 0 },
         flow: { value: 0 },
         haste: { value: 0 },
@@ -223,7 +231,7 @@ function picture(renderer: WebGLRenderer, space: HoleSpace) {
   screen.frustumCulled = false;
   const scene = new Scene();
   scene.add(screen);
-  const binary = space.stream ?? space.wind;
+  const binary = space.stream ?? space.wind ?? space.outburst;
   const wind = space.wind && windLight(space.wind);
   if (wind) scene.add(wind.mesh);
   const line = binary ? null : orbitLine(scene, space);

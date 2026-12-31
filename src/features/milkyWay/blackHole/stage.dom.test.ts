@@ -435,3 +435,115 @@ describe('following the gas from a donor star', () => {
     expect(drawn()).toBe(before);
   });
 });
+
+describe('MAXI J1820+070 in outburst', () => {
+  it('keeps the launch distinct from the four Chandra detections, even when motion is reduced', () => {
+    const { stage, press, live, close } = open('maxi-j1820');
+    expect(stage.textContent).toContain('7 July 2018');
+    expect(stage.textContent).not.toContain('Hot spot');
+    expect(live().title).toBe('Let time run');
+    const scene = gpu.draw.mock.lastCall?.[0] as Scene;
+    const screen = scene.children[0] as Three.Mesh<Three.PlaneGeometry, Three.ShaderMaterial>;
+    expect(screen.material.defines).toEqual({ FLOW_DISC: 1, OUTBURST: 1 });
+    press('Motion of the plasma jets · Seen');
+    expect(stage.querySelector<HTMLAnchorElement>('.grade-note a')?.href).toBe(
+      'https://doi.org/10.3847/2041-8213/ab88b6',
+    );
+    press('Orbit');
+    expect(stage.textContent).toContain('small star feeds');
+    press('Launch');
+    press('Chandra X-rays');
+    const readings = () =>
+      [...stage.querySelectorAll('.xray-knot:not([hidden]) b')].map((b) => b.textContent);
+    vi.advanceTimersByTime(4000);
+    expect(readings()).toEqual(['4.27″', '8.81″']);
+    expect(stage.querySelector('.xray-knot.resolved')?.textContent).toContain('South');
+    press('4–5 Feb 2019');
+    expect(stage.querySelector('.xray-knot.resolved')).toBeNull();
+    expect(readings()).toEqual(['6.57″', '12.82″']);
+    press('24 May 2019');
+    expect(readings()).toEqual(['9.02″']);
+    expect(stage.textContent).toContain('too faint to detect');
+    press('11 Jun 2019');
+    expect(readings()).toEqual(['9.85″']);
+    press('Replay');
+    expect(readings()).toEqual(['4.27″', '8.81″']);
+    vi.advanceTimersByTime(4400);
+    expect(readings()).toEqual(['', '']);
+    expect(stage.textContent).toContain('Between observations');
+    press('Pause');
+    vi.advanceTimersByTime(1500);
+    expect(readings()).toEqual(['', '']);
+    press('Play');
+    vi.advanceTimersByTime(6500);
+    expect(readings()).toEqual(['']);
+    vi.advanceTimersByTime(8000);
+    expect(readings()).toEqual(['9.85″']);
+    press('Back to close-up');
+    expect(live().title).toBe('Let time run');
+    expect(stage.querySelector('.xray-replay')?.hasAttribute('hidden')).toBe(true);
+    close();
+  });
+
+  it('scrubs elapsed days and compares with coasting only while a jet is tracked', () => {
+    const { stage, press, close } = open('maxi-j1820');
+    press('Chandra X-rays');
+    const slider = stage.querySelector<HTMLInputElement>('.xray-time input');
+    if (!slider) throw new Error('missing time control');
+    const seek = (day: number) => {
+      slider.value = String(day);
+      slider.dispatchEvent(new Event('input'));
+    };
+    const rings = () => stage.querySelectorAll('.comparing .xray-coast:not([hidden])').length;
+    expect(slider.max).toBe('210');
+    expect(rings()).toBe(0);
+    press('Play');
+    seek(83);
+    expect(slider.getAttribute('aria-valuetext')).toBe('Day 83 · Observed position');
+    const compare = press('Compare speeds');
+    expect(rings()).toBe(2);
+    expect(stage.textContent).toContain('0.60 ly');
+    expect(stage.textContent).toContain('0.33 light-years');
+    seek(84);
+    expect(slider.getAttribute('aria-valuetext')).toContain('Interpolated');
+    expect(stage.textContent).toContain('estimated positions');
+    expect(rings()).toBe(1);
+    press('Play');
+    vi.advanceTimersByTime(1000);
+    expect(Number(slider.value)).toBeCloseTo(114, 0);
+    seek(210);
+    expect(stage.textContent).toContain('northern knot trails its ring by about 0.11 light-years');
+    compare.click();
+    expect(compare.getAttribute('aria-pressed')).toBe('false');
+    expect(stage.textContent).toContain('shock waves');
+    seek(192);
+    expect(stage.textContent).toContain('six X-ray photons');
+    close();
+  });
+
+  it('suspends the launch clock for X-rays and resumes it on return', () => {
+    still = false;
+    const { press, close, stage } = open('maxi-j1820');
+    const scene = gpu.draw.mock.lastCall?.[0] as Scene;
+    const screen = scene.children[0] as Three.Mesh<Three.PlaneGeometry, Three.ShaderMaterial>;
+    const watched = () => screen.material.uniforms['watched']?.value as number;
+    vi.advanceTimersByTime(300);
+    press('Chandra X-rays');
+    const paused = watched();
+    expect(paused).toBeGreaterThan(0);
+    vi.advanceTimersByTime(7000);
+    expect(stage.querySelector('.xray-controls [aria-pressed=true]')?.textContent).toBe(
+      '4–5 Feb 2019',
+    );
+    expect(watched()).toBe(paused);
+    press('Back to close-up');
+    vi.advanceTimersByTime(200);
+    expect(watched()).toBeGreaterThan(paused);
+    press('Chandra X-rays');
+    close();
+    vi.advanceTimersByTime(4000);
+    expect(stage.querySelector('.xray-controls [aria-pressed=true]')?.textContent).toBe(
+      '13–14 Nov 2018',
+    );
+  });
+});

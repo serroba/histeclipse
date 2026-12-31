@@ -269,6 +269,26 @@ export function holeBody(space: HoleSpace): BodyModel {
       ...(star === null ? [] : starParts(star, space)),
       ...(orbit === null ? [] : orbitParts(orbit, space)),
       ...gasPart(space),
+      ...(space.outburst ? MAXI_JETS : []),
     ],
   };
 }
+
+const MAXI_JETS: Part[] = [
+  {
+    part: 'motion',
+    of: 'the plasma jets',
+    grade: 'seen',
+    note: 'Chandra tracked two knots of X-ray light moving away from the pair. The southern knot was too faint to see by May 2019. The replay shows measured separations along the average jet axis. The southern knot was visibly elongated in November. We compress the range of brightness and interpolate motion between visits.',
+    sources: ['espinasse2020Maxi'],
+  },
+  {
+    part: 'activity',
+    of: 'the plasma jets',
+    grade: 'modelled',
+    note: 'The southern jet comes towards us. Each flash travels a shorter distance than the one before it, so we see the flashes closer together in time. Its initial speed across the sky looks about 1.6 times as fast as light, even though the plasma travels more slowly than light.',
+    error:
+      'Chandra cannot resolve the launch. We draw it perpendicular to the disc and slow it down to show the flow. The gold rings extend the initial apparent speeds from a fit to radio and X-ray observations. Distances in light-years are projected on the sky, assuming the pair lies 9,650 light-years away.',
+    sources: ['espinasse2020Maxi'],
+  },
+];

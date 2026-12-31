@@ -50,6 +50,8 @@ export interface HoleSpace {
   readonly star: HoleStar | null;
   readonly stream: (Transfer & { readonly evidence: Overflow }) | null;
   readonly wind: Wind | null;
+  /** The July 2018 ejection, with a turning disc but no model of the feeding flow. */
+  readonly outburst: { readonly fraction: number; readonly pace: number } | null;
   readonly orbit: HoleOrbit | null;
   /** The disc of gas round one that feeds, from its inner edge to its outer. */
   readonly disc: { readonly inner: number; readonly outer: number } | null;
@@ -198,6 +200,11 @@ function overflowOf(hole: BlackHole, orbit: HoleOrbit | null, lobe: number): Hol
   return { ...flow, evidence };
 }
 
+function julyOutburst(hole: BlackHole, orbit: HoleOrbit | null, fraction: number, rim: number) {
+  if (hole.key !== 'maxi-j1820' || hole.kind !== 'xray' || orbit?.e !== 0) return null;
+  return { fraction, pace: Math.sqrt((1 - fraction) / rim ** 3) };
+}
+
 /** Lay `hole` out for the close-up. */
 export function holeSpace(hole: BlackHole): HoleSpace {
   const suns = valueOf(hole.suns);
@@ -205,6 +212,7 @@ export function holeSpace(hole: BlackHole): HoleSpace {
   const starSuns = hole.star === undefined ? USUAL_STAR : valueOf(hole.star.suns);
   const orbit = orbitOf(hole, suns + starSuns, horizon);
   const lobe = rocheLobe(suns / starSuns);
+  const fraction = starSuns / (suns + starSuns);
   const stream = overflowOf(hole, orbit, lobe);
   const outer = stream?.rim ?? DISC_FILLS * lobe;
   const star = orbit === null ? null : starOf(hole, starSuns, orbit, horizon);
@@ -226,9 +234,10 @@ export function holeSpace(hole: BlackHole): HoleSpace {
     horizonKm: horizon,
     stream,
     star,
+    outburst: julyOutburst(hole, orbit, fraction, outer),
     wind:
       hole.key === 'cygnus-x1' && hole.kind === 'xray' && orbit?.e === 0 && star?.width === 'light'
-        ? stellarWind(starSuns / (suns + starSuns), outer, star.radius, orbit, horizon)
+        ? stellarWind(fraction, outer, star.radius, orbit, horizon)
         : null,
     orbit,
     disc:

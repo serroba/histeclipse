@@ -37,9 +37,11 @@ function binaryPanel(space: HoleSpace) {
     element(
       'p',
       {},
-      space.wind
-        ? 'The black hole probably spins fast. The model leaves that spin out. Astronomers agree the star blows a wind, but disagree about whether extra gas leaves the side facing the black hole. Try “Focus the wind” to see that possibility in amber.'
-        : `Astronomers detected the hot spot from shifts in the light of ${lines ?? 'the gas'}. The model places it where the gas stream meets the disc. The colours and streaks are illustrative. Time slows as you zoom in, so you can follow the gas.`,
+      space.outburst
+        ? 'The launch repeats in slow motion. The clock follows the orbiting gas. The jets’ width, colours and speed here are illustrative. Switch to Chandra to see where the plasma was detected months later.'
+        : space.wind
+          ? 'The black hole probably spins fast. The model leaves that spin out. Astronomers agree the star blows a wind, but disagree about whether extra gas leaves the side facing the black hole. Try “Focus the wind” to see that possibility in amber.'
+          : `Astronomers detected the hot spot from shifts in the light of ${lines ?? 'the gas'}. The model places it where the gas stream meets the disc. The colours and streaks are illustrative. Time slows as you zoom in, so you can follow the gas.`,
     ),
     evidence,
   );
@@ -114,11 +116,15 @@ export function binaryLabels(space: HoleSpace): {
 } {
   const { panel, reveal } = binaryPanel(space);
   const star = label(space.wind ? 'Blue supergiant' : 'Donor star', 'donor', reveal);
-  const spot = space.wind ? null : label('Hot spot', 'spot', reveal);
+  const spot = space.stream && label('Hot spot', 'spot', reveal);
   const hole = label('Black hole', 'centre', reveal);
   const says = captions(space);
   function describe(now: Drawn, near: boolean, tracking: boolean) {
     const inDisc = now.star?.shown !== true && now.shadowPx < 24;
+    if (space.outburst && !inDisc)
+      return near
+        ? 'On 7 July 2018, two jets of plasma shot away from the disc. Chandra picked them up four months later.'
+        : 'The small star feeds the disc. During the 2018 outburst, plasma escaped in opposite directions above and below it.';
     return inDisc
       ? says.disc(now.across * space.horizonKm)
       : near

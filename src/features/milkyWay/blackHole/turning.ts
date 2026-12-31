@@ -21,8 +21,8 @@ const LIFELIKE = 1.33;
 
 /** Seconds gas `r` from the black hole takes to go round it, by Kepler's third law. Around one
  * that does not spin it holds right down to the disc's inner edge, by a clock far away. */
-export function lapSeconds({ orbit, stream, wind }: HoleSpace, r: number): number {
-  const binary = stream ?? wind;
+export function lapSeconds({ orbit, stream, wind, outburst }: HoleSpace, r: number): number {
+  const binary = stream ?? wind ?? outburst;
   if (orbit === null || binary === null) return Infinity;
   return (orbit.periodDays * DAY * (r / orbit.a) ** 1.5) / Math.sqrt(1 - binary.fraction);
 }

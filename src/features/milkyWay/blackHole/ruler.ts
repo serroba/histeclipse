@@ -21,7 +21,7 @@ function stopsOf(space: HoleSpace): ZoomStop[] {
   return [
     { distance: besideView(space).away, label: 'Black hole', title: 'The black hole’s shadow' },
     // Only where the gas is drawn all the way: elsewhere there is nothing to see between.
-    ...((stream || space.wind) && disc
+    ...((stream || space.wind || space.outburst) && disc
       ? [
           {
             distance: realTimeAt(space),

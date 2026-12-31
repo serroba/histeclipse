@@ -1,6 +1,6 @@
-/** A spherical supergiant with fine, turbulent structure and a hazy limb. Its size comes
+/** A spherical star with fine, turbulent structure and a hazy limb. Its size comes
  * from the binary fit. The texture and blue-white light are illustrative. */
-export const SUPERGIANT = /* glsl */ `
+export const ROUND_STAR = /* glsl */ `
   float companion(vec3 origin, vec3 ray, bool streaming, inout vec3 light) {
     vec3 to = donor-origin;
     float centre = dot(to,ray);
@@ -8,6 +8,13 @@ export const SUPERGIANT = /* glsl */ `
     if (centre <= 0.0) return 1e5;
     float radius = starRadius/separation;
     float gap = max(0.0,r-radius);
+#ifdef OUTBURST
+    light += starColour*0.52*exp(-gap*45.0);
+    if (r > radius) return 1e5;
+    float chord = sqrt(radius*radius-r*r);
+    light = starColour*(0.42+0.68*chord/radius);
+    return centre-chord;
+#else
     light += vec3(0.16,0.41,1.0)*(0.32*exp(-gap*10.0)+0.65*exp(-gap*82.0));
     if (r > radius) return 1e5;
     float depth = centre-sqrt(radius*radius-r*r);
@@ -19,6 +26,7 @@ export const SUPERGIANT = /* glsl */ `
     vec3 surfaceLight = mix(vec3(0.09,0.32,0.88),vec3(1.18,1.54,2.0),hot);
     light = surfaceLight*(0.14+0.86*angle) + vec3(0.31,0.62,1.0)*pow(1.0-angle,5.0);
     return depth;
+#endif
   }
 `;
 
@@ -43,12 +51,37 @@ export const JETS = /* glsl */ `
     vec3 light = vec3(0.34,0.055,0.68)*halo*0.36
       + vec3(0.50,0.34,1.0)*body*(0.18+1.35*threads)
       + vec3(0.49,1.0,1.2)*spine*(0.48+threads);
+#ifdef OUTBURST
+    // Repeat the launch in slow motion. The approaching knot appears farther
+    // out at a given arrival time. Compress the contrast so both stay visible.
+    float arrival = 1.0 - 0.85*toward;
+    float phase = fract(watched*0.24 + 0.13);
+    float front = phase*1.34*away/arrival;
+    float offset = (h-front)/max(1.0,0.09*front);
+    float pulse = exp(-offset*offset)*(1.0-smoothstep(0.78,1.0,phase));
+    float tail = smoothstep(-6.0,0.0,offset)*(1.0-smoothstep(0.0,1.5,offset))*(1.0-smoothstep(0.78,1.0,phase));
+    float fade = smoothstep(2.0,3.7,h);
+    vec3 shell = vec3(0.81,0.47,1.0)*exp(-x*x*0.64)*pulse;
+    return fade*(light*(0.22+knots*knots)*(0.55+tail*2.0)+shell)/max(0.44,arrival);
+#else
     // Doppler brightening for a continuous jet at about half light speed.
     float boost = 0.75 / pow(1.0-0.5*toward,2.0);
     float fade = smoothstep(2.0,3.7,h)*(1.0-smoothstep(0.55,2.4,h/separation));
     return light*fade*boost*(0.29+1.75*knots*knots);
+#endif
   }
 
+#ifdef OUTBURST
+  // Closest approach of the sight line to a straight polar axis.
+  vec3 jets(vec3 origin, vec3 ray, float until) {
+    float depth = -dot(origin.xy,ray.xy)/max(1e-8,dot(ray.xy,ray.xy));
+    if (depth <= 0.0 || depth >= until) return vec3(0.0);
+    vec3 p = origin+depth*ray;
+    float across = dot(p.xy,normalize(vec2(-ray.y,ray.x)));
+    float fade = smoothstep(0.0,0.38,depth/length(origin));
+    return fade*jetLight(p.z*separation,across*separation,-sign(p.z)*ray.z,pixel*depth*separation);
+  }
+#else
   // The wind pushes both jets away from the star. Let the slope build up over
   // roughly one separation, exaggerating it for visibility ([Prabu et al. 2026](doi:10.1038/s41550-026-02828-3)).
   // Find the closest point on the bent axis by projecting its local tangent
@@ -77,4 +110,5 @@ export const JETS = /* glsl */ `
     float fade = smoothstep(0.0,0.38,depth/length(origin));
     return fade*jetLight(z*separation,across*separation,toward,pixel*depth*separation);
   }
+#endif
 `;

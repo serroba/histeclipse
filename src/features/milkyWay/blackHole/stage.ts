@@ -13,6 +13,7 @@ import { animationLoop } from '../../../util/animationLoop';
 import { journey, type Passage } from '../../nebulae';
 import { gradeChips } from '../gradeChips';
 import { binaryLabels } from './binaryPanel';
+import { chandraReplay } from './chandra';
 import { liveClock } from './liveClock';
 import { holeBody } from './parts';
 import { holeRuler } from './ruler';
@@ -109,8 +110,9 @@ function jumps(space: HoleSpace, scene: () => HoleScene | undefined, away: () =>
   const beside = besideView(space);
   const go = (view: View) => () => scene()?.go(view);
   const stream = follow && button(space.wind ? 'Stellar wind' : 'Gas stream', go(follow));
-  const hole = button(follow ? 'Shadow' : 'The black hole', go(beside));
-  const orbit = whole === null ? null : button(follow ? 'Orbit' : 'The orbit', go(whole));
+  const hole = button(space.outburst ? 'Launch' : follow ? 'Shadow' : 'The black hole', go(beside));
+  const orbit =
+    whole === null ? null : button(follow || space.outburst ? 'Orbit' : 'The orbit', go(whole));
   // Which way Earth lies means something only for an orbit placed in space.
   const earth =
     space.orbit?.known === 'whole'
@@ -162,12 +164,17 @@ function header(
   };
 }
 
+function firstView(space: HoleSpace): View {
+  if (space.outburst) return besideView(space);
+  return streamView(space) ?? orbitView(space) ?? besideView(space);
+}
+
 /** Open it; the function given back closes it at once, with no way out flown. */
 export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const space = holeSpace(hole);
   const name = `${hole.name}, close up`;
   const dialog = element('dialog', { class: 'hole-stage', 'aria-label': name });
-  const guide = space.stream || space.wind ? binaryLabels(space) : null;
+  const guide = space.stream || space.wind || space.outburst ? binaryLabels(space) : null;
   if (guide) dialog.classList.add('binary-stage');
   if (space.wind) dialog.classList.add('wind-stage');
   const field = element('div', { class: 'neb-field hole-field' });
@@ -200,6 +207,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     return shown && { at: shown.pull, farthest: shown.farthest };
   });
   const top = header(space, trip, () => scene);
+  const replay = space.outburst && live && chandraReplay(dialog, top.node, live);
   dialog.append(
     field,
     star.node,
@@ -216,6 +224,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   dialog.addEventListener(
     'close',
     () => {
+      replay?.stop();
       time.stop();
       scene?.dispose();
       scene = undefined;
@@ -227,8 +236,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   document.body.append(dialog);
   dialog.showModal();
   try {
-    const first = streamView(space) ?? orbitView(space) ?? besideView(space);
-    scene = holeScene(field, space, first, drawn);
+    scene = holeScene(field, space, firstView(space), drawn);
     if (live) {
       scene.turn(0, 0);
       live.begin();
