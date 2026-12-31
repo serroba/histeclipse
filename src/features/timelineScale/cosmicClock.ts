@@ -342,6 +342,7 @@ export function mountCosmicClock(
   let shownMark: string | null = null;
   function render(state: ViewState): void {
     if (tour.open()) return;
+    if (state.flare !== null) stop();
     tour.update(state);
     const age = ageOf(state);
     map.show(age, transport);

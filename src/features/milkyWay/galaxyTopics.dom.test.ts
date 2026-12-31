@@ -217,7 +217,11 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(body()?.querySelector('.galaxy-drawer-said')?.textContent).toContain(
       'In grey, the model',
     );
-    expect(lines().map((line) => line.dataset['pick'])).toEqual(['galaxy:sun', 'galaxy:nearby']);
+    expect(lines().map((line) => line.dataset['pick'])).toEqual([
+      'galaxy:sun',
+      'galaxy:nearby',
+      'galaxy:flare',
+    ]);
     // Another topic has no switch, and its own key whatever the choice.
     drawer.update({ ...shows('arms'), colourBy: 'known' });
     expect(colours()?.hidden).toBe(true);
@@ -230,7 +234,11 @@ describe('the Galaxy’s drawer (#2333)', () => {
     drawer.update(shows('stars'));
     expect(body()?.querySelector('h2')?.textContent).toBe('Stars');
     expect(body()?.querySelector('.galaxy-drawer-said')?.textContent).toContain('is a model');
-    expect(lines().map((line) => line.dataset['pick'])).toEqual(['galaxy:sun', 'galaxy:nearby']);
+    expect(lines().map((line) => line.dataset['pick'])).toEqual([
+      'galaxy:sun',
+      'galaxy:nearby',
+      'galaxy:flare',
+    ]);
     const foot = () => body()?.querySelector('.galaxy-drawer-sources');
     expect(foot()?.querySelector('a')?.textContent).toBe('Hipparcos');
     for (const topic of ['black-holes', 'nebulae', 'arms', 'planets'] as const) {

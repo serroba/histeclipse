@@ -14,6 +14,7 @@ import {
 import { TOPICS } from './topics';
 import { frameSpan, showsFrame } from './frame';
 import source from './destinations.ts?raw';
+import flare from './flareDestination.ts?raw';
 
 const NOW = new Date('2026-11-15T00:00:00Z');
 
@@ -118,10 +119,14 @@ describe('a link to a destination', () => {
 
 describe('the registry loads nothing', () => {
   it('Given its source, Then it fetches no data and imports only types and the anchor link maths', () => {
-    expect(source).not.toMatch(/fetch|import\(/);
+    expect(source + flare).not.toMatch(/fetch|import\(/);
+    expect(flare.match(/^import .*$/gm)).toEqual([
+      "import type { Destination } from './destinations';",
+    ]);
     const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
     expect(source).toContain("import type { Topic } from './topics';");
     expect(imports).toEqual([
+      './flareDestination',
       './topics',
       '../state/viewState',
       '../time/present',

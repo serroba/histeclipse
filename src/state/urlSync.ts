@@ -44,6 +44,7 @@ export interface UrlSync {
 export function isStep(before: ViewState, after: ViewState): boolean {
   return (
     (before.interior === null) !== (after.interior === null) ||
+    (before.flare === null) !== (after.flare === null) ||
     (before.outflow === null) !== (after.outflow === null) ||
     (before.cosmos === null) !== (after.cosmos === null) ||
     // Back retraces visits inside the Milky Way and beyond it.

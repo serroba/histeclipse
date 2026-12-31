@@ -10,10 +10,35 @@
 
 import { citedIds, plainText } from '../../sources/cite';
 import type { BlackHole } from '../../data/blackHoles';
+import { FLARE_VIEW } from '../../explore/flareDestination';
 import { BLACK_HOLE_CAMERA, WIND_VIEW } from '../../explore/destinations';
 import type { Passage } from '../../text/passages';
 import { blackHoleFacts } from './blackHoleFacts';
 import { FAMOUS, FAMOUS_KINDS, famousKey, type FamousObject } from './famousObjects';
+
+export const flarePassage: Passage = {
+  id: 'story:magnetar-flare',
+  kind: 'deep-sky',
+  title: 'The magnetar flare',
+  text: 'Follow gamma rays from SGR 1806−20 across the Milky Way. Watch sea level rise during their flight. On 27 December 2004 the pulse disturbed Earth’s ionosphere and the Moon sent back an echo.',
+  sources: [
+    'bibby2008',
+    'mereghetti2005',
+    'inan2007',
+    'reid2019',
+    'bintanja',
+    'chauvetUnesco',
+    'pmip4Lgm',
+    'jakobsson2017',
+    'murchie2021',
+    'stonehengeTimeline',
+    'mcconnell2018',
+    'nssdcaChronology',
+    'blueMarble',
+    'moonKit',
+  ],
+  anchors: [{ body: 'earth', label: 'Follow the wavefront', view: FLARE_VIEW }],
+};
 
 export const windPassage: Passage = {
   id: 'story:black-hole-winds',

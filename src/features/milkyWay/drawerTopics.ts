@@ -159,6 +159,12 @@ function starRows(): RowGroup[] {
           second: 'is as far as they reach',
           to: { 'data-pick': 'galaxy:nearby' },
         },
+        {
+          name: 'The magnetar flare',
+          kind: 'measured',
+          note: 'Follow the flash to Earth and its echo from the Moon',
+          to: { 'data-pick': 'galaxy:flare' },
+        },
       ],
     },
   ];
