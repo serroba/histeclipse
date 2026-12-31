@@ -210,6 +210,15 @@ export function societyNotes(loader: Loader, account: WorldAccount): HTMLElement
     else section.append(comparison('dietary', loader), regionalFood());
   } else if (account === 'biomass') section.append(romanFuel());
   else return null;
-  section.append(element('p', {}, link(SOCIETY.bundle, 'Energy and society · Eight tables (ZIP)')));
+  const view = { world: 'energy', food: 'wheat', biomass: 'profiles' }[account];
+  section.append(
+    element(
+      'p',
+      {},
+      link(SOCIETY.accounts + '#' + view, 'Explore societal accounts'),
+      ' · ',
+      link(SOCIETY.bundle, 'Energy and society · Eight tables (ZIP)'),
+    ),
+  );
   return section;
 }

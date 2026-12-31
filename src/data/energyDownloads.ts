@@ -61,6 +61,9 @@ export const LABOUR = {
 
 const society = 'downloads/energy-society/';
 export const SOCIETY = {
+  accounts: 'accounts/',
+  accountsZip: 'downloads/accounts/accounts.zip',
+  accountsNotes: 'downloads/accounts/sources.txt',
   uses: society + 'useful/end-uses.csv',
   totals: society + 'useful/totals.csv',
   returns: society + 'returns/final.csv',

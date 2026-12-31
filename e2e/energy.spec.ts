@@ -480,3 +480,46 @@ test('compare Denmark with night lights and return, including the 1990 gap @mobi
     }
   }
 });
+
+test('explore the societal accounts and their evidence limits @mobile', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/downloads/accounts/')) requested.push(r.url().split('/').pop() ?? '');
+  });
+  await page.goto('./accounts/#energy');
+  const value = page.locator('#value');
+  const year = page.getByRole('slider', { name: 'Account year' });
+  const choice = page.getByRole('combobox');
+  const tab = (name: string) => page.getByRole('link', { name, exact: true }).click();
+  await expect(value).toHaveText('81.47 EJ');
+  expect(requested).toEqual(['energy.csv']);
+  await choice.selectOption({ label: 'Watts per resident' });
+  await year.press('Home');
+  await expect(value).toHaveText('6,372 W per resident');
+  await tab('US wheat');
+  await expect(value).toHaveText('8.217 million tonnes');
+  await expect(page.locator('#reading')).toContainText('8.833');
+  await tab('UK coal');
+  await expect(value).toHaveText('4.08 tons');
+  await year.press('Home');
+  await expect(value).toHaveText('1.91 tons');
+  await tab('World materials');
+  await expect(value).toHaveText('1,094.00 Gt');
+  await year.press('Home');
+  await expect(page.locator('#reading')).toContainText('No previous stock');
+  await tab('Food needs');
+  await expect(value).toContainText('43.8 kcal');
+  await page.getByRole('slider', { name: 'Hypothetical reduction' }).press('End');
+  await expect(value).toContainText('-864.0 kcal');
+  await tab('Five societies');
+  await expect(page.locator('#profiles-grid .tile')).toHaveCount(8);
+  await choice.selectOption({ label: 'Western Han' });
+  await expect(page.locator('#profiles-grid')).toContainText('Around 2 CE');
+  await choice.selectOption({ label: 'Eastern Han' });
+  await expect(page.locator('#profiles-grid')).toContainText('57–146 CE');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await tab('US energy');
+  await expect(year).toHaveValue('1949');
+});

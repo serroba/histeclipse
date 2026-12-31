@@ -1,0 +1,66 @@
+SOCIETAL ACCOUNTS • Histeclipse • 31 December 2026
+The 14 data tables and the profile register have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
+
+US ENERGY
+
+energy.csv, sectors.csv and benchmarks.csv • US Energy Information Administration (EIA), Monthly Energy Review, December 2026, Tables 2.1a and 2.1b. Earlier totals from US Primary Energy Consumption 1635–1945, October 2026. US government statistics.
+https://www.eia.gov/totalenergy/data/monthly/pdf/sec2.pdf#page=4
+https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.01A
+https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.01B
+https://www.eia.gov/about/copyrights_reuse.php
+https://serroba.github.io/histeclipse-earth/releases/us-history-1.0.0/sources.json
+https://serroba.github.io/histeclipse-earth/releases/energy-rates-1.0.0/sources.json
+July residents of the 50 states and DC from US Census P25-465 for 1949, HS-1 for 1950–79, then World Bank World Development Indicators SP.POP.TOTL, December 2026, CC BY 4.0. Earlier totals have different coverage and wood definitions. No per-person rate is assigned before 1949.
+https://www2.census.gov/library/publications/1971/demographics/P25-465.pdf#page=14
+https://www2.census.gov/about/history/agency-history/innovations/data-collection/pop-clock/statab-hs-01.pdf
+https://data.worldbank.org/indicator/SP.POP.TOTL
+Annual records use month code 13. Gross heat and captured energy basis. One quadrillion Btu is 1.05505585262 EJ. Average watts divide joules by residents and seconds in that calendar year. Figures include economy-wide consumption. In each sector direct primary use plus electricity sales gives end use. Power sector input less electricity sold gives losses. They include conversion, plant use, transmission, distribution and unaccounted electricity. The losses are assigned according to sales. Electric power covers utilities through 1988 and includes independent producers from 1989. The small primary minus sector difference reflects sector-specific heat factors for coal and gas. Rounding also affects totals. Do not add primary to end use. No equipment efficiency or useful work is estimated.
+
+federal.csv • US Department of Energy, FY2021 report on federal energy management, page 2. Selected site energy for October 2020 to September 2021. The total repeats the three components. Multiply trillion Btu by 1.05505585262 to get PJ. Energy costs and physical use are separate. Defence is included. These amounts cannot be added to the calendar-year national series or assigned to administration alone.
+https://www.energy.gov/documents/fy21annualreportpdf#page=2
+
+FOOD
+
+wheat.csv and wheat-legacy.csv • FAO. 2026. FAOSTAT Food Balances (FBS, 2010–2024) and FAO. 2023. FAOSTAT Food Balances (FBSH, old methodology and population, 1961–2013), respectively. CC BY 4.0. United States 231, wheat and products 2511. Calendar years, thousand metric tonnes. Populated quantities carry I for imputed, except modern domestic supply marked E for estimated. Keep the overlapping editions separate. No loss or residual row in the old edition. Modern losses are unavailable before 2014. Losses in the supply chain differ from household waste.
+https://www.fao.org/faostat/en/#data/FBS
+https://www.fao.org/faostat/en/#data/FBSH
+https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+Stock build equals change in inventories, positive for accumulation. The modern source has this sign. Reverse the old variation sign for the same interpretation. Production less domestic supply equals net exports plus stock build plus the supply gap. Net exports subtract imports. The domestic check subtracts reported uses from supply and keeps the publisher's own signed residual separate. Missing cells remain missing. Nothing is assigned to force agreement.
+world-wheat.csv • Same FAO FBS edition, global wheat and products. Histeclipse calculated food and feed shares of published domestic supply, the supply check and uses less supply. Unlike the US file this last check starts with the uses. World reported imports can differ from exports. The discrepancy cannot be counted as spare food.
+usda.csv • USDA World Agricultural Outlook Board, World Agricultural Supply and Demand Estimates 678, 10 December 2026, page 11. US all wheat, million bushels, June to May. Feed includes residual. Keep 2025/26 as an estimate. The separate FAO calendar series includes products. Do not splice them.
+https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf#page=11
+dietary.csv • FAO. 2026. FAOSTAT Suite of Food Security Indicators. CC BY 4.0. World estimates 2000–2024. Histeclipse matched supply used in the undernourishment calculation with minimum and average requirements from this same series. The four gaps apply hypothetical reductions of 0, 10, 20 and 25 percent to supply before subtracting the requirement. Break-even reduction equals 100 times one minus requirement divided by supply. Units are kcal per person per day. These scenarios do not measure waste, intake, distribution or transferable surplus.
+https://www.fao.org/faostat/en/#data/FS
+
+BRITISH COAL
+
+coal.csv • Numerical facts transcribed from D. A. Thomas as printed by W. J. Ashley, The Tariff Problem (1903), pages 100–101. Historical UK including all Ireland. Historical tons, with no metric conversion. Exports include coal, coke, patent fuel and bunkers. Retained coal is production less these exports. The estimates for early production and bunkers carry flags. Tons per head are the published rounded figures. Retention is not measured household consumption or useful heat.
+https://archive.org/download/tariffproblem00ashl/page/n112.jpg
+inland.csv • UK Department for Energy Security and Net Zero, historical coal statistics, 30 July 2026. Contains public sector information licensed under the Open Government Licence v3.0. Histeclipse selected periods and converted to million metric tonnes per year. These are ten-year means. The last window extends to 1902 and has within_window set to zero. Imports are unreported. Supply less overseas shipments and bunkers equals inland use within rounding. Do not attach a whole period to its first year.
+https://www.gov.uk/government/statistical-data-sets/historical-coal-data-coal-production-availability-and-consumption
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+WORLD MATERIALS
+
+materials.csv • Wiedenhofer and colleagues, MAT_STOCKS v1.0.0 (2024), CC BY 4.0. Modelled stocks in gigatonnes, additions and retirements in gigatonnes per year. Histeclipse summed four flows in each direction across the existing 177-country aggregate. Change less net additions subtracts additions and adds retirements to the annual stock change. The rounding allowance includes two stocks at four significant figures and eight components at three. No previous stock for 1900. The last two flags identify date coverage only. No extraction or energy values enter this account. Retirements do not establish replacement, recovery or reuse.
+https://doi.org/10.5281/zenodo.12794253
+https://doi.org/10.1111/jiec.13575
+
+PROFILE REGISTER
+
+profiles.csv • Histeclipse evidence inventory. Each record describes the scope and uncertainty for one dimension of one case. A gap applies to this collection. It never means that activity was absent. Confidence describes suitability for the stated comparison, not the quality of a society. Annual or period values remain in the source tables. Western and Eastern Han are separate. Neither ancient institutional codes nor unverified reconstructions of historical consumption are included.
+Roman atmospheric model and source notes https://doi.org/10.5194/cp-15-1885-2019
+Han registers and chronology https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf
+Tikal catchment and settlement estimates https://doi.org/10.1073/pnas.1408631111
+US labour and modern outcome data are described in the companion notes at ../labour/README.txt and ../energy-society/indicators.txt on the data site.
+
+PHYSICAL SERVICES
+
+lighting.csv • Selected numerical facts from Henry Schroeder, History of Electric Light, Smithsonian Miscellaneous Collections 76(2), publication 2717, 1923, pages 52–53. Early 1881 carbon lamp and the 100 W gas-filled tungsten lamp described in 1923. US public-domain publication. Histeclipse calculated kWh per million emitted lumen-hours as 1,000 divided by lumens per watt. Keep initial and lifetime mean ratings separate. Values are approximate. Extra digits show the calculation. This comparison excludes the fixture, room, generation and prices. It does not measure adoption or household use.
+https://repository.si.edu/items/2726a0e5-065a-4322-a060-f4a3ce0e1ccf
+https://archive.org/download/historyofelectri00schr/page/n67.jpg
+https://archive.org/download/historyofelectri00schr/page/n68.jpg
+
+renewal.csv • NYC Mayor’s Office of Operations, NYC Open Data, Mayor’s Management Report, Agency Performance Indicators (rbed-zzin). Updated 16 November 2026. Extracted 31 December 2026. Fiscal years end 30 June. Histeclipse selected June year-to-date results for NYC DOT 9227 and DDC 2079. DOT measures in-house milling and resurfacing across the city, including arterial highways. DDC counts full reconstruction with a new concrete base and asphalt surface for client agencies. Equivalent square metres equal reported lane miles times 12 times 5,280 times 0.3048 squared, rounded to the nearest square metre. Different programmes may overlap. Do not sum them. Neither identifies unique streets, thickness, material mass, retirement or energy costs.
+https://data.cityofnewyork.us/d/rbed-zzin
+https://www.nyc.gov/content/dam/nycgov/opendata/downloads/open-data-coordinators/NYC_OpenData_TechnicalStandardsManual.pdf#page=6

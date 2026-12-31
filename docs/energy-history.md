@@ -415,3 +415,33 @@ to its members. The productivity cases vary the GDP or energy convention.
 Recovery dates use five benchmarks for each of GDP and supply. The seven-country
 sample pairs living standards with governance intervals, leaving 2001 governance
 blank. These examples do not establish a mechanism of social collapse.
+
+## Societal accounts
+
+[Open the accounts](https://histeclipse.limits.world/accounts/) from World supply,
+Food or Biomass. The page requests one CSV per selected view. Changing the account
+keeps the globe's date separate. The [source notes](../public/downloads/accounts/sources.txt)
+give the dates, geography, units and reuse terms for each of the 15 tables.
+The ZIP holds those same tables with their notes and SHA-256 checksums.
+
+Each [profile](../public/downloads/accounts/profiles.csv) has eight dimensions.
+Western and Eastern Han remain distinct. A gap records the lack of a defensible
+match. A model domain, a settlement and a polity can have different populations.
+No comparison ranks societies or infers collapse.
+
+- Compare US primary consumption with the sum of end use and electrical losses.
+  Keep the small signed difference due to heat factors. Leave earlier per-person
+  rates blank. End use cannot establish equipment efficiency.
+- Count inventory changes when comparing production with net exports. The two
+  FAO wheat editions use opposite stock signs. The dietary experiment uses the
+  separate world requirement series and hypothetical supply reductions.
+- Preserve UK coal in its original historical tons, with all Ireland included.
+  Inland consumption in metric tonnes has a different period and definition.
+- For materials, compare successive stocks with additions less retirements.
+  Keep the rounding allowance and leave the initial change blank. Road work
+  measures an equivalent area. It does not determine the mass of material reused.
+- The lamp comparison holds emitted lumen-hours constant. It does not infer
+  household adoption, expenditure or lighting levels in a room.
+
+The six CSVs used by the page have simple unquoted fields. Retain that format,
+update the archive, and check the source links when revising the accounts.
