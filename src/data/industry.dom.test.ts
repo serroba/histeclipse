@@ -1,0 +1,39 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { industrial } from '../../compare/industry';
+import { decade } from '../../compare/model';
+import { elementAt } from '../util/arrays';
+
+const rows = readFileSync('public/downloads/comparison/industry.csv', 'utf8')
+  .trim()
+  .split('\n')
+  .slice(1)
+  .map((r) => r.split(','));
+it('checks annual historical inputs and distinguishes zero, missing and a reporting change', () => {
+  expect(rows).toHaveLength(230);
+  const england = industrial(rows, 'EW', 'all');
+  const sweden = industrial(rows, 'SE', 'all');
+  expect(elementAt(england, 0).person).toBeCloseTo(1645.68, 2);
+  expect(elementAt(sweden, 0).person).toBeCloseTo(1500.4, 2);
+  expect(elementAt(england, 50).note).toContain('0%');
+  expect(elementAt(england, 51).note).toContain('unreported');
+  expect(decade(england, 1860, 'person')).toBeNull();
+  expect(decade(england, 1861, 'person')).not.toBeNull();
+  expect(decade(industrial(rows, 'EW', 'coal'), 1860, 'person')).not.toBeNull();
+  expect(elementAt(industrial(rows, 'EW', 'fuels'), 0).power).toBeCloseTo(
+    (402.104012 * 1e6) / 31536000,
+  );
+  expect(() => industrial(rows.slice(1), 'EW', 'coal')).toThrow();
+  for (const code of ['EW', 'SE']) {
+    const coal = industrial(rows, code, 'coal');
+    const without = industrial(rows, code, 'fuels');
+    for (const [i, point] of industrial(rows, code, 'all').entries()) {
+      expect(point.year).toBe(1800 + i);
+      expect(point.power).toBeGreaterThan(elementAt(without, i).power ?? Infinity);
+      expect(elementAt(without, i).power).toBeGreaterThanOrEqual(
+        (elementAt(coal, i).power ?? Infinity) - 0.000001,
+      );
+    }
+  }
+});

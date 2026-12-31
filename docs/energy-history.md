@@ -531,3 +531,16 @@ selected year. Show gross imports divided by primary production plus imports
 only for reported, nonnegative amounts with a positive sum. Both raw terms
 and signed flows retain their own flags. Carrier shares use final consumption
 as their denominator. Neither measure is a share of world primary supply.
+
+### Reconstructing the industrial transition
+
+[Compare England and Wales with Sweden](https://histeclipse.limits.world/compare/?view=industry&year=1800)
+from 1800 to 1914. Use the licensed
+[Rubio-Varas and Muñoz-Delgado v2 dataset](https://data.mendeley.com/datasets/dx7fwfj28g/2).
+Keep its workbook private. Run `python3 scripts/industrial_comparison.py /path/to/workbook.xlsx`
+to rebuild the on-demand [extract](../public/downloads/comparison/industry.csv).
+The original study includes food and feed in the total. Keep that definition
+apart from national statistics and the UK-wide coal retention calculation.
+A blank for wood in England and Wales from 1851 interrupts the reconstruction
+of the total while coal continues. Share the [credits](../public/downloads/comparison/sources.txt)
+with any reuse.

@@ -8,14 +8,18 @@ import { national, globalSupply, formations, decade, peak, type Metric } from '.
 import { plot, type Track } from './plot';
 import { link, p, field, params, fmt, save, select, read, table, num, mapLink } from './helpers';
 import { addTrade } from './trade';
+import { industrial, industryNotes } from './industry';
 import { cases } from './cases';
 
 const content = document.querySelector<HTMLElement>('#content');
 if (!content) throw new Error('Missing comparison');
 const view = params.get('view');
 const world = view === 'world';
+const industry = view === 'industry';
 document
-  .getElementById(world ? 'world' : view === 'history' ? 'history' : 'final')
+  .getElementById(
+    industry ? 'industry' : world ? 'world' : view === 'history' ? 'history' : 'final',
+  )
   ?.setAttribute('aria-current', 'page');
 
 function number(value: number | null, unit: string) {
@@ -70,7 +74,10 @@ function summary(track: Track, cursor: number, metric: Metric, code: string, axi
   );
   if (row.power !== null)
     card.append(
-      link(mapLink(year, world ? undefined : code), 'Open ' + String(year) + ' on the globe ↗'),
+      link(
+        mapLink(year, industry || world ? undefined : code),
+        'Open ' + String(year) + ' on the globe ↗',
+      ),
     );
   return card;
 }
@@ -105,7 +112,18 @@ async function json(path: string): Promise<unknown> {
 }
 
 async function annual(root: HTMLElement) {
-  const file = world ? null : v.parse(EnergyMetabolismSchema, await json('energy-metabolism'));
+  const historyRows = industry ? (await table('comparison/industry')).rows : null;
+  const basis = select(
+    [
+      ['all', 'Full estimate'],
+      ['fuels', 'Excluding food and feed'],
+      ['coal', 'Coal only'],
+    ],
+    params.get('basis'),
+    'all',
+  );
+  const file =
+    industry || world ? null : v.parse(EnergyMetabolismSchema, await json('energy-metabolism'));
   const energy = world ? v.parse(WorldEnergySchema, await json('world-energy')) : null;
   const people = world
     ? v.parse(WorldPopulationSchema, await json('world-energy-population'))
@@ -141,9 +159,12 @@ async function annual(root: HTMLElement) {
   const notes = el('div', { class: 'notes' });
   const controls = el('div', { class: 'pair' }, field('Measure', metric));
   if (file) controls.append(field('Align by', axis));
-  const title = world
-    ? 'Commercial primary supply before conversion. Traditional biomass is excluded.'
-    : 'Energy delivered to end users across the economy, including industry and transport.';
+  if (industry) controls.append(field('Energy inputs', basis));
+  const title = industry
+    ? 'Reconstructed energy inputs for England and Wales and Sweden. The full estimate includes food and draught feed. Fuel coverage differs.'
+    : world
+      ? 'Commercial primary supply before conversion. Traditional biomass is excluded.'
+      : 'Energy delivered to end users across the economy, including industry and transport.';
   root.replaceChildren(p(title));
   if (world && params.get('year') === '1800')
     root.append(
@@ -189,8 +210,14 @@ async function annual(root: HTMLElement) {
   }
   function draw(initial = false, reset = false) {
     const m: Metric = metric.value === 'power' ? 'power' : 'person';
-    const codes = world ? ['WORLD'] : [a.value, b.value];
-    const series = codes.map((code) => (file ? national(file, code) : supply));
+    const codes = industry ? ['EW', 'SE'] : world ? ['WORLD'] : [a.value, b.value];
+    const series = codes.map((code) =>
+      historyRows
+        ? industrial(historyRows, code, basis.value)
+        : file
+          ? national(file, code)
+          : supply,
+    );
     const anchors = codes.map((code) => formations.get(code)?.year);
     const peaks = series.map((points) => peak(points, m)?.year);
     const disabledPeak = peaks.some((y) => y === undefined);
@@ -199,6 +226,7 @@ async function annual(root: HTMLElement) {
     elementAt(Array.from(axis.options), 2).disabled = disabledFormation;
     if (
       world ||
+      industry ||
       (axis.value === 'peak' && disabledPeak) ||
       (axis.value === 'formation' && disabledFormation)
     )
@@ -206,7 +234,11 @@ async function annual(root: HTMLElement) {
     const tracks = series.map((points, i) => {
       const origin =
         (axis.value === 'peak' ? peaks[i] : axis.value === 'formation' ? anchors[i] : 0) ?? 0;
-      const name = file?.countries[elementAt(codes, i)]?.name ?? 'World';
+      const name = industry
+        ? i === 0
+          ? 'England and Wales'
+          : 'Sweden'
+        : (file?.countries[elementAt(codes, i)]?.name ?? 'World');
       return {
         origin,
         name,
@@ -272,7 +304,9 @@ async function annual(root: HTMLElement) {
       }),
     );
     extra.replaceChildren();
-    if (energy) {
+    if (industry) {
+      notes.replaceChildren(industryNotes());
+    } else if (energy) {
       const i = cursor - energy.first;
       const mix = el('article', {}, el('h2', {}, 'World mix · ' + String(cursor)));
       for (const [fuel, values] of Object.entries(energy.fuels).sort(
@@ -342,14 +376,18 @@ async function annual(root: HTMLElement) {
     if (initial && Number.isFinite(requested) && requested !== cursor)
       notes.prepend(p('Requested date outside this series. Showing ' + String(cursor) + '.'));
     save({
-      view: world ? 'world' : 'final',
+      view: industry ? 'industry' : world ? 'world' : 'final',
       metric: m,
       year: String(cursor),
-      ...(world ? {} : { a: a.value, b: b.value, axis: axis.value }),
+      ...(industry
+        ? { basis: basis.value }
+        : world
+          ? {}
+          : { a: a.value, b: b.value, axis: axis.value }),
     });
   }
   draw(true);
-  for (const control of [a, b, axis, metric])
+  for (const control of [a, b, axis, metric, basis])
     control.onchange = () => {
       draw(false, control === axis || axis.value !== 'calendar');
     };

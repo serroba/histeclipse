@@ -291,6 +291,7 @@ export async function cases(root: HTMLElement): Promise<void> {
           ),
         ]
       : []),
+    p(link('?view=industry', 'Compare England and Wales with Sweden, 1800–1914 →')),
     el('section', { class: 'pair choices' }, left.card, right.card),
     el(
       'div',

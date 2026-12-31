@@ -712,6 +712,16 @@ test('compare societal rates, align years and inspect historical scenarios @mobi
   await page.getByRole('link', { name: 'World supply' }).click();
   await expect(page.locator('strong')).toHaveText('19.04 TW');
   await expect(page.locator('meter')).toHaveCount(9);
+  await page.getByRole('link', { name: '1800–1914' }).click();
+  await expect(page.locator('article').first()).toContainText('5,024 W/person');
+  const yearControl = page.getByLabel('Comparison year');
+  await yearControl.press('Home');
+  await expect(page.locator('article').first()).toContainText('1,646 W/person');
+  await expect(page.locator('article').last()).toContainText('1,500 W/person');
+  await page.getByLabel('Energy inputs').selectOption('coal');
+  await page.reload();
+  await expect(page.locator('article').first()).toContainText('1,275 W/person');
+  await expect(page.locator('article').last()).toContainText('3.17 W/person');
   await page.getByRole('link', { name: 'Historical cases' }).click();
   await expect(page.locator('article').first()).toContainText('1,662–1,908 W/person');
   await page.getByLabel('First observation').selectOption('1900');

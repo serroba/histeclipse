@@ -87,10 +87,7 @@ export function decade(points: Point[], year: number, metric: Metric): number | 
     base === 0 ||
     value === null ||
     window.some(
-      (p, i) =>
-        p.year !== year - 10 + i ||
-        p[metric] === null ||
-        (i > 0 && (p.breakBefore || p.year !== elementAt(points, i - 1).year + 1)),
+      (p, i) => p.year !== year - 10 + i || p[metric] === null || (i > 0 && p.breakBefore),
     )
   )
     return null;
