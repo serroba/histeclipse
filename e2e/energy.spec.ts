@@ -736,3 +736,42 @@ test('compare societal rates, align years and inspect historical scenarios @mobi
     true,
   );
 });
+
+test('compare rates in 3D, change the globe year and return to the same place @mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const problems = collectProblems(page);
+  await page.goto('./?layers=energy&energyArea=DNK&cam=56,10,2.2&t=2023-06-01T12:00Z');
+  await globeRendered(page);
+  const countries = page.getByTestId('energy-panel');
+  await countries.getByText('Compare on the 3D globe').click();
+  const panel = page.getByTestId('society-globe');
+  const explore = panel.getByLabel('Explore metabolism');
+  await expect(panel.getByLabel('First area')).toHaveValue('DNK');
+  await panel.getByLabel('Second area').selectOption('SWE');
+  await expect(page).toHaveURL(/energyPeer=SWE/);
+  await expect(panel.getByText('Charts and methods ↗')).toHaveAttribute('href', /a=DNK&b=SWE/);
+  await explore.selectOption('1850');
+  await expect(page.locator('.metabolism-pin').filter({ hasText: '3,010 W/person' })).toBeVisible();
+  await expect(panel).toContainText('Sweden · 1,123 W/person');
+  const slider = panel.getByLabel('Metabolism year');
+  await slider.press('ArrowRight');
+  await expect(page).toHaveURL(/1851-06/);
+  await expect(panel).toContainText('No comparable decade');
+  await slider.press('Home');
+  await expect(panel).toContainText('1,646 W/person');
+  await panel.getByLabel('Energy inputs').selectOption('coal');
+  await expect(page).toHaveURL(/energyBasis=coal/);
+  await explore.selectOption('100');
+  await expect(page.locator('.metabolism-pin').filter({ hasText: 'Rome' })).toBeVisible();
+  await expect(panel).toContainText('crosses imperial borders');
+  await explore.selectOption('2025');
+  await expect(panel).toContainText('19.04 TW');
+  await expect(page.locator('.metabolism-pin')).toHaveCount(0);
+  await panel.getByText('Back to energy').click();
+  await expect(countries).toBeVisible();
+  await expect(page).toHaveURL(/2023-06/);
+  await expect(page).toHaveURL(/cam=56.0000,10.0000,2.20/);
+  expect(problems).toEqual([]);
+});

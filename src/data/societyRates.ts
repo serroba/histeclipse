@@ -1,6 +1,6 @@
-import { energyAt, type EnergyFile } from '../src/data/energyMetabolism';
-import type { WorldEnergy } from '../src/data/worldEnergy';
-import { elementAt } from '../src/util/arrays';
+import { energyAt, type EnergyFile } from './energyMetabolism';
+import type { WorldEnergy } from './worldEnergy';
+import { elementAt } from '../util/arrays';
 
 export interface Point {
   year: number;
@@ -13,6 +13,15 @@ export interface Point {
 }
 export type Metric = 'power' | 'person';
 
+function flag(r: ReturnType<typeof energyAt>) {
+  return !r
+    ? 'No energy observation.'
+    : [
+        r.estimated === true ? 'UN estimate.' : 'UN balance.',
+        r.approximate ? 'Mean year of 365.2425 days.' : '',
+        r.population === null ? (r.reason ?? 'No matched population.') : '',
+      ].join(' ');
+}
 export function national(file: EnergyFile, code: string): Point[] {
   let previous = '';
   return Array.from({ length: file.last - file.first + 1 }, (_, i) => {
@@ -27,13 +36,7 @@ export function national(file: EnergyFile, code: string): Point[] {
       person: r?.wattsPerPerson ?? null,
       population: r?.population ?? null,
       note,
-      flag: !r
-        ? 'No energy observation.'
-        : [
-            r.estimated === true ? 'UN estimate.' : 'UN balance.',
-            r.approximate ? 'Mean year of 365.2425 days.' : '',
-            r.population === null ? (r.reason ?? 'No matched population.') : '',
-          ].join(' '),
+      flag: flag(r),
       breakBefore,
     };
   });
@@ -43,7 +46,10 @@ export function seconds(year: number): number {
   return (new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1 ? 366 : 365) * 86400;
 }
 
-export function globalSupply(file: WorldEnergy, people: number[]): Point[] {
+export function globalSupply(
+  file: WorldEnergy,
+  people: number[],
+): (Point & { power: number; person: number })[] {
   return file.supply.map((twh, i) => {
     const population = elementAt(people, i);
     const year = file.first + i;

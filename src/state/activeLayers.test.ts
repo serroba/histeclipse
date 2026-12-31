@@ -6,6 +6,17 @@ import { parseViewState } from './url';
 const at = (query: string) => parseViewState(query, new Date('2026-11-15T00:00:00Z')).state;
 
 describe('the layers on, and whether they have data now (#751)', () => {
+  it('applies the national date limits only to the country map', () => {
+    const query = 't=1850-06-01T12:00Z&layers=energy';
+    expect(activeLayers(at(query))[0]?.draws).toBe(false);
+    expect(activeLayers(at(query + '&energyView=societies'))[0]?.draws).toBe(true);
+  });
+  it('drops invalid comparison area codes without losing the requested view', () => {
+    const s = at('layers=energy&energyView=societies&energyPeer=xyz&energyArea=XX');
+    expect(s.energyPeer).toBeNull();
+    expect(s.energyArea).toBeNull();
+    expect(s.energyView).toBe('societies');
+  });
   it('Given no layers, Then there are no chips', () => {
     expect(activeLayers(at('t=2006-10-01T12:00Z'))).toEqual([]);
   });

@@ -500,6 +500,27 @@ the three archive digests, filters, original units and conditions for reuse.
 
 ## Comparing societies
 
+Start with [the 3D globe in 1850](https://histeclipse.limits.world/?layers=empires,energy&energyView=societies&t=1850-06-01T12:00Z&cam=54,10,1.94&yw=1800,1914).
+Use **Compare on the 3D globe** in Energy metabolism, or open the historical
+comparison from States and empires. The year slider and the main clock move
+together. Pick another period to move to its region, or tap a reading to
+centre the camera on its location. **Back to energy** restores the view from
+which the comparison opened.
+
+Columns rise from the surface. Their height in Earth radii is 0.12 times
+the square root of the rate divided by 2,000 W/person or 350 GW, respectively,
+with the division inside the square root. Rotate the globe to see them in
+profile. Use the numbers to compare values at different viewing angles.
+A zero has a cap at the surface. An absent value has no column. Modern
+reporting areas use 2024 label positions where available. England and Wales
+and Sweden use fixed regional anchors. The borders give historical context
+and never change the area used for a calculation.
+
+Violet pins locate selected accounts approximately. Read the dated evidence
+to distinguish a proposal, a transfer and a model from measured consumption.
+The global ring shows the shares of primary supply by fuel from 1965 to 2025. An arc has no geographical meaning. Each share uses the sum of
+the components, while the annual power figure uses the published total.
+
 [Compare societies](https://histeclipse.limits.world/compare/) opens separately so
 the globe keeps its camera, layers and year. Share the resulting URL to reproduce
 the selected areas, dates, units and alignment. The final energy view reads the

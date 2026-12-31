@@ -65,7 +65,13 @@ export function spanShown(state: Pick<ViewState, 'ma' | 'deepScale'>): Span {
   return state.ma === null ? 'years' : state.deepScale;
 }
 
-type Moment = Pick<ViewState, 'layers' | 'ma' | 'deepScale' | 'time'>;
+type Moment = Pick<ViewState, 'layers' | 'ma' | 'deepScale' | 'time'> &
+  Partial<Pick<ViewState, 'energyView'>>;
+// Only the map of national final use has the catalogue's 1990–2024 limits.
+// Other energy accounts show their own observations, gaps and date controls.
+function nationalOnly(layer: Layer, state: Moment) {
+  return layer !== 'energy' || (state.energyView ?? 'countries') === 'countries';
+}
 
 const yearWords = (year: number): string => formatYear(astronomicalYear(year));
 
@@ -157,7 +163,7 @@ export function activeLayers(
         { ...base, coverage: 'other-span', draws: false, why: `on ${only}`, goTo, retry: null },
       ];
     }
-    const covers = choice.covers;
+    const covers = nationalOnly(layer, state) ? choice.covers : undefined;
     // On a span it draws on: the years when no deep time is shown, else deep time.
     const within =
       covers === undefined

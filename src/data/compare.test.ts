@@ -9,7 +9,7 @@ import {
   peak,
   seconds,
   woodEquivalent,
-} from '../../compare/model';
+} from './societyRates';
 import data from '../../public/data/energy-metabolism.json';
 import supply from '../../public/data/world-energy.json';
 import population from '../../public/data/world-energy-population.json';

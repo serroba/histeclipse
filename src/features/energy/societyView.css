@@ -1,0 +1,90 @@
+.empire-label.metabolism-pin {
+  background: rgb(8 17 33 / 90%);
+  font: 600 12px/1.45 system-ui;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  padding: 3px 7px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.metabolism-pin > span:last-child {
+  position: relative;
+  background: #081121;
+}
+
+.metabolism-leader {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 1px;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.metabolism-panel input {
+  display: block;
+  width: 100%;
+  margin: 9px 0 5px;
+  accent-color: #66ffdf;
+}
+.metabolism-actions,
+.metabolism-switches,
+.metabolism-fuels {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.metabolism-fuels span {
+  flex: 1 0 42%;
+  border-left: 4px solid;
+  padding-left: 5px;
+}
+.metabolism-switches select {
+  min-width: 0;
+  flex: 1 1 40%;
+}
+.metabolism-switches select:first-child:nth-last-child(3) {
+  flex-basis: 100%;
+}
+.metabolism-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block: 8px;
+}
+.metabolism-body > :not(.metabolism-reading) {
+  order: 2;
+}
+.metabolism-panel button:not(.globe-panel-fold) {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px;
+  background: #11213c;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.metabolism-actions button {
+  flex: auto;
+  min-height: 36px;
+}
+.metabolism-actions [aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.metabolism-reading button {
+  width: 100%;
+  font-weight: 600;
+  text-align: left;
+}
+.metabolism-reading details {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.metabolism-power {
+  font-size: 1rem;
+  color: #66ffdf;
+}

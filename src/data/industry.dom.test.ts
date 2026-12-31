@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { industrial } from '../../compare/industry';
-import { decade } from '../../compare/model';
+import { industrial } from './industrialRates';
+import { num, parseTable } from './energyTables';
+import { peak, decade } from './societyRates';
 import { elementAt } from '../util/arrays';
 
 const rows = readFileSync('public/downloads/comparison/industry.csv', 'utf8')
@@ -36,4 +37,18 @@ it('checks annual historical inputs and distinguishes zero, missing and a report
       );
     }
   }
+});
+it('rejects shifted columns, missing numbers and incomplete annual tables', () => {
+  for (const invalid of ['a,b\n1', 'a,b\n1,"2"', 'a,b\n1,2,3'])
+    expect(() => parseTable(invalid, 'invalid')).toThrow('invalid');
+  for (const cells of [[], [''], ['NaN']]) expect(() => num(cells, 0)).toThrow('Missing quantity');
+  expect(() => industrial(rows.slice(0, 114), 'EW', 'all')).toThrow('Unexpected time span');
+  const start = industrial(rows, 'SE', 'coal').slice(0, 1);
+  expect(decade(start, 1800, 'person')).toBeNull();
+  expect(
+    peak(
+      start.map((p) => ({ ...p, person: 0 })),
+      'person',
+    ),
+  ).toBeNull();
 });

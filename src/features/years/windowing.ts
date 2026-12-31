@@ -45,6 +45,16 @@ const OWN_YEARS: readonly Layer[] = [
   'forestLoss',
 ];
 
+function fitEnergy(state: ViewState, added: Layer[]) {
+  return added.length === 1 &&
+    added[0] === 'energy' &&
+    state.energyView !== 'countries' &&
+    state.energyView !== 'societies' &&
+    state.energyView !== 'planet'
+    ? WORLD_SPANS[state.energyView]
+    : fitFor(added);
+}
+
 /** Keep the years already under comparison. Adding Carbon-14 to a modern
  * record would otherwise stretch the axis across the whole Holocene. */
 function newRecords(
@@ -267,10 +277,7 @@ export function windowing(
       if (playing || state.ma !== null || (was === null && state.yearsWindow !== null)) return;
       if (was === state.layers) return;
       const added = newRecords(state, was);
-      const fit =
-        added.length === 1 && added[0] === 'energy' && state.energyView !== 'countries'
-          ? WORLD_SPANS[state.energyView]
-          : fitFor(added);
+      const fit = fitEnergy(state, added);
       if (fit === null) return;
       const year = state.time.date.year;
       const around = { first: Math.min(fit.first, year), last: Math.max(fit.last, year) };
