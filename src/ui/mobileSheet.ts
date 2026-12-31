@@ -46,7 +46,8 @@ export function snap(
 interface Sheet {
   root: HTMLElement;
   handle: HTMLElement;
-  heights: () => Heights;
+  /** No stops when the same controls sit outside a sheet on wide screens. */
+  heights: () => Heights | null;
   position: () => SheetPosition;
   settle: (where: SheetPosition) => void;
   /**
@@ -64,6 +65,8 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
   let last = { y: 0, t: 0, speed: 0 };
   handle.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
+    const stops = heights();
+    if (!stops) return;
     moved = false;
     skipClick = false;
     const y = e.clientY,
@@ -72,7 +75,7 @@ export function dragSheet({ root, handle, heights, position, settle, late = fals
       y,
       t,
       height: root.getBoundingClientRect().height,
-      stops: heights(),
+      stops,
       id: e.pointerId,
     };
     last = { y, t, speed: 0 };

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { collectProblems, expect, test } from './support';
+import { swipe } from './touch';
 
 const mapUrl = './?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000';
 
@@ -121,7 +122,39 @@ for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
   );
 }
 
-test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', async ({ page }) => {
+async function foldPillars(page: Page) {
+  const viewer = page.locator('dialog.nebulae');
+  const title = viewer.getByRole('heading');
+  const cut = viewer.getByRole('button', { name: 'Cutaway' });
+  const nav = viewer.getByRole('navigation');
+  const zoom = viewer.getByRole('slider', { name: 'Distance' });
+  const distance = await zoom.inputValue();
+  const drag = async (target: typeof title, dy: number) => {
+    const box = await target.boundingBox();
+    if (!box) throw new Error('Missing drawer handle');
+    await swipe(page, box.x + box.width / 2, box.y + box.height / 2, dy);
+  };
+  await cut.tap();
+  await drag(title, 200);
+  await expect(nav).toBeHidden();
+  await expect(cut).toBeHidden();
+  await expect(viewer.locator('.neb-reading')).toBeHidden();
+  await expect(title).toHaveText('Pillars of Creation');
+  await drag(viewer.getByRole('button', { name: 'Show details' }), -200);
+  await expect(cut).toHaveAttribute('aria-pressed', 'true');
+  await expect(zoom).toHaveValue(distance);
+  await cut.tap();
+  await expect(cut).toHaveAttribute('aria-pressed', 'false');
+  // A swipe starting on a different nebula must not switch to it.
+  await drag(nav.getByRole('button', { name: 'Carina Nebula' }), 54);
+  await expect(nav).toBeHidden();
+  await expect(title).toHaveText('Pillars of Creation');
+}
+
+test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', async ({
+  page,
+  isMobile,
+}) => {
   test.slow();
   const problems = collectProblems(page);
   await page.goto(mapUrl);
@@ -142,6 +175,7 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
     await expect(viewer).not.toHaveClass(/neb-passage/);
+    if (isMobile && id === 'pillars') await foldPillars(page);
     for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
     await expect(viewer).toBeHidden();
     await expect(carina).toBeVisible();

@@ -1,5 +1,6 @@
 import { formation } from './chapters';
 import { playback } from './playback';
+import { nebulaDrawer } from './drawer';
 import { stellarFilms } from './films';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -19,10 +20,9 @@ function button(label: string, run: () => void) {
   return node;
 }
 
-function describe(panel: HTMLElement, item: Nebula) {
+function describe(drawer: ReturnType<typeof nebulaDrawer>, item: Nebula) {
   return (name: string = item.structure, detail: string = item.evidence) => {
-    panel.replaceChildren(...information(item, name, detail));
-    panel.scrollTop = 0;
+    drawer.describe(item, information(item, name, detail));
   };
 }
 
@@ -66,8 +66,6 @@ function sourceLinks(item: Nebula) {
 }
 function information(item: Nebula, name: string, detail: string) {
   return [
-    element('div', { class: 'neb-band' }, item.telescope + ' · ' + item.band),
-    element('h2', {}, item.name),
     element(
       'p',
       { class: 'neb-scale' },
@@ -177,10 +175,9 @@ function tabs(show: (item: Nebula) => Promise<void>) {
 export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = centred): void {
   const dialog = element('dialog', { class: 'nebulae', 'aria-label': 'Milky Way nebulae' });
   const field = element('div', { class: 'neb-field' });
-  const panel = element('section', { class: 'neb-panel', 'aria-live': 'polite' });
   const status = element('div', { class: 'neb-status', role: 'status' });
   let model: Model | undefined;
-  const films = stellarFilms(() => panel.dataset['field'], show);
+  const films = stellarFilms(() => field.dataset['field'], show);
   const story = playback(dialog, films, () => model);
   const trip = journey(dialog, passage(dialog, field), () => model);
   let current: HTMLImageElement | undefined;
@@ -200,9 +197,10 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
       : 'Telescope image · Tap a label to zoom, then tap again to return';
   }
   const choices = tabs(show);
+  const drawer = nebulaDrawer(views, choices);
   async function show(item: Nebula) {
     story.end();
-    panel.dataset['field'] = item.id;
+    field.dataset['field'] = item.id;
     model?.dispose();
     model = undefined;
     mark(choices, item);
@@ -216,7 +214,7 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     views.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false');
     field.replaceChildren(photo);
     const invite = story.invite(item);
-    const select = describe(panel, item);
+    const select = describe(drawer, item);
     select();
     toggle.disabled = true;
     view(false);
@@ -239,9 +237,8 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
   }
   dialog.append(
     element('header', {}, films, toggle),
-    element('div', { class: 'neb-stage' }, field, status, views),
-    panel,
-    element('nav', { 'aria-label': 'Nebulae' }, ...choices),
+    element('div', { class: 'neb-stage' }, field, status),
+    drawer.root,
     mountTermTips(dialog),
   );
   listen(dialog, () => {
