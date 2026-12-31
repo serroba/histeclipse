@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as v from 'valibot';
 import { describe, expect, it, vi } from 'vitest';
 import { EnergyMetabolismSchema } from '../../data/energyMetabolism';
+import { astronomicalYear } from '../../time/year';
 import { loadEmpireCentury } from '../../data/empires';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
@@ -174,8 +175,10 @@ describe('annual final energy on Earth', () => {
     expect(container.textContent).toContain('The first night map is from 1992');
     const back = container.querySelector<HTMLElement>('.energy-return');
     const choices = container.querySelectorAll<HTMLButtonElement>('.energy-compare button');
-    expect(choices).toHaveLength(3);
-    for (const [i, layer] of (['nightLights', 'extraction', 'carbonBudget'] as const).entries()) {
+    expect(choices).toHaveLength(4);
+    for (const [i, layer] of (
+      ['nightLights', 'extraction', 'carbonBudget', 'empires'] as const
+    ).entries()) {
       choices[i]?.click();
       show();
       expect(state().layers).toEqual(new Set([layer]));
@@ -292,6 +295,10 @@ describe('world primary energy', () => {
     expect(world?.textContent).toContain('126.4 TWh above');
     expect(world?.querySelectorAll('.world-mix tbody tr')).toHaveLength(9);
     expect(world?.querySelectorAll('svg path')).toHaveLength(9);
+    show(globalAt(2024));
+    expect(instance.said?.()).toContain('18.73 TW');
+    world?.querySelector<HTMLButtonElement>('.world-readings > button:not([hidden])')?.click();
+    expect(visit).toHaveBeenCalledWith(2025, { first: 1965, last: 2025 });
     show(globalAt(1965));
     expect(instance.said?.()).toContain('149.7 EJ · 1,430 W/person');
     const slider = world?.querySelector('input');
@@ -301,7 +308,8 @@ describe('world primary energy', () => {
     expect(visit).toHaveBeenCalledWith(2000, { first: 1965, last: 2025 });
     show(globalAt(2025));
     expect(world?.textContent).toContain('TWh below');
-    expect(instance.said?.()).toContain('600.3 EJ · 2,317 W/person');
+    expect(world?.textContent).toContain('+301% since 1965');
+    expect(instance.said?.()).toContain('19.04 TW · 600.3 EJ · 2,317 W/person');
     world?.querySelector<HTMLButtonElement>('.world-years button')?.click();
     expect(visit).toHaveBeenCalledWith(1800, { first: 1800, last: 2025 });
     show(globalAt(1800));
@@ -323,6 +331,17 @@ describe('world primary energy', () => {
     show();
     const world = container.querySelector<HTMLElement>('.world-energy');
     expect(world?.textContent).toContain('including traditional biomass');
+    expect(world?.querySelector('a[href="accounts/#profiles"]')).not.toBeNull();
+    show({
+      ...globalAt(1800),
+      time: { ...on.time, date: { ...on.time.date, year: astronomicalYear(-60) } },
+    });
+    expect(instance.said?.()).toContain('No figure for 61 BCE');
+    expect(world?.querySelector('a[href="accounts/#profiles/western-han"]')).not.toBeNull();
+    show(globalAt(100));
+    expect(world?.querySelector('a[href="accounts/#profiles/rome"]')?.textContent).toContain(
+      'scenario',
+    );
     expect(instance.said?.()).not.toContain('W/person');
     show(globalAt(1900));
     expect(instance.said?.()).toContain('Nearly 45 EJ');

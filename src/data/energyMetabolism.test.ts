@@ -60,11 +60,16 @@ describe('final energy use since 1990', () => {
     const australia = energyAt(actual, 2024, 'AUS');
     expect(australia?.wattsPerPerson).toBeNull();
     expect(australia?.reason).toContain('June');
+    expect(australia?.approximate).toBe(true);
+    expect(energyAt(actual, 1993, 'NZL')?.approximate).toBe(true);
+    expect(energyAt(actual, 1994, 'NZL')?.approximate).toBe(false);
+    expect(energyAt(actual, 2024, 'USA')?.approximate).toBe(false);
     expect(energyAt(actual, 2024, 'DNK')).toMatchObject({ tj: 516177.7, population: 5976992 });
   });
 
   it('uses the calendar year, with an extra day in 1992, and weights rates by population', () => {
     for (const year of [1990, 1992]) {
+      expect(energyAt(file, year, 'AAA')?.gigawatts).toBeCloseTo(0.01, 8);
       expect(energyAt(file, year, 'AAA')?.wattsPerPerson).toBeCloseTo(1000);
       expect(energyAt(file, year)?.wattsPerPerson).toBeCloseTo(250);
       expect(energyAt(file, year)?.count).toBe(2);
@@ -86,6 +91,8 @@ describe('final energy use since 1990', () => {
       reason: 'Fiscal year',
     });
     expect(energyAt(file, 1991)).toEqual({
+      gigawatts: 0,
+      approximate: false,
       tj: 0,
       population: 10_000,
       wattsPerPerson: 0,

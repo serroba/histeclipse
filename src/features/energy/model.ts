@@ -8,6 +8,7 @@ const RAMP = ['#443477', '#365c9d', '#2286a2', '#23b49a', '#99d76a', '#ffe779'];
 export const MISSING = '#5a606a';
 const BREAKS = {
   person: [0, 500, 1000, 2000, 4000, 8000],
+  power: [0, 1, 5, 20, 100, 500],
   total: [0, 10000, 100000, 500000, 2000000, 10000000],
 };
 const compact = new Intl.NumberFormat('en', { notation: 'compact' });
@@ -22,6 +23,7 @@ export function steps(measure: EnergyMeasure): { from: number; label: string; co
 }
 
 function value(reading: ReturnType<typeof energyAt>, measure: EnergyMeasure) {
+  if (measure === 'power') return reading?.gigawatts ?? null;
   return (measure === 'person' ? reading?.wattsPerPerson : reading?.tj) ?? null;
 }
 
@@ -48,8 +50,11 @@ export function formatted(
   measure: EnergyMeasure,
   code?: string,
 ): string {
-  const n = value(energyAt(file, year, code), measure);
+  const row = energyAt(file, year, code);
+  const n = value(row, measure);
   if (n === null) return 'No figure';
+  if (measure === 'power')
+    return (row?.approximate === true ? '≈ ' : '') + amount.format(n) + ' GW';
   return amount.format(n) + (measure === 'total' ? ' TJ' : ' W/person');
 }
 

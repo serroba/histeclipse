@@ -29,7 +29,7 @@
 
 .energy-measures {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1.35fr 1fr 1fr;
   gap: 4px;
 }
 
@@ -121,6 +121,11 @@
   margin-block: 8px 2px;
   color: var(--accent);
   font-size: 1.2rem;
+  text-wrap: balance;
+}
+
+.world-readings > strong span {
+  white-space: nowrap;
 }
 
 .world-actions {

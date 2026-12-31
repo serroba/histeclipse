@@ -70,6 +70,25 @@ async function drawnAt(state: ViewState) {
 }
 
 describe('the borders of past states, the feature’s body', () => {
+  it('offers modern power or historical accounts without moving a pinned place or date', async () => {
+    for (const year of [100, 2024]) {
+      const before = at(persepolis, year);
+      const { shown, context } = await drawnAt(before);
+      const change = vi.fn((update: (s: ViewState) => ViewState) => update(before));
+      Object.assign(context, { change });
+      shown.action?.()?.run();
+      const next = change.mock.results[0]?.value as ViewState;
+      expect(next.time).toEqual(before.time);
+      expect(next.location).toEqual(before.location);
+      expect(next.camera).toEqual(before.camera);
+      expect(next.layers.has('energy')).toBe(true);
+      expect(next.energyBy).toBe('power');
+      expect(next.energyView).toBe(year === 100 ? 'world' : 'countries');
+      shown.show?.(next, JD);
+      expect(shown.action?.()).toBeNull();
+    }
+  });
+
   it('draws nothing while its layer is off, or in deep time', () => {
     const { context, update, fetchJson } = fakeContext();
     const shown = mountEmpires(context);

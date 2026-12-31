@@ -1,5 +1,6 @@
 /** Annual fuel components only. Never bridge the gap to the separate 1800 estimate. */
 import type { WorldEnergy } from '../../data/worldEnergy';
+import { changeSince } from './changeSince';
 import { WORLD_YEARS } from '../../data/worldYears';
 import { isLeapYear } from '../../time/julianDay';
 import { astronomicalYear } from '../../time/year';
@@ -22,6 +23,11 @@ const fuels = Object.keys(colours) as (keyof WorldEnergy['fuels'])[];
 const format = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
 const ej = (twh: number) => format.format(twh * 0.0036);
 const x = (i: number) => (8 + (i * 264) / (WORLD_YEARS.last - WORLD_YEARS.first)).toFixed(2);
+
+function power(twh: number, year: number) {
+  const days = isLeapYear(astronomicalYear(year), 'gregorian') ? 366 : 365;
+  return twh / (days * 24);
+}
 
 function bands(file: WorldEnergy, totals: number[]) {
   const plot = svg('svg', {
@@ -77,7 +83,10 @@ function fuelTable(file: WorldEnergy) {
 export function worldChart(
   file: WorldEnergy,
   go: (year: number) => void,
-): { root: HTMLElement; update(year: number, people: number[] | undefined): string } {
+): {
+  root: HTMLElement;
+  update(year: number, people: number[] | undefined): (string | HTMLElement)[];
+} {
   const totals = file.supply.map((_, i) =>
     fuels.reduce((sum, name) => sum + elementAt(file.fuels[name], i), 0),
   );
@@ -93,10 +102,12 @@ export function worldChart(
   slider.oninput = () => {
     go(Number(slider.value));
   };
+  const growth = element('div', { class: 'energy-caption' });
   const delta = element('p', { class: 'energy-caption' });
   const root = element(
     'div',
     { class: 'world-mix energy-detail' },
+    growth,
     element('div', { class: 'energy-plot' }, plot, slider),
     element(
       'div',
@@ -115,7 +126,18 @@ export function worldChart(
       const total = elementAt(file.supply, i);
       const sum = elementAt(totals, i);
       slider.value = String(year);
-      slider.setAttribute('aria-valuetext', String(year) + ', ' + ej(total) + ' exajoules');
+      const tw = power(total, year);
+      const rate = format.format(tw) + ' TW';
+      growth.textContent = changeSince(
+        tw,
+        power(elementAt(file.supply, 0), file.first),
+        file.first,
+        year,
+      );
+      slider.setAttribute(
+        'aria-valuetext',
+        String(year) + ', ' + rate + ', ' + ej(total) + ' exajoules',
+      );
       cursor.setAttribute('x1', x(i));
       cursor.setAttribute('x2', x(i));
       for (const row of rows) row(i, sum);
@@ -127,11 +149,10 @@ export function worldChart(
         ' TWh ' +
         direction +
         ' the published total. The reason is unknown.';
-      const amount = ej(total) + ' EJ';
+      const amount = [element('span', {}, rate), ' · ', element('span', {}, ej(total) + ' EJ')];
       if (!people) return amount;
-      const days = isLeapYear(astronomicalYear(year), 'gregorian') ? 366 : 365;
-      const watts = (total * 1e12) / (days * 24) / elementAt(people, i);
-      return amount + ' · ' + format.format(watts) + ' W/person';
+      const watts = (tw * 1e12) / elementAt(people, i);
+      return [...amount, ' · ', element('span', {}, format.format(watts) + ' W/person')];
     },
   };
 }

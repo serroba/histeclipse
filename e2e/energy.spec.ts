@@ -1,5 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { collectProblems, expect, globeCentre, globeRendered, test, turnOnLayer } from './support';
+import {
+  collectProblems,
+  expect,
+  globeCentre,
+  globeRendered,
+  openLayers,
+  test,
+  turnOnLayer,
+} from './support';
 
 test('follow energy on the globe, visit a gap and return to the same year @mobile @acceptance', async ({
   page,
@@ -66,6 +74,12 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   expect(asked.some((url) => url.includes('world-energy'))).toBe(false);
   await panel.getByRole('button', { name: /World supply/ }).click();
   const world = page.getByTestId('world-energy');
+  await expect(world).toContainText('World primary energy · 2023');
+  await world.getByRole('button', { name: 'Latest world rate · 2025' }).click();
+  await expect(world).toContainText('19.04 TW');
+  await world.getByLabel('Year on the world supply chart').press('ArrowLeft');
+  await expect(world).toContainText('18.73 TW');
+  await world.getByLabel('Year on the world supply chart').press('ArrowLeft');
   await expect(world).toContainText('World primary energy · 2023');
   await expect(world).toContainText('W/person');
   await expect(panel).toBeHidden();
@@ -236,9 +250,34 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   await expect(page).toHaveURL(/energyBy=total/);
   expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
   expect(asked.filter((url) => url.includes('histeclipse-earth'))).toEqual([]);
+  await panel.getByRole('button', { name: 'Power (GW)' }).click();
+  await expect(page).toHaveURL(/energyBy=power/);
+  await expect(panel.locator('.energy-history')).toContainText('since 1990');
+  await panel.getByText('Compare on Earth').click();
+  await panel.getByRole('button', { name: 'States and empires' }).click();
+  const comparison = page.getByRole('region', { name: 'Energy comparison' });
+  await expect(comparison).toContainText('GW');
+  await expect(comparison).toContainText('2024 outlines');
+  await comparison.getByRole('button', { name: 'Back to Denmark · 2023' }).click();
+  await expect(country).toHaveValue('DNK');
+  await expect(chart).toHaveValue('2023');
+  expect(new URL(page.url()).searchParams.get('cam')).toBe(camera);
   await turnOnLayer(page, 'Energy metabolism', false);
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(/2023-06-01/);
+  await turnOnLayer(page, 'States and empires');
+  await openLayers(page);
+  const layers = page.getByRole('dialog', { name: 'Layers' });
+  await layers.getByRole('button', { name: 'Explore energy use · 2024 outlines' }).click();
+  await layers.getByRole('button', { name: 'Close' }).click();
+  await expect(panel.getByRole('button', { name: 'Power (GW)' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/2023-06-01/);
+  await page.goBack();
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/empires/);
   expect(problems).toEqual([]);
 });
 
@@ -515,6 +554,7 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   await expect(page.locator('#profiles-grid .tile')).toHaveCount(8);
   await choice.selectOption({ label: 'Western Han' });
   await expect(page.locator('#profiles-grid')).toContainText('Around 2 CE');
+  await expect(page).toHaveURL(/#profiles\/western-han$/);
   await choice.selectOption({ label: 'Eastern Han' });
   await expect(page.locator('#profiles-grid')).toContainText('57–146 CE');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
@@ -553,4 +593,8 @@ test('explore the societal accounts and their evidence limits @mobile', async ({
   await expect(choice).toHaveValue('Institutions');
   await tab('US energy');
   await expect(year).toHaveValue('1949');
+  await tab('Five societies');
+  await choice.selectOption('Western Han');
+  await page.reload();
+  await expect(choice).toHaveValue('Western Han');
 });

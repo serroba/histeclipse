@@ -1,6 +1,6 @@
 import { choice, named, type Params } from '../slice';
 
-export type EnergyMeasure = 'person' | 'total';
+export type EnergyMeasure = 'person' | 'total' | 'power';
 export interface EnergyState {
   readonly energyView: 'countries' | 'world' | 'electricity' | 'biomass' | 'food' | 'labour';
   readonly energyBy: EnergyMeasure;
@@ -18,7 +18,7 @@ export const ENERGY_PARAMS: Params<EnergyState> = {
     ['countries', 'world', 'electricity', 'biomass', 'food', 'labour'],
     'countries',
   ),
-  energyBy: choice('energyBy', ['person', 'total'], 'person'),
+  energyBy: choice('energyBy', ['person', 'total', 'power'], 'person'),
   energyArea: named(
     'energyArea',
     (id) => (/^(?:[A-Z]{3}|all)$/.test(id) ? id : undefined),
