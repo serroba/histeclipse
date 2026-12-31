@@ -767,6 +767,14 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await expect(panel).toContainText('Dashed spikes · 1 estimate');
   await panel.locator('.metabolism-reading summary').filter({ hasText: 'Estimate' }).click();
   await expect(panel.getByText(/Population interpolated/)).toBeVisible();
+  await display.selectOption('coverage');
+  await expect(page).toHaveURL(/energyDisplay=coverage/);
+  await expect(panel).toContainText('186 matched');
+  await firstArea.selectOption('COK');
+  await expect(panel).toContainText('Cook Islands · ≈2,060 W/person');
+  await expect(panel).toContainText('medium projection');
+  await firstArea.selectOption('HKG');
+  await expect(panel).toContainText('Hong Kong SAR · 1,252 W/person');
   await firstArea.selectOption('DNK');
   await display.selectOption('columns');
   await expect(panel.locator('.spike-scale')).toHaveCount(0);

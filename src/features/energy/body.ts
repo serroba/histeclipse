@@ -1,3 +1,4 @@
+import { reportingAt, reportingPoints } from './reportingPoints';
 import { countryBalances } from '../../data/countryBalances';
 import { labelPoint } from '../../data/empires';
 import { EnergyMetabolismSchema, type EnergyFile } from '../../data/energyMetabolism';
@@ -29,7 +30,7 @@ function centreOf(shapes: readonly CountryShape[], code: string) {
 }
 
 function select(context: Context, shapes: readonly CountryShape[], code: string) {
-  const centre = centreOf(shapes, code);
+  const centre = centreOf(shapes, code) ?? reportingPoints[code];
   context.change((state) => {
     if (!centre) return { ...state, energyArea: code };
     const camera = {
@@ -43,7 +44,7 @@ function select(context: Context, shapes: readonly CountryShape[], code: string)
 }
 
 function selected(state: ViewState, shapes: readonly CountryShape[], file: EnergyFile) {
-  const code = state.energyArea ?? (state.location && countryAt(shapes, state.location));
+  const code = state.energyArea ?? (state.location && reportingAt(shapes, state.location));
   return code !== null && file.countries[code] ? code : null;
 }
 

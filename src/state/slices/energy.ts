@@ -13,7 +13,7 @@ export interface EnergyState {
     | 'food'
     | 'labour';
   readonly energyBy: EnergyMeasure;
-  readonly energyDisplay: 'spikes' | 'pair' | 'columns' | 'clear';
+  readonly energyDisplay: 'spikes' | 'pair' | 'columns' | 'clear' | 'coverage';
   readonly energyBasis: 'all' | 'fuels' | 'coal';
   readonly energyPeer: string | null;
   /** A choice from the list overrides the globe pin until the next tap. */
@@ -44,7 +44,11 @@ export const ENERGY_PARAMS: Params<EnergyState> = {
     'countries',
   ),
   energyBy: choice('energyBy', ['person', 'total', 'power'], 'person'),
-  energyDisplay: choice('energyDisplay', ['spikes', 'pair', 'columns', 'clear'], 'spikes'),
+  energyDisplay: choice(
+    'energyDisplay',
+    ['spikes', 'pair', 'columns', 'clear', 'coverage'],
+    'spikes',
+  ),
   energyBasis: choice('energyBasis', ['all', 'fuels', 'coal'], 'all'),
   energyPeer: named(
     'energyPeer',

@@ -1,0 +1,118 @@
+{
+  "ABW": {
+    "latitude": 12.5174,
+    "longitude": -69.9728
+  },
+  "AIA": {
+    "latitude": 18.24298,
+    "longitude": -63.02636
+  },
+  "ASM": {
+    "latitude": -14.32671,
+    "longitude": -170.74715
+  },
+  "BES": {
+    "latitude": 12.17011,
+    "longitude": -68.24641
+  },
+  "BLM": {
+    "latitude": 17.90199,
+    "longitude": -62.83319
+  },
+  "BMU": {
+    "latitude": 32.29659,
+    "longitude": -64.76357
+  },
+  "COK": {
+    "latitude": -21.21599,
+    "longitude": -159.78567
+  },
+  "CYM": {
+    "latitude": 19.31986,
+    "longitude": -81.24055
+  },
+  "FLK": {
+    "latitude": -51.60891,
+    "longitude": -58.7386
+  },
+  "GIB": {
+    "latitude": 36.12943,
+    "longitude": -5.3467
+  },
+  "HKG": {
+    "latitude": 22.44883,
+    "longitude": 114.09777
+  },
+  "KIR": {
+    "latitude": 1.82044,
+    "longitude": -157.38458
+  },
+  "MAC": {
+    "latitude": 22.12974,
+    "longitude": 113.55604
+  },
+  "MAF": {
+    "latitude": 18.0813,
+    "longitude": -63.0494
+  },
+  "MDV": {
+    "latitude": 4.17444,
+    "longitude": 73.50755
+  },
+  "MNP": {
+    "latitude": 15.18819,
+    "longitude": 145.7344
+  },
+  "MSR": {
+    "latitude": 16.73717,
+    "longitude": -62.18825
+  },
+  "NIU": {
+    "latitude": -19.04596,
+    "longitude": -169.86256
+  },
+  "NRU": {
+    "latitude": -0.52026,
+    "longitude": 166.93264
+  },
+  "PYF": {
+    "latitude": -17.62808,
+    "longitude": -149.46157
+  },
+  "SHN": {
+    "latitude": -15.95049,
+    "longitude": -5.71262
+  },
+  "SPM": {
+    "latitude": 47.04034,
+    "longitude": -56.33235
+  },
+  "SXM": {
+    "latitude": 18.04088,
+    "longitude": -63.07013
+  },
+  "TCA": {
+    "latitude": 21.81663,
+    "longitude": -71.7527
+  },
+  "TON": {
+    "latitude": -21.21003,
+    "longitude": -175.16301
+  },
+  "TUV": {
+    "latitude": -8.51372,
+    "longitude": 179.20959
+  },
+  "VGB": {
+    "latitude": 18.42661,
+    "longitude": -64.63661
+  },
+  "WLF": {
+    "latitude": -14.28641,
+    "longitude": -178.13744
+  },
+  "WSM": {
+    "latitude": -13.63914,
+    "longitude": -172.43824
+  }
+}

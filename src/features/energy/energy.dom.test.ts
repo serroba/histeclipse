@@ -706,9 +706,20 @@ describe('metabolic rates anchored to Earth', () => {
       menu.dispatchEvent(new Event('change'));
       show();
     }
-    expect(panel?.textContent).toContain('187 areas mapped');
-    expect(panel?.textContent).toContain('Dashed spikes · 19 estimates');
+    expect(panel?.textContent).toContain('217 areas mapped');
+    expect(panel?.textContent).toContain('Dashed spikes · 31 estimates');
     expect(panel?.querySelector('.spike-scale')?.textContent).toContain('10,000+');
+    choose('3D display', 'coverage');
+    expect(panel?.textContent).toContain('186 matched');
+    expect(panel?.textContent).toContain('31 estimated');
+    expect(panel?.textContent).toContain('1 no population match');
+    expect(panel?.querySelector('optgroup[label="No population match"]')?.textContent).toContain(
+      'Ukraine',
+    );
+    expect(mesh.count).toBe(218);
+    choose('Power measure', 'power');
+    expect(panel?.textContent).toContain('218 reported');
+    choose('Power measure', 'person');
     choose('3D display', 'clear');
     expect(pins).toHaveBeenLastCalledWith([]);
     choose('3D display', 'pair');
@@ -746,7 +757,7 @@ describe('metabolic rates anchored to Earth', () => {
     choose('Second area', 'DNK');
     choose('Power measure', 'power');
     expect(state().energyArea).toBe('SWE');
-    expect(panel?.textContent).toContain('189 areas mapped');
+    expect(panel?.textContent).toContain('218 areas mapped');
     expect(panel?.textContent).toContain(' GW');
     show({ ...state(), projection: 'map' });
     expect(root?.visible).toBe(false);

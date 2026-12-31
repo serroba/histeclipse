@@ -1093,7 +1093,7 @@ describe('serializeViewState', () => {
     ),
     energyBy: fc.constantFrom('person', 'total', 'power'),
     energyPeer: fc.constantFrom(null, 'CHN'),
-    energyDisplay: fc.constantFrom('spikes', 'pair', 'columns', 'clear'),
+    energyDisplay: fc.constantFrom('spikes', 'pair', 'columns', 'clear', 'coverage'),
     energyBasis: fc.constantFrom('all', 'coal', 'fuels'),
     energyArea: fc.constantFrom(null, 'all', 'DNK', 'AUS'),
     rainMap: fc.constantFrom(...RAIN_MAPS),

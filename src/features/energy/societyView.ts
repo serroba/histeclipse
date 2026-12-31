@@ -1,5 +1,6 @@
+import { coverageKey, groupCoverage } from './coverageKey';
+import { showSpikeKey } from './spikeAtlas';
 import { stops } from '../../data/societyPlaces';
-import { estimateKey, scale } from './spikeAtlas';
 import { list, selectors, links } from './societySelectors';
 
 import { WORLD_YEARS } from '../../data/worldYears';
@@ -244,12 +245,13 @@ function showScale(
   records: Records,
 ) {
   ui.fit.hidden = state.projection !== 'globe' || !records.shapes;
-  ui.legend.replaceChildren(
-    ...(frame.atlas && state.projection === 'globe'
-      ? [scale(state.energyBy === 'person' ? 'person' : 'power', frame.marks.length)]
-      : []),
-  );
-  if (state.projection === 'globe') estimateKey(ui.legend, frame.marks, frame.atlas !== undefined);
+  if (state.energyDisplay === 'coverage' && frame.atlas && state.projection === 'globe') {
+    const metric = state.energyBy === 'person' ? 'person' : 'power';
+    groupCoverage(ui.switches, records, state.time.date.year, metric);
+    ui.legend.replaceChildren(coverageKey(frame.marks));
+    return;
+  }
+  showSpikeKey(ui.legend, state, frame);
 }
 function view(
   context: Context,
