@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import sea from '../../../public/data/sealevel/index.json' with { type: 'json' };
 import type { LayerHost } from '../../globe/layerHost';
@@ -45,8 +46,8 @@ it('shares a paused position without a history entry at each stop', () => {
   expect(isStep(echo, base)).toBe(true);
   const shared = parseViewState(serializeViewState(echo), now).state;
   expect(shared).toMatchObject({ flare: ECHO, galactic: 'flare' });
-  expect(shared.camera.distance).toBe(1.98e14);
-  const rotated = { ...shared, camera: { target: { latitude: 5, longitude: 12 }, distance: 9e13 } };
+  expect(shared.camera.distance).toBe(7);
+  const rotated = { ...shared, camera: { target: { latitude: 5, longitude: 12 }, distance: 13 } };
   expect(parseViewState(serializeViewState(rotated), now).state.camera).toEqual(rotated.camera);
   expect(parseViewState('?flare=1001', now).state.flare).toBeNull();
 });
@@ -59,6 +60,8 @@ function visit(available = true) {
   let tick: number | null = null;
   const zoomTo = vi.fn(() => () => false);
   const container = document.createElement('div');
+  const scene = new Scene();
+  const holdPoint = vi.fn();
   const layer = flareJourney(
     {
       camera: { zoomTo, setCamera: vi.fn(), onCameraChange: vi.fn() },
@@ -81,7 +84,15 @@ function visit(available = true) {
       tick = null;
       layer.update(null);
     },
-  )({ container, afterRender: vi.fn(), requestRender: vi.fn() } as unknown as LayerHost);
+  )({
+    container,
+    scene,
+    holdPoint,
+    bodyFrame: () => ({ shown: true, position: new Vector3(50, 10, 30) }),
+    spaceToScene: () => () => [-1, 0, 0],
+    afterRender: vi.fn(),
+    requestRender: vi.fn(),
+  } as unknown as LayerHost<'holdPoint'>);
   layer.update(null);
   expect(fetchJson).not.toHaveBeenCalled();
   layer.update(0);
@@ -92,7 +103,7 @@ function visit(available = true) {
     [...journey.querySelectorAll('button')]
       .find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name)
       ?.click();
-  return { layer, journey, click, slider, zoomTo, saved: () => tick };
+  return { scene, holdPoint, layer, journey, click, slider, zoomTo, saved: () => tick };
 }
 
 it('steps from the star to a shareable pulse and preserves the original Galaxy stop', () => {
@@ -119,7 +130,7 @@ it('steps from the star to a shareable pulse and preserves the original Galaxy s
 });
 
 it('steps from the ice age through the pulse to the echo, opens the evidence and exits', async () => {
-  const { layer, journey, click, slider, saved } = visit();
+  const { scene, holdPoint, layer, journey, click, slider, saved } = visit();
   expect(journey.hidden).toBe(false);
   expect(journey.querySelector('.flare-star, .flare-galaxy')).toBeNull();
   await vi.waitFor(() => {
@@ -127,18 +138,18 @@ it('steps from the ice age through the pulse to the echo, opens the evidence and
   });
   click('Next stop');
   expect(journey.textContent).toContain('Siberia');
-  expect(journey.querySelector<HTMLElement>('.flare-local')?.hidden).toBe(true);
+  expect(scene.getObjectByName('flare-arrival')).toBeUndefined();
   click('Atmosphere');
   expect(slider.getAttribute('aria-valuetext')).toContain('0.00 s');
-  expect(journey.querySelector<HTMLElement>('.flare-local')?.hidden).toBe(false);
+  expect(journey.querySelector('.flare-local')).toBeNull();
+  expect(scene.getObjectByName('flare-arrival')?.visible).toBe(true);
   click('Moon');
   expect(saved()).toBe(MOON);
   slider.value = '930';
   slider.dispatchEvent(new Event('input'));
-  const radius = () => Number(journey.querySelector('.flare-echo')?.getAttribute('r'));
-  expect(radius()).toBeCloseTo(158.6, 1);
+  expect(holdPoint.mock.lastCall?.[1]).toBeInstanceOf(Vector3);
   click('Echo');
-  expect(radius()).toBeCloseTo(317.2, 1);
+  expect(saved()).toBe(ECHO);
   click('Sources');
   const evidence = document.querySelector<HTMLDialogElement>('.flare-sources');
   if (!evidence) throw new Error('Missing evidence');
@@ -149,6 +160,8 @@ it('steps from the ice age through the pulse to the echo, opens the evidence and
   expect(saved()).toBe(MOON);
   layer.update(null);
   expect(journey.hidden).toBe(true);
+  expect(scene.getObjectByName('flare-arrival')).toBeUndefined();
+  expect(holdPoint).toHaveBeenLastCalledWith('galactic:arrival', null);
   layer.update(DIRECT);
   expect(slider.value).toBe(String(DIRECT));
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -179,46 +192,4 @@ it('plays without the sea curve, pauses, ends, replays and cancels the frame on 
   layer.dispose?.();
   vi.advanceTimersByTime(200);
   expect(slider.value).toBe('-180');
-});
-
-it('shades both globes from the incoming side and leaves the corners transparent', () => {
-  const maps: HTMLImageElement[] = [];
-  vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (
-    this: HTMLImageElement,
-  ) {
-    maps.push(this);
-  });
-  const { layer, click, slider, journey } = visit();
-  click('Atmosphere');
-  const rendered: Uint8ClampedArray[] = [];
-  const context = {
-    drawImage: vi.fn(),
-    getImageData: () => ({ data: new Uint8ClampedArray(1024 * 512 * 4).fill(180) }),
-    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
-    putImageData: ({ data }: { data: Uint8ClampedArray }) => {
-      rendered.push(data);
-    },
-  };
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    context as unknown as RenderingContext,
-  );
-  for (const map of maps) map.dispatchEvent(new Event('load'));
-  expect(rendered).toHaveLength(2);
-  for (const pixels of rendered) {
-    expect(pixels[3]).toBe(0);
-    const left = 4 * (160 * 320 + 60);
-    const right = 4 * (160 * 320 + 259);
-    expect(pixels[left + 3]).toBe(255);
-    expect(pixels[left]).toBeGreaterThan(pixels[right] ?? 0);
-  }
-  const rim = journey.querySelector('.flare-air');
-  const arc = () => Number(rim?.getAttribute('stroke-dasharray')?.split(' ')[0]);
-  expect(arc()).toBeCloseTo(0);
-  slider.value = String(DIRECT + 15);
-  slider.dispatchEvent(new Event('input'));
-  const partial = arc();
-  expect(partial).toBeGreaterThan(0);
-  click('Moon');
-  expect(arc()).toBeGreaterThan(partial);
-  layer.dispose?.();
 });

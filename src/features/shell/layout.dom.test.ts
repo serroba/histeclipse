@@ -137,6 +137,22 @@ describe('keeping the globe centred, and the panels clear of each other', () => 
     expect(zoomRail.classList.contains('is-cramped')).toBe(true);
   });
 
+  it('keeps the lunar echo clear of the date panel until the flight ends', () => {
+    const { root, onInsets } = page({
+      hud: { ...HUD, height: 180 },
+      natural: 180,
+      cards: [{ box: { ...CARD, top: 500, height: 400 } }],
+    });
+    const flight = document.createElement('div');
+    flight.className = 'flare-arrival';
+    root.append(flight);
+    root.dispatchEvent(new Event('science-resize'));
+    expect(onInsets).toHaveBeenLastCalledWith(0, 400, 446);
+    flight.remove();
+    root.dispatchEvent(new Event('science-resize'));
+    expect(onInsets).toHaveBeenLastCalledWith(0, 400, 0);
+  });
+
   it('keeps a fitted planet clear of the lower corner of the Life controls', () => {
     const { top, onInsets } = page({
       hud: { ...HUD, height: 180 },

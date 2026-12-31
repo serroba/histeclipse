@@ -1,6 +1,7 @@
 import { blackHoleName } from '../../astro/blackHoleNames';
 import { ARMS, galacticName, type Arm } from '../../astro/milkyWay';
-import type { GlobeCamera, ViewState } from '../../state/viewState';
+import { momentFromDate, type GlobeCamera, type ViewState } from '../../state/viewState';
+import { FLARE_DATE } from '../../state/flareClock';
 import { MAGNETAR_START } from '../../state/slices/sheets';
 import { GALAXY_VIEW } from '../../state/slices/display';
 import { BODY_RADIUS } from '../../globe/bodyRadius';
@@ -148,6 +149,7 @@ function arrive(
     ageGyr: null,
     focus: id === 'sun' ? 'sun' : 'earth',
     ma: arm ? state.ma : null,
+    time: id === 'flare' ? momentFromDate(new Date(FLARE_DATE)) : state.time,
     flare: id === 'flare' ? MAGNETAR_START : null,
     galactic: centre || id === 'sun' ? null : id,
     centre,
@@ -174,7 +176,7 @@ export function galaxyTravel(
   const { back, controls } = visitControls(context, describe, closeUp);
   let active: string | null = null;
   // Capture at the moment of the tap. Dragging and zooming do not redraw the feature.
-  const trail: { id: string; stop: Stop }[] = [];
+  const trail: { id: string; stop: Stop & Partial<Pick<ViewState, 'time'>> }[] = [];
   function visit(id: string, view: ViewState['centre'] | 'close-up' = null) {
     const arm = ARMS.find((each) => each.id === id);
     const centre = view === 'close-up' ? null : view;
@@ -183,7 +185,8 @@ export function galaxyTravel(
     context.change((state) => {
       const { camera: start, focus } = state;
       if (destination(state) !== id || id === 'sun') {
-        trail.push({ id, stop: savedStop(state) });
+        const stop = savedStop(state);
+        trail.push({ id, stop: id === 'flare' ? { ...stop, time: state.time } : stop });
       }
       if (arm) camera = armVantage(arm);
       else if (id !== 'sun' && !centre) camera = stellarVantage();

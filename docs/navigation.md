@@ -242,8 +242,10 @@ enlarged at the estimated position. Drag to orbit, zoom with the rail or tap the
 
 Press **Play** on the timeline or use **Next stop** to see the pulse. The camera pulls back
 along your line of sight as the blue shell expands. Follow the line to the Solar System and
-watch sea level change on Earth. Near Earth the timeline switches to seconds. An enlarged
-diagram shows the atmosphere and the Moon’s echo while the Galaxy remains in view.
+watch sea level change on Earth. As the camera approaches Earth the clock slows to seconds.
+Watch the blue front reach the atmosphere, pass Earth and strike the Moon. Follow the
+gold echo back to INTEGRAL. Pause anywhere to orbit or zoom. **Atmosphere**, **Moon**
+and **Echo** take you to each contact. **Galaxy** shows the full crossing again.
 **Star** returns to the close-up. **Sources** pauses playback and explains the model.
 Shared links keep the orbit and the paused moment. **← Back** restores the previous view. Pinch two fingers
 together or scroll out to the whole Milky Way to leave the flare. You can also use the **Milky Way** stop on the

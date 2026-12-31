@@ -26,7 +26,10 @@ export interface Layout {
 // In Life a fitted planet can still run under the date panel's lower right
 // corner. Shift the centre just far enough right to clear the disc at that
 // height, leaving its usual centre alone on wide displays.
-function besidePanel(box: DOMRect, middle: number, top: HTMLElement) {
+function besidePanel(box: DOMRect, middle: number, top: HTMLElement, root: HTMLElement) {
+  // Frame the spacecraft and Earth between the date panel and the zoom
+  // rail. Its labels extend about 110 px in from the right edge.
+  if (root.querySelector('.flare-arrival')) return Math.max(0, box.right - 110);
   if (box.bottom > middle) return box.right;
   if (!top.querySelector('.earth-life:not([hidden])')) return 0;
   const chord = Math.sqrt(middle * middle - (middle - box.bottom) ** 2);
@@ -110,7 +113,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     // A narrow date panel that reaches down past the middle of the free height would cover the
     // globe's left side: the globe moves over into the space to its right (#946).
     const middle = (window.innerHeight - insets.bottom) / 2;
-    const left = spans ? 0 : besidePanel(box, middle, top);
+    const left = spans ? 0 : besidePanel(box, middle, top, root);
     onInsets(insets.top, insets.bottom, left);
     // The zoom rail sits at the right, between the panels that reach it: the date panel only
     // when it spans the width (a narrow one, beside the globe, leaves the right edge free).

@@ -1,16 +1,13 @@
 /** The arrival is observed. Earlier dates follow from an adopted travel distance.
  * Each interval gets reading time, so the playback rate changes at the stops. */
-import { MAGNETAR_START } from '../../state/slices/sheets';
+import { LOCAL, DIRECT, MOON, ECHO, secondsAt } from '../../state/flareClock';
+export { LOCAL, DIRECT, MOON, ECHO } from '../../state/flareClock';
+import { FLARE_APPROACH, MAGNETAR_START } from '../../state/slices/sheets';
 import { LY_PER_KPC } from '../../astro/milkyWay';
 import { astronomicalYear, toHistoricalYear } from '../../time/year';
 
 export const DISTANCE = Math.round((8.7 * LY_PER_KPC) / 100) * 100;
 export const START = 2004 - DISTANCE;
-export const LOCAL = 620;
-export const DIRECT = 720;
-export const MOON = 860;
-export const ECHO = 1000;
-
 // The first step lands on the bright pulse, just after its leading edge leaves the star.
 export const FLASH = -100;
 export const IGNITION = FLASH - 12;
@@ -80,6 +77,13 @@ export const STOPS = [
       'In July 1969, Apollo 11 astronauts walk on the surface that will scatter the flash back towards Earth. Next, the clock slows to seconds.',
   },
   {
+    tick: FLARE_APPROACH,
+    year: 1982,
+    title: 'Into the Solar System',
+    story:
+      'The camera races ahead to Earth. The curved shell will look like a flat sheet by the time it reaches us.',
+  },
+  {
     tick: LOCAL,
     year: 2004,
     title: 'A quarter-second away',
@@ -112,11 +116,6 @@ export const STOPS = [
 export function earthYear(year: number): string {
   const date = toHistoricalYear(astronomicalYear(year));
   return date.year.toLocaleString('en', { useGrouping: date.year >= 10000 }) + ' ' + date.era;
-}
-
-export function secondsAt(tick: number): number {
-  // Slow the last quarter-second before arrival to show the approaching front.
-  return (tick - DIRECT) * (tick < DIRECT ? 0.24 / (DIRECT - LOCAL) : 0.01);
 }
 
 function clock(tick: number, year: number) {

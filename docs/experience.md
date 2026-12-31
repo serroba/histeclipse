@@ -147,8 +147,10 @@ Return through **← Milky Way** and **Back**. Try **Watch a black hole feed** a
 that the same stops are available immediately.
 
 Open **Stars** and choose **The magnetar flare**. Follow the ring to **SGR 1806−20**.
-The magnetic field should grow into view as you approach. Play the flare, pause it,
-then use **Back** to return to the same view and Stars list.
+The magnetic field should grow into view as you approach. Play through the approach to Earth.
+Watch the blue front reach the atmosphere and the Moon, then the gold echo return.
+Pause, orbit the Moon, reload the shared moment and check the same angle. From a visit
+started in Stars, use **Back** to return to the same view, date and Stars list.
 
 ## Sydney on mobile after [#2460](https://github.com/serroba/histeclipse/issues/2460)
 
