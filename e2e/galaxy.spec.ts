@@ -114,7 +114,13 @@ test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', asyn
   await stage.getByRole('button', { name: 'Donor star', exact: true }).click();
   await expect(stage.getByText(/The companion star has 0.34 solar masses/)).toBeVisible();
   await expect(stage.getByText(/5.9 solar masses · 35 km/)).toBeVisible();
-  await stage.locator('summary').click();
+  await stage.getByText('Mass & size', { exact: true }).click();
+  const maths = stage.getByText('Observations & maths', { exact: true });
+  await maths.click();
+  await expect(stage.locator('.binary-evidence output')).toContainText('5.93 Suns');
+  await stage.getByRole('slider', { name: 'Orbital tilt in degrees' }).press('End');
+  await expect(stage.locator('.binary-evidence output')).toContainText('3.15 Suns');
+  await maths.click();
   await expect(stage.getByRole('button', { name: 'Donor star', exact: true })).toBeVisible();
   // Sample the WebGL frame before it clears. Look for both the orange star and the
   // blue disc in the middle of the canvas, well clear of the labels and controls.

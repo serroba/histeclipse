@@ -1,29 +1,32 @@
-.maxi-evidence {
+.binary-evidence {
   display: flex;
   flex-wrap: wrap;
   column-gap: 18px;
   font-size: 14px;
   line-height: 1.5;
 }
-.maxi-evidence:has(details[open]) details:not([open]) {
+.binary-evidence:has(details[open]) details:not([open]) {
   display: none;
 }
-.maxi-evidence details {
+.binary-reference {
+  display: inline-block;
+}
+.binary-evidence details {
   min-width: 0;
 }
-.maxi-evidence details[open] summary {
+.binary-evidence details[open] summary {
   z-index: 1;
 }
-.maxi-evidence h3 {
+.binary-evidence h3 {
   color: var(--amber);
   font-size: 16px;
   margin: 16px 0 6px;
 }
-.maxi-evidence h3:first-child {
+.binary-evidence h3:first-child {
   margin-top: 4px;
 }
-.maxi-evidence .maxi-equation,
-.maxi-trial {
+.binary-evidence .binary-equation,
+.binary-trial {
   margin-block: 12px;
   border-radius: 10px;
   background: #131f38;
@@ -31,13 +34,13 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.maxi-trial output {
+.binary-trial output {
   display: block;
   color: var(--amber);
   font-size: 17px;
   margin-top: 6px;
 }
-.maxi-trial input {
+.binary-trial input {
   display: block;
   width: 100%;
   height: 40px;

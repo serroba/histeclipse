@@ -5,7 +5,7 @@ import { streamPeriod } from '../overflow';
 import { gradeChips } from '../gradeChips';
 import { lapSeconds } from './turning';
 import { companion, dimensions, fallTime, often } from './words';
-import { maxiEvidence } from './maxiEvidence';
+import { binaryEvidence } from './binaryEvidence';
 import { holeBody } from './parts';
 import type { HoleSpace } from './space';
 import type { Drawn, Placed } from './scene';
@@ -32,11 +32,8 @@ function binaryPanel(space: HoleSpace) {
   evidence.addEventListener('click', () => {
     evidence.querySelector('.grade-note:not([hidden])')?.scrollIntoView({ block: 'nearest' });
   });
-  const summary = element(
-    'summary',
-    {},
-    space.outburst && space.stream ? 'Mass & size' : 'Mass, size and evidence',
-  );
+  const observations = binaryEvidence(space);
+  const summary = element('summary', {}, observations ? 'Mass & size' : 'Mass, size and evidence');
   const details = element(
     'details',
     {},
@@ -91,7 +88,7 @@ function binaryPanel(space: HoleSpace) {
       ...(alias !== undefined ? [element('small', {}, space.hole.name)] : []),
     ),
     element('p', { class: 'hole-dimensions' }, dimensions(space)),
-    maxiEvidence(space, details),
+    observations ? element('div', { class: 'binary-evidence' }, details, observations) : details,
   );
   const reveal = () => {
     details.open = true;
