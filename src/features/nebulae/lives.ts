@@ -1,12 +1,18 @@
 import type { Chapter } from './chapters';
 import { SOURCES } from '../../sources/registry';
 
-export type Ending = 'massive' | 'fallback';
+export const endings = [
+  ['massive', 'Neutron star'],
+  ['fallback', 'Fallback'],
+  ['direct', 'Direct collapse'],
+] as const;
+export type Ending = (typeof endings)[number][0];
 export type Life = 'sun' | Ending;
 export const starNames = {
   sun: 'Sun-like star',
   massive: 'Massive star',
-  fallback: 'Massive star · Black hole',
+  fallback: 'Massive star · Fallback',
+  direct: 'Massive star · Direct collapse',
 };
 
 // Each column compares the same phase, even when the lifetimes differ by
@@ -16,7 +22,7 @@ const massiveStart = [
   [
     'Birth',
     'A massive star grows',
-    'A disk feeds the growing star. Choose an ending to see how much gas escapes when its core collapses.',
+    'A disk feeds the young star. Try Fallback and Direct collapse to compare two ways a black hole can form.',
   ],
   [
     'Fusion',
@@ -80,15 +86,32 @@ export const lives: Record<Life, Sequence> = {
     ],
     [
       'Core',
-      'Black hole',
+      'Black hole after fallback',
       'The core gains more mass than a neutron star can support and collapses. Hot gas outlines the black hole’s shadow.',
+    ],
+  ],
+  direct: [
+    ...massiveStart,
+    [
+      'Fade',
+      'Direct collapse',
+      'The shock stalls. Most gas keeps falling inward. A black hole forms promptly, without a bright supernova.',
+    ],
+    [
+      'Core',
+      'Black hole by direct collapse',
+      'The star fades from view. Some outer gas can still escape. The faint red glow represents infrared light from warm dust.',
     ],
   ],
 };
 
 export function lifeSource(path: Life, index: number): string {
-  if (path === 'fallback' && index === 3)
-    return 'https://bdfields.web.illinois.edu/ASTR404_Fall2025/LECTURES/NOTES/L38.pdf#page=4';
+  if ((path === 'direct' || path === 'fallback') && index === 3) {
+    const notes = 'https://bdfields.web.illinois.edu/ASTR404_Fall2025/LECTURES/NOTES/L38.pdf';
+    return notes + (path === 'direct' ? '#page=3' : '#page=4');
+  }
+  if (path === 'direct' && index === 4)
+    return 'https://www.jpl.nasa.gov/news/archival-data-from-nasas-neowise-tracks-star-turning-into-black-hole/';
   if (path === 'fallback' && index === 4)
     return 'https://science.nasa.gov/universe/black-holes/anatomy/';
   if (path === 'massive' && index >= 3)

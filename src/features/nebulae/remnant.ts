@@ -27,6 +27,7 @@ const fragmentShader = `
   uniform sampler2D paths;
   uniform highp sampler3D noiseMap;
   uniform float age;
+  uniform bool direct;
   varying vec2 impact;
   const float PI=3.14159265;
   ${pathLookup}
@@ -49,6 +50,24 @@ const fragmentShader = `
     float b=length(impact);
     vec3 eye=normalize(cameraPosition);
     vec3 tangent=vec3(impact/max(b,1.e-6),0.)*mat3(viewMatrix);
+    if(direct){
+      // A dim, roughly spherical flow instead of a bright disk. Sample
+      // emitting gas along the bent ray. Captured rays lose the background.
+      float glow=0.;
+      for(int i=1;i<=12;i++){
+        float angle=.3*float(i);
+        float u=pathAt(b,angle);
+        if(u>=1. || u<=0.)break;
+        vec3 n=cos(angle)*eye+sin(angle)*tangent;
+        float knots=texture(noiseMap,n*(.033/u+.027*(age-3.))).r;
+        glow+=u*(.058+.08*knots*knots);
+      }
+      float edge=1.-smoothstep(6.,14.,b);
+      float escape=smoothstep(CAPTURE-.08,CAPTURE+.08,b);
+      // A little foreground gas remains visible across the shadow.
+      gl_FragColor=vec4(vec3(1.,.42,.18)*glow*edge*mix(.16,1.,escape),1.-escape);
+      return;
+    }
     float spin=b*cross(eye,tangent).y;
     // Crossings of the disk plane, farthest first. The shadow itself
     // emits no light. Only foreground disk crossings can light it.
@@ -69,10 +88,15 @@ const fragmentShader = `
   }
 `;
 
-export function fallbackDisk(
-  age: { value: number },
-  noiseMap: { value: Data3DTexture },
-): {
+export function blackHole({
+  age,
+  noiseMap,
+  direct,
+}: {
+  age: { value: number };
+  noiseMap: { value: Data3DTexture };
+  direct: { value: boolean };
+}): {
   mesh: Mesh;
   horizon: { value: number };
   dispose: () => void;
@@ -83,7 +107,7 @@ export function fallbackDisk(
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { paths: { value: paths }, age, horizon, noiseMap },
+    uniforms: { paths: { value: paths }, age, horizon, noiseMap, direct },
     transparent: true,
     premultipliedAlpha: true,
     depthWrite: false,
