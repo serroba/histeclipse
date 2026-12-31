@@ -331,6 +331,22 @@ describe('the Milky Way beside the globe', () => {
     expect(current).toEqual(start);
   });
 
+  it('keeps only the name at the magnetar and restores the controls for other visits', () => {
+    const { shown, change } = mounted();
+    change.mockImplementation((update) => {
+      update(on);
+    });
+    shown.show?.(on, JD);
+    shown.pick?.('flare');
+    const visible = () =>
+      [...document.querySelectorAll('.galaxy-visit button:not([hidden])')].map(
+        (b) => b.textContent,
+      );
+    expect(visible()).toEqual(['SGR 1806−20 ⓘ']);
+    shown.pick?.('gaia-bh3');
+    expect(visible()).toEqual(['← Back', 'Gaia BH3 ⓘ', 'Go in']);
+  });
+
   it('flies to a stellar black hole before opening its evidence', () => {
     const { shown, change, show, setCamera } = mounted();
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };

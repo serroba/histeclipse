@@ -1,11 +1,12 @@
-import { MAGNETAR_START } from '../../state/slices/sheets';
+import type { ViewState } from '../../state/viewState';
+import { MAGNETAR_START, FLARE_WIDE, FLARE_DISTANCE } from '../../state/slices/sheets';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { animationLoop } from '../../util/animationLoop';
-import type { FeatureCore } from '../feature';
+import type { FeatureContext } from '../feature';
 import { earthPanel, flareSources } from './flareEarth';
-import { flareCamera, type FlareLens } from './flareGalaxy';
+import { stellarVantage } from './armView';
 import { flareScene } from './flareScene';
 import { DIRECT, ECHO, flareMoment, MOON, type FlareMoment } from './flareTime';
 import './flareJourney.css';
@@ -31,12 +32,15 @@ const sliderOptions = {
   'aria-label': 'Follow the wavefront',
 };
 
+type Context = FeatureContext<'overPage' | 'camera'>;
+
 function layout(
-  context: FeatureCore,
-  seek: (tick: number) => void,
+  context: Context,
+  host: LayerHost,
+  seek: (tick: number, recenter?: boolean) => void,
   toggle: (playing: boolean) => void,
 ) {
-  const scene = flareScene(context.base);
+  const scene = flareScene(host, context.base);
   const earth = earthPanel(context);
   const sources = flareSources();
   const transport = createTransport(
@@ -53,40 +57,40 @@ function layout(
   next.setAttribute('aria-label', 'Next stop');
   const jumps = STAGES.map(([name, tick]) =>
     button(name, () => {
-      seek(tick);
+      seek(tick, true);
     }),
   );
   const evidence = button('Sources', () => {
     toggle(false);
     sources.showModal();
   });
-  const exit = () => {
-    context.change((state) => ({ ...state, flare: null }));
-  };
   const journey = element(
     'section',
     { class: 'flare-journey', hidden: '', 'aria-label': 'The magnetar flare' },
+    scene.inset,
+    earth.panel,
     element(
-      'header',
-      {},
-      button('← Milky Way', exit),
-      element('h2', {}, 'The magnetar flare'),
+      'div',
+      { class: 'flare-controls' },
+      transport.play,
+      previous,
+      transport.slider,
+      next,
       evidence,
     ),
-    element('div', { class: 'flare-body' }, scene.figure, earth.panel),
-    element('div', { class: 'flare-controls' }, transport.play, previous, transport.slider, next),
     element('div', { class: 'flare-jumps' }, ...jumps),
   );
-  document.body.append(journey, sources);
+  context.overPage.add(journey, 'timeline');
+  context.overPage.add(sources);
   transport.join(journey);
   let moment = flareMoment(0);
   return {
     journey,
-    frame: scene.frame,
-    exit,
     sources,
     transport,
-    release: scene.release,
+    release: () => {
+      scene.release();
+    },
     draw(m: FlareMoment, playing: boolean) {
       moment = m;
       scene.show(m);
@@ -110,69 +114,36 @@ function layout(
   };
 }
 
-/** Give the journey the existing Galaxy canvas. Its labels and camera are
- * restored together, including the Stars drawer and the reader's focus. */
-function frameJourney(host: LayerHost, lens: FlareLens, view: ReturnType<typeof layout>) {
-  let previous: Element | null = null;
-  function fit() {
-    const rect = view.frame.getBoundingClientRect();
-    if (!rect.width || !host.container.clientWidth) return;
-    lens.camera = flareCamera(rect, host.container.getBoundingClientRect());
-    host.requestRender();
-  }
-  const resize = new ResizeObserver(fit);
-  function escape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || view.sources.open) return;
-    event.stopImmediatePropagation();
-    event.preventDefault();
-    view.exit();
-  }
-  return {
-    enter() {
-      previous = document.activeElement;
-      view.journey.hidden = false;
-      document.body.classList.add('following-flare');
-      document.addEventListener('keydown', escape, true);
-      resize.observe(view.frame);
-      view.journey.addEventListener('scroll', fit);
-      window.addEventListener('resize', fit);
-      fit();
-    },
-    leave() {
-      resize.disconnect();
-      view.journey.removeEventListener('scroll', fit);
-      window.removeEventListener('resize', fit);
-      document.removeEventListener('keydown', escape, true);
-      lens.camera = null;
-      document.body.classList.remove('following-flare');
-      view.journey.hidden = true;
-      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
-    },
-  };
-}
-
 /** Animate locally. Save progress roughly once per second and exactly on pause or seek,
  * without rerunning the whole viewer for every frame of the wave. */
-function player(context: FeatureCore, host: LayerHost, lens: FlareLens) {
+function player(context: Context, host: LayerHost, back: () => void) {
   let position = 0;
   let saved = 0;
-  const view = layout(context, seek, toggle);
+  const view = layout(context, host, seek, toggle);
   const loop = animationLoop((dt) => {
     position = Math.min(ECHO, position + Math.min(dt, 0.25) * 20);
     draw(position < ECHO);
   }, 1 / 30);
-  function draw(playing: boolean) {
+  let wide = false;
+  function draw(playing: boolean, recenter = false) {
     const tick = Math.round(position);
     if (!playing) loop.stop();
+    // Only guide the zoom when crossing scales. Between stops the reader
+    // stays in charge of the bearing and distance, even during playback.
+    const nextWide = tick >= FLARE_WIDE;
+    if (recenter || wide !== nextWide) {
+      wide = nextWide;
+      context.camera.zoomTo(wide ? FLARE_DISTANCE : stellarVantage().distance);
+    }
     view.draw(flareMoment(tick), playing);
     if (tick !== saved && (!playing || tick - saved >= 20)) {
       saved = tick;
       context.change((state) => ({ ...state, flare: tick }));
     }
   }
-  function seek(tick: number) {
+  function seek(tick: number, recenter = false) {
     position = tick;
-    draw(false);
+    draw(false, recenter);
   }
   function toggle(playing: boolean) {
     if (playing) {
@@ -184,19 +155,27 @@ function player(context: FeatureCore, host: LayerHost, lens: FlareLens) {
   const visibility = () => {
     if (document.hidden) toggle(false);
   };
-  const display = frameJourney(host, lens, view);
+  function escape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    back();
+  }
   function close() {
     if (view.journey.hidden === true) return;
     loop.stop();
     document.removeEventListener('visibilitychange', visibility);
     view.sources.close();
-    display.leave();
+    document.removeEventListener('keydown', escape, true);
+    view.journey.hidden = true;
     view.release();
   }
   return {
     show(tick: number) {
       if (view.journey.hidden === true) {
-        display.enter();
+        wide = tick >= FLARE_WIDE;
+        view.journey.hidden = false;
+        document.addEventListener('keydown', escape, true);
         view.transport.play.focus({ preventScroll: true });
         document.addEventListener('visibilitychange', visibility);
       } else if (tick === saved) return;
@@ -212,20 +191,42 @@ function player(context: FeatureCore, host: LayerHost, lens: FlareLens) {
   };
 }
 
-export function flareJourney(
-  context: FeatureCore,
-  lens: FlareLens = { camera: null },
-): LayerFactory<number | null> {
+export function flareJourney(context: Context, back: () => void): LayerFactory<number | null> {
   return (host) => {
     let journey: ReturnType<typeof player> | undefined;
     return {
       update(tick) {
         if (tick === null) journey?.close();
-        else (journey ??= player(context, host, lens)).show(tick);
+        else (journey ??= player(context, host, back)).show(tick);
       },
       dispose() {
         journey?.dispose();
       },
     };
+  };
+}
+
+/** The point owns the playback clock. A jump on the zoom rail or to another
+ * destination can end a visit without going through the Back button. */
+export function visitFlare(context: Context, back: () => void): (state: ViewState) => boolean {
+  const layer = context.globe.addLayer(flareJourney(context, back));
+  return (state) => {
+    const visiting =
+      state.galactic === 'flare' &&
+      state.mode === 'globe' &&
+      state.focus === 'earth' &&
+      state.view === 'free' &&
+      state.on === null;
+    layer.update(visiting ? (state.flare ?? MAGNETAR_START) : null);
+    if (!visiting && state.flare !== null) {
+      queueMicrotask(() => {
+        context.change((now) =>
+          now.flare === state.flare && now.galactic === state.galactic
+            ? { ...now, flare: null }
+            : now,
+        );
+      });
+    }
+    return visiting;
   };
 }

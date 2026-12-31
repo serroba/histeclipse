@@ -155,7 +155,7 @@ export function listenForInput(context: InputContext): Input {
   globe.onCameraChange((camera, focus) => {
     store.set((state) =>
       focus === 'earth' && (state.centre !== null || state.galactic !== null)
-        ? { ...state, camera, centre: null, galactic: null, constellation: null }
+        ? { ...state, camera, centre: null, galactic: null, flare: null, constellation: null }
         : { ...state, camera },
     );
   });
@@ -169,7 +169,14 @@ export function listenForInput(context: InputContext): Input {
         (focus.startsWith('galactic:') && distance < nearest(focus, false))
       ) {
         const camera = { ...state.camera, distance };
-        store.set({ ...state, camera, centre: null, galactic: null, constellation: null });
+        store.set({
+          ...state,
+          camera,
+          centre: null,
+          galactic: null,
+          flare: null,
+          constellation: null,
+        });
         globe.setCamera(camera);
       } else globe.zoomTo(distance, transition);
     },

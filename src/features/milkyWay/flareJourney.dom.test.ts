@@ -43,7 +43,11 @@ it('shares a paused position without a history entry at each stop', () => {
   expect(isStep(base, open)).toBe(true);
   expect(isStep(open, echo)).toBe(false);
   expect(isStep(echo, base)).toBe(true);
-  expect(parseViewState(serializeViewState(echo), now).state.flare).toBe(ECHO);
+  const shared = parseViewState(serializeViewState(echo), now).state;
+  expect(shared).toMatchObject({ flare: ECHO, galactic: 'flare' });
+  expect(shared.camera.distance).toBe(1.98e14);
+  const rotated = { ...shared, camera: { target: { latitude: 5, longitude: 12 }, distance: 9e13 } };
+  expect(parseViewState(serializeViewState(rotated), now).state.camera).toEqual(rotated.camera);
   expect(parseViewState('?flare=1001', now).state.flare).toBeNull();
 });
 
@@ -53,17 +57,31 @@ function visit(available = true) {
   );
   const base = defaultViewState(now);
   let tick: number | null = null;
-  const layer = flareJourney({
-    base: '/',
-    fetchJson,
-    globe: { addLayer: vi.fn() },
-    notify: vi.fn(),
-    refresh: vi.fn(),
-    change(update) {
-      tick = update({ ...base, flare: tick }).flare;
-      layer.update(tick);
+  const zoomTo = vi.fn(() => () => false);
+  const container = document.createElement('div');
+  const layer = flareJourney(
+    {
+      camera: { zoomTo, setCamera: vi.fn(), onCameraChange: vi.fn() },
+      overPage: {
+        add: (node) => {
+          document.body.append(node);
+        },
+      },
+      base: '/',
+      fetchJson,
+      globe: { addLayer: vi.fn() },
+      notify: vi.fn(),
+      refresh: vi.fn(),
+      change(update) {
+        tick = update({ ...base, flare: tick }).flare;
+        layer.update(tick);
+      },
     },
-  })({} as LayerHost);
+    () => {
+      tick = null;
+      layer.update(null);
+    },
+  )({ container, afterRender: vi.fn(), requestRender: vi.fn() } as unknown as LayerHost);
   layer.update(null);
   expect(fetchJson).not.toHaveBeenCalled();
   layer.update(0);
@@ -74,13 +92,14 @@ function visit(available = true) {
     [...journey.querySelectorAll('button')]
       .find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name)
       ?.click();
-  return { layer, journey, click, slider, saved: () => tick };
+  return { layer, journey, click, slider, zoomTo, saved: () => tick };
 }
 
 it('steps from the star to a shareable pulse and preserves the original Galaxy stop', () => {
-  const { journey, layer, slider, click, saved } = visit();
+  const { journey, layer, slider, click, saved, zoomTo } = visit();
   click('Star');
   expect(saved()).toBe(-180);
+  expect(zoomTo).toHaveBeenCalledOnce();
   expect(journey.querySelector('.flare-jumps [aria-pressed="true"]')?.textContent).toBe('Star');
   expect(slider.getAttribute('aria-valuetext')).toContain('SGR 1806−20');
   click('Next stop');
@@ -91,6 +110,7 @@ it('steps from the star to a shareable pulse and preserves the original Galaxy s
   click('Next stop');
   expect(saved()).toBe(0);
   expect(journey.textContent).toContain('Chauvet');
+  expect(zoomTo).toHaveBeenLastCalledWith(1.98e14);
   click('Previous stop');
   expect(saved()).toBe(-100);
   click('Galaxy');
@@ -101,18 +121,16 @@ it('steps from the star to a shareable pulse and preserves the original Galaxy s
 it('steps from the ice age through the pulse to the echo, opens the evidence and exits', async () => {
   const { layer, journey, click, slider, saved } = visit();
   expect(journey.hidden).toBe(false);
-  expect(document.body.classList.contains('following-flare')).toBe(true);
+  expect(journey.querySelector('.flare-star, .flare-galaxy')).toBeNull();
   await vi.waitFor(() => {
     expect(journey.textContent).toContain('m below today');
   });
   click('Next stop');
   expect(journey.textContent).toContain('Siberia');
-  expect(
-    Number(journey.querySelector('.flare-galaxy .flare-front')?.getAttribute('r')),
-  ).toBeGreaterThan(40);
+  expect(journey.querySelector<HTMLElement>('.flare-local')?.hidden).toBe(true);
   click('Atmosphere');
   expect(slider.getAttribute('aria-valuetext')).toContain('0.00 s');
-  expect(journey.querySelector<HTMLElement>('.flare-galaxy')?.hidden).toBe(true);
+  expect(journey.querySelector<HTMLElement>('.flare-local')?.hidden).toBe(false);
   click('Moon');
   expect(saved()).toBe(MOON);
   slider.value = '930';
@@ -129,9 +147,8 @@ it('steps from the ice age through the pulse to the echo, opens the evidence and
   evidence.querySelector('button')?.click();
   click('Previous stop');
   expect(saved()).toBe(MOON);
-  click('← Milky Way');
+  layer.update(null);
   expect(journey.hidden).toBe(true);
-  expect(document.body.classList.contains('following-flare')).toBe(false);
   layer.update(DIRECT);
   expect(slider.value).toBe(String(DIRECT));
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

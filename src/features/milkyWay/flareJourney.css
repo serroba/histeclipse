@@ -1,51 +1,27 @@
-/* The Milky Way stays in the globe's canvas. Leave the underlying controls
- * laid out so the drawer, camera and scroll position survive the return. */
-.following-flare [id='app'] {
-  visibility: hidden;
+/* The flare uses the same slot and free space as the other clocks. */
+.bottom:has(> .flare-journey:not([hidden])) {
+  display: flex;
 }
 
-.following-flare .globe[data-flare-disc] > canvas {
-  visibility: visible;
+.bottom:has(> .flare-journey:not([hidden])) > :not(.flare-journey) {
+  display: none;
 }
 
-.flare-journey:not([hidden]) {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
+.bottom > .flare-journey:not([hidden]) {
   display: grid;
-  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
-  padding: 18px clamp(22px, 4vw, 78px) 24px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  font: inherit;
-  font-size: 15px;
+  width: min(720px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
   color: var(--ink);
-  line-height: 1.45;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
   font-variant-numeric: tabular-nums;
-  background:
-    linear-gradient(to bottom, #030817cf, transparent 18%),
-    linear-gradient(to top, #030817ed, transparent 32%);
-}
-
-.flare-journey header {
-  justify-content: space-between;
-}
-
-.flare-journey header,
-.flare-controls,
-.flare-jumps,
-.flare-body {
-  width: min(100%, 1440px);
-  justify-self: center;
-}
-
-.flare-controls,
-.flare-jumps {
-  max-width: 820px;
-}
-
-.flare-journey header h2 {
-  text-align: center;
 }
 
 .flare-sources {
@@ -70,19 +46,11 @@
   color: #9ae7ff;
 }
 
-.flare-journey header,
 .flare-controls,
 .flare-jumps {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.flare-journey h2 {
-  flex: 1;
-  margin: 0;
-  font-size: 23px;
-  letter-spacing: -0.03em;
 }
 
 .flare-journey button,
@@ -107,103 +75,39 @@
   border-color: #8ce8fc;
 }
 
-.flare-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(285px, 29vw, 412px);
-  gap: 26px;
-  margin: 15px 0;
-}
-
-.flare-scene {
-  margin: 0;
-  width: min(100%, max(300px, calc(120dvh - 350px)));
-  justify-self: center;
-  align-self: center;
-}
-
-.flare-scene figcaption {
-  text-align: center;
-  font-size: 13px;
-  color: #e0eafa;
-  text-shadow:
-    0 1px 2px #020512,
-    0 0 5px #020512,
-    0 0 10px #020512;
-  margin-top: 7px;
-}
-
-.flare-scene .flare-front {
+.flare-local .flare-front {
   stroke: #85f4ff;
   stroke-width: 2.3px;
   filter: drop-shadow(0 0 2px #08569d) drop-shadow(0 0 5px #19baff);
-}
-
-.flare-frame {
-  position: relative;
-  aspect-ratio: 6/5;
-  border-radius: 12px;
 }
 
 .flare-route {
   position: absolute;
   inset: 0;
   width: 100%;
+  height: 100%;
   pointer-events: none;
+  filter: drop-shadow(0 1px 3px #020615);
 }
 
 .flare-route text {
   fill: white;
   font:
-    600 17px system-ui,
+    600 12px system-ui,
     sans-serif;
-  stroke: #050a17;
-  stroke-width: 4px;
-  paint-order: stroke;
+  stroke: #050919;
+  stroke-width: 3px;
   stroke-linejoin: round;
+  paint-order: stroke;
 }
 
-.flare-galaxy.wind-map,
-.flare-galaxy.wind-map svg {
-  background: none;
-  overflow: visible;
-}
-
-body:has(.globe[data-flare-disc]) .flare-galaxy canvas {
-  visibility: hidden;
-}
-
-.flare-galaxy.wind-map text {
-  font-weight: 600;
-}
-
-.flare-star {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 43% 39%, #040716fa 11%, #04071699 24%, transparent 37%);
-  mask-image: radial-gradient(circle closest-side at 43% 39%, black 92%, transparent 100%);
-}
-
-.flare-star canvas {
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-}
-
-.flare-star canvas:active {
-  cursor: grabbing;
-}
-
-.flare-journey:has(.is-local) {
-  background: #020717e8;
-}
-
-.flare-journey:has(.is-local) .flare-scene {
-  background: radial-gradient(ellipse, #0a193496, transparent 70%);
+.flare-route circle {
+  filter: drop-shadow(0 0 5px #66deff);
 }
 
 .flare-local {
   position: relative;
-  aspect-ratio: 6/5;
+  aspect-ratio: 5/2;
   background: radial-gradient(circle at 28% 65%, #14477a, #0a1934 30%, transparent 68%);
   border-radius: 12px;
   overflow: hidden;
@@ -229,7 +133,7 @@ body:has(.globe[data-flare-disc]) .flare-galaxy canvas {
   fill: none;
   stroke-linecap: round;
   stroke: #87ecff;
-  stroke-width: 11px;
+  stroke-width: 8px;
   filter: drop-shadow(0 0 9px #2fcfff);
 }
 
@@ -240,52 +144,50 @@ body:has(.globe[data-flare-disc]) .flare-galaxy canvas {
 }
 
 .flare-earth {
-  align-self: center;
-  text-shadow:
-    0 1px 5px #020511,
-    0 0 16px #020511;
+  position: relative;
+  min-width: 0;
 }
 
 .flare-scale {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  display: block;
   color: #adbedb;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .flare-earth strong {
-  display: block;
-  font-size: clamp(30px, 3.4vw, 46px);
-  letter-spacing: -0.035em;
-  line-height: 1.25;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  margin-right: 10px;
 }
 
 .flare-distance {
   color: #8fe7ff;
-  font-size: 17px;
 }
 
 .flare-earth h3 {
-  margin: 20px 0 5px;
+  display: inline;
+  font-size: inherit;
   color: #ffd493;
-  font-size: 20px;
+  margin-right: 6px;
 }
 
 .flare-earth p {
-  margin: 0;
+  display: inline;
   color: #d1dbed;
 }
-
-.flare-sea {
-  margin-top: 16px;
-  font-size: 14px;
+.flare-sea:not([hidden]) {
+  position: absolute;
+  top: 0;
+  right: 0;
   color: #bfd1e8;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
 }
 
 .flare-sea svg {
-  display: block;
-  width: 100%;
-  height: 66px;
+  width: 116px;
+  height: 38px;
 }
 
 .flare-controls input {
@@ -302,6 +204,10 @@ body:has(.globe[data-flare-disc]) .flare-galaxy canvas {
   line-height: 1;
 }
 
+.flare-controls button:last-child {
+  width: auto;
+  font-size: 13px;
+}
 .flare-controls .flare-play {
   background: #8fe7ff;
   color: #0b1630;
@@ -310,7 +216,7 @@ body:has(.globe[data-flare-disc]) .flare-galaxy canvas {
 }
 
 .flare-jumps {
-  margin-top: 10px;
+  gap: 4px;
 }
 
 .flare-jumps button {
@@ -323,116 +229,164 @@ body:has(.globe[data-flare-disc]) .flare-galaxy canvas {
   border-color: #539cba;
 }
 
+@media (width > 720px) {
+  .bottom > .flare-journey:has(.flare-local:not([hidden])) {
+    grid-template-columns: min(39vw, 390px) minmax(0, 1fr);
+    width: min(900px, 100%);
+    align-items: center;
+    column-gap: 16px;
+  }
+  .flare-local {
+    grid-row: 1/4;
+    grid-column: 1;
+  }
+}
+
 @media (width <= 720px) {
-  .flare-journey:not([hidden]) {
-    padding: 10px 14px 14px;
-    font-size: 14px;
+  .bottom > .flare-journey:not([hidden]) {
+    padding: 8px 10px;
+    gap: 4px;
+    font-size: 12px;
   }
-
-  .flare-journey h2 {
-    font-size: clamp(14px, 4.55vw, 17px);
-    line-height: 1.15;
+  .flare-controls {
+    gap: 4px;
   }
-
-  .flare-body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    gap: 10px;
-    margin: 10px 0;
+  .flare-journey button {
+    padding-inline: 5px;
+    min-height: 36px;
   }
-
-  .flare-scene {
-    width: min(100%, max(238px, 120dvh - 490px));
+  .flare-controls button {
+    width: 36px;
+  }
+  .flare-controls button:last-child {
+    width: auto;
+    font-size: 12px;
+  }
+  .flare-sea:not([hidden]) {
+    position: static;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  .flare-sea svg {
+    width: 100px;
+    height: 22px;
+  }
+  .flare-local {
+    width: min(100%, 40dvh);
     justify-self: center;
   }
+}
+@media (width <= 390px) {
+  .flare-jumps button {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  .flare-earth strong {
+    font-size: 16px;
+  }
+}
 
-  .flare-scene figcaption {
+.flare-journey .flare-more {
+  display: none;
+  background: none;
+  padding: 0;
+  min-height: 25px;
+  border: 0;
+  color: #ffd493;
+  font-weight: 650;
+}
+.flare-more::after {
+  content: ' ▾';
+}
+.flare-more[aria-expanded='true']::after {
+  content: ' ▴';
+}
+
+@media (width <= 600px) {
+  .galaxy-visit[data-destination='flare'] {
+    max-width: calc(100vw - 96px);
+  }
+  .galaxy-visit[data-destination='flare'] button {
+    padding-inline: 8px;
     font-size: 12px;
-    margin-top: 4px;
+    white-space: nowrap;
   }
-
-  .flare-earth {
-    min-height: 193px;
-    align-self: start;
+  /* A flight wakes the zoom labels. Keep both fingers on the Galaxy until
+     the reader uses the rail itself, even just after switching stages. */
+  @media (pointer: coarse) {
+    :where([id='app']:has(.flare-route)) .zoom-rail:not(:active, :focus-within, :hover) {
+      & .zoom-stop,
+      & .zoom-track::before,
+      & .rail-icons button[data-name]::before {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
   }
-
-  .flare-scale {
-    display: block;
+  /* Keep the reading off the star. */
+  :where([id='app']:has(.flare-route)) .zoom-rail:not(:active, :focus-within) .zoom-reading {
+    position: fixed;
+    height: fit-content;
+    margin-top: auto;
+    bottom: calc(var(--free-bottom) + 3px);
+    left: 12px;
+    right: auto;
+    transform: none;
     font-size: 10px;
   }
-
-  .flare-earth strong {
-    display: inline;
-    font-size: 24px;
-    margin-right: 9px;
+  :where([id='app']:has(.flare-route)) .zoom-rail .zoom-way-out {
+    position: fixed;
+    bottom: calc(var(--free-bottom) + 5px);
+    right: 54px;
+    font-size: 11px;
   }
-
-  .flare-distance {
-    font-size: 13px;
+  :where([id='app']:has(.flare-route)) .hud[data-fold='folded'] .explore-context {
+    display: none;
   }
-
-  .flare-earth h3 {
-    margin: 5px 0 2px;
-    font-size: 17px;
-  }
-
-  .flare-sea:not([hidden]) {
-    display: flex;
-    align-items: center;
-    margin-top: 5px;
-    font-size: 12px;
-  }
-
-  .flare-sea svg {
-    width: 44%;
-    margin-left: auto;
-    height: 34px;
-  }
-
-  .flare-journey header,
-  .flare-jumps,
-  .flare-controls {
-    gap: 6px;
-  }
-
-  .flare-jumps {
-    margin-top: 5px;
-  }
-
-  .flare-jumps button,
-  .flare-journey header button {
-    padding: 4px 7px;
-    font-size: 13px;
+  .flare-journey:where(:has(.flare-local:not([hidden]))) {
+    & .flare-more {
+      display: inline-block;
+    }
+    & h3,
+    & .flare-more[aria-expanded='false'] + p {
+      display: none;
+    }
+    & .flare-more[aria-expanded='true'] + p {
+      display: block;
+    }
   }
 }
 
-@media (width <= 390px) {
-  .flare-jumps {
-    gap: 3px;
+@media (width <= 600px) and (height <= 680px) {
+  .flare-journey {
+    & .flare-more {
+      display: inline-block;
+    }
+    & h3,
+    & .flare-more[aria-expanded='false'] + p {
+      display: none;
+    }
+    & .flare-more[aria-expanded='true'] + p {
+      display: block;
+    }
   }
-  .flare-jumps button {
-    padding-inline: 3px;
-    font-size: 12px;
+  .bottom > .flare-journey:not([hidden]) {
+    padding: 2px 8px;
+    gap: 2px;
   }
-}
-
-@media (width <= 720px) and (height <= 680px) {
-  .flare-journey:not([hidden]) {
-    padding: 6px 10px;
-    font-size: 13px;
+  .flare-local {
+    width: min(100%, 38dvh);
   }
-
-  .flare-journey header button {
-    font-size: 12px;
-    padding-inline: 5px;
-  }
-
-  .flare-body {
-    margin: 5px 0;
-    gap: 5px;
-  }
-
-  .flare-earth {
-    min-height: 171px;
+  .flare-journey:where(:has(.flare-local:not([hidden])))
+    .flare-earth:not(:has([aria-expanded='true'])) {
+    & .flare-scale {
+      display: none;
+    }
+    & .flare-distance {
+      display: none;
+    }
+    & div[aria-live] {
+      display: inline;
+    }
   }
 }

@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
-import { Vector3 } from 'three';
-import { it, expect } from 'vitest';
+import { PerspectiveCamera, Group, Scene, Vector3 } from 'three';
+import { it, expect, vi } from 'vitest';
 import { LY_PER_KPC } from '../../astro/milkyWay';
 import { sunInModel } from './galaxyPlacement';
-import { flareCamera, MAGNETAR, SOURCE } from './flareGalaxy';
-import { DISTANCE } from './flareTime';
-import { DISC } from './windMap';
+import { MAGNETAR } from './flareGalaxy';
+import type { LayerHost } from '../../globe/layerHost';
+import { flareScene } from './flareScene';
+import { DISTANCE, flareMoment } from './flareTime';
 
 it('places the magnetar from the Sun along the catalogued sight line', () => {
   const v = new Vector3(...MAGNETAR).sub(new Vector3(...sunInModel(0)));
@@ -14,18 +15,52 @@ it('places the magnetar from the Sun along the catalogued sight line', () => {
   expect((180 * Math.asin(v.z / v.length())) / Math.PI).toBeCloseTo(-0.24);
 });
 
-it.each([
-  [360, 740, 15, 98, 330],
-  [1280, 720, 134, 67, 580],
-])('aligns the Milky Way and wave at %i px', (w, h, x, y, side) => {
-  const frame = new DOMRect(x, y, side, side / 1.2);
-  const camera = flareCamera(frame, new DOMRect(0, 0, w, h));
-  const drawn = (p: Vector3, u: number, v: number) => {
-    p.project(camera);
-    expect(Math.abs(((1 + p.x) * w) / 2 - (x + (side * u) / 480))).toBeLessThan(0.1);
-    expect(Math.abs(((1 - p.y) * h) / 2 - (y + (side * v) / 480))).toBeLessThan(0.1);
+it('keeps the source centred and moves the Solar System with the orbit', () => {
+  const container = document.createElement('div');
+  Object.defineProperties(container, { clientWidth: { value: 800 }, clientHeight: { value: 800 } });
+  const scene = new Scene();
+  const galaxy = new Group();
+  galaxy.name = 'galaxy';
+  galaxy.scale.setScalar(4.8e12);
+  galaxy.updateMatrix();
+  scene.add(galaxy);
+  const source = new Vector3(...MAGNETAR).applyMatrix4(galaxy.matrix);
+  const camera = new PerspectiveCamera(40, 1, 0.001, 1e18);
+  const frames: (() => void)[] = [];
+  const drawOver = vi.fn();
+  const view = flareScene(
+    {
+      scene,
+      container,
+      camera,
+      afterRender: (fn: () => void) => frames.push(fn),
+      drawOver,
+      requestRender: vi.fn(),
+    } as unknown as LayerHost,
+    '/',
+  );
+  const orbit = (distance: number, angle: number) => {
+    camera.position.copy(source);
+    camera.position.z += distance;
+    camera.rotation.z = angle;
+    camera.updateMatrixWorld();
+    for (const place of frames) place();
   };
-  drawn(new Vector3(...MAGNETAR), SOURCE.x, SOURCE.y);
-  drawn(new Vector3(), DISC.x, DISC.y);
-  drawn(new Vector3(...sunInModel(0)), DISC.x, DISC.sunY);
+  view.show(flareMoment(180));
+  orbit(1.98e14, 0);
+  const [sourceName, home] = container.querySelectorAll('text');
+  const placed = (label: Element | undefined) => label?.getAttribute('transform');
+  const initial = placed(home);
+  expect(placed(sourceName)).toBe('translate(410 404)');
+  expect(initial).toBeTruthy();
+  orbit(1.98e14, Math.PI / 2);
+  expect(placed(sourceName)).toBe('translate(410 404)');
+  expect(placed(home)).not.toBe(initial);
+  view.show(flareMoment(-180));
+  orbit(3.71e12, 0);
+  expect(container.querySelector('svg')?.style.display).toBe('none');
+  view.release();
+  orbit(3.71e12, 0);
+  expect(drawOver).toHaveBeenCalledTimes(3);
+  expect(container.children).toHaveLength(0);
 });

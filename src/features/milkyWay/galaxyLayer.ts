@@ -10,7 +10,7 @@
  */
 
 import { Group } from 'three';
-import { MAGNETAR, type FlareLens } from './flareGalaxy';
+import { MAGNETAR } from './flareGalaxy';
 import { patternsShown } from '../../astro/galaxyModel';
 import { ARMS } from '../../astro/milkyWay';
 import { needing } from '../../globe/layerCapabilities';
@@ -28,8 +28,6 @@ type Triple = readonly [number, number, number];
 export interface GalaxyInput {
   /** Keep the same sky up and Earth in the middle as a wave passes through the disc. */
   readonly followingWave?: boolean;
-  /** The same disc, seen face on while following the flare. */
-  readonly lens?: FlareLens;
   readonly ma: number;
   readonly sunKm: Triple;
   /** The camera is at the black hole (`centreLayer.ts`): its glow, blown up there, and the
@@ -90,7 +88,8 @@ function namesInView(
   shown: number,
   topic: TopicShown | null,
 ): RuledName[] | null {
-  if (input === null || shown < 0.9 || input.atCentre === true) return null;
+  if (input === null || shown < 0.9 || input.atCentre === true || input.selected === 'flare')
+    return null;
   const { ma, selected } = input;
   const flare: RuledName[] =
     topic === 'stars' && ma === 0
@@ -184,7 +183,7 @@ export const galaxyLayer = needing(
 
     host.afterRender(() => {
       fade();
-      stars.draw(input?.lens?.camera);
+      stars.draw();
     });
 
     return {

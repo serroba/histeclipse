@@ -6,17 +6,19 @@ import {
   LineSegments,
   MathUtils,
   Mesh,
-  OrthographicCamera,
+  PerspectiveCamera,
+  type Vector3,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
   SphereGeometry,
-  WebGLRenderer,
+  DoubleSide,
 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { LayerHost } from '../../globe/layerHost';
+import { RADII_PER_LIGHT_YEAR } from './galaxyViews';
 import { seeded } from '../../astro/galaxyModel';
 import { MAGNETAR_START } from '../../state/slices/sheets';
-import { FLASH, IGNITION } from './flareTime';
+import { DISTANCE, FLASH, IGNITION, type FlareMoment } from './flareTime';
 import { FIELD, FIELD_VERTEX, HALO, HALO_VERTEX, SURFACE, SURFACE_VERTEX } from './magnetarShaders';
 
 /** A dipole field line follows r = L sin² θ in magnetic coordinates.
@@ -52,32 +54,42 @@ function fieldLines() {
   return lines;
 }
 
+// A fixed enlargement in the model, so the star recedes with the other
+// stars as the reader zooms out. The travelling front uses actual distances.
+const ENLARGED_RADIUS = 205 * RADII_PER_LIGHT_YEAR;
+
+function wavefront() {
+  return new Mesh(
+    new SphereGeometry(1, 96, 64),
+    new ShaderMaterial({
+      transparent: true,
+      side: DoubleSide,
+      depthWrite: false,
+      vertexShader: `varying vec3 n, eye;
+        void main() {
+          n = normalMatrix * normal;
+          vec4 p = modelViewMatrix * vec4(position,1.);
+          eye = -p.xyz;
+          gl_Position = projectionMatrix * p;
+        }`,
+      fragmentShader: `varying vec3 n, eye;
+        void main() {
+          float edge = abs(dot(normalize(n),normalize(eye)));
+          float alpha = .025 + .20*exp(-4.*edge) + .82*(1.-smoothstep(.09,.22,edge));
+          gl_FragColor = vec4(.27,.90,1.,alpha);
+        }`,
+    }),
+  );
+}
+
 interface Magnetar {
-  draw(tick: number, scale: number, dx: number, dy: number): void;
+  draw(at: Vector3, moment: FlareMoment): void;
   dispose(): void;
 }
 
-function rendererFor(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!context) return;
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  const width = Math.min(
-    1080,
-    Math.max(600, Math.round(canvas.clientWidth * window.devicePixelRatio)),
-  );
-  renderer.setSize(width, Math.round(width / 1.2), false);
-  return renderer;
-}
-
-export function magnetar(canvas: HTMLCanvasElement): Magnetar | undefined {
-  const renderer = rendererFor(canvas);
-  if (!renderer) return;
+export function magnetar(host: Pick<LayerHost, 'camera' | 'drawOver'>): Magnetar {
   const scene = new Scene();
-  const camera = new OrthographicCamera(-2.4, 2.4, 2, -2, 0.1, 40);
-  camera.position.z = 16;
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableZoom = false;
-  controls.enablePan = false;
+  const camera = new PerspectiveCamera();
   const flash = { value: 0 };
   const twist = { value: 0 };
   const radius = { value: 1 };
@@ -111,14 +123,24 @@ export function magnetar(canvas: HTMLCanvasElement): Magnetar | undefined {
   );
   const system = new Group();
   system.add(star, field);
-  scene.add(system, halo);
-  const render = () => {
-    renderer.render(scene, camera);
-  };
-  controls.addEventListener('change', render);
+  const shell = wavefront();
+  scene.add(system, halo, shell);
   return {
-    draw(tick, scale, dx, dy) {
-      camera.setViewOffset(1, 1, -dx, -dy, 1, 1);
+    draw(at: Vector3, { tick, travelled, local }: FlareMoment) {
+      // As for a spacecraft, express the globe's current orbit in the
+      // model's units. The viewport, bearing and zoom come from the globe.
+      camera.copy(host.camera);
+      camera.layers.set(0);
+      camera.position.sub(at).divideScalar(ENLARGED_RADIUS);
+      camera.near = 0.1;
+      camera.far = camera.position.length() + 300;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      const scale = 1 - 0.95 * MathUtils.smoothstep(tick, -68, 0);
+      shell.visible = travelled > 0;
+      shell.scale.setScalar(
+        ((local ? 1 : travelled) * DISTANCE * RADII_PER_LIGHT_YEAR) / ENLARGED_RADIUS,
+      );
       const turn = MathUtils.smoothstep(tick, MAGNETAR_START, -20);
       const release = MathUtils.smoothstep(tick, FLASH - 8, FLASH + 35);
       system.rotation.set(0.3 + turn * 0.34, turn * 0.65, -0.56);
@@ -131,16 +153,13 @@ export function magnetar(canvas: HTMLCanvasElement): Magnetar | undefined {
       // In the enlarged view keep the pulse within the star's own field.
       wave.value =
         tick < IGNITION ? 0 : scale * (1 + MathUtils.smoothstep(tick, IGNITION, FLASH + 12));
-      render();
+      host.drawOver(scene, camera);
     },
     dispose() {
-      controls.dispose();
-      for (const part of [star, field, halo]) {
+      for (const part of [star, field, halo, shell]) {
         part.geometry.dispose();
         part.material.dispose();
       }
-      renderer.dispose();
-      renderer.forceContextLoss();
     },
   };
 }

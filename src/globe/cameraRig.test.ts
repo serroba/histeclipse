@@ -146,7 +146,7 @@ describe('the camera rig', () => {
     expect(heard.at(-1)?.distance).toBe(2.6e20);
   });
 
-  it.each(['centre', 'galactic:outer'] as const)(
+  it.each(['centre', 'galactic:outer', 'galactic:flare'] as const)(
     'keeps zooming in the same direction from %s when a pinch reaches the whole Milky Way',
     (point) => {
       const start = { target: { latitude: 0, longitude: 0 }, distance: 1.17e8 };

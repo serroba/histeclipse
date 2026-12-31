@@ -214,12 +214,21 @@ export function chooseNames(asked: readonly NameAsked[], view: NameView): NameDr
   const taken = [...view.taken];
   const dots = view.dots ?? [];
   const drawn: NameDrawn[] = [];
-  for (const one of nameOrder(asked, view.ly)) {
+  const ordered = nameOrder(asked, view.ly);
+  // From most directions the magnetar lies right beside Sagittarius A*.
+  // Give its dot room when choosing which side the centre's name goes on.
+  const star = ordered.find((one) => one.kind === 'magnetar');
+  for (const one of ordered) {
     if (drawn.length >= view.budget) break;
     const onScreen = one.x >= 0 && one.x <= view.width && one.y >= 0 && one.y <= view.height;
     if (!onScreen) continue;
     const always = one.selected === true || one.kind === 'sun' || one.kind === 'centre';
-    const place = fit(one, view.size(one), view, always ? taken : [...taken, ...dots]);
+    const size = view.size(one);
+    const clear =
+      one.kind === 'centre' && star
+        ? fit(one, size, view, [...taken, { x: star.x - 5, y: star.y - 5, w: 10, h: 10 }])
+        : null;
+    const place = clear ?? fit(one, size, view, always ? taken : [...taken, ...dots]);
     if (place === null) continue;
     taken.push(place.box);
     drawn.push({ key: one.key, ...place });

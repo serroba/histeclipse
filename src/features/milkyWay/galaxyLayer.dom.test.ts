@@ -241,6 +241,17 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(requestRender).toHaveBeenCalled();
   });
 
+  it('holds the camera on the magnetar for the visit, then releases it', () => {
+    const { fake, camera } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    const today = { ma: 0, sunKm: SUN_KM };
+    layer.update({ ...today, selected: 'flare' });
+    expect(fake.holdPoint).toHaveBeenCalledWith('galactic:flare', expect.anything());
+    layer.update(today);
+    expect(fake.holdPoint).toHaveBeenLastCalledWith('galactic:flare', null);
+  });
+
   it('centres the stellar black hole at its named location without drawing an arm', () => {
     const { fake, scene, camera } = host();
     const layer = galaxyLayer(fake);

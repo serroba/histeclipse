@@ -144,6 +144,18 @@ describe('the priority', () => {
     expect(keys(list)).toEqual(['picked', 'sun', 'centre', 'row', 'rest']);
   });
 
+  it('keeps the magnetar beside Sagittarius A* clear of the zoom reading on a phone', () => {
+    const list = [
+      asked({ key: 'centre', kind: 'centre', name: 'Sagittarius A*', x: 180, y: 205 }),
+      asked({ key: 'flare', kind: 'magnetar', name: 'SGR 1806−20', x: 193, y: 197, topic: true }),
+    ];
+    const phone = view({ ly: 170_000, width: 360, taken: [{ x: 177, y: 171, w: 127, h: 19 }] });
+    expect(chooseNames(list, phone)).toMatchObject([
+      { key: 'centre', left: true },
+      { key: 'flare', left: false },
+    ]);
+  });
+
   it('takes the rest a kind at a time in turn, each kind’s best first', () => {
     const list = [
       asked({ key: 'hole-far', weight: 1 }),

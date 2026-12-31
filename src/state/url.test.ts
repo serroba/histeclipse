@@ -141,6 +141,12 @@ describe('parseViewState', () => {
     },
   );
 
+  it('leaves the flare clock behind when a zoom reaches the whole Galaxy', () => {
+    const wide = parseViewState('galactic=flare&flare=720&cam=20,-10,2.3e14', NOW).state;
+    expect(wide).toMatchObject({ galactic: null, flare: null });
+    expect(parseViewState(serializeViewState(wide), NOW).state).toEqual(wide);
+  });
+
   it('keeps the arm in close-up links and releases it in wide views', () => {
     const link = 'galactic=outer&cam=20,-10,';
     expect(parseViewState(link + '1e14', NOW).state.galactic).toBe('outer');
@@ -1227,11 +1233,17 @@ describe('serializeViewState', () => {
   it('round-trips every view state through a link', async () => {
     await fc.assert(
       // A view with an eclipse picked has the eclipses on (#634), as a link reads it.
-      fc.property(viewStates.map(withSelectionOn), (state) => {
-        const { state: parsed, warnings } = parseViewState(serializeViewState(state), NOW);
-        expect(warnings).toEqual([]);
-        expect(parsed).toEqual(state);
-      }),
+      fc.property(
+        viewStates.map(withSelectionOn).map((view) =>
+          // A saved flare position belongs to the orbit of its source.
+          view.flare === null ? view : { ...view, galactic: 'flare' },
+        ),
+        (state) => {
+          const { state: parsed, warnings } = parseViewState(serializeViewState(state), NOW);
+          expect(warnings).toEqual([]);
+          expect(parsed).toEqual(state);
+        },
+      ),
     );
   });
 });

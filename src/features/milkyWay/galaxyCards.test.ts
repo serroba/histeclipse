@@ -124,6 +124,12 @@ describe('the Galaxy’s cards', () => {
     expect(Object.fromEntries(local?.facts ?? [])['Seen edge on']).toBeUndefined();
   });
 
+  it('explains the magnetar and links to the evidence', () => {
+    const source = galaxyCard('flare', undefined, goes());
+    expect(source?.title).toBe('SGR 1806−20');
+    expect(source?.links).toHaveLength(3);
+  });
+
   it('has no card for a key it does not know', () => {
     expect(galaxyCard('nowhere', undefined, goes())).toBeNull();
   });

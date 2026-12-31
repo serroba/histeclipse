@@ -48,7 +48,7 @@
  * - `close` is a body beyond the Galaxy gone to, which the camera turns round (#2036):
  *   `famous:stephans-quintet`, a famous object, or `galaxy:m31`, a nearby galaxy. It selects the
  *   body too, as `cosmos` would, and the camera (`cam`) is then about it. Absent orbits Earth.
- * - `galactic` holds a spiral arm or stellar black hole in focus, for example `perseus`.
+ * - `galactic` holds a spiral arm, magnetar or stellar black hole in focus, for example `perseus`.
  * - `hole` holds a black hole left by a star, seen close up, for example `gaia-bh1`.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
@@ -366,7 +366,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
     },
     format: (age) => (age === null ? null : String(age)),
   },
-  galactic: named('galactic', galacticName, 'a spiral arm or a stellar black hole'),
+  galactic: named('galactic', galacticName, 'a spiral arm, magnetar or stellar black hole'),
   hole: named('hole', blackHoleName, 'a black hole left by a star, such as gaia-bh1'),
   centre: {
     key: 'centre',
