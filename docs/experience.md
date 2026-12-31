@@ -134,6 +134,22 @@ on `768059782` and with the compact header was 122 → 297 px at 320 × 568,
 294 → 468 px at 360 × 740, 325 → 461 px at 390 × 844 and 396 → 532 px at
 412 × 915. At 320 × 568 the open constellation settings leave 90 px.
 
+## Flying to a black hole or the magnetar
+
+Use the [Galaxy checks](../e2e/galaxy.spec.ts) and the [return to Earth](../e2e/journeys.spec.ts).
+Start at `?t=2024-05-08T12:00&cam=45,143.5,100800000000000` and open **Black holes**.
+Tap **Sagittarius A***, watch the distance fall as the stars draw apart and follow the
+orbits into view. **Back** should restore the same angle, distance and open list.
+
+Choose **Gaia BH1**. At its ring, tap **Go in** and watch the orbit grow against the sky.
+Return through **← Milky Way** and **Back**. Try **Watch a black hole feed** and press
+**Back** during the flight. The close-up should stay closed. With reduced motion, check
+that the same stops are available immediately.
+
+Open **Stars** and choose **The magnetar flare**. Follow the ring to **SGR 1806−20**.
+The magnetic field should grow into view as you approach. Play the flare, pause it,
+then use **Back** to return to the same view and Stars list.
+
 ## Sydney on mobile after [#2460](https://github.com/serroba/histeclipse/issues/2460)
 
 The same route on [2bf71a05c](https://github.com/serroba/histeclipse/commit/2bf71a05cd45fc2fedbae5f517a490a89580e0c5)

@@ -6,6 +6,7 @@ function host(): { requestRender: () => void } & LayerCapabilities {
   return {
     requestRender: () => undefined,
     holdCraft: () => undefined,
+    approaching: () => null,
     holdPoint: () => undefined,
     frameGalaxy: () => undefined,
     captureAround: () => undefined,

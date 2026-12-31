@@ -9,7 +9,11 @@ function ease(t: number) {
 
 // Move the galactic layers relative to the observer. Their local matrices can
 // still update with the clock, and the globe's camera and URL never change.
-function travel(host: LayerHost, galaxy: Group, target: Vector3) {
+export function travel(
+  host: LayerHost,
+  galaxy: Group,
+  target: Vector3,
+): { step(t: number, screen?: Vector3): Vector3; restore(): void } {
   const moving = new Group();
   const others = ['nearby-stars', 'black-holes'].flatMap(
     (name) => host.scene.getObjectByName(name) ?? [],
@@ -20,10 +24,16 @@ function travel(host: LayerHost, galaxy: Group, target: Vector3) {
   const ray = target.clone().sub(eye);
   const forward = host.camera.getWorldDirection(new Vector3()).multiplyScalar(ray.length());
   return {
-    step(t: number) {
+    step(t: number, screen?: Vector3) {
+      const aim = screen
+        ? screen
+            .applyMatrix4(host.camera.projectionMatrixInverse)
+            .applyQuaternion(host.camera.quaternion)
+            .setLength(ray.length())
+        : forward;
       const remaining = ray
         .clone()
-        .lerp(forward, ease(t / 0.72))
+        .lerp(aim, ease(t / 0.72))
         .multiplyScalar(1 - 0.9999 * ease(t));
       moving.position.copy(remaining).sub(ray);
       host.requestRender();

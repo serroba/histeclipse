@@ -163,28 +163,11 @@
   background: transparent;
   isolation: isolate;
 }
-/* It opens as a round window, soft at its edge. The field is dark to its sides, unlike a cloud,
-   so the circle is held within them until it is well open. */
+/* The orbit grows in perspective as the camera moves through the field. */
 .hole-stage.neb-passage .neb-field {
-  mask-image:
-    radial-gradient(
-      circle closest-side,
-      #000 calc(var(--neb-open, 0) * 300% - 60%),
-      transparent max(100%, calc(var(--neb-open, 0) * 300% - 20%))
-    ),
-    linear-gradient(
-      to right,
-      transparent,
-      #000 var(--neb-edge),
-      #000 calc(100% - var(--neb-edge)),
-      transparent
-    ),
-    linear-gradient(
-      transparent,
-      #000 var(--neb-edge),
-      #000 calc(100% - var(--neb-edge)),
-      transparent
-    );
+  mask-image: none;
+  opacity: var(--neb-sky, 0);
+  will-change: opacity;
 }
 .hole-stage.neb-passage :is(header, footer, .hole-panel, .hole-tag, .zoom-rail) {
   opacity: var(--neb-ui, 0);

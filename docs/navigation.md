@@ -245,8 +245,8 @@ along your line of sight as the blue shell expands. Follow the line to the Solar
 watch sea level change on Earth. Near Earth the timeline switches to seconds. An enlarged
 diagram shows the atmosphere and the Moon’s echo while the Galaxy remains in view.
 **Star** returns to the close-up. **Sources** pauses playback and explains the model.
-Shared links keep the orbit and the paused moment. Pinch two fingers together or scroll out
-to the whole Milky Way to leave the flare. You can also use the **Milky Way** stop on the
+Shared links keep the orbit and the paused moment. **← Back** restores the previous view. Pinch two fingers
+together or scroll out to the whole Milky Way to leave the flare. You can also use the **Milky Way** stop on the
 zoom rail. Browser Back retraces the way in.
 
 A tap on the whole Galaxy itself, or a click on a wide screen, asks what is there. The dots are a few pixels wide

@@ -333,6 +333,7 @@ export function createGlobe(
     moonPosition: (moon, target) => moonSystems.meshes[moon].getWorldPosition(target),
     requestBody,
     holdCraft: frames.hold,
+    approaching: () => rig.approaching,
     holdPoint: frames.holdPoint,
     frameGalaxy: (matrix) => {
       rig.galaxy.place(matrix);

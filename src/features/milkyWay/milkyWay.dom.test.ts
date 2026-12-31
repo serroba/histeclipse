@@ -35,6 +35,11 @@ function mounted() {
   document.body.replaceChildren(container);
   const context = {
     base: '/',
+    overPage: {
+      add(node: HTMLElement) {
+        document.body.append(node);
+      },
+    },
     fetchJson: vi.fn(),
     globe: {
       // A globe's host: the panel's container, and the 3D Galaxy's scene, camera and hooks.
@@ -331,7 +336,7 @@ describe('the Milky Way beside the globe', () => {
     expect(current).toEqual(start);
   });
 
-  it('keeps only the name at the magnetar and restores the controls for other visits', () => {
+  it('keeps Back beside the magnetar and offers Go in only at a black hole', () => {
     const { shown, change } = mounted();
     change.mockImplementation((update) => {
       update(on);
@@ -342,7 +347,7 @@ describe('the Milky Way beside the globe', () => {
       [...document.querySelectorAll('.galaxy-visit button:not([hidden])')].map(
         (b) => b.textContent,
       );
-    expect(visible()).toEqual(['SGR 1806−20 ⓘ']);
+    expect(visible()).toEqual(['← Back', 'SGR 1806−20 ⓘ']);
     shown.pick?.('gaia-bh3');
     expect(visible()).toEqual(['← Back', 'Gaia BH3 ⓘ', 'Go in']);
   });
@@ -479,6 +484,39 @@ describe('returning from a galactic visit', () => {
       state: () => current,
     };
   }
+
+  it('leaves the flare timeline and restores the Stars view with Back', () => {
+    const start: ViewState = {
+      ...on,
+      topic: 'stars',
+      camera: { ...on.camera, distance: 1e14 },
+    };
+    const { shown, state, back, setCamera, show } = journey(start);
+    shown.pick?.('flare');
+    expect(state()).toMatchObject({ galactic: 'flare', flare: -180 });
+    expect(show).not.toHaveBeenCalled();
+    const timeline = document.querySelector<HTMLElement>('.flare-journey');
+    expect(timeline?.hidden).toBe(false);
+    timeline?.querySelector<HTMLButtonElement>('[aria-label="Next stop"]')?.click();
+    expect(state().flare).toBe(-100);
+    back();
+    expect(timeline?.hidden).toBe(true);
+    expect(state()).toEqual(start);
+    expect(setCamera).toHaveBeenLastCalledWith(start.camera);
+  });
+
+  it('cancels a pending close-up when Back interrupts the flight to the gas stream', () => {
+    const start: ViewState = {
+      ...off,
+      topic: 'black-holes',
+      camera: { ...off.camera, distance: 1e14 },
+    };
+    const { shown, state, back } = journey(start);
+    shown.pick?.('gas-stream');
+    expect(state().hole).toBe('v616-mon');
+    back();
+    expect(state()).toEqual(start);
+  });
 
   it('steps from Gaia BH1 to the stream and back through the same orbit to the list', () => {
     const start: ViewState = {

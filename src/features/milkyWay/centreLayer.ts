@@ -220,11 +220,18 @@ function skyTaker(
   group: Group,
   { cube, lens, glow, photo }: CentreObjects,
 ): { changed(): void } {
+  const centre = new Vector3();
+  const axis = new Vector3();
   let stale = false;
   let taken = -Infinity;
   let later: ReturnType<typeof setTimeout> | null = null;
   host.afterRender(() => {
     if (!stale || !group.visible) return;
+    // Six views of the Galaxy are costly during the dive. At over 1,000 AU
+    // the shadow is still smaller than a pixel on a phone.
+    centre.setFromMatrixPosition(group.matrix);
+    const au = axis.setFromMatrixColumn(group.matrix, 0).length();
+    if (host.camera.position.distanceTo(centre) > 1000 * au) return;
     const wait = taken + RETAKE_MS - performance.now();
     if (wait > 0) {
       later ??= setTimeout(() => {
@@ -237,7 +244,7 @@ function skyTaker(
     taken = performance.now();
     const shown = photo.visible;
     [lens.visible, glow.visible, photo.visible] = [false, false, false];
-    cube.position.setFromMatrixPosition(group.matrix);
+    cube.position.copy(centre);
     cube.updateMatrixWorld();
     host.captureAround(cube);
     [lens.visible, glow.visible, photo.visible] = [true, true, shown];

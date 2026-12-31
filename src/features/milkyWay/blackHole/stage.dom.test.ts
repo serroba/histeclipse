@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type * as Three from 'three';
-import { Group, PerspectiveCamera, Scene } from 'three';
+import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import * as v from 'valibot';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -348,6 +348,8 @@ describe('the way in', () => {
     const container = document.createElement('div');
     document.body.append(container);
     const left = vi.fn();
+    let frame: () => void = () => undefined;
+    const approaching = vi.fn<() => Vector3 | null>(() => null);
     const layer = blackHoleDoor(
       left,
       vi.fn(),
@@ -356,12 +358,52 @@ describe('the way in', () => {
       camera,
       container,
       requestRender: vi.fn(),
-    } as unknown as LayerHost);
-    return { layer, left, scene, rings };
+      approaching,
+      afterRender(run: () => void) {
+        frame = run;
+      },
+    } as unknown as LayerHost<'approaching'>);
+    return {
+      layer,
+      left,
+      scene,
+      rings,
+      approaching,
+      draw: () => {
+        frame();
+      },
+    };
   }
   const hole = holes.find(({ key }) => key === 'gaia-bh15') ?? holes[0];
   if (hole === undefined) throw new Error('no black holes');
   const stage = () => document.querySelector<HTMLDialogElement>('.hole-stage');
+
+  it('keeps the Galaxy in view through the approach, then flies into the full-size orbit', async () => {
+    still = false;
+    const { layer, scene, rings, draw, approaching } = door(true);
+    approaching.mockReturnValue(new Vector3());
+    layer.update({ hole, jd: JD });
+    await vi.dynamicImportSettled();
+    draw();
+    expect(stage()).toBeNull();
+    approaching.mockReturnValue(null);
+    draw();
+    const field = stage()?.querySelector<HTMLElement>('.hole-field');
+    expect(field?.style.transform).toBe('');
+    expect(rings.parent).not.toBe(scene);
+    resized.forEach((run) => {
+      run();
+    });
+    await vi.advanceTimersByTimeAsync(800);
+    const distance = () => stage()?.querySelector('.zoom-reading')?.textContent;
+    const far = distance();
+    expect(field?.style.transform).toBe('');
+    expect(rings.parent?.position.length()).toBeGreaterThan(0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(distance()).not.toBe(far);
+    expect(rings.parent).toBe(scene);
+    layer.update(null);
+  });
 
   it.each([true, false])('opens and closes with the link, the Galaxy drawn: %s', async (seen) => {
     const { layer, left, scene, rings } = door(seen);

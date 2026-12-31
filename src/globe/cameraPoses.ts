@@ -134,11 +134,6 @@ export function turnStep(camera: PerspectiveCamera, flight: TurnFlight, now: num
   return progress === 1;
 }
 
-/** A flight between viewpoints runs from a fixed pose to a live one, as the bodies keep moving. */
-export interface ViewFlight {
-  readonly from: CameraPose;
-  readonly start: number;
-}
 /**
  * Distances from the body in focus, in scene units; it starts on the first frame, timed by the
  * frames' own clock (which can run apart from performance.now()).

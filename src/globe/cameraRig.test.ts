@@ -146,6 +146,58 @@ describe('the camera rig', () => {
     expect(heard.at(-1)?.distance).toBe(2.6e20);
   });
 
+  it.each([
+    ['centre', 1.17e8, 3400],
+    ['galactic:gaia-bh1', 3.71e12, 2400],
+    ['galactic:flare', 3.71e12, 2400],
+  ] as const)(
+    'tracks %s through the Galaxy before handing back the orbit controls',
+    (point, distance, ms) => {
+      const { rig, camera, controls, frames, container } = setUp();
+      const overview = { target: { latitude: 0, longitude: 0 }, distance: 1e14 };
+      rig.place(overview);
+      const start = camera.position.clone();
+      const target = new Vector3(2e13, 0, 0);
+      rig.setFocus(point);
+      rig.glideTo({ target: { latitude: 30, longitude: 0 }, distance });
+      frames.holdPoint(point, target);
+      rig.settleFocus();
+      // Even if loading consumed several seconds, the first frame is the previous view.
+      const first = performance.now() + 5000;
+      rig.step(first);
+      expect(camera.position.distanceTo(start)).toBeLessThan(1);
+      expect(rig.approaching).toEqual(target);
+      rig.step(first + ms / 2);
+      expect(controls.enabled).toBe(false);
+      expect(container.dataset['framed']).toBe('earth');
+      const halfway = camera.position.distanceTo(target);
+      expect(halfway).toBeGreaterThan(distance);
+      expect(halfway).toBeLessThan(start.distanceTo(target));
+      const direction = target.clone().sub(camera.position).normalize();
+      expect(camera.getWorldDirection(new Vector3()).dot(direction)).toBeCloseTo(1, 10);
+      rig.step(first + ms + 1);
+      expect(rig.approaching).toBeNull();
+      expect(container.dataset['framed']).toBe(point);
+      expect(camera.position.distanceTo(target) / distance).toBeCloseTo(1, 8);
+      expect(controls.enabled).toBe(true);
+      rig.setFocus('earth');
+      rig.glideTo(overview);
+      settle(rig);
+      expect(camera.position.distanceTo(start)).toBeLessThan(1);
+    },
+  );
+
+  it('skips the approach marker and flight with reduced motion', () => {
+    const { rig, frames, container } = setUp({ lessMotion: true });
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 1e14 });
+    frames.holdPoint('centre', new Vector3(2e13, 0, 0));
+    rig.setFocus('centre');
+    rig.glideTo({ target: { latitude: 30, longitude: 0 }, distance: 1.17e8 });
+    rig.step(performance.now());
+    expect(container.dataset['framed']).toBe('centre');
+    expect(rig.approaching).toBeNull();
+  });
+
   it.each(['centre', 'galactic:outer', 'galactic:flare'] as const)(
     'keeps zooming in the same direction from %s when a pinch reaches the whole Milky Way',
     (point) => {

@@ -145,6 +145,10 @@ describe('the black hole and its stars', () => {
     });
     layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
     drawn();
+    expect(captureAround).not.toHaveBeenCalled();
+    fake.camera.position.setFromMatrixPosition(
+      scene.getObjectByName('galactic-centre')?.matrix ?? new Matrix4(),
+    );
     drawn();
     expect(captureAround).toHaveBeenCalledOnce();
     expect(lensSeen).toBe(false);
@@ -161,9 +165,12 @@ describe('the black hole and its stars', () => {
   it('takes the sky again no more than once a second, the last change always', () => {
     vi.useFakeTimers();
     try {
-      const { fake, captureAround, requestRender, drawn } = host(toScene);
+      const { fake, scene, captureAround, requestRender, drawn } = host(toScene);
       const layer = centreLayer(fake);
       layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
+      fake.camera.position.setFromMatrixPosition(
+        scene.getObjectByName('galactic-centre')?.matrix ?? new Matrix4(),
+      );
       drawn();
       layer.update({ stars: STARS, year: 2020.01, sunKm: SUN_KM });
       drawn();

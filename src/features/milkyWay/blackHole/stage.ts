@@ -10,7 +10,7 @@ import { formatDate } from '../../../time/format';
 import { element } from '../../../ui/dom';
 import { mountTermTips } from '../../../ui/terms';
 import { animationLoop } from '../../../util/animationLoop';
-import { journey, type Passage } from '../../nebulae';
+import { journey, type Way } from '../../nebulae';
 import { gradeChips } from '../gradeChips';
 import { binaryLabels } from './binaryPanel';
 import { chandraReplay } from './chandra';
@@ -27,7 +27,11 @@ export interface HoleVisit {
   readonly hole: BlackHole;
   /** The day shown, a Julian day. */
   readonly jd: number;
-  readonly passage: Passage;
+  readonly passage: (
+    dialog: HTMLDialogElement,
+    field: HTMLElement,
+    position: () => Placed | null,
+  ) => Way;
   /** Called once it has closed, however it closed. */
   readonly closed: () => void;
 }
@@ -185,6 +189,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
   const [star, dark] = [tag('Its star'), tag('The black hole')];
   let scene: HoleScene | undefined;
   let away = 0;
+  let position: Placed | null = null;
   const views = jumps(
     space,
     () => scene,
@@ -196,6 +201,7 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     liveClock(space.orbit.periodDays, (turns, watched) => scene?.turn(turns, watched));
   const time = live ?? clock(space, jd, (now) => scene?.time(now));
   function drawn(now: Drawn): void {
+    position = now.hole;
     away = now.view.away;
     const near = views.mark(now.view);
     star.put(now.star, !guide, now.starPx);
@@ -205,10 +211,8 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     top.draw(now, near);
     guide?.draw(now, near);
   }
-  const trip = journey(dialog, passage(dialog, field), () => {
-    const shown = scene;
-    return shown && { at: shown.pull, farthest: shown.farthest };
-  });
+  const way = passage(dialog, field, () => position);
+  const trip = journey(dialog, way, () => scene && { at: scene.pull, farthest: scene.farthest });
   const top = header(space, trip, () => scene);
   const replay = space.outburst && live && chandraReplay(dialog, top.node, live);
   dialog.append(

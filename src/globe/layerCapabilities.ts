@@ -22,6 +22,8 @@ export interface LayerCapabilities {
   /** Hold a point where it is now, in the scene, for the camera to orbit: a constellation's
    * middle, or the black hole at the Galaxy's centre; null for none. */
   holdPoint(focus: PointFocus, at: Vector3 | null): void;
+  /** The scene point the camera is approaching, or null after it lands. */
+  approaching(): Vector3 | null;
   /** Say where the Galaxy is drawn, its model's matrix in the scene, or null for nowhere: far
    * out, the camera's way up and the middle of its view are the Galaxy's (`galaxyFrame.ts`). */
   frameGalaxy(matrix: Matrix4 | null): void;
@@ -45,6 +47,7 @@ export type LayerCapability = keyof LayerCapabilities;
 const CAPABILITIES: Readonly<Record<LayerCapability, true>> = {
   holdCraft: true,
   holdPoint: true,
+  approaching: true,
   frameGalaxy: true,
   captureAround: true,
   showSunImage: true,
