@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>What sustains a society? · Histeclipse</title>
+    <meta
+      name="description"
+      content="Trace US energy use and wheat, British coal and world material stocks. Compare the evidence for five societies and see where records are missing."
+    />
+    <link rel="icon" href="../favicon.svg" />
+    <link rel="stylesheet" href="accounts.css" />
+    <script defer src="accounts.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="../?layers=energy&amp;energyView=world">← Histeclipse · Energy metabolism</a
+      ><a href="../data/#energy-society">Data catalogue</a>
+    </header>
+    <main>
+      <h1>What sustains a society?</h1>
+      <p class="intro">
+        Follow energy from fuel to end use, see how a harvest supports exports, or compare the
+        evidence for five societies. Each account keeps its own dates and boundaries.
+      </p>
+      <nav aria-label="Accounts">
+        <a href="#energy">US energy</a><a href="#wheat">US wheat</a><a href="#coal">UK coal</a
+        ><a href="#materials">World materials</a><a href="#diet">Food needs</a
+        ><a href="#profiles">Five societies</a>
+      </nav>
+      <noscript>Use the downloads below to explore the records without JavaScript.</noscript>
+      <p id="status" role="status"></p>
+      <button id="retry" type="button" hidden>Try again</button>
+      <article id="content" hidden>
+        <div class="line">
+          <h2 id="title"></h2>
+          <a id="csv">Source table (CSV)</a>
+        </div>
+        <p id="scope"></p>
+        <div class="line" id="controls">
+          <label id="choice" hidden
+            ><span id="choice-label"></span>
+            <select id="options"></select
+          ></label>
+          <label id="reduction" hidden
+            >Hypothetical reduction
+            <input type="range" min="0" max="50" value="20" id="loss" /><output
+              for="loss"
+              id="percent"
+            ></output
+          ></label>
+        </div>
+        <div id="chart">
+          <div class="panel">
+            <div class="line">
+              <span class="kicker" id="metric"></span><output id="year" for="time"></output>
+            </div>
+            <div id="value"></div>
+            <svg viewBox="0 0 840 185" role="img" aria-labelledby="graph-title">
+              <title id="graph-title"></title>
+              <path id="fill"></path>
+              <path id="zero"></path>
+              <path id="trace"></path>
+              <path id="guide"></path>
+              <circle id="point" r="7"></circle>
+            </svg>
+            <label class="axis"
+              ><span id="first"></span
+              ><input type="range" aria-label="Account year" min="0" id="time" /><span
+                id="last"
+              ></span
+            ></label>
+          </div>
+          <div id="facts" aria-live="polite"></div>
+          <p id="reading"></p>
+        </div>
+        <div id="profiles-grid" hidden></div>
+        <aside id="limit"></aside>
+      </article>
+      <details>
+        <summary>How much electricity does the same amount of light take?</summary>
+        <p>
+          A carbon lamp from early 1881 needed about 909 kWh to emit a million lumen-hours. A
+          tungsten lamp described in 1923 needed about 85 kWh. Both use average output over the life
+          of the lamp. This compares two devices. Actual lighting in a room also depends on the
+          fixture and surroundings.
+        </p>
+        <a href="../downloads/accounts/lighting.csv">Compare new and lifetime ratings (CSV)</a>
+      </details>
+      <details>
+        <summary>How much road did New York City renew?</summary>
+        <p>
+          In fiscal 2024, city crews milled and resurfaced 1,176.9 lane miles. A separate
+          reconstruction programme reported 20.3 lane miles with a new base and surface. Both count
+          work on a standard 12-foot lane. The programmes can overlap, so their totals stay
+          separate. They give no thickness or asphalt mass.
+        </p>
+        <a href="../downloads/accounts/renewal.csv">Road work from 2016 to 2026 (CSV)</a>
+      </details>
+      <details id="files">
+        <summary>Download individual tables</summary>
+        <ul>
+          <li>
+            US energy · <a href="../downloads/accounts/benchmarks.csv">1900–1945 snapshots</a> ·
+            <a href="../downloads/accounts/energy.csv">1949–2025 totals</a> ·
+            <a href="../downloads/accounts/sectors.csv">Four sectors</a> ·
+            <a href="../downloads/accounts/federal.csv">Federal operations in fiscal 2021</a>
+          </li>
+          <li>
+            US wheat · <a href="../downloads/accounts/wheat-legacy.csv">1961–2013 legacy</a> ·
+            <a href="../downloads/accounts/wheat.csv">2010–2024 modern</a> ·
+            <a href="../downloads/accounts/usda.csv">USDA marketing years</a>
+          </li>
+          <li>
+            World food · <a href="../downloads/accounts/world-wheat.csv">Wheat uses</a> ·
+            <a href="../downloads/accounts/dietary.csv">Dietary scenarios</a>
+          </li>
+          <li>
+            UK coal · <a href="../downloads/accounts/coal.csv">Historical tons</a> ·
+            <a href="../downloads/accounts/inland.csv">Ten-year inland means in metric tonnes</a>
+          </li>
+          <li>
+            <a href="../downloads/accounts/materials.csv">World material stocks and flows</a> ·
+            <a href="../downloads/accounts/lighting.csv">Lamp ratings</a> ·
+            <a href="../downloads/accounts/renewal.csv">Street renewal</a> ·
+            <a href="../downloads/accounts/profiles.csv">Society profiles and evidence gaps</a>
+          </li>
+        </ul>
+      </details>
+    </main>
+    <footer>
+      <a href="../downloads/accounts/accounts.zip" download>Download 15 tables (ZIP)</a
+      ><a href="../downloads/accounts/sources.txt">Sources, methods and reuse terms</a
+      ><a href="../downloads/accounts/SHA256SUMS">Checksums</a>
+    </footer>
+  </body>
+</html>

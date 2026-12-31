@@ -1,0 +1,49 @@
+society,dimension,period,geography,evidence,source,limit
+United States,Population,1949–2025,50 states and DC,Matched,energy.csv,July residents. Census series through 1979 and World Bank from 1980.
+United States,Energy,1949–2025,50 states and DC,Matched,energy.csv,End use and allocated power losses. Separate earlier snapshots start in 1900.
+United States,Food,2010–2024,US wheat and products,Estimated,wheat.csv,Commodity balance. Stocks can support exports beyond the harvest margin.
+United States,Labour,1939–1950,US manufacturing payrolls,Limited,../labour/us-manufacturing.csv,Paid production hours cover jobs. No household or national work total.
+United States,Materials,FY 2016–2026,New York City,Limited,renewal.csv,Road work in equivalent lane miles. No asphalt tonnage or stock replacement rate.
+United States,Maintenance,FY 2016–2026,New York City,Limited,renewal.csv,Milling and resurfacing cover a different programme from full reconstruction. Do not add them.
+United States,Institutions,FY 2021,US federal operations,Limited,federal.csv,Site energy includes defence. It cannot isolate administration.
+United States,Outcomes,2000–2024,US residents,Limited,../energy-society/indicators.zip,Life expectancy and real consumption averages conceal distribution.
+Industrial Britain,Population,1850–1900,UK including all Ireland,Limited,coal.csv,Published per-person ratios. The rounded ratios do not identify exact headcounts.
+Industrial Britain,Energy,1850–1900,UK including all Ireland,Estimated,coal.csv,Six coal snapshots after exports and bunkers. No estimate of useful heat.
+Industrial Britain,Food,,,Gap,,No matched record in this collection.
+Industrial Britain,Labour,Before 1870,Selected manufacturing accounts,Limited,../labour/manufacturing-weeks-before-1870.csv,Industrial hours cover selected workers. Their territory differs from the coal series.
+Industrial Britain,Materials,,,Gap,,No matched record in this collection.
+Industrial Britain,Maintenance,,,Gap,,No matched record in this collection.
+Industrial Britain,Institutions,,,Gap,,No matched record in this collection.
+Industrial Britain,Outcomes,,,Gap,,No matched record in this collection.
+Rome,Population,100 CE,Atmospheric study region,Scenario,../energy-society/cases/roman-scenarios.csv,Each model population belongs to its fuel scenario. The region crosses imperial borders.
+Rome,Energy,100 CE,Atmospheric study region,Scenario,../energy-society/cases/roman-scenarios.csv,Three dry fuel assumptions for a pollution model. No observed imperial total.
+Rome,Food,,,Gap,,No matched record in this collection.
+Rome,Labour,,,Gap,,No matched record in this collection.
+Rome,Materials,,,Gap,,No matched record in this collection.
+Rome,Maintenance,,,Gap,,No matched record in this collection.
+Rome,Institutions,,,Gap,,No matched record in this collection.
+Rome,Outcomes,,,Gap,,No matched record in this collection.
+Western Han,Population,Around 2 CE,Registered households,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Selected registers count people and households. Enumeration and boundaries change.
+Western Han,Energy,,,Gap,,No matched record in this collection.
+Western Han,Food,Around 2 CE,Registered cultivated land,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Area per registered person does not determine yields or food intake.
+Western Han,Labour,,,Gap,,No matched record in this collection.
+Western Han,Materials,,,Gap,,No matched record in this collection.
+Western Han,Maintenance,,,Gap,,No matched record in this collection.
+Western Han,Institutions,,,Gap,,No matched record in this collection.
+Western Han,Outcomes,,,Gap,,No matched record in this collection.
+Eastern Han,Population,57–146 CE,Registered households,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Selected registers count people and households. Enumeration and boundaries change.
+Eastern Han,Energy,,,Gap,,No matched record in this collection.
+Eastern Han,Food,57–146 CE,Registered cultivated land,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Area per registered person does not determine yields or food intake.
+Eastern Han,Labour,,,Gap,,No matched record in this collection.
+Eastern Han,Materials,,,Gap,,No matched record in this collection.
+Eastern Han,Maintenance,,,Gap,,No matched record in this collection.
+Eastern Han,Institutions,,,Gap,,No matched record in this collection.
+Eastern Han,Outcomes,,,Gap,,No matched record in this collection.
+Tikal,Population,600–850 CE,Tikal settlement,Limited,https://doi.org/10.1073/pnas.1408631111,The model population belongs to the settlement. The resource zone has no matching census.
+Tikal,Energy,600–850 CE,Tikal resource catchment,Limited,https://doi.org/10.1073/pnas.1408631111,Wood demand combines uses. The study cannot supply a fuel rate for all Maya polities.
+Tikal,Food,,,Gap,,No matched record in this collection.
+Tikal,Labour,,,Gap,,No matched record in this collection.
+Tikal,Materials,,,Gap,,No matched record in this collection.
+Tikal,Maintenance,,,Gap,,No matched record in this collection.
+Tikal,Institutions,,,Gap,,No matched record in this collection.
+Tikal,Outcomes,,,Gap,,No matched record in this collection.

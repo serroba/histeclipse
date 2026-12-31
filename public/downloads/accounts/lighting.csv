@@ -1,0 +1,3 @@
+period,lamp,initial_lm_per_w,lifetime_mean_lm_per_w,initial_kwh_per_million_lumen_hours,lifetime_mean_kwh_per_million_lumen_hours,schroeder_1923_page
+early 1881,Edison carbon filament,1.7,1.1,588.24,909.09,52
+1923,100 W gas-filled tungsten filament,12.9,11.8,77.52,84.75,53
