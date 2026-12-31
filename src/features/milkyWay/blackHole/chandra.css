@@ -1,0 +1,294 @@
+.hole-stage:has(.xray-replay) .binary-guide {
+  background: linear-gradient(#020611a8, transparent 32%, transparent 65%, #020611df 84%);
+}
+.hole-stage:has(.xray-replay) .binary-caption {
+  text-shadow:
+    0 1px 4px #000,
+    0 0 12px #000,
+    0 0 24px #000;
+}
+.hole-stage:has(.xray-replay:not([hidden])) > :not(header, .xray-replay) {
+  visibility: hidden;
+}
+.xray-replay:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(180px, 1fr) auto auto;
+  padding: 74px 4% max(22px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 45%, #180e2d, #050713 68%, #02030a);
+  overflow: auto;
+  text-align: center;
+}
+.xray-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.xray-heading h2 {
+  font-size: clamp(20px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.xray-heading a {
+  color: #dbc9ff;
+  padding-block: 10px;
+}
+.xray-replay > p {
+  max-width: 64ch;
+  min-height: 4.5em;
+  margin: 8px auto 2px;
+  align-content: center;
+  color: #d8d4e9;
+  text-wrap: balance;
+}
+.xray-field {
+  position: relative;
+  container-type: size;
+  --arcsec: min(3.02cqh, 3.9cqw);
+}
+.xray-core,
+.xray-knot {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.xray-core::before,
+.xray-knot::before {
+  content: '';
+  position: absolute;
+  width: calc(6 * var(--arcsec));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    #fff 0 6%,
+    #ffddff 10%,
+    #df86ff 17%,
+    #9534ff96 34%,
+    #6429ca30 67%,
+    transparent
+  );
+}
+.xray-knot::before {
+  opacity: var(--glow);
+  width: calc(4 * var(--arcsec));
+  transform: translate(-50%, -50%) rotate(-25.1deg) scaleX(0.76);
+}
+/* Measured extent in November. The light distribution inside is illustrative. */
+.xray-knot.resolved::before {
+  width: calc(2.6 * var(--arcsec));
+  height: calc(4.9 * var(--arcsec));
+  transform: translate(-50%, -50%) rotate(-25.1deg);
+  background: radial-gradient(
+    closest-side,
+    #fff 3%,
+    #ffd4ff 16%,
+    #df86ff 30%,
+    #9534ff96 53%,
+    #6429ca30 80%,
+    transparent
+  );
+}
+.xray-field span {
+  position: absolute;
+  white-space: nowrap;
+  color: #d9c1ff;
+  font-size: clamp(12px, 1.45vw, 16px);
+}
+.xray-knot span,
+.xray-core span {
+  left: max(18px, calc(2.2 * var(--arcsec)));
+  top: 0;
+  transform: translateY(-50%);
+  text-align: left;
+}
+.xray-core span {
+  left: auto;
+  right: max(24px, calc(2.8 * var(--arcsec)));
+  color: white;
+}
+.xray-knot:nth-child(3) span {
+  left: auto;
+  right: max(18px, calc(2.2 * var(--arcsec)));
+  text-align: right;
+}
+.xray-knot b {
+  display: inline;
+  color: white;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.xray-scale {
+  left: 0;
+  bottom: 0;
+  width: calc(5 * var(--arcsec));
+  border-bottom: 1px solid currentColor;
+}
+.xray-note {
+  position: absolute;
+  bottom: 11%;
+  width: 100%;
+  color: #d9c1ff;
+}
+.xray-controls {
+  width: min(100%, 850px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto auto repeat(4, 1fr);
+  gap: 6px;
+}
+.xray-controls button {
+  font: inherit;
+  cursor: pointer;
+  background: #110e20;
+  color: inherit;
+  border-radius: 24px;
+  border: 1px solid #ffffff38;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+.xray-controls button:first-of-type {
+  color: #e2cdff;
+  min-width: 84px;
+}
+.xray-controls button[aria-pressed='true'] {
+  color: #1d0e32;
+  background: #e2cdff;
+}
+.xray-heading small {
+  display: block;
+  color: #c6b2dc;
+  font: 12px/1.5 system-ui;
+  text-align: left;
+  letter-spacing: 0.035em;
+}
+.xray-knot small {
+  font-size: inherit;
+  color: #d8c6f5;
+}
+.xray-knot b:not(:empty)::before {
+  content: '';
+  display: block;
+}
+.xray-time {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 66px 1fr 134px;
+  align-items: center;
+  font-size: 13px;
+  color: #dbc9ff;
+  font-variant-numeric: tabular-nums;
+}
+.xray-time > div {
+  margin-inline: 12px;
+  position: relative;
+}
+.xray-time input {
+  display: block;
+  width: calc(100% + 16px);
+  height: 44px;
+  margin: 0 -8px;
+  cursor: pointer;
+  accent-color: #d9baff;
+}
+.xray-time i {
+  position: absolute;
+  transform: translateX(-50%);
+  top: 4px;
+  width: 1px;
+  height: 7px;
+  background: #d9baff;
+  pointer-events: none;
+}
+.xray-time span:first-child {
+  text-align: left;
+  color: white;
+}
+.xray-time span:last-child {
+  text-align: right;
+}
+.xray-coast {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  transform-origin: bottom center;
+  border-left: 1px dashed #ffc87a;
+}
+.xray-field:not(.comparing) .xray-coast {
+  display: none;
+}
+.xray-coast::before {
+  content: '';
+  position: absolute;
+  width: max(12px, calc(1.35 * var(--arcsec)));
+  aspect-ratio: 1;
+  border: 1.5px solid #ffce87;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 7px #ffc87a60;
+}
+.xray-controls button:nth-of-type(2)[aria-pressed='true'] {
+  background: #ffce87;
+  color: #311d0c;
+}
+@media (max-width: 820px) {
+  .xray-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .xray-controls button {
+    padding: 4px;
+    font-size: 13px;
+    text-wrap: balance;
+  }
+  .xray-controls button:nth-of-type(-n + 2) {
+    grid-column: span 2;
+  }
+  .xray-time {
+    font-size: 12px;
+    grid-template-columns: 50px 1fr 125px;
+  }
+  .xray-replay > p {
+    min-height: 6em;
+    font-size: 13px;
+  }
+  .xray-heading a {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) {
+  .xray-replay:not([hidden]) {
+    padding-block: 58px 6px;
+    grid-template-rows: minmax(160px, 1fr) auto auto;
+  }
+  .xray-heading {
+    position: absolute;
+    top: 64px;
+    left: 4%;
+    display: block;
+  }
+  .xray-controls {
+    grid-template-columns: auto auto repeat(4, 1fr);
+    gap: 3px;
+  }
+  .xray-controls button,
+  .xray-controls button:first-of-type {
+    padding: 2px 6px;
+    min-width: 50px;
+    font-size: 12px;
+  }
+  .xray-controls button:nth-of-type(-n + 2) {
+    grid-column: auto;
+  }
+  .xray-replay > p {
+    min-height: 3em;
+    margin: 4px auto;
+    font-size: 12px;
+    max-width: 85ch;
+  }
+}

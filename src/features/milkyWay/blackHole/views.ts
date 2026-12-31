@@ -49,8 +49,8 @@ function against([x, y, z]: Triple): { round: number; up: number } {
 /** The whole orbit; none for a black hole alone. */
 export function orbitView(space: HoleSpace): View | null {
   const far = farOut(space);
-  if ((space.wind || space.stream) && far !== null)
-    return { round: 1.1, up: 0.46, away: (space.wind ? 3.5 : 3.18) * far };
+  if ((space.wind || space.stream || space.outburst) && far !== null)
+    return { round: 1.1, up: space.outburst ? -0.46 : 0.46, away: (space.wind ? 3.5 : 3.18) * far };
   // From the side of its farthest point, a quarter round, so the long way lies across.
   return far === null ? null : { round: 1.1, up: OVER_ORBIT, away: 2.7 * far };
 }
@@ -67,6 +67,7 @@ export function streamView(space: HoleSpace): View | null {
 /** Beside the black hole, the Galaxy's bright middle behind it for its light to be bent. */
 export function besideView(space: HoleSpace): View {
   const { round, up } = against(space.toCentre);
+  if (space.outburst) return { round: 1.1, up: -0.17, away: 1.4 * BESIDE };
   if (space.disc !== null) return { round, up: OVER_DISC, away: 1.4 * BESIDE };
   return { round, up: Math.min(1.2, Math.max(-1.2, up + 0.12)), away: BESIDE };
 }

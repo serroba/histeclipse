@@ -14,6 +14,8 @@ export interface LiveClock {
   readonly pace: (speed: number) => void;
   /** Let time run, unless motion is to be kept still. */
   readonly begin: () => void;
+  /** Keep the reader’s play/pause choice while another view covers this one. */
+  readonly covered: (hidden: boolean) => void;
   readonly stop: () => void;
 }
 
@@ -67,6 +69,10 @@ export function liveClock(
     },
     begin: () => {
       set(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    },
+    covered(hidden) {
+      if (hidden) loop.stop();
+      else if (running) loop.start();
     },
     stop: () => {
       loop.stop();

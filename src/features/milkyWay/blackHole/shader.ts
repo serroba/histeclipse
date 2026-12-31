@@ -189,7 +189,7 @@ export const FRAGMENT = /* glsl */ `
             vec3 at = (cos(round_) * er + sin(round_) * et) / u;
             over(seen, gas(at, spin, length(at - from), max(0.3, abs(way.y))));
           }
-          #ifdef WIND
+          #ifdef JETS
             // Halfway between disc crossings the ray is closest in angle to
             // a pole. Composite in path order so the disc hides the far jet.
             float pole = round_ - 0.5*PI;
@@ -209,7 +209,7 @@ export const FRAGMENT = /* glsl */ `
           #endif
         }
       } else {
-        #ifdef WIND
+        #ifdef JETS
           mat3 frame = turning();
           vec3 jet = jets(from*frame/separation,way*frame,1e5);
           // The disc lies in front of the far jet, behind the near one.
@@ -222,7 +222,7 @@ export const FRAGMENT = /* glsl */ `
         float first = -from.y / way.y;
         if (first > 0.0 && first <= nearest)
           over(seen, gas(from + way * first, spin, first, way.y));
-        #ifdef WIND
+        #ifdef JETS
           if (!farJet) seen += jet;
         #endif
       }

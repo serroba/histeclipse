@@ -2945,6 +2945,12 @@
     "url": "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/",
     "licence": "CC BY 4.0"
   },
+  "espinasse2020Maxi": {
+    "name": "Espinasse et al. 2020, X-ray jets from MAXI J1820+070",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab88b6",
+    "licence": "Published measurements only. No images reproduced"
+  },
   "etemadLuciani1991": {
     "name": "Etemad & Luciani 1991, World Energy Production 1800–1985",
     "kind": "reference",

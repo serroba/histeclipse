@@ -1,4 +1,4 @@
-import { JETS, SUPERGIANT } from './windShader';
+import { JETS, ROUND_STAR } from './windShader';
 import { NECK, SEGMENTS } from './transfer';
 import { DEEPEST, RINGS, RINGS_EACH } from './turning';
 
@@ -40,8 +40,9 @@ export const STREAM = /* glsl */ `
     return grain(p)*0.42 + grain(p.yzx*2.17)*0.28 + grain(p.zxy*4.38)*0.19 + grain(p*9.2)*0.11;
   }
   const vec3 donor = vec3(1,0,0);
-#ifdef WIND
-  ${SUPERGIANT}
+#if defined(WIND) || defined(OUTBURST)
+  #define JETS
+  ${ROUND_STAR}
   ${JETS}
 #else
   // Positive inside the Roche lobe. Its gradient gives the local surface normal.
@@ -160,7 +161,10 @@ export const STREAM = /* glsl */ `
     vec3 streak = streaks(point,r,blur);
     float billow = streak.x, band = streak.y;
     float lit = 0.07 + 3.45*pow(dot(streak,vec3(0.46,0.37,0.17)),3.1);
-#ifdef WIND
+#ifdef OUTBURST
+    vec3 tint = mix(vec3(1.1,0.66,0.43),vec3(0.32,0.17,0.71),smoothstep(0.05,0.86,r));
+    return tint*lit*(1.0-smoothstep(0.78,1.0,r));
+#elif defined(WIND)
     vec3 tint = mix(vec3(1.2,0.92,0.61),vec3(0.75,0.19,0.045),smoothstep(0.1,0.92,r));
     return tint*lit*(1.0-smoothstep(0.86,1.0,r));
 #else
@@ -180,7 +184,7 @@ export const STREAM = /* glsl */ `
 #endif
   }
 
-#ifndef WIND
+#ifndef JETS
   // The gas from the neck to the rim: the light along this sight line, by how near it passes the
   // middle of the stream. The first piece lies inside the star, and widens as the star does.
   vec3 ribbon(vec3 origin, vec3 ray, float until) {
@@ -273,7 +277,7 @@ export const STREAM = /* glsl */ `
     // Forward scatter. Even a bright unresolved centre has no visible shadow here.
     if(dot(-origin,ray)<starDepth)
       seen+=vec3(0.35,0.56,1.0)*(0.13*exp(-centre*8.0)+2.7*exp(-centre*45.0));
-#ifdef WIND
+#ifdef JETS
     seen+=jets(origin,ray,depth);
 #else
     if(length(cross(vec3(0.56,0.08,0)-origin,ray))<0.32)
