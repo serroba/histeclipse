@@ -144,10 +144,16 @@ function route(host: LayerHost) {
   };
   type Place = ReturnType<typeof project>;
   function place(node: SVGElement, p: Place, text = false) {
-    const right = p.x > host.container.clientWidth / 2;
-    if (text) node.setAttribute('text-anchor', right ? 'end' : 'start');
-    const x = p.x + (text ? (right ? -10 : 10) : 0);
-    const y = p.y + (text ? 4 : 0);
+    let { x, y } = p;
+    if (text) {
+      // The orbit holds the star at the midpoint, give or take roundoff.
+      // Keep each label on its previous side until it clears the central band.
+      const offset = x - host.container.clientWidth / 2;
+      const left = Math.abs(offset) < 16 ? node.getAttribute('text-anchor') === 'end' : offset > 0;
+      node.setAttribute('text-anchor', left ? 'end' : 'start');
+      x += left ? -10 : 10;
+      y += 4;
+    }
     node.setAttribute('transform', 'translate(' + String(x) + ' ' + String(y) + ')');
   }
   return {
