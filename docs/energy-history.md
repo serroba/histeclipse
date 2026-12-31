@@ -421,7 +421,7 @@ blank. These examples do not establish a mechanism of social collapse.
 [Open the accounts](https://histeclipse.limits.world/accounts/) from World supply,
 Food or Biomass. The page requests one CSV per selected view. Changing the account
 keeps the globe's date separate. The [source notes](../public/downloads/accounts/sources.txt)
-give the dates, geography, units and reuse terms for each of the 15 tables.
+give the dates, geography, units and reuse terms for each of the 16 tables.
 The ZIP holds those same tables with their notes and SHA-256 checksums.
 
 Each [profile](../public/downloads/accounts/profiles.csv) has eight dimensions.
@@ -443,5 +443,13 @@ No comparison ranks societies or infers collapse.
 - The lamp comparison holds emitted lumen-hours constant. It does not infer
   household adoption, expenditure or lighting levels in a room.
 
-The six CSVs used by the page have simple unquoted fields. Retain that format,
+[Historical records](https://histeclipse.limits.world/accounts/#records) groups entries by question and place.
+The time and place belong to each row. A value must retain its qualifier, especially for
+an upper bound or a roster. Where no amount is recorded, leave both number and unit
+empty. A stock of grain can support a transfer without a new harvest. A reported repair
+period gives no measure of labour without attendance. Keep the conflicting Western Han
+repair descriptions together. The Roman troop roll and the wheat issue are separate
+tablets. Tikal plant finds count archaeological contexts across phases.
+
+The seven CSVs used by the page have simple unquoted fields. Retain that format,
 update the archive, and check the source links when revising the accounts.

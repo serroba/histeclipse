@@ -17,33 +17,33 @@ Industrial Britain,Institutions,,,Gap,,No matched record in this collection.
 Industrial Britain,Outcomes,,,Gap,,No matched record in this collection.
 Rome,Population,100 CE,Atmospheric study region,Scenario,../energy-society/cases/roman-scenarios.csv,Each model population belongs to its fuel scenario. The region crosses imperial borders.
 Rome,Energy,100 CE,Atmospheric study region,Scenario,../energy-society/cases/roman-scenarios.csv,Three dry fuel assumptions for a pollution model. No observed imperial total.
-Rome,Food,,,Gap,,No matched record in this collection.
-Rome,Labour,,,Gap,,No matched record in this collection.
+Rome,Food,200 BCE–70 CE snapshots,City of Rome,Limited,https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Tacitus/Annals/12B*.html#43,Individual consignments and crisis reports show how Rome was provisioned. They give no empire-wide harvest balance.
+Rome,Labour,97–105 CE,Vindolanda,Limited,https://romaninscriptionsofbritain.org/inscriptions/TabVindol155,A duty report lists 343 people including 12 shoemakers and 18 bath builders. No hours are recorded. The date and the word for the workplace have revised readings.
 Rome,Materials,,,Gap,,No matched record in this collection.
-Rome,Maintenance,,,Gap,,No matched record in this collection.
-Rome,Institutions,,,Gap,,No matched record in this collection.
-Rome,Outcomes,,,Gap,,No matched record in this collection.
+Rome,Maintenance,Around 100 CE,Aqueducts of Rome,Limited,https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html#2.116,Frontinus names public and imperial crews of enslaved workers. Their duties overlap operations and repair.
+Rome,Institutions,11 BCE,Rome,Limited,https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html#2.99,A water commissioner and two assistants are named. Separate rules for attendants do not identify total labour costs.
+Rome,Outcomes,18 May · c. 92–97 CE,First Tungrian cohort,Limited,https://romaninscriptionsofbritain.org/inscriptions/TabVindol154,The strength report classifies 31 of 296 present as unfit for duty. This is a military snapshot with some restored digits. It cannot represent civilian health.
 Western Han,Population,Around 2 CE,Registered households,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Selected registers count people and households. Enumeration and boundaries change.
 Western Han,Energy,,,Gap,,No matched record in this collection.
 Western Han,Food,Around 2 CE,Registered cultivated land,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Area per registered person does not determine yields or food intake.
-Western Han,Labour,,,Gap,,No matched record in this collection.
+Western Han,Labour,Wufeng memorial · 57–54 BCE,Capital grain routes,Limited,https://zh.wikisource.org/w/index.php?oldid=14153998,The speaker names sixty thousand transport personnel. Repeat assignments and the number of days each person served are unknown.
 Western Han,Materials,,,Gap,,No matched record in this collection.
-Western Han,Maintenance,,,Gap,,No matched record in this collection.
-Western Han,Institutions,,,Gap,,No matched record in this collection.
+Western Han,Maintenance,Jianshi to Heping · 29–28 BCE,Yellow River,Limited,https://zh.wikisource.org/w/index.php?oldid=14154013,A flood repair is reported as taking 36 days. A decree describes three ten-day periods. Elapsed time and service credits differ.
+Western Han,Institutions,Wufeng memorial · 57–54 BCE,Capital grain routes,Limited,https://zh.wikisource.org/w/index.php?oldid=14153998,Geng Shouchang describes earlier grain transport and a plan to reduce it. The promised savings are unverified.
 Western Han,Outcomes,,,Gap,,No matched record in this collection.
 Eastern Han,Population,57–146 CE,Registered households,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Selected registers count people and households. Enumeration and boundaries change.
 Eastern Han,Energy,,,Gap,,No matched record in this collection.
 Eastern Han,Food,57–146 CE,Registered cultivated land,Limited,https://www.lse.ac.uk/Economic-History/Assets/Documents/WorkingPapers/Economic-History/2003/wp7603.pdf,Area per registered person does not determine yields or food intake.
-Eastern Han,Labour,,,Gap,,No matched record in this collection.
+Eastern Han,Labour,69–70 CE,Bian Canal and Yellow River,Limited,https://zh.wikisource.org/w/index.php?oldid=14158258,A large mobilisation is described in round numbers. Neither an exact count nor time per worker is available.
 Eastern Han,Materials,,,Gap,,No matched record in this collection.
-Eastern Han,Maintenance,,,Gap,,No matched record in this collection.
-Eastern Han,Institutions,,,Gap,,No matched record in this collection.
+Eastern Han,Maintenance,69–70 CE,Bian Canal and Yellow River,Limited,https://zh.wikisource.org/w/index.php?oldid=14158258,Wang Jing directed channel and embankment work. The account combines repair and construction.
+Eastern Han,Institutions,Eastern Han · undated,Grand granary office,Limited,https://zh.wikisource.org/w/index.php?oldid=14158010,A commentary reports 99 staff. No same-year link to grain shipments has been established.
 Eastern Han,Outcomes,,,Gap,,No matched record in this collection.
 Tikal,Population,600–850 CE,Tikal settlement,Limited,https://doi.org/10.1073/pnas.1408631111,The model population belongs to the settlement. The resource zone has no matching census.
 Tikal,Energy,600–850 CE,Tikal resource catchment,Limited,https://doi.org/10.1073/pnas.1408631111,Wood demand combines uses. The study cannot supply a fuel rate for all Maya polities.
-Tikal,Food,,,Gap,,No matched record in this collection.
+Tikal,Food,Early Classic to Postclassic,Tikal,Limited,https://www.nature.com/articles/s41598-021-91620-6,Maize is identified in 33 archaeological contexts across the pooled phase code. This establishes presence only.
 Tikal,Labour,,,Gap,,No matched record in this collection.
-Tikal,Materials,,,Gap,,No matched record in this collection.
-Tikal,Maintenance,,,Gap,,No matched record in this collection.
-Tikal,Institutions,,,Gap,,No matched record in this collection.
+Tikal,Materials,Classic period,Palace Reservoir,Limited,https://www.nature.com/articles/s41598-021-91620-6,Rock and masonry with clay are documented in the dam. No material mass or replacement rate is known.
+Tikal,Maintenance,Late Classic,Palace Reservoir,Limited,https://www.nature.com/articles/s41598-021-91620-6,Sluices allowed water control and maintenance. Sediments suggest periodic clearing but cannot tell us how much work it took.
+Tikal,Institutions,445 CE,Tikal · Stela 31,Limited,https://www.mesoweb.com/stuart/notes/Tikal.pdf,A monument identifies a ruler and a dedication. It supplies no evidence for the cost of governing.
 Tikal,Outcomes,,,Gap,,No matched record in this collection.

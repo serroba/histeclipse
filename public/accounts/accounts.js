@@ -188,6 +188,15 @@ const panels = {
     reading: () =>
       'Positive values mean the adjusted mean supply exceeds the selected requirement. The dashed line marks zero.',
   },
+  records: {
+    title: 'What did it take to sustain a society?',
+    label: 'Question',
+    options: ['Food', 'Maintenance', 'Institutions'],
+    scope:
+      'Follow one question across records from different places and times. Each entry identifies its source and what the figure means.',
+    limit:
+      'A blank quantity means that the record describes an activity without measuring it. The examples overlap and use different units. They cannot be added together or used to rank societies.',
+  },
   profiles: {
     title: 'What can we compare?',
     label: 'Society',
@@ -200,6 +209,8 @@ const panels = {
 };
 /** @type {Map<string,string>} */
 const years = new Map();
+/** @type {Map<string,string>} */
+const choices = new Map();
 /** @type {AbortController|undefined} */
 let pending;
 /** @param {string} value @param {string} label */
@@ -212,6 +223,21 @@ function tile(value, label) {
   sub.textContent = label;
   card.append(top, sub);
   return card;
+}
+/** @param {Row} r @param {string} label */
+function sourceLink(r, label) {
+  const source = cell(r, 'source');
+  if (!source) throw new Error('Missing source');
+  const dest = new URL(source.startsWith('https://') ? source : tableRoot + source, location.href);
+  if (
+    !source.startsWith('https://') &&
+    (dest.origin !== location.origin || !dest.pathname.includes('/downloads/'))
+  )
+    throw new Error('Unexpected source');
+  const link = document.createElement('a');
+  link.href = dest.href;
+  link.textContent = label;
+  return link;
 }
 /** @param {Row[]} rows @param {string} name */
 function profiles(rows, name) {
@@ -226,21 +252,77 @@ function profiles(rows, name) {
       const detail = document.createElement('p');
       detail.textContent = cell(r, 'limit');
       item.append(detail);
-      if (cell(r, 'source')) {
-        const link = document.createElement('a');
-        const dest = new URL(tableRoot + cell(r, 'source'), location.href);
-        if (cell(r, 'source').startsWith('https://')) dest.href = cell(r, 'source');
-        else if (dest.origin !== location.origin || !dest.pathname.includes('/downloads/'))
-          throw new Error('Unexpected source');
-        link.href = dest.href;
-        link.textContent = cell(r, 'source').startsWith('https://')
-          ? 'Study'
-          : 'Data (' + (cell(r, 'source').split('.').at(-1) ?? '').toUpperCase() + ')';
-        item.append(link);
-      }
+      const source = cell(r, 'source');
+      if (source)
+        item.append(
+          sourceLink(
+            r,
+            source.startsWith('https://')
+              ? 'Source'
+              : 'Data (' + (source.split('.').at(-1) ?? '').toUpperCase() + ')',
+          ),
+        );
       return item;
     }),
   );
+}
+const questions = new Map([
+  [
+    'Food',
+    'A crop find shows presence. A shipment shows movement. To measure a surplus we also need harvests, uses, trade and stock changes for the same period and place.',
+  ],
+  [
+    'Maintenance',
+    'A crew list gives people, a project gives elapsed time and a structure shows what was built. To measure recurring costs we need work logs and materials tied to the same asset.',
+  ],
+  [
+    'Institutions',
+    'A named office shows who was responsible. A roster counts people. To measure what an institution consumed we need actual inputs for the same service and period.',
+  ],
+]);
+/** @param {Row[]} rows @param {string} question */
+function compareRecords(rows, question) {
+  const list = byId('records');
+  const note = document.createElement('p');
+  note.textContent = questions.get(question) ?? '';
+  list.replaceChildren(note);
+  for (const name of panels['profiles']?.options ?? []) {
+    const selected = rows.filter(
+      (r) => cell(r, 'dimension') === question && cell(r, 'society') === name,
+    );
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    list.append(heading);
+    if (!selected.length) {
+      const gap = document.createElement('p');
+      gap.textContent = 'No matching record in this collection.';
+      list.append(gap);
+    }
+    for (const r of selected) {
+      const row = document.createElement('div');
+      row.className = 'record';
+      const subject = document.createElement('div'),
+        measure = document.createElement('div'),
+        detail = document.createElement('div');
+      const indicator = document.createElement('b'),
+        location = document.createElement('small');
+      indicator.textContent = cell(r, 'indicator');
+      location.textContent = cell(r, 'geography') + ' · ' + cell(r, 'period');
+      subject.append(indicator, location);
+      const value = document.createElement('b'),
+        kind = document.createElement('small');
+      kind.textContent = cell(r, 'kind');
+      value.textContent = cell(r, 'value')
+        ? amount(r, 'value').toLocaleString('en-US', { maximumFractionDigits: 5 }) +
+          ' ' +
+          cell(r, 'unit')
+        : 'No quantity';
+      measure.append(kind, value);
+      detail.append(cell(r, 'limit'), sourceLink(r, cell(r, 'locator')));
+      row.append(subject, measure, detail);
+      list.append(row);
+    }
+  }
 }
 /** @param {number[]} values @param {number} index */
 function draw(values, index) {
@@ -268,18 +350,22 @@ function mount(key, p, rows) {
     loss = slider('loss');
   if (!(options instanceof HTMLSelectElement)) throw new Error('Missing options');
   const profile = !('start' in p);
+  byId('records').hidden = key !== 'records';
   byId('chart').hidden = profile;
-  byId('profiles-grid').hidden = !profile;
+  byId('profiles-grid').hidden = key !== 'profiles';
   byId('choice').hidden = !p.options;
   byId('reduction').hidden = key !== 'diet';
   show('choice-label', p.label ?? '');
   options.replaceChildren(...(p.options ?? []).map((s) => new Option(s, s)));
+  if (profile) options.value = choices.get(key) ?? options.value;
   show('title', p.title);
   show('scope', p.scope);
   show('limit', p.limit);
   const update = () => {
     if (profile) {
-      profiles(rows, options.value);
+      choices.set(key, options.value);
+      if (key === 'records') compareRecords(rows, options.value);
+      else profiles(rows, options.value);
       return;
     }
     const records =

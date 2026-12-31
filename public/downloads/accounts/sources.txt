@@ -1,5 +1,5 @@
 SOCIETAL ACCOUNTS • Histeclipse • 31 December 2026
-The 14 data tables and the profile register have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
+The 15 data tables and the profile register have different scopes. Keep these notes with the data. Blank amounts are unavailable. The research team selected, converted and checked the figures independently. No provider endorsement is implied. Source editions were accessed 30–31 December 2026. CC BY 4.0 where specified below https://creativecommons.org/licenses/by/4.0/
 
 US ENERGY
 
@@ -64,3 +64,28 @@ https://archive.org/download/historyofelectri00schr/page/n68.jpg
 renewal.csv • NYC Mayor’s Office of Operations, NYC Open Data, Mayor’s Management Report, Agency Performance Indicators (rbed-zzin). Updated 16 November 2026. Extracted 31 December 2026. Fiscal years end 30 June. Histeclipse selected June year-to-date results for NYC DOT 9227 and DDC 2079. DOT measures in-house milling and resurfacing across the city, including arterial highways. DDC counts full reconstruction with a new concrete base and asphalt surface for client agencies. Equivalent square metres equal reported lane miles times 12 times 5,280 times 0.3048 squared, rounded to the nearest square metre. Different programmes may overlap. Do not sum them. Neither identifies unique streets, thickness, material mass, retirement or energy costs.
 https://data.cityofnewyork.us/d/rbed-zzin
 https://www.nyc.gov/content/dam/nycgov/opendata/downloads/open-data-coordinators/NYC_OpenData_TechnicalStandardsManual.pdf#page=6
+
+FOOD, MAINTENANCE AND INSTITUTIONS • Second edition, 31 December 2026
+
+records.csv and profiles.csv • Histeclipse selections, summaries and calculations. Source links and locators accompany each entry. Keep the evidence type and scope when using a number. A blank quantity marks qualitative evidence. The words “at most” and “more than” qualify bounds. Different calendar conventions and archaeological phases are preserved. The records are separate examples. Never sum across rows. A report, a proposed rule and an observed transfer describe different things. A shipment may redistribute food from stocks. Service duration, costs and population coverage often remain unknown.
+
+Rome • Selected numerical facts from the ancient works of Livy, Tacitus and Frontinus. Source links lead to the relevant editions at Perseus and Bill Thayer’s LacusCurtius. Perseus Project, Trustees of Tufts University, Livy 31.19 and 33.42.8, W. Weissenborn and H. J. Müller (Latin) and Rev. Canon Roberts (Book 33 translation). Livy 33.42.8 uses the translated unit. The two Livy entries are our own numerical summaries and are shared under CC BY-SA 4.0. C. E. Bennett’s 1925 edition of Frontinus includes parallel Latin.
+https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html#2.116
+https://creativecommons.org/licenses/by-sa/4.0/
+https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0914.phi001.perseus-lat5/section%3A33.42.8/
+The two emergency accounts cover different inventories. Modii are Roman measures of volume. The public crew is approximate. The quarter-year rule for grain officials appears as a precedent in a water decree. No modern translation, commentary or images reproduced.
+Vindolanda • A. K. Bowman and J. D. Thomas, The Vindolanda Writing-Tablets II, via Roman Inscriptions of Britain Online, Scott Vanderbilt, CC BY 4.0. Histeclipse selected numeric readings, checked sums and paraphrased the interpretations. Tablet 154 has restored digits. 752 less 456 gives 296 present. Of those, 15 sick, 6 wounded and 10 with eye complaints account for 31. This leaves 265 fit. Tablet 155 is a separate duty list with a revised day and disputed workplace. The two rosters and the wheat account have no common denominator. For tablet 180 sum only the unqualified whole amounts at lines 4, 5–6, 7, 8, 9, 10, 11–12, 16, 17–18, 19, 20 and 21. The subtotal of 113 includes a possible loan of 26. Excluding that entry leaves 87. The edited total of 320.5 is a reading of line 38. Its difference from the subtotal reflects partial coverage and selection. No daily ration or waste is inferred.
+https://romaninscriptionsofbritain.org/about/terms-of-use
+https://romaninscriptionsofbritain.org/inscriptions/TabVindol154
+https://romaninscriptionsofbritain.org/inscriptions/TabVindol155
+https://romaninscriptionsofbritain.org/inscriptions/TabVindol180
+https://creativecommons.org/licenses/by/4.0/
+
+Han • Independent summaries of facts in the ancient Hanshu 24, 29 and 69 and Hou Hanshu 5, 76 and 116. Individual links identify the editions consulted on Chinese Wikisource. Credit the contributors at the linked revisions. Our Han textual summaries are shared under CC BY-SA 4.0 (link above). The two Jincheng estimates differ in scope. The smaller one accompanies a proposed force of 10,281 people. Neither is a measured food intake. The Wufeng memorial dates the statement about earlier practice. Hu is a historical volume measure and li a distance measure. Mu is a measure of area. No conversion to modern units or common ration is imposed. The figure in Hou Hanshu 5 is in the quotation from Dongguan ji. The granary establishment is from the Han guan note in 116. Neither has been applied to the other. The separate reference to Academia Sinica, Institute of History and Philology, object 128.1 links to the museum catalogue only. Images, modern transcriptions, edited text and equipment readings are excluded.
+
+Tikal • David L. Lentz and colleagues, Environmental DNA reveals arboreal cityscapes at the Ancient Maya Center of Tikal, Scientific Reports, 2021. See https://doi.org/10.1038/s41598-021-91620-6 and supplementary background pp. 2–3 and Table S1. CC BY 4.0. We selected two plant occurrences, expanded phase codes and summarised interpretations of water management. Table S1 reports pollen and macroscopic remains. Contexts may overlap and cannot establish crop shares. No pictures, DNA sequences or separately credited source tables included. The note on Stela 31 points to David Stuart’s reading and uses only the date and nature of the event. Its dating cannot assign dam work to the ruler.
+https://www.nature.com/articles/s41598-021-91620-6
+https://creativecommons.org/licenses/by/4.0/
+https://www.mesoweb.com/stuart/notes/Tikal.pdf
+
+The three United States examples refer to wheat.csv, renewal.csv and federal.csv in this package. Their notes above apply. They illustrate distinct accounting boundaries. No comparison treats them as components of a single annual account.
