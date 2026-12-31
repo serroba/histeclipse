@@ -1,3 +1,5 @@
+import { eurostat, hasEarlier } from './earlyEurope';
+import { annualEnergy } from './taiwan';
 import { amount } from './estimatedRates';
 import { button, link } from './societyReadings';
 import { elementAt } from '../../util/arrays';
@@ -134,6 +136,21 @@ function milestones(
   );
 }
 
+function sourceLinks(selected: string[], year: number) {
+  const european = selected.some((code) => hasEarlier(code, year));
+  if (selected.includes('TWN') || european)
+    return el(
+      'div',
+      { class: 'energy-source' },
+      ...(selected.includes('TWN')
+        ? [link(annualEnergy(year), 'Taiwan national series ↗'), ' · ']
+        : []),
+      ...(european ? [link(eurostat, 'Eurostat balance ↗'), ' · '] : []),
+      link('data/#energy-metabolism', 'UN series credits ↗'),
+    );
+  return null;
+}
+
 export function links(state: ViewState, { areas, selected, cases }: Records): HTMLElement {
   const year = state.time.date.year,
     planet = state.energyView === 'planet';
@@ -148,6 +165,8 @@ export function links(state: ViewState, { areas, selected, cases }: Records): HT
       ' · ',
       link('downloads/comparison/sources.txt', 'Credits ↗'),
     );
+  const supplements = sourceLinks(selected, year);
+  if (supplements) return supplements;
   if (areas.length === 1)
     return el(
       'div',

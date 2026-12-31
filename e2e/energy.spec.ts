@@ -770,6 +770,10 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await display.selectOption('coverage');
   await expect(page).toHaveURL(/energyDisplay=coverage/);
   await expect(panel).toContainText('186 matched');
+  await firstArea.selectOption('TWN');
+  await expect(panel).toContainText('Taiwan · ≈2,730 W/person');
+  await expect(page).toHaveURL(/energyArea=TWN/);
+  await expect(panel.getByText('Taiwan national series ↗')).toHaveAttribute('href', /11158/);
   await firstArea.selectOption('COK');
   await expect(panel).toContainText('Cook Islands · ≈2,060 W/person');
   await expect(panel).toContainText('medium projection');

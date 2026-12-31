@@ -246,7 +246,9 @@ also cannot resolve reporting years that vary by fuel.
 
 ### Approximate rates on the globe
 
-The 3D comparison adds 1,044 estimates for 34 reporting areas over 1990–2024.
+Within the UN record the 3D comparison adds 1,044 estimates for 34 reporting areas over 1990–2024.
+Taiwan adds another 35 national estimates and Eurostat supplies 19 earlier
+observations, described below.
 The matched sample, country charts and all energy totals stay unchanged.
 A cyan dot, gaps in the spike and ≈ identify a proxy denominator. The UN
 flag for an estimated energy total is independent. Open **Estimate** under
@@ -307,11 +309,16 @@ population inputs and UNdata and UNSD for the balances.
 ### Display coverage by year
 
 Choose [Coverage](https://histeclipse.limits.world/?layers=energy&energyView=societies&energyDisplay=coverage&energyArea=AUS&energyPeer=COK&cam=-16,156,5.1&t=2024-06-01T12:00Z&yw=1990,2024) to group both menus by data availability.
-Each dot represents one of the same 218 reporting areas. In total GW mode the
+The 219 dots cover 218 UN reporting areas and Taiwan. In total GW mode the
 legend checks for an energy balance alone. In W/person mode it distinguishes
 a matched population from a proxy and a missing denominator. UN estimates of
 energy itself remain in the country details. Dots for gaps have no quantitative
 height. Changing coverage is not a change in world consumption.
+
+The table isolates the UN series. For the complete globe add one approximate
+rate in every year for Taiwan. Reclassify ten gaps in 1990 and nine in 1991
+as estimated rates using Eurostat. In 2024 this gives 219 total power
+readings and 218 rates per person, including 32 estimates.
 
 | Year | Matched | Approximate | No population match | No balance |
 | ---- | ------: | ----------: | ------------------: | ---------: |
@@ -328,7 +335,7 @@ states or imply that a state existed before its formation. The denominator of
 218 includes combined accounts such as France with Monaco. It does not count
 every country or territory separately.
 
-The globe uses 189 existing shapes and 29 points from [Natural Earth 1:10m
+The UN layer uses 189 existing shapes and 29 points from [Natural Earth 1:10m
 Admin 0 map units 5.1.1](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_map_units.zip)
 ([public domain](https://www.naturalearthdata.com/about/terms-of-use/)).
 Run `uv run --no-project --with pyshp==2.3.1 --with shapely==2.2.0 python scripts/energy_locations.py /path/to/ne.zip`.
@@ -336,6 +343,65 @@ The script checks every point against the map unit. Use the largest island
 in the Caribbean Netherlands for the combined account because its label is
 offshore. A point locates a reporting area without assigning a political
 boundary or measuring energy use at that precise site.
+
+### Earlier territorial estimates in Europe
+
+Source: [Eurostat, simplified energy balances (nrg_bal_s)](https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_s/default/table?lang=en),
+accessed 31 December 2026. [Reuse terms](https://ec.europa.eu/eurostat/help/copyright-notice).
+We selected EU members and candidate countries from the 17 December edition.
+Keep the [JSON-stat response](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_bal_s?lang=en&unit=TJ&siec=TOTAL&nrg_bal=FC_E&sinceTimePeriod=1990&untilTimePeriod=2024)
+private. Run `python3 -B scripts/energy_europe.py estat.json WPP2024_TotalPopulationBySex.csv.gz`.
+Use the [energy balance](https://ec.europa.eu/eurostat/cache/metadata/en/nrg_bal_esms.htm)
+flow FC_E, all products, TJ. International bunkers and non-energy use are excluded.
+Divide by each year's seconds and use UN DESA WPP 2024 midyear counts as proxies.
+
+Use Germany for 1990 and Croatia, Czechia, Estonia, Latvia, Lithuania, North
+Macedonia, Slovakia, Slovenia and Ukraine for 1990–91. These are retrospective
+territories, including places that were then part of larger states. Retain the
+UN figure from its first observation. At the first overlap Eurostat differs
+from the UN by −2.41% to +5.62%. Mark the source break. Leave earlier Serbia
+blank pending reconciliation with Montenegro and Kosovo. Never apportion a
+predecessor balance. Charts and aggregates retain the UN observations alone.
+
+The globe now has 7,410 rates from 7,421 energy observations. Of 7,665 possible
+area-years, 244 lack a separate balance and 11 lack a population match.
+
+### Taiwan's national supplement
+
+[Compare Taiwan with Australia on the globe](https://histeclipse.limits.world/?layers=energy&energyView=societies&energyDisplay=coverage&energyArea=TWN&energyPeer=AUS&cam=13,126,5.1&t=2024-06-01T12:00Z&yw=1990,2024).
+The [UN geographical notes](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf#page=2)
+exclude Taiwan from China's series. The national supplement uses the existing
+Taiwan outline. It stays outside the UN tables, sums and chart comparisons.
+
+Taiwan Ministry of Economic Affairs, Energy Administration, 2026.
+[Annual Domestic Energy Consumption Data, dataset 11158, 24 December 2026](https://data.gov.tw/en/datasets/11158).
+The open data are available for reuse under the terms and conditions of the
+[Open Government Data License 1.0](https://data.gov.tw/license).
+Keep the [annual CSV](https://www.moeaea.gov.tw/ECW/populace/opendata/wHandOpenData_File.ashx?set_id=21)
+and the WPP archive outside the viewer. Run
+`python3 -B scripts/energy_taiwan.py annual.csv WPP2024_TotalPopulationBySex.csv.gz /path/to/tables`.
+The script pins all inputs. The CSV covers 2005–2025. Only 2005–2024 are used here.
+For 1990–2004 use the Taiwan Ministry of Economic Affairs, Bureau of Energy,
+[OECD-format Energy Balances, 2021 edition](https://www.moeaea.gov.tw/ECW/populace/web_book/wHandWebReports_File.ashx?book_code=B_CH&chapter_code=B&report_code=09&type=pdf)
+under its [open data declaration](https://www.moeaea.gov.tw/ECW/populace/content/Content.aspx?menu_id=2900)
+and the same Open Government Data License 1.0. Save the 15 PDF reports with
+`report_code` from 09 to 23 as `tw-09.pdf` through `tw-23.pdf` in the tables directory.
+Poppler's `pdftotext` reads the grand total in tonnes of oil equivalent on row 34.
+Check the five sectors and the subtraction separately with whole-tonne rounding.
+The [older 2005 table](https://www.moeaea.gov.tw/ECW/populace/web_book/wHandWebReports_File.ashx?book_code=B_CH&chapter_code=B&report_code=24&type=pdf)
+gives 47.105 million tonnes versus 47.321 million in the new series. Keep the
+change in edition as a comparison break in 2005.
+
+Sum industry, transport, agriculture, services and households. Check against
+domestic consumption less energy industry own use and non-energy use. The
+[annual balances](https://ea01.moeaea.gov.tw/a0303/02/publication/annually/)
+separate international marine and aviation bunkers upstream. All 20 sector sums
+agree with the balance's energy consumption line. Multiply thousand tonnes of
+oil equivalent by 41.868 to get TJ. National heat values can differ from UN
+conventions. Divide by the calendar year's seconds for average power and use UN
+DESA WPP 2024 midyear population (TWN, 158, CC BY 3.0 IGO) for approximate rates.
+The 2024 count is a projection. The result for 2024 is about 63.27 GW or
+2,730 W per person.
 
 ## What the 30 December 2026 import contains
 

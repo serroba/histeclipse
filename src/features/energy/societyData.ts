@@ -1,3 +1,4 @@
+import { earlierRates } from './earlyEurope';
 import { elementAt } from '../../util/arrays';
 import { england, sweden, stops } from '../../data/societyPlaces';
 import { labelPoint } from '../../data/empires';
@@ -16,6 +17,7 @@ import {
   western,
   type Snapshot,
 } from '../../data/societyCases';
+import { taiwanSeries } from './taiwan';
 import { globeSeries } from './estimatedRates';
 import { seconds, type Point } from '../../data/societyRates';
 import { type WorldEnergy, WorldEnergySchema, WorldPopulationSchema } from '../../data/worldEnergy';
@@ -184,26 +186,24 @@ function reporting(file: EnergyFile, shapes: CountryShape[]) {
   const points = new Map(
     shapes.map(({ code, rings }) => [code, labelPoint({ name: code, wikipedia: '', rings })]),
   );
-  return Object.entries(file.countries)
-    .map(([code, { name }]) => ({
-      code,
-      name,
-      point: points.get(code) ?? reportingPoints[code],
-      series: globeSeries(file, code),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const areas = Object.entries(file.countries).map(([code, { name }]) => ({
+    code,
+    name,
+    point: points.get(code) ?? reportingPoints[code],
+    series: earlierRates(globeSeries(file, code), code),
+  }));
+  if (!file.countries['TWN'])
+    areas.push({ code: 'TWN', name: 'Taiwan', point: points.get('TWN'), series: taiwanSeries() });
+  return areas.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
-function pair(state: ViewState, file: EnergyFile, shapes: CountryShape[]) {
+function pair(state: ViewState, areas: Area[], shapes: CountryShape[]) {
+  const known = (code: string) => areas.some((area) => area.code === code);
   const pick = state.energyArea ?? (state.location && reportingAt(shapes, state.location));
-  const first = pick !== null && file.countries[pick] ? pick : 'DNK';
+  const first = pick !== null && known(pick) ? pick : 'DNK';
   const other = state.energyPeer;
   return [
     first,
-    other !== null && file.countries[other] && other !== first
-      ? other
-      : first === 'CHN'
-        ? 'DNK'
-        : 'CHN',
+    other !== null && known(other) && other !== first ? other : first === 'CHN' ? 'DNK' : 'CHN',
   ];
 }
 
@@ -219,7 +219,7 @@ export function observations(s: Sources): (state: ViewState) => Records {
       const shapes = s.borders.value() ?? [];
       if (!mapped || previous !== shapes) mapped = reporting(file, shapes);
       previous = shapes;
-      return { areas: mapped, shapes, selected: pair(state, file, shapes), cases };
+      return { areas: mapped, shapes, selected: pair(state, mapped, shapes), cases };
     }
     if (inSpan(year, industryYears) && rows) {
       const series = (code: string) => industrial(rows, code, state.energyBasis);

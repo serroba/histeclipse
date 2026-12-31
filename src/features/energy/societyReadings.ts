@@ -1,3 +1,5 @@
+import { eurostat } from './earlyEurope';
+import { annualEnergy } from './taiwan';
 import { elementAt } from '../../util/arrays';
 import { citedText } from '../../ui/citedText';
 import { coverageDots, earlierScope, statusOf } from './coverageKey';
@@ -161,7 +163,7 @@ function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean, mar
       caption(
         old
           ? 'Reconstructed inputs. Full estimates include food and draught feed. Coverage changes in 1851, 1856, 1864 and 1895. After 1914 only Sweden has a verified territory. Keep separate from modern final use.'
-          : 'UN final use. Tap land or a marker. Positions use 2024 outlines or representative points for small areas.',
+          : 'UN final use plus Taiwan’s national series and early Eurostat balances. Tap land or a marker. Positions use 2024 outlines or representative points for small areas.',
       ),
     );
   }
@@ -173,10 +175,28 @@ function provenance(body: HTMLElement) {
       { class: 'energy-source' },
       el('summary', {}, 'Population and map sources'),
       ...citedText(
-        'Population from [World Bank](worldBankWdi) and [UN DESA World Population Prospects 2024](unWpp2024) for ten island areas. We converted population to person-days. UN estimates end in 2023. The 2024 values use the medium projection. Small-area points use [Natural Earth](naturalEarth) 1:10m map units.',
+        'Population from [World Bank](worldBankWdi) and [UN DESA World Population Prospects 2024](unWpp2024) for ten island areas, Taiwan and early Eurostat rates. We converted population to person-days. UN estimates end in 2023. The 2024 values use the medium projection. Small-area points use [Natural Earth](naturalEarth) 1:10m map units.',
       ),
       ' ',
       link('https://creativecommons.org/licenses/by/3.0/igo/', 'UN licence · CC BY 3.0 IGO ↗'),
+      ' We converted 19 earlier balances from ',
+      link(eurostat, 'Eurostat, nrg_bal_s ↗'),
+      ' (accessed 31 December 2026) to average power for 1990–91. Charts and UN totals exclude these and Taiwan. ',
+      'Taiwan Ministry of Economic Affairs, Energy Administration, 2026. ',
+      link(
+        annualEnergy(2024),
+        'Annual Domestic Energy Consumption Data, 11158, 24 December 2026 ↗',
+      ),
+      '. For 1990–2004 we use the same agency’s ',
+      link(annualEnergy(1990), 'OECD-format Energy Balances, 2021 edition ↗'),
+      ' under its ',
+      link(
+        'https://www.moeaea.gov.tw/ECW/populace/content/Content.aspx?menu_id=2900',
+        'open data declaration ↗',
+      ),
+      '. Converted from tonnes or thousand tonnes of oil equivalent. The open data are available for reuse under the terms and conditions of the ',
+      link('https://data.gov.tw/license', 'Open Government Data License 1.0 ↗'),
+      '.',
     ),
   );
 }
