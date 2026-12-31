@@ -8,6 +8,7 @@ import type { Page } from '@playwright/test';
 
 import { capturePreview } from './capturePreview';
 import {
+  blockTelemetry,
   collectProblems,
   expect,
   globeRendered,
@@ -335,4 +336,85 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
   await dialog.getByRole('button', { name: 'Explore genus Smilodon on globe' }).first().click();
   await expect(page).toHaveURL(/life=mammals/);
   await expect(dialog).toHaveCount(0);
+});
+
+test('two readers check the sawfly pollen and keep the specimen plate distinct @mobile', async ({
+  page,
+  context,
+  browser,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./?v=1&loc=12,34');
+  await globeRendered(page);
+  await openLifeCatalogue(page);
+  await page.getByRole('button', { name: 'Search fossil collections', exact: true }).click();
+  const gallery = page.getByRole('dialog', { name: 'Fossil collections' });
+  await gallery.getByLabel('Museum city').selectOption('Sydney');
+  await gallery.getByRole('searchbox').fill('AM F.145093');
+  const hits = gallery.getByRole('button', { name: /Did this sawfly/ });
+  await expect(hits).toHaveCount(2);
+  const question = 'Did this sawfly visit flowers?';
+  const reader = page.getByRole('dialog', { name: question });
+  await hits.first().press('Enter');
+  await expect(reader.getByRole('heading', { level: 3 })).toContainText('Fig. 4E');
+  const copy = async (label: string) => {
+    await reader.getByRole('button', { name: label }).click();
+    await expect(reader.getByRole('button', { name: label })).toHaveCount(0);
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  const specimen = await copy('Copy evidence link');
+  await reader.getByRole('button', { name: '5E–F · Pollen' }).click();
+  await expect(reader.getByRole('heading', { level: 3 })).toContainText('Fig. 5E–F');
+  await page.keyboard.press('Escape');
+  await expect(hits.first()).toBeFocused();
+  await expect(gallery.getByRole('searchbox')).toHaveValue('AM F.145093');
+  await hits.last().click();
+  const citation = await copy('Copy citation');
+  expect(citation).toContain('Fig. 5E–F');
+  expect(citation).toContain('AM F.145093');
+  expect(citation).toContain('https://doi.org/10.1126/sciadv.abm1406');
+  const pollen = await copy('Copy evidence link');
+  expect(pollen).toBe(new URL('?v=1#life-evidence=am-f145093-5ef', page.url()).href);
+  expect(specimen).toBe(new URL('?v=1#life-evidence=am-f145093-4e', page.url()).href);
+
+  const fresh = await browser.newPage({ viewport: page.viewportSize(), reducedMotion: 'reduce' });
+  await page.goto('about:blank');
+  await blockTelemetry(fresh);
+  try {
+    await fresh.goto(pollen);
+    const evidence = fresh.getByRole('dialog', { name: question });
+    await expect(evidence).toContainText('AM F.145093');
+    await expect(evidence).toContainText('Observed in 5E–F');
+    await expect(evidence).toContainText('likely visited flowers');
+    await expect(evidence).toContainText('cannot prove pollination');
+    await expect(evidence.getByRole('button', { pressed: true })).toHaveText('5E–F · Pollen');
+    expect(
+      await evidence.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    const image = evidence.getByRole('link', { name: /Enlarge image/ });
+    await image.press('Enter');
+    const zoom = fresh.getByRole('dialog', { name: 'Enlarged image' });
+    await expect(zoom.getByRole('link', { name: /Published Fig/ })).toHaveAttribute(
+      'href',
+      /PMC8741189\/#F5$/,
+    );
+    await expect
+      .poll(() => zoom.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    await fresh.keyboard.press('Escape');
+    await expect(image).toBeFocused();
+    await fresh.goto('about:blank');
+    await fresh.goto(specimen);
+    await expect(evidence.getByRole('button', { pressed: true })).toHaveText('4E · Sawfly');
+    await expect(evidence.getByRole('link', { name: /Published Fig/ })).toHaveAttribute(
+      'href',
+      /PMC8741189\/#F4$/,
+    );
+    await fresh.goto('about:blank');
+    await fresh.goto(pollen.replace('5ef', '5z'));
+    await expect(evidence).toContainText('unavailable');
+    await expect(evidence.getByRole('link')).toHaveCount(0);
+  } finally {
+    await fresh.close();
+  }
 });

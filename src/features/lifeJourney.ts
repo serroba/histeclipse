@@ -84,6 +84,13 @@ function cancelPreviewOnClose(card: MarkerCard, pick: (id: string) => boolean) {
 
 function sharedStops() {
   const fragment = location.hash;
+  if (fragment.startsWith('#life-evidence=')) {
+    const key = fragment.slice('#life-evidence='.length);
+    history.replaceState(history.state, '', location.pathname + location.search);
+    void import('../ui/sydneyFossils').then(({ openSawfly }) => {
+      openSawfly(import.meta.env.BASE_URL, key);
+    });
+  }
   const shared = fragment.startsWith('#life-trip=');
   let incoming: Stop[] = [];
   if (shared) {

@@ -1,5 +1,7 @@
 import type { CardImage } from '../data/pictures';
 import { by } from '../data/australianFossils';
+import { copyFrom } from './whySources';
+import './sawfly.css';
 import { element } from './dom';
 import { fold, type Hit } from './museumRecords';
 import { sourceImage, sourceLink } from './sourceImage';
@@ -126,8 +128,146 @@ export function sydneyFossils(base: string): Hit[] {
             ' · Full plate extracted',
           ),
           element('ul', {}, ...names.map((name) => element('li', {}, name))),
+          ...(figure === 4 || figure === 5 ? [sawflyButton(base, figure)] : []),
         );
       },
     };
   });
+}
+
+const sawfly = {
+  4: { key: 'am-f145093-4e', panel: '4E', title: 'Sawfly' },
+  5: { key: 'am-f145093-5ef', panel: '5E–F', title: 'Pollen on the sawfly’s head' },
+};
+type Figure = keyof typeof sawfly;
+
+function sawflyButton(base: string, figure: Figure) {
+  const { key, panel } = sawfly[figure];
+  const button = element(
+    'button',
+    { type: 'button', 'aria-haspopup': 'dialog' },
+    'Fig. ' + panel + ' · Did this sawfly visit flowers?',
+  );
+  button.addEventListener('click', () => {
+    openSawfly(base, key);
+  });
+  return button;
+}
+
+function copyButton(label: string, text: string) {
+  const button = element('button', { type: 'button', 'aria-live': 'polite' }, label);
+  button.addEventListener('click', () => {
+    copyFrom(button, text);
+  });
+  return button;
+}
+
+function selectedPlate(base: string, figure: Figure) {
+  const { key, panel, title } = sawfly[figure];
+  const photo = plateImage(base, figure, title);
+  const image = element('img', { src: photo.src, alt: photo.alt });
+  const plate = sourceImage(image, { ...photo, label: 'Published Fig. ' + panel + ' ↗' });
+  image.addEventListener('error', () => {
+    plate
+      .querySelector('.source-preview')
+      ?.replaceWith('Image unavailable. See the published figure.');
+  });
+  const citation =
+    study.label +
+    ', Fig. ' +
+    panel +
+    ' · ' +
+    title +
+    ' · Australian Museum AM F.145093, McGraths Flat. ' +
+    study.href +
+    ' ' +
+    photo.page;
+  // Share only the reviewed selection, never the current observer or search.
+  const url = location.origin + location.pathname + '?v=1#life-evidence=' + key;
+  return element(
+    'section',
+    {},
+    element('h3', { 'aria-live': 'polite' }, 'Fig. ' + panel + ' · ' + title),
+    plate,
+    ...(!window.isSecureContext || !('clipboard' in navigator)
+      ? [element('p', {}, citation), element('a', { href: url }, url)]
+      : [copyButton('Copy citation', citation), copyButton('Copy evidence link', url)]),
+    element('small', {}, photo.credit, ' · ', sourceLink(by, 'Licence')),
+    element('p', {}, sourceLink(study.href, study.label), ' · Fig. ' + panel + ' · AM F.145093'),
+  );
+}
+
+function evidence(base: string, initial: Figure) {
+  const buttons = ([4, 5] as const).map((figure) => {
+    const button = element(
+      'button',
+      { type: 'button', 'aria-pressed': String(figure === initial) },
+      figure === 4 ? '4E · Sawfly' : '5E–F · Pollen',
+    );
+    button.addEventListener('click', () => {
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      selection.replaceChildren(selectedPlate(base, figure));
+    });
+    return button;
+  });
+  const selection = element('div', {}, selectedPlate(base, initial));
+  return element(
+    'div',
+    { class: 'sawfly-body' },
+    element('strong', {}, 'AM F.145093 · One sawfly, two figures'),
+    element(
+      'p',
+      {},
+      'Found at McGraths Flat, NSW · Miocene, about 11–16 million years ago (site age).',
+    ),
+    element('p', {}, 'Held at the Australian Museum, Sydney. Individual record link unverified.'),
+    element(
+      'p',
+      {},
+      element('strong', {}, 'Observed in 5E–F. '),
+      'Dozens of pollen grains cling to the sawfly’s head.',
+    ),
+    element(
+      'p',
+      {},
+      element('strong', {}, 'Inference. '),
+      'It likely visited flowers. The grains cannot prove pollination or identify the next flower it visited.',
+    ),
+    ...buttons,
+    selection,
+  );
+}
+
+export function openSawfly(base: string, key: string): void {
+  const close = element(
+    'button',
+    { type: 'button', class: 'famous-close', 'aria-label': 'Close evidence' },
+    '×',
+  );
+  const title = 'Did this sawfly visit flowers?';
+  const figure = ([4, 5] as const).find((n) => sawfly[n].key === key);
+  const dialog = element(
+    'dialog',
+    { class: 'famous-dialog sawfly', 'aria-label': title },
+    element('header', { class: 'famous-header' }, element('h2', {}, title), close),
+    figure === undefined
+      ? element(
+          'p',
+          { class: 'sawfly-body' },
+          'This specimen or panel is unavailable. Check the evidence link.',
+        )
+      : evidence(base, figure),
+  );
+  close.addEventListener('click', () => {
+    dialog.close();
+  });
+  dialog.addEventListener(
+    'close',
+    () => {
+      dialog.remove();
+    },
+    { once: true },
+  );
+  document.body.append(dialog);
+  dialog.showModal();
 }

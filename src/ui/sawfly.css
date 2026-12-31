@@ -1,0 +1,39 @@
+.sawfly-body {
+  padding: 12px 18px 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sawfly-body p,
+.sawfly-body h3 {
+  margin: 8px 0;
+}
+.sawfly-body button {
+  min-height: 44px;
+  padding: 6px 10px;
+  margin: 4px 6px 4px 0;
+  border-radius: 9px;
+  border: 1px solid var(--panel-border);
+  background: #152337;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sawfly-body a,
+.sawfly-body button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.sawfly-body button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--accent);
+}
+.sawfly-body img {
+  display: block;
+  width: 100%;
+  height: min(22dvh, 180px);
+  object-fit: contain;
+  background: #080f1c;
+}
+.sawfly-body small {
+  display: block;
+  color: var(--ink-muted);
+}
