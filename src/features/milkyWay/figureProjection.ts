@@ -1,6 +1,7 @@
 /** A single observer for the sky, the measured stars and the Galaxy.
  * All distances are in light-years relative to the Sun on J2000 axes. */
 import { Matrix4, Quaternion, Vector3 } from 'three';
+import { GALAXY, outerDepth } from './figureScale';
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { LY_PER_KPC, R0_KPC, Z_SUN_PC } from '../../astro/milkyWay';
 import type { Vector3 as Triple } from '../../astro/matrix';
@@ -69,7 +70,7 @@ function frame(figure: FigureInSpace, zenith: Triple) {
   const pivot = forward.clone().multiplyScalar(reach / 2);
   return (step: number, w: number, h: number, spin: Quaternion) => {
     const turn = Math.min(step, 1);
-    const wide = Math.max(0, step - 1);
+    const wide = Math.min(1, Math.max(0, step - 1));
     const growth = Math.expm1(wide * 4) / Math.expm1(4);
     const diagonal = Math.min(1.32, Math.atan2(h, w) * 1.18);
     const axis = new Vector3(-Math.sin(diagonal), Math.cos(diagonal), 0);
@@ -79,12 +80,19 @@ function frame(figure: FigureInSpace, zenith: Triple) {
       .multiply(new Quaternion().setFromAxisAngle(axis, angle * 0.78))
       .slerp(above, wide)
       .multiply(new Quaternion().slerp(spin, Math.sin(angle)));
-    const centre = pivot.clone().lerp(galacticCentre, growth);
-    const depth = reach * (0.5 + Math.sin(angle)) + growth * 190000;
+    const beyond = Math.max(0, step - 2);
+    const centre = pivot
+      .clone()
+      .lerp(galacticCentre, growth)
+      .multiplyScalar(Math.exp(-beyond * 4));
+    const start = reach * (0.5 + Math.sin(angle)) + growth * 190000;
+    const depth = beyond > 0 ? outerDepth(step * 90, start) : start;
+    // Widen gently, so the entire observable sphere fits even in portrait.
+    const extent = growth * 94000 + (depth - start) * 0.65;
     const eye = new Vector3(0, 0, depth).applyQuaternion(rotation).add(centre);
     const view = new Matrix4().makeRotationFromQuaternion(rotation).setPosition(eye).invert();
     const stereo = 1 - Math.sin(angle);
-    return { view, stereo, growth, depth };
+    return { view, stereo, growth, depth, extent };
   };
 }
 
@@ -113,7 +121,7 @@ export function figureProjection(figure: FigureInSpace, zenith: Triple) {
     motion?: { move: Move; box: DOMRect },
   ): FigureFrame => {
     const step = value / 90;
-    const { view, stereo, growth, depth } = pose(step, width, height, spin);
+    const { view, stereo, growth, depth, extent } = pose(step, width, height, spin);
     function project(v: Vector3) {
       const p = v.clone().applyMatrix4(view);
       const d = Math.max(1e-8, -p.z + stereo * p.length());
@@ -126,7 +134,7 @@ export function figureProjection(figure: FigureInSpace, zenith: Triple) {
     const pad = Math.min(46, width / 6, height / 6);
     const local = Math.max(1e-7, box.w / (width - 2 * pad), box.h / (height - 2 * pad));
     // Widen the frame to include the disc while moving the aim point to the core.
-    const size = (growth * 94000) / (depth * Math.max(1, Math.min(width, height)));
+    const size = extent / (depth * Math.max(1, Math.min(width, height)));
     const scale = 1 / (local + size);
     const weight = local * scale * (1 - growth);
     const offset = {
@@ -145,7 +153,7 @@ export function figureProjection(figure: FigureInSpace, zenith: Triple) {
       sun,
       stars,
       core,
-      grouped: step > 1 && scale * Math.max(box.w, box.h) < 86,
+      grouped: value > GALAXY || (step > 1 && scale * Math.max(box.w, box.h) < 86),
       step,
       across: (width * depth) / scale,
     };

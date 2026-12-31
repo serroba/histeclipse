@@ -1,6 +1,7 @@
 // The sky view: standing somewhere, the stars and the planets, the figures and their cultures.
 
-import type { Page } from '@playwright/test';
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
+import type { Page, Locator } from '@playwright/test';
 
 import {
   collectProblems,
@@ -364,7 +365,18 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await expect(angle).toHaveValue('90');
   });
   await test.step('A visit to Rigel returns to the same view', async () => {
-    await viewer.getByRole('button', { name: /^Rigel,/ }).click();
+    const rigel = viewer.getByRole('button', { name: /^Rigel,/ });
+    await rigel.click();
+    const start = await rigel.boundingBox();
+    await unavailableSurveys(page);
+    await angle.press('End');
+    await expect(angle).toHaveValue('540');
+    await expect(viewer.locator('h2 span')).toHaveText('Observable universe');
+    await expect(viewer.locator('h2 small')).toHaveText('From Orion');
+    await viewer.getByRole('button', { name: 'My stars' }).click();
+    await expect(angle).toHaveValue('90');
+    expect(await rigel.boundingBox()).toEqual(start);
+    await expect(rigel).toHaveAttribute('aria-pressed', 'true');
     await viewer.getByRole('button', { name: 'Milky Way', exact: true }).click();
     await expect(angle).toHaveValue('180');
     await expect(viewer.locator('.figure-sun')).toBeVisible();
@@ -391,6 +403,30 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
   expect(problems).toEqual([]);
 });
 
+async function unavailableSurveys(page: Page) {
+  await page.route(
+    providers.universe.root + 'releases/' + providers.universe.release + '/**',
+    async (route) => {
+      await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+    },
+  );
+}
+async function skyRoundTrip(page: Page, viewer: Locator, isMobile: boolean) {
+  await unavailableSurveys(page);
+  const angle = viewer.getByRole('slider');
+  const field = viewer.locator('.figure-field');
+  await zoomStars(page, isMobile, field);
+  await expect.poll(async () => Number(await angle.inputValue())).toBeGreaterThan(180);
+  await zoomStars(page, isMobile, field);
+  await zoomStars(page, isMobile, field);
+  await expect(angle).toHaveValue('540');
+  await expect(angle).toHaveAttribute('aria-valuetext', /Observable universe/);
+  await expect(viewer.locator('.figure-coverage')).toContainText('unavailable');
+  await viewer.getByRole('button', { name: 'Return to the Milky Way' }).click();
+  await expect(angle).toHaveValue('180');
+  await expect(viewer.locator('.figure-locator')).toHaveText('Orion');
+}
+
 test('a shared Sydney constellation opens above its controls and restores the original sky', async ({
   page,
   isMobile,
@@ -410,10 +446,10 @@ test('a shared Sydney constellation opens above its controls and restores the or
     .locator('.figure-dot')
     .evaluateAll((dots) => Math.max(...dots.map((el) => el.getBoundingClientRect().bottom)));
   expect(lowest).toBeLessThan(bottom);
-  await zoomStars(page, isMobile, viewer.locator('.figure-field'));
+  await viewer.getByRole('button', { name: 'Milky Way', exact: true }).click();
   await expect(viewer.getByRole('slider')).toHaveValue('180');
   await expect(viewer.locator('.figure-locator')).toHaveText('Orion');
-  await expect(viewer.locator('.figure-field canvas')).toBeVisible();
+  await expect(viewer.locator('.figure-field canvas:visible')).toBeVisible();
   if (!ON_A_SITE) {
     // Local browser checks block the provider. An unavailable sample must
     // keep the model identified and the selected frame unchanged.
@@ -430,6 +466,7 @@ test('a shared Sydney constellation opens above its controls and restores the or
     await expect(viewer.locator('details')).toContainText('10,000 light-years');
     await viewer.locator('summary').click();
   }
+  await skyRoundTrip(page, viewer, isMobile);
   await viewer.locator('.figure-locator').click();
   await expect(viewer.getByRole('slider')).toHaveValue('90');
   await viewer.getByRole('button', { name: 'From Earth' }).click();
@@ -737,6 +774,12 @@ test('zoom through the selected star and out to the same 3D constellation', asyn
   await star.click();
   const field = figure.locator('.figure-field');
   const initial = await star.evaluate((node) => node.style.transform);
+  const scale = figure.getByRole('slider');
+  await scale.fill('180');
+  await zoomStars(page, isMobile, field, true);
+  await expect(scale).toHaveValue('90');
+  expect(await star.evaluate((node) => node.style.transform)).toBe(initial);
+  await star.click();
   await zoomStars(page, isMobile, field, true);
   const flight = page.locator('.star-flight');
   await flight.getByText('Pause').click();

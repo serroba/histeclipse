@@ -1,4 +1,5 @@
 import { Euler, Quaternion } from 'three';
+import { figureStops, stopIndex, UNIVERSE } from './figureScale';
 import { element } from '../../ui/dom';
 
 function gestures(
@@ -74,13 +75,28 @@ function navigate(
 ) {
   let inward = 0;
   let last = 0;
+  let landed = false;
+  field.addEventListener('pointerdown', () => {
+    landed = false;
+  });
   gestures(
     field,
     stop,
     (delta) => {
       const now = performance.now();
-      if (now - last > 300 || delta > 0) inward = 0;
+      if (now - last > 300 || delta > 0) {
+        inward = 0;
+        landed = false;
+      }
       last = now;
+      // One fast pinch back from the universe should neither erase the
+      // rotation nor accidentally launch a flight past the selected star.
+      if (landed) return;
+      if (slider.valueAsNumber > 90 && slider.valueAsNumber + delta <= 90 && visit(false)) {
+        landed = true;
+        update(90);
+        return;
+      }
       if (delta < 0 && slider.valueAsNumber <= 90) {
         inward -= delta;
         if (visit(inward > 12)) {
@@ -108,7 +124,7 @@ export function figureControls(
   const slider = element('input', {
     type: 'range',
     min: '0',
-    max: '180',
+    max: String(UNIVERSE),
     step: '0.1',
     value: '0',
     'aria-label': 'Viewing scale',
@@ -119,7 +135,7 @@ export function figureControls(
     frame = 0;
   }
   function update(value: number) {
-    slider.value = String(Math.min(180, Math.max(0, value)));
+    slider.value = String(Math.min(UNIVERSE, Math.max(0, value)));
     if (slider.valueAsNumber === 0) spin.identity();
     draw();
   }
@@ -136,10 +152,10 @@ export function figureControls(
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) tick(Infinity);
     else frame = requestAnimationFrame(tick);
   }
-  const buttons = ['From Earth', '3D stars', 'Milky Way'].map((text, i) => {
-    const button = element('button', { type: 'button', 'data-stop': String(i * 90) }, text);
+  const buttons = figureStops.map(({ label: text, value }) => {
+    const button = element('button', { type: 'button', 'data-stop': String(value) }, text);
     button.addEventListener('click', () => {
-      travel(i * 90);
+      travel(value);
     });
     return button;
   });
@@ -151,8 +167,11 @@ export function figureControls(
   navigate(field, slider, spin, stop, update, visit);
   function describe(text: string) {
     slider.setAttribute('aria-valuetext', text);
+    const current = stopIndex(slider.valueAsNumber);
+    const first = Math.max(0, Math.min(buttons.length - 3, current - 1));
     buttons.forEach((button, i) => {
-      button.setAttribute('aria-pressed', String(Math.round(slider.valueAsNumber / 90) === i));
+      button.hidden = i < first || i >= first + 3;
+      button.setAttribute('aria-pressed', String(current === i));
     });
   }
   return { range, slider, spin, travel, stop, describe };

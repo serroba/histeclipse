@@ -358,6 +358,8 @@ Each interval includes its lower limit and excludes its upper limit before round
 
 The five distant objects use the same redshifts and distances as **Distant galaxies**, paired with [published sky positions](../src/features/milkyWay/distantPositions.ts). Select a diamond or use **Partial sky coverage → Distant objects** for the light travel time, distance estimates and references. The main DESI samples reach about 22.7 billion light-years. Only individual named objects extend farther. The horizon remains available offline.
 
+The constellation route also uses the existing Universe overviews. Beyond a camera distance of 1.6 million light-years it requests the nearby HECATE sample. At 70 million light-years it adds the DESI and 6dF overview tiles. A cold journey through all three uses six files including the shared manifest, 677,785 bytes before compression. No finer tiles are requested. When the provider is unavailable, local landmarks and the observable horizon still work.
+
 ## A slice of the cosmic web
 
 **Explore → Space → [The cosmic web](https://histeclipse.limits.world/?cosmos=desi)** moves the same camera out to a thin strip of the DESI DR1 Bright Galaxy Survey. The [provider notes](https://serroba.github.io/histeclipse-universe/desi.html) give the exact cuts, masks, sampling, paper, CC BY 4.0 licence and DESI acknowledgements. The directions and redshifts come from the catalogue. Distance today uses the [expansion model](cosmic-expansion.md). A galaxy’s own motion introduces uncertainty. A gap in the sample is insufficient evidence for a cosmic void.

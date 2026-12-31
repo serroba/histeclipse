@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type * as Three from 'three';
-import { Matrix4, type Scene, type Points } from 'three';
+import { Camera, Matrix4, Scene, type Points } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { figureBackdrop } from './figureBackdrop';
 import type { FigureSource } from './figureSources';
@@ -78,6 +78,11 @@ it('adds measured stars on arrival, reuses both clouds across zooms and releases
   expect(galaxy.visible).toBe(false);
   expect(gpu.resize).toHaveBeenCalledTimes(2);
   expect(scene?.children).toHaveLength(2);
+  const overlay = new Scene();
+  plot.drawOver(overlay, new Camera());
+  expect(gpu.render.mock.lastCall?.[0]).toBe(overlay);
+  plot.paint(frame(3), 330, 440);
+  expect(galaxy.visible).toBe(false);
   const release = vi.spyOn(galaxy.geometry, 'dispose');
   plot.dispose();
   expect(release).toHaveBeenCalledOnce();
