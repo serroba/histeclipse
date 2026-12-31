@@ -425,8 +425,9 @@ give the dates, geography, units and reuse terms for each of the 16 tables.
 The ZIP holds those same tables with their notes and SHA-256 checksums.
 
 Each [profile](../public/downloads/accounts/profiles.csv) has eight dimensions.
-Western and Eastern Han remain distinct. A gap records the lack of a defensible
-match. A model domain, a settlement and a polity can have different populations.
+Western and Eastern Han remain distinct. An entry marked Limited can be local,
+qualitative or prescriptive. All eight topics have examples, often from different
+periods. A model domain, a settlement and a polity can have different populations.
 No comparison ranks societies or infers collapse.
 
 - Compare US primary consumption with the sum of end use and electrical losses.
@@ -450,6 +451,14 @@ empty. A stock of grain can support a transfer without a new harvest. A reported
 period gives no measure of labour without attendance. Keep the conflicting Western Han
 repair descriptions together. The Roman troop roll and the wheat issue are separate
 tablets. Tikal plant finds count archaeological contexts across phases.
+
+Each profile links to the corresponding question, for example
+[materials](https://histeclipse.limits.world/accounts/#records/materials) or
+[outcomes](https://histeclipse.limits.world/accounts/#records/outcomes).
+Keep conditional inspections separate from observed repairs and food relief from
+mortality. The Roman lead sum covers three objects. Han motive power has no
+measured energy equivalent. The Tikal sediment result is the median of seven
+sample means at six depths. It cannot establish drinking water exposure.
 
 The seven CSVs used by the page have simple unquoted fields. Retain that format,
 update the archive, and check the source links when revising the accounts.

@@ -64,7 +64,7 @@ it('checks energy stages and the signed wheat stock change independently', () =>
 it('keeps source boundaries, missing amounts and limits in the historical records', () => {
   const profiles = table('profiles');
   const rows = table('records');
-  expect(rows).toHaveLength(36);
+  expect(rows).toHaveLength(69);
   for (const [
     society,
     dimension,
@@ -84,7 +84,13 @@ it('keeps source boundaries, missing amounts and limits in the historical record
     );
     expect(Boolean(unit)).toBe(Boolean(value));
     if (value !== '') expect(Number(value)).toBeGreaterThan(0);
-    expect(source).toMatch(/^(https:\/\/|(?:wheat|renewal|federal)\.csv$)/);
+    if (source === undefined) throw new Error('Missing record source');
+    if (!source.startsWith('https://')) {
+      expect(source).toMatch(
+        /^(?:(?:wheat|renewal|federal|energy|coal)\.csv|\.\.\/(?:labour|energy-society)\/[a-z0-9/-]+\.(?:csv|zip))$/,
+      );
+      expect(readFileSync('public/downloads/accounts/' + source).length).toBeGreaterThan(0);
+    }
   }
   const limits = rows.filter((r) => r[7] === 'At most');
   expect(limits.map((r) => [r[5], r[6]])).toEqual([
@@ -96,5 +102,28 @@ it('keeps source boundaries, missing amounts and limits in the historical record
   ).toBe(true);
   const roll = rows.filter((r) => r[7] === 'Strength report').map((r) => Number(r[5]));
   expect(roll).toEqual([752, 752 - 456, 752 - 456 - 31]);
-  expect(profiles.filter((r) => r[4] === 'Gap')).toHaveLength(14);
+  for (const [society, topic, period, place, status, source, limit] of profiles) {
+    expect([period, place, status, source, limit].every(Boolean)).toBe(true);
+    expect(rows.some((r) => r[0] === society && r[1] === topic)).toBe(true);
+  }
+});
+
+it('separates reported bounds, inferred work and physical measurements', () => {
+  const rows = table('records');
+  expect(
+    rows.filter((r) => r[7] === 'More than' && r[1] === 'Outcomes').map((r) => r.slice(5, 7)),
+  ).toEqual([
+    ['97000', 'people'],
+    ['3000', 'households'],
+  ]);
+  expect(rows.filter((r) => r[7] === 'Power source').map((r) => r.slice(5, 7))).toEqual([
+    ['', ''],
+    ['', ''],
+  ]);
+  const entry = (name: string, topic: string) => rows.find((r) => r[0] === name && r[1] === topic);
+  expect(Number(entry('Rome', 'Materials')?.[5])).toBe(80.25 + 79 + 78);
+  expect(Number(entry('Industrial Britain', 'Institutions')?.[5])).toBe(14 + 19);
+  expect(entry('Industrial Britain', 'Maintenance')?.[7]).toBe('Statutory minimum');
+  expect(entry('Tikal', 'Labour')?.slice(5, 7)).toEqual(['', '']);
+  expect(entry('Tikal', 'Outcomes')?.slice(5, 8)).toEqual(['4.30', 'µg/g', 'Sediment assay']);
 });

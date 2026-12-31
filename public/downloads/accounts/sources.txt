@@ -88,4 +88,85 @@ https://www.nature.com/articles/s41598-021-91620-6
 https://creativecommons.org/licenses/by/4.0/
 https://www.mesoweb.com/stuart/notes/Tikal.pdf
 
-The three United States examples refer to wheat.csv, renewal.csv and federal.csv in this package. Their notes above apply. They illustrate distinct accounting boundaries. No comparison treats them as components of a single annual account.
+The original US food, road maintenance and federal examples refer to wheat.csv, renewal.csv and federal.csv in this package. Their notes above apply. They illustrate distinct accounting boundaries. No comparison treats them as components of a single annual account.
+
+COMPARING EIGHT QUESTIONS • Third edition, 31 December 2026
+
+Records are examples selected for a particular question. The same event can appear under two questions. Count the US road project and the Western Han transport roster only once each. A blank value means no defensible quantity for that question. Material weights, service rules, workforce registers and environmental samples cannot be pooled. The outcomes include deaths, relief, displacement, fitness for duty and sediment condition. Their causes differ and they have no common scale. Coverage of all topics does not establish complete accounts or evidence of collapse.
+
+Earlier public series • Energy, population, coal and road examples use the tables credited above. The US manufacturing figure comes from the public domain payroll table in the linked labour notes. The US life expectancy example is rounded from the World Bank World Development Indicators, December 2026 edition, CC BY 4.0, outcomes.csv in the comparison archive. The 1850 UK manufacturing entry is adapted from Oisín Gilmore (2026), The working week in manufacturing since 1820, DataverseNL v1.2. This entry remains CC BY-SA 4.0. The Irish and UK series can overlap.
+https://doi.org/10.34894/Z2TEHC
+https://creativecommons.org/licenses/by-sa/4.0/
+https://histeclipse.limits.world/downloads/labour/README.txt
+https://histeclipse.limits.world/downloads/energy-society/indicators.txt
+
+Rome • The paired model inputs are from the middle case in A. Gilgen et al., Climate of the Past 15 (2019), Table 1, CC BY 4.0. See the separate Roman scenarios file for the low and high cases. Vindolanda 154 and 155 are credited above.
+https://doi.org/10.5194/cp-15-1885-2019
+
+Han population • Independent readings of the historical totals in Hanshu 28 and Hou Hanshu 113. Chinese Wikisource contributors at the cited revisions. These selections are shared under CC BY-SA 4.0. The Western Han year is conventional. Changes in recorded population do not measure mortality.
+
+Tikal • The population and energy rows describe the boundaries of the 2014 model by David L. Lentz and colleagues. Only original descriptions of its scope are included. The Palace dam materials follow the 2021 study by David L. Lentz and colleagues credited above.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4284545/
+https://www.nature.com/articles/s41598-021-91620-6
+
+Industrial Britain • Contains Parliamentary information licensed under the Open Parliament Licence v3.0.
+https://www.parliament.uk/site-information/copyright/open-parliament-licence/
+https://www.parliament.uk/site-information/copyright-parliament/
+Histeclipse selected numerical facts and paraphrased published House of Commons answers from Historic Hansard. The 1886 figure adds two grades. The officials who supervised mines were separate from the people appointed by mine management to examine working equipment. The 1900 fatality count cannot establish compliance or the effects of inspection. No endorsement is implied.
+
+Wheat yield • House of Commons 23 July 1926 vol 198 c1573W. Ministry of Agriculture crop estimates for England and Wales.
+https://api.parliament.uk/historic-hansard/written-answers/1926/jul/23/wheat-barley-and-oats
+Pig iron • House of Commons 25 May 1911 vol 26 c585W table c. Board of Trade estimate of UK production. Historical tons retained.
+https://api.parliament.uk/historic-hansard/written-answers/1911/may/25/pig-iron-output
+Mine inspection staff • House of Commons 10 June 1886 vol 306 c1298. Home Secretary on promotions and staffing.
+https://api.parliament.uk/historic-hansard/commons/1886/jun/10/inspector-of-mines-south-wales
+Mine fatalities • House of Commons 17 March 1936 vol 310 c244W. Secretary for Mines on Great Britain.
+https://api.parliament.uk/historic-hansard/written-answers/1936/mar/17/mines-accidents
+
+Machinery checks • Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+The National Archives • Coal Mines Regulation Act 1887 c 58 as enacted. Sections 2–3 and 49 rule 5 on printed pages 264 and 286–287. From 1 January 1888 the general rules applied as far as reasonably practicable at mines of coal and stratified ironstone and shale and fire-clay. Histeclipse paraphrased a requirement for equipment in use. No observed frequency is inferred.
+https://www.legislation.gov.uk/ukpga/Vict/50-51/58/pdfs/ukpga_18870058_en.pdf#page=24
+
+Roman lead • Roman Inscriptions of Britain Online, Scott Vanderbilt. Britannia 27, items 11–13, Vespasianic ingots excavated together at Regis House in London. Text CC BY 4.0. Histeclipse added the catalogue weights in kilograms (80.25 + 79 + 78). Precision varies. The sum of 237.25 kg is roughly 237 kg. The pound equivalents are rounded separately. The stamps date the objects. No use in the waterworks at Rome is inferred. No images reproduced.
+https://romaninscriptionsofbritain.org/inscriptions/Brit.27.11
+https://romaninscriptionsofbritain.org/inscriptions/Brit.27.12
+https://romaninscriptionsofbritain.org/inscriptions/Brit.27.13
+https://romaninscriptionsofbritain.org/about/terms-of-use
+https://creativecommons.org/licenses/by/4.0/
+
+Han additions to records.csv and profiles.csv
+
+Histeclipse selected and summarised six passages from the ancient Hanshu by Ban Gu and collaborators and Hou Hanshu by Fan Ye. Credit Chinese Wikisource contributors at the revisions below. The ancient works are public domain. Histeclipse shares the new Han summaries under CC BY-SA 4.0. The English descriptions select facts and preserve historical units and qualifications. They reproduce no modern translation or images.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Western Han
+Hanshu 24 · Zhao Guo. Human draught appears in an agricultural training account covering the capital region. The passage identifies no particular plot for that practice.
+https://zh.wikisource.org/w/index.php?oldid=14153998
+Hanshu 29 · Wang Yanshi. The flood evacuation and use of bamboo baskets filled with stones belong to the same emergency. Zhang measures length. The count of people moved is a strict lower bound.
+https://zh.wikisource.org/w/index.php?oldid=14154013
+Hanshu 10 · Cheng. The breach and subsequent proclamation span Jianshi 4 and Heping 1.
+https://zh.wikisource.org/w/index.php?oldid=14153966
+
+Eastern Han
+Hou Hanshu 31 · Du Shi and Su Zhang. The dates for Nanyang bound Du Shi’s tenure. Su Zhang’s famine relief occurred separately in Wuyuan county (武原). The account credits him with sustaining more than three thousand households. It gives no measured effect on mortality.
+https://zh.wikisource.org/w/index.php?oldid=14158140
+Hou Hanshu · Siku edition 61. The annotation on Du Shi explains that water powered bellows at a charcoal fire. The two power sources in these records describe processes. Neither account measures energy.
+https://zh.wikisource.org/w/index.php?oldid=14154495
+Hou Hanshu 72 · Dong Zhuo. Statues and other metal objects from Luoyang and Chang’an were taken for casting smaller coins.
+https://zh.wikisource.org/w/index.php?oldid=14158244
+Hou Hanshu 9 · Chuping 1. The annals date the change of coinage to 190 CE. The date of each object’s removal is unknown.
+https://zh.wikisource.org/w/index.php?oldid=14158299
+Regnal year check · Taiwan Ministry of Education. Chronology of Chinese Emperors’ Regnal Titles. Han entries.
+https://dict.revised.moe.edu.tw/appendix.jsp?ID=3&la=1&page=1&powerMode=0&ver=0
+
+Tikal • Labour and environmental outcomes
+
+Kenneth Barnett Tankersley and colleagues (2020). Zeolite water purification at Tikal, an ancient Maya city in Guatemala. Scientific Reports. See Corriental and water purification and supplement section 8. Histeclipse summarised the authors’ interpretation of mineral procurement. The period describes reservoir use. The possible source near Bajo de Azúcar lies roughly 30 km northeast of Tikal. The distance locates a proposed source. It gives no route, work time, crew size or quantity carried.
+https://www.nature.com/articles/s41598-020-75023-7
+
+David L. Lentz and colleagues (2020). Molecular genetic and geochemical assays reveal severe contamination of drinking water reservoirs at the ancient Maya city of Tikal. Scientific Reports. Histeclipse took the median of seven reported means in supplementary Table S2 for Temple Reservoir operation 7C labelled Late Classic (600–830 CE in this study). IDs 28–32 and 34–35 each have three readings. The mean concentrations range from 1.55 to 10.05 µg/g of sediment. IDs 30 and 34 share a depth of 95 cm and retain equal weight with the other sample IDs. The median of 4.30 µg/g describes these sediment samples. It cannot establish drinking water concentrations, exposure, health effects or causes of political change.
+https://www.nature.com/articles/s41598-020-67044-z
+
+Both articles are CC BY 4.0. The records cover different reservoirs. No images or separately credited third-party work included.
+https://creativecommons.org/licenses/by/4.0/

@@ -191,20 +191,29 @@ const panels = {
   records: {
     title: 'What did it take to sustain a society?',
     label: 'Question',
-    options: ['Food', 'Maintenance', 'Institutions'],
+    options: [
+      'Food',
+      'Maintenance',
+      'Institutions',
+      'Population',
+      'Energy',
+      'Labour',
+      'Materials',
+      'Outcomes',
+    ],
     scope:
-      'Follow one question across records from different places and times. Each entry identifies its source and what the figure means.',
+      'Choose a topic to compare what the sources record. The examples differ in date, place and unit. A missing quantity is unknown, never zero.',
     limit:
-      'A blank quantity means that the record describes an activity without measuring it. The examples overlap and use different units. They cannot be added together or used to rank societies.',
+      'Some entries describe the same people or project under different topics. Keep each number with its qualifier. These examples cannot be added together or used to rank societies.',
   },
   profiles: {
     title: 'What can we compare?',
     label: 'Society',
     options: ['United States', 'Industrial Britain', 'Rome', 'Western Han', 'Eastern Han', 'Tikal'],
     scope:
-      'Eight questions for five societies. Western and Eastern Han have separate records. Each entry names the period and geography of its source when they can be established.',
+      'Western and Eastern Han have separate profiles. Each card gives one piece of evidence. Most cover a single place, activity or event. Together they cannot tell us the annual cost of sustaining a society.',
     limit:
-      'Matched means the observations share a time and territory. Estimates depend on reconstruction. Scenarios test assumptions. Limited evidence covers only part of the question. A gap means no matching record in this collection. These labels describe the evidence and cannot rank societies.',
+      'Matched means the observations share a time and territory. Estimates depend on reconstruction. Scenarios test assumptions. Limited evidence covers only part of the question. These labels describe the evidence and cannot rank societies.',
   },
 };
 /** @type {Map<string,string>} */
@@ -262,11 +271,36 @@ function profiles(rows, name) {
               : 'Data (' + (source.split('.').at(-1) ?? '').toUpperCase() + ')',
           ),
         );
+      const compare = document.createElement('a');
+      const topic = cell(r, 'dimension');
+      compare.href = '#records/' + topic.toLowerCase();
+      compare.textContent = 'Compare ' + topic.toLowerCase();
+      item.append(' · ', compare);
       return item;
     }),
   );
 }
 const questions = new Map([
+  [
+    'Population',
+    'A register counts people within an administrative system. A model starts from an assumed population. Check the boundary and year before dividing resources by either figure.',
+  ],
+  [
+    'Energy',
+    'Human effort and water power tell us how work was done. A fuel mass needs a heating value to yield an energy estimate. Neither tells us how much useful work was delivered.',
+  ],
+  [
+    'Labour',
+    'A task, a headcount and paid hours describe different aspects of work. To estimate total labour we need attendance and time for the same people and task.',
+  ],
+  [
+    'Materials',
+    'An ingot is a surviving object. Iron output is a flow. A road area or basket length needs more measurements before it can tell us the mass of material used.',
+  ],
+  [
+    'Outcomes',
+    'Deaths, evacuations, relief and sediment measurements answer different questions. A relief count cannot tell us how many lives were saved. Mercury in sediment cannot establish what people drank.',
+  ],
   [
     'Food',
     'A crop find shows presence. A shipment shows movement. To measure a surplus we also need harvests, uses, trade and stock changes for the same period and place.',
@@ -416,14 +450,22 @@ function mount(key, p, rows) {
     show('first', p.start);
     show('last', p.end);
   }
-  time.oninput = loss.oninput = options.onchange = update;
+  time.oninput = loss.oninput = update;
+  options.onchange = () => {
+    if (key === 'records')
+      history.replaceState(null, '', '#records/' + options.value.toLowerCase());
+    update();
+  };
   update();
 }
 async function select() {
-  const hash = location.hash.slice(1),
+  const [hash = '', topic] = location.hash.slice(1).split('/'),
     key = Object.hasOwn(panels, hash) ? hash : 'energy',
     p = panels[key];
   if (!p) return;
+  const selected =
+    key === 'records' ? p.options?.find((opt) => opt.toLowerCase() === topic) : undefined;
+  if (selected !== undefined) choices.set(key, selected);
   pending?.abort();
   const controller = new AbortController();
   pending = controller;
@@ -451,6 +493,10 @@ async function select() {
     });
     mount(key, p, rows);
     article.hidden = false;
+    if (selected !== undefined) {
+      byId('options').focus({ preventScroll: true });
+      byId('title').scrollIntoView({ block: 'start' });
+    }
     show('status', '');
   } catch {
     if (controller.signal.aborted) return;
