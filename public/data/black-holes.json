@@ -34,6 +34,7 @@
   "reidMillerJones2023",
   "sahu2025",
   "tenachi2026",
+  "thomas2022Maxi",
   "torres2019",
   "torres2020",
   "vanGrunsven2017",
@@ -2694,7 +2695,7 @@
     "low": 5.73,
     "high": 10.5
    },
-   "periodDays": 0.69,
+   "periodDays": 0.68549,
    "partner": "a star of about half a Sun",
    "star": {
     "suns": {
@@ -2706,11 +2707,15 @@
     "tilt": 73.5
    },
    "found": 2018,
+   "also": [
+    "ASASSN-18ey"
+   ],
    "sources": [
     "marcel2026",
     "atri2020",
     "torres2019",
-    "torres2020"
+    "torres2020",
+    "thomas2022Maxi"
    ]
   },
   {

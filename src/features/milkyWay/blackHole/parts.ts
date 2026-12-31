@@ -222,13 +222,23 @@ function gasPart(space: HoleSpace): Part[] {
     const unit = (2 * Math.PI * orbit.a * space.horizonKm) / (orbit.periodDays * 86_400);
     const kmPerSecond = (speed: number) => String(Number((unit * speed).toPrecision(2)));
     return [
-      {
-        part: 'activity',
-        of: 'the hot spot',
-        grade: 'seen',
-        note: `Shifts in the light of ${lines} let astronomers map the speeds of the gas. They found a bright patch where the stream meets the disc, even between outbursts. Its exact position in space is modelled.`,
-        sources: [spot],
-      },
+      lines === undefined
+        ? {
+            part: 'activity',
+            of: 'the gas stream',
+            grade: 'modelled',
+            note: 'The star fills its Roche lobe, the region where it can hold on to gas. Gas escapes through the narrow neck facing the black hole. This is Roche lobe overflow. The pair’s orbital motion bends the stream towards the outer disc.',
+            error:
+              'The 2018 outburst is also known as ASASSN-18ey. Its light suggests the disc may have warped. Gas could pass over the rim. The glow marks where the model stream meets a flat disc.',
+            sources: [star, spot, 'torres2019'],
+          }
+        : {
+            part: 'activity',
+            of: 'the hot spot',
+            grade: 'seen',
+            note: `Shifts in the light of ${lines} let astronomers map the speeds of the gas. They found a bright patch where the stream meets the disc, even between outbursts. Its exact position in space is modelled.`,
+            sources: [spot],
+          },
       {
         part: 'motion',
         of: 'the gas',

@@ -50,7 +50,7 @@ export interface HoleSpace {
   readonly star: HoleStar | null;
   readonly stream: (Transfer & { readonly evidence: Overflow }) | null;
   readonly wind: Wind | null;
-  /** The July 2018 ejection, with a turning disc but no model of the feeding flow. */
+  /** The July 2018 ejection. The disc keeps turning even if the stream model is unavailable. */
   readonly outburst: { readonly fraction: number; readonly pace: number } | null;
   readonly orbit: HoleOrbit | null;
   /** The disc of gas round one that feeds, from its inner edge to its outer. */

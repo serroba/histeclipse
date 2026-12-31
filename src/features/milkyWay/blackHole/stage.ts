@@ -165,8 +165,11 @@ function header(
 }
 
 function firstView(space: HoleSpace): View {
-  if (space.outburst) return besideView(space);
-  return streamView(space) ?? orbitView(space) ?? besideView(space);
+  return (
+    streamView(space) ??
+    (space.outburst ? besideView(space) : orbitView(space)) ??
+    besideView(space)
+  );
 }
 
 /** Open it; the function given back closes it at once, with no way out flown. */

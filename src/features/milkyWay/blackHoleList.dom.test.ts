@@ -34,6 +34,7 @@ describe('the list of the Milky Way’s black holes', () => {
     expect(streams.map((row) => row.querySelector('strong')?.textContent)).toEqual([
       'V616 Monocerotis',
       'XTE J1118+480',
+      'MAXI J1820+070',
     ]);
   });
 

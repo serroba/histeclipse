@@ -183,7 +183,7 @@ describe('which binaries show overflow', () => {
         .filter((hole) => holeSpace(hole).stream)
         .map((hole) => hole.key)
         .sort(),
-    ).toEqual(['v616-mon', 'xte-j1118']);
+    ).toEqual(['maxi-j1820', 'v616-mon', 'xte-j1118']);
   });
 
   it('falls back when the measurements no longer support this model', () => {
@@ -199,6 +199,17 @@ describe('which binaries show overflow', () => {
       { orbit: { eccentricity: 0.6 } },
     ];
     for (const change of changes) expect(holeSpace({ ...hole, ...change }).stream).toBeNull();
+  });
+
+  it('keeps the jets if the evidence for the feeding stream is missing', () => {
+    const maxi = named('maxi-j1820');
+    const fallback = holeSpace({
+      ...maxi,
+      sources: maxi.sources.filter((id) => id !== 'thomas2022Maxi'),
+    });
+    expect(fallback.stream).toBeNull();
+    expect(fallback.outburst).not.toBeNull();
+    expect(holeBody(fallback).parts.some((p) => p.of === 'the gas stream')).toBe(false);
   });
 
   it('rejects impossible mass fractions, a rim beyond the neck and a disc the stream misses', () => {
@@ -218,6 +229,7 @@ describe('which binaries show overflow', () => {
 
 describe.each([
   { key: 'v616-mon', minutes: 465, hours: 2.2, hit: 640, spot: 'gonzalez2010V616' },
+  { key: 'maxi-j1820', minutes: 987, hours: 4.6, hit: 560, spot: null },
   { key: 'xte-j1118', minutes: 245, hours: 1.13, hit: 470, spot: 'calvelo2009' },
 ])('$key feeding from its star', ({ key, minutes, hours, hit, spot }) => {
   const space = holeSpace(named(key));
@@ -288,12 +300,19 @@ describe.each([
     expect(orbit.periodDays / days).toBeCloseTo(stream.pace, 1);
   });
 
-  it('distinguishes the measured spot, computed path and illustrative disc', () => {
+  it('distinguishes evidence for impact, computed path and illustrative disc', () => {
     const { parts } = holeBody(space);
-    expect(parts.find((p) => p.of === 'the hot spot')).toMatchObject({
-      grade: 'seen',
-      sources: [spot],
-    });
+    if (spot === null) {
+      expect(parts.find((p) => p.of === 'the hot spot')).toBeUndefined();
+      expect(parts.find((p) => p.of === 'the gas stream')).toMatchObject({
+        grade: 'modelled',
+        sources: ['torres2020', 'thomas2022Maxi', 'torres2019'],
+      });
+    } else
+      expect(parts.find((p) => p.of === 'the hot spot')).toMatchObject({
+        grade: 'seen',
+        sources: [spot],
+      });
     expect(parts.find((p) => p.of === 'the gas')?.grade).toBe('modelled');
     expect(parts.find((p) => p.of === 'the disc')?.grade).toBe('imagined');
   });

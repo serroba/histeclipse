@@ -338,6 +338,11 @@
   background: currentColor;
   opacity: 0.56;
 }
+.binary-caption .term {
+  white-space: nowrap;
+  pointer-events: auto;
+  color: var(--amber);
+}
 .binary-caption {
   position: absolute;
   bottom: max(94px, 12%);
@@ -410,6 +415,11 @@
     opacity: 0.35;
   }
 }
+@media (max-width: 760px), (max-height: 630px) and (orientation: landscape) {
+  .binary-stage:has(details[open]) .zoom-rail {
+    visibility: hidden;
+  }
+}
 @media (max-width: 760px) {
   .binary-stage .binary-panel {
     top: 64px;
@@ -420,9 +430,6 @@
   .binary-stage .zoom-rail {
     --free-top: 190px;
     --free-bottom: calc(max(152px, 19%) + 84px);
-  }
-  .binary-stage:has(details[open]) .zoom-rail {
-    visibility: hidden;
   }
   .binary-stage .binary-caption {
     bottom: max(152px, 19%);

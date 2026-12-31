@@ -24,6 +24,17 @@ describe('what is said of a black hole', () => {
     expect(facts['What']).toContain('goes round it every 16 years.');
   });
 
+  it('connects the optical outburst name to the mechanism feeding MAXI', () => {
+    const facts = said('maxi-j1820');
+    expect(facts['What']).toContain('16 hours 27 minutes');
+    expect(facts['What']).toContain('Roche lobe overflow');
+    expect(facts['Also called']).toBe('ASASSN-18ey');
+    expect(facts['How it was found']).toContain('visible light as ASASSN-18ey');
+    const [passage] = blackHolePassages([hole('maxi-j1820')]);
+    expect(passage?.text).toContain('ASASSN-18ey');
+    expect(passage?.sources).toContain('thomas2022Maxi');
+  });
+
   it('says a limit as a limit and a range as a range', () => {
     expect(said('hd130298')['How heavy']).toBe('At least 7.7 times the Sun’s mass.');
     expect(said('bw-circini')['How heavy']).toBe('At most 7 times the Sun’s mass.');

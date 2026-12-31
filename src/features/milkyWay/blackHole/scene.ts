@@ -78,6 +78,7 @@ export interface HoleScene {
 function effects({ stream, wind, outburst }: HoleSpace) {
   return {
     ...((stream ?? wind ?? outburst) && { FLOW_DISC: 1 }),
+    ...(stream && { OVERFLOW: 1 }),
     ...(wind && { WIND: 1 }),
     ...(outburst && { OUTBURST: 1 }),
   };
