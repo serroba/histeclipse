@@ -12,7 +12,7 @@ const rows = readFileSync('public/downloads/comparison/industry.csv', 'utf8')
   .slice(1)
   .map((r) => r.split(','));
 it('checks annual historical inputs and distinguishes zero, missing and a reporting change', () => {
-  expect(rows).toHaveLength(230);
+  expect(rows).toHaveLength(285);
   const england = industrial(rows, 'EW', 'all');
   const sweden = industrial(rows, 'SE', 'all');
   expect(elementAt(england, 0).person).toBeCloseTo(1645.68, 2);
@@ -20,7 +20,10 @@ it('checks annual historical inputs and distinguishes zero, missing and a report
   expect(elementAt(england, 50).note).toContain('0%');
   expect(elementAt(england, 51).note).toContain('unreported');
   expect(decade(england, 1860, 'person')).toBeNull();
-  expect(decade(england, 1861, 'person')).not.toBeNull();
+  expect(decade(england, 1861, 'person')).toBeNull();
+  expect(decade(england, 1866, 'person')).not.toBeNull();
+  expect(decade(sweden, 1900, 'person')).toBeNull();
+  expect(decade(sweden, 1969, 'person')).not.toBeNull();
   expect(decade(industrial(rows, 'EW', 'coal'), 1860, 'person')).not.toBeNull();
   expect(elementAt(industrial(rows, 'EW', 'fuels'), 0).power).toBeCloseTo(
     (402.104012 * 1e6) / 31536000,

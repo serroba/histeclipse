@@ -36,9 +36,10 @@ export function industrial(rows: string[][], code: string, basis: string): Point
           share(feed) +
           '.',
         note: 'Fuelwood and waste · ' + wood + '.',
-        breakBefore: code === 'EW' && year === 1851 && basis !== 'coal',
+        breakBefore:
+          basis !== 'coal' && (code === 'EW' ? [1851, 1856] : [1864, 1895]).includes(year),
       };
     });
-  if (points.length !== 115) throw new Error('Unexpected time span');
+  if (points.length !== (code === 'SE' ? 170 : 115)) throw new Error('Unexpected time span');
   return points;
 }

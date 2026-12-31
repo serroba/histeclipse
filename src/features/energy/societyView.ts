@@ -1,5 +1,5 @@
 import { stops } from '../../data/societyPlaces';
-import { list, selectors } from './societySelectors';
+import { list, selectors, links } from './societySelectors';
 
 import { WORLD_YEARS } from '../../data/worldYears';
 import type { GlobeLayer, LayerFactory } from '../../globe/layerHost';
@@ -26,37 +26,50 @@ import {
   type Sources,
   type Records,
 } from './societyData';
-import { button, caption, compareRates, link, planetSupply } from './societyReadings';
+import { button, caption, compareRates, planetSupply } from './societyReadings';
 import './societyView.css';
 
 type Context = FeatureContext<EnergyNeeds>;
 
 type Stop = (typeof stops)[number];
 const date = (year: number) => (year < 1000 ? formatYear(astronomicalYear(year)) : String(year));
-function span(year: number, planet: boolean) {
+function span(year: number, planet: boolean, accounts: boolean) {
+  if (accounts) return { first: 1949, last: 2025 };
+  if (year >= 1700 && year < 1800) return { first: 1700, last: 1800 };
   if (planet) return WORLD_YEARS;
   if (inSpan(year, industryYears)) return industryYears;
   if (inSpan(year, nationalYears)) return nationalYears;
-  if (year >= 600 && year <= 850) return { first: 600, last: 850 };
+  if (year >= 600 && year <= 900) return { first: 600, last: 900 };
   return year < 1800
-    ? { first: Math.min(-60, year), last: Math.max(138, year) }
+    ? { first: Math.min(-60, year), last: Math.max(200, year) }
     : { first: 1800, last: Math.max(2025, year) };
+}
+function move(
+  context: Context,
+  state: ViewState,
+  year: number,
+  planet: boolean,
+  camera: GlobeCamera,
+  accounts = false,
+) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  context.camera.setCamera(camera, reduce ? 'instant' : 'glide');
+  return {
+    ...state,
+    selection: null,
+    projection: 'globe' as const,
+    camera,
+    time: moveToYear(state.time, astronomicalYear(year)),
+    energyView: planet
+      ? ('planet' as const)
+      : accounts
+        ? ('accounts' as const)
+        : ('societies' as const),
+    yearsWindow: span(year, planet, accounts),
+  };
 }
 function travel(context: Context) {
   let previous: ViewState | null = null;
-  function move(state: ViewState, year: number, planet: boolean, camera: GlobeCamera) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    context.camera.setCamera(camera, reduce ? 'instant' : 'glide');
-    return {
-      ...state,
-      selection: null,
-      projection: 'globe' as const,
-      camera,
-      time: moveToYear(state.time, astronomicalYear(year)),
-      energyView: planet ? ('planet' as const) : ('societies' as const),
-      yearsWindow: span(year, planet),
-    };
-  }
   return {
     open: () => {
       context.change((state) => {
@@ -72,30 +85,46 @@ function travel(context: Context) {
             ? { target: stop.point, distance: stop.distance ?? 2.1 }
             : state.camera;
         return move(
+          context,
           year < 1990 && !planet ? layerTurned(state, 'empires', true) : state,
           year,
           planet,
           camera,
+          year >= 1970 && year < 1990,
         );
       }, 'step');
     },
     jump(stop: Stop) {
       context.change(
         (state) =>
-          move(layerTurned(state, 'empires', stop.year < 1990), stop.year, stop.year === 2025, {
-            target: stop.point,
-            distance: stop.distance ?? 2.1,
-          }),
+          move(
+            context,
+            layerTurned(state, 'empires', stop.year < 1990),
+            stop.year,
+            stop.year === 2025,
+            {
+              target: stop.point,
+              distance: stop.distance ?? 2.1,
+            },
+            stop.year === 1949 || stop.year === 1970,
+          ),
         'step',
       );
     },
     fly: (point: GeoPoint) => {
       context.change(
         (state) =>
-          move(state, state.time.date.year, state.energyView === 'planet', {
-            target: point,
-            distance: 2.05,
-          }),
+          move(
+            context,
+            state,
+            state.time.date.year,
+            state.energyView === 'planet',
+            {
+              target: point,
+              distance: 2.05,
+            },
+            state.energyView === 'accounts',
+          ),
         'step',
       );
     },
@@ -117,46 +146,6 @@ function travel(context: Context) {
   };
 }
 type Actions = ReturnType<typeof travel>;
-
-function links(state: ViewState, { areas, selected, cases }: Records) {
-  const year = state.time.date.year,
-    planet = state.energyView === 'planet';
-  const view = planet
-    ? 'world'
-    : areas.length === 2
-      ? 'industry'
-      : areas.length
-        ? 'final'
-        : 'history';
-  const params = new URLSearchParams({
-    view,
-    year: String(year),
-    metric: state.energyBy === 'person' ? 'person' : 'power',
-  });
-  if (view === 'industry') params.set('basis', state.energyBasis);
-  if (view === 'final')
-    selected.forEach((id, i) => {
-      params.set(i === 0 ? 'a' : 'b', id);
-    });
-  if (view === 'history' && cases[0]) params.set('a', cases[0].id);
-  return el(
-    'div',
-    { class: 'energy-source' },
-    link(
-      'compare/?' + params.toString(),
-      view === 'history' ? 'Compare accounts ↗' : 'Charts and methods ↗',
-    ),
-    ' · ',
-    link(
-      planet
-        ? 'data/#world-energy'
-        : view === 'final'
-          ? 'data/#energy-metabolism'
-          : 'downloads/comparison/sources.txt',
-      'Credits ↗',
-    ),
-  );
-}
 
 function content(
   state: ViewState,
@@ -222,6 +211,7 @@ function controls(context: Context, actions: Actions) {
 }
 function heading(state: ViewState) {
   const year = state.time.date.year;
+  if (state.energyView === 'accounts') return 'National accounts · ' + date(year);
   const stage =
     state.energyView === 'planet'
       ? 'World supply'
@@ -259,14 +249,14 @@ function view(
         const year = state.time.date.year,
           planet = state.energyView === 'planet';
         const records = planet ? { areas: [], cases: [], selected: [] } : read(state);
-        const range = span(year, planet);
+        const range = span(year, planet, state.energyView === 'accounts');
         slider.min = String(range.first);
         slider.max = String(range.last);
         slider.value = String(year);
         slider.hidden = !inSpan(year, range);
         title.textContent = heading(state);
         const next = [
-          planet,
+          state.energyView,
           records.areas.length,
           ...records.selected,
           state.energyBy,
@@ -284,7 +274,7 @@ function view(
         body.replaceChildren();
         const frame: Metabolism = content(state, s, records, body, actions);
         layer.update(globe.hidden ? frame : null);
-        const loading = reportAll(true, s.needed(year, planet));
+        const loading = reportAll(true, s.needed(year, planet, state.energyView === 'accounts'));
         if (loading)
           body.append(
             caption(loading.state === 'failed' ? 'Some data could not load.' : 'Loading accounts…'),
@@ -322,7 +312,13 @@ export function societyView(context: Context, s: Sources): Comparison {
   let needed: LoadOnce<unknown>[] = [];
   return {
     open: actions.open,
-    show(state, on) {
+    show(input, on) {
+      // Older links used societies for national balances before the UN series begins.
+      const y = input.time.date.year;
+      const state: ViewState =
+        input.energyView === 'societies' && y >= 1970 && y < 1990
+          ? { ...input, energyView: 'accounts' }
+          : input;
       if (!on) {
         if (shown) panel?.update(null);
         shown = '';
@@ -333,7 +329,7 @@ export function societyView(context: Context, s: Sources): Comparison {
       const { energyView, energyBy, energyBasis, energyArea, energyPeer, location, projection } =
         state;
       const year = state.time.date.year;
-      needed = s.needed(year, energyView === 'planet');
+      needed = s.needed(year, energyView === 'planet', energyView === 'accounts');
       for (const source of needed) source.want();
       const key = [
         year,

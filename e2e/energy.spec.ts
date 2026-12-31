@@ -775,3 +775,33 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await expect(page).toHaveURL(/cam=56.0000,10.0000,2.20/);
   expect(problems).toEqual([]);
 });
+
+test('follow port records, registers and national accounts on Earth @mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const problems = collectProblems(page);
+  await page.goto(
+    './?layers=empires,energy&energyView=societies&t=1700-06-01T12:00Z&cam=53.3,-1,1.52',
+  );
+  await globeRendered(page);
+  const panel = page.getByTestId('society-globe');
+  const explore = panel.getByLabel('Explore metabolism');
+  const pins = page.locator('.metabolism-pin');
+  await expect(pins.filter({ hasText: 'Newcastle' })).toBeVisible();
+  await expect(panel).toContainText('428,100 tons');
+  await explore.selectOption('125');
+  await expect(pins.filter({ hasText: '14.26 mu/person' })).toBeVisible();
+  await explore.selectOption('850');
+  await expect(pins.filter({ hasText: 'Palace Reservoir' })).toBeVisible();
+  await explore.selectOption('1915');
+  await expect(panel).toContainText('Annual inputs');
+  await explore.selectOption('1949');
+  await expect(pins.filter({ hasText: '6,916 W/person' })).toBeVisible();
+  await expect(page).toHaveURL(/energyView=accounts/);
+  await explore.selectOption('1970');
+  await expect(panel).toContainText('Includes international aviation');
+  await panel.getByLabel('Metabolism year').press('End');
+  await expect(panel).toContainText('National accounts · 2025');
+  await expect(panel).toContainText('Excludes international aviation');
+  await expect(pins.filter({ hasText: 'Sweden' })).toBeVisible();
+  expect(problems).toEqual([]);
+});

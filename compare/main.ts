@@ -235,7 +235,7 @@ async function annual(root: HTMLElement) {
     const codes = industry ? ['EW', 'SE'] : world ? ['WORLD'] : [a.value, b.value];
     const series = codes.map((code) =>
       historyRows
-        ? industrial(historyRows, code, basis.value)
+        ? industrial(historyRows, code, basis.value).filter((p) => p.year <= 1914)
         : file
           ? national(file, code)
           : supply,

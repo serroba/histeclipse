@@ -1,4 +1,7 @@
 import {
+  BufferGeometry,
+  LineBasicMaterial,
+  LineLoop,
   Color,
   CylinderGeometry,
   DoubleSide,
@@ -30,6 +33,7 @@ interface Sector {
 export interface Metabolism {
   marks: Mark[];
   sectors: Sector[];
+  romanMap?: boolean;
 }
 
 const up = new Vector3(0, 1, 0);
@@ -107,10 +111,26 @@ function orbit(root: Group) {
   };
 }
 
+// Trace the study map along parallels and meridians, independent of the state polygons.
+function studyMap() {
+  const vertices: Vector3[] = [];
+  function add(latitude: number, longitude: number) {
+    vertices.push(new Vector3(...geoToVector({ latitude, longitude }, 1.006)));
+  }
+  for (let x = -10; x < 50; x++) add(20, x);
+  for (let y = 20; y < 60; y++) add(y, 50);
+  for (let x = 50; x > -10; x--) add(60, x);
+  for (let y = 60; y > 20; y--) add(y, -10);
+  return new LineLoop(
+    new BufferGeometry().setFromPoints(vertices),
+    new LineBasicMaterial({ color: '#efc3ff' }),
+  );
+}
 export const societyLayer: LayerFactory<Metabolism | null> = (host) => {
   const group = new Group();
   group.visible = false;
   host.onEarth.add(group);
+  const outline = studyMap();
   const bars = columns(group),
     ring = orbit(group);
   const layer = document.createElement('div');
@@ -120,6 +140,8 @@ export const societyLayer: LayerFactory<Metabolism | null> = (host) => {
   return {
     update(frame) {
       group.visible = frame !== null;
+      if (frame?.romanMap === true) group.add(outline);
+      else outline.removeFromParent();
       bars.draw(frame?.marks ?? []);
       ring.draw(frame?.sectors ?? []);
       pins.show(
@@ -141,6 +163,8 @@ export const societyLayer: LayerFactory<Metabolism | null> = (host) => {
       host.requestRender();
     },
     dispose() {
+      outline.geometry.dispose();
+      outline.material.dispose();
       bars.dispose();
       ring.clear();
       group.removeFromParent();

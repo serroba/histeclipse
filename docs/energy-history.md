@@ -518,6 +518,17 @@ and never change the area used for a calculation.
 
 Violet pins locate selected accounts approximately. Read the dated evidence
 to distinguish a proposal, a transfer and a model from measured consumption.
+The [British ports in 1700](https://histeclipse.limits.world/?layers=empires,energy&energyView=societies&t=1700-06-01T12:00Z&cam=53.3,-1,1.52&yw=1700,1800)
+show shipments and imports that may overlap. Han capitals locate registers
+for their reporting areas. For Rome the outline follows the study map.
+Its western limit conflicts with the population text. At Tikal, 850 is an
+endpoint of two periods. The two locations cannot establish a forest trend.
+
+The [national accounts](https://histeclipse.limits.world/?layers=energy&energyView=accounts&t=1970-06-01T12:00Z&cam=56,-40,3.8&yw=1949,2025)
+place US primary consumption and Swedish supply on a separate globe view.
+Use the menu to switch to UN final energy. A decade change is withheld
+where the series crosses a documented change of scope or population source.
+
 The global ring shows the shares of primary supply by fuel from 1965 to 2025. An arc has no geographical meaning. Each share uses the sum of
 the components, while the annual power figure uses the published total.
 
@@ -565,3 +576,8 @@ apart from national statistics and the UK-wide coal retention calculation.
 A blank for wood in England and Wales from 1851 interrupts the reconstruction
 of the total while coal continues. Share the [credits](../public/downloads/comparison/sources.txt)
 with any reuse.
+
+The globe continues the Swedish reconstruction alone through 1969.
+We withhold later English and Welsh figures pending a check on fuel coverage
+by territory. The new national balances start independently. Never calculate
+a change between Sweden’s reconstruction and national accounts.

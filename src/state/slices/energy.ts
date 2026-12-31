@@ -3,7 +3,15 @@ import { choice, named, type Params } from '../slice';
 export type EnergyMeasure = 'person' | 'total' | 'power';
 export interface EnergyState {
   readonly energyView:
-    'countries' | 'societies' | 'planet' | 'world' | 'electricity' | 'biomass' | 'food' | 'labour';
+    | 'countries'
+    | 'accounts'
+    | 'societies'
+    | 'planet'
+    | 'world'
+    | 'electricity'
+    | 'biomass'
+    | 'food'
+    | 'labour';
   readonly energyBy: EnergyMeasure;
   readonly energyBasis: 'all' | 'fuels' | 'coal';
   readonly energyPeer: string | null;
@@ -20,7 +28,17 @@ export const ENERGY_DEFAULTS: EnergyState = {
 export const ENERGY_PARAMS: Params<EnergyState> = {
   energyView: choice(
     'energyView',
-    ['countries', 'societies', 'planet', 'world', 'electricity', 'biomass', 'food', 'labour'],
+    [
+      'countries',
+      'accounts',
+      'societies',
+      'planet',
+      'world',
+      'electricity',
+      'biomass',
+      'food',
+      'labour',
+    ],
     'countries',
   ),
   energyBy: choice('energyBy', ['person', 'total', 'power'], 'person'),
@@ -39,11 +57,20 @@ export const ENERGY_PARAMS: Params<EnergyState> = {
 
 export function isSociety(
   state: EnergyState,
-): state is EnergyState & { energyView: 'planet' | 'societies' } {
-  return state.energyView === 'planet' || state.energyView === 'societies';
+): state is EnergyState & { energyView: 'planet' | 'accounts' | 'societies' } {
+  return (
+    state.energyView === 'accounts' ||
+    state.energyView === 'planet' ||
+    state.energyView === 'societies'
+  );
 }
 export function accountOf({
   energyView: view,
-}: EnergyState): Exclude<EnergyState['energyView'], 'planet' | 'societies' | 'countries'> {
-  return view === 'countries' || view === 'societies' || view === 'planet' ? 'world' : view;
+}: EnergyState): Exclude<
+  EnergyState['energyView'],
+  'planet' | 'accounts' | 'societies' | 'countries'
+> {
+  return view === 'accounts' || view === 'countries' || view === 'societies' || view === 'planet'
+    ? 'world'
+    : view;
 }
