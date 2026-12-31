@@ -27,6 +27,7 @@ import {
   type Population,
 } from '../../astro/galaxyModel';
 import type { LayerHost } from '../../globe/layerHost';
+import { blackHoleName } from '../../astro/blackHoleNames';
 import { centreGlow } from './galaxyGlow';
 import { canDrawLight, galaxyLight, outside, type GalaxyLight } from './galaxyLight';
 import { greyed } from './knownGrey';
@@ -181,7 +182,10 @@ export function galaxyStars(host: LayerHost, group: Group): GalaxyStars {
       dimmed = brightness;
       patternsNow = input === null ? 0 : patternsShown(input.ma);
       inside =
-        input?.atCentre === true || input?.selected === 'flare' || input?.followingWave === true;
+        input?.atCentre === true ||
+        input?.selected === 'flare' ||
+        input?.followingWave === true ||
+        blackHoleName(input?.selected ?? '') !== undefined;
       asPoints();
     },
     known(known) {

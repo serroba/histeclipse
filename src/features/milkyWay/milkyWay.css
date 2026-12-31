@@ -369,3 +369,48 @@
 .galaxy-space-name.is-left[data-pick='galaxy:flare']::before {
   left: 100%;
 }
+
+/* One moving mark in the star field. The ruler has the landing distance until
+   the orbit controls take over, so leave it out of the approach. */
+.galaxy-flying ~ .zoom-rail,
+.galaxy-flying .flare-route,
+.galaxy-flying :is(.galaxy-labels, .centre-labels, .measured-part, .host-stars) {
+  visibility: hidden;
+}
+.galaxy-flying .galaxy-visit button:last-child {
+  display: none;
+}
+.galaxy-approach {
+  position: absolute;
+  left: var(--approach-x);
+  transform: translate(-50%, 24px);
+  pointer-events: none;
+}
+/* Keep the whole distance on screen while the ring follows the projected target. */
+.galaxy-approach span {
+  display: block;
+  transform: translateX(
+    clamp(8px + 50% - var(--approach-x), 0px, 100vw - var(--approach-x) - 50% - 8px)
+  );
+  padding: 3px 9px;
+  background: rgb(5 10 24 / 75%);
+  border-radius: 16px;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.galaxy-approach::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ffd678;
+  border-radius: 50%;
+  box-shadow:
+    0 0 8px #0006,
+    inset 0 0 8px #0006;
+}

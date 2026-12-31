@@ -10,7 +10,6 @@ import {
   turnStep,
   zoomStep,
   attachedLivePose,
-  easeInOut,
   focusPose,
   orbitSettings,
   relativeCamera,
@@ -21,14 +20,13 @@ import {
   type CameraWorld,
   type OrbitLike,
   type TurnFlight,
-  type ViewFlight,
   type ZoomFlight,
 } from './cameraPoses';
 import { controlSpeeds } from './controlSpeeds';
 import { cameraAttributes } from './geo';
 import { GalaxyFrame } from './galaxyFrame';
 import { createProjection, type Insets, type Projection } from './projection';
-import { blendPose } from './cameraFlight';
+import { viewFlight, viewStep, type ViewFlight } from './cameraFlight';
 import type { CameraPose } from './spaceFrame';
 import {
   CAMERA_DISTANCE_RANGE,
@@ -43,8 +41,6 @@ import type { Matrix3 } from '../astro/matrix';
 import type { StagePart } from '../stage/stage';
 import type { MoonStand } from '../state/slices/display';
 
-/** Flights between viewpoints cross up to 60 Earth radii: quick, but long enough to follow. */
-const VIEW_FLIGHT_MS = 1600;
 /** Beyond this distance (Earth radii) the view holds still in space and Earth turns in it. */
 const INERTIAL_VIEW_DISTANCE = 20;
 
@@ -104,6 +100,10 @@ export class CameraRig implements StagePart {
   /** The body the view speaks of: the one in focus, or the one the craft in focus is about. */
   get focus(): Body {
     return this.#world.body(this.#focus);
+  }
+
+  get approaching(): Vector3 | null {
+    return this.#view?.approaching === this.#focus ? this.#world.frame(this.#focus).position : null;
   }
 
   get viewpoint(): Viewpoint {
@@ -343,12 +343,9 @@ export class CameraRig implements StagePart {
     controls.update();
   }
 
-  /**
-   * Centre on a body and fly there, arriving a few radii out on the side facing the camera, or
-   * for the Sun on the side facing Earth: the side SDO saw last, with the corona around it.
-   */
+  /** Approach the side facing the camera. For the Sun, show the side facing Earth. */
   #flyToFocus(body: Focus): void {
-    const from = this.#currentPose();
+    const flight = viewFlight(this.#currentPose(), body, this.#focus);
     this.#focusCamera = arrival(this.#world, body, this.#camera.position);
     this.#focus = body;
     this.#pendingFocus = !this.#world.ready(body);
@@ -360,7 +357,7 @@ export class CameraRig implements StagePart {
     [this.#turn, this.#zoom, this.#view] = [null, null, null];
     this.#controls.enabled = false;
     if (this.#pendingFocus) return;
-    this.#view = { from, start: performance.now() };
+    this.#view = flight;
     this.#world.invalidate();
   }
 
@@ -369,7 +366,7 @@ export class CameraRig implements StagePart {
     this.#focusCamera = state;
     this.#controls.enabled = false;
     [this.#turn, this.#zoom, this.#glideOnSettle] = [null, null, false];
-    this.#view = { from: this.#currentPose(), start: performance.now() };
+    this.#view = viewFlight(this.#currentPose(), this.#focus);
     this.#world.invalidate();
   }
 
@@ -379,7 +376,7 @@ export class CameraRig implements StagePart {
       this.#focusCamera = relativeCamera(this.#world, this.#focus, this.#camera.position);
     }
     [this.#viewpoint, this.#turn] = [next, null];
-    this.#view = { from, start: performance.now() };
+    this.#view = viewFlight(from);
     this.#world.invalidate();
     // Orbiting resumes once a flight back to the free view lands.
     this.#controls.enabled = false;
@@ -387,9 +384,9 @@ export class CameraRig implements StagePart {
   }
 
   #stepView(now: number, flight: ViewFlight): void {
-    const progress = Math.min(1, (now - flight.start) / VIEW_FLIGHT_MS);
-    this.#applyPose(blendPose(flight.from, this.#livePose(), easeInOut(progress)));
-    if (progress < 1) return;
+    const { pose, landed } = viewStep(flight, this.#livePose(), now);
+    this.#applyPose(pose);
+    if (!landed) return;
     this.#view = null;
     // Orbit controls report the landing, which puts the camera in the link.
     if (this.#viewpoint === 'free') {

@@ -330,15 +330,18 @@ export function holeScene(
   let phase = 0;
   let watched = 0;
   let focused = false;
-  let pulled = 1;
+  let approach = 0;
   let asked = 0;
   function ask(): void {
     if (asked !== 0) return;
     asked = requestAnimationFrame(() => {
       asked = 0;
       const view = look.view();
-      const away = (view.away * pulled) / pairFit(canvas, view, space);
-      drawn(shown.draw({ ...view, away }, star, phase, watched, focused));
+      // Move around the pair while drawing nearer. Its orbit grows against
+      // the distant sky, which turns with the camera but stays at infinity.
+      const away = (view.away * 36 ** approach) / pairFit(canvas, view, space);
+      const round = view.round - 0.65 * approach;
+      drawn(shown.draw({ ...view, round, away }, star, phase, watched, focused));
     });
   }
   const look = controls(canvas, first, nearestView(space), ask);
@@ -374,7 +377,7 @@ export function holeScene(
     },
     zoom: look.zoom,
     pull(t) {
-      pulled = 1 + 2 * (1 - t);
+      approach = (1 - t) ** 2 * (1 + 2 * t);
       ask();
     },
     farthest: look.farthest,

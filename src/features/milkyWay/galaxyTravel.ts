@@ -4,7 +4,10 @@ import type { GlobeCamera, ViewState } from '../../state/viewState';
 import { MAGNETAR_START } from '../../state/slices/sheets';
 import { GALAXY_VIEW } from '../../state/slices/display';
 import { BODY_RADIUS } from '../../globe/bodyRadius';
-import { atMilkyWayOrBeyond } from '../../ui/railScale';
+import { needing } from '../../globe/layerCapabilities';
+import type { LayerHost } from '../../globe/layerHost';
+import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
+import { atMilkyWayOrBeyond, kilometresFrom } from '../../ui/railScale';
 import { element } from '../../ui/dom';
 import type { FeatureContext } from '../feature';
 import { armVantage, stellarVantage } from './armView';
@@ -34,6 +37,32 @@ function destination(state: ViewState): string | null {
   return state.galactic ?? (state.centre !== null && (state.ma ?? 0) === 0 ? 'centre' : null);
 }
 
+/** Track the actual destination even when the phone's drawer changes the projection.
+ * Keep intermediate distances out of the saved camera and browser history. */
+function markApproach(host: LayerHost<'approaching'>) {
+  const { camera, container } = host;
+  const distance = element('span');
+  const mark = element(
+    'div',
+    { class: 'galaxy-approach', hidden: '', 'aria-hidden': 'true' },
+    distance,
+  );
+  container.append(mark);
+  host.afterRender(() => {
+    const target = host.approaching();
+    if (target === null && mark.hasAttribute('hidden')) return;
+    mark.hidden = target === null;
+    container.classList.toggle('galaxy-flying', target !== null);
+    if (!target) return;
+    const point = target.clone().project(camera);
+    mark.style.setProperty('--approach-x', String(50 * (1 + point.x)) + 'vw');
+    mark.style.top = String(50 * (1 - point.y)) + '%';
+    const km = target.distanceTo(camera.position) * EARTH_RADIUS_KM;
+    const text = kilometresFrom(km, '').trim();
+    if (distance.textContent !== text) distance.textContent = text;
+  });
+}
+
 function visitControls(
   context: FeatureContext,
   describe: (id: string) => void,
@@ -44,29 +73,30 @@ function visitControls(
   const inside = element('button', { type: 'button' }, 'Go in');
   const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, about, inside);
   const row = element('div', { class: 'galaxy-visit-row' }, bar);
-  const controls = context.globe.addLayer<string | null>(({ container }) => {
-    container.append(row);
-    return {
-      update(id) {
-        const name = id === 'sun' ? 'Sun' : id === 'centre' ? 'Sagittarius A*' : galacticName(id);
-        bar.hidden = name === undefined;
-        if (name === undefined || id === null) return;
-        bar.dataset['destination'] = id;
-        // Zooming out of the flare releases the star at the Milky Way stop.
-        back.hidden = id === 'flare';
-        about.textContent = name + ' ⓘ';
-        about.setAttribute('aria-label', 'About ' + name);
-        about.onclick = () => {
-          describe(id);
-        };
-        inside.hidden = blackHoleName(id) === undefined;
-        inside.setAttribute('aria-label', 'Go in to ' + name);
-        inside.onclick = () => {
-          closeUp(id);
-        };
-      },
-    };
-  });
+  const controls = context.globe.addLayer(
+    needing<string | null, 'approaching'>(['approaching'], (host) => {
+      markApproach(host);
+      host.container.append(row);
+      return {
+        update(id) {
+          const name = id === 'sun' ? 'Sun' : id === 'centre' ? 'Sagittarius A*' : galacticName(id);
+          bar.hidden = name === undefined;
+          if (name === undefined || id === null) return;
+          bar.dataset['destination'] = id;
+          about.textContent = name + ' ⓘ';
+          about.setAttribute('aria-label', 'About ' + name);
+          about.onclick = () => {
+            describe(id);
+          };
+          inside.hidden = blackHoleName(id) === undefined;
+          inside.setAttribute('aria-label', 'Go in to ' + name);
+          inside.onclick = () => {
+            closeUp(id);
+          };
+        },
+      };
+    }),
+  );
 
   return { back, controls };
 }
@@ -176,7 +206,8 @@ export function galaxyTravel(
       return;
     }
     const { stop } = previous;
-    context.change((state) => ({ ...state, ...stop }));
+    // Back can interrupt a direct trip before its close-up has loaded.
+    context.change((state) => ({ ...state, ...stop, hole: null }));
     context.camera.setCamera(stop.camera);
     if (stop.focus === 'sun' && trail.length === 0) {
       active = null;

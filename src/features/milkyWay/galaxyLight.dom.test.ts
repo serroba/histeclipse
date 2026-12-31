@@ -124,7 +124,7 @@ describe('the Galaxy drawn as light', () => {
     expect(picture()['grey']?.value).toBe(0);
   });
 
-  it('gives way to the points close in to the black hole, and to nothing among other stars', () => {
+  it('shows individual stars around black holes and clears them on return', () => {
     const { host, stars, from, group, points } = setup('EXT_color_buffer_float');
     const shown = () => points().some(({ visible }) => visible);
     stars.place(0);
@@ -139,8 +139,11 @@ describe('the Galaxy drawn as light', () => {
     expect(host.drawOver).not.toHaveBeenCalled();
     expect(shown()).toBe(true);
     expect(host.requestRender).toHaveBeenCalled();
-    stars.show(1, BRIGHT, TODAY);
+    stars.show(1, BRIGHT, { ma: 0, selected: 'gaia-bh1' });
     from(0, 8.1, 0.1);
+    stars.draw();
+    expect(shown()).toBe(true);
+    stars.show(1, BRIGHT, TODAY);
     stars.draw();
     expect(host.drawOver).not.toHaveBeenCalled();
     expect(shown()).toBe(false);
