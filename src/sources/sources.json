@@ -7759,6 +7759,12 @@
     "url": "https://doi.org/10.1594/PANGAEA.905800",
     "licence": "CC BY 4.0"
   },
+  "palmer2005": {
+    "name": "Palmer et al. 2005, a possible origin of the giant flare",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature03519",
+    "licence": "None stated. Facts cited only."
+  },
   "palomarHale": {
     "name": "Caltech: Palomar’s Hale Telescope",
     "kind": "reference",

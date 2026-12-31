@@ -1189,7 +1189,7 @@ describe('serializeViewState', () => {
       }),
     ),
     interior: fc.constantFrom(null, ...INTERIOR_VIEWS),
-    flare: fc.option(fc.integer({ min: 0, max: 1000 })),
+    flare: fc.option(fc.integer({ min: -180, max: 1000 })),
     outflow: fc.constantFrom(null, ...WIND_IDS),
     why: fc.constantFrom(null, ...WHY_VIEWS),
     craters: fc.oneof(

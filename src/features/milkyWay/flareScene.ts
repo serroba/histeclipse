@@ -1,8 +1,10 @@
+import { MathUtils } from 'three';
 import { LY_PER_KPC } from '../../astro/milkyWay';
 import { element } from '../../ui/dom';
 import { svg } from './galaxyPanel';
+import { magnetar } from './magnetar';
 import { DISC, galaxyBackground } from './windMap';
-import { DIRECT, DISTANCE, ECHO, MOON, secondsAt, type FlareMoment } from './flareTime';
+import { IGNITION, DIRECT, DISTANCE, ECHO, MOON, secondsAt, type FlareMoment } from './flareTime';
 
 const cyan = '#85f4ff';
 const gold = '#ffce74';
@@ -47,6 +49,9 @@ function galacticScene() {
   );
   return {
     root,
+    sx,
+    sy,
+    sky,
     show(fraction: number) {
       const endX = sx + (x - sx) * fraction;
       const endY = sy + (sunY - sy) * fraction;
@@ -163,18 +168,69 @@ function localScene(base: string) {
   };
 }
 
-export function flareScene(base: string): { figure: HTMLElement; show(m: FlareMoment): void } {
+export function flareScene(base: string): {
+  figure: HTMLElement;
+  release: () => void;
+  show(m: FlareMoment): void;
+} {
   const galaxy = galacticScene();
   const local = localScene(base);
   const caption = element('figcaption');
-  const figure = element('figure', { class: 'flare-scene' }, galaxy.root, local.root, caption);
+  const source = element('div', { class: 'flare-star' });
+  const frame = element('div', { class: 'flare-frame' }, galaxy.root, source, local.root);
+  const figure = element('figure', { class: 'flare-scene' }, frame, caption);
+  let star: ReturnType<typeof magnetar>;
+  function openStar() {
+    const canvas = element('canvas', {
+      'aria-label': 'SGR 1806−20 and its magnetic field',
+      role: 'img',
+    });
+    source.hidden = false;
+    source.replaceChildren(canvas);
+    star = magnetar(canvas);
+    // Without a second WebGL context the Galaxy map still locates the source.
+    if (!star) source.hidden = true;
+  }
+  function showStar(tick: number) {
+    if (!source.firstChild) openStar();
+    if (!star) {
+      caption.textContent = 'SGR 1806−20 · 3D view unavailable';
+      return;
+    }
+    source.hidden = false;
+    const pull = MathUtils.smoothstep(tick, -64, 0);
+    const fade = MathUtils.smoothstep(tick, -36, 0);
+    const scale = 1 - 0.94 * pull;
+    // Land on the source marker, keeping the Galaxy fixed behind the retreating star.
+    const dx = (galaxy.sx / 480 - 0.5) * pull;
+    const dy = (galaxy.sy / 400 - 0.5) * pull;
+    source.style.opacity = String(1 - fade);
+    galaxy.sky.style.opacity = String(MathUtils.smoothstep(tick, -15, 0));
+    star.draw(tick, scale, dx, dy);
+    caption.textContent =
+      tick < IGNITION ? '3D model · Drag to turn the star' : 'Blue wave · Initial gamma-ray pulse';
+  }
   return {
     figure,
+    release() {
+      star?.dispose();
+      star = undefined;
+      galaxy.sky.style.opacity = '1';
+      source.replaceChildren();
+    },
     show(m: FlareMoment) {
       galaxy.root.hidden = m.local;
       local.root.hidden = !m.local;
+      if (m.tick >= 0) {
+        source.hidden = true;
+        galaxy.sky.style.opacity = '1';
+      }
       if (m.local) local.show(m.tick);
       else galaxy.show(m.travelled);
+      if (m.tick < 0) {
+        showStar(m.tick);
+        return;
+      }
       caption.textContent = m.local
         ? 'Blue flash · Gold echo · Sizes exaggerated'
         : 'Milky Way model · The blue ring travels at light speed';

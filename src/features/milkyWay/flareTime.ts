@@ -1,5 +1,6 @@
 /** The arrival is observed. Earlier dates follow from an adopted travel distance.
  * Each interval gets reading time, so the playback rate changes at the stops. */
+import { MAGNETAR_START } from '../../state/slices/sheets';
 import { LY_PER_KPC } from '../../astro/milkyWay';
 import { astronomicalYear, toHistoricalYear } from '../../time/year';
 
@@ -10,13 +11,31 @@ export const DIRECT = 720;
 export const MOON = 860;
 export const ECHO = 1000;
 
+// The first step lands on the bright pulse, just after its leading edge leaves the star.
+export const FLASH = -100;
+export const IGNITION = FLASH - 12;
+
 export const STOPS = [
+  {
+    tick: MAGNETAR_START,
+    year: START,
+    title: 'A twisted magnetic field',
+    story:
+      'This neutron star is a magnetar. The loops trace its powerful magnetic field. A sudden change in the field may have powered the flare.',
+  },
+  {
+    tick: FLASH,
+    year: START,
+    title: 'A fifth of a second',
+    story:
+      'As the loops unwind in this model, a pulse of gamma rays escapes. Follow the blue wave as the view widens from the star to the Milky Way.',
+  },
   {
     tick: 0,
     year: START,
     title: 'A star flashes in the ice age',
     story:
-      'A magnetar, a neutron star with an intense magnetic field, sends out gamma rays. In France, drawings of animals already cover the walls of Chauvet Cave.',
+      'As the flash sets out, drawings of animals already cover the walls of Chauvet Cave in France.',
   },
   {
     tick: 90,
@@ -100,12 +119,30 @@ export function secondsAt(tick: number): number {
   return (tick - DIRECT) * (tick < DIRECT ? 0.24 / (DIRECT - LOCAL) : 0.01);
 }
 
+function clock(tick: number, year: number) {
+  if (tick < 0)
+    return { when: 'SGR 1806−20', readout: tick < IGNITION ? 'Before the flare' : '0.2 s pulse' };
+  if (tick >= LOCAL) {
+    const seconds = secondsAt(tick);
+    return {
+      when: (seconds > 0 ? '+' : '') + seconds.toFixed(tick < DIRECT ? 3 : 2) + ' s',
+      readout: '27 December 2004',
+    };
+  }
+  const remaining = 2004 - year;
+  return {
+    when: earthYear(year),
+    readout:
+      remaining.toLocaleString('en') +
+      (remaining === 1 ? ' light-year to Earth' : ' light-years to Earth'),
+  };
+}
+
 export function flareMoment(tick: number): FlareMoment {
   const index = STOPS.findLastIndex((stop) => stop.tick <= tick);
   const stop = STOPS[index] ?? STOPS[0];
   const next = STOPS[index + 1];
   const local = tick >= LOCAL;
-  const seconds = secondsAt(tick);
   const year =
     !local && next
       ? Math.min(
@@ -115,23 +152,14 @@ export function flareMoment(tick: number): FlareMoment {
           ),
         )
       : 2004;
-  const remaining = 2004 - year;
-  const when = local
-    ? (seconds > 0 ? '+' : '') + seconds.toFixed(tick < DIRECT ? 3 : 2) + ' s'
-    : earthYear(year);
-  const readout = local
-    ? '27 December 2004'
-    : remaining.toLocaleString('en') +
-      (remaining === 1 ? ' light-year to Earth' : ' light-years to Earth');
   return {
     tick,
     local,
     year,
-    when,
-    readout,
+    ...clock(tick, year),
     stop,
     travelled: (year - START) / DISTANCE,
-    previous: tick > stop.tick ? stop.tick : (STOPS[index - 1]?.tick ?? 0),
+    previous: tick > stop.tick ? stop.tick : (STOPS[index - 1]?.tick ?? MAGNETAR_START),
     next: next?.tick ?? ECHO,
   };
 }

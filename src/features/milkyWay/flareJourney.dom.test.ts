@@ -77,6 +77,27 @@ function visit(available = true) {
   return { layer, dialog, click, slider, saved: () => tick };
 }
 
+it('steps from the star to a shareable pulse and preserves the original Galaxy stop', () => {
+  const { dialog, layer, slider, click, saved } = visit();
+  click('Star');
+  expect(saved()).toBe(-180);
+  expect(dialog.querySelector('.flare-jumps [aria-pressed="true"]')?.textContent).toBe('Star');
+  expect(slider.getAttribute('aria-valuetext')).toContain('SGR 1806−20');
+  click('Next stop');
+  expect(slider.getAttribute('aria-valuetext')).toContain('0.2 s pulse');
+  const pulse = { ...defaultViewState(now), flare: saved() };
+  expect(parseViewState(serializeViewState(pulse), now).state.flare).toBe(-100);
+  expect(parseViewState('?flare=-181', now).state.flare).toBeNull();
+  click('Next stop');
+  expect(saved()).toBe(0);
+  expect(dialog.textContent).toContain('Chauvet');
+  click('Previous stop');
+  expect(saved()).toBe(-100);
+  click('Galaxy');
+  expect(saved()).toBe(0);
+  layer.dispose?.();
+});
+
 it('steps from the ice age through the pulse to the echo, opens the evidence and exits', async () => {
   const { layer, dialog, click, slider, saved } = visit();
   expect(dialog.open).toBe(true);
@@ -135,10 +156,10 @@ it('plays without the sea curve, pauses, ends, replays and cancels the frame on 
   vi.advanceTimersByTime(200);
   expect(slider.value).toBe('1000');
   click('Replay');
-  expect(slider.value).toBe('0');
+  expect(slider.value).toBe('-180');
   layer.dispose?.();
   vi.advanceTimersByTime(200);
-  expect(slider.value).toBe('0');
+  expect(slider.value).toBe('-180');
 });
 
 it('shades both globes from the incoming side and leaves the corners transparent', () => {

@@ -162,7 +162,7 @@ function starRows(): RowGroup[] {
         {
           name: 'The magnetar flare',
           kind: 'measured',
-          note: 'Follow the flash to Earth and its echo from the Moon',
+          note: 'Turn the star in 3D and follow the flash to Earth and the Moon',
           to: { 'data-pick': 'galaxy:flare' },
         },
       ],
