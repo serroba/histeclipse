@@ -39,7 +39,7 @@ function release(changed: Record<string, unknown> = {}) {
   const index = text({
     schemaVersion: 1,
     sources: ['haberle2024Catalogue', 'gaiaDr3'],
-    credit: 'Häberle et al. 2024',
+    credit: 'The catalogue’s authors',
     licence: 'CC BY 4.0',
     accessed: '2027-01-01',
     changes: 'Two stars.',
