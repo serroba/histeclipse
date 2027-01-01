@@ -4,6 +4,8 @@
  */
 
 import { CURVES, type Layer } from '../../layers/layers';
+import { accountYears, evidenceYears, societySpan } from '../../data/societyPlaces';
+import { energyPace } from './energyPace';
 import { WORLD_SPANS } from '../../data/worldYears';
 import type { Store } from '../../state/store';
 import { followCoast } from '../../state/yearsAhead';
@@ -46,14 +48,11 @@ const OWN_YEARS: readonly Layer[] = [
 ];
 
 function fitEnergy(state: ViewState, added: Layer[]) {
-  return added.length === 1 &&
-    added[0] === 'energy' &&
-    state.energyView !== 'countries' &&
-    state.energyView !== 'accounts' &&
-    state.energyView !== 'societies' &&
-    state.energyView !== 'planet'
-    ? WORLD_SPANS[state.energyView]
-    : fitFor(added);
+  if (added.length !== 1 || added[0] !== 'energy' || state.energyView === 'countries')
+    return fitFor(added);
+  if (state.energyView === 'accounts') return accountYears;
+  if (state.energyView === 'societies') return societySpan(state.time.date.year);
+  return WORLD_SPANS[state.energyView === 'planet' ? 'world' : state.energyView];
 }
 
 /** Keep the years already under comparison. Adding Carbon-14 to a modern
@@ -97,6 +96,8 @@ export interface Windowing {
   visit(year: number, record: YearsWindow | undefined, step: () => void): void;
   /** The years the bar shows: the window picked, held to the track, or the whole track. */
   shown(state: ViewState): YearsWindow;
+  /** First and last playable dates inside the zoom, for the replay notice. */
+  playable(state: ViewState): YearsWindow;
   /**
    * Shows a window (null for the whole track); a year outside it moves to its last, or, when
    * the window was slid (#749), to its nearer end.
@@ -206,6 +207,66 @@ function visitRecord(
   };
 }
 
+function observationRange(visible: YearsWindow): YearsWindow {
+  const stops = evidenceYears.filter((y) => y >= visible.first && y <= visible.last);
+  return { first: stops[0] ?? visible.first, last: stops.at(-1) ?? visible.last };
+}
+
+function playbackControls(
+  shown: Windowing['shown'],
+  today: () => Today,
+): Pick<Windowing, 'start' | 'speeds' | 'step' | 'playable'> {
+  /** The last month the window plays to: today's if it ends in the present. */
+  function lastMonth(window: YearsWindow): number {
+    const { year, month } = today();
+    return monthIndex(window.last, window.last === year ? month : 12);
+  }
+  function playback(state: ViewState, level: SpeedLevel | null) {
+    const visible = shown(state);
+    const pace = energyPace(state, visible);
+    const range = pace?.observations === true ? observationRange(visible) : visible;
+    const years = range.last - range.first;
+    const speed =
+      pace?.speeds.find((s) => s.level === (level ?? 'medium')) ??
+      speedAt(years, level ?? defaultLevel(years));
+    return { range, pace, speed };
+  }
+  return {
+    playable: (state) => playback(state, null).range,
+    speeds(state, level) {
+      const { range, pace, speed } = playback(state, level);
+      return { speeds: pace?.speeds ?? speedsFor(range.last - range.first), speed };
+    },
+    start(state) {
+      const { range: window, pace } = playback(state, null);
+      const { year, month } = state.time.date;
+      if (pace)
+        return year < window.first || year >= window.last
+          ? moveToYear(state.time, astronomicalYear(window.first))
+          : null;
+      const at = monthIndex(year, month);
+      const now = today();
+      const atToday = at === monthIndex(now.year, now.month) && window.first < now.year;
+      if (at < lastMonth(window) && year >= window.first && !atToday) return null;
+      return moveToMonth(state.time, astronomicalYear(window.first), 1);
+    },
+    step(state, level, seconds, head) {
+      const { range, pace, speed } = playback(state, level);
+      if (!pace) return playStep(state, range, lastMonth(range), speed, seconds, head);
+      const year = state.time.date.year;
+      const next = head.step(year, speed.yearsPerSecond, seconds, range.last);
+      const target =
+        pace.observations && next !== year
+          ? (evidenceYears.find((y) => y > year && y <= range.last) ?? year)
+          : next;
+      return {
+        time: target === year ? null : moveToYear(state.time, astronomicalYear(target)),
+        done: target >= range.last,
+      };
+    },
+  };
+}
+
 export function windowing(
   store: Pick<Store<ViewState>, 'get' | 'set'>,
   whole: () => YearsWindow,
@@ -236,15 +297,6 @@ export function windowing(
       return { ...state, yearsWindow: held, time };
     });
   }
-  /** The last month the window plays to: today's if it ends in the present. */
-  function lastMonth(window: YearsWindow): number {
-    const { year, month } = today();
-    return monthIndex(window.last, window.last === year ? month : 12);
-  }
-  const speedOf = (state: ViewState, level: SpeedLevel | null): PlaySpeed => {
-    const years = shown(state).last - shown(state).first;
-    return speedAt(years, level ?? defaultLevel(years));
-  };
   return {
     shown,
     set,
@@ -255,23 +307,7 @@ export function windowing(
       owed = 0;
       set(next, true);
     },
-    speeds(state, level) {
-      const window = shown(state);
-      return { speeds: speedsFor(window.last - window.first), speed: speedOf(state, level) };
-    },
-    start(state) {
-      const window = shown(state);
-      const { year, month } = state.time.date;
-      const at = monthIndex(year, month);
-      const now = today();
-      const atToday = at === monthIndex(now.year, now.month) && window.first < now.year;
-      if (at < lastMonth(window) && year >= window.first && !atToday) return null;
-      return moveToMonth(state.time, astronomicalYear(window.first), 1);
-    },
-    step(state, level, seconds, head) {
-      const window = shown(state);
-      return playStep(state, window, lastMonth(window), speedOf(state, level), seconds, head);
-    },
+    ...playbackControls(shown, today),
     fitNew(state, playing) {
       const was = before;
       before = state.layers;

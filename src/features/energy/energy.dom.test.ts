@@ -790,9 +790,8 @@ describe('metabolic rates anchored to Earth', () => {
     choose('Energy inputs', 'coal');
     expect(state().energyBasis).toBe('coal');
     panel?.querySelector<HTMLButtonElement>('.metabolism-reading button')?.click();
-    const slider = panel?.querySelector('input');
-    slider?.dispatchEvent(new Event('input'));
-    expect(visit).toHaveBeenCalledWith(1850, { first: 1800, last: 1969 });
+    expect(panel?.querySelector('input')).toBeNull();
+    expect(panel?.dataset['line']).toMatch(/E&W .*\nSweden /);
     await jump(100);
     expect(mesh.count).toBe(1);
     expect(mesh.instanceMatrix.array[5]).toBeCloseTo(0);
@@ -817,9 +816,13 @@ describe('metabolic rates anchored to Earth', () => {
     });
     expect(mesh.count).toBe(0);
     expect(panel?.textContent).toContain('No observation');
+    expect(panel?.textContent).toContain('Return to 900 CE');
     await jump(1915);
     expect(panel?.textContent).toContain('Annual inputs');
-    expect(panel?.querySelectorAll('.metabolism-reading')).toHaveLength(1);
+    expect(panel?.querySelectorAll('.metabolism-reading')).toHaveLength(2);
+    expect(panel?.dataset['line']).toContain('E&W to 1914');
+    panel?.querySelector<HTMLButtonElement>('.metabolism-reading button:last-child')?.click();
+    expect(visit).toHaveBeenCalledWith(1914, { first: 1800, last: 1969 });
     await jump(1949);
     expect(panel?.textContent).toContain('6,916 W/person');
     expect(mesh.count).toBe(1);
@@ -839,6 +842,7 @@ describe('metabolic rates anchored to Earth', () => {
     expect(root?.children).toHaveLength(11);
     expect(panel?.textContent).toContain('19.04 TW');
     show({ ...state(), time: defaultViewState(new Date('1965-06-01')).time });
+    expect(panel?.textContent).toContain('World supply · 1965');
     expect(panel?.textContent).toContain('No comparable decade');
     show({ ...state(), time: defaultViewState(new Date('1964-06-01')).time });
     expect(panel?.textContent).toContain('No observation');
@@ -863,6 +867,8 @@ describe('entry points for 3D rates', () => {
   it.each([
     [2026, 'countries', 'planet', 2025],
     [2020, 'world', 'planet', 2020],
+    [1980, 'countries', 'accounts', 1980],
+    [1916, 'world', 'societies', 1916],
     [1852, 'world', 'societies', 1852],
     [100, 'world', 'societies', 100],
     [851, 'world', 'societies', 851],
@@ -895,6 +901,7 @@ describe('entry points for 3D rates', () => {
     const panel = container.querySelector('.metabolism-panel');
     expect(panel?.textContent).toContain('Russian Federation · ≈5,210 W/person');
     expect(panel?.textContent).toContain('Namibia · Unavailable');
+    expect(panel?.textContent).toContain('Return to 1991');
     expect(panel?.textContent).toContain('Unavailable');
     expect(panel?.textContent).toContain('No matching outline');
     panel?.querySelector<HTMLButtonElement>(':scope > button:not(.globe-panel-fold)')?.click();

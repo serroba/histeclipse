@@ -60,7 +60,9 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
     const before = statesBefore;
     statesBefore = { source, year, places };
     // Far apart, or by another source, a list of what differs says little about what happened.
-    if (before?.source !== source || Math.abs(year - before.year) > 500) {
+    if (before === null) return [];
+    if (before.source !== source || Math.abs(year - before.year) > 500) {
+      context.yearsTrack.states('');
       return [];
     }
     const { appeared, gone } = stateChanges(
@@ -108,6 +110,8 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
     if (key === empiresShown || (on && failed)) return;
     empiresShown = key;
     if (!on) {
+      statesBefore = null;
+      context.yearsTrack.states('');
       statesOnGlobe.update(null);
       return;
     }

@@ -400,3 +400,21 @@ choose **Show map** to make room for it.
 Back over 1750–2100, tap the centre of the sea-level plot for 1925, move one step with
 the left arrow, then play and pause. Opening **Year and speed** temporarily puts the
 plots away to make room for the presets, speed and paths.
+
+## Following two societies on Earth
+
+In [Energy](../e2e/energy.spec.ts), compare Denmark and Sweden in 2023. Fold the sheet,
+play, pause and leave travel. Choose 1850 and step from 1914 to 1915. Look for the
+end date for England and Wales beside Sweden’s reading. Return to 1914, then use
+**Back to energy** to check the starting date and camera.
+
+With reduced motion in portrait phone emulation, the height left for Earth was the
+same on e3c576c54 and in [#2812](https://github.com/serroba/histeclipse/issues/2812).
+The folded sheet previously showed only Denmark and clipped its units on the two
+narrower screens. It now shows both readings with a shared heading.
+
+| Viewport  | 2023 Half | 2023 Map | Playing | 1850 Half | 1915 Map |
+| --------- | --------: | -------: | ------: | --------: | -------: |
+| 360 × 740 |       175 |      480 |     480 |       175 |      480 |
+| 390 × 844 |       226 |      581 |     547 |       192 |      547 |
+| 412 × 915 |       263 |      652 |     618 |       229 |      618 |

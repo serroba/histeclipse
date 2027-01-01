@@ -26,6 +26,9 @@ test('follow energy on the globe, visit a gap and return to the same year @mobil
   expect(asked).toEqual([]);
   const panel = page.getByTestId('energy-panel');
   await turnOnLayer(page, 'Energy metabolism');
+  await expect(
+    panel.getByRole('button', { name: 'Go to World primary energy · 2025 · 3D' }),
+  ).toBeVisible();
   await panel.getByRole('button', { name: /Go to 2024/ }).click();
   await expect(panel).toContainText('186 of 218');
   await expect(panel).toContainText('63.19% of world population');
@@ -750,6 +753,8 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await countries.getByText('Compare on the 3D globe').click();
   const panel = page.getByTestId('society-globe');
   const explore = panel.getByLabel('Explore metabolism');
+  await expect(panel.getByLabel('Metabolism year')).toHaveCount(0);
+  await panel.getByText('Measure, display and areas').click();
   await expect(panel.getByLabel('First area')).toHaveValue('DNK');
   const display = panel.getByLabel('3D display');
   await display.selectOption('clear');
@@ -786,7 +791,7 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await panel.getByRole('button', { name: /View Former Sudan/ }).click();
   await expect(firstArea).toHaveValue('XSD');
   await expect(panel).toContainText('One combined rate');
-  await panel.getByLabel('Metabolism year').fill('2024');
+  await page.getByRole('slider', { name: 'Year in the industrial era' }).fill('2024');
   await expect(panel).toContainText('This combined account ended');
   await firstArea.selectOption('TWN');
   await expect(panel).toContainText('Taiwan · ≈2,730 W/person');
@@ -807,7 +812,7 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await explore.selectOption('1850');
   await expect(page.locator('.metabolism-pin').filter({ hasText: '3,010 W/person' })).toBeVisible();
   await expect(panel).toContainText('Sweden · 1,123 W/person');
-  const slider = panel.getByLabel('Metabolism year');
+  const slider = page.getByRole('slider', { name: 'Year in the industrial era' });
   await slider.press('ArrowRight');
   await expect(page).toHaveURL(/1851-06/);
   await expect(panel).toContainText('No comparable decade');
@@ -815,9 +820,19 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await expect(panel).toContainText('1,646 W/person');
   await panel.getByLabel('Energy inputs').selectOption('coal');
   await expect(page).toHaveURL(/energyBasis=coal/);
+  await slider.fill('1914');
+  const sweden = panel.locator('.metabolism-reading button').filter({ hasText: 'Sweden' });
+  const colour = await sweden.evaluate((el) => getComputedStyle(el).color);
+  await slider.press('ArrowRight');
+  await expect(sweden).toHaveCSS('color', colour);
+  await panel.getByRole('button', { name: 'Return to 1914' }).click();
+  await expect(slider).toHaveValue('1914');
   await explore.selectOption('100');
   await expect(page.locator('.metabolism-pin').filter({ hasText: 'Rome' })).toBeVisible();
   await expect(panel).toContainText('crosses imperial borders');
+  await page.getByRole('slider', { name: 'Year in the Holocene' }).press('ArrowLeft');
+  await panel.getByRole('button', { name: 'Return to 100 CE' }).click();
+  await expect(page.getByTestId('history-changes')).not.toContainText('1915');
   await explore.selectOption('2025');
   await expect(panel).toContainText('19.04 TW');
   await expect(page.locator('.metabolism-pin')).toHaveCount(0);
@@ -851,7 +866,7 @@ test('follow port records, registers and national accounts on Earth @mobile', as
   await expect(page).toHaveURL(/energyView=accounts/);
   await explore.selectOption('1970');
   await expect(panel).toContainText('Includes international aviation');
-  await panel.getByLabel('Metabolism year').press('End');
+  await page.getByRole('slider', { name: 'Year in the industrial era' }).press('End');
   await expect(panel).toContainText('National accounts · 2025');
   await expect(panel).toContainText('Excludes international aviation');
   await expect(pins.filter({ hasText: 'Sweden' })).toBeVisible();

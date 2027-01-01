@@ -502,10 +502,18 @@ the three archive digests, filters, original units and conditions for reuse.
 
 Start with [the 3D globe in 1850](https://histeclipse.limits.world/?layers=empires,energy&energyView=societies&t=1850-06-01T12:00Z&cam=54,10,1.94&yw=1800,1914).
 Use **Compare on the 3D globe** in Energy metabolism, or open the historical
-comparison from States and empires. The year slider and the main clock move
-together. Pick another period to move to its region, or tap a reading to
-centre the camera on its location. **Back to energy** restores the view from
-which the comparison opened.
+comparison from States and empires. Scrub the globe’s Years bar or use its
+arrow keys to move one year at a time. At medium speed, Play advances one year
+per second for modern countries, four for industrial history and two for world
+supply. For sparse early records it visits dated stops. Scrub between them to
+inspect a gap. Other active records can change the playback speed.
+
+Pick another period to move to its region, or tap a reading to centre the camera
+on its location. In 1915 England and Wales stays listed with its end date while
+Sweden continues in the same colour. **Return to 1914** brings both readings
+back in place. Open **Measure, display and areas** to change the comparison.
+On a phone, **Show map** keeps the pair, year and units beside the globe.
+**Back to energy** restores the view from which the comparison opened.
 
 Columns rise from the surface. Their height in Earth radii is 0.12 times
 the square root of the rate divided by 2,000 W/person or 350 GW, respectively,

@@ -1,11 +1,12 @@
-import { localLabel, overseas } from './territoryRates';
+import { localLabel } from './territoryRates';
 import { addNotes, credits, type Visit } from './balanceNotes';
 import { isContext, isGroup } from './historicRates';
 import { eurostat } from './earlyEurope';
 import { annualEnergy } from './taiwan';
 import { elementAt } from '../../util/arrays';
 import { citedText } from '../../ui/citedText';
-import { coverageDots, earlierScope, statusOf } from './coverageKey';
+import { describeGap, missingTitle, readingGap } from './societyGaps';
+import { coverageDots } from './coverageKey';
 import { amount } from './estimatedRates';
 import { fullHeight, reference } from './spikeAtlas';
 import { fmt } from '../../data/energyTables';
@@ -33,37 +34,6 @@ function change(series: Point[], year: number, m: Metric) {
   if (delta === null) return 'No comparable decade';
   return (delta > 0 ? '+' : '') + fmt(delta, 1) + '% since ' + String(year - 10);
 }
-function describeGap(
-  detail: HTMLDetailsElement,
-  area: Area,
-  row: Point | undefined,
-  year: number,
-  m: Metric,
-) {
-  detail.open = true;
-  if (typeof row?.power === 'number') {
-    detail.append(' Reporting boundaries differ. Total power is available in GW.');
-    return;
-  }
-  if (area.code === 'MNE' && year > 1990 && year < 1997) {
-    detail.append(
-      ' Separate balances exist for 1990 and 1997–2004. This year has a combined account only.',
-    );
-    return;
-  }
-  const first = area.series.find((p) => p[m] !== null);
-  if (first && first.year > year)
-    detail.append(
-      ' First separate reading here in ' + String(first.year) + '.' + earlierScope(area.code),
-    );
-}
-
-function missingTitle(area: Area, row: Point | undefined, m: Metric) {
-  if (area.code === 'LIE') return 'Why this estimate stays separate';
-  if (isContext(area.code)) return 'Other evidence · no comparable total';
-  return isGroup(area.code) || overseas(area.code) ? 'Outside period' : statusOf(row, m);
-}
-
 function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
   const { name, point, series } = area;
   const row = series.find((r) => r.year === year);
@@ -95,7 +65,7 @@ function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
     row?.note ?? '',
   );
   if (value === '—') describeGap(detail, area, row, year, m);
-  return { title, text, control, detail, focus };
+  return { text, control, detail, focus, ...readingGap(area, year, m, value, control, detail) };
 }
 
 function evidence(item: Evidence, body: HTMLElement, marks: Mark[], fly: Fly, main: boolean) {
@@ -260,10 +230,14 @@ function measure(area: Area, year: number, m: Metric, spikes: boolean) {
     proxy: reading?.derived === true || (m === 'person' && reading?.proxy !== undefined),
   };
 }
+export interface Pair {
+  rows: HTMLElement[];
+  values: string[];
+}
 function readings(
   state: ViewState,
   records: Records,
-  body: HTMLElement,
+  pair: Pair,
   fly: Fly,
   atlas: boolean,
   m: Metric,
@@ -304,10 +278,7 @@ function readings(
           : { label: shortName(area) + ' · ' + row.text }),
         focus: row.focus,
       });
-    const box = el('div', { class: 'metabolism-reading' }, row.control, row.detail);
-    box.style.order = String(index);
-    if (!point) box.append(caption('No matching outline'));
-    body.append(box);
+    appendReading(row, area, index, visit, pair);
   }
   return marks;
 }
@@ -317,12 +288,13 @@ export function compareRates(
   body: HTMLElement,
   fly: Fly,
   visit: Visit,
+  pair: Pair,
 ): Metabolism {
   const { areas, cases } = records;
   const atlas = spikeMap(records, state);
   const year = state.time.date.year;
   const m = state.energyBy === 'person' ? 'person' : 'power';
-  const marks = readings(state, records, body, fly, atlas !== undefined, m, visit);
+  const marks = readings(state, records, pair, fly, atlas !== undefined, m, visit);
   if (records.shapes) {
     provenance(body);
     body.append(credits());
@@ -373,4 +345,24 @@ export function planetSupply(
     ),
   );
   return { marks: [], sectors };
+}
+
+function appendReading(
+  row: ReturnType<typeof entry>,
+  area: Area,
+  index: number,
+  visit: Visit,
+  pair: Pair,
+) {
+  const box = el('div', { class: 'metabolism-reading' }, row.control, row.detail);
+  const target = row.target;
+  if (target !== undefined)
+    box.append(
+      button('Return to ' + String(target), () => {
+        visit(index, area.code, target);
+      }),
+    );
+  if (!area.point) box.append(caption('No matching outline'));
+  pair.rows[index] = box;
+  pair.values[index] = row.brief;
 }

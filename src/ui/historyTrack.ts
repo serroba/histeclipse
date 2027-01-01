@@ -270,11 +270,15 @@ export function createHistoryTrack(
     root,
     extras,
     render(view) {
+      // A period jump can replace the range while a keyboard user still has
+      // focus on the slider. Its old value would clamp to the wrong endpoint.
+      const changed = slider.min !== String(view.first) || slider.max !== String(view.last);
       slider.min = String(view.first);
       slider.max = String(view.last);
       // The clock can leave the track, for instance for an eclipse after 2100. The
       // thumb stays at the boundary. Name both dates without changing the clock.
       const year = Math.max(view.first, Math.min(view.last, view.year));
+      if (changed) slider.value = String(year);
       transport.render(view.playing, year);
       // Marked, so the date panel can leave out the minute while years go by (#987).
       root.dataset['playing'] = String(view.playing);

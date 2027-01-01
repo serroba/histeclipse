@@ -34,7 +34,14 @@ function visit(data: unknown) {
   const part = mountExoplanets({
     store,
     base: '/',
-    fetchJson: () => Promise.resolve(Response.json(data)),
+    // Only the nearby-star request uses this catalogue. Validating every star
+    // against the unrelated names and depths schemas dominated the playback test.
+    fetchJson: (url) =>
+      Promise.resolve(
+        url.endsWith('nearby-stars.json')
+          ? Response.json(data)
+          : new Response(null, { status: 404 }),
+      ),
   });
   document.body.append(...part.elements);
   const stage = document.querySelector('dialog');
