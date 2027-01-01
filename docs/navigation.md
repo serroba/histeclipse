@@ -258,7 +258,7 @@ the patch, each kind with how many there are and its best known first, and a las
 the kind's topic. A ring on the Galaxy shows the patch, and stays on it as the Galaxy moves up to
 make room. One thing alone under the finger opens at once. A tap on empty space closes the drawer
 back to its row. A drag still turns the Galaxy, and a tap on a name is still that name's. With
-**Black holes** open, a tap on a ring picks that black hole. Nothing needs the tap: every kind is
+**Black holes** open, a tap on a ring goes in to that black hole. Nothing needs the tap: every kind is
 in the row of topics.
 
 At **Nearby stars** on a small phone, four controls sit in one row with a symbol above each
@@ -293,8 +293,12 @@ on the zoom, opens and shuts the map. A click on the Galaxy lists what is there 
 The same nearby controls stay in reach on a wide screen. In deep time the panel stands while
 the Milky Way layer is on.
 
-**Go in**, beside a black hole's name, flies in to it ([its close-up](gaia.md#close-up)). Zooming
-out, **← Milky Way** or browser Back returns to the same view of the Galaxy.
+Tapping a black hole's ring, its name or its line in the list flies all the way in to
+[its close-up](gaia.md#close-up). The flight slows at its ring, to show where it lies, and carries
+on. Zooming out or **← Milky Way** comes back to that ring, where its name opens its card, **Go in**
+returns and **← Back** goes to the view before the flight. Browser Back goes there straight from
+the close-up. A link with `galactic=` alone, such as a text result in **Search**, opens at the ring. A tap on
+**Omega Centauri** ends at [the whole cluster](omega-centauri.md), where **Go in** leads to its centre.
 
 In **Search**, try "black hole eating a star". **Watch a black hole feed on a star** opens
 the stream in V616 Monocerotis (A0620−00) directly, as does the same view in **Explore → Space**

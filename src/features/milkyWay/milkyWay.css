@@ -418,14 +418,20 @@
 }
 
 /* One moving mark in the star field. The ruler has the landing distance until
-   the orbit controls take over, so leave it out of the approach. */
+   the orbit controls take over, so leave it out of the approach. It stays away on the way
+   from a black hole's ring into its close-up, which has a ruler of its own. */
 .galaxy-flying ~ .zoom-rail,
+.hole-travelling ~ .zoom-rail,
 .galaxy-flying .flare-route,
 .galaxy-flying :is(.galaxy-labels, .centre-labels, .measured-part, .host-stars) {
   visibility: hidden;
 }
 .galaxy-flying .galaxy-visit button:last-child {
   display: none;
+}
+/* Unseen rather than taken away: a reader who pressed Go in gets its focus back on return. */
+.hole-travelling .galaxy-visit {
+  opacity: 0;
 }
 .galaxy-approach {
   position: absolute;

@@ -10,7 +10,6 @@ import {
   type ViewState,
 } from '../../state/viewState';
 import blackHoles from '../../../public/data/black-holes.json' with { type: 'json' };
-import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
 import depths from '../../../public/data/figure-depths.json' with { type: 'json' };
 import sky from '../../../public/data/sky.json' with { type: 'json' };
 import sStars from '../../../public/data/s-stars.json' with { type: 'json' };
@@ -93,7 +92,11 @@ describe('the Milky Way beside the globe', () => {
     });
     expect(context.fetchJson).toHaveBeenCalledOnce();
     panel()?.querySelector<HTMLButtonElement>('[data-hole="gaia-bh27"]')?.click();
-    expect(change.mock.calls.at(-1)?.[0](on).galactic).toBe('gaia-bh27');
+    // All the way in, with its own ring to come back out to.
+    expect(change.mock.calls.at(-1)?.[0](on)).toMatchObject({
+      galactic: 'gaia-bh27',
+      hole: 'gaia-bh27',
+    });
     // Told of in the view itself: no card opens over it.
     const place = () => document.querySelector('.place-notes');
     expect(place()?.querySelector('h3')?.textContent).toBe('Gaia BH27');
@@ -373,22 +376,34 @@ describe('the Milky Way beside the globe', () => {
     expect(show).not.toHaveBeenCalled();
   });
 
-  it('flies to a stellar black hole and tells of it there', () => {
+  it('goes in to a black hole on one tap and back to the same view, told of at its ring', () => {
     const { shown, change, show, setCamera } = mounted();
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };
+    let current: ViewState = start;
     change.mockImplementation((update) => {
-      const next = update(start);
-      expect(next.galactic).toBe('gaia-bh3');
-      expect(next.camera.distance).toBeLessThan(start.camera.distance);
-      shown.show?.(next, JD);
+      current = update(current);
+      shown.show?.(current, JD);
     });
     shown.show?.(start, JD);
     shown.pick?.('gaia-bh3');
+    // One step for browser Back, straight home.
+    expect(change).toHaveBeenCalledOnce();
+    expect(change).toHaveBeenCalledWith(expect.any(Function), 'step');
+    expect(current).toMatchObject({ galactic: 'gaia-bh3', hole: 'gaia-bh3' });
+    expect(current.camera.distance).toBeLessThan(start.camera.distance);
     expect(setCamera).toHaveBeenCalledOnce();
     expect(show).not.toHaveBeenCalled();
     const place = document.querySelector('.place-notes');
     expect(place?.querySelector('h3')?.textContent).toBe('Gaia BH3');
     expect(place?.querySelector('details a')?.getAttribute('href')).toMatch(/^https:/);
+    // An arm or the flare has nothing further in.
+    document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
+    expect(current).toEqual(start);
+    shown.pick?.('local');
+    expect(current).toMatchObject({ galactic: 'local', hole: null });
+    // Omega Centauri is a whole cluster to arrive at, with its own way further in.
+    shown.pick?.('omega-centauri');
+    expect(current).toMatchObject({ galactic: 'omega-centauri', hole: null });
   });
 
   it('zooms back to the Sun when the camera already orbits the Sun at galactic distance', () => {
@@ -534,12 +549,14 @@ describe('returning from a galactic visit', () => {
       topic: 'black-holes',
       camera: { ...on.camera, distance: 3.6e14 },
     };
-    const { shown, state, change, show, back, setCamera } = journey(start);
+    const { shown, state, change, back, setCamera } = journey(start);
     shown.pick?.('gaia-bh1');
-    change((view) => ({ ...view, camera: { ...view.camera, distance: 4e12 } }));
+    // Back out at its ring, where its card is.
+    change((view) => ({ ...view, hole: null, camera: { ...view.camera, distance: 4e12 } }));
     const quiet = state();
-    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH1"]')?.click();
-    show.mock.calls[0]?.[0].related?.find((step) => step.label.includes('V616'))?.run();
+    [...document.querySelectorAll<HTMLButtonElement>('.place-notes button')]
+      .find(({ textContent }) => textContent.includes('V616'))
+      ?.click();
     expect(state()).toMatchObject({ galactic: 'v616-mon', hole: 'v616-mon' });
     change((view) => ({ ...view, hole: null }));
     back();
@@ -778,10 +795,8 @@ describe('going in to the black hole', () => {
       ? Promise.resolve(Response.json(sStars))
       : Promise.reject(new Error('offline'));
   const inside: ViewState = { ...off, mode: 'globe', centre: 'sgra' };
-  const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
-    show.mock.calls.map(([card]) => card.title);
 
-  it('flies directly to the orbits and leaves the sky unobscured until a star is tapped', async () => {
+  it('flies directly to the orbits, and nearer on a star’s name, with nothing over the sky', async () => {
     const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);
     shown.show?.(off, JD);
@@ -795,12 +810,9 @@ describe('going in to the black hole', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(show).not.toHaveBeenCalled();
     expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
-    // A star's name tapped: their card again. Back to Earth: gone in no more.
     shown.pick?.('centre-S2');
-    expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');
-    const leave = show.mock.calls.at(-1)?.[0].related?.at(-1);
-    leave?.run();
-    expect(change.mock.calls.at(-1)?.[0](inside).centre).toBeNull();
+    expect(context.camera.zoomTo).toHaveBeenCalledOnce();
+    expect(show).not.toHaveBeenCalled();
     shown.show?.(off, JD);
   });
 

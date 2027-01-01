@@ -1,9 +1,10 @@
-/* The story of a place waits for the camera to be there. */
+/* The story of a place waits for the camera to be there, and is not told of one flown past. */
 .place-notes {
   transition: opacity 0.4s;
 }
 
-.galaxy-flying .place-notes {
+.galaxy-flying .place-notes,
+.hole-travelling .place-notes {
   opacity: 0;
   pointer-events: none;
 }
