@@ -27,10 +27,15 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   const box = await name.boundingBox();
   if (box === null) throw new Error('no name to tap beside');
   await page.mouse.click(box.x - 9, box.y + box.height / 2);
+  // That one tap goes all the way in. Its ring, and its card, are on the way back out.
+  const stage = page.getByRole('dialog', { name: /, close up$/ });
+  await expect(stage).toHaveAccessibleName(`${other}, close up`);
   await expect(globe).toHaveAttribute(
     'data-framed',
     `galactic:${other.toLowerCase().replaceAll(' ', '-')}`,
   );
+  await stage.getByRole('button', { name: '← Milky Way' }).click();
+  await expect(stage).toBeHidden();
   await page.getByRole('button', { name: `About ${other}` }).click();
   const card = page.getByRole('dialog', { name: other });
   await expect(card).toContainText('times the Sun’s mass');
@@ -38,6 +43,7 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   const list = page.getByRole('dialog', { name: 'Black holes of the Milky Way' });
   await expect(list.getByRole('listitem')).toHaveCount(83);
   await list.getByRole('listitem').first().getByRole('button').click();
+  await expect(stage).toHaveAccessibleName('Gaia BH27, close up');
   await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
   expect(asked).toHaveLength(1);
 });
@@ -256,8 +262,11 @@ test('a phone’s drawer opens a topic from a link, with its whole list a pull a
   await expect(drawer).toHaveAttribute('data-position', 'full');
   await expect(drawer).toContainText('a star with reported planets');
   await drawer.getByRole('button', { name: /^Black holes/ }).click();
-  // A line flies to the thing; Back returns to the Galaxy with the drawer as it was.
+  // A line goes in to the thing; the ways back return to the Galaxy with the drawer as it was.
   await drawer.locator('[data-hole="gaia-bh27"]').click();
+  const stage = page.getByRole('dialog', { name: 'Gaia BH27, close up' });
+  await stage.getByRole('button', { name: '← Milky Way' }).click();
+  await expect(stage).toBeHidden();
   await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
   await expect(drawer).toBeHidden();
   await page.getByRole('button', { name: '← Back', exact: true }).click();
@@ -349,9 +358,15 @@ test('on a wide screen the Galaxy’s side panel holds what a phone’s drawer h
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size?.height ?? 0);
     await expect(panel.getByRole('button', { name: 'Stars', exact: true })).toBeInViewport();
   });
-  await test.step('When a line is picked, Then it goes there', async () => {
+  await test.step('When a line is picked, Then it goes in, and browser Back comes straight home', async () => {
     await panel.locator('[data-hole="gaia-bh27"]').click();
+    const stage = page.getByRole('dialog', { name: 'Gaia BH27, close up' });
+    await expect(stage).toBeVisible();
     await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
+    await page.goBack();
+    await expect(stage).toBeHidden();
+    await expect(globe).toHaveAttribute('data-framed', 'earth');
+    await expect(panel.getByRole('heading', { name: 'Black holes' })).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

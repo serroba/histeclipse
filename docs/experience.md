@@ -142,7 +142,8 @@ Start at `?t=2024-05-08T12:00&cam=45,143.5,100800000000000` and open **Black hol
 Tap **Sagittarius A***, watch the distance fall as the stars draw apart and follow the
 orbits into view. **Back** should restore the same angle, distance and open list.
 
-Choose **Gaia BH1**. At its ring, tap **Go in** and watch the orbit grow against the sky.
+Choose **Gaia BH1**. That one tap should pass its ring, with no controls showing on the way, and
+carry on until the orbit has grown against the sky.
 Return through **← Milky Way** and **Back**. Try **Watch a black hole feed** and press
 **Back** during the flight. The close-up should stay closed. With reduced motion, check
 that the same stops are available immediately.

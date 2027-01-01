@@ -27,7 +27,7 @@ function wayTo(host: LayerHost, { ra, dec, kpc }: BlackHole): HoleVisit['passage
     function settle() {
       path?.restore();
       path = null;
-      host.container.classList.remove('neb-travelling');
+      host.container.classList.remove('neb-travelling', 'hole-travelling');
     }
     return {
       at(t) {
@@ -40,7 +40,7 @@ function wayTo(host: LayerHost, { ra, dec, kpc }: BlackHole): HoleVisit['passage
           const target = new Vector3(...at).applyMatrix4(galaxy.matrix);
           if (target.clone().applyMatrix4(host.camera.matrixWorldInverse).z < 0) {
             path = travel(host, galaxy as Group, target);
-            host.container.classList.add('neb-travelling');
+            host.container.classList.add('neb-travelling', 'hole-travelling');
           }
         }
         // On a phone the orbit sits above the text. Aim at the same pixel in

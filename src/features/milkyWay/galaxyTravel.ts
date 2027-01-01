@@ -157,6 +157,13 @@ function arrive(
   };
 }
 
+/** Where one tap on `id` ends: a black hole's all the way in, past its ring. The way back out
+ * stops at the ring. An arm, the Sun and the flare have no close-up. */
+function landing(id: string): ViewState['centre'] | 'close-up' {
+  if (id === 'centre') return 'sgra';
+  return blackHoleName(id) === undefined ? null : 'close-up';
+}
+
 interface GalaxyTravel {
   show(state: ViewState): void;
   back(): void;
@@ -166,7 +173,7 @@ interface GalaxyTravel {
   pick(id: string): void;
 }
 
-/** Keep the scene interactive. A separate tap on the name opens the full evidence card. */
+/** Keep the scene interactive. At a ring, a tap on the name opens the full evidence card. */
 export function galaxyTravel(
   context: FeatureContext<'camera'>,
   overview: () => void,
@@ -250,8 +257,7 @@ export function galaxyTravel(
       visit(key, 'close-up');
     },
     pick(id: string) {
-      if (id === 'centre') visit(id, 'sgra');
-      else if (id === 'sun' || galacticName(id) !== undefined) visit(id);
+      if (id === 'centre' || id === 'sun' || galacticName(id) !== undefined) visit(id, landing(id));
     },
   };
 }
