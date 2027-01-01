@@ -1,6 +1,9 @@
-/** Small bodies follow the camera scale and the moment, alongside the planets (#372, #1329). */
+/**
+ * Small bodies follow the camera scale and the moment, alongside the planets (#372, #1329). A tap
+ * on one's name goes to it, and tells of it beside the view.
+ */
 import { isDwarfPlanet } from '../../astro/dwarfPlanets';
-import { loadNearEarth, type NearEarthBody } from '../../astro/nearEarth';
+import { loadNearEarth, nearEarthPosition, type NearEarthBody } from '../../astro/nearEarth';
 import type { Triple } from '../../globe/layerHost';
 import type { Globe } from '../../globe/globe';
 import {
@@ -13,7 +16,9 @@ import {
 import { loadOnce } from '../../state/loadOnce';
 import { onChange, type When } from '../../state/redraws';
 import { PLANETS_SHOWN_BEYOND, type ViewState } from '../../state/viewState';
-import type { MarkerCard } from '../../ui/markerCard';
+import type { MarkerCardContent } from '../../ui/markerCard';
+import { roamer } from '../../ui/told/roamer';
+import type { Tell } from '../../ui/told/things';
 import type { PartContext } from '../part';
 import { asteroidBelt, type SceneAsteroid } from './beltLayer';
 import { asteroidCard } from './card';
@@ -34,6 +39,40 @@ const ranges: Record<BodyGroup, FadeRange> = {
   'scattered-disc': outer,
   detached: outer,
 };
+
+const EARTH_KM = 6378;
+
+/** A body gone to: where it is from the Sun, which group it shows with, and what is told of it. */
+interface Found {
+  readonly km: Triple;
+  readonly group: BodyGroup;
+  readonly card: MarkerCardContent;
+}
+
+function foundIn(
+  nearEarth: readonly NearEarthBody[],
+  asteroids: Asteroids['asteroids'],
+  id: string | null,
+  jdTT: number,
+): Found | null {
+  const close = nearEarth.find(({ number }) => number === id);
+  const at = close === undefined ? null : nearEarthPosition(close, jdTT);
+  if (close !== undefined && at !== null) {
+    return { km: at, group: 'near-earth', card: nearEarthCard(close, jdTT) };
+  }
+  const asteroid = asteroids.find(({ number }) => number === id);
+  if (asteroid === undefined) return null;
+  const { group } = asteroid;
+  return { km: asteroidPosition(asteroid, jdTT), group, card: asteroidCard(asteroid, jdTT) };
+}
+
+/** The one told of is named, before any whose name would meet its. */
+function toldFirst(placed: readonly SceneAsteroid[], told: string | null): SceneAsteroid[] {
+  return [
+    ...placed.filter(({ number }) => number === told).map((body) => ({ ...body, named: true })),
+    ...placed.filter(({ number }) => number !== told),
+  ];
+}
 
 function positions(
   data: Asteroids,
@@ -64,8 +103,8 @@ interface AsteroidContext extends Pick<
   PartContext,
   'base' | 'fetchJson' | 'store' | 'notify' | 'ephemerides'
 > {
-  readonly globe: Pick<Globe, 'addLayer'>;
-  readonly showCard: MarkerCard['show'];
+  readonly globe: Pick<Globe, 'addLayer' | 'setCamera'>;
+  readonly tell: Tell;
 }
 
 export function mountAsteroids(context: AsteroidContext): {
@@ -84,6 +123,16 @@ export function mountAsteroids(context: AsteroidContext): {
       draw(context.store.get());
     },
   };
+  const gone = roamer('asteroids', {
+    tell: context.tell,
+    change: (update) => {
+      context.store.set(update);
+    },
+    setCamera: (camera) => {
+      context.globe.setCamera(camera);
+    },
+    refresh: loading.refresh,
+  });
   const load = loadOnce<Asteroids>({
     fetch: () => loadAsteroids(`${context.base}data/asteroids.json`, context.fetchJson),
     what: 'the asteroids',
@@ -97,25 +146,32 @@ export function mountAsteroids(context: AsteroidContext): {
     retryInNotice: true,
   });
 
+  const found = (id: string | null, jdTT: number): Found | null =>
+    foundIn(nearEarth.value() ?? [], load.value()?.asteroids ?? [], id, jdTT);
+
   function draw(state: ViewState): void {
     if (moment === null) return;
     const distance = smallBodyDistance(state);
     if (distance === 0) {
       if (drawn) belt.update(null);
       drawn = false;
+      gone.keep(null);
       return;
     }
     load.want();
-    const near = fadeAt(distance, inner);
-    if (near > 0) nearEarth.want();
+    const close = fadeAt(distance, inner);
+    if (close > 0) nearEarth.want();
     // The bodies part loads the planets and shows the moment again when they arrive.
     const earth = context.ephemerides.planets()?.heliocentric('earth', moment);
     const data = load.value();
     if (earth === undefined || data === null) return;
     const placed = positions(data, moment, earth, distance);
-    if (near > 0) placed.push(...nearEarthInView(nearEarth.value() ?? [], moment, earth, near));
-    belt.update(placed);
+    if (close > 0) placed.push(...nearEarthInView(nearEarth.value() ?? [], moment, earth, close));
+    const told = gone.told();
+    belt.update(toldFirst(placed, told));
     drawn = true;
+    const shown = placed.some(({ number }) => number === told);
+    gone.keep(shown ? (found(told, moment)?.card ?? null) : null);
   }
 
   return {
@@ -129,13 +185,8 @@ export function mountAsteroids(context: AsteroidContext): {
     pick(key: string) {
       if (!key.startsWith('asteroid:') || moment === null || !drawn) return;
       const id = key.slice('asteroid:'.length);
-      const close = nearEarth.value()?.find((each) => each.number === id);
-      if (close !== undefined) {
-        context.showCard(nearEarthCard(close, moment));
-        return;
-      }
-      const asteroid = load.value()?.asteroids.find((each) => each.number === id);
-      if (asteroid !== undefined) context.showCard(asteroidCard(asteroid, moment));
+      const body = found(id, moment);
+      if (body !== null) gone.go(id, body.km, ranges[body.group][1] * EARTH_KM);
     },
   };
 }

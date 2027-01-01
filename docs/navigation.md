@@ -146,7 +146,7 @@ Rules:
   where it draws. The deep-time bar's chips stay for now as that bar's way to turn its layers on
   (with their notes); folding them into these is left for the Time control (#730).
 - **Small bodies follow the zoom.** Asteroids and dwarf planets appear at the scale of their
-  orbits. Zoom closer for more names and tap a name to explore it. Their sources stay available
+  orbits. Zoom closer for more names and tap a name to go to it. Their sources stay available
   in Sources while they are in view.
 - **Stories are Life's, not Layers' (#2246).** The 14 stories of life (feathers, flowers, horses
   and the rest) are each told through a layer, so links and chips keep working, but Layers and the
@@ -172,7 +172,7 @@ Rules:
   the asteroids do: the comets among the planets, the edges of the Sun's wind past the Kuiper belt.
   Layers and the zoom rail do not offer them. A link, Explore or Search turns the layer on, which
   goes out to where they are and draws them at any distance. With the comets on, the date stays in
-  view; a comet's card offers that as **Follow the comets by date**. A layer says where the zoom
+  view; a comet's story offers that as **Follow the comets by date**. A layer says where the zoom
   draws it in its own file (`follows` in `src/layers`).
 - **The planets' orbits are lines to read the view by (#2245).** The zoom draws them, fainter than
   their layer does, from past the Moon to past the Kuiper belt. They are lines we add, not things that are there, so
@@ -216,6 +216,14 @@ stands in the same corner, and picking one flies there. On a phone the story tak
 screen and the time bar waits until it is put away.
 
 To tell of a new kind of thing, call `context.cards.tell` with its card's content.
+
+### Comets, asteroids and dwarf planets
+
+A tap on a name takes the view to just beyond the body, looking back at the Sun, far enough out
+that its neighbours stay drawn. The same corner tells of it: what it is known for or how big it
+is first, then where it is and how well that is known. Its name is kept before any it would meet.
+The story follows the date, and goes when the view leaves the body's distances or **×** puts it
+away. Where one was only tapped, the next tap takes its place (`src/ui/told/roamer.ts`).
 
 ### Exploring the Milky Way
 

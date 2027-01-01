@@ -560,7 +560,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const featuresStart = performance.now();
   const features = mountFeatures(FEATURES, featureCore, capabilities);
   performance.measure('viewer.features', { start: featuresStart });
-  const asteroids = mountAsteroids({ ...partContext, globe, showCard: markerCard.show });
+  const asteroids = mountAsteroids({ ...partContext, globe, tell });
   const [deltaT, lunarCatalog, solarCatalog] = await startupCatalogues(base, fetchJson);
   clock.bind(deltaT);
   famous.load();

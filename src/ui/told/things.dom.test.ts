@@ -108,6 +108,18 @@ describe('a thing told of beside the view', () => {
     expect(corner()?.querySelector('h3')?.textContent).toBe('Webb');
   });
 
+  it('Given one only tapped, When another is, Then it gives way, and does not come back after', async () => {
+    const { tell, corner, button, shown } = mounted();
+    const away = vi.fn();
+    tell('a', { ...thing('Halley', {}, false), away });
+    await shown('Halley');
+    tell('b', thing('Vesta', {}, false));
+    await shown('Vesta');
+    expect(away).toHaveBeenCalledOnce();
+    button('Put away')?.click();
+    expect(corner()).toBeNull();
+  });
+
   it('Given the same thing told again with more known, Then what was open stays open, and its turn is kept', async () => {
     const { tell, corner, shown } = mounted();
     tell('a', thing('Webb'));

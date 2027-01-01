@@ -35,8 +35,17 @@ export function mountThings(container: HTMLElement): Tell {
       if (!told.delete(by)) return;
     } else {
       // A new thing comes last, and so shows. One told again keeps its turn.
-      if (told.get(by)?.key !== thing.key) told.delete(by);
+      const again = told.get(by)?.key === thing.key;
+      if (!again) told.delete(by);
       told.set(by, thing);
+      // One that was only tapped gives way to a new one, and does not come back after it.
+      const before = again
+        ? []
+        : [...told].filter(([each, { stays }]) => each !== by && stays !== true);
+      for (const [each, { away }] of before) {
+        told.delete(each);
+        away?.();
+      }
     }
     if (show !== null) {
       show(latest());

@@ -1,6 +1,6 @@
 /**
- * A comet's card (#1329): what it is, the return it is on (when nearest the Sun, and how near),
- * its lap, how well its place is known, and what it is known for, with its sources.
+ * What is told of a comet (#1329): what it is known for, what it is, the return it is on (when
+ * nearest the Sun, and how near), its lap, and how well its place is known, with its sources.
  */
 
 import { lapDays, type Apparition, type Comet } from '../../astro/comets';
@@ -41,7 +41,9 @@ export function cometCard(comet: Comet, apparition: Apparition, jdTT: number): M
   return {
     title: comet.name,
     facts: [
-      ['What', kind(comet, apparition)],
+      // What it is known for leads, where it is known for something.
+      ...(note === undefined ? [] : [['What', note.text] as const]),
+      [note === undefined ? 'What' : 'Kind', kind(comet, apparition)],
       [
         'This return',
         `${apparition.predicted === true ? 'To be nearest' : jdTT < apparition.perihelionJdTT ? 'Nearest' : 'Was nearest'} the Sun on ${dated(apparition.perihelionJdTT)}, ${nearest}`,
@@ -60,7 +62,6 @@ export function cometCard(comet: Comet, apparition: Apparition, jdTT: number): M
           ? `Predicted: its newest orbit carried on with the planets’ pull; drawn within ${apparition.offDegrees.toFixed(1)}° of that, seen from the Sun`
           : `Within ${apparition.offDegrees.toFixed(1)}° of JPL’s place on this return, seen from the Sun`,
       ],
-      ...(note === undefined ? [] : [['Known for', note.text] as const]),
     ],
     links: [
       { label: 'JPL Small-Body Database', href: sbdb },

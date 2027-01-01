@@ -22,7 +22,7 @@ describe('Apophis, Bennu and Ryugu (#1329)', () => {
     const bennu = bodies[1];
     if (bennu === undefined) throw new Error('no Bennu');
     const facts = new Map(nearEarthCard(bennu, JD).facts);
-    expect(facts.get('Across')).toBe('484 m');
+    expect(facts.get('What')).toContain('484 m across');
     expect(facts.get('Orbit')).toMatch(
       /^0\.\d\d to 1\.\d\d AU from the Sun, once round every 1\.\d\d years$/,
     );

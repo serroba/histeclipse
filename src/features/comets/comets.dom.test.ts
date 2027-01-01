@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PlanetEphemeris } from '../../astro/planets';
 import type { LayerHost, Triple } from '../../globe/layerHost';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
-import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Tell } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { cometsFeature } from '.';
 
@@ -27,7 +27,8 @@ function mounted({ planetsLoaded = true, toScene = true, failing = false } = {})
   const container = document.createElement('div');
   document.body.replaceChildren(container);
   const scene = new Scene();
-  const cards: MarkerCardContent[] = [];
+  const tell = vi.fn<Tell>();
+  const setCamera = vi.fn();
   const renders = vi.fn();
   const laidOut: unknown[] = [];
   let afterRender: (() => void) | null = null;
@@ -56,7 +57,8 @@ function mounted({ planetsLoaded = true, toScene = true, failing = false } = {})
     notify,
     refresh,
     change,
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+    cards: { tell },
+    camera: { setCamera },
     ephemerides: { planets: () => (planetsLoaded ? planets : null), loadPlanets },
   } as unknown as FeatureContext<Capability>;
   const shown = cometsFeature.mount(context, context);
@@ -65,7 +67,13 @@ function mounted({ planetsLoaded = true, toScene = true, failing = false } = {})
     shown,
     container,
     group,
-    cards,
+    tell,
+    setCamera,
+    /** What was last told of, if anything. */
+    told: () => {
+      const thing = tell.mock.lastCall?.[1];
+      return thing !== undefined && thing !== null && 'card' in thing ? thing : null;
+    },
     refresh,
     change,
     notify,
@@ -95,7 +103,7 @@ describe('the comets as a feature (#1329)', () => {
   });
 
   it('Given the layer off, Then the zoom draws them out among the planets, fading in and out (#2245)', async () => {
-    const { shown, container, group, refresh, cards, change } = mounted();
+    const { shown, container, group, refresh, told, change } = mounted();
     shown.show?.(out(60_000), JD);
     // No chip: it is not a layer turned on.
     expect(shown.load?.()).toBeNull();
@@ -113,14 +121,17 @@ describe('the comets as a feature (#1329)', () => {
     expect(dot()).toBeGreaterThan(0);
     expect(dot()).toBeLessThan(1);
     expect(container.querySelector<HTMLElement>('.comet-name')?.style.opacity).toBe(String(dot()));
-    // A card there offers to keep the date, which turns the layer on.
+    // Gone to there, it offers to keep the date, which turns the layer on and gives it its place.
     shown.pick?.('halley');
-    expect(cards[0]?.action?.label).toBe('Follow the comets by date');
-    cards[0]?.action?.run();
+    shown.show?.(out(60_000), JD);
+    expect(told()?.card.action?.label).toBe('Follow the comets by date');
+    told()?.card.action?.run();
     expect(change.mock.lastCall?.[0](off).layers.has('comets')).toBe(true);
+    expect(told()).toBeNull();
     shown.show?.(on, JD);
     shown.pick?.('halley');
-    expect(cards[1]?.action).toBeUndefined();
+    shown.show?.(on, JD);
+    expect(told()?.card.action).toBeUndefined();
     for (const gone of [out(3), out(20_000_000), { ...out(60_000), mode: 'sky' as const }]) {
       shown.show?.(out(60_000), JD);
       shown.show?.(gone, JD);
@@ -154,15 +165,25 @@ describe('the comets as a feature (#1329)', () => {
     expect(laidOut).toHaveLength(1);
   });
 
-  it('Given a tap on Halley’s name, Then its card; on a comet not drawn, none', async () => {
-    const { shown, cards } = await loaded();
-    shown.pick?.('halley');
-    expect(cards[0]?.title).toBe('Halley');
+  it('Given a tap on Halley’s name, Then the view goes beyond it and it is told of; one not drawn, nothing', async () => {
+    const { shown, told, change, setCamera, container } = await loaded();
     shown.pick?.('no-such-comet');
-    // Encke's comet had no return in 1600: no card.
+    expect(setCamera).not.toHaveBeenCalled();
+    shown.pick?.('halley');
+    const view = change.mock.lastCall?.[0](on);
+    expect(view).toMatchObject({ focus: 'sun', view: 'free', on: null });
+    expect(setCamera).toHaveBeenCalledWith(view?.camera);
+    shown.show?.(on, JD);
+    expect(told()?.card.title).toBe('Halley');
+    expect(container.querySelector('.comet-name')?.textContent).toBe('Halley');
+    // In 1600 it was between returns JPL has no orbit near: it is told of no more.
     shown.show?.(on, 2_305_448);
+    expect(told()?.card.title ?? null).toBe(
+      container.textContent.includes('Halley') ? 'Halley' : null,
+    );
+    // Encke's comet had no return then.
     shown.pick?.('encke');
-    expect(cards).toHaveLength(1);
+    expect(setCamera).toHaveBeenCalledOnce();
   });
 
   it('Given the planets not yet loaded, Then it asks for them and waits', async () => {
