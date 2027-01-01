@@ -1,5 +1,5 @@
 import { lazyFeature } from '../lazyFeature';
-import { energyHere } from '../energyPlace';
+import { energyHere, sideChapter } from '../energyPlace';
 import { NEEDS } from './needs';
 
 export const energyFeature = lazyFeature({
@@ -11,6 +11,7 @@ export const energyFeature = lazyFeature({
     state.ma,
     state.focus,
     state.energyView,
+    state.energyChapter,
     state.energyBy,
     state.energyArea,
     state.energyPeer,
@@ -20,6 +21,6 @@ export const energyFeature = lazyFeature({
     state.projection,
     state.location,
   ],
-  wanted: energyHere,
+  wanted: (state) => energyHere(state) || sideChapter(state) !== null,
   body: () => import('./body').then(({ mountEnergy }) => mountEnergy),
 });

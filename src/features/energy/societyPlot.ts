@@ -1,6 +1,12 @@
-import { elementAt } from '../src/util/arrays';
-import { fmt } from './helpers';
-import type { Point, Metric } from '../src/data/societyRates';
+import { fmt } from '../../data/energyTables';
+import type { Point, Metric } from '../../data/societyRates';
+
+const left = 60;
+const right = 23;
+export function calendarYear(fraction: number, first: number, last: number): number {
+  const at = (fraction * 336 - left) / (336 - left - right);
+  return Math.round(first + Math.min(1, Math.max(0, at)) * (last - first));
+}
 
 export interface Track {
   name: string;
@@ -14,10 +20,11 @@ export function plot(
   last: number,
   focus: number,
   unit: string,
+  compact = false,
 ): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const width = window.innerWidth < 650 ? 336 : 760;
-  const height = width === 336 ? 175 : 220;
+  const width = compact || window.innerWidth < 650 ? 336 : 760;
+  const height = compact ? 122 : width === 336 ? 175 : 220;
   svg.setAttribute('viewBox', '0 0 ' + String(width) + ' ' + String(height + 34));
   svg.setAttribute('role', 'img');
   svg.setAttribute(
@@ -34,11 +41,11 @@ export function plot(
   const high = Math.max(...values) || 1;
   const base = 10 ** Math.floor(Math.log10(high / 4));
   const step = Math.ceil(high / 4 / base) * base;
-  const x = (year: number) => 60 + ((width - 83) * (year - first)) / (last - first);
+  const x = (year: number) => left + ((width - left - right) * (year - first)) / (last - first);
   const y = (value: number) => height - ((height - 14) * value) / (4 * step);
   for (let i = 0; i <= 4; i++) {
     const cy = y(step * i);
-    add('line', { class: 'grid', x1: 60, x2: width - 23, y1: cy, y2: cy });
+    add('line', { class: 'grid', x1: left, x2: width - right, y1: cy, y2: cy });
     add('text', { x: 53, y: cy + 4, 'text-anchor': 'end' }, fmt(i * step, 3));
   }
   const ticks = width === 336 ? 3 : 5;
@@ -50,24 +57,42 @@ export function plot(
   add('line', { class: 'cursor', x1: x(focus), x2: x(focus), y1: 7, y2: height });
   for (const [i, track] of tracks.entries()) {
     const cls = i === 0 ? 'left' : 'right';
-    let path = '';
-    const marks: [number, number, number][] = [];
-    for (const [j, row] of track.points.entries()) {
-      const value = row[metric];
-      if (value === null) continue;
-      const year = row.year - track.origin;
-      const px = x(year),
-        py = y(value);
-      const prev = j > 0 ? elementAt(track.points, j - 1) : null;
-      const next = track.points[j + 1];
-      const join =
-        prev !== null && prev[metric] !== null && !row.breakBefore && prev.year + 1 === row.year;
-      path += (join ? 'L' : 'M') + String(px) + ' ' + String(py);
-      if (year === focus || (!join && (!next || next.breakBefore || next[metric] === null)))
-        marks.push([px, py, year === focus ? 5 : 2.5]);
-    }
+    const { path, marks } = curve(track, metric, focus, x, y);
     if (path) add('path', { class: cls, d: path });
     for (const [cx, cy, r] of marks) add('circle', { class: cls, cx, cy, r });
   }
   return svg;
+}
+
+function connected(before: Point | undefined, after: Point | undefined, metric: Metric) {
+  return (
+    before !== undefined &&
+    before.year + 1 === after?.year &&
+    !after.breakBefore &&
+    before[metric] !== null &&
+    after[metric] !== null
+  );
+}
+
+function curve(
+  track: Track,
+  metric: Metric,
+  focus: number,
+  x: (n: number) => number,
+  y: (n: number) => number,
+) {
+  let path = '';
+  const marks: [number, number, number][] = [];
+  for (const [j, row] of track.points.entries()) {
+    const value = row[metric];
+    if (value === null) continue;
+    const year = row.year - track.origin;
+    const px = x(year),
+      py = y(value);
+    const join = connected(track.points[j - 1], row, metric);
+    path += (join ? 'L' : 'M') + String(px) + ' ' + String(py);
+    if (year === focus || (!join && !connected(row, track.points[j + 1], metric)))
+      marks.push([px, py, year === focus ? 5 : 2.5]);
+  }
+  return { path, marks };
 }

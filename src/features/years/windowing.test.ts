@@ -412,6 +412,19 @@ describe('one clock for societal energy', () => {
     await settle();
     expect(store.get().yearsWindow).toEqual({ first: 1800, last: 1969 });
   });
+  it('restores a manual time window after a visit to fuel extraction', async () => {
+    const origin = energy(1850, 'societies', 1840, 1900);
+    const store = createStore(origin);
+    const track = windowing(store, () => WHOLE);
+    track.fitNew(origin, false);
+    track.fitNew(
+      { ...origin, layers: new Set(['extraction']), energyChapter: 'extraction' },
+      false,
+    );
+    track.fitNew(origin, false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual(origin.yearsWindow);
+  });
   it('plays whole years, honours the chosen level and leaves monthly comparisons alone', () => {
     const state = energy(2023, 'societies', 1990, 2024);
     const head = yearPlayhead();

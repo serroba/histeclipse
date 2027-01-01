@@ -19,8 +19,7 @@ import { WORLD_SPANS, WORLD_YEARS, type WorldAccount } from '../../data/worldYea
 import type { LayerLoad } from '../../state/activeLayers';
 import { loadOnce, reportAll } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
-import { astronomicalYear } from '../../time/year';
-import { moveToYear } from '../../time/yearInput';
+import { returnToMap, switchAccount } from './worldTravel';
 import { element } from '../../ui/dom';
 import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import { getJson } from '../../util/fetchJson';
@@ -158,6 +157,7 @@ const destinations: Record<WorldAccount, string> = {
 };
 
 function worldPanel(
+  chapters: HTMLElement,
   open: () => void,
   loader: Context,
   go: (year: number) => void,
@@ -200,6 +200,7 @@ function worldPanel(
       title,
       element('div', { class: 'world-actions' }, button, ...switches),
       entry,
+      chapters,
       body,
     );
     joinGlobePanels(host.container, panel, 3);
@@ -233,41 +234,12 @@ function worldPanel(
   };
 }
 
-function returnToMap(context: Context, previous: ViewState | null) {
-  if (previous) context.camera.setCamera(previous.camera, 'instant');
-  context.change((state) => {
-    const year = Math.min(2024, Math.max(1990, state.time.date.year));
-    return (
-      previous ?? {
-        ...state,
-        energyView: 'countries',
-        time: moveToYear(state.time, astronomicalYear(year)),
-        yearsWindow: { first: 1990, last: 2024 },
-      }
-    );
-  }, 'step');
-}
-
-function switchAccount(context: Context, account: WorldAccount) {
-  context.change((state) => {
-    const span = WORLD_SPANS[account];
-    const year = state.time.date.year;
-    return {
-      ...state,
-      energyView: account,
-      yearsWindow: {
-        first: Math.min(year, span.first),
-        last: Math.max(year, span.last),
-      },
-    };
-  }, 'step');
-}
-
 /** Return to the selected country, date and zoom even after exploring earlier years. */
 export function worldView(
   context: Context,
   open: () => void,
   shared: Sources,
+  chapters: HTMLElement,
 ): {
   open(): void;
   show(state: ViewState, on: boolean): void;
@@ -282,6 +254,7 @@ export function worldView(
   let active = false;
   let key = '';
   const panel = mountWorld(
+    chapters,
     open,
     context,
     () => account,
@@ -368,6 +341,7 @@ function records(context: Context, shared: Sources) {
 }
 
 function mountWorld(
+  chapters: HTMLElement,
   open: () => void,
   context: Context,
   account: () => WorldAccount,
@@ -376,6 +350,7 @@ function mountWorld(
 ) {
   return context.globe.addLayer(
     worldPanel(
+      chapters,
       open,
       context,
       (year) => {

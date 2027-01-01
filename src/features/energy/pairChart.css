@@ -1,0 +1,59 @@
+.pair-chart summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding-block: 9px;
+}
+.pair-chart[open] {
+  margin-bottom: 10px;
+}
+.pair-chart small {
+  display: block;
+  color: var(--ink-muted);
+}
+.pair-chart button {
+  width: 100%;
+  margin-top: 6px;
+}
+.pair-plot {
+  margin: 6px 0;
+  background: #071122;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+.pair-plot svg {
+  display: block;
+  width: 100%;
+}
+.pair-plot text {
+  fill: var(--ink-muted);
+  font: 12px system-ui;
+}
+.pair-plot .grid {
+  stroke: #243751;
+}
+.pair-plot .cursor {
+  stroke: white;
+  stroke-dasharray: 3 3;
+}
+.pair-plot path {
+  fill: none;
+  stroke-width: 2;
+  stroke: #66ffdf;
+}
+.pair-plot path.right {
+  stroke: #ffbc63;
+  stroke-dasharray: 6 3;
+}
+.pair-plot circle {
+  stroke: #071122;
+  fill: #66ffdf;
+}
+.pair-plot circle.right {
+  fill: #ffbc63;
+}
+.pair-series {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
