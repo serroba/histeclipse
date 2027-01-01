@@ -37,3 +37,9 @@
 .flower-ink.is-kind-insect {
   --find: rgb(165 150 245);
 }
+
+/* The fossil field (#2797): the same magenta counts as the Fossils layer, under the named finds.
+   Fossils’ own sheet is already on the page; these rules keep the field if that layer never loads. */
+.empire-label.fossil-cell.is-flowering-plants {
+  --fossil: rgb(196 60 140 / 0.75);
+}

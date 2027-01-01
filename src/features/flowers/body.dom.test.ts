@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import sites from '../../../public/data/flowers.json';
 import featherSites from '../../../public/data/feathers.json';
+import fossils from '../../../public/data/fossils.json';
+import { fossilsAt, type Fossils } from '../../data/fossils';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
@@ -14,7 +16,7 @@ const on: ViewState = { ...off, layers: withLayer(off.layers, 'flowers', true), 
 const JD = 2451545;
 
 function fakeContext(chartSlot = document.createElement('div')) {
-  const drawn: unknown[] = [];
+  const layers: unknown[][] = [];
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const context = {
@@ -22,34 +24,98 @@ function fakeContext(chartSlot = document.createElement('div')) {
     base: '/',
     fetchJson: (url: string) =>
       Promise.resolve(
-        new Response(JSON.stringify(url.endsWith('feathers.json') ? featherSites : sites)),
+        new Response(
+          JSON.stringify(
+            url.endsWith('feathers.json')
+              ? featherSites
+              : url.endsWith('fossils.json')
+                ? fossils
+                : sites,
+          ),
+        ),
       ),
-    globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
+    globe: {
+      addLayer: () => {
+        const into: unknown[] = [];
+        layers.push(into);
+        return { update: (input: unknown) => into.push(input) };
+      },
+    },
     notify: vi.fn(),
     cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
     anchors: { open: vi.fn() },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, chartSlot };
+  return { context, layers, cards, refresh, chartSlot };
 }
 
-const marked = (drawn: readonly unknown[]) =>
-  (drawn.at(-1) as readonly { find: { id: string } }[]).map((mark) => mark.find.id);
+const marked = (layers: readonly unknown[][]) =>
+  ((layers[1]?.at(-1) ?? []) as readonly { find: { id: string } }[]).map((mark) => mark.find.id);
+
+const field = (layers: readonly unknown[][]) =>
+  layers[0]?.at(-1) as readonly { group: string; latitude: number; longitude: number }[] | null;
 
 describe('the flowers, the feature’s body (#1599)', () => {
   it('says it is loading, then marks the finds near the moment, Portugal’s pollen among them', async () => {
     const fake = fakeContext();
     const shown = mountFlowers(fake.context);
     shown.show?.(on, JD);
-    expect(shown.said?.()).toBe('Loading the flowering plants’ finds…');
+    expect(shown.said?.()).toMatch(/^Loading the flowering plants’ finds…/);
     await vi.waitFor(() => {
       expect(fake.refresh).toHaveBeenCalled();
     });
     shown.show?.(on, JD);
-    expect(marked(fake.drawn)).toContain('tricolpate-portugal');
+    expect(marked(fake.layers)).toContain('tricolpate-portugal');
     expect(shown.finds?.(on)).toContain(123);
     shown.pick?.('tricolpate-portugal');
     expect(fake.cards.at(-1)?.title).toBe('The oldest well-dated eudicot pollen');
+    shown.unpick?.();
+    shown.show?.(off, JD);
+    expect(shown.said?.() ?? null).toBeNull();
+  });
+
+  it('draws the Cretaceous flowering-plant field beside the named finds, and opens a cell’s card', async () => {
+    const fake = fakeContext();
+    const shown = mountFlowers(fake.context);
+    shown.show?.(on, JD);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    shown.show?.(on, JD);
+    await vi.waitFor(() => {
+      expect(field(fake.layers)?.length).toBeGreaterThan(0);
+    });
+    shown.show?.(on, JD);
+    expect(marked(fake.layers)).toContain('tricolpate-portugal');
+    expect(shown.said?.()).toMatch(/flowering-plant fossils recorded, 125–120 million years ago/);
+    expect(shown.said?.()).toMatch(/not how many lived/);
+    expect(fake.chartSlot.querySelector('.finds-said')?.textContent).toMatch(
+      /flowering-plant fossils recorded, 125–120 million years ago/,
+    );
+    const cell = field(fake.layers)?.[0];
+    if (cell === undefined) throw new Error('no cell');
+    shown.pick?.(`field:${String(cell.latitude)}:${String(cell.longitude)}`);
+    expect(fake.cards.at(-1)?.title).toMatch(/Flowering plants, 125–120 million years ago/);
+    expect(fake.cards.at(-1)?.note).toMatch(/not how many lived/);
+  });
+
+  it('keeps the Jurassic field off, and does not draw the cells twice when Fossils is on', async () => {
+    const fake = fakeContext();
+    const shown = mountFlowers(fake.context);
+    const jurassic: ViewState = { ...on, ma: 170 };
+    shown.show?.(jurassic, JD);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    shown.show?.(jurassic, JD);
+    expect(marked(fake.layers)).toContain('schmeissneria');
+    expect(field(fake.layers)).toBeNull();
+    const both: ViewState = { ...on, layers: withLayer(on.layers, 'fossils', true) };
+    shown.show?.(both, JD);
+    expect(field(fake.layers)).toBeNull();
+    expect(
+      fossilsAt(fossils as Fossils, 123).cells.some((cell) => cell.group === 'flowering-plants'),
+    ).toBe(true);
   });
 
   it('opens an amber find’s card at its moment, though unmarked', async () => {
@@ -61,7 +127,7 @@ describe('the flowers, the feature’s body (#1599)', () => {
       expect(fake.refresh).toHaveBeenCalled();
     });
     shown.show?.(amber, JD);
-    expect(marked(fake.drawn)).not.toContain('angimordella');
+    expect(marked(fake.layers)).not.toContain('angimordella');
     shown.pick?.('angimordella');
     expect(fake.cards.map((card) => card.title)).toEqual(['Angimordella burmitina']);
   });

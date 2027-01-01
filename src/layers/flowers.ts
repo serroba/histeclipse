@@ -6,7 +6,7 @@ export const flowers = layer({
   label: 'Flowers',
   summary: 'Flowering plants, from the first pollen to the first grasses.',
   about:
-    'Finds of flowering plants, from the first pollen to the first grasses, marked where the plates had them when they lived; the Jurassic claims are shown as argued. Tap one for what its paper says.',
+    'Finds of flowering plants, from the first pollen to the first grasses, marked where the plates had them when they lived; the Jurassic claims are shown as argued. From the Cretaceous, numbered cells show where flowering-plant fossils have been found and recorded. Tap a find for what its paper says, or a cell for its count.',
   spans: ['all'],
   scales: ['surface'],
   // The first flowers widely accepted, in the Early Cretaceous.
