@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { expect, globeRendered, test } from './support';
+import { pinch } from './touch';
 
 /** Bring a phone's faded names back, then go to the stop. */
 async function goTo(page: Page, rail: Locator, title: string, touch: boolean): Promise<void> {
@@ -63,3 +64,43 @@ for (const [width, height] of [
     });
   });
 }
+
+test('zooming in on a star goes to it, and zooming out comes back to the same view @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('./?t=2027-01-01T00:16Z&cam=-12.5092,134.2520,148330624954.92');
+  await globeRendered(page);
+  const vega = page.locator('.star-space-name', { hasText: 'Vega' });
+  await expect(vega).toBeVisible({ timeout: 25_000 });
+  const here = page.url();
+  const name = await vega.boundingBox();
+  if (!name) throw new Error('Vega has no place');
+  const visit = page.getByRole('dialog', { name: 'Exoplanets' });
+  await test.step('When zoomed in on, Then the star fills the view', async () => {
+    const [x, y] = [name.x, name.y + name.height / 2];
+    if (isMobile) await pinch(page, x, y, 40, 150);
+    else {
+      await page.mouse.move(x, y);
+      await page.mouse.wheel(0, -300);
+    }
+    await expect(visit.getByRole('heading', { name: 'Vega' })).toBeVisible({ timeout: 25_000 });
+    await expect(page).toHaveURL(/exo=91262%7Estar/);
+    await expect(visit).not.toHaveClass(/approaching|arriving/);
+  });
+  await test.step('When zoomed out past its surroundings, Then the map is as it was', async () => {
+    const box = await visit.locator('.exo-field canvas').boundingBox();
+    if (!box) throw new Error('The star has no view');
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await expect(async () => {
+      if (isMobile) await pinch(page, x, y, 230, 36);
+      else {
+        await page.mouse.move(x, y);
+        await page.mouse.wheel(0, 3400);
+      }
+      await expect(visit).toBeHidden({ timeout: 600 });
+    }).toPass({ timeout: 20_000 });
+    expect(page.url()).toBe(here);
+    await expect(vega).toBeVisible();
+  });
+});

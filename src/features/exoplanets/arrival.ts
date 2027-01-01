@@ -13,10 +13,17 @@ export function arrival(
   stage.classList.add('approaching');
   let active = true;
   let end: number | undefined;
+  // A trackpad runs on for a second after the fingers lift: the zoom that came here ends here,
+  // not in the star's surface.
+  const hush = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
   const finish = () => {
     if (!active) return;
     active = false;
     window.clearTimeout(end);
+    stage.removeEventListener('wheel', hush, true);
     stage.classList.remove('approaching', 'arriving', 'from-space');
     star.release();
   };
@@ -35,6 +42,7 @@ export function arrival(
       stage.style.setProperty('--from-star-x', String(x - box.left - box.width / 2) + 'px');
       stage.style.setProperty('--from-star-y', String(y - box.top - box.height / 2) + 'px');
       if (fromSpace) stage.classList.add('from-space');
+      else stage.addEventListener('wheel', hush, { capture: true, passive: false });
       stage.classList.add('arriving');
       // The viewer draws on its next animation frame. Keep the globe visible
       // through that first paint, including WebGL shader compilation.

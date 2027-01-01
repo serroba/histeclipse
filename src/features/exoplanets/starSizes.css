@@ -1,14 +1,4 @@
-/* The tap target reaches back to the star beside its name. */
-.star-space-name::after {
-  content: '';
-  position: absolute;
-  inset: -4px 0 -4px -10px;
-}
-
-.star-space-name.is-left::after {
-  inset: -4px -10px -4px 0;
-}
-
+/* A star beside the Sun on one scale (starSizes.ts). */
 .star-diameters {
   width: 100%;
   table-layout: fixed;

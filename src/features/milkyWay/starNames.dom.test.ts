@@ -97,17 +97,18 @@ function setup(want: Promise<readonly NamedStar[]>) {
     pickable: vi.fn(),
     afterRender: (fn: () => void) => hooks.push(fn),
   } as unknown as LayerHost;
-  const update = starNames(host, stars, want, () => Promise.resolve(new Set<number>()));
+  const add = vi.fn();
+  const update = starNames(host, stars, want, { add }, () => Promise.resolve(new Set<number>()));
   const frame = () => {
     for (const hook of [...hooks, ...hooks]) hook();
   };
   const shown = () =>
     [...container.querySelectorAll('.star-space-name')].map(({ textContent }) => textContent);
-  return { requestRender, update, frame, shown };
+  return { requestRender, add, update, frame, shown };
 }
 
 it('draws the names once their file is in, while the stars are in the scene', async () => {
-  const { requestRender, update, frame, shown } = setup(Promise.resolve(named));
+  const { requestRender, add, update, frame, shown } = setup(Promise.resolve(named));
   update(scale);
   frame();
   expect(shown()).toEqual([]);
@@ -116,7 +117,10 @@ it('draws the names once their file is in, while the stars are in the scene', as
   expect(requestRender).toHaveBeenCalled();
   frame();
   expect(shown()).toContain('Sirius');
-  expect(document.querySelector('[data-pick="galaxy:star-32349"]')?.textContent).toBe('Sirius');
+  expect(document.querySelector('[data-host="host-32349"]')?.textContent).toBe('Sirius');
+  // Each can be flown to, named just now or not.
+  const known = add.mock.calls.flatMap(([all]) => all as { name: string }[]);
+  expect(known.map(({ name }) => name)).toEqual(expect.arrayContaining(['Sirius', 'Far']));
   expect(shown()).not.toContain('Far');
   update(null);
   frame();

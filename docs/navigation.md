@@ -273,6 +273,8 @@ from the Sun. Each count includes disputed reports. Where the NASA Exoplanet Arc
 discovery, the row says how many reports are disputed. [The catalogue guide](exoplanets.md)
 explains the flags. Choose a marked star or a name in the list.
 **← Nearby stars** returns to the list at the same distance.
+Zooming in on a named star, or tapping its name, goes to that star, and zooming out comes back to
+the same view. Anywhere else in the sky, zooming in heads for the Sun.
 Swipe down on the title or topic row to put the list away. Pull the row back up to reopen it.
 Tapping **Planetary systems** also toggles the list. **Stars** opens the same chart as in the whole
 Galaxy. The [nearby stars](../e2e/nearbyStars.spec.ts) and [planetary systems](../e2e/exoplanets.spec.ts)

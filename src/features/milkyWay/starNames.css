@@ -1,0 +1,17 @@
+/* The tap target reaches back to the star beside its name. */
+.star-space-name::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0 -4px -10px;
+}
+
+.star-space-name.is-left::after {
+  inset: -4px -10px -4px 0;
+}
+
+/* Two fingers put round a star zoom in on it (starZoom.ts), never the page. */
+.star-space-name,
+.host-star-name,
+.host-star {
+  touch-action: none;
+}

@@ -3,7 +3,7 @@ import type { StarPoints } from '../../data/nearbyStars';
 import { planetReports } from '../../data/planetReports';
 import type { System } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
-import { approach } from './flight';
+import { hostKey, type StarFlights } from './starFlights';
 import { element } from '../../ui/dom';
 import { nameSource, type NameSource } from './nameBoard';
 import { isCatalogueNumber } from './nameRule';
@@ -158,7 +158,7 @@ function offerNames(names: NameSource, known: Target[], matrix: Matrix4, range: 
         kind: 'system' as const,
         name: target.name,
         at: target.position.clone().applyMatrix4(matrix),
-        data: { host: 'host-' + String(target.hip) },
+        data: { host: hostKey(target.hip) },
         weight: focus(target, range),
       })),
   );
@@ -171,7 +171,7 @@ function marker(layer: HTMLElement, target: Target) {
     {
       type: 'button',
       class: 'host-star',
-      'data-host': 'host-' + String(target.hip),
+      'data-host': hostKey(target.hip),
       title: name,
       'aria-label': 'Visit ' + name,
     },
@@ -198,32 +198,11 @@ export function systemMarkers(
   host: LayerHost,
   stars: StarPoints,
   cloud: Points,
-  visit: (hip: number) => void,
+  flights: Pick<StarFlights, 'add'>,
 ): (matrix: Matrix4 | null, halo?: boolean) => void {
   const { jump, layer } = neighbourhoodJump(host);
   layer.hidden = true;
   host.container.append(layer);
-  let cancel: (() => void) | undefined;
-  layer.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element)) return;
-    const pick = event.target.closest('button')?.dataset['host'];
-    const target = all.find((s) => 'host-' + String(s.hip) === pick);
-    if (!target || cancel) return;
-    event.stopImmediatePropagation();
-    layer.hidden = true;
-    cancel = approach(
-      host,
-      cloud,
-      target.position,
-      () => {
-        visit(target.hip);
-      },
-      () => {
-        cancel = undefined;
-      },
-    );
-  });
-
   let matrix: Matrix4 | null = null;
   let all: Target[] = [];
   let known: Target[] = [];
@@ -234,6 +213,7 @@ export function systemMarkers(
       all = targets(stars, systems);
       known = all.filter(({ name }) => !isCatalogueNumber(name));
       markHosts(cloud, all);
+      flights.add(all);
       host.requestRender();
     })
     .catch(() => {
@@ -241,7 +221,7 @@ export function systemMarkers(
     });
   host.afterRender(() => {
     const range = host.camera.position.length() / LY;
-    layer.hidden = !!cancel || !matrix || range < 0.5 || !all.length;
+    layer.hidden = !matrix || range < 0.5 || !all.length;
     if (!matrix || layer.hidden) {
       names.offer(null);
       return;
@@ -270,10 +250,6 @@ export function systemMarkers(
   return (next, halo = true) => {
     // At rest on a phone no star is ringed (`topicLight.ts`): each is still there to be tapped.
     layer.classList.toggle('at-rest', !halo);
-    if (!next) {
-      cancel?.();
-      cancel = undefined;
-    }
     matrix = next;
     if (!next) layer.hidden = true;
   };

@@ -42,6 +42,21 @@ it('aligns both stars and releases the map only after the arrival animation', ()
   expect(release).toHaveBeenCalledOnce();
 });
 
+it('ends the zoom that came from the map, and hears the next once it has landed', () => {
+  vi.useFakeTimers();
+  const { stage, field, flight } = landing();
+  const zoomed = vi.fn();
+  field.addEventListener('wheel', zoomed);
+  const wheel = () => field.dispatchEvent(new Event('wheel', { bubbles: true, cancelable: true }));
+  flight.reveal();
+  expect(wheel()).toBe(false);
+  expect(zoomed).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1200);
+  expect(stage.classList.contains('arriving')).toBe(false);
+  expect(wheel()).toBe(true);
+  expect(zoomed).toHaveBeenCalledOnce();
+});
+
 it('releases a missing host immediately and never revives a cancelled flight', () => {
   vi.useFakeTimers();
   const missing = landing();
