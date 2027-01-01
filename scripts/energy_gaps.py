@@ -23,7 +23,8 @@ SPLITS = {
 }
 STARTS = "ARM AZE BLR BIH GEO KAZ KGZ MDA RUS TJK TKM UZB".split()
 CODES = sorted(STARTS + ["YEM", "ETH", "ERI", "SDN", "CUW", "SRB"])
-CITIES = dict(XSD="Khartoum", ANT="Willemstad", XSM="Belgrade", XET="Addis Ababa",
+CITIES = dict(XSD="Khartoum", ANT="Willemstad", XSM="Belgrade", XET="Addis Ababa", GLP="Basse-terre",
+              MYT="Dzaoudzi", GUF="Cayenne", MTQ="Fort-de-France", REU="St.-Denis",
               MHL="Majuro", LIE="Vaduz", VAT="Vatican City", MCO="Monaco", SMR="San Marino")
 DEST = ROOT / "src/features/energy"
 

@@ -770,9 +770,16 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await display.selectOption('coverage');
   await expect(page).toHaveURL(/energyDisplay=coverage/);
   await expect(panel).toContainText('186 matched');
+  await firstArea.selectOption('LIE');
+  await expect(panel).toContainText('Local proxy ≈3,130 W/resident');
   await firstArea.selectOption('MHL');
+  await expect(panel).toContainText('Marshall Islands · ≈2,370 W/person');
   await panel.getByRole('button', { name: 'View fuels · 2010' }).click();
   await expect(panel).toContainText('786.22 t of kerosene');
+  await firstArea.selectOption('MAF');
+  await panel.getByRole('button', { name: /View Guadeloupe/ }).click();
+  await expect(firstArea).toHaveValue('GLP');
+  await expect(panel).toContainText('≈1,310 W/person');
   await firstArea.selectOption('SSD');
   await panel.getByRole('button', { name: /View Former Sudan/ }).click();
   await expect(firstArea).toHaveValue('XSD');

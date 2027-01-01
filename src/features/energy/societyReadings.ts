@@ -1,3 +1,4 @@
+import { localLabel, overseas } from './territoryRates';
 import { addNotes, credits, type Visit } from './balanceNotes';
 import { isContext, isGroup } from './historicRates';
 import { eurostat } from './earlyEurope';
@@ -44,6 +45,12 @@ function describeGap(
     detail.append(' Reporting boundaries differ. Total power is available in GW.');
     return;
   }
+  if (area.code === 'MNE' && year > 1990 && year < 1997) {
+    detail.append(
+      ' Separate balances exist for 1990 and 1997–2004. This year has a combined account only.',
+    );
+    return;
+  }
   const first = area.series.find((p) => p[m] !== null);
   if (first && first.year > year)
     detail.append(
@@ -52,8 +59,9 @@ function describeGap(
 }
 
 function missingTitle(area: Area, row: Point | undefined, m: Metric) {
+  if (area.code === 'LIE') return 'Why this estimate stays separate';
   if (isContext(area.code)) return 'Other evidence · no comparable total';
-  return isGroup(area.code) ? 'Outside period' : statusOf(row, m);
+  return isGroup(area.code) || overseas(area.code) ? 'Outside period' : statusOf(row, m);
 }
 
 function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
@@ -62,7 +70,10 @@ function entry(area: Area, year: number, m: Metric, colour: string, fly: Fly) {
   const value = amount(row, m);
   const proxy = m === 'person' ? row?.proxy : undefined;
   const text = value === '—' ? 'Unavailable' : value + (m === 'person' ? ' W/person' : ' GW');
-  const title = isContext(area.code) ? name + ' · Other evidence' : name + ' · ' + text;
+  const title =
+    name +
+    ' · ' +
+    (area.code === 'LIE' ? localLabel(year, m) : isContext(area.code) ? 'Other evidence' : text);
   const focus = () => {
     if (point) fly(point);
   };
@@ -142,16 +153,22 @@ function shortName(area: Area) {
   return area.code === 'SE' ? area.name : area.code === 'EW' ? 'Eng. & Wales' : area.code;
 }
 function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean, marks: Mark[]) {
-  if (marks.some((mark) => mark.proxy === true || mark.status === 'Estimated'))
+  if (
+    marks.some(
+      (mark) => mark.proxy === true || mark.status === 'Estimated' || mark.status === 'Derived',
+    )
+  )
     body.append(
       caption(
-        '≈ Estimated W/person. Population sources, dates or boundaries differ. Open a country’s estimate for details. Charts and matched totals exclude these estimates.',
+        state.energyBy === 'power'
+          ? '≈ Derived power. We summed reported final-use products. Some quantities are estimates. These figures stay outside the UN balance totals.'
+          : '≈ Estimated W/person. Population sources, dates or boundaries differ. Open a country’s estimate for details. Charts and matched totals exclude these estimates.',
       ),
     );
   body.append(
     caption(
       atlas && state.energyDisplay === 'coverage'
-        ? 'Choose an area by coverage in either list. Combined accounts have their own dots. Other evidence covers only part of use or overlaps another area. Blank rates do not mean zero.'
+        ? 'Choose an area by coverage in either list. Combined accounts can overlap separate estimates. The violet local proxy uses sales and imports. Other evidence covers only part of use or overlaps another area. Blank rates do not mean zero.'
         : atlas
           ? 'One spike per mapped reporting area. Height follows the square root of the rate. Read the tip colour against the same scale each year. Areas without a matching value stay blank.'
           : 'Tap a rate to locate it. Height follows the square root of the rate. Missing values have no column.',
@@ -171,7 +188,7 @@ function accountingNote(state: ViewState, body: HTMLElement, atlas: boolean, mar
       caption(
         old
           ? 'Reconstructed inputs. Full estimates include food and draught feed. Coverage changes in 1851, 1856, 1864 and 1895. After 1914 only Sweden has a verified territory. Keep separate from modern final use.'
-          : 'UN final use with Taiwan, Eurostat and IEA supplements. Combined readings cover several present-day areas. Tap land or a marker. Positions use 2024 outlines or representative points for small areas.',
+          : 'UN final use with Taiwan, Eurostat and IEA supplements. Combined readings can overlap individual areas. Do not sum the spikes. Tap land or a marker. Positions use 2024 outlines or representative points for small areas.',
       ),
     );
   }
@@ -183,7 +200,7 @@ function provenance(body: HTMLElement) {
       { class: 'energy-source' },
       el('summary', {}, 'Population and map sources'),
       ...citedText(
-        'Population from [World Bank](worldBankWdi) and [UN DESA World Population Prospects 2024](unWpp2024) for ten island areas, Taiwan and early Eurostat and IEA rates. We converted population to person-days. UN estimates end in 2023. The 2024 values use the medium projection. Small-area points use [Natural Earth](naturalEarth) 1:10m map units.',
+        'Population from [World Bank](worldBankWdi) and [UN DESA World Population Prospects 2024](unWpp2024) for ten island areas, Taiwan, early European and IEA rates, the added UN commodity records, Montenegro and Liechtenstein. We converted population to person-days. UN estimates end in 2023. The 2024 values use the medium projection. Small-area points use [Natural Earth](naturalEarth) 1:10m map units.',
       ),
       ' ',
       link('https://creativecommons.org/licenses/by/3.0/igo/', 'UN licence · CC BY 3.0 IGO ↗'),
@@ -240,7 +257,7 @@ function measure(area: Area, year: number, m: Metric, spikes: boolean) {
   const reading = area.series.find((r) => r.year === year);
   return {
     height: columnHeight(reading?.[m], m, spikes),
-    proxy: m === 'person' && reading?.proxy !== undefined,
+    proxy: reading?.derived === true || (m === 'person' && reading?.proxy !== undefined),
   };
 }
 function readings(
@@ -267,6 +284,15 @@ function readings(
     }
     const row = entry(area, year, m, colour, fly);
     addNotes(row.detail, area.code, year, index, visit);
+    if (point && area.code === 'LIE' && state.energyDisplay !== 'clear')
+      marks.push({
+        point,
+        colour: '#c2a5ff',
+        height: null,
+        status: 'Local proxy',
+        label: 'LIE · ' + localLabel(year, m),
+        focus: row.focus,
+      });
     if (point && height !== null)
       marks.push({
         point,

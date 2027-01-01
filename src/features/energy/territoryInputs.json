@@ -1,0 +1,1043 @@
+{
+  "liechtenstein": [
+    {
+      "mwh": 721040,
+      "residents": 28887,
+      "tj": 1296.4185
+    },
+    {
+      "mwh": 670951,
+      "residents": 29279,
+      "tj": 1385.9316
+    },
+    {
+      "mwh": 670934,
+      "residents": 29724,
+      "tj": 1481.1021
+    },
+    {
+      "mwh": 676968,
+      "residents": 30170,
+      "tj": 1532.7657
+    },
+    {
+      "mwh": 629997,
+      "residents": 30601,
+      "tj": 1577.7198
+    },
+    {
+      "mwh": 585568,
+      "residents": 31033,
+      "tj": 1664.0748
+    },
+    {
+      "mwh": 625878,
+      "residents": 31472,
+      "tj": 1785.9303
+    },
+    {
+      "mwh": 633330,
+      "residents": 31899,
+      "tj": 1785.3667
+    },
+    {
+      "mwh": 689802,
+      "residents": 32316,
+      "tj": 1943.1754
+    },
+    {
+      "mwh": 630786,
+      "residents": 32727,
+      "tj": 2061.6341
+    },
+    {
+      "mwh": 612440,
+      "residents": 33113,
+      "tj": 2110.7708
+    },
+    {
+      "mwh": 590209,
+      "residents": 33444,
+      "tj": 2222.6365
+    },
+    {
+      "mwh": 594688,
+      "residents": 33742,
+      "tj": 2265.791
+    },
+    {
+      "mwh": 618102,
+      "residents": 34060,
+      "tj": 2404.8887
+    },
+    {
+      "mwh": 603046,
+      "residents": 34389,
+      "tj": 2531.7755
+    },
+    {
+      "mwh": 591576,
+      "residents": 34691,
+      "tj": 2625.4573
+    },
+    {
+      "mwh": 591979,
+      "residents": 34975,
+      "tj": 2726.7647
+    },
+    {
+      "mwh": 494243,
+      "residents": 35226,
+      "tj": 2752.525
+    },
+    {
+      "mwh": 552648,
+      "residents": 35444,
+      "tj": 2820.88
+    },
+    {
+      "mwh": 557119,
+      "residents": 35717,
+      "tj": 2705.02
+    },
+    {
+      "mwh": 490961,
+      "residents": 35999,
+      "tj": 3014.2
+    },
+    {
+      "mwh": 464683,
+      "residents": 36270,
+      "tj": 2905.24
+    },
+    {
+      "mwh": 491933,
+      "residents": 36596,
+      "tj": 2965.35
+    },
+    {
+      "mwh": 508806,
+      "residents": 36910,
+      "tj": 3025.2996
+    },
+    {
+      "mwh": 427888,
+      "residents": 37163,
+      "tj": 2881.7345
+    },
+    {
+      "mwh": 411399,
+      "residents": 37400,
+      "tj": 2965.3423
+    },
+    {
+      "mwh": 377031,
+      "residents": 37615,
+      "tj": 2970.1683
+    },
+    {
+      "mwh": 392544,
+      "residents": 37850,
+      "tj": 3031.1588
+    },
+    {
+      "mwh": 360614,
+      "residents": 38129,
+      "tj": 3025.1505
+    },
+    {
+      "mwh": 380990,
+      "residents": 38440,
+      "tj": 3033.7975
+    },
+    {
+      "mwh": 361163,
+      "residents": 38767,
+      "tj": 2971.7335
+    },
+    {
+      "mwh": 354352,
+      "residents": 39044,
+      "tj": 3127.461
+    },
+    {
+      "mwh": 321393,
+      "residents": 39317,
+      "tj": 2939.4895
+    },
+    {
+      "mwh": 345486,
+      "residents": 39598,
+      "tj": 2845.1915
+    },
+    {
+      "mwh": 288055,
+      "residents": 39870,
+      "tj": 2914.8455
+    }
+  ],
+  "marshall": [
+    {
+      "residents": 46388,
+      "tj": 2315.5229,
+      "year": 1992
+    },
+    {
+      "residents": 47093,
+      "tj": 2431.9209,
+      "year": 1993
+    },
+    {
+      "residents": 47712,
+      "tj": 2570.3601,
+      "year": 1994
+    },
+    {
+      "residents": 48266,
+      "tj": 2752.2092,
+      "year": 1995
+    },
+    {
+      "residents": 48775,
+      "tj": 2588.5602,
+      "year": 1996
+    },
+    {
+      "residents": 49259,
+      "tj": 2500.8458,
+      "year": 1997
+    },
+    {
+      "residents": 49717,
+      "tj": 2496.3884,
+      "year": 1998
+    },
+    {
+      "residents": 50202,
+      "tj": 2479.8385,
+      "year": 1999
+    },
+    {
+      "residents": 50706,
+      "tj": 2563.614,
+      "year": 2000
+    },
+    {
+      "residents": 51123,
+      "tj": 2699.0784,
+      "year": 2001
+    },
+    {
+      "residents": 51425,
+      "tj": 2839.0039,
+      "year": 2002
+    },
+    {
+      "residents": 51639,
+      "tj": 2815.5518,
+      "year": 2003
+    },
+    {
+      "residents": 51791,
+      "tj": 2867.2113,
+      "year": 2004
+    },
+    {
+      "residents": 51906,
+      "tj": 2899.1275,
+      "year": 2005
+    },
+    {
+      "residents": 51992,
+      "tj": 3027.3976,
+      "year": 2006
+    },
+    {
+      "residents": 52035,
+      "tj": 3232.918,
+      "year": 2007
+    },
+    {
+      "residents": 52030,
+      "tj": 3135.6085,
+      "year": 2008
+    },
+    {
+      "residents": 52019,
+      "tj": 3246.1899,
+      "year": 2009
+    },
+    {
+      "residents": 52044,
+      "tj": 3367.7486,
+      "year": 2010
+    },
+    {
+      "residents": 51907,
+      "tj": 3450.8834,
+      "year": 2011
+    },
+    {
+      "residents": 51419,
+      "tj": 3434.0995,
+      "year": 2012
+    },
+    {
+      "residents": 50681,
+      "tj": 3455.0491,
+      "year": 2013
+    },
+    {
+      "residents": 49796,
+      "tj": 3497.3663,
+      "year": 2014
+    },
+    {
+      "residents": 48800,
+      "tj": 3552.9698,
+      "year": 2015
+    },
+    {
+      "residents": 47709,
+      "tj": 3599.7273,
+      "year": 2016
+    },
+    {
+      "residents": 46529,
+      "tj": 3698.1059,
+      "year": 2017
+    },
+    {
+      "residents": 45285,
+      "tj": 3797.3262,
+      "year": 2018
+    },
+    {
+      "residents": 44007,
+      "tj": 4042.0741,
+      "year": 2019
+    },
+    {
+      "residents": 42706,
+      "tj": 3118.267,
+      "year": 2020
+    },
+    {
+      "residents": 41367,
+      "tj": 2931.5641,
+      "year": 2021
+    },
+    {
+      "residents": 40077,
+      "tj": 3046.2655,
+      "year": 2022
+    },
+    {
+      "residents": 38827,
+      "tj": 3219.3031,
+      "year": 2023
+    },
+    {
+      "residents": 37548,
+      "tj": 2809.5358,
+      "year": 2024
+    }
+  ],
+  "montenegro": [
+    {
+      "mw": 930.0,
+      "residents": 620497,
+      "year": 1990
+    },
+    {
+      "mw": 750.6,
+      "residents": 633533,
+      "year": 1997
+    },
+    {
+      "mw": 799.7,
+      "residents": 634091,
+      "year": 1998
+    },
+    {
+      "mw": 815.3,
+      "residents": 634283,
+      "year": 1999
+    },
+    {
+      "mw": 873.7,
+      "residents": 634193,
+      "year": 2000
+    },
+    {
+      "mw": 888.2,
+      "residents": 633991,
+      "year": 2001
+    },
+    {
+      "mw": 897.4,
+      "residents": 633766,
+      "year": 2002
+    },
+    {
+      "mw": 945.6,
+      "residents": 633559,
+      "year": 2003
+    },
+    {
+      "mw": 967.0,
+      "residents": 633754,
+      "year": 2004
+    }
+  ],
+  "namibia1990GWh": 586,
+  "overseas": {
+    "GLP": [
+      {
+        "changed": true,
+        "residents": 422287,
+        "tj": 11737.01885,
+        "year": 1990
+      },
+      {
+        "changed": false,
+        "residents": 428020,
+        "tj": 12209.72645,
+        "year": 1991
+      },
+      {
+        "changed": false,
+        "residents": 432865,
+        "tj": 12137.9026,
+        "year": 1992
+      },
+      {
+        "changed": false,
+        "residents": 437416,
+        "tj": 12541.74555,
+        "year": 1993
+      },
+      {
+        "changed": false,
+        "residents": 441737,
+        "tj": 12883.75855,
+        "year": 1994
+      },
+      {
+        "changed": false,
+        "residents": 445835,
+        "tj": 13172.66335,
+        "year": 1995
+      },
+      {
+        "changed": false,
+        "residents": 449729,
+        "tj": 13197.98415,
+        "year": 1996
+      },
+      {
+        "changed": false,
+        "residents": 453453,
+        "tj": 13715.27175,
+        "year": 1997
+      },
+      {
+        "changed": true,
+        "residents": 456293,
+        "tj": 15915.0519,
+        "year": 1998
+      },
+      {
+        "changed": false,
+        "residents": 457112,
+        "tj": 15882.92665,
+        "year": 1999
+      },
+      {
+        "changed": false,
+        "residents": 456645,
+        "tj": 16212.3364,
+        "year": 2000
+      },
+      {
+        "changed": false,
+        "residents": 455909,
+        "tj": 17587.73425,
+        "year": 2001
+      },
+      {
+        "changed": false,
+        "residents": 454827,
+        "tj": 17180.6671,
+        "year": 2002
+      },
+      {
+        "changed": false,
+        "residents": 453471,
+        "tj": 18007.99495,
+        "year": 2003
+      },
+      {
+        "changed": false,
+        "residents": 451871,
+        "tj": 17408.9678,
+        "year": 2004
+      },
+      {
+        "changed": false,
+        "residents": 450035,
+        "tj": 17836.28565,
+        "year": 2005
+      },
+      {
+        "changed": false,
+        "residents": 450097,
+        "tj": 18172.6912,
+        "year": 2006
+      },
+      {
+        "changed": false,
+        "residents": 452045,
+        "tj": 18459.59675,
+        "year": 2007
+      },
+      {
+        "changed": false,
+        "residents": 453539,
+        "tj": 18428.56365,
+        "year": 2008
+      },
+      {
+        "changed": false,
+        "residents": 454290,
+        "tj": 17950.9092,
+        "year": 2009
+      },
+      {
+        "changed": false,
+        "residents": 454633,
+        "tj": 18742.13975,
+        "year": 2010
+      }
+    ],
+    "GUF": [
+      {
+        "changed": true,
+        "residents": 112686,
+        "tj": 6468.49555,
+        "year": 1990
+      },
+      {
+        "changed": false,
+        "residents": 116981,
+        "tj": 6710.3127,
+        "year": 1991
+      },
+      {
+        "changed": false,
+        "residents": 121249,
+        "tj": 6835.86975,
+        "year": 1992
+      },
+      {
+        "changed": false,
+        "residents": 125647,
+        "tj": 6725.1276,
+        "year": 1993
+      },
+      {
+        "changed": false,
+        "residents": 130119,
+        "tj": 6424.8909,
+        "year": 1994
+      },
+      {
+        "changed": false,
+        "residents": 134633,
+        "tj": 6159.36405,
+        "year": 1995
+      },
+      {
+        "changed": false,
+        "residents": 139169,
+        "tj": 5499.2014,
+        "year": 1996
+      },
+      {
+        "changed": false,
+        "residents": 143723,
+        "tj": 5607.22845,
+        "year": 1997
+      },
+      {
+        "changed": true,
+        "residents": 148372,
+        "tj": 6052.11095,
+        "year": 1998
+      },
+      {
+        "changed": false,
+        "residents": 153738,
+        "tj": 6279.5584,
+        "year": 1999
+      },
+      {
+        "changed": false,
+        "residents": 160620,
+        "tj": 6310.1025,
+        "year": 2000
+      },
+      {
+        "changed": false,
+        "residents": 168530,
+        "tj": 6968.97645,
+        "year": 2001
+      },
+      {
+        "changed": false,
+        "residents": 176709,
+        "tj": 7070.40235,
+        "year": 2002
+      },
+      {
+        "changed": false,
+        "residents": 185091,
+        "tj": 6976.05875,
+        "year": 2003
+      },
+      {
+        "changed": false,
+        "residents": 193649,
+        "tj": 7336.6251,
+        "year": 2004
+      },
+      {
+        "changed": false,
+        "residents": 202447,
+        "tj": 7682.48743,
+        "year": 2005
+      },
+      {
+        "changed": false,
+        "residents": 210971,
+        "tj": 7541.24688,
+        "year": 2006
+      },
+      {
+        "changed": false,
+        "residents": 219109,
+        "tj": 8203.32821,
+        "year": 2007
+      },
+      {
+        "changed": false,
+        "residents": 226097,
+        "tj": 7975.46615,
+        "year": 2008
+      },
+      {
+        "changed": false,
+        "residents": 230704,
+        "tj": 8579.45527,
+        "year": 2009
+      },
+      {
+        "changed": false,
+        "residents": 234565,
+        "tj": 8406.24391,
+        "year": 2010
+      }
+    ],
+    "MTQ": [
+      {
+        "changed": true,
+        "residents": 371000,
+        "tj": 11133.2691,
+        "year": 1990
+      },
+      {
+        "changed": false,
+        "residents": 377303,
+        "tj": 11265.3287,
+        "year": 1991
+      },
+      {
+        "changed": false,
+        "residents": 383931,
+        "tj": 12032.2946,
+        "year": 1992
+      },
+      {
+        "changed": false,
+        "residents": 390541,
+        "tj": 12381.5942,
+        "year": 1993
+      },
+      {
+        "changed": false,
+        "residents": 397070,
+        "tj": 12680.0347,
+        "year": 1994
+      },
+      {
+        "changed": false,
+        "residents": 403497,
+        "tj": 13008.2722,
+        "year": 1995
+      },
+      {
+        "changed": false,
+        "residents": 409827,
+        "tj": 13196.1167,
+        "year": 1996
+      },
+      {
+        "changed": false,
+        "residents": 416086,
+        "tj": 14869.1933,
+        "year": 1997
+      },
+      {
+        "changed": false,
+        "residents": 421813,
+        "tj": 14526.5344,
+        "year": 1998
+      },
+      {
+        "changed": false,
+        "residents": 423889,
+        "tj": 15085.6656,
+        "year": 1999
+      },
+      {
+        "changed": false,
+        "residents": 421382,
+        "tj": 15170.5768,
+        "year": 2000
+      },
+      {
+        "changed": false,
+        "residents": 417147,
+        "tj": 15604.9787,
+        "year": 2001
+      },
+      {
+        "changed": false,
+        "residents": 412466,
+        "tj": 16011.73,
+        "year": 2002
+      },
+      {
+        "changed": false,
+        "residents": 408406,
+        "tj": 16199.1336,
+        "year": 2003
+      },
+      {
+        "changed": false,
+        "residents": 405096,
+        "tj": 15822.9747,
+        "year": 2004
+      },
+      {
+        "changed": false,
+        "residents": 401847,
+        "tj": 16203.7581,
+        "year": 2005
+      },
+      {
+        "changed": false,
+        "residents": 400450,
+        "tj": 16161.682,
+        "year": 2006
+      },
+      {
+        "changed": false,
+        "residents": 400807,
+        "tj": 17000.1138,
+        "year": 2007
+      },
+      {
+        "changed": false,
+        "residents": 400696,
+        "tj": 17550.9765,
+        "year": 2008
+      },
+      {
+        "changed": false,
+        "residents": 399521,
+        "tj": 17886.6581,
+        "year": 2009
+      },
+      {
+        "changed": false,
+        "residents": 397384,
+        "tj": 17542.4297,
+        "year": 2010
+      }
+    ],
+    "MYT": [
+      {
+        "changed": true,
+        "residents": 89593,
+        "tj": 997.9135,
+        "year": 1990
+      },
+      {
+        "changed": false,
+        "residents": 95097,
+        "tj": 1061.1235,
+        "year": 1991
+      },
+      {
+        "changed": false,
+        "residents": 101194,
+        "tj": 1131.6435,
+        "year": 1992
+      },
+      {
+        "changed": false,
+        "residents": 107969,
+        "tj": 1193.0535,
+        "year": 1993
+      },
+      {
+        "changed": false,
+        "residents": 115133,
+        "tj": 1255.6835,
+        "year": 1994
+      },
+      {
+        "changed": false,
+        "residents": 122576,
+        "tj": 1325.2135,
+        "year": 1995
+      },
+      {
+        "changed": false,
+        "residents": 130162,
+        "tj": 1384.2435,
+        "year": 1996
+      },
+      {
+        "changed": false,
+        "residents": 137431,
+        "tj": 1463.6935,
+        "year": 1997
+      },
+      {
+        "changed": false,
+        "residents": 143975,
+        "tj": 1542.6135,
+        "year": 1998
+      },
+      {
+        "changed": false,
+        "residents": 150208,
+        "tj": 1628.9135,
+        "year": 1999
+      },
+      {
+        "changed": false,
+        "residents": 156492,
+        "tj": 1632.7175,
+        "year": 2000
+      },
+      {
+        "changed": false,
+        "residents": 162701,
+        "tj": 1718.1875,
+        "year": 2001
+      },
+      {
+        "changed": false,
+        "residents": 168080,
+        "tj": 1769.8118,
+        "year": 2002
+      },
+      {
+        "changed": false,
+        "residents": 171690,
+        "tj": 1866.4904,
+        "year": 2003
+      },
+      {
+        "changed": false,
+        "residents": 175032,
+        "tj": 1978.1433,
+        "year": 2004
+      },
+      {
+        "changed": false,
+        "residents": 179601,
+        "tj": 2114.3779,
+        "year": 2005
+      },
+      {
+        "changed": false,
+        "residents": 184992,
+        "tj": 2207.6965,
+        "year": 2006
+      },
+      {
+        "changed": true,
+        "residents": 190761,
+        "tj": 2335.7153,
+        "year": 2007
+      },
+      {
+        "changed": false,
+        "residents": 196406,
+        "tj": 2509.3345,
+        "year": 2008
+      },
+      {
+        "changed": false,
+        "residents": 201895,
+        "tj": 2631.1634,
+        "year": 2009
+      },
+      {
+        "changed": false,
+        "residents": 207422,
+        "tj": 2674.1113,
+        "year": 2010
+      }
+    ],
+    "REU": [
+      {
+        "changed": true,
+        "residents": 652572,
+        "tj": 19060.6796,
+        "year": 1990
+      },
+      {
+        "changed": false,
+        "residents": 664455,
+        "tj": 21044.1304,
+        "year": 1991
+      },
+      {
+        "changed": false,
+        "residents": 676420,
+        "tj": 21021.07235,
+        "year": 1992
+      },
+      {
+        "changed": false,
+        "residents": 688100,
+        "tj": 20769.417,
+        "year": 1993
+      },
+      {
+        "changed": false,
+        "residents": 699365,
+        "tj": 22001.46775,
+        "year": 1994
+      },
+      {
+        "changed": false,
+        "residents": 710455,
+        "tj": 24297.67965,
+        "year": 1995
+      },
+      {
+        "changed": false,
+        "residents": 721452,
+        "tj": 25329.5547,
+        "year": 1996
+      },
+      {
+        "changed": false,
+        "residents": 732712,
+        "tj": 26561.7659,
+        "year": 1997
+      },
+      {
+        "changed": false,
+        "residents": 744065,
+        "tj": 27612.0447,
+        "year": 1998
+      },
+      {
+        "changed": true,
+        "residents": 754114,
+        "tj": 26900.94875,
+        "year": 1999
+      },
+      {
+        "changed": true,
+        "residents": 763140,
+        "tj": 28341.88945,
+        "year": 2000
+      },
+      {
+        "changed": false,
+        "residents": 772236,
+        "tj": 29217.3599,
+        "year": 2001
+      },
+      {
+        "changed": false,
+        "residents": 781303,
+        "tj": 29367.5485,
+        "year": 2002
+      },
+      {
+        "changed": false,
+        "residents": 790561,
+        "tj": 28885.82845,
+        "year": 2003
+      },
+      {
+        "changed": false,
+        "residents": 797000,
+        "tj": 30152.5584,
+        "year": 2004
+      },
+      {
+        "changed": false,
+        "residents": 800224,
+        "tj": 30329.3497,
+        "year": 2005
+      },
+      {
+        "changed": false,
+        "residents": 806679,
+        "tj": 31679.84,
+        "year": 2006
+      },
+      {
+        "changed": false,
+        "residents": 818729,
+        "tj": 34637.17165,
+        "year": 2007
+      },
+      {
+        "changed": false,
+        "residents": 830488,
+        "tj": 35301.26145,
+        "year": 2008
+      },
+      {
+        "changed": false,
+        "residents": 838467,
+        "tj": 36962.5431,
+        "year": 2009
+      },
+      {
+        "changed": true,
+        "residents": 844471,
+        "tj": 38041.59825,
+        "year": 2010
+      }
+    ]
+  },
+  "trustGenerationGWh": [196, 198],
+  "ukraine": {
+    "2015": 39040883,
+    "2016": 38786172,
+    "2017": 38662848,
+    "2018": 38532042
+  }
+}

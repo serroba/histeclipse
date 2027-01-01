@@ -7,6 +7,7 @@ export interface Point {
   power: number | null;
   person: number | null;
   proxy?: string;
+  derived?: boolean;
   population: number | null;
   note: string;
   flag: string;
