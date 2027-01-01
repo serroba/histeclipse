@@ -5,6 +5,7 @@
  */
 
 import { begin, end } from '../util/frameLedger';
+import { followingPulse } from './slices/sheets';
 import { changed } from './store';
 import { amongStars } from './viewScale';
 import { atPlanetScale, pinnedPlace, type GeoPoint, type ViewState } from './viewState';
@@ -63,6 +64,7 @@ export const FOCUS: Watch = (s) => [
   s.on,
   s.constellation,
   s.galactic,
+  followingPulse(s),
   s.centre,
   s.close,
   s.ma === null || s.ma === 0,

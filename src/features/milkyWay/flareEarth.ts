@@ -84,7 +84,7 @@ export function earthPanel(context: FeatureCore): {
         m.tick < 0
           ? 'Star enlarged · Earth around ' + earthYear(m.year)
           : m.local
-            ? 'Earth and Moon enlarged · seconds from pulse'
+            ? 'Earth–Moon flight · seconds from direct pulse'
             : 'On Earth · estimated timeline';
       when.textContent = m.when;
       distance.textContent = m.readout;
@@ -125,10 +125,10 @@ export function flareSources(): HTMLDialogElement {
     ),
     element('h3', {}, 'What the instruments recorded'),
     citedParagraph(
-      'On 27 December 2004, [INTEGRAL](mereghetti2005) recorded a direct pulse and a lunar echo 2.8 seconds apart. The diagram splits that delay evenly for illustration. Zero marks the direct detection. The Moon encounter time and simultaneous atmospheric response are approximations.',
+      'On 27 December 2004, [INTEGRAL](mereghetti2005) recorded a direct pulse and a lunar echo 2.8 seconds apart. The flight splits that delay evenly for illustration. The globe and Moon keep their separation and sizes. The enlarged spacecraft marks a possible receiving point near Earth. Its position is illustrative. Zero marks the direct detection. The Moon encounter time and simultaneous atmospheric response are approximations.',
     ),
     citedParagraph(
-      '[Radio measurements](inan2007) trace the change in Earth’s ionosphere. Colours show invisible radiation. Sizes, positions and the thickness of the atmosphere are schematic. Surface maps from NASA’s [Blue Marble](blueMarble) and [CGI Moon Kit](moonKit).',
+      '[Radio measurements](inan2007) trace the change in Earth’s ionosphere. Colours show invisible radiation. The blue sheet marks the leading edge. The lit layer of air is exaggerated. The gold shell shows light scattered from the Moon. Surface maps from NASA’s [Blue Marble](blueMarble) and [CGI Moon Kit](moonKit).',
     ),
   );
   close.onclick = () => {

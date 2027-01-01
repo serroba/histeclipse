@@ -1,0 +1,26 @@
+{
+  "source": "Marshall Islands OEPPC, Second National Communication 2015, tables 16–17, RMI greenhouse gas inventory",
+  "url": "https://rmi-data.sprep.org/dataset/unfccc-republic-marshall-islands",
+  "licence": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "changes": "Selected fuel estimates in tonnes. Reorganised by year. Commercial kerosene dashes remain missing.",
+  "years": {
+    "2000": {
+      "householdKerosene": 432.77,
+      "householdLpg": 173.92,
+      "commercialLpg": 173.92,
+      "biomass": 35439
+    },
+    "2005": {
+      "householdKerosene": 541.38,
+      "householdLpg": 214.72,
+      "commercialLpg": 214.72,
+      "biomass": 42713
+    },
+    "2010": {
+      "householdKerosene": 786.22,
+      "householdLpg": 274.04,
+      "commercialLpg": 274.04,
+      "biomass": 77184
+    }
+  }
+}

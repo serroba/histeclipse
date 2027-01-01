@@ -75,12 +75,6 @@
   border-color: #8ce8fc;
 }
 
-.flare-local .flare-front {
-  stroke: #85f4ff;
-  stroke-width: 2.3px;
-  filter: drop-shadow(0 0 2px #08569d) drop-shadow(0 0 5px #19baff);
-}
-
 .flare-route {
   position: absolute;
   inset: 0;
@@ -105,42 +99,38 @@
   filter: drop-shadow(0 0 5px #66deff);
 }
 
-.flare-local {
-  position: relative;
-  aspect-ratio: 5/2;
-  background: radial-gradient(circle at 28% 65%, #14477a, #0a1934 30%, transparent 68%);
-  border-radius: 12px;
+:where([id='app']:has(.flare-arrival)) .earth-projection,
+.globe:has(.flare-arrival) .space-markers {
+  display: none;
+}
+.flare-arrival {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   overflow: hidden;
 }
-
-.flare-local svg,
-.flare-local canvas {
+.flare-arrival span {
   position: absolute;
-  width: 100%;
-}
-
-.flare-local text {
+  top: 0;
+  left: 0;
   font:
-    500 18px system-ui,
+    600 12px system-ui,
     sans-serif;
-  fill: white;
-  paint-order: stroke;
-  stroke: #040916;
-  stroke-width: 4px;
+  white-space: nowrap;
+  color: #f1f6ff;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 4px #000,
+    0 0 10px #05091a;
+  padding: 2px 6px;
+  background: rgb(6 14 31 / 58%);
+  border-radius: 7px;
 }
-
-.flare-air {
-  fill: none;
-  stroke-linecap: round;
-  stroke: #87ecff;
-  stroke-width: 8px;
-  filter: drop-shadow(0 0 9px #2fcfff);
+.flare-arrival span:last-child {
+  color: #89efff;
 }
-
-.flare-echo {
-  stroke: #ffce74;
-  stroke-width: 3px;
-  filter: drop-shadow(0 0 6px #ffb24b);
+.flare-arrival.returning span:last-child {
+  color: #ffd481;
 }
 
 .flare-earth {
@@ -229,19 +219,6 @@
   border-color: #539cba;
 }
 
-@media (width > 720px) {
-  .bottom > .flare-journey:has(.flare-local:not([hidden])) {
-    grid-template-columns: min(39vw, 390px) minmax(0, 1fr);
-    width: min(900px, 100%);
-    align-items: center;
-    column-gap: 16px;
-  }
-  .flare-local {
-    grid-row: 1/4;
-    grid-column: 1;
-  }
-}
-
 @media (width <= 720px) {
   .bottom > .flare-journey:not([hidden]) {
     padding: 8px 10px;
@@ -270,10 +247,6 @@
   .flare-sea svg {
     width: 100px;
     height: 22px;
-  }
-  .flare-local {
-    width: min(100%, 40dvh);
-    justify-self: center;
   }
 }
 @media (width <= 390px) {
@@ -314,6 +287,15 @@
   /* A flight wakes the zoom labels. Keep both fingers on the Galaxy until
      the reader uses the rail itself, even just after switching stages. */
   @media (pointer: coarse) {
+    /* The home button is wider than the slider. A second finger beside
+       the track should still reach the globe. */
+    :where([id='app']:has(.flare-route)) .zoom-rail > .zoom-parts {
+      pointer-events: none;
+
+      & > * {
+        pointer-events: auto;
+      }
+    }
     :where([id='app']:has(.flare-route)) .zoom-rail:not(:active, :focus-within, :hover) {
       & .zoom-stop,
       & .zoom-track::before,
@@ -343,18 +325,6 @@
   :where([id='app']:has(.flare-route)) .hud[data-fold='folded'] .explore-context {
     display: none;
   }
-  .flare-journey:where(:has(.flare-local:not([hidden]))) {
-    & .flare-more {
-      display: inline-block;
-    }
-    & h3,
-    & .flare-more[aria-expanded='false'] + p {
-      display: none;
-    }
-    & .flare-more[aria-expanded='true'] + p {
-      display: block;
-    }
-  }
 }
 
 @media (width <= 600px) and (height <= 680px) {
@@ -373,20 +343,5 @@
   .bottom > .flare-journey:not([hidden]) {
     padding: 2px 8px;
     gap: 2px;
-  }
-  .flare-local {
-    width: min(100%, 38dvh);
-  }
-  .flare-journey:where(:has(.flare-local:not([hidden])))
-    .flare-earth:not(:has([aria-expanded='true'])) {
-    & .flare-scale {
-      display: none;
-    }
-    & .flare-distance {
-      display: none;
-    }
-    & div[aria-live] {
-      display: inline;
-    }
   }
 }

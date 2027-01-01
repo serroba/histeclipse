@@ -62,6 +62,7 @@ env -u BASE_URL pnpm exec playwright test e2e/unfold.spec.ts --project=mobile -g
 | Orbit → Sky → Orbit                   | [Sky](../e2e/sky.spec.ts)                                                                                 | Keep the horizon, time and direction visible. Open constellation settings with the date chevron, fold them away and return through the view picker                          |
 | Sky → stars → horizon → sky           | [Sky](../e2e/sky.spec.ts)                                                                                 | Keep the selected star and rotation, find the Milky Way at the horizon and return to the original sky even when galaxy surveys are unavailable                              |
 | Fossil → family tree → gap → fossil   | [Unfold](../e2e/unfold.spec.ts)                                                                           | The same find stays named and **Return to 122.5 Ma** works                                                                                                                  |
+| Sawfly → pollen → shared evidence     | [Life](../e2e/life.spec.ts)                                                                               | Fossil collections → Sydney → AM F.145093. Switch from 4E to 5E–F and copy the link. Open it in a fresh session. Enlarge and close the image. 5E–F stays selected.          |
 | T. rex → Chicxulub → fossil           | [Dinosaur journey](../e2e/dinosaurJourney.spec.ts)                                                        | Same globe, find, temperature choice and camera on return                                                                                                                   |
 | Eclipse → ice ages → calendar         | [Journeys](../e2e/journeys.spec.ts), [years window](../e2e/yearsWindow.spec.ts)                           | The eclipse survives a preset change. Zooming across scales at the present keeps the date                                                                                   |
 | Dinosaur map → Jerusalem → My journey | [Shared journey](../e2e/sharedJourney.spec.ts)                                                            | The chosen eclipse minute returns paused                                                                                                                                    |
@@ -147,8 +148,10 @@ Return through **← Milky Way** and **Back**. Try **Watch a black hole feed** a
 that the same stops are available immediately.
 
 Open **Stars** and choose **The magnetar flare**. Follow the ring to **SGR 1806−20**.
-The magnetic field should grow into view as you approach. Play the flare, pause it,
-then use **Back** to return to the same view and Stars list.
+The magnetic field should grow into view as you approach. Play through the approach to Earth.
+Watch the blue front reach the atmosphere and the Moon, then the gold echo return.
+Pause, orbit the Moon, reload the shared moment and check the same angle. From a visit
+started in Stars, use **Back** to return to the same view, date and Stars list.
 
 ## Sydney on mobile after [#2460](https://github.com/serroba/histeclipse/issues/2460)
 

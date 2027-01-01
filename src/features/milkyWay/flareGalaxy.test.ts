@@ -28,17 +28,14 @@ function visit() {
   const camera = new PerspectiveCamera(40, 1, 0.001, 1e18);
   const frames: (() => void)[] = [];
   const drawOver = vi.fn();
-  const view = flareScene(
-    {
-      scene,
-      container,
-      camera,
-      afterRender: (fn: () => void) => frames.push(fn),
-      drawOver,
-      requestRender: vi.fn(),
-    } as unknown as LayerHost,
-    '/',
-  );
+  const view = flareScene({
+    scene,
+    container,
+    camera,
+    afterRender: (fn: () => void) => frames.push(fn),
+    drawOver,
+    requestRender: vi.fn(),
+  } as unknown as LayerHost<'holdPoint'>);
   const orbit = (distance: number, angle: number) => {
     camera.position.copy(source);
     camera.position.z += distance;

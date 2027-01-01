@@ -1,7 +1,7 @@
 import { coverageKey, groupCoverage } from './coverageKey';
 import { showSpikeKey } from './spikeAtlas';
 import { stops } from '../../data/societyPlaces';
-import { list, selectors, links } from './societySelectors';
+import { list, selectors, links, visitBalance } from './societySelectors';
 
 import { WORLD_YEARS } from '../../data/worldYears';
 import type { GlobeLayer, LayerFactory } from '../../globe/layerHost';
@@ -155,9 +155,11 @@ function content(
   records: Records,
   body: HTMLElement,
   actions: Actions,
+  context: Context,
 ) {
   const year = state.time.date.year;
-  if (state.energyView !== 'planet') return compareRates(state, records, body, actions.fly);
+  if (state.energyView !== 'planet')
+    return compareRates(state, records, body, actions.fly, visitBalance(context, actions, records));
   const world = s.world.value(),
     people = s.people.value();
   return world && people
@@ -308,7 +310,7 @@ function view(
         borders.setAttribute('aria-pressed', String(state.layers.has('empires')));
         globe.hidden = state.projection === 'globe';
         body.replaceChildren();
-        const frame: Metabolism = content(state, s, records, body, actions);
+        const frame: Metabolism = content(state, s, records, body, actions, context);
         showScale(ui, state, frame, records);
         layer.update(globe.hidden ? frame : null);
         const loading = reportAll(true, s.needed(year, planet, state.energyView === 'accounts'));

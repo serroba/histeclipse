@@ -770,6 +770,15 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await display.selectOption('coverage');
   await expect(page).toHaveURL(/energyDisplay=coverage/);
   await expect(panel).toContainText('186 matched');
+  await firstArea.selectOption('MHL');
+  await panel.getByRole('button', { name: 'View fuels · 2010' }).click();
+  await expect(panel).toContainText('786.22 t of kerosene');
+  await firstArea.selectOption('SSD');
+  await panel.getByRole('button', { name: /View Former Sudan/ }).click();
+  await expect(firstArea).toHaveValue('XSD');
+  await expect(panel).toContainText('One combined rate');
+  await panel.getByLabel('Metabolism year').fill('2024');
+  await expect(panel).toContainText('This combined account ended');
   await firstArea.selectOption('TWN');
   await expect(panel).toContainText('Taiwan · ≈2,730 W/person');
   await expect(page).toHaveURL(/energyArea=TWN/);

@@ -10,6 +10,7 @@
 
 import type { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { DEFAULT_CAMERA, nearestDistance, type Body, type ViewState } from '../state/viewState';
+import { followingPulse } from '../state/slices/sheets';
 import { BODY_RADIUS } from './bodyRadius';
 
 export type CraftFocus = `craft:${string}`;
@@ -29,10 +30,14 @@ export function craftFocus(id: string): CraftFocus {
  * to; or else the body in focus.
  */
 export function focusOf(
-  state: Pick<ViewState, 'focus' | 'on' | 'constellation' | 'centre' | 'galactic' | 'close' | 'ma'>,
+  state: Pick<
+    ViewState,
+    'focus' | 'on' | 'constellation' | 'centre' | 'galactic' | 'close' | 'ma'
+  > & { flare?: number | null },
 ): Focus {
   if (state.on !== null) return craftFocus(state.on.id);
   if (state.focus !== 'earth') return state.focus;
+  if (followingPulse(state)) return 'galactic:arrival';
   if (state.galactic !== null) return `galactic:${state.galactic}`;
   if ((state.ma ?? 0) !== 0) return state.focus;
   if (state.centre !== null) return 'centre';
@@ -82,6 +87,7 @@ const POINT_NEAREST = {
 /** The nearest the camera comes to `focus`, in its radii; for Earth, nearer with `tiled`. */
 export function nearest(focus: Focus, tiled: boolean): number {
   if (focus === 'figure' || focus === 'centre' || focus === 'close') return POINT_NEAREST[focus];
+  if (focus === 'galactic:arrival') return 1.15;
   if (isPoint(focus)) return 1e12;
   return isCraft(focus) ? CRAFT_NEAREST : nearestDistance(focus, tiled);
 }
