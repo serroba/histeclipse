@@ -217,7 +217,8 @@ function tellShown(column: HTMLElement): () => void {
 /**
  * What `panel` has to say of the place in one line (#2403), or nothing more. A phone's column,
  * put away, says it on its strip in place of "Show panels": the reader who tapped the globe
- * reads the figure there, and the strip opens the rest.
+ * reads the figure there, and the strip opens the rest. For a comparison, separate the heading
+ * and each of the two readings with newlines. The readings share the lower row.
  */
 export function sayOnStrip(panel: HTMLElement, line: string | null): void {
   if ((panel.dataset['line'] ?? null) === line) return;

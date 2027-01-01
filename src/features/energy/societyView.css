@@ -23,12 +23,6 @@
   pointer-events: none;
   transform-origin: 0 0;
 }
-.metabolism-panel input {
-  display: block;
-  width: 100%;
-  margin: 8px 0;
-  accent-color: #66ffdf;
-}
 .metabolism-actions,
 .metabolism-switches,
 .metabolism-fuels {
@@ -54,8 +48,15 @@
   gap: 6px;
   margin-block: 8px;
 }
-.metabolism-body > :not(.metabolism-reading) {
-  order: 2;
+.metabolism-pair:not(:empty) {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.metabolism-settings summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding-block: 9px;
 }
 .metabolism-panel button:not(.globe-panel-fold) {
   border: 1px solid var(--panel-border);
@@ -176,4 +177,12 @@
 .energy-coverage span {
   border-left: 5px solid;
   padding-inline-start: 5px;
+}
+
+.globe-panels:has(.metabolism-panel:not([hidden])) .sheet-says > span {
+  color: #66ffdf;
+}
+.globe-panels:has(.metabolism-panel:not([hidden])) .sheet-says > span + span {
+  color: #ffbc63;
+  margin-left: 12px;
 }

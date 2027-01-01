@@ -1,3 +1,4 @@
+import { destination, date as displayYear } from './societyEntry';
 import { historicalAccounts } from './historicalAccounts';
 import { societyNotes } from './society';
 import { loadLabour, type LabourRecord } from '../../data/labour';
@@ -18,7 +19,7 @@ import { WORLD_SPANS, WORLD_YEARS, type WorldAccount } from '../../data/worldYea
 import type { LayerLoad } from '../../state/activeLayers';
 import { loadOnce, reportAll } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
-import { astronomicalYear, formatYear } from '../../time/year';
+import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { element } from '../../ui/dom';
 import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
@@ -27,9 +28,6 @@ import type { FeatureContext } from '../feature';
 import type { EnergyNeeds } from './needs';
 import { societyEntry } from './panel';
 import { worldChart } from './worldChart';
-
-const displayYear = (year: number) =>
-  year < 1000 ? formatYear(astronomicalYear(year)) : String(year);
 
 type Context = FeatureContext<EnergyNeeds>;
 interface Reading {
@@ -151,6 +149,14 @@ function content(loader: Context, body: HTMLElement, go: (year: number) => void)
   };
 }
 
+const destinations: Record<WorldAccount, string> = {
+  world: 'Primary supply',
+  electricity: 'Electricity output',
+  biomass: 'Wood fuels',
+  food: 'Food supply',
+  labour: 'Labour',
+};
+
 function worldPanel(
   open: () => void,
   loader: Context,
@@ -163,13 +169,6 @@ function worldPanel(
     const title = element('strong', { class: 'energy-title' });
     const button = element('button', { type: 'button' });
     button.onclick = back;
-    const destinations: Record<WorldAccount, string> = {
-      world: 'Primary supply',
-      electricity: 'Electricity output',
-      biomass: 'Wood fuels',
-      food: 'Food supply',
-      labour: 'Labour',
-    };
     const switches = Array.from({ length: Object.keys(destinations).length - 1 }, () =>
       element('button', { type: 'button', class: 'world-switch' }),
     );
@@ -189,6 +188,7 @@ function worldPanel(
       });
     }
     const body = element('div');
+    const entry = societyEntry(open);
     const panel = element(
       'section',
       {
@@ -199,7 +199,7 @@ function worldPanel(
       },
       title,
       element('div', { class: 'world-actions' }, button, ...switches),
-      societyEntry(open),
+      entry,
       body,
     );
     joinGlobePanels(host.container, panel, 3);
@@ -217,6 +217,7 @@ function worldPanel(
             food: 'World food supply',
             labour: 'Human and animal labour',
           }[row.account];
+          entry.textContent = destination(row.year, row.account).label;
           title.textContent = label + ' · ' + displayYear(row.year);
           button.textContent = 'Country map · ' + String(row.returnYear);
           if (current !== row.account) offerOthers(row.account);

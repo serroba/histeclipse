@@ -215,6 +215,9 @@ it('says a panel’s line for the place on the strip while the panels are put aw
   sayOnStrip(second, '51.5°N 0.1°E in 2060 · +1.9°C warmer');
   expect(heard).toHaveBeenCalledTimes(2);
   expect(strip.querySelector('.sheet-says')?.textContent).toContain('in 2060');
+  sayOnStrip(second, 'Final energy · 2023 · W/person\nDNK 2,830\nSWE 3,778');
+  expect(strip.querySelectorAll('.sheet-says span')).toHaveLength(2);
+  expect(strip.textContent).toContain('SWE 3,778');
   // With nothing to say, the strip has its usual words.
   sayOnStrip(second, null);
   expect(strip.textContent).toBe('Show panels ↑');

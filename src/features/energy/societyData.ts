@@ -1,7 +1,14 @@
 import { otherAreas, supplement } from './historicRates';
 import { earlierRates } from './earlyEurope';
 import { elementAt } from '../../util/arrays';
-import { england, sweden, stops } from '../../data/societyPlaces';
+import {
+  england,
+  sweden,
+  stops,
+  industryYears,
+  nationalYears,
+  inSpan,
+} from '../../data/societyPlaces';
 import { labelPoint } from '../../data/empires';
 import type { EnergyFile } from '../../data/energyMetabolism';
 import { newcastle, london, sagalassos } from '../../data/societyHistory';
@@ -47,11 +54,6 @@ export interface Records {
   areas: Area[];
   cases: Evidence[];
   selected: string[];
-}
-export const industryYears = { first: 1800, last: 1969 };
-export const nationalYears = { first: 1990, last: 2024 };
-export function inSpan(year: number, span: { first: number; last: number }): boolean {
-  return year >= span.first && year <= span.last;
 }
 async function rows(context: Context, path: string) {
   const response = await context.fetchJson(context.base + 'downloads/' + path + '.csv');
@@ -231,8 +233,8 @@ export function observations(s: Sources): (state: ViewState) => Records {
         areas: [
           { name: 'England and Wales', code: 'EW', point: england, series: series('EW') },
           { name: 'Sweden', code: 'SE', point: sweden, series: series('SE') },
-        ].slice(year > 1914 ? 1 : 0),
-        selected: year > 1914 ? ['SE'] : ['EW', 'SE'],
+        ],
+        selected: ['EW', 'SE'],
         cases,
       };
     }

@@ -1,6 +1,14 @@
+import { showGap } from './societyGaps';
 import { coverageKey, groupCoverage } from './coverageKey';
 import { showSpikeKey } from './spikeAtlas';
-import { stops } from '../../data/societyPlaces';
+import {
+  stops,
+  industryYears,
+  nationalYears,
+  accountYears,
+  inSpan,
+  societySpan,
+} from '../../data/societyPlaces';
 import { list, selectors, links, visitBalance } from './societySelectors';
 
 import { WORLD_YEARS } from '../../data/worldYears';
@@ -14,38 +22,21 @@ import {
   type GeoPoint,
   type GlobeCamera,
 } from '../../state/viewState';
-import { astronomicalYear, formatYear } from '../../time/year';
+import { astronomicalYear } from '../../time/year';
+import { date, destination } from './societyEntry';
 import { moveToYear } from '../../time/yearInput';
 import { element as el } from '../../ui/dom';
 import { joinGlobePanels, sayOnStrip } from '../../ui/globePanels';
 import type { FeatureContext } from '../feature';
 import type { EnergyNeeds } from './needs';
-import {
-  industryYears,
-  inSpan,
-  nationalYears,
-  observations,
-  type Sources,
-  type Records,
-} from './societyData';
-import { button, caption, compareRates, planetSupply } from './societyReadings';
+import { observations, type Sources, type Records } from './societyData';
+import { button, caption, compareRates, planetSupply, type Pair } from './societyReadings';
 import './societyView.css';
 
 type Context = FeatureContext<EnergyNeeds>;
 
 type Stop = (typeof stops)[number];
-const date = (year: number) => (year < 1000 ? formatYear(astronomicalYear(year)) : String(year));
-function span(year: number, planet: boolean, accounts: boolean) {
-  if (accounts) return { first: 1949, last: 2025 };
-  if (year >= 1700 && year < 1800) return { first: 1700, last: 1800 };
-  if (planet) return WORLD_YEARS;
-  if (inSpan(year, industryYears)) return industryYears;
-  if (inSpan(year, nationalYears)) return nationalYears;
-  if (year >= 600 && year <= 900) return { first: 600, last: 900 };
-  return year < 1800
-    ? { first: Math.min(-60, year), last: Math.max(200, year) }
-    : { first: 1800, last: Math.max(2025, year) };
-}
+
 function move(
   context: Context,
   state: ViewState,
@@ -67,7 +58,7 @@ function move(
       : accounts
         ? ('accounts' as const)
         : ('societies' as const),
-    yearsWindow: span(year, planet, accounts),
+    yearsWindow: planet ? WORLD_YEARS : accounts ? accountYears : societySpan(year),
   };
 }
 function travel(context: Context) {
@@ -76,23 +67,18 @@ function travel(context: Context) {
     open: () => {
       context.change((state) => {
         previous = state;
-        const y = state.time.date.year;
-        const year = y > 2025 ? 2025 : y;
-        const planet = (state.energyView === 'world' && inSpan(year, WORLD_YEARS)) || year === 2025;
-        const stop = stops.find(
-          (s) => s.year === (planet ? 2025 : inSpan(year, industryYears) ? 1850 : year),
+        const { year, planet, stop, accounts } = destination(
+          state.time.date.year,
+          state.energyView,
         );
-        const camera =
-          stop && (!inSpan(year, nationalYears) || planet)
-            ? { target: stop.point, distance: stop.distance ?? 2.1 }
-            : state.camera;
+        const camera = stop ? { target: stop.point, distance: stop.distance ?? 2.1 } : state.camera;
         return move(
           context,
           year < 1990 && !planet ? layerTurned(state, 'empires', true) : state,
           year,
           planet,
           camera,
-          year >= 1970 && year < 1990,
+          accounts,
         );
       }, 'step');
     },
@@ -114,21 +100,14 @@ function travel(context: Context) {
       );
     },
     fly: (point: GeoPoint) => {
-      context.change(
-        (state) =>
-          move(
-            context,
-            state,
-            state.time.date.year,
-            state.energyView === 'planet',
-            {
-              target: point,
-              distance: 2.05,
-            },
-            state.energyView === 'accounts',
-          ),
-        'step',
-      );
+      context.change((state) => {
+        const camera = { target: point, distance: 2.05 };
+        context.camera.setCamera(
+          camera,
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'glide',
+        );
+        return { ...state, selection: null, camera, projection: 'globe' };
+      }, 'step');
     },
     back: () => {
       const saved = previous;
@@ -156,10 +135,18 @@ function content(
   body: HTMLElement,
   actions: Actions,
   context: Context,
+  readings: Pair,
 ) {
   const year = state.time.date.year;
   if (state.energyView !== 'planet')
-    return compareRates(state, records, body, actions.fly, visitBalance(context, actions, records));
+    return compareRates(
+      state,
+      records,
+      body,
+      actions.fly,
+      visitBalance(context, actions, records),
+      readings,
+    );
   const world = s.world.value(),
     people = s.people.value();
   return world && people
@@ -192,15 +179,15 @@ function controls(context: Context, actions: Actions) {
   const fit = button('Fit globe', () => {
     overview(context);
   });
-  const slider = el('input', { type: 'range', 'aria-label': 'Metabolism year' });
-  slider.oninput = () => {
-    context.yearsTrack.visit(Number(slider.value), {
-      first: Number(slider.min),
-      last: Number(slider.max),
-    });
-  };
   const switches = el('div', { class: 'metabolism-switches' });
   const body = el('div', { class: 'metabolism-body' });
+  const pair = el('div', { class: 'metabolism-pair' });
+  const settings = el(
+    'details',
+    { class: 'metabolism-settings' },
+    el('summary', {}, 'Measure, display and areas'),
+    switches,
+  );
   const borders = button('States and empires', () => {
     context.change((s) => layerTurned(s, 'empires', !s.layers.has('empires')), 'step');
   });
@@ -216,27 +203,27 @@ function controls(context: Context, actions: Actions) {
       hidden: '',
     },
     title,
+    pair,
     legend,
     el('div', { class: 'energy-period' }, menu, fit),
-    slider,
-    switches,
+    settings,
     globe,
     body,
     el('div', { class: 'metabolism-actions' }, borders, button('Back to energy', actions.back)),
   );
-  return { title, legend, fit, slider, switches, body, panel, borders, globe };
+  return { title, legend, fit, pair, settings, switches, body, panel, borders, globe };
 }
 function heading(state: ViewState) {
   const year = state.time.date.year;
   if (state.energyView === 'accounts') return 'National accounts · ' + date(year);
-  const stage =
-    state.energyView === 'planet'
-      ? 'World supply'
-      : inSpan(year, industryYears)
-        ? 'Estimated inputs'
-        : inSpan(year, nationalYears)
-          ? 'Final energy'
-          : 'Historical evidence';
+  if (state.energyView === 'planet') return 'World supply · ' + date(year);
+  if (inSpan(year, industryYears)) {
+    const basis = { all: 'Estimated inputs', fuels: 'Excl. food and feed', coal: 'Coal only' }[
+      state.energyBasis
+    ];
+    return basis + ' · ' + date(year);
+  }
+  const stage = inSpan(year, nationalYears) ? 'Final energy' : 'Historical evidence';
   return stage + ' · ' + date(year);
 }
 
@@ -265,7 +252,7 @@ function view(
   const layer = context.globe.addLayer(societyLayer);
   const ui = controls(context, actions);
   return (host) => {
-    const { title, slider, switches, body, panel, borders, globe } = ui;
+    const { title, pair, settings, switches, body, panel, borders, globe } = ui;
     joinGlobePanels(host.container, panel, 3);
     let key = '';
     return {
@@ -281,11 +268,6 @@ function view(
         const year = state.time.date.year,
           planet = state.energyView === 'planet';
         const records = planet ? { areas: [], cases: [], selected: [] } : read(state);
-        const range = span(year, planet, state.energyView === 'accounts');
-        slider.min = String(range.first);
-        slider.max = String(range.last);
-        slider.value = String(year);
-        slider.hidden = !inSpan(year, range);
         title.textContent = heading(state);
         const next = [
           state.energyView,
@@ -296,6 +278,7 @@ function view(
           state.energyDisplay,
         ].join('/');
         if (next !== key) {
+          settings.hidden = records.areas.length === 0;
           switches.replaceChildren(
             ...(records.areas.length ? selectors(context, actions, state, records) : []),
           );
@@ -310,7 +293,9 @@ function view(
         borders.setAttribute('aria-pressed', String(state.layers.has('empires')));
         globe.hidden = state.projection === 'globe';
         body.replaceChildren();
-        const frame: Metabolism = content(state, s, records, body, actions, context);
+        const readings: Pair = { rows: [], values: [] };
+        const frame: Metabolism = content(state, s, records, body, actions, context, readings);
+        pair.replaceChildren(...readings.rows);
         showScale(ui, state, frame, records);
         layer.update(globe.hidden ? frame : null);
         const loading = reportAll(true, s.needed(year, planet, state.energyView === 'accounts'));
@@ -318,17 +303,16 @@ function view(
           body.append(
             caption(loading.state === 'failed' ? 'Some data could not load.' : 'Loading accounts…'),
           );
-        else if (!body.childElementCount)
-          body.append(
-            caption(
-              'No observation for this year. Choose another period above. Gaps do not mean zero use.',
-            ),
-          );
+        else if (!body.childElementCount) showGap(state, body, context.yearsTrack);
         body.append(links(state, records));
-        const line =
-          title.textContent +
-          ' · ' +
-          (body.querySelector('button,strong,summary')?.textContent ?? '');
+        const line = readings.values.length
+          ? [
+              title.textContent + (state.energyBy === 'person' ? ' · W/person' : ' · GW'),
+              ...readings.values,
+            ].join('\n')
+          : title.textContent +
+            ' · ' +
+            (body.querySelector('button,strong,summary')?.textContent ?? '');
         sayOnStrip(panel, line);
         say(line);
       },
