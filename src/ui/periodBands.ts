@@ -51,15 +51,18 @@ function fit(
   }
 }
 
+/** Ma, a few minutes: a point worked out along the bar misses the moment it stands for by less. */
+const ROUNDING = 1e-11;
+
 /**
  * Whether `ma` lies in a unit from `base` to `top`: a base belongs to its own unit, as periodAt
  * has it, and a unit that runs to the present holds the years since 1950 too, up to today. The
  * unit the bar ends in (`youngest`) holds the bar's last moment: 2100 is on a path (#2179).
  */
 function within(ma: number, base: number, top: number, youngest: number): boolean {
-  if (ma > base) return false;
-  if (top === 0) return ma >= TODAY_MA;
-  return ma > top || (ma === top && top <= youngest);
+  if (ma > base + ROUNDING) return false;
+  if (top === 0) return ma >= TODAY_MA - ROUNDING;
+  return ma > top + ROUNDING || (ma >= top - ROUNDING && top <= youngest + ROUNDING);
 }
 
 /** Default wording: deep time's own, "250 million years ago" down to "Today". */

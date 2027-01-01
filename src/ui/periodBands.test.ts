@@ -39,6 +39,16 @@ describe('what a point on a time slider reads', () => {
     expect(readingAt(0, 0.0117, today, holocene, year)).toBe('-9750 · Greenlandian');
   });
 
+  // A bar's end, worked out from its length, can miss today by a rounding error: in 2027 it did.
+  it('names the part of time at the bar’s end, however long the bar', () => {
+    const today = (1950 - PRESENT_YEAR) / 1e6;
+    for (let years = 100; years < 11_700; years += 7) {
+      const oldest = years / 1e6;
+      const bands = bandsFor(oldest, undefined, today);
+      expect(readingAt(1, oldest, today, bands), String(years)).toMatch(/ · [A-Z]/);
+    }
+  });
+
   it('Given the bar to 2100 (#2179), Then today is in the Great Acceleration and the years after on the paths, 2100 too', () => {
     const ma = (at: number): number => (1950 - at) / 1e6;
     const [oldest, youngest] = [ma(1750), ma(LAST_YEAR)];
