@@ -116,3 +116,35 @@ describe('questions at a pin', () => {
     expect(first('focus=moon')).toBeUndefined();
   });
 });
+
+it.each([
+  ['2027', '56,10', 2024, 'countries'],
+  ['2020', '56,10', 2020, 'countries'],
+  ['1850', '53,-2', 1850, 'societies'],
+  ['0100', '41.9,12.5', 100, 'societies'],
+  ['0150', '37.68,30.52', 150, 'societies'],
+  ['1985', '39,-98', 1985, 'accounts'],
+  ['1970', '59,18', 1970, 'accounts'],
+] as const)('keeps the pin and previews energy from %s', (date, point, year, view) => {
+  const start = parseViewState(
+    '?layers=empires&loc=' + point + '&why=here&t=' + date + '-06-01T12:00Z&energyArea=DNK',
+    new Date(),
+  ).state;
+  const store = createStore(start);
+  const context = actions();
+  const ask = createAsking({ ...context, store });
+  const question = ask.related().find((q) => q.label.includes('energy'));
+  expect(question?.explain).toContain(String(year));
+  question?.run();
+  expect(context.sync.step).toHaveBeenCalledOnce();
+  expect(store.get()).toMatchObject({
+    location: start.location,
+    camera: start.camera,
+    why: null,
+    energyArea: null,
+    energyView: view,
+    time: { date: { year } },
+  });
+  expect(store.get().layers.has('energy')).toBe(true);
+  expect(ask.related().some((q) => q.label.includes('energy'))).toBe(false);
+});

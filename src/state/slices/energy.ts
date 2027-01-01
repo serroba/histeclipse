@@ -13,7 +13,7 @@ export interface EnergyState {
     | 'food'
     | 'labour';
   readonly energyBy: EnergyMeasure;
-  readonly energyDisplay: 'spikes' | 'pair' | 'columns' | 'clear' | 'coverage';
+  readonly energyDisplay: 'auto' | 'spikes' | 'pair' | 'columns' | 'clear' | 'coverage';
   readonly energyBasis: 'all' | 'fuels' | 'coal';
   readonly energyPeer: string | null;
   /** A choice from the list overrides the globe pin until the next tap. */
@@ -24,7 +24,7 @@ export const ENERGY_DEFAULTS: EnergyState = {
   energyBy: 'person',
   energyArea: null,
   energyPeer: null,
-  energyDisplay: 'spikes',
+  energyDisplay: 'auto',
   energyBasis: 'all',
 };
 export const ENERGY_PARAMS: Params<EnergyState> = {
@@ -46,8 +46,8 @@ export const ENERGY_PARAMS: Params<EnergyState> = {
   energyBy: choice('energyBy', ['person', 'total', 'power'], 'person'),
   energyDisplay: choice(
     'energyDisplay',
-    ['spikes', 'pair', 'columns', 'clear', 'coverage'],
-    'spikes',
+    ['auto', 'spikes', 'pair', 'columns', 'clear', 'coverage'],
+    'auto',
   ),
   energyBasis: choice('energyBasis', ['all', 'fuels', 'coal'], 'all'),
   energyPeer: named(
@@ -80,4 +80,19 @@ export function accountOf({
   return view === 'accounts' || view === 'countries' || view === 'societies' || view === 'planet'
     ? 'world'
     : view;
+}
+
+// A destination suggests a display only until the reader makes a choice.
+// Even an explicit switch back to all spikes survives a link or another visit.
+export function displayFor({
+  energyDisplay,
+  explore,
+}: Pick<EnergyState, 'energyDisplay'> & { explore: string | null }): Exclude<
+  EnergyState['energyDisplay'],
+  'auto'
+> {
+  if (energyDisplay !== 'auto') return energyDisplay;
+  if (explore === 'compare-energy') return 'pair';
+  if (explore === 'energy-coverage') return 'coverage';
+  return 'spikes';
 }

@@ -1,11 +1,9 @@
 /**
- * Destinations (#726): named views worth arriving at, found by topic rather than by span
- * (docs/navigation.md). Each is data: its view is a link's query, opened like a search anchor's
- * (`anchorQuery`): where it looks, when, and what is open replace the reader's; their display
- * settings stay; its layers are added to theirs. Nothing here loads a dataset: a destination's
- * layers load their own data once the view turns them on.
+ * Destinations (#726) use the same links as search anchors. Keep the reader’s display settings
+ * and add the layers for the chosen view. Only those layers load their own datasets.
  */
 
+import { ENERGY_DESTINATIONS } from './energyDestinations';
 import { FLARE_DESTINATION } from './flareDestination';
 import type { Topic } from './topics';
 import type { Body } from '../state/viewState';
@@ -359,6 +357,7 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'ma', from: 60, to: 50 },
     view: 'ma=56&scale=all&layers=temperature&cam=20.0000,0.0000,3.00',
   },
+  ...ENERGY_DESTINATIONS,
 ];
 
 /** The destination with this id, if there is one. */
@@ -371,7 +370,6 @@ export function destinationsIn(topic: Topic): Destination[] {
   return DESTINATIONS.filter((destination) => destination.topics.includes(topic));
 }
 
-/** A destination as an anchor to open: its view, saying which destination it is. */
 /** A destination as an anchor: its view, the bar fitted to its time (#749), and its name. */
 export function destinationAnchor(destination: Destination): Anchor {
   const view = new URLSearchParams(destination.view);

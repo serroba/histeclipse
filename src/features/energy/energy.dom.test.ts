@@ -10,7 +10,8 @@ import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
 import { mountEnergy } from './body';
-import { energyHere, type EnergyNeeds } from './needs';
+import { energyHere } from '../energyPlace';
+import { type EnergyNeeds } from './needs';
 import { formatted, fixedGroup, MISSING, paint, steps } from './model';
 
 const read = (path: string) => Promise.resolve(new Response(readFileSync('public' + path, 'utf8')));
@@ -777,7 +778,9 @@ describe('metabolic rates anchored to Earth', () => {
       choose('Explore metabolism', String(year));
       await ready();
     };
+    show({ ...state(), explore: 'compare-energy' });
     await jump(1850);
+    expect(state().explore).toBeNull();
     expect(root?.visible).toBe(true);
     expect(state().layers.has('empires')).toBe(true);
     choose('Power measure', 'person');

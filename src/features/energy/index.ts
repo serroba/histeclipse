@@ -1,5 +1,6 @@
 import { lazyFeature } from '../lazyFeature';
-import { energyHere, NEEDS } from './needs';
+import { energyHere } from '../energyPlace';
+import { NEEDS } from './needs';
 
 export const energyFeature = lazyFeature({
   id: 'energy',
@@ -15,6 +16,7 @@ export const energyFeature = lazyFeature({
     state.energyPeer,
     state.energyBasis,
     state.energyDisplay,
+    state.explore,
     state.projection,
     state.location,
   ],

@@ -190,3 +190,21 @@ it('offers the paired skies, the timelines and the tablet through the existing i
   expect(find('β Virginis')[0]?.label).toContain('Babylon');
   expect(find('Which eclipse came before Herod’s death?')[0]?.label).toContain('Compare');
 });
+
+it.each([
+  ['industrial revolution', 'industrial-energy', 'societies', '1800,1969'],
+  ['Rome fuel', 'rome-fuel', 'societies', '-60,200'],
+  ['power per person', 'denmark-energy', 'countries', '1990,2024'],
+  ['compare countries', 'compare-energy', 'societies', '1990,2024'],
+  ['energy spikes', 'energy-spikes', 'societies', '1990,2024'],
+  ['energy coverage', 'energy-coverage', 'societies', '1990,2024'],
+  ['fuel mix', 'world-fuel-mix', 'planet', '1965,2025'],
+])('opens %s in its own time and place', (question, id, view, window) => {
+  const { next } = setup();
+  const result = next(question);
+  expect(result.get('explore')).toBe(id);
+  expect(result.get('energyView')).toBe(view);
+  expect(result.get('yw')).toBe(window);
+  expect(result.get('projection')).toBe('globe');
+  expect(result.get('cam')).toBeTruthy();
+});

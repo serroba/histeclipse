@@ -820,7 +820,15 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await expect(panel).toContainText('1,646 W/person');
   await panel.getByLabel('Energy inputs').selectOption('coal');
   await expect(page).toHaveURL(/energyBasis=coal/);
-  await slider.fill('1914');
+  const dates = page.getByTestId('energy-stops');
+  const marker = dates.locator('.energy-date').filter({ hasText: '1914' });
+  await marker.press('Enter');
+  await dates
+    .locator('.energy-date-list:popover-open button')
+    .filter({ hasText: 'Last shared year' })
+    .click();
+  await expect(marker).toBeFocused();
+  await expect(slider).toHaveValue('1914');
   const sweden = panel.locator('.metabolism-reading button').filter({ hasText: 'Sweden' });
   const colour = await sweden.evaluate((el) => getComputedStyle(el).color);
   await slider.press('ArrowRight');
@@ -870,5 +878,38 @@ test('follow port records, registers and national accounts on Earth @mobile', as
   await expect(panel).toContainText('National accounts · 2025');
   await expect(panel).toContainText('Excludes international aviation');
   await expect(pins.filter({ hasText: 'Sweden' })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('discover energy through Explore and Search and go back to the pin @mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const problems = collectProblems(page);
+  await page.goto('./?layers=empires&cam=56,10,2.2&loc=56,10&t=2023-06-01T12:00Z&yw=2000,2024');
+  await globeRendered(page);
+  const before = new URL(page.url()).searchParams;
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  const explore = page.getByRole('dialog', { name: 'Explore' });
+  await explore.getByRole('tab', { name: /People/ }).click();
+  await explore.getByRole('button', { name: /How did coal change/ }).click();
+  const panel = page.getByTestId('society-globe');
+  await expect(panel).toContainText('England and Wales');
+  await expect(page).toHaveURL(/yw=1800,1969/);
+  await page.goBack();
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/yw=2000,2024/);
+  if (await explore.isVisible()) await explore.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Search the texts' }).click();
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await search.getByRole('searchbox').fill('compare countries');
+  await search.getByRole('button', { name: /Denmark and Sweden’s energy use/ }).click();
+  await expect(panel).toContainText('3,778');
+  await expect(panel.getByLabel('3D display')).toHaveValue('pair');
+  await page.goBack();
+  await expect(search).toBeVisible();
+  await expect(panel).toBeHidden();
+  const after = new URL(page.url()).searchParams;
+  for (const key of ['cam', 'loc', 't', 'yw']) expect(after.get(key)).toBe(before.get(key));
   expect(problems).toEqual([]);
 });
