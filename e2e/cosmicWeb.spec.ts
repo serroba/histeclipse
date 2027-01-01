@@ -265,10 +265,16 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
 test('M87’s zoom goes on in to its black hole, told on the way, and back out @mobile', async ({
   page,
 }) => {
-  await page.goto('./?cosmos=galaxy-m87&close=galaxy:m87');
+  await page.goto('./?cosmos=galaxy-m87');
   const globe = page.getByTestId('globe');
+  const wayIn = page.getByRole('button', { name: 'Zoom in to its black hole' });
+  const toGalaxy = page.getByRole('button', { name: 'Zoom to galaxy' });
+  await expect(toGalaxy).toBeVisible();
+  // From Earth it would only zoom in on Earth: there once the camera turns round the galaxy.
+  await expect(wayIn).toBeHidden();
+  await toGalaxy.click();
   await expect(globe).toHaveAttribute('data-picture-in-space', 'm87', { timeout: 20_000 });
-  await page.getByRole('button', { name: 'Zoom in to its black hole' }).click();
+  await wayIn.click();
   const story = page.getByRole('region', { name: 'The way in to the black hole' });
   await expect(story).toBeVisible();
   await expect(globe).toHaveAttribute('data-picture-in-space', 'm87-eht', { timeout: 20_000 });

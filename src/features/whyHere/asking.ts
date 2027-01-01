@@ -6,6 +6,7 @@
 import type { Store } from '../../state/store';
 import { atPlanetScale, layerTurned, type ViewState } from '../../state/viewState';
 import type { RelatedStep } from '../../ui/markerCard';
+import { energyAtPlace, energyQuestion } from '../energyPlace';
 import { placeQuestions, type NextView } from './questions';
 import type { ZoomRail } from '../../ui/zoomRail';
 
@@ -84,7 +85,23 @@ export function createAsking(context: AskingContext): Asking {
     request,
     related() {
       const state = store.get();
-      return canExploreHere(state) ? placeQuestions(state, go) : [];
+      if (!canExploreHere(state)) return [];
+      const questions = placeQuestions(state, go);
+      const energy = energyQuestion(state);
+      if (energy)
+        questions.push({
+          label: energy.label,
+          explain: energy.explain,
+          run() {
+            const current = store.get();
+            if (!canExploreHere(current) || current.why !== 'here') return;
+            context.stop();
+            context.sync.step();
+            asking = false;
+            store.set(energyAtPlace(current, energy.year));
+          },
+        });
+      return questions;
     },
     render: (state) => {
       const offered = hereOffered(state);

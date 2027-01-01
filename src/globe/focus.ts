@@ -11,6 +11,7 @@
 import type { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { DEFAULT_CAMERA, nearestDistance, type Body, type ViewState } from '../state/viewState';
 import { followingPulse } from '../state/slices/sheets';
+import { OMEGA_CENTAURI } from '../astro/blackHoleNames';
 import { BODY_RADIUS } from './bodyRadius';
 
 export type CraftFocus = `craft:${string}`;
@@ -101,10 +102,24 @@ const POINT_NEAREST = {
 
 type Held = keyof typeof POINT_NEAREST;
 
+/** The nearest it comes to a place in the Galaxy: some 670 light-years, its name and those round
+ * it in view; but to the middle of a star cluster whose stars are drawn one by one, a third of a
+ * light-year, among them (`milkyWay/cluster/`). */
+const IN_THE_GALAXY = 1e12;
+const IN_THE_CLUSTER = 5e8;
+const CLUSTER_FOCUS = `galactic:${OMEGA_CENTAURI.key}`;
+
+/** Whether the way in to `focus` passes one thing after another, each to be seen on the way. */
+export function passesMuch(focus: Focus): boolean {
+  return focus === 'heart' || focus === CLUSTER_FOCUS;
+}
+
 /** The nearest the camera comes to `focus`, in its radii; for Earth, nearer with `tiled`. */
 export function nearest(focus: Focus, tiled: boolean): number {
   if (focus === 'galactic:arrival') return 1.15;
-  if (isPoint(focus)) return focus.startsWith('galactic:') ? 1e12 : POINT_NEAREST[focus as Held];
+  if (focus === CLUSTER_FOCUS) return IN_THE_CLUSTER;
+  if (isPoint(focus))
+    return focus.startsWith('galactic:') ? IN_THE_GALAXY : POINT_NEAREST[focus as Held];
   return isCraft(focus) ? CRAFT_NEAREST : nearestDistance(focus, tiled);
 }
 

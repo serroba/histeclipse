@@ -130,16 +130,8 @@ describe('the Galaxy’s cards', () => {
     expect(source?.links).toHaveLength(3);
   });
 
-  it('gives Omega Centauri its own card: disputed, with no way in and no ring', () => {
-    const go = goes();
-    const card = galaxyCard('omega-centauri', undefined, go);
-    expect(card?.title).toBe('Omega Centauri: a middleweight black hole?');
-    expect(card?.note).toContain('no mark of its own');
-    const steps = card?.related ?? [];
-    expect(steps.map(({ label }) => label)).not.toContain('Go in to the black hole');
-    steps[0]?.run();
-    expect(go.visitHole).toHaveBeenCalledWith('omega-centauri-bh2');
-    expect(go.closeUp).not.toHaveBeenCalled();
+  it('has no card for Omega Centauri, whose story is told in the view', () => {
+    expect(galaxyCard('omega-centauri', undefined, goes())).toBeNull();
   });
 
   it('has no card for a key it does not know', () => {

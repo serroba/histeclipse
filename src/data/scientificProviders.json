@@ -49,6 +49,12 @@
     "manifestSha256": "ecd53dbe8678ab0f8d303845d36498d872ea87634e2b514d7ce0a4c706f76696",
     "sources": ["gaiaDr4Catalogue", "gaiaDr4ParallaxBias", "prusti2016Gaia"]
   },
+  "clusters": {
+    "root": "https://serroba.github.io/histeclipse-universe/",
+    "release": "clusters-1.0.0",
+    "manifestSha256": "86a24d2210c42ed320f4c15dc90f1bf592aa4e0e2e47054e5e1a1e01b3a04f37",
+    "sources": ["haberle2024Catalogue", "gaiaDr3"]
+  },
   "mekong": {
     "root": "https://serroba.github.io/histeclipse-earth/",
     "release": "mekong-1.0.0",

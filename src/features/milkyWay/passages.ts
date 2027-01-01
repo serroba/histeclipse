@@ -15,6 +15,7 @@ import { BLACK_HOLE_CAMERA, WIND_VIEW } from '../../explore/destinations';
 import type { Passage } from '../../text/passages';
 import { blackHoleFacts } from './blackHoleFacts';
 import { CENTRAL_BLACK_HOLES } from './centralBlackHoles';
+import { clusterVantage } from './cluster/clusterWayIn';
 import { FAMOUS, FAMOUS_KINDS, famousKey, type FamousObject } from './famousObjects';
 import type { Estimates } from './estimates';
 import { NEIGHBOURS } from './neighbours';
@@ -104,6 +105,7 @@ export function centralBlackHolePassages(): Passage[] {
 /** The black hole that may be in Omega Centauri: not in the file of those weighed. */
 export function omegaCentauriPassage(): Passage {
   const words = OMEGA_CENTAURI_FACTS.map(([label, text]) => `${label}: ${text}`).join(' ');
+  const { target, distance } = clusterVantage();
   return {
     id: `disputed:${OMEGA_CENTAURI_AT.key}`,
     kind: 'deep-sky',
@@ -114,7 +116,7 @@ export function omegaCentauriPassage(): Passage {
       {
         body: 'earth',
         label: OMEGA_CENTAURI_AT.name,
-        view: `${BLACK_HOLE_CAMERA}&galactic=${OMEGA_CENTAURI_AT.key}`,
+        view: `cam=${[target.latitude, target.longitude].map((each) => each.toFixed(4)).join(',')},${distance.toFixed(0)}&galactic=${OMEGA_CENTAURI_AT.key}`,
       },
     ],
   };

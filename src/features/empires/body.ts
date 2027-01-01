@@ -5,12 +5,12 @@
  * and named on the map; and what the states have at the place picked.
  */
 
-import { hasHistoricalAccount } from '../../data/societyPlaces';
+import { energyAtPlace, energyAction } from '../energyPlace';
 import { standingKey } from './paintKey';
 import { LAST_YEAR } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { empiresLayer, type StateChange } from './empireLayer';
-import { layerTurned, type BorderSource, type ViewState } from '../../state/viewState';
+import type { BorderSource, ViewState } from '../../state/viewState';
 import { cliopatriaYear } from '../../state/layerCatalog';
 import { changesText } from '../../ui/historyTrack';
 import {
@@ -80,9 +80,7 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
   let empiresShown: string | null = null;
   // Whether the borders are on, a load is on its way, or one failed and waits for Try again (#762).
   let bordersOn = false;
-  let powerMap = false;
-  let historical = false;
-  let offerEnergy = false;
+  let energyYear: number | null = null;
   let pending: string | null = null;
   let failed = false;
   const ohmCenturies = new Map<number, Promise<OhmCentury>>();
@@ -104,9 +102,7 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
     const year = state.time.date.year;
     const key = on ? `${source}:${String(year)}` : null;
     bordersOn = on;
-    historical = hasHistoricalAccount(year);
-    powerMap = year >= 1990 && year <= 2024;
-    offerEnergy = on && !state.layers.has('energy');
+    energyYear = on && !state.layers.has('energy') ? year : null;
     if (key === empiresShown || (on && failed)) return;
     empiresShown = key;
     if (!on) {
@@ -182,34 +178,11 @@ export function mountEmpires(context: EmpiresContext): FeatureInstance {
   return {
     show,
     action() {
-      if (!offerEnergy) return null;
+      if (energyYear === null) return null;
       return {
-        label: powerMap
-          ? 'Explore energy use · 2024 outlines'
-          : historical
-            ? 'Compare on the 3D globe'
-            : 'World energy and historical accounts',
+        label: energyAction(energyYear),
         run: () => {
-          context.change(
-            (state) => ({
-              ...layerTurned(
-                powerMap ? layerTurned(state, 'empires', false) : state,
-                'energy',
-                true,
-              ),
-              energyArea: null,
-              energyBy: 'power',
-              energyView: powerMap
-                ? 'countries'
-                : historical
-                  ? state.time.date.year >= 1970
-                    ? 'accounts'
-                    : 'societies'
-                  : 'world',
-              projection: historical ? 'globe' : state.projection,
-            }),
-            'step',
-          );
+          context.change((state) => energyAtPlace(state, state.time.date.year), 'step');
         },
       };
     },

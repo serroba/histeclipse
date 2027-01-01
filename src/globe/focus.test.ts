@@ -12,6 +12,7 @@ import {
   isPoint,
   nearest,
   nearPlane,
+  passesMuch,
   ROUND_EARTH,
 } from './focus';
 
@@ -184,6 +185,11 @@ describe('what the camera centres on (#796)', () => {
     // M87's black hole, pictured: in to some 1,500 AU, its ring of light filling the view.
     expect(nearest('heart', false)).toBe(3.5e7);
     expect(nearest('galactic:gaia-bh1', false)).toBe(1e12);
+    // A cluster whose stars are drawn: to a third of a light-year from its middle, among them.
+    expect(nearest('galactic:omega-centauri', false)).toBe(5e8);
+    expect(passesMuch('galactic:omega-centauri')).toBe(true);
+    expect(passesMuch('heart')).toBe(true);
+    expect(passesMuch('galactic:gaia-bh1')).toBe(false);
     expect(closeFocus({ kind: 'galaxy', id: 'm87' })).toBe('heart');
     expect(closeFocus({ kind: 'galaxy', id: 'm51' })).toBe('close');
     expect(closeFocus({ kind: 'famous', id: 'm87' })).toBe('close');

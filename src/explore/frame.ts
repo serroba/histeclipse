@@ -16,7 +16,7 @@ import { deepAxisWindow, targetOf } from '../state/timeZoom';
 import { PRESENT_YEAR } from '../time/present';
 
 export type TimeFrame =
-  | { readonly kind: 'years'; readonly from: number; readonly to: number }
+  | { readonly kind: 'years'; readonly from: number; readonly to: number; readonly exact?: boolean }
   | { readonly kind: 'ma'; readonly from: number; readonly to: number };
 
 /** Oldest the 540 Myr span draws: older needs all of Earth's history. */
@@ -108,7 +108,11 @@ const TIMED = ['t', 'cal', 'ma', 'scale', 'mission', 'dw', 'yw', 'sel', 'investi
  */
 export function frameWindow(frame: TimeFrame, present: number): Record<string, string> {
   if (frame.kind === 'years') {
-    const fit = fitAxis({ first: frame.from, last: frame.to }, present);
+    const fit = fitAxis(
+      { first: frame.from, last: frame.to },
+      present,
+      frame.exact === true ? 0 : undefined,
+    );
     const first = Math.max(YEARS_FIRST, fit.first);
     return first <= YEARS_FIRST && fit.last >= present
       ? {}

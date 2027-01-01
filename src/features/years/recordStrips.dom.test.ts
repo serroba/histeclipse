@@ -93,7 +93,7 @@ describe('the records under the years’ slider', () => {
     expect(fetchJson).toHaveBeenCalledWith('/data/haze/index.json');
     expect(strips.haze.hidden).toBe(true);
     const radiocarbon = document.createElement('div');
-    const [stops, mapStops, years, trend, ...stacked] = strips.stack(radiocarbon).children;
+    const [stops, mapStops, energy, years, trend, ...stacked] = strips.stack(radiocarbon).children;
     expect(trend?.getAttribute('aria-expanded')).toBe('false');
     (trend as HTMLButtonElement).click();
     expect(trend?.getAttribute('aria-expanded')).toBe('true');
@@ -114,6 +114,8 @@ describe('the records under the years’ slider', () => {
     // Then the stops of Climate futures' map (#2403): the Coasts' years need no file.
     expect(mapStops?.className).toBe('map-stops');
     expect((mapStops as HTMLElement).hidden).toBe(true);
+    expect(energy?.getAttribute('data-testid')).toBe('energy-stops');
+    expect((energy as HTMLElement).hidden).toBe(true);
     const coasts = { ...state.climate, page: 'coasts' as const };
     const futures = { ...state, layers: new Set<Layer>(['futures']), climate: coasts };
     strips.show(futures, { first: 1750, last: 2100 });

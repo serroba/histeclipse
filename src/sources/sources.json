@@ -4097,6 +4097,12 @@
     "url": "https://gwosc.org/events/GW170817/",
     "licence": "CC BY 4.0"
   },
+  "haberle2024Catalogue": {
+    "name": "oMEGACat II: 1.4 million stars in Omega Centauri (Häberle et al. 2024)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.3847/1538-4357/ad47f5",
+    "licence": "CC BY 4.0"
+  },
   "haberle2024OmegaCen": {
     "name": "Häberle et al. 2024, seven fast stars in Omega Centauri",
     "kind": "paper",

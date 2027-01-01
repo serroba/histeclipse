@@ -297,7 +297,8 @@ Tapping a black hole's ring, its name or its line in the list flies all the way 
 [its close-up](gaia.md#close-up). The flight slows at its ring, to show where it lies, and carries
 on. Zooming out or **← Milky Way** comes back to that ring, where its name opens its card, **Go in**
 returns and **← Back** goes to the view before the flight. Browser Back goes there straight from
-the close-up. A link with `galactic=` alone, such as a text result in **Search**, opens at the ring.
+the close-up. A link with `galactic=` alone, such as a text result in **Search**, opens at the ring. A tap on
+**Omega Centauri** ends at [the whole cluster](omega-centauri.md), where **Go in** leads to its centre.
 
 In **Search**, try "black hole eating a star". **Watch a black hole feed on a star** opens
 the stream in V616 Monocerotis (A0620−00) directly, as does the same view in **Explore → Space**

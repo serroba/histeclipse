@@ -1,4 +1,4 @@
-import { blackHoleName } from '../../astro/blackHoleNames';
+import { blackHoleName, OMEGA_CENTAURI } from '../../astro/blackHoleNames';
 import { ARMS, galacticName, type Arm } from '../../astro/milkyWay';
 import { momentFromDate, type GlobeCamera, type ViewState } from '../../state/viewState';
 import { FLARE_DATE } from '../../state/flareClock';
@@ -13,6 +13,7 @@ import { element } from '../../ui/dom';
 import type { FeatureContext } from '../feature';
 import { armVantage, stellarVantage } from './armView';
 import { centreVantage, fromEarth } from './centreView';
+import { clusterVantage } from './cluster/clusterWayIn';
 
 type Stop = Pick<
   ViewState,
@@ -71,8 +72,10 @@ function visitControls(
 ) {
   const back = element('button', { type: 'button' }, '← Back');
   const about = element('button', { type: 'button', 'aria-haspopup': 'dialog' });
+  // Named here with nothing to open, where the view itself tells of it (`cluster/`).
+  const told = element('strong', { class: 'galaxy-visit-name' });
   const inside = element('button', { type: 'button' }, 'Go in');
-  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, about, inside);
+  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, told, about, inside);
   const row = element('div', { class: 'galaxy-visit-row' }, bar);
   const controls = context.globe.addLayer(
     needing<string | null, 'approaching'>(['approaching'], (host) => {
@@ -84,12 +87,16 @@ function visitControls(
           bar.hidden = name === undefined;
           if (name === undefined || id === null) return;
           bar.dataset['destination'] = id;
+          const inView = id === OMEGA_CENTAURI.key;
+          told.hidden = !inView;
+          told.textContent = name;
+          about.hidden = inView;
           about.textContent = name + ' ⓘ';
           about.setAttribute('aria-label', 'About ' + name);
           about.onclick = () => {
             describe(id);
           };
-          inside.hidden = blackHoleName(id) === undefined;
+          inside.hidden = !inView && blackHoleName(id) === undefined;
           inside.setAttribute('aria-label', 'Go in to ' + name);
           inside.onclick = () => {
             closeUp(id);
@@ -158,7 +165,8 @@ function arrive(
 }
 
 /** Where one tap on `id` ends: a black hole's all the way in, past its ring. The way back out
- * stops at the ring. An arm, the Sun and the flare have no close-up. */
+ * stops at the ring. Omega Centauri's ends at the whole cluster, its story beside it. An arm,
+ * the Sun and the flare have no close-up. */
 function landing(id: string): ViewState['centre'] | 'close-up' {
   if (id === 'centre') return 'sgra';
   return blackHoleName(id) === undefined ? null : 'close-up';
@@ -166,14 +174,28 @@ function landing(id: string): ViewState['centre'] | 'close-up' {
 
 interface GalaxyTravel {
   show(state: ViewState): void;
-  back(): void;
+  readonly back: () => void;
   readonly goInside: (centre?: 'sgra' | 'eht') => void;
   /** One history step to a close-up, with its own system selected when the reader leaves. */
   readonly visitHole: (key: string) => void;
   pick(id: string): void;
 }
 
-/** Keep the scene interactive. At a ring, a tap on the name opens the full evidence card. */
+/** Where to stand for a place that is no arm. */
+function vantage(
+  id: string,
+  centre: ViewState['centre'],
+  { camera, focus }: ViewState,
+): GlobeCamera | undefined {
+  if (centre) return centre === 'eht' ? fromEarth() : centreVantage();
+  if (id === OMEGA_CENTAURI.key) return clusterVantage();
+  if (id !== 'sun') return stellarVantage();
+  // The ordinary body flight chooses the Earth-facing side of the Sun.
+  return focus === 'sun' ? { ...camera, distance: 4 } : undefined;
+}
+
+/** Keep the scene interactive. At a ring, a tap on the name opens the full evidence card, but for
+ * Omega Centauri, whose story is told in the view. */
 export function galaxyTravel(
   context: FeatureContext<'camera'>,
   overview: () => void,
@@ -190,16 +212,11 @@ export function galaxyTravel(
     const hole = view === 'close-up' ? id : null;
     let camera: GlobeCamera | undefined;
     context.change((state) => {
-      const { camera: start, focus } = state;
       if (destination(state) !== id || id === 'sun') {
         const stop = savedStop(state);
         trail.push({ id, stop: id === 'flare' ? { ...stop, time: state.time } : stop });
       }
-      if (arm) camera = armVantage(arm);
-      else if (id !== 'sun' && !centre) camera = stellarVantage();
-      else if (centre) camera = centre === 'eht' ? fromEarth() : centreVantage();
-      // The ordinary body flight chooses the Earth-facing side of the Sun.
-      else if (focus === 'sun') camera = { ...start, distance: 4 };
+      camera = arm ? armVantage(arm) : vantage(id, centre, state);
       return { ...arrive(state, id, camera, arm, centre), hole };
     }, 'step');
     if (camera) context.camera.setCamera(camera);

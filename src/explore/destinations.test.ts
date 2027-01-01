@@ -1,3 +1,4 @@
+import { displayFor } from '../state/slices/energy';
 import { describe, expect, it } from 'vitest';
 
 import { LAYER_GROUPS } from '../state/layerCatalog';
@@ -14,6 +15,7 @@ import {
 import { TOPICS } from './topics';
 import { frameSpan, showsFrame } from './frame';
 import source from './destinations.ts?raw';
+import energy from './energyDestinations.ts?raw';
 import flare from './flareDestination.ts?raw';
 
 const NOW = new Date('2026-11-15T00:00:00Z');
@@ -119,13 +121,15 @@ describe('a link to a destination', () => {
 
 describe('the registry loads nothing', () => {
   it('Given its source, Then it fetches no data and imports only types and the anchor link maths', () => {
-    expect(source + flare).not.toMatch(/fetch|import\(/);
+    expect(source + flare + energy).not.toMatch(/fetch|import\(/);
+    expect(energy.match(/^import .*$/gm)).toEqual(flare.match(/^import .*$/gm));
     expect(flare.match(/^import .*$/gm)).toEqual([
       "import type { Destination } from './destinations';",
     ]);
     const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
     expect(source).toContain("import type { Topic } from './topics';");
     expect(imports).toEqual([
+      './energyDestinations',
       './flareDestination',
       './topics',
       '../state/viewState',
@@ -142,4 +146,24 @@ describe('the first Space destination (#949)', () => {
     expect(arrive('eclipse-of-thales', '').selection).not.toBeNull();
     expect(DESTINATIONS[0]?.id).toBe('eclipse-of-thales');
   });
+});
+
+it('preserves the chosen 3D display through questions, including an explicit return to spikes', () => {
+  const pair = arrive('compare-energy', 'projection=map&energyBy=total');
+  expect(pair).toMatchObject({
+    energyArea: 'DNK',
+    energyPeer: 'SWE',
+    energyBy: 'person',
+    projection: 'globe',
+  });
+  expect(displayFor(pair)).toBe('pair');
+  const coverage = arrive('energy-coverage', serializeViewState(pair));
+  expect(displayFor(coverage)).toBe('coverage');
+  for (const display of ['clear', 'coverage', 'columns', 'pair', 'spikes'] as const) {
+    const next = arrive(
+      'compare-energy',
+      serializeViewState({ ...coverage, energyDisplay: display }),
+    );
+    expect(displayFor(next)).toBe(display);
+  }
 });

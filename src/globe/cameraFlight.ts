@@ -1,5 +1,5 @@
 import { placedBlackHole } from '../astro/blackHoleNames';
-import type { Focus } from './focus';
+import { type Focus, passesMuch } from './focus';
 import { easeInOut } from './cameraPoses';
 import type { Vector3 } from '../astro/matrix';
 import { plus, scale, type CameraPose } from './spaceFrame';
@@ -34,7 +34,9 @@ export function viewStep(
   now: number,
 ): { pose: CameraPose; landed: boolean } {
   // A galactic flight crosses the disc, then individual stars and finally the orbits.
-  const duration = flight.track ? (flight.approaching === 'centre' ? 3400 : 2400) : 1600;
+  const { approaching } = flight;
+  const deep = approaching === 'centre' || (approaching !== null && passesMuch(approaching));
+  const duration = flight.track ? (deep ? 3400 : 2400) : 1600;
   flight.start ??= now;
   const progress = Number.isFinite(now)
     ? Math.min(1, Math.max(0, now - flight.start) / duration)

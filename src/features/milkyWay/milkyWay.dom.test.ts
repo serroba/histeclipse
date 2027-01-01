@@ -356,6 +356,24 @@ describe('the Milky Way beside the globe', () => {
     expect(visible()).toEqual(['← Back', 'Gaia BH3 ⓘ', 'Go in']);
   });
 
+  it('names Omega Centauri with no card to open: its story is in the view', () => {
+    const { shown, change, show } = mounted();
+    change.mockImplementation((update) => {
+      update(on);
+    });
+    shown.show?.(on, JD);
+    shown.pick?.('omega-centauri');
+    const bar = document.querySelector('.galaxy-visit');
+    const seen = [...(bar?.children ?? [])].filter((each) => !each.hasAttribute('hidden'));
+    expect(seen.map(({ textContent }) => textContent)).toEqual([
+      '← Back',
+      'Omega Centauri',
+      'Go in',
+    ]);
+    expect(bar?.querySelector('[aria-haspopup]:not([hidden])')).toBeNull();
+    expect(show).not.toHaveBeenCalled();
+  });
+
   it('goes in to a black hole on one tap and back to the same view, its evidence apart', () => {
     const { shown, change, show, setCamera } = mounted();
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };
@@ -380,6 +398,9 @@ describe('the Milky Way beside the globe', () => {
     expect(current).toEqual(start);
     shown.pick?.('local');
     expect(current).toMatchObject({ galactic: 'local', hole: null });
+    // Omega Centauri is a whole cluster to arrive at, with its own way further in.
+    shown.pick?.('omega-centauri');
+    expect(current).toMatchObject({ galactic: 'omega-centauri', hole: null });
   });
 
   it('zooms back to the Sun when the camera already orbits the Sun at galactic distance', () => {

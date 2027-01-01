@@ -32,7 +32,6 @@ import {
   type StellarBlackHole,
 } from './galaxyBlackHoles';
 import { lightYears } from './galaxyMap';
-import { OMEGA_CENTAURI_AT, omegaCentauriCard } from './omegaCentauri';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
 export interface GalaxyGoes extends BlackHoleGoes {
@@ -299,7 +298,6 @@ export function galaxyCard(
     };
   if (key === 'centre') return centreCard(pictures, go);
   if (key === 'sun') return sunCard(go);
-  if (key === OMEGA_CENTAURI_AT.key) return omegaCentauriCard(go);
   const own = STELLAR_BLACK_HOLES.find((each) => each.key === key);
   const hole = own === undefined ? fromFile(key, holes) : withFile(own, holes);
   if (hole !== undefined) return blackHoleCard(hole, go);
