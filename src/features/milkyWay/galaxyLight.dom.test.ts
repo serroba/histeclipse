@@ -112,6 +112,19 @@ describe('the Galaxy drawn as light', () => {
     expect(passes()).toBe(3);
   });
 
+  it('draws again once the browser has dropped its graphics and given them back', () => {
+    const { host, stars } = setup('EXT_color_buffer_float');
+    stars.place(0);
+    stars.show(1, BRIGHT, TODAY);
+    stars.draw();
+    host.renderToTexture.mockClear();
+    host.container.querySelector('canvas')?.dispatchEvent(new Event('webglcontextrestored'));
+    stars.draw();
+    expect(host.renderToTexture).toHaveBeenCalledTimes(3);
+    stars.draw();
+    expect(host.renderToTexture).toHaveBeenCalledTimes(3);
+  });
+
   it('turns grey while colour says how we know it', () => {
     const { stars, picture } = setup('EXT_color_buffer_float');
     stars.place(0);

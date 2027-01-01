@@ -80,6 +80,10 @@ it('renders each level when available and reuses the light and dust textures whi
   view.matrix.makeRotationY(0.1);
   draw();
   expect(host.renderToTexture).toHaveBeenCalledTimes(6);
+  // The browser dropped its graphics and gave them back: the textures are empty.
+  host.container.querySelector('canvas')?.dispatchEvent(new Event('webglcontextrestored'));
+  draw();
+  expect(host.renderToTexture).toHaveBeenCalledTimes(8);
   send({ done: true });
   expect(worker.terminate).toHaveBeenCalledOnce();
   pass.dispose();

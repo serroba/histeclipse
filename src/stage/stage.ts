@@ -69,6 +69,10 @@ export class Stage<C extends Camera = Camera> {
     this.camera = options.camera;
     this.#styleSize = options.styleSize;
     container.append(options.renderer.domElement);
+    // Dropped by the browser and given back, the graphics are empty: draw again.
+    options.renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this.invalidate();
+    });
   }
 
   /** Join `part` in, after the parts already added, called `name` in the frame ledger (#1196). */

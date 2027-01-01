@@ -32,6 +32,7 @@ import {
 } from 'three';
 import { horizonAu, KM_PER_AU, orbitPath, skyAxes, starAt } from '../../astro/starOrbits';
 import type { SStars } from '../../data/sStars';
+import { afterGraphicsReset } from '../../globe/graphicsReset';
 import { needing } from '../../globe/layerCapabilities';
 import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost';
 import { placementMatrix, sunInModel } from './galaxyPlacement';
@@ -251,11 +252,11 @@ function skyTaker(
     [lens.visible, glow.visible, photo.visible] = [true, true, shown];
     host.requestRender();
   });
-  return {
-    changed() {
-      stale = true;
-    },
+  const changed = (): void => {
+    stale = true;
   };
+  afterGraphicsReset(host.container, changed);
+  return { changed };
 }
 
 /** The orbits and stars of `stars` made, the bent light and picture sized for them. */
