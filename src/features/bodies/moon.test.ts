@@ -9,6 +9,12 @@ const first: ViewState = defaultViewState(new Date('2026-11-17T12:00:00Z'));
 const never = (): Promise<MoonEphemeris> => new Promise<MoonEphemeris>(() => undefined);
 
 describe("the Moon's theory", () => {
+  it('loads the lunar orbit for a shared flare arrival even close to Earth', () => {
+    const view = { ...first, galactic: 'flare' as const };
+    expect(moonWanted({ ...view, flare: 0 })).toBe(false);
+    expect(moonWanted({ ...view, flare: 1000 })).toBe(true);
+  });
+
   it('is null until it arrives, then says so', async () => {
     const theory = { position: () => [0, 0, 0] } as unknown as MoonEphemeris;
     const arrived = vi.fn();

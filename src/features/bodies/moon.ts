@@ -13,6 +13,7 @@
 import { keptMoon } from '../../astro/keptMoments';
 import { loadMoonEphemeris, type MoonEphemeris } from '../../astro/moon';
 import { loadOnce } from '../../state/loadOnce';
+import { followingPulse } from '../../state/slices/sheets';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
 
 export interface MoonContext {
@@ -52,6 +53,7 @@ export function moonWanted(state: ViewState): boolean {
     state.mode === 'sky' ||
     state.view !== 'free' ||
     state.focus !== 'earth' ||
+    followingPulse(state) ||
     state.camera.distance > MOON_IN_VIEW_BEYOND ||
     state.layers.has('spacecraft') ||
     state.layers.has('eclipses') ||

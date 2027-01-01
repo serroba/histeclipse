@@ -160,7 +160,7 @@ export const galaxyLayer = needing(
           ? 0.35 * Math.min(1, Math.max(0, Math.log10(distance / 5) / 2))
           : 0;
       const now =
-        Math.max(base, sky) *
+        Math.max(base, sky, input?.selected === 'flare' ? 0.23 : 0) *
         Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) *
         formedOf(input);
       const open = topicAt(input?.topic, distance);

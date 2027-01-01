@@ -58,6 +58,12 @@ export const MAGNETAR_START = -180;
 // whole wave without leaving its orbit. Old shared links use the same fit.
 export const FLARE_WIDE = -60;
 export const FLARE_DISTANCE = 1.98e14;
+// Start the flight to Earth before the local clock slows to seconds.
+export const FLARE_APPROACH = 570;
+export const FLARE_BEARING = { latitude: 10, longitude: -18 };
+export function followingPulse(state: { galactic: string | null; flare?: number | null }): boolean {
+  return state.galactic === 'flare' && (state.flare ?? MAGNETAR_START) >= FLARE_APPROACH;
+}
 
 export interface SheetsState {
   /** The outflow compared with the Milky Way, by the galaxy's name in Smethurst et al. */

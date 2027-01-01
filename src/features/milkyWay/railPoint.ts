@@ -69,6 +69,8 @@ export function railPoint(
   const focus = focusOf(state);
   const near = nearest(focus, false);
   const inside = { near, off: IN_THE_GALAXY };
+  if (focus === 'galactic:arrival')
+    return { near, name: 'Wavefront', own: whole('Earth and Moon', 140), off: 140, toGalaxy };
   if (focus === 'centre') return { ...inside, name: 'Sagittarius A*', own: CENTRE, toGalaxy };
   if (focus === 'figure')
     return (

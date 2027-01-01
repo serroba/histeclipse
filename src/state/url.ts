@@ -34,7 +34,14 @@ import { oneOf, readSlice, writeSlice } from './slice';
 import { DEEP_PARAMS } from './slices/deep';
 import { closeKey, DISPLAY_PARAMS, GALAXY_VIEW, isGalaxyView, parseSite } from './slices/display';
 import { HISTORY_PARAMS } from './slices/history';
-import { SHEETS_PARAMS, FLARE_WIDE, FLARE_DISTANCE } from './slices/sheets';
+import {
+  SHEETS_PARAMS,
+  FLARE_WIDE,
+  FLARE_DISTANCE,
+  FLARE_BEARING,
+  followingPulse,
+} from './slices/sheets';
+import { arrivalDistance, FLARE_DATE } from './flareClock';
 import { presetWindow } from './timeAxis';
 import {
   CAMERA_DISTANCE_RANGE,
@@ -47,6 +54,7 @@ import {
   MODES,
   RETIRED_LAYERS,
   VIEWPOINTS,
+  momentFromDate,
   defaultCalendarFor,
   defaultViewState,
   wholeGalaxy,
@@ -146,23 +154,7 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
     state = { ...state, yearsWindow: presetWindow('industrial', LAST_YEAR) };
   }
-  // Older flare links carried the overview camera behind the journey. Fly the
-  // same orbit as a visit from Stars, at the scale of the shared frame.
-  if (state.flare !== null && state.galactic === null)
-    state = {
-      ...state,
-      ...GALAXY_VIEW,
-      galactic: 'flare',
-      close: null,
-      cosmos: null,
-      camera: {
-        target: { latitude: 27.13, longitude: -167.14 },
-        distance: state.flare < FLARE_WIDE ? 3.71e12 : FLARE_DISTANCE,
-      },
-    };
-  // Older links could keep the black hole selected all the way to the horizon.
-  if ((state.centre !== null || state.galactic !== null) && wholeGalaxy(state.camera.distance))
-    state = { ...state, centre: null, galactic: null, flare: null, constellation: null };
+  state = restoreGalacticView(state);
   // A close-up selects the body it is of, whatever else the link says (#2036).
   if (state.close !== null) state = { ...state, cosmos: closeKey(state.close) };
   // The universe's clock among the galaxies reads the age alone (#1950); the distances' scale
@@ -176,6 +168,37 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
     return { state: withEclipse(state, state.selection), warnings };
   }
   return { state, warnings };
+}
+
+function restoreGalacticView(state: ViewState): ViewState {
+  // Older flare links carried the overview camera behind the journey. Fly the
+  // same orbit as a visit from Stars, at the scale of the shared frame.
+  if (state.flare !== null && state.galactic === null)
+    state = {
+      ...state,
+      ...GALAXY_VIEW,
+      galactic: 'flare',
+      time: momentFromDate(new Date(FLARE_DATE)),
+      close: null,
+      cosmos: null,
+      camera: {
+        target: { latitude: 27.13, longitude: -167.14 },
+        distance: state.flare < FLARE_WIDE ? 3.71e12 : FLARE_DISTANCE,
+      },
+    };
+  // Older links could keep the black hole selected all the way to the horizon.
+  if ((state.centre !== null || state.galactic !== null) && wholeGalaxy(state.camera.distance))
+    state = { ...state, centre: null, galactic: null, flare: null, constellation: null };
+  // Earlier visits watched the lunar echo from the Galaxy. Start those links
+  // near the passing wave, keeping the saved orbit of a close-up intact.
+  if (followingPulse(state) && state.camera.distance >= 1e12) {
+    state = {
+      ...state,
+      camera: { target: FLARE_BEARING, distance: arrivalDistance(state.flare ?? 0) },
+      time: momentFromDate(new Date(FLARE_DATE)),
+    };
+  }
+  return state;
 }
 
 /** A new eclipse or a journey into deep time takes over the clock. */

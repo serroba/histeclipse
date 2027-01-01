@@ -1,5 +1,12 @@
 import type { ViewState } from '../../state/viewState';
-import { MAGNETAR_START, FLARE_WIDE, FLARE_DISTANCE } from '../../state/slices/sheets';
+import {
+  MAGNETAR_START,
+  FLARE_WIDE,
+  FLARE_DISTANCE,
+  FLARE_APPROACH,
+  FLARE_BEARING,
+} from '../../state/slices/sheets';
+import { needing } from '../../globe/layerCapabilities';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
@@ -8,6 +15,7 @@ import type { FeatureContext } from '../feature';
 import { earthPanel, flareSources } from './flareEarth';
 import { stellarVantage } from './armView';
 import { flareScene } from './flareScene';
+import { arrivalDistance } from '../../state/flareClock';
 import { DIRECT, ECHO, flareMoment, MOON, type FlareMoment } from './flareTime';
 import './flareJourney.css';
 
@@ -36,11 +44,11 @@ type Context = FeatureContext<'overPage' | 'camera'>;
 
 function layout(
   context: Context,
-  host: LayerHost,
+  host: LayerHost<'holdPoint'>,
   seek: (tick: number, recenter?: boolean) => void,
   toggle: (playing: boolean) => void,
 ) {
-  const scene = flareScene(host, context.base);
+  const scene = flareScene(host);
   const earth = earthPanel(context);
   const sources = flareSources();
   const transport = createTransport(
@@ -48,11 +56,11 @@ function layout(
     { onPlay: toggle, onSlide: seek },
   );
   const previous = button('‹', () => {
-    seek(moment.previous);
+    seek(moment.previous, moment.previous >= FLARE_APPROACH);
   });
   previous.setAttribute('aria-label', 'Previous stop');
   const next = button('›', () => {
-    seek(moment.next);
+    seek(moment.next, moment.next >= FLARE_APPROACH);
   });
   next.setAttribute('aria-label', 'Next stop');
   const jumps = STAGES.map(([name, tick]) =>
@@ -67,7 +75,6 @@ function layout(
   const journey = element(
     'section',
     { class: 'flare-journey', hidden: '', 'aria-label': 'The magnetar flare' },
-    scene.inset,
     earth.panel,
     element(
       'div',
@@ -114,9 +121,29 @@ function layout(
   };
 }
 
+function follow(camera: Context['camera'], tick: number, previous: number, recenter: boolean) {
+  const arriving = tick >= FLARE_APPROACH;
+  const crossing = arriving !== previous >= FLARE_APPROACH;
+  const wide = tick >= FLARE_WIDE;
+  const distance = arriving
+    ? arrivalDistance(tick)
+    : wide
+      ? FLARE_DISTANCE
+      : stellarVantage().distance;
+  const target = arriving ? FLARE_BEARING : stellarVantage().target;
+  if (crossing) return { target, distance };
+  // Begin a glide before moving the point so a jump from Earth to the Moon
+  // starts at the reader's current eye. While playing, keep their bearing.
+  if (arriving && recenter) camera.setCamera({ target, distance });
+  else if (!arriving && (recenter || wide !== previous >= FLARE_WIDE)) camera.zoomTo(distance);
+  else if (arriving && tick !== previous && distance !== arrivalDistance(previous))
+    camera.zoomTo(distance, 'instant');
+  return null;
+}
+
 /** Animate locally. Save progress roughly once per second and exactly on pause or seek,
  * without rerunning the whole viewer for every frame of the wave. */
-function player(context: Context, host: LayerHost, back: () => void) {
+function player(context: Context, host: LayerHost<'holdPoint'>, back: () => void) {
   let position = 0;
   let saved = 0;
   const view = layout(context, host, seek, toggle);
@@ -124,21 +151,21 @@ function player(context: Context, host: LayerHost, back: () => void) {
     position = Math.min(ECHO, position + Math.min(dt, 0.25) * 20);
     draw(position < ECHO);
   }, 1 / 30);
-  let wide = false;
+  let previous = MAGNETAR_START;
   function draw(playing: boolean, recenter = false) {
     const tick = Math.round(position);
     if (!playing) loop.stop();
-    // Only guide the zoom when crossing scales. Between stops the reader
-    // stays in charge of the bearing and distance, even during playback.
-    const nextWide = tick >= FLARE_WIDE;
-    if (recenter || wide !== nextWide) {
-      wide = nextWide;
-      context.camera.zoomTo(wide ? FLARE_DISTANCE : stellarVantage().distance);
-    }
+    const crossing = follow(context.camera, tick, previous, recenter);
+    previous = tick;
     view.draw(flareMoment(tick), playing);
-    if (tick !== saved && (!playing || tick - saved >= 20)) {
+    if (crossing || (tick !== saved && (!playing || tick - saved >= 20))) {
       saved = tick;
-      context.change((state) => ({ ...state, flare: tick }));
+      context.change((state) => ({
+        ...state,
+        flare: tick,
+        camera: crossing ?? state.camera,
+      }));
+      if (crossing) context.camera.setCamera(crossing);
     }
   }
   function seek(tick: number, recenter = false) {
@@ -173,7 +200,7 @@ function player(context: Context, host: LayerHost, back: () => void) {
   return {
     show(tick: number) {
       if (view.journey.hidden === true) {
-        wide = tick >= FLARE_WIDE;
+        previous = tick;
         view.journey.hidden = false;
         document.addEventListener('keydown', escape, true);
         view.transport.play.focus({ preventScroll: true });
@@ -191,8 +218,11 @@ function player(context: Context, host: LayerHost, back: () => void) {
   };
 }
 
-export function flareJourney(context: Context, back: () => void): LayerFactory<number | null> {
-  return (host) => {
+export function flareJourney(
+  context: Context,
+  back: () => void,
+): LayerFactory<number | null, 'holdPoint'> {
+  return needing(['holdPoint'], (host) => {
     let journey: ReturnType<typeof player> | undefined;
     return {
       update(tick) {
@@ -203,7 +233,7 @@ export function flareJourney(context: Context, back: () => void): LayerFactory<n
         journey?.dispose();
       },
     };
-  };
+  });
 }
 
 /** The point owns the playback clock. A jump on the zoom rail or to another
