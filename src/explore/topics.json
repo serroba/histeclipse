@@ -30,7 +30,7 @@
       "library/geological-time/"
     ],
     "sources": ["hadcrut5", "bereiter", "lee2021", "ar6Ch4Data"],
-    "starts": ["last-ice-age", "ozone-hole"],
+    "starts": ["last-ice-age", "ozone-hole", "world-fuel-mix"],
     "order": 4
   },
   "life": {
@@ -54,7 +54,7 @@
     "action": "Explore early human journeys",
     "extra": ["stories/apes/", "science/dating/", "eclipses/", "science/ice-surface/"],
     "sources": ["humanFinds", "humanRoutes", "archaeoglobe", "cliopatria"],
-    "starts": ["human-origins", "states-and-empires", "jerusalem"],
+    "starts": ["human-origins", "states-and-empires", "jerusalem", "industrial-energy"],
     "order": 3
   },
   "space": {

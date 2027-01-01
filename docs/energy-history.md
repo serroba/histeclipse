@@ -508,6 +508,24 @@ per second for modern countries, four for industrial history and two for world
 supply. For sparse early records it visits dated stops. Scrub between them to
 inspect a gap. Other active records can change the playback speed.
 
+On a time window of 400 years or less, look below the slider for dates in
+the current record. Teal dots mark annual series, gold diamonds flag changes in
+coverage or accounting, and violet marks show individual estimates, dated
+evidence and periods. A **⁺** groups nearby dates. Tap a year or focus it and
+press Enter to read what changes. Choose a date to pause there without changing
+the zoom. Escape closes the list without moving the clock.
+
+In Explore or Search, try [industrial Britain](https://histeclipse.limits.world/?explore=industrial-energy),
+[Rome](https://histeclipse.limits.world/?explore=rome-fuel),
+[power per person in Denmark](https://histeclipse.limits.world/?explore=denmark-energy),
+[Denmark and Sweden](https://histeclipse.limits.world/?explore=compare-energy),
+[world spikes](https://histeclipse.limits.world/?explore=energy-spikes),
+[missing records](https://histeclipse.limits.world/?explore=energy-coverage)
+or [the world’s fuel mix](https://histeclipse.limits.world/?explore=world-fuel-mix).
+A display you choose takes precedence over the suggested one. From a pin, use
+**Why here?** to check the reporting area or nearby historical evidence.
+Browser Back returns to the starting view.
+
 Pick another period to move to its region, or tap a reading to centre the camera
 on its location. In 1915 England and Wales stays listed with its end date while
 Sweden continues in the same colour. **Return to 1914** brings both readings

@@ -39,7 +39,7 @@ export interface MapStopsView {
 
 export interface MapStops {
   readonly root: HTMLElement;
-  render(view: MapStopsView | null): void;
+  render(view: MapStopsView | null, energyVisible?: boolean): void;
 }
 
 interface Years {
@@ -259,11 +259,11 @@ export function createMapStops(
   }).observe(root);
   return {
     root,
-    render(next) {
+    render(next, energyVisible = false) {
       view = next;
       root.hidden = next === null;
       // The ages' bands rest while the stops show (planStops.css): the bar is no taller.
-      root.closest('.history-track')?.toggleAttribute('data-stops', next !== null);
+      root.closest('.history-track')?.toggleAttribute('data-stops', energyVisible || next !== null);
       if (next === null) return;
       const { stops, first, last, label } = next;
       root.setAttribute('aria-label', label);

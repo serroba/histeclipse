@@ -152,6 +152,13 @@
     "last-ice-age": "ice-ages",
     "holocene-corridor": "temperature",
     "planetary-boundaries": "boundaries",
-    "hothouse-earth": "temperature"
+    "hothouse-earth": "temperature",
+    "industrial-energy": "energy",
+    "rome-fuel": "energy",
+    "denmark-energy": "energy",
+    "compare-energy": "energy",
+    "energy-spikes": "energy",
+    "energy-coverage": "energy",
+    "world-fuel-mix": "energy"
   }
 }

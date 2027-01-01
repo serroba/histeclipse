@@ -314,6 +314,8 @@ export function windowing(
       if (playing || state.ma !== null || (was === null && state.yearsWindow !== null)) return;
       if (was === state.layers) return;
       const added = newRecords(state, was);
+      // A named energy journey has already fitted its record, including paired border layers.
+      if (state.yearsWindow && state.explore !== null && added.includes('energy')) return;
       const fit = fitEnergy(state, added);
       if (fit === null) return;
       const year = state.time.date.year;

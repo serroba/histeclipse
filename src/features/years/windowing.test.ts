@@ -403,6 +403,15 @@ describe('one clock for societal energy', () => {
     };
   }
   const bar = windowing(createStore(start(2024)), () => WHOLE);
+  it('keeps the fitted industrial dates when Explore adds both energy and borders', async () => {
+    const store = createStore(start(2024));
+    const track = windowing(store, () => WHOLE);
+    track.fitNew(store.get(), false);
+    store.set({ ...energy(1850, 'societies', 1800, 1969), explore: 'industrial-energy' });
+    track.fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first: 1800, last: 1969 });
+  });
   it('plays whole years, honours the chosen level and leaves monthly comparisons alone', () => {
     const state = energy(2023, 'societies', 1990, 2024);
     const head = yearPlayhead();

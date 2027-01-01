@@ -1,3 +1,4 @@
+import { displayFor } from '../../state/slices/energy';
 import { showGap } from './societyGaps';
 import { coverageKey, groupCoverage } from './coverageKey';
 import { showSpikeKey } from './spikeAtlas';
@@ -87,7 +88,7 @@ function travel(context: Context) {
         (state) =>
           move(
             context,
-            layerTurned(state, 'empires', stop.year < 1990),
+            layerTurned({ ...state, explore: null }, 'empires', stop.year < 1990),
             stop.year,
             stop.year === 2025,
             {
@@ -116,6 +117,7 @@ function travel(context: Context) {
         (state) =>
           saved ?? {
             ...state,
+            explore: null,
             energyView: inSpan(state.time.date.year, nationalYears) ? 'countries' : 'world',
           },
         'step',
@@ -335,7 +337,8 @@ export function societyView(context: Context, s: Sources): Comparison {
   let needed: LoadOnce<unknown>[] = [];
   return {
     open: actions.open,
-    show(input, on) {
+    show(raw, on) {
+      const input = { ...raw, energyDisplay: displayFor(raw) };
       // Older links used societies for national balances before the UN series begins.
       const y = input.time.date.year;
       const state: ViewState =

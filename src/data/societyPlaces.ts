@@ -13,6 +13,12 @@ export function hasHistoricalAccount(year: number): boolean {
     [-60, -1, 2, 1700, 1750].includes(year)
   );
 }
+export const periods = new Map([
+  [31, 38],
+  [101, 200],
+  [600, 850],
+  [850, 900],
+]);
 export const stops = [
   { name: 'England and Wales · Sweden', year: 1850, point: place(54, 10), distance: 1.94 },
   { name: 'Countries · Final energy', year: 2024, point: place(55, 55), distance: 4.1 },

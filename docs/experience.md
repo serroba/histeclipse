@@ -418,3 +418,10 @@ narrower screens. It now shows both readings with a shared heading.
 | 360 × 740 |       175 |      480 |     480 |       175 |      480 |
 | 390 × 844 |       226 |      581 |     547 |       192 |      547 |
 | 412 × 915 |       263 |      652 |     618 |       229 |      618 |
+
+Repeat the comparison using the 1914 marker. Open its list with Enter, choose
+the last shared year, then check focus and step forward. The markers replace
+the age bands. All five clearances above were unchanged from f6996e370 at all
+three widths. At 360 × 740 a named Explore journey uses another 24 px for the
+destination in the header, leaving 151 px in Half or 456 px in Map. Try
+**Denmark and Sweden’s energy use**, then return to a pin with browser Back.

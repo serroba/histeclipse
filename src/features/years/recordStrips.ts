@@ -43,6 +43,7 @@ import { fishingShown } from './fishingStrip';
 import { hazeShown } from './hazeStrip';
 import { landWaterShown } from './landWaterStrip';
 import { createLeadStrip, leadShown } from './leadStrip';
+import { createEnergyStops } from './energyStops';
 import { createMapStops, mapStopsShown } from './mapStops';
 import { createPlanStops, stopsShown } from './planStops';
 import { createSeaLevelStrip, seaLevelShown } from './seaLevelStrip';
@@ -202,6 +203,7 @@ export function recordStrips(
   const levels = createWarmingScale(onLevels);
   const stops = createPlanStops(onYear);
   const mapStops = createMapStops(onYear);
+  const energy = createEnergyStops(onYear);
   // The years the curves run over, where another bar's slider takes the place of the years' own.
   const [first, last] = [element('span', {}), element('span', {})];
   const ends = element('p', { class: 'strips-years', hidden: '' }, first, last);
@@ -218,6 +220,7 @@ export function recordStrips(
         { class: 'record-strips', id: 'year-records' },
         stops.root,
         mapStops.root,
+        energy.root,
         ends,
         trend,
         temperature.root,
@@ -233,7 +236,8 @@ export function recordStrips(
       last.textContent = formatYear(astronomicalYear(shown.last));
       ends.hidden = !DRAWN_HERE.some((layer) => state.layers.has(layer));
       stops.render(stopsShown(state, shown));
-      mapStops.render(mapStopsShown(state, shown, crossings));
+      energy.render(state, shown);
+      mapStops.render(mapStopsShown(state, shown, crossings), energy.root.hidden === false);
       co2.render(co2Shown(state, atmosphere, shown, pathways));
       temperature.render(temperatureShown(state, records, shown, warming));
       seaLevel.render(seaLevelShown(state, seaRecords, shown, seaAhead));
