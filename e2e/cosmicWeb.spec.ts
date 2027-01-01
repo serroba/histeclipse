@@ -260,6 +260,29 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   await expect(chips).toBeHidden();
 });
 
+// M87's close-up goes on in, through what telescopes saw of its jet, to the ring of light round
+// its black hole: one zoom, the story told beside it, no dialog over it.
+test('M87’s zoom goes on in to its black hole, told on the way, and back out @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?cosmos=galaxy-m87&close=galaxy:m87');
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'm87', { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Zoom in to its black hole' }).click();
+  const story = page.getByRole('region', { name: 'The way in to the black hole' });
+  await expect(story).toBeVisible();
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'm87-eht', { timeout: 20_000 });
+  await expect(story.getByRole('heading')).toHaveText('The first black hole ever pictured');
+  const mass = story.getByRole('button', { name: /^3\.5 billion Suns/ });
+  await mass.click();
+  await expect(mass).toHaveAttribute('aria-pressed', 'true');
+  await expect(story.getByRole('link', { name: 'Walsh et al. 2013' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await story.getByRole('button', { name: 'Whole galaxy' }).click();
+  await expect(story).toBeHidden({ timeout: 20_000 });
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'm87');
+});
+
 // Apart from the way there and back, which took the time of one test between them (#2432).
 test('the Whirlpool’s views turn it, and its card says how each part of it is known @mobile', async ({
   page,

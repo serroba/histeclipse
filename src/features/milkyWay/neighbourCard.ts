@@ -1,9 +1,6 @@
-import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { cardPicture } from '../../ui/markerCard';
 import { sourceLink } from '../../ui/sourceImage';
-import { CENTRAL_BLACK_HOLES } from './centralBlackHoles';
-import { estimatesList } from './estimates';
 import { nearbyPicture, nearbyPictureLicence } from './nearbyPictures';
 import { type Neighbour, RC3 } from './neighbours';
 import './neighbourCard.css';
@@ -18,24 +15,6 @@ function distance(item: Neighbour): string {
       maximumFractionDigits: nearby ? 0 : 4,
     });
   return `${format(item.distanceMly)} ± ${format(item.uncertaintyMly)} ${nearby ? '' : 'million '}light-years away`;
-}
-
-/** What is known of the black hole at its centre, for the galaxies whose story is told. */
-function centralBlackHole(id: string): readonly HTMLElement[] {
-  const hole = CENTRAL_BLACK_HOLES[id];
-  if (hole === undefined) return [];
-  return [
-    element(
-      'section',
-      { class: 'neighbour-black-hole', 'aria-label': 'Its black hole' },
-      element('p', { class: 'neighbour-question' }, hole.question),
-      element('p', {}, ...citedText(hole.story)),
-      estimatesList(hole.mass),
-      element('p', {}, ...citedText(hole.reading)),
-      element('p', {}, ...citedText(hole.size)),
-      element('p', {}, element('strong', {}, 'Try it: '), hole.tryIt),
-    ),
-  ];
 }
 
 /** A selection within the zoom view, with anything `more` there is to show of it. Only an explicit
@@ -55,7 +34,6 @@ export function neighbourCard(item: Neighbour, ...more: readonly HTMLElement[]):
     element('strong', {}, distance(item)),
     ...picture,
     element('p', {}, item.detail, ' ', sourceLink(item.source, 'Read more ↗')),
-    ...centralBlackHole(item.id),
     ...more,
     element('p', {}, `About ${diameter} light-years across in visible light.`),
     element(

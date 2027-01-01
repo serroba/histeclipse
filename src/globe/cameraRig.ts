@@ -5,6 +5,7 @@ import {
   aimCamera,
   arrival,
   backToEarth,
+  diveMs,
   startTurn,
   stopOrbit,
   turnStep,
@@ -180,7 +181,8 @@ export class CameraRig implements StagePart {
     // A destination may also leave deep time, so apply the upper limit in zoomStep.
     const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
     const from = this.#camera.position.distanceTo(target);
-    const flight = { from, to, start: null, instant: transition === 'instant' };
+    const pace = this.#focus === 'heart' ? { ms: diveMs(from, to) } : {};
+    const flight = { from, to, start: null, instant: transition === 'instant', ...pace };
     this.#zoom = flight;
     this.#world.invalidate();
     return () => this.#zoom === flight;

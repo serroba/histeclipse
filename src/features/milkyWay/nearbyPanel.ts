@@ -52,13 +52,14 @@ function angles(turn: Turn) {
 }
 
 /** Fills `root`; gives what shows the selection `key`, `closeUp` while the camera turns round it.
- * `more`: what else a galaxy's card shows. */
+ * `more`: what else a galaxy's card shows; `inward`: the way on in from its close-up, if any. */
 export function nearbyControls(
   root: HTMLElement,
   select: Select,
   focus: (item: Neighbour) => void,
   turn: Turn,
   more: (item: Neighbour) => readonly HTMLElement[] = () => [],
+  inward: (item: Neighbour) => HTMLElement | null = () => null,
 ): (key: string | null, closeUp?: boolean, frame?: Frame) => void {
   const views = angles(turn);
   const title = element('summary', {}, 'Nearby galaxies');
@@ -85,6 +86,7 @@ export function nearbyControls(
     select(item ? 'galaxy-' + item.id : null);
     if (item) focus(item);
   };
+  let further: HTMLElement | null = null;
   /** The card for a selection: its grade chips, for its close-up, if it has one (#2037). */
   function open(key: string | null): HTMLElement | null {
     const item = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
@@ -93,6 +95,7 @@ export function nearbyControls(
     controls.open = !!item;
     hint.hidden = !!item;
     if (!item) {
+      further = null;
       controls.insertBefore(choices, detail);
       detail.replaceChildren();
       return null;
@@ -103,7 +106,9 @@ export function nearbyControls(
     };
     const chips = neighbourClose(item) === null ? null : gradeChips(neighbourBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
+    further = chips === null ? null : inward(item);
     detail.replaceChildren(
+      ...(further === null ? [] : [further]),
       ...views.rowFor(item),
       ...(chips === null ? [] : [chips]),
       element('div', { class: 'sky-actions' }, centre, close),
@@ -123,5 +128,6 @@ export function nearbyControls(
       chips = open(key);
     }
     if (chips?.hidden === closeUp) chips.hidden = !closeUp;
+    if (further?.hidden === closeUp) further.hidden = !closeUp;
   };
 }

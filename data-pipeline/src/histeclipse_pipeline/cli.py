@@ -112,6 +112,7 @@ from histeclipse_pipeline.life_stories import write_life_stories
 from histeclipse_pipeline.living_pins import check_living_pins, drifted, report
 from histeclipse_pipeline.lunar import find_lunar_eclipses
 from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table, write_table
+from histeclipse_pipeline.m87_pictures import fetch_pictures as fetch_m87_pictures
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.material_stocks import fetch_material_stocks
@@ -1549,6 +1550,12 @@ def galactic_centre_pictures(args: Arguments) -> int:  # pragma: no cover - need
     return _say(f"wrote {len(result['pictures'])} pictures of the Galaxy's centre to {args.out}")
 
 
+def m87_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Cut ESO's pictures between M87 and its black hole, and say where each lies on the sky."""
+    made = fetch_m87_pictures(args.out, args.kernels.parent / "m87-pictures")
+    return _say("\n".join(str(each) for each in made))
+
+
 def telescope_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fetch the telescopes' pictures into ``public/pictures`` and write their manifest."""
     result = fetch_telescope_pictures(args.out, args.kernels.parent / "telescope-pictures")
@@ -2493,6 +2500,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "galactic-centre-pictures": (
         galactic_centre_pictures,
         "download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card",
+        "the web app's public directory",
+    ),
+    "m87-pictures": (
+        m87_pictures,
+        "cut ESO's pictures between M87 and its black hole (CC BY 4.0) to lay in space",
         "the web app's public directory",
     ),
     "nebula-fetch": (

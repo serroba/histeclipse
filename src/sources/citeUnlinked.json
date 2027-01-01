@@ -488,5 +488,9 @@
   },
   "src/features/milkyWay/nearbyPictures.ts": {
     "European Space Agency & NASA": "the makers of a picture, as its credit words them, not a study"
+  },
+  "src/features/milkyWay/heart/m87Story.ts": {
+    "ALMA (ESO/NAOJ/NRAO), Goddi et al.": "ESO's credit for its picture, given word for word, the whole of it a link to ESO's page; the paper is linked in the text above it",
+    "VLBA (NRAO), Kravchenko et al.": "ESO's credit for its picture, given word for word, the whole of it a link to ESO's page; the paper is linked in the text above it"
   }
 }

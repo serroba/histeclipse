@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { expect, it } from 'vitest';
-import { CENTRAL_BLACK_HOLES } from './centralBlackHoles';
 import { nearbyPicture, nearbyPictureLicence } from './nearbyPictures';
 import { neighbourCard } from './neighbourCard';
 import { NEIGHBOURS, RC3 } from './neighbours';
@@ -22,24 +21,6 @@ it.each(NEIGHBOURS)('shows $name inline with a route to each measurement', (item
     expect(links).not.toContain(nearbyPictureLicence.href);
     expect(card.querySelector('figure')).toBeNull();
   }
-});
-
-it('gives every mass of M87’s black hole with who found it, and the other galaxies none', () => {
-  const galaxy = NEIGHBOURS.find((item) => item.id === 'm87');
-  const hole = CENTRAL_BLACK_HOLES['m87'];
-  if (!galaxy || !hole) throw new Error('Missing M87');
-  const section = neighbourCard(galaxy).querySelector('.neighbour-black-hole');
-  expect(section?.textContent).toContain(hole.question);
-  const items = [...(section?.querySelectorAll('li') ?? [])];
-  expect(items).toHaveLength(hole.mass.values.length);
-  for (const [index, { value }] of hole.mass.values.entries()) {
-    expect(items[index]?.textContent).toContain(value);
-    expect(items[index]?.querySelector('a')?.href).toMatch(/^https:\/\/doi\.org\//);
-  }
-  expect(section?.textContent).toContain('estimates differ');
-  const others = NEIGHBOURS.filter(({ id }) => id !== 'm87');
-  for (const item of others)
-    expect(neighbourCard(item).querySelector('.neighbour-black-hole')).toBeNull();
 });
 
 it('retains small uncertainties when switching from millions to individual light-years', () => {

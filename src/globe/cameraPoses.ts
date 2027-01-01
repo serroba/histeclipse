@@ -142,11 +142,21 @@ export interface ZoomFlight {
   readonly instant: boolean;
   readonly from: number;
   readonly to: number;
+  /** How long it takes, where that is not as long as any other. */
+  readonly ms?: number;
   start: number | null;
 }
 
 /** A zoom from one stop to another, however far: eased in log distance, so it reads as one move. */
 const ZOOM_MS = 1200;
+
+/** A dive that passes one picture after another, each to be seen on the way (`heart`): as long as
+ * it is deep, this much for every tenfold. */
+const DIVE_MS_PER_TENFOLD = 1100;
+
+export function diveMs(from: number, to: number): number {
+  return Math.max(ZOOM_MS, Math.abs(Math.log10(to / from)) * DIVE_MS_PER_TENFOLD);
+}
 
 /**
  * Move `camera` along a zoom, up to the controls' farthest: from the frame `now` it was first
@@ -160,7 +170,7 @@ export function zoomStep(
   at: number,
 ): boolean {
   flight.start ??= now;
-  const progress = flight.instant ? 1 : Math.min(1, (at - flight.start) / ZOOM_MS);
+  const progress = flight.instant ? 1 : Math.min(1, (at - flight.start) / (flight.ms ?? ZOOM_MS));
   const { target, maxDistance } = controls;
   const length =
     flight.from * (Math.min(flight.to, maxDistance) / flight.from) ** easeInOut(progress);

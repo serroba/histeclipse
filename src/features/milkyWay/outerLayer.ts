@@ -3,7 +3,7 @@ import { surveyVisit } from '../../data/observedFields';
 import { DISTANT_POSITIONS } from './distantPositions';
 import { TODAY } from '../../astro/expansion';
 import type { Matrix3 } from '../../astro/matrix';
-import { focusOf } from '../../globe/focus';
+import { closeFocus, focusOf } from '../../globe/focus';
 import { cameraFromPosition } from '../../globe/geo';
 import { needing } from '../../globe/layerCapabilities';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
@@ -135,7 +135,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
       },
       dispose() {
         current = undefined;
-        host.holdPoint('close', null);
+        letGo(host);
         scene?.dispose();
       },
     };
@@ -150,8 +150,8 @@ function holdClose(host: LayerHost<'holdPoint'>, context: SpaceContext, input: I
   const close = input.available ? input.state.close : null;
   const target = close === null ? undefined : closeTarget(close);
   const toScene = host.spaceToScene();
-  if (target === undefined || toScene === null) {
-    host.holdPoint('close', null);
+  if (close === null || target === undefined || toScene === null) {
+    letGo(host);
     if (close !== null && target === undefined) {
       queueMicrotask(() => {
         context.change((state) => (state.close === close ? { ...state, close: null } : state));
@@ -159,17 +159,32 @@ function holdClose(host: LayerHost<'holdPoint'>, context: SpaceContext, input: I
     }
     return;
   }
-  host.holdPoint('close', new Vector3(...toScene(targetKm(target))));
+  const focus = closeFocus(close);
+  host.holdPoint(focus === 'heart' ? 'close' : 'heart', null);
+  host.holdPoint(focus, new Vector3(...toScene(targetKm(target))));
+}
+
+/** Hold no body beyond the Galaxy. */
+function letGo(host: LayerHost<'holdPoint'>): void {
+  host.holdPoint('heart', null);
+  host.holdPoint('close', null);
+}
+
+/** Whether a link may come back to where the camera was round the body gone to: M51's disc, and
+ * the whole way in to M87's heart. */
+function orbited({ cosmos, close }: ViewState): boolean {
+  return cosmos === 'galaxy-m51' || (close !== null && closeFocus(close) === 'heart');
 }
 
 /** A link to a close-up (#2036): gone to, if it has no camera of its own. Whether it was one. */
 function enterClose(host: LayerHost, context: SpaceContext, input: Input): boolean {
   const close = input.state.close === null ? undefined : closeTarget(input.state.close);
   if (close === undefined) return false;
-  // A saved camera orbiting M51 is much closer than OUTER_START, which measures Earth distances.
+  // A saved camera orbiting the galaxy is much closer than OUTER_START, which measures Earth
+  // distances.
   if (
     input.state.camera.distance <= OUTER_START &&
-    (input.state.cosmos !== 'galaxy-m51' || input.state.camera.distance === DEFAULT_CAMERA.distance)
+    (!orbited(input.state) || input.state.camera.distance === DEFAULT_CAMERA.distance)
   )
     context.camera.setCamera(closeCamera(host.container.clientWidth, close));
   return true;

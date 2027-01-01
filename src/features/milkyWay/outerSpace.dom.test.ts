@@ -289,6 +289,22 @@ it('shows in a nearby galaxy’s card how each part is known while the camera tu
   expect(chips()).toBeNull();
 });
 
+it('offers the way in to M87’s black hole in its card, once the camera turns round it', () => {
+  const { container, draw } = setup();
+  const way = () => container.querySelector<HTMLElement>('.sky-nearby .heart-entrance');
+  draw('galaxy-m87');
+  expect(way()?.hidden).toBe(true);
+  draw('galaxy-m87', SURVEY / 2, true);
+  expect(way()?.hidden).toBe(false);
+  expect(way()?.textContent).toBe('Zoom in to its black hole');
+  // The whole galaxy is in view: its card, and no story yet.
+  expect(container.querySelector<HTMLElement>('.heart-story')?.hidden).toBe(true);
+  draw('galaxy-m51', SURVEY / 2, true);
+  expect(way()).toBeNull();
+  draw();
+  expect(way()).toBeNull();
+});
+
 it('scrolls to the new selection and tolerates a temporarily detached inspector', () => {
   const { container, draw } = setup();
   const controls = container.querySelector('.sky-nearby');
