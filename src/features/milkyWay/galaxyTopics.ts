@@ -328,8 +328,10 @@ export function topicsOnPhones(
     show(state, space, map) {
       // A wide screen has the same topic in force, with its side panel for the drawer (#2343).
       const seen = space === null ? null : onPhone(state, space, map);
-      shown = phone.matches ? seen : null;
+      shown = phone.matches && state.outflow === null ? seen : null;
       tell();
+      // A wind drawn on the Galaxy has it to itself: only the Sun and the centre are named.
+      if (state.outflow !== null) return space && { ...space, topic: 'rest' };
       return space && { ...space, topic: seen?.topic ?? null };
     },
     browse() {

@@ -1,6 +1,7 @@
 /**
  * A constellation's figure in 3D, among its stars (the sky view’s names lead here): found by the
- * view's culture and figure id, drawn by `figureLayer.ts`, and explored from Earth to a side view.
+ * view's culture and figure id, drawn by `figureLayer.ts`, and explored from Earth to a side view,
+ * where it is told of in the corner (`told/`).
  * The stars' depths and the figures' files are fetched once each,
  * the first time a figure is wanted.
  */
@@ -19,6 +20,7 @@ import { figureCard, type FigureGoes } from './figureCard';
 import { cultureFigure, modernFigure, vantage, type FigureInSpace } from './figureInSpace';
 import type { StarFile } from './starFile';
 import { figureLayer } from './figureLayer';
+import { figureTeller } from './told/figureTeller';
 
 type Triple = readonly [number, number, number];
 
@@ -59,11 +61,11 @@ function figureSource(
   };
 }
 
-/** The figure's part of the feature: shown each moment, its card on a tap of its name. */
+/** The figure's part of the feature: shown each moment, and told of beside it. */
 export interface FigureView {
   /** Show the view's figure, if any. */
   show(state: ViewState, sunKm: Triple, jdTT: JulianDay): void;
-  /** Its name tapped: its card again. */
+  /** Its name tapped: round to see it from beside it again. */
   pick(): void;
 }
 
@@ -81,6 +83,7 @@ export function figureView(
   load: StarFile['stars'],
 ): FigureView {
   const shape = context.globe.addLayer(figureLayer);
+  const teller = figureTeller(context);
   const find = figureSource(context.base, context.fetchJson);
   let figure: FigureInSpace | null = null;
   let dismiss: (() => void) | undefined;
@@ -107,6 +110,7 @@ export function figureView(
       wanted = { key: null };
       inView(null);
       shape.update(null);
+      teller.tell(null);
       // On a link straight to a star, wait for its modal to close.
       if (id === null || key === null || state.exo !== null) return;
       const request = { key };
@@ -137,6 +141,7 @@ export function figureView(
             beside: () => {
               dismiss = undefined;
               go.beside();
+              teller.tell({ key, figure: found, told: figureCard(found, go) });
             },
             visit: (exo) => {
               context.change((current) => ({ ...current, exo }));
@@ -151,7 +156,7 @@ export function figureView(
         });
     },
     pick() {
-      if (figure !== null) context.cards.show(figureCard(figure, goes(figure)));
+      if (figure !== null && dismiss === undefined) goes(figure).beside();
     },
   };
 }

@@ -255,9 +255,10 @@ export function panelBeside(
   function again(): void {
     if (last === null) return;
     const { phone, picked, ...rest } = now();
-    const { topic, colourBy, lit } = last.state;
+    const { topic, colourBy, lit, outflow } = last.state;
     const view = panelView(last.state, picked);
-    const shown = !phone && (view !== null || last.whole !== null);
+    // A wind drawn on the Galaxy has the view to itself (`windComparison.ts`).
+    const shown = !phone && outflow === null && (view !== null || last.whole !== null);
     const inside = last.whole !== null && insideGalaxy(last.state);
     panel.update(shown ? { view, topic, whole: last.whole, inside, colourBy, lit, ...rest } : null);
   }

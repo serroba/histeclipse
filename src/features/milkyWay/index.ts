@@ -17,6 +17,7 @@ import { outerLayer } from './outerLayer';
 import { TODAY } from '../../astro/expansion';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
+import type { WindId } from '../../data/galaxyWinds';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import type { JulianDay } from '../../time/julianDay';
 import { momentJulianDay, withLayer, type ViewState } from '../../state/viewState';
@@ -34,7 +35,7 @@ import { insideGalaxy, topicsOnPhones } from './galaxyTopics';
 import { visitFlare } from './flareJourney';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
-import { flier, localGroup, neighbourhood, solarSystem, windsOpener } from './galaxyWays';
+import { flier, localGroup, neighbourhood, solarSystem } from './galaxyWays';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { LIT_PICK, litBy } from './starChart';
@@ -91,7 +92,6 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
       if (last === null) return;
@@ -117,25 +117,31 @@ export const milkyWayFeature = feature({
         places.again();
       },
     );
-    const outer = context.globe.addLayer(outerLayer(context));
+    const outer = context.globe.addLayer(
+      outerLayer(context, (wind) => {
+        compare(wind);
+      }),
+    );
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context, here.stars, file);
     const fly = flier(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
-    const faceOn = faceOnFlight(context, fly, () =>
+    const { faceOn, vantage, leave } = faceOnFlight(context, fly, () =>
       last === null || turned === null ? null : { state: last, turned },
     );
     const places = placeTeller(context, (id) => galaxyCard(id, go, holes.all()));
     const { travel, cluster } = travels(context, faceOn, {
       tell: places.tell,
-      describe() {
-        const card = galaxyCard('flare', go);
-        if (card !== null) context.cards.show(card);
-      },
       closeUp: holes.closeUp,
+      leave,
     });
     const flare = visitFlare(context, travel.back);
-    const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
+    // Another galaxy's wind drawn on ours, seen whole from above.
+    const winds = context.globe.addLayer(windComparison(context, vantage));
+    const compare = (wind: WindId): void => {
+      travel.compare(wind, vantage());
+    };
+    const go = ways(context, { fly, faceOn, compare }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
       panel.again();
@@ -155,7 +161,7 @@ export const milkyWayFeature = feature({
         // The panel itself draws again only when what it shows changes.
         const map = state.galactic === 'flare' ? null : panel.view(state);
         const visiting = flare(state);
-        winds.update({ selected: state.outflow, turned });
+        winds.update({ wind: state.outflow, turned, distance: state.camera.distance });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const seen = topics.show(state, galaxyAt(state, sunKm), map);
@@ -197,9 +203,19 @@ function faceOnFlight(
   now: Parameters<typeof galaxyStop>[1],
 ) {
   const stop = galaxyStop(context, now);
-  return () => {
-    stop.keep();
-    fly(stop.faceOn)();
+  return {
+    faceOn: () => {
+      stop.keep();
+      fly(stop.faceOn)();
+    },
+    /** Where that flight ends, for one that changes more than the camera. */
+    vantage: () => {
+      const at = now();
+      if (at === null) return null;
+      stop.keep();
+      return stop.faceOn(at.turned);
+    },
+    leave: stop.leave,
   };
 }
 
@@ -281,7 +297,15 @@ function picks(
 /** Where a card's steps lead: about the Galaxy, in to a black hole, or home to the planets. */
 const ways = (
   context: FeatureContext<'cards' | 'camera'>,
-  { fly, faceOn }: { readonly fly: ReturnType<typeof flier>; readonly faceOn: () => void },
+  {
+    fly,
+    faceOn,
+    compare,
+  }: {
+    readonly fly: ReturnType<typeof flier>;
+    readonly faceOn: () => void;
+    readonly compare: (wind: WindId) => void;
+  },
   { goInside, visitHole }: ReturnType<typeof galaxyTravel>,
   { browse }: ReturnType<typeof blackHoleCensus>,
   pickArm: GalaxyGoes['pickArm'],
@@ -290,7 +314,9 @@ const ways = (
   visitHole,
   towardsCentre: fly(towardsCentre),
   faceOn,
-  winds: windsOpener(context),
+  winds: () => {
+    compare('padma');
+  },
   blackHoles: browse,
   exoplanets: neighbourhood(context),
   solarSystem: solarSystem(context),
@@ -315,6 +341,7 @@ function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) 
     known: state.colourBy === 'known',
     // A kind of star lit from the chart, which true colours alone show (#2341).
     lit: groupNumber(state.colourBy === 'light' ? state.lit : null),
+    wind: state.outflow,
     atCentre: state.centre !== null && ma === 0,
     nebulae: canVisit(state) && ma === 0,
     // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).

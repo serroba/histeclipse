@@ -99,18 +99,21 @@ export function earthPanel(context: FeatureCore): {
   };
 }
 
-export function flareSources(): HTMLDialogElement {
-  const close = element('button', { type: 'button' }, 'Back to the flare');
-  const dialog = element(
-    'dialog',
-    { class: 'flare-sources', 'aria-label': 'Flare evidence' },
-    close,
-    element('h2', {}, 'When did the magnetar flash?'),
+/** What the journey rests on, read in the journey's own panel, in place of the moment's story. */
+export function flareSources(): HTMLElement {
+  return element(
+    'section',
+    { class: 'flare-sources', 'aria-label': 'Flare evidence', tabindex: '-1', hidden: '' },
+    element('h3', {}, 'What is SGR 1806−20?'),
+    citedParagraph(
+      'A magnetar: a neutron star with an intense magnetic field ([McGill Online Magnetar Catalog](mcgillMagnetars)). The star and its field are greatly enlarged here. Drag to orbit it.',
+    ),
+    element('h3', {}, 'When did it flash?'),
     citedParagraph(
       'We know when the pulse arrived. [Bibby et al. 2008](bibby2008) put the star cluster at 8.7 kiloparsecs, about 28,400 light-years away. Their range of 7.2 to 10.5 kiloparsecs allows roughly 23,500 to 34,200 years of travel. The departure and every pairing with Earth history use the central estimate.',
     ),
     citedParagraph(
-      'We place SGR 1806−20 along the direction in the [McGill Online Magnetar Catalog](mcgillMagnetars), at Galactic longitude 10.00° and latitude −0.24°. We enlarge the star and its field at that location. The wave expands through a stationary model of the Milky Way, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
+      'We place SGR 1806−20 along the direction in [the same catalogue](mcgillMagnetars), at Galactic longitude 10.00° and latitude −0.24°. We enlarge the star and its field at that location. The wave expands through a stationary model of the Milky Way, based on [Reid et al. 2019](reid2019). The flash advances one light-year per year. Playback changes speed between stops so there is time to read.',
     ),
     element('h3', {}, 'What could have powered the flash?'),
     citedParagraph(
@@ -131,8 +134,4 @@ export function flareSources(): HTMLDialogElement {
       '[Radio measurements](inan2007) trace the change in Earth’s ionosphere. Colours show invisible radiation. The blue sheet marks the leading edge. The lit layer of air is exaggerated. The gold shell shows light scattered from the Moon. Surface maps from NASA’s [Blue Marble](blueMarble) and [CGI Moon Kit](moonKit).',
     ),
   );
-  close.onclick = () => {
-    dialog.close();
-  };
-  return dialog;
 }

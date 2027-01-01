@@ -1,3 +1,4 @@
+import type { WindId } from '../../data/galaxyWinds';
 import { IDENTITY } from '../../astro/matrix';
 import { webbTarget } from '../../data/webbGalaxies';
 import { retryUniverse } from '../../data/scientificSources';
@@ -190,6 +191,7 @@ function landmarks(
   select: Select,
   { root, notes, nearby, invalidate }: ReturnType<typeof surface>,
   orientation: () => Matrix3,
+  compare: (wind: WindId) => void,
 ) {
   const go = (to: { close: CloseTarget | null; target: Target }) => {
     goTo(context, host.container.clientWidth, to, orientation());
@@ -235,32 +237,23 @@ function landmarks(
     (item) => (item.id === 'ngc4993' ? [follow] : item.id === FOREGROUND ? [toGroup] : []),
     (item) => picture.entrance(item.id),
   );
-  const famous = famousSky(
-    root,
-    notes,
-    select,
-    visit,
-    (outflow) => {
-      context.change((state) => ({ ...state, outflow }));
-    },
-    {
-      controls: quintetControls(
-        (view) => {
-          const item = famousByKey('famous-' + QUINTET);
-          if (item === undefined) return;
-          const target = famousCloseTarget(item);
-          context.camera.setCamera(
-            view === 'earth'
-              ? closeCamera(host.container.clientWidth, target)
-              : cameraAlong(aroundGroup(target, view), target.standOff * 1e6, IDENTITY),
-          );
-        },
-        picture.setIntruder,
-        toFront,
-      ),
-      sight: sightLine('Go to NGC 7320', toFront),
-    },
-  );
+  const famous = famousSky(root, notes, select, visit, compare, {
+    controls: quintetControls(
+      (view) => {
+        const item = famousByKey('famous-' + QUINTET);
+        if (item === undefined) return;
+        const target = famousCloseTarget(item);
+        context.camera.setCamera(
+          view === 'earth'
+            ? closeCamera(host.container.clientWidth, target)
+            : cameraAlong(aroundGroup(target, view), target.standOff * 1e6, IDENTITY),
+        );
+      },
+      picture.setIntruder,
+      toFront,
+    ),
+    sight: sightLine('Go to NGC 7320', toFront),
+  });
   return { sky, info, famous, picture };
 }
 
@@ -305,7 +298,12 @@ function hideSky(
   }
   return hide;
 }
-export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
+export function outerSpace(
+  host: LayerHost,
+  context: SpaceContext,
+  select: Select,
+  compare: (wind: WindId) => void,
+): OuterSpace {
   const surfaceView = surface(host);
   const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surfaceView;
   const points = galaxyPoints(host);
@@ -314,7 +312,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
   const fly = surveyFlight(host, context, () => turned);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame, fly);
   let previous: string | null = null;
-  const named = landmarks(host, context, select, surfaceView, () => turned);
+  const named = landmarks(host, context, select, surfaceView, () => turned, compare);
   const { sky, info, famous, picture } = named;
   const strip = surveySky(survey, context.fetchJson, select, invalidate, (target) => {
     fly(target, true);

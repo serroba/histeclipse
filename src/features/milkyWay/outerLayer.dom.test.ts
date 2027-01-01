@@ -46,7 +46,7 @@ function setup(focus: 'earth' | 'sun' = 'earth', base: ViewState = start) {
     change: (change: (state: ViewState) => ViewState) =>
       changes.push(change({ ...base, ageGyr: 1, cosmicScale: 'comoving' })),
   } as unknown as SpaceContext;
-  const layer = outerLayer(context)(host);
+  const layer = outerLayer(context, vi.fn())(host);
   function update(cosmos: string | null = null, distance = 3, available = true) {
     const state = { ...start, cosmos, camera: { ...start.camera, distance } };
     layer.update({ state, available, turned });

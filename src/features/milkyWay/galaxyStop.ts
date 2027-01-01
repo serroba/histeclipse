@@ -44,6 +44,14 @@ export interface GalaxyStopView {
   readonly faceOn: (turned: Matrix3) => GlobeCamera;
   /** The camera is on its way to the stop: keep it fitted once there. */
   readonly keep: () => void;
+  /** The reader is off to another view: leave the camera to its flight there. */
+  readonly leave: () => void;
+}
+
+/** Whether `state` is of somewhere other than the whole Galaxy, `fitted` Earth radii out: a body, a
+ * galaxy beyond ours, or a place well within it. */
+function elsewhere(state: ViewState, fitted: number): boolean {
+  return focusOf(state) !== 'earth' || state.cosmos !== null || state.camera.distance < fitted / 3;
 }
 
 /**
@@ -90,7 +98,7 @@ export function galaxyStop(
     // A visit can change the space under the globe before its flight lands.
     // Do not queue another overview zoom behind the new destination.
     const at = now();
-    if (at === null || focusOf(at.state) !== 'earth') {
+    if (at === null || elsewhere(at.state, fitted)) {
       kept = null;
       return;
     }
@@ -116,5 +124,11 @@ export function galaxyStop(
   page.addEventListener('free-space', fit);
   tell();
   fit();
-  return { faceOn: view, keep };
+  return {
+    faceOn: view,
+    keep,
+    leave: () => {
+      kept = null;
+    },
+  };
 }

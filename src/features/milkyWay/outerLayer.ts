@@ -1,3 +1,4 @@
+import type { WindId } from '../../data/galaxyWinds';
 import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { DISTANT_POSITIONS } from './distantPositions';
@@ -55,7 +56,11 @@ function drawScene(
   scene?.before(state.epoch);
 }
 
-export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoint'> {
+export function outerLayer(
+  context: SpaceContext,
+  /** See a galaxy's wind drawn on ours. */
+  compare: (wind: WindId) => void,
+): LayerFactory<Input, 'holdPoint'> {
   return needing(['holdPoint'], (host) => {
     let current: Input | undefined;
     let scene: ReturnType<typeof outerSpace> | undefined;
@@ -72,7 +77,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
           status = 'idle';
           return;
         }
-        scene = outerSpace(host, context, select);
+        scene = outerSpace(host, context, select, compare);
         status = 'ready';
         host.requestRender();
       } catch {

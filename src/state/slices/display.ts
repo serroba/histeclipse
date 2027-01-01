@@ -215,6 +215,7 @@ export const GALAXY_VIEW = {
   galactic: null,
   centre: null,
   constellation: null,
+  outflow: null,
   ma: null,
 } as const;
 

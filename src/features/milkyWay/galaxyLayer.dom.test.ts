@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Points, Scene } from 'three';
+import { PerspectiveCamera, Points, Scene, type ShaderMaterial } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
@@ -62,6 +62,32 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(galaxyOf(scene)?.visible).toBe(false);
     layer.update({ ma: 0, sunKm: SUN_KM });
     expect(galaxyOf(scene)?.visible).toBe(false);
+  });
+
+  it('draws another galaxy’s wind on ours, over stars dimmed for it, and takes it off again', () => {
+    const { fake, camera, scene, frame } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.z = 2e14;
+    const today = { ma: 0, sunKm: SUN_KM };
+    const light = (): number => {
+      frame();
+      const stars = galaxyOf(scene)?.children.find((each) => each instanceof Points) as Points;
+      const { uniforms } = stars.material as ShaderMaterial;
+      return Object.values(uniforms).reduce(
+        (sum, { value }) => sum + (typeof value === 'number' ? value : 0),
+        0,
+      );
+    };
+    const drawn = () => scene.getObjectByName('wind-edge')?.visible;
+    layer.update(today);
+    const whole = light();
+    expect(drawn()).toBe(false);
+    layer.update({ ...today, wind: 'padma' });
+    expect(light()).toBeLessThan(whole);
+    expect(drawn()).toBe(true);
+    layer.update(today);
+    expect(light()).toBe(whole);
+    expect(drawn()).toBe(false);
   });
 
   it('keeps the wave on one bearing with stars behind the Solar System, then restores normal framing', () => {

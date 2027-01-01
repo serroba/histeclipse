@@ -1,6 +1,6 @@
 /**
  * Where the Galaxy's cards and controls lead (`index.ts`): to a view of the Galaxy about Earth, in
- * to the stars round the Sun, home to the planets, to the winds, and out to the Local Group.
+ * to the stars round the Sun, home to the planets, and out to the Local Group.
  */
 
 import { GALAXY_VIEW } from '../../state/slices/display';
@@ -12,12 +12,6 @@ import { NEIGHBOURHOOD } from './systemMarkers';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
 const SOLAR_SYSTEM = 3_750_000;
-
-export function windsOpener(context: FeatureContext<'cards'>): () => void {
-  return () => {
-    context.change((state) => ({ ...state, outflow: 'padma' }));
-  };
-}
 
 /**
  * Fly about Earth to a view of the Galaxy from wherever the camera is, with Earth as `turned`
