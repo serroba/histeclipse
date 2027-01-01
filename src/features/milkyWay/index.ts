@@ -3,8 +3,9 @@
  * globe, the Sun's place in it, and an arm picked by a tap; in deep time, where the Sun was on its
  * orbit round the centre then. And, whether the layer is on or not, the Galaxy in 3D out in the
  * globe's own space (`galaxyLayer.ts`), reached by zooming out past the Solar System, turning
- * with deep time. A tap on a name flies there. The arrival controls open its card or go back;
- * Omega Centauri's story is told in the view itself, all the way in (`cluster/`).
+ * with deep time. A tap on a name flies there, and the place is told of beside the view
+ * (`told/`), with the way back at the top. Sagittarius A* (`centreStory.ts`) and Omega Centauri
+ * (`cluster/`) have a story all the way in.
  * Nearby stars load as the camera heads out, the black hole's orbits and pictures on arrival.
  * Outside this folder, import from here only (#487).
  */
@@ -17,17 +18,15 @@ import { TODAY } from '../../astro/expansion';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
-import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { JulianDay } from '../../time/julianDay';
 import { momentJulianDay, withLayer, type ViewState } from '../../state/viewState';
-import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
-import { galaxyTravel } from './galaxyTravel';
+import { galaxyTravel, type PlaceDoes } from './galaxyTravel';
 import { centreView } from './centreView';
 import { clusterDoor } from './cluster/clusterDoor';
 import type { FigureView } from './figureView';
 import { blackHoleCensus } from './blackHoleCensus';
-import { galaxyCard, type GalaxyGoes } from './galaxyCards';
+import { centreWays, galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { panelBeside, type PanelBeside } from './sidePanel';
@@ -44,6 +43,7 @@ import { ruledFigures } from './railPoint';
 import { chartStars, starFile } from './starFile';
 import { groupNumber } from './starGroups';
 import { starsIn } from './starsLayer';
+import { placeTeller } from './told/placeTeller';
 import { haloShown, knownAt } from './topicLight';
 
 /** What the pick of a star with planets starts with, before its Hipparcos number. */
@@ -113,6 +113,9 @@ export const milkyWayFeature = feature({
       () => travel,
       pickArm,
       panel,
+      () => {
+        places.again();
+      },
     );
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
@@ -122,29 +125,23 @@ export const milkyWayFeature = feature({
     const faceOn = faceOnFlight(context, fly, () =>
       last === null || turned === null ? null : { state: last, turned },
     );
-    const centre = centreView(context);
-    const { travel, cluster } = travels(
-      context,
-      faceOn,
-      (id) => {
-        describe(
-          context,
-          (pictures) => galaxyCard(id, pictures, go, holes.all()),
-          id === 'centre' ? centre : null,
-          () => last !== null && last.centre !== null,
-          // A link's black hole asked about before the file is here: the list says how it stands.
-          holes.browse,
-        );
+    const places = placeTeller(context, (id) => galaxyCard(id, go, holes.all()));
+    const { travel, cluster } = travels(context, faceOn, {
+      tell: places.tell,
+      describe() {
+        const card = galaxyCard('flare', go);
+        if (card !== null) context.cards.show(card);
       },
-      holes.closeUp,
-    );
+      closeUp: holes.closeUp,
+    });
     const flare = visitFlare(context, travel.back);
     const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
       panel.again();
     });
-    // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
+    // Sagittarius A* close up (`centreView.ts`), and a constellation's figure in 3D (`figureView.ts`).
+    const centre = centreView(context, centreWays(go));
     const figures = ruledFigures(context, fly, faceOn, file.stars);
 
     return {
@@ -180,15 +177,13 @@ export const milkyWayFeature = feature({
 });
 
 /** Going to a place in the Galaxy, and on into the one that is flown into. */
-function travels(
-  context: FeatureContext<'camera'>,
-  overview: () => void,
-  tell: (id: string) => void,
-  closeUp: (id: string) => void,
-) {
-  const travel = galaxyTravel(context, overview, tell, (id) => {
-    if (id === OMEGA_CENTAURI.key) cluster.goIn();
-    else closeUp(id);
+function travels(context: FeatureContext<'camera'>, overview: () => void, does: PlaceDoes) {
+  const travel = galaxyTravel(context, overview, {
+    ...does,
+    closeUp(id) {
+      if (id === OMEGA_CENTAURI.key) cluster.goIn();
+      else does.closeUp(id);
+    },
   });
   const cluster = clusterDoor(context, () => {
     travel.visitHole('omega-centauri-bh2');
@@ -225,11 +220,14 @@ function listedHoles(
   travel: () => { pick(key: string): void },
   pickArm: (arm: string | null) => void,
   panel: Pick<PanelBeside, 'again' | 'browse'>,
+  arrived: () => void,
 ) {
-  // Their file come, or failed, or a tap's finds: the drawer's list says so, and the side panel's.
+  // Their file come, or failed, or a tap's finds: the drawer's list says so, and the side panel's,
+  // and the story of the one gone to.
   const refill = (): void => {
     topics.refill();
     panel.again();
+    arrived();
   };
   const holes = blackHoleCensus(context, travel, () => ({
     browse: () => topics.browse() || panel.browse(),
@@ -275,7 +273,7 @@ function picks(
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
     // A figure's name, or a name among the black hole's stars.
     else if (id === 'figure') to.figures.pick();
-    else if (id.startsWith('centre-')) to.centre.pick();
+    else if (id.startsWith('centre-')) to.centre.pick(id);
     else to.travel.pick(id);
   };
 }
@@ -285,7 +283,7 @@ const ways = (
   context: FeatureContext<'cards' | 'camera'>,
   { fly, faceOn }: { readonly fly: ReturnType<typeof flier>; readonly faceOn: () => void },
   { goInside, visitHole }: ReturnType<typeof galaxyTravel>,
-  { browse, closeUp }: ReturnType<typeof blackHoleCensus>,
+  { browse }: ReturnType<typeof blackHoleCensus>,
   pickArm: GalaxyGoes['pickArm'],
 ): GalaxyGoes => ({
   goInside,
@@ -294,7 +292,6 @@ const ways = (
   faceOn,
   winds: windsOpener(context),
   blackHoles: browse,
-  closeUp,
   exoplanets: neighbourhood(context),
   solarSystem: solarSystem(context),
   pickArm,
@@ -323,26 +320,6 @@ function galaxyAt(state: ViewState, sunKm: ReturnType<typeof sunPositionJ2000>) 
     // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
     formed: galaxiesShown(state.ageGyr ?? TODAY),
   };
-}
-
-/** Open a card, with the black hole's pictures once they load if it is `centre`'s. */
-function describe(
-  context: FeatureContext<'cards'>,
-  card: (pictures?: CraftPictureSet) => MarkerCardContent | null,
-  centre: ReturnType<typeof centreView> | null,
-  atCentre: () => boolean,
-  none: () => void,
-) {
-  const show = (set?: CraftPictureSet) => {
-    const content = card(set);
-    if (content === null) none();
-    else context.cards.show(content);
-  };
-  if (centre === null) show();
-  else
-    void centre.evidence().then((pictures) => {
-      if (atCentre()) show(pictures);
-    });
 }
 
 function outerAvailable(state: ViewState) {

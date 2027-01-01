@@ -36,6 +36,8 @@ import { needing } from '../../globe/layerCapabilities';
 import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { placementMatrix, sunInModel } from './galaxyPlacement';
 import { photoMatrix, pictureOnce } from './ehtPicture';
+import { centreStretchAt } from './centreWayIn';
+import { WIDTH_PER_DISTANCE } from './cluster/clusterWayIn';
 import { lensMaterial, placeLens } from './lensing';
 import { spaceLabels } from './spaceLabels';
 
@@ -286,9 +288,40 @@ function build(
   photo.matrix.copy(photoMatrix(stars.distanceKpc));
 }
 
-export const centreLayer = needing(
-  ['holdPoint', 'captureAround'],
-  (host): GlobeLayer<CentreInput | null> => {
+/** Told how wide the view is, AU, and what holds it; null once the black hole is left. */
+type Seen = (au: number | null, container: HTMLElement) => void;
+
+/** Tell `seen` how wide the view is whenever that changes. */
+function widthTeller(
+  host: Pick<LayerHost, 'camera' | 'container' | 'afterRender'>,
+  group: Group,
+  seen: Seen,
+) {
+  const centre = new Vector3();
+  const axis = new Vector3();
+  let told: number | null = null;
+  const { dataset } = host.container;
+  function tell(): void {
+    if (!group.visible) {
+      if (told === null) return;
+      told = null;
+      delete dataset['centre'];
+      seen(null, host.container);
+      return;
+    }
+    const off = host.camera.position.distanceTo(centre.setFromMatrixPosition(group.matrix));
+    const wide = (off / axis.setFromMatrixColumn(group.matrix, 0).length()) * WIDTH_PER_DISTANCE;
+    if (told !== null && Math.abs(wide / told - 1) < 1e-3) return;
+    told = wide;
+    dataset['centre'] = centreStretchAt(wide)?.id ?? '';
+    seen(wide, host.container);
+  }
+  host.afterRender(tell);
+  return tell;
+}
+
+export const centreLayer = (seen: Seen) =>
+  needing(['holdPoint', 'captureAround'], (host): GlobeLayer<CentreInput | null> => {
     const group = new Group();
     group.name = 'galactic-centre';
     group.matrixAutoUpdate = false;
@@ -307,6 +340,7 @@ export const centreLayer = needing(
     const picture = pictureOnce(photo);
     let built: SStars | null = null;
     const sky = skyTaker(host, group, objects);
+    const tell = widthTeller(host, group, seen);
 
     function showPhoto(address: string | null | undefined): void {
       const shown = address !== null && address !== undefined;
@@ -324,6 +358,7 @@ export const centreLayer = needing(
       group.visible = false;
       labels.show(null, group.matrix);
       host.holdPoint('centre', null);
+      tell();
       host.requestRender();
     }
 
@@ -362,8 +397,8 @@ export const centreLayer = needing(
           group.matrix,
         );
         host.holdPoint('centre', new Vector3().applyMatrix4(group.matrix));
+        tell();
         host.requestRender();
       },
     };
-  },
-);
+  });

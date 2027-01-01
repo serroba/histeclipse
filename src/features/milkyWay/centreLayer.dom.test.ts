@@ -18,6 +18,8 @@ import { photoMatrix } from './ehtPicture';
 
 type Triple = readonly [number, number, number];
 
+const seen = vi.fn<(au: number | null, container: HTMLElement) => void>();
+
 const S2: SStar = {
   name: 'S2',
   a: 0.1255,
@@ -135,7 +137,7 @@ describe('the black hole and its stars', () => {
 
   it('takes the sky round the black hole once it is drawn, without its own light in it', () => {
     const { fake, scene, captureAround, drawn } = host(toScene);
-    const layer = centreLayer(fake);
+    const layer = centreLayer(seen)(fake);
     drawn();
     expect(captureAround).not.toHaveBeenCalled();
     let lensSeen: boolean | null = null;
@@ -166,7 +168,7 @@ describe('the black hole and its stars', () => {
     vi.useFakeTimers();
     try {
       const { fake, scene, captureAround, requestRender, drawn } = host(toScene);
-      const layer = centreLayer(fake);
+      const layer = centreLayer(seen)(fake);
       layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
       fake.camera.position.setFromMatrixPosition(
         scene.getObjectByName('galactic-centre')?.matrix ?? new Matrix4(),
@@ -187,7 +189,7 @@ describe('the black hole and its stars', () => {
 
   it('shows the telescope’s picture when it is asked for, and not otherwise', () => {
     const { fake, scene } = host(toScene);
-    const layer = centreLayer(fake);
+    const layer = centreLayer(seen)(fake);
     const photo = () => scene.getObjectByName('galactic-centre')?.children[4];
     layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
     expect(photo()?.visible).toBe(false);
@@ -199,7 +201,7 @@ describe('the black hole and its stars', () => {
 
   it('moves its stars to where they are in the year, names them, and holds the black hole', () => {
     const { fake, scene, container, holdPoint } = host(toScene);
-    const layer = centreLayer(fake);
+    const layer = centreLayer(seen)(fake);
     const group = scene.getObjectByName('galactic-centre');
     expect(group?.visible).toBe(false);
     layer.update({ stars: STARS, year: 2018.33, sunKm: SUN_KM });
@@ -220,7 +222,7 @@ describe('the black hole and its stars', () => {
     layer.update({ stars: STARS, year: 2026, sunKm: SUN_KM });
     expect(points.geometry).toBe(geometry);
     expect(position.getX(0)).not.toBeCloseTo(s2[0], 2);
-    // Named: the black hole and S2, which go to its card.
+    // Named: the black hole and S2, each a way in.
     const names = [...container.querySelectorAll<HTMLElement>('.centre-space-name')];
     expect(names.map((name) => [name.textContent, name.dataset['pick']])).toEqual([
       ['Sagittarius A*', 'galaxy:centre-sgra'],
@@ -237,9 +239,36 @@ describe('the black hole and its stars', () => {
     expect(holdPoint).toHaveBeenLastCalledWith('centre', null);
   });
 
+  it('says how wide the view is as the camera moves, and once it is left', () => {
+    const { fake, scene, container, drawn } = host(toScene);
+    const layer = centreLayer(seen)(fake);
+    seen.mockClear();
+    layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
+    const { matrix } = scene.getObjectByName('galactic-centre') ?? { matrix: new Matrix4() };
+    const au = new Vector3().setFromMatrixColumn(matrix, 0);
+    const from = (distance: number) => {
+      fake.camera.position.setFromMatrixPosition(matrix).addScaledVector(au, distance);
+      drawn();
+      return seen.mock.calls.at(-1)?.[0];
+    };
+    // Twice the tangent of half the lens's 40°.
+    expect(from(5000)).toBeCloseTo(3640, -1);
+    expect(container.dataset['centre']).toBe('orbits');
+    expect(from(550)).toBeCloseTo(400, 0);
+    expect(container.dataset['centre']).toBe('pass');
+    expect(from(2.4)).toBeCloseTo(1.75, 1);
+    expect(container.dataset['centre']).toBe('shadow');
+    const told = seen.mock.calls.length;
+    drawn();
+    expect(seen).toHaveBeenCalledTimes(told);
+    layer.update(null);
+    expect(seen).toHaveBeenLastCalledWith(null, container);
+    expect(container.dataset['centre']).toBeUndefined();
+  });
+
   it('waits for the scene’s map of space', () => {
     const { fake, scene, holdPoint, requestRender } = host(null);
-    const layer = centreLayer(fake);
+    const layer = centreLayer(seen)(fake);
     layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
     expect(scene.getObjectByName('galactic-centre')?.visible).toBe(false);
     // Hidden already: nothing let go of or drawn again.

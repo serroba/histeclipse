@@ -65,14 +65,20 @@ function markApproach(host: LayerHost<'approaching'>) {
   });
 }
 
-function visitControls(
-  context: FeatureContext,
-  describe: (id: string) => void,
-  closeUp: (id: string) => void,
-) {
+/** What a place leads to, and who is told of it. */
+export interface PlaceDoes {
+  /** The place the view is at, or none: its story is told beside it. */
+  readonly tell: (id: string | null) => void;
+  /** The flare's card, the one place still without a story in the view. */
+  readonly describe: () => void;
+  readonly closeUp: (id: string) => void;
+}
+
+function visitControls(context: FeatureContext, { tell, describe, closeUp }: PlaceDoes) {
   const back = element('button', { type: 'button' }, '← Back');
   const about = element('button', { type: 'button', 'aria-haspopup': 'dialog' });
-  // Named here with nothing to open, where the view itself tells of it (`cluster/`).
+  about.addEventListener('click', describe);
+  // Named with nothing to open: the view itself tells of it.
   const told = element('strong', { class: 'galaxy-visit-name' });
   const inside = element('button', { type: 'button' }, 'Go in');
   const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, told, about, inside);
@@ -83,20 +89,18 @@ function visitControls(
       host.container.append(row);
       return {
         update(id) {
+          tell(id);
           const name = id === 'sun' ? 'Sun' : id === 'centre' ? 'Sagittarius A*' : galacticName(id);
           bar.hidden = name === undefined;
           if (name === undefined || id === null) return;
           bar.dataset['destination'] = id;
-          const inView = id === OMEGA_CENTAURI.key;
-          told.hidden = !inView;
+          const flare = id === 'flare';
+          told.hidden = flare;
           told.textContent = name;
-          about.hidden = inView;
+          about.hidden = !flare;
           about.textContent = name + ' ⓘ';
           about.setAttribute('aria-label', 'About ' + name);
-          about.onclick = () => {
-            describe(id);
-          };
-          inside.hidden = !inView && blackHoleName(id) === undefined;
+          inside.hidden = id !== OMEGA_CENTAURI.key && blackHoleName(id) === undefined;
           inside.setAttribute('aria-label', 'Go in to ' + name);
           inside.onclick = () => {
             closeUp(id);
@@ -186,15 +190,13 @@ function vantage(
   return focus === 'sun' ? { ...camera, distance: 4 } : undefined;
 }
 
-/** Keep the scene interactive. A separate tap on the name opens the full evidence card, but for
- * Omega Centauri, whose story is told in the view. */
+/** Keep the scene interactive: nothing opens over it, and each place is told of beside it. */
 export function galaxyTravel(
   context: FeatureContext<'camera'>,
   overview: () => void,
-  describe: (id: string) => void,
-  closeUp: (id: string) => void,
+  does: PlaceDoes,
 ): GalaxyTravel {
-  const { back, controls } = visitControls(context, describe, closeUp);
+  const { back, controls } = visitControls(context, does);
   let active: string | null = null;
   // Capture at the moment of the tap. Dragging and zooming do not redraw the feature.
   const trail: { id: string; stop: Stop & Partial<Pick<ViewState, 'time'>> }[] = [];
