@@ -40,12 +40,12 @@ const thing = (key: string, more: Partial<MarkerCardContent> = {}, stays = true)
   stays,
 });
 
-function mounted() {
+function mounted(hold?: () => (() => void) | undefined) {
   const container = document.createElement('div');
   document.body.replaceChildren(container);
   const resized = vi.fn();
   container.addEventListener('science-resize', resized);
-  const tell = mountThings(container);
+  const tell = mountThings(container, hold);
   const corner = () => container.querySelector<HTMLElement>('.thing-notes');
   const button = (name: string) =>
     [...container.querySelectorAll('button')].find(
@@ -205,5 +205,69 @@ describe('a thing told of beside the view', () => {
     button('Put away')?.click();
     expect(away).toHaveBeenCalledOnce();
     expect(corner()).toBeNull();
+  });
+
+  it('Given what leads its card, its age and an impression, Then each has its place, and nothing empty is folded', async () => {
+    const { tell, corner, shown } = mounted();
+    const guide = document.createElement('p');
+    guide.textContent = 'Where the journey goes next.';
+    const vignette = { asset: 'chicxulub', alt: 'A flash', caption: 'Seen from offshore.' };
+    tell('a', thing('Archaeopteryx', { guide: [guide], fossilAge: '150 Ma', vignette }));
+    await shown('Archaeopteryx');
+    expect(corner()?.querySelector('.thing-age')?.textContent).toBe('150 Ma');
+    expect(corner()?.querySelector('.heart-body')?.firstElementChild).toBe(guide);
+    expect(corner()?.querySelector('.event-vignette img')?.getAttribute('alt')).toBe('A flash');
+    const bare = { title: 'Loading', facts: [], links: [] };
+    tell('a', { key: 'Archaeopteryx', card: bare });
+    expect(corner()?.querySelector('details')).toBeNull();
+    expect(corner()?.querySelector('.thing-age')).toBeNull();
+  });
+
+  it('Given deep time playing, Then it waits while the thing is read, and plays on when asked', async () => {
+    const play = vi.fn();
+    const hold = vi.fn<() => (() => void) | undefined>(() => play);
+    const { tell, corner, shown, button } = mounted(hold);
+    tell('a', thing('Chicxulub', {}, false));
+    await shown('Chicxulub');
+    expect(hold).toHaveBeenCalledOnce();
+    // How it was dated is a step within it: still held, from its top, the reader's place kept.
+    button('Put away')?.focus();
+    tell('a', { key: 'Chicxulub', card: card({ title: 'Argon' }) });
+    expect(hold).toHaveBeenCalledOnce();
+    expect(document.activeElement?.textContent).toBe('Argon');
+    button('Resume')?.click();
+    expect(play).toHaveBeenCalledOnce();
+    expect(corner()).toBeNull();
+
+    // One the camera is on folds to its name instead. With nothing playing there is no button.
+    tell('a', thing('Popigai'));
+    button('Resume')?.click();
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(corner()?.hasAttribute('data-open')).toBe(false);
+    expect(button('Resume')).toBeUndefined();
+    hold.mockReturnValue(undefined);
+    tell('a', thing('Manicouagan'));
+    expect(button('Resume')).toBeUndefined();
+  });
+
+  it('Given the same model told again, Then it is kept as it stands; another takes its place', async () => {
+    const { tell, corner, shown } = mounted();
+    const stop = vi.fn();
+    const mount = vi.fn(() => stop);
+    const model = { label: 'A core', caption: 'Drawn from its dates', mount };
+    tell('a', thing('Core', { model }));
+    await shown('Core');
+    await vi.waitFor(() => {
+      expect(mount).toHaveBeenCalledOnce();
+    });
+    const figure = corner()?.querySelector('.marker-card-model');
+    tell('a', thing('Core', { model, note: 'Its photo came.' }));
+    expect(corner()?.querySelector('.marker-card-model')).toBe(figure);
+    expect(stop).not.toHaveBeenCalled();
+    tell('a', thing('Core', { model: { ...model, label: 'Another' } }));
+    expect(stop).toHaveBeenCalledOnce();
+    await vi.waitFor(() => {
+      expect(mount).toHaveBeenCalledTimes(2);
+    });
   });
 });

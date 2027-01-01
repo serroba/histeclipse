@@ -32,9 +32,35 @@
   padding: 12px 13px 2px;
   background: rgb(9 19 34);
 
+  & > div {
+    flex: 1;
+    min-width: 0;
+  }
+
   & h3 {
     padding-top: 3px;
   }
+
+  & h3:focus {
+    outline: none;
+  }
+}
+
+/* How old a find is, under its name. */
+.thing-age {
+  display: block;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Deep time waits while a thing is read. This plays it on. */
+.sky-notes .thing-resume {
+  flex: none;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  font-size: 12.5px;
 }
 
 .sky-notes .thing-put {
@@ -48,8 +74,13 @@
   line-height: 1;
 }
 
-/* Drawn small. A finger finds it within 44 px. */
-.thing-put::after {
+/* Drawn small. A finger finds them within 44 px. */
+.thing-resume {
+  position: relative;
+}
+
+.thing-put::after,
+.thing-resume::after {
   position: absolute;
   inset: -8px;
   content: '';
@@ -59,7 +90,7 @@
   display: none;
 }
 
-.thing-story .marker-card-model {
+.thing-story :is(.marker-card-model, .event-vignette) {
   margin: 0;
 }
 
@@ -107,9 +138,10 @@
   background: none;
 }
 
-/* On a phone it stands across the foot of the screen, and the year's bar waits under it. */
+/* On a phone it stands across the foot of the screen. The year's bar and the layers' panels wait
+   under it, so that the place it tells of stays in view above it. */
 @media (width <= 740px) {
-  [id='app']:has(.thing-notes[data-open]) .bottom {
+  [id='app']:has(.thing-notes[data-open]) :is(.bottom, .globe-panels) {
     display: none;
   }
 
