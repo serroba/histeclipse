@@ -213,7 +213,7 @@ function comparisons(key: string, go: BlackHoleGoes): RelatedStep[] {
 }
 
 /** Where any black hole's card goes on to: the list, the giant, home. */
-export function elsewhere(go: BlackHoleGoes): RelatedStep[] {
+function elsewhere(go: BlackHoleGoes): RelatedStep[] {
   return [
     {
       label: 'All the Milky Way’s black holes',

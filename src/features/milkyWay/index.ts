@@ -3,11 +3,13 @@
  * globe, the Sun's place in it, and an arm picked by a tap; in deep time, where the Sun was on its
  * orbit round the centre then. And, whether the layer is on or not, the Galaxy in 3D out in the
  * globe's own space (`galaxyLayer.ts`), reached by zooming out past the Solar System, turning
- * with deep time. A tap on a name flies there. The arrival controls open its card or go back.
+ * with deep time. A tap on a name flies there. The arrival controls open its card or go back;
+ * Omega Centauri's story is told in the view itself, all the way in (`cluster/`).
  * Nearby stars load as the camera heads out, the black hole's orbits and pictures on arrival.
  * Outside this folder, import from here only (#487).
  */
 
+import { OMEGA_CENTAURI } from '../../astro/blackHoleNames';
 import { ARMS } from '../../astro/milkyWay';
 import { patternsShown } from '../../astro/galaxyModel';
 import { outerLayer } from './outerLayer';
@@ -22,6 +24,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
 import { galaxyTravel } from './galaxyTravel';
 import { centreView } from './centreView';
+import { clusterDoor } from './cluster/clusterDoor';
 import type { FigureView } from './figureView';
 import { blackHoleCensus } from './blackHoleCensus';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
@@ -120,7 +123,7 @@ export const milkyWayFeature = feature({
       last === null || turned === null ? null : { state: last, turned },
     );
     const centre = centreView(context);
-    const travel = galaxyTravel(
+    const { travel, cluster } = travels(
       context,
       faceOn,
       (id) => {
@@ -135,9 +138,7 @@ export const milkyWayFeature = feature({
       },
       holes.closeUp,
     );
-    const flare = visitFlare(context, () => {
-      travel.back();
-    });
+    const flare = visitFlare(context, travel.back);
     const go = ways(context, { fly, faceOn }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);
@@ -171,11 +172,29 @@ export const milkyWayFeature = feature({
         stars.update(visibleStars(state, sunKm, space));
         figures.show(state, sunKm, jdTT as JulianDay);
         centre.show(state, jdTT, sunKm);
+        cluster.show(state, sunKm);
       },
       pick: picks(context, { go, holes, figures, centre, travel }),
     };
   },
 });
+
+/** Going to a place in the Galaxy, and on into the one that is flown into. */
+function travels(
+  context: FeatureContext<'camera'>,
+  overview: () => void,
+  tell: (id: string) => void,
+  closeUp: (id: string) => void,
+) {
+  const travel = galaxyTravel(context, overview, tell, (id) => {
+    if (id === OMEGA_CENTAURI.key) cluster.goIn();
+    else closeUp(id);
+  });
+  const cluster = clusterDoor(context, () => {
+    travel.visitHole('omega-centauri-bh2');
+  });
+  return { travel, cluster };
+}
 
 function faceOnFlight(
   context: FeatureContext<'camera' | 'zoomRail'>,

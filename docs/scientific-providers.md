@@ -301,6 +301,14 @@ Universe serves a sample of the bright stars [Gaia](gaia.md#the-stars-seen-from-
 2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `milkyWay` pin.
 3. Run `pnpm exec vitest run src/data/gaiaStars.test.ts src/features/milkyWay e2e/csp.unit.ts`. Local browser tests are answered with nothing for these files (`e2e/support.ts`), so look at the Galaxy once with the real ones. Roll back by restoring the previous pin. Without the files, the Hipparcos stars and their smaller outline stay.
 
+### Updating Omega Centauri's stars
+
+Universe serves the stars of [Omega Centauri](omega-centauri.md) that Hubble measured: 54,951 stars in three files of 551,207 bytes, about 0.6 GB for 1,000 visits. The viewer asks for them only when a reader goes to the cluster, never at startup. The catalogue is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 760 of the motions are Gaia's, [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/): non-commercial use, credit ESA/Gaia/DPAC.
+
+1. Follow the [Universe publisher](https://github.com/serroba/histeclipse-universe#the-stars-of-omega-centauri), `scripts/omega_centauri.py`. Give a changed file a new `clusters-<version>`.
+2. Compare the published files with the reviewed ones, with the viewer Origin and CORS response. Then update the `clusters` pin.
+3. Run `pnpm exec vitest run src/data/clusterStars.test.ts src/features/milkyWay/cluster e2e/csp.unit.ts` and `e2e/omegaCentauri.spec.ts`. Local browser tests are answered with nothing for these files (`e2e/support.ts`), so look at the cluster once with the real ones. Roll back by restoring the previous pin. Without the files, the seven fast stars and the story stay.
+
 ### Updating the Moon-forming impact
 
 The run is our own, so there is nothing to download. Its setup follows [Kegerreis et al. (2022)](https://doi.org/10.3847/2041-8213/ac8d96) and its materials [Reinhardt & Stadel (2017)](https://doi.org/10.1093/mnras/stx322). `moon-impact.json` carries the credit, the limits and the digest of `canonical.bin`. The Moon's formation clock reads both as it opens for the canonical case: 4,789,853 bytes as Pages sent the run on 26 December 2026, about 4.8 GB for 1,000 openings. Ordinary startup asks for neither.

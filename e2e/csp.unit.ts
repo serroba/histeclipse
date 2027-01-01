@@ -45,6 +45,7 @@ describe('the site’s Content-Security-Policy (#240)', () => {
         usHistory: 'us-history-',
         closeUps: 'closeup-',
         milkyWay: 'milkyway-',
+        clusters: 'clusters-',
         moonImpact: 'moon-impact-',
         nightLights: 'night-lights-',
         heatWork: 'heat-work-',

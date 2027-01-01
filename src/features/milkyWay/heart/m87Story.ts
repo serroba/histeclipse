@@ -7,19 +7,11 @@
  */
 
 import { SOURCES } from '../../../sources/registry';
+import type { StretchIn } from './wayIn';
 
-/** A stretch of the way in. */
-export interface Stretch {
+/** A stretch of the way in, as many arcseconds across as it says. */
+export interface Stretch extends StretchIn {
   readonly id: 'jet' | 'between' | 'base' | 'hole';
-  /** It begins where the view is this many arcseconds across, and lasts to the next. */
-  readonly from: number;
-  /** Where its stop is, arcseconds across. */
-  readonly stop: number;
-  /** Its name on the ruler and the buttons. */
-  readonly name: string;
-  readonly title: string;
-  /** Cited, `[Label](sourceId)`. */
-  readonly text: string;
   /** Whose pictures are in view: the credit ESO's page asks for, unaltered. */
   readonly credit?: string;
   /** How it is known. */

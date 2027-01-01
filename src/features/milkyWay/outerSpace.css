@@ -116,7 +116,7 @@
   gap: 6px;
 }
 
-.disc-angles[hidden],
+.sky-actions[hidden],
 .disc-angles:not([hidden]) ~ .sky-actions > button:first-child,
 [data-body-volume='m51'] .outside-name.selected {
   display: none;

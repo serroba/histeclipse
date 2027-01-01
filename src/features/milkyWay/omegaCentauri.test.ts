@@ -31,7 +31,7 @@ describe('the black hole teams do not agree on, in Omega Centauri', () => {
     expect(facts.get('At least 8,200 Suns')).toContain('haberle2024OmegaCen');
   });
 
-  it('works its width out from its mass, as the card says', () => {
+  it('works its width out from its mass, as its story says', () => {
     expect(2 * horizonKm(8200)).toBeCloseTo(48_000, -3);
     expect((2 * horizonKm(47_000)) / 10_000).toBeCloseTo(28, 0);
     expect((2 * horizonKm(8200)) / EARTH_KM).toBeCloseTo(4, 0);
@@ -57,10 +57,13 @@ describe('the black holes at nearby galaxies’ centres', () => {
 describe('their passages for search', () => {
   const passages = [...centralBlackHolePassages(), omegaCentauriPassage()];
 
-  it('lead to each one’s card', () => {
+  it('lead to each one’s place', () => {
     expect(passages.map(({ id, anchors }) => [id, anchors[0]?.view])).toEqual([
       ['galaxyhole:m87', 'cosmos=galaxy-m87'],
-      ['disputed:omega-centauri', expect.stringContaining('&galactic=omega-centauri')],
+      [
+        'disputed:omega-centauri',
+        expect.stringMatching(/^cam=47\.\d+,21\.\d+,126\d{9}&galactic=omega-centauri$/),
+      ],
     ]);
   });
 

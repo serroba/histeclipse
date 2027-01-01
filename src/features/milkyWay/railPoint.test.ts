@@ -54,6 +54,15 @@ describe('what the ruler names round a point in space', () => {
     ]);
   });
 
+  it('at Omega Centauri: the fast stars, the crowd, the cluster, then the Galaxy', () => {
+    expect(ruler({ galactic: 'omega-centauri' })).toEqual([
+      ['Fast stars', '0.9 light-years'],
+      ['In the crowd', '6.9 light-years'],
+      ['Star cluster', '85 light-years'],
+      ['Milky Way', '160,000 light-years'],
+    ]);
+  });
+
   it('at a constellation, once found: its stars, and on to the universe', () => {
     expect(ruler({ constellation: 'Ori' })).toBeNull();
     expect(ruler({ constellation: 'Ori' }, orion)?.map(([label]) => label)).toEqual([
