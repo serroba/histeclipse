@@ -55,7 +55,7 @@ In the constellation viewer, **Model** starts with Hipparcos stars nearby and re
 
 ## Black holes
 
-`public/data/black-holes.json` is kept by hand: the 81 black holes left by stars in the Milky Way that had been weighed by December 2026. With Sagittarius A*, which has its own card, that makes 82. The count is this site's, from the papers named on each row. No paper publishes one list of them all.
+`public/data/black-holes.json` is kept by hand: the 81 black holes left by stars in the Milky Way that had been weighed by December 2026. With Sagittarius A*, which has its own card, that makes 82. The count is this site's, from the papers named on each row. No paper publishes one list of them all. The one that may be in Omega Centauri is in neither: teams do not agree that it is there. It has a card and a line in the list, written by hand in `src/features/milkyWay/omegaCentauri.ts` with every figure we found, and no ring.
 
 - **What gets in.** A paper gives a mass, or a least or greatest mass, and calls it a black hole. Candidates without a mass stay out, as do dark partners of hot massive stars that are not yet well weighed. Where teams disagree the row's `note` gives both sides.
 - **Names.** Different teams gave Gaia BH27 to BH37 to different objects in December 2026. The file follows [El-Badry and others](https://doi.org/10.48550/arXiv.2612.30798), with the other number under `also`. Check a new paper by Gaia source number, not by name.

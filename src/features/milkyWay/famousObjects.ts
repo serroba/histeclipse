@@ -19,6 +19,7 @@ import { LENSES } from './famousLenses';
 import { SHOWPIECES } from './famousShowpieces';
 import { NEAR_CLUSTERS } from './famousNearClusters';
 import { STRUCTURES } from './famousStructures';
+import type { Estimates } from './estimates';
 import type { Target } from './galaxyViews';
 
 /** What it is, each drawn with its own marker and named in the legend. */
@@ -69,16 +70,6 @@ export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning:
 /** How a lens's images lie round it, for the card's drawing: never a photo. */
 export type LensShape = 'cross' | 'ring' | 'arcs' | 'horseshoe' | 'arc';
 
-/** One published value of a figure papers disagree on. */
-interface Estimate {
-  /** As printed, in words: "66 billion Suns". */
-  readonly value: string;
-  /** How it was found, and how directly: "from the speed of gas round it (Hβ line)". */
-  readonly method: string;
-  /** Cited, `[Label](sourceId)`. */
-  readonly source: string;
-}
-
 export interface FamousObject {
   /** Its part of the `cosmos=famous-…` link. */
   readonly id: string;
@@ -107,10 +98,7 @@ export interface FamousObject {
    * a dashed circle. */
   readonly diameterMly?: number;
   /** Where estimates disagree: each figure with every estimate. */
-  readonly estimates?: readonly {
-    readonly quantity: string;
-    readonly values: readonly Estimate[];
-  }[];
+  readonly estimates?: readonly Estimates[];
   /** Something to do in the view, after "Try it:". */
   readonly tryIt: string;
 }

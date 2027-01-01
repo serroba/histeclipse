@@ -89,7 +89,7 @@ describe('the Milky Way beside the globe', () => {
     );
     expect(panel()?.querySelector('h2')?.textContent).toBe('Black holes');
     await vi.waitFor(() => {
-      expect(panel()?.querySelectorAll('[data-hole]')).toHaveLength(82);
+      expect(panel()?.querySelectorAll('[data-hole]')).toHaveLength(83);
     });
     expect(context.fetchJson).toHaveBeenCalledOnce();
     panel()?.querySelector<HTMLButtonElement>('[data-hole="gaia-bh27"]')?.click();

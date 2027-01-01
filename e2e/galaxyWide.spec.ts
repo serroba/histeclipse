@@ -150,7 +150,7 @@ for (const [width, height] of WIDE) {
       await expect(page).toHaveURL(/topic=black-holes/);
       await expect(panel.getByRole('heading', { name: 'Black holes', level: 2 })).toBeVisible();
       await expect(panel.locator('.galaxy-drawer-key li')).toHaveCount(4);
-      await expect(panel.locator('[data-hole]')).toHaveCount(82);
+      await expect(panel.locator('[data-hole]')).toHaveCount(83);
       const names = await named(page);
       expect(names).toContain('Sun');
       for (const name of names) expect(name).not.toMatch(/arm$|Nebula/);

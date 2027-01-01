@@ -40,12 +40,21 @@ describe('what a tap on the Galaxy can find (#2334)', () => {
       },
     ]);
     const found = named(things, 'black-holes');
-    expect(found).toHaveLength(holes.length + 1);
+    expect(found).toHaveLength(holes.length + 2);
     expect(found[0]).toMatchObject({
       key: 'centre',
       at: [0, 0],
       known: 0,
       what: { name: 'Sagittarius A*', kind: 'giant', to: { 'data-pick': 'galaxy:centre' } },
+    });
+    // The disputed one stands with the black hole a star left in the same cluster.
+    const at = (key: string) => found.find((thing) => thing.key === key)?.at ?? [NaN, NaN];
+    const [x, y] = at('omega-centauri');
+    const [otherX, otherY] = at('omega-centauri-bh2');
+    expect(Math.hypot(x - otherX, y - otherY)).toBeLessThan(1);
+    expect(found.find(({ key }) => key === 'omega-centauri')?.what).toMatchObject({
+      note: 'A middleweight, if it is there',
+      first: '17,700 light-years',
     });
     expect(named(things, 'nebulae').map(({ what }) => what.to)).toEqual(
       expect.arrayContaining([{ 'data-nebula': 'carina' }]),
@@ -79,7 +88,7 @@ describe('what a tap on the Galaxy can find (#2334)', () => {
     });
     expect(bh1?.what.first).toMatch(/^1,5\d\d light-years$/);
     expect(things.find(({ key }) => key === 'cygnus-x1')?.known).toBe(2);
-    expect(things.filter(({ known }) => known === undefined)).toHaveLength(holes.length - 2);
+    expect(things.filter(({ known }) => known === undefined)).toHaveLength(holes.length - 1);
   });
 
   it('places the stars with planets once the stars are here, the best known first', () => {

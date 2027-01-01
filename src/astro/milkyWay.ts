@@ -15,7 +15,7 @@
  * Pure: no DOM.
  */
 
-import { blackHoleName } from './blackHoleNames';
+import { placedBlackHole } from './blackHoleNames';
 
 /** The Sun's distance from the Galactic centre, kpc: the arms were fitted assuming it. */
 export const R0_KPC = 8.15;
@@ -266,5 +266,5 @@ export function orbitsSince(ma: number): number {
 export function galacticName(id: string | null): string | undefined {
   if (id === null) return undefined;
   if (id === 'flare') return 'SGR 1806−20';
-  return blackHoleName(id) ?? ARMS.find((arm) => arm.id === id)?.name;
+  return placedBlackHole(id) ?? ARMS.find((arm) => arm.id === id)?.name;
 }

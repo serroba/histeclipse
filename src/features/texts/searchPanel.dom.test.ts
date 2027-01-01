@@ -67,6 +67,17 @@ afterEach(() => {
   localStorage.clear();
 });
 
+it('says of Omega Centauri’s black hole that it is disputed, and of M87’s that it is beyond the Galaxy', async () => {
+  const { panel, type, rows } = await opened();
+  const meta = () => panel.dialog.querySelector('.search-hit .famous-meta')?.textContent;
+  await type('Omega Centauri');
+  expect(rows()[0]).toBe('disputed:omega-centauri');
+  expect(meta()).toBe('Milky Way · Disputed black hole');
+  await type('M87 black hole first picture');
+  expect(rows()[0]).toBe('galaxyhole:m87');
+  expect(meta()).toContain('Beyond our Galaxy');
+});
+
 it('locates stellar black holes in the Milky Way and keeps the text link to the pair', async () => {
   const { panel, type, rows, onOpen } = await opened();
   const meta = () => panel.dialog.querySelector('.search-hit .famous-meta')?.textContent;

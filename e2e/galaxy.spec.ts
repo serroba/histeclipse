@@ -36,7 +36,7 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   await expect(card).toContainText('times the Sun’s mass');
   await card.getByRole('button', { name: /All the Milky Way’s black holes/ }).click();
   const list = page.getByRole('dialog', { name: 'Black holes of the Milky Way' });
-  await expect(list.getByRole('listitem')).toHaveCount(82);
+  await expect(list.getByRole('listitem')).toHaveCount(83);
   await list.getByRole('listitem').first().getByRole('button').click();
   await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
   expect(asked).toHaveLength(1);
@@ -241,7 +241,7 @@ test('a phone’s drawer opens a topic from a link, with its whole list a pull a
   await expect(drawer.getByRole('button', { name: /Watch a black hole feed/ })).toBeInViewport();
   await expect(
     drawer.getByRole('listitem').filter({ has: page.locator('[data-hole]') }),
-  ).toHaveCount(82);
+  ).toHaveCount(83);
   // The Galaxy keeps the room over the drawer, and the camera stays where the link put it.
   await expect.poll(free).toBeGreaterThan(rest + 200);
   const box = await drawer.boundingBox();
@@ -339,7 +339,7 @@ test('on a wide screen the Galaxy’s side panel holds what a phone’s drawer h
     await expect(page).toHaveURL(/topic=black-holes/);
     await expect(panel.getByRole('button', { name: /Watch a black hole feed/ })).toBeInViewport();
     await expect(panel.locator('[data-pick="galaxy:winds"]')).toBeVisible();
-    await expect(panel.locator('[data-hole]')).toHaveCount(82);
+    await expect(panel.locator('[data-hole]')).toHaveCount(83);
     await expect(panel.getByRole('link', { name: /El-Badry/ }).first()).toBeAttached();
     expect(at()).toBe(before);
     // The panel stays within the screen, under the header: its list scrolls inside it.

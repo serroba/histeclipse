@@ -103,7 +103,7 @@ export const WAVE_EVENTS: Readonly<Record<Wave, WaveEvent>> = {
     chapters: ['source', 'journey', 'space', 'detector'],
     about: {
       source:
-        'Where it came from: two black holes, 36 and 29 times the Sun’s mass, orbiting ever faster until they merge into one of 62. The merger ejects the material that lights up as the kilonova. The sheet is the plane of their orbit; the wave they send out spirals through it, two-armed, tighter as they speed up, weaker farther out. Heights show the strain the wave carries, not a dent in space. Near the black holes the wave cannot be worked out this way, and the sheet fades out: that part is not to scale.',
+        'Where it came from: two black holes, 36 and 29 times the Sun’s mass, orbiting ever faster until they merge into one of 62. The sheet is the plane of their orbit; the wave they send out spirals through it, two-armed, tighter as they speed up, weaker farther out. Heights show the strain the wave carries, not a dent in space. Near the black holes the wave cannot be worked out this way, and the sheet fades out: that part is not to scale.',
       journey:
         'Two black holes merged far beyond the Milky Way. LIGO traced the wave to a broad band of the southern sky. The galaxy is unknown, so the approach to Earth shows one possible direction. Livingston (blue) heard it first, then Hanford (red) 6.9 ms later.',
       space:

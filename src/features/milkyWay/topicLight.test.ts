@@ -36,12 +36,13 @@ describe('one kind of thing at a time in the Galaxy (#2322)', () => {
       'Gaia BH1',
       'Gaia BH3',
       'Cygnus X-1',
+      'Omega Centauri',
     ]);
     expect(named('arms')).toHaveLength(9);
     expect(named('arms')).toContain('Perseus arm');
     expect(named('arms')).not.toContain('Gaia BH1');
     // On a wide screen, all of them.
-    expect(named(null)).toHaveLength(12);
+    expect(named(null)).toHaveLength(13);
   });
 
   it('dims the rest, and nothing with none open or with Stars, the starlight itself', () => {

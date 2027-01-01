@@ -12,6 +12,7 @@ import { cardPicture } from '../../ui/markerCard';
 import { sourceLink } from '../../ui/sourceImage';
 import './famousSky.css';
 import { famousBody } from './bodyModels';
+import { estimatesList } from './estimates';
 import { gradeChips } from './gradeChips';
 import { famousPicture, famousPictureLicence } from './famousPictures';
 import { lensDrawing } from './lensDrawing';
@@ -65,28 +66,6 @@ function picture(id: string): HTMLElement[] {
 
 /** Its card: the question it answers, what it is, how far, the figures papers disagree on. */
 function famousCard(item: FamousObject, more: readonly HTMLElement[]): HTMLElement {
-  const estimates = (item.estimates ?? []).map(({ quantity, values }) =>
-    element(
-      'div',
-      { class: 'famous-estimates' },
-      element('p', {}, element('strong', {}, quantity), ': estimates differ.'),
-      element(
-        'ul',
-        {},
-        ...values.map((estimate) =>
-          element(
-            'li',
-            {},
-            element('strong', {}, estimate.value),
-            ', ',
-            estimate.method,
-            ' · ',
-            ...citedText(estimate.source),
-          ),
-        ),
-      ),
-    ),
-  );
   return element(
     'div',
     { class: 'famous-card' },
@@ -97,7 +76,7 @@ function famousCard(item: FamousObject, more: readonly HTMLElement[]): HTMLEleme
     element('p', {}, `${item.lensed ? 'The lens’s own light' : 'Its light'} ${howFar(item)}`),
     ...lensed(item),
     ...more,
-    ...estimates,
+    ...(item.estimates ?? []).map(estimatesList),
     element(
       'p',
       { class: 'famous-try' },

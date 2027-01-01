@@ -20,6 +20,7 @@ import { sunInModel } from './galaxyPlacement';
 import type { GalaxyRow } from './galaxyRows';
 import type { HereThing, ScreenPoint } from './hereSearch';
 import { nebulaPosition } from './nebulaMarkers';
+import { OMEGA_CENTAURI_AT, OMEGA_CENTAURI_ROW } from './omegaCentauri';
 import { targets } from './systemMarkers';
 
 type Triple = readonly [number, number, number];
@@ -85,6 +86,18 @@ function holes(all: readonly BlackHole[], place: HerePlaces['place']): GalaxyThi
     },
   };
   const home = sunInModel(0);
+  const middle: GalaxyThing = {
+    kind: 'black-holes',
+    key: OMEGA_CENTAURI_AT.key,
+    at: place(blackHoleAt(OMEGA_CENTAURI_AT, home)),
+    what: {
+      name: OMEGA_CENTAURI_AT.name,
+      kind: 'middle',
+      note: OMEGA_CENTAURI_ROW.note,
+      first: OMEGA_CENTAURI_ROW.distance,
+      to: { 'data-pick': `galaxy:${OMEGA_CENTAURI_AT.key}` },
+    },
+  };
   const left = all.map((hole): GalaxyThing => {
     const kpc = valueOf(hole.kpc);
     const pick = `galaxy:${hole.key}`;
@@ -102,7 +115,7 @@ function holes(all: readonly BlackHole[], place: HerePlaces['place']): GalaxyThi
       },
     };
   });
-  return [centre, ...left];
+  return [centre, middle, ...left];
 }
 
 function clouds(place: HerePlaces['place']): GalaxyThing[] {

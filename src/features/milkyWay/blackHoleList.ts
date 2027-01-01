@@ -1,7 +1,8 @@
 /**
  * The Milky Way's weighed black holes as a list to browse: the nearest first, the heaviest first,
- * or by kind; choosing one goes to it. Sagittarius A* is among them. The kinds' colours are the
- * rings' in the Galaxy (`blackHoleDots.ts`), so the list is their key too.
+ * or by kind; choosing one goes to it. Sagittarius A* is among them, and the one in Omega Centauri
+ * that teams do not agree on. The kinds' colours are the rings' in the Galaxy (`blackHoleDots.ts`),
+ * so the list is their key too.
  */
 
 import { valueOf, type BlackHole, type BlackHoleKind } from '../../data/blackHoles';
@@ -11,6 +12,7 @@ import { element } from '../../ui/dom';
 import { BLACK_HOLE_KINDS, briefDistance, briefMass } from './blackHoleFacts';
 import { overflow } from './overflow';
 import { rowButton, rowList } from './galaxyRows';
+import { OMEGA_CENTAURI_AT, OMEGA_CENTAURI_ROW } from './omegaCentauri';
 import './blackHoleList.css';
 
 type Order = 'nearest' | 'heaviest' | 'kind';
@@ -24,7 +26,7 @@ const ORDERS: readonly (readonly [Order, string])[] = [
 interface Row {
   readonly key: string;
   readonly name: string;
-  readonly kind: BlackHoleKind | 'giant';
+  readonly kind: BlackHoleKind | 'giant' | 'middle';
   readonly mass: string;
   readonly distance: string;
   readonly kpc: number;
@@ -42,9 +44,21 @@ const GIANT: Row = {
   suns: 4e6,
 };
 
-const KINDS = ['giant', 'quiet', 'xray', 'lone'] as const;
+/** The disputed one, as its own card has it (`omegaCentauri.ts`). */
+const MIDDLE: Row = {
+  key: OMEGA_CENTAURI_AT.key,
+  name: OMEGA_CENTAURI_AT.name,
+  kind: 'middle',
+  mass: OMEGA_CENTAURI_ROW.mass,
+  distance: OMEGA_CENTAURI_ROW.distance,
+  kpc: OMEGA_CENTAURI_AT.kpc,
+  suns: OMEGA_CENTAURI_ROW.suns,
+};
+
+const KINDS = ['giant', 'middle', 'quiet', 'xray', 'lone'] as const;
 const LABELS: Readonly<Record<Row['kind'], string>> = {
   giant: 'The giant at the centre',
+  middle: OMEGA_CENTAURI_ROW.note,
   quiet: BLACK_HOLE_KINDS.quiet.label,
   xray: BLACK_HOLE_KINDS.xray.label,
   lone: BLACK_HOLE_KINDS.lone.label,
@@ -57,6 +71,7 @@ function listed(
 ): readonly { readonly heading: string | null; readonly rows: readonly Row[] }[] {
   const rows: Row[] = [
     GIANT,
+    MIDDLE,
     ...holes.map((hole) => ({
       key: hole.key,
       name: hole.name,
@@ -92,7 +107,7 @@ function waiting(load: LayerLoad | null): HTMLParagraphElement {
 
 /** What the list says of them all, with whom to credit for how many there must be. */
 export const BLACK_HOLES_SAID =
-  'Every one weighed so far. The Galaxy is expected to hold tens to hundreds of millions ([El-Badry and others, 2026](elBadry2026LongPeriod)).';
+  'Every one weighed so far, and one in Omega Centauri that teams disagree about. The Galaxy is expected to hold tens to hundreds of millions ([El-Badry and others, 2026](elBadry2026LongPeriod)).';
 
 /** The dialog round the list: its title, what it holds, and the orders to pick. */
 function framed(close: HTMLElement, orders: HTMLElement, body: HTMLElement): HTMLDialogElement {

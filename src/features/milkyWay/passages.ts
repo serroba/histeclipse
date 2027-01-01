@@ -14,7 +14,11 @@ import { FLARE_VIEW } from '../../explore/flareDestination';
 import { BLACK_HOLE_CAMERA, WIND_VIEW } from '../../explore/destinations';
 import type { Passage } from '../../text/passages';
 import { blackHoleFacts } from './blackHoleFacts';
+import { CENTRAL_BLACK_HOLES } from './centralBlackHoles';
 import { FAMOUS, FAMOUS_KINDS, famousKey, type FamousObject } from './famousObjects';
+import type { Estimates } from './estimates';
+import { NEIGHBOURS } from './neighbours';
+import { OMEGA_CENTAURI_AT, OMEGA_CENTAURI_FACTS } from './omegaCentauri';
 
 export const flarePassage: Passage = {
   id: 'story:magnetar-flare',
@@ -51,11 +55,13 @@ export const windPassage: Passage = {
   anchors: [{ body: 'earth', label: 'Compare winds on the Milky Way', view: WIND_VIEW }],
 };
 
+const said = ({ quantity, values }: Estimates): string[] => [
+  `${quantity}, as estimates differ:`,
+  ...values.map((estimate) => `${estimate.value}, ${estimate.method} (${estimate.source}).`),
+];
+
 function passage(item: FamousObject): Passage {
-  const estimates = (item.estimates ?? []).flatMap(({ quantity, values }) => [
-    `${quantity}, as estimates differ:`,
-    ...values.map((estimate) => `${estimate.value}, ${estimate.method} (${estimate.source}).`),
-  ]);
+  const estimates = (item.estimates ?? []).flatMap(said);
   const cited = [
     item.story,
     item.measured,
@@ -74,6 +80,44 @@ function passage(item: FamousObject): Passage {
 /** Every famous object, as a passage. */
 export function famousPassages(): Passage[] {
   return FAMOUS.map(passage);
+}
+
+/** The black hole at a nearby galaxy's centre: its link goes out to the galaxy, its card open. */
+export function centralBlackHolePassages(): Passage[] {
+  return NEIGHBOURS.flatMap(({ id, name }) => {
+    const hole = CENTRAL_BLACK_HOLES[id];
+    if (hole === undefined) return [];
+    const words = [hole.question, hole.story, ...said(hole.mass), hole.reading, hole.size];
+    return [
+      {
+        id: `galaxyhole:${id}`,
+        kind: 'deep-sky',
+        title: `${name}: the black hole at its centre`,
+        text: plainText(words.join(' ')),
+        sources: [...new Set(words.flatMap(citedIds))],
+        anchors: [{ body: 'earth', label: name, view: `cosmos=galaxy-${id}` }],
+      },
+    ];
+  });
+}
+
+/** The black hole that may be in Omega Centauri: not in the file of those weighed. */
+export function omegaCentauriPassage(): Passage {
+  const words = OMEGA_CENTAURI_FACTS.map(([label, text]) => `${label}: ${text}`).join(' ');
+  return {
+    id: `disputed:${OMEGA_CENTAURI_AT.key}`,
+    kind: 'deep-sky',
+    title: 'Omega Centauri: a middleweight black hole?',
+    text: plainText(words),
+    sources: [...new Set(citedIds(words))],
+    anchors: [
+      {
+        body: 'earth',
+        label: OMEGA_CENTAURI_AT.name,
+        view: `${BLACK_HOLE_CAMERA}&galactic=${OMEGA_CENTAURI_AT.key}`,
+      },
+    ],
+  };
 }
 
 /** Each of the Milky Way's weighed black holes, its link going out to it in the Galaxy. */

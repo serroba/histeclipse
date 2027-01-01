@@ -7,7 +7,7 @@
 
 import { fused } from '../../text/meaning';
 import { anchorLabel } from '../../text/anchors';
-import type { Anchor, PassageKind } from '../../text/passages';
+import type { Anchor } from '../../text/passages';
 import { searchWords, snippet, type Hit, type WordIndex } from '../../text/wordSearch';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
@@ -16,39 +16,15 @@ import { BibliographyLoad } from './bibliography';
 import { PaperReading } from './paperReading';
 import { peopleMatches } from './peopleMatches';
 import { viewMatches } from './viewMatches';
+import { whatItIs } from './whatItIs';
 import type { PaperAuthors } from '../../data/paperAuthors';
 import type { Discover } from '../../explore/discoveries';
 import './searchPanel.css';
-
-const KINDS: Readonly<Record<PassageKind, string>> = {
-  why: 'How the site shows it',
-  moon: 'Moon',
-  'dwarf-planet': 'Dwarf planet',
-  eclipse: 'Eclipse record',
-  mission: 'Mission',
-  story: 'A story to play',
-  telescope: 'Telescope',
-  extinction: 'Mass extinction',
-  animal: 'An animal’s story',
-  find: 'A fossil find',
-  'human-find': 'A human find',
-  'deep-sky': 'Beyond our Galaxy',
-};
 
 /** Where the reader's choice to search by meaning is remembered, in this browser only. */
 const MEANING_KEY = 'histeclipse.searchByMeaning';
 /** How long typing must pause before the model is asked. */
 const MEANING_PAUSE_MS = 200;
-
-/** Whether an anchor says more than "Earth": a place, a time, another body, or what it is. */
-function telling(anchor: Anchor): boolean {
-  return (
-    anchor.body !== 'earth' ||
-    anchor.at !== undefined ||
-    anchor.when !== undefined ||
-    anchor.label !== undefined
-  );
-}
 
 function remembered(): boolean {
   try {
@@ -187,16 +163,7 @@ export function createSearchPanel(
             'span',
             { class: 'famous-text' },
             element('span', { class: 'famous-title' }, passage.title),
-            element(
-              'span',
-              { class: 'famous-meta' },
-              passage.id.startsWith('blackhole:')
-                ? 'Milky Way · Stellar black hole'
-                : [
-                    KINDS[passage.kind],
-                    ...(first === undefined || !telling(first) ? [] : [anchorLabel(first)]),
-                  ].join(' · '),
-            ),
+            element('span', { class: 'famous-meta' }, whatItIs(passage)),
             element('span', { class: 'search-snippet' }, snippet(passage, matched)),
           ),
         );

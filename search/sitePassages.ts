@@ -77,8 +77,10 @@ import { humanPassages } from '../src/features/humans/passages';
 // From its own module, as the extinctions' are.
 import {
   blackHolePassages,
+  centralBlackHolePassages,
   famousPassages,
   flarePassage,
+  omegaCentauriPassage,
   windPassage,
 } from '../src/features/milkyWay/passages';
 
@@ -160,6 +162,8 @@ export async function sitePassages(): Promise<Passages> {
       flarePassage,
       windPassage,
       ...famousPassages(),
+      ...centralBlackHolePassages(),
+      omegaCentauriPassage(),
       ...blackHolePassages(await loadBlackHoles('black-holes.json', serve(blackHoles))),
     ],
   };

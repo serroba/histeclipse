@@ -40,4 +40,20 @@
     color: var(--accent);
     text-underline-offset: 3px;
   }
+
+  & .neighbour-black-hole {
+    display: grid;
+    gap: 8px;
+    padding-block: 10px;
+    border-block: 1px solid var(--panel-border);
+  }
+
+  & .neighbour-question {
+    color: #bfe9ff;
+    font-weight: 600;
+  }
+
+  & li + li {
+    margin-top: 4px;
+  }
 }

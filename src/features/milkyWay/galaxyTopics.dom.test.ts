@@ -171,7 +171,7 @@ describe('the Galaxy’s drawer (#2333)', () => {
     ]);
     expect(document.querySelector('.galaxy-drawer-list')?.textContent).toContain('Loading…');
     drawer.update(shows('black-holes', holes));
-    expect(lines()).toHaveLength(2 + 3 + 82);
+    expect(lines()).toHaveLength(2 + 3 + 83);
     expect(named(lines()[0] as HTMLElement)).toBe('Watch a black hole feed');
     expect(document.querySelector('.galaxy-drawer-said')?.textContent).toMatch(
       /Half of those a star left are within [\d,]+ light-years of the Sun\./,
@@ -649,7 +649,7 @@ describe('the drawer on phones alone', () => {
     expect(state?.topic).toBe('black-holes');
     topics({ ...outside, topic: 'black-holes' }, space);
     expect(root()?.dataset['position']).toBe('full');
-    expect(lines()).toHaveLength(2 + 3 + 82);
+    expect(lines()).toHaveLength(2 + 3 + 83);
     // The state has not yet followed the camera into the Galaxy.
     at.from(1e12);
     expect(drawer.browse()).toBe(false);

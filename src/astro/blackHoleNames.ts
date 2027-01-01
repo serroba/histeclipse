@@ -42,6 +42,11 @@ const OTHERS: ReadonlyMap<string, string> = new Map([
   ['izanamisia', 'Izanamisia'],
 ]);
 
+/** The one teams do not agree is there, at the centre of a star cluster
+ * (`features/milkyWay/omegaCentauri.ts`): named in the Galaxy and gone to as the rest are, but
+ * not weighed, so neither in their file nor in their count. */
+export const OMEGA_CENTAURI = { key: 'omega-centauri', name: 'Omega Centauri' } as const;
+
 /** How many are named here, and so weighed. */
 export const BLACK_HOLE_COUNT = GAIA_COUNT + OTHERS.size;
 
@@ -50,4 +55,9 @@ export function blackHoleName(key: string): string | undefined {
   const number = GAIA.exec(key)?.[1];
   if (number !== undefined && Number(number) <= GAIA_COUNT) return `Gaia BH${number}`;
   return OTHERS.get(key);
+}
+
+/** The name of any black hole the Galaxy has a place for: those weighed, and the disputed one. */
+export function placedBlackHole(key: string): string | undefined {
+  return key === OMEGA_CENTAURI.key ? OMEGA_CENTAURI.name : blackHoleName(key);
 }
