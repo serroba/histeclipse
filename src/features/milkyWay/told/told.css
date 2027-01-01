@@ -1,0 +1,122 @@
+/* The story of a place waits for the camera to be there, and is not told of one flown past. */
+.place-notes {
+  transition: opacity 0.4s;
+}
+
+.galaxy-flying .place-notes,
+.hole-travelling .place-notes {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.told-more {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+
+  & > summary {
+    display: list-item;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+
+  & > p + p {
+    margin-top: 6px;
+  }
+
+  & dl {
+    margin: 0;
+  }
+
+  & dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  & dd {
+    margin: 0 0 8px;
+  }
+}
+
+.told-ways {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & span {
+    display: block;
+  }
+}
+
+.told-pictures {
+  display: grid;
+  gap: 12px;
+
+  & figure {
+    margin: 0;
+  }
+
+  & img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+}
+
+.place-story .marker-card-image {
+  float: none;
+  width: auto;
+  margin: 0;
+
+  & img {
+    width: 100%;
+    max-height: 140px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+}
+
+/* The black hole's own name, and its stars', would lie over the shadow it is there to show. */
+[data-centre='shadow'] .centre-space-name {
+  display: none;
+}
+
+/* On a phone the corner keeps low, and takes more of the screen only for what is opened in it. */
+@media (width <= 740px) {
+  .sky-notes:has(.told-more[open]) {
+    max-height: 52dvh;
+  }
+}
+
+/* A place with panels of its own: its name alone, until it is opened, and then no taller than what
+   the panels leave. */
+.place-fold > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 13px;
+  font: 600 13px/1.5 system-ui;
+}
+
+.place-fold > .heart-story {
+  padding-top: 0;
+}
+
+.sky-notes.place-notes:has(.place-fold) {
+  --over: 28px;
+
+  max-height: max(120px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - var(--over));
+}
+
+/* On a phone the way back lies over it, and stays in reach. */
+@media (width <= 740px) {
+  .sky-notes.place-notes:has(.place-fold) {
+    --over: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-notes {
+    transition: none;
+  }
+}

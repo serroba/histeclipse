@@ -105,9 +105,10 @@
   text-underline-offset: 3px;
 }
 
-/* The cluster has many masses to weigh: on a wide screen all of them are seen at once. */
+/* The cluster has many masses to weigh, and the others more to open: on a wide screen all of it is
+   seen at once. */
 @media (width > 740px) {
-  .sky-notes.cluster-notes {
+  .sky-notes:is(.cluster-notes, .centre-notes, .place-notes) {
     max-height: max(140px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - 28px);
   }
 }

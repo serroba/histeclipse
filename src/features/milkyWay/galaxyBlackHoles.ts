@@ -1,15 +1,14 @@
 /**
  * Three of the Milky Way's black holes left by dead stars (#1938), each named in the Galaxy at
- * its measured place from the Sun, with a card of what was measured and by whom, every estimate
- * where the papers differ. The rest are in a file loaded out there (`data/blackHoles.ts`), their
- * cards made from it.
+ * its measured place from the Sun, with what was measured and by whom, every estimate where the
+ * papers differ, to tell beside the view. The rest are in a file loaded out there
+ * (`data/blackHoles.ts`), and told of from it.
  *
  * Pure: no DOM.
  */
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
-import { overflow } from './overflow';
 import { famousPicture } from './famousPictures';
 
 type Triple = readonly [number, number, number];
@@ -153,24 +152,14 @@ export function blackHoleAt(
   return [sun[0] + turning, sun[1] - centre, sun[2] + pole];
 }
 
-/** Steps a black hole's card offers. */
+/** Steps a black hole's story offers, but for the way in, which the bar at the top has. */
 export interface BlackHoleGoes {
   readonly goInside: () => void;
   readonly solarSystem: () => void;
-  /** Close up to this one, `key`. */
-  readonly closeUp: (key: string) => void;
   /** One step to another pair, keeping this one as the way back. */
   readonly visitHole: (key: string) => void;
   /** The list of them all. */
   readonly blackHoles: () => void;
-}
-
-function closeUpDescription(key: string): string {
-  if (key === 'maxi-j1820')
-    return 'Follow gas from the stretched star to the disc and see the 2018 jets';
-  if (overflow(key)) return 'Follow the gas from the star to the hot spot on the disc';
-  if (key === 'cygnus-x1') return 'See how the black hole captures gas from the star’s wind';
-  return 'Close up, bending the light behind it';
 }
 
 // The same gas stream is the point of comparison for a quiet orbit, a wind and a faster pair.
@@ -212,7 +201,7 @@ function comparisons(key: string, go: BlackHoleGoes): RelatedStep[] {
   return [];
 }
 
-/** Where any black hole's card goes on to: the list, the giant, home. */
+/** Where any black hole's story goes on to: the list, the giant, home. */
 function elsewhere(go: BlackHoleGoes): RelatedStep[] {
   return [
     {
@@ -250,16 +239,6 @@ export function blackHoleCard(
     links: hole.links,
     ...picture(hole.key),
     note: `${hole.note} Drawn as a ring: a black hole of its mass is under 300 km across.`.trim(),
-    related: [
-      {
-        label: 'Go in to the black hole',
-        explain: closeUpDescription(hole.key),
-        run: () => {
-          go.closeUp(hole.key);
-        },
-      },
-      ...comparisons(hole.key, go),
-      ...elsewhere(go),
-    ],
+    related: [...comparisons(hole.key, go), ...elsewhere(go)],
   };
 }

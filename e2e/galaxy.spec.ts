@@ -27,7 +27,7 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   const box = await name.boundingBox();
   if (box === null) throw new Error('no name to tap beside');
   await page.mouse.click(box.x - 9, box.y + box.height / 2);
-  // That one tap goes all the way in. Its ring, and its card, are on the way back out.
+  // That one tap goes all the way in. Its ring, and what is known of it, are on the way back out.
   const stage = page.getByRole('dialog', { name: /, close up$/ });
   await expect(stage).toHaveAccessibleName(`${other}, close up`);
   await expect(globe).toHaveAttribute(
@@ -36,10 +36,12 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   );
   await stage.getByRole('button', { name: '← Milky Way' }).click();
   await expect(stage).toBeHidden();
-  await page.getByRole('button', { name: `About ${other}` }).click();
-  const card = page.getByRole('dialog', { name: other });
-  await expect(card).toContainText('times the Sun’s mass');
-  await card.getByRole('button', { name: /All the Milky Way’s black holes/ }).click();
+  // Told of beside the view, with nothing over it.
+  const story = page.getByRole('region', { name: other });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await story.getByText('How do we know?').click();
+  await expect(story).toContainText('times the Sun’s mass');
+  await story.getByRole('button', { name: /All the Milky Way’s black holes/ }).click();
   const list = page.getByRole('dialog', { name: 'Black holes of the Milky Way' });
   await expect(list.getByRole('listitem')).toHaveCount(83);
   await list.getByRole('listitem').first().getByRole('button').click();
@@ -193,9 +195,9 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   expect(Number(await globe.getAttribute('data-distance'))).toBeLessThan(3.6e14);
   await expect(page).toHaveURL(/galactic=outer/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'About Outer arm' }).click();
-  await expect(page.getByRole('dialog', { name: 'Outer arm' })).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Outer arm' })).toContainText(
+    'light-years from the centre',
+  );
   await page.getByRole('button', { name: '← Back', exact: true }).click();
   await overview();
 
@@ -207,6 +209,7 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   await expect(page.getByTestId('zoom-readout')).toHaveText('5,000 AU');
   await expect(page.locator('.zoom-rail .zoom-stop')).toHaveText([
     'Black hole',
+    'S2’s close pass',
     'Its stars',
     'Milky Way',
   ]);

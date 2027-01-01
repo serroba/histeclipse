@@ -1,8 +1,8 @@
 /**
- * The cards the Galaxy's names open: Sagittarius A*, the black hole at the centre, with the
- * evidence for it in pictures; the black holes stars left (`galaxyBlackHoles`); the Sun's place;
- * and each spiral arm. Each card offers views to
- * go on to, as the card's steps.
+ * What is told of each place in the Galaxy, beside the view once the camera is there
+ * (`told/placeStory.ts`): the black holes stars left (`galaxyBlackHoles`), the Sun's place and
+ * each spiral arm, with the views to go on to. Sagittarius A* has a way in of its own
+ * (`centreStory.ts`).
  *
  * Pure: no DOM.
  */
@@ -20,8 +20,7 @@ import {
   Z_SUN_PC,
   type Arm,
 } from '../../astro/milkyWay';
-import type { CraftPictureSet } from '../../data/telescopePictures';
-import type { MarkerCardContent } from '../../ui/markerCard';
+import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import type { BlackHole } from '../../data/blackHoles';
 import { blackHoleFacts } from './blackHoleFacts';
 import { moreFacts } from './blackHoleMore';
@@ -33,7 +32,7 @@ import {
 } from './galaxyBlackHoles';
 import { lightYears } from './galaxyMap';
 
-/** Where a card's steps go: each changes the view, the card closing first. */
+/** Where a place's steps go: each changes the view. */
 export interface GalaxyGoes extends BlackHoleGoes {
   /** In to the black hole, its stars going round it; for `eht`, the Event Horizon Telescope's
    * picture laid over it. */
@@ -50,9 +49,6 @@ export interface GalaxyGoes extends BlackHoleGoes {
 
 const doi = (label: string, path: string) => ({ label, href: `https://doi.org/${path}` });
 
-/** The distance GRAVITY measured from S2's orbit (2019), kpc. */
-const GRAVITY_R0_KPC = 8.178;
-
 function faceOnStep(go: GalaxyGoes) {
   return {
     label: 'The Galaxy face on',
@@ -61,93 +57,27 @@ function faceOnStep(go: GalaxyGoes) {
   };
 }
 
-/** The first picture on the card itself, the rest to page through, once they have loaded. */
-function shadowPictures(pictures: CraftPictureSet | undefined) {
-  if (pictures === undefined) return {};
-  const shadow = pictures.pictures[0];
-  if (shadow === undefined) return { pictures };
-  const { thumb: src, page, large, alt, credit } = shadow;
-  return { image: { src, page, large, alt, credit }, pictures };
-}
-
-function othersStep(go: GalaxyGoes) {
-  return {
-    label: 'All the Milky Way’s black holes',
-    explain: 'The 81 others weighed, each left by a star',
-    run: go.blackHoles,
-  };
-}
-
-/** Sagittarius A*: what it is, how it was found and weighed, and its shadow in pictures. */
-function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): MarkerCardContent {
-  return {
-    title: 'Sagittarius A*, the Milky Way’s black hole',
-    facts: [
-      [
-        'What',
-        'A black hole of about 4 million times the Sun’s mass, at the Galaxy’s very centre.',
-      ],
-      [
-        'How far',
-        `${lightYears(GRAVITY_R0_KPC)} light-years from the Sun: 8,178 parsecs, measured from the orbit of the star S2 to within 0.3%.`,
-      ],
-      [
-        'How we know',
-        'Stars at the centre go round it, followed in infrared light since the 1990s. S2 goes round once every 16 years, passing within 20 billion km of it: only millions of Suns’ mass, in a space smaller than the Solar System, can swing it so. For finding it, Reinhard Genzel and Andrea Ghez shared the 2020 Nobel Prize in Physics.',
-      ],
-      ['Event horizon', 'About 24 million km across for this mass if the black hole has no spin.'],
-      [
-        'Its shadow',
-        'In 2017 eight radio telescopes across Earth, linked as the Event Horizon Telescope, saw a ring of light 52 millionths of an arcsecond across round a dark centre: some 60 million km wide, as a black hole of its mass should look.',
-      ],
-      [
-        'Einstein’s test',
-        'S2’s orbit turns a little each time round, by 12 arcminutes, as general relativity says it should.',
-      ],
-    ],
-    links: [
-      doi('The shadow (Event Horizon Telescope, 2022)', '10.3847/2041-8213/ac6674'),
-      doi(
-        'Its distance, from S2’s orbit: the GRAVITY Collaboration',
-        '10.1051/0004-6361/201935656',
-      ),
-      doi(
-        'S2’s orbit turning, as relativity says: the GRAVITY Collaboration',
-        '10.1051/0004-6361/202037813',
-      ),
-    ],
-    ...shadowPictures(pictures),
-    note: 'In the Galaxy drawn here the black hole is a point: its shadow is less than half the Earth–Sun distance across, far too small to see at this scale. Go in to it to see it to scale, with its stars. The pictures are the evidence.',
-    related: [
-      {
-        label: 'Go in to the black hole',
-        explain: 'Close up, the stars going round it on their measured orbits',
-        run: () => {
-          go.goInside();
-        },
-      },
-      {
-        label: 'Its picture over the model',
-        explain: 'The Event Horizon Telescope’s, laid over the black hole as seen from Earth',
-        run: () => {
-          go.goInside('eht');
-        },
-      },
-      {
-        label: 'Look towards the centre',
-        explain: 'From behind the Sun, the centre 26,700 light-years beyond it',
-        run: go.towardsCentre,
-      },
-      faceOnStep(go),
-      {
-        label: 'Black hole winds',
-        explain:
-          'Compare the reach of winds in four other spiral galaxies with the distance from here to the Sun',
-        run: go.winds,
-      },
-      othersStep(go),
-    ],
-  };
+/** Where else the story of Sagittarius A* leads (`centreStory.ts`). */
+export function centreWays(go: GalaxyGoes): RelatedStep[] {
+  return [
+    faceOnStep(go),
+    {
+      label: 'Look towards the centre',
+      explain: 'From behind the Sun, the centre 26,700 light-years beyond it',
+      run: go.towardsCentre,
+    },
+    {
+      label: 'Black hole winds',
+      explain:
+        'Compare the reach of winds in four other spiral galaxies with the distance from here to the Sun',
+      run: go.winds,
+    },
+    {
+      label: 'All the Milky Way’s black holes',
+      explain: 'The 81 others weighed, each left by a star',
+      run: go.blackHoles,
+    },
+  ];
 }
 
 /** The Sun's place in the Galaxy, and its way round. */
@@ -157,8 +87,6 @@ function sunCard(go: GalaxyGoes): MarkerCardContent {
   return {
     title: 'The Sun in the Milky Way',
     facts: [
-      ['Mass', '1 solar mass'],
-      ['Diameter', (2 * SUN_RADIUS_KM).toLocaleString('en') + ' km (IAU reference value)'],
       [
         'Where',
         `${lightYears(R0_KPC)} light-years from the centre, in the Local arm, between the Sagittarius–Carina and Perseus arms.`,
@@ -171,6 +99,8 @@ function sunCard(go: GalaxyGoes): MarkerCardContent {
         'Its way round',
         `At ${String(SUN_SPEED_KM_S)} km/s, once in about ${String(Math.round(galacticYearMyr()))} million years: some 20 times since it formed.`,
       ],
+      ['Mass', '1 solar mass'],
+      ['Diameter', (2 * SUN_RADIUS_KM).toLocaleString('en') + ' km (IAU reference value)'],
     ],
     links: [
       doi('Reid and others 2019', '10.3847/1538-4357/ab4a11'),
@@ -270,10 +200,9 @@ function withFile(hole: StellarBlackHole, holes: readonly BlackHole[]) {
   };
 }
 
-/** The card a Galaxy name opens, by the name's key; none for a key it does not know. */
+/** What is told of a Galaxy name's place, by its key; nothing for a key it does not know. */
 export function galaxyCard(
   key: string,
-  pictures: CraftPictureSet | undefined,
   go: GalaxyGoes,
   holes: readonly BlackHole[] = [],
 ): MarkerCardContent | null {
@@ -296,7 +225,6 @@ export function galaxyCard(
         ({ name, url }) => ({ label: name, href: url }),
       ),
     };
-  if (key === 'centre') return centreCard(pictures, go);
   if (key === 'sun') return sunCard(go);
   const own = STELLAR_BLACK_HOLES.find((each) => each.key === key);
   const hole = own === undefined ? fromFile(key, holes) : withFile(own, holes);

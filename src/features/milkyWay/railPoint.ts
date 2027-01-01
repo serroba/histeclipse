@@ -14,7 +14,7 @@ import type { ZoomStop } from '../../ui/railScale';
 import type { ZoomRail } from '../../ui/zoomRail';
 import type { FeatureContext } from '../feature';
 import { armVantage, stellarVantage } from './armView';
-import { centreVantage, fromEarth } from './centreView';
+import { CENTRE_WAY_IN, centreStop } from './centreWayIn';
 import { closeTarget } from './closeTargets';
 import { CLUSTER_WAY_IN, clusterStop } from './cluster/clusterWayIn';
 import { famousByKey } from './famousObjects';
@@ -35,10 +35,12 @@ const IN_THE_GALAXY = R0_KPC * LY_PER_KPC * RADII_PER_LIGHT_YEAR;
  * picture. */
 const HEART_STOPS = M87_WAY_IN.filter(({ credit }) => credit !== undefined).toReversed();
 
-const CENTRE: readonly ZoomStop[] = [
-  { distance: fromEarth().distance, label: 'Black hole', title: 'The black hole’s shadow' },
-  { distance: centreVantage().distance, label: 'Its stars', title: 'The stars that go round it' },
-];
+/** Where to stop on the way in to Sagittarius A*, its shadow first. */
+const CENTRE: readonly ZoomStop[] = CENTRE_WAY_IN.map((stretch) => ({
+  distance: centreStop(stretch),
+  label: stretch.name,
+  title: stretch.title,
+})).toReversed();
 
 /** Where to stop on the way in to Omega Centauri, the fast stars at its centre first. */
 const CLUSTER: readonly ZoomStop[] = CLUSTER_WAY_IN.map((stretch) => ({

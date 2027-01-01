@@ -10,7 +10,6 @@ import {
   type ViewState,
 } from '../../state/viewState';
 import blackHoles from '../../../public/data/black-holes.json' with { type: 'json' };
-import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
 import depths from '../../../public/data/figure-depths.json' with { type: 'json' };
 import sky from '../../../public/data/sky.json' with { type: 'json' };
 import sStars from '../../../public/data/s-stars.json' with { type: 'json' };
@@ -98,19 +97,21 @@ describe('the Milky Way beside the globe', () => {
       galactic: 'gaia-bh27',
       hole: 'gaia-bh27',
     });
-    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH27"]')?.click();
-    const card = show.mock.calls.at(-1)?.[0];
-    expect(card?.title).toBe('Gaia BH27');
-    // Its close-up opens from its card.
-    card?.related?.[0]?.run();
+    // Told of in the view itself: no card opens over it.
+    const place = () => document.querySelector('.place-notes');
+    expect(place()?.querySelector('h3')?.textContent).toBe('Gaia BH27');
+    expect(show).not.toHaveBeenCalled();
+    document.querySelector<HTMLButtonElement>('[aria-label="Go in to Gaia BH27"]')?.click();
     expect(change.mock.calls.at(-1)?.[0](on).hole).toBe('gaia-bh27');
-    // The way back to the list from a card: the panel's, while it is there to read (#2343).
-    card?.related?.[1]?.run();
+    // The way back to the list: the panel's, while it is there to read (#2343).
+    const all = () => place()?.querySelector<HTMLButtonElement>('.sky-actions button');
+    expect(all()?.textContent).toBe('All the Milky Way’s black holes');
+    all()?.click();
     expect(change.mock.calls.at(-1)?.[0](on).topic).toBe('black-holes');
     expect(document.querySelector('.black-holes')).toBeNull();
     // Folded away, the list opens by itself.
     panel()?.classList.add('is-folded');
-    card?.related?.[1]?.run();
+    all()?.click();
     expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
   });
 
@@ -142,19 +143,19 @@ describe('the Milky Way beside the globe', () => {
     expect(labels).toEqual(['galaxy-labels', 'black-hole-names']);
   });
 
-  it('opens a link to a black hole, saying how its file stands if asked before it is here', async () => {
+  it('opens a link to a black hole, saying what is measured of it is on its way, or cannot come', async () => {
     const { shown, context, show, notify } = mounted();
     vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));
     shown.show?.({ ...off, galactic: 'gaia-bh28' }, JD);
+    expect(document.querySelector('.place-notes')?.textContent).toContain('Gaia BH28');
+    expect(document.querySelector('.place-notes [role="status"]')?.textContent).toContain('on its');
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith(
         expect.stringContaining('black holes'),
         expect.any(Function),
       );
     });
-    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH28"]')?.click();
     expect(show).not.toHaveBeenCalled();
-    expect(document.querySelector('.black-holes')?.textContent).toContain('Try again');
   });
 
   it('compares measured radii and errors on one scale and visits the selected galaxy', () => {
@@ -353,7 +354,8 @@ describe('the Milky Way beside the globe', () => {
       );
     expect(visible()).toEqual(['← Back', 'SGR 1806−20 ⓘ']);
     shown.pick?.('gaia-bh3');
-    expect(visible()).toEqual(['← Back', 'Gaia BH3 ⓘ', 'Go in']);
+    expect(visible()).toEqual(['← Back', 'Go in']);
+    expect(document.querySelector('.galaxy-visit-name')?.textContent).toBe('Gaia BH3');
   });
 
   it('names Omega Centauri with no card to open: its story is in the view', () => {
@@ -374,7 +376,7 @@ describe('the Milky Way beside the globe', () => {
     expect(show).not.toHaveBeenCalled();
   });
 
-  it('goes in to a black hole on one tap and back to the same view, its evidence apart', () => {
+  it('goes in to a black hole on one tap and back to the same view, told of at its ring', () => {
     const { shown, change, show, setCamera } = mounted();
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };
     let current: ViewState = start;
@@ -391,8 +393,9 @@ describe('the Milky Way beside the globe', () => {
     expect(current.camera.distance).toBeLessThan(start.camera.distance);
     expect(setCamera).toHaveBeenCalledOnce();
     expect(show).not.toHaveBeenCalled();
-    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH3"]')?.click();
-    expect(show.mock.calls[0]?.[0].title).toContain('Gaia BH3');
+    const place = document.querySelector('.place-notes');
+    expect(place?.querySelector('h3')?.textContent).toBe('Gaia BH3');
+    expect(place?.querySelector('details a')?.getAttribute('href')).toMatch(/^https:/);
     // An arm or the flare has nothing further in.
     document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
     expect(current).toEqual(start);
@@ -416,11 +419,8 @@ describe('the Milky Way beside the globe', () => {
     expect(setCamera).toHaveBeenLastCalledWith(start.camera);
   });
 
-  it('switches between the telescope and orbit views without losing the way back', async () => {
-    const { shown, context, change, show, setCamera } = mounted();
-    vi.mocked(context.fetchJson).mockImplementation((url) =>
-      Promise.resolve(Response.json(url.includes('pictures') ? pictures : sStars)),
-    );
+  it('switches between the telescope and orbit views without losing the way back', () => {
+    const { shown, change, show } = mounted();
     let current = on;
     change.mockImplementation((update) => {
       current = update(current);
@@ -428,70 +428,64 @@ describe('the Milky Way beside the globe', () => {
     });
     shown.show?.(on, JD);
     shown.pick?.('centre');
-    document.querySelector<HTMLButtonElement>('[aria-label="About Sagittarius A*"]')?.click();
-    await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledOnce();
-    });
-    const centre = show.mock.calls[0]?.[0];
-    centre?.related?.[1]?.run();
-    expect(current.centre).toBe('eht');
-    expect(setCamera).toHaveBeenLastCalledWith(current.camera);
-    centre?.related?.[0]?.run();
     expect(current.centre).toBe('sgra');
+    change((state) => ({ ...state, centre: 'eht' }));
+    change((state) => ({ ...state, centre: 'sgra' }));
     document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
     expect(current).toEqual(on);
+    expect(show).not.toHaveBeenCalled();
   });
 
-  it('flies on the first tap, with the cards and the way back available separately', async () => {
-    const { shown, context, change, show, setCamera } = mounted();
-    vi.mocked(context.fetchJson).mockImplementation((url) =>
-      Promise.resolve(Response.json(url.includes('pictures') ? pictures : sStars)),
-    );
+  it('flies on the first tap, each place told of in the view, with the way back at the top', () => {
+    const { shown, change, show, setCamera } = mounted();
     const start = { ...on, camera: { ...on.camera, distance: 3.6e14 } };
     const tap = (selector: string) => document.querySelector<HTMLButtonElement>(selector)?.click();
+    const place = () => document.querySelector('.place-notes');
+    const step = (words: string) => {
+      const found = [...(place()?.querySelectorAll('button') ?? [])].find(
+        ({ textContent }) => textContent === words,
+      );
+      if (found === undefined) throw new Error(`No way on ${words}`);
+      found.click();
+    };
     let current = start;
     change.mockImplementation((update) => {
       current = update(current);
       shown.show?.(current, JD);
     });
     shown.show?.(start, JD);
+    expect(place()).toBeNull();
     shown.pick?.('centre');
     expect(current.centre).toBe('sgra');
     expect(current.camera.distance).toBeCloseTo(1.17e8, -6);
     expect(setCamera).toHaveBeenCalledWith(current.camera);
-    expect(show).not.toHaveBeenCalled();
-    tap('[aria-label="About Sagittarius A*"]');
-    await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledOnce();
-    });
-    const centre = show.mock.calls[0]?.[0];
-    expect(centre?.title).toBe('Sagittarius A*, the Milky Way’s black hole');
-    expect(centre?.pictures?.pictures).toHaveLength(4);
+    // Its story is its own, all the way in.
+    expect(place()).toBeNull();
     tap('.galaxy-visit button');
     expect(current).toEqual(start);
     expect(setCamera).toHaveBeenLastCalledWith(start.camera);
     shown.pick?.('sun');
     expect(current.focus).toBe('sun');
-    expect(show).toHaveBeenCalledOnce();
-    tap('[aria-label="About Sun"]');
-    show.mock.calls[1]?.[0].related?.[0]?.run();
+    // Folded under its name: the Sun's own panels are round it.
+    expect(place()?.querySelector('.place-fold > summary')?.textContent).toBe(
+      'The Sun in the Milky Way',
+    );
+    step('Back to the Solar System');
     expect(current.focus).toBe('earth');
     expect(current.camera.distance).toBe(3_750_000);
+    expect(place()).toBeNull();
     shown.pick?.('norma');
     expect(current.galactic).toBe('norma');
     expect(setCamera).toHaveBeenLastCalledWith(current.camera);
-    tap('[aria-label="About Norma arm"]');
-    show.mock.calls[2]?.[0].related?.[0]?.run();
+    step('Show it on the map');
     expect(current.layers.has('milkyWay')).toBe(true);
-    centre?.related?.[2]?.run();
+    step('The Galaxy face on');
     expect(current.galactic).toBeNull();
-    expect(current.camera.distance).toBeGreaterThan(1e13);
-    centre?.related?.[3]?.run();
     expect(current.camera.distance).toBeGreaterThan(2e14);
     change.mockClear();
     shown.pick?.('nowhere');
     expect(change).not.toHaveBeenCalled();
-    expect(show).toHaveBeenCalledTimes(3);
+    expect(show).not.toHaveBeenCalled();
   });
 });
 
@@ -558,13 +552,14 @@ describe('returning from a galactic visit', () => {
       topic: 'black-holes',
       camera: { ...on.camera, distance: 3.6e14 },
     };
-    const { shown, state, change, show, back, setCamera } = journey(start);
+    const { shown, state, change, back, setCamera } = journey(start);
     shown.pick?.('gaia-bh1');
     // Back out at its ring, where its card is.
     change((view) => ({ ...view, hole: null, camera: { ...view.camera, distance: 4e12 } }));
     const quiet = state();
-    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH1"]')?.click();
-    show.mock.calls[0]?.[0].related?.find((step) => step.label.includes('V616'))?.run();
+    [...document.querySelectorAll<HTMLButtonElement>('.place-notes button')]
+      .find(({ textContent }) => textContent.includes('V616'))
+      ?.click();
     expect(state()).toMatchObject({ galactic: 'v616-mon', hole: 'v616-mon' });
     change((view) => ({ ...view, hole: null }));
     back();
@@ -803,10 +798,8 @@ describe('going in to the black hole', () => {
       ? Promise.resolve(Response.json(sStars))
       : Promise.reject(new Error('offline'));
   const inside: ViewState = { ...off, mode: 'globe', centre: 'sgra' };
-  const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
-    show.mock.calls.map(([card]) => card.title);
 
-  it('flies directly to the orbits and leaves the sky unobscured until a star is tapped', async () => {
+  it('flies directly to the orbits, and nearer on a star’s name, with nothing over the sky', async () => {
     const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);
     shown.show?.(off, JD);
@@ -820,12 +813,9 @@ describe('going in to the black hole', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(show).not.toHaveBeenCalled();
     expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
-    // A star's name tapped: their card again. Back to Earth: gone in no more.
     shown.pick?.('centre-S2');
-    expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');
-    const leave = show.mock.calls.at(-1)?.[0].related?.at(-1);
-    leave?.run();
-    expect(change.mock.calls.at(-1)?.[0](inside).centre).toBeNull();
+    expect(context.camera.zoomTo).toHaveBeenCalledOnce();
+    expect(show).not.toHaveBeenCalled();
     shown.show?.(off, JD);
   });
 

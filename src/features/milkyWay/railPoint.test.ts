@@ -29,9 +29,10 @@ function ruler(state: Partial<ViewState>, figure: FigureInSpace | null = null) {
 }
 
 describe('what the ruler names round a point in space', () => {
-  it('at the Galaxy’s centre: the black hole, its stars, then the Galaxy', () => {
+  it('at the Galaxy’s centre: the black hole, S2’s pass, its stars, then the Galaxy', () => {
     const stops = [
       ['Black hole', '2.4 AU'],
+      ['S2’s close pass', '549 AU'],
       ['Its stars', '5,000 AU'],
       ['Milky Way', '160,000 light-years'],
     ];

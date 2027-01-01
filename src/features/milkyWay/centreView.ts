@@ -1,10 +1,10 @@
 /**
- * Sagittarius A* close up (the black hole's card leads here): the view gone in to it
- * (`centre=sgra`), drawn by `centreLayer.ts`, the stars round it moving a year a second from the
- * moment shown, so S2 goes round in 16 seconds; tap a name for the orbit controls and evidence.
- * With `centre=eht` the Event Horizon Telescope's picture is laid over the black hole, and the
- * camera flies to see it as from Earth, the picture and the model one over the other. The stars'
- * orbits, and the picture, are fetched once, the first time they are wanted.
+ * Sagittarius A* close up: the view gone in to it (`centre=sgra`), drawn by `centreLayer.ts`, the
+ * stars round it moving a year a second from the moment shown, so S2 goes round in 16 seconds.
+ * Its story is told beside the view as the camera comes nearer (`centreStory.ts`), and a tap on a
+ * name zooms in. With `centre=eht` the Event Horizon Telescope's picture is laid over the black
+ * hole, and the camera flies to see it as from Earth, the picture and the model one over the
+ * other. The stars' orbits, and the picture, are fetched once, the first time they are wanted.
  */
 
 import { cameraAlong } from './galaxyViews';
@@ -15,8 +15,20 @@ import { loadSStars, type SStars } from '../../data/sStars';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
 import { animationLoop, type AnimationScheduler } from '../../util/animationLoop';
 import type { FeatureContext } from '../feature';
-import { centreCard, type CentreGoes } from './centreCard';
+import type { RelatedStep } from '../../ui/markerCard';
+import { element } from '../../ui/dom';
 import { centreLayer } from './centreLayer';
+import { centreStory } from './centreStory';
+import {
+  CENTRE_WAY_IN,
+  centreStop,
+  centreStretchAt,
+  ORBITS_FROM_AU,
+  SHADOW_FROM_AU,
+  type CentreStretch,
+} from './centreWayIn';
+// The corner the story is told in looks and lies as it does beyond the Galaxy.
+import './outerSpace.css';
 
 type Triple = readonly [number, number, number];
 
@@ -26,7 +38,7 @@ const YEARS_PER_SECOND = 1;
 /** Light-years in an AU. */
 const LY_PER_AU = 1 / 63_241.077;
 
-/** The black hole's pictures, as its card shows them; and the telescope's, to lay over it. */
+/** The black hole's pictures, as its story shows them; and the telescope's, to lay over it. */
 interface Pictures {
   readonly set: CraftPictureSet;
   readonly photo: string | null;
@@ -40,7 +52,7 @@ const EHT_PICTURE = 'eso2208-eht-mwa';
  * stars' orbits reach, on Earth's side, raised 35° towards the sky's north, so the orbits are seen
  * much as the telescopes see them, but with depth. Given other `au` and `raised`, from there.
  */
-export function centreVantage(au = 5000, raised = 35): GlobeCamera {
+export function centreVantage(au = ORBITS_FROM_AU, raised = 35): GlobeCamera {
   // Earth's side is the way back along the line of sight: −away, J2000 (`starOrbits.skyAxes`).
   const [ra, dec] = [(266.416_837 * Math.PI) / 180, (-29.007_811 * Math.PI) / 180];
   const back: Triple = [
@@ -72,7 +84,7 @@ export function centreVantage(au = 5000, raised = 35): GlobeCamera {
  * 2.4 AU off, where its shadow fills nearly a third of the view’s height, north up.
  */
 export function fromEarth(): GlobeCamera {
-  return centreVantage(2.4, 0);
+  return centreVantage(SHADOW_FROM_AU, 0);
 }
 
 /** Whether a view is gone in to the black hole: on the globe, today. */
@@ -84,12 +96,11 @@ function centreOn(state: ViewState): boolean {
 export interface CentreView {
   /** Draw at the camera chosen by the tap, link or history entry. */
   show(state: ViewState, jdTT: number, sunKm: Triple): void;
-  evidence(): Promise<CraftPictureSet | undefined>;
-  /** A star's name tapped: the card again. */
-  pick(): void;
+  /** A name tapped, by its key: in to the black hole, or to where its star passes nearest. */
+  pick(key: string): void;
 }
 
-/** The black hole's pictures, for its card, and the telescope's picture's address, to lay over
+/** The black hole's pictures, for its story, and the telescope's picture's address, to lay over
  * it: fetched the first time they are wanted; null if they cannot be had. */
 function picturesOnce(context: Pick<FeatureContext, 'base' | 'fetchJson'>) {
   let pictures: Promise<Pictures | null> | null = null;
@@ -129,52 +140,14 @@ interface Held {
   pictures: CraftPictureSet | undefined;
 }
 
-/** Where the card's steps go, flying the camera and changing the view. */
-function centreGoes(
-  context: FeatureContext<'cards' | 'camera'>,
-  held: Held,
-  loop: { start(): void; stop(): void },
-  card: () => void,
-): CentreGoes {
-  const fly = (to: GlobeCamera) => {
-    context.change((state) => ({ ...state, camera: to }));
-    context.camera.setCamera(to);
-  };
-  return {
-    closer: () => {
-      fly(centreVantage());
-    },
-    fromEarth: () => {
-      fly(fromEarth());
-    },
-    play: () => {
-      held.playing = !held.playing;
-      if (held.playing) loop.start();
-      else loop.stop();
-      card();
-    },
-    photo: () => {
-      context.change((state) => ({ ...state, centre: held.withPhoto ? 'sgra' : 'eht' }));
-    },
-    leave: () => {
-      context.change((state) => ({ ...state, centre: null }));
-    },
-  };
-}
-
 /**
  * Lays the picture over or takes it away, as the view asks: fetched the first time; laid over
  * after going in, seen as from Earth.
  */
 function photoShower(
-  context: Pick<FeatureContext, 'notify'>,
+  context: Pick<FeatureContext<'camera'>, 'notify' | 'change' | 'camera'>,
   held: Held,
-  then: {
-    picture: () => Promise<Pictures | null>;
-    draw: () => void;
-    goes: CentreGoes;
-    card: () => void;
-  },
+  then: { picture: () => Promise<Pictures | null>; draw: () => void },
 ): (wanted: boolean) => void {
   return (wanted) => {
     if (wanted === held.withPhoto) return;
@@ -187,19 +160,45 @@ function photoShower(
         then.draw();
       });
     }
-    if (held.shown === null) return;
-    if (wanted) then.goes.fromEarth();
-    then.card();
+    if (held.shown === null || !wanted) return;
+    const camera = fromEarth();
+    context.change((state) => ({ ...state, camera }));
+    context.camera.setCamera(camera);
   };
 }
 
+/** The story in its corner of the view, in the page only while it tells something. */
+function storyCorner(
+  context: FeatureContext<'camera'>,
+  ways: readonly RelatedStep[],
+  does: { readonly play: () => void; readonly photo: () => void },
+) {
+  const to = (stretch: CentreStretch) => {
+    context.camera.zoomTo(centreStop(stretch));
+  };
+  const story = centreStory({ ...does, to, ways });
+  const corner = element(
+    'section',
+    { class: 'sky-notes centre-notes', 'aria-label': 'Sagittarius A*' },
+    story.root,
+  );
+  const layer = context.globe.addLayer(
+    centreLayer((au, container) => {
+      const stretch = au === null ? undefined : centreStretchAt(au);
+      story.tell(stretch, au ?? 0);
+      if (stretch === undefined) corner.remove();
+      else if (!corner.isConnected) container.append(corner);
+    }),
+  );
+  return { to, story, layer };
+}
+
+/** `ways`: where else its story leads. */
 export function centreView(
-  context: FeatureContext<'cards' | 'camera'>,
+  context: FeatureContext<'camera'>,
+  ways: readonly RelatedStep[],
   scheduler?: AnimationScheduler,
 ): CentreView {
-  const layer = context.globe.addLayer(centreLayer);
-  const orbits = orbitsOnce(context);
-  const picture = picturesOnce(context);
   const held: Held = {
     stars: null,
     shown: null,
@@ -209,10 +208,24 @@ export function centreView(
     photo: null,
     pictures: undefined,
   };
+  const { to, story, layer } = storyCorner(context, ways, {
+    play() {
+      held.playing = !held.playing;
+      if (held.playing) loop.start();
+      else loop.stop();
+      draw();
+    },
+    photo() {
+      context.change((state) => ({ ...state, centre: held.withPhoto ? 'sgra' : 'eht' }));
+    },
+  });
+  const orbits = orbitsOnce(context);
+  const picture = picturesOnce(context);
   const draw = () => {
     const { shown, stars } = held;
     if (shown === null || stars === null) return;
     const photo = held.withPhoto ? held.photo : null;
+    story.show(held);
     layer.update({ stars, year: shown.year + held.played, sunKm: shown.sunKm, photo });
   };
   const loop = animationLoop(
@@ -223,11 +236,7 @@ export function centreView(
     0,
     scheduler,
   );
-  const card = () => {
-    context.cards.show(centreCard(goes, held));
-  };
-  const goes = centreGoes(context, held, loop, card);
-  const photoShown = photoShower(context, held, { picture, draw, goes, card });
+  const photoShown = photoShower(context, held, { picture, draw });
   return {
     show(state, jdTT, sunKm) {
       if (!centreOn(state)) {
@@ -260,11 +269,10 @@ export function centreView(
         if (held.playing) loop.start();
       });
     },
-    async evidence() {
-      return (await picture())?.set;
-    },
-    pick() {
-      card();
+    pick(key) {
+      const id = key === 'centre-sgra' ? 'shadow' : 'pass';
+      const stretch = CENTRE_WAY_IN.find((each) => each.id === id);
+      if (stretch !== undefined) to(stretch);
     },
   };
 }

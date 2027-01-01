@@ -33,9 +33,10 @@ import {
 import { horizonAu, KM_PER_AU, orbitPath, skyAxes, starAt } from '../../astro/starOrbits';
 import type { SStars } from '../../data/sStars';
 import { needing } from '../../globe/layerCapabilities';
-import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
+import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost';
 import { placementMatrix, sunInModel } from './galaxyPlacement';
 import { photoMatrix, pictureOnce } from './ehtPicture';
+import { widthTeller, type Seen } from './centreWidth';
 import { lensMaterial, placeLens } from './lensing';
 import { spaceLabels } from './spaceLabels';
 
@@ -286,9 +287,11 @@ function build(
   photo.matrix.copy(photoMatrix(stars.distanceKpc));
 }
 
-export const centreLayer = needing(
-  ['holdPoint', 'captureAround'],
-  (host): GlobeLayer<CentreInput | null> => {
+/** The layer, which tells `seen` how wide the view of the black hole is. */
+export const centreLayer = (
+  seen: Seen,
+): LayerFactory<CentreInput | null, 'holdPoint' | 'captureAround'> =>
+  needing(['holdPoint', 'captureAround'], (host): GlobeLayer<CentreInput | null> => {
     const group = new Group();
     group.name = 'galactic-centre';
     group.matrixAutoUpdate = false;
@@ -307,6 +310,7 @@ export const centreLayer = needing(
     const picture = pictureOnce(photo);
     let built: SStars | null = null;
     const sky = skyTaker(host, group, objects);
+    const tell = widthTeller(host, group, seen);
 
     function showPhoto(address: string | null | undefined): void {
       const shown = address !== null && address !== undefined;
@@ -324,6 +328,7 @@ export const centreLayer = needing(
       group.visible = false;
       labels.show(null, group.matrix);
       host.holdPoint('centre', null);
+      tell();
       host.requestRender();
     }
 
@@ -362,8 +367,8 @@ export const centreLayer = needing(
           group.matrix,
         );
         host.holdPoint('centre', new Vector3().applyMatrix4(group.matrix));
+        tell();
         host.requestRender();
       },
     };
-  },
-);
+  });

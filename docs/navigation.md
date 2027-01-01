@@ -207,6 +207,10 @@ Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as 
 the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
 with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
 
+Nothing opens over the scene. What a place is, how it is known and where to go next are told in
+the corner beside it (`told/`). The Sun's is folded under its name, as its own panels are round it. Sagittarius A\*'s story changes on the way in, from its stars to
+S2's close pass to its shadow (`centreWayIn.ts`), and a tap on a star's name goes nearer.
+
 The names of the Sun, the arms and the black holes lie over the nebulae's lines, and none goes on
 a nebula's dot: where the dots leave a name no room, it waits for a closer view. A nebula's dot
 shrinks where it nears the Sun or another nebula, and grows back closer in.
@@ -295,7 +299,7 @@ the Milky Way layer is on.
 
 Tapping a black hole's ring, its name or its line in the list flies all the way in to
 [its close-up](gaia.md#close-up). The flight slows at its ring, to show where it lies, and carries
-on. Zooming out or **← Milky Way** comes back to that ring, where its name opens its card, **Go in**
+on. Zooming out or **← Milky Way** comes back to that ring, told of beside the view. **Go in**
 returns and **← Back** goes to the view before the flight. Browser Back goes there straight from
 the close-up. A link with `galactic=` alone, such as a text result in **Search**, opens at the ring. A tap on
 **Omega Centauri** ends at [the whole cluster](omega-centauri.md), where **Go in** leads to its centre.
@@ -305,8 +309,8 @@ the stream in V616 Monocerotis (A0620−00) directly, as does the same view in *
 (`?explore=feeding-black-hole`). The text result goes to the pair in the Galaxy, where **Go in**
 opens the stream. **← Milky Way** leaves the pair selected.
 
-Tap V616’s name to compare its gas stream with the faster pair XTE J1118+480, the stellar wind
-in Cygnus X-1 or the quiet orbit of Gaia BH1. Each of those cards leads back to V616’s stream.
+At V616’s ring, compare its gas stream with the faster pair XTE J1118+480, the stellar wind
+in Cygnus X-1 or the quiet orbit of Gaia BH1. Each of those leads back to V616’s stream.
 **← Milky Way** shows the pair you just visited. **← Back** restores the previous pair and
 viewing angle. Browser Back goes straight from the comparison to the previous pair.
 
@@ -338,7 +342,7 @@ so. Use it for any view that zooms in space, never another.
 
 The zoom rail measures from what the view goes round, and names only what makes sense from there
 (`ui/pointTrack.ts`; `features/milkyWay/railPoint.ts` gives each point's own stops). Round
-Sagittarius A\* it stops at the black hole, its stars, then the Milky Way. Round another galaxy it
+Sagittarius A\* it stops at the black hole, the star S2’s close pass, its stars, then the Milky Way. Round another galaxy it
 stops at that galaxy, then at those of the usual stops far enough out to take in both it and us:
 the Moon or Saturn would be untrue there. From the Milky Way stop of something in our Galaxy, the
 Galaxy's own view leads on. **↑ Earth**, over the ruler, goes home from any of them in one tap.

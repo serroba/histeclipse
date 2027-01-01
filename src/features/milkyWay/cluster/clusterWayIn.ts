@@ -59,7 +59,7 @@ export function clusterStretchAt(lightYears: number): ClusterStretch | undefined
 
 /** How wide the view's narrower side is for each unit of distance: twice the tangent of half the
  * 40° the lens is fixed on. */
-const WIDTH_PER_DISTANCE = 2 * Math.tan((20 * Math.PI) / 180);
+export const WIDTH_PER_DISTANCE = 2 * Math.tan((20 * Math.PI) / 180);
 
 /** How many light-years wide the view is from `radii` Earth radii off. */
 export function widthFrom(radii: number): number {
