@@ -26,6 +26,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import type { GalaxyModel } from '../../astro/galaxyModel';
+import { afterGraphicsReset } from '../../globe/graphicsReset';
 import type { LayerHost } from '../../globe/layerHost';
 import { galaxyLightFragment, galaxyLightVertex, galaxyPictureFragment } from './galaxyLightShader';
 import { dustGeometry, everyNthFirst, smooth, starGeometry } from './galaxyLightParts';
@@ -223,6 +224,9 @@ export function galaxyLight(
   });
   let age = ma;
   let drawn = '';
+  afterGraphicsReset(host.container, () => {
+    drawn = '';
+  });
 
   /** Draw one pass into its texture, this many pixels wide and high. */
   function paint({ to, own, scene }: typeof dust, wide: number, high: number): void {

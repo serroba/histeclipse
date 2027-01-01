@@ -33,6 +33,7 @@ import type { Frame } from '../../closeUp/volume';
 import { smoothstep } from './pictureInSpace';
 import type { PreparedBody, TextureMap } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
+import { afterGraphicsReset } from '../../globe/graphicsReset';
 import type { LayerHost } from '../../globe/layerHost';
 import { type BodyMaps, compositeShader, fragmentShader, vertexShader } from './volumeShader';
 import { volumeDetail } from './volumeDetail';
@@ -293,6 +294,9 @@ export function volumePass(
   const detail = volumeDetail(() => {
     host.requestRender();
   });
+  const stopWatching = afterGraphicsReset(host.container, () => {
+    detail.reset();
+  });
   const traced = new Scene();
   const shown = new Scene();
   const composite = compositeMaterial();
@@ -352,6 +356,7 @@ export function volumePass(
       host.drawOver(shown, camera);
     },
     dispose() {
+      stopWatching();
       release();
       detail.dispose();
       geometry.dispose();

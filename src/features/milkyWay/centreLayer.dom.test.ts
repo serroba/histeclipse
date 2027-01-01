@@ -167,7 +167,8 @@ describe('the black hole and its stars', () => {
   it('takes the sky again no more than once a second, the last change always', () => {
     vi.useFakeTimers();
     try {
-      const { fake, scene, captureAround, requestRender, drawn } = host(toScene);
+      const { fake, scene, container, captureAround, requestRender, drawn } = host(toScene);
+      container.append(document.createElement('canvas'));
       const layer = centreLayer(seen)(fake);
       layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
       fake.camera.position.setFromMatrixPosition(
@@ -182,6 +183,11 @@ describe('the black hole and its stars', () => {
       expect(requestRender).toHaveBeenCalledOnce();
       drawn();
       expect(captureAround).toHaveBeenCalledTimes(2);
+      // The browser dropped its graphics and gave them back: the sky kept is gone.
+      vi.advanceTimersByTime(1100);
+      container.querySelector('canvas')?.dispatchEvent(new Event('webglcontextrestored'));
+      drawn();
+      expect(captureAround).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
     }

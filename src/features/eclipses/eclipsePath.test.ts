@@ -30,8 +30,9 @@ function fakeHost() {
   const dataset: Record<string, string> = {};
   const drawn: { target: WebGLRenderTarget; material: ShaderMaterial }[] = [];
   let frames = 0;
+  const canvas = new EventTarget();
   const host = {
-    container: { dataset },
+    container: { dataset, querySelector: () => canvas },
     earthPart: () => uniforms,
     renderToTexture: (target: WebGLRenderTarget, scene: { children: { material: unknown }[] }) => {
       drawn.push({ target, material: scene.children[0]?.material as ShaderMaterial });
@@ -40,7 +41,7 @@ function fakeHost() {
       frames += 1;
     },
   } as unknown as LayerHost;
-  return { host, uniforms, dataset, drawn, frames: () => frames };
+  return { host, uniforms, dataset, drawn, canvas, frames: () => frames };
 }
 
 describe('the eclipse path, a part of the Earth shader', () => {
@@ -69,6 +70,17 @@ describe('the eclipse path, a part of the Earth shader', () => {
     expect(shifts.x).toBeCloseTo(shift(3600));
     expect(shifts.y).toBeCloseTo(shift(3000));
     expect(shifts.z).toBeCloseTo(shift(4200));
+  });
+
+  it('Given the browser dropped its graphics and gave them back, Then the path is drawn again', () => {
+    const { host, drawn, canvas } = fakeHost();
+    const layer = eclipsePathLayer(host);
+    layer.update(PATH);
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(drawn).toHaveLength(2);
+    layer.dispose?.();
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(drawn).toHaveLength(2);
   });
 
   it('Given none, Then the path is hidden, and nothing is drawn', () => {

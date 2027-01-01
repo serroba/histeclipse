@@ -113,17 +113,31 @@ describe('the pass', () => {
     const renderToTexture = vi.fn<LayerHost['renderToTexture']>();
     const drawOver = vi.fn<LayerHost['drawOver']>();
     const container = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    container.append(canvas);
     Object.defineProperty(container, 'clientWidth', { value: 900 });
     Object.defineProperty(container, 'clientHeight', { value: 600 });
     const pass = volumePass({ renderToTexture, drawOver, container, requestRender: vi.fn() });
     const material = () =>
       (renderToTexture.mock.lastCall?.[1].children[0] as Mesh | undefined)?.material as
         ShaderMaterial | undefined;
-    return { pass, renderToTexture, drawOver, material };
+    return { pass, renderToTexture, drawOver, material, canvas };
   }
   const near = body('near', [30, 0, 0], { old: map(3), young: map(3), dust: map(1) });
   const far = body('far', [30.06, 0, 0], { dust: map(1), round: [] });
   const seen = view(new Vector3(29.9, 0, 0), new Vector3(30, 0, 0));
+
+  it('traces again once the browser has dropped its graphics and given them back', () => {
+    const { pass, renderToTexture, canvas } = setup();
+    const bodies = [prepareBody(body('round', [30, 0, 0]))];
+    pass.draw(seen, bodies, 1);
+    pass.draw(seen, bodies, 1);
+    expect(renderToTexture).toHaveBeenCalledTimes(1);
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    pass.draw(seen, bodies, 1);
+    expect(renderToTexture).toHaveBeenCalledTimes(2);
+    pass.dispose();
+  });
 
   it('draws nothing while it does not show', () => {
     const { pass, renderToTexture, drawOver } = setup();

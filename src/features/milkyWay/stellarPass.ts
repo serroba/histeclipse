@@ -20,6 +20,7 @@ import {
 } from 'three';
 import { discFrame, MLY_PER_KPC } from '../../closeUp/pictureSpace';
 import type { Projection } from '../../globe/galaxyProjection';
+import { afterGraphicsReset } from '../../globe/graphicsReset';
 import type { LayerHost } from '../../globe/layerHost';
 import type { PlacedPicture } from './pictureInSpace';
 import type { Packets, Field } from './stellarPackets';
@@ -185,7 +186,11 @@ function painter(host: Host) {
     host.drawOver(screen, camera);
     return frame;
   }
+  const stopWatching = afterGraphicsReset(host.container, () => {
+    last = undefined;
+  });
   function dispose() {
+    stopWatching();
     for (const { points } of layers) {
       points.geometry.dispose();
       points.material.dispose();

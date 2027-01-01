@@ -1,6 +1,6 @@
 import { PerspectiveCamera } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeContainer, fakeRenderer, useManualFrames } from '../test/fakes';
+import { type FakeElement, fakeContainer, fakeRenderer, useManualFrames } from '../test/fakes';
 import { clearLedger, partsWithin } from '../util/frameLedger';
 import { Stage } from './stage';
 
@@ -30,6 +30,14 @@ describe('Stage', () => {
     expect(renderer.render).toHaveBeenCalledTimes(1);
     made.invalidate();
     next(3);
+    expect(renderer.render).toHaveBeenCalledTimes(2);
+  });
+
+  it('draws again once the browser has dropped its graphics and given them back', () => {
+    const { made, renderer } = stage();
+    made.start(true);
+    (renderer.domElement as unknown as FakeElement).fire('webglcontextrestored');
+    next(2);
     expect(renderer.render).toHaveBeenCalledTimes(2);
   });
 

@@ -19,6 +19,7 @@ import {
 
 import type { BesselianElements } from '../../data/solarCatalog';
 import { ELEMENTS_HALF_SPAN_HOURS, SIDEREAL_DEGREES_PER_SECOND } from '../../eclipses/solar';
+import { afterGraphicsReset } from '../../globe/graphicsReset';
 import type { LayerFactory } from '../../globe/layerHost';
 import { SOLAR_COMMON, SOLAR_PATH_FRAGMENT } from '../../globe/solarShaders';
 import { ECLIPSE_PATH_PART } from './eclipsePathPart';
@@ -80,6 +81,10 @@ export const eclipsePathLayer: LayerFactory<SolarPath | null> = (host) => {
   scene.add(new Mesh(new PlaneGeometry(2, 2), material));
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   shown.solarPath.value = target.texture;
+  const draw = (): void => {
+    host.renderToTexture(target, scene, camera);
+  };
+  const stopWatching = afterGraphicsReset(host.container, draw);
 
   return {
     update(path) {
@@ -99,13 +104,14 @@ export const eclipsePathLayer: LayerFactory<SolarPath | null> = (host) => {
           shift(path.deltaTSeconds - path.uncertaintySeconds),
           shift(path.deltaTSeconds + path.uncertaintySeconds),
         );
-        host.renderToTexture(target, scene, camera);
+        draw();
       }
       shown.solarPathActive.value = path === null ? 0 : 1;
       host.container.dataset['solarPath'] = path === null ? 'off' : 'on';
       host.requestRender();
     },
     dispose() {
+      stopWatching();
       target.dispose();
       material.dispose();
     },
