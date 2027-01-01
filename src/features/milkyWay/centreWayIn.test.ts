@@ -41,9 +41,14 @@ describe('the way in to Sagittarius A*', () => {
     expect((100 * speed) / 299_792).toBeCloseTo(2.5, 0);
   });
 
-  it('gives the edge of no return for the mass the stars give', () => {
-    const km = 2 * horizonAu(sStars.massMillionSuns) * 149_597_870.7;
-    expect(Math.round(km / 1e6)).toBe(25);
+  it('gives the edge of no return and the real ring in kilometres', () => {
+    const words = CENTRE_WAY_IN.flatMap(({ how }) => how).join(' ');
+    const km = 149_597_870.7;
+    const edge = 2 * horizonAu(sStars.massMillionSuns) * km;
+    expect(words).toContain(`about ${String(Math.round(edge / 1e6))} million km across`);
+    // 51.8 µas (EHT 2022) at 8,178 parsecs (GRAVITY 2019): an arcsecond at a parsec is an AU.
+    const ring = 51.8e-6 * 8178 * km;
+    expect(words).toContain(`about ${String(Math.round(ring / 1e6))} million km, as`);
   });
 
   it('says how wide a view is against Neptune’s orbit, or Earth’s distance from the Sun', () => {

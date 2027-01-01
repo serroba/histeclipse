@@ -25,7 +25,7 @@ interface CentreGoes {
 }
 
 /** The view as it stands. */
-export interface CentreShown {
+interface CentreShown {
   readonly playing: boolean;
   readonly withPhoto: boolean;
   /** The black hole's pictures, once had. */

@@ -62,7 +62,7 @@ export const CENTRE_WAY_IN: readonly CentreStretch[] = [
     text: 'Light that comes too near falls in, and leaves this dark disc. Light that just gets by is bent round it into a ring. In 2017 eight radio telescopes across the Earth, working as one, saw the real ring ([EHT 2022](ehtSgrA2022)).',
     how: [
       'With no spin, a black hole of 4.28 million Suns has an edge of no return about 25 million km across, by our own sum. Its shadow looks 2.6 times as wide, since its pull bends light in from all round.',
-      'Seen from Earth the real ring is 52 millionths of an arcsecond across, some 60 million km, as a black hole this heavy should look ([EHT 2022](ehtSgrA2022)).',
+      'Seen from Earth the real ring is 52 millionths of an arcsecond across, about 63 million km, as a black hole this heavy should look ([EHT 2022](ehtSgrA2022)).',
       'The black hole probably spins. That would flatten one side of the shadow a little, and is not drawn.',
     ],
     known:

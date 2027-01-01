@@ -21,31 +21,45 @@ function lead([label, text]: readonly [string, string]): HTMLElement {
   return element('p', {}, ...named, ...citedText(text));
 }
 
-export function placeStory(told: MarkerCardContent): HTMLElement {
+function body(told: MarkerCardContent): HTMLElement {
   const [first, ...rest] = told.facts;
   const steps = told.related ?? [];
+  return element(
+    'div',
+    { class: 'heart-body' },
+    ...(first === undefined ? [] : [lead(first)]),
+    ...cardPicture(told.image),
+    ...firstWays(steps.slice(0, FIRST)),
+    element(
+      'details',
+      { class: 'told-more' },
+      element('summary', {}, 'How do we know?'),
+      cardFacts(rest),
+      ...(told.note === undefined
+        ? []
+        : [element('p', { class: 'heart-credit' }, ...citedText(told.note))]),
+      ...cardLinks(told.links),
+    ),
+    ...waysOn(steps.slice(FIRST)),
+  );
+}
+
+export function placeStory(told: MarkerCardContent): HTMLElement {
   return element(
     'section',
     { class: 'heart-story place-story', 'aria-label': told.title },
     element('h3', {}, told.title),
-    element(
-      'div',
-      { class: 'heart-body' },
-      ...(first === undefined ? [] : [lead(first)]),
-      ...cardPicture(told.image),
-      ...firstWays(steps.slice(0, FIRST)),
-      element(
-        'details',
-        { class: 'told-more' },
-        element('summary', {}, 'How do we know?'),
-        cardFacts(rest),
-        ...(told.note === undefined
-          ? []
-          : [element('p', { class: 'heart-credit' }, ...citedText(told.note))]),
-        ...cardLinks(told.links),
-      ),
-      ...waysOn(steps.slice(FIRST)),
-    ),
+    body(told),
+  );
+}
+
+/** The same, folded under its name: for a place with panels of its own, which leave little room. */
+export function placeFold(told: MarkerCardContent): HTMLElement {
+  return element(
+    'details',
+    { class: 'place-fold' },
+    element('summary', {}, told.title),
+    element('div', { class: 'heart-story place-story' }, body(told)),
   );
 }
 

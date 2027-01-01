@@ -499,7 +499,7 @@ test('a shared Sydney constellation opens above its controls and restores the or
   );
 });
 
-test('a link goes in to Sagittarius A*, its stars going round it, and its card goes back to Earth @acceptance', async ({
+test('a link goes in to Sagittarius A*, its story told in the view all the way out @acceptance', async ({
   page,
 }) => {
   // The black hole's bent light is drawn by the GPU, in software on CI: slow.
@@ -516,28 +516,33 @@ test('a link goes in to Sagittarius A*, its stars going round it, and its card g
     await expect(page.getByTestId('centre-labels').getByText('Sagittarius A*')).toBeAttached();
     await expect(page.getByTestId('centre-labels').getByText('S2', { exact: true })).toBeAttached();
   });
-  await test.step('When they tap its name, its card says what is seen', async () => {
-    await page.getByTestId('centre-labels').getByText('Sagittarius A*').click();
-    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
-    await expect(card).toBeVisible();
-    await expect(card).toContainText('S2 goes round in 16 seconds');
+  const story = page.getByRole('region', { name: 'The way in to Sagittarius A*' });
+  await test.step('And its shadow is told of beside it, with nothing over the view', async () => {
+    await expect(story.getByRole('heading')).toHaveText('The black hole’s shadow');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
   await test.step('And it lays the telescope’s picture over the black hole, and takes it away', async () => {
-    await page.getByRole('button', { name: 'Lay the telescope’s picture over it' }).click();
+    await story.getByRole('button', { name: 'Lay the telescope’s picture over it' }).click();
     await expect(page).toHaveURL(/centre=eht/);
-    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
-    await expect(card).toContainText('51.8 ± 2.3 microarcseconds');
-    await page.getByRole('button', { name: 'Take the picture away' }).click();
+    await expect(story).toContainText('51.8 ± 2.3 microarcseconds');
+    await story.getByRole('button', { name: 'Take the picture away' }).click();
     await expect(page).toHaveURL(/centre=sgra/);
   });
-  await test.step('And it stands back to see the orbits, then goes back to Earth', async () => {
-    await page.getByRole('button', { name: 'Stand back to see the orbits' }).click();
+  await test.step('When they glide out to its stars, then in to S2, each is told of in its turn', async () => {
+    await story.getByRole('button', { name: '← Its stars' }).click();
+    await expect(story.getByRole('heading')).toHaveText('Stars round something unseen');
     await expect(page).toHaveURL(/cam=[\d.-]+,[\d.-]+,1\d{8}/);
-    await page.getByTestId('centre-labels').getByText('Sagittarius A*').click();
-    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
-    await card.getByRole('button', { name: 'Back to Earth' }).click();
+    await story.getByRole('button', { name: 'Hold the stars still' }).click();
+    await expect(story.getByRole('button', { name: 'Let the stars go on' })).toBeVisible();
+    await story.getByRole('button', { name: 'S2’s close pass →' }).click();
+    await expect(story.getByRole('heading')).toHaveText('A star at 7,700 km a second');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+  await test.step('And the zoom goes back to Earth', async () => {
+    await page.getByRole('button', { name: 'Back to Earth' }).click();
     await expect(page).not.toHaveURL(/centre=/);
     await expect(globe).toHaveAttribute('data-focus', 'earth');
+    await expect(story).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });

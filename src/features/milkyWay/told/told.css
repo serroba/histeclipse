@@ -89,6 +89,32 @@
   }
 }
 
+/* A place with panels of its own: its name alone, until it is opened, and then no taller than what
+   the panels leave. */
+.place-fold > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 13px;
+  font: 600 13px/1.5 system-ui;
+}
+
+.place-fold > .heart-story {
+  padding-top: 0;
+}
+
+.sky-notes.place-notes:has(.place-fold) {
+  --over: 28px;
+
+  max-height: max(120px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - var(--over));
+}
+
+/* On a phone the way back lies over it, and stays in reach. */
+@media (width <= 740px) {
+  .sky-notes.place-notes:has(.place-fold) {
+    --over: 84px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .place-notes {
     transition: none;

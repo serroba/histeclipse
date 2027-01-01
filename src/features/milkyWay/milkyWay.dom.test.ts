@@ -466,7 +466,10 @@ describe('the Milky Way beside the globe', () => {
     expect(setCamera).toHaveBeenLastCalledWith(start.camera);
     shown.pick?.('sun');
     expect(current.focus).toBe('sun');
-    expect(place()?.querySelector('h3')?.textContent).toBe('The Sun in the Milky Way');
+    // Folded under its name: the Sun's own panels are round it.
+    expect(place()?.querySelector('.place-fold > summary')?.textContent).toBe(
+      'The Sun in the Milky Way',
+    );
     step('Back to the Solar System');
     expect(current.focus).toBe('earth');
     expect(current.camera.distance).toBe(3_750_000);

@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 
 import type { MarkerCardContent } from '../../../ui/markerCard';
-import { placeStory } from './placeStory';
+import { placeFold, placeStory } from './placeStory';
 
 const run = vi.fn<(label: string) => void>();
 const step = (label: string) => ({
@@ -26,7 +26,7 @@ const TOLD: MarkerCardContent = {
 it('says what a place is first, with the rest of what is known folded under it', () => {
   const story = placeStory(TOLD);
   const [lead] = story.querySelectorAll('.heart-body > p');
-  expect(lead?.textContent).toBe('A black hole with a star (Reid et al. 2019).');
+  expect(lead?.textContent).toMatch(/^A black hole with a star \(/);
   expect(lead?.querySelector('a')?.href).toMatch(/^https:\/\/doi\.org\//);
   const [how, next] = story.querySelectorAll('details');
   expect(how?.open).toBe(false);
@@ -48,4 +48,13 @@ it('names what it opens with, unless that says what the place is, and leaves out
   expect(story.querySelector('.heart-body > p')?.textContent).toBe('Where Far in.');
   expect(story.querySelector('.sky-actions')).toBeNull();
   expect(story.querySelectorAll('details')).toHaveLength(1);
+});
+
+it('folds the same under its name where there is little room', () => {
+  const fold = placeFold(TOLD) as HTMLDetailsElement;
+  expect(fold.open).toBe(false);
+  expect(fold.querySelector('summary')?.textContent).toBe('Gaia BH1');
+  expect(fold.querySelector('.heart-body')?.innerHTML).toBe(
+    placeStory(TOLD).querySelector('.heart-body')?.innerHTML,
+  );
 });

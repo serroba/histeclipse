@@ -6,15 +6,17 @@
 import type { FeatureContext } from '../../feature';
 import type { MarkerCardContent } from '../../../ui/markerCard';
 import { element } from '../../../ui/dom';
-import { placeStory, placeWaiting } from './placeStory';
+import { placeFold, placeStory, placeWaiting } from './placeStory';
 // The corner looks and lies as it does beyond the Galaxy.
 import '../outerSpace.css';
 
 /** The place gone to, by its key and name, and what is known of it once that is here. */
-export interface Place {
+interface Place {
   readonly key: string;
   readonly name: string;
   readonly told: MarkerCardContent | null;
+  /** It has panels of its own, so its story waits under its name. */
+  readonly folded?: boolean;
 }
 
 export interface PlaceCorner {
@@ -33,11 +35,12 @@ export function placeCorner(context: Pick<FeatureContext, 'globe'>): PlaceCorner
         corner.remove();
         return;
       }
-      const { key, name, told } = place;
+      const { key, name, told, folded = false } = place;
       const next = `${key} ${told === null ? 'waiting' : String(told.facts.length)}`;
       if (next !== now) {
         now = next;
-        corner.replaceChildren(told === null ? placeWaiting(name) : placeStory(told));
+        const tell = folded ? placeFold : placeStory;
+        corner.replaceChildren(told === null ? placeWaiting(name) : tell(told));
         corner.scrollTop = 0;
       }
       if (!corner.isConnected) host.container.append(corner);

@@ -1,7 +1,8 @@
 /**
  * Which place in the Galaxy the view tells of now: the one gone to, unless it has a story of its
  * own all the way in (Sagittarius A*, Omega Centauri) or a journey (the flare). A black hole's
- * waits for the file that weighs it.
+ * waits for the file that weighs it. The Sun's is folded: the date, its light and its clock are
+ * round it already.
  */
 
 import { OMEGA_CENTAURI } from '../../../astro/blackHoleNames';
@@ -30,7 +31,12 @@ export function placeTeller(
       corner.tell(null);
       return;
     }
-    corner.tell({ key: at, name: galacticName(at) ?? '', told: known(at) });
+    corner.tell({
+      key: at,
+      name: galacticName(at) ?? '',
+      told: known(at),
+      folded: at === 'sun',
+    });
   }
   return {
     tell(id) {

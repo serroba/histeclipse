@@ -140,7 +140,9 @@ on `768059782` and with the compact header was 122 → 297 px at 320 × 568,
 Use the [Galaxy checks](../e2e/galaxy.spec.ts) and the [return to Earth](../e2e/journeys.spec.ts).
 Start at `?t=2024-05-08T12:00&cam=45,143.5,100800000000000` and open **Black holes**.
 Tap **Sagittarius A***, watch the distance fall as the stars draw apart and follow the
-orbits into view. **Back** should restore the same angle, distance and open list.
+orbits into view. Its story stands beside the view, with nothing over the orbits. Tap **S2**, then
+**Black hole**: the story changes as the view closes in. **Back** should restore the same angle,
+distance and open list.
 
 Choose **Gaia BH1**. That one tap should pass its ring, with no controls showing on the way, and
 carry on until the orbit has grown against the sky.
