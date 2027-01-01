@@ -15,8 +15,9 @@ import { BODY_RADIUS } from './bodyRadius';
 
 export type CraftFocus = `craft:${string}`;
 /** A point a layer holds in space: a constellation's figure in 3D (one at a time), Sagittarius
- * A*, the black hole at the Galaxy's centre, or a body beyond the Galaxy gone to (#2036). */
-export type PointFocus = 'figure' | 'centre' | 'close' | `galactic:${string}`;
+ * A*, the black hole at the Galaxy's centre, a body beyond the Galaxy gone to (#2036), or the
+ * heart of one whose black hole has been pictured, gone to all the way in. */
+export type PointFocus = 'figure' | 'centre' | 'close' | 'heart' | `galactic:${string}`;
 export type Focus = Body | CraftFocus | PointFocus;
 
 /** The focus naming the craft with GCAT id `id`, in lower case as a link writes it. */
@@ -42,7 +43,15 @@ export function focusOf(
   if ((state.ma ?? 0) !== 0) return state.focus;
   if (state.centre !== null) return 'centre';
   if (state.constellation !== null) return 'figure';
-  return state.close === null ? 'earth' : 'close';
+  return state.close === null ? 'earth' : closeFocus(state.close);
+}
+
+/** The galaxies whose black hole has been pictured: their close-up goes on in to it. */
+const TO_THE_HEART: ReadonlySet<string> = new Set(['m87']);
+
+/** What a close-up of `close` centres on: the body, or its heart. */
+export function closeFocus(close: NonNullable<ViewState['close']>): 'close' | 'heart' {
+  return close.kind === 'galaxy' && TO_THE_HEART.has(close.id) ? 'heart' : 'close';
 }
 
 /**
@@ -63,7 +72,11 @@ export const ROUND_EARTH = {
 /** Whether `focus` is a point a layer holds, not a body or a craft. */
 export function isPoint(focus: Focus): focus is PointFocus {
   return (
-    focus === 'figure' || focus === 'centre' || focus === 'close' || focus.startsWith('galactic:')
+    focus === 'figure' ||
+    focus === 'centre' ||
+    focus === 'close' ||
+    focus === 'heart' ||
+    focus.startsWith('galactic:')
   );
 }
 
@@ -77,18 +90,21 @@ const CRAFT_NEAREST = 1.3;
  * its stars; the black hole about an AU, a dozen times its horizon's radius, its shadow and ring
  * of light whole in view (`milkyWay/centreLayer.ts`); a body beyond the Galaxy some 6,700
  * light-years, about as far as the smallest galaxy nearby, M32, is across, its picture in space
- * or its outline whole in view (#2037). */
+ * or its outline whole in view (#2037); M87's black hole some 1,500 AU, where the ring the Event
+ * Horizon Telescope saw fills two thirds of the view (`milkyWay/heart/m87Pictures.ts`). */
 const POINT_NEAREST = {
   figure: 1e7,
   centre: 2.5e4,
   close: 1e13,
+  heart: 3.5e7,
 };
+
+type Held = keyof typeof POINT_NEAREST;
 
 /** The nearest the camera comes to `focus`, in its radii; for Earth, nearer with `tiled`. */
 export function nearest(focus: Focus, tiled: boolean): number {
-  if (focus === 'figure' || focus === 'centre' || focus === 'close') return POINT_NEAREST[focus];
   if (focus === 'galactic:arrival') return 1.15;
-  if (isPoint(focus)) return 1e12;
+  if (isPoint(focus)) return focus.startsWith('galactic:') ? 1e12 : POINT_NEAREST[focus as Held];
   return isCraft(focus) ? CRAFT_NEAREST : nearestDistance(focus, tiled);
 }
 

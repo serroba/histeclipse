@@ -21,7 +21,7 @@ import {
   neighbourCloseTarget,
 } from './closeTargets';
 import { QUINTET } from './galaxyVolumeView';
-import { pictureInView } from './pictureInView';
+import { heartInView, type HeartInView } from './heart/heartInView';
 import { aroundGroup, quintetControls } from './quintetControls';
 import { FOREGROUND } from './quintetDistances';
 import { sightLine } from './sightLine';
@@ -208,6 +208,7 @@ function landmarks(
     const item = NEIGHBOURS.find(({ id }) => id === FOREGROUND);
     if (item !== undefined) focus(item);
   };
+  const picture = heartInView(host, context, notes, invalidate);
   const sky = neighbourSky(root, chooseLandmark(select, focus), () => {
     select(null);
     context.camera.setCamera(cameraAlong([0, 0, 1], 240000, orientation()));
@@ -232,8 +233,8 @@ function landmarks(
       context.camera.setCamera(camera);
     },
     (item) => (item.id === 'ngc4993' ? [follow] : item.id === FOREGROUND ? [toGroup] : []),
+    (item) => picture.entrance(item.id),
   );
-  const picture = pictureInView(host, invalidate, context.fetchJson);
   const famous = famousSky(
     root,
     notes,
@@ -288,7 +289,7 @@ function reveal(root: HTMLElement, container: HTMLElement) {
 
 function hideSky(
   { root, invalidate }: ReturnType<typeof surface>,
-  picture: ReturnType<typeof pictureInView>,
+  picture: HeartInView,
   strip: ReturnType<typeof surveySky>,
   host: LayerHost,
   context: SpaceContext,
@@ -372,16 +373,14 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
         key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null,
       );
       const names = sky.draw(ctx, view, distance, key, pictured);
+      picture.paint(ctx, view);
       famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed, pictured, names);
     },
     before,
     hide,
     dispose() {
       hide();
-      coverage.dispose();
-      points.dispose();
-      picture.dispose();
-      light.dispose();
+      for (const part of [coverage, points, picture, light]) part.dispose();
       detach();
       root.remove();
     },

@@ -84,16 +84,21 @@ it.each(['stephans-quintet', 'hubble-ultra-deep-field', 'sloan-great-wall', 'boo
   },
 );
 
-it('preserves the saved angle and distance on a deep link orbiting M51', () => {
+it.each([
+  ['orbiting M51', 'm51', 1.98e14, 'close', 'heart'],
+  ['deep in M87, by its black hole', 'm87', 5.95e7, 'heart', 'close'],
+])('preserves the saved angle and distance on a deep link %s', (_, id, distance, held, other) => {
   const state = {
     ...start,
-    close: { kind: 'galaxy', id: 'm51' } as const,
-    cosmos: 'galaxy-m51',
-    camera: { ...start.camera, distance: 1.98e14 },
+    close: { kind: 'galaxy', id } as const,
+    cosmos: 'galaxy-' + id,
+    camera: { ...start.camera, distance },
   };
-  const { layer, setCamera } = setup('earth', state);
+  const { layer, setCamera, holdPoint } = setup('earth', state);
   layer.update({ state, turned, available: true });
   expect(setCamera).not.toHaveBeenCalled();
+  expect(holdPoint).toHaveBeenCalledWith(held, expect.objectContaining({ isVector3: true }));
+  expect(holdPoint).not.toHaveBeenCalledWith(other, expect.objectContaining({ isVector3: true }));
   layer.dispose?.();
 });
 
@@ -322,6 +327,7 @@ describe('a body beyond the Galaxy gone to (#2036)', () => {
       turned,
       available: true,
     });
+    expect(holdPoint).toHaveBeenCalledWith('heart', null);
     expect(holdPoint).toHaveBeenLastCalledWith('close', null);
   });
 

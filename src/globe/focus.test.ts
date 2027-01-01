@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BODY_RADIUS } from './bodyRadius';
 import { arrival } from './cameraPoses';
 import {
+  closeFocus,
   craftFocus,
   focusFrames,
   focusOf,
@@ -180,6 +181,13 @@ describe('what the camera centres on (#796)', () => {
     expect(nearest('craft:d01093', false)).toBe(1.3);
     // A body beyond the Galaxy: about 6,700 light-years, M32's width, its outline whole in view.
     expect(nearest('close', false)).toBe(1e13);
+    // M87's black hole, pictured: in to some 1,500 AU, its ring of light filling the view.
+    expect(nearest('heart', false)).toBe(3.5e7);
+    expect(nearest('galactic:gaia-bh1', false)).toBe(1e12);
+    expect(closeFocus({ kind: 'galaxy', id: 'm87' })).toBe('heart');
+    expect(closeFocus({ kind: 'galaxy', id: 'm51' })).toBe('close');
+    expect(closeFocus({ kind: 'famous', id: 'm87' })).toBe('close');
+    expect(isPoint('heart')).toBe(true);
     expect(nearest('earth', true)).toBeLessThan(nearest('earth', false));
   });
 
