@@ -11,12 +11,10 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  CustomBlending,
   Group,
   HalfFloatType,
   Mesh,
   NearestFilter,
-  OneFactor,
   PlaneGeometry,
   Points,
   Scene,
@@ -24,13 +22,13 @@ import {
   Vector2,
   Vector3,
   WebGLRenderTarget,
-  ZeroFactor,
   type Camera,
   type IUniform,
   type ShaderMaterialParameters,
   type WebGLRenderer,
 } from 'three';
 import { adaptiveScale } from '../../globe/adaptiveScale';
+import { ADDED_LIGHT } from '../../globe/addedLight';
 import { KIND, type ImpactRun } from './impactRun';
 import {
   BALL_FRAGMENT,
@@ -263,15 +261,7 @@ export function impactFluid(run: ImpactRun, mostPixels: number): ImpactFluid {
       uniforms,
       vertexShader: VAPOUR_VERTEX,
       fragmentShader: VAPOUR_FRAGMENT,
-      transparent: true,
-      depthWrite: false,
-      // Light added, and only light: the canvas stays as clear as it was, so no dark halo shows
-      // over the page behind it.
-      blending: CustomBlending,
-      blendSrc: OneFactor,
-      blendDst: OneFactor,
-      blendSrcAlpha: ZeroFactor,
-      blendDstAlpha: OneFactor,
+      ...ADDED_LIGHT,
     }),
   );
   vapour.frustumCulled = false;

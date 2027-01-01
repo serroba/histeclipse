@@ -3,6 +3,8 @@
  * Custom shaders include three.js's logarithmic-depth chunks, as the scene's others do.
  */
 
+import { AS_LIGHT } from './addedLight';
+
 export const SUN_VERTEX = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -79,7 +81,7 @@ export const CORONA_FRAGMENT = /* glsl */ `
   uniform float opacity;
   uniform vec3 tint;
   varying vec2 vUv;
-
+  ${AS_LIGHT}
   void main() {
     #include <logdepthbuf_fragment>
     float r = length(vUv - 0.5);
@@ -88,5 +90,6 @@ export const CORONA_FRAGMENT = /* glsl */ `
     float edge = 1.0 - smoothstep(0.38, 0.49, r);
     gl_FragColor = vec4(texture2D(map, vUv).rgb * tint * opacity * edge, 1.0);
     #include <colorspace_fragment>
+    gl_FragColor = asLight(gl_FragColor.rgb);
   }
 `;

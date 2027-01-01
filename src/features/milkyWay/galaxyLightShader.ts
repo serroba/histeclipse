@@ -5,6 +5,8 @@
  * dimmed by the dust in front of it, pixel by pixel; then all of it is turned into a picture once.
  */
 
+import { AS_LIGHT } from '../../globe/addedLight';
+
 /** Kiloparsecs from the camera throughout: the scene's own numbers are too large for a GPU. */
 export const galaxyLightVertex = /* glsl */ `
 attribute vec3 tint;
@@ -87,6 +89,7 @@ uniform sampler2D grains;
 uniform float fade;
 uniform float grey;
 varying vec2 ndc;
+${AS_LIGHT}
 void main() {
   vec2 uv = ndc * .5 + .5;
   vec3 light = max(vec3(0.), texture2D(smoothed, uv).rgb + texture2D(grains, uv).rgb);
@@ -98,6 +101,6 @@ void main() {
   rgb = most > 1. ? mix(rgb / most, vec3(1.), min(.6, (most - 1.) * .5)) : rgb;
   rgb = mix(rgb, vec3(.62 * min(1., shown)), grey);
   rgb = pow(rgb, vec3(1. / 2.2)) - .035;
-  gl_FragColor = vec4(max(vec3(0.), rgb) * fade, 0.);
+  gl_FragColor = asLight(max(vec3(0.), rgb) * fade);
 }
 `;

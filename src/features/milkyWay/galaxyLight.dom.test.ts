@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { lightRatio, movement, outside, softScale } from './galaxyLight';
+import { galaxyPictureFragment } from './galaxyLightShader';
 import { everyNthFirst } from './galaxyLightParts';
 import { galaxyStars } from './galaxyStars';
 
@@ -123,6 +124,10 @@ describe('the Galaxy drawn as light', () => {
     expect(host.renderToTexture).toHaveBeenCalledTimes(3);
     stars.draw();
     expect(host.renderToTexture).toHaveBeenCalledTimes(3);
+  });
+
+  it('is as opaque as it is bright, so a wide-colour screen shows it', () => {
+    expect(galaxyPictureFragment).toMatch(/gl_FragColor = asLight\([^;]+;\s*}\s*$/);
   });
 
   it('turns grey while colour says how we know it', () => {

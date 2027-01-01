@@ -5,23 +5,21 @@
 
 import {
   AdditiveBlending,
-  CustomBlending,
   Matrix4,
   Mesh,
-  OneFactor,
   PlaneGeometry,
   ShaderMaterial,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
   Vector3,
-  ZeroFactor,
   type Camera,
   type Quaternion,
   type Scene,
   type Texture,
 } from 'three';
 
+import { ADDED_LIGHT } from './addedLight';
 import { SUN_RADIUS_EARTH_RADII, sunPastEarth, toScene } from './spaceFrame';
 import { SOLAR_NORTH_POLE_J2000 } from './sunImage';
 import { glowTexture } from './sunGlow';
@@ -56,14 +54,7 @@ function coronaMesh(uniforms: Record<string, { value: unknown }>): Mesh {
       uniforms,
       vertexShader: CORONA_VERTEX,
       fragmentShader: CORONA_FRAGMENT,
-      // Add light without touching the canvas's alpha, which lets the page's sky show through.
-      blending: CustomBlending,
-      blendSrc: OneFactor,
-      blendDst: OneFactor,
-      blendSrcAlpha: ZeroFactor,
-      blendDstAlpha: OneFactor,
-      transparent: true,
-      depthWrite: false,
+      ...ADDED_LIGHT,
     }),
   );
   corona.visible = false;
