@@ -146,6 +146,35 @@ describe('the Milky Way stop, as the Galaxy has it (#2331)', () => {
     expect(zoomTo).toHaveBeenCalledTimes(1);
   });
 
+  it('Given the way out from Earth, When the panels change before the camera is there or as it lands, Then it follows the fit', () => {
+    const element = globe(1280, 720, 0, 170);
+    const { told, zoomTo, moved, show, change } = mounted();
+    const start = defaultViewState(NOW);
+    const at = (distance: number): ViewState => ({
+      ...start,
+      camera: { ...start.camera, distance },
+    });
+    told()?.arrive();
+    // Still near Earth as its own controls leave.
+    moved(30);
+    show(at(30));
+    element.style.setProperty('--free-bottom', '0px');
+    resized();
+    const nearest = told()?.distance ?? 0;
+    expect(zoomTo).toHaveBeenLastCalledWith(nearest);
+    // Landed, but last drawn on the way, as the universe's clock comes.
+    moved(nearest);
+    show(at(nearest / 1000));
+    change.mockImplementationOnce((update) => {
+      update(at(nearest));
+    });
+    element.style.setProperty('--free-bottom', '126px');
+    resized();
+    expect(told()?.distance).toBeGreaterThan(nearest * 1.1);
+    expect(zoomTo).toHaveBeenLastCalledWith(told()?.distance);
+    expect(zoomTo).toHaveBeenCalledTimes(2);
+  });
+
   it('leaves a flight to the magnetar alone as its controls take the clock’s place', () => {
     const element = globe(844, 390, 0, 100);
     const { told, zoomTo, moved, show } = mounted();
