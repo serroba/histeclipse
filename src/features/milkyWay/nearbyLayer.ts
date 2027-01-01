@@ -1,6 +1,6 @@
 /**
  * The stars round the Sun as the Milky Way's feature has them (`index.ts`): their layer, and the
- * way to one's planets.
+ * way in to each: to its planets, or to the star itself.
  */
 
 import { gaiaSample } from './gaiaSample';
@@ -10,7 +10,9 @@ import type { FeatureContext } from '../feature';
 import { gaiaStars } from './gaiaLayer';
 import { measuredMark } from './measuredMark';
 import type { StarFile } from './starFile';
+import { starFlights } from './starFlights';
 import { starNames } from './starNames';
+import { zoomOnStars } from './starZoom';
 import { starsLayer, type StarsInput } from './starsLayer';
 import { systemMarkers } from './systemMarkers';
 
@@ -29,11 +31,14 @@ export function nearbyLayer(
       file.stars,
       (host, points, cloud) => {
         got(points);
-        const systems = systemMarkers(host, points, cloud, (hip) => {
-          openSystem(context, String(hip));
+        const flights = starFlights(host, points, cloud, (hip) => {
+          void visitStar(context, hip);
         });
-        const names = starNames(host, points, file.names(points.count));
+        zoomOnStars(host.container, flights);
+        const systems = systemMarkers(host, points, cloud, flights);
+        const names = starNames(host, points, file.names(points.count), flights);
         return (matrix, halo) => {
+          if (matrix === null) flights.cancel();
           systems(matrix, halo);
           names(matrix);
         };
@@ -44,7 +49,14 @@ export function nearbyLayer(
   );
 }
 
-/** A star's planets, by its Hipparcos number. */
+/** A star by its Hipparcos number: its planets, or the star itself where none are listed. */
+async function visitStar(context: FeatureContext<'cards'>, hip: number): Promise<void> {
+  // The catalogue of planets is large, and not needed until the stars are in view.
+  const visits = await import('../../data/starVisits').catch(() => null);
+  openSystem(context, visits?.destinationFor(hip) ?? String(hip) + '~star');
+}
+
+/** A star's planets or a star's close-up, as a link names it. */
 export function openSystem(context: FeatureContext<'cards'>, exo: string): void {
   context.change((state) => ({ ...state, exo }));
 }

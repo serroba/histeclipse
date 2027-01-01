@@ -66,3 +66,25 @@ export async function press(page: Page, x: number, y: number): Promise<Finger> {
     },
   };
 }
+
+/** Two fingers put down `from` px apart round (x, y), moved to `to` px apart and lifted. */
+export async function pinch(
+  page: Page,
+  x: number,
+  y: number,
+  from: number,
+  to: number,
+  steps = 6,
+): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  const fingers = (gap: number) =>
+    [-0.5, 0.5].map((side, id) => ({ x: x + side * gap, y, id: id + 1 }));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(from) });
+  for (let step = 1; step <= steps; step += 1)
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: fingers(from + ((to - from) * step) / steps),
+    });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}

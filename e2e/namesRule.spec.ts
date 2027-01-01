@@ -165,14 +165,18 @@ test('from 20 light-years the bright stars near the Sun carry the names the IAU 
   await expect(stars.filter({ hasText: 'Procyon' })).toBeVisible();
   await expect(page.locator('.space-name', { hasText: 'Rigil Kentaurus' })).toHaveCount(0);
   const here = page.url();
+  // A tap goes to the star, where its panel sets it beside the Sun (#2335).
   await stars.filter({ hasText: 'Alpha Centauri' }).click();
-  const card = page.getByRole('dialog', { name: 'Alpha Centauri' });
-  await expect(card).toBeVisible();
-  await expect(card).toContainText('Rigil Kentaurus');
-  await expect(card).toContainText('Toliman');
-  await expect(card).toContainText('solar masses');
-  await expect(card.locator('.star-diameters i')).toHaveCount(3);
-  await page.keyboard.press('Escape');
-  await expect(card).toBeHidden();
+  const visit = page.getByRole('dialog', { name: 'Exoplanets' });
+  const panel = visit.locator('.exo-info');
+  await expect(panel.getByRole('heading', { name: 'Alpha Centauri' })).toBeVisible({
+    timeout: 25_000,
+  });
+  await expect(page).toHaveURL(/exo=71683%7Estar/);
+  await expect(panel).toContainText('Rigil Kentaurus');
+  await expect(panel).toContainText('Toliman');
+  await expect(panel.locator('.star-diameters i')).toHaveCount(3);
+  await visit.getByRole('button', { name: '← Nearby stars' }).click();
+  await expect(visit).toBeHidden();
   expect(page.url()).toBe(here);
 });

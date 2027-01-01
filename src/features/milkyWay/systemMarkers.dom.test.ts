@@ -7,6 +7,7 @@ import { systems } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
 import { takeStar } from '../../ui/starArrival';
 import { approach } from './flight';
+import { starFlights } from './starFlights';
 import { NEIGHBOURHOOD, systemMarkers, targets } from './systemMarkers';
 
 // The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
@@ -46,7 +47,7 @@ function setup() {
     afterRender: (fn: () => void) => hooks.push(fn),
   } as unknown as LayerHost;
   const visit = vi.fn();
-  const update = systemMarkers(host, stars, cloud, visit);
+  const update = systemMarkers(host, stars, cloud, starFlights(host, stars, cloud, visit));
   update(cloud.matrix);
   function frame(distance: number) {
     camera.position.set(0, 0, distance * ly);
@@ -113,11 +114,11 @@ it('moves the stars relative to the eye and restores the original matrix on arri
   const start = cloud.matrix.clone();
   const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(7);
   const done = vi.fn();
-  const flight = () => approach(host, cloud, new Vector3(1, 2, 3), done);
-  const cancel = flight();
+  const flight = () => approach(host, cloud, new Vector3(1, 2, 3), { arrive: done });
+  const first = flight();
   frames.mock.calls.at(-1)?.[0](performance.now() + 500);
   expect(cloud.matrix.equals(start)).toBe(false);
-  cancel?.();
+  first?.cancel();
   expect(cloud.matrix.equals(start)).toBe(true);
   expect(done).not.toHaveBeenCalled();
   flight();

@@ -234,13 +234,42 @@
   color: white;
 }
 
+/* On the way to a star: its light grows at its point, its name beside it. The other stars' names
+   and the Sun's fade, and keep the focus for the way back. */
 .star-approach {
   position: absolute;
+  height: 0;
+  padding-left: 8px;
+  line-height: 0;
+  white-space: nowrap;
+  color: rgb(214 236 255 / 0.92);
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-shadow: 0 1px 2px #000;
   pointer-events: none;
+}
+.star-approach i {
+  position: absolute;
+  left: 0;
   width: 86px;
   height: 86px;
+  margin: -43px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    #fff 2%,
+    color-mix(in srgb, var(--tint, #ffd69c) 45%, white) 5%,
+    color-mix(in srgb, var(--tint, #ffd69c) 32%, transparent) 14%,
+    transparent 70%
+  );
+}
+.star-names,
+.host-stars,
+.space-markers {
+  transition: opacity 160ms;
+}
+.to-star :is(.star-names, .host-stars, .space-markers) {
+  opacity: 0;
 }
 
 .galaxy-beyond {

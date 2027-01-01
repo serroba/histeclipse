@@ -37,9 +37,8 @@ import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { LIT_PICK, litBy } from './starChart';
 import { COLOUR_PICK, colouredBy } from './starColours';
-import { showStar } from './starCard';
 import { ruledFigures } from './railPoint';
-import { chartStars, starFile, type StarFile } from './starFile';
+import { chartStars, starFile } from './starFile';
 import { groupNumber } from './starGroups';
 import { starsIn } from './starsLayer';
 import { haloShown, knownAt } from './topicLight';
@@ -173,7 +172,7 @@ export const milkyWayFeature = feature({
         figures.show(state, sunKm, jdTT as JulianDay);
         centre.show(state, jdTT, sunKm);
       },
-      pick: picks(context, { file, go, holes, figures, centre, travel }),
+      pick: picks(context, { go, holes, figures, centre, travel }),
     };
   },
 });
@@ -240,7 +239,6 @@ function listedHoles(
 function picks(
   context: FeatureContext<'cards'>,
   to: {
-    readonly file: StarFile;
     readonly go: Pick<GalaxyGoes, 'exoplanets' | 'winds'>;
     readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
     readonly figures: Pick<FigureView, 'pick'>;
@@ -255,7 +253,6 @@ function picks(
     else if (id === 'winds') to.go.winds();
     else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();
-    else if (id.startsWith('star-')) void showStar(context, to.file, Number(id.slice(5)));
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
     // A figure's name, or a name among the black hole's stars.
     else if (id === 'figure') to.figures.pick();

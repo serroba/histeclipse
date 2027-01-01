@@ -327,7 +327,7 @@ export function createScene(
     points,
     names,
     () => {
-      if (subject?.outside === 'Constellation') back();
+      if (subject && subject.outside !== 'Sky') back();
     },
   );
   let model: Built | undefined;

@@ -12,6 +12,7 @@ import { axis, label, matching, toScale, type System, type Focus } from './catal
 import { detailsToggle, facts } from './evidence';
 import { systemRuler } from './ruler';
 import { createScene } from './scene';
+import type { StarSize } from './starSizes';
 
 export interface Viewer {
   departure(): NeighbourPose | undefined;
@@ -212,9 +213,10 @@ function details(
   alias: string | undefined,
   row: NearbyStars['stars'][number],
   displayed: System,
+  sizes: readonly StarSize[],
 ) {
   const { panel, toggle, nav, time } = page;
-  const info = facts(s, focus, row, toggle, alias);
+  const info = facts(s, focus, row, toggle, alias, sizes);
   panel.replaceChildren(info);
   page.look.value = String(s.hip);
   panel.scrollTop = 0;
@@ -361,7 +363,7 @@ export function createViewer(
         scene.look({ system: display(s), names: trip.landmarks, choose });
         return;
       }
-      details(page, s, focus, skyNames.get(s.hip), row, display(s));
+      details(page, s, focus, skyNames.get(s.hip), row, display(s), trip.sizes(s));
       refresh();
     },
     dispose() {
