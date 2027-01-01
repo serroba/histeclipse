@@ -3,6 +3,8 @@
  * picture of distances, that picture smoothed, the surface it makes lit, and the vapour round it.
  */
 
+import { AS_LIGHT } from '../../globe/addedLight';
+
 /** How far each side of Earth's centre, in Earth radii, the picture of distances reaches. */
 const DEPTH = 40;
 
@@ -154,9 +156,10 @@ export const VAPOUR_FRAGMENT = /* glsl */ `
   uniform float far;
   varying vec3 vColour;
   varying float vDepth;
+  ${AS_LIGHT}
   void main() {
     vec2 at = gl_PointCoord * 2.0 - 1.0;
     float soft = max(0.0, 1.0 - dot(at, at));
-    gl_FragColor = vec4(vColour * soft * soft, 0.0);
+    gl_FragColor = asLight(vColour * soft * soft);
     gl_FragDepth = log2(vDepth) / log2(far + 1.0);
   }`;

@@ -12,6 +12,7 @@ import {
   type WebGLRenderTarget,
 } from 'three';
 
+import { ADDED_LIGHT } from '../../globe/addedLight';
 import { impactFluid } from './impactFluid';
 import { readImpactRun } from './impactRun';
 import { SMALL, writeRun } from './impactRun.fixture';
@@ -89,6 +90,12 @@ describe('the simulated impact as a fluid', () => {
     // The view's half height at a distance of one.
     expect((value('slope') as Vector2).y).toBeCloseTo(Math.tan((25 * Math.PI) / 180));
     expect(value('canvasPixels')).toBeGreaterThan(value('pixels') as number);
+  });
+
+  it('adds its vapour as light the page cannot lose', () => {
+    const { material } = shown(1e6).vapour;
+    expect(material).toMatchObject(ADDED_LIGHT);
+    expect(material.fragmentShader).toContain('gl_FragColor = asLight(');
   });
 
   it('fades, hides, takes new places, and lets go of what it made', () => {
