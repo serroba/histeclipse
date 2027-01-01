@@ -25,7 +25,7 @@ function figure(stars: DepthStar[]): FigureInSpace {
 
 const go = () => ({ beside: vi.fn(), sky: vi.fn(), close: vi.fn() });
 
-describe('a figure’s card in 3D', () => {
+describe('what is told of a figure in 3D', () => {
   it('says how far apart its stars are, how sure, and steps back to the sky or beside it', () => {
     const steps = go();
     const card = figureCard(
@@ -40,7 +40,7 @@ describe('a figure’s card in 3D', () => {
     expect(card.title).toBe('Orion in 3D');
     expect(card.facts).toEqual([
       [
-        'In space',
+        'What',
         'Its 4 stars lie from 26 to 1,730 light-years from the Sun: the farthest 66 times as far as the nearest.',
       ],
       ['Seen from here', expect.stringMatching(/^Only from near the Sun do they line up/)],

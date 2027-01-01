@@ -1,5 +1,6 @@
 import { blackHoleName, OMEGA_CENTAURI } from '../../astro/blackHoleNames';
 import { ARMS, galacticName, type Arm } from '../../astro/milkyWay';
+import type { WindId } from '../../data/galaxyWinds';
 import { momentFromDate, type GlobeCamera, type ViewState } from '../../state/viewState';
 import { FLARE_DATE } from '../../state/flareClock';
 import { MAGNETAR_START } from '../../state/slices/sheets';
@@ -22,6 +23,7 @@ type Stop = Pick<
   | 'galactic'
   | 'flare'
   | 'centre'
+  | 'outflow'
   | 'on'
   | 'constellation'
   | 'ma'
@@ -32,10 +34,14 @@ type Stop = Pick<
   | 'projection'
 >;
 
+/** The whole Galaxy with another's wind drawn on it (`windComparison.ts`), as a place to come back from. */
+export const WINDS_VIEW = 'winds';
+
 function destination(state: ViewState): string | null {
   if (state.on !== null) return null;
   if (state.focus === 'sun') return 'sun';
   if (state.focus !== 'earth') return null;
+  if (state.outflow !== null) return WINDS_VIEW;
   return state.galactic ?? (state.centre !== null && (state.ma ?? 0) === 0 ? 'centre' : null);
 }
 
@@ -69,19 +75,24 @@ function markApproach(host: LayerHost<'approaching'>) {
 export interface PlaceDoes {
   /** The place the view is at, or none: its story is told beside it. */
   readonly tell: (id: string | null) => void;
-  /** The flare's card, the one place still without a story in the view. */
-  readonly describe: () => void;
   readonly closeUp: (id: string) => void;
+  /** Back is on its way to an earlier view, whatever room the panels leave by then. */
+  readonly leave: () => void;
 }
 
-function visitControls(context: FeatureContext, { tell, describe, closeUp }: PlaceDoes) {
+/** What the bar calls a place. */
+function nameOf(id: string | null): string | undefined {
+  if (id === 'sun') return 'Sun';
+  if (id === 'centre') return 'Sagittarius A*';
+  return id === WINDS_VIEW ? 'Black hole winds' : galacticName(id);
+}
+
+function visitControls(context: FeatureContext, { tell, closeUp }: PlaceDoes) {
   const back = element('button', { type: 'button' }, '← Back');
-  const about = element('button', { type: 'button', 'aria-haspopup': 'dialog' });
-  about.addEventListener('click', describe);
   // Named with nothing to open: the view itself tells of it.
   const told = element('strong', { class: 'galaxy-visit-name' });
   const inside = element('button', { type: 'button' }, 'Go in');
-  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, told, about, inside);
+  const bar = element('div', { class: 'galaxy-visit', hidden: '' }, back, told, inside);
   const row = element('div', { class: 'galaxy-visit-row' }, bar);
   const controls = context.globe.addLayer(
     needing<string | null, 'approaching'>(['approaching'], (host) => {
@@ -90,16 +101,11 @@ function visitControls(context: FeatureContext, { tell, describe, closeUp }: Pla
       return {
         update(id) {
           tell(id);
-          const name = id === 'sun' ? 'Sun' : id === 'centre' ? 'Sagittarius A*' : galacticName(id);
+          const name = nameOf(id);
           bar.hidden = name === undefined;
           if (name === undefined || id === null) return;
           bar.dataset['destination'] = id;
-          const flare = id === 'flare';
-          told.hidden = flare;
           told.textContent = name;
-          about.hidden = !flare;
-          about.textContent = name + ' ⓘ';
-          about.setAttribute('aria-label', 'About ' + name);
           inside.hidden = id !== OMEGA_CENTAURI.key && blackHoleName(id) === undefined;
           inside.setAttribute('aria-label', 'Go in to ' + name);
           inside.onclick = () => {
@@ -122,6 +128,7 @@ function savedStop({
   galactic,
   flare,
   centre,
+  outflow,
   close,
   cosmos,
   ageGyr,
@@ -137,6 +144,7 @@ function savedStop({
     galactic,
     flare,
     centre,
+    outflow,
     close,
     cosmos,
     ageGyr,
@@ -182,6 +190,8 @@ interface GalaxyTravel {
   readonly goInside: (centre?: 'sgra' | 'eht') => void;
   /** One history step to a close-up, with its own system selected when the reader leaves. */
   readonly visitHole: (key: string) => void;
+  /** See how far another galaxy's wind would reach here, from `camera`. */
+  readonly compare: (wind: WindId, camera: GlobeCamera | null) => void;
   pick(id: string): void;
 }
 
@@ -196,6 +206,28 @@ function vantage(
   if (id !== 'sun') return stellarVantage();
   // The ordinary body flight chooses the Earth-facing side of the Sun.
   return focus === 'sun' ? { ...camera, distance: 4 } : undefined;
+}
+
+/** The whole Galaxy today, with `wind` drawn on it. */
+const underWind = (state: ViewState, wind: WindId, camera: GlobeCamera | null): ViewState => ({
+  ...arrive(state, WINDS_VIEW, camera ?? undefined, undefined, null),
+  galactic: null,
+  outflow: wind,
+});
+
+/** The Sun is a body with distances in solar radii. The camera rig handles
+ * leaving the other destinations, which are points measured in Earth radii. */
+function onLeavingSun(
+  { onCameraChange }: FeatureContext<'camera'>['camera'],
+  there: () => boolean,
+  leave: () => void,
+): void {
+  onCameraChange(({ distance }, focus) => {
+    if (!there() || focus !== 'sun' || !atMilkyWayOrBeyond('sun', distance)) return;
+    queueMicrotask(() => {
+      if (there()) leave();
+    });
+  });
 }
 
 /** Keep the scene interactive: nothing opens over it, and each place is told of beside it. */
@@ -235,6 +267,7 @@ export function galaxyTravel(
       return;
     }
     const { stop } = previous;
+    does.leave();
     // Back can interrupt a direct trip before its close-up has loaded.
     context.change((state) => ({ ...state, ...stop, hole: null }));
     context.camera.setCamera(stop.camera);
@@ -244,17 +277,11 @@ export function galaxyTravel(
     }
   }
   back.addEventListener('click', returnToView);
-  // The Sun is a body with distances in solar radii. The camera rig handles
-  // leaving the other destinations, which are points measured in Earth radii.
-  context.camera.onCameraChange(({ distance }, focus) => {
-    if (active !== 'sun' || focus !== 'sun' || !atMilkyWayOrBeyond('sun', distance)) return;
-    queueMicrotask(() => {
-      if (active !== 'sun') return;
-      const previous = trail.at(-1);
-      if (previous && previous.stop.camera.distance * BODY_RADIUS[previous.stop.focus] > 1e12)
-        returnToView();
-      else overview();
-    });
+  const atSun = () => active === 'sun';
+  onLeavingSun(context.camera, atSun, () => {
+    const from = trail.at(-1)?.stop;
+    if (from && from.camera.distance * BODY_RADIUS[from.focus] > 1e12) returnToView();
+    else overview();
   });
 
   return {
@@ -274,6 +301,14 @@ export function galaxyTravel(
     },
     visitHole(key) {
       visit(key, 'close-up');
+    },
+    compare(wind, camera) {
+      context.change((state) => {
+        if (destination(state) !== WINDS_VIEW)
+          trail.push({ id: WINDS_VIEW, stop: savedStop(state) });
+        return underWind(state, wind, camera);
+      }, 'step');
+      if (camera !== null) context.camera.setCamera(camera);
     },
     pick(id: string) {
       if (id === 'centre' || id === 'sun' || galacticName(id) !== undefined) visit(id, landing(id));

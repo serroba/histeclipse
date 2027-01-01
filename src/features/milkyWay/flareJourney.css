@@ -24,26 +24,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-.flare-sources {
-  width: min(630px, 96vw);
-  max-height: 96dvh;
-  padding: 18px 24px;
-  border: 1px solid #354461;
-  border-radius: 20px;
-  background: #0a1121;
-  color: var(--ink);
-  line-height: 1.45;
+/* What it rests on is read in the panel itself, in the place of the moment's story. */
+.flare-sources:not([hidden]) {
+  max-height: min(38dvh, 360px);
+  padding: 2px 8px 8px 2px;
+  overflow: auto;
   overscroll-behavior: contain;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
+  outline: none;
+  font-size: 14px;
+  line-height: 1.45;
 
-.flare-sources::backdrop {
-  background: rgb(1 5 15 / 84%);
-}
+  & ~ .flare-earth {
+    display: none;
+  }
 
-.flare-sources a {
-  color: #9ae7ff;
+  & h3 {
+    margin: 12px 0 4px;
+    color: #ffd493;
+    font-size: 15px;
+  }
+
+  & h3:first-child {
+    margin-top: 2px;
+  }
+
+  & p {
+    margin: 0 0 8px;
+  }
+
+  & a {
+    color: #9ae7ff;
+  }
 }
 
 .flare-controls,
@@ -53,8 +64,7 @@
   gap: 10px;
 }
 
-.flare-journey button,
-.flare-sources button {
+.flare-journey button {
   min-height: 40px;
   border-radius: 10px;
   background: #152039;
@@ -70,8 +80,7 @@
   cursor: default;
 }
 
-.flare-journey button:enabled:hover,
-.flare-sources button:hover {
+.flare-journey button:enabled:hover {
   border-color: #8ce8fc;
 }
 
@@ -213,7 +222,8 @@
   flex: auto;
 }
 
-.flare-jumps [aria-pressed='true'] {
+.flare-jumps [aria-pressed='true'],
+.flare-controls [aria-expanded='true'] {
   color: #94edff;
   background: #16304a;
   border-color: #539cba;

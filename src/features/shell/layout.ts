@@ -71,6 +71,14 @@ function hereInset(why: Element | null): number {
   return box.width >= window.innerWidth - 1 ? window.innerHeight - box.top : 0;
 }
 
+/** What stands under the Galaxy and takes room from it: null for nothing. */
+function underGalaxy(root: HTMLElement): DOMRect | undefined {
+  const drawer = root.querySelector('.galaxy-drawer:not([hidden], [data-position="map"])');
+  if (drawer !== null) return drawer.getBoundingClientRect();
+  const story = root.querySelector('.wind-notes:not([hidden])')?.getBoundingClientRect();
+  return story !== undefined && story.width > window.innerWidth * 0.55 ? story : undefined;
+}
+
 function clockHeight(root: HTMLElement, bottom: HTMLElement) {
   const journey = root.querySelector('.wave-stage[data-chapter="journey"]:not([hidden])');
   const clock = journey
@@ -97,11 +105,10 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
       sheetBox !== undefined && sheetBox.height > 0
         ? Math.max(clock, window.innerHeight - sheetBox.top)
         : clock;
-    // The Galaxy's drawer stands on that, and open it takes its own room from the globe (#2333).
+    // The Galaxy's drawer stands on that, and open it takes its own room from the globe (#2333). So
+    // does the story of a wind drawn on the Galaxy, where the corner is as wide as the screen.
     root.style.setProperty('--under-drawer', `${String(under)}px`);
-    const drawer = root
-      .querySelector('.galaxy-drawer:not([hidden], [data-position="map"])')
-      ?.getBoundingClientRect();
+    const drawer = underGalaxy(root);
     const insets = {
       top: spans ? box.bottom : 0,
       bottom: Math.max(

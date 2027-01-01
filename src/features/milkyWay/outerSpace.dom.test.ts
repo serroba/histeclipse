@@ -56,7 +56,7 @@ function setup() {
   vi.mocked(neighbourSky).mockReturnValue(sky);
   vi.mocked(surveySky).mockReturnValue(strip);
   const select = vi.fn();
-  const layer = outerSpace(host, context, select);
+  const layer = outerSpace(host, context, { select, compare: vi.fn() });
   const canvas = container.querySelector<HTMLCanvasElement>('.outside-sky canvas');
   if (!canvas) throw new Error('Missing galaxy overlay');
   const pen = { setTransform: vi.fn(), clearRect: vi.fn() };

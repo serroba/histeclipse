@@ -42,6 +42,26 @@ const sliderOptions = {
 
 type Context = FeatureContext<'overPage' | 'camera'>;
 
+/** What the journey rests on, read in its panel in the place of the moment's story. */
+function evidence(pause: () => void) {
+  const sources = flareSources();
+  const open = button('Sources', () => {
+    const opening = sources.hidden !== false;
+    if (opening) pause();
+    read(opening);
+  });
+  open.setAttribute('aria-expanded', 'false');
+  function read(reading: boolean): void {
+    if (sources.hidden === !reading) return;
+    sources.hidden = !reading;
+    open.setAttribute('aria-expanded', String(reading));
+    if (!reading) return;
+    sources.scrollTop = 0;
+    sources.focus({ preventScroll: true });
+  }
+  return { sources, open, read, reading: () => sources.hidden === false };
+}
+
 function layout(
   context: Context,
   host: LayerHost<'holdPoint'>,
@@ -50,7 +70,9 @@ function layout(
 ) {
   const scene = flareScene(host);
   const earth = earthPanel(context);
-  const sources = flareSources();
+  const { sources, open, read, reading } = evidence(() => {
+    toggle(false);
+  });
   const transport = createTransport(
     { play: { className: 'flare-play' }, over: true, slider: sliderOptions },
     { onPlay: toggle, onSlide: seek },
@@ -68,13 +90,10 @@ function layout(
       seek(tick, true);
     }),
   );
-  const evidence = button('Sources', () => {
-    toggle(false);
-    sources.showModal();
-  });
   const journey = element(
     'section',
     { class: 'flare-journey', hidden: '', 'aria-label': 'The magnetar flare' },
+    sources,
     earth.panel,
     element(
       'div',
@@ -83,17 +102,17 @@ function layout(
       previous,
       transport.slider,
       next,
-      evidence,
+      open,
     ),
     element('div', { class: 'flare-jumps' }, ...jumps),
   );
   context.overPage.add(journey, 'timeline');
-  context.overPage.add(sources);
   transport.join(journey);
   let moment = flareMoment(0);
   return {
     journey,
-    sources,
+    reading,
+    read,
     transport,
     release: () => {
       scene.release();
@@ -169,11 +188,13 @@ function player(context: Context, host: LayerHost<'holdPoint'>, back: () => void
     }
   }
   function seek(tick: number, recenter = false) {
+    view.read(false);
     position = tick;
     draw(false, recenter);
   }
   function toggle(playing: boolean) {
     if (playing) {
+      view.read(false);
       if (position >= ECHO) seek(MAGNETAR_START);
       loop.start();
     }
@@ -186,13 +207,14 @@ function player(context: Context, host: LayerHost<'holdPoint'>, back: () => void
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     event.stopImmediatePropagation();
     event.preventDefault();
-    back();
+    if (view.reading()) view.read(false);
+    else back();
   }
   function close() {
     if (view.journey.hidden === true) return;
     loop.stop();
     document.removeEventListener('visibilitychange', visibility);
-    view.sources.close();
+    view.read(false);
     document.removeEventListener('keydown', escape, true);
     view.journey.hidden = true;
     view.release();
@@ -212,7 +234,6 @@ function player(context: Context, host: LayerHost<'holdPoint'>, back: () => void
     close,
     dispose() {
       close();
-      view.sources.remove();
       view.journey.remove();
     },
   };

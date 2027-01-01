@@ -150,6 +150,10 @@ Return through **← Milky Way** and **Back**. Try **Watch a black hole feed** a
 **Back** during the flight. The close-up should stay closed. With reduced motion, check
 that the same stops are available immediately.
 
+Under **Black holes**, choose **Compare black hole winds**. The whole Galaxy should settle with the
+ring, the Sun and the dashed line between them clear of the story. Try each galaxy, then **Find
+Padma in 3D** and **Compare winds**. **Back** should retrace both.
+
 Open **Stars** and choose **The magnetar flare**. Follow the ring to **SGR 1806−20**.
 The magnetic field should grow into view as you approach. Play through the approach to Earth.
 Watch the blue front reach the atmosphere and the Moon, then the gold echo return.

@@ -158,56 +158,35 @@ describe('the Milky Way beside the globe', () => {
     expect(show).not.toHaveBeenCalled();
   });
 
-  it('compares measured radii and errors on one scale and visits the selected galaxy', () => {
-    const { shown, change, setCamera } = mounted();
-    shown.show?.(on, JD);
-    expect(document.querySelector('.wind-comparison')).toBeNull();
+  it('shows other galaxies’ winds on our own, seen whole, and goes back to the view before', () => {
+    const { shown, panel, change, show, setCamera } = mounted();
+    const start = { ...on, camera: { ...on.camera, distance: 4e13 } };
+    let current: ViewState = start;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
+    });
+    shown.show?.(start, JD);
+    expect(panel()?.hidden).toBe(false);
     // The line at the top of Black holes.
     shown.pick?.('winds');
-    expect(change.mock.calls.at(-1)?.[0](on).outflow).toBe('padma');
-    shown.show?.({ ...on, outflow: 'padma' }, JD);
-    const dialog = document.querySelector<HTMLDialogElement>('.wind-comparison');
-    expect(dialog?.open).toBe(true);
-    expect(dialog?.textContent).toContain('1,710 ± 6 km/s');
-    expect(dialog?.textContent).toContain('29%');
-    const radius = () => Number(dialog?.querySelector('.wind-reach')?.getAttribute('r'));
-    const padma = radius();
-    const buttons = dialog?.querySelectorAll<HTMLButtonElement>('.wind-row');
-    expect(buttons).toHaveLength(4);
-    buttons?.[3]?.click();
-    expect(change.mock.calls.at(-1)?.[0](on).outflow).toBe('harry');
-    const harry = { ...on, outflow: 'harry' as const };
-    shown.show?.(harry, JD);
-    expect(radius()).toBeCloseTo(padma / 4);
-    expect(Number(dialog?.querySelector('.wind-band')?.getAttribute('stroke-width'))).toBeCloseTo(
-      radius(),
-    );
-    expect(dialog?.textContent).toContain('0.6 ± 0.3 kpc');
-    expect(dialog?.textContent).toContain('836 ± 28 km/s');
-    expect(buttons?.[3]?.getAttribute('aria-pressed')).toBe('true');
-    dialog?.querySelector<HTMLButtonElement>('.wind-visit')?.click();
-    const next = change.mock.calls.at(-1)?.[0](harry);
-    expect(next).toMatchObject({ cosmos: 'famous-smethurst-harry', outflow: null, ageGyr: null });
-    expect(next?.layers.has('milkyWay')).toBe(false);
-    expect(setCamera).toHaveBeenCalledWith(next?.camera);
-    shown.show?.(next ?? off, JD);
-    expect(dialog?.isConnected).toBe(false);
-  });
-
-  it('closes a linked comparison with Escape or the close button without moving the camera', () => {
-    const { shown, change, setCamera } = mounted();
-    const state = { ...off, outflow: 'theodore' as const };
-    shown.show?.(state, JD);
-    const dialog = document.querySelector<HTMLDialogElement>('.wind-comparison');
-    expect(dialog?.textContent).toContain('675 ± 18 km/s');
-    dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
-    expect(change.mock.calls.at(-1)?.[0](state)).toEqual(off);
-    dialog?.querySelector<HTMLButtonElement>('.wind-close')?.click();
-    expect(change.mock.calls.at(-1)?.[0](state)).toEqual(off);
-    shown.show?.(off, JD);
-    expect(setCamera).not.toHaveBeenCalled();
-    expect(dialog?.open).toBe(false);
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 'step');
+    expect(current).toMatchObject({ outflow: 'padma', galactic: null, centre: null });
+    expect(current.camera.distance).toBeGreaterThan(1e14);
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(current.camera);
+    // Nothing opens over it, and the side panel leaves it the view.
+    expect(show).not.toHaveBeenCalled();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+    expect(panel()?.hidden).toBe(true);
+    expect(document.querySelector('.galaxy-visit-name')?.textContent).toBe('Black hole winds');
+    expect(document.querySelector('.wind-notes')).not.toBeNull();
+    // Another wind is the same view: Back is still one step.
+    change((state) => ({ ...state, outflow: 'harry' }));
+    document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
+    expect(current).toEqual(start);
+    expect(setCamera).toHaveBeenLastCalledWith(start.camera);
+    expect(document.querySelector('.wind-notes')).toBeNull();
+    expect(panel()?.hidden).toBe(false);
   });
 
   it('gives the zoom its way out, which releases the Moon viewpoint before flying to the Local Group (#2337)', async () => {
@@ -352,7 +331,8 @@ describe('the Milky Way beside the globe', () => {
       [...document.querySelectorAll('.galaxy-visit button:not([hidden])')].map(
         (b) => b.textContent,
       );
-    expect(visible()).toEqual(['← Back', 'SGR 1806−20 ⓘ']);
+    expect(visible()).toEqual(['← Back']);
+    expect(document.querySelector('.galaxy-visit-name')?.textContent).toBe('SGR 1806−20');
     shown.pick?.('gaia-bh3');
     expect(visible()).toEqual(['← Back', 'Go in']);
     expect(document.querySelector('.galaxy-visit-name')?.textContent).toBe('Gaia BH3');
@@ -498,11 +478,10 @@ describe('returning from a galactic visit', () => {
       shown.show?.(current, JD);
     });
     shown.show?.(current, JD);
-    const move = vi.mocked(context.camera.onCameraChange).mock.calls.at(-1)?.[0];
-    if (!move) throw new Error('No camera listener');
+    const listeners = vi.mocked(context.camera.onCameraChange).mock.calls;
     return {
       zoom: (distance: number) => {
-        move({ ...current.camera, distance }, current.focus);
+        for (const [move] of listeners) move({ ...current.camera, distance }, current.focus);
       },
       back: () => document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click(),
       shown,
@@ -691,58 +670,74 @@ describe('a constellation in 3D', () => {
     culture,
     constellation,
   });
-  const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
-    show.mock.calls.map(([card]) => card.title);
+  const story = () => document.querySelector<HTMLElement>('.place-notes');
+  const press = (words: string) => {
+    const found = [...(story()?.querySelectorAll('button') ?? [])].find(({ textContent }) =>
+      textContent.includes(words),
+    );
+    if (found === undefined) throw new Error(`No step ${words}`);
+    found.click();
+  };
+  const explored = async (name: string) => {
+    await vi.waitFor(() => {
+      expect(document.querySelector('.figure-explorer h2')?.textContent).toContain(name);
+    });
+  };
 
   it('explores a link and a second culture in place, with a separate flight to the full map', async () => {
     const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);
-    // Nothing yet to open a card for.
+    // Nothing yet to go beside.
     shown.pick?.('figure');
     shown.show?.(globe('Ori'), JD);
-    // Found, but not flown to: its name, tapped, opens its card.
-    await vi.waitFor(() => {
-      shown.pick?.('figure');
-      expect(titles(show)).toEqual(['Orion in 3D']);
-    });
+    await explored('Orion');
+    shown.pick?.('figure');
     expect(setCamera).not.toHaveBeenCalled();
     // Another culture replaces the explorer without taking over the globe.
     shown.show?.(globe('001', 'chinese'), JD);
-    await vi.waitFor(() => {
-      expect(document.querySelector('.figure-explorer h2')?.textContent).toContain('Net');
-    });
+    await explored('Net');
     expect(setCamera).not.toHaveBeenCalled();
+    expect(story()).toBeNull();
     document.querySelector<HTMLButtonElement>('.figure-explorer details button')?.click();
     expect(document.querySelector('.figure-explorer')).toBeNull();
-    shown.pick?.('figure');
-    expect(titles(show)).toEqual(['Orion in 3D', 'Net in 3D']);
     expect(setCamera).toHaveBeenCalledOnce();
     expect(change.mock.calls.at(-1)?.[0](on).camera).toEqual(setCamera.mock.calls[0]?.[0]);
-    // Its steps: back to the sky, and put away.
-    const [toSky, beside, away] = show.mock.calls[1]?.[0].related ?? [];
-    toSky?.run();
+    // Told of beside it, with no card over it, until it is one point in the Galaxy.
+    expect(story()?.querySelector('h3')?.textContent).toBe('Net in 3D');
+    expect(show).not.toHaveBeenCalled();
+    const beside = setCamera.mock.calls[0]?.[0] ?? off.camera;
+    const moved = (distance: number) => {
+      for (const [listener] of vi.mocked(context.camera.onCameraChange).mock.calls)
+        listener({ ...beside, distance }, 'earth');
+    };
+    moved(2 * beside.distance);
+    expect(story()).not.toBeNull();
+    moved(100 * beside.distance);
+    expect(story()).toBeNull();
+    moved(beside.distance);
+    expect(story()?.querySelector('h3')?.textContent).toBe('Net in 3D');
+    // Its name, tapped, and its steps: beside it again, back to the sky, and put away.
+    shown.pick?.('figure');
+    press('See it from beside it');
+    expect(setCamera).toHaveBeenCalledTimes(3);
+    press('Back to the sky');
     expect(change.mock.calls.at(-1)?.[0](globe('001', 'chinese'))).toMatchObject({
       mode: 'sky',
       constellation: null,
     });
-    away?.run();
+    press('Put it away');
     expect(change.mock.calls.at(-1)?.[0](globe('001', 'chinese')).constellation).toBeNull();
-    beside?.run();
-    expect(setCamera).toHaveBeenCalledTimes(2);
     // Shown again, as time passes: drawn, not fetched or flown to again.
     const fetched = vi.mocked(context.fetchJson).mock.calls.length;
     shown.show?.(globe('001', 'chinese'), JD);
     expect(vi.mocked(context.fetchJson).mock.calls.length).toBe(fetched);
-    // Put away and back, or in deep time: not flown to twice.
+    // Put away and back, or in deep time: not flown to again.
     shown.show?.(globe(null), JD);
+    expect(story()).toBeNull();
     shown.show?.({ ...globe('001', 'chinese'), ma: 66, deepScale: 'all' }, JD);
     shown.show?.(globe('001', 'chinese'), JD);
-    await vi.waitFor(() => {
-      shown.pick?.('figure');
-      expect(titles(show)).toHaveLength(3);
-    });
-    expect(setCamera).toHaveBeenCalledTimes(2);
-    expect(document.querySelector('.figure-explorer h2')?.textContent).toContain('Net');
+    await explored('Net');
+    expect(setCamera).toHaveBeenCalledTimes(3);
     shown.show?.(off, JD);
     expect(document.querySelector('.figure-explorer')).toBeNull();
   });

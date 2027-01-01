@@ -16,11 +16,13 @@ import { ARMS } from '../../astro/milkyWay';
 import { needing } from '../../globe/layerCapabilities';
 import { galacticGuide } from './armView';
 import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
+import type { WindId } from '../../data/galaxyWinds';
 import { nebulaMarkers } from './nebulaMarkers';
 import { galaxyStars } from './galaxyStars';
 import { ruledLabels, type RuledName } from './nameBoard';
 import { namedUnder, starlight, topicAt, type TopicShown } from './topicLight';
 import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
+import { windMap } from './windMap';
 
 type Triple = readonly [number, number, number];
 
@@ -35,6 +37,8 @@ export interface GalaxyInput {
   readonly atCentre?: boolean;
   readonly selected?: string | null;
   readonly nebulae?: boolean;
+  /** Another galaxy's wind to draw on this one, for scale. */
+  readonly wind?: WindId | null;
   /** How much of the Galaxy had formed on the universe's clock, 0 to 1 (#1950): its drawing
    * fades with it, while the view out here stays the Galaxy's, the planets left behind. */
   readonly formed?: number;
@@ -74,6 +78,14 @@ function galacticView(host: LayerHost) {
     if (before !== null) host.camera.layers.mask = before;
     before = null;
   };
+}
+
+/** What is left of the stars under another galaxy's wind: its circle lies over the bulge, so the old
+ * ones there give way to it. */
+const UNDER_WIND: ReturnType<typeof starlight> = { old: 0.3, arms: 0.8 };
+
+function lightLeft(input: GalaxyInput | null, topic: TopicShown | null) {
+  return (input?.wind ?? null) === null ? starlight(topic) : UNDER_WIND;
 }
 
 /** What kind of thing one of the Galaxy's own names is, for the rule (`nameRule.ts`). */
@@ -134,6 +146,7 @@ export const galaxyLayer = needing(
     for (const object of [group, ...group.children]) object.layers.enable(GALAXY_ONLY);
     host.scene.add(group);
     const guide = galacticGuide(host, group);
+    const wind = windMap(group);
     const labels = galaxyLabels(host);
     const galactic = galacticView(host);
     let input: GalaxyInput | null = null;
@@ -176,7 +189,7 @@ export const galaxyLayer = needing(
       }
       group.visible = now > 0;
       galactic(base >= 0.9);
-      stars.show(now, starlight(open), input);
+      stars.show(now, lightLeft(input, open), input);
       labels.show(far ? null : namesInView(input, now, open), group.matrix);
       host.requestRender();
     }
@@ -206,6 +219,7 @@ export const galaxyLayer = needing(
         // the approaching front to the other side of Earth, then flip it back.
         host.frameGalaxy(next.followingWave === true ? null : group.matrix);
         guide(next.selected ?? null, next.ma);
+        wind(next.wind ?? null);
         if (shown !== 0) shown = -1;
         fade();
       },

@@ -74,10 +74,8 @@ describe('the Galaxy’s cards', () => {
     expect(Object.fromEntries(local?.facts ?? [])['Seen edge on']).toBeUndefined();
   });
 
-  it('explains the magnetar and links to the evidence', () => {
-    const source = galaxyCard('flare', goes());
-    expect(source?.title).toBe('SGR 1806−20');
-    expect(source?.links).toHaveLength(3);
+  it('has no card for the magnetar, which its journey tells of', () => {
+    expect(galaxyCard('flare', goes())).toBeNull();
   });
 
   it('has no card for Omega Centauri, whose story is told in the view', () => {

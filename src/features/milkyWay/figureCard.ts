@@ -1,5 +1,5 @@
 /**
- * The card a constellation's figure in 3D opens: how far its stars are, how unlike one another,
+ * What is told of a constellation's figure in 3D, beside it: how far its stars are, how unlike one another,
  * and how sure each distance is, with steps back to the sky or round to see it again.
  *
  * Pure: no DOM.
@@ -9,7 +9,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import { elementAt } from '../../util/arrays';
 import { certainties, type FigureInSpace } from './figureInSpace';
 
-/** Where the card's steps go. */
+/** Where its steps go. */
 export interface FigureGoes {
   /** Out beside the figure again, to see it in depth. */
   readonly beside: () => void;
@@ -51,7 +51,7 @@ export function figureCard(figure: FigureInSpace, go: FigureGoes): MarkerCardCon
   const ratio = farthest.lightYears / nearest.lightYears;
   const facts: [string, string][] = [
     [
-      'In space',
+      'What',
       `Its ${stars(figure.stars.length)} lie from ${lightYears(nearest.lightYears)} to ${lightYears(farthest.lightYears)} light-years from the Sun${ratio >= 2 ? `: the farthest ${String(Math.round(ratio))} times as far as the nearest` : ''}.`,
     ],
   ];
@@ -83,7 +83,11 @@ export function figureCard(figure: FigureInSpace, go: FigureGoes): MarkerCardCon
         explain: 'Out beside the figure, its stars spread in depth',
         run: go.beside,
       },
-      { label: 'Put it away', explain: 'Back to Earth, without the figure', run: go.close },
+      {
+        label: 'Put it away',
+        explain: 'Stay here among the stars, without the figure',
+        run: go.close,
+      },
     ],
   };
 }

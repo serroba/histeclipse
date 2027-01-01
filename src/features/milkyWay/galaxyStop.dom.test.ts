@@ -36,7 +36,10 @@ function mounted(state: ViewState | null = defaultViewState(NOW)) {
   const zoomTo = vi.fn<(distance: number) => void>();
   const listeners: ((camera: GlobeCamera, focus: Focus) => void)[] = [];
   const told: GalaxyStop[] = [];
-  const change = vi.fn<FeatureContext<'camera'>['change']>();
+  let shown = state;
+  const change = vi.fn<FeatureContext<'camera'>['change']>((update) => {
+    if (shown !== null) shown = update(shown);
+  });
   const context = {
     change,
     camera: {
@@ -52,7 +55,6 @@ function mounted(state: ViewState | null = defaultViewState(NOW)) {
       },
     },
   } as unknown as FeatureContext<'camera' | 'zoomRail'>;
-  let shown = state;
   const stop = galaxyStop(context, () =>
     shown === null ? null : { state: shown, turned: IDENTITY },
   );
@@ -155,6 +157,39 @@ describe('the Milky Way stop, as the Galaxy has it (#2331)', () => {
     expect(zoomTo).not.toHaveBeenCalled();
   });
 
+  it('leaves a flight to another galaxy, or in to the planets, alone as the panels make way', () => {
+    const element = globe(844, 390, 0, 100);
+    const { told, zoomTo, moved, show } = mounted();
+    const start = defaultViewState(NOW);
+    let bottom = 100;
+    const off = (state: ViewState) => {
+      told()?.arrive();
+      moved(told()?.distance ?? 0);
+      show(state);
+      bottom += 40;
+      element.style.setProperty('--free-bottom', `${String(bottom)}px`);
+      resized();
+    };
+    const whole = { ...start.camera, distance: told()?.distance ?? 0 };
+    off({ ...start, camera: whole, cosmos: 'famous-smethurst-padma' });
+    off({ ...start, camera: { ...whole, distance: 3_750_000 } });
+    expect(zoomTo).not.toHaveBeenCalled();
+    // Still there, the camera follows.
+    off({ ...start, camera: whole });
+    expect(zoomTo).toHaveBeenCalledOnce();
+  });
+
+  it('leaves Back to its own flight', () => {
+    const element = globe(844, 390, 0, 100);
+    const { stop, told, zoomTo, moved } = mounted();
+    stop.keep();
+    moved(told()?.distance ?? 0);
+    stop.leave();
+    element.style.setProperty('--free-bottom', '190px');
+    resized();
+    expect(zoomTo).not.toHaveBeenCalled();
+  });
+
   it('Given the reader zoomed for themself after arriving, or went elsewhere, Then the fit no longer moves the camera', () => {
     const element = globe(844, 390, 0, 100);
     const { told, zoomTo, moved } = mounted();
@@ -218,10 +253,12 @@ describe('the Milky Way stop, as the Galaxy has it (#2331)', () => {
 
   it('keeps the cards’ face-on view fitted too', () => {
     const element = globe(844, 390, 0, 100);
-    const { stop, told, zoomTo, moved } = mounted();
+    const { stop, told, zoomTo, moved, show } = mounted();
     const first = told()?.distance ?? 0;
-    expect(stop.faceOn(IDENTITY).distance).toBeCloseTo(first, -3);
+    const camera = stop.faceOn(IDENTITY);
+    expect(camera.distance).toBeCloseTo(first, -3);
     stop.keep();
+    show({ ...defaultViewState(NOW), camera });
     moved(first);
     element.style.setProperty('--free-bottom', '170px');
     resized();

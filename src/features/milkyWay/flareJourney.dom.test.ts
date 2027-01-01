@@ -151,12 +151,25 @@ it('steps from the ice age through the pulse to the echo, opens the evidence and
   click('Echo');
   expect(saved()).toBe(ECHO);
   click('Sources');
-  const evidence = document.querySelector<HTMLDialogElement>('.flare-sources');
+  // Read in the journey's own panel: nothing opens over the flash.
+  const evidence = journey.querySelector<HTMLElement>('.flare-sources');
   if (!evidence) throw new Error('Missing evidence');
-  expect(evidence.open).toBe(true);
-  expect(evidence.querySelector('a')?.href).toContain('doi.org');
-  evidence.querySelector('button')?.click();
+  const open = () => evidence.hidden === false;
+  expect(open()).toBe(true);
+  expect(document.activeElement).toBe(evidence);
+  expect(evidence.textContent).toContain('A magnetar: a neutron star');
+  expect(evidence.querySelector('a[href*="doi.org"]')).not.toBeNull();
+  click('Sources');
+  expect(open()).toBe(false);
+  // Moving on goes back to the story of the moment.
+  click('Sources');
   click('Previous stop');
+  expect(open()).toBe(false);
+  expect(saved()).toBe(MOON);
+  // Escape puts the sources away first, and then leaves the flare.
+  click('Sources');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  expect(open()).toBe(false);
   expect(saved()).toBe(MOON);
   layer.update(null);
   expect(journey.hidden).toBe(true);

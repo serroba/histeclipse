@@ -340,6 +340,22 @@ it('gives the Galaxy’s open drawer its room, standing on the clock (#2333)', (
   expect(root.style.getPropertyValue('--free-bottom')).toBe('540px');
 });
 
+it('gives the story of a wind on the Galaxy its room where it is as wide as the screen', () => {
+  const { root } = page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [{ box: CARD }] });
+  const story = document.createElement('section');
+  story.className = 'sky-notes wind-notes';
+  root.append(story);
+  const bottom = (box: Parameters<typeof boxed>[1]): string => {
+    boxed(story, box);
+    story.dispatchEvent(new Event('science-resize', { bubbles: true }));
+    return root.style.getPropertyValue('--free-bottom');
+  };
+  const wide = window.innerWidth;
+  expect(bottom({ top: 120, left: 8, width: 0.8 * wide, height: 220 })).toBe('780px');
+  // In a wide screen's corner it lies beside the Galaxy.
+  expect(bottom({ top: 120, left: 14, width: 0.3 * wide, height: 220 })).toBe('540px');
+});
+
 it('keeps a pin above its full-width questions and releases the space on close', () => {
   const { why, onInsets } = page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [] });
   why.open = true;
