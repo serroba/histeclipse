@@ -6,6 +6,9 @@
     "ieaFinalSectors",
     "ieaAreaNotes",
     "ukrainePresent",
+    "ukraineHouseholds",
+    "montenegroFinal",
+    "eiaInternational",
     "ukraineBenchmark",
     "liechtensteinEnergy",
     "rmiFuel",
@@ -63,7 +66,7 @@
   "how": "Final energy counts electricity, supplied heat and fuels used directly. Counting the fuel burned to generate that electricity again would count the same energy twice. We convert terajoules to joules and divide by the seconds in that year and by the matching population, allowing for leap years. The combined figures include only areas with both values. As coverage changes, so does the group being compared. The world chart shows annual commercial supply in exajoules. One terawatt-hour equals 0.0036 exajoules. The nine categories can differ slightly from the published total. We display that difference separately. For world watts per person we divide each annual total by that year’s hours and the World Bank world population.",
   "others": "The outlines show territory held in 2024 according to Cliopatria. Energy reporting areas can differ from those boundaries. A single colour gives the national figure everywhere inside the outline. Use the country list for small territories without an outline. Grey means the figure is unavailable. A reported zero falls in the lowest coloured band.",
   "certainty": [
-    "In Coverage, a combined account belongs to several present-day territories. Its rate uses their combined population. Other evidence can include overlapping inputs or selected fuels and has no spike. Ukraine’s 2019 and 2020 estimates depend on a constant adjustment for population coverage.",
+    "In Coverage, a combined account belongs to several present-day territories. Its rate uses their combined population. Other evidence can include overlapping inputs or selected fuels and has no spike. Ukraine uses a household survey for 2015–18 and a fixed population adjustment for 2019–20. The Marshall Islands estimate includes fishing fuel. The Liechtenstein marker combines UN energy uses with local fuel sales and overlaps Swiss oil statistics.",
     "The 1800 estimate includes traditional biomass. The 1900 and 1950 estimates come from another account whose fuel coverage is unclear. The annual series from 1965 excludes traditional biomass. We leave gaps because permission to republish the intervening reconstruction is unconfirmed.",
     "UNdata marked the 30 December 2026 XML export as a test message. We checked the figures and estimate flags against the same service’s CSV export. They agree. Some 2023 figures differ from the printed UN Energy Balances.",
     "The downloadable US history covers changing territories and definitions. The wind, water and coal estimates for 1800 cannot establish a national total. Early wood values are decade averages.",

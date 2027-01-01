@@ -71,7 +71,7 @@ const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 4 });
 export function amount(row: Point | undefined, metric: 'person' | 'power'): string {
   const value = row?.[metric];
   if (typeof value !== 'number') return '—';
-  return metric === 'person' && row?.proxy !== undefined
+  return row?.derived === true || (metric === 'person' && row?.proxy !== undefined)
     ? '≈' + estimate.format(value)
     : compact.format(value);
 }

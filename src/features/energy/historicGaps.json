@@ -584,6 +584,14 @@
       "latitude": 41.90328,
       "longitude": 12.45339
     },
+    "MTQ": {
+      "latitude": 14.61041,
+      "longitude": -61.08003
+    },
+    "GLP": {
+      "latitude": 16.01041,
+      "longitude": -61.70548
+    },
     "SMR": {
       "latitude": 43.9361,
       "longitude": 12.44177
@@ -596,6 +604,10 @@
       "latitude": 47.13372,
       "longitude": 9.51667
     },
+    "MYT": {
+      "latitude": -12.78709,
+      "longitude": 45.275
+    },
     "MHL": {
       "latitude": 7.103,
       "longitude": 171.38
@@ -603,6 +615,14 @@
     "MCO": {
       "latitude": 43.73965,
       "longitude": 7.40691
+    },
+    "REU": {
+      "latitude": -20.87889,
+      "longitude": 55.44808
+    },
+    "GUF": {
+      "latitude": 4.93299,
+      "longitude": -52.33002
     },
     "XSM": {
       "latitude": 44.82059,

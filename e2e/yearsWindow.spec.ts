@@ -108,7 +108,8 @@ test('zooming out of the years goes on into deep time at the same moment, and zo
     await expect(page).not.toHaveURL(/ma=/);
     await expect(page).toHaveURL(/t=2026-06-15/);
     await expect(years).toBeVisible();
-    await expect(years).toHaveAttribute('max', '2026');
+    // Returning from deep time restores the range through today, keeping the selected date.
+    await expect(years).toHaveAttribute('max', String(new Date().getUTCFullYear()));
   });
   await test.step('And no preset is picked while part of the years shows; Years shows them all again', async () => {
     const preset = spanPreset(page, 'Holocene');

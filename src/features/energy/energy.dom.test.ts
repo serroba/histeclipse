@@ -706,19 +706,27 @@ describe('metabolic rates anchored to Earth', () => {
       menu.dispatchEvent(new Event('change'));
       show();
     }
-    expect(panel?.textContent).toContain('218 areas mapped');
-    expect(panel?.textContent).toContain('Dashed spikes · 32 estimates');
+    expect(panel?.textContent).toContain('219 areas mapped');
+    expect(panel?.textContent).toContain('Dashed spikes · 33 estimates');
     expect(panel?.querySelector('.spike-scale')?.textContent).toContain('10,000+');
     choose('3D display', 'coverage');
     expect(panel?.textContent).toContain('186 matched');
-    expect(panel?.textContent).toContain('32 estimated');
+    expect(panel?.textContent).toContain('33 estimated');
     expect(panel?.textContent).toContain('1 no population match');
     expect(panel?.querySelector('optgroup[label="No population match"]')?.textContent).toContain(
       'Ukraine',
     );
     expect(mesh.count).toBe(224);
+    expect(panel?.textContent).toContain('1 local proxy');
+    choose('First area', 'LIE');
+    expect(panel?.textContent).toContain('Local proxy ≈3,130 W/resident');
+    expect(panel?.textContent).toContain('Swiss oil');
+    choose('First area', 'MHL');
+    expect(panel?.textContent).toContain('Marshall Islands · ≈2,370 W/person');
+    choose('First area', 'DNK');
     choose('Power measure', 'power');
     expect(panel?.textContent).toContain('219 reported');
+    expect(panel?.textContent).toContain('1 derived');
     choose('Power measure', 'person');
     choose('3D display', 'clear');
     expect(pins).toHaveBeenLastCalledWith([]);
@@ -761,7 +769,7 @@ describe('metabolic rates anchored to Earth', () => {
     choose('Second area', 'DNK');
     choose('Power measure', 'power');
     expect(state().energyArea).toBe('SWE');
-    expect(panel?.textContent).toContain('219 areas mapped');
+    expect(panel?.textContent).toContain('220 areas mapped');
     expect(panel?.textContent).toContain(' GW');
     show({ ...state(), projection: 'map' });
     expect(root?.visible).toBe(false);

@@ -1,3 +1,4 @@
+import { hasLocalBalance, overseas } from './territoryRates';
 import { type Visit } from './balanceNotes';
 import { isContext, isGroup, hasIEA } from './historicRates';
 import { eurostat, hasEarlier } from './earlyEurope';
@@ -175,9 +176,12 @@ function sourceLinks(selected: string[], year: number) {
     selected.some(
       (c) =>
         isContext(c) ||
+        c === 'MHL' ||
+        overseas(c) ||
         isGroup(c) ||
         hasIEA(c, year) ||
-        (c === 'UKR' && (year === 2019 || year === 2020)),
+        hasLocalBalance(c, year) ||
+        (c === 'UKR' && year >= 2015 && year <= 2020),
     )
   )
     return el(
