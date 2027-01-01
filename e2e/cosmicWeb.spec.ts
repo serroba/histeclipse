@@ -87,7 +87,7 @@ test('the observable horizon keeps its scale and distant objects if the survey f
   await expect(page.locator('.sky-survey [role=alert]')).toBeVisible();
   await page.locator('.sky-survey > summary').click();
   const guide = page.locator('.sky-coverage');
-  await guide.locator('summary').click();
+  await guide.locator('summary').first().click();
   await guide.getByLabel('Distant objects').selectOption('jades-gs-z14-0');
   await expect(guide.locator('.distant-reading')).toContainText('JADES-GS-z14-0');
   await expect(guide.getByRole('link', { name: 'Sky position' })).toHaveAttribute(

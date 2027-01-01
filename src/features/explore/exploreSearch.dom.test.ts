@@ -208,3 +208,11 @@ it.each([
   expect(result.get('projection')).toBe('globe');
   expect(result.get('cam')).toBeTruthy();
 });
+
+it('finds the distant galaxies by what they show, and flies out to them in the view', () => {
+  const { find, pick } = setup();
+  for (const text of ['redshift', 'quasars']) expect(find(text)[0]?.label).toBe('Distant galaxies');
+  find('redshift')[0]?.open();
+  expect(pick).toHaveBeenCalledExactlyOnceWith('galaxy:distant');
+  expect(document.querySelector('dialog[open]')).toBeNull();
+});

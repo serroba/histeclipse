@@ -1,4 +1,4 @@
-import { webbTarget } from '../../data/webbGalaxies';
+import { webbTarget, type WebbGalaxy } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { DISTANT_POSITIONS } from './distantPositions';
 import { TODAY } from '../../astro/expansion';
@@ -8,7 +8,7 @@ import { cameraFromPosition } from '../../globe/geo';
 import { needing } from '../../globe/layerCapabilities';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { Vector3 } from 'three';
-import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
+import { DEFAULT_CAMERA, type GlobeCamera, type ViewState } from '../../state/viewState';
 import { closeKey, GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
 import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
@@ -192,8 +192,32 @@ function enterClose(host: LayerHost, context: SpaceContext, input: Input): boole
   return true;
 }
 
+/** From just beyond one of Webb's distant galaxies, looking back past it to home. */
+export function webbCamera(
+  item: WebbGalaxy,
+  width: number,
+  turned: Input['turned'],
+): GlobeCamera | null {
+  const point = DISTANT_POSITIONS[item.id];
+  if (!point) return null;
+  const distanceMly = famousDistanceMly(item);
+  return targetCamera(width, { ...point, distanceMly, standOff: distanceMly / 3 }, turned);
+}
+
+/** One of Webb's distant galaxies selected: framed. Whether it was one. */
+function enterWebb(host: LayerHost, context: SpaceContext, { state, turned }: Input): boolean {
+  const item = webbTarget(state.cosmos);
+  if (item === undefined) return false;
+  const camera = webbCamera(item, host.container.clientWidth, turned);
+  // Its flight is the asker's where the view is to end there already (`farthestGalaxy`). The
+  // universe's story goes straight to it, from a sky of its own.
+  if (camera && camera.distance !== state.camera.distance)
+    context.camera.setCamera(camera, 'instant');
+  return true;
+}
+
 function enter(host: LayerHost, context: SpaceContext, input: Input) {
-  if (enterClose(host, context, input)) return;
+  if (enterClose(host, context, input) || enterWebb(host, context, input)) return;
   const key = input.state.cosmos;
   const visit = surveyVisit(key);
   if (visit) {
@@ -203,18 +227,6 @@ function enter(host: LayerHost, context: SpaceContext, input: Input) {
         targetCamera(host.container.clientWidth, famousTarget(field), input.turned),
         'instant',
       );
-    return;
-  }
-  const item = webbTarget(key);
-  if (item) {
-    const point = DISTANT_POSITIONS[item.id];
-    if (!point) return;
-    const distanceMly = famousDistanceMly(item);
-    const target = { ...point, distanceMly, standOff: distanceMly / 3 };
-    context.camera.setCamera(
-      targetCamera(host.container.clientWidth, target, input.turned),
-      'instant',
-    );
     return;
   }
   // Legacy links have a terrestrial camera. Explicit outer cameras retain their angle.

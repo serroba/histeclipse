@@ -4,8 +4,6 @@
  * destination arrived at and Fit this topic (#729); and the date as the way to Go to a time (#730).
  */
 
-import { openDistantGalaxies } from '../universe';
-import type { Fetch } from '../../util/fetchJson';
 import { openNebulae } from '../nebulae';
 import { destinationAnchor } from '../../explore/destinations';
 import type { Discover } from '../../explore/discoveries';
@@ -43,7 +41,6 @@ export interface ExploreContext {
   readonly insideEarth: () => void;
   readonly exoplanets: () => void;
   readonly cosmos: (source?: 'desi') => void;
-  readonly fetchJson?: Fetch;
   readonly investigation: (input: Investigation) => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
@@ -146,7 +143,7 @@ function spaceEntries(context: ExploreContext) {
       description: 'Compare light from galaxies and quasars as the universe expands.',
       questions: ['How does the redshift of quasars reveal the expansion of the universe?'],
       open: () => {
-        openDistantGalaxies(context.fetchJson);
+        context.pick('galaxy:distant');
       },
     },
     {

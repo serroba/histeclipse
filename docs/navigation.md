@@ -333,6 +333,10 @@ returns and **← Back** goes to the view before the flight. Browser Back goes t
 the close-up. A link with `galactic=` alone, such as a text result in **Search**, opens at the ring. A tap on
 **Omega Centauri** ends at [the whole cluster](omega-centauri.md), where **Go in** leads to its centre.
 
+**All the Milky Way's black holes**, in any one's story, comes back out to the whole Galaxy with
+their list open: the side panel's on a wide screen, unfolded if need be, and the drawer's on a
+phone. Browser Back returns to the one left.
+
 In **Search**, try "black hole eating a star". **Watch a black hole feed on a star** opens
 the stream in V616 Monocerotis (A0620−00) directly, as does the same view in **Explore → Space**
 (`?explore=feeding-black-hole`). The text result goes to the pair in the Galaxy, where **Go in**
@@ -397,6 +401,9 @@ the arms move with the model and fade as the reconstruction becomes less certain
 the Sun and Sagittarius A* use the calendar view. Back restores the previous geological age.
 
 Beyond the Milky Way, tap a nearby galaxy or a famous object's marker to fly to it.
+**Explore → Space → Distant galaxies** flies out to the farthest one measured, home far behind it.
+The corner says when its light left and how far away it was then and its region is today, and
+lists the others.
 The inspector shows the selected object. Use browser Back to restore the previous view.
 
 ### Inside Earth

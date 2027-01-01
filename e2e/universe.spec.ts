@@ -27,23 +27,23 @@ test('distant galaxies load separately and recover without reloading Earth @mobi
     await page.getByRole('tab', { name: 'Space', exact: true }).click();
   expect(requests).toEqual([]);
   await destination.click();
-  const viewer = page.getByRole('dialog', { name: 'Distant galaxies' });
-  await expect(viewer.getByRole('alert')).toBeVisible();
+  // Out to the farthest galaxy measured, with nothing over the view.
+  await expect(page).toHaveURL(/cosmos=webb-mom-z14/);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  const guide = page.locator('.sky-coverage');
+  await expect(guide).toContainText('distant objects', { timeout: 30_000 });
+  if ((await guide.getAttribute('open')) === null) await guide.locator('summary').first().click();
   available = true;
-  await viewer.getByRole('button', { name: 'Try again' }).click();
-  await expect(viewer).toContainText('283 million years');
-  expect(requests).toEqual([
-    base + 'manifest.json',
-    base + 'manifest.json',
-    base + 'landmarks.json',
-  ]);
-  await viewer.getByRole('combobox').selectOption('3c-273');
-  await expect(viewer).toContainText('0.158');
-  await viewer.locator('summary').click();
+  await guide.getByRole('button', { name: /distant objects/ }).click();
+  const reading = guide.locator('.distant-reading');
+  await expect(reading).toContainText('MoM-z14');
+  await expect(reading).toContainText('283 million years');
+  await expect(page.locator('.distant-pin')).toHaveCount(16);
+  await guide.getByLabel('Distant objects').selectOption('3c-273');
+  await expect(reading).toContainText('z = 0.158');
+  await guide.locator('.distant-credit > summary').click();
   // One link per credited paper: the fourteen redshifts and the two for the model.
-  await expect(viewer.locator('details a')).toHaveCount(16);
-  expect(requests).toHaveLength(3);
-  await viewer.getByRole('button', { name: 'Close' }).click();
-  await expect(viewer).toBeHidden();
+  await expect(guide.locator('.distant-credit a')).toHaveCount(16);
+  expect(requests.filter((url) => url.endsWith('landmarks.json'))).toHaveLength(1);
   await expect(page.getByRole('button', { name: 'Explore', exact: true })).toBeVisible();
 });

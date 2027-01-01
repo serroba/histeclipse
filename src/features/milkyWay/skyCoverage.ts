@@ -285,7 +285,7 @@ export function skyCoverage(
     'distant objects',
     () => loadLandmarks(fetchJson, 'automatic'),
     (data) => {
-      labels = distantNames(data.records, pins, detail, distant, fly);
+      labels = distantNames(data, pins, detail, distant, fly);
     },
     invalidate,
   );

@@ -108,18 +108,56 @@ describe('the Milky Way beside the globe', () => {
     expect(all()?.textContent).toBe('All the Milky Way’s black holes');
     all()?.click();
     expect(change.mock.calls.at(-1)?.[0](on).topic).toBe('black-holes');
-    expect(document.querySelector('.black-holes')).toBeNull();
-    // Folded away, the list opens by itself.
-    panel()?.classList.add('is-folded');
+    // Folded away, it unfolds for it.
+    panel()?.querySelector<HTMLButtonElement>('.globe-panel-fold')?.click();
+    expect(panel()?.classList.contains('is-folded')).toBe(true);
     all()?.click();
-    expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
+    expect(panel()?.classList.contains('is-folded')).toBe(false);
   });
 
-  it('leads from a phone’s row to the list of black holes, and to a star’s planets (#2322)', () => {
+  it('goes out to the whole Galaxy from one of its black holes, for the list of them all', () => {
+    const { shown, panel, change, setCamera } = mounted();
+    const there: ViewState = { ...off, galactic: 'gaia-bh1' };
+    let current = there;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
+    });
+    shown.show?.(there, JD);
+    expect(panel()?.hidden).toBe(true);
+    shown.pick?.('black-holes');
+    // One step for browser Back, to the one it was asked from.
+    expect(change).toHaveBeenNthCalledWith(1, expect.any(Function), 'step');
+    expect(change).toHaveBeenNthCalledWith(2, expect.any(Function));
+    expect(current).toMatchObject({ topic: 'black-holes', galactic: null, hole: null });
+    expect(current.camera.distance).toBeGreaterThan(1e14);
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(current.camera);
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+
+  it('flies out to the farthest galaxy measured, one step from the view before', () => {
+    const { shown, change, setCamera } = mounted();
+    // Nowhere to look from before the first draw.
+    shown.pick?.('distant');
+    expect(change).not.toHaveBeenCalled();
+    let current: ViewState = off;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
+    });
+    shown.show?.(off, JD);
+    shown.pick?.('distant');
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 'step');
+    expect(current).toMatchObject({ cosmos: 'webb-mom-z14', focus: 'earth', view: 'free' });
+    // A third farther than it is: 33.9 billion light-years.
+    expect(current.camera.distance / (9.4607e12 / 6378.137)).toBeCloseTo(45.1e9, -9);
+    // Flown to, not put there at once.
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(current.camera);
+  });
+
+  it('leads from a phone’s row to a star’s planets (#2322)', () => {
     const { shown, change } = mounted();
     shown.show?.(off, JD);
-    shown.pick?.('black-holes');
-    expect(document.querySelector<HTMLDialogElement>('.black-holes')?.open).toBe(true);
     shown.pick?.('system-70890');
     expect(change.mock.calls.at(-1)?.[0](off)).toEqual({ ...off, exo: '70890' });
     // Both shortcuts at the top of Black holes, in the drawer (#2333).

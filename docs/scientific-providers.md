@@ -1,6 +1,6 @@
 # Independent scientific data for one frontend
 
-Local datasets continue to use the site's relative base and their existing contracts. The first independent provider is [Histeclipse Universe](https://github.com/serroba/histeclipse-universe). Open **Explore → Space → Distant galaxies** to request its catalogue. The browser combines these measurements with the local publication registry. Selecting another object uses the loaded records. An unavailable provider leaves the rest of the app usable.
+Local datasets continue to use the site's relative base and their existing contracts. The first independent provider is [Histeclipse Universe](https://github.com/serroba/histeclipse-universe). **Explore → Space → Distant galaxies** flies out to the farthest galaxy in its catalogue, which is requested once the view is that far out. The browser combines these measurements with the local publication registry. Selecting another object uses the loaded records. An unavailable provider leaves the rest of the app usable.
 
 ## Choosing where data lives
 
@@ -364,7 +364,7 @@ The [provider's data notes](https://serroba.github.io/histeclipse-universe/desi.
 
 Each interval includes its lower limit and excludes its upper limit before rounding. The first two samples share `context.json` (442,886 bytes), the other two share `deep.json` (321,750 bytes). Each loads only when the zoom reaches its region. No individual survey files are served from the frontend. If several positions project into one small screen cell, the mark stays at an observed position and brightens with the number of sampled points. The sample favours nearby galaxies. Neither brightness nor gaps measure true galaxy density.
 
-The five distant objects use the same redshifts and distances as **Distant galaxies**, paired with [published sky positions](../src/features/milkyWay/distantPositions.ts). Select a diamond or use **Partial sky coverage → Distant objects** for the light travel time, distance estimates and references. The main DESI samples reach about 22.7 billion light-years. Only individual named objects extend farther. The horizon remains available offline.
+The 16 distant objects are the catalogue's, paired with [published sky positions](../src/features/milkyWay/distantPositions.ts). Select a diamond or use **Partial sky coverage → Distant objects** for the light travel time, distance estimates and references. The main DESI samples reach about 22.7 billion light-years. Only individual named objects extend farther. The horizon remains available offline.
 
 The constellation route also uses the existing Universe overviews. Beyond a camera distance of 1.6 million light-years it requests the nearby HECATE sample. At 70 million light-years it adds the DESI and 6dF overview tiles. A cold journey through all three uses six files including the shared manifest, 677,785 bytes before compression. No finer tiles are requested. When the provider is unavailable, local landmarks and the observable horizon still work.
 

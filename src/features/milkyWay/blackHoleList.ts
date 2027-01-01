@@ -7,7 +7,6 @@
 
 import { valueOf, type BlackHole, type BlackHoleKind } from '../../data/blackHoles';
 import type { LayerLoad } from '../../state/activeLayers';
-import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { BLACK_HOLE_KINDS, briefDistance, briefMass } from './blackHoleFacts';
 import { overflow } from './overflow';
@@ -91,12 +90,6 @@ function listed(
   });
 }
 
-export interface BlackHoleList {
-  /** Open it, or fill it as the file loads: `holes` null until then, `load` how that stands. */
-  show(holes: readonly BlackHole[] | null, load: LayerLoad | null): void;
-  readonly isOpen: () => boolean;
-}
-
 /** What stands in the list's place until its file is here. */
 function waiting(load: LayerLoad | null): HTMLParagraphElement {
   if (load?.state !== 'failed') return element('p', { role: 'status' }, 'Loading…');
@@ -109,23 +102,6 @@ function waiting(load: LayerLoad | null): HTMLParagraphElement {
 export const BLACK_HOLES_SAID =
   'Every one weighed so far, and one in Omega Centauri that teams disagree about. The Galaxy is expected to hold tens to hundreds of millions ([El-Badry and others, 2026](elBadry2026LongPeriod)).';
 
-/** The dialog round the list: its title, what it holds, and the orders to pick. */
-function framed(close: HTMLElement, orders: HTMLElement, body: HTMLElement): HTMLDialogElement {
-  return element(
-    'dialog',
-    { class: 'black-holes', 'aria-labelledby': 'black-holes-title' },
-    element(
-      'header',
-      {},
-      element('h2', { id: 'black-holes-title' }, 'Black holes of the Milky Way'),
-      close,
-    ),
-    element('p', {}, ...citedText(BLACK_HOLES_SAID)),
-    orders,
-    body,
-  );
-}
-
 export interface BlackHoleRows {
   /** The orders to pick from, and the list under them. */
   readonly orders: HTMLElement;
@@ -134,7 +110,7 @@ export interface BlackHoleRows {
   fill(holes: readonly BlackHole[] | null, load: LayerLoad | null): void;
 }
 
-/** The list itself, in a dialog or in the Galaxy's drawer: `choose` is told the one tapped. */
+/** The list, in the Galaxy's drawer or side panel: `choose` is told the one tapped. */
 export function blackHoleRows(choose: (key: string) => void): BlackHoleRows {
   let order: Order = 'nearest';
   let shown: readonly BlackHole[] | null = null;
@@ -195,32 +171,5 @@ export function blackHoleRows(choose: (key: string) => void): BlackHoleRows {
       loading = load;
       fill();
     },
-  };
-}
-
-export function blackHoleList(choose: (key: string) => void): BlackHoleList {
-  const close = element(
-    'button',
-    { type: 'button', class: 'black-holes-close', 'aria-label': 'Close the black holes' },
-    '×',
-  );
-  const rows = blackHoleRows((key) => {
-    dialog.close();
-    choose(key);
-  });
-  const dialog = framed(close, rows.orders, rows.body);
-  close.addEventListener('click', () => {
-    dialog.close();
-  });
-  dialog.addEventListener('keydown', (event) => {
-    event.stopPropagation();
-  });
-  document.body.append(dialog);
-  return {
-    show(holes, load) {
-      rows.fill(holes, load);
-      if (!dialog.open) dialog.showModal();
-    },
-    isOpen: () => dialog.open,
   };
 }

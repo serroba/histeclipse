@@ -2,49 +2,6 @@
   color: #cfe9f5;
 }
 
-.black-holes {
-  width: min(620px, 95vw);
-  max-height: 90dvh;
-  padding: 0 20px 16px;
-  color: var(--ink);
-  background: #0a1020;
-  border: 1px solid #303e59;
-  border-radius: 18px;
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.black-holes[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-.black-holes::backdrop {
-  background: rgb(0 4 16 / 75%);
-}
-
-.black-holes header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 0 4px;
-}
-
-.black-holes h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.black-holes p {
-  margin: 0 0 10px;
-  color: #c7d0e6;
-}
-
-.black-holes p a {
-  color: var(--accent);
-}
-
-.black-holes-close,
 .black-holes-order button,
 .black-holes-body p button {
   color: inherit;
@@ -53,14 +10,6 @@
   border-radius: 9px;
   font: inherit;
   cursor: pointer;
-}
-
-.black-holes .black-holes-close {
-  width: 44px;
-  height: 44px;
-  font-size: 24px;
-  line-height: 1;
-  border-radius: 50%;
 }
 
 .black-holes-order {
@@ -84,10 +33,4 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-@media (max-width: 600px) {
-  .black-holes h2 {
-    font-size: 19px;
-  }
 }

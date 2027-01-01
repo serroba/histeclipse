@@ -1,15 +1,12 @@
 import { Vector3 } from 'three';
 import { TODAY } from '../../astro/expansion';
-import type { loadLandmarks } from '../../data/scientificSources';
 import { COSMIC_MARKS, markThreshold } from '../../deepTime/cosmicTime';
 import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { element } from '../../ui/dom';
 import type { Target } from './galaxyViews';
 import { hasRoom } from './nameRule';
 import { DISTANT_POSITIONS } from './distantPositions';
-import { REVISED_REDSHIFTS, REVISION_SOURCE } from './distantRevisions';
-
-type Landmark = Awaited<ReturnType<typeof loadLandmarks>>['records'][number];
+import { catalogueCredit, distantReading, type Landmark, type Landmarks } from './distantReading';
 
 function visible(x: number, y: number, view: Projection) {
   return x >= 12 && y >= 12 && x <= view.width - 12 && y <= view.height - 12;
@@ -63,56 +60,10 @@ function putName(
   return clear;
 }
 
-function reference(href: string, text: string) {
-  return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
-}
-
-/** The universe's age when the light left, in the unit that reads best. */
-function leftAt(ageGyr: number): string {
-  return ageGyr < 1
-    ? String(Math.round(ageGyr * 1000)) + ' million years'
-    : ageGyr.toFixed(1) + ' billion years';
-}
-
-/** A later reading of the same spectrum, when there is one (#1952). */
-function revision(item: Landmark) {
-  const z = REVISED_REDSHIFTS[item.id];
-  if (z === undefined) return [];
-  return [
-    element(
-      'p',
-      {},
-      'Read from where its light cuts off, the Lyman break, a redshift is less certain than from lines: dense gas around the galaxy can push it too high. A 2026 preprint finds emission lines in the same spectrum, mostly carbon’s C III], and reads z = ' +
-        String(z) +
-        ' instead. ',
-      reference(REVISION_SOURCE, 'Lines (preprint) ↗'),
-    ),
-  ];
-}
-
-function description(item: Landmark, source: string) {
-  return element(
-    'div',
-    { class: 'distant-reading' },
-    element('strong', {}, item.name + ' · z = ' + String(item.redshift)),
-    element(
-      'p',
-      {},
-      'Its light left when the universe was about ' +
-        leftAt(item.ageGyr) +
-        ' old and travelled for about ' +
-        item.lookbackGyr.toFixed(1) +
-        ' billion years. As space expanded, its region went from ' +
-        item.emissionGly.toFixed(1) +
-        ' to ' +
-        item.comovingGly.toFixed(1) +
-        ' billion light-years away, in the Planck model.',
-    ),
-    ...revision(item),
-    reference(item.reference, 'Observation ↗'),
-    ' · ',
-    reference(source, 'Sky position ↗'),
-  );
+/** Open what is told of the one selected, at the top of its corner. */
+function unfold(guide: HTMLDetailsElement): void {
+  guide.open = true;
+  if (guide.parentElement) guide.parentElement.scrollTop = guide.offsetTop;
 }
 
 function followTarget(
@@ -138,7 +89,7 @@ function followTarget(
       marks.unshift(mark);
       chooser.value = mark.item.id;
       choose();
-      guide.open = true;
+      unfold(guide);
     }
   };
 }
@@ -161,11 +112,11 @@ function visitLandmark(
   });
 }
 
-/** Draw the same observations as Distant galaxies using their published coordinates, each
- * from the universe's age when its light left (#1952). A list keeps targets reachable when
- * projections overlap. */
+/** Draw the distant galaxies and quasars at their published coordinates, each from the
+ * universe's age when its light left (#1952). A list keeps targets reachable when projections
+ * overlap. */
 export function distantNames(
-  records: Landmark[],
+  catalogue: Landmarks,
   root: HTMLElement,
   guide: HTMLDetailsElement,
   holder: HTMLElement,
@@ -179,8 +130,8 @@ export function distantNames(
     element('option', { value: '' }, 'Distant objects…'),
   );
   const card = element('div', { 'aria-live': 'polite' });
-  holder.append(chooser, card);
-  const marks = records.flatMap((item) => {
+  holder.append(chooser, card, catalogueCredit(catalogue));
+  const marks = catalogue.records.flatMap((item) => {
     const coords = DISTANT_POSITIONS[item.id];
     if (!coords) return [];
     const position = equatorial(coords.ra, coords.dec, 1000 * item.comovingGly);
@@ -193,8 +144,7 @@ export function distantNames(
     button.onclick = () => {
       chooser.value = item.id;
       visit();
-      guide.open = true;
-      if (guide.parentElement) guide.parentElement.scrollTop = guide.offsetTop;
+      unfold(guide);
     };
     root.append(button);
     // Catalogue ages are rounded to a million years. A clock stop can be more precise.
@@ -207,12 +157,12 @@ export function distantNames(
     for (const { button, item, source } of marks) {
       const selected = chooser.value === item.id;
       button.setAttribute('aria-pressed', String(selected));
-      if (selected) card.append(description(item, source));
+      if (selected) card.append(distantReading(item, source, catalogue.records));
     }
   }
   function visit() {
     choose();
-    visitLandmark(records, chooser.value, stretch, fly);
+    visitLandmark(catalogue.records, chooser.value, stretch, fly);
   }
   chooser.onchange = visit;
   const select = followTarget(marks, chooser, guide, choose);

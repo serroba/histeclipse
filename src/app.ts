@@ -355,7 +355,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     skyTime: { store, stop, step, deltaT: clock.deltaT },
     insideEarth: interior.open,
     cosmos: cosmos.open,
-    fetchJson,
     opener,
     pick: (key) => features.pick(key),
     search: texts.search,
