@@ -197,6 +197,18 @@ export function foldable(panel: HTMLElement, storage: Storage | null = pageStora
   panel.prepend(button);
 }
 
+/** Unfold `panel`, and its column, for what was asked for in it. */
+export function unfold(panel: HTMLElement): void {
+  const column = panel.closest('.globe-panels');
+  for (const [folded, button] of [
+    [panel, ':scope > .globe-panel-fold'],
+    [column, ':scope > .globe-panels-grip'],
+  ] as const) {
+    if (folded?.classList.contains('is-folded') !== true) continue;
+    folded.querySelector<HTMLButtonElement>(button)?.click();
+  }
+}
+
 /**
  * Beside the globe, tell the page when the column shows, goes or changes width. Its height
  * changes with every row opened in it, and says nothing new.

@@ -269,6 +269,9 @@ function onPhone(
   return { topic, where: { inside, view: map }, colourBy: state.colourBy, lit: state.lit };
 }
 
+/** The Galaxy with its black holes named and listed. */
+export const listingHoles = (state: ViewState): ViewState => ({ ...state, topic: 'black-holes' });
+
 /**
  * The drawer, on phones alone: what the Galaxy shows, with the topic open added to it. Its topics
  * depend on how far out the camera is. In deep time only the map remains.
@@ -286,7 +289,7 @@ export function topicsOnPhones(
     space: Space | null,
     map: GalaxyView | null,
   ) => (Space & { readonly topic: TopicShown | null }) | null;
-  /** Open the black holes' whole list in the drawer: false where there is no drawer to open. */
+  /** Open the black holes' whole list in the drawer: false where there is none yet to open. */
   readonly browse: () => boolean;
   /** The black holes' file has come, or failed. */
   readonly refill: () => void;
@@ -335,9 +338,10 @@ export function topicsOnPhones(
       return space && { ...space, topic: seen?.topic ?? null };
     },
     browse() {
-      if (!height.shown) return false;
+      if (!phone.matches) return false;
       height.open = 'full';
-      context.change((state) => ({ ...state, topic: 'black-holes' }));
+      if (!height.shown) return false;
+      context.change(listingHoles);
       tell();
       return true;
     },

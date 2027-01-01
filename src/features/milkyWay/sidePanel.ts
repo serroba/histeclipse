@@ -13,12 +13,12 @@ import type { GalaxyTopic } from '../../state/slices/galaxy';
 import { withLayer, type ViewState } from '../../state/viewState';
 import { formatMa } from '../../time/format';
 import { element } from '../../ui/dom';
-import { joinGlobePanels } from '../../ui/globePanels';
+import { joinGlobePanels, unfold } from '../../ui/globePanels';
 import type { FeatureContext } from '../feature';
 import { drawerBody } from './drawerBody';
 import { DRAWER_TOPICS } from './drawerTopics';
 import type { GalaxyView } from './galaxyPanel';
-import { insideGalaxy, type DrawerShown } from './galaxyTopics';
+import { insideGalaxy, listingHoles, type DrawerShown } from './galaxyTopics';
 import { markNearby, nearbyTopic } from './topicRow';
 import { topicAt, WHOLE_FROM, type TopicShown } from './topicLight';
 import './galaxyTopics.css';
@@ -128,15 +128,15 @@ function parts(does: PanelDoes, open: () => PanelOpen | null, shut: () => void) 
   return { root, buttons, body };
 }
 
-/** Whether the panel is there to read, told by the panel once it is made. */
+/** Unfolds the panel, and says whether it is there to read: told by the panel once it is made. */
 export interface PanelStands {
-  seen: () => boolean;
+  unfold: () => boolean;
 }
 
 /** The panel; null takes it away. */
 export function galaxyPanel(
   does: PanelDoes,
-  stands: PanelStands = { seen: () => false },
+  stands: PanelStands = { unfold: () => false },
 ): LayerFactory<PanelShown | null> {
   return (host) => {
     let input: PanelShown | null = null;
@@ -150,8 +150,10 @@ export function galaxyPanel(
     const { root, buttons, body } = parts(does, () => at, shut);
     joinGlobePanels(host.container, root, 6);
     host.pickable(root);
-    // Folded to its name, or the whole column to its grip, it has nothing to read.
-    stands.seen = () => at !== null && root.closest('.is-folded') === null;
+    stands.unfold = () => {
+      unfold(root);
+      return at !== null;
+    };
 
     /** The open one's words, under the row with its button pressed. */
     function fill(next: PanelShown, open: PanelOpen): void {
@@ -213,7 +215,7 @@ export interface PanelBeside {
   readonly show: (state: ViewState, whole: TopicShown | null) => void;
   /** The same again, with what has changed beside the state: a file come, a click's finds. */
   readonly again: () => void;
-  /** Open the black holes' whole list in the panel: false where there is no panel to open. */
+  /** Open the black holes' whole list in the panel: false where there is none yet to open. */
   readonly browse: () => boolean;
 }
 
@@ -228,7 +230,7 @@ export function panelBeside(
     readonly picked: string | null;
   },
 ): PanelBeside {
-  const stands: PanelStands = { seen: () => false };
+  const stands: PanelStands = { unfold: () => false };
   const panel = context.globe.addLayer(
     galaxyPanel(
       {
@@ -270,8 +272,8 @@ export function panelBeside(
     },
     again,
     browse() {
-      if (!stands.seen()) return false;
-      context.change((state) => ({ ...state, topic: 'black-holes' }));
+      if (!stands.unfold()) return false;
+      context.change(listingHoles);
       return true;
     },
   };

@@ -42,9 +42,13 @@ test('find the nearest black hole in the list, and another by its ring @mobile',
   await story.getByText('How do we know?').click();
   await expect(story).toContainText('times the Sun’s mass');
   await story.getByRole('button', { name: /All the Milky Way’s black holes/ }).click();
-  const list = page.getByRole('dialog', { name: 'Black holes of the Milky Way' });
-  await expect(list.getByRole('listitem')).toHaveCount(83);
-  await list.getByRole('listitem').first().getByRole('button').click();
+  // Back out to the whole Galaxy, its list of them open beside it: nothing over the view.
+  await expect(page).toHaveURL(/topic=black-holes/);
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  const list = page.locator('[data-hole]');
+  await expect(list).toHaveCount(83);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await list.first().click();
   await expect(stage).toHaveAccessibleName('Gaia BH27, close up');
   await expect(globe).toHaveAttribute('data-framed', 'galactic:gaia-bh27');
   expect(asked).toHaveLength(1);

@@ -224,9 +224,21 @@ it('loads landmarks only on reaching their distance, keeps original observations
   if (!menu) throw new Error('Missing list');
   menu.value = 'jades-gs-z14-0';
   menu.dispatchEvent(new Event('change'));
-  expect(notes.querySelector('.distant-reading')?.textContent).toContain(
-    'to 33.7 billion light-years away, in the Planck model',
-  );
+  // How far away it was and its region is, on one scale for them all.
+  const bars = [...notes.querySelectorAll('.galaxy-distance')];
+  expect(bars.map((bar) => bar.textContent)).toEqual([
+    'When the light left2.2',
+    'The same region today33.7',
+  ]);
+  expect(bars.map((bar) => bar.querySelector('meter')?.getAttribute('max'))).toEqual([
+    '33.857',
+    '33.857',
+  ]);
+  // Whose measurements they are, and the model.
+  const credit = notes.querySelector('.distant-credit')?.textContent;
+  expect(credit).toContain('Schmidt');
+  expect(credit).toContain('Flat ΛCDM');
+  expect(credit).toContain('Accessed 2026-12-21 · Licence · ');
   expect(notes.querySelector('.distant-reading')?.textContent).toContain(
     'about 290 million years old',
   );

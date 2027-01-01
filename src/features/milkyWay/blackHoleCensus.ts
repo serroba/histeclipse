@@ -1,6 +1,6 @@
 /**
- * The Milky Way's weighed black holes (`data/blackHoles.ts`): their rings in the Galaxy and the
- * list to browse, both waiting for the file where it has not come yet. It is fetched once the
+ * The Milky Way's weighed black holes (`data/blackHoles.ts`): their rings in the Galaxy and what
+ * its drawer or side panel lists, both waiting for the file where it has not come yet. It is fetched once the
  * camera heads out to the Galaxy, on a link to one of them, or when the list is opened.
  */
 
@@ -10,7 +10,6 @@ import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext } from '../feature';
 import { blackHoleDoor } from './blackHoleDoor';
 import { blackHoleDots, type BlackHoleDotsInput } from './blackHoleDots';
-import { blackHoleList, type BlackHoleList } from './blackHoleList';
 import { heldBack } from './heldBack';
 import type { HolesListed } from './galaxyTopics';
 
@@ -34,22 +33,20 @@ export interface BlackHoleCensus {
 export function blackHoleCensus(
   context: FeatureContext<'camera' | 'cards'>,
   travel: () => { pick(key: string): void },
-  /** A phone's drawer (`galaxyTopics.ts`), which lists them in the list's place when it is up. */
-  drawer: () => { browse(): boolean; refill(): void } | null = () => null,
+  /** Where they are listed (`galaxyTopics.ts`, `sidePanel.ts`): opened, and filled again. */
+  list: () => { open(): void; refill(): void },
 ): BlackHoleCensus {
   const pick = (key: string) => {
     travel().pick(key);
   };
   let last: CensusShown | null = null;
-  let list: BlackHoleList | null = null;
   let visited: { key: string; jd: number } | null = null;
   function draw(): void {
     const holes = load.value();
     dots.update(last && { ...last, holes });
     const hole = holes?.find(({ key }) => key === visited?.key);
     door.update(hole && visited ? { hole, jd: visited.jd } : null);
-    if (list?.isOpen() === true) list.show(holes, load.report(true));
-    drawer()?.refill();
+    list().refill();
   }
   const load = loadOnce<readonly BlackHole[]>({
     fetch: () => loadBlackHoles(`${context.base}data/black-holes.json`, context.fetchJson),
@@ -97,9 +94,7 @@ export function blackHoleCensus(
     listed: () => ({ holes: load.value(), load: load.report(true), want }),
     browse(): void {
       load.want();
-      if (drawer()?.browse() === true) return;
-      list ??= blackHoleList(pick);
-      list.show(load.value(), load.report(true));
+      list().open();
     },
     show(next: CensusShown | null): void {
       last = next;

@@ -31,11 +31,11 @@ import { centreWays, galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyHere } from './galaxyHere';
 import { galaxyLayer } from './galaxyLayer';
 import { panelBeside, type PanelBeside } from './sidePanel';
-import { insideGalaxy, topicsOnPhones } from './galaxyTopics';
+import { insideGalaxy, topicsOnPhones, listingHoles } from './galaxyTopics';
 import { visitFlare } from './flareJourney';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
-import { flier, localGroup, neighbourhood, solarSystem } from './galaxyWays';
+import { farthestGalaxy, flier, localGroup, neighbourhood, solarSystem } from './galaxyWays';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { LIT_PICK, litBy } from './starChart';
@@ -113,14 +113,13 @@ export const milkyWayFeature = feature({
       () => travel,
       pickArm,
       panel,
-      () => {
-        places.again();
-      },
+      () => ({ places, faceOn }),
     );
     const outer = context.globe.addLayer(outerLayer(context, compare));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context, here.stars, file);
     const fly = flier(context, () => turned);
+    const distant = farthestGalaxy(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
     const { faceOn, vantage, leave } = faceOnFlight(context, fly, () =>
       last === null || turned === null ? null : { state: last, turned },
@@ -173,7 +172,7 @@ export const milkyWayFeature = feature({
         centre.show(state, jdTT, sunKm);
         cluster.show(state, sunKm);
       },
-      pick: picks(context, { go, holes, figures, centre, travel }),
+      pick: picks(context, { go, holes, figures, distant, centre, travel }),
     };
   },
 });
@@ -232,17 +231,23 @@ function listedHoles(
   travel: () => { pick(key: string): void },
   pickArm: (arm: string | null) => void,
   panel: Pick<PanelBeside, 'again' | 'browse'>,
-  arrived: () => void,
+  /** Who tells of the place the view is at, and the way out to the whole Galaxy. */
+  to: () => { readonly places: { again(): void }; readonly faceOn: () => void },
 ) {
   // Their file come, or failed, or a tap's finds: the drawer's list says so, and the side panel's,
   // and the story of the one gone to.
   const refill = (): void => {
     topics.refill();
     panel.again();
-    arrived();
+    to().places.again();
   };
   const holes = blackHoleCensus(context, travel, () => ({
-    browse: () => topics.browse() || panel.browse(),
+    open() {
+      if (topics.browse() || panel.browse()) return;
+      // Nowhere to list them here: they are in the whole Galaxy, one step back from there.
+      context.change(listingHoles, 'step');
+      to().faceOn();
+    },
     refill,
   }));
   const topics: ReturnType<typeof topicsOnPhones> = topicsOnPhones(
@@ -271,6 +276,8 @@ function picks(
     readonly go: Pick<GalaxyGoes, 'exoplanets' | 'winds'>;
     readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
     readonly figures: Pick<FigureView, 'pick'>;
+    /** Out to the farthest galaxy measured. */
+    readonly distant: () => void;
     readonly centre: Pick<ReturnType<typeof centreView>, 'pick'>;
     readonly travel: Pick<ReturnType<typeof galaxyTravel>, 'pick' | 'visitHole'>;
   },
@@ -282,6 +289,7 @@ function picks(
     else if (id === 'winds') to.go.winds();
     else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();
+    else if (id === 'distant') to.distant();
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
     // A figure's name, or a name among the black hole's stars.
     else if (id === 'figure') to.figures.pick();

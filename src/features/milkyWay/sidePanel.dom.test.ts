@@ -47,7 +47,7 @@ function mounted() {
     pickArm: vi.fn(),
     beyond: vi.fn(),
   };
-  const stands: PanelStands = { seen: () => false };
+  const stands: PanelStands = { unfold: () => false };
   const panel = galaxyPanel(
     does,
     stands,
@@ -115,14 +115,14 @@ describe('the Galaxy’s side panel on a wide screen (#2343)', () => {
   it('is its row alone at rest, and opens a topic that the same button shuts', () => {
     const { panel, does, root, body, button, pressed, container, stands } = mounted();
     expect(root()?.hidden).toBe(true);
-    expect(stands.seen()).toBe(false);
+    expect(stands.unfold()).toBe(false);
     panel.update(shows());
     expect(root()?.hidden).toBe(false);
     expect(root()?.dataset['open']).toBe('rest');
     expect(body()?.hidden).toBe(true);
     expect(pressed()).toEqual([]);
     expect(container.hasAttribute('data-galaxy-panel')).toBe(true);
-    expect(stands.seen()).toBe(true);
+    expect(stands.unfold()).toBe(true);
 
     button('black-holes')?.click();
     expect(does.choose).toHaveBeenLastCalledWith('black-holes');
@@ -188,7 +188,7 @@ describe('the Galaxy’s side panel on a wide screen (#2343)', () => {
     panel.update(shows());
     from(WHOLE_FROM / 2);
     expect(root()?.hidden).toBe(true);
-    expect(stands.seen()).toBe(false);
+    expect(stands.unfold()).toBe(false);
     from(MILKY_WAY_DISTANCE);
     expect(root()?.hidden).toBe(false);
     // Nothing is laid out again while nothing changes.
@@ -220,12 +220,17 @@ describe('the Galaxy’s side panel on a wide screen (#2343)', () => {
     expect(body()?.querySelector('h2')?.textContent).toBe('Planetary systems');
   });
 
-  it('has nothing to read while it is folded away', () => {
+  it('unfolds, and its column with it, for what is asked for in it', () => {
     const { panel, root, stands } = mounted();
     panel.update(shows({ topic: 'stars', whole: 'stars' }));
-    expect(stands.seen()).toBe(true);
-    root()?.classList.add('is-folded');
-    expect(stands.seen()).toBe(false);
+    const column = root()?.closest('.globe-panels');
+    root()?.querySelector<HTMLButtonElement>('.globe-panel-fold')?.click();
+    column?.querySelector<HTMLButtonElement>('.globe-panels-grip')?.click();
+    expect(root()?.classList.contains('is-folded')).toBe(true);
+    expect(column?.classList.contains('is-folded')).toBe(true);
+    expect(stands.unfold()).toBe(true);
+    expect(root()?.classList.contains('is-folded')).toBe(false);
+    expect(column?.classList.contains('is-folded')).toBe(false);
   });
 
   it('is made without being told where it stands', () => {

@@ -650,7 +650,7 @@ describe('the drawer on phones alone', () => {
     topics({ ...outside, topic: 'black-holes' }, space);
     expect(root()?.dataset['position']).toBe('full');
     expect(lines()).toHaveLength(2 + 3 + 83);
-    // The state has not yet followed the camera into the Galaxy.
+    // On the way in, or on a visit to one of them, there is none to open yet.
     at.from(1e12);
     expect(drawer.browse()).toBe(false);
   });

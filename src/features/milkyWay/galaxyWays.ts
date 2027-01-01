@@ -3,11 +3,12 @@
  * to the stars round the Sun, home to the planets, and out to the Local Group.
  */
 
-import { GALAXY_VIEW } from '../../state/slices/display';
+import { WEBB_GALAXIES } from '../../data/webbGalaxies';
+import { COSMOS_START, GALAXY_VIEW } from '../../state/slices/display';
 import type { Matrix3 } from '../../astro/matrix';
 import { withLayer, type GlobeCamera } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
-import { OUTER_START } from './outerLayer';
+import { OUTER_START, webbCamera } from './outerLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
@@ -35,6 +36,34 @@ export function flier(
       camera: to,
     }));
     context.camera.setCamera(to);
+  };
+}
+
+/**
+ * Out to the farthest galaxy with a measured distance, home far behind it. The view tells of it,
+ * and lists the others measured (`distantNames.ts`).
+ */
+export function farthestGalaxy(
+  context: FeatureContext<'camera' | 'cards'>,
+  turned: () => Matrix3 | null,
+): () => void {
+  return () => {
+    const now = turned();
+    const [farthest] = WEBB_GALAXIES;
+    const camera = now === null ? null : webbCamera(farthest, window.innerWidth, now);
+    if (camera === null) return;
+    context.change(
+      (state) => ({
+        ...state,
+        ...COSMOS_START,
+        ...GALAXY_VIEW,
+        cosmos: `webb-${farthest.id}`,
+        close: null,
+        camera,
+      }),
+      'step',
+    );
+    context.camera.setCamera(camera);
   };
 }
 
