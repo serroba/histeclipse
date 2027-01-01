@@ -111,7 +111,8 @@ test('arriving at the Milky Way from Earth shows it face on, filling the screen 
     await expect(page).toHaveURL(/cam=[-\d.]+,[-\d.]+,2[\d.]+/);
     const target = await globe.getAttribute('data-target');
     const distance = await globe.getAttribute('data-distance');
-    await page.goto(page.url());
+    // Not `goto(page.url())`: the address may change before it opens, and that adds a step to Back.
+    await page.reload();
     await globeRendered(page);
     await expect(globe).toHaveAttribute('data-target', target ?? '');
     await expect(globe).toHaveAttribute('data-distance', distance ?? '');
