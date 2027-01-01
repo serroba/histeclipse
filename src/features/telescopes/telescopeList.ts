@@ -6,12 +6,12 @@
  * Pure: no DOM.
  */
 
+import { BAND_WORDS } from '../../data/telescopeCard';
 import { BANDS, stateIn, yearOf, type Telescope, type Telescopes } from '../../data/telescopes';
 import { withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import { SPACE_SCENES } from '../../models/spaceScenes';
-import { BAND_WORDS } from './telescopeMarks';
 
 export type Kind = 'all' | Telescope['kind'];
 export type Band = (typeof BANDS)[number];

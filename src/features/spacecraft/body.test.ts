@@ -10,6 +10,7 @@ import type { JulianDay } from '../../time/julianDay';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
+import type { Thing } from '../../ui/told/things';
 import { spacecraftFeature } from '.';
 import { mountSpacecraft } from './body';
 import { craftModel } from './craftModelLayer';
@@ -37,6 +38,12 @@ function fakeContext(options: {
   const models: unknown[] = [];
   const held: unknown[] = [];
   const cards: MarkerCardContent[] = [];
+  const told: (Thing | null)[] = [];
+  const setCamera = vi.fn();
+  let view = on;
+  const change = vi.fn((update: (state: ViewState) => ViewState) => {
+    view = update(view);
+  });
   const rail: [boolean, boolean][] = [];
   const planets = { position: () => [0, AU, 0] } as unknown as PlanetEphemeris;
   const refresh = vi.fn();
@@ -78,9 +85,13 @@ function fakeContext(options: {
     },
     notify,
     cards: {
-      show: (card: MarkerCardContent) => cards.push(card),
-      open: () => cards.length > 0,
+      tell: (_: string, thing: Thing | null) => {
+        told.push(thing);
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
     },
+    camera: { setCamera },
+    change,
     anchors: { open: openAnchor },
     ephemerides: {
       planets: () => (options.planetsLoaded ? planets : null),
@@ -105,6 +116,13 @@ function fakeContext(options: {
     models,
     held,
     cards,
+    told,
+    setCamera,
+    /** The view the feature asked for, from `from`. */
+    from(start: ViewState) {
+      view = start;
+    },
+    view: () => view,
     rail,
     refresh,
     notify,
@@ -204,8 +222,8 @@ describe('the spacecraft as a feature', () => {
     expect(drawn.at(-1)).toBeNull();
   });
 
-  it('Given Earth close up after 1990, Then Hubble is drawn about it, with its card; from further off, or before it flew, it is not (#795)', async () => {
-    const { context, drawn, cards, refresh } = fakeContext({ planetsLoaded: true });
+  it('Given Earth close up after 1990, Then Hubble is drawn about it, and flown to; from further off, or before it flew, it is not (#795)', async () => {
+    const { context, drawn, view, refresh } = fakeContext({ planetsLoaded: true });
     const craft = mountSpacecraft(context);
     craft.show?.(on, JD_2010);
     await vi.waitFor(() => {
@@ -230,8 +248,9 @@ describe('the spacecraft as a feature', () => {
     craft.show?.(on, JD_2010 - 25 * 365.25);
     expect(ids()).not.toContain('S20580');
 
+    craft.show?.(on, JD_2010);
     craft.pick?.('S20580');
-    expect(cards.at(-1)?.title).toBe('Hubble Space Telescope');
+    expect(view().on).toEqual({ kind: 'craft', id: 's20580' });
   });
 
   it('draws nothing while its layer is off, and offers its icon in the globe view', () => {
@@ -248,7 +267,7 @@ describe('the spacecraft as a feature', () => {
     expect(rail).toEqual([[false, true]]);
   });
 
-  it('loads the record and paths once, then draws the craft in flight and opens a card on a tap', async () => {
+  it('loads the record and paths once, then draws the craft in flight and tells of one on a tap', async () => {
     const { context, drawn, cards, refresh, loadPlanets } = fakeContext({ planetsLoaded: false });
     const craft = mountSpacecraft(context);
     craft.show?.(on, JD_2010);
@@ -264,9 +283,7 @@ describe('the spacecraft as a feature', () => {
     expect(flying.length).toBeGreaterThan(5);
     expect(flying.every(({ km }) => km.every(Number.isFinite))).toBe(true);
 
-    const first = flying[0];
-    if (first === undefined) throw new Error('no craft in flight');
-    craft.pick?.(first.id);
+    craft.pick?.('D00578'); // Voyager 1, out among the planets.
     expect(cards).toHaveLength(1);
     craft.pick?.('no-such-craft');
     expect(cards).toHaveLength(1);
@@ -371,14 +388,16 @@ describe('the spacecraft as a feature', () => {
     );
   });
 
-  it('opens discoveries from the Gaia spacecraft and returns to its card', async () => {
+  it('Given Gaia gone to, Then its finds are told in the same place, and lead back to it', async () => {
     const { context, cards, refresh } = fakeContext({ planetsLoaded: true });
     const craft = mountSpacecraft(context);
-    craft.show?.(on, JD_2010);
+    const onGaia: ViewState = { ...on, on: { kind: 'craft', id: 'd00937' } };
+    const jd2020 = 2458850;
+    craft.show?.(onGaia, jd2020);
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalled();
     });
-    craft.pick?.('D00937');
+    craft.show?.(onGaia, jd2020);
     const original = cards.at(-1);
     expect(original?.related?.[0]?.label).toBe('Explore Gaia’s discoveries');
     original?.related?.[0]?.run();
@@ -387,37 +406,53 @@ describe('the spacecraft as a feature', () => {
     expect(cards.at(-1)?.title).toBe(original?.title);
   });
 
-  it('Given Webb’s card, Then its pictures are asked for once and shown in it; other craft have none (#798)', async () => {
-    const { context, cards, refresh } = fakeContext({ planetsLoaded: true });
+  it('Given the camera on Webb, Then its pictures are asked for once and told with it; other craft have none (#798)', async () => {
+    const { context, cards, told, refresh } = fakeContext({ planetsLoaded: true });
     const craft = mountSpacecraft(context);
-    craft.show?.(on, JD_2010);
+    const onWebb: ViewState = { ...on, on: { kind: 'craft', id: 'd01093' } };
+    const jd2023 = 2459945.5;
+    const shown = () => {
+      craft.show?.(onWebb, jd2023);
+      return cards.at(-1);
+    };
+    shown();
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalled();
     });
-    craft.pick?.('D01093');
     // At once, as the record has it; again with its pictures once they have come.
-    expect(cards.at(-1)?.title).toBe('James Webb Space Telescope');
-    expect(cards.at(-1)?.pictures).toBeUndefined();
+    expect(shown()?.pictures).toBeUndefined();
     await vi.waitFor(() => {
-      expect(cards.at(-1)?.pictures?.pictures).toHaveLength(8);
+      expect(shown()?.pictures?.pictures).toHaveLength(8);
     });
-    const shown = cards.at(-1)?.pictures;
-    expect(shown?.licence).toBe('CC BY 4.0');
-    expect(shown?.pictures[0]?.thumb).toBe('/pictures/webb/weic2209a-thumb.webp');
-    expect(shown?.pictures[0]?.released).toBe('12 July 2022');
+    const webb = cards.at(-1);
+    expect(webb?.pictures?.licence).toBe('CC BY 4.0');
+    expect(webb?.pictures?.pictures[0]?.thumb).toBe('/pictures/webb/weic2209a-thumb.webp');
+    expect(webb?.pictures?.pictures[0]?.released).toBe('12 July 2022');
+    // Its record as a telescope leads, and the same is said once.
+    await vi.waitFor(() => {
+      expect(shown()?.facts[0]).toEqual([
+        'What',
+        'The largest and most powerful observatory ever sent to space.',
+      ]);
+    });
+    const labels = cards.at(-1)?.facts.map(([label]) => label) ?? [];
+    expect(labels).toEqual(expect.arrayContaining(['Sees', 'Size', 'Set out', 'Pointing']));
+    expect(labels).not.toContain('Launched');
+    expect(cards.at(-1)?.related?.map(({ label }) => label)).toContain('All telescopes');
+    expect(told.at(-1)?.stays).toBe(true);
+    // As time plays, nothing is told again.
+    const before = told.length;
+    craft.show?.(onWebb, jd2023 + 1);
+    expect(told).toHaveLength(before);
 
-    const before = cards.length;
-    craft.pick?.('D00273');
-    expect(cards).toHaveLength(before + 1);
-    expect(cards.at(-1)?.pictures).toBeUndefined();
-
-    // Hubble's card has its own, already loaded.
-    craft.pick?.('S20580');
+    craft.show?.(on, jd2023);
+    expect(told.at(-1)).toBeNull();
+    craft.show?.({ ...on, on: { kind: 'craft', id: 's20580' } }, jd2023);
     expect(cards.at(-1)?.pictures?.source).toBe('ESA/Hubble');
     expect(cards.at(-1)?.pictures?.pictures[1]?.title).toBe('The Pillars of Creation');
   });
 
-  it('Given the pictures cannot be loaded, Then the card stays as it is, the reader is told, and the next card asks again (#798)', async () => {
+  it('Given the pictures cannot be loaded, Then the story stays as it is, the reader is told, and the next asks again (#798)', async () => {
     const { context, cards, refresh, notify } = fakeContext({
       planetsLoaded: true,
       noPictures: true,
@@ -427,27 +462,24 @@ describe('the spacecraft as a feature', () => {
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalled();
     });
-    craft.pick?.('D01093');
+    craft.show?.(on, JD_2010);
+    craft.pick?.('D00273');
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith(
         expect.stringContaining('Could not load the telescopes’ pictures'),
       );
     });
     expect(cards).toHaveLength(1);
-    craft.pick?.('D01093');
+    craft.pick?.('D00274');
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledTimes(2);
     });
   });
 
-  it('Given Webb’s card, When “Go to it” is pressed, Then the camera goes to it, drawn as its model, not its point (#796)', async () => {
-    const { context, cards, refresh, drawn, models } = fakeContext({ planetsLoaded: true });
-    const changes: ((state: ViewState) => ViewState)[] = [];
-    const going = {
-      ...context,
-      change: (update: (state: ViewState) => ViewState) => changes.push(update),
-    };
-    const craft = mountSpacecraft(going);
+  it('Given Webb, When it is tapped, Then the camera flies to it, drawn as its model, not its point (#796)', async () => {
+    const fake = fakeContext({ planetsLoaded: true });
+    const { context, cards, refresh, drawn, models, view } = fake;
+    const craft = mountSpacecraft(context);
     // A year after it reached L2.
     const jd2023 = 2459945.5;
     craft.show?.(on, jd2023);
@@ -456,18 +488,15 @@ describe('the spacecraft as a feature', () => {
     });
     craft.show?.(on, jd2023);
     expect(models.at(-1)).toBeNull();
+    fake.from({ ...on, focus: 'moon', view: 'earth-from-here' });
     craft.pick?.('D01093');
-    const go = cards.at(-1)?.action;
-    expect(go?.label).toBe('Go to it');
-    // Which way it is drawn pointing is said to be a convention.
-    expect(cards.at(-1)?.facts.at(-1)?.[1]).toContain('a convention');
-    go?.run();
-    const there = changes.at(-1)?.({ ...on, focus: 'moon', view: 'earth-from-here' });
-    expect(there).toMatchObject({
+    expect(view()).toMatchObject({
       on: { kind: 'craft', id: 'd01093' },
       focus: 'earth',
       view: 'free',
     });
+    // Nothing is told of it before the camera is on its way.
+    expect(cards).toHaveLength(0);
 
     craft.show?.({ ...on, on: { kind: 'craft' as const, id: 'd01093' } }, jd2023);
     const held = models.at(-1) as { id: string; km: readonly number[]; model: { radius: number } };
@@ -478,22 +507,13 @@ describe('the spacecraft as a feature', () => {
     const ids = (drawn.at(-1) as readonly { id: string }[]).map(({ id }) => id);
     expect(ids).not.toContain('D01093');
     expect(ids.length).toBeGreaterThan(5);
-
-    // Its card then offers the way back.
-    craft.pick?.('D01093');
-    expect(cards.at(-1)?.action?.label).toBe('Leave it');
-    cards.at(-1)?.action?.run();
-    expect(changes.at(-1)?.({ ...on, on: { kind: 'craft' as const, id: 'd01093' } }).on).toBeNull();
+    // Which way it is drawn pointing is said to be a convention.
+    expect(new Map(cards.at(-1)?.facts).get('Pointing')).toContain('a convention');
 
     // Hubble too: going to it, the camera is about Earth, its orbit drawn however far out.
+    fake.from(on);
     craft.pick?.('S20580');
-    expect(cards.at(-1)?.action?.label).toBe('Go to it');
-    expect(cards.at(-1)?.facts.at(-1)?.[1]).toContain('solar arrays square to the Sun');
-    cards.at(-1)?.action?.run();
-    expect(changes.at(-1)?.(on)).toMatchObject({
-      on: { kind: 'craft', id: 's20580' },
-      focus: 'earth',
-    });
+    expect(view()).toMatchObject({ on: { kind: 'craft', id: 's20580' }, focus: 'earth' });
     const onHubble = {
       ...on,
       on: { kind: 'craft', id: 's20580' } as const,
@@ -501,6 +521,9 @@ describe('the spacecraft as a feature', () => {
     };
     expect(spacecraftFeature.watches(onHubble).at(-1)).toBe(true);
     craft.show?.(onHubble, jd2023);
+    expect(new Map(cards.at(-1)?.facts).get('Pointing')).toContain(
+      'solar arrays square to the Sun',
+    );
     const hubble = models.at(-1) as {
       id: string;
       km: readonly number[];
@@ -510,10 +533,50 @@ describe('the spacecraft as a feature', () => {
     expect(Math.abs(Math.hypot(...hubble.km) - (6378.137 + 615.5))).toBeLessThan(4.6);
     expect(hubble.model.radius).toBe(6.6);
 
-    // A craft without a model has no way to it, and naming it draws no model.
-    craft.pick?.('D00273');
-    expect(cards.at(-1)?.action).toBeUndefined();
+    // Naming a craft without a model draws none.
     craft.show?.({ ...on, on: { kind: 'craft' as const, id: 'd00273' } }, jd2023);
     expect(models.at(-1)).toBeNull();
+  });
+
+  it('Given a craft among the planets without a model, Then the camera goes beyond it, and it is told of until put away or left', async () => {
+    const fake = fakeContext({ planetsLoaded: true });
+    const { context, refresh, told, setCamera, view, drawn } = fake;
+    const craft = mountSpacecraft(context);
+    craft.show?.(on, JD_2010);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    craft.show?.(on, JD_2010);
+    craft.pick?.('D00578');
+    const voyager = (drawn.at(-1) as readonly { id: string; km: readonly number[] }[]).find(
+      ({ id }) => id === 'D00578',
+    );
+    expect(view()).toMatchObject({ focus: 'sun', view: 'free', on: null });
+    expect(setCamera).toHaveBeenCalledWith(view().camera);
+    // Half as far again from the Sun as Voyager 1 is; Earth's own distance makes little of it.
+    const out = (view().camera.distance * 695_700) / Math.hypot(...(voyager?.km ?? []));
+    expect(out).toBeGreaterThan(1.45);
+    expect(out).toBeLessThan(1.55);
+    expect(told.at(-1)).toMatchObject({ key: 'craft D00578', stays: false });
+    craft.show?.(view(), JD_2010);
+    expect(told).toHaveLength(1);
+    // Put away, it can be told of again.
+    told.at(-1)?.away?.();
+    craft.show?.(view(), JD_2010);
+    expect(told).toHaveLength(1);
+    craft.pick?.('D00578');
+    expect(told).toHaveLength(2);
+    // Before it set out it is not there to tell of.
+    craft.show?.(view(), JD_2010 - 40 * 365.25);
+    expect(told.at(-1)).toBeNull();
+    craft.show?.(view(), JD_2010);
+    craft.pick?.('D00578');
+    craft.show?.({ ...view(), focus: 'earth' }, JD_2010);
+    expect(told.at(-1)).toBeNull();
+    // With the layer off there is nothing to pick.
+    craft.show?.(off, JD_2010);
+    const before = told.length;
+    craft.pick?.('D00578');
+    expect(told).toHaveLength(before);
   });
 });

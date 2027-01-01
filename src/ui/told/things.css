@@ -1,0 +1,138 @@
+/* A thing told of in the corner. It comes in as the camera gets there. */
+.sky-notes.thing-notes {
+  animation: thing-told 0.5s 0.5s both;
+}
+
+@keyframes thing-told {
+  from {
+    opacity: 0;
+  }
+}
+
+/* It leaves the Globe and Map switch its place, above it. */
+@media (width > 740px) {
+  :where([id='app']:has(.earth-projection:not([hidden]))) .sky-notes.thing-notes {
+    max-height: min(
+      52dvh,
+      max(140px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - 88px)
+    );
+  }
+}
+
+/* Its name, and the way to put it away, stay in reach while the rest is read. */
+.thing-name {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -12px -13px -2px;
+  padding: 12px 13px 2px;
+  background: rgb(9 19 34);
+
+  & h3 {
+    padding-top: 3px;
+  }
+}
+
+.sky-notes .thing-put {
+  position: relative;
+  flex: none;
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Drawn small. A finger finds it within 44 px. */
+.thing-put::after {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.thing-notes:not([data-open]) .heart-body {
+  display: none;
+}
+
+.thing-story .marker-card-model {
+  margin: 0;
+}
+
+.thing-pictures {
+  min-width: 0;
+
+  & .picture-strip-title {
+    margin-top: 0;
+  }
+
+  & button[aria-pressed='true'] {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  & li img {
+    width: 64px;
+    height: 64px;
+  }
+
+  & p {
+    margin: 4px 0 0;
+  }
+}
+
+.thing-picture {
+  margin: 0 0 6px;
+
+  & img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+}
+
+.sky-notes .thing-story .famous-list {
+  padding: 0;
+}
+
+.sky-notes .thing-story .famous-item {
+  padding: 6px 2px;
+  border: 0;
+  border-top: 1px solid #27384f;
+  border-radius: 0;
+  background: none;
+}
+
+/* On a phone it stands across the foot of the screen, and the year's bar waits under it. */
+@media (width <= 740px) {
+  [id='app']:has(.thing-notes[data-open]) .bottom {
+    display: none;
+  }
+
+  .sky-notes.thing-notes[data-open] {
+    right: 8px;
+    bottom: calc(var(--under-drawer, 0px) + 8px);
+    width: auto;
+    max-width: none;
+    max-height: 38dvh;
+  }
+
+  /* With more opened in it, it takes half the screen. */
+  .sky-notes.thing-notes:has(.told-more[open], .thing-picture:not([hidden])) {
+    max-height: 52dvh;
+  }
+
+  .thing-notes[data-open] .thing-story {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-notes.thing-notes {
+    animation: none;
+  }
+}

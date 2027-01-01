@@ -1,17 +1,21 @@
-/* The telescopes' list (#850): filters as rows of choices above the list. */
+/* The telescopes' list (#850): filters as rows of choices above the list, each swiped along. */
 .telescope-filters {
   display: grid;
   gap: 6px;
-  margin: 0 0 10px;
+  min-width: 0;
+  margin: 0;
 }
 
 .telescope-filter {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.telescope-choice {
+.sky-notes .telescope-choice {
+  flex: none;
+  width: auto;
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--panel-border);
@@ -23,7 +27,7 @@
   cursor: pointer;
 }
 
-.telescope-choice[aria-pressed='true'] {
+.sky-notes .telescope-choice[aria-pressed='true'] {
   border-color: #ffc861;
   background: rgb(255 200 97 / 0.16);
 }

@@ -4,14 +4,20 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { lazyModel } from '../../models/lazyModel';
 import { SPACE_SCENES } from '../../models/spaceScenes';
-import { modelOf, sceneModelOf } from './craftModels';
+import { defaultViewState } from '../../state/viewState';
+import { onCraft, sceneModelOf } from './craftModels';
 
 describe('the craft with models (#797)', () => {
-  it('Given Webb and Hubble, Then each has a model, the same each time; other craft have none', () => {
-    expect(modelOf('D01093')).toBeDefined();
-    expect(modelOf('D01093')).toBe(modelOf('D01093'));
-    expect(modelOf('S20580')?.label).toContain('Hubble Space Telescope in 3D');
-    expect(modelOf('D00273')).toBeUndefined();
+  it('Given Webb, Then the view goes to it where it flies; other craft have no model to go to', () => {
+    const start = defaultViewState(new Date('2026-01-01T00:00:00Z'));
+    expect(onCraft({ ...start, focus: 'moon', list: 'telescopes' }, 'D01093')).toMatchObject({
+      on: { kind: 'craft', id: 'd01093' },
+      focus: 'earth',
+      view: 'free',
+      list: null,
+    });
+    expect(onCraft(start, 'D00273')).toBeNull();
+    expect(sceneModelOf('S20580')?.caption).not.toBe('');
   });
 
   it('Given its parts have come, Then it is mounted, and stopping stops it', async () => {
@@ -64,7 +70,7 @@ describe('the craft with models (#797)', () => {
   it.each(['D01093', 'S20580'])('Given %s’s own parts, Then they load and draw it', async (id) => {
     const host = document.createElement('div');
     // happy-dom has no WebGL: the view says so, which shows the real parts were loaded.
-    const stop = modelOf(id)?.mount(host);
+    const stop = SPACE_SCENES.get(id)?.card.mount(host);
     await vi.waitFor(
       () => {
         expect(host.textContent).toBe('This browser could not draw the model.');

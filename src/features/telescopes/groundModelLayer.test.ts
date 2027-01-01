@@ -51,7 +51,9 @@ describe('a telescope on the ground, where it stands (#864)', () => {
     const kit = materials();
     const disc = ground(500, kit);
     const model = new Group().add(new Mesh(new BoxGeometry(20, 30, 10), kit.steel), disc);
-    expect(standing(model)).toBeCloseTo(15, 6);
+    expect(standing(model).half).toBeCloseTo(15, 6);
+    // A box about the ground: its middle is no higher than that.
+    expect(standing(model).middle).toBeCloseTo(0, 6);
     expect(disc.visible).toBe(false);
   });
 });

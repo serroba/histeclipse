@@ -55,8 +55,16 @@ export function nearSites(held: GroundSite, sites: readonly GroundSite[]): Groun
   return sites.filter((site) => Math.hypot(...offsetMetres(held, site)) <= NEAR_METRES);
 }
 
-/** Half the longest side of `model` (metres), its ground left out; its ground hidden too. */
-export function standing(model: Object3D): number {
+/** A model as the camera is held on it, in metres. */
+interface Standing {
+  /** Half its longest side. */
+  readonly half: number;
+  /** How high its middle is above the ground. */
+  readonly middle: number;
+}
+
+/** `model` measured, its ground left out; its ground hidden too. */
+export function standing(model: Object3D): Standing {
   model.updateMatrixWorld(true);
   const bounds = new Box3();
   model.traverse((part) => {
@@ -64,14 +72,17 @@ export function standing(model: Object3D): number {
     else if (part.type === 'Mesh' || part.type === 'InstancedMesh') bounds.expandByObject(part);
   });
   const size = bounds.getSize(new Vector3());
-  return Math.max(size.x, size.y, size.z) / 2;
+  return {
+    half: Math.max(size.x, size.y, size.z) / 2,
+    middle: Math.max(0, bounds.getCenter(new Vector3()).y),
+  };
 }
 
-/** Until its model has come, the camera holds this far out (metres): a large dish's half. */
-const FIRST_RADIUS = 50;
+/** Until its model has come, the camera is held as on a large dish. */
+const FIRST: Standing = { half: 50, middle: 0 };
 
 /** The models standing at a site, in `group`: each built once, let go when no longer near. */
-function siteModels(group: Group, done: (id: string, half: number) => void) {
+function siteModels(group: Group, done: (id: string, size: Standing) => void) {
   const built = new Map<string, Object3D>();
   return {
     has: (id: string) => built.has(id),
@@ -82,15 +93,15 @@ function siteModels(group: Group, done: (id: string, half: number) => void) {
         ({ build: make }) => {
           if (!wanted() || built.has(one.id)) return;
           const object = make();
-          const half = standing(object);
+          const size = standing(object);
           const [east, north] = offsetMetres(here, one);
           object.position.set(east, 0, -north);
           built.set(one.id, object);
           group.add(object);
-          done(one.id, half);
+          done(one.id, size);
         },
         () => {
-          done(one.id, FIRST_RADIUS);
+          done(one.id, FIRST);
         },
       );
     },
@@ -110,7 +121,7 @@ export const groundModel = needing(['holdCraft'], (host): GlobeLayer<HeldSite | 
   const anchor = new Group();
   host.onEarth.add(anchor);
   let site: HeldSite | null = null;
-  let radius = FIRST_RADIUS;
+  let size = FIRST;
 
   const pass = metrePass(host, {
     name: 'ground-model',
@@ -131,12 +142,14 @@ export const groundModel = needing(['holdCraft'], (host): GlobeLayer<HeldSite | 
   }
 
   function hold(): void {
-    if (site !== null) pass.hold({ id: site.held.id, about: 'earth', radius });
+    if (site === null) return;
+    const { half: radius, middle: above } = size;
+    pass.hold({ id: site.held.id, about: 'earth', radius, above, upright: true });
   }
 
-  const models = siteModels(pass.group, (id, half) => {
+  const models = siteModels(pass.group, (id, measured) => {
     if (id === site?.held.id) {
-      radius = half;
+      size = measured;
       hold();
     }
     host.requestRender();
@@ -151,7 +164,7 @@ export const groundModel = needing(['holdCraft'], (host): GlobeLayer<HeldSite | 
         host.requestRender();
         return;
       }
-      if (site?.held.id !== next.held.id) radius = FIRST_RADIUS;
+      if (site?.held.id !== next.held.id) size = FIRST;
       site = next;
       anchor.position.set(...geoToVector(next.held));
       anchor.quaternion.copy(siteTurn(next.held));

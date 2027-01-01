@@ -17,6 +17,8 @@ import {
   poseOf,
   releasedTo,
   turned,
+  centreOn,
+  wayUp,
   type CameraRigOptions,
   type CameraWorld,
   type OrbitLike,
@@ -92,6 +94,7 @@ export class CameraRig implements StagePart {
       wanted: this.#viewpoint === 'free' && this.#focus === 'earth',
       posed: this.#viewpoint !== 'free' || this.#view !== null,
       still: this.#lessMotion(),
+      standing: wayUp(this.#world, this.#focus),
     }));
     this.#container.dataset['view'] = this.#viewpoint;
     this.#container.dataset['focus'] = this.#focus;
@@ -337,9 +340,7 @@ export class CameraRig implements StagePart {
   /** Hand the camera to the orbit controls, centred on the body in focus. */
   #orbitFocus(): void {
     const controls = this.#controls;
-    const radius = this.#world.radius(this.#focus);
-    controls.target.copy(this.#world.frame(this.#focus).position);
-    controls.minDistance = nearest(this.#focus, this.#tiled) * radius;
+    centreOn(controls, this.#world, this.#focus, nearest(this.#focus, this.#tiled));
     this.setDeepTime(this.#deepTime);
     controls.enabled = true;
     controls.update();

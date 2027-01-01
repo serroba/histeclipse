@@ -34,6 +34,7 @@ import { SURVEY, type SpaceContext } from './outerLayer';
 import { skyCoverage } from './skyCoverage';
 import { taps } from './taps';
 import { surveySky } from './surveySky';
+import '../../ui/told/corner.css';
 import './outerSpace.css';
 
 type Select = (key: string | null) => void;

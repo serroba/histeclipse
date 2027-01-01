@@ -30,6 +30,8 @@ export interface SceneEdges {
   /** Each edge's drawn radius, km, and colour. */
   readonly shells: readonly { readonly km: number; readonly colour: number }[];
   readonly crossings: readonly { readonly name: string; readonly km: Triple }[];
+  /** The crossing told of, by its place in the list: where names would meet, its is kept. */
+  readonly told: string | null;
   /** How strongly they show, 1 if left out: they fade in and out with the zoom (#2245). */
   readonly opacity?: number;
 }
@@ -129,15 +131,14 @@ export const edgesLayer: LayerFactory<SceneEdges | null> = (host) => {
         host.requestRender();
         return;
       }
-      names.show(
-        edges.crossings.map(({ name, km }, k) => ({
-          opacity: edges.opacity ?? 1,
-          key: String(k),
-          name,
-          pick: `heliosphere:${String(k)}`,
-          scene: new Vector3(...toScene(km)),
-        })),
-      );
+      const named = edges.crossings.map(({ name, km }, k) => ({
+        opacity: edges.opacity ?? 1,
+        key: String(k),
+        name,
+        pick: `heliosphere:${String(k)}`,
+        scene: new Vector3(...toScene(km)),
+      }));
+      names.show(named.sort((a, b) => Number(b.key === edges.told) - Number(a.key === edges.told)));
       host.container.dataset['heliosphere'] = String(edges.crossings.length);
       host.requestRender();
     },

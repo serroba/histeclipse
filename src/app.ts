@@ -61,6 +61,7 @@ import { mountFamous } from './features/famous';
 import { mountShower } from './features/shower';
 import { mountWave } from './features/ligo';
 import { mountTelescopeList } from './features/telescopes';
+import { mountThings } from './ui/told/things';
 import { createHoloceneNote } from './features/iceAges';
 import { createCo2ArchiveFile, createPlateMasks } from './features/deepSurfaces';
 import { createBorderFiles, createStatesNote } from './features/empires';
@@ -375,7 +376,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   // A gravitational wave passing (#829): space stretched and squeezed, over the globe.
   const wave = mountWave({ ...partContext, globe, stop, sync, showCard: markerCard.show });
-  const telescopeList = mountTelescopeList({ ...partContext, showCard: markerCard.show });
+  const tell = mountThings(globeContainer);
+  const telescopeList = mountTelescopeList({ ...partContext, tell });
   // Cliopatria borders for states and eclipses, and the last states shown on the years track.
   const borderFiles = createBorderFiles(base, fetchJson);
   const statesNote = createStatesNote(redraws.ask('years'));
@@ -469,11 +471,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       datingCard.dialog,
       shower.container,
       shower.stage,
-      ...wave.elements,
-      ...interior.elements,
-      ...exoplanets.elements,
-      ...cosmos.elements,
-      ...telescopeList.elements,
+      ...[wave, interior, exoplanets, cosmos].flatMap(({ elements }) => elements),
     ],
   });
   const timelineScale = mountTimelineScale(bottom, hud, years.stop, store, globe);
@@ -505,6 +503,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       unfold: treeOfLife.unfold,
       ...findRoutes(window.history, store, opener, (key) => features.pick(key)),
       open: () => markerCard.dialog.open,
+      tell,
       atlas: mountAtlas(store, deepTime, earth, base),
     },
     anchors: { open: openAnchor },

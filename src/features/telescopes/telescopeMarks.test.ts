@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { dateText, telescopeCard } from '../../data/telescopeCard';
 import { loadTelescopes, type Telescope, type Telescopes } from '../../data/telescopes';
-import { dateText, groundMarks, telescopeCard, telescopesText } from './telescopeMarks';
+import { groundMarks, telescopesText } from './telescopeMarks';
+import { telescopeStory } from './telescopeStory';
 
 const raw: unknown = JSON.parse(readFileSync('public/data/telescopes.json', 'utf8'));
 const record: Telescopes = await loadTelescopes('t.json', () =>
@@ -82,12 +84,12 @@ describe('the words for a date and a year', () => {
     expect(telescopesText(groundMarks(record, 2026), 2026)).toMatch(/and 3 being built/);
   });
 
-  it('Given a telescope, Then its card carries its model (#859, #862)', () => {
-    expect(telescopeCard(named('lovell')).model?.label).toContain('Lovell Telescope in 3D');
-    expect(telescopeCard(named('chandra')).model?.label).toContain(
-      'Chandra X-ray Observatory in 3D',
-    );
-    // One not yet modelled has none.
-    expect('model' in telescopeCard({ ...named('hale'), id: 'not-modelled' })).toBe(false);
+  it('Given a telescope gone to, Then why it matters comes first, and how its model was made last', () => {
+    const lovell = telescopeStory(named('lovell'));
+    expect(lovell.facts[0]).toEqual(['What', named('lovell').why]);
+    expect(lovell.facts.at(-1)?.[0]).toBe('The model');
+    // One not yet modelled has no word on it.
+    const facts = telescopeStory({ ...named('hale'), id: 'not-modelled' }).facts;
+    expect(facts.map(([label]) => label)).not.toContain('The model');
   });
 });

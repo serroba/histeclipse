@@ -13,7 +13,6 @@
 
 import type { Store } from '../state/store';
 import type { UrlSync } from '../state/urlSync';
-import type { Atlas } from '../atlas/index';
 import type { PlaySpan } from '../deepTime/playEase';
 import type { PlayAxis } from '../deepTime/playAxis';
 import type { StoryDate } from '../deepTime/storyDate';
@@ -28,8 +27,7 @@ import type { Co2Archive } from '../data/co2Archive';
 import type { PlateMaskIndex } from '../data/plateMasks';
 import type { DeepTimeView } from '../ui/deepTimeBar';
 import type { DeepChip, DeepChipView } from '../ui/deepChips';
-import type { FindJourney } from './findCrossings';
-import type { MarkerCardContent } from '../ui/markerCard';
+import type { Cards } from './cards';
 import type { Ephemerides, Timeline } from './part';
 import type { Anchor } from '../text/passages';
 import type { HereFact } from '../sources/registry';
@@ -114,17 +112,8 @@ export interface FeatureCore {
  * is a capability here, not a field of `FeatureCore`.
  */
 export interface Capabilities {
-  /** A marker's card: open one, and whether one is open. */
-  readonly cards: {
-    /** A journey can keep observations with its controls while the visitor explores. */
-    readonly evidence?: (card: MarkerCardContent) => void;
-    readonly atlas?: Atlas;
-    readonly unfold?: (group: LineageGroup, genus: string, where: GeoPoint) => void;
-    readonly branch?: (pick: string, group: LineageGroup, pbdb: number) => void;
-    readonly cross?: (journey: FindJourney) => void;
-    show(card: MarkerCardContent): void;
-    open(): boolean;
-  };
+  /** A marker's card, and a thing told of beside the view. */
+  readonly cards: Cards;
   /** A view laid over the reader's, as a step Back undoes: a related discovery (#731). */
   readonly anchors: { open(anchor: Anchor): void };
   /** The globe's camera, which follows the store only when told (#942): glide it to a view, or nearer or further. */

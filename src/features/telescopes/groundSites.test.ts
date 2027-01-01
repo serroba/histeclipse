@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { loadTelescopes, type Telescope, type Telescopes } from '../../data/telescopes';
 import { defaultViewState, type ViewState } from '../../state/viewState';
-import { goToSite, heldSite } from './groundSites';
+import { atSite, heldSite } from './groundSites';
 
 const raw = readFileSync('public/data/telescopes.json', 'utf8');
 const record: Telescopes = await loadTelescopes('t.json', () => Promise.resolve(new Response(raw)));
@@ -26,15 +26,14 @@ describe('going to a telescope on the ground (#864)', () => {
     expect(heldSite(record, 'webb')).toBeNull();
   });
 
-  it('Given its card, Then a step there for one on the ground with a model; none for one in space or unmodelled', () => {
-    const change = vi.fn();
-    const step = goToSite(named('fast'), { change });
-    step.action?.run();
-    const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
-    const at = update(defaultViewState(new Date('2026-01-01T00:00:00Z')));
-    expect(at.on).toEqual({ kind: 'site', id: 'fast' });
-    expect(at.focus).toBe('earth');
-    expect(goToSite(named('hubble'), { change })).toEqual({});
-    expect(goToSite({ ...named('fast'), id: 'not-modelled' }, { change })).toEqual({});
+  it('Given one to go to, Then the view is at its site, about Earth, with the list put away', () => {
+    const start = { ...defaultViewState(new Date('2026-01-01T00:00:00Z')), list: 'telescopes' };
+    const at = atSite(start as ViewState, named('fast'));
+    expect(at).toMatchObject({
+      on: { kind: 'site', id: 'fast' },
+      focus: 'earth',
+      view: 'free',
+      list: null,
+    });
   });
 });

@@ -2,7 +2,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BODY_RADIUS } from './bodyRadius';
-import { arrival } from './cameraPoses';
+import { arrival, centreOn, focusPose, type OrbitLike } from './cameraPoses';
 import {
   closeFocus,
   craftFocus,
@@ -75,6 +75,44 @@ describe('what the camera centres on (#796)', () => {
     expect(landing.distance).toBeGreaterThan(
       arrival(world, 'titan', new Vector3(0, 100, 0)).distance,
     );
+  });
+
+  it('Given a telescope standing on the ground, Then its up is the view’s, and the camera stays above the ground', () => {
+    // On the equator, where up is +X in the scene.
+    const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(1, 0, 0));
+    const made = frames();
+    const world = { ...made, moonVisible: () => true, place: () => null, invalidate: vi.fn() };
+    made.hold({
+      ...webb,
+      id: 'fast',
+      position: new Vector3(1, 0, 0),
+      rotation: turn,
+      upright: true,
+    });
+    const there = arrival(world, 'craft:fast', new Vector3(0, 3, 0));
+    expect(there.target.latitude).toBeGreaterThan(5);
+    expect(there.target.latitude).toBeLessThan(30);
+    const pose = focusPose(world, 'craft:fast', there);
+    expect(pose.up?.map((each) => Math.round(each * 1e6) / 1e6)).toEqual([1, 0, 0]);
+    expect(pose.eye[0]).toBeGreaterThan(1);
+
+    const controls = {
+      _quat: new Quaternion(),
+      _quatInverse: new Quaternion(),
+      target: new Vector3(),
+      minDistance: 0,
+      maxPolarAngle: 9,
+    };
+    centreOn(controls as unknown as OrbitLike, world, 'craft:fast', 1.3);
+    expect(controls.target.toArray()).toEqual([1, 0, 0]);
+    expect(controls.minDistance).toBeCloseTo(1.3 * webb.radius, 12);
+    expect(controls.maxPolarAngle).toBeLessThan(Math.PI / 2);
+    expect(new Vector3(1, 0, 0).applyQuaternion(controls._quat).y).toBeCloseTo(1, 6);
+    // One in space has no ground, and keeps the scene's way up.
+    made.hold(webb);
+    centreOn(controls as unknown as OrbitLike, world, 'craft:d01093', 1.3);
+    expect(controls.maxPolarAngle).toBe(Math.PI);
+    expect(focusPose(world, 'craft:d01093', there).up).toBeUndefined();
   });
 
   it('Given a view, Then its focus is the craft named, else the body', () => {

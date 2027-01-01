@@ -28,6 +28,7 @@ import {
   type CentreStretch,
 } from './centreWayIn';
 // The corner the story is told in looks and lies as it does beyond the Galaxy.
+import '../../ui/told/corner.css';
 import './outerSpace.css';
 
 type Triple = readonly [number, number, number];

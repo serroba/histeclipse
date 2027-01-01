@@ -18,6 +18,7 @@ class FakeControls implements OrbitLike {
   dampingFactor = 0;
   minDistance = 0;
   maxDistance = Infinity;
+  maxPolarAngle = Math.PI;
   enabled = false;
   zoomSpeed = 1;
   rotateSpeed = 1;

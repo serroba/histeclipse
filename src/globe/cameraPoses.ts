@@ -6,6 +6,7 @@
 import { type PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import type { Focus, FocusFrame } from './focus';
 import { cameraFromPosition, cameraPosition, geoToVector } from './geo';
+import { orbitAbout } from './galaxyFrame';
 import { EYE_METRES, MOON_SITES } from './moonSites';
 import {
   attachedPose,
@@ -56,6 +57,7 @@ export interface OrbitLike {
   dampingFactor: number;
   minDistance: number;
   maxDistance: number;
+  maxPolarAngle: number;
   enabled: boolean;
   zoomSpeed: number;
   rotateSpeed: number;
@@ -201,6 +203,11 @@ export function relativeCamera(world: CameraWorld, focus: Focus, eye: Vector3): 
 /** Arriving at a body, the camera stops this many of its radii from the centre. */
 const FOCUS_DISTANCE = 4;
 
+/** What stands on the ground is come to from the south-east, from a little above it. */
+const STANDING_CAMERA: GlobeCamera = { target: { latitude: 14, longitude: -60 }, distance: 4 };
+/** As low as the camera goes round it: just above the ground (radians from straight up). */
+const ABOVE_THE_GROUND = (88 * Math.PI) / 180;
+
 /**
  * Where the camera arrives at `focus` from `eye`: on the side facing it (for the Sun, Earth's,
  * the side SDO saw last), except on Enceladus where the view takes in the jets. A held point,
@@ -209,7 +216,8 @@ const FOCUS_DISTANCE = 4;
  */
 export function arrival(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCamera {
   if (focus === 'enceladus') return ENCELADUS_CAMERA;
-  const { position, rotation } = world.frame(focus);
+  const { position, rotation, upright } = world.frame(focus);
+  if (upright === true) return STANDING_CAMERA;
   const toward = (focus === 'sun' ? new Vector3() : eye.clone())
     .sub(position)
     .applyQuaternion(rotation.clone().invert());
@@ -233,11 +241,36 @@ export function focusPose(world: CameraWorld, focus: Focus, state: GlobeCamera):
   )
     .applyQuaternion(rotation)
     .add(position);
+  const up = wayUp(world, focus);
   return {
     eye: [eye.x, eye.y, eye.z],
     target: [position.x, position.y, position.z],
     fovDegrees: NARROW_SIDE_FOV_DEGREES,
+    ...(up === null ? {} : { up: [up.x, up.y, up.z] }),
   };
+}
+
+/** The way up of what stands on the ground in `focus`; null for anything else. */
+export function wayUp(world: CameraWorld, focus: Focus): Vector3 | null {
+  const { rotation, upright } = world.frame(focus);
+  return upright === true ? new Vector3(0, 1, 0).applyQuaternion(rotation) : null;
+}
+
+/**
+ * Centre `controls` on `focus`, `least` of its radii the nearest they let the camera come. About
+ * what stands on the ground they turn upright, and never below that ground.
+ */
+export function centreOn(
+  controls: OrbitLike,
+  world: CameraWorld,
+  focus: Focus,
+  least: number,
+): void {
+  controls.target.copy(world.frame(focus).position);
+  controls.minDistance = least * world.radius(focus);
+  const up = wayUp(world, focus);
+  const turning = up !== null && orbitAbout(controls, up);
+  controls.maxPolarAngle = turning ? ABOVE_THE_GROUND : Math.PI;
 }
 
 /** Where an attached viewpoint stands, as the bodies are now; Earthrise from `stand`. */

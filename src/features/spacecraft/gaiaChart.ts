@@ -1,9 +1,9 @@
-import { eccentricAnomaly } from '../astro/moonOrbits';
-import hosts from '../data/gaiaHosts.json' with { type: 'json' };
-import type { NearbyStars } from '../data/nearbyStars';
-import { gaiaField } from '../models/gaiaField';
-import { atmosphere } from '../models/gaiaGiant';
-import { element } from './dom';
+import { eccentricAnomaly } from '../../astro/moonOrbits';
+import hosts from '../../data/gaiaHosts.json' with { type: 'json' };
+import type { NearbyStars } from '../../data/nearbyStars';
+import { gaiaField } from '../../models/gaiaField';
+import { atmosphere } from '../../models/gaiaGiant';
+import { element } from '../../ui/dom';
 import './gaiaChart.css';
 
 // NASA Planetary Systems default solutions, 18 December 2026. See docs/gaia.md.

@@ -8,6 +8,7 @@ import type { MarkerCardContent } from '../../../ui/markerCard';
 import { element } from '../../../ui/dom';
 import { placeFold, placeStory, placeWaiting } from './placeStory';
 // The corner looks and lies as it does beyond the Galaxy.
+import '../../../ui/told/corner.css';
 import '../outerSpace.css';
 
 /** The place gone to, by its key and name, and what is known of it once that is here. */

@@ -1,6 +1,6 @@
-import { loadNearbyStars } from '../data/nearbyStars';
-import type { MarkerCardContent, RelatedStep } from './markerCard';
-import type { Fetch } from '../util/fetchJson';
+import { loadNearbyStars } from '../../data/nearbyStars';
+import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
+import type { Fetch } from '../../util/fetchJson';
 
 /** Both the telescope list and the flight marker lead to the same local star chart. */
 export function discoveries(

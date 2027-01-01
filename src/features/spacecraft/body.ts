@@ -5,23 +5,19 @@
 
 import { ALL_PLANETS } from '../../astro/planets';
 import { sunPositionJ2000 } from '../../astro/precession';
-import { craftCard, writtenDate } from '../../data/craftCard';
-import { discoveries } from '../../ui/gaia';
-import { fromACraft } from '../../explore/related';
 import { loadSpacecraft, type Craft } from '../../data/spacecraft';
-import { missionNamed, missions, missionView, type Mission } from '../../data/spacecraftMission';
-import type { RelatedStep } from '../../ui/markerCard';
+import { missionNamed, missions, type Mission } from '../../data/spacecraftMission';
 import { loadSpacecraftPaths } from '../../data/spacecraftPaths';
 import { craftOn, type ViewState } from '../../state/viewState';
 import type { JulianDay } from '../../time/julianDay';
-import { loadTelescopes } from '../../data/telescopes';
+import { loadTelescopes, type Telescope } from '../../data/telescopes';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { closeOnEarth, type SpacecraftNeeds } from './views';
 import type { Geocentric } from './approximatePaths';
 import { craftInFlight } from './craftLayer';
-import { craftCards } from './craftPictures';
-import { withGoTo, withModel } from './craftModels';
+import { craftTeller, type Flying } from './craftTeller';
+import { sceneModelOf } from './craftModels';
 import { craftModel, focusedCraft, pointsBeside } from './craftModelLayer';
 import {
   craftNow,
@@ -140,33 +136,44 @@ function drawnIn(
 }
 
 /**
- * The space telescopes' craft (#849), for the Telescopes layer: with it on and the Spacecraft
- * layer off, only these fly. `ids` is undefined with neither layer on, 'loading' while the
- * telescopes' record comes, else their GCAT ids.
+ * The space telescopes' craft (#849): with the Telescopes layer on and the Spacecraft layer off,
+ * only these fly. `ids` is undefined with neither layer on, 'loading' while the telescopes'
+ * record comes, else their GCAT ids. `of` is a craft's record as a telescope, asked for when it
+ * is told of.
  */
 function telescopeCraft(context: SpacecraftContext): {
-  ids(state: ViewState): ReadonlySet<string> | 'loading' | undefined;
+  readonly ids: (state: ViewState) => ReadonlySet<string> | 'loading' | undefined;
+  readonly of: (craft: string) => Telescope | undefined;
 } {
   const record = loadOnce({
     fetch: () =>
       loadTelescopes(`${context.base}data/telescopes.json`, context.fetchJson).then(
         (loaded) =>
-          new Set(
+          new Map(
             loaded.telescopes.flatMap((telescope) =>
               telescope.kind === 'space' && telescope.craft !== null
-                ? [telescope.craft.toUpperCase()]
+                ? [[telescope.craft.toUpperCase(), telescope] as const]
                 : [],
             ),
-          ) as ReadonlySet<string>,
+          ),
       ),
     what: 'the telescopes',
     context,
   });
+  let ids: ReadonlySet<string> | null = null;
   return {
     ids(state) {
       if (!state.layers.has('telescopes')) return undefined;
       record.want();
-      return record.value() ?? 'loading';
+      const known = record.value();
+      if (known === null) return 'loading';
+      ids ??= new Set(known.keys());
+      return ids;
+    },
+    of(craft) {
+      if (sceneModelOf(craft) === undefined) return undefined;
+      record.want();
+      return record.value()?.get(craft.toUpperCase());
     },
   };
 }
@@ -216,7 +223,7 @@ function drawFlying(
     readonly jdTT: number;
     readonly only: ReadonlySet<string> | null;
   },
-): { readonly followed: string | null; readonly on: string | null; readonly held: boolean } {
+): Omit<Flying, 'record' | 'jdTT'> & { readonly held: boolean } {
   const { state, jdTT, only } = at;
   const mission =
     state.mission === null || only !== null ? null : missionNamed(loaded.missions, state.mission);
@@ -236,6 +243,7 @@ function drawFlying(
   );
   return {
     followed: mission?.id ?? null,
+    craft: shown.craft,
     on: focused === null ? null : craftOn(state),
     held: mission !== null && mission.aboutEarth && mission.lPoint !== null,
   };
@@ -254,42 +262,10 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
     now: drawnNow(context),
     eased: easedOrbits(),
   };
-  /** The mission followed, by its id, as last shown. */
-  let followed: string | null = null;
   const load = loader(context, where.then);
   let shown = false;
   const telescopes = telescopeCraft(context);
-  /** The craft the camera is on (#796), as last shown. */
-  let on: string | null = null;
-  /** From a craft (#731): its mission's journey, unless that is the one followed. */
-  function follow(own: Mission): RelatedStep[] {
-    const start = own.craft[0]?.launch;
-    if (start === undefined) return [];
-    return fromACraft(own.title, own.id === followed, writtenDate(start)).map((step) => ({
-      ...step,
-      run: () => {
-        context.anchors.open({ body: own.aboutEarth ? 'earth' : 'sun', view: missionView(own) });
-      },
-    }));
-  }
-
-  /** A craft's card (#350), a telescope's with its pictures once they have come (#798). */
-  const open: (id: string) => void = craftCards(context, (id) => {
-    const loaded = load.value();
-    const craft = loaded?.craft.find((each) => each.id === id);
-    if (craft === undefined || loaded === null) return null;
-    const card = withGoTo(
-      withModel(craftCard(craft, loaded.wheres.approximate(craft)), craft.id),
-      craft.id,
-      on,
-      context,
-    );
-    const own = missionNamed(loaded.missions, craft.id);
-    const related = own === null ? [] : follow(own);
-    if (craft.id.toLowerCase() === 'd00937')
-      related.unshift(gaiaStep(context, open.bind(null, id)));
-    return related.length === 0 && own === null ? card : { ...card, related };
-  });
+  const teller = craftTeller(context, telescopes.of);
 
   return {
     show(state, jdTT) {
@@ -304,6 +280,7 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
         routes.update(null);
         sites.update(null);
         model.update(null);
+        teller.show(state, null);
         return;
       }
       if (context.ephemerides.planets() === null) void context.ephemerides.loadPlanets();
@@ -318,17 +295,10 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
         jdTT,
         only,
       });
-      followed = flying.followed;
-      on = flying.on;
       held.update(flying.held);
+      teller.show(state, { ...flying, record: loaded, jdTT });
     },
-    pick: open,
+    pick: teller.pick,
     load: () => load.report(shown),
   };
-}
-
-function gaiaStep(context: SpacecraftContext, back: () => void): RelatedStep {
-  return discoveries(context, context.cards.show.bind(context.cards), back, (hip) => {
-    context.change((state) => ({ ...state, exo: String(hip) }));
-  });
 }

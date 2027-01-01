@@ -1,0 +1,70 @@
+/* A story in the corner: its name, and what is told under it. */
+.heart-story {
+  display: grid;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(324px, 100vw - 84px);
+  padding: 12px 13px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & p,
+  & h3 {
+    margin: 0;
+  }
+
+  & h3 {
+    color: #bfe9ff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  & a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+}
+
+.heart-body {
+  display: grid;
+  gap: 8px;
+
+  & .sky-actions {
+    margin: 0;
+  }
+}
+
+.heart-credit {
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+/* The cluster has many masses to weigh, and the others more to open: on a wide screen all of it is
+   seen at once. */
+@media (width > 740px) {
+  .sky-notes:is(.cluster-notes, .centre-notes, .place-notes) {
+    max-height: max(140px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - 28px);
+  }
+}
+
+/* On a phone the picture keeps two thirds of the screen. */
+@media (width <= 740px) {
+  .sky-notes:has(.heart-story:not([hidden])) {
+    max-width: min(326px, 100vw - 82px);
+    max-height: min(30dvh, 244px);
+  }
+
+  .heart-story {
+    gap: 6px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .heart-body {
+    gap: 6px;
+  }
+}

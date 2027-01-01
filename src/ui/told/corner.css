@@ -1,0 +1,66 @@
+/* The corner beside a view in space, where what is in it is told of: bottom left, as tall as the
+   panels leave it. */
+.sky-notes {
+  pointer-events: auto;
+  position: absolute;
+  left: 14px;
+  bottom: calc(var(--free-bottom, 0px) + 14px);
+  width: fit-content;
+  max-width: min(326px, 100vw - 82px);
+  max-height: min(
+    52dvh,
+    max(140px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - 28px)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgb(9 19 34 / 94%);
+  border: 1px solid #344a61;
+  border-radius: 14px;
+  z-index: 3;
+  font: 14px/1.45 system-ui;
+}
+
+.sky-notes summary {
+  cursor: pointer;
+  color: #9ce5ee;
+}
+
+.sky-actions {
+  display: flex;
+  margin: 8px 0;
+  gap: 6px;
+}
+
+.sky-actions[hidden] {
+  display: none;
+}
+
+.sky-notes select,
+.sky-notes button {
+  color: inherit;
+  font: inherit;
+  background: #14253a;
+  border: 1px solid #39516c;
+  padding: 6px 10px;
+  border-radius: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sky-actions button {
+  flex: 1;
+  font-size: 13px;
+}
+
+@media (width <= 740px) {
+  .sky-notes {
+    bottom: calc(var(--free-bottom, 0px) + 6px);
+    left: 8px;
+    max-height: min(22dvh, 175px);
+  }
+
+  .sky-notes:not(:has(details[open])) {
+    max-width: calc(100vw - 135px);
+    font-size: 13px;
+  }
+}
