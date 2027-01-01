@@ -368,6 +368,7 @@ describe('the way in', () => {
       left,
       scene,
       rings,
+      container,
       approaching,
       draw: () => {
         frame();
@@ -380,7 +381,9 @@ describe('the way in', () => {
 
   it('keeps the Galaxy in view through the approach, then flies into the full-size orbit', async () => {
     still = false;
-    const { layer, scene, rings, draw, approaching } = door(true);
+    const { layer, scene, rings, container, draw, approaching } = door(true);
+    // The Galaxy's own controls stay away until the trip is over (`milkyWay.css`).
+    const travelling = () => container.classList.contains('hole-travelling');
     approaching.mockReturnValue(new Vector3());
     layer.update({ hole, jd: JD });
     await vi.dynamicImportSettled();
@@ -391,6 +394,7 @@ describe('the way in', () => {
     const field = stage()?.querySelector<HTMLElement>('.hole-field');
     expect(field?.style.transform).toBe('');
     expect(rings.parent).not.toBe(scene);
+    expect(travelling()).toBe(true);
     resized.forEach((run) => {
       run();
     });
@@ -402,6 +406,7 @@ describe('the way in', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(distance()).not.toBe(far);
     expect(rings.parent).toBe(scene);
+    expect(travelling()).toBe(false);
     layer.update(null);
   });
 
