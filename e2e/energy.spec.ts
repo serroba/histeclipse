@@ -12,6 +12,8 @@ import {
 test('follow energy on the globe, visit a gap and return to the same year @mobile @acceptance', async ({
   page,
 }, info) => {
+  // The complete trip through the charts and back to Layers exceeded 60 s on CI (#2807).
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const problems = collectProblems(page);
   const asked: string[] = [];
