@@ -1051,6 +1051,11 @@
       "writes": ["public/data/galactic-centre-pictures.json", "public/pictures"],
       "fetches": ["cdn.eso.org", "www.eso.org"]
     },
+    "histeclipse-pipeline m87-pictures": {
+      "what": "cut ESO's pictures between M87 and its black hole (CC BY 4.0) to lay in space",
+      "writes": ["public/pictures/m87"],
+      "fetches": ["cdn.eso.org"]
+    },
     "histeclipse-pipeline sun-images": {
       "what": "download SDO images of the Sun for the space view",
       "writes": ["public/data/sun-images.json", "public/textures/sun"],

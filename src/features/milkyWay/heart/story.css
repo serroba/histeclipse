@@ -1,0 +1,117 @@
+.heart-story {
+  display: grid;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(324px, 100vw - 84px);
+  padding: 12px 13px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & p,
+  & h3 {
+    margin: 0;
+  }
+
+  & h3 {
+    color: #bfe9ff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  & a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+}
+
+.heart-scale {
+  color: var(--ink-muted);
+  font-size: 12px;
+
+  & strong {
+    color: var(--ink);
+  }
+}
+
+.heart-body {
+  display: grid;
+  gap: 8px;
+
+  & .sky-actions {
+    margin: 0;
+  }
+}
+
+.heart-weighing {
+  display: grid;
+  gap: 8px;
+
+  & details {
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  & details p {
+    margin-top: 6px;
+  }
+}
+
+.heart-masses {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.sky-notes .heart-masses button {
+  padding: 0;
+  font-size: 12.5px;
+  white-space: nowrap;
+
+  &[aria-pressed='true'] {
+    border-color: #bfe9ff;
+    background: #26506e;
+    color: #fff;
+  }
+}
+
+/* The story has the corner to itself, and the black hole no galaxy's name over it. */
+.heart-story:not([hidden]) ~ *,
+[data-heart='base'] .outside-name.selected,
+[data-heart='hole'] .outside-name.selected {
+  display: none;
+}
+
+.heart-mass-told:empty {
+  display: none;
+}
+
+.heart-credit {
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+/* On a phone the picture keeps two thirds of the screen, and the masses are reached at once. */
+@media (width <= 740px) {
+  .sky-notes:has(.heart-story:not([hidden])) {
+    max-height: min(30dvh, 244px);
+  }
+
+  .heart-story {
+    gap: 6px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .heart-scale span:first-child {
+    display: none;
+  }
+
+  .heart-body,
+  .heart-weighing {
+    gap: 6px;
+  }
+}

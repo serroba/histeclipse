@@ -5,7 +5,7 @@
  */
 
 import { ARMS, galacticName, LY_PER_KPC, R0_KPC } from '../../astro/milkyWay';
-import { focusOf, nearest } from '../../globe/focus';
+import { closeFocus, focusOf, nearest } from '../../globe/focus';
 import { closeKey, type CloseTarget } from '../../state/slices/display';
 import type { ViewState } from '../../state/viewState';
 import type { RailPoint } from '../../ui/pointTrack';
@@ -19,6 +19,8 @@ import { famousByKey } from './famousObjects';
 import { vantage, type FigureInSpace } from './figureInSpace';
 import { figureView, type FigureView } from './figureView';
 import { RADII_PER_LIGHT_YEAR } from './galaxyViews';
+import { heartStop } from './heart/heartStop';
+import { M87_WAY_IN } from './heart/m87Story';
 import { NEIGHBOURS } from './neighbours';
 
 const RADII_PER_MLY = 1e6 * RADII_PER_LIGHT_YEAR;
@@ -26,6 +28,10 @@ const RADII_PER_MLY = 1e6 * RADII_PER_LIGHT_YEAR;
 /** As far as the Galaxy's middle: from anywhere in it, only the whole Galaxy takes in both it
  * and us. */
 const IN_THE_GALAXY = R0_KPC * LY_PER_KPC * RADII_PER_LIGHT_YEAR;
+
+/** Where to stop on the way in to a galaxy's black hole, nearest it first: where there is a
+ * picture. */
+const HEART_STOPS = M87_WAY_IN.filter(({ credit }) => credit !== undefined).toReversed();
 
 const CENTRE: readonly ZoomStop[] = [
   { distance: fromEarth().distance, label: 'Black hole', title: 'The black hole’s shadow' },
@@ -53,9 +59,18 @@ function closeName(close: CloseTarget): string | undefined {
 function beyondGalaxy(close: CloseTarget): Omit<RailPoint, 'near'> | null {
   const [target, name] = [closeTarget(close), closeName(close)];
   if (target === undefined || name === undefined) return null;
+  const { distanceMly } = target;
+  const inward: ZoomStop[] =
+    closeFocus(close) === 'heart'
+      ? HEART_STOPS.map((stretch) => ({
+          distance: heartStop(stretch, distanceMly),
+          label: stretch.name,
+          title: stretch.title,
+        }))
+      : [];
   return {
     name,
-    own: whole(name, target.standOff * RADII_PER_MLY),
+    own: [...inward, ...whole(name, target.standOff * RADII_PER_MLY)],
     off: target.distanceMly * RADII_PER_MLY,
   };
 }
@@ -80,7 +95,10 @@ export function railPoint(
     const found = galactic(state.galactic);
     return found && { ...inside, ...found, toGalaxy };
   }
-  const found = focus === 'close' && state.close !== null ? beyondGalaxy(state.close) : null;
+  const found =
+    (focus === 'close' || focus === 'heart') && state.close !== null
+      ? beyondGalaxy(state.close)
+      : null;
   return found && { near, ...found };
 }
 
@@ -98,7 +116,8 @@ export function pointTeller(
   const tell = () => {
     if (now === null) return;
     const focus = focusOf(now);
-    const key = focus === 'close' && now.close !== null ? closeKey(now.close) : focus;
+    const key =
+      (focus === 'close' || focus === 'heart') && now.close !== null ? closeKey(now.close) : focus;
     if (key === told[0] && figure === told[1]) return;
     told = [key, figure];
     rail.setPoint(railPoint(now, figure, toGalaxy));

@@ -9,7 +9,7 @@ import { element } from '../../ui/dom';
 import './estimates.css';
 
 /** One published value of a figure papers disagree on. */
-interface Estimate {
+export interface Estimate {
   /** As printed, in words: "66 billion Suns". */
   readonly value: string;
   /** How it was found, and how directly: "from the speed of gas round it (Hβ line)". */

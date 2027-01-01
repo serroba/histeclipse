@@ -2758,6 +2758,12 @@
     "url": "https://doi.org/10.3847/2041-8213/ab1141",
     "licence": "CC BY 3.0"
   },
+  "ehtM87PaperI": {
+    "name": "Event Horizon Telescope Collaboration 2019, M87's shadow",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab0ec7",
+    "licence": "CC BY 3.0"
+  },
   "ehtSgrA2022": {
     "name": "Event Horizon Telescope Collaboration 2022",
     "kind": "paper",
@@ -3825,6 +3831,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.25921/z72m-yz67",
     "licence": "CC0 1.0"
+  },
+  "goddi2021M87": {
+    "name": "Goddi et al. 2021, M87's jet with ALMA",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/abee6a",
+    "licence": "CC BY 4.0"
   },
   "godefroit2013a": {
     "name": "Godefroit et al. 2013a",
@@ -5505,6 +5517,12 @@
     "url": "https://boku.ac.at/wiso/isec/data-download",
     "licence": "None stated"
   },
+  "kravchenko2020M87": {
+    "name": "Kravchenko et al. 2020, the start of M87's jet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201937315",
+    "licence": "CC BY 4.0"
+  },
   "kravchinsky2012": {
     "name": "Kravchinsky 2012",
     "kind": "paper",
@@ -6041,6 +6059,12 @@
     "name": "Lu et al. 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1038/ncomms2170"
+  },
+  "lu2023M87": {
+    "name": "Lu et al. 2023, M87's black hole and jet together",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-05843-w",
+    "licence": "CC BY 4.0"
   },
   "luBrusatte2015": {
     "name": "Lü & Brusatte 2015",

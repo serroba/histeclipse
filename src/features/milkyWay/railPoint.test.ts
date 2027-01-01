@@ -84,6 +84,18 @@ describe('what the ruler names round a point in space', () => {
     expect(labels('famous', 'nothing-known')).toBeUndefined();
   });
 
+  it('at M87: its black hole, the start of its jet, the jet, then the galaxy itself', () => {
+    const stops = ruler({ close: { kind: 'galaxy', id: 'm87' } });
+    expect(stops?.slice(0, 4).map(([label]) => label)).toEqual([
+      'Black hole',
+      'Start of the jet',
+      'Jet',
+      'Virgo A (M87)',
+    ]);
+    expect(stops?.[0]?.[1]).toMatch(/AU$/);
+    expect(stops?.[2]?.[1]).toMatch(/light-years$/);
+  });
+
   it('at a body: nothing, the rail has its own', () => {
     expect(ruler({})).toBeNull();
     expect(ruler({ focus: 'mars' })).toBeNull();
@@ -106,6 +118,8 @@ it('tells the rail once for each point, and when the constellation is found', ()
   tell.state({ ...base, close: { kind: 'galaxy', id: 'm31' } });
   tell.state({ ...base, close: { kind: 'galaxy', id: 'm51' } });
   expect(setPoint.mock.lastCall?.[0]?.name).toContain('M51');
+  tell.state({ ...base, close: { kind: 'galaxy', id: 'm87' } });
+  expect(setPoint.mock.lastCall?.[0]?.name).toContain('M87');
   tell.figure(null);
   tell.state(base);
   expect(setPoint).toHaveBeenLastCalledWith(null);

@@ -12,6 +12,7 @@ import { type FamousObject, famousByKey, famousDistanceMly, famousTarget } from 
 import { famousPicture, famousPictureSky } from './famousPictures';
 import type { PictureSky } from './famousPictureSources';
 import type { Target } from './galaxyViews';
+import { M87_NUCLEUS } from './heart/m87Pictures';
 import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
 import type { Shown } from './picturePass';
@@ -93,7 +94,9 @@ export function neighbourCloseTarget(item: Neighbour): Target {
   if (neighbourClose(item) === null) return target;
   const { sky } = nearbyInSpace(item);
   const standOff = pictureStandOff(placePicture(sky, item.distanceMly));
-  return { ...target, ra: sky.ra, dec: sky.dec, standOff, facing: true };
+  // The camera goes on in to M87's black hole: it turns round that, not its picture's middle.
+  const { ra, dec } = item.id === 'm87' ? M87_NUCLEUS : sky;
+  return { ...target, ra, dec, standOff, facing: true };
 }
 
 export function famousClose(item: Pick<FamousObject, 'id'>): CloseTarget {

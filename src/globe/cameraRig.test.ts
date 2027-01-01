@@ -279,6 +279,25 @@ describe('the camera rig', () => {
     expect(camera.position.length()).toBeCloseTo(1.05);
   });
 
+  it('Given a dive to a galaxy’s heart, Then it takes as long as it is deep, for what it passes to be seen', () => {
+    const far = { target: { latitude: 0, longitude: 0 }, distance: 1e14 };
+    const { rig, camera, frames } = setUp({ focus: 'heart', start: far });
+    const middle = new Vector3(5e8, 0, 0);
+    frames.holdPoint('heart', middle);
+    const off = () => camera.position.distanceTo(middle);
+    rig.settleFocus();
+    settle(rig);
+    expect(off() / 1e14).toBeCloseTo(1, 6);
+    rig.zoomTo(1e8);
+    const start = performance.now();
+    rig.step(start);
+    rig.step(start + 3300);
+    // Halfway in log distance at half of its 6.6 seconds, when any other zoom has long landed.
+    expect(Math.log10(1e14 / off())).toBeCloseTo(3, 1);
+    settle(rig);
+    expect(off() / 1e8).toBeCloseTo(1, 6);
+  });
+
   it('says whether a glide is still going, until it lands or the reader grabs the globe (#2239)', () => {
     const { rig, controls } = setUp();
     rig.place({ target: { latitude: 0, longitude: 0 }, distance: 4.5 });
