@@ -57,14 +57,12 @@ const CHIRON: Asteroid = {
 const fact = (card: ReturnType<typeof asteroidCard>, label: string) =>
   card.facts.find(([each]) => each === label)?.[1];
 
-describe('a small body’s card', () => {
+describe('what is told of a small body', () => {
   it('Given Ceres in 2025, Then it says what it is, its size, its orbit and how close its place is', () => {
     const card = asteroidCard(CERES, 2460686);
     expect(card.title).toBe('Ceres');
-    expect(fact(card, 'What')).toBe(
-      'Dwarf planet, one of the five the IAU names · Main-belt asteroid, between Mars and Jupiter',
-    );
-    expect(card.facts).toContainEqual(['Across', '939 km']);
+    expect(fact(card, 'What')).toBe('Dwarf planet, one of the five the IAU names, 939 km across.');
+    expect(fact(card, 'Kind')).toBe('Main-belt asteroid, between Mars and Jupiter');
     expect(card.facts).toContainEqual([
       'Orbit',
       '2.77 AU from the Sun on average (2.55 to 2.99), once round every 4.6 years',
@@ -90,14 +88,16 @@ describe('a small body’s card', () => {
 
   it('Given Chiron in 1700, Then its own fewer years are named', () => {
     const card = asteroidCard(CHIRON, 2341973);
-    expect(fact(card, 'What')).toBe('Centaur, among the giant planets');
+    expect(fact(card, 'What')).toBe('Centaur, among the giant planets. 166 km across.');
     expect(fact(card, 'Where')).toMatch(/fitted to JPL’s from 1800 to 2100/);
     expect(fact(asteroidCard(CHIRON, 2460686), 'Where')).toMatch(/^Within 1\.9°/);
   });
 
   it('Given Sedna, Then its far orbit is told in whole numbers, and its size is credited to its paper', () => {
     const card = asteroidCard(SEDNA, 2460686);
-    expect(fact(card, 'What')).toBe('Detached: even at its nearest to the Sun, far beyond Neptune');
+    expect(fact(card, 'What')).toBe(
+      'Detached: even at its nearest to the Sun, far beyond Neptune. 995 km across.',
+    );
     expect(fact(card, 'Orbit')).toBe(
       '506 AU from the Sun on average (75.9 to 936), once round every 11,400 years',
     );
@@ -107,8 +107,8 @@ describe('a small body’s card', () => {
   });
 
   it('Given a body under ten kilometres, or under one, Then its size is told finer', () => {
-    expect(fact(asteroidCard({ ...CERES, diameterKm: 0.33 }, 2460686), 'Across')).toBe('330 m');
-    expect(fact(asteroidCard({ ...CERES, diameterKm: 8.44 }, 2460686), 'Across')).toBe('8.4 km');
+    expect(fact(asteroidCard({ ...CERES, diameterKm: 0.33 }, 2460686), 'What')).toContain('330 m');
+    expect(fact(asteroidCard({ ...CERES, diameterKm: 8.44 }, 2460686), 'What')).toContain('8.4 km');
   });
 
   it('Given a size from a source the registry does not know, Then the card still opens', () => {

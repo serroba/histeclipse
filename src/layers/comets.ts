@@ -9,7 +9,7 @@ export const comets = layer({
   label: 'Comets',
   summary: 'Halley’s and other famous comets, each where it was at each return.',
   about:
-    'Ten periodic comets at each return JPL has an orbit for (Halley’s thirty, back to 240 BCE; Encke’s since 1786) and their returns to come, to 2200, with fourteen great comets seen once, from Tycho’s of 1577 to Tsuchinshan–ATLAS in 2024; each named, its tail drawn pointing away from the Sun, a tap on a name for its card.',
+    'Ten periodic comets at each return JPL has an orbit for (Halley’s thirty, back to 240 BCE; Encke’s since 1786) and their returns to come, to 2200, with fourteen great comets seen once, from Tycho’s of 1577 to Tsuchinshan–ATLAS in 2024; each named, its tail drawn pointing away from the Sun, a tap on a name to go to it.',
   spans: ['years'],
   scales: ['solar'],
   // In with the asteroids, and out past the Kuiper belt; opened out at Saturn.

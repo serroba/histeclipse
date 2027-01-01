@@ -1,5 +1,5 @@
 /**
- * A small body's card (#372, #1329): what it is, its size and whose measure that is, its orbit,
+ * What is told of a small body (#372, #1329): what it is, its size and whose measure that is, its orbit,
  * and how well its place is known: within the years its orbit is fitted to JPL's, as closely as
  * the fit came; outside them, only roughly.
  */
@@ -65,10 +65,10 @@ export function asteroidCard(asteroid: Asteroid, jdTT: number): MarkerCardConten
       [
         'What',
         asteroid.dwarfPlanet === true
-          ? `Dwarf planet, one of the five the IAU names · ${GROUP_SAID[asteroid.group]}`
-          : GROUP_SAID[asteroid.group],
+          ? `Dwarf planet, one of the five the IAU names, ${across(asteroid.diameterKm)} across.`
+          : `${GROUP_SAID[asteroid.group]}. ${across(asteroid.diameterKm)} across.`,
       ],
-      ['Across', across(asteroid.diameterKm)],
+      ...(asteroid.dwarfPlanet === true ? [['Kind', GROUP_SAID[asteroid.group]] as const] : []),
       [
         'Orbit',
         `${au(asteroid.axisKm)} AU from the Sun on average (${au(nearest)} to ${au(farthest)}), once round every ${years(round)} years`,

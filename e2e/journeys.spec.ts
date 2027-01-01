@@ -1192,7 +1192,7 @@ test('zooming out reveals the asteroid belt and the comets, and returning hides 
   await expect(names.getByRole('button')).toHaveCount(0);
 });
 
-test('asteroids and dwarf planets appear at their own distances, each with its card', async ({
+test('asteroids and dwarf planets appear at their own distances, each gone to and told of', async ({
   page,
 }) => {
   // A data file and a planet theory: slow on a phone drawn in software.
@@ -1214,12 +1214,15 @@ test('asteroids and dwarf planets appear at their own distances, each with its c
     // Only the largest: Gudrun, some 146 km across, has a dot but no name.
     await expect(names.getByRole('button', { name: 'Gudrun', exact: true })).toHaveCount(0);
   });
-  await test.step('When they tap Vesta, Then its card says how big it is, and how well its place is known', async () => {
+  await test.step('When they tap Vesta, Then the view goes to it, and says how big it is and how well its place is known', async () => {
     await names.getByRole('button', { name: 'Vesta', exact: true }).click();
-    const card = page.getByRole('dialog');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('523 km');
     await expect(card).toContainText('of JPL’s place along its orbit');
     await expect(card).toContainText('Main-belt asteroid, between Mars and Jupiter');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page).not.toHaveURL(/cam=0,80,2750/);
+    await expect(names.getByRole('button', { name: 'Vesta', exact: true })).toBeVisible();
   });
   await test.step('When they go out to the Kuiper belt, Then Pluto and its neighbours are in view, named', async () => {
     // By its link: 160 AU above the Sun, where the view stopped at 12.8 before (#1329).
@@ -1236,7 +1239,7 @@ test('asteroids and dwarf planets appear at their own distances, each with its c
   expect(problems).toEqual([]);
 });
 
-test('with the comets on, Halley’s is where it was in 1986, its tail away from the Sun, its card telling of that return (#1329)', async ({
+test('with the comets on, Halley’s is where it was in 1986, its tail away from the Sun, and told of on that return (#1329)', async ({
   page,
 }) => {
   test.slow();
@@ -1253,12 +1256,13 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
       .toBeGreaterThan(1);
     await expect(names.getByRole('button', { name: 'Halley', exact: true })).toBeVisible();
   });
-  await test.step('When they tap it, Then its card tells of the 1986 return and how sure it is', async () => {
+  await test.step('When they tap it, Then the view goes to it, and tells of the 1986 return and how sure it is', async () => {
     await names.getByRole('button', { name: 'Halley', exact: true }).click();
-    const card = page.getByRole('dialog');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('Periodic comet, 1P/Halley');
     await expect(card).toContainText('9 Feb 1986');
     await expect(card).toContainText('of JPL’s place on this return');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
   await test.step('When they go to 1066, Then Halley’s comet is there again, on that return', async () => {
     // In August, still on that return: in April it passed so near Earth that its name, given no
@@ -1268,7 +1272,7 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
     // Its name is picked from the keyboard here: a tap is tested in 1986, and in 1066 the name
     // can lie under the zoom rail's farthest stops with Linux's fonts (#1924).
     await names.getByRole('button', { name: 'Halley', exact: true }).press('Enter');
-    await expect(page.getByRole('dialog')).toContainText('1066');
+    await expect(page.getByTestId('thing')).toContainText('1066');
   });
   expect(problems).toEqual([]);
 });
@@ -1284,8 +1288,11 @@ test('a comet met on the way out offers to keep the date, to follow it by (#2245
     .getByTestId('comet-names')
     .getByRole('button', { name: 'Halley', exact: true });
   await halley.press('Enter', { timeout: 30_000 });
-  await page.getByRole('dialog').getByRole('button', { name: 'Follow the comets by date' }).click();
+  const told = page.getByTestId('thing');
+  await told.getByRole('button', { name: 'Follow the comets by date' }).click();
   await expect(page).toHaveURL(/layers=comets/);
+  // The story gives the date its place.
+  await expect(told).toHaveCount(0);
   await expect(page.locator('.bottom')).toHaveAttribute('data-shape', 'plain');
   await expect(page.getByLabel('Year', { exact: true })).toHaveValue('1986');
   expect(problems).toEqual([]);

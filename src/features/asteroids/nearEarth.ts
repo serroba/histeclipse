@@ -1,6 +1,6 @@
 /**
  * Apophis, Bennu and Ryugu (#1329): placed piece by piece, as close
- * passes turn their orbits (`astro/nearEarth.ts`), each named, with a card saying how sure its
+ * passes turn their orbits (`astro/nearEarth.ts`), each named, and told of with how sure its
  * place is.
  */
 
@@ -34,16 +34,15 @@ export function nearEarthInView(
   });
 }
 
-/** A body's card at `jdTT`: what it is, its size, its orbit then, and how sure its place is. */
+/** What is told of a body at `jdTT`: what it is, its size, its orbit then, and how sure its place is. */
 export function nearEarthCard(body: NearEarthBody, jdTT: number): MarkerCardContent {
   const segment = segmentAt(body, jdTT);
   const jpl = `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${body.number}`;
   const facts: (readonly [string, string])[] = [
     [
       'What',
-      'Near-Earth asteroid: its passes near Earth turn its orbit, so it is placed piece by piece',
+      `Near-Earth asteroid, ${String(Math.round(body.diameterKm * 1000))} m across. Its passes near Earth turn its orbit, so it is placed piece by piece.`,
     ],
-    ['Across', `${String(Math.round(body.diameterKm * 1000))} m`],
     ['Minor planet', `number ${body.number}`],
   ];
   if (segment !== null) {

@@ -4,6 +4,7 @@ import data from '../../../public/data/asteroids.json';
 import nearEarthData from '../../../public/data/near-earth.json';
 import { BODY_RADIUS } from '../../globe/bodyRadius';
 import { defaultViewState, type ViewState } from '../../state/viewState';
+import type { Tell } from '../../ui/told/things';
 import type { SceneAsteroid } from './beltLayer';
 import { mountAsteroids } from '.';
 
@@ -19,7 +20,8 @@ function setup() {
   let current = home;
   let planetsReady = true;
   const update = vi.fn<(bodies: readonly SceneAsteroid[] | null) => void>();
-  const showCard = vi.fn();
+  const tell = vi.fn<Tell>();
+  const setCamera = vi.fn();
   const notify = vi.fn<(message: string, retry?: () => void) => void>();
   const fetchJson = vi.fn((url: string) =>
     Promise.resolve(
@@ -30,10 +32,15 @@ function setup() {
   const belt = mountAsteroids({
     base: '/',
     fetchJson,
-    store: { get: () => current },
-    globe: { addLayer: () => ({ update }) },
+    store: {
+      get: () => current,
+      set(change: (state: ViewState) => ViewState) {
+        current = change(current);
+      },
+    },
+    globe: { addLayer: () => ({ update }), setCamera },
     ephemerides: { planets: () => (planetsReady ? planets : null) },
-    showCard,
+    tell,
     notify,
   } as unknown as Parameters<typeof mountAsteroids>[0]);
   const shown = () => update.mock.lastCall?.[0] ?? [];
@@ -41,7 +48,13 @@ function setup() {
     update,
     fetchJson,
     notify,
-    showCard,
+    setCamera,
+    /** What was last told of, if anything. */
+    told: () => {
+      const thing = tell.mock.lastCall?.[1];
+      return thing !== undefined && thing !== null && 'card' in thing ? thing : null;
+    },
+    view: () => current,
     shown,
     named: (name: string) => shown().find((body) => body.name === name),
     pick: belt.pick,
@@ -106,7 +119,7 @@ describe('small bodies in the Solar System', () => {
     expect(belt.fetchJson).toHaveBeenCalledTimes(2);
   });
 
-  it('places the bodies at the moment shown and opens cards from their names', async () => {
+  it('places the bodies at the moment shown, and goes to one from its name', async () => {
     const belt = setup();
     const far = at(300_000);
     belt.show(far);
@@ -126,12 +139,33 @@ describe('small bodies in the Solar System', () => {
     belt.show(far, J2000 + 1);
     expect(belt.named('Vesta')?.km).not.toEqual(before);
     belt.pick('asteroid:1');
-    expect(belt.showCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Ceres' }));
+    expect(belt.told()?.card.title).toBe('Ceres');
+    // Beyond it, looking back at the Sun, and told of first.
+    expect(belt.view()).toMatchObject({ focus: 'sun', view: 'free', on: null });
+    expect(belt.setCamera).toHaveBeenLastCalledWith(belt.view().camera);
+    expect(belt.shown()[0]?.name).toBe('Ceres');
     belt.pick('asteroid:99942');
-    expect(belt.showCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Apophis' }));
+    expect(belt.told()?.card.title).toBe('Apophis');
     belt.pick('comet:1');
     belt.pick('asteroid:unknown');
-    expect(belt.showCard).toHaveBeenCalledTimes(2);
+    expect(belt.setCamera).toHaveBeenCalledTimes(2);
+  });
+
+  it('Given one too small to be named, Then gone to it is named, until the view leaves it', async () => {
+    const belt = setup();
+    belt.show(at(60_000));
+    await vi.waitFor(() => {
+      expect(belt.named('Gudrun')).toBeDefined();
+    });
+    expect(belt.named('Gudrun')?.named).toBe(false);
+    belt.pick(`asteroid:${belt.named('Gudrun')?.number ?? ''}`);
+    expect(belt.named('Gudrun')?.named).toBe(true);
+    belt.told()?.away?.();
+    expect(belt.named('Gudrun')?.named).toBe(false);
+    belt.pick('asteroid:4');
+    expect(belt.told()?.card.title).toBe('Vesta');
+    belt.move(home);
+    expect(belt.told()).toBeNull();
   });
 
   it('waits for the planets and skips the near-Earth file at the Kuiper belt', async () => {
