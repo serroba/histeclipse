@@ -6802,6 +6802,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.earth.031208.100118"
   },
+  "montenegroFinal": {
+    "name": "Montenegro · First national communication to the UNFCCC",
+    "kind": "dataset",
+    "url": "https://wapi.gov.me/download/0d163116-80a6-434f-9ae1-5628b0c37992?version=1.0#page=63",
+    "licence": "Derived rates from individual statistics in an official administrative report. No licence for the report is claimed."
+  },
   "montes2015": {
     "name": "Montes et al. 2015",
     "kind": "paper",
@@ -10291,6 +10297,12 @@
     "kind": "reference",
     "url": "https://ird.gov.ua/irdp/p20220041.pdf#page=25",
     "licence": "No open licence stated. Numerical comparison only."
+  },
+  "ukraineHouseholds": {
+    "name": "State Statistics Service of Ukraine · Household composition",
+    "kind": "dataset",
+    "url": "https://stat.gov.ua/sites/default/files/2026-10/zb_sdhd_17.pdf#page=11",
+    "licence": "CC BY 4.0, https://stat.gov.ua/en"
   },
   "ukrainePresent": {
     "name": "State Statistics Service of Ukraine · Present population",

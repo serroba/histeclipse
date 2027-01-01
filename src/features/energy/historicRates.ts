@@ -1,3 +1,10 @@
+import {
+  householdEstimate,
+  montenegro,
+  hasLocalBalance,
+  separate,
+  commoditySeries,
+} from './territoryRates';
 import type { Point } from '../../data/societyRates';
 import type { Area } from './societyData';
 import data from './historicGaps.json';
@@ -10,13 +17,13 @@ interface Input {
 }
 const series: Record<string, Input[]> = data.balances;
 export const groups = {
+  GLP: 'Guadeloupe and northern islands · 1990–2010',
   XSD: 'Former Sudan · 1990–2011',
   ANT: 'Netherlands Antilles · 1990–2011',
   XSM: 'Serbia and Montenegro · 1990–2004',
   XET: 'Ethiopia with Eritrea · 1990–91',
 };
 export const evidence = {
-  MHL: 'Marshall Islands',
   LIE: 'Liechtenstein',
   MCO: 'Monaco',
   SMR: 'San Marino',
@@ -33,19 +40,23 @@ export function hasIEA(code: string, year: number): boolean {
   return series[code]?.some((r) => r.year === year) ?? false;
 }
 export function jointAccount(code: string, year: number): keyof typeof groups | null {
+  if (year < 2011 && ['BLM', 'MAF'].includes(code)) return 'GLP';
   if (year < 2012 && ['SDN', 'SSD'].includes(code)) return 'XSD';
   if (year < 2012 && ['CUW', 'BES', 'SXM'].includes(code)) return 'ANT';
   if (year < 2005 && (code === 'SRB' || code === 'MNE' || (code === 'KSV' && year < 2000)))
     return 'XSM';
-  if (year < 1992 && (code === 'ETH' || code === 'ERI')) return 'XET';
+  if (year < 1992 && ['ETH', 'ERI'].includes(code)) return 'XET';
   return null;
 }
 
 function scope(code: string, year: number) {
-  if (code === 'XSM')
-    return year < 2000
-      ? 'Combined with Kosovo through 1999.'
-      : 'Kosovo reported separately since 2000.';
+  if (code === 'XSM') {
+    const boundary =
+      year < 2000 ? 'Combined with Kosovo through 1999.' : 'Kosovo reported separately since 2000.';
+    return hasLocalBalance('MNE', year)
+      ? boundary + ' Includes Montenegro. Do not add its separate estimate.'
+      : boundary;
+  }
   if (code === 'ANT')
     return 'Curaçao, Sint Maarten and the Caribbean Netherlands together, including the transition through 2011.';
   if (code === 'XSD') return 'Sudan and South Sudan together, including the transition year 2011.';
@@ -82,6 +93,8 @@ function historic(code: string, row: Input): Point {
 
 function ukraine(row: Point): Point {
   if (row.year < 2014 || row.power === null) return row;
+  const surveyed = householdEstimate(row, row.power);
+  if (surveyed) return surveyed;
   const annual = row.year === 2019 ? 42027809 : row.year === 2020 ? 41745385 : null;
   if (annual === null) {
     const reason =
@@ -107,6 +120,7 @@ function ukraine(row: Point): Point {
 // Apply supplements after the strict and existing proxy series. Never replace a balance.
 export function supplement(points: Point[], code: string): Point[] {
   if (code === 'UKR') return points.map(ukraine);
+  if (code === 'MNE') return points.map(montenegro);
   const extra = series[code];
   if (!extra) return points;
   return points.map((p) => {
@@ -117,10 +131,12 @@ export function supplement(points: Point[], code: string): Point[] {
 }
 
 export function otherAreas(): Area[] {
-  return Object.entries({ ...groups, ...evidence }).map(([code, name]) => ({
-    code,
-    name,
-    point: data.places[code as keyof typeof data.places],
-    series: (series[code] ?? []).map((row) => historic(code, row)),
-  }));
+  return Object.entries({ ...groups, ...evidence, ...separate, MHL: 'Marshall Islands' }).map(
+    ([code, name]) => ({
+      code,
+      name,
+      point: data.places[code as keyof typeof data.places],
+      series: series[code]?.map((row) => historic(code, row)) ?? commoditySeries(code),
+    }),
+  );
 }

@@ -247,7 +247,7 @@ also cannot resolve reporting years that vary by fuel.
 ### Approximate rates on the globe
 
 The UN series has 1,044 population proxies for 34 reporting areas over 1990–2024.
-Two conditional estimates for Ukraine are separate from that baseline.
+Six conditional estimates for Ukraine are separate from that baseline.
 Taiwan adds another 35 national estimates and Eurostat supplies 19 earlier
 observations. IEA sector sums add 29 earlier individual and 61 combined balances.
 The matched sample, country charts and all energy totals stay unchanged.
@@ -294,7 +294,15 @@ does not quantify uncertainty. Small differences and rankings can be misleading.
   through March and the fiscal interpolation above. The population may also cover
   outlying islands. WPP estimates end in 2023. The 2024 rates include a projection,
   as does Saint Helena in 2023 because the interval needs the next midyear count.
-- **Ukraine.** In 2019 and 2020 subtract 4.634 million from the
+- **Ukraine.** For 2015–18 multiply the number of private households by
+  mean household size in Ukrstat's _Social and Demographic Characteristics
+  of Households of Ukraine_, table I.2, [2015](https://stat.gov.ua/sites/default/files/2026-10/zb_sdhd_15.pdf#page=11),
+  [2016](https://stat.gov.ua/sites/default/files/2026-10/zb_sdhd_16.pdf#page=12),
+  [2017](https://stat.gov.ua/sites/default/files/2026-10/zb_sdhd_17.pdf#page=11)
+  and [2018](https://stat.gov.ua/sites/default/files/2026-10/zb_sdhd_18.pdf#page=11),
+  CC BY 4.0. Compare the [territory of the energy data](https://stat.gov.ua/sites/default/files/2026-10/zb_per_19.pdf#page=4).
+  Surveys began before each year, omit institutions and can miss displaced people.
+  Break the comparison in 2019. In 2019 and 2020 subtract 4.634 million from the
   [2019](https://stat.gov.ua/sites/default/files/2026-09/zb_chnas_20.pdf#page=6) and
   [2020](https://stat.gov.ua/sites/default/files/2026-09/zb_chnas_21.pdf#page=7)
   average populations present (42,027,809 and 41,745,385, Ukrstat, CC BY 4.0).
@@ -302,7 +310,7 @@ does not quantify uncertainty. Small differences and rankings can be misleading.
   fixed for two years. It combines measurement and territorial differences.
   The [energy account](https://stat.gov.ua/sites/default/files/2026-10/zb_per_20.pdf#page=5)
   excludes Crimea, Sevastopol and occupied parts of Donetsk and Luhansk.
-  There is no aligned annual population for 2014–18. Leave 2021–24 blank too
+  There is no aligned annual population for 2014. Leave 2021–24 blank too
   given [changed estimates](https://iea.blob.core.windows.net/assets/2144706e-a521-4353-a9c0-2ff3b170669f/WORLDBAL_Documentation_July2025.pdf#page=613),
   displacement and [wartime uncertainty](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/metadata.pdf#page=101).
   Total power remains available.
@@ -318,16 +326,17 @@ population inputs and UNdata and UNSD for the balances.
 ### Display coverage by year
 
 Choose [Coverage](https://histeclipse.limits.world/?layers=energy&energyView=societies&energyDisplay=coverage&energyArea=AUS&energyPeer=COK&cam=-16,156,5.1&t=2024-06-01T12:00Z&yw=1990,2024) to group both menus by data availability.
-The main roster covers 218 UN reporting areas and Taiwan. Five additional
-markers show other evidence. Up to four more locate combined accounts. In total GW mode the
-legend checks for an energy balance alone. In W/person mode it distinguishes
+The main roster covers 218 UN balance areas, Taiwan and the Marshall Islands.
+Four further areas have separate observations until 2010. Up to five combined
+accounts have their own dots. A violet marker gives Liechtenstein's local
+proxy and three more markers give other evidence. Total GW mode identifies
+power derived from UN commodity records. In W/person mode it distinguishes
 a matched population from a proxy and a missing denominator. UN estimates of
 energy itself remain in the country details. Dots for gaps have no quantitative
 height. Changing coverage is not a change in world consumption.
 
-The table isolates the UN baseline before the two conditional Ukraine rates
-and the Taiwan, Eurostat and IEA additions. The full 2024 view has 219 total power
-readings and 218 rates per person, including 32 estimates.
+The table isolates the UN baseline before the globe supplements. The full 2024
+view has 220 total power readings and 219 rates per person, including 33 estimates.
 
 | Year | Matched | Approximate | No population match | No balance |
 | ---- | ------: | ----------: | ------------------: | ---------: |
@@ -373,10 +382,14 @@ account. Charts and aggregates retain the UN observations alone.
 
 ### Earlier and combined balances
 
-The main roster has 7,450 balances and 7,441 rates in 7,665 area-years.
-Of 215 slots without a separate balance, 154 link to one of 61 joint
-observations. Another nine balances lack a population match. Never add a
-combined rate to national counts or divide it among successor states.
+The 220-area roster has 7,492 balances and 7,487 rates in 7,700 area-years.
+Of 208 slots without a separate balance, 187 link to one of 82 joint
+observations. Another five balances lack a population match. On the previous
+219-area roster there are 7,454 rates in 7,665 area-years. The four dated
+overseas series add 84 observations outside either fixed roster.
+Never add combined figures to the separate ones. For example, the wider
+Serbia and Montenegro account includes Montenegro even when the latter has
+a separate estimate. Never subtract that estimate to infer Serbia's rate.
 
 Use the [IEA Energy Statistics Data Browser](https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser?country=ETHIOPIA&fuel=Energy%20consumption&indicator=TFCShareBySector)
 public charts, 2026, [CC BY 4.0](https://www.iea.org/terms/creative-commons-cc-licenses).
@@ -400,11 +413,62 @@ through 1999), and Ethiopia with Eritrea through 1991. For Ethiopian July–June
 periods use the mean of consecutive July counts and label by start year.
 Break comparisons when scope changes.
 
+### Territorial supplements from 1 January 2027
+
+Rebuild with `python3 -B scripts/energy_territories.py directory wpp.gz`
+using Poppler, pnpm and the WPP edition above. Archive the raw files privately.
+The generator checks input editions and writes `territoryInputs.json`.
+Save Ukraine's four surveys in `more2786/hhYY.pdf`. Save
+[Montenegro’s first national communication](https://wapi.gov.me/download/0d163116-80a6-434f-9ae1-5628b0c37992?version=1.0#page=63)
+as `bal.pdf`. For 1990 and 1997–2004 check table 3.5 against industry,
+transport and general consumption in table 3.4 within 0.02 PJ. Exclude
+non-energy use, own use and losses. Convert PJ to annual average MW, rounded
+to 0.1 MW, then divide by WPP midyear population. Use only derived statistics
+from this administrative report. Keep the report and published tables private.
+See [Montenegro’s law, articles 8 and 142](https://www.wipo.int/wipolex/en/legislation/details/22248).
+No licence for the publication is implied.
+
+Credit [UNdata and UNSD](https://data.un.org/Host.aspx?Content=UNdataUse).
+Request [annual transaction 12](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A.584..12?startPeriod=1990)
+as `text/csv`, replacing 584 with each area code. Save as `code.csv`.
+Multiply each distinct end-use product by its supplied factor to get TJ.
+[Convert gross natural gas to net](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/07umc.pdf)
+with 0.9. Do not add sector subtotals, transformation, bunkers or non-energy use.
+Use WPP midyear populations, including its medium projection for 2024.
+UNdata marks its XML export as a test message. The 2,192 Marshall Islands
+records matched the CSV. Our sums include estimates and stay outside the
+published UN balance series.
+
+- `more2789` contains 584, 580, 583 and 585. The Marshall Islands have six
+  final-use carriers from 1992. Fishing fuel can dominate changes in the
+  rate. The same method matches all 99 overlapping UN balances for Northern
+  Mariana Islands, Micronesia and Palau within 0.001 TJ.
+- `unmore2789` contains 312, 175, 254, 474 and 638. Check all 893 product
+  rows against sector uses for 1990–2010. Sum the three [separate WPP populations](https://population.un.org/wpp/assets/Files/WPP2019_Release-Note-rev1.pdf#page=2)
+  for Guadeloupe, Saint Barthélemy and French Saint Martin. Bagasse switches
+  to conversion in 1998. Mark changes of reported fuels in Mayotte, French Guiana
+  and Réunion too. The four separate areas including Martinique and the combined
+  Guadeloupe record end when France's reporting changes in 2011. The map uses
+  Natural Earth town markers, including Dzaoudzi in Mayotte.
+- For the [Pacific grouping](https://data.un.org/WS/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A.582..?startPeriod=1990)
+  save all transactions as `unmore2789/582all.csv`. Show net generation only.
+  Namibia's 1990 figure is net electricity consumption only, from the US EIA
+  [International Energy Statistics](https://www.eia.gov/opendata/bulkfiles.php),
+  series INTL.2-2-NAM-BKWH.A, updated 19 November 2026. Save `more2789/INTL.zip`.
+  Neither electricity figure supplies a final-energy rate.
+
 ### Other evidence on the globe
 
 - Save the JSON response for [Liechtenstein, Amt für Statistik, table 551.101](https://www.statistikportal.li/de/publikation/551-energie/2025/01/v-1/p47682)
   as `liechtenstein.json`. Select annual totals in MWh under CC BY 4.0.
-  Inputs to generation can overlap with delivered electricity.
+  For the separate local proxy save the same file as `more2788/out.json`
+  and the UN transaction 12 file as `more2788/un/438.csv`. Add local petrol,
+  diesel, heating oil, LPG and coal through 2011 (coal sales end then)
+  to available UN final-use products. Never add the national all-fuel total.
+  Commuter sales, stocks, wood coverage and possible pumping losses limit
+  comparisons. The alternative national calculation adjusting for cogeneration
+  and pumping differed by less than 1% in each year. This tests method sensitivity
+  only. Keep the violet marker outside spikes, decade comparisons and sums.
 - [Marshall Islands OEPPC, Second National Communication, tables 16–17](https://rmi-data.sprep.org/dataset/unfccc-republic-marshall-islands)
   gives partial fuel estimates. Keep the reorganised selection for 2000, 2005
   and 2010 in `marshall.json` under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
@@ -412,8 +476,7 @@ Break comparisons when scope changes.
 - [UN reporting scope](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/05gn.pdf)
   includes Monaco in France, San Marino and the Holy See in Italy, and
   Liechtenstein in Swiss oil statistics. Links to local reports and wider
-  balances preserve those distinctions. None of these five markers contributes
-  power, a population rate or a zero to a comparison.
+  balances preserve those distinctions. Missing readings are never zero.
 
 ### Taiwan's national supplement
 

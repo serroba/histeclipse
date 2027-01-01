@@ -1,3 +1,4 @@
+import { localLabel, overseas } from './territoryRates';
 import { isGroup, isContext } from './historicRates';
 import type { Metric, Point } from '../../data/societyRates';
 import { element as el } from '../../ui/dom';
@@ -10,7 +11,9 @@ const colours = {
   'No population match': '#ffb449',
   'No balance': '#e392ff',
   Reported: '#78efb4',
+  Derived: '#39ecff',
   Combined: '#ffd36d',
+  'Local proxy': '#c2a5ff',
   'Other evidence': '#a9b6cc',
   'Outside period': '#a9b6cc',
 };
@@ -18,7 +21,7 @@ type Status = keyof typeof colours;
 
 export function statusOf(value: Point | undefined, metric: Metric): Status {
   if (typeof value?.power !== 'number') return 'No balance';
-  if (metric === 'power') return 'Reported';
+  if (metric === 'power') return value.derived === true ? 'Derived' : 'Reported';
   if (value.person === null) return 'No population match';
   return value.proxy === undefined ? 'Matched' : 'Estimated';
 }
@@ -26,6 +29,8 @@ export function statusOf(value: Point | undefined, metric: Metric): Status {
 function category(area: Records['areas'][number], year: number, metric: Metric): Status {
   const row = area.series.find((p) => p.year === year);
   if (isGroup(area.code)) return row ? 'Combined' : 'Outside period';
+  if (overseas(area.code) && !row) return 'Outside period';
+  if (area.code === 'LIE') return 'Local proxy';
   return isContext(area.code) ? 'Other evidence' : statusOf(row, metric);
 }
 
@@ -45,6 +50,7 @@ export function coverageDots(
     if (records.selected.includes(area.code)) {
       dot.label =
         (isGroup(area.code) ? area.name.replace(/ · .*/, '') : area.code) + ' · ' + status;
+      if (status === 'Local proxy') dot.label = 'LIE · ' + localLabel(year, metric);
       dot.focus = () => {
         fly(point);
       };
@@ -106,10 +112,12 @@ export function groupCoverage(
     'No population match',
     'No balance',
     'Combined',
+    'Local proxy',
     'Other evidence',
     'Estimated',
     'Matched',
     'Reported',
+    'Derived',
     'Outside period',
   ];
   for (const menu of controls.querySelectorAll<HTMLSelectElement>('.coverage-area')) {

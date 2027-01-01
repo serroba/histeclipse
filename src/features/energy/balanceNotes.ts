@@ -1,6 +1,8 @@
 import { element as el } from '../../ui/dom';
 import { groups, isContext, isGroup, jointAccount, hasIEA } from './historicRates';
+import { hasLocalBalance, localIntensity, overseas } from './territoryRates';
 import { liechtensteinMWh } from './historicGaps.json';
+import { namibia1990GWh, trustGenerationGWh } from './territoryInputs.json';
 import fuels from './marshall.json';
 
 export type Visit = (slot: number, code: string, year: number) => void;
@@ -17,6 +19,13 @@ export function credits(): HTMLDetailsElement {
     'details',
     { class: 'energy-source' },
     el('summary', {}, 'Earlier balances and combined areas'),
+    commodityCredit(),
+    '. We added final-use products in terajoules, excluding non-energy uses, international bunkers and transformation. Some products are estimated. These are our calculations. ',
+    source(
+      'https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/07umc.pdf',
+      'UN conversions',
+    ),
+    ' · ',
     source(iea, 'IEA, Energy Statistics Data Browser, 2026'),
     ' · ',
     source('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
@@ -33,7 +42,10 @@ export function credits(): HTMLDetailsElement {
 function marshall(body: HTMLElement, year: number, go: Go) {
   const years: Record<string, (typeof fuels.years)['2000']> = fuels.years;
   const row = years[String(year)];
-  body.append(' Fuel surveys cover only part of final use. ');
+  if (year >= 1992) body.append(' ', commodityCredit(), '. ');
+  body.append(
+    ' Separate fuel surveys cover only part of final use. They are outside the calculation. ',
+  );
   if (row)
     body.append(
       'Households used an estimated ' +
@@ -67,20 +79,35 @@ function local(body: HTMLElement, code: string, year: number, go: Go) {
     return;
   }
   if (code === 'LIE') {
-    const value = liechtensteinMWh[year - 1990];
-    if (value !== undefined)
+    const r = localIntensity(year);
+    const total = liechtensteinMWh[year - 1990];
+    if (r && total !== undefined) {
       body.append(
-        ' Local consumption or imports · ' +
-          numberFormat.format(value) +
-          ' MWh. Fuel for power generation and the resulting electricity can both be counted. Swiss oil statistics include Liechtenstein. ',
+        ' Swiss oil statistics include Liechtenstein. Sales to commuters, stock changes and conversion losses can affect this figure. Keep it outside regional totals. ',
+        el(
+          'p',
+          {},
+          'UN final-use figures cover ' +
+            numberFormat.format(r.tj) +
+            ' TJ. We add ' +
+            numberFormat.format(r.mwh) +
+            ' MWh of local fuel sales or imports, including coal through 2011. The unadjusted local total of ' +
+            numberFormat.format(total) +
+            ' MWh can count generation twice. We use ' +
+            (year === 2024 ? 'projected' : 'estimated') +
+            ' UN WPP 2024 residents.',
+        ),
+        commodityCredit(),
+        ' · ',
         source(
           'https://www.statistikportal.li/de/publikation/551-energie/2025/01/v-1/p47682',
           'Amt für Statistik, Energie 2025, table 551.101',
         ),
         ' · ',
-        source('https://creativecommons.org/licenses/by/4.0/', 'Annual selection, CC BY 4.0'),
+        source('https://creativecommons.org/licenses/by/4.0/', 'Adapted under CC BY 4.0'),
         ' ',
       );
+    }
   } else if (code === 'MCO')
     body.append(
       ' France includes Monaco. The local report uses a different heat convention. ',
@@ -115,6 +142,26 @@ function local(body: HTMLElement, code: string, year: number, go: Go) {
 }
 
 function ukraine(body: HTMLElement, year: number) {
+  if (year >= 2015 && year <= 2018) {
+    body.append(
+      ' ',
+      source(
+        'https://stat.gov.ua/sites/default/files/2026-10/zb_sdhd_' +
+          String(year % 100) +
+          '.pdf#page=' +
+          (year === 2016 ? '12' : '11'),
+        'Ukrstat households, table I.2',
+      ),
+      ' · ',
+      source('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
+      ' · ',
+      source(
+        'https://stat.gov.ua/sites/default/files/2026-10/zb_per_19.pdf#page=4',
+        'Energy scope',
+      ),
+    );
+    return;
+  }
   if (year === 2019 || year === 2020)
     body.append(
       ' The adjustment combines measurement and territory differences. It is our assumption. ',
@@ -149,12 +196,23 @@ function ukraine(body: HTMLElement, year: number) {
 function widerArea(body: HTMLElement, code: string, year: number, go: Go) {
   if (code === 'NAM' && year === 1990)
     body.append(
-      ' The IEA includes Namibia in a regional total for this year. ',
+      ' Net electricity consumption was ' +
+        String(namibia1990GWh) +
+        ' GWh. This omits direct fuel use. ',
+      source(
+        'https://www.eia.gov/international/data/world/electricity/electricity-consumption',
+        'US EIA, International Energy Statistics, November 2026',
+      ),
+      '. The IEA includes Namibia in a regional total for this year. ',
       source(definitions, 'IEA scope'),
     );
-  if (year < 1992 && ['MNP', 'FSM', 'PLW'].includes(code))
+  if (year < 1992 && ['MNP', 'FSM', 'PLW', 'MHL'].includes(code))
     body.append(
-      ' The UN groups these islands with the other Pacific Trust Territory areas through 1991. There is no separate allocation here. ',
+      ' The Pacific Trust Territory group generated ' +
+        String(trustGenerationGWh[year - 1990]) +
+        ' GWh net across Micronesia, the Marshall Islands, Northern Mariana Islands and Palau. This is group electricity generation only. ',
+      commodityCredit(),
+      ' · ',
       source(un, 'UN scope'),
     );
   if ((code === 'BLM' || code === 'MAF') && year < 2011) body.append(' ', source(un, 'UN scope'));
@@ -162,6 +220,31 @@ function widerArea(body: HTMLElement, code: string, year: number, go: Go) {
     body.append(' ', source(un, 'UN scope'));
     go('See Indonesia', 'IDN', year);
   }
+}
+
+function commodityCredit() {
+  return source(
+    'https://data.un.org/Explorer.aspx?d=EDATA',
+    'UNdata · UNSD Energy Statistics Database',
+  );
+}
+
+function montenegroNotes(body: HTMLDetailsElement, code: string, year: number, go: Go) {
+  if (hasLocalBalance(code, year)) {
+    body.open = true;
+    body.append(
+      ' ',
+      source(
+        'https://wapi.gov.me/download/0d163116-80a6-434f-9ae1-5628b0c37992?version=1.0#page=63',
+        'Montenegro, first national communication, tables 3.4–3.5',
+      ),
+    );
+  }
+  if (code === 'MNE' && year > 1990 && year < 1997) {
+    go('See 1990 estimate', code, 1990);
+    go('See 1997 estimate', code, 1997);
+  }
+  if (code === 'XSM' && hasLocalBalance('MNE', year)) go('View Montenegro', 'MNE', year);
 }
 
 export function addNotes(
@@ -178,20 +261,36 @@ export function addNotes(
     };
     body.append(b);
   };
-  if (isContext(code)) {
+  if (isContext(code) || code === 'MHL') {
+    body.open = true;
+    widerArea(body, code, year, go);
     local(body, code, year, go);
+    return;
+  }
+  if (overseas(code)) {
+    body.open = true;
+    if (year <= 2010) {
+      body.append(' ', commodityCredit(), ' · ', source(un, 'UN scope'));
+    } else {
+      body.append(
+        ' France includes this area from 2011. Saint Barthélemy and French Saint Martin report separately. ',
+      );
+      go('View France', 'FRA', year);
+      go('Last separate year · 2010', code, 2010);
+    }
     return;
   }
   if (code === 'UKR' && year >= 2014) {
     ukraine(body, year);
-    if (year === 2019 || year === 2020) body.open = true;
+    if (year >= 2015 && year <= 2020) body.open = true;
   }
+  montenegroNotes(body, code, year, go);
   widerArea(body, code, year, go);
   if (isGroup(code)) body.open = true;
   const group = jointAccount(code, year);
   if (group) go('View ' + groups[group], group, year);
   if (hasIEA(code, year)) body.append(' ', source(iea, 'IEA sector balances'));
-  else if (isGroup(code)) {
+  else if (isGroup(code) && code !== 'GLP') {
     body.append(' This combined account ended. ');
     const successor = { ANT: 'CUW', XSD: 'SDN', XET: 'ETH', XSM: 'SRB' }[code];
     go('View a successor · ' + successor, successor, year);

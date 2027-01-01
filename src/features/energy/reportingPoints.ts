@@ -1,3 +1,4 @@
+import { overseas } from './territoryRates';
 import { hasIEA, isGroup } from './historicRates';
 import { places } from './historicGaps.json';
 import type { GeoPoint } from '../../core/geo';
@@ -26,7 +27,7 @@ export function reportingAt(
   }
   if (year !== undefined) {
     for (const [code, point] of Object.entries(places)) {
-      if (isGroup(code) && !hasIEA(code, year)) continue;
+      if (overseas(code) ? year > 2010 : isGroup(code) && !hasIEA(code, year)) continue;
       const dx = (point.longitude - tap.longitude) * parallel;
       const d = dx ** 2 + (point.latitude - tap.latitude) ** 2;
       if (d < best && d < 0.05 ** 2) {

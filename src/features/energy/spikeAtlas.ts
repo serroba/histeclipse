@@ -147,6 +147,11 @@ export function showSpikeKey(legend: HTMLElement, state: ViewState, frame: Metab
   legend.replaceChildren();
   if (state.projection !== 'globe') return;
   if (frame.atlas)
-    legend.append(scale(state.energyBy === 'person' ? 'person' : 'power', frame.marks.length));
+    legend.append(
+      scale(
+        state.energyBy === 'person' ? 'person' : 'power',
+        frame.marks.filter((mark) => mark.height !== null).length,
+      ),
+    );
   estimateKey(legend, frame.marks, frame.atlas !== undefined);
 }

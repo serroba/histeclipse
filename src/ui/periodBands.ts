@@ -51,18 +51,15 @@ function fit(
   }
 }
 
-/** Ma, a few minutes: a point worked out along the bar misses the moment it stands for by less. */
-const ROUNDING = 1e-11;
-
 /**
  * Whether `ma` lies in a unit from `base` to `top`: a base belongs to its own unit, as periodAt
  * has it, and a unit that runs to the present holds the years since 1950 too, up to today. The
  * unit the bar ends in (`youngest`) holds the bar's last moment: 2100 is on a path (#2179).
  */
-function within(ma: number, base: number, top: number, youngest: number): boolean {
-  if (ma > base + ROUNDING) return false;
-  if (top === 0) return ma >= TODAY_MA - ROUNDING;
-  return ma > top + ROUNDING || (ma >= top - ROUNDING && top <= youngest + ROUNDING);
+function within(ma: number, base: number, top: number, youngest: number, tolerance = 0): boolean {
+  if (ma - base > tolerance) return false;
+  if (top === 0) return TODAY_MA - ma <= tolerance;
+  return ma - top > tolerance || (Math.abs(ma - top) <= tolerance && top <= youngest);
 }
 
 /** Default wording: deep time's own, "250 million years ago" down to "Today". */
@@ -82,10 +79,13 @@ export function readingAt(
   words: (ma: number) => string = deepWords,
 ): string {
   const share = Math.min(1, Math.max(0, fraction));
-  const ma = oldest - share * (oldest - youngest);
+  const ma = share === 1 ? youngest : oldest - share * (oldest - youngest);
+  // Converting a slider fraction back to Ma can put an exact year just
+  // outside its band. Bound that error by the scale of the two endpoints.
+  const tolerance = 2 * Number.EPSILON * Math.max(Math.abs(oldest), Math.abs(youngest));
   // A base belongs to its own unit, as periodAt has it.
   const band = bands.find(({ unit }) =>
-    within(ma, Math.min(unit.base, oldest), unit.top, youngest),
+    within(ma, Math.min(unit.base, oldest), unit.top, youngest, tolerance),
   );
   const moment = words(ma);
   return band === undefined ? moment : `${moment} · ${band.unit.name}`;
