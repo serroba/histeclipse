@@ -1,6 +1,7 @@
 import { estimatedStars } from '../../data/starVisits';
 import { planetReports } from '../../data/planetReports';
 import { hostProfile, planetProfile, type HipRow } from './profile';
+import { besideTheSun, type StarSize } from './starSizes';
 import { element } from '../../ui/dom';
 import { axis, label, references, type Focus, type System, type Planet } from './catalogue';
 
@@ -76,7 +77,18 @@ function hostLabel(system: System, showName: boolean) {
   return showName ? label(system) : label(system).slice(system.name.length + 3);
 }
 
-function starFacts(system: System, row: HipRow, toggle: HTMLButtonElement) {
+/** Which of two stars in one point of light is drawn: nothing for a star by itself. */
+function whichOfTwo([first, second]: readonly StarSize[]) {
+  if (!first || !second) return '';
+  return `Two stars in one point of light: ${first.name} and ${second.name}. This is ${first.name}, the brighter. `;
+}
+
+function starFacts(
+  system: System,
+  row: HipRow,
+  toggle: HTMLButtonElement,
+  sizes: readonly StarSize[],
+) {
   return element(
     'section',
     { class: 'exo-info' },
@@ -97,7 +109,12 @@ function starFacts(system: System, row: HipRow, toggle: HTMLButtonElement) {
           String(Number((3261.563777 / system.parallax).toPrecision(3))) +
           ' light-years from the Sun',
       ),
-      element('p', {}, 'No planetary system listed here. The surface is illustrative.'),
+      element(
+        'p',
+        {},
+        whichOfTwo(sizes) + 'No planetary system listed here. The surface is illustrative.',
+      ),
+      ...besideTheSun(sizes),
       element(
         'p',
         {},
@@ -128,8 +145,9 @@ export function facts(
   row: HipRow,
   toggle = detailsToggle(),
   skyName?: string,
+  sizes: readonly StarSize[] = [],
 ): HTMLElement {
-  if (!system.planets.length) return starFacts(system, row, toggle);
+  if (!system.planets.length) return starFacts(system, row, toggle, sizes);
   const p = focus === 'star' ? null : focus;
   const title = element('h2', {}, p?.name ?? skyName ?? system.name);
   const summary = element(

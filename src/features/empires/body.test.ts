@@ -102,8 +102,9 @@ describe('the borders of past states, the feature’s body', () => {
   });
 
   it('takes the states away when the layer is turned off', async () => {
-    const { shown, update } = await drawnAt(on);
+    const { shown, update, states } = await drawnAt(on);
     shown.show?.(off, JD);
+    expect(states).toHaveBeenLastCalledWith('');
     expect(update).toHaveBeenLastCalledWith(null);
   });
 
@@ -134,8 +135,8 @@ describe('the borders of past states, the feature’s body', () => {
     await vi.waitFor(() => {
       expect(update).toHaveBeenCalledTimes(3);
     });
-    // Far apart, a list of what differs says little: the track is not told.
-    expect(states).toHaveBeenCalledTimes(1);
+    // A jump of centuries clears the last change, even if the next step is quiet.
+    expect(states).toHaveBeenLastCalledWith('');
   });
 
   it('draws by the source picked: OpenHistoricalMap’s lines alone, or both', async () => {

@@ -2,8 +2,9 @@
  * The bright stars' own names among the stars round the Sun: Sirius, Vega, Alpha Centauri. Each
  * is offered to the one rule for names in space (`nameRule.ts`), brightest as seen from the Sun
  * first, and the rule draws those it has room for. A star with planets and a name of its own is
- * named by its system's marker (`systemMarkers.ts`), where a tap opens its planets: it is left
- * to that. If the names' file does not load, no star is named and nothing else changes.
+ * named by its system's marker (`systemMarkers.ts`): it is left to that. A tap on either flies to
+ * the star (`starFlights.ts`). If the names' file does not load, no star is named and nothing else
+ * changes.
  */
 
 import { Vector3, type Matrix4 } from 'three';
@@ -13,7 +14,9 @@ import type { NamedStar } from '../../data/starNames';
 import type { LayerHost } from '../../globe/layerHost';
 import { nameSource, type Offered } from './nameBoard';
 import { inRange, isCatalogueNumber } from './nameRule';
+import { hostKey, type StarFlights } from './starFlights';
 import { LY } from './topicLight';
+import './starNames.css';
 
 /** At most this many are offered at once: the rule's budget is 12 for every kind together. */
 const MOST = 24;
@@ -23,7 +26,8 @@ const MOST = 24;
 const APART = 0.06;
 
 interface Named {
-  readonly key: string;
+  readonly hip: number;
+  readonly index: number;
   readonly name: string;
   /** Light-years from the Sun, in the stars' own frame. */
   readonly position: Vector3;
@@ -39,7 +43,7 @@ export function starsToName(
   return named.flatMap(({ index, hip, shown }) => {
     if (shown === null || taken.has(hip) || index >= stars.count) return [];
     const position = new Vector3().fromArray(stars.positions, index * 3);
-    return [{ key: String(hip), name: shown, position, distance: position.length() }];
+    return [{ hip, index, name: shown, position, distance: position.length() }];
   });
 }
 
@@ -50,10 +54,10 @@ export function offered(all: readonly Named[], matrix: Matrix4, range: number): 
   return all
     .filter(({ distance }) => distance <= reach && distance >= range * APART)
     .slice(0, MOST)
-    .map(({ key, name, position }, order) => ({
-      key,
+    .map(({ hip, name, position }, order) => ({
+      key: String(hip),
       kind: 'star',
-      pick: 'galaxy:star-' + key,
+      data: { host: hostKey(hip) },
       name,
       at: position.clone().applyMatrix4(matrix),
       weight: -order,
@@ -71,6 +75,7 @@ export function starNames(
   host: LayerHost,
   stars: StarPoints,
   want: Promise<readonly NamedStar[]>,
+  flights: Pick<StarFlights, 'add'>,
   hosts: () => Promise<ReadonlySet<number>> = namedHosts,
 ): (matrix: Matrix4 | null) => void {
   const names = nameSource(host, {
@@ -83,6 +88,7 @@ export function starNames(
   void Promise.all([want, hosts()]).then(
     ([named, taken]) => {
       all = starsToName(stars, named, taken);
+      flights.add(all);
       host.requestRender();
     },
     () => undefined,

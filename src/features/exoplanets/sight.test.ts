@@ -127,4 +127,17 @@ it('keeps the camera on a visited system out to its Sun and back, with the same 
   expect(solo.unknown).toBe('Size unknown');
   expect(solo.view.kilometres(solo.reach)).toBe(0);
   expect(solo.view.kilometres(solo.limit)).toBeGreaterThan(solo.view.kilometres(solo.limit / 2));
+  // Its light and colour give most stars a rough width, and so a distance.
+  const sized = sightOf(
+    {
+      ...subject,
+      system: { ...system, planets: [], modelRadius: 2.6 },
+      focus: 'star',
+      outside: 'Nearby stars',
+    },
+    PHONE,
+  );
+  expect(sized.unknown).toBeUndefined();
+  expect(sized.view.kilometres(1)).toBeCloseTo(2.6 * 695_700, 0);
+  expect(sized.note).toContain('3,600,000 km across. That width is a rough estimate');
 });

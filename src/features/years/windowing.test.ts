@@ -387,3 +387,70 @@ describe('sliding the Years bar’s window (#749)', () => {
     expect(store.get().yearsWindow).toEqual({ first: 1501, last: 1511 });
   });
 });
+
+describe('one clock for societal energy', () => {
+  function energy(
+    year: number,
+    energyView: ViewState['energyView'],
+    first: number,
+    last: number,
+  ): ViewState {
+    return {
+      ...start(year),
+      energyView,
+      layers: new Set(['energy', 'empires']),
+      yearsWindow: { first, last },
+    };
+  }
+  const bar = windowing(createStore(start(2024)), () => WHOLE);
+  it('plays whole years, honours the chosen level and leaves monthly comparisons alone', () => {
+    const state = energy(2023, 'societies', 1990, 2024);
+    const head = yearPlayhead();
+    expect(bar.speeds(state, null).speed.label).toBe('1 yr/s');
+    expect(bar.speeds(state, 'slow').speed.label).toBe('0.5 yr/s');
+    expect(bar.speeds(state, 'fast').speed.label).toBe('2 yr/s');
+    for (let i = 0; i < 3; i++) expect(bar.step(state, null, 0.25, head).time).toBeNull();
+    const end = bar.step(state, null, 0.25, head);
+    expect(end.done).toBe(true);
+    expect(end.time?.date).toMatchObject({ year: 2024, month: 6 });
+    expect(bar.start(energy(2024, 'countries', 1990, 2024))?.date.year).toBe(1990);
+    expect(bar.speeds({ ...state, layers: new Set(['energy', 'enso']) }, null).speed.label).toBe(
+      '1 month/s',
+    );
+    expect(bar.speeds(energy(1915, 'societies', 1800, 1969), null).speed.label).toBe('4 yr/s');
+    expect(bar.speeds(energy(2024, 'planet', 1965, 2025), null).speed.label).toBe('2 yr/s');
+    expect(bar.speeds(energy(2024, 'world', 1965, 2025), null).speed.label).toBe('2 yr/s');
+    expect(bar.speeds(energy(2024, 'societies', -9699, 2026), null).speed.label).toBe('100 yr/s');
+  });
+  it('follows dated stops without filling gaps and replays inside the zoom', () => {
+    const state = energy(101, 'societies', 99, 110);
+    expect(bar.start(state)).toBeNull();
+    expect(bar.speeds(state, null).speed.label).toBe('1 stop/s');
+    expect(bar.playable(state)).toEqual({ first: 100, last: 105 });
+    const head = yearPlayhead();
+    expect(bar.step(state, 'fast', 0.25, head).time).toBeNull();
+    const next = bar.step(state, 'fast', 0.25, head);
+    expect(next.time?.date.year).toBe(105);
+    expect(next.done).toBe(true);
+    expect(bar.start(energy(105, 'societies', 99, 110))?.date.year).toBe(100);
+    expect(bar.speeds(energy(49, 'societies', 40, 60), null).speed.label).toBe('1 month/s');
+  });
+  it.each([
+    [100, 'societies', -60, 200],
+    [850, 'societies', 600, 900],
+    [1700, 'societies', 1700, 1800],
+    [1914, 'societies', 1800, 1969],
+    [1975, 'societies', 1949, 2025],
+    [2020, 'accounts', 1949, 2025],
+    [1990, 'planet', 1965, 2025],
+  ] as const)('fits direct entry in %s to the active record', async (year, view, first, last) => {
+    const store = createStore<ViewState>({
+      ...start(year),
+      layers: new Set(['energy']),
+      energyView: view,
+    });
+    windowing(store, () => WHOLE).fitNew(store.get(), false);
+    await settle();
+    expect(store.get().yearsWindow).toEqual({ first, last });
+  });
+});

@@ -65,6 +65,18 @@ describe('the Holocene’s track', () => {
     expect(track.root.querySelector<HTMLElement>('.history-about')?.hidden).toBe(true);
   });
 
+  it('moves a focused year slider to the selected year when the range changes', () => {
+    const { track } = setUp();
+    document.body.append(track.root);
+    track.render(VIEW);
+    const slider = track.root.querySelector<HTMLInputElement>('.history-slider');
+    slider?.focus();
+    track.render({ ...VIEW, first: 1800, last: 1969, year: 1850 });
+    expect(slider?.value).toBe('1850');
+    expect(slider?.getAttribute('aria-valuetext')).toBe('1850 CE');
+    track.root.remove();
+  });
+
   it('names the end of the slider separately from a date beyond it (#2463)', () => {
     const { track } = setUp();
     const slider = track.root.querySelector<HTMLInputElement>('.history-slider');

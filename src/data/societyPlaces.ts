@@ -43,3 +43,24 @@ export const stops = [
   { name: 'US · Primary energy', year: 1949, point: place(39, -98) },
   { name: 'Sweden · Energy balances', year: 1970, point: sweden },
 ];
+
+export const industryYears = { first: 1800, last: 1969 };
+export const nationalYears = { first: 1990, last: 2024 };
+export const accountYears = { first: 1949, last: 2025 };
+
+export function inSpan(year: number, span: { first: number; last: number }): boolean {
+  return year >= span.first && year <= span.last;
+}
+
+export function societySpan(year: number): { first: number; last: number } {
+  if (year >= 1700 && year < 1800) return { first: 1700, last: 1800 };
+  if (inSpan(year, industryYears)) return industryYears;
+  if (year >= 1970 && year < 1990) return accountYears;
+  if (year >= 1990) return nationalYears;
+  if (year >= 600 && year <= 900) return { first: 600, last: 900 };
+  return { first: Math.min(-60, year), last: Math.max(200, year) };
+}
+
+export const evidenceYears = [...new Set(stops.map((s) => s.year).filter((y) => y <= 1800))].sort(
+  (a, b) => a - b,
+);

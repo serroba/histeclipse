@@ -1,3 +1,4 @@
+import { destination } from './societyEntry';
 import type { EnergyFile } from '../../data/energyMetabolism';
 import type { LayerFactory } from '../../globe/layerHost';
 import type { EnergyMeasure } from '../../state/slices/energy';
@@ -205,6 +206,23 @@ function worldEntry(actions: Actions) {
   return world;
 }
 
+function showEndpoint(
+  jump: HTMLButtonElement,
+  year: number,
+  file: EnergyFile,
+  outside: boolean,
+  go: (year: number) => void,
+) {
+  jump.hidden = !outside;
+  if (outside) {
+    const nearest = year < file.first ? file.first : file.last;
+    jump.textContent = 'No record this year · Go to ' + String(nearest);
+    jump.onclick = () => {
+      go(nearest);
+    };
+  }
+}
+
 export function energyPanel(actions: Actions): LayerFactory<View | null> {
   return (host) => {
     const title = element('strong', { class: 'energy-title' });
@@ -221,6 +239,7 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
     };
     const related = compareChoices(actions.compare);
     const history = createHistory(go, actions.loadDetail);
+    const entry = societyEntry(actions.societies);
     const panel = element(
       'section',
       {
@@ -231,7 +250,7 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
       },
       title,
       jump,
-      societyEntry(actions.societies),
+      entry,
       worldEntry(actions),
       key.root,
       summary,
@@ -256,16 +275,10 @@ export function energyPanel(actions: Actions): LayerFactory<View | null> {
           return;
         }
         const { file, year, measure, code } = view;
+        entry.textContent = destination(year, 'countries').label;
         const outside = year < file.first || year > file.last;
         title.textContent = `Final energy · ${String(year)}`;
-        jump.hidden = !outside;
-        if (outside) {
-          const nearest = year < file.first ? file.first : file.last;
-          jump.textContent = `No record this year · Go to ${String(nearest)}`;
-          jump.onclick = () => {
-            go(nearest);
-          };
-        }
+        showEndpoint(jump, year, file, outside, go);
         key.show(measure);
         key.root.hidden = outside;
         summary.hidden = outside;

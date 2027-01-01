@@ -282,7 +282,7 @@ export function mountYears(context: YearsContext): YearsPart {
   function startHistory(): void {
     store.set(followCoast);
     const from = window.start(store.get());
-    playedFrom = from && { ...window.shown(store.get()), present: PRESENT_YEAR };
+    playedFrom = from && { ...window.playable(store.get()), present: PRESENT_YEAR };
     if (from !== null) setTime(from);
     turn.start(playedFrom?.first === historyFirst());
     historyPlaying = true;

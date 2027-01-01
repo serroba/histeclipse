@@ -6,6 +6,10 @@ import { starPoints, type NearbyStars, type StarPoints } from '../../data/nearby
 import { starColor } from '../../sky/starColor';
 import { systems, type System } from './catalogue';
 import { flight } from './flight';
+import { starSize, type StarSize } from './starSizes';
+
+/** Two stars in one point of light: Alpha Centauri's second, by the Hipparcos number of its first. */
+const SECOND = new Map([[71683, 71681]]);
 
 /** Keep a stable object for the 3D model and the archive name for the evidence. */
 function namedHosts(names: ReadonlyMap<number, string>) {
@@ -31,6 +35,8 @@ export function journey(
   landmarks: Map<number, string>;
   stop: () => void;
   find: (id: string | undefined, name: string | undefined) => System | undefined;
+  /** A named star's size, and that of the one it shares its point of light with. */
+  sizes: (s: System) => readonly StarSize[];
   approach: (
     current: System | undefined,
     arrive: (space?: boolean) => void,
@@ -43,10 +49,12 @@ export function journey(
   const landmarks = new Map(named.map((star) => [star.index, star.name]));
   const points = starPoints(stars, starColor);
   const destinations = new Map(systems.map((s) => [s.hip, s]));
-  for (const { hip, index, name } of named) {
+  for (const { hip, index, name: own, shown } of named) {
     const row = stars.stars[index];
-    if (row && !destinations.has(hip))
-      destinations.set(hip, { hip, index, name, parallax: row[2], planets: [] });
+    if (!row || destinations.has(hip)) continue;
+    const name = fromSky ? own : (shown ?? own);
+    const modelRadius = starSize(name, row).radius;
+    destinations.set(hip, { hip, index, name, parallax: row[2], planets: [], modelRadius });
   }
   const display = namedHosts(skyNames);
   let closeFlight: (() => void) | undefined;
@@ -66,6 +74,13 @@ export function journey(
       if (s && (s.planets.length || name === 'star' || name === 'sky')) return s;
       return undefined;
     },
+    sizes: ({ hip }) =>
+      named
+        .filter((star) => star.hip === hip || star.hip === SECOND.get(hip))
+        .flatMap(({ index, name }) => {
+          const row = stars.stars[index];
+          return row ? [starSize(name, row)] : [];
+        }),
     approach(current: System | undefined, arrive: (space?: boolean) => void, track?: StarTrack) {
       if (!current) {
         arrive();

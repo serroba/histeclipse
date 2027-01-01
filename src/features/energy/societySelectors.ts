@@ -10,7 +10,7 @@ import type { ViewState, GeoPoint } from '../../state/viewState';
 import { element as el } from '../../ui/dom';
 import type { FeatureContext } from '../feature';
 import type { EnergyNeeds } from './needs';
-import { nationalYears } from './societyData';
+import { nationalYears, industryYears } from '../../data/societyPlaces';
 import type { Records } from './societyData';
 type Context = FeatureContext<EnergyNeeds>;
 interface Actions {
@@ -156,7 +156,8 @@ export function visitBalance(context: Context, actions: Actions, records: Record
       const point = records.areas.find((a) => a.code === code)?.point;
       if (point) actions.fly(point);
     }
-    if (current === code) context.yearsTrack.visit(year, nationalYears);
+    if (current === code)
+      context.yearsTrack.visit(year, code === 'EW' ? industryYears : nationalYears);
   };
 }
 
@@ -208,7 +209,7 @@ export function links(state: ViewState, { areas, selected, cases }: Records): HT
     );
   const supplements = sourceLinks(selected, year);
   if (supplements) return supplements;
-  if (areas.length === 1)
+  if (areas.length === 2 && year > 1914)
     return el(
       'div',
       { class: 'energy-source' },
@@ -216,13 +217,7 @@ export function links(state: ViewState, { areas, selected, cases }: Records): HT
       ' · ',
       link('downloads/comparison/sources.txt', 'Credits ↗'),
     );
-  const view = planet
-    ? 'world'
-    : areas.length === 2
-      ? 'industry'
-      : areas.length
-        ? 'final'
-        : 'history';
+  const view = chartView(planet, areas.length);
   const params = new URLSearchParams({
     view,
     year: String(year),
@@ -251,4 +246,10 @@ export function links(state: ViewState, { areas, selected, cases }: Records): HT
       'Credits ↗',
     ),
   );
+}
+
+function chartView(planet: boolean, count: number) {
+  if (planet) return 'world';
+  if (count === 2) return 'industry';
+  return count ? 'final' : 'history';
 }

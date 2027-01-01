@@ -230,7 +230,18 @@ function controls(options: Options) {
 function says(handle: HTMLElement, label: HTMLElement, words: string, line: string | null): void {
   handle.classList.toggle('says-line', line !== null);
   if (line === null) label.textContent = words;
-  else label.replaceChildren(element('span', { class: 'sheet-says' }, line), MORE);
+  else if (line.includes('\n')) {
+    // A comparison uses the second line for both values, keeping the same grip height.
+    const [subject, ...values] = line.split('\n');
+    label.replaceChildren(
+      element('span', {}, subject ?? '', ' ↑ '),
+      element(
+        'span',
+        { class: 'sheet-says' },
+        ...values.map((value) => element('span', {}, value + ' ')),
+      ),
+    );
+  } else label.replaceChildren(element('span', { class: 'sheet-says' }, line), MORE);
 }
 
 function preferenceKey(clock: boolean) {

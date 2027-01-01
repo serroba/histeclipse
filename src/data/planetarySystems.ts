@@ -41,6 +41,8 @@ export interface System {
   name: string;
   parallax: number;
   planets: Planet[];
+  /** × the Sun's, for a star without planets: a rough model from its light (`starSizes.ts`). */
+  modelRadius?: number | null;
 }
 // Generated locally from the frozen snapshot. Shared by the nearby star map and the planetary viewer.
 export const { systems } = JSON.parse(raw) as { systems: System[] };
