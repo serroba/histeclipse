@@ -7,6 +7,7 @@
 
 import { citedText } from '../../../ui/citedText';
 import { element } from '../../../ui/dom';
+import '../../../ui/told/story.css';
 import './story.css';
 
 /** A stretch of a way in, its widths in whatever its teller measures the view in. */

@@ -1,40 +1,55 @@
 /**
  * The Telescopes layer (#848, epic #852), on the feature contract (#380): the most significant
  * telescopes, loaded with the layer. On the globe in the years, a marker at each ground
- * telescope's site from its first light to its closing, those being built drawn hollow; a tap
- * opens its card, the others on its site a step away. The space telescopes come with #849.
+ * telescope's site from its first light to its closing, those being built drawn hollow. A tap
+ * flies to it, and it is told of beside the view, the others on its site a step away. The space
+ * telescopes come with #849.
  */
 
-import { loadTelescopes, type Telescope, type Telescopes } from '../../data/telescopes';
+import { loadTelescopes, type Telescopes } from '../../data/telescopes';
 import { siteOn } from '../../state/viewState';
 import { loadOnce } from '../../state/loadOnce';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import { feature, type FeatureContext } from '../feature';
-import { groundModel } from './groundModelLayer';
-import { goToSite, heldSite } from './groundSites';
+import { groundModel, type HeldSite } from './groundModelLayer';
+import { atSite, heldSite } from './groundSites';
 import { telescopeLayer } from './telescopeLayer';
-import { groundMarks, telescopeCard, telescopesText, type TelescopeMark } from './telescopeMarks';
+import { groundMarks, telescopesText, type TelescopeMark } from './telescopeMarks';
+import { allTelescopes } from '../../ui/told/allTelescopes';
+import { telescopeStory } from './telescopeStory';
 import './telescopes.css';
 
 export { mountTelescopeList } from './listPart';
 
-/** A telescope's card, with the others on its site a step away. */
-function showTelescope(
-  context: Pick<FeatureContext<'cards'>, 'cards' | 'change'>,
-  telescope: Telescope,
-  siteMates: readonly Telescope[],
-): void {
-  const others = siteMates.filter((other) => other.id !== telescope.id);
-  context.cards.show({
-    ...telescopeCard(telescope),
-    ...goToSite(telescope, context),
-    related: others.map((other) => ({
-      label: other.name,
-      explain: 'on the same site',
-      run: () => {
-        showTelescope(context, other, siteMates);
-      },
-    })),
-  });
+/** What is told of a telescope gone to, with the others on its site and the list a step away. */
+function storyOf(
+  context: Pick<FeatureContext<'cards'>, 'change'>,
+  { held, near }: HeldSite,
+  record: Telescopes,
+): MarkerCardContent | null {
+  const named = (id: string) => record.telescopes.find((each) => each.id === id);
+  const telescope = named(held.id);
+  if (telescope === undefined) return null;
+  return {
+    ...telescopeStory(telescope),
+    related: [
+      ...near.flatMap(({ id }) => {
+        const other = named(id);
+        return other === undefined || id === held.id
+          ? []
+          : [
+              {
+                label: other.name,
+                explain: 'On the same site.',
+                run: () => {
+                  context.change((state) => atSite(state, other));
+                },
+              },
+            ];
+      }),
+      allTelescopes(context),
+    ],
+  };
 }
 
 export const telescopesFeature = feature({
@@ -56,13 +71,28 @@ export const telescopesFeature = feature({
     let marks: readonly TelescopeMark[] = [];
     // What was last drawn, so the moments of one year cost nothing.
     let drawnFor = '';
+    let told: string | null = null;
+    /** The telescope the view is at, beside it. */
+    function tellOf(site: HeldSite | null): void {
+      const at = site?.held.id ?? null;
+      if (at === told) return;
+      told = at;
+      const record = recordLoad.value();
+      const card = site === null || record === null ? null : storyOf(context, site, record);
+      context.cards.tell(
+        'telescopes',
+        card === null ? null : { key: `telescope ${String(at)}`, card, stays: true },
+      );
+    }
 
     return {
       show(state) {
         const on = state.layers.has('telescopes') && state.mode === 'globe' && state.ma === null;
         loadOn = on;
         const loaded = recordLoad.value();
-        modelOnGlobe.update(on && loaded !== null ? heldSite(loaded, siteOn(state)) : null);
+        const site = on && loaded !== null ? heldSite(loaded, siteOn(state)) : null;
+        modelOnGlobe.update(site);
+        tellOf(site);
         const year = state.time.date.year;
         const key = `${String(on)}:${recordLoad.status()}:${String(year)}`;
         if (key === drawnFor) return;
@@ -90,7 +120,7 @@ export const telescopesFeature = feature({
         const mark = marks.find((each) => each.key === key);
         const [first] = mark?.telescopes ?? [];
         if (mark === undefined || first === undefined) return;
-        showTelescope(context, first, mark.telescopes);
+        context.change((state) => atSite(state, first));
       },
       said: () => said,
       load: () => recordLoad.report(loadOn),

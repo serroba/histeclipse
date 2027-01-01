@@ -4,8 +4,8 @@ import telescopes from '../../../public/data/telescopes.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
-import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
+import type { Thing } from '../../ui/told/things';
 import { groundModel, type HeldSite } from './groundModelLayer';
 import type { TelescopeMark } from './telescopeMarks';
 import { telescopesFeature } from '.';
@@ -23,7 +23,7 @@ function fakeContext(failing = false) {
   const drawn: (readonly TelescopeMark[] | null)[] = [];
   const sites: (HeldSite | null)[] = [];
   const change = vi.fn();
-  const cards: MarkerCardContent[] = [];
+  const told: (Thing | null)[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
   const context = {
@@ -41,14 +41,11 @@ function fakeContext(failing = false) {
     },
     change,
     notify,
-    cards: {
-      show: (card: MarkerCardContent) => cards.push(card),
-      open: () => cards.length > 0,
-    },
+    cards: { tell: (_: string, thing: Thing | null) => told.push(thing) },
     timeline: { travelling: () => true },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, sites, cards, refresh, notify, change };
+  return { context, drawn, sites, told, refresh, notify, change };
 }
 
 async function loaded(year: number) {
@@ -85,16 +82,35 @@ describe('the Telescopes layer as a feature (#848)', () => {
     expect(drawn).toHaveLength(before);
   });
 
-  it('opens a telescope’s card on a tap, the others on its site a step away', async () => {
-    const { cards, shown } = await loaded(2026);
+  it('flies to a telescope on a tap, and tells of it there, the others on its site a step away', async () => {
+    const { told, shown, change } = await loaded(2026);
+    const changed = (): ViewState =>
+      (change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState)(inYear(2026));
     shown.pick?.('keck+subaru');
-    expect(cards.at(-1)?.title).toBe('Keck Observatory');
-    const [subaru] = cards.at(-1)?.related ?? [];
-    expect(subaru?.label).toBe('Subaru Telescope');
-    subaru?.run();
-    expect(cards.at(-1)?.title).toBe('Subaru Telescope');
+    expect(changed().on).toEqual({ kind: 'site', id: 'keck' });
+    shown.show?.(changed(), JD);
+    const keck = told.at(-1);
+    if (!keck || !('card' in keck)) throw new Error('nothing told');
+    expect(keck.card.title).toBe('Keck Observatory');
+    // The camera is on it: put away, its name stays.
+    expect(keck.stays).toBe(true);
+    expect(keck.card.related?.map(({ label }) => label)).toEqual([
+      'Subaru Telescope',
+      'All telescopes',
+    ]);
+    keck.card.related?.[0]?.run();
+    expect(changed().on).toEqual({ kind: 'site', id: 'subaru' });
+    keck.card.related?.[1]?.run();
+    expect(changed().list).toBe('telescopes');
+    // Shown again there, it is told of once.
+    const before = told.length;
+    shown.show?.({ ...inYear(2026), on: { kind: 'site', id: 'keck' } }, JD);
+    expect(told).toHaveLength(before);
+    shown.show?.(inYear(2026), JD);
+    expect(told.at(-1)).toBeNull();
+    const asked = change.mock.calls.length;
     shown.pick?.('no-such-telescope');
-    expect(cards).toHaveLength(2);
+    expect(change).toHaveBeenCalledTimes(asked);
   });
 
   it('tells the reader when the telescopes cannot load, waits on its chip, and tries again from there (#762)', async () => {
@@ -117,22 +133,13 @@ describe('the Telescopes layer as a feature (#848)', () => {
     });
   });
 
-  it('Given the view at Keck, Then Keck stands there with Subaru beside it; its card goes there (#864)', async () => {
-    const { shown, sites, cards, change, drawn } = await loaded(2026);
+  it('Given the view at Keck, Then Keck stands there with Subaru beside it (#864)', async () => {
+    const { shown, sites } = await loaded(2026);
     shown.show?.({ ...inYear(2026), on: { kind: 'site' as const, id: 'keck' } }, JD);
     const at = sites.at(-1);
     expect(at?.held.id).toBe('keck');
     expect(at?.near.map(({ id }) => id).sort()).toEqual(['keck', 'subaru']);
     shown.show?.({ ...inYear(2026), on: { kind: 'craft' as const, id: 'd01093' } }, JD);
     expect(sites.at(-1)).toBeNull();
-    const keck = drawn
-      .at(-1)
-      ?.find(({ telescopes: there }) => there.some(({ id }) => id === 'keck'));
-    shown.pick?.(keck?.key ?? '');
-    const card = cards.at(-1);
-    expect(card?.action?.label).toBe('Go to it');
-    card?.action?.run();
-    const update = change.mock.calls.at(-1)?.[0] as ((state: ViewState) => ViewState) | undefined;
-    expect(update?.(inYear(2026)).on).toEqual({ kind: 'site', id: 'keck' });
   });
 });

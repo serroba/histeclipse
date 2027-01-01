@@ -9,8 +9,9 @@ import { WIND_IDS, WINDS, type WindId } from '../../data/galaxyWinds';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { lightYears } from './galaxyMap';
+import '../../ui/told/story.css';
 import './heart/story.css';
-import './told/told.css';
+import '../../ui/told/told.css';
 import './windComparison.css';
 
 interface WindGoes {

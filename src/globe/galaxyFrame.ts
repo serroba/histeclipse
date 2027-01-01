@@ -100,6 +100,8 @@ export interface FrameState {
   readonly posed: boolean;
   /** Whether less motion is asked for: the shares then land at once. */
   readonly still: boolean;
+  /** The way up of what the camera is on, where that stands on the ground. */
+  readonly standing: Vector3 | null;
 }
 
 export class GalaxyFrame {
@@ -176,7 +178,7 @@ export class GalaxyFrame {
 
   /** Move the shares on and set the way up, the camera's and the controls'. */
   #aim(now: number): boolean {
-    const { wanted, posed, still } = this.#state();
+    const { wanted, posed, still, standing } = this.#state();
     const held = wanted && this.#centre !== null;
     const distance = this.#camera.position.length();
     const ms = this.#last === null || still ? Infinity : now - this.#last;
@@ -185,8 +187,9 @@ export class GalaxyFrame {
     // A pose brings its own way up, and lands on the frame's.
     this.#up = posed ? upAim : followed(this.#up, upAim, ms);
     this.#shift = followed(this.#shift, shiftAim, ms);
-    if (!posed && orbitAbout(this.#controls, this.#blend(this.#up, this.#way)))
-      this.#camera.up.copy(this.#way);
+    this.#blend(this.#up, this.#way);
+    if (standing !== null) this.#way.copy(standing);
+    if (!posed && orbitAbout(this.#controls, this.#way)) this.#camera.up.copy(this.#way);
     return this.#up !== upAim || this.#shift !== shiftAim;
   }
 

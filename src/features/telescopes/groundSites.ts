@@ -1,12 +1,10 @@
 /**
- * Going to a telescope on the ground, to see its model standing at its site (#864): the step on
- * its card, and which telescopes stand there when the view names it.
+ * Going to a telescope on the ground, to see its model standing at its site (#864), and which
+ * telescopes stand there when the view names it.
  */
 
 import type { Telescope, Telescopes } from '../../data/telescopes';
-import { telescopeModel } from '../../models/telescopeModels';
 import type { ViewState } from '../../state/viewState';
-import type { MarkerCardContent } from '../../ui/markerCard';
 import { nearSites, type GroundSite, type HeldSite } from './groundModelLayer';
 
 type Ground = Extract<Telescope, { kind: 'ground' }>;
@@ -31,24 +29,7 @@ export function heldSite(record: Telescopes, on: string | null): HeldSite | null
 }
 
 /** The view at a ground telescope, its model standing there, the camera orbiting it. */
-function atSite(state: ViewState, telescope: Telescope): ViewState {
-  return { ...state, on: { kind: 'site', id: telescope.id }, focus: 'earth', view: 'free' };
-}
-
-/** A ground telescope's card's step to its model at its site, if it has one. */
-export function goToSite(
-  telescope: Telescope,
-  context: { change(update: (state: ViewState) => ViewState): void },
-): Pick<MarkerCardContent, 'action'> {
-  if (telescope.kind !== 'ground' || telescopeModel(telescope.id) === undefined) {
-    return {};
-  }
-  return {
-    action: {
-      label: 'Go to it',
-      run: () => {
-        context.change((state) => atSite(state, telescope));
-      },
-    },
-  };
+export function atSite(state: ViewState, telescope: Telescope): ViewState {
+  const on = { kind: 'site', id: telescope.id } as const;
+  return { ...state, on, focus: 'earth', view: 'free', list: null };
 }

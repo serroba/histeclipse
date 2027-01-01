@@ -1,12 +1,12 @@
 /**
- * The telescopes' list as a sheet (#850): a dialog, a bottom sheet on a phone, of the most
- * significant telescopes, filtered to space or the ground and to a band of light; a tap on one
- * goes to it. DOM glue; what it lists and where a tap goes are in `telescopeList.ts`.
+ * The telescopes' list (#850), for the corner of the view: the most significant telescopes,
+ * filtered to space or the ground and to a band of light; a tap on one goes to it. DOM glue; what
+ * it lists and where a tap goes are in `telescopeList.ts`.
  */
 
+import { BAND_WORDS } from '../../data/telescopeCard';
 import type { Telescope, Telescopes } from '../../data/telescopes';
 import { element } from '../../ui/dom';
-import { BAND_WORDS } from './telescopeMarks';
 import { bandsIn, listed, rowText, type Band, type Kind, type ListFilter } from './telescopeList';
 
 const KINDS: readonly (readonly [Kind, string])[] = [
@@ -15,10 +15,10 @@ const KINDS: readonly (readonly [Kind, string])[] = [
   ['ground', 'On Earth'],
 ];
 
-export interface TelescopeListSheet {
-  readonly dialog: HTMLDialogElement;
-  /** The record to list, or what to say while there is none. */
-  show(record: Telescopes | string): void;
+export interface TelescopeListing {
+  readonly parts: readonly HTMLElement[];
+  /** The record to list, once it is here. */
+  show(record: Telescopes): void;
 }
 
 /** Its first letter a capital, as a button's label. */
@@ -69,38 +69,13 @@ function row(telescope: Telescope, onPick: (telescope: Telescope) => void): HTML
   return element('li', {}, go);
 }
 
-export function createTelescopeListSheet(
-  onPick: (telescope: Telescope) => void,
-  onClose: () => void,
-): TelescopeListSheet {
-  const close = element(
-    'button',
-    { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
-    '×',
-  );
+export function createTelescopeListing(onPick: (telescope: Telescope) => void): TelescopeListing {
   const filters = element('div', { class: 'telescope-filters' });
-  const list = element('ul', { class: 'famous-list', 'data-testid': 'telescope-list' });
-  const dialog = element(
-    'dialog',
-    { class: 'famous-dialog telescope-list', 'aria-labelledby': 'telescope-list-title' },
-    element(
-      'header',
-      { class: 'famous-header' },
-      element('h2', { id: 'telescope-list-title' }, 'Telescopes'),
-      close,
-    ),
-    element(
-      'p',
-      { class: 'famous-intro' },
-      'The most significant telescopes, in space and on Earth: the largest of their kind in their time, firsts in their band of light, or known for landmark discoveries. Tap one to go to it.',
-    ),
-    filters,
-    list,
+  const list = element(
+    'ul',
+    { class: 'famous-list', 'data-testid': 'telescope-list' },
+    element('li', { class: 'heart-credit' }, 'Loading the telescopes…'),
   );
-  close.addEventListener('click', () => {
-    dialog.close();
-  });
-  dialog.addEventListener('close', onClose);
   let record: Telescopes | null = null;
   let filter: ListFilter = { kind: 'all', band: null };
 
@@ -123,23 +98,25 @@ export function createTelescopeListSheet(
     const shown = listed(record, filter);
     list.replaceChildren(
       ...(shown.length === 0
-        ? [element('li', { class: 'famous-intro' }, 'None of these telescopes sees that.')]
+        ? [element('li', { class: 'heart-credit' }, 'None of these telescopes sees that.')]
         : shown.map((telescope) => row(telescope, onPick))),
     );
   }
 
   return {
-    dialog,
+    parts: [
+      element(
+        'p',
+        {},
+        'The most significant, in space and on Earth: the largest of their kind in their time, firsts in their band of light, or known for landmark discoveries. Pick one to fly to it.',
+      ),
+      filters,
+      list,
+    ],
     show(shown) {
-      if (typeof shown === 'string') {
-        record = null;
-        filters.replaceChildren();
-        list.replaceChildren(element('li', { class: 'famous-intro' }, shown));
-      } else if (shown !== record) {
-        record = shown;
-        draw();
-      }
-      if (!dialog.open) dialog.showModal();
+      if (shown === record) return;
+      record = shown;
+      draw();
     },
   };
 }

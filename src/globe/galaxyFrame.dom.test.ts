@@ -1,9 +1,17 @@
 // @vitest-environment happy-dom
-import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Vector3, Quaternion } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { describe, expect, it } from 'vitest';
 
-import { drawnFrom, followed, GalaxyFrame, orbitAbout, shiftShare, upShare } from './galaxyFrame';
+import {
+  drawnFrom,
+  followed,
+  GalaxyFrame,
+  orbitAbout,
+  shiftShare,
+  upShare,
+  type FrameState,
+} from './galaxyFrame';
 import { MILKY_WAY_DISTANCE } from '../state/viewState';
 
 /** Earth radii in a light-year. */
@@ -90,7 +98,12 @@ function above(distance: number): PerspectiveCamera {
 
 /** A frame on `camera`, with the lens's shift and the rig's state in hand. */
 function framed(camera: PerspectiveCamera, controls: object = {}, width = 600) {
-  const state = { wanted: true, posed: false, still: false };
+  const state: { -readonly [K in keyof FrameState]: FrameState[K] } = {
+    wanted: true,
+    posed: false,
+    still: false,
+    standing: null,
+  };
   const shift = { x: 0, y: 0 };
   const lens = {
     size: { width, height: 600 },
@@ -188,6 +201,18 @@ describe('the Galaxy’s frame on the camera', () => {
     camera.lookAt(camera.position.clone().multiplyScalar(2));
     round(16);
     expect(shift).toEqual({ x: 0, y: 0 });
+  });
+
+  it('Given the camera on what stands on the ground, Then its way up is that one’s', () => {
+    const camera = above(2);
+    const controls = { _quat: new Quaternion(), _quatInverse: new Quaternion() };
+    const { state, round } = framed(camera, controls);
+    Object.assign(state, { wanted: false, standing: new Vector3(0, 0, 1) });
+    round(0);
+    expect(camera.up.toArray()).toEqual([0, 0, 1]);
+    Object.assign(state, { standing: null });
+    round(16);
+    expect(camera.up.toArray()).toEqual([0, 1, 0]);
   });
 
   it('leaves a pose its own way up on the way, and lands it on the frame’s', () => {

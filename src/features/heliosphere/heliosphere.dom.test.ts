@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadHeliosphere } from '../../astro/heliosphere';
 import type { LayerHost, Triple } from '../../globe/layerHost';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
-import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
+import type { Thing } from '../../ui/told/things';
 import { crossingCard, crossingName, sceneEdges } from './edges';
 import { heliosphereFeature } from '.';
 
@@ -23,7 +23,9 @@ function mounted({ toScene = true, failing = false } = {}) {
   const container = document.createElement('div');
   document.body.replaceChildren(container);
   const scene = new Scene();
-  const cards: MarkerCardContent[] = [];
+  const told: (Thing | null)[] = [];
+  const camera = vi.fn();
+  const change = vi.fn();
   const host = {
     scene,
     container,
@@ -43,14 +45,18 @@ function mounted({ toScene = true, failing = false } = {}) {
     globe: { addLayer: (factory: (h: LayerHost) => unknown) => factory(host) },
     notify,
     refresh,
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+    cards: { tell: (_: string, thing: Thing | null) => told.push(thing) },
+    camera: { setCamera: camera },
+    change,
   } as unknown as FeatureContext<Capability>;
   const shown = heliosphereFeature.mount(context, context);
   return {
     shown,
     container,
     scene,
-    cards,
+    told,
+    camera,
+    change,
     refresh,
     notify,
     shells: () => scene.children.find((child) => child instanceof Group),
@@ -86,15 +92,16 @@ describe('the heliosphere’s edges as drawn and told (#1329)', () => {
     ]);
   });
 
-  it('Given Voyager 1’s heliopause crossing, Then its card tells when, how far and what it saw', () => {
+  it('Given Voyager 1’s heliopause crossing, Then it is told when, how far and what it saw', () => {
     const crossing = heliosphere.crossings[2];
     if (crossing === undefined) throw new Error('no crossing');
     expect(crossingName(crossing)).toBe('Voyager 1 · heliopause, 2012');
     const card = crossingCard(crossing);
     const facts = new Map(card.facts);
     expect(card.title).toBe('Voyager 1 crosses the heliopause');
-    expect(facts.get('When')).toBe('25 August 2012');
-    expect(facts.get('How far')).toBe('121.6 AU from the Sun');
+    expect(facts.get('What')).toContain(
+      'Voyager 1 crossed it on 25 August 2012, 121.6 times as far from the Sun as Earth is.',
+    );
     expect(facts.get('What it saw')).toContain('cosmic rays');
     expect(card.links[0]?.href).toBe('https://doi.org/10.1126/science.1236408');
   });
@@ -134,8 +141,8 @@ describe('the heliosphere’s edges as drawn and told (#1329)', () => {
     expect(container.dataset['heliosphere']).toBeUndefined();
   });
 
-  it('Given it on, Then the shells and the four crossings are drawn, named, each with its card', async () => {
-    const { shown, shells, dots, container, cards } = await loaded();
+  it('Given it on, Then the shells and the four crossings are drawn, named, each gone to and told of', async () => {
+    const { shown, shells, dots, container, told, camera, change } = await loaded();
     expect(shells()?.visible).toBe(true);
     expect(dots()?.geometry.drawRange.count).toBe(4);
     expect(container.dataset['heliosphere']).toBe('4');
@@ -144,9 +151,28 @@ describe('the heliosphere’s edges as drawn and told (#1329)', () => {
     );
     expect(names).toContain('Voyager 2 · heliopause, 2018');
     shown.pick?.('3');
-    expect(cards[0]?.title).toBe('Voyager 2 crosses the heliopause');
+    const thing = told.at(-1);
+    expect(thing && 'card' in thing ? thing.card.title : '').toBe(
+      'Voyager 2 crosses the heliopause',
+    );
+    // From beyond it, with the edges in full, the Sun behind it.
+    const at = (change.mock.calls[0]?.[0] as (state: ViewState) => ViewState)(on);
+    expect(at).toMatchObject({ focus: 'sun', view: 'free', on: null });
+    expect(camera).toHaveBeenCalledWith(at.camera);
+    expect((at.camera.distance * 695_700) / AU).toBeCloseTo(287.4, 0);
+    const named = () =>
+      [...container.querySelectorAll('.heliosphere-name')].map((each) => each.textContent);
+    shown.show?.(on, JD);
+    expect(named()).toContain('Voyager 2');
+    thing?.away?.();
+    shown.show?.(on, JD);
+    expect(named()).toContain('Voyager 2 · heliopause, 2018');
+    const before = told.length;
     shown.pick?.('9');
-    expect(cards).toHaveLength(1);
+    expect(told).toHaveLength(before);
+    // The zoom fades the edges out: nothing is told of them.
+    shown.show?.(off, JD);
+    expect(told.at(-1)).toBeNull();
   });
 
   it('Given the globe has no moment yet, Then nothing is drawn', async () => {

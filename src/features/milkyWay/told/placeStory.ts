@@ -7,10 +7,11 @@
 import { citedText } from '../../../ui/citedText';
 import { element } from '../../../ui/dom';
 import { cardFacts, cardLinks, cardPicture, type MarkerCardContent } from '../../../ui/markerCard';
-import { firstWays, waysOn } from './waysOn';
+import { firstWays, waysOn } from '../../../ui/told/waysOn';
 // The story looks as the ways in to M87 and Omega Centauri do.
+import '../../../ui/told/story.css';
 import '../heart/story.css';
-import './told.css';
+import '../../../ui/told/told.css';
 
 /** How many ways on are buttons of their own. */
 const FIRST = 2;

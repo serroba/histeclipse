@@ -84,6 +84,7 @@ tab overrides the suggestion until the context changes. No interest profile is s
 | Welcome: **Start with a famous eclipse**                    | A curated list of eclipses (first visit only)                                                                        | Yes                                           |
 | Header: **Boundaries**                                      | Which border source draws                                                                                            | No                                            |
 | Picking a place / object                                    | Cards (`About here`, mission card, rock, fossil counts); some offer a jump (a rock to "the Earth when it formed")    | Some cards' links do                          |
+| Picking a craft, telescope or a crossing                    | Flies to it; its story stands beside the view                                                                        | Camera; from the telescopes' list, its time   |
 | First visit                                                 | Opens over the reader's region (time zone), today                                                                    | Camera                                        |
 
 Screenshots of these (desktop 1440×900, phone 390×844) were taken from `main` at 224e2400 while
@@ -201,6 +202,21 @@ Rules:
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
   desktop and the bottom on phones, and carries Related links (#731) and Sources/Why.
 
+### Spacecraft, telescopes and the Sun's edges
+
+Nothing opens over these either. A tap on a craft or a telescope flies to it and stands it in the
+view, and the corner beside it (`src/ui/told/`) says what it is. A telescope on the ground
+stands upright at its site. A craft we have no model of is told of from just beyond it, with the
+planets behind. So is each place a Voyager crossed the edge of the Sun's wind.
+
+The story starts with one sentence, the pictures it took and the two best ways on. **More about it**
+holds the rest. A picture grows in place, with its credit and licence. Where the camera stays, **–**
+folds the story under its name. Where it was only tapped, **×** puts it away. The list of telescopes
+stands in the same corner, and picking one flies there. On a phone the story takes the foot of the
+screen and the time bar waits until it is put away.
+
+To tell of a new kind of thing, call `context.cards.tell` with its card's content.
+
 ### Exploring the Milky Way
 
 Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as it does from
@@ -208,7 +224,7 @@ the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm
 with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
 
 Nothing opens over the scene. What a place is, how it is known and where to go next are told in
-the corner beside it (`told/`). The Sun's is folded under its name, as its own panels are round it. Sagittarius A\*'s story changes on the way in, from its stars to
+the corner beside it (`src/ui/told/`). The Sun's is folded under its name, as its own panels are round it. Sagittarius A\*'s story changes on the way in, from its stars to
 S2's close pass to its shadow (`centreWayIn.ts`), and a tap on a star's name goes nearer.
 
 The names of the Sun, the arms and the black holes lie over the nebulae's lines, and none goes on

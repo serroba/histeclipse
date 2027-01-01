@@ -3,9 +3,9 @@
  * place, and nothing covers the scene.
  */
 
-import { citedText } from '../../../ui/citedText';
-import { element } from '../../../ui/dom';
-import type { RelatedStep } from '../../../ui/markerCard';
+import { citedText } from '../citedText';
+import { element } from '../dom';
+import type { RelatedStep } from '../markerCard';
 
 function go({ label, run }: Pick<RelatedStep, 'label' | 'run'>, className?: string) {
   const button = element(

@@ -144,6 +144,8 @@ export function nearPlane(camera: PerspectiveCamera, distance: number): void {
 export interface FocusFrame {
   readonly position: Vector3;
   readonly rotation: Quaternion;
+  /** It stands on the ground: its own up is the view's, and the camera stays above the ground. */
+  readonly upright?: boolean;
 }
 
 /** A craft where it is now, as the spacecraft layer holds it for the camera. */

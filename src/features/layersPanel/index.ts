@@ -91,8 +91,9 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
     },
     // A layer's list (#850), where it has one.
     onList: (layer: Layer) => {
-      const list = LISTS.find((each) => each === layer);
-      if (list !== undefined) store.set((state) => ({ ...state, list }));
+      // It stands beside the view, where a phone's Layers sheet would cover the rest.
+      panel.dialog.close();
+      store.set((state) => ({ ...state, list: LISTS.find((each) => each === layer) ?? null }));
     },
     // Where its data is: a year in the years, or a span at a moment of its own (#751).
     onGoTo: ({ span, ma, year, years }: GoTo) => {

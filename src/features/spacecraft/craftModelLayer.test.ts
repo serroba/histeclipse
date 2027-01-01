@@ -66,6 +66,7 @@ function boxModel(made: Mesh[] = []): SceneModel {
     radius: 10,
     about: 'earth',
     pointing: 'Any way',
+    caption: 'A box',
     load: () =>
       Promise.resolve(() => {
         const mesh = new Mesh(new BoxGeometry(14, 2, 20), new MeshPhongMaterial());

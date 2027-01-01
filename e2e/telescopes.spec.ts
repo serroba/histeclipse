@@ -1,20 +1,22 @@
 /**
- * Feature: The space telescopes. A telescope's card shows famous pictures it took (#798), served
- * by the site itself, each opening larger with what it shows, whose it is and its licence. The
- * Hubble Space Telescope goes round Earth (#795), drawn when Earth is close up.
+ * Feature: The space telescopes. A tap on one flies to it, and tells of it beside the view with
+ * famous pictures it took (#798), served by the site itself, each shown larger in place with what
+ * it shows, whose it is and its licence. The Hubble Space Telescope goes round Earth (#795),
+ * drawn when Earth is close up. No dialog opens over any of them.
  */
 
 import { serveGround } from './groundRelease';
 import { collectProblems, expect, test } from './support';
 
-test('Webb’s card shows the pictures it took, and one opens larger with its credit and licence', async ({
+test('a tap on Webb flies to it at L2, its story beside it with the pictures it took; the link keeps it, and Back to Earth leaves it (#796, #798) @acceptance @mobile', async ({
   page,
 }) => {
   // A data file and a planet theory: slow on a phone drawn in software.
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
-  const view = page.getByTestId('picture-view');
+  const globe = page.getByTestId('globe');
+  const webb = page.getByRole('button', { name: 'James Webb Space Telescope', exact: true });
+  const story = page.getByTestId('thing');
   const asked: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/pictures/')) asked.push(new URL(request.url()).pathname);
@@ -23,119 +25,12 @@ test('Webb’s card shows the pictures it took, and one opens larger with its cr
     await page.goto(
       './?focus=earth&cam=89,0,1200&layers=spacecraft&mission=d01093&t=2023-01-01T00:00Z',
     );
-    await expect(
-      page.getByRole('button', { name: 'James Webb Space Telescope', exact: true }),
-    ).toBeVisible({ timeout: 30_000 });
-    // Nothing of the pictures is asked for until a card opens.
+    await expect(webb).toBeVisible({ timeout: 30_000 });
+    // Nothing of the pictures is asked for until it is told of.
     expect(asked).toEqual([]);
   });
-  await test.step('When they tap its name, Then its card lists eight pictures, from ESA/Webb under CC BY 4.0', async () => {
-    await page.getByRole('button', { name: 'James Webb Space Telescope', exact: true }).click();
-    const strip = card.getByRole('region', { name: 'Pictures it took' });
-    await expect(strip.getByRole('button')).toHaveCount(8);
-    await expect(strip).toContainText('ESA/Webb, CC BY 4.0.');
-    const first = strip.getByRole('button', { name: 'Webb’s First Deep Field: see it larger' });
-    await expect(first.locator('img')).toHaveJSProperty('complete', true);
-    expect(await first.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(
-      192,
-    );
-    expect(asked.every((path) => path.endsWith('-thumb.webp'))).toBe(true);
-  });
-  await test.step('When they open the Pillars of Creation, Then it is shown larger with its credit, its licence and its page', async () => {
-    await card.getByRole('button', { name: 'The Pillars of Creation: see it larger' }).click();
-    await expect(view).toBeVisible();
-    await expect(view.getByRole('heading')).toHaveText('The Pillars of Creation');
-    await expect(view).toContainText('Eagle Nebula');
-    await expect(view).toContainText('Picture: NASA, ESA, CSA, STScI; J. DePasquale');
-    await expect(view.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
-      'href',
-      'https://creativecommons.org/licenses/by/4.0/',
-    );
-    await expect(view.getByRole('link', { name: 'ESA/Webb' })).toHaveAttribute(
-      'href',
-      'https://esawebb.org/images/weic2216a/',
-    );
-    await expect
-      .poll(() => view.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBe(1280);
-  });
-  await test.step('When they step on and press Escape, Then the next is shown, the picture closes and the card stays', async () => {
-    await view.getByRole('button', { name: 'Next' }).click();
-    await expect(view.getByRole('heading')).toHaveText('The heart of the Phantom Galaxy');
-    await page.keyboard.press('Escape');
-    await expect(view).toBeHidden();
-    await expect(card).toBeVisible();
-  });
-  expect(problems).toEqual([]);
-});
-
-test('Webb’s card shows it in 3D, fetched only then, drawn by WebGL and let go when the card closes @acceptance', async ({
-  page,
-}) => {
-  test.slow();
-  const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
-  const model = card.getByRole('img', { name: /James Webb Space Telescope in 3D/ });
-  const fetched: string[] = [];
-  page.on('request', (request) => {
-    if (/\/(webbModel|modelView)-/.test(request.url())) fetched.push(request.url());
-  });
-  await test.step('Given Webb followed, Then nothing of its model has been fetched', async () => {
-    await page.goto(
-      './?focus=earth&cam=89,0,1200&layers=spacecraft&mission=d01093&t=2023-01-01T00:00Z',
-    );
-    await expect(
-      page.getByRole('button', { name: 'James Webb Space Telescope', exact: true }),
-    ).toBeVisible({ timeout: 30_000 });
-    expect(fetched).toEqual([]);
-  });
-  await test.step('When they open its card, Then the model is drawn in WebGL with a word on how it was made', async () => {
-    await page.getByRole('button', { name: 'James Webb Space Telescope', exact: true }).click();
-    await expect(model).toHaveAttribute('data-drawn', 'true', { timeout: 30_000 });
-    expect(fetched.length).toBeGreaterThan(0);
-    const canvas = model.getByTestId('craft-model');
-    expect(
-      await canvas.evaluate((element: HTMLCanvasElement) => element.getContext('webgl2') !== null),
-    ).toBe(true);
-    const box = await canvas.boundingBox();
-    expect(box?.width).toBeGreaterThan(150);
-    await expect(card).toContainText('built here from NASA’s published sizes, at true scale');
-  });
-  await test.step('When they drag it, Then it turns without a problem', async () => {
-    const box = await model.boundingBox();
-    if (box === null) throw new Error('the model has no box');
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 5 });
-    await page.mouse.up();
-    await expect(card).toBeVisible();
-  });
-  await test.step('When the card closes, Then its canvas is gone', async () => {
-    await page.keyboard.press('Escape');
-    await expect(card).toBeHidden();
-    await expect(page.getByTestId('craft-model')).toHaveCount(0);
-  });
-  expect(problems).toEqual([]);
-});
-
-test('Webb’s card goes to it: the camera orbits its model at L2, the link keeps it, and Back to Earth leaves it (#796) @acceptance', async ({
-  page,
-}) => {
-  test.slow();
-  const problems = collectProblems(page);
-  const globe = page.getByTestId('globe');
-  const card = page.getByTestId('marker-card');
-  const webb = page.getByRole('button', { name: 'James Webb Space Telescope', exact: true });
-  await test.step('Given Webb followed, a year after it reached L2', async () => {
-    await page.goto(
-      './?focus=earth&cam=89,0,1200&layers=spacecraft&mission=d01093&t=2023-01-01T00:00Z',
-    );
-    await expect(webb).toBeVisible({ timeout: 30_000 });
-  });
-  await test.step('When they open its card and go to it, Then the camera orbits Webb, drawn as its model', async () => {
+  await test.step('When they tap its name, Then the camera orbits Webb, drawn as its model, with no dialog', async () => {
     await webb.click();
-    await card.getByRole('button', { name: 'Go to it' }).click();
-    await expect(card).toBeHidden();
     await expect(globe).toHaveAttribute('data-framed', 'craft:d01093', { timeout: 30_000 });
     await expect(globe).toHaveAttribute('data-craft-model', 'd01093', { timeout: 30_000 });
     await expect(page).toHaveURL(/[?&]craft=d01093/);
@@ -146,23 +41,64 @@ test('Webb’s card goes to it: the camera orbits its model at L2, the link keep
     // The rail offers only the way back: no distance, no stops.
     await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
     await expect(page.getByTestId('zoom-readout')).toBeHidden();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
-  await test.step('When the page is loaded again from its link, Then it opens on Webb', async () => {
+  await test.step('Then it is told of beside it, with eight pictures, from ESA/Webb under CC BY 4.0', async () => {
+    await expect(story.getByRole('heading')).toHaveText('James Webb Space Telescope');
+    await expect(story).toContainText('largest and most powerful observatory ever sent to space');
+    const strip = story.getByRole('region', { name: 'Pictures it took' });
+    await expect(strip.getByRole('button')).toHaveCount(8);
+    await expect(strip).toContainText('ESA/Webb, CC BY 4.0.');
+    const first = strip.getByRole('button', { name: 'Webb’s First Deep Field' }).locator('img');
+    await expect(first).toHaveJSProperty('complete', true);
+    expect(await first.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(192);
+    expect(asked.every((path) => path.endsWith('-thumb.webp'))).toBe(true);
+    await story.getByText('More about it').click();
+    await expect(story).toContainText('built here from NASA’s published sizes, at true scale');
+    await story.getByText('More about it').click();
+  });
+  await test.step('When they pick the Pillars of Creation, Then it is shown larger in place with its credit, its licence and its page', async () => {
+    await story.getByRole('button', { name: 'The Pillars of Creation' }).click();
+    const picture = story.locator('.thing-picture');
+    await expect(picture).toContainText('Eagle Nebula');
+    await expect(picture).toContainText('Picture: NASA, ESA, CSA, STScI; J. DePasquale');
+    await expect(picture.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
+    await expect(picture.getByRole('link', { name: 'ESA/Webb', exact: true })).toHaveAttribute(
+      'href',
+      'https://esawebb.org/images/weic2216a/',
+    );
+    await expect
+      .poll(() => picture.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(1280);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  });
+  await test.step('When they put its story away, Then its name stays, to open it again', async () => {
+    await story.getByRole('button', { name: 'Put away' }).click();
+    await expect(story).not.toContainText('ever sent to space', { useInnerText: true });
+    await story.getByRole('button', { name: 'About James Webb Space Telescope' }).click();
+    await expect(story).toContainText('ever sent to space', { useInnerText: true });
+  });
+  await test.step('When the page is loaded again from its link, Then it opens on Webb, told of', async () => {
     await page.reload();
     await expect(globe).toHaveAttribute('data-framed', 'craft:d01093', { timeout: 30_000 });
     await expect(globe).toHaveAttribute('data-craft-model', 'd01093', { timeout: 30_000 });
+    await expect(story.getByRole('heading')).toHaveText('James Webb Space Telescope');
   });
   await test.step('When they go back to Earth, Then the craft is left and Earth is in view', async () => {
     await page.getByRole('button', { name: 'Back to Earth' }).click();
     await expect(globe).toHaveAttribute('data-framed', 'earth', { timeout: 30_000 });
     await expect(page).not.toHaveURL(/craft=/);
     await expect(globe).not.toHaveAttribute('data-craft-model', /.*/);
+    await expect(story).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });
 
 // Over the Pacific, Hubble is on the near side at both 12:00 and 12:10 in the model.
-test('Hubble goes round Earth close up, its card saying how its path is drawn, showing its pictures and going to it', async ({
+test('Hubble goes round Earth close up, and a tap flies to it, telling how its path is drawn and showing its pictures', async ({
   page,
 }) => {
   test.slow();
@@ -172,42 +108,41 @@ test('Hubble goes round Earth close up, its card saying how its path is drawn, s
     await page.goto('./?focus=earth&cam=20,-160,12&layers=spacecraft&t=2009-05-20T12:00Z');
     await expect(hubble).toBeVisible({ timeout: 30_000 });
   });
-  await test.step('When they tap its name, Then its card gives its orbit and says the path is approximate', async () => {
+  const story = page.getByTestId('thing');
+  await test.step('When they tap its name, Then the camera orbits its model, 615 km over Earth (#796)', async () => {
     await hubble.click();
-    const card = page.getByTestId('marker-card');
-    await expect(card).toContainText('24 April 1990');
-    await expect(card).toContainText('611 to 620 km up, tilted 28.47° to the equator');
-    await expect(card).toContainText('Approximate: the ellipse of its lowest and highest points');
+    const globe = page.getByTestId('globe');
+    await expect(globe).toHaveAttribute('data-framed', 'craft:s20580', { timeout: 30_000 });
+    await expect(globe).toHaveAttribute('data-craft-model', 's20580', { timeout: 30_000 });
   });
-  await test.step('And its card lists eight pictures it took, from ESA/Hubble under CC BY 4.0, one opening larger with its credit', async () => {
-    const card = page.getByTestId('marker-card');
-    const view = page.getByTestId('picture-view');
-    const strip = card.getByRole('region', { name: 'Pictures it took' });
-    await expect(strip.getByRole('button')).toHaveCount(8);
+  await test.step('Then its story gives its orbit and says the path is approximate', async () => {
+    await story.getByText('More about it').click();
+    await expect(story).toContainText('24 April 1990');
+    await expect(story).toContainText('611 to 620 km up, tilted 28.47° to the equator');
+    await expect(story).toContainText('Approximate: the ellipse of its lowest and highest points');
+    await expect(story).toContainText('solar arrays square to the Sun');
+  });
+  await test.step('And it has eight pictures it took, from ESA/Hubble under CC BY 4.0, one shown larger with its credit', async () => {
+    const strip = story.getByRole('region', { name: 'Pictures it took' });
+    await expect(strip.getByRole('listitem')).toHaveCount(8);
     await expect(strip).toContainText('ESA/Hubble, CC BY 4.0.');
-    await card.getByRole('button', { name: 'The Crab Nebula: see it larger' }).click();
-    await expect(view.getByRole('heading')).toHaveText('The Crab Nebula');
-    await expect(view).toContainText('recorded in 1054');
-    await expect(view).toContainText('Picture: NASA, ESA and Allison Loll/Jeff Hester');
-    await expect(view.getByRole('link', { name: 'ESA/Hubble' })).toHaveAttribute(
+    await story.getByRole('button', { name: 'The Crab Nebula' }).click();
+    const picture = story.locator('.thing-picture');
+    await expect(picture).toContainText('recorded in 1054');
+    await expect(picture).toContainText('Picture: NASA, ESA and Allison Loll/Jeff Hester');
+    await expect(picture.getByRole('link', { name: 'ESA/Hubble', exact: true })).toHaveAttribute(
       'href',
       'https://esahubble.org/images/heic0515a/',
     );
     await expect
-      .poll(() => view.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .poll(() => picture.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBe(1280);
-    await page.keyboard.press('Escape');
-    await expect(view).toBeHidden();
   });
-  await test.step('When they go to it from its card, Then the camera orbits its model, 615 km over Earth (#796)', async () => {
-    const card = page.getByTestId('marker-card');
-    await expect(card).toContainText('solar arrays square to the Sun');
-    await card.getByRole('button', { name: 'Go to it' }).click();
-    const globe = page.getByTestId('globe');
-    await expect(globe).toHaveAttribute('data-framed', 'craft:s20580', { timeout: 30_000 });
-    await expect(globe).toHaveAttribute('data-craft-model', 's20580', { timeout: 30_000 });
+  await test.step('When they go back to Earth, Then it is in view again', async () => {
     await page.getByRole('button', { name: 'Back to Earth' }).click();
-    await expect(globe).toHaveAttribute('data-framed', 'earth', { timeout: 30_000 });
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'earth', {
+      timeout: 30_000,
+    });
   });
   await test.step('When the view is five years before it flew, Then it is not there', async () => {
     await page.goto('./?focus=earth&cam=20,-160,12&layers=spacecraft&t=1985-05-20T12:00Z');
@@ -219,22 +154,25 @@ test('Hubble goes round Earth close up, its card saying how its path is drawn, s
   expect(problems).toEqual([]);
 });
 
-test('the Telescopes layer shows the great telescopes on the ground from first light, each with its card (#848) @acceptance @mobile', async ({
+test('the Telescopes layer shows the great telescopes on the ground from first light, each flown to and told of (#848) @acceptance @mobile', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const story = page.getByTestId('thing');
   const hale = page.getByRole('button', { name: 'Hale Telescope: details' });
   await test.step('Given the layer on in 1950, over California', async () => {
     await page.goto('./?layers=telescopes&t=1950-06-01T12:00Z&cam=34,-117,2.2');
     await expect(hale).toBeAttached({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: /Arecibo Telescope/ })).toHaveCount(0);
   });
-  await test.step('When they tap the Hale Telescope, Then its card says what it is', async () => {
+  await test.step('When they tap the Hale Telescope, Then the camera flies to it, and it is told of there', async () => {
     await hale.click();
-    await expect(card.getByRole('heading')).toHaveText('Hale Telescope');
-    await expect(card).toContainText('First light');
-    await card.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'craft:hale', {
+      timeout: 30_000,
+    });
+    await expect(story.getByRole('heading')).toHaveText('Hale Telescope');
+    await expect(story).toContainText('largest effective telescope in the world');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });
@@ -293,7 +231,7 @@ test('the Telescopes list finds the most significant, filters them, and goes to 
   page,
 }) => {
   const problems = collectProblems(page);
-  const list = page.getByRole('dialog', { name: 'Telescopes' });
+  const list = page.getByRole('region', { name: 'Telescopes', exact: true });
   await test.step('Given the Telescopes layer on, When they open its list from its chip', async () => {
     await page.goto('./?layers=telescopes&t=2026-01-01T12:00Z');
     const open = page.getByRole('button', { name: 'Telescopes: the list' });
@@ -315,19 +253,24 @@ test('the Telescopes list finds the most significant, filters them, and goes to 
     await expect(list.getByRole('button', { name: /Arecibo Telescope/ })).toBeVisible();
     await expect(list.getByRole('button', { name: /James Webb/ })).toHaveCount(0);
   });
-  await test.step('When they tap Arecibo, Then the view goes to 1963 with its card open, the list shut', async () => {
+  await test.step('When they tap Arecibo, Then the camera flies to it in 1963, the list shut', async () => {
     await list.getByRole('button', { name: /Arecibo Telescope/ }).click();
     await expect(list).toBeHidden();
-    await expect(page.getByTestId('marker-card').getByRole('heading')).toHaveText(
-      'Arecibo Telescope',
-    );
     await expect(page).toHaveURL(/t=1963-/);
+    await expect(page).toHaveURL(/site=arecibo/);
     await expect(page).not.toHaveURL(/list=/);
   });
-  await test.step('Then its card shows its model, built from its published sizes (#859)', async () => {
-    const card = page.getByTestId('marker-card');
-    await expect(card.getByRole('img', { name: /Arecibo telescope in 3D/ })).toBeVisible();
-    await expect(card).toContainText('305 m bowl, 51 m deep');
+  const story = page.getByTestId('thing');
+  await test.step('Then it is told of there, with how its model was made from its published sizes (#859)', async () => {
+    await expect(story.getByRole('heading')).toHaveText('Arecibo Telescope');
+    await story.getByText('More about it').click();
+    await expect(story).toContainText('305 m bowl, 51 m deep');
+  });
+  await test.step('When they ask for all of them, Then the list is back, and putting it away leaves Arecibo', async () => {
+    await story.getByRole('button', { name: 'All telescopes' }).click();
+    await expect(list.getByRole('button', { name: /Lovell/ }).first()).toBeVisible();
+    await list.getByRole('button', { name: 'Put away' }).click();
+    await expect(story.getByRole('heading')).toHaveText('Arecibo Telescope');
   });
   expect(problems).toEqual([]);
 });
@@ -336,7 +279,7 @@ test('the great telescopes are found from Explore and from search (#851) @accept
   page,
 }) => {
   const problems = collectProblems(page);
-  const list = page.getByRole('dialog', { name: 'Telescopes' });
+  const list = page.getByRole('region', { name: 'Telescopes', exact: true });
   await test.step('When they open Explore and pick Great telescopes under Space, Then the layer is on and its list open', async () => {
     await page.goto('./?t=2026-01-01T12:00Z&cam=0,0,3');
     await page.getByRole('button', { name: 'Explore' }).click();
@@ -344,7 +287,7 @@ test('the great telescopes are found from Explore and from search (#851) @accept
     await panel.getByRole('button', { name: 'Great telescopes', exact: true }).click();
     await expect(list).toBeVisible();
     await expect(page).toHaveURL(/layers=[^&]*telescopes/);
-    await list.getByRole('button', { name: 'Close' }).click();
+    await list.getByRole('button', { name: 'Put away' }).click();
     await expect(list).toBeHidden();
   });
   await test.step('When they search for Keck, Then the telescope is found, as a telescope', async () => {
@@ -361,18 +304,17 @@ test('a space telescope is gone to from the list (#863) @acceptance', async ({ p
   test.slow();
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
-  const list = page.getByRole('dialog', { name: 'Telescopes' });
-  const card = page.getByTestId('marker-card');
-  await test.step('Given the list, When they pick Chandra and go to it, Then the camera orbits its model', async () => {
+  const list = page.getByRole('region', { name: 'Telescopes', exact: true });
+  const story = page.getByTestId('thing');
+  await test.step('Given the list, When they pick Chandra, Then the camera orbits its model', async () => {
     await page.goto('./?layers=telescopes&t=2015-06-01T00:00Z&list=telescopes');
     await list
       .getByRole('button', { name: /Chandra/ })
       .first()
       .click();
-    await expect(card.getByRole('heading')).toHaveText(/Chandra/);
-    await card.getByRole('button', { name: 'Go to it' }).click();
     await expect(globe).toHaveAttribute('data-framed', 'craft:s25867', { timeout: 30_000 });
     await expect(globe).toHaveAttribute('data-craft-model', 's25867', { timeout: 30_000 });
+    await expect(story.getByRole('heading')).toHaveText(/Chandra/);
   });
   expect(problems).toEqual([]);
 });
@@ -399,15 +341,13 @@ test('a telescope on the ground is gone to from the list, its model standing at 
   const problems = collectProblems(page);
   await serveGround(page, true);
   const globe = page.getByTestId('globe');
-  const list = page.getByRole('dialog', { name: 'Telescopes' });
-  const card = page.getByTestId('marker-card');
-  await test.step('Given the list, When they pick Lovell and go to it, Then the camera is at Jodrell Bank, its model standing there', async () => {
+  const list = page.getByRole('region', { name: 'Telescopes', exact: true });
+  await test.step('Given the list, When they pick Lovell, Then the camera is at Jodrell Bank, its model standing there', async () => {
     await page.goto('./?layers=telescopes&t=2026-06-01T12:00Z&list=telescopes');
     await list
       .getByRole('button', { name: /Lovell/ })
       .first()
       .click();
-    await card.getByRole('button', { name: 'Go to it' }).click();
     await expect(globe).toHaveAttribute('data-framed', 'craft:lovell', { timeout: 30_000 });
     await expect(globe).toHaveAttribute('data-ground-model', 'lovell', { timeout: 30_000 });
     await expect(page).toHaveURL(/[?&]site=lovell/);
@@ -518,9 +458,11 @@ test('Gaia links existing stars to the DR4 orbit explorer @mobile', async ({ pag
   const problems = collectProblems(page);
   await page.goto('./?layers=telescopes&t=2015-06-01T00:00Z&list=telescopes');
   await page.locator('[data-telescope="gaia"]').click();
-  const card = page.getByTestId('marker-card');
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-craft-model', 'd00937', {
+    timeout: 30_000,
+  });
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('2.8 billion');
-  await expect(card.getByTestId('craft-model')).toBeVisible();
   await card.getByRole('button', { name: 'Explore Gaia’s discoveries' }).click();
   const systems = card.getByLabel('Choose a Gaia system');
   await expect(systems.locator('option')).toHaveCount(6);
@@ -540,6 +482,6 @@ test('Gaia links existing stars to the DR4 orbit explorer @mobile', async ({ pag
   await systems.selectOption('28122');
   await expect(card).toContainText('Distance conflict');
   await card.getByRole('button', { name: 'Back to Gaia' }).click();
-  await expect(card.getByRole('button', { name: 'Go to it' })).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Gaia', exact: true })).toBeVisible();
   expect(problems).toEqual([]);
 });

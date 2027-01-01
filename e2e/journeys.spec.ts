@@ -1088,7 +1088,7 @@ test('tapping a moon’s name flies to it, and the bar tells what is known of it
   expect(problems).toEqual([]);
 });
 
-test('with Spacecraft on, the craft beyond Earth orbit fly where they were, each with its card', async ({
+test('with Spacecraft on, the craft beyond Earth orbit fly where they were, each gone to and told of', async ({
   page,
 }) => {
   // Two data files and a planet theory: slow on a phone drawn in software.
@@ -1114,15 +1114,16 @@ test('with Spacecraft on, the craft beyond Earth orbit fly where they were, each
       .poll(async () => Number(await names.getAttribute('data-named')), { timeout: 30_000 })
       .toBeGreaterThan(0);
   });
-  await test.step('When they tap a craft’s name, Then its card says when it set out, and credits GCAT', async () => {
+  await test.step('When they tap a craft’s name, Then the view goes to it, saying when it set out, and credits GCAT', async () => {
     // From the keyboard: from above the Sun, a name may sit under a panel on a wide screen.
     await names.locator('.craft-name:not([hidden])').first().press('Enter');
-    const card = page.getByRole('dialog');
-    await expect(card).toContainText('Set out');
-    await expect(card).toContainText('Path');
-    await expect(card).toContainText('GCAT, Jonathan McDowell');
-    await page.keyboard.press('Escape');
-    await expect(card).toBeHidden();
+    const story = page.getByTestId('thing');
+    await expect(story).toContainText('Set out');
+    await expect(story).toContainText('Path');
+    await expect(story).toContainText('GCAT, Jonathan McDowell');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await story.getByRole('button', { name: 'Put away' }).click();
+    await expect(story).toHaveCount(0);
   });
   await test.step('Then the bar plays the launches instead of the Sun’s year (#702)', async () => {
     const launches = page.getByRole('group', { name: /^Every launch beyond Earth orbit/ });
@@ -1290,7 +1291,7 @@ test('a comet met on the way out offers to keep the date, to follow it by (#2245
   expect(problems).toEqual([]);
 });
 
-test('far out from the Sun, the Voyagers’ four crossings of its edges are marked, each with its card (#1329)', async ({
+test('far out from the Sun, the Voyagers’ four crossings of its edges are marked, each gone to and told of (#1329)', async ({
   page,
 }) => {
   test.slow();
@@ -1308,11 +1309,14 @@ test('far out from the Sun, the Voyagers’ four crossings of its edges are mark
       1,
     );
   });
-  await test.step('When they tap Voyager 1’s heliopause crossing, Then its card says when and how far', async () => {
+  await test.step('When they tap Voyager 1’s heliopause crossing, Then the view goes beyond it, telling when and how far it was', async () => {
     await names.getByRole('button', { name: 'Voyager 1 · heliopause, 2012' }).click();
-    const card = page.getByRole('dialog');
-    await expect(card).toContainText('25 August 2012');
-    await expect(card).toContainText('121.6 AU from the Sun');
+    const story = page.getByTestId('thing');
+    await expect(story).toContainText('25 August 2012');
+    await expect(story).toContainText('121.6 times as far from the Sun as Earth is');
+    await expect(page).toHaveURL(/cam=[-0-9.]+,[-0-9.]+,61808/);
+    await expect(globe).toHaveAttribute('data-heliosphere', '4');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });

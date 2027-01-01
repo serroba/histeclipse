@@ -37,9 +37,11 @@ export function cameraOnCraft(view: PerspectiveCamera, at: Vector3, seen: Perspe
 }
 
 /** What the camera is held on, besides where it is and how it is turned. */
-type Held = Pick<CraftFrame, 'id' | 'about'> & {
+type Held = Pick<CraftFrame, 'id' | 'about' | 'upright'> & {
   /** Half its longest side, in metres. */
   readonly radius: number;
+  /** How far above where it is placed the camera looks, in metres: its middle, if it stands. */
+  readonly above?: number;
 };
 
 /** A scene of models in metres drawn over the view, lit by the Sun, held for the camera. */
@@ -108,11 +110,11 @@ export function metrePass(host: LayerHost<'holdCraft'>, options: MetrePassOption
       // A directional light shines from its place toward its target: from the Sun's side.
       sunlight.position.copy(host.sunPosition()).sub(at).setLength(1000);
     },
-    hold({ id, about, radius }) {
+    hold({ radius, above = 0, ...on }) {
+      const middle = new Vector3(0, above / METRES_PER_SCENE, 0).applyQuaternion(group.quaternion);
       host.holdCraft({
-        id,
-        about,
-        position: at.clone(),
+        ...on,
+        position: middle.add(at),
         rotation: group.quaternion.clone(),
         radius: radius / METRES_PER_SCENE,
       });

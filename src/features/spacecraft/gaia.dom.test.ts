@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest';
-import nearby from '../../public/data/nearby-stars.json';
+import nearby from '../../../public/data/nearby-stars.json';
 import { discoveries } from './gaia';
-import type { MarkerCardContent } from './markerCard';
+import type { MarkerCardContent } from '../../ui/markerCard';
 
 vi.mock('../models/modelView', () => ({
   mountModelView: () => vi.fn(),

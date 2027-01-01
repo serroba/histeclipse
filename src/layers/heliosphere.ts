@@ -9,7 +9,7 @@ export const heliosphere = layer({
   label: 'Heliosphere',
   summary: 'The edges of the Sun’s wind, where the two Voyagers crossed them.',
   about:
-    'The termination shock, where the Sun’s wind is slowed below the speed of sound, and the heliopause, where it ends and interstellar space begins: each marked where Voyager 1 and Voyager 2 crossed it (2004 to 2018), and drawn as a faint shell on the side the interstellar wind comes from; their shape elsewhere is not known. A tap on a crossing for its card.',
+    'The termination shock, where the Sun’s wind is slowed below the speed of sound, and the heliopause, where it ends and interstellar space begins: each marked where Voyager 1 and Voyager 2 crossed it (2004 to 2018), and drawn as a faint shell on the side the interstellar wind comes from; their shape elsewhere is not known. Tap a crossing to go beyond it.',
   spans: ['years'],
   scales: ['solar'],
   // Some 120 AU from the Sun (2.8 million Earth radii). From the Kuiper belt stop, 160 AU, their

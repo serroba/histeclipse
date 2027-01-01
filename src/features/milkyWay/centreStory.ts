@@ -10,8 +10,8 @@ import type { RelatedStep } from '../../ui/markerCard';
 import { sourceLink } from '../../ui/sourceImage';
 import { auInWords, CENTRE_WAY_IN, type CentreStretch } from './centreWayIn';
 import { wayInStory } from './heart/wayIn';
-import { waysOn } from './told/waysOn';
-import './told/told.css';
+import { waysOn } from '../../ui/told/waysOn';
+import '../../ui/told/told.css';
 
 interface CentreGoes {
   /** Glide to a stretch's stop. */

@@ -14,6 +14,7 @@ import { famousKey, famousTarget, windGalaxy } from './famousObjects';
 import { targetCamera } from './galaxyViews';
 import type { SpaceContext } from './outerLayer';
 import { windStory } from './windStory';
+import '../../ui/told/corner.css';
 import './outerSpace.css';
 
 /** Earth radii from Earth between which the Galaxy fills enough of the view to compare. */

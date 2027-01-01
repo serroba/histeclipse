@@ -1,33 +1,13 @@
 /**
  * The craft drawn as 3D models (#797, #863): every space telescope (`models/spaceScenes.ts`), in
- * its card and, when the camera goes to it (#796), in the scene. Each model and its view are fetched when first wanted, in chunks
- * of their own, so the page's start does not grow by them.
+ * the scene when the camera goes to it (#796). Each model is fetched when first wanted, in a chunk
+ * of its own, so the page's start does not grow by them.
  */
 
 import type { Object3D } from 'three';
 
 import type { Body, ViewState } from '../../state/viewState';
-import type { CardModel, MarkerCardContent } from '../../ui/markerCard';
 import { SPACE_SCENES } from '../../models/spaceScenes';
-
-/** The models for the cards, by GCAT id: the same object each time (#797, #863). */
-const CARD_MODELS: ReadonlyMap<string, CardModel> = new Map(
-  [...SPACE_SCENES.values()].map(({ craft, card }) => [craft, card]),
-);
-
-/**
- * A craft's model for its card, if it has one. The same object each time, so a card shown again
- * with the same model keeps the view it has.
- */
-export function modelOf(craft: string): CardModel | undefined {
-  return CARD_MODELS.get(craft.toUpperCase());
-}
-
-/** A craft's card with its model, if it has one. */
-export function withModel<Card extends MarkerCardContent>(card: Card, craft: string): Card {
-  const model = modelOf(craft);
-  return model === undefined ? card : { ...card, model };
-}
 
 /** A craft drawn in the scene when the camera is on it (#796). */
 export interface SceneModel {
@@ -35,17 +15,19 @@ export interface SceneModel {
   readonly radius: number;
   /** The body it is about: the view speaks of it, and leaving the craft goes back to it. */
   readonly about: Body;
-  /** Which way it is drawn pointing, and that this is a convention, for its card. */
+  /** Which way it is drawn pointing, and that this is a convention, for its story. */
   readonly pointing: string;
+  /** How it was made, for its story. */
+  readonly caption: string;
   /** Its parts, fetched the first time it is drawn. */
   readonly load: () => Promise<() => Object3D>;
 }
 
 /** The models for the scene, by GCAT id (#796, #863). */
 const SCENE_MODELS: ReadonlyMap<string, SceneModel> = new Map(
-  [...SPACE_SCENES.values()].map(({ craft, radius, about, pointing, build }) => [
+  [...SPACE_SCENES.values()].map(({ craft, radius, about, pointing, build, card }) => [
     craft,
-    { radius, about, pointing, load: build },
+    { radius, about, pointing, caption: card.caption, load: build },
   ]),
 );
 
@@ -54,37 +36,16 @@ export function sceneModelOf(craft: string): SceneModel | undefined {
   return SCENE_MODELS.get(craft.toUpperCase());
 }
 
-/**
- * A craft's card with the way to its model in the scene (#796), if it has one: "Go to it", or
- * "Leave it" when the camera is on it already, back to the body it is about.
- */
-export function withGoTo<Card extends MarkerCardContent>(
-  card: Card,
-  craft: string,
-  on: string | null,
-  context: { change(update: (state: ViewState) => ViewState): void },
-): Card {
+/** The view going to a craft's model where it flies (#796); null for a craft without one. */
+export function onCraft(state: ViewState, craft: string): ViewState | null {
   const model = sceneModelOf(craft);
-  if (model === undefined) return card;
-  const id = craft.toLowerCase();
-  const action =
-    on === id
-      ? {
-          label: 'Leave it',
-          run: () => {
-            context.change((state) => ({ ...state, on: null }));
-          },
-        }
-      : {
-          label: 'Go to it',
-          run: () => {
-            context.change((state) => ({
-              ...state,
-              on: { kind: 'craft', id },
-              focus: model.about,
-              view: 'free',
-            }));
-          },
-        };
-  return { ...card, facts: [...card.facts, ['Pointing', model.pointing]], action };
+  return model === undefined
+    ? null
+    : {
+        ...state,
+        on: { kind: 'craft', id: craft.toLowerCase() },
+        focus: model.about,
+        view: 'free',
+        list: null,
+      };
 }
