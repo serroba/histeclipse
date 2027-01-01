@@ -49,9 +49,14 @@ export interface GalaxyStopView {
 }
 
 /** Whether `state` is of somewhere other than the whole Galaxy, `fitted` Earth radii out: a body, a
- * galaxy beyond ours, or a place well within it. */
-function elsewhere(state: ViewState, fitted: number): boolean {
-  return focusOf(state) !== 'earth' || state.cosmos !== null || state.camera.distance < fitted / 3;
+ * galaxy beyond ours, or a place well within it. On the way out from Earth, before the camera has
+ * `landed`, it is still near, and that is not leaving. */
+function elsewhere(state: ViewState, fitted: number, landed: boolean): boolean {
+  return (
+    focusOf(state) !== 'earth' ||
+    state.cosmos !== null ||
+    (landed && state.camera.distance < fitted / 3)
+  );
 }
 
 /**
@@ -83,6 +88,16 @@ export function galaxyStop(
     context.camera.setCamera(camera);
     return true;
   }
+  /** Whether the reader has gone elsewhere, by the state as it is now and not as last drawn
+   * (`now`): there a camera that has just arrived is still on its way. */
+  function gone(landed: boolean): boolean {
+    let away = false;
+    context.change((state) => {
+      away = elsewhere(state, fitted, landed);
+      return state;
+    });
+    return away;
+  }
   function tell(): void {
     context.zoomRail.setGalaxyStop({ distance: fitted, arrive });
   }
@@ -97,8 +112,7 @@ export function galaxyStop(
     if (kept === null) return;
     // A visit can change the space under the globe before its flight lands.
     // Do not queue another overview zoom behind the new destination.
-    const at = now();
-    if (at === null || elsewhere(at.state, fitted)) {
+    if (now() === null || gone(kept.landed)) {
       kept = null;
       return;
     }
