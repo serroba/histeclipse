@@ -1,6 +1,6 @@
 /** The scene owns the bodies. The rig moves the camera between their frames (#379). */
 import { type PerspectiveCamera, Vector3 } from 'three';
-import { isCraft, isPoint, nearest, nearPlane, type Focus } from './focus';
+import { isCraft, isPoint, nearest, nearPlane, passesMuch, type Focus } from './focus';
 import {
   aimCamera,
   arrival,
@@ -181,7 +181,7 @@ export class CameraRig implements StagePart {
     // A destination may also leave deep time, so apply the upper limit in zoomStep.
     const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
     const from = this.#camera.position.distanceTo(target);
-    const pace = this.#focus === 'heart' ? { ms: diveMs(from, to) } : {};
+    const pace = passesMuch(this.#focus) ? { ms: diveMs(from, to) } : {};
     const flight = { from, to, start: null, instant: transition === 'instant', ...pace };
     this.#zoom = flight;
     this.#world.invalidate();

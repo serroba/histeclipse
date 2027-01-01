@@ -342,6 +342,24 @@
   border-left: 1px solid var(--panel-border);
 }
 
+.galaxy-visit-name {
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  color: #ffd678;
+  font-size: 13px;
+  font-weight: 500;
+  border-left: 1px solid var(--panel-border);
+  line-height: 1.25;
+}
+
+/* On a narrow phone the name takes two lines before its way in does. */
+.galaxy-visit [aria-label^='Go in to'] {
+  flex: none;
+  white-space: nowrap;
+}
+
+.galaxy-visit-name[hidden],
 .galaxy-visit button[hidden] {
   display: none;
 }

@@ -352,6 +352,24 @@ describe('the Milky Way beside the globe', () => {
     expect(visible()).toEqual(['← Back', 'Gaia BH3 ⓘ', 'Go in']);
   });
 
+  it('names Omega Centauri with no card to open: its story is in the view', () => {
+    const { shown, change, show } = mounted();
+    change.mockImplementation((update) => {
+      update(on);
+    });
+    shown.show?.(on, JD);
+    shown.pick?.('omega-centauri');
+    const bar = document.querySelector('.galaxy-visit');
+    const seen = [...(bar?.children ?? [])].filter((each) => !each.hasAttribute('hidden'));
+    expect(seen.map(({ textContent }) => textContent)).toEqual([
+      '← Back',
+      'Omega Centauri',
+      'Go in',
+    ]);
+    expect(bar?.querySelector('[aria-haspopup]:not([hidden])')).toBeNull();
+    expect(show).not.toHaveBeenCalled();
+  });
+
   it('flies to a stellar black hole before opening its evidence', () => {
     const { shown, change, show, setCamera } = mounted();
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };

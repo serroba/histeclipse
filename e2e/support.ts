@@ -109,16 +109,17 @@ export async function blockTelemetry(page: Page): Promise<void> {
   if (totals !== undefined) observeTransfer(network, totals);
   await network.send('Network.enable');
   await network.send('Network.setBlockedURLs', { urls: ['https://api.honeycomb.io/*'] });
-  if (!ON_A_SITE) await withoutGaiaStars(network);
+  if (!ON_A_SITE) await withoutStarFiles(network);
 }
 
 /**
- * Answer the page's request for Gaia's stars, 2 MB on Histeclipse Universe, with nothing: any
- * local test that goes out to the Galaxy would fetch them, and the site draws the Hipparcos stars'
- * mark instead, as when the file fails. Asked of Chromium for these addresses alone, since a route
- * would turn off the page's cache. A test on the live site gets the stars.
+ * Answer the page's requests for stars on Histeclipse Universe with nothing. Gaia's are 2 MB, and
+ * any local test that goes out to the Galaxy would fetch them: the site draws the Hipparcos stars'
+ * mark instead, as when the file fails. Omega Centauri's are half a megabyte: its seven fast stars
+ * and its story do without. Asked of Chromium for these addresses alone, since a route would turn
+ * off the page's cache. A test on the live site gets the stars.
  */
-async function withoutGaiaStars(network: CDPSession): Promise<void> {
+async function withoutStarFiles(network: CDPSession): Promise<void> {
   network.on('Fetch.requestPaused', ({ requestId }) => {
     network
       .send('Fetch.fulfillRequest', {
@@ -129,9 +130,9 @@ async function withoutGaiaStars(network: CDPSession): Promise<void> {
       .catch(() => undefined); // The page has gone.
   });
   await network.send('Fetch.enable', {
-    patterns: [
-      { urlPattern: `${providers.milkyWay.root}releases/${providers.milkyWay.release}/*` },
-    ],
+    patterns: [providers.milkyWay, providers.clusters].map(({ root, release }) => ({
+      urlPattern: `${root}releases/${release}/*`,
+    })),
   });
 }
 

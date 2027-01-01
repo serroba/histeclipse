@@ -4,6 +4,7 @@
  * or a body beyond the Galaxy. Each stop is where the view arrives, so pressing it comes back.
  */
 
+import { OMEGA_CENTAURI } from '../../astro/blackHoleNames';
 import { ARMS, galacticName, LY_PER_KPC, R0_KPC } from '../../astro/milkyWay';
 import { closeFocus, focusOf, nearest } from '../../globe/focus';
 import { closeKey, type CloseTarget } from '../../state/slices/display';
@@ -15,6 +16,7 @@ import type { FeatureContext } from '../feature';
 import { armVantage, stellarVantage } from './armView';
 import { centreVantage, fromEarth } from './centreView';
 import { closeTarget } from './closeTargets';
+import { CLUSTER_WAY_IN, clusterStop } from './cluster/clusterWayIn';
 import { famousByKey } from './famousObjects';
 import { vantage, type FigureInSpace } from './figureInSpace';
 import { figureView, type FigureView } from './figureView';
@@ -38,6 +40,13 @@ const CENTRE: readonly ZoomStop[] = [
   { distance: centreVantage().distance, label: 'Its stars', title: 'The stars that go round it' },
 ];
 
+/** Where to stop on the way in to Omega Centauri, the fast stars at its centre first. */
+const CLUSTER: readonly ZoomStop[] = CLUSTER_WAY_IN.map((stretch) => ({
+  distance: clusterStop(stretch),
+  label: stretch.name,
+  title: stretch.title,
+})).toReversed();
+
 /** The view of one thing, by name. */
 const whole = (name: string, distance: number): ZoomStop[] => [
   { distance, label: name, title: name },
@@ -46,6 +55,7 @@ const whole = (name: string, distance: number): ZoomStop[] => [
 function galactic(id: string): Pick<RailPoint, 'name' | 'own'> | null {
   const name = galacticName(id);
   if (name === undefined) return null;
+  if (id === OMEGA_CENTAURI.key) return { name, own: CLUSTER };
   const arm = ARMS.find((each) => each.id === id);
   return { name, own: whole(name, (arm ? armVantage(arm) : stellarVantage()).distance) };
 }

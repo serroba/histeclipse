@@ -150,7 +150,7 @@ export interface ZoomFlight {
 /** A zoom from one stop to another, however far: eased in log distance, so it reads as one move. */
 const ZOOM_MS = 1200;
 
-/** A dive that passes one picture after another, each to be seen on the way (`heart`): as long as
+/** A dive that passes one picture after another, each to be seen on the way (`passesMuch`): as long as
  * it is deep, this much for every tenfold. */
 const DIVE_MS_PER_TENFOLD = 1100;
 

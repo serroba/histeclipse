@@ -1,16 +1,14 @@
 /**
- * The story of the way in to a galaxy's black hole, told beside the view as the camera gets
- * there, in the corner the galaxy's card leaves: one short text at a time, changing with the
- * zoom, never over what it speaks of. At the black hole every published mass is a button; the
- * view draws how wide that one's shadow would be (`heartView.ts`).
+ * The story of the way in to M87's black hole (`wayIn.ts`), in the corner the galaxy's card
+ * leaves. At the black hole the view draws how wide the picked mass's shadow would be
+ * (`heartView.ts`).
  */
 
-import { citedText } from '../../../ui/citedText';
 import { element } from '../../../ui/dom';
 import { sourceLink } from '../../../ui/sourceImage';
 import type { CentralBlackHole, WeighedMass } from '../centralBlackHoles';
 import { M87_PAGES, M87_WAY_IN, type Stretch, widthInWords } from './m87Story';
-import './story.css';
+import { wayInStory, weighing } from './wayIn';
 
 interface StoryGoes {
   /** Glide to a stretch's stop, or out to the whole galaxy. */
@@ -26,59 +24,26 @@ export interface HeartStory {
 }
 
 /** Every mass as a button, heaviest first, and what the one picked rests on. */
-function weighing(hole: CentralBlackHole, pick: StoryGoes['pick']): HTMLElement {
-  const told = element('p', { class: 'heart-mass-told', 'aria-live': 'polite' });
-  const row = element('div', {
-    class: 'heart-masses',
-    role: 'group',
-    'aria-label': 'Its mass by each paper, in billions of Suns',
+function masses(hole: CentralBlackHole, pick: StoryGoes['pick']): HTMLElement {
+  return weighing({
+    ask: 'Papers disagree. Tap a mass, in billions of Suns, to see how wide its shadow would be.',
+    group: 'Its mass by each paper, in billions of Suns',
+    masses: hole.mass.values.map((mass) => ({
+      mass,
+      button: Number.isInteger(mass.billion) ? mass.billion.toFixed(1) : String(mass.billion),
+      label: mass.value,
+      told: `, ${mass.method} · ${mass.source}`,
+    })),
+    more: 'Why do they differ? How wide is it?',
+    why: [
+      hole.reading,
+      hole.size,
+      'The circle is our own sum from each mass, at the distance its paper takes, for a black hole that does not spin. Spin changes it by 4% at most. The ring itself is a little wider than the shadow inside it.',
+    ],
+    pick(picked) {
+      pick(picked?.mass ?? null);
+    },
   });
-  let picked: HTMLButtonElement | null = null;
-  for (const mass of hole.mass.values) {
-    const button = element(
-      'button',
-      { type: 'button', 'aria-pressed': 'false', title: mass.value },
-      Number.isInteger(mass.billion) ? mass.billion.toFixed(1) : String(mass.billion),
-    );
-    button.setAttribute('aria-label', mass.value);
-    button.onclick = () => {
-      const on = picked !== button;
-      picked?.setAttribute('aria-pressed', 'false');
-      picked = on ? button : null;
-      button.setAttribute('aria-pressed', String(on));
-      told.replaceChildren(
-        ...(on
-          ? [element('strong', {}, mass.value), ', ', mass.method, ' · ', ...citedText(mass.source)]
-          : []),
-      );
-      pick(on ? mass : null);
-    };
-    row.append(button);
-  }
-  return element(
-    'div',
-    { class: 'heart-weighing' },
-    element(
-      'p',
-      {},
-      element('strong', {}, 'How heavy is it? '),
-      'Papers disagree. Tap a mass, in billions of Suns, to see how wide its shadow would be.',
-    ),
-    row,
-    told,
-    element(
-      'details',
-      {},
-      element('summary', {}, 'Why do they differ? How wide is it?'),
-      element('p', {}, ...citedText(hole.reading)),
-      element('p', {}, ...citedText(hole.size)),
-      element(
-        'p',
-        {},
-        'The circle is our own sum from each mass, at the distance its paper takes, for a black hole that does not spin. Spin changes it by 4% at most. The ring itself is a little wider than the shadow inside it.',
-      ),
-    ),
-  );
 }
 
 function credits({ id, seen, credit }: Stretch): HTMLElement[] {
@@ -97,65 +62,26 @@ function credits({ id, seen, credit }: Stretch): HTMLElement[] {
   ];
 }
 
-/** The way on and the way back from a stretch. */
-function ways(stretch: Stretch, to: StoryGoes['to']): HTMLElement {
-  const index = M87_WAY_IN.indexOf(stretch);
-  const out = element('button', { type: 'button' }, '← Whole galaxy');
-  out.onclick = () => {
-    to(null);
-  };
-  // The stretch with no picture is passed through, not stopped at.
-  const next = M87_WAY_IN.slice(index + 1).find(({ credit }) => credit !== undefined);
-  if (next === undefined) return element('div', { class: 'sky-actions' }, out);
-  const on = element('button', { type: 'button' }, `${next.name} →`);
-  on.onclick = () => {
-    to(next);
-  };
-  return element('div', { class: 'sky-actions' }, out, on);
-}
-
 export function heartStory(hole: CentralBlackHole, goes: StoryGoes): HeartStory {
-  const root = element('section', {
-    class: 'heart-story',
-    'aria-label': 'The way in to the black hole',
-    hidden: '',
+  const weighed = masses(hole, goes.pick);
+  const story = wayInStory<Stretch>({
+    label: 'The way in to the black hole',
+    // The stretch with no picture is passed through, not stopped at.
+    stops: M87_WAY_IN.filter(({ credit }) => credit !== undefined),
+    out: () => ({
+      label: '← Whole galaxy',
+      run() {
+        goes.to(null);
+      },
+    }),
+    to: goes.to,
+    more: ({ id }) => (id === 'hole' ? [weighed] : []),
+    foot: credits,
   });
-  const width = element('strong');
-  const against = element('span');
-  const title = element('h3');
-  const scale = element(
-    'p',
-    { class: 'heart-scale' },
-    element('span', {}, 'This view: '),
-    width,
-    ', ',
-    against,
-  );
-  const body = element('div', { class: 'heart-body' });
-  root.append(title, scale, body);
-  const masses = weighing(hole, goes.pick);
-  let told: Stretch | undefined;
   return {
-    root,
+    root: story.root,
     tell(stretch, lightYears) {
-      root.hidden = stretch === undefined;
-      if (stretch === undefined) {
-        told = undefined;
-        return;
-      }
-      const [wide, beside] = widthInWords(lightYears);
-      if (width.textContent !== wide) width.textContent = wide;
-      if (against.textContent !== beside) against.textContent = beside;
-      if (stretch === told) return;
-      told = stretch;
-      title.textContent = stretch.title;
-      body.replaceChildren(
-        element('p', {}, ...citedText(stretch.text)),
-        ...(stretch.id === 'hole' ? [masses] : []),
-        ways(stretch, goes.to),
-        ...credits(stretch),
-      );
-      if (root.parentElement) root.parentElement.scrollTop = 0;
+      story.tell(stretch, widthInWords(lightYears));
     },
   };
 }
