@@ -80,8 +80,13 @@ function galacticView(host: LayerHost) {
   };
 }
 
-/** How bright the stars are left under another galaxy's wind: `starlight`'s shares. */
-const UNDER_WIND = { old: 0.3, arms: 0.8 };
+/** What is left of the stars under another galaxy's wind: its circle lies over the bulge, so the old
+ * ones there give way to it. */
+const UNDER_WIND: ReturnType<typeof starlight> = { old: 0.3, arms: 0.8 };
+
+function lightLeft(input: GalaxyInput | null, topic: TopicShown | null) {
+  return (input?.wind ?? null) === null ? starlight(topic) : UNDER_WIND;
+}
 
 /** What kind of thing one of the Galaxy's own names is, for the rule (`nameRule.ts`). */
 function kindOf(key: string): RuledName['kind'] {
@@ -184,8 +189,7 @@ export const galaxyLayer = needing(
       }
       group.visible = now > 0;
       galactic(base >= 0.9);
-      // A wind's circle lies over the bulge: the old stars there give way to it.
-      stars.show(now, input?.wind == null ? starlight(open) : UNDER_WIND, input);
+      stars.show(now, lightLeft(input, open), input);
       labels.show(far ? null : namesInView(input, now, open), group.matrix);
       host.requestRender();
     }

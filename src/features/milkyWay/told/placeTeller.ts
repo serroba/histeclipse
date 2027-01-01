@@ -1,9 +1,8 @@
 /**
  * Which place in the Galaxy the view tells of now: the one gone to, unless it has a story of its
  * own all the way in (Sagittarius A*, Omega Centauri), a journey (the flare) or a comparison (the
- * winds). A black hole's
- * waits for the file that weighs it. The Sun's is folded: the date, its light and its clock are
- * round it already.
+ * winds). A black hole's waits for the file that weighs it. The Sun's is folded: the date, its
+ * light and its clock are round it already.
  */
 
 import { OMEGA_CENTAURI } from '../../../astro/blackHoleNames';

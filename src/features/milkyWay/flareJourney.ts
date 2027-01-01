@@ -42,6 +42,26 @@ const sliderOptions = {
 
 type Context = FeatureContext<'overPage' | 'camera'>;
 
+/** What the journey rests on, read in its panel in the place of the moment's story. */
+function evidence(pause: () => void) {
+  const sources = flareSources();
+  const open = button('Sources', () => {
+    const opening = sources.hidden !== false;
+    if (opening) pause();
+    read(opening);
+  });
+  open.setAttribute('aria-expanded', 'false');
+  function read(reading: boolean): void {
+    if (sources.hidden === !reading) return;
+    sources.hidden = !reading;
+    open.setAttribute('aria-expanded', String(reading));
+    if (!reading) return;
+    sources.scrollTop = 0;
+    sources.focus({ preventScroll: true });
+  }
+  return { sources, open, read, reading: () => sources.hidden === false };
+}
+
 function layout(
   context: Context,
   host: LayerHost<'holdPoint'>,
@@ -50,7 +70,9 @@ function layout(
 ) {
   const scene = flareScene(host);
   const earth = earthPanel(context);
-  const sources = flareSources();
+  const { sources, open, read, reading } = evidence(() => {
+    toggle(false);
+  });
   const transport = createTransport(
     { play: { className: 'flare-play' }, over: true, slider: sliderOptions },
     { onPlay: toggle, onSlide: seek },
@@ -68,21 +90,6 @@ function layout(
       seek(tick, true);
     }),
   );
-  const evidence = button('Sources', () => {
-    const open = sources.hidden !== false;
-    if (open) toggle(false);
-    read(open);
-  });
-  /** Opens what the journey rests on in its panel, or goes back to the moment's story. */
-  function read(open: boolean): void {
-    if (sources.hidden === !open) return;
-    sources.hidden = !open;
-    evidence.setAttribute('aria-expanded', String(open));
-    if (!open) return;
-    sources.scrollTop = 0;
-    sources.focus({ preventScroll: true });
-  }
-  evidence.setAttribute('aria-expanded', 'false');
   const journey = element(
     'section',
     { class: 'flare-journey', hidden: '', 'aria-label': 'The magnetar flare' },
@@ -95,7 +102,7 @@ function layout(
       previous,
       transport.slider,
       next,
-      evidence,
+      open,
     ),
     element('div', { class: 'flare-jumps' }, ...jumps),
   );
@@ -104,8 +111,7 @@ function layout(
   let moment = flareMoment(0);
   return {
     journey,
-    /** Whether the sources are being read. */
-    reading: () => sources.hidden === false,
+    reading,
     read,
     transport,
     release: () => {

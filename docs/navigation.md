@@ -229,6 +229,10 @@ Every dot stays tappable throughout. Opening a topic moves neither the camera no
 Tapping a line goes there. **Planetary systems** starts with **Nearby systems**. **Black holes** offers **Watch a black
 hole feed** and **Compare black hole winds** just below the key. The first takes you straight to
 the gas stream. **← Milky Way** shows V616 in the Galaxy, then **← Back** restores the list.
+The second shows the whole Galaxy from above with a ring round its centre: how far the wind from
+another galaxy’s black hole would reach here, measured against a dashed line to the Sun. The
+story in the corner has four such galaxies to pick from and **Find Padma in 3D**. On a phone the
+Galaxy moves up to make room for it. Zooming well in or out leaves the ring behind.
 **Stars** says which of the starlight is a model and which is measured star by star.
 Its key is a chart of the measured stars, colour across and light given off up, with four buttons
 on it: **Stars like the Sun**, **Orange giants**, **Hot blue stars** and **Red dwarfs**. Picking
@@ -241,7 +245,7 @@ panel.
 
 In **Stars**, tap **SGR 1806−20** in the Milky Way or choose **The magnetar flare** in the list.
 The camera flies to the star as it does to a black hole. The star and its magnetic field are
-enlarged at the estimated position. Drag to orbit, zoom with the rail or tap the name for evidence.
+enlarged at the estimated position. Drag to orbit, or zoom with the rail.
 **Explore → Space** and the event on 27 December 2004 lead there too. [Open the journey](https://histeclipse.limits.world/?explore=magnetar-flare).
 
 Press **Play** on the timeline or use **Next stop** to see the pulse. The camera pulls back
@@ -250,7 +254,8 @@ watch sea level change on Earth. As the camera approaches Earth the clock slows 
 Watch the blue front reach the atmosphere, pass Earth and strike the Moon. Follow the
 gold echo back to INTEGRAL. Pause anywhere to orbit or zoom. **Atmosphere**, **Moon**
 and **Echo** take you to each contact. **Galaxy** shows the full crossing again.
-**Star** returns to the close-up. **Sources** pauses playback and explains the model.
+**Star** returns to the close-up. **Sources** pauses playback and explains the model in the same
+panel, in place of the moment’s story. Press it again or move on to go back to the story.
 Shared links keep the orbit and the paused moment. **← Back** restores the previous view. Pinch two fingers
 together or scroll out to the whole Milky Way to leave the flare. You can also use the **Milky Way** stop on the
 zoom rail. Browser Back retraces the way in.
@@ -352,7 +357,9 @@ through its stars and the Milky Way to the Local Group, Virgo, the cosmic web an
 the observable horizon. The three scale buttons move along the route. Drag to orbit.
 The Milky Way marker takes you back to our galaxy. **My stars** returns to your
 constellation with the same rotation and selected star. **Back to the sky** restores
-the original place, time and direction. This route shows an overview of the surveys.
+the original place, time and direction. **How do we know?** has **Open in the Milky Way**, which
+flies out beside the figure on the globe, with what is told of it in the corner until you zoom
+away. This route shows an overview of the surveys.
 Use the globe route below to inspect individual galaxies.
 
 **Beyond the Milky Way** is beside the zoom rail's **−**, from the Milky Way stop until the view

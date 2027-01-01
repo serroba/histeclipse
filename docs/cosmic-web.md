@@ -14,10 +14,11 @@ Opening a view pauses the timeline. Tap an image or use **Enlarge**, then scroll
 
 ## Black hole winds
 
-Open **Explore → Space → Black hole winds** or use the button on the Milky Way map.
-Pick a galaxy to see how far its wind would reach on the same scale as the distance
-from the Milky Way’s centre to the Sun. Choose **Find in 3D** to visit its host,
-then **Compare winds** to return. The address bar records the selection.
+Open **Explore → Space → Black hole winds**, or **Compare black hole winds** in the Galaxy’s
+**Black holes**. The view goes out to the whole Galaxy and draws the wind on it, with a dashed
+line from the centre to the Sun to measure it against. Pick another galaxy in the corner to see
+how far its wind would reach. Choose **Find Padma in 3D** to visit its host, then **Compare
+winds** to return. The address bar records the selection.
 
 Light from ionised oxygen traces winds in four other spiral galaxies
 ([Smethurst et al. 2021](https://doi.org/10.1093/mnras/stab2340)).

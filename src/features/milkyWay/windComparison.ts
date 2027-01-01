@@ -30,6 +30,25 @@ interface WindsInput {
   readonly distance: number;
 }
 
+/** Out to the galaxy `wind` blows in, with Earth turned so. */
+function goOut(context: SpaceContext, width: number, wind: WindId, turned: Matrix3): void {
+  const item = windGalaxy(wind);
+  const camera = targetCamera(width, famousTarget(item), turned);
+  context.change(
+    (state) => ({
+      ...state,
+      ...GALAXY_VIEW,
+      camera,
+      cosmos: famousKey(item),
+      ageGyr: null,
+      cosmicScale: 'physical',
+      layers: withLayer(state.layers, 'milkyWay', false),
+    }),
+    'step',
+  );
+  context.camera.setCamera(camera);
+}
+
 export function windComparison(
   context: SpaceContext,
   /** Where to see it from. */
@@ -43,22 +62,7 @@ export function windComparison(
         context.change((state) => ({ ...state, outflow }));
       },
       find(wind) {
-        if (now === null) return;
-        const item = windGalaxy(wind);
-        const camera = targetCamera(host.container.clientWidth, famousTarget(item), now.turned);
-        context.change(
-          (state) => ({
-            ...state,
-            ...GALAXY_VIEW,
-            camera,
-            cosmos: famousKey(item),
-            ageGyr: null,
-            cosmicScale: 'physical',
-            layers: withLayer(state.layers, 'milkyWay', false),
-          }),
-          'step',
-        );
-        context.camera.setCamera(camera);
+        if (now !== null) goOut(context, host.container.clientWidth, wind, now.turned);
       },
     });
     const corner = element(
@@ -74,7 +78,7 @@ export function windComparison(
       corner.dispatchEvent(new Event('science-resize', { bubbles: true }));
     }
     host.afterRender(() => {
-      if (now?.wind == null) return;
+      if (now === null || now.wind === null) return;
       const here = inView(host.camera.position.length());
       stand(here);
       if (here) arrived = true;

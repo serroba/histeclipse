@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Points, Scene, type ShaderMaterial } from 'three';
+import { PerspectiveCamera, Points, Scene } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
@@ -72,11 +72,7 @@ describe('the Galaxy in the globe’s own space', () => {
     const light = (): number => {
       frame();
       const stars = galaxyOf(scene)?.children.find((each) => each instanceof Points) as Points;
-      const { uniforms } = stars.material as ShaderMaterial;
-      return Object.values(uniforms).reduce(
-        (sum, { value }) => sum + (typeof value === 'number' ? value : 0),
-        0,
-      );
+      return (stars.material as { opacity: number }).opacity;
     };
     const drawn = () => scene.getObjectByName('wind-edge')?.visible;
     layer.update(today);

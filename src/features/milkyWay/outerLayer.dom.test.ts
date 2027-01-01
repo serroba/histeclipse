@@ -159,7 +159,7 @@ it('keeps the viewing angle for a nearby galaxy and shares a new selection', asy
   expect(changes).toEqual([]);
   frame(local);
   await vi.dynamicImportSettled();
-  const select = create.mock.calls[0]?.[2];
+  const select = create.mock.calls[0]?.[2].select;
   if (!select) throw new Error('Missing selection handler');
   select('galaxy-triangulum');
   expect(changes[0]).toMatchObject({
@@ -250,7 +250,7 @@ it('keeps physical distance when selecting from a planetary orbit', async () => 
   layer.update({ state: { ...start, focus: 'sun' }, turned, available: true });
   frame(local);
   await vi.dynamicImportSettled();
-  const select = create.mock.calls[0]?.[2];
+  const select = create.mock.calls[0]?.[2].select;
   if (!select) throw new Error('Missing selection');
   select('galaxy-m31');
   expect(changes[0]).toMatchObject({
@@ -374,7 +374,7 @@ describe('a body beyond the Galaxy gone to (#2036)', () => {
     });
     frame(web);
     await vi.dynamicImportSettled();
-    const select = create.mock.calls[0]?.[2];
+    const select = create.mock.calls[0]?.[2].select;
     if (!select) throw new Error('Missing selection');
     select('famous-stephans-quintet');
     expect(changes.at(-1)?.close).toEqual(quintet);

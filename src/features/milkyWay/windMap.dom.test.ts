@@ -33,7 +33,9 @@ it('draws each wind’s reach and its uncertainty round the Galaxy’s centre, i
     expect(band.geometry.parameters.outerRadius).toBeCloseTo(reachKpc + reachErrorKpc);
   }
   // Against the way from the centre to the Sun.
-  expect(spans(group, 'wind-ruler')).toEqual({ nearest: 0, farthest: expect.closeTo(R0_KPC, 4) });
+  const ruler = spans(group, 'wind-ruler');
+  expect(ruler.nearest).toBe(0);
+  expect(ruler.farthest).toBeCloseTo(R0_KPC, 4);
   draw(null);
   expect(group.children.some(({ visible }) => visible)).toBe(false);
 });

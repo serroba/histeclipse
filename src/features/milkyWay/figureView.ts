@@ -75,6 +75,21 @@ function skyReturn(context: FeatureContext<'cards' | 'camera'>) {
   };
 }
 
+/** The steps from a figure: round it, back to the sky, or put away. */
+function figureGoes(
+  context: FeatureContext<'cards' | 'camera'>,
+  fly: (camera: (turned: Matrix3) => GlobeCamera) => () => void,
+  shown: FigureInSpace,
+): FigureGoes {
+  return {
+    beside: fly(() => vantage(shown)),
+    sky: skyReturn(context),
+    close: () => {
+      context.change((state) => ({ ...state, constellation: null }));
+    },
+  };
+}
+
 export function figureView(
   context: FeatureContext<'cards' | 'camera'>,
   fly: (camera: (turned: Matrix3) => GlobeCamera) => () => void,
@@ -89,13 +104,6 @@ export function figureView(
   let dismiss: (() => void) | undefined;
   let wanted: { key: string | null } = { key: null };
   const sky = skyReturn(context);
-  const goes = (shown: FigureInSpace): FigureGoes => ({
-    beside: fly(() => vantage(shown)),
-    sky,
-    close: () => {
-      context.change((state) => ({ ...state, constellation: null }));
-    },
-  });
   return {
     show(state, sunKm, jdTT) {
       const id = figureOf(state);
@@ -132,7 +140,7 @@ export function figureView(
           figure = found;
           inView(found);
           shape.update({ figure: found, sunKm });
-          const go = goes(found);
+          const go = figureGoes(context, fly, found);
           dismiss = exploreFigure(found, state, jdTT, names, {
             load,
             request: context.fetchJson,
@@ -156,7 +164,7 @@ export function figureView(
         });
     },
     pick() {
-      if (figure !== null && dismiss === undefined) goes(figure).beside();
+      if (figure !== null && dismiss === undefined) figureGoes(context, fly, figure).beside();
     },
   };
 }

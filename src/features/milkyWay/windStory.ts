@@ -25,7 +25,7 @@ interface WindStory {
 }
 
 /** What is said of one wind: cited. */
-export function windWords(wind: WindId): { readonly reach: string; readonly measured: string } {
+function windWords(wind: WindId): { readonly reach: string; readonly measured: string } {
   const { name, reachKpc, reachErrorKpc, speedKmS, speedErrorKmS } = WINDS[wind];
   const share = Math.round((100 * reachKpc) / R0_KPC);
   return {

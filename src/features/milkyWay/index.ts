@@ -117,11 +117,7 @@ export const milkyWayFeature = feature({
         places.again();
       },
     );
-    const outer = context.globe.addLayer(
-      outerLayer(context, (wind) => {
-        compare(wind);
-      }),
-    );
+    const outer = context.globe.addLayer(outerLayer(context, compare));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context, here.stars, file);
     const fly = flier(context, () => turned);
@@ -138,9 +134,9 @@ export const milkyWayFeature = feature({
     const flare = visitFlare(context, travel.back);
     // Another galaxy's wind drawn on ours, seen whole from above.
     const winds = context.globe.addLayer(windComparison(context, vantage));
-    const compare = (wind: WindId): void => {
+    function compare(wind: WindId): void {
       travel.compare(wind, vantage());
-    };
+    }
     const go = ways(context, { fly, faceOn, compare }, travel, holes, (id) => {
       picked = id;
       context.change(withPanel);

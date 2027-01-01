@@ -208,6 +208,28 @@ function vantage(
   return focus === 'sun' ? { ...camera, distance: 4 } : undefined;
 }
 
+/** The whole Galaxy today, with `wind` drawn on it. */
+const underWind = (state: ViewState, wind: WindId, camera: GlobeCamera | null): ViewState => ({
+  ...arrive(state, WINDS_VIEW, camera ?? undefined, undefined, null),
+  galactic: null,
+  outflow: wind,
+});
+
+/** The Sun is a body with distances in solar radii. The camera rig handles
+ * leaving the other destinations, which are points measured in Earth radii. */
+function onLeavingSun(
+  { onCameraChange }: FeatureContext<'camera'>['camera'],
+  there: () => boolean,
+  leave: () => void,
+): void {
+  onCameraChange(({ distance }, focus) => {
+    if (!there() || focus !== 'sun' || !atMilkyWayOrBeyond('sun', distance)) return;
+    queueMicrotask(() => {
+      if (there()) leave();
+    });
+  });
+}
+
 /** Keep the scene interactive: nothing opens over it, and each place is told of beside it. */
 export function galaxyTravel(
   context: FeatureContext<'camera'>,
@@ -255,17 +277,11 @@ export function galaxyTravel(
     }
   }
   back.addEventListener('click', returnToView);
-  // The Sun is a body with distances in solar radii. The camera rig handles
-  // leaving the other destinations, which are points measured in Earth radii.
-  context.camera.onCameraChange(({ distance }, focus) => {
-    if (active !== 'sun' || focus !== 'sun' || !atMilkyWayOrBeyond('sun', distance)) return;
-    queueMicrotask(() => {
-      if (active !== 'sun') return;
-      const previous = trail.at(-1);
-      if (previous && previous.stop.camera.distance * BODY_RADIUS[previous.stop.focus] > 1e12)
-        returnToView();
-      else overview();
-    });
+  const atSun = () => active === 'sun';
+  onLeavingSun(context.camera, atSun, () => {
+    const from = trail.at(-1)?.stop;
+    if (from && from.camera.distance * BODY_RADIUS[from.focus] > 1e12) returnToView();
+    else overview();
   });
 
   return {
@@ -290,8 +306,7 @@ export function galaxyTravel(
       context.change((state) => {
         if (destination(state) !== WINDS_VIEW)
           trail.push({ id: WINDS_VIEW, stop: savedStop(state) });
-        const to = arrive(state, WINDS_VIEW, camera ?? undefined, undefined, null);
-        return { ...to, galactic: null, outflow: wind };
+        return underWind(state, wind, camera);
       }, 'step');
       if (camera !== null) context.camera.setCamera(camera);
     },

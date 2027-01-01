@@ -38,6 +38,13 @@ import './outerSpace.css';
 
 type Select = (key: string | null) => void;
 
+/** What a tap among the galaxies leads to. */
+export interface SpaceGoes {
+  readonly select: Select;
+  /** See a galaxy's wind drawn on ours. */
+  readonly compare: (wind: WindId) => void;
+}
+
 function surface(host: LayerHost) {
   const canvas = element('canvas', { 'aria-hidden': 'true' });
   const root = element('div', { class: 'outside-sky', hidden: '' }, canvas);
@@ -188,10 +195,9 @@ function waveButton(context: SpaceContext) {
 function landmarks(
   host: LayerHost,
   context: SpaceContext,
-  select: Select,
+  { select, compare }: SpaceGoes,
   { root, notes, nearby, invalidate }: ReturnType<typeof surface>,
   orientation: () => Matrix3,
-  compare: (wind: WindId) => void,
 ) {
   const go = (to: { close: CloseTarget | null; target: Target }) => {
     goTo(context, host.container.clientWidth, to, orientation());
@@ -298,12 +304,7 @@ function hideSky(
   }
   return hide;
 }
-export function outerSpace(
-  host: LayerHost,
-  context: SpaceContext,
-  select: Select,
-  compare: (wind: WindId) => void,
-): OuterSpace {
+export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGoes): OuterSpace {
   const surfaceView = surface(host);
   const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surfaceView;
   const points = galaxyPoints(host);
@@ -312,9 +313,9 @@ export function outerSpace(
   const fly = surveyFlight(host, context, () => turned);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame, fly);
   let previous: string | null = null;
-  const named = landmarks(host, context, select, surfaceView, () => turned, compare);
+  const named = landmarks(host, context, goes, surfaceView, () => turned);
   const { sky, info, famous, picture } = named;
-  const strip = surveySky(survey, context.fetchJson, select, invalidate, (target) => {
+  const strip = surveySky(survey, context.fetchJson, goes.select, invalidate, (target) => {
     fly(target, true);
   });
   const detach = taps(host.container, (x, y) => {

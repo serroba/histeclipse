@@ -39,17 +39,17 @@ function mounted(vantage: GlobeCamera | null = VANTAGE) {
     setCamera,
     resized,
     state: () => state,
-    show(wind: WindId | null, distance = WHOLE) {
+    show: (wind: WindId | null, distance = WHOLE): void => {
       state = { ...state, outflow: wind };
       layer.update({ wind, turned: IDENTITY, distance });
     },
-    async at(distance: number) {
+    at: async (distance: number): Promise<void> => {
       camera.position.set(0, 0, distance);
       for (const hook of hooks) hook();
       await Promise.resolve();
     },
     story: () => container.querySelector<HTMLElement>('.wind-notes'),
-    press(words: RegExp) {
+    press: (words: RegExp): HTMLButtonElement => {
       const found = [...container.querySelectorAll('button')].find(({ textContent }) =>
         words.test(textContent),
       );

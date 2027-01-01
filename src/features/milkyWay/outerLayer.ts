@@ -1,4 +1,3 @@
-import type { WindId } from '../../data/galaxyWinds';
 import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { DISTANT_POSITIONS } from './distantPositions';
@@ -15,7 +14,7 @@ import type { FeatureContext } from '../feature';
 import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
 import { closeTarget } from './closeTargets';
 import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
-import type { outerSpace } from './outerSpace';
+import type { outerSpace, SpaceGoes } from './outerSpace';
 
 export type SpaceContext = FeatureContext<'cards' | 'camera'>;
 interface Input {
@@ -56,11 +55,9 @@ function drawScene(
   scene?.before(state.epoch);
 }
 
-export function outerLayer(
-  context: SpaceContext,
-  /** See a galaxy's wind drawn on ours. */
-  compare: (wind: WindId) => void,
-): LayerFactory<Input, 'holdPoint'> {
+type OuterLayer = LayerFactory<Input, 'holdPoint'>;
+
+export function outerLayer(context: SpaceContext, compare: SpaceGoes['compare']): OuterLayer {
   return needing(['holdPoint'], (host) => {
     let current: Input | undefined;
     let scene: ReturnType<typeof outerSpace> | undefined;
@@ -77,7 +74,7 @@ export function outerLayer(
           status = 'idle';
           return;
         }
-        scene = outerSpace(host, context, select, compare);
+        scene = outerSpace(host, context, { select, compare });
         status = 'ready';
         host.requestRender();
       } catch {
