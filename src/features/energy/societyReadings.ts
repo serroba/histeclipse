@@ -18,7 +18,7 @@ import { element as el } from '../../ui/dom';
 import { colours } from './worldChart';
 import type { Area, Evidence, Records } from './societyData';
 
-const highlight = ['#66ffdf', '#ffbc63'];
+export const highlight = ['#66ffdf', '#ffbc63'];
 
 export const link = (href: string, name: string): HTMLAnchorElement =>
   el('a', { href, target: '_blank', rel: 'noopener' }, name);

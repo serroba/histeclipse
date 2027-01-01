@@ -432,3 +432,12 @@ the age bands. All five clearances above were unchanged from f6996e370 at all
 three widths. At 360 × 740 a named Explore journey uses another 24 px for the
 destination in the header, leaving 151 px in Half or 456 px in Map. Try
 **Denmark and Sweden’s energy use**, then return to a pin with browser Back.
+
+On 25a878bc8 and with the chart and chapter controls, the five measurements
+in the table matched at all three widths. In Half, open **Compare over time**
+in 1850 and tap the chart. Check that the year on Earth changes and focus
+returns when you close the chart. The chart takes space inside the scrolling
+sheet. The scale and period selector now sit farther down. Open **Follow
+Sweden through time**, select 1915 and use **Back to 1850**. Try the longer
+route through Swedish supply, Denmark and a related record. The named return
+should restore even a coal-only view with a narrow time window.

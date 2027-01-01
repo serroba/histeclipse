@@ -526,6 +526,30 @@ A display you choose takes precedence over the suggested one. From a pin, use
 **Why here?** to check the reporting area or nearby historical evidence.
 Browser Back returns to the starting view.
 
+Open **Compare over time** for a shared calendar chart. Its solid teal and
+dashed gold lines follow the two readings in the sheet. Tap the plot or focus
+it and use the arrow keys to move the globe year. Home and End visit the ends
+of the record. A break marks missing years or a change of coverage. On the
+modern map, a local estimate may appear beside a blank chart value because
+the chart uses the original UN series and requires a matching population for
+W/person. **Close chart** keeps the selected year. For alignment by peak or
+formation use [Compare societies](https://histeclipse.limits.world/compare/).
+An offset there can stand for two different calendar years.
+
+### Following Sweden through time
+
+From 1850 open **Follow Sweden through time**. Visit Sweden in 1915, after
+the last shared reconstruction, then open the 1970 national balance. In
+**Explore energy chapters**, compare delivery to users in Denmark and Sweden
+in 2023. Production, night lights and electricity answer different questions.
+The links name the place, year, basis and units before you move. The chapter
+about Rome uses fuel scenarios. No line joins the ancient evidence, the
+industrial estimates, primary balances and final use.
+
+Copy a question’s link to share the destination. **Back to 1850** restores
+the original view, including its time zoom and choice of inputs. Opening a
+shared chapter without a previous view offers a dated starting point.
+
 Pick another period to move to its region, or tap a reading to centre the camera
 on its location. In 1915 England and Wales stays listed with its end date while
 Sweden continues in the same colour. **Return to 1914** brings both readings

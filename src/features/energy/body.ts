@@ -20,6 +20,7 @@ import { comparisons } from './comparisons';
 import { energyPanel } from './panel';
 import { sources } from './societyData';
 import { isSociety } from '../../state/slices/energy';
+import { energyChapters } from './chapters';
 import { societyView } from './societyView';
 import { worldView } from './worldView';
 
@@ -85,7 +86,8 @@ function controls(context: Context) {
     return centre && countryAt(shapes, centre) === code ? centre : null;
   });
   const recordsForGlobe = sources(context, data, borders);
-  const societies = societyView(context, recordsForGlobe);
+  const chapters = energyChapters(context);
+  const societies = societyView(context, recordsForGlobe, chapters.society);
   const panel = context.globe.addLayer(
     energyPanel({
       societies: societies.open,
@@ -105,8 +107,8 @@ function controls(context: Context) {
       },
     }),
   );
-  const world = worldView(context, societies.open, recordsForGlobe);
-  return { data, borders, layer, related, panel, world, societies };
+  const world = worldView(context, societies.open, recordsForGlobe, chapters.electricity);
+  return { data, borders, layer, related, panel, world, societies, chapters };
 }
 
 function modes(state: ViewState) {
@@ -120,7 +122,7 @@ function countryLabel(file: EnergyFile, code: string | null) {
 }
 
 export function mountEnergy(context: Context): FeatureInstance {
-  const { data, borders, layer, related, panel, world, societies } = controls(context);
+  const { data, borders, layer, related, panel, world, societies, chapters } = controls(context);
   let on = false;
   let said: string | null = null;
   let tapped: string | null = null;
@@ -130,6 +132,7 @@ export function mountEnergy(context: Context): FeatureInstance {
       related.show(state);
       const mode = modes(state);
       const { exploring } = mode;
+      chapters.show(state, exploring || mode.world);
       societies.show(state, exploring);
       on = mode.on;
       world.show(state, mode.world);

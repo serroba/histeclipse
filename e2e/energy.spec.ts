@@ -705,11 +705,19 @@ test('compare societal rates, align years and inspect historical scenarios @mobi
   expect(requested).toEqual(['manifest.json', '208.json']);
   const axis = page.getByLabel('Align by');
   await axis.selectOption('peak');
+  await expect(page.getByLabel('Comparison year')).toHaveAttribute(
+    'aria-valuetext',
+    /Years from observed peak.*Denmark · \d{4}/,
+  );
   await expect(page.locator('article').first()).toContainText('Highest observed');
   await page.goBack();
   await expect(page).toHaveURL(original);
   await expect(open).toBeVisible();
   await page.goto('./compare/?a=CZE&b=SSD&axis=formation&year=1');
+  await expect(page.getByLabel('Comparison year')).toHaveAttribute(
+    'aria-valuetext',
+    /Czechia · 1994.*South Sudan · 2012/,
+  );
   await expect(page.locator('article').first()).toContainText('Czechia · 1994');
   await expect(page.locator('article').last()).toContainText('South Sudan · 2012');
   await page.getByRole('link', { name: 'US wheat and energy' }).click();
@@ -920,4 +928,118 @@ test('discover energy through Explore and Search and go back to the pin @mobile'
   const after = new URL(page.url()).searchParams;
   for (const key of ['cam', 'loc', 't', 'yw']) expect(after.get(key)).toBe(before.get(key));
   expect(problems).toEqual([]);
+});
+
+test('use the calendar chart on Earth without losing the pair or the camera @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('histeclipse-earth/releases/energy-')) requests.push(r.url());
+  });
+  await page.goto(
+    './?layers=energy&energyView=societies&energyBy=power&energyArea=DNK&energyPeer=SWE&energyDisplay=pair&cam=56,12,2.2&t=2023-06-01T12:00Z&yw=1990,2024',
+  );
+  await globeRendered(page);
+  const panel = page.getByTestId('society-globe');
+  const before = page.url();
+  const summary = panel.getByText('Compare over time', { exact: true });
+  await summary.click();
+  const chart = panel.getByRole('slider', { name: 'Calendar year on Earth' });
+  await expect(chart).toHaveAttribute('aria-valuetext', /2023.*GW.*Denmark.*Sweden/);
+  await expect(chart.locator('.cursor')).toHaveCount(1);
+  await chart.press('ArrowLeft');
+  await expect(page).toHaveURL(/2022-06/);
+  await expect(chart).toBeFocused();
+  await expect(panel.getByText('Charts and methods ↗')).toHaveAttribute(
+    'href',
+    /year=2022&metric=power&a=DNK&b=SWE/,
+  );
+  await chart.click();
+  await expect(chart).toHaveAttribute('aria-valuenow', '2005');
+  const bar = page.getByRole('slider', { name: 'Year in the industrial era' });
+  await expect(bar).toHaveValue('2005');
+  await bar.fill('2023');
+  await expect(chart).toHaveAttribute('aria-valuenow', '2023');
+  await panel.getByRole('button', { name: 'Close chart' }).click();
+  await expect(summary).toBeFocused();
+  await expect(page).toHaveURL(before);
+  expect(requests).toEqual([]);
+});
+
+test('follow Sweden between energy chapters and restore the 1850 view @mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  let offline = true;
+  const asked: string[] = [];
+  await page.route(/histeclipse-earth\/releases\//, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const name = path.endsWith('.webp') ? '2024.webp' : path.slice(path.lastIndexOf('/') + 1);
+    asked.push(path);
+    if (offline && name.endsWith('.webp')) {
+      await route.fulfill({
+        status: 503,
+        headers: { 'access-control-allow-origin': '*' },
+        body: '',
+      });
+      return;
+    }
+    await route.fulfill({
+      contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: readFileSync('e2e/fixtures/night-lights/' + name),
+    });
+  });
+  await page.goto(
+    './?layers=empires,energy&energyView=societies&energyBasis=coal&energyBy=power&cam=52,-2,2.2&t=1850-06-01T12:00Z&yw=1840,1890',
+  );
+  await globeRendered(page);
+  const panel = page.getByTestId('society-globe');
+  await expect(panel).toContainText('Coal only');
+  const initial = page.url();
+  const menu = page.locator('.energy-chapters:visible');
+  async function follow(question: RegExp, preview: RegExp) {
+    await menu.locator('summary').click();
+    const link = menu.getByRole('link', { name: question });
+    await expect(link).toContainText(preview);
+    const href = await link.getAttribute('href');
+    await link.click();
+    const title = menu.locator('..').locator(':scope > strong');
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport({ ratio: 0.9 });
+    return href;
+  }
+  await follow(/What continues/, /1915.*W\/person/);
+  await expect(panel).toContainText('Ends in 1914');
+  await follow(/national balance/, /1970.*US primary/);
+  await expect(panel).toContainText('National accounts · 1970');
+  await follow(/Denmark compare/, /2023.*Final use/);
+  await expect(panel).toContainText('Denmark · 2,830 W/person');
+  await expect(panel).toContainText('2 areas mapped');
+  expect(asked).toEqual([]);
+  await follow(/fuels extracted/, /2023.*PJ/);
+  await expect(page).toHaveURL(/fuel=dug/);
+  const copied = await follow(/light at night/, /2023.*brightness/);
+  await expect.poll(() => asked.some((path) => path.endsWith('.webp'))).toBe(true);
+  await expect(page.getByTestId('globe')).not.toHaveAttribute('data-night-lights', 'on');
+  await follow(/electricity did the world/, /2023.*TWh/);
+  await expect(page.getByTestId('world-energy')).toContainText('World electricity · 2023');
+  await menu.getByRole('button', { name: /Back to 1850/ }).click();
+  await expect(panel).toContainText('Coal only');
+  await expect(page).toHaveURL(initial);
+  await follow(/fuel might Rome/, /100 CE.*scenarios/);
+  await expect(panel).toContainText('crosses imperial borders');
+  await page.goBack();
+  await expect(page).toHaveURL(initial);
+  if (copied === null) throw new Error('Missing night lights chapter link');
+  offline = false;
+  await page.goto('./' + copied.replace('2023-06', '2024-06'));
+  await globeRendered(page);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-night-lights', 'on');
+  await menu.getByRole('button', { name: /Return to 1850/ }).click();
+  await expect(panel).toContainText('England and Wales · 3,010 W/person');
+  expect(errors).toEqual([]);
 });

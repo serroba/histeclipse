@@ -19,6 +19,20 @@ export function energyHere(state: ViewState): boolean {
   );
 }
 
+export function sideChapter(state: ViewState): 'nightLights' | 'extraction' | null {
+  const id = state.energyChapter;
+  if (
+    (id === 'extraction' || id === 'nightLights') &&
+    state.layers.has(id) &&
+    !state.layers.has('energy') &&
+    state.mode === 'globe' &&
+    state.ma === null &&
+    state.focus === 'earth'
+  )
+    return id;
+  return null;
+}
+
 function covers(start: number, year: number) {
   if (start === 1850) return year >= 1800 && year <= 1914;
   if (start === 1915) return year >= 1915 && year < 1970;
@@ -54,6 +68,7 @@ export function energyAtPlace(state: ViewState, year: number): ViewState {
     time,
     selection: null,
     explore: null,
+    energyChapter: null,
     why: null,
     energyArea: null,
     energyBy: 'power',

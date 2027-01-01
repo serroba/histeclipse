@@ -9,6 +9,9 @@ import { loadEmpireCentury } from '../../data/empires';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
+import { parseViewState, serializeViewState } from '../../state/url';
+import { displayFor, type EnergyChapter } from '../../state/slices/energy';
+import { chapters, chapterView } from './chapterStops';
 import { mountEnergy } from './body';
 import { energyHere } from '../energyPlace';
 import { type EnergyNeeds } from './needs';
@@ -956,4 +959,170 @@ describe('entry points for 3D rates', () => {
     expect(formatted(file, 2024, 'power', 'DNK')).toContain('GW');
     expect(formatted(file, 2024, 'total', 'DNK')).toContain('TJ');
   });
+});
+
+describe('paired calendar in the sheet', () => {
+  it('visits the existing clock, keeps its cursor and shows only matched national rates', async () => {
+    const { show, container, refresh, visit, fetchJson } = setup();
+    const state: ViewState = {
+      ...on,
+      energyView: 'societies',
+      energyArea: 'DNK',
+      energyPeer: 'SWE',
+    };
+    show(state);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    show();
+    const details = container.querySelector<HTMLDetailsElement>('.pair-chart');
+    if (!details) throw new Error('Missing calendar');
+    expect(details.querySelector('svg')).toBeNull();
+    details.open = true;
+    show({ ...state, energyBy: 'power' });
+    const chart = details.querySelector<HTMLElement>('[role=slider]');
+    if (!chart) throw new Error('Missing cursor');
+    expect(chart.getAttribute('aria-valuetext')).toContain('GW');
+    expect(chart.querySelectorAll('.cursor')).toHaveLength(1);
+    expect(chart.querySelectorAll('path')).toHaveLength(2);
+    chart.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    expect(visit).toHaveBeenCalledWith(2023, { first: 1990, last: 2024 });
+    chart.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    expect(visit).toHaveBeenCalledOnce();
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 20, 336, 156));
+    chart.dispatchEvent(new MouseEvent('click', { clientX: 188 }));
+    expect(visit).toHaveBeenLastCalledWith(2005, { first: 1990, last: 2024 });
+    show({ ...state, energyArea: 'TWN' });
+    expect(details.textContent).toContain('No matched values');
+    show({ ...state, energyArea: 'AUS' });
+    expect(chart.getAttribute('aria-valuetext')).toContain('Australia —');
+    expect(chart.querySelector('path.left')).toBeNull();
+    expect(chart.querySelector('path.right')).not.toBeNull();
+    expect(fetchJson.mock.calls.map(([url]) => url)).toEqual(['/data/energy-metabolism.json']);
+    details.querySelector('button')?.click();
+    expect(details.open).toBe(false);
+  });
+
+  it('keeps Sweden through the 1914 gap and starts a separate national series in 1970', async () => {
+    const { show, container, instance } = setup();
+    const at = async (year: number, energyView: ViewState['energyView']) => {
+      show({ ...on, energyView, time: defaultViewState(new Date(String(year) + '-06-01')).time });
+      await vi.waitFor(() => {
+        show();
+        expect(instance.load?.()).toBeNull();
+      });
+      const chart = container.querySelector<HTMLDetailsElement>('.pair-chart');
+      if (!chart) throw new Error('Missing chart');
+      chart.open = true;
+      show({
+        ...on,
+        energyView,
+        energyBy: 'power',
+        time: defaultViewState(new Date(String(year) + '-06-01')).time,
+      });
+      return chart;
+    };
+    const first = await at(1915, 'societies');
+    expect(first.textContent).toContain('1800–1914');
+    expect(first.textContent).toContain('1800–1969');
+    expect(first.querySelector('circle.left')).toBeNull();
+    expect(first.querySelector('circle.right')).not.toBeNull();
+    expect(first.querySelector('path.left')?.getAttribute('d')?.split('M')).toHaveLength(4);
+    const second = await at(1949, 'accounts');
+    expect(second.textContent).toContain('1970–2025');
+    expect(second.querySelector('circle.right')).toBeNull();
+    expect(second.textContent).not.toContain('1800–1969');
+    expect((await at(100, 'societies')).hidden).toBe(true);
+  });
+});
+
+describe('energy chapters', () => {
+  it('opens shareable evidence, account and context links and restores the exact departure', async () => {
+    const { state, show, container, setCamera } = setup();
+    const initial: ViewState = {
+      ...inYear(1850, 'societies'),
+      yearsWindow: { first: 1840, last: 1900 },
+      energyBasis: 'coal',
+      energyDisplay: 'columns',
+      location: { latitude: 54, longitude: -3 },
+      energyArea: 'AUS',
+      energyPeer: 'CHN',
+    };
+    show(initial);
+    const menu = () =>
+      container.querySelector('section:not([hidden]) > .energy-chapters:not([hidden])');
+    const visit = (id: EnergyChapter) => {
+      const step = menu()?.querySelector<HTMLAnchorElement>('a[href*="energyChapter=' + id + '"]');
+      if (!step) throw new Error('Missing chapter ' + id);
+      const { state: shared, warnings } = parseViewState(step.search, new Date());
+      expect(warnings).toEqual([]);
+      expect(step.textContent).toContain(chapters[id].basis);
+      step.click();
+      show();
+      expect(serializeViewState(state())).toEqual(serializeViewState(shared));
+      expect(state().time.date.year).toBe(chapters[id].year);
+      expect(state().yearsWindow).toEqual(chapters[id].span);
+      expect(displayFor(state())).toBe('columns');
+      expect(menu()?.querySelector('button')?.textContent).toContain('Back to 1850');
+    };
+    visit('rome');
+    visit('industry');
+    visit('sweden');
+    visit('accounts');
+    visit('denmark');
+    expect(state().energyArea).toBe('DNK');
+    expect(state().energyPeer).toBe('SWE');
+    visit('extraction');
+    expect(state().layers).toEqual(new Set(['extraction']));
+    visit('nightLights');
+    expect(state().layers).toEqual(new Set(['nightLights']));
+    visit('electricity');
+    menu()?.querySelector('button')?.click();
+    show();
+    expect(state()).toEqual(initial);
+    expect(setCamera).toHaveBeenLastCalledWith(initial.camera, 'instant');
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
+  it('offers a named return on a fresh link and keeps exploration native for a new tab', () => {
+    const { state, show, container } = setup();
+    const side = chapterView(on, 'extraction');
+    show(side);
+    const panel = container.querySelector('[aria-label="Energy chapter"]');
+    const jump = panel?.querySelector('a');
+    jump?.dispatchEvent(new MouseEvent('click', { ctrlKey: true, cancelable: true }));
+    expect(state()).toBe(side);
+    const back = panel?.querySelector<HTMLButtonElement>('.energy-chapters button');
+    expect(back?.textContent).toContain('Return to 1850');
+    back?.click();
+    show();
+    expect(state().time.date.year).toBe(1850);
+    const next = container.querySelector<HTMLButtonElement>(
+      '.metabolism-panel .energy-chapters button',
+    );
+    expect(next?.textContent).toContain('Denmark and Sweden');
+    next?.click();
+    expect(displayFor(state())).toBe('pair');
+  });
+});
+
+it.each([
+  [chapterView(on, 'extraction'), 'Fuel extraction'],
+  [chapterView(on, 'nightLights'), 'Night lights'],
+  [inYear(1965, 'planet'), 'World supply'],
+  [inYear(105, 'societies'), 'Historical evidence'],
+  [inYear(2023, 'societies'), 'Final use'],
+  [chapterView(on, 'denmark'), 'DNK · SWE'],
+  [chapterView(on, 'rome'), 'Rome'],
+] as const)('names the chapter of departure for $1', (origin, label) => {
+  const { show, container } = setup();
+  show(origin);
+  const menu = () =>
+    container.querySelector('section:not([hidden]) > .energy-chapters:not([hidden])');
+  menu()?.querySelector('a')?.click();
+  show();
+  expect(menu()?.querySelector('button')?.textContent).toContain(label);
 });

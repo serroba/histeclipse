@@ -1,0 +1,37 @@
+.energy-chapters summary {
+  padding-block: 9px;
+  cursor: pointer;
+  color: var(--accent);
+}
+.energy-chapters a {
+  display: grid;
+  gap: 3px;
+  color: var(--ink);
+  background: #101e34;
+  text-decoration: none;
+  padding: 9px;
+  border-radius: 8px;
+  margin-block: 6px;
+}
+.energy-chapters a:hover,
+.energy-chapters a:focus-visible {
+  background: #1b324e;
+}
+.energy-chapters a span {
+  color: #a2eddf;
+}
+.energy-chapters small {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+.energy-chapters button {
+  margin-top: 4px;
+  width: 100%;
+  min-height: 36px;
+  font: inherit;
+  background: #11213c;
+  color: var(--ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  cursor: pointer;
+}

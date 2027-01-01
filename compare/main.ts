@@ -12,7 +12,7 @@ import {
   peak,
   type Metric,
 } from '../src/data/societyRates';
-import { plot, type Track } from './plot';
+import { plot, type Track } from '../src/features/energy/societyPlot';
 import {
   link,
   p,
@@ -296,8 +296,20 @@ async function annual(root: HTMLElement) {
         : axis.value === 'peak'
           ? 'Years from observed peak'
           : 'Years from formation';
+    const dates = tracks.map((t) => t.name + ' · ' + String(cursor + t.origin)).join(', ');
+    slider.setAttribute(
+      'aria-valuetext',
+      axis.value === 'calendar' ? String(cursor) : label + ' · ' + String(cursor) + ' · ' + dates,
+    );
     figure.replaceChildren(
-      el('div', { class: 'caption' }, unit + ' · ' + label),
+      el(
+        'div',
+        { class: 'caption' },
+        unit +
+          ' · ' +
+          label +
+          (axis.value === 'calendar' ? '' : ' · Each series has its own calendar date.'),
+      ),
       el(
         'div',
         { class: 'values' },

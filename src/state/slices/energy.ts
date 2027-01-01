@@ -1,7 +1,19 @@
-import { choice, named, type Params } from '../slice';
+import { choice, choiceOrNull, named, type Params } from '../slice';
 
 export type EnergyMeasure = 'person' | 'total' | 'power';
+const chapters = [
+  'rome',
+  'industry',
+  'sweden',
+  'accounts',
+  'denmark',
+  'extraction',
+  'nightLights',
+  'electricity',
+] as const;
+export type EnergyChapter = (typeof chapters)[number];
 export interface EnergyState {
+  readonly energyChapter: EnergyChapter | null;
   readonly energyView:
     | 'countries'
     | 'accounts'
@@ -20,6 +32,7 @@ export interface EnergyState {
   readonly energyArea: string | null;
 }
 export const ENERGY_DEFAULTS: EnergyState = {
+  energyChapter: null,
   energyView: 'countries',
   energyBy: 'person',
   energyArea: null,
@@ -28,6 +41,7 @@ export const ENERGY_DEFAULTS: EnergyState = {
   energyBasis: 'all',
 };
 export const ENERGY_PARAMS: Params<EnergyState> = {
+  energyChapter: choiceOrNull('energyChapter', chapters),
   energyView: choice(
     'energyView',
     [
@@ -86,13 +100,14 @@ export function accountOf({
 // Even an explicit switch back to all spikes survives a link or another visit.
 export function displayFor({
   energyDisplay,
+  energyChapter,
   explore,
-}: Pick<EnergyState, 'energyDisplay'> & { explore: string | null }): Exclude<
+}: Pick<EnergyState, 'energyDisplay' | 'energyChapter'> & { explore: string | null }): Exclude<
   EnergyState['energyDisplay'],
   'auto'
 > {
   if (energyDisplay !== 'auto') return energyDisplay;
-  if (explore === 'compare-energy') return 'pair';
+  if (explore === 'compare-energy' || energyChapter === 'denmark') return 'pair';
   if (explore === 'energy-coverage') return 'coverage';
   return 'spikes';
 }

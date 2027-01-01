@@ -1,3 +1,4 @@
+import { pairChart } from './pairChart';
 import { displayFor } from '../../state/slices/energy';
 import { showGap } from './societyGaps';
 import { coverageKey, groupCoverage } from './coverageKey';
@@ -62,9 +63,10 @@ function move(
     yearsWindow: planet ? WORLD_YEARS : accounts ? accountYears : societySpan(year),
   };
 }
-function travel(context: Context) {
+function travel(context: Context, chapters: HTMLElement) {
   let previous: ViewState | null = null;
   return {
+    chapters,
     open: () => {
       context.change((state) => {
         previous = state;
@@ -88,7 +90,11 @@ function travel(context: Context) {
         (state) =>
           move(
             context,
-            layerTurned({ ...state, explore: null }, 'empires', stop.year < 1990),
+            layerTurned(
+              { ...state, energyChapter: null, explore: null },
+              'empires',
+              stop.year < 1990,
+            ),
             stop.year,
             stop.year === 2025,
             {
@@ -117,6 +123,7 @@ function travel(context: Context) {
         (state) =>
           saved ?? {
             ...state,
+            energyChapter: null,
             explore: null,
             energyView: inSpan(state.time.date.year, nationalYears) ? 'countries' : 'world',
           },
@@ -163,7 +170,10 @@ function overview(context: Context) {
     return { ...state, camera };
   }, 'step');
 }
-function controls(context: Context, actions: Actions) {
+function controls(context: Context, actions: Actions, sources: Sources) {
+  const chart = pairChart((year, range) => {
+    context.yearsTrack.visit(year, range);
+  }, sources);
   const legend = el('div', { class: 'energy-legend' });
   const title = el('strong', { class: 'energy-title' });
   const menu = list(
@@ -206,6 +216,8 @@ function controls(context: Context, actions: Actions) {
     },
     title,
     pair,
+    chart.root,
+    actions.chapters,
     legend,
     el('div', { class: 'energy-period' }, menu, fit),
     settings,
@@ -213,7 +225,7 @@ function controls(context: Context, actions: Actions) {
     body,
     el('div', { class: 'metabolism-actions' }, borders, button('Back to energy', actions.back)),
   );
-  return { title, legend, fit, pair, settings, switches, body, panel, borders, globe };
+  return { chart, title, legend, fit, pair, settings, switches, body, panel, borders, globe };
 }
 function heading(state: ViewState) {
   const year = state.time.date.year;
@@ -252,7 +264,7 @@ function view(
 ): LayerFactory<ViewState | null> {
   const read = observations(s);
   const layer = context.globe.addLayer(societyLayer);
-  const ui = controls(context, actions);
+  const ui = controls(context, actions, s);
   return (host) => {
     const { title, pair, settings, switches, body, panel, borders, globe } = ui;
     joinGlobePanels(host.container, panel, 3);
@@ -261,6 +273,7 @@ function view(
       update(state) {
         panel.hidden = state === null;
         if (!state) {
+          ui.chart.root.open = false;
           layer.update(null);
           sayOnStrip(panel, null);
           say(null);
@@ -298,6 +311,7 @@ function view(
         const readings: Pair = { rows: [], values: [] };
         const frame: Metabolism = content(state, s, records, body, actions, context, readings);
         pair.replaceChildren(...readings.rows);
+        ui.chart.show(state, records);
         showScale(ui, state, frame, records);
         layer.update(globe.hidden ? frame : null);
         const loading = reportAll(true, s.needed(year, planet, state.energyView === 'accounts'));
@@ -329,8 +343,8 @@ interface Comparison {
   load(): LayerLoad | null;
 }
 
-export function societyView(context: Context, s: Sources): Comparison {
-  const actions = travel(context);
+export function societyView(context: Context, s: Sources, chapters: HTMLElement): Comparison {
+  const actions = travel(context, chapters);
   let panel: GlobeLayer<ViewState | null> | undefined;
   let shown = '',
     line: string | null = null;

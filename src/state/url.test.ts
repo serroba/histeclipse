@@ -236,6 +236,7 @@ describe('parseViewState', () => {
       metalLights: 'countries',
       metalsAs: 'globe',
       carbonBy: 'emitted',
+      energyChapter: null,
       energyView: 'countries',
       energyBy: 'person',
       energyArea: null,
@@ -1088,6 +1089,7 @@ describe('serializeViewState', () => {
     metalLights: fc.constantFrom(...METAL_LIGHTS),
     metalsAs: fc.constantFrom(...METALS_AS),
     carbonBy: fc.constantFrom(...CARBON_MEASURES),
+    energyChapter: fc.constantFrom(null, 'industry', 'extraction', 'electricity'),
     energyView: fc.constantFrom(
       'countries',
       'societies',

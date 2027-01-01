@@ -280,6 +280,7 @@ export function windowing(
   },
 ): Windowing {
   let before: ReadonlySet<Layer> | null = null;
+  let chapter: ViewState['energyChapter'] = null;
   let owed = 0;
   const shown = (state: ViewState): YearsWindow =>
     state.yearsWindow === null ? whole() : (clampWindow(state.yearsWindow, whole()) ?? whole());
@@ -309,10 +310,15 @@ export function windowing(
     },
     ...playbackControls(shown, today),
     fitNew(state, playing) {
+      const changingChapter = chapter !== state.energyChapter;
+      chapter = state.energyChapter;
       const was = before;
       before = state.layers;
       if (playing || state.ma !== null || (was === null && state.yearsWindow !== null)) return;
       if (was === state.layers) return;
+      // A chapter and its named return supply their own window, including manual zoom.
+      if (changingChapter && state.yearsWindow && (chapter !== null || state.layers.has('energy')))
+        return;
       const added = newRecords(state, was);
       // A named energy journey has already fitted its record, including paired border layers.
       if (state.yearsWindow && state.explore !== null && added.includes('energy')) return;
