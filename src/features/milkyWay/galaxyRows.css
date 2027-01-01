@@ -41,6 +41,11 @@
   border-radius: 50%;
 }
 
+/* Not settled that it is there, and no ring in the Galaxy. */
+[data-kind='middle'] > .galaxy-row-mark {
+  border: 2px dashed #ffd678;
+}
+
 [data-kind='quiet'] > .galaxy-row-mark {
   border-color: #59d8ff;
 }

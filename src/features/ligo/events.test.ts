@@ -36,6 +36,12 @@ describe('the waves the story tells (#990)', () => {
     );
   });
 
+  // Two black holes throw out nothing that shines: only the neutron stars made a kilonova.
+  it('tells of a kilonova with the neutron stars, never with the black holes', () => {
+    expect(JSON.stringify(WAVE_EVENTS.gw150914)).not.toMatch(/kilonova/i);
+    expect(WAVE_EVENTS.gw170817.about.source).toContain('kilonova');
+  });
+
   it('opens a chapter the story has, or else its source', () => {
     expect(openingChapter(WAVE_EVENTS.gw150914, 'journey')).toBe('journey');
     expect(openingChapter(WAVE_EVENTS.gw170817, 'journey')).toBe('journey');

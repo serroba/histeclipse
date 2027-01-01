@@ -50,6 +50,13 @@ function telling(anchor: Anchor): boolean {
   );
 }
 
+/** What a passage of a black hole in the Milky Way is, by its id: the rest of the deep sky lies
+ * beyond the Galaxy. */
+function inGalaxy(id: string): string | undefined {
+  if (id.startsWith('blackhole:')) return 'Milky Way · Stellar black hole';
+  return id.startsWith('disputed:') ? 'Milky Way · Disputed black hole' : undefined;
+}
+
 function remembered(): boolean {
   try {
     return localStorage.getItem(MEANING_KEY) === 'on';
@@ -190,12 +197,11 @@ export function createSearchPanel(
             element(
               'span',
               { class: 'famous-meta' },
-              passage.id.startsWith('blackhole:')
-                ? 'Milky Way · Stellar black hole'
-                : [
-                    KINDS[passage.kind],
-                    ...(first === undefined || !telling(first) ? [] : [anchorLabel(first)]),
-                  ].join(' · '),
+              inGalaxy(passage.id) ??
+                [
+                  KINDS[passage.kind],
+                  ...(first === undefined || !telling(first) ? [] : [anchorLabel(first)]),
+                ].join(' · '),
             ),
             element('span', { class: 'search-snippet' }, snippet(passage, matched)),
           ),

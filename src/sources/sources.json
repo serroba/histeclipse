@@ -563,6 +563,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.earth.33.092203.122654"
   },
+  "banaresHernandez2025OmegaCen": {
+    "name": "Bañares-Hernández et al. 2025, what is at Omega Centauri’s centre",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202451763",
+    "licence": "CC BY 4.0"
+  },
   "bao2008": {
     "name": "Bao et al. 2008",
     "kind": "paper",
@@ -662,6 +668,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/feart.2021.586210",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "baumgardt2017Clusters": {
+    "name": "Baumgardt 2017, computer models of globular clusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stw2488"
+  },
+  "baumgardt2019OmegaCen": {
+    "name": "Baumgardt et al. 2019, no middleweight needed in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stz2060"
   },
   "baumgardtVasiliev2021": {
     "name": "Baumgardt & Vasiliev 2021, distances to globular clusters",
@@ -1250,6 +1266,12 @@
     "name": "Brocks et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature23457"
+  },
+  "broderick2022M87": {
+    "name": "Broderick et al. 2022, the photon ring in M87",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac7c1d",
+    "licence": "CC BY 4.0"
   },
   "bronnertMetais2023": {
     "name": "Bronnert & Métais 2023",
@@ -1978,6 +2000,12 @@
     "name": "Collins et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-15269-x"
+  },
+  "colomIBernadich2026OmegaCen": {
+    "name": "Colom i Bernadich et al. 2026, Omega Centauri’s pulsars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202659916",
+    "licence": "CC BY 4.0"
   },
   "colonGonzalez2021": {
     "name": "Colón-González et al. 2021 (malaria and dengue seasons)",
@@ -3633,6 +3661,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-3881/ab0956"
   },
+  "gebhardt2009M87": {
+    "name": "Gebhardt & Thomas 2009, M87’s black hole and dark halo",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/700/2/1690"
+  },
+  "gebhardt2011M87": {
+    "name": "Gebhardt et al. 2011, M87’s black hole from its stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/729/2/119"
+  },
   "gehrels2004Swift": {
     "name": "Gehrels et al. (2004), The Swift gamma-ray burst mission",
     "kind": "paper",
@@ -3839,6 +3877,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201014088"
   },
+  "goold2026OmegaCen": {
+    "name": "Goold et al. 2026, ten fast stars in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.17784"
+  },
   "gosling2026": {
     "name": "ISIMIP3b global water simulations",
     "kind": "dataset",
@@ -4040,6 +4083,12 @@
     "name": "GWOSC: GW170817",
     "kind": "dataset",
     "url": "https://gwosc.org/events/GW170817/",
+    "licence": "CC BY 4.0"
+  },
+  "haberle2024OmegaCen": {
+    "name": "Häberle et al. 2024, seven fast stars in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-024-07511-z",
     "licence": "CC BY 4.0"
   },
   "habib2008": {
@@ -5555,6 +5604,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stad651"
   },
+  "lai2026M87": {
+    "name": "Lai et al. 2026, M87’s shadow imaged independently",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-026-11241-9",
+    "licence": "CC BY 4.0"
+  },
   "lainey2024": {
     "name": "Lainey et al. 2024",
     "kind": "paper",
@@ -5751,10 +5806,21 @@
     "url": "https://doi.org/10.1029/2020JE006711",
     "licence": "CC BY 4.0"
   },
+  "liepold2023M87": {
+    "name": "Liepold et al. 2023, M87’s three widths and its black hole",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/acbbcf",
+    "licence": "CC BY 4.0"
+  },
   "liepold2025Holm15A": {
     "name": "Liepold et al. 2025, Holmberg 15A’s black hole weighed again",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ada4b0"
+  },
+  "liepold2026M87": {
+    "name": "Liepold et al. 2026, M87’s black hole from Webb and Keck",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2611.05486"
   },
   "lima2014": {
     "name": "Lima et al. 2014",
@@ -6109,6 +6175,11 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/venus_magellan_c3_mdir_colorized_topographic_mosaic_6600m",
     "licence": "NASA/USGS, public domain"
+  },
+  "mahida2025OmegaCen": {
+    "name": "Mahida et al. 2025, Omega Centauri’s centre in radio",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2512.09649"
   },
   "maho2019": {
     "name": "Maho, Gee & Reisz 2019",
@@ -6626,6 +6697,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/cp-10-305-2014",
     "licence": "CC BY 3.0"
+  },
+  "miocchi2010OmegaCen": {
+    "name": "Miocchi 2010, a black hole’s mass in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/200912828"
   },
   "mitTess": {
     "name": "MIT: TESS",
@@ -7430,6 +7506,16 @@
     "url": "https://doi.org/10.1038/s41467-018-07945-w",
     "licence": "CC BY 4.0"
   },
+  "noyola2008OmegaCen": {
+    "name": "Noyola et al. 2008, first evidence of a black hole in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/529002"
+  },
+  "noyola2010OmegaCen": {
+    "name": "Noyola et al. 2010, Omega Centauri with the Very Large Telescope",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/719/1/L60"
+  },
   "npsGranite": {
     "name": "Yosemite National Park · Granite",
     "kind": "reference",
@@ -7687,6 +7773,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1038/s41586-021-03984-4",
     "licence": "None stated; NOAA NCEI asks users to cite the publication, the online resource and the date accessed"
+  },
+  "osorno2023M87": {
+    "name": "Osorno et al. 2023, the gas round M87’s black hole",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346549",
+    "licence": "CC BY 4.0"
   },
   "ottoBliesner2021": {
     "name": "PMIP4 lig127k, Otto-Bliesner et al. 2021",
@@ -9335,6 +9427,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature14565"
   },
+  "simon2024M87": {
+    "name": "Simon et al. 2024, M87’s black hole from its stars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stad3309",
+    "licence": "CC BY 4.0"
+  },
   "sims2025": {
     "name": "Sims et al. 2025",
     "kind": "paper",
@@ -10320,6 +10418,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1145/1507149.1507164"
   },
+  "vanDerMarel2010OmegaCen": {
+    "name": "van der Marel & Anderson 2010, limits on a black hole in Omega Centauri",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/710/2/1063"
+  },
   "vanDerMeer": {
     "name": "van der Meer et al. 2022",
     "kind": "paper",
@@ -10493,6 +10596,11 @@
     "name": "Walsh, Carswell & Weymann 1979, the twin quasar",
     "kind": "paper",
     "url": "https://doi.org/10.1038/279381a0"
+  },
+  "walsh2013M87": {
+    "name": "Walsh et al. 2013, M87’s black hole from its gas",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/770/2/86"
   },
   "wang2007": {
     "name": "Wang et al. 2007",

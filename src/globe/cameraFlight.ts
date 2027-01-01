@@ -1,4 +1,4 @@
-import { blackHoleName } from '../astro/blackHoleNames';
+import { placedBlackHole } from '../astro/blackHoleNames';
 import type { Focus } from './focus';
 import { easeInOut } from './cameraPoses';
 import type { Vector3 } from '../astro/matrix';
@@ -17,7 +17,7 @@ function trackedDestination(focus?: Focus): boolean {
     focus === 'centre' ||
     focus === 'galactic:flare' ||
     (focus?.startsWith('galactic:') === true &&
-      blackHoleName(focus.slice('galactic:'.length)) !== undefined)
+      placedBlackHole(focus.slice('galactic:'.length)) !== undefined)
   );
 }
 

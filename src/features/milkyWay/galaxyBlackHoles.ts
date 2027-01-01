@@ -212,6 +212,27 @@ function comparisons(key: string, go: BlackHoleGoes): RelatedStep[] {
   return [];
 }
 
+/** Where any black hole's card goes on to: the list, the giant, home. */
+export function elsewhere(go: BlackHoleGoes): RelatedStep[] {
+  return [
+    {
+      label: 'All the Milky Way’s black holes',
+      explain: 'Every one weighed: the nearest, the heaviest, or by kind',
+      run: go.blackHoles,
+    },
+    {
+      label: 'Go in to Sagittarius A*',
+      explain: 'The Galaxy’s own giant, 4 million Suns, its stars going round it',
+      run: go.goInside,
+    },
+    {
+      label: 'Back to the Solar System',
+      explain: 'The planets’ orbits out to the Kuiper belt',
+      run: go.solarSystem,
+    },
+  ];
+}
+
 /** Its picture, if it has one: the card takes none rather than an empty one. */
 function picture(key: string): Pick<MarkerCardContent, 'image'> {
   const image = famousPicture(key);
@@ -238,21 +259,7 @@ export function blackHoleCard(
         },
       },
       ...comparisons(hole.key, go),
-      {
-        label: 'All the Milky Way’s black holes',
-        explain: 'Every one weighed: the nearest, the heaviest, or by kind',
-        run: go.blackHoles,
-      },
-      {
-        label: 'Go in to Sagittarius A*',
-        explain: 'The Galaxy’s own giant, 4 million Suns, its stars going round it',
-        run: go.goInside,
-      },
-      {
-        label: 'Back to the Solar System',
-        explain: 'The planets’ orbits out to the Kuiper belt',
-        run: go.solarSystem,
-      },
+      ...elsewhere(go),
     ],
   };
 }

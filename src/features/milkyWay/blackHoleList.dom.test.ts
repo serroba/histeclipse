@@ -19,11 +19,15 @@ describe('the list of the Milky Way’s black holes', () => {
     document.body.replaceChildren();
   });
 
-  it('lists all 82, the nearest first', () => {
+  it('lists the 82 weighed and the disputed one, the nearest first', () => {
     blackHoleList(vi.fn()).show(holes, null);
-    expect(names()).toHaveLength(82);
+    expect(names()).toHaveLength(83);
     expect(names()[0]).toBe('Gaia BH27');
     expect(names()).toContain('Sagittarius A*');
+    const disputed = dialog()?.querySelector('[data-hole="omega-centauri"]');
+    expect(disputed?.textContent).toContain('A middleweight, if it is there');
+    expect(disputed?.textContent).toContain('Disputed');
+    expect(disputed?.textContent).toContain('17,700 light-years');
   });
 
   it('offers a stream only where the close-up can follow it', () => {
@@ -41,7 +45,7 @@ describe('the list of the Milky Way’s black holes', () => {
   it('puts the heaviest first when asked, the giant at the head', () => {
     blackHoleList(vi.fn()).show(holes, null);
     press('Heaviest');
-    expect(names().slice(0, 2)).toEqual(['Sagittarius A*', 'Gaia BH52']);
+    expect(names().slice(0, 3)).toEqual(['Sagittarius A*', 'Omega Centauri', 'Gaia BH52']);
     expect(dialog()?.querySelector('[aria-pressed="true"]')?.textContent).toBe('Heaviest');
   });
 
@@ -50,6 +54,7 @@ describe('the list of the Milky Way’s black holes', () => {
     press('Kind');
     expect([...(dialog()?.querySelectorAll('h3') ?? [])].map((h) => h.textContent)).toEqual([
       'The giant at the centre (1)',
+      'A middleweight, if it is there (1)',
       'Quiet, with a star (57)',
       'Feeding, seen in X-rays (22)',
       'Alone in space (2)',
@@ -74,7 +79,7 @@ describe('the list of the Milky Way’s black holes', () => {
     press('Try again');
     expect(retry).toHaveBeenCalledOnce();
     list.show(holes, null);
-    expect(names()).toHaveLength(82);
+    expect(names()).toHaveLength(83);
     dialog()?.querySelector<HTMLButtonElement>('.black-holes-close')?.click();
     expect(list.isOpen()).toBe(false);
   });
