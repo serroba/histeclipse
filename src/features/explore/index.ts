@@ -40,7 +40,6 @@ export interface ExploreContext {
   readonly famous: HTMLElement;
   readonly insideEarth: () => void;
   readonly exoplanets: () => void;
-  readonly cosmos: (source?: 'desi') => void;
   readonly investigation: (input: Investigation) => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
@@ -153,7 +152,9 @@ function spaceEntries(context: ExploreContext) {
       label: 'Cosmic expansion',
       description: 'Follow light from distant galaxies and see how the observable universe grows.',
       questions: ['What lies beyond the Milky Way?', 'How big is the observable universe?'],
-      open: context.cosmos,
+      open: () => {
+        context.pick('galaxy:light');
+      },
     },
     {
       id: 'cosmic-web',
@@ -163,7 +164,7 @@ function spaceEntries(context: ExploreContext) {
       description: 'Trace the pattern of bright galaxies across a slice of the DESI survey.',
       questions: ['Where are the galaxies in the cosmic web?', 'What did DESI measure?'],
       open: () => {
-        context.cosmos('desi');
+        context.pick('galaxy:web');
       },
     },
   ] as const;

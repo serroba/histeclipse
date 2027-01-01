@@ -92,3 +92,26 @@ it('leaves galaxy selections for new ages and bodies and honours explicit survey
   opener.anchor({ body: 'moon', view: 'focus=moon' });
   expect(store.get()).toMatchObject({ focus: 'moon', cosmos: null });
 });
+
+it('puts back how the galaxies are lit, the age and the spacing after a light followed', () => {
+  const store = createStore<ViewState>({
+    ...defaultViewState(new Date('2026-11-15T00:00:00Z')),
+    cosmos: 'mom-z14',
+    ageGyr: 7,
+    galaxies: 'observed',
+    cosmicScale: 'comoving',
+  });
+  const opener = viewOpener({
+    store,
+    deepTime: { stopPlay: vi.fn() },
+    sync: () => ({ step: vi.fn() }),
+    globe: { setCamera: vi.fn() },
+  });
+  opener.query((current) => current + '&layers=feathers');
+  expect(store.get()).toMatchObject({
+    cosmos: null,
+    ageGyr: null,
+    galaxies: 'formed',
+    cosmicScale: 'physical',
+  });
+});

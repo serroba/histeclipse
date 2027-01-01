@@ -2,11 +2,18 @@ import { comovingDistance } from '../../astro/expansion';
 import type { Galaxy, Survey } from '../../data/survey';
 import { element } from '../../ui/dom';
 import { citedParagraph } from '../../ui/citedText';
-import type { Position } from './views';
+import type { ViewState } from '../../state/viewState';
 import { plot, type Tile } from './webPlot';
 import './survey.css';
 
 export { loadSurvey } from '../../data/survey';
+
+/** What of the survey is selected, as the address keeps it. */
+interface Position {
+  cosmos: string;
+  ageGyr: number | null;
+  cosmicScale: ViewState['cosmicScale'];
+}
 
 const count = (value: number) => value.toLocaleString('en-US');
 function button(text: string, click: () => void) {

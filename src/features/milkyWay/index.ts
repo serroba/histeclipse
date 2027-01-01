@@ -35,7 +35,7 @@ import { insideGalaxy, topicsOnPhones, listingHoles } from './galaxyTopics';
 import { visitFlare } from './flareJourney';
 import { windComparison } from './windComparison';
 import { galaxyStop } from './galaxyStop';
-import { farthestGalaxy, flier, localGroup, neighbourhood, solarSystem } from './galaxyWays';
+import { flier, localGroup, neighbourhood, solarSystem, waysOut } from './galaxyWays';
 import { towardsCentre } from './galaxyViews';
 import { nearbyLayer, openSystem } from './nearbyLayer';
 import { LIT_PICK, litBy } from './starChart';
@@ -79,6 +79,8 @@ export const milkyWayFeature = feature({
     // …and as we observe them, on the past light cone (#1953).
     state.galaxies,
     state.epoch,
+    // …or held at today's spacing, round a light followed.
+    state.cosmicScale,
     // What a phone names in the whole Galaxy (#2322).
     // …and what its colours say (#2339).
     // Refresh the row on entering or leaving the stars, without watching every zoom step.
@@ -119,7 +121,7 @@ export const milkyWayFeature = feature({
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context, here.stars, file);
     const fly = flier(context, () => turned);
-    const distant = farthestGalaxy(context, () => turned);
+    const out = waysOut(context, () => turned);
     // The rail's Milky Way stop: face on, as far out as fills this screen (#2331).
     const { faceOn, vantage, leave } = faceOnFlight(context, fly, () =>
       last === null || turned === null ? null : { state: last, turned },
@@ -172,7 +174,7 @@ export const milkyWayFeature = feature({
         centre.show(state, jdTT, sunKm);
         cluster.show(state, sunKm);
       },
-      pick: picks(context, { go, holes, figures, distant, centre, travel }),
+      pick: picks(context, { go, holes, figures, out, centre, travel }),
     };
   },
 });
@@ -276,8 +278,8 @@ function picks(
     readonly go: Pick<GalaxyGoes, 'exoplanets' | 'winds'>;
     readonly holes: Pick<ReturnType<typeof blackHoleCensus>, 'browse'>;
     readonly figures: Pick<FigureView, 'pick'>;
-    /** Out to the farthest galaxy measured. */
-    readonly distant: () => void;
+    /** Out to the farthest galaxy measured, to a light on its way to us, and to the cosmic web. */
+    readonly out: ReturnType<typeof waysOut>;
     readonly centre: Pick<ReturnType<typeof centreView>, 'pick'>;
     readonly travel: Pick<ReturnType<typeof galaxyTravel>, 'pick' | 'visitHole'>;
   },
@@ -289,7 +291,7 @@ function picks(
     else if (id === 'winds') to.go.winds();
     else if (id === 'gas-stream') to.travel.visitHole('v616-mon');
     else if (id === 'black-holes') to.holes.browse();
-    else if (id === 'distant') to.distant();
+    else if (id === 'distant' || id === 'light' || id === 'web') to.out[id]();
     else if (id.startsWith(SYSTEM)) openSystem(context, id.slice(SYSTEM.length));
     // A figure's name, or a name among the black hole's stars.
     else if (id === 'figure') to.figures.pick();

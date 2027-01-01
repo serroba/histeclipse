@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { COSMIC_END, COSMIC_MARKS, COSMIC_START } from '../../deepTime/cosmicTime';
 import { createStore } from '../../state/store';
 import { defaultViewState, type GlobeCamera, type ViewState } from '../../state/viewState';
-import { ageOf, clockWords, mountCosmicClock } from './cosmicClock';
+import { clockWords, mountCosmicClock } from './cosmicClock';
+import { ageOf } from './mapClock';
 
 import type { scene } from './cosmicScene';
 const create = vi.hoisted(() => vi.fn<typeof scene>());
@@ -202,6 +203,34 @@ it('holds only during a drag, including at the survey handoff, and honours a man
   tick(500);
   expect(slider.value).toBe('755');
   button('Exit').click();
+});
+
+it('runs over the map with a light followed, as much time in every second', () => {
+  const tick = frames();
+  const { store, clock, button, slider } = setup(7);
+  store.set((state) => ({ ...state, cosmos: '3c-273' }));
+  // The later ages, when it is under way, have more of the axis.
+  expect(Number(slider.value)).toBeCloseTo(1000 * Math.sqrt(7 / 13.786), -1);
+  button('Play the universe').click();
+  expect(clock.root.querySelector('dialog[open]')).toBeNull();
+  const from = store.get().ageGyr ?? NaN;
+  expect(from).toBeCloseTo(7, 2);
+  tick(40, 50);
+  expect((store.get().ageGyr ?? NaN) - from).toBeCloseTo(1.2, 1);
+  tick(40, 50);
+  expect((store.get().ageGyr ?? NaN) - from).toBeCloseTo(2.4, 1);
+  tick(40, 200);
+  expect(store.get().ageGyr).toBeNull();
+  // From today it starts over.
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+  button('Pause').click();
+  slider.value = '500';
+  slider.dispatchEvent(new Event('input'));
+  expect(store.get().ageGyr).toBeCloseTo(13.786 / 4, 1);
+  slider.value = '1000';
+  slider.dispatchEvent(new Event('input'));
+  expect(store.get().ageGyr).toBeNull();
 });
 
 it('moves the age with the slider, stopping play', () => {

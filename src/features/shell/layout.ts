@@ -77,7 +77,9 @@ function atFoot(root: HTMLElement): DOMRect | undefined {
   const drawer = root.querySelector('.galaxy-drawer:not([hidden], [data-position="map"])');
   if (drawer !== null) return drawer.getBoundingClientRect();
   const story = root
-    .querySelector('.wind-notes:not([hidden]), .thing-notes[data-open]')
+    .querySelector(
+      '.wind-notes:not([hidden]), .thing-notes[data-open], .sky-notes[data-follows-light]',
+    )
     ?.getBoundingClientRect();
   return story !== undefined && story.width > window.innerWidth * 0.55 ? story : undefined;
 }
@@ -109,8 +111,8 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
         ? Math.max(clock, window.innerHeight - sheetBox.top)
         : clock;
     // The Galaxy's drawer stands on that, and open it takes its own room from the globe (#2333). So
-    // does the story of a wind drawn on the Galaxy, or of a thing gone to, where the corner is as
-    // wide as the screen.
+    // does the story of a wind drawn on the Galaxy, of a light followed or of a thing gone to,
+    // where the corner is as wide as the screen.
     root.style.setProperty('--under-drawer', `${String(under)}px`);
     const drawer = atFoot(root);
     const insets = {

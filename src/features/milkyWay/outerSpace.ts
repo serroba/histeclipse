@@ -2,13 +2,14 @@ import type { WindId } from '../../data/galaxyWinds';
 import { IDENTITY } from '../../astro/matrix';
 import { webbTarget } from '../../data/webbGalaxies';
 import { retryUniverse } from '../../data/scientificSources';
-import { type EarlyStageId, earlyGlow } from '../../deepTime/beforeLight';
+import type { EarlyStageId } from '../../deepTime/beforeLight';
 import { galaxiesShown, lightConeMly } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
+import { glowLayer } from './beforeLightGlow';
 import { distanceBeside } from './besideKnob';
 import { cmbSphere } from './cmbSphere';
 import { galaxyPoints } from './galaxyPoints';
@@ -25,8 +26,11 @@ import { QUINTET } from './galaxyVolumeView';
 import { heartInView, type HeartInView } from './heart/heartInView';
 import { aroundGroup, quintetControls } from './quintetControls';
 import { FOREGROUND } from './quintetDistances';
+import { lightFollower } from './light/follow';
+import { followedLight } from './light/followLight';
 import { sightLine } from './sightLine';
-import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
+import { type CloseTarget, closeKey, followsLight, GALAXY_VIEW } from '../../state/slices/display';
+import type { ViewState } from '../../state/viewState';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourSky } from './neighbourSky';
 import { nearbyControls } from './nearbyPanel';
@@ -87,30 +91,6 @@ function surface(host: LayerHost) {
 }
 
 /**
- * Before the oldest light no light travelled far (#1954): the view is filled, everywhere, with
- * the glow of the stage picked, its colour and brightness from the model. Labelled as modelled.
- */
-function glowLayer(root: HTMLElement) {
-  const glow = element(
-    'div',
-    { class: 'before-light', hidden: '' },
-    element('span', { class: 'before-light-label' }, 'Modelled: no light from here reaches us'),
-  );
-  root.append(glow);
-  let shown: EarlyStageId | null = null;
-  return (id: EarlyStageId | null) => {
-    if (id === shown) return;
-    shown = id;
-    glow.hidden = id === null;
-    if (id === null) return;
-    const { colour, alpha } = earlyGlow(id);
-    const [r, g, b] = colour.map((channel) => Math.round(channel * 255));
-    // By style object, as the CSP asks.
-    glow.style.backgroundColor = `rgb(${String(r)} ${String(g)} ${String(b)} / ${String(alpha)})`;
-  };
-}
-
-/**
  * Go to a body beyond the Galaxy (#2036): for a close-up, select it and turn the camera round it
  * from `standOff` beyond it; for one too near for that, look past it from Earth, as before.
  */
@@ -156,7 +136,8 @@ function chooseLandmark(select: Select, focus: (item: Neighbour) => void) {
 interface OuterSpace {
   /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950): `observed`, only
    * the galaxies on the past light cone then (#1953); `closeUp`, turning round the selection
-   * (#2036), its card showing how each part of it is known (#2037). */
+   * (#2036), its card showing how each part of it is known (#2037); `cosmicScale`, how space is
+   * drawn while a light is followed (`light/`). */
   draw(
     distance: number,
     key: string | null,
@@ -165,6 +146,7 @@ interface OuterSpace {
     observed: boolean,
     closeUp?: boolean,
     travelling?: boolean,
+    cosmicScale?: ViewState['cosmicScale'],
   ): void;
   /** Fill the view with a modelled stage's glow before the oldest light, or clear it (#1954). */
   before(id: EarlyStageId | null): void;
@@ -305,35 +287,54 @@ function hideSky(
   }
   return hide;
 }
+
+/** The body or survey `cosmos` selects: none for a light followed, whose background they are. */
+const bodyOf = (cosmos: string | null): string | null => (followsLight(cosmos) ? null : cosmos);
+
+/** Whether the survey's strip is open, or a region or galaxy of it selected. */
+function surveyOpen(survey: HTMLElement, key: string | null): boolean {
+  return key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null;
+}
+
+/** A tap finds a galaxy near ours, or one of the survey's. Gives back how to stop listening. */
+function tapped(
+  host: LayerHost,
+  { root, survey }: ReturnType<typeof surface>,
+  sky: ReturnType<typeof neighbourSky>,
+  strip: ReturnType<typeof surveySky>,
+) {
+  return taps(host.container, (x, y) => {
+    const away = root.hasAttribute('data-flight') || root.hidden === true;
+    if (away || sky.hit(x, y) || survey.hidden === true) return;
+    strip.hit(x, y);
+  });
+}
+
 export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGoes): OuterSpace {
   const surfaceView = surface(host);
   const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surfaceView;
   const points = galaxyPoints(host);
-  const light = cmbSphere(host, context.base);
+  const oldest = cmbSphere(host, context.base);
   let turned: Matrix3;
   const fly = surveyFlight(host, context, () => turned);
-  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame, fly);
+  const follow = lightFollower(context, () => turned);
+  const { fetchJson } = context;
+  const coverage = skyCoverage(notes, fetchJson, invalidate, root, points, frame, fly, follow);
   let previous: string | null = null;
   const named = landmarks(host, context, goes, surfaceView, () => turned);
   const { sky, info, famous, picture } = named;
-  const strip = surveySky(survey, context.fetchJson, goes.select, invalidate, (target) => {
+  const strip = surveySky(survey, fetchJson, goes.select, invalidate, (target) => {
     fly(target, true);
   });
-  const detach = taps(host.container, (x, y) => {
-    if (
-      root.hasAttribute('data-flight') ||
-      root.hidden === true ||
-      sky.hit(x, y) ||
-      survey.hidden === true
-    )
-      return;
-    strip.hit(x, y);
-  });
+  const detach = tapped(host, surfaceView, sky, strip);
+  const followed = followedLight(context, surfaceView, () => turned, goes.select);
   const hide = hideSky(surfaceView, picture, strip, host, context);
   return {
-    draw(distance, key, orientation, ageGyr, observed, closeUp, travelling) {
+    draw(distance, cosmos, orientation, ageGyr, observed, closeUp, travelling, cosmicScale) {
       turned = orientation;
-      const seen = projection(host, ageGyr);
+      const key = bodyOf(cosmos);
+      const seen = projection(host, ageGyr, cosmicScale === 'comoving');
+      const range = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
       const { formed, shell, lit } = clockLight(ageGyr, observed);
       // By style object, as the CSP asks.
       canvas.style.opacity = String(formed);
@@ -348,16 +349,17 @@ export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGo
         return;
       }
       const far = distance > SURVEY;
+      const following = followed.draw(view, range, cosmos, { ageGyr, observed, cosmicScale });
       nearby.hidden = far;
-      survey.hidden = !far;
-      if (key !== previous) invalidate();
-      previous = key;
+      survey.hidden = !far || following;
+      if (cosmos !== previous) invalidate();
+      previous = cosmos;
       famous.show(key, closeUp === true);
       const viewer = far ? strip.update(key) : undefined;
       const target = viewer?.snapshot().cosmos ?? key;
       const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
       // The globe has just redrawn under them: the GPU points go on every frame.
-      light.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, ageGyr);
+      oldest.draw(view, range, ageGyr);
       coverage.paint(view, distance, isolated, lit, shell);
       const pictured = picture.draw(view, key, ageGyr);
       if (!far) {
@@ -366,21 +368,17 @@ export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGo
       }
       const ctx = begin(view);
       if (!ctx) return;
-      coverage.draw(ctx, view, distance, isolated, ageGyr, webbTarget(key)?.id);
-      viewer?.draw(
-        ctx,
-        view,
-        key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null,
-      );
+      coverage.draw(ctx, view, distance, isolated, ageGyr, webbTarget(key)?.id, following);
+      viewer?.draw(ctx, view, surveyOpen(survey, key));
       const names = sky.draw(ctx, view, distance, key, pictured);
       picture.paint(ctx, view);
-      famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed, pictured, names);
+      famous.draw(view, range, key, formed, pictured, names);
     },
     before,
     hide,
     dispose() {
       hide();
-      for (const part of [coverage, points, picture, light]) part.dispose();
+      for (const part of [coverage, points, picture, oldest]) part.dispose();
       detach();
       root.remove();
     },

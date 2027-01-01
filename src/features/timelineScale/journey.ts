@@ -1,6 +1,6 @@
 import { WEBB_GALAXIES, webbTarget } from '../../data/webbGalaxies';
 import { COSMIC_END } from '../../deepTime/cosmicTime';
-import { GALAXY_VIEW } from '../../state/slices/display';
+import { followsLight, GALAXY_VIEW } from '../../state/slices/display';
 import type { Store } from '../../state/store';
 import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -193,7 +193,7 @@ function navigate(store: ClockStore, cosmos: string, ageGyr: number | null) {
     ageGyr,
     epoch: null,
     cosmicScale: 'physical',
-    galaxies: 'formed',
+    galaxies: followsLight(cosmos) ? 'observed' : 'formed',
   });
 }
 

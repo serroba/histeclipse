@@ -32,7 +32,7 @@ import { LAST_YEAR } from '../time/present';
 import { errorMessage } from '../util/errors';
 import { oneOf, readSlice, writeSlice } from './slice';
 import { DEEP_PARAMS } from './slices/deep';
-import { closeKey, DISPLAY_PARAMS, GALAXY_VIEW, isGalaxyView, parseSite } from './slices/display';
+import { closeKey, DISPLAY_PARAMS, followsLight, GALAXY_VIEW, parseSite } from './slices/display';
 import { HISTORY_PARAMS } from './slices/history';
 import {
   SHEETS_PARAMS,
@@ -158,10 +158,10 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   // A close-up selects the body it is of, whatever else the link says (#2036).
   if (state.close !== null) state = { ...state, cosmos: closeKey(state.close) };
   // The universe's clock among the galaxies reads the age alone (#1950); the distances' scale
-  // belongs to a Cosmic expansion landmark.
-  if (state.cosmos === null && state.cosmicScale !== 'physical')
+  // belongs to a light followed on its way to us.
+  if (!followsLight(state.cosmos) && state.cosmicScale !== 'physical')
     state = { ...state, cosmicScale: 'physical' };
-  if (isGalaxyView(state.cosmos)) state = { ...state, ...GALAXY_VIEW };
+  if (state.cosmos !== null) state = { ...state, ...GALAXY_VIEW };
   state = withoutStaleInvestigation(state);
   // A link that picks an eclipse turns the eclipses on (#634).
   if (state.selection !== null && !state.layers.has('eclipses')) {

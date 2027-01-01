@@ -7,7 +7,7 @@
  */
 
 import { BODY_RADIUS } from '../../globe/bodyRadius';
-import { isGalaxyView } from '../../state/slices/display';
+import { followsLight } from '../../state/slices/display';
 import type { Store } from '../../state/store';
 import { scaleOf } from '../../state/viewScale';
 import { awayFromEarth, type ViewState, type GlobeCamera } from '../../state/viewState';
@@ -81,10 +81,9 @@ export function mountTimelineScale(
       }
       clock.stop();
       if (inside) return;
-      // Back in among the stars the universe is today's again, unless Cosmic expansion, which
-      // keeps an age of its own, is open on one of its landmarks.
-      const ownAge = state.cosmos !== null && !isGalaxyView(state.cosmos);
-      if ((state.ageGyr !== null || state.epoch !== null) && !ownAge)
+      // Back in among the stars the universe is today's again, unless the view is on its way out
+      // to a light followed, at an age of its own.
+      if ((state.ageGyr !== null || state.epoch !== null) && !followsLight(state.cosmos))
         queueMicrotask(() => {
           store.set((now) => ({ ...now, ageGyr: null, epoch: null }));
         });

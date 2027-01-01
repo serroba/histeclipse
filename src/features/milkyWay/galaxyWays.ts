@@ -4,10 +4,11 @@
  */
 
 import { WEBB_GALAXIES } from '../../data/webbGalaxies';
-import { COSMOS_START, GALAXY_VIEW } from '../../state/slices/display';
+import { GALAXY_VIEW, litAfter } from '../../state/slices/display';
 import type { Matrix3 } from '../../astro/matrix';
 import { withLayer, type GlobeCamera } from '../../state/viewState';
 import type { FeatureContext } from '../feature';
+import { followLight } from './light/follow';
 import { OUTER_START, webbCamera } from './outerLayer';
 import { NEIGHBOURHOOD } from './systemMarkers';
 
@@ -43,7 +44,7 @@ export function flier(
  * Out to the farthest galaxy with a measured distance, home far behind it. The view tells of it,
  * and lists the others measured (`distantNames.ts`).
  */
-export function farthestGalaxy(
+function farthestGalaxy(
   context: FeatureContext<'camera' | 'cards'>,
   turned: () => Matrix3 | null,
 ): () => void {
@@ -55,15 +56,43 @@ export function farthestGalaxy(
     context.change(
       (state) => ({
         ...state,
-        ...COSMOS_START,
         ...GALAXY_VIEW,
         cosmos: `webb-${farthest.id}`,
+        ageGyr: null,
+        cosmicScale: 'physical',
+        galaxies: litAfter(state),
         close: null,
         camera,
       }),
       'step',
     );
     context.camera.setCamera(camera);
+  };
+}
+
+/** To the survey of the cosmic web: its camera is the far view's own (`outerLayer.ts`). */
+function cosmicWeb(context: FeatureContext<'cards'>): () => void {
+  return () => {
+    context.change((state) => ({
+      ...state,
+      ...GALAXY_VIEW,
+      cosmos: 'desi',
+      ageGyr: null,
+      cosmicScale: 'physical',
+      galaxies: litAfter(state),
+    }));
+  };
+}
+
+/** The ways out past the nearby galaxies. */
+export function waysOut(
+  context: FeatureContext<'camera' | 'cards'>,
+  turned: () => Matrix3 | null,
+): Readonly<Record<'distant' | 'light' | 'web', () => void>> {
+  return {
+    distant: farthestGalaxy(context, turned),
+    light: followLight(context, turned),
+    web: cosmicWeb(context),
   };
 }
 

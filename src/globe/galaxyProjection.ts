@@ -32,10 +32,12 @@ export function equatorial(ra: number, dec: number, distance: number): Vector3 {
  * distances from Earth, are drawn that much nearer it, the expansion model's scale factor then.
  * Sizes on screen (`scale`) stay in today's units, as galaxies hold together while space grows.
  * While space was under an eighth of today's size the drawing comes that many times closer
- * (#1951), `closer`, so the young universe is not a dot. */
+ * (#1951), `closer`, so the young universe is not a dot. `held`, every place stays where it is
+ * today, and only the light in between moves. */
 export function projection(
   host: Pick<LayerCore, 'camera' | 'container' | 'spaceToScene'>,
   ageGyr: number = TODAY,
+  held = false,
 ): Projection | null {
   const { camera, container } = host;
   const scene = host.spaceToScene();
@@ -47,8 +49,8 @@ export function projection(
     new Vector3(...scene([0, 0, KM_PER_MLY])),
   );
   const epoch = expansionAt(ageGyr);
-  const closer = cosmicCloser(ageGyr);
-  const stretch = epoch.scale * closer;
+  const closer = held ? 1 : cosmicCloser(ageGyr);
+  const stretch = held ? 1 : epoch.scale * closer;
   const matrix = new Matrix4()
     .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     .multiply(basis)
@@ -74,7 +76,7 @@ export function projection(
     eye,
     stretch,
     closer,
-    horizonMly: epoch.horizon * 1000 * closer,
+    horizonMly: (epoch.horizon / epoch.scale) * 1000 * stretch,
   };
 }
 

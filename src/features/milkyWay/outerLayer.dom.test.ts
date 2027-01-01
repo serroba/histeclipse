@@ -9,6 +9,7 @@ import { defaultViewState, type ViewState } from '../../state/viewState';
 import { famousCloseTarget } from './closeTargets';
 import { famousByKey, famousTarget } from './famousObjects';
 import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
+import { lightCamera } from './light/lightCamera';
 import { outerLayer, SURVEY, type SpaceContext } from './outerLayer';
 import type { outerSpace } from './outerSpace';
 
@@ -19,6 +20,10 @@ const turned = rotationZ(Math.PI / 4);
 const start = defaultViewState(new Date('2026-06-01T12:00:00Z'));
 const local = 1.6e16;
 const web = 3.3e19;
+
+/** What the scene is asked to draw today, for a view from `distance`. */
+const drawn = (distance: number, key: string | null, closeUp = false) =>
+  [distance, key, turned, TODAY, false, closeUp, false, 'physical'] as const;
 
 function setup(focus: 'earth' | 'sun' = 'earth', base: ViewState = start) {
   const scene = { draw: vi.fn(), before: vi.fn(), hide: vi.fn(), dispose: vi.fn() };
@@ -72,15 +77,7 @@ it.each(['stephans-quintet', 'hubble-ultra-deep-field', 'sloan-great-wall', 'boo
     frame(target.distance);
     await vi.dynamicImportSettled();
     frame(target.distance);
-    expect(scene.draw).toHaveBeenLastCalledWith(
-      target.distance,
-      key,
-      turned,
-      TODAY,
-      false,
-      false,
-      false,
-    );
+    expect(scene.draw).toHaveBeenLastCalledWith(...drawn(target.distance, key));
   },
 );
 
@@ -117,11 +114,11 @@ it('loads once on crossing the Milky Way, then draws from the live camera even b
   expect(create).toHaveBeenCalledOnce();
   expect(requestRender).toHaveBeenCalledOnce();
   frame(local);
-  expect(scene.draw).toHaveBeenCalledWith(local, null, turned, TODAY, false, false, false);
+  expect(scene.draw).toHaveBeenCalledWith(...drawn(local, null));
   frame(3);
   expect(scene.hide).toHaveBeenCalledOnce();
   frame(web);
-  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned, TODAY, false, false, false);
+  expect(scene.draw).toHaveBeenLastCalledWith(...drawn(web, null));
   expect(create).toHaveBeenCalledOnce();
   layer.dispose?.();
   frame(local);
@@ -144,9 +141,9 @@ it('glides once for a legacy survey link, holding the target until the return tr
   await vi.dynamicImportSettled();
   expect(changes).toEqual([]);
   frame(web);
-  expect(scene.draw).toHaveBeenCalledWith(web, key, turned, TODAY, false, false, false);
+  expect(scene.draw).toHaveBeenCalledWith(...drawn(web, key));
   frame(SURVEY);
-  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned, TODAY, false, false, false);
+  expect(scene.draw).toHaveBeenLastCalledWith(...drawn(SURVEY, null));
   expect(changes).toHaveLength(1);
   expect(changes[0]).toMatchObject({ cosmos: null, ageGyr: null, cosmicScale: 'physical' });
 });
@@ -174,18 +171,31 @@ it('keeps the viewing angle for a nearby galaxy and shares a new selection', asy
   expect(setCamera).toHaveBeenCalledOnce();
 });
 
-it('preserves distant cameras and ignores independent cosmic expansion landmarks', async () => {
+it('keeps a distant camera for what it already shows', async () => {
   const { update, frame, setCamera, changes } = setup();
   update('desi', web);
   frame(web);
   update('galaxy-andromeda', local);
   frame(local);
-  update('jades-gs-z14-0');
-  frame(3);
   await vi.dynamicImportSettled();
   expect(setCamera).not.toHaveBeenCalled();
   expect(changes).toEqual([]);
-  expect(create).not.toHaveBeenCalled();
+});
+
+it('goes out beside the path of a light followed from a link, unless it is out there already', async () => {
+  const { update, setCamera } = setup();
+  const beside = lightCamera('cmb', turned);
+  update('cmb', 3);
+  await vi.dynamicImportSettled();
+  expect(setCamera).toHaveBeenCalledExactlyOnceWith(beside);
+  const wide = setup();
+  wide.update('3c-273', beside.distance);
+  await vi.dynamicImportSettled();
+  expect(wide.setCamera).not.toHaveBeenCalled();
+  // Picked in the view from nearer in, it is seen whole.
+  wide.update('cmb', web);
+  await vi.dynamicImportSettled();
+  expect(wide.setCamera).toHaveBeenCalledExactlyOnceWith(beside);
 });
 
 it('reports a failed load once, then retries only when zooming out again', async () => {
@@ -339,10 +349,10 @@ describe('a body beyond the Galaxy gone to (#2036)', () => {
     await vi.dynamicImportSettled();
     frame(local);
     const key = 'famous-stephans-quintet';
-    expect(scene.draw).toHaveBeenLastCalledWith(local, key, turned, TODAY, false, true, false);
+    expect(scene.draw).toHaveBeenLastCalledWith(...drawn(local, key, true));
     layer.update({ state: { ...near, close: null }, turned, available: true });
     frame(local);
-    expect(scene.draw).toHaveBeenLastCalledWith(local, key, turned, TODAY, false, false, false);
+    expect(scene.draw).toHaveBeenLastCalledWith(...drawn(local, key));
   });
 
   it('goes to it from a link with no camera of its own', async () => {

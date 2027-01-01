@@ -1,6 +1,6 @@
 # From the hot Big Bang to the observable universe
 
-At the cosmic web scale, **Play the universe** starts a 40-second journey. **Big Bang** opens the first chapter paused. **Sources** pauses at the current epoch. **Observations** opens a view linked to the current chapter. In **Early galaxies** the same button reads **Webb galaxies** and opens three Webb observations. From each, **Find in 3D** points the survey camera at the measured sky position and **Follow its light** opens Cosmic expansion at emission. **Today** returns to the interactive globe at the observable-universe zoom stop. At the final stop, **Observations** opens a nearby galaxy group. The separate **What we observe** mode keeps the map clock and its light-cone filter.
+At the cosmic web scale, **Play the universe** starts a 40-second journey. **Big Bang** opens the first chapter paused. **Sources** pauses at the current epoch. **Observations** opens a view linked to the current chapter. In **Early galaxies** the same button reads **Webb galaxies** and opens three Webb observations. From each, **Find in 3D** points the survey camera at the measured sky position and **Follow its light** [follows that light](cosmic-expansion.md) across the map from when it left. **Today** returns to the interactive globe at the observable-universe zoom stop. At the final stop, **Observations** opens a nearby galaxy group. The separate **What we observe** mode keeps the map clock and its light-cone filter.
 
 ## Observations along the way
 

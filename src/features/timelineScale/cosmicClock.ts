@@ -9,12 +9,9 @@ import type { FrameUniverse } from './journeyCamera';
 import { END } from './journeyTime';
 import { EARLY_STAGES, MODELLED_NOTE, earlyStage } from '../../deepTime/beforeLight';
 import {
-  COSMIC_END,
   COSMIC_START,
   COSMIC_MARKS,
-  cosmicAgeAt,
   cosmicAgeParam,
-  cosmicFraction,
   closerWords,
   cmbNote,
   cosmicCloser,
@@ -28,12 +25,7 @@ import type { ViewState } from '../../state/viewState';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
-import { animationLoop } from '../../util/animationLoop';
-
-/** Seconds to play from the oldest light to today. */
-const PLAY_SECONDS = 40;
-/** The slider's steps from the oldest light to today. */
-const STEPS = 1000;
+import { ageOf, mapClock, onTheMap, setAge, STEPS } from './mapClock';
 
 export interface CosmicClock {
   readonly root: HTMLElement;
@@ -41,20 +33,6 @@ export interface CosmicClock {
   render(state: ViewState): void;
   /** Stop playing. */
   stop(): void;
-}
-
-/** The age `state` is at, Gyr: today unless the address says otherwise. */
-export function ageOf(state: ViewState): number {
-  return state.ageGyr ?? COSMIC_END;
-}
-
-/** Keep `ageGyr` as the address does: absent today. Moving the clock leaves any stage before
- * the oldest light (#1954). */
-function setAge(store: Pick<Store<ViewState>, 'get' | 'set'>, ageGyr: number): void {
-  const next = ageGyr >= COSMIC_END ? null : cosmicAgeParam(ageGyr);
-  const state = store.get();
-  if (state.ageGyr !== next || state.epoch !== null)
-    store.set({ ...state, ageGyr: next, epoch: null });
 }
 
 /** The clock's Play button and slider, which runs along the axis in steps. */
@@ -230,51 +208,6 @@ function markButtons(go: (ageGyr: number) => void): HTMLElement {
   );
 }
 
-function mapClock(
-  store: Pick<Store<ViewState>, 'get' | 'set'>,
-  render: (state: ViewState) => void,
-) {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // Where the playhead is along the axis, finer than the address keeps the age.
-  let head = cosmicFraction(ageOf(store.get()));
-  let playing = false;
-  const loop = animationLoop((seconds) => {
-    head = Math.min(1, head + seconds / PLAY_SECONDS);
-    setAge(store, cosmicAgeAt(head));
-    if (head >= 1) stop();
-  }, 0.04);
-  function stop(): void {
-    if (!playing) return;
-    playing = false;
-    loop.stop();
-    render(store.get());
-  }
-  function play(): void {
-    head = cosmicFraction(ageOf(store.get()));
-    if (motion.matches) {
-      // No motion: each press goes to the next mark.
-      const current = cosmicMarkAt(ageOf(store.get()));
-      const next = COSMIC_MARKS[COSMIC_MARKS.indexOf(current) + 1];
-      setAge(store, (next ?? COSMIC_MARKS[0])?.ageGyr ?? COSMIC_END);
-      return;
-    }
-    if (head >= 1) head = 0;
-    playing = true;
-    setAge(store, cosmicAgeAt(head));
-    loop.start();
-  }
-  function slide(value: number) {
-    stop();
-    head = value / STEPS;
-    setAge(store, cosmicAgeAt(head));
-  }
-  function show(age: number, transport: ReturnType<typeof createTransport>) {
-    if (!playing) head = cosmicFraction(age);
-    transport.render(playing, Math.round(head * STEPS));
-  }
-  return { play, stop, slide, show };
-}
-
 function controlRail(transport: ReturnType<typeof createTransport>, fold: HTMLElement) {
   return element('div', { class: 'cosmic-rail' }, transport.play, transport.slider, fold);
 }
@@ -299,8 +232,8 @@ export function mountCosmicClock(
       if (tour.open()) {
         if (next) tour.play();
         else tour.pause();
-      } else if (next && store.get().galaxies !== 'observed') tour.begin();
-      else if (next) map.play();
+      } else if (next && onTheMap(store.get())) map.play();
+      else if (next) tour.begin();
       else stop();
     },
     onSlide: (value) => {
@@ -345,7 +278,7 @@ export function mountCosmicClock(
     if (state.flare !== null) stop();
     tour.update(state);
     const age = ageOf(state);
-    map.show(age, transport);
+    map.show(state, transport);
     const mark = cosmicMarkAt(age);
     const words = formatCosmicAge(age);
     transport.slider.setAttribute('aria-valuetext', `${words}: ${mark.label}`);

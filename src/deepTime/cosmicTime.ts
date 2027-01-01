@@ -33,6 +33,10 @@ export function cosmicAgeAt(fraction: number): number {
   return f >= 1 ? COSMIC_END : COSMIC_START * Math.exp(f * SPAN);
 }
 
+/** How far the clock moves on in a second of playing while a light is followed on its way to us
+ * (`features/milkyWay/light/`), Gyr. */
+export const LIGHT_PACE = 0.6;
+
 /** The age, Gyr, of light seen today at redshift `z`. */
 function ageAtRedshift(z: number): number {
   return ageAtScale(1 / (1 + z));
