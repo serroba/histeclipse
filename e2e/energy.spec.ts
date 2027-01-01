@@ -822,6 +822,13 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await expect(page).toHaveURL(/energyBasis=coal/);
   const dates = page.getByTestId('energy-stops');
   const marker = dates.locator('.energy-date').filter({ hasText: '1914' });
+  const tick = (year: string) =>
+    dates
+      .locator('.energy-date')
+      .filter({ hasText: year })
+      .evaluate((el) => getComputedStyle(el, '::before').backgroundColor);
+  expect(await tick('1800')).toBe('rgb(140, 227, 226)');
+  expect(await tick('1914')).toBe('rgb(255, 188, 99)');
   await marker.press('Enter');
   await dates
     .locator('.energy-date-list:popover-open button')
@@ -838,6 +845,7 @@ test('compare rates in 3D, change the globe year and return to the same place @m
   await explore.selectOption('100');
   await expect(page.locator('.metabolism-pin').filter({ hasText: 'Rome' })).toBeVisible();
   await expect(panel).toContainText('crosses imperial borders');
+  expect(await tick('100 CE')).toBe('rgb(211, 181, 255)');
   await page.getByRole('slider', { name: 'Year in the Holocene' }).press('ArrowLeft');
   await panel.getByRole('button', { name: 'Return to 100 CE' }).click();
   await expect(page.getByTestId('history-changes')).not.toContainText('1915');
