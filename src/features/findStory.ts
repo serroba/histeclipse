@@ -18,6 +18,7 @@ import { visitLife } from './lifeJourney';
 
 import { branchQuestion, unfoldQuestion } from './findBranches';
 import { findQuestions } from './findCrossings';
+import type { RecordPin } from '../atlas/world';
 import type { FindMark, StoryFinds } from '../data/storyFinds';
 import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
 import type { LayerFactory } from '../globe/layerHost';
@@ -84,6 +85,8 @@ export interface FindStoryParts<Find, Id extends string> {
   cardOf(data: StoryFinds, id: string, ma?: number): MarkerCardContent | null;
   /** Its figure, made the first time it shows; `open` opens a find's card by its id. */
   figure(open: (id: string) => void): StoryFigure;
+  /** Other records of this layer, offered with the marked finds: a fossil field beside them. */
+  readonly beside?: () => readonly RecordPin[];
 }
 
 /** A find's picture by its id, if the story has one by that id. */
@@ -186,6 +189,18 @@ function reportRecords<Find, Id extends string>(
     })),
   );
 }
+function offerStory<Find, Id extends string>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find, Id>,
+  marks: readonly FindMark<Find>[],
+  openCard: (id: string) => boolean,
+): void {
+  context.cards.atlas?.offer(parts.layer, () => [
+    ...mapMarks(parts, marks, openCard),
+    ...(parts.beside?.() ?? []),
+  ]);
+}
+
 function loadingMessage<Find, Id extends string>(
   context: FeatureContext<'cards' | 'deepTime'>,
   parts: FindStoryParts<Find, Id>,
@@ -266,7 +281,7 @@ export function mountFindStory<Find, Id extends string>(
       marks = parts.marks(data, state.ma);
       shownMa = state.ma;
       onGlobe.update(marks);
-      context.cards.atlas?.offer(parts.layer, () => mapMarks(parts, marks, openCard));
+      offerStory(context, parts, marks, openCard);
       said = parts.said(marks);
       figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages, said } : null);
       if (pending !== null && openPick(pending, openCard)) pending = null;
