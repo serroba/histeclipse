@@ -101,14 +101,14 @@ test('zooming out of the years goes on into deep time at the same moment, and zo
     await expect(deep).toBeVisible();
     await expect(page).not.toHaveURL(/yw=/);
   });
-  await test.step('When they zoom in again, Then the years come back, still in 2026', async () => {
+  await test.step('When they zoom in again, Then the years come back, in 2026', async () => {
     await showDeepDetails(page);
     const into = deep.getByRole('button', { name: 'Show less time' });
     for (let press = 0; press < 12 && (await deep.isVisible()); press += 1) await into.click();
     await expect(page).not.toHaveURL(/ma=/);
     await expect(page).toHaveURL(/t=2026-06-15/);
     await expect(years).toBeVisible();
-    // The bar ends in the current year, whatever year the link is in.
+    // Returning from deep time restores the range through today, keeping the selected date.
     await expect(years).toHaveAttribute('max', String(new Date().getUTCFullYear()));
   });
   await test.step('And no preset is picked while part of the years shows; Years shows them all again', async () => {

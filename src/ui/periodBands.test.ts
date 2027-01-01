@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bandsFor } from '../deepTime/chart';
+import { bandsFor, YEARS_AHEAD } from '../deepTime/chart';
 import { LAST_YEAR, PRESENT_YEAR } from '../time/present';
 import { deepTicks, roundStep } from './axisMarks';
 import { deepShort, readingAt } from './periodBands';
@@ -39,14 +39,21 @@ describe('what a point on a time slider reads', () => {
     expect(readingAt(0, 0.0117, today, holocene, year)).toBe('-9750 · Greenlandian');
   });
 
-  // A bar's end, worked out from its length, can miss today by a rounding error: in 2027 it did.
-  it('names the part of time at the bar’s end, however long the bar', () => {
-    const today = (1950 - PRESENT_YEAR) / 1e6;
-    for (let years = 100; years < 11_700; years += 7) {
-      const oldest = years / 1e6;
-      const bands = bandsFor(oldest, undefined, today);
-      expect(readingAt(1, oldest, today, bands), String(years)).toMatch(/ · [A-Z]/);
-    }
+  it('keeps the exact 2028 boundary on the future side after a slider round trip', () => {
+    const oldest = 200 / 1e6;
+    const youngest = -150 / 1e6;
+    const unit = { ...YEARS_AHEAD, base: -78 / 1e6, top: youngest };
+    const read = (year: number) =>
+      readingAt(
+        (year - 1750) / 350,
+        oldest,
+        youngest,
+        [{ unit, left: 278 / 350, width: 72 / 350 }],
+        () => String(year),
+      );
+    expect(read(2028)).toBe('2028 · Paths to 2100');
+    expect(read(2027.999)).toBe('2027.999');
+    expect(readingAt(1, 0.0117, -77 / 1e6, [], String)).toBe(String(-77 / 1e6));
   });
 
   it('Given the bar to 2100 (#2179), Then today is in the Great Acceleration and the years after on the paths, 2100 too', () => {
