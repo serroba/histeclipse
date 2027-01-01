@@ -7,6 +7,7 @@ import {
   fieldAge,
   fieldCount,
   fieldKey,
+  fieldRecords,
   fieldSaid,
   floweringField,
 } from './field';
@@ -17,8 +18,7 @@ describe('the flowering-plant fossil field (#2797)', () => {
   it('starts with the first 5-million-year step wholly in the Cretaceous', () => {
     expect(fieldAge(FIELD_BEFORE_MA)).toBe(false);
     expect(fieldAge(FIELD_BEFORE_MA - 0.1)).toBe(true);
-    expect(floweringField(fossils, 170)).toBeNull();
-    expect(floweringField(fossils, FIELD_BEFORE_MA)).toBeNull();
+    expect(fieldAge(170)).toBe(false);
   });
 
   it('keeps Jurassic database rows classed as flowering plants off the field', () => {
@@ -26,13 +26,11 @@ describe('the flowering-plant fossil field (#2797)', () => {
       (cell) => cell.group === 'flowering-plants',
     );
     expect(jurassic.length).toBeGreaterThan(0);
-    expect(floweringField(fossils, 170)).toBeNull();
+    expect(fieldAge(170)).toBe(false);
   });
 
   it('gives the Cretaceous cells, most first, and their count', () => {
     const field = floweringField(fossils, 123);
-    expect(field).not.toBeNull();
-    if (field === null) return;
     expect([field.from, field.to]).toEqual([125, 120]);
     expect(field.cells.length).toBeGreaterThan(0);
     expect(field.cells.every((cell) => cell.group === 'flowering-plants')).toBe(true);
@@ -50,5 +48,48 @@ describe('the flowering-plant fossil field (#2797)', () => {
     expect(
       fieldSaid('No flowering-plant find near this moment.', { status: 'loading', at: null }),
     ).toBe('No flowering-plant find near this moment. Loading the flowering-plant fossil field…');
+    expect(
+      fieldSaid('No flowering-plant find near this moment.', { status: 'failed', at: null }),
+    ).toBe(
+      'No flowering-plant find near this moment. Could not load the flowering-plant fossil field.',
+    );
+    expect(fieldSaid('2 flowering-plant finds', { status: 'ready', at: null })).toBe(
+      '2 flowering-plant finds',
+    );
+  });
+
+  it('says when a step has no flowering-plant fossils, and counts a missing total as none', () => {
+    const field = floweringField(fossils, 123);
+    const empty = { ...field, totals: [] };
+    expect(fieldCount(empty)).toBe(0);
+    expect(fieldSaid('2 flowering-plant finds', { status: 'ready', at: empty })).toBe(
+      'No flowering-plant fossils recorded, 125–120 million years ago; 2 flowering-plant finds. Counts show where fossils have been found and recorded, not how many lived.',
+    );
+  });
+
+  it('names a field cell by its most-found genus, or as flowering plants', () => {
+    const opened: string[] = [];
+    const named = fieldRecords(
+      [
+        {
+          group: 'flowering-plants',
+          latitude: 32.5,
+          longitude: -7.5,
+          count: 4,
+          genera: [['Archaefructus', 3]],
+        },
+      ],
+      (cell) => {
+        opened.push(fieldKey(cell));
+      },
+    );
+    expect(named[0]?.name).toBe('Archaefructus');
+    named[0]?.inspect();
+    expect(opened).toEqual(['field:32.5:-7.5']);
+    const unnamed = fieldRecords(
+      [{ group: 'flowering-plants', latitude: 32.5, longitude: -7.5, count: 4, genera: [] }],
+      () => undefined,
+    );
+    expect(unnamed[0]?.name).toBe('Flowering plants');
   });
 });

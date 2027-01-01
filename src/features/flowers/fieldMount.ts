@@ -82,11 +82,6 @@ export function mountFlowerField(context: FeatureContext<FlowersNeeds>): FlowerF
         return;
       }
       const field = floweringField(fossils, state.ma);
-      if (field === null) {
-        status = 'hidden';
-        clear();
-        return;
-      }
       status = 'ready';
       at = field;
       cells = field.cells;

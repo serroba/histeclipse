@@ -25,9 +25,8 @@ export function fieldKey(cell: FossilCell): string {
   return `field:${String(cell.latitude)}:${String(cell.longitude)}`;
 }
 
-/** The flowering-plant cells of the step holding `ma`, or null before the Cretaceous field. */
-export function floweringField(data: Fossils, ma: number): FossilsAt | null {
-  if (!fieldAge(ma)) return null;
+/** The flowering-plant cells of the step holding `ma`. Callers keep Jurassic steps off with `fieldAge`. */
+export function floweringField(data: Fossils, ma: number): FossilsAt {
   const at = fossilsAt(data, ma);
   const cells = at.cells.filter((cell) => cell.group === 'flowering-plants');
   const totals = at.totals.filter((total) => total.id === 'flowering-plants');

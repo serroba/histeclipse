@@ -46,3 +46,15 @@ it('draws a flowering-plant cell as flower:field, and says how many are shown', 
   layer.update(null);
   expect(container.dataset['flowerField']).toBe('off');
 });
+
+it('holds a cell until the flight ends, and does not redraw the same cells', () => {
+  const { container, layer, show, render } = globe();
+  container.parentElement?.setAttribute('data-fossil-flight', '');
+  layer.update([cell]);
+  expect(show).not.toHaveBeenCalled();
+  container.parentElement?.removeAttribute('data-fossil-flight');
+  render();
+  expect(container.dataset['flowerField']).toBe('1');
+  layer.update([cell]);
+  expect(show).toHaveBeenCalledTimes(1);
+});

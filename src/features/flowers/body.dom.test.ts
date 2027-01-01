@@ -69,6 +69,9 @@ describe('the flowers, the feature’s body (#1599)', () => {
     expect(shown.finds?.(on)).toContain(123);
     shown.pick?.('tricolpate-portugal');
     expect(fake.cards.at(-1)?.title).toBe('The oldest well-dated eudicot pollen');
+    shown.unpick?.();
+    shown.show?.(off, JD);
+    expect(shown.said?.() ?? null).toBeNull();
   });
 
   it('draws the Cretaceous flowering-plant field beside the named finds, and opens a cell’s card', async () => {
