@@ -1007,7 +1007,9 @@ test('follow Sweden between energy chapters and restore the 1850 view @mobile', 
     await expect(link).toContainText(preview);
     const href = await link.getAttribute('href');
     await link.click();
-    await expect(menu.locator('summary')).toBeFocused();
+    const title = menu.locator('..').locator(':scope > strong');
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport({ ratio: 0.9 });
     return href;
   }
   await follow(/What continues/, /1915.*W\/person/);

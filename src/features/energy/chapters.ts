@@ -82,7 +82,6 @@ function menu(go: Go) {
   let key = '';
   return {
     root,
-    summary,
     show(state: ViewState, id: EnergyChapter, origin: ViewState | null) {
       back.hidden = state.energyChapter === null;
       back.textContent = returnName(origin, state);
@@ -153,8 +152,14 @@ export function energyChapters(context: Context): Chapters {
             const chart = section.querySelector<HTMLDetailsElement>('.pair-chart');
             if (chart) chart.open = false;
             section.scrollTop = 0;
+            // On phones the list around the panels owns the scroll position.
+            section.scrollIntoView({ block: 'start' });
+            const title = section.querySelector<HTMLElement>(':scope > strong');
+            if (title) {
+              title.tabIndex = -1;
+              title.focus({ preventScroll: true });
+            }
           }
-          current.summary.focus();
         });
       }
     },
