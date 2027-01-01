@@ -84,7 +84,7 @@ it('makes the universe today’s again back among the stars', async () => {
   expect(store.get().ageGyr).toBeNull();
 });
 
-it('leaves Cosmic expansion’s own age alone while one of its landmarks is open', async () => {
+it('keeps the age of a light followed from its link, before the view is out there', async () => {
   const { store, render } = setup();
   render({ cosmos: 'jades-gs-z14-0', ageGyr: 0.29 });
   await Promise.resolve();

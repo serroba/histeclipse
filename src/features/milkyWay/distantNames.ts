@@ -121,6 +121,7 @@ export function distantNames(
   guide: HTMLDetailsElement,
   holder: HTMLElement,
   fly?: (target: Target) => void,
+  follow?: (item: Landmark) => void,
 ): (view: Projection, rangeMly: number, ageGyr?: number, selected?: string) => void {
   let stretch = 1;
   const origin = new Vector3();
@@ -157,7 +158,7 @@ export function distantNames(
     for (const { button, item, source } of marks) {
       const selected = chooser.value === item.id;
       button.setAttribute('aria-pressed', String(selected));
-      if (selected) card.append(distantReading(item, source, catalogue.records));
+      if (selected) card.append(distantReading(item, source, catalogue.records, follow));
     }
   }
   function visit() {

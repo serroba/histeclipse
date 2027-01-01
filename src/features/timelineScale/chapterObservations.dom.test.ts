@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { surveyVisit } from '../../data/observedFields';
 import { createStore } from '../../state/store';
 import { defaultViewState } from '../../state/viewState';
-import { isGalaxyView } from '../../state/slices/display';
+import { followsLight } from '../../state/slices/display';
 import { mountCosmicClock } from './cosmicClock';
 import { observations } from './chapterObservations';
 import { direction, planckObservation } from './planckObservation';
@@ -114,7 +114,7 @@ it('opens the filament only on demand, with the published credit even on failure
   press('Observations');
   press('Boötes Void');
   expect(store.get().cosmos).toBe('visit-bootes-void');
-  expect(isGalaxyView(store.get().cosmos)).toBe(true);
+  expect(followsLight(store.get().cosmos)).toBe(false);
   expect(surveyVisit('visit-unknown')).toBeUndefined();
   clock.stop();
 });

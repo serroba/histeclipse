@@ -8,6 +8,7 @@ import { element } from '../../ui/dom';
 import type { Fetch } from '../../util/fetchJson';
 import type { Target } from './galaxyViews';
 import { distantNames } from './distantNames';
+import type { Landmark } from './distantReading';
 import { localCloud } from './galaxyField';
 import type { GalaxyPoints } from './galaxyPoints';
 import { observable } from './observable';
@@ -228,7 +229,8 @@ function surveys(
 }
 
 interface Coverage {
-  /** Draws for a camera `distance` away; the distant objects only from `ageGyr` on (#1952). */
+  /** Draws for a camera `distance` away; the distant objects only from `ageGyr` on (#1952). While a
+   * light is followed (`light/`) the horizon is drawn with it, and the objects rest. */
   draw(
     ctx: Pen,
     view: Projection,
@@ -236,6 +238,7 @@ interface Coverage {
     isolated: boolean,
     ageGyr?: number,
     selected?: string,
+    following?: boolean,
   ): void;
   /** Draws the galaxies on the GPU, choosing both surveys' tiles on every frame as the globe redraws
    * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
@@ -257,6 +260,7 @@ export function skyCoverage(
   points: GalaxyPoints,
   requestFrame: () => void,
   fly?: (target: Target) => void,
+  follow?: (source: Landmark) => void,
 ): Coverage {
   const { detail, title, status, deep, south, distant } = guide();
   notes.append(detail);
@@ -285,7 +289,7 @@ export function skyCoverage(
     'distant objects',
     () => loadLandmarks(fetchJson, 'automatic'),
     (data) => {
-      labels = distantNames(data, pins, detail, distant, fly);
+      labels = distantNames(data, pins, detail, distant, fly, follow);
     },
     invalidate,
   );
@@ -301,13 +305,13 @@ export function skyCoverage(
       };
       points.draw(view, range, formed, opacity, shellMly);
     },
-    draw(ctx, view, distance, isolated, ageGyr, selected) {
+    draw(ctx, view, distance, isolated, ageGyr, selected, following = false) {
       const { here, range } = reach(distance);
-      const landmarks = range >= 1460 && !isolated;
+      const landmarks = range >= 1460 && !isolated && !following;
       pins.hidden = !landmarks;
       detail.hidden = !here;
       if (!here) return;
-      observable(ctx, view, range);
+      if (!following) observable(ctx, view, range);
       const missing = local.show(!isolated);
       deep.hidden = isolated || range < TILES_FROM_MLY;
       south.hidden = deep.hidden;

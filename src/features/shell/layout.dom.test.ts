@@ -83,6 +83,21 @@ describe('keeping the globe centred, and the panels clear of each other', () => 
     expect(root.style.getPropertyValue('--hud-max')).toBe(`${String(360 - 16 - 8)}px`);
   });
 
+  it.each([
+    ['a light followed', 'sky-notes', 'data-follows-light', 300],
+    ['a thing gone to', 'thing-notes', 'data-open', 300],
+    ['one beside the globe', 'sky-notes', 'data-follows-light', 0],
+  ])('Given the story of %s, Then it takes the foot of a phone only', (_, name, mark, taken) => {
+    const { root, onInsets } = page({ hud: HUD, natural: 300, cards: [] });
+    const story = document.createElement('div');
+    story.className = name;
+    story.setAttribute(mark, '');
+    boxed(story, { top: 600, left: 8, width: taken === 0 ? 324 : 1400, height: 290 });
+    root.append(story);
+    story.dispatchEvent(new Event('science-resize', { bubbles: true }));
+    expect(onInsets.mock.lastCall?.[1]).toBe(taken);
+  });
+
   it('Given a date panel that fits above the card, Then it keeps its height', () => {
     const { root } = page({ hud: { ...HUD, height: 300 }, natural: 300, cards: [{ box: CARD }] });
     expect(root.hasAttribute('data-hud-capped')).toBe(false);

@@ -4,7 +4,7 @@
  * subject's time does (#729); each a step that Back undoes.
  */
 
-import { isGalaxyView } from '../state/slices/display';
+import { litAfter } from '../state/slices/display';
 import { parseViewState, serializeViewState } from '../state/url';
 import type { Store } from '../state/store';
 import type { GlobeCamera, ViewState } from '../state/viewState';
@@ -37,9 +37,16 @@ export function viewOpener(options: {
     const before = store.get();
     // Galaxy links request a present-day orbit. Only apply that choice when the new
     // destination explicitly names it, or it would override a new age or body.
-    const seed: ViewState = isGalaxyView(before.cosmos)
-      ? { ...before, cosmos: null, ageGyr: null, cosmicScale: 'physical' }
-      : before;
+    const seed: ViewState =
+      before.cosmos === null
+        ? before
+        : {
+            ...before,
+            cosmos: null,
+            ageGyr: null,
+            cosmicScale: 'physical',
+            galaxies: litAfter(before),
+          };
     const next = parseViewState(change(serializeViewState(seed)), new Date());
     deepTime.stopPlay();
     sync().step();

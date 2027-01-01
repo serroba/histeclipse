@@ -43,15 +43,10 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   await expect(gallery.locator('figcaption')).toContainText('Robertson');
   await expect(gallery.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
   await button('Follow its light').click();
-  const light = page.getByRole('dialog', { name: 'Cosmic expansion' });
-  await expect(light.getByRole('combobox', { name: 'Source of the light' })).toHaveValue(
-    'jades-gs-z14-0',
-  );
-  await expect(light.getByRole('slider', { name: 'Cosmic age' })).toHaveAttribute(
-    'aria-valuetext',
-    '290 million years',
-  );
-  await light.getByRole('button', { name: 'Close', exact: true }).click();
+  const light = page.getByRole('region', { name: 'Light on its way to us' });
+  await expect(light.getByRole('heading')).toHaveText('Light from JADES-GS-z14-0');
+  await expect(light).toContainText('It sets out 290 million years after the Big Bang');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await clock.getByRole('button', { name: 'Back to timeline' }).click();
   await expect(story.getByRole('slider')).toHaveValue('325');
   await button('Webb galaxies').click();

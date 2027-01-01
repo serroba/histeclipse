@@ -2,22 +2,24 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
-test('cosmic expansion works offline and recovers without changing Earth @mobile @acceptance', async ({
+test('a light is followed on its way to us in the view, works offline and leaves Earth as it was @mobile @acceptance', async ({
   page,
 }) => {
   const { root, release } = providers.universe;
   const base = root + 'releases/' + release + '/';
   const requests: string[] = [];
   let available = false;
+  // The survey's own tiles are not asked of the provider here: the light stands without them.
   await page.route(root + '**', async (route) => {
-    const url = route.request().url();
-    requests.push(url);
-    const file = url === base + 'manifest.json' ? 'manifest.json' : 'landmarks.json';
+    const file = route.request().url().replace(base, '');
+    const ours = file === 'manifest.json' || file === 'landmarks.json';
+    if (ours) requests.push(file);
+    const given = ours && available;
     await route.fulfill({
-      status: available ? 200 : 404,
+      status: given ? 200 : 404,
       headers: { 'access-control-allow-origin': '*' },
       contentType: 'application/json',
-      body: available ? readFileSync('e2e/fixtures/universe/' + file) : '{}',
+      body: given ? readFileSync('e2e/fixtures/universe/' + file) : '{}',
     });
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -30,75 +32,83 @@ test('cosmic expansion works offline and recovers without changing Earth @mobile
   expect(requests).toEqual([]);
   await destination.click();
 
-  const viewer = page.getByRole('dialog', { name: 'Cosmic expansion' });
-  const button = (name: string) => viewer.getByRole('button', { name, exact: true });
-  const slider = viewer.getByRole('slider', { name: 'Cosmic age' });
-  const emitter = viewer.getByRole('combobox', { name: 'Source of the light' });
-  await expect(button('Retry catalogue')).toBeVisible();
-  await expect(emitter).toHaveValue('cmb');
-  await button('CMB').click();
-  await expect(slider).toHaveAttribute('aria-valuetext', /thousand years/);
+  const story = page.getByRole('region', { name: 'Light on its way to us' });
+  const button = (name: string) => story.getByRole('button', { name });
+  const far = (mark: string) => story.locator(`[data-mark=${mark}] dd`);
+  const source = story.getByRole('combobox', { name: 'Follow the light of' });
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
 
-  available = true;
-  await button('Retry catalogue').click();
-  await expect(emitter).toHaveValue('jades-gs-z14-0');
-  await expect(viewer).toContainText('14.1793');
-  await button('Emission').click();
-  await expect(slider).toHaveAttribute('aria-valuetext', '290 million years');
-  await expect.poll(() => params().get('ageGyr')).toBe('0.29');
-  await button('Comoving').click();
-  await expect(button('Comoving')).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => params().get('cosmicScale')).toBe('comoving');
-  await button('Physical').click();
-  await expect.poll(() => params().has('cosmicScale')).toBe(false);
-  await button('Today').click();
-  await expect(slider).toHaveAttribute('aria-valuetext', '13.79 billion years');
+  await test.step('Given no measured galaxies, the rings stand and it can be tried again', async () => {
+    await expect(button('Try again')).toBeVisible();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.locator('.light-sky')).toBeVisible();
+    await expect(far('horizon')).toHaveText('21.2');
+    available = true;
+    await button('Try again').click();
+    await expect(story.getByRole('heading')).toHaveText('Light from MoM-z14');
+    await expect(far('light')).toHaveText('5.1');
+  });
 
-  await emitter.selectOption('3c-273');
-  await expect.poll(() => params().get('cosmos')).toBe('3c-273');
-  await expect.poll(() => params().get('ageGyr')).toBe('11.744');
-  const prior = Number(await slider.inputValue());
-  await slider.press('ArrowRight');
-  expect(Number(await slider.inputValue())).toBeGreaterThan(prior);
-  await button('Step').click();
-  expect(Number(await slider.inputValue())).toBeGreaterThan(prior + 1);
-  await expect(button('Step')).toBeVisible();
-  expect(requests).toEqual([
-    base + 'manifest.json',
-    base + 'manifest.json',
-    base + 'landmarks.json',
-  ]);
+  await test.step('When the clock goes to when it left, and space to today’s spacing', async () => {
+    await button('When it left').click();
+    await expect.poll(() => params().get('ageGyr')).toBe('0.283');
+    await expect(far('light')).toHaveText('2.2');
+    await button('Today’s spacing').click();
+    await expect.poll(() => params().get('cosmicScale')).toBe('comoving');
+    await expect(far('light')).toHaveText('33.9');
+    await button('Today’s spacing').click();
+    await expect.poll(() => params().has('cosmicScale')).toBe(false);
+  });
 
-  await button('Close').click();
-  await expect(viewer).toBeHidden();
-  await expect.poll(() => params().has('cosmos')).toBe(false);
-  expect(params().has('ageGyr')).toBe(false);
-  expect(Number(params().get('ma'))).toBe(70);
-  expect(params().get('cam')?.split(',').map(Number)).toEqual([1, 2, 5]);
+  await test.step('And another is followed, the clock waiting for it to leave', async () => {
+    await source.selectOption('3c-273');
+    await expect.poll(() => params().get('cosmos')).toBe('3c-273');
+    await expect.poll(() => params().get('ageGyr')).toBe('11.74');
+    const slider = clock.getByRole('slider');
+    const prior = Number(await slider.inputValue());
+    await slider.press('ArrowRight');
+    expect(Number(await slider.inputValue())).toBeGreaterThan(prior);
+    // Once refused and once given, whatever was followed.
+    expect(requests).toEqual(['manifest.json', 'manifest.json', 'landmarks.json']);
+  });
+
+  await test.step('Then Back leaves it, step by step, for Earth as it was', async () => {
+    await page.goBack();
+    await expect(story.getByRole('heading')).toHaveText('Light from MoM-z14');
+    await page.goBack();
+    await expect(story).toBeHidden();
+    await expect.poll(() => params().get('ma')).toBe('70');
+    expect(params().has('cosmos')).toBe(false);
+    expect(params().has('ageGyr')).toBe(false);
+    expect(params().get('cam')?.split(',').map(Number)).toEqual([1, 2, 5]);
+  });
 });
 
-test('from beyond the Milky Way, the clock runs on a slower CPU and Escape restores the galaxy', async ({
+test('a link follows its light, the clock plays it on a slower CPU, and × leaves it where it is', async ({
   page,
 }) => {
   await page.route(providers.universe.root + '**', async (route) => {
     await route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' } });
   });
-  await page.goto('./?cam=-33.9000,151.2000,360000000000000&cosmos=jades-gs-z14-0');
-  const beyond = page.getByRole('button', { name: 'Beyond the Milky Way' });
-  const viewer = page.getByRole('dialog', { name: 'Cosmic expansion' });
-  await expect(viewer.getByRole('button', { name: 'Retry catalogue' })).toBeVisible();
+  await page.goto('./?cam=-33.9000,151.2000,360000000000000&cosmos=jades-gs-z14-0&ageGyr=7');
+  const story = page.getByRole('region', { name: 'Light on its way to us' });
+  await expect(story.getByRole('button', { name: 'Try again' })).toBeVisible();
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   try {
-    const slider = viewer.getByRole('slider');
+    const slider = clock.getByRole('slider');
     const start = Number(await slider.inputValue());
-    await viewer.getByRole('button', { name: 'Play', exact: true }).click();
+    await clock.getByRole('button', { name: 'Play the universe' }).click();
     await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(start);
-    await viewer.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await clock.getByRole('button', { name: 'Pause' }).click();
   } finally {
     await session.detach();
   }
-  await page.keyboard.press('Escape');
-  await expect(viewer).toBeHidden();
-  await expect(beyond).toBeVisible();
+  await story.getByRole('button', { name: 'Stop following this light' }).click();
+  await expect(story).toBeHidden();
+  const params = () => new URL(page.url()).searchParams;
+  await expect.poll(() => params().has('cosmos')).toBe(false);
+  expect(Number(params().get('cam')?.split(',')[2])).toBeGreaterThan(1e20);
 });

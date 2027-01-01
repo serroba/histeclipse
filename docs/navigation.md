@@ -403,7 +403,8 @@ the Sun and Sagittarius A* use the calendar view. Back restores the previous geo
 Beyond the Milky Way, tap a nearby galaxy or a famous object's marker to fly to it.
 **Explore → Space → Distant galaxies** flies out to the farthest one measured, home far behind it.
 The corner says when its light left and how far away it was then and its region is today, and
-lists the others.
+lists the others. **Explore → Space → Cosmic expansion** flies out to the whole of what we can see
+and [follows a ray of light](cosmic-expansion.md) on its way to us, on the universe's clock.
 The inspector shows the selected object. Use browser Back to restore the previous view.
 
 ### Inside Earth

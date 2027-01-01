@@ -77,4 +77,13 @@ describe('projecting galaxies through the globe camera', () => {
     expect(pixel?.x).toBeCloseTo((1 + projected.x) * 180, 9);
     expect(pixel?.y).toBeCloseTo((1 - projected.y) * 400, 9);
   });
+
+  it('draws space as it was spaced then, or held at today’s spacing', () => {
+    const then = projection(host(), 7);
+    const held = projection(host(), 7, true);
+    expect(then?.stretch).toBeCloseTo(0.57, 2);
+    expect(then?.horizonMly).toBeCloseTo(21_200, -2);
+    expect(held).toMatchObject({ stretch: 1, closer: 1 });
+    expect(held?.horizonMly).toBeCloseTo((then?.horizonMly ?? 0) / (then?.stretch ?? 1), 6);
+  });
 });

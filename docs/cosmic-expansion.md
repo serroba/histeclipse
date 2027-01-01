@@ -1,6 +1,17 @@
 # Cosmic expansion
 
-Open **Explore → Space → Cosmic expansion**. Pick a distant galaxy or quasar and follow the light reaching us today. The observer marks our location in the model. Any other observer would have their own horizon centred on them.
+**Explore → Space → Cosmic expansion** flies out until everything we can see is in view and follows one ray of light on its way to us. The corner tells of it. There is no window to close: zoom in, press **×** or go Back to leave.
+
+- **In the view**: the diamond is the place the light left. The glow is where the light has got to. The solid line is the way it has come and the dotted line is the way it has left. The blue sphere is the horizon at that age. The dashed violet sphere is where the oldest light we see left. The view is in perspective: read distances from the corner's numbers, not off the screen.
+- **The grid** lies on the plane of the path and is there for scale. Its squares are 10 billion light-years across today.
+- **Play** on the universe's clock moves the light on by an even 600 million years a second. The slider gives the later ages more room.
+- **When it left** goes to the age of emission. **Today's spacing** holds every place where it is today, so the light crosses a grid that stays put.
+- **Follow the light of** picks another measured galaxy or quasar, or the oldest light. The notes of each distant galaxy offer **Follow its light to us** as well.
+- **The galaxies lit up** are the surveys' galaxies as we observe them: each is lit at the age its light left. They form a shell as far from us as the light followed.
+
+We are at the centre because we are the ones looking. Any other observer would have a horizon of their own, centred on them.
+
+A link keeps the light and its age, for example [`?cosmos=jades-gs-z14-0&ageGyr=7`](https://histeclipse.limits.world/?cosmos=jades-gs-z14-0&ageGyr=7). Add `cosmicScale=comoving` for today's spacing. Without an age the light has just arrived.
 
 ## A journey from JADES-GS-z14-0
 

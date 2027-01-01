@@ -1,6 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
 import { mountInterior } from './features/interior';
-import { mountCosmos } from './features/universe';
 import { mountExoplanets } from './features/exoplanets';
 import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
@@ -349,12 +348,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const discover = (query: string) => explore.discover(query);
   const texts = mountTexts({ ...partContext, openAnchor, discover });
   const exoplanets = mountExoplanets(partContext);
-  const cosmos = mountCosmos(partContext, stop);
   const explore = mountExplore({
     view: () => store.get(),
     skyTime: { store, stop, step, deltaT: clock.deltaT },
     insideEarth: interior.open,
-    cosmos: cosmos.open,
     opener,
     pick: (key) => features.pick(key),
     search: texts.search,
@@ -470,7 +467,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       datingCard.dialog,
       shower.container,
       shower.stage,
-      ...[wave, interior, exoplanets, cosmos].flatMap(({ elements }) => elements),
+      ...[wave, interior, exoplanets].flatMap(({ elements }) => elements),
     ],
   });
   const timelineScale = mountTimelineScale(bottom, hud, years.stop, store, globe);
@@ -660,7 +657,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'asking', draw: asking.render },
     { name: 'wave', when: on(wave.watches), draw: wave.render },
     { name: 'interior', when: on(interior.watches), draw: interior.render },
-    { name: 'cosmos', when: on(cosmos.watches), draw: cosmos.render },
     { name: 'exo', when: on(exoplanets.watches), draw: exoplanets.render },
     { name: 'telescopes', when: on(telescopeList.watches), draw: telescopeList.render },
     { name: 'tree', when: on(treeOfLife.watches), draw: treeOfLife.render },

@@ -1,0 +1,120 @@
+/* A ray of light followed on its way to us. It is told of alone: the surveys' notes and the far
+   galaxies' names rest. */
+.outside-sky[data-follows-light] :is(.famous-pins, .distant-pins),
+.sky-notes[data-follows-light] > :not(.light-story),
+.light-row[hidden] {
+  display: none;
+}
+
+.light-story[hidden] {
+  display: none;
+}
+
+.light-story {
+  & select {
+    width: 100%;
+  }
+
+  & button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  & [role='status'] button {
+    margin-top: 6px;
+  }
+}
+
+.light-scale,
+.light-pace,
+.light-choose {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+.light-rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.light-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 8px;
+  align-items: center;
+
+  & dd {
+    margin: 0;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  /* Its mark, as in the view. */
+  &::before {
+    justify-self: center;
+    box-sizing: border-box;
+    width: 11px;
+    height: 11px;
+    content: '';
+    border-radius: 50%;
+  }
+
+  &[data-mark='light']::before {
+    background: #ffcf73;
+    box-shadow: 0 0 6px 2px rgb(255 180 65 / 70%);
+  }
+
+  &[data-mark='source']::before {
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid #ffe4af;
+    border-radius: 0;
+    background: #705028;
+    transform: rotate(45deg);
+  }
+
+  &[data-mark='oldest']::before {
+    border: 1.5px dashed #dc9dfb;
+  }
+
+  &[data-mark='horizon']::before {
+    border: 1.5px solid #7dd6e1;
+  }
+}
+
+.light-choose {
+  display: grid;
+  gap: 4px;
+
+  & select {
+    color: var(--ink);
+    font-size: 13.5px;
+  }
+}
+
+@media (width > 740px) {
+  .sky-notes[data-follows-light] {
+    max-height: max(140px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - 28px);
+  }
+}
+
+/* On a phone it takes the foot of the screen, and the universe the room above it. */
+@media (width <= 740px) {
+  .sky-notes.sky-notes[data-follows-light] {
+    right: 8px;
+    bottom: calc(var(--under-drawer, 0px) + 6px);
+    width: auto;
+    max-width: none;
+    max-height: min(36dvh, 300px);
+  }
+
+  .sky-notes[data-follows-light]:has(.told-more[open]) {
+    max-height: 52dvh;
+  }
+
+  .sky-notes[data-follows-light] .light-story {
+    width: 100%;
+  }
+}

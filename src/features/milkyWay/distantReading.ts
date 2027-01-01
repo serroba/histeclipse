@@ -50,12 +50,17 @@ function revision(item: Landmark) {
 }
 
 /** What is known of `item`, with the paper its place is from. One scale for `all` keeps their
- * distances comparable. */
+ * distances comparable. `follow` goes to watch its light come to us. */
 export function distantReading(
   item: Landmark,
   source: string,
   all: readonly Landmark[],
+  follow?: (item: Landmark) => void,
 ): HTMLElement {
+  const way = element('button', { type: 'button' }, 'Follow its light to us');
+  way.onclick = () => {
+    follow?.(item);
+  };
   const farthest = Math.max(...all.map(({ comovingGly }) => comovingGly));
   return element(
     'div',
@@ -82,6 +87,7 @@ export function distantReading(
       {},
       'Space expanded while the light travelled. We can work out how far away that region is today, but not see how it looks now.',
     ),
+    ...(follow ? [element('div', { class: 'sky-actions' }, way)] : []),
     ...revision(item),
     reference(item.reference, 'Observation ↗'),
     ' · ',

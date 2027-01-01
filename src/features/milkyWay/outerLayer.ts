@@ -9,11 +9,12 @@ import { needing } from '../../globe/layerCapabilities';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { Vector3 } from 'three';
 import { DEFAULT_CAMERA, type GlobeCamera, type ViewState } from '../../state/viewState';
-import { closeKey, GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
+import { closeKey, followsLight, GALAXY_VIEW } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
 import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
 import { closeTarget } from './closeTargets';
 import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
+import { lightCamera } from './light/lightCamera';
 import type { outerSpace, SpaceGoes } from './outerSpace';
 
 export type SpaceContext = FeatureContext<'cards' | 'camera'>;
@@ -28,16 +29,22 @@ export const SURVEY = 1.4e18;
 
 /** Whether a selection's view still shows it, from `distance` Earth radii out. */
 function inRange(key: string | null, distance: number): boolean {
-  if (key?.startsWith('desi') === true || webbTarget(key)) return distance > SURVEY;
+  if (key?.startsWith('desi') === true || webbTarget(key) || followsLight(key))
+    return distance > SURVEY;
   // A famous object is billions of light-years out: any view beyond the Galaxy shows it (#1938).
   if (key?.startsWith('famous-') === true) return distance > OUTER_START;
   return distance > OUTER_START && distance <= SURVEY;
 }
 
-/** Whether the universe's clock shows something else: its age, how the galaxies are lit, or a
- * stage before the oldest light. */
+/** Whether the universe's clock shows something else: its age, how the galaxies are lit, a stage
+ * before the oldest light, or how space is drawn. */
 function clockMoved(was: ViewState, now: ViewState): boolean {
-  return was.ageGyr !== now.ageGyr || was.galaxies !== now.galaxies || was.epoch !== now.epoch;
+  return (
+    was.ageGyr !== now.ageGyr ||
+    was.galaxies !== now.galaxies ||
+    was.epoch !== now.epoch ||
+    was.cosmicScale !== now.cosmicScale
+  );
 }
 
 /** Orbit controls move the physical camera between state updates. Register once on the
@@ -51,7 +58,9 @@ function drawScene(
 ): void {
   const closeUp = state.close !== null && closeKey(state.close) === key;
   const observed = state.galaxies === 'observed';
-  scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, observed, closeUp, state.wave !== null);
+  const age = state.ageGyr ?? TODAY;
+  const flown = state.wave !== null;
+  scene?.draw(distance, key, turned, age, observed, closeUp, flown, state.cosmicScale);
   scene?.before(state.epoch);
 }
 
@@ -94,7 +103,7 @@ export function outerLayer(context: SpaceContext, compare: SpaceGoes['compare'])
       const distance = reach();
       const visit = surveyVisit(state.cosmos);
       let key = visit ? 'famous-' + visit : state.cosmos;
-      if (isGalaxyView(key)) {
+      if (key !== null) {
         if (inRange(key, distance)) arrived = true;
         // A flight to a close-up can pass near Earth before reaching the galaxy.
         // Keep the target through that crossing. Zooming out to the survey still leaves it.
@@ -128,12 +137,13 @@ export function outerLayer(context: SpaceContext, compare: SpaceGoes['compare'])
         arrived = false;
         // The app releases attached viewpoints and changes focus after updating the layers; and a
         // link opened in the page (a search's, #1938) sets its own camera after them: a famous
-        // object's flight out goes after that.
-        if (leavingView || key?.startsWith('famous-') === true) {
+        // object's flight out goes after that, and a light's.
+        const linked = previous === undefined;
+        if (leavingView || key?.startsWith('famous-') === true || followsLight(key)) {
           queueMicrotask(() => {
-            if (current === input) enter(host, context, input);
+            if (current === input) enter(host, context, input, linked);
           });
-        } else enter(host, context, input);
+        } else enter(host, context, input, linked);
       },
       dispose() {
         current = undefined;
@@ -216,8 +226,21 @@ function enterWebb(host: LayerHost, context: SpaceContext, { state, turned }: In
   return true;
 }
 
-function enter(host: LayerHost, context: SpaceContext, input: Input) {
+/** From here out, Earth radii, the whole way light comes to us is in view. */
+const WHOLE = 1.2e20;
+
+/** A light to follow: from beside its path. A link keeps the view it was made in. Whether it was
+ * one. */
+function enterLight(context: SpaceContext, { state, turned }: Input, linked: boolean): boolean {
+  if (state.cosmos === null || !followsLight(state.cosmos)) return false;
+  if (state.camera.distance <= (linked ? SURVEY : WHOLE))
+    context.camera.setCamera(lightCamera(state.cosmos, turned));
+  return true;
+}
+
+function enter(host: LayerHost, context: SpaceContext, input: Input, linked: boolean) {
   if (enterClose(host, context, input) || enterWebb(host, context, input)) return;
+  if (enterLight(context, input, linked)) return;
   const key = input.state.cosmos;
   const visit = surveyVisit(key);
   if (visit) {
@@ -258,7 +281,9 @@ function selection(host: LayerHost, context: SpaceContext, shown: () => ViewStat
     // Another body picked, or none, leaves the close-up; the same one keeps it.
     const was = shown()?.close ?? null;
     const close = was !== null && closeKey(was) === cosmos ? was : null;
-    const change = { cosmos, ageGyr: null, cosmicScale: 'physical' as const, close };
+    // The galaxies lit for a light followed are as they formed again once it is left.
+    const lit = followsLight(shown()?.cosmos ?? null) ? { galaxies: 'formed' as const } : {};
+    const change = { cosmos, ageGyr: null, cosmicScale: 'physical' as const, close, ...lit };
     const away = host.focus() !== 'earth' || (was !== null && close === null);
     if (away && host.camera.position.length() > OUTER_START) {
       const { x, y, z } = host.camera.position;

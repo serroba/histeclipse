@@ -35,12 +35,12 @@
  *   its own (no `t`, `ma` or `cam`) opens that destination.
  * - `constellation` is a figure of the sky's culture shown in 3D, in space among its stars, by
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
- * - `cosmos` selects a landmark in Cosmic expansion, or on the freely orbiting globe a galaxy
- *   (`galaxy-m31`) or a famous object beyond it (`famous-ton-618`, #1938).
- *   `ageGyr` gives the age of the universe
- *   in billions of years, independent of Earth’s date and deep time: Cosmic expansion's, or
- *   out among the galaxies the universe's clock's (#1950), space drawn stretched as it was. `cosmicScale` selects
- *   physical distances at that age or comoving distances on today’s grid. `galaxies=observed` lights,
+ * - `cosmos` selects, on the freely orbiting globe, a galaxy (`galaxy-m31`), a famous object
+ *   beyond it (`famous-ton-618`, #1938), or the light of a distant one followed on its way to us
+ *   (`jades-gs-z14-0`; `cmb`, the oldest light). `ageGyr` gives the age of the universe in
+ *   billions of years, independent of Earth’s date and deep time: out among the galaxies the
+ *   universe's clock's (#1950), space drawn stretched as it was. `cosmicScale` selects, while a
+ *   light is followed, physical distances at that age or comoving distances on today’s grid. `galaxies=observed` lights,
  *   on the universe's clock, only the galaxies whose light we see left them then: the past light
  *   cone (#1953). Absent draws them as they formed. `epoch` shows a modelled stage before the
  *   oldest light (#1954): `inflation`, `electroweak`, `hadrons`, `neutrinos`, `annihilation`,
@@ -198,12 +198,6 @@ export interface DisplayState extends ClimateState, ExtractionState, GalaxyState
   readonly close: CloseTarget | null;
 }
 
-export const COSMOS_START = {
-  cosmos: 'jades-gs-z14-0',
-  ageGyr: null,
-  cosmicScale: 'physical',
-} as const;
-
 // Survey links used to open over any view, even a map in deep time. The survey and
 // neighbouring galaxies now share the present-day Earth's camera with the Milky Way.
 export const GALAXY_VIEW = {
@@ -219,13 +213,22 @@ export const GALAXY_VIEW = {
   ma: null,
 } as const;
 
-export function isGalaxyView(cosmos: string | null): boolean {
+/** Whether `cosmos` is light followed on its way to us, and no body or survey gone to. */
+export function followsLight(cosmos: string | null): boolean {
   return (
     cosmos !== null &&
-    (/^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos) ||
-      webbTarget(cosmos) !== undefined ||
-      surveyVisit(cosmos) !== undefined)
+    !/^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos) &&
+    webbTarget(cosmos) === undefined &&
+    surveyVisit(cosmos) === undefined
   );
+}
+
+/** How the galaxies are lit once what is selected is left: as they formed, after a light followed,
+ * which has them lit for it. */
+export function litAfter(
+  state: Pick<DisplayState, 'cosmos' | 'galaxies'>,
+): DisplayState['galaxies'] {
+  return followsLight(state.cosmos) ? 'formed' : state.galaxies;
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {

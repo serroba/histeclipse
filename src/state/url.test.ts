@@ -73,21 +73,22 @@ const date = (year: number, month: number, day: number, calendar: Calendar) =>
   calendarDateOf(astronomicalYear(year), month, day, calendar);
 
 describe('parseViewState', () => {
-  it('round-trips a cosmic age and landmark separately from the Earth view', () => {
+  it('round-trips a light followed on its way to us, with the age it is at (#1950)', () => {
     const { state, warnings } = parseViewState(
       'ma=70&cam=1,2,5&cosmos=jades-gs-z14-0&ageGyr=0.29&cosmicScale=comoving',
       NOW,
     );
     expect(warnings).toEqual([]);
+    // Followed from afar, so the Earth's deep time is left.
     expect(state).toMatchObject({
-      ma: 70,
+      ma: null,
       camera: { distance: 5 },
       cosmos: 'jades-gs-z14-0',
       ageGyr: 0.29,
       cosmicScale: 'comoving',
     });
     expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
-    // As we observe them, on the past light cone (#1953), with or without a landmark.
+    // As we observe them, on the past light cone (#1953), with or without a light followed.
     expect(parseViewState('ageGyr=3&galaxies=observed', NOW).state).toMatchObject({
       ageGyr: 3,
       galaxies: 'observed',
@@ -97,7 +98,7 @@ describe('parseViewState', () => {
     // A stage before the oldest light (#1954); an unknown one is dropped.
     expect(parseViewState('ageGyr=0.000372&epoch=nuclei', NOW).state.epoch).toBe('nuclei');
     expect(parseViewState('epoch=steady-state', NOW).state.epoch).toBeNull();
-    // Without a landmark the age stays, for the universe's clock (#1950); the scale does not.
+    // Without a light followed the age stays, for the universe's clock (#1950); the scale does not.
     expect(parseViewState('cosmos=../&ageGyr=1&cosmicScale=comoving', NOW).state).toMatchObject({
       cosmos: null,
       ageGyr: 1,
@@ -115,7 +116,7 @@ describe('parseViewState', () => {
     }
   });
 
-  it.each(['desi', 'desi-4-2-39627826472157338', 'galaxy-andromeda'])(
+  it.each(['desi', 'desi-4-2-39627826472157338', 'galaxy-andromeda', 'jades-gs-z14-0', 'cmb'])(
     'opens %s on the freely orbiting globe even from an old survey link in deep time',
     (cosmos) => {
       const { state, warnings } = parseViewState(
@@ -1140,7 +1141,8 @@ describe('serializeViewState', () => {
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
-    cosmos: fc.option(fc.constantFrom('jades-gs-z14-0', '3c-273'), { nil: null }),
+    // What is selected out there overrules the view: its own cases are above.
+    cosmos: fc.constant(null),
     ageGyr: fc.constant(null),
     cosmicScale: fc.constant('physical' as const),
     galaxies: fc.constantFrom('formed' as const, 'observed' as const),
