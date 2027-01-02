@@ -246,7 +246,7 @@ it('loads landmarks only on reaching their distance, keeps original observations
   expect(notes.querySelector('.distant-reading')?.textContent).toContain(
     'about 290 million years old',
   );
-  expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(2);
+  expect(notes.querySelectorAll('.distant-reading > a')).toHaveLength(2);
   menu.value = 'jades-gs-z13-0';
   menu.dispatchEvent(new Event('change'));
   // Both readings of its spectrum, the paper's from the break and the later one from its lines.

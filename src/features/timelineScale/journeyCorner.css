@@ -35,7 +35,7 @@
   display: none;
 }
 
-.cosmic-notes :is(.sky-actions, .cosmic-others, .exposure-controls) button {
+.cosmic-notes :is(.sky-actions, .cosmic-others) button {
   min-height: 36px;
   border-radius: 9px;
 }
@@ -109,7 +109,7 @@
 }
 
 @media (pointer: coarse) {
-  .cosmic-notes :is(.sky-actions, .cosmic-others, .exposure-controls) button {
+  .cosmic-notes :is(.sky-actions, .cosmic-others) button {
     min-height: 44px;
   }
 

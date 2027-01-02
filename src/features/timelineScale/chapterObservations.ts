@@ -4,7 +4,9 @@ import { formatCosmicAge } from '../../deepTime/cosmicTime';
 import { SOURCES } from '../../sources/registry';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
-import { action, photo, supernovae } from './observationMedia';
+import { photo } from '../../ui/exposure';
+import { webbPicture, webbStudy } from '../../ui/webbPicture';
+import { action, supernovae } from './observationMedia';
 import { planckObservation, type SkyDirection } from './planckObservation';
 import type { Chapter } from './journeyTime';
 import './observations.css';
@@ -36,22 +38,12 @@ function told(figure: HTMLElement, story: string, ...ways: HTMLButtonElement[]) 
 }
 
 function webb(item: WebbGalaxy, visit: Visit, reason: string = item.story): Observation {
-  const ref =
-    item === WEBB_GALAXIES[2]
-      ? 'The chart labels the line at z = 13.05. The map uses 13.01 from [Witstok et al.](witstok2025Lya). A [later preprint](heintz2026Dla) suggests 12.80.'
-      : 'Redshift ' + String(item.redshift) + ' · ' + item.study;
   return {
     name: item.name,
     when: formatCosmicAge(item.ageGyr) + ' after the Big Bang',
     tell() {
-      const image = photo({
-        ...item,
-        archive: 'ESA/Webb',
-        file: 'webb/' + item.image + '.jpg',
-        page: SOURCES.esaWebbPictures.url + item.image + '/',
-      });
       const view = told(
-        image,
+        webbPicture(item),
         reason,
         action('Find in 3D', () => {
           visit(item, 'sky');
@@ -60,7 +52,7 @@ function webb(item: WebbGalaxy, visit: Visit, reason: string = item.story): Obse
           visit(item, 'light');
         }),
       );
-      view.append(citedParagraph(ref + ' · Age from [Planck](planck2018Cosmology).'));
+      view.append(citedParagraph(webbStudy(item) + ' · Age from [Planck](planck2018Cosmology).'));
       return view;
     },
   };
