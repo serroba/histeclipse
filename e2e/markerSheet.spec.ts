@@ -9,16 +9,14 @@ test('swipe a find away, turn Earth and return to the same evidence @mobile', as
   test.skip(!isMobile, 'Touch gestures');
   test.slow();
   const problems = collectProblems(page);
-  await page.goto('./?ma=147.9&scale=all&layers=flowers,fossils&cam=22,103,3.25');
+  await page.goto('./?ma=122&scale=all&layers=flowers&cam=40,115,3.25');
   await globeRendered(page);
   const timeline = page.locator('.deep-time');
   await expect(timeline).toHaveAttribute('data-position', 'half');
   await timeline.locator('.deep-handle').tap();
-  const find = page.locator('[data-pick="fossil:seed-plants:52.5:132.5"]');
-  await expect(find).toHaveText('36');
-  await find.tap();
+  await page.locator('[data-pick="flower:archaefructus"]').tap();
   const card = page.getByTestId('marker-card');
-  const title = card.getByRole('heading', { name: /Seed plants without flowers/ });
+  const title = card.getByRole('heading', { name: /Archaefructus/ });
   const grip = card.locator('.sheet-toggle');
   const body = card.locator('.marker-card-body');
   const drag = async (from: Locator, distance: number) => {

@@ -232,9 +232,10 @@ test('Andromeda turns in 3D, from Earth’s view to face-on @mobile', async ({ p
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the
 // Whirlpool's from the sky coordinates its file carries, its card saying how each part of it is
 // known (#2037). The Whirlpool's picture is then built into a body in 3D (#2038), drawn in its
-// place: its shape is Modelled.
+// place: its shape is Modelled. At a time of day when the view from over Earth has the galaxy
+// right beside it, out of sight: nothing of it may be drawn there either.
 test('zooming to a nearby galaxy turns round its picture in space @mobile', async ({ page }) => {
-  await page.goto('./?cosmos=galaxy-m51');
+  await page.goto('./?cosmos=galaxy-m51&t=2027-01-02T12:00Z');
   const params = () => new URL(page.url()).searchParams;
   const distance = () => Number(params().get('cam')?.split(',')[2]);
   await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(1e15);

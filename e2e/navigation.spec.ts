@@ -80,8 +80,9 @@ test('a visitor explores ancient Australia: an age, its fossils, the climate the
         break;
       }
     }
-    const related = page.getByTestId('marker-card').getByRole('region', { name: 'Related' });
-    await related.getByRole('button', { name: 'The climate then' }).click();
+    const told = page.getByTestId('thing');
+    await told.getByText('Where next?', { exact: true }).click();
+    await told.getByRole('button', { name: 'The climate then' }).click();
   });
   await test.step('Then the same moment is coloured by temperature', async () => {
     await expect(page).toHaveURL(/layers=[a-z,]*temperature/);
