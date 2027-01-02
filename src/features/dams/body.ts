@@ -1,16 +1,18 @@
 /**
  * The world's dams on the globe (#2081), the feature's body: a light at each from the year it was
- * built, wider for more room for water behind it; the largest and the best known named, each with
- * its card. The strip under the years draws the room behind them all (`years/damsStrip.ts`).
+ * built, wider for more room for water behind it; the largest and the best known named. A tap on a
+ * name flies to the dam, told of in the corner of the view. The strip under the years draws the room behind them all (`years/damsStrip.ts`).
  */
 
 import { loadDams } from '../../data/dams';
 import { loadDamsWorld } from '../../data/damsWorld';
 import { placesLayer } from '../../globe/placesLayer';
-import { ringPins } from '../../globe/ringPins';
+import { pinSpots, ringPins } from '../../globe/ringPins';
 import type { Brief } from '../../state/activeLayers';
 import { loadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
+import { markerTeller, type Spot } from '../../ui/told/markers';
+import { overEarth } from '../../ui/told/onEarth';
 import { travelPace, type FeatureContext, type FeatureInstance } from '../feature';
 import { damCard } from './damCard';
 import { damsNear } from './near';
@@ -26,9 +28,14 @@ import {
   type Standing,
 } from './standing';
 
+/** How near a tap takes the camera, Earth radii from its centre: the dam, and the lake behind it. */
+const NEAR = 1.08;
+
 const damPins = ringPins({ kind: 'dam', priority: 'dams', what: 'a dam' });
 
-export function mountDams(context: FeatureContext<'cards' | 'timeline'>): FeatureInstance {
+export function mountDams(
+  context: FeatureContext<'cards' | 'camera' | 'timeline'>,
+): FeatureInstance {
   const load = loadOnce<Standing>({
     fetch: async () => {
       const [file, world] = await Promise.all([
@@ -48,11 +55,23 @@ export function mountDams(context: FeatureContext<'cards' | 'timeline'>): Featur
   let on = false;
   let told: { readonly said: string; readonly brief: Brief } | null = null;
   let drawnYear: number | null = null;
+  let spots: readonly Spot[] = [];
+  const teller = markerTeller('dam', context, {
+    card(id) {
+      const all = load.value();
+      const dam = all?.file.named.find((each) => String(each.dam) === id);
+      return all === null || dam === undefined ? null : damCard(all, dam);
+    },
+    near: () => NEAR,
+    // What it is, when it was built, and its room for water.
+    inSight: 3,
+  });
 
   function hide(): void {
     told = null;
     if (drawnYear === null) return;
     drawnYear = null;
+    spots = [];
     for (const light of lights) light.update(null);
     names.update(null);
   }
@@ -66,7 +85,9 @@ export function mountDams(context: FeatureContext<'cards' | 'timeline'>): Featur
       const light = damsLight(all, group, held);
       lights[i]?.update({ at: all.file[group], light, ...DAM_TINT[group], adds: false });
     });
-    names.update(namedIn(all, held));
+    const named = namedIn(all, held);
+    names.update(named);
+    spots = pinSpots(named);
     told = { said: damsSaid(all, year), brief: damsBrief(all, year) };
   }
 
@@ -77,12 +98,9 @@ export function mountDams(context: FeatureContext<'cards' | 'timeline'>): Featur
       const all = load.value();
       if (!on || all === null) hide();
       else draw(all, state.time.date.year);
+      teller.keep(overEarth(state), spots, context.timeline.travelling());
     },
-    pick(index) {
-      const all = load.value();
-      const dam = all?.file.named.find((each) => String(each.dam) === index);
-      if (all && dam !== undefined) context.cards.show(damCard(all, dam));
-    },
+    pick: teller.go,
     said: () => told?.said ?? null,
     brief: () => told?.brief ?? null,
     here(state) {

@@ -641,7 +641,19 @@ to somewhere else, lets it go. A step within its story, such as how it was dated
 corner, with the way back over its title. On a phone the corner takes the foot of the screen and the
 marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
 it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes,
-sediment cores, impact craters and caves use it. The other markers still open a card.
+sediment cores, impact craters, caves, dams, Roman mines and the places of Ice and snow use it. The
+other markers still open a card.
+
+Fossils do the same on the 540 Myr span, each cell with the land of its time round it. Its finds,
+where it lay then and the genera found most are in sight; its picture, records and source follow.
+**Enter the tree** from it leaves the corner to the tree. With a genus's tree raised over Earth, a
+tap alone tells of a cell. The full-screen fossil explorer keeps a reader of its own.
+
+The finds of ancient people, the places where their DNA was read and the routes argued for are told of
+the same way (`src/features/humans/told.ts`): a route from as far as it takes to see the whole of it.
+A find not marked at the moment shown is gone to at its own date. What has no place of its own, such
+as a species, an interbreeding or an answer argued for, is told in the corner over the view as it is;
+asked for from a find, it is a step within the find's story.
 
 ## 9. Keyboard and focus
 

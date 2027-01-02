@@ -1,4 +1,4 @@
-/** A dam's card (#2081): where it is, since when, and how much water it can hold back. */
+/** What is told of a dam (#2081): where it is, since when, and how much water it can hold back. */
 
 import type { NamedDam } from '../../data/dams';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -17,11 +17,11 @@ export function damCard({ file, gone }: Standing, dam: NamedDam): MarkerCardCont
   const [, , built, water = null] = file.dated[dam.dam] ?? [];
   const until = gone.get(dam.dam);
   const facts: readonly (readonly [string, string] | null)[] = [
-    ['What it is', `A dam in ${listed(dam.countries)}`],
-    dam.river === null ? null : ['River', dam.river],
-    built === undefined ? null : ['Built', saidYear(built)],
-    until === undefined ? null : ['Stood until', saidYear(until)],
+    ['What', `A dam in ${listed(dam.countries)}.`],
+    ['Built', built === undefined ? 'year not known' : saidYear(built)],
     ['Room for water', water === null ? 'not known' : roomWords(water)],
+    until === undefined ? null : ['Stood until', saidYear(until)],
+    dam.river === null ? null : ['River', dam.river],
     dam.height === null ? null : ['Height', `${String(dam.height)} m`],
     dam.use === null ? null : ['Main use', dam.use.toLowerCase()],
   ];

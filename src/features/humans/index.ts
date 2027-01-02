@@ -2,33 +2,28 @@
  * Humans in the ice ages on the feature contract (#380): dated finds of our species and its
  * relatives, each from its date on, a name to tap on the globe; their chip and note in the
  * deep-time bar, with the claims about them side by side where they are disputed, and a dispersal
- * model to shade; each find's card, with its picture once it loads and a link to its
- * species' own card (#1034).
+ * model to shade. A tap flies to a find, and it is told of in the corner of the view (`told.ts`),
+ * with its picture once it loads and a way to its species' own story (#1034).
  */
 
+import { loadHumanAdmixture, episodesAt } from '../../data/humanAdmixture';
 import {
-  claimCard,
-  HUMAN_SPECIES,
   humansAt,
   loadHumanClaims,
-  SPECIES_NAMES,
   type HumanClaims,
   type HumanSite,
-  type HumanSpecies,
 } from '../../data/humanClaims';
-import { loadHumanRoutes, routeCard, routesAt } from '../../data/humanRoutes';
-import { episodeCard, episodesAt, loadHumanAdmixture, traitCard } from '../../data/humanAdmixture';
-import { genomeRows, loadHumanGenomes } from '../../data/humanGenomes';
+import { loadHumanGenomes } from '../../data/humanGenomes';
+import { loadHumanRoutes, routesAt } from '../../data/humanRoutes';
+import { loadHumanSpecies } from '../../data/humanSpecies';
 import { loadIceAgeGenomes } from '../../data/iceAgeGenomes';
-import { loadHumanSpecies, speciesCard } from '../../data/humanSpecies';
 import { loadPictures } from '../../data/pictures';
-import { DISPERSAL_SCENARIOS, withLayer, type ViewState } from '../../state/viewState';
-import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
-import { destinationNear, fromAFind } from '../../explore/related';
 import { reportAll } from '../../state/loadOnce';
+import { DISPERSAL_SCENARIOS, withLayer, type ViewState } from '../../state/viewState';
+import { movesOverEarth } from '../../ui/told/onEarth';
 import { showOnly } from '../datedOnly';
 import { feature } from '../feature';
-import { datedFind } from './dating';
+import { ROUTE_PICK, SPECIES_PICK } from './cards';
 import { onlyDatedFinds, shows } from './datedOnly';
 import { createDispersal, type DispersalShown } from './dispersal';
 import { iceAgeDna } from './iceAgeDna';
@@ -36,16 +31,7 @@ import { note } from './humansNote';
 import { humanSiteLayer } from './humanSiteLayer';
 import { lazy } from './lazy';
 import { routeLayer } from './routeLayer';
-
-/** A species' card is picked as `human:species-<id>`. */
-const SPECIES_PICK = 'species-';
-/** Interbreeding's episodes and traits are picked as `human:mix-<id>` and `human:trait-<id>`. */
-const MIX_PICK = 'mix-';
-const TRAIT_PICK = 'trait-';
-/** A route's card is picked as `human:route-<id>`. */
-const ROUTE_PICK = 'route-';
-/** An ice-age DNA site's card (#1059) is picked as `human:dna-<place>`. */
-const DNA_PICK = 'dna-';
+import { humansTold, TOLD_NEEDS } from './told';
 
 /**
  * The human story (#177): from the earliest Homo sapiens (Jebel Irhoud, about 315,000 years ago)
@@ -58,25 +44,25 @@ const STORY = {
   camera: { target: { latitude: 12, longitude: 40 }, distance: 3.4 },
 } as const;
 
+/** People are a matter of the last few hundred thousand years: the ice-age scale's. */
+const shownIn = (state: ViewState): boolean =>
+  state.deepScale === 'ice' && state.layers.has('humans');
+
 export const humansFeature = feature({
   id: 'humans',
-  needs: ['cards', 'anchors', 'settledLand', 'deepTime'],
+  needs: [...TOLD_NEEDS, 'settledLand', 'deepTime'],
   picks: 'human',
   deepChip: { label: 'Humans', why: 'humans' },
-  // Shown in deep time, by the deep-time view: nothing to watch besides.
-  watches: () => [],
+  // Drawn by the deep-time view. While on, where the view is: a find come near to is told of.
+  watches: (state) => [state.ma !== null && shownIn(state) ? movesOverEarth(state) : null],
   mount(context) {
     const sitesOnGlobe = context.globe.addLayer(humanSiteLayer);
     const routesOnGlobe = context.globe.addLayer(routeLayer);
     const dispersal = createDispersal(context);
-    let shown: string | null = null;
-    // Whether what was picked had no card yet: shown once what it needs has loaded.
-    let waiting = false;
     let dispersalOn = false;
     let storyStarting = false;
     let layerOn = false;
-    // Whether a find's card has opened a dating method's (#1485): what loads late leaves it be.
-    let aside = false;
+    let marked: readonly HumanSite[] | null = null;
 
     /** A data file of the layer's, loaded once when first asked for (#1047). */
     function data<T>(
@@ -99,21 +85,27 @@ export const humansFeature = feature({
     const refresh = () => {
       context.refresh();
     };
-    // A find picked from search comes before the finds do: its card shows once they are here.
-    const claims = data('claims.json', 'the human finds', loadHumanClaims, () => {
+    const again = () => {
+      told.again();
+    };
+    const both = () => {
       refresh();
-      reshow();
-    });
+      again();
+    };
+    // A find picked from search comes before the finds do: it is told of once they are here.
+    const claims = data('claims.json', 'the human finds', loadHumanClaims, both);
     const routes = data('routes.json', 'the routes', loadHumanRoutes, refresh);
     const admixture = data('admixture.json', 'the interbreeding', loadHumanAdmixture, refresh);
-    const pictures = data('pictures.json', 'the finds’ pictures', loadPictures, reshow);
-    // Its finds' DNA marks them on the globe (#1059) as well as on their cards.
-    const genomes = data('genomes.json', 'the ancient DNA', loadHumanGenomes, () => {
-      refresh();
-      reshow();
-    });
-    const species = data('species.json', 'the human species', loadHumanSpecies, reshow);
+    const pictures = data('pictures.json', 'the finds’ pictures', loadPictures, again);
+    // Its finds' DNA marks them on the globe (#1059) as well as in their stories.
+    const genomes = data('genomes.json', 'the ancient DNA', loadHumanGenomes, both);
+    const species = data('species.json', 'the human species', loadHumanSpecies, again);
     const dna = iceAgeDna(data('aadr-ice-age.json', 'the ice-age DNA', loadIceAgeGenomes, refresh));
+    const told = humansTold(
+      context,
+      { claims, routes, admixture, pictures, genomes, species, dna },
+      () => dispersalOn,
+    );
 
     /** Plays the human story: Humans and a dispersal model on, facing Africa, from 315 ka. */
     function playStory(): void {
@@ -131,134 +123,6 @@ export const humansFeature = feature({
       const dispersalPicked = DISPERSAL_SCENARIOS.find((scenario) => scenario === value);
       if (dispersalPicked !== undefined)
         context.change((state) => ({ ...state, dispersal: dispersalPicked }));
-    }
-
-    /** An interbreeding episode's card, leading to the finds whose DNA shows it. */
-    function mixCardFor(episode: string): MarkerCardContent | null {
-      const card = admixture.value === null ? null : episodeCard(admixture.value, episode);
-      if (card === null) return null;
-      const { finds, ...content } = card;
-      const related = finds.flatMap((find): RelatedStep[] => {
-        const claim = claims.value?.claims.find((each) => each.id === find);
-        if (claim === undefined || claim.place === null) return [];
-        return [
-          {
-            label: claim.place.name,
-            explain: 'Its card: what was found there, and its DNA',
-            run: () => {
-              show(find);
-            },
-          },
-        ];
-      });
-      return { ...content, related };
-    }
-
-    function speciesCardFor(id: string): MarkerCardContent | null {
-      const which = HUMAN_SPECIES.find((each) => each === id);
-      if (which === undefined || species.value === null) return null;
-      return speciesCard(species.value, which, pictures.value);
-    }
-
-    /** A find's card, with the DNA read there once it has loaded, and where to go next. */
-    function findCardFor(id: string): MarkerCardContent | null {
-      const find = claims.value?.claims.find((each) => each.id === id);
-      const card = claims.value === null ? null : claimCard(claims.value, id, pictures.value);
-      if (card === null || find === undefined) return null;
-      const dna = genomes.value === null ? { facts: [], links: [] } : genomeRows(genomes.value, id);
-      const links = [...card.links, ...dna.links].filter(
-        (link, index, all) => all.findIndex((each) => each.href === link.href) === index,
-      );
-      const full = {
-        ...card,
-        facts: [...card.facts, ...dna.facts],
-        links,
-        related: [aboutSpecies(find.species), ...findSteps(find.place)],
-      };
-      return datedFind(
-        full,
-        find,
-        (content, away) => {
-          aside = away;
-          context.cards.show(content);
-        },
-        () => findCardFor(id),
-        showOnly(context),
-      );
-    }
-
-    /** What each kind of pick opens, by its prefix; a find's id has none. */
-    const CARDS: readonly (readonly [string, (id: string) => MarkerCardContent | null])[] = [
-      [MIX_PICK, mixCardFor],
-      [TRAIT_PICK, (id) => (admixture.value === null ? null : traitCard(admixture.value, id))],
-      [ROUTE_PICK, (id) => (routes.value === null ? null : routeCard(routes.value, id))],
-      [SPECIES_PICK, speciesCardFor],
-      [DNA_PICK, (id) => dna.card(id)],
-    ];
-
-    /** A card by what was picked: a find, a species, a route, or interbreeding. */
-    function cardFor(id: string): MarkerCardContent | null {
-      const kind = CARDS.find(([prefix]) => id.startsWith(prefix));
-      return kind === undefined ? findCardFor(id) : kind[1](id.slice(kind[0].length));
-    }
-
-    /** From a find to its species' own card. */
-    function aboutSpecies(id: HumanSpecies): RelatedStep {
-      return {
-        label: `About ${SPECIES_NAMES[id]}`,
-        explain: 'When and where it lived, its body and tools, and what is argued over',
-        run: () => {
-          show(`${SPECIES_PICK}${id}`);
-        },
-      };
-    }
-
-    /** The card shown again with what has loaded, if it is still open, or for the first time. */
-    function reshow(): void {
-      const now = shown === null ? null : cardFor(shown);
-      if (now === null || aside || (!waiting && !context.cards.open())) return;
-      waiting = false;
-      context.cards.show(now);
-    }
-
-    /** Shows what was picked, now if it can, or once what it needs has loaded. */
-    function show(id: string): void {
-      shown = id;
-      aside = false;
-      const card = cardFor(id);
-      waiting = card === null;
-      if (card !== null) context.cards.show(card);
-      pictures.ask();
-      if (id.startsWith(SPECIES_PICK)) species.ask();
-      else genomes.ask();
-    }
-
-    /** From a find (#731): the dispersal models, and ancient DNA where it was found. */
-    function findSteps(place: { latitude: number; longitude: number } | null): RelatedStep[] {
-      const { spread, dna } = fromAFind(dispersalOn);
-      const near = place === null ? null : destinationNear('ancient-dna', place);
-      return [
-        ...(spread === null
-          ? []
-          : [
-              {
-                ...spread,
-                run: () => {
-                  context.change((state) => ({ ...state, dispersal: 'a' }));
-                },
-              },
-            ]),
-        ...(near === null
-          ? []
-          : [
-              {
-                ...dna,
-                run: () => {
-                  context.anchors.open(near);
-                },
-              },
-            ]),
-      ];
     }
 
     /** A link asked for the story (#177): play it once, after this drawing, which ends the ask. */
@@ -306,11 +170,12 @@ export const humansFeature = feature({
       const ancient = dna.at(ka, only);
       // One dating method's finds only, if the reader asked (#1485): no ice-age DNA places then.
       const dated = onlyDatedFinds(finds, withDna(view.sites), state.dated, showOnly(context));
-      sitesOnGlobe.update([
+      marked = [
         ...dated.sites.filter((site) => shows(only, site)),
         // After the finds, so where names crowd the finds keep theirs.
         ...(state.dated === null ? ancient.sites : []),
-      ]);
+      ];
+      sitesOnGlobe.update(marked);
       routesOnGlobe.update(routesNow);
       return [
         ...dated.note,
@@ -321,15 +186,15 @@ export const humansFeature = feature({
           pickModel,
           {
             species: (id) => {
-              show(`${SPECIES_PICK}${id}`);
+              told.show(`${SPECIES_PICK}${id}`);
             },
             route: (id) => {
-              show(`${ROUTE_PICK}${id}`);
+              told.show(`${ROUTE_PICK}${id}`);
             },
             only: (picked) => {
               context.change((now) => ({ ...now, humanSpecies: picked }));
             },
-            pick: show,
+            pick: told.show,
           },
           only,
           mixesAt(ka),
@@ -341,16 +206,20 @@ export const humansFeature = feature({
 
     return {
       load: () => reportAll(layerOn, [claims, routes, admixture, genomes, dispersal]),
+      show(state) {
+        told.keep(state, marked);
+      },
       deep(state, moment) {
         storyAsked(state);
         dispersalOn = state.dispersal !== 'off';
-        // People are a matter of the last few hundred thousand years: the ice-age scale's.
-        const on = state.deepScale === 'ice' && state.layers.has('humans');
+        const on = shownIn(state);
         layerOn = on && moment !== null;
         if (moment === null || !on) {
           sitesOnGlobe.update(null);
           routesOnGlobe.update(null);
           dispersal.show(null, 0);
+          marked = null;
+          told.keep(state, null);
           return moment === null
             ? null
             : { offered: moment.scale === 'ice', on: false, note: null };
@@ -366,16 +235,15 @@ export const humansFeature = feature({
             note: [{ paragraph: [failed ? 'Humans: could not load.' : 'Humans: loading…'] }],
           };
         }
-        return { offered, on: true, note: drawn(state, moment.ma * 1000, model, claims.value) };
+        const said = drawn(state, moment.ma * 1000, model, claims.value);
+        told.keep(state, marked);
+        return { offered, on: true, note: said };
       },
       pick(id) {
-        const early = claims.value === null && !CARDS.some(([prefix]) => id.startsWith(prefix));
-        if (early) claims.ask();
-        if (early || id.startsWith(SPECIES_PICK) || cardFor(id) !== null) show(id);
+        claims.ask();
+        told.show(id);
       },
-      unpick() {
-        shown = null;
-      },
+      unpick: told.drop,
     };
   },
 });

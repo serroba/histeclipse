@@ -9,9 +9,11 @@ import { defaultViewState, withLayer, type ViewState } from '../../state/viewSta
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { FeatureContext } from '../feature';
 import { mountFrozen } from './body';
 import { iceView, landIceText, valueIn } from './chartModel';
+import type { FrozenNeeds } from './here';
 import { frozenPanel } from './panel';
 import { placeKey } from './placeKey';
 import { frozenFeature } from '.';
@@ -97,6 +99,8 @@ describe('ice and snow as a feature', () => {
   function mounted(fetching: (url: string) => Promise<Response>) {
     const panels: unknown[] = [];
     const cards = vi.fn();
+    const gone = vi.fn();
+    const setCamera = vi.fn();
     const refresh = vi.fn();
     const context = {
       base: '/',
@@ -108,11 +112,21 @@ describe('ice and snow as a feature', () => {
           },
         }),
       },
-      cards: { show: cards, open: () => false },
+      cards: {
+        tell: (_by: string, thing: Thing | null) => {
+          if (thing === null) gone();
+          else if ('card' in thing) cards(thing.card);
+        },
+      },
+      camera: { setCamera },
+      change: (next: (state: ViewState) => ViewState) => {
+        next(on);
+      },
+      timeline: { travelling: () => false },
       notify: vi.fn(),
       refresh,
-    } as unknown as FeatureContext<'cards'>;
-    return { shown: mountFrozen(context), panels, refresh, cards };
+    } as unknown as FeatureContext<FrozenNeeds>;
+    return { shown: mountFrozen(context), panels, refresh, cards, gone, setCamera };
   }
 
   it('Given it on, Then it loads once and shows each year, the same year costing nothing', async () => {
@@ -134,8 +148,8 @@ describe('ice and snow as a feature', () => {
     expect(panels.at(-1)).toBeNull();
   });
 
-  it('Given a mark tapped, Then its card; a borehole’s leads to those at its place', async () => {
-    const { shown, refresh, cards } = mounted(fetchJson);
+  it('Given a mark tapped, Then the view flies to it and tells of it, year by year; a borehole’s story leads to those at its place', async () => {
+    const { shown, refresh, cards, setCamera } = mounted(fetchJson);
     shown.pick?.('glacier-alaska');
     expect(cards).not.toHaveBeenCalled();
     shown.show?.(inYear(2020), JD);
@@ -145,13 +159,39 @@ describe('ice and snow as a feature', () => {
     shown.show?.(inYear(2020), JD);
     shown.pick?.('glacier-alaska');
     expect(cards.mock.lastCall?.[0]).toMatchObject({ title: 'Glaciers: Alaska' });
+    // The whole region in view, and its figures those of the year shown.
+    const camera = setCamera.mock.lastCall?.[0] as ViewState['camera'];
+    expect(camera.distance).toBe(1.5);
+    shown.show?.({ ...inYear(2019), camera }, JD);
+    expect((cards.mock.lastCall?.[0] as MarkerCardContent).facts[1]).toEqual([
+      'From 2000 to 2019',
+      'lost 1,228 Gt',
+    ]);
     shown.pick?.('borehole-GTN-P_TSP_0871');
     const card = cards.mock.lastCall?.[0] as MarkerCardContent;
     expect(card.title).toBe('Borehole: Murtèl-Corvatsch 02/87');
     card.related?.[0]?.run();
     expect(cards.mock.lastCall?.[0]).toMatchObject({ title: 'Borehole: Murtèl-Corvatsch 02/00' });
+    expect(setCamera.mock.lastCall?.[0]).toMatchObject({ distance: 1.1 });
     shown.pick?.('nothing');
-    expect(cards).toHaveBeenCalledTimes(3);
+    expect(cards).toHaveBeenCalledTimes(4);
+  });
+
+  it('Given a year before any of them was measured, Then the story goes, and none can be gone to', async () => {
+    const { shown, refresh, cards, gone } = mounted(fetchJson);
+    shown.show?.(inYear(2020), JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.show?.(inYear(2020), JD);
+    shown.pick?.('glacier-alaska');
+    expect(gone).not.toHaveBeenCalled();
+    shown.show?.(inYear(1900), JD);
+    expect(gone).toHaveBeenCalledOnce();
+    cards.mockClear();
+    shown.pick?.('glacier-alaska');
+    shown.pick?.('borehole-GTN-P_TSP_0871');
+    expect(cards).not.toHaveBeenCalled();
   });
 
   it('Given the files do not load, Then its chip says so', async () => {
@@ -172,10 +212,17 @@ describe('ice and snow as a feature', () => {
       base: '/',
       fetchJson,
       globe: { addLayer: () => ({ update }) },
+      cards: { tell: vi.fn() },
+      camera: { setCamera: vi.fn() },
+      timeline: { travelling: () => false },
+      change: vi.fn(),
       notify: vi.fn(),
       refresh,
     } as unknown as FeatureContext;
     expect(frozenFeature.watches(on)[0]).toBe(on.layers);
+    // Where the view is matters only while there are marks to come near to.
+    expect(frozenFeature.watches(on).at(-1)).not.toBeNull();
+    expect(frozenFeature.watches(off).at(-1)).toBeNull();
     const front = frozenFeature.mount(context, context as never);
     front.show?.(off, JD);
     expect(front.load?.()).toBeNull();

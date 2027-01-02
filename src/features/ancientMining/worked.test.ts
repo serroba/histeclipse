@@ -142,7 +142,7 @@ describe('a mine’s card', () => {
     const { title, facts, links, note } = card('Las Médulas');
     expect(title).toBe('Las Médulas');
     expect(facts).toEqual([
-      ['What it is', 'A Roman mine in today’s Spain'],
+      ['What', 'A Roman mine in today’s Spain.'],
       ['Dug for', 'gold'],
       ['Opened', 'between 1 CE and 225 CE'],
       ['Closed', 'between 50 CE and 250 CE'],

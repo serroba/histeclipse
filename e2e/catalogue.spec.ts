@@ -1,4 +1,4 @@
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, readMore, test } from './support';
 
 test('browse all views, return from the impact and check how a layer changes time @acceptance @mobile', async ({
   page,
@@ -97,9 +97,10 @@ test('a fresh dinosaur map shows tappable dinosaur counts with their evidence @a
   );
   expect(index).toBeGreaterThanOrEqual(0);
   await sites.nth(index).click();
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('70–65 million years ago');
   await expect(card).toContainText('Non-avian dinosaurs');
+  await readMore(page);
   await expect(card.locator('a[href*="paleobiodb.org"]').first()).toBeVisible();
 });
 

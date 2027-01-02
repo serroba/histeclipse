@@ -31,6 +31,7 @@ import {
   facing,
   glowPixels,
   pictureCorners,
+  pictureSize,
   pictureWeight,
   type PlacedPicture,
 } from './pictureInSpace';
@@ -162,8 +163,7 @@ export function picturePass(
         return 0;
       }
       hold(shown);
-      const middle = view.project(shown.placed.centre);
-      const size = middle === null ? 0 : middle.scale * view.stretch * shown.placed.extentMly;
+      const size = pictureSize(view, shown.placed);
       const weight = pictureWeight(size, facing(shown.placed, view.eye));
       if (!ready || weight <= 0) {
         delete dataset['pictureInSpace'];

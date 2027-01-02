@@ -19,7 +19,7 @@ import type { BuildReply, GroupRequest, WorkerRequest, Pixels } from './galaxyBu
 import type { GalaxyPlace } from './galaxyVolumes';
 import type { Neighbour } from './neighbours';
 import { famousPictureSky } from './famousPictures';
-import { pictureWeight, placePicture, type PlacedPicture } from './pictureInSpace';
+import { pictureSize, pictureWeight, placePicture, type PlacedPicture } from './pictureInSpace';
 import { picturePass, type Shown } from './picturePass';
 import { FOREGROUND } from './quintetDistances';
 import { frameFurther, INTRUDER_ID, INTRUDER_KPC } from './quintetVolumes';
@@ -304,8 +304,7 @@ export function shownInView(
   const bodiesFor = bodiesShown(bodiesOf, group, front, mapped);
   function drawStellar(view: Projection, shown: Shown) {
     const { dataset } = host.container;
-    const middle = view.project(shown.placed.centre);
-    const weight = pictureWeight((middle?.scale ?? 0) * view.stretch * shown.placed.extentMly, 1);
+    const weight = pictureWeight(pictureSize(view, shown.placed), 1);
     const result = stellar.draw(view, shown.placed, weight);
     if (result === null) return null;
     frame = result;
@@ -342,10 +341,8 @@ export function shownInView(
         return pass.draw(view, shown);
       }
       pass.draw(view, null);
-      const middle = view.project(shown.placed.centre);
-      const size = middle === null ? 0 : middle.scale * view.stretch * shown.placed.extentMly;
       // Unlike a flat picture, a body does not fade as it turns: it is round all the way.
-      const weight = pictureWeight(size, 1);
+      const weight = pictureWeight(pictureSize(view, shown.placed), 1);
       volume.draw(view, bodies, weight, intruder.moved(bodies));
       if (weight > 0) dataset['bodyVolume'] = shown.id;
       else delete dataset['bodyVolume'];

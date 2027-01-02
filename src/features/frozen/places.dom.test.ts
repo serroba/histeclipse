@@ -103,6 +103,7 @@ describe('the cards of its marks', () => {
     const { title, facts } = glacierCard(places, glacier('alaska'), 2019);
     expect(title).toBe('Glaciers: Alaska');
     expect(facts).toEqual([
+      ['What', 'All the glaciers of the region, taken together.'],
       ['From 2000 to 2019', 'lost 1,228 Gt'],
       ['Spread over their ice', '−14.5 m of water'],
       ['In 2019', '−145 ± 31 Gt'],
@@ -112,7 +113,7 @@ describe('the cards of its marks', () => {
       ['Ice surface, 2015–2020†', '−6.2 ± 0.5 m'],
       ['Area of ice in 2000', '89,847 km²'],
     ]);
-    expect(glacierCard(places, glacier('alaska'), 2000).facts[0]?.[1]).toBe('gained 46 Gt');
+    expect(glacierCard(places, glacier('alaska'), 2000).facts[1]?.[1]).toBe('gained 46 Gt');
   });
 
   it('Given a borehole, Then its temperatures and trend, and a way to those that share its dot', () => {
@@ -120,6 +121,9 @@ describe('the cards of its marks', () => {
     const murtel = site('Murtèl-Corvatsch 02/87');
     const { facts, related } = boreholeCard(places, murtel, open);
     expect(facts).toContainEqual(['Trend', '+0.83 °C a decade']);
+    expect(facts[0]?.[1]).toBe('A hole drilled to take the ground’s temperature, in Switzerland.');
+    const american = { ...murtel, country: 'United States' };
+    expect(boreholeCard(places, american, open).facts[0]?.[1]).toContain('in the United States.');
     expect(facts).toContainEqual(['Ground temperature in 2007', '−1.77 °C']);
     expect(facts).toContainEqual(['Ground temperature in 2016', '−1.04 °C']);
     related?.[0]?.run();
@@ -133,6 +137,7 @@ describe('the cards of its marks', () => {
       ([label]) => label,
     );
     expect(labels).toEqual([
+      'What',
       'From 2000 to 2000',
       'Spread over their ice',
       'In 2000',
