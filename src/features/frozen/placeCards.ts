@@ -1,5 +1,5 @@
 /**
- * The cards of the marks Ice and snow puts on the globe (#529): what the glaciers of a region
+ * What is told of the marks Ice and snow puts on the globe (#529): what the glaciers of a region
  * lost, by one method and another, and how a borehole's ground warmed or cooled.
  *
  * Pure.
@@ -72,6 +72,7 @@ export function glacierCard(
   return {
     title: `Glaciers: ${region.label}`,
     facts: [
+      ['What', 'All the glaciers of the region, taken together.'],
       [`From 2000 to ${String(year)}`, changed(mass[row] ?? 0)],
       ['Spread over their ice', `${signed(depth, 1)} m of water`],
       [
@@ -105,7 +106,11 @@ const degrees = (value: number, digits: number): string => `${signed(value, digi
 const alsoHere = ({ boreholes }: IcePlaces, site: Borehole): readonly Borehole[] =>
   boreholes.filter((each) => each !== site && each.lat === site.lat && each.lon === site.lon);
 
-/** A borehole's card; `open` shows another's, for those that share its dot. */
+/** As said of a place in it. */
+const within = (country: string): string =>
+  country === 'United States' ? 'the United States' : country;
+
+/** What is told of a borehole; `open` tells of another, for those that share its dot. */
 export function boreholeCard(
   places: IcePlaces,
   site: Borehole,
@@ -121,7 +126,7 @@ export function boreholeCard(
   return {
     title: `Borehole: ${site.name}`,
     facts: [
-      ['Country', site.country],
+      ['What', `A hole drilled to take the ground’s temperature, in ${within(site.country)}.`],
       [
         'Trend',
         trend === null

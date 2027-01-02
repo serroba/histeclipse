@@ -641,7 +641,8 @@ to somewhere else, lets it go. A step within its story, such as how it was dated
 corner, with the way back over its title. On a phone the corner takes the foot of the screen and the
 marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
 it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes,
-sediment cores, impact craters and caves use it. The other markers still open a card.
+sediment cores, impact craters, caves, dams, Roman mines and the places of Ice and snow use it. The
+other markers still open a card.
 
 ## 9. Keyboard and focus
 

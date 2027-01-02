@@ -9,6 +9,7 @@ import { defaultViewState, withLayer, type ViewState } from '../../state/viewSta
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { FeatureContext } from '../feature';
 import { mountAncientMining } from './body';
 import { ancientMiningFeature } from '.';
@@ -28,6 +29,8 @@ const JD = 2451545;
 function mounted() {
   const drawn: ReturnType<typeof vi.fn>[] = [];
   const cards: MarkerCardContent[] = [];
+  const setCamera = vi.fn();
+  let told = false;
   const refresh = vi.fn();
   const context = {
     base: '/',
@@ -40,10 +43,19 @@ function mounted() {
       },
     },
     timeline: { travelling: () => false },
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+    cards: {
+      tell: (_by: string, thing: Thing | null) => {
+        told = thing !== null;
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+    },
+    camera: { setCamera },
+    change: (next: (state: ViewState) => ViewState) => {
+      next(on);
+    },
     refresh,
     notify: vi.fn(),
-  } as unknown as FeatureContext<'cards' | 'timeline'>;
+  } as unknown as FeatureContext<'cards' | 'camera' | 'timeline'>;
   const feature = mountAncientMining(context);
   const names = drawn.at(-1);
   return {
@@ -51,6 +63,8 @@ function mounted() {
     context,
     refresh,
     cards,
+    setCamera,
+    told: () => told,
     lights: drawn.slice(0, -1),
     named: () => names?.mock.lastCall?.[0] as readonly RingPin[] | null | undefined,
   };
@@ -100,12 +114,20 @@ describe('the Roman mines on the globe (#2079)', () => {
     expect(gold?.mock.calls.length).toBe(before + 1);
   });
 
-  it('Given a name tapped, Then its card opens; a name no longer known opens none', async () => {
-    const { feature, cards, named } = await loaded();
+  it('Given a name tapped, Then the view flies to it and tells of it, and lets it go once out of work; a name not known does nothing', async () => {
+    const { feature, cards, named, setCamera, told } = await loaded();
     const mine = named()?.find(({ label }) => label === 'Las Médulas');
     feature.pick?.(String(mine?.index));
     feature.pick?.('99999');
     expect(cards.map(({ title }) => title)).toEqual(['Las Médulas']);
+    expect(cards[0]?.facts[0]).toEqual(['What', 'A Roman mine in today’s Spain.']);
+    const [latitude = 0, longitude = 0] = mine?.at ?? [];
+    const camera = { target: { latitude, longitude }, distance: 1.05 };
+    expect(setCamera.mock.calls).toEqual([[camera]]);
+    feature.show?.({ ...inYear(150), camera }, JD);
+    expect(told()).toBe(true);
+    feature.show?.({ ...inYear(1500), camera }, JD);
+    expect(told()).toBe(false);
   });
 
   it('Given the layer turned off, Then its lights and names go, once', async () => {
@@ -119,6 +141,9 @@ describe('the Roman mines on the globe (#2079)', () => {
 
   it('Given its front, Then it watches the layers and wants its body only over the years', () => {
     expect(ancientMiningFeature.watches(on)[0]).toBe(on.layers);
+    const near = { ...on, camera: { ...on.camera, distance: 1.1 } };
+    expect(ancientMiningFeature.watches(near).at(-1)).toBe(near.camera);
+    expect(ancientMiningFeature.watches({ ...near, ma: 66 }).at(-1)).toBeNull();
     expect(ancientMiningFeature.picks).toBe('mine');
     const { context } = mounted();
     const front = ancientMiningFeature.mount(context, context);

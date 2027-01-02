@@ -162,17 +162,34 @@ test('over the years, Ice and snow charts its records beside the globe (#529) @a
     await control.click();
     await expect(original).toBeHidden();
   });
-  await test.step('When a region of glaciers is tapped, Then its card gives what it lost', async () => {
+  await test.step('When a region of glaciers is tapped, Then the view goes there, and its story gives what it lost', async () => {
     await page.goto('./?t=2023-06-21T18:00&layers=frozen&cam=62,-140,3.2');
     await globeRendered(page);
     await expect(page.locator('[data-frozen-ground="2019–2023"]')).toBeAttached();
     await expect(page.locator('.borehole-mark:visible').first()).toBeVisible();
     await page.locator('[data-pick="frozen:glacier-alaska"]').click();
-    const card = page.getByRole('dialog', { name: 'Glaciers: Alaska' });
-    await expect(card).toContainText('lost 1,474 Gt');
+    const told = page.getByTestId('thing');
+    await expect(told.getByRole('heading')).toHaveText('Glaciers: Alaska');
+    await expect(told).toContainText('lost 1,474 Gt');
+    await expect(page).toHaveURL(/cam=[\d.]+,-[\d.]+,1\.5/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  });
+  await test.step('And its panel waits under the story, and is back clear of its name once it is put away', async () => {
+    const told = page.getByTestId('thing');
+    await expect(panel).toBeHidden();
+    await told.getByRole('button', { name: 'Put away' }).click();
+    await expect(panel).toBeVisible();
+    const [name, column] = await Promise.all([
+      told.boundingBox(),
+      page.locator('.globe-panels').boundingBox(),
+    ]);
+    if (name === null || column === null) throw new Error('nothing to measure');
+    // One above the other, either way up: a phone has the panel as a sheet at its foot.
+    expect(
+      Math.max(column.y - (name.y + name.height), name.y - (column.y + column.height)),
+    ).toBeGreaterThanOrEqual(0);
   });
   await test.step('Given 2023 without it, Then no panel', async () => {
-    await page.keyboard.press('Escape');
     await turnOnLayer(page, 'Ice and snow', false);
     await expect(panel).toBeHidden();
   });
@@ -217,17 +234,21 @@ test('in Roman years, Ancient mining lights Rome’s mines, and a named one says
     await globeRendered(page);
     await expect(mine).toBeVisible();
   });
-  await test.step('When Riotinto is tapped, Then its card gives its metals, its years and Oxford', async () => {
+  await test.step('When Riotinto is tapped, Then the view goes there, and its story gives its metals, its years and Oxford', async () => {
     await mine.click();
-    const card = page.getByRole('dialog', { name: 'Riotinto' });
-    await expect(card).toContainText('silver, copper and iron');
-    await expect(card).toContainText('not before 100 BCE');
+    const told = page.getByTestId('thing');
+    await expect(told.getByRole('heading')).toHaveText('Riotinto');
+    await expect(told).toContainText('silver, copper and iron');
+    await expect(told).toContainText('not before 100 BCE');
+    await expect(page).toHaveURL(/cam=37\.\d+,-6\.\d+,1\.05/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await told.getByText('More about it').click();
     await expect(
-      card.getByRole('link', { name: /Oxford’s database of Roman mines/ }),
+      told.getByRole('link', { name: /Oxford’s database of Roman mines/ }),
     ).toBeVisible();
   });
-  await test.step('Given 1500, Then no Roman mine shows', async () => {
-    await page.keyboard.press('Escape');
+  await test.step('Given 1500, the story put away, Then no Roman mine shows', async () => {
+    await page.getByTestId('thing').getByRole('button', { name: 'Put away' }).click();
     await expect(mine).toBeVisible();
     await showYear(page, '1500');
     await expect(mine).toBeHidden();
@@ -264,13 +285,16 @@ test('over the years, Dams lights each from the year it was built, names the lar
     await expect(label).toHaveText('Room for water behind dams, 1970: 3,311 km³, 47% of 2023’s');
     await expect(kariba).toBeVisible();
   });
-  await test.step('When Kariba is tapped, Then its card gives its river, its year and its room', async () => {
+  await test.step('When Kariba is tapped, Then the view goes there, and its story gives its river, its year and its room', async () => {
     await kariba.click();
-    const card = page.getByRole('dialog', { name: 'Kariba' });
-    await expect(card).toContainText('A dam in Zimbabwe and Zambia');
-    await expect(card).toContainText('Zambezi');
-    await expect(card).toContainText('1959 CE');
-    await expect(card).toContainText('185 km³');
+    const told = page.getByTestId('thing');
+    await expect(told.getByRole('heading')).toHaveText('Kariba');
+    await expect(told).toContainText('A dam in Zimbabwe and Zambia');
+    await expect(told).toContainText('Zambezi');
+    await expect(told).toContainText('1959 CE');
+    await expect(told).toContainText('185 km³');
+    await expect(page).toHaveURL(/cam=-16\.\d+,28\.\d+,1\.08/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });
