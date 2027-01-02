@@ -286,6 +286,7 @@ test('inspect a specimen’s genus and return to the original evidence @mobile @
     .locator('[data-find="archaeopteryx-berlin"]')
     .click({ force: true });
   const card = page.getByTestId('thing');
+  await card.getByText('Where next?', { exact: true }).click();
   await card.getByRole('button', { name: 'Explore Archaeopteryx on the time tree' }).click();
   await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText(
     'Archaeopteryx',
