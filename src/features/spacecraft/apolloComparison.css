@@ -1,0 +1,14 @@
+.apollo-comparison {
+  & summary {
+    padding-block: 5px;
+  }
+
+  & button[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  & p:not(:empty) {
+    margin-top: 6px;
+  }
+}

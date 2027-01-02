@@ -339,11 +339,26 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/image-article/apod-1996-february-19-periodic-comet-swift-tuttle/"
   },
+  "apollo17Houston": {
+    "name": "NASA · Apollo 17 samples in Houston",
+    "kind": "reference",
+    "url": "https://www.nasa.gov/history/50-years-ago-apollo-17-astronauts-return-to-houston/"
+  },
   "apollo8Earthrise": {
     "name": "Apollo 8: Earthrise (AS08-14-2383)",
     "kind": "imagery",
     "url": "https://images.nasa.gov/details/as08-14-2383",
     "licence": "NASA, public domain"
+  },
+  "apolloFirstRange": {
+    "name": "Apache Point · First lunar returns",
+    "kind": "reference",
+    "url": "https://tmurphy.physics.ucsd.edu/apollo/first_range.html"
+  },
+  "apolloStageWidth": {
+    "name": "NASA · Apollo 11 descent stage",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_11.pdf#page=105"
   },
   "apolloSurveyorPhoto": {
     "name": "NASA · Conrad at Surveyor 3",
@@ -937,6 +952,11 @@
     "name": "Bintanja & van de Wal 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature07158"
+  },
+  "bipmMetre": {
+    "name": "BIPM · The metre",
+    "kind": "reference",
+    "url": "https://www.bipm.org/en/si-base-units/metre"
   },
   "birrCastle": {
     "name": "Birr Castle: the Great Telescope",
@@ -4783,6 +4803,16 @@
     "url": "https://ilostat.ilo.org/databases/iloest/description/",
     "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
   },
+  "ilrsReflectors": {
+    "name": "ILRS · Apollo and Luna reflectors",
+    "kind": "reference",
+    "url": "https://ilrs.gsfc.nasa.gov/missions/satellite_missions/current_missions/ap11_general.html"
+  },
+  "ilrsStationMap": {
+    "name": "ILRS · Laser ranging stations",
+    "kind": "reference",
+    "url": "https://ilrs.gsfc.nasa.gov/network/stations/ILRS_Stations_Map.html"
+  },
   "imbie": {
     "name": "IMBIE",
     "kind": "dataset",
@@ -6110,6 +6140,12 @@
     "kind": "imagery",
     "url": "https://lroc.im-ldi.com/featured_sites/apollo-17/simple-traverse"
   },
+  "lrocSites": {
+    "name": "LROC · Apollo photographs and overlays",
+    "kind": "imagery",
+    "licence": "NASA/GSFC/Intuitive Machines. Educational use with credit. Commercial use requires permission. https://lroc.im-ldi.com/about/terms",
+    "url": "https://lroc.im-ldi.com/featured_sites"
+  },
   "lu2010": {
     "name": "Lü et al. 2010",
     "kind": "paper",
@@ -6752,6 +6788,11 @@
     "url": "https://doi.org/10.1007/s41114-019-0024-0",
     "licence": "CC BY 4.0"
   },
+  "meyer74220": {
+    "name": "Lunar Sample Compendium · 74220",
+    "kind": "reference",
+    "url": "https://curator.jsc.nasa.gov/lunar/lsc/74220.pdf"
+  },
   "meyerBerthaudDecombeix2007": {
     "name": "Meyer-Berthaud & Decombeix 2007",
     "kind": "paper",
@@ -6909,6 +6950,36 @@
     "url": "https://doi.org/10.1038/s41559-024-02461-1",
     "licence": "CC BY 4.0"
   },
+  "moonBallisticFlight": {
+    "name": "NASA Glenn · ballistic flight",
+    "kind": "reference",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ballistic-flight-equations/"
+  },
+  "moonCameraStops": {
+    "name": "NASA · Moon and Stars",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/image-article/apod-2001-september-6-moon-and-stars/"
+  },
+  "moonCrewTerrain": {
+    "name": "Apollo Lunar Surface Journal · terrain",
+    "kind": "reference",
+    "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/WOTM/WOTM-Terrain.html"
+  },
+  "moonCrossbar": {
+    "name": "NASA · Aldrin and the flag",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5875.html"
+  },
+  "moonDampedPole": {
+    "name": "MIT · damped motion",
+    "kind": "reference",
+    "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/7e212064ad281d00e1dac893b1f722a7_MIT18_03SCF11_s13_2text.pdf"
+  },
+  "moonGravityValues": {
+    "name": "NASA · Moon and Earth gravity",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+  },
   "moonImpactRun": {
     "name": "The site’s simulated Moon-forming impact",
     "kind": "dataset",
@@ -6921,6 +6992,16 @@
     "kind": "imagery",
     "url": "https://svs.gsfc.nasa.gov/4720",
     "licence": "NASA, public domain"
+  },
+  "moonOpticalLimit": {
+    "name": "NASA Space Math · diffraction",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Electromagnetic_Math.pdf#page=110"
+  },
+  "moonParallelShadows": {
+    "name": "NASA · perspective in parallel shadows",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/image-article/apod-2016-november-26-east-to-west-light-and-shadow/"
   },
   "moore2016": {
     "name": "Moore et al. 2016",
@@ -7130,6 +7211,11 @@
     "url": "https://www.archives.gov/press/press-releases/2009/nr09-28-images",
     "licence": "Summary of historical records. No images reproduced."
   },
+  "nasa74220": {
+    "name": "NASA · Apollo sample 74220",
+    "kind": "catalogue",
+    "url": "https://curator.jsc.nasa.gov/lunar/samplecatalog/sampleinfo.cfm?sample=74220"
+  },
   "nasaAriel": {
     "name": "NASA: Ariel",
     "kind": "reference",
@@ -7271,6 +7357,16 @@
     "name": "NASA IXPE, BL Lacertae",
     "kind": "reference",
     "url": "https://www.nasa.gov/missions/ixpe/nasas-ixpe-reveals-x-ray-generating-particles-in-black-hole-jets/"
+  },
+  "nasaLuna16": {
+    "name": "NASA · Luna 16 sample return",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/photojournal/luna-16/"
+  },
+  "nasaMeteoriteOrigins": {
+    "name": "NASA · Meteorite origins",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/meteors-meteorites/facts/"
   },
   "nasaMilkyWaySize": {
     "name": "NASA Science, How Big is Our Galaxy, the Milky Way?",
@@ -10505,6 +10601,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5066/P1WKQ63T",
     "licence": "Public domain (US government work)"
+  },
+  "usgsPeleTears": {
+    "name": "USGS · Pele’s tears",
+    "kind": "reference",
+    "url": "https://www.usgs.gov/media/images/lava-fountain-reaches-high-445-m-1460-ft-during-episode-30"
   },
   "usoskin2005": {
     "name": "Usoskin et al. 2005",

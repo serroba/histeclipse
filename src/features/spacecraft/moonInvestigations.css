@@ -1,0 +1,8 @@
+/* Let a long experiment scroll inside its card. Opening more detail gives reading priority. */
+@media (width <= 740px) and (orientation: portrait) {
+  .sky-notes.thing-notes[data-open]:has(
+      :where(.moon-physics, .lunar-ranging, .lunar-sample, .apollo-comparison)
+    ):not(:has(details[open])) {
+    max-height: min(38dvh, max(140px, 50dvh - var(--hud-bottom, 0px) - 12px));
+  }
+}

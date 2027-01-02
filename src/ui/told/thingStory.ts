@@ -95,13 +95,18 @@ function folded(
   ];
 }
 
-export function thingStory(card: MarkerCardContent, before: Before): Story {
-  const leads = card.facts.slice(0, before.inSight);
-  const steps: readonly RelatedStep[] = [
+function onward(card: MarkerCardContent): readonly RelatedStep[] {
+  return [
     ...(card.action === undefined ? [] : [{ ...card.action, explain: '' }]),
     // The way back stands over its title (`thingName.ts`).
     ...(card.related ?? []).filter(({ back }) => back !== true),
   ];
+}
+
+export function thingStory(card: MarkerCardContent, before: Before): Story {
+  const count = card.primaryWays ?? 2;
+  const leads = card.facts.slice(0, before.inSight);
+  const steps = onward(card);
   // A step within a story was asked for: it opens in full.
   const asked = card.related?.some(({ back }) => back === true) === true;
   const kept = before.drawn !== null && before.drawn.model === card.model ? before.drawn : null;
@@ -117,9 +122,9 @@ export function thingStory(card: MarkerCardContent, before: Before): Story {
       ...cardPicture(card.image),
       ...(asked ? [] : figure),
       ...(card.pictures === undefined ? [] : [thingPictures(card.pictures)]),
-      ...firstWays(steps.slice(0, 2), true),
+      ...firstWays(steps.slice(0, count), true),
       ...folded(card, card.facts.slice(before.inSight), before.open || asked),
-      ...waysOn(steps.slice(2), asked),
+      ...waysOn(steps.slice(count), asked),
     ],
   };
 }

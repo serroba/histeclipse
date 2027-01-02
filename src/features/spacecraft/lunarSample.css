@@ -1,0 +1,21 @@
+.lunar-sample {
+  display: grid;
+  gap: 8px;
+
+  & [role='group'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  & button {
+    flex: 1 0 auto;
+    padding-inline: 6px;
+  }
+
+  & button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+}

@@ -434,3 +434,9 @@ flags, UNdata and UNSD attribution. Link to the files without preloading them.
    a country with no heat series, a gap and retry. For a rollback restore the previous
    overview, pin and fixtures together. Rolling back to 1.1.0 restores the Danish subset
    of supply and conversion. Restore the matching viewer code with the pin.
+
+## Apollo landing sites
+
+Keep the records, experiments and source links in the viewer. The optional photographs and hardware or walking route annotations come from [Universe](https://github.com/serroba/histeclipse-universe#apollo-landing-sites). Only the photograph button requests the manifest, one record and one image. Each overlay loads separately on first use. A missing overlay leaves the photograph in place. Source links still work without the provider.
+
+The six LROC photographs and registered overlays are for [credited educational use](https://lroc.im-ldi.com/about/terms), NASA/GSFC/Intuitive Machines. Credit AS12-48-7134 to NASA / Alan Bean. Keep the Jodrell Bank chart, JPL camera record and JAXA comparison linked at source. Keep raw images in the private archive. For each new release, follow Universe’s source ledger and build instructions, then verify the public manifest, files and CORS before updating the viewer pin and the eight JSON files in `e2e/fixtures/apollo/`. Keep old releases available. Recheck the transfer sample and the photo reader tests.

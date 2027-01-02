@@ -18,7 +18,7 @@ import { allTelescopes } from '../../ui/told/allTelescopes';
 import { beyond } from '../../ui/told/beyond';
 import type { SceneCraft } from './craftLayer';
 import { onCraft } from './craftModels';
-import { apolloEvidence } from './apolloEvidence';
+import { moonInvestigations } from './moonInvestigations';
 import { craftPictures } from './craftPictures';
 import { craftStory } from './craftStory';
 import { discoveries } from './gaia';
@@ -76,6 +76,7 @@ function ways(
   craft: Craft,
   more: {
     readonly telescope: boolean;
+    readonly moon: ReturnType<typeof moonInvestigations>;
     /** Open an observation in the craft’s place, then return to its record. */
     readonly show: (finds: MarkerCardContent) => void;
     readonly back: () => void;
@@ -86,7 +87,7 @@ function ways(
   };
   return [
     ...(craft.id.toLowerCase() === GAIA ? [discoveries(context, more.show, more.back, visit)] : []),
-    ...apolloEvidence(craft, more.show, more.back),
+    ...more.moon.ways(craft, record.craft, more.show, more.back),
     ...follow(context, missionNamed(record.missions, craft.id), followed),
     ...(more.telescope ? [allTelescopes(context)] : []),
   ];
@@ -128,11 +129,21 @@ function toward(
       ];
 }
 
+function flightEnded(picked: Picked | null, now: Flying | null): boolean {
+  if (picked === null || now === null || !picked.flying) return false;
+  return !now.craft.some(({ id }) => id === picked.id);
+}
+
+function leftSite(picked: Picked | null, state: ViewState): boolean {
+  return !picked || !state.layers.has('spacecraft') || state.selection !== null;
+}
+
 export function craftTeller(
   context: FeatureContext<SpacecraftNeeds>,
   telescope: (craft: string) => Telescope | undefined,
 ): CraftTeller {
   const pictures = craftPictures(context);
+  const moon = moonInvestigations(context);
   let flying: Flying | null = null;
   let picked: Picked | null = null;
   let told = '';
@@ -143,6 +154,7 @@ export function craftTeller(
       card,
       stays,
       away: () => {
+        moon.leave(true);
         picked = null;
         told = '';
       },
@@ -157,9 +169,7 @@ export function craftTeller(
       return;
     }
     const { record, followed, on } = flying;
-    pictures.ask(() => {
-      context.refresh();
-    });
+    pictures.ask(context.refresh.bind(context));
     const [own, shots] = [telescope(craft.id), pictures.of(craft.id)];
     // The moments of one craft, with nothing more known of it, cost nothing.
     const next = [craft.id, own !== undefined, shots !== undefined, followed].join(' ');
@@ -170,6 +180,7 @@ export function craftTeller(
       telescope: own,
       pictures: shots,
       related: ways(context, flying, craft, {
+        moon,
         telescope: own !== undefined,
         show(detail) {
           if (craft.id.toLowerCase() === GAIA) tell('gaia finds', detail, true);
@@ -189,6 +200,8 @@ export function craftTeller(
       if (flying === null) return;
       const from = flying;
       if (!from.record.craft.some((each) => each.id === id)) return;
+      moon.leave();
+      told = '';
       const camera = outTo(from, id);
       context.change((state) => {
         const [view, next] = toward(state, id, from, camera);
@@ -203,8 +216,10 @@ export function craftTeller(
     show(state, now) {
       flying = now;
       if (now?.on !== null || picked?.focus !== state.focus) picked = null;
-      // Its flight is over by the moment shown.
-      else if (picked.flying && !now.craft.some(({ id }) => id === picked?.id)) picked = null;
+      if (leftSite(picked, state)) moon.leave();
+      // The Surveyor story deliberately visits dates before Intrepid flew.
+      if (now && moon.update(state, now.jdTT)) return;
+      if (flightEnded(picked, now)) picked = null;
       say(now?.on ?? picked?.id ?? null);
     },
   };

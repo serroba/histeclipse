@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createStore } from '../state/store';
 import { defaultViewState } from '../state/viewState';
+import { lateTimeline } from './part';
 import type { LaunchesContext } from './spacecraft';
 import { mountTimeBars } from './timeBars';
 
@@ -12,6 +13,7 @@ const launches = {
   show: vi.fn(),
   render: vi.fn(),
   earthFace: vi.fn((jd: number) => jd + 1),
+  spacecraftStory: vi.fn(),
 };
 const ozone = {
   root: document.createElement('div'),
@@ -48,5 +50,16 @@ describe('the bars that run the time in place of the years’ own (#805)', () =>
     expect(launches.render).toHaveBeenCalledWith(state);
     expect(ozone.render).toHaveBeenCalledWith(state);
     expect(bars.earthFace(10)).toBe(11);
+    const late = lateTimeline(540);
+    const changed = vi.fn();
+    const days = [2451545, 2451546];
+    expect(late.timeline.spacecraftStory?.(days, changed)).toBeUndefined();
+    late.bind({
+      years: { travelling: () => false },
+      deepTime: { playing: () => false, paused: () => false, oldest: () => 540 },
+      launches: bars,
+    });
+    late.timeline.spacecraftStory?.(days, changed);
+    expect(launches.spacecraftStory).toHaveBeenCalledExactlyOnceWith(days, changed);
   });
 });
