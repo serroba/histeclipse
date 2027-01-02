@@ -36,5 +36,6 @@ export function mountTimeBars(context: LaunchesContext): LaunchesPart {
       ozone.render(state);
     },
     earthFace: launches.earthFace,
+    spacecraftStory: launches.spacecraftStory,
   };
 }

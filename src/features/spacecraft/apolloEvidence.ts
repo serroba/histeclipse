@@ -1,20 +1,27 @@
 import type { Craft } from '../../data/spacecraft';
 import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 
-type RecordCard = Pick<MarkerCardContent, 'title' | 'facts'>;
+import { apolloComparison } from './apolloComparison';
+
+type RecordCard = Pick<MarkerCardContent, 'title' | 'facts'> & {
+  readonly photo?: string;
+  readonly comparison?: 'eagle' | 'falcon';
+};
 
 const tracking: RecordCard = {
   title: 'Who tracked Eagle?',
+  comparison: 'eagle',
   facts: [
     [
       '20 July 1969',
-      'On [Jodrell Bank’s chart](jodrellEagle) (PDF, page 29), the Doppler shift steadies as Eagle lands. The British observatory’s 50-foot telescope tracked the lander’s motion by changes in radio frequency. It could not identify the crew. The Lovell Telescope followed Luna 15.',
+      'See [Jodrell Bank’s chart](jodrellEagle) (PDF, p. 29). Its 50-foot telescope tracked Eagle’s motion by the Doppler shift, which steadied at landing. Radio frequency cannot identify the crew. The Lovell Telescope tracked Luna 15.',
     ],
   ],
 };
 
 const terrain: RecordCard = {
   title: 'Can you match the skyline?',
+  comparison: 'falcon',
   facts: [
     [
       '1971 and 2008',
@@ -35,6 +42,7 @@ const camera = [
   },
   {
     title: 'A visit to Surveyor 3',
+    photo: 'surveyor',
     facts: [
       [
         '20 November 1969',
@@ -65,10 +73,11 @@ const camera = [
 function orbit(number: string, place: string): RecordCard {
   return {
     title: `Apollo ${number} from orbit`,
+    photo: `apollo-${number}`,
     facts: [
       [
         'What',
-        `Find the lander ${place} on [the orbital map of Apollo ${number}](lrocApollo${number}). The route is drawn over a photograph taken decades later. Visible paths show disturbed soil. Individual bootprints are too small to see.`,
+        `Look ${place} on [the orbital map of Apollo ${number}](lrocApollo${number}). Paths show disturbed soil. Bootprints are too small to see.`,
       ],
     ],
   };
@@ -90,6 +99,7 @@ export function apolloEvidence(
   craft: Pick<Craft, 'id' | 'name'>,
   show: (card: MarkerCardContent) => void,
   back: () => void,
+  tools?: { extra: readonly RelatedStep[]; photo(site: string): void },
 ): RelatedStep[] {
   const pages = records.get(craft.id);
   if (!pages) return [];
@@ -101,13 +111,34 @@ export function apolloEvidence(
       run() {
         const previous = pages[index - 1];
         const next = pages[index + 1];
+        const photo = page.photo;
+        const inspect =
+          photo !== undefined && tools
+            ? [
+                {
+                  label: photo === 'surveyor' ? 'View surface photo' : 'View orbital photo',
+                  explain: '',
+                  run: () => {
+                    tools.photo(photo);
+                  },
+                },
+              ]
+            : [];
+        const actions = [
+          ...inspect,
+          ...(previous ? [step(previous, index - 1, 'Previous')] : []),
+          ...(next ? [step(next, index + 1, next.title)] : []),
+          ...(index === 0 && tools ? tools.extra : []),
+        ];
         show({
-          ...page,
+          title: page.title,
+          facts: page.facts,
+          primaryWays: 3,
+          ...(page.comparison && tools ? { guide: [apolloComparison(page.comparison)] } : {}),
           links: [],
           related: [
             { label: `Back to ${craft.name}`, explain: '', back: true, run: back },
-            ...(previous ? [step(previous, index - 1, 'Previous')] : []),
-            ...(next ? [step(next, index + 1, next.title)] : []),
+            ...actions,
           ],
         });
       },

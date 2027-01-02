@@ -16,9 +16,10 @@ import { missionNamed, missions, type Mission } from '../../data/spacecraftMissi
 import { momentJulianDay, spacecraftPlays, type ViewState } from '../../state/viewState';
 import { julianDayNumber } from '../../time/julianDay';
 import { createDayTrack, type DayView } from '../../ui/dayTrack';
+import { elementAt } from '../../util/arrays';
 import { errorMessage } from '../../util/errors';
-import type { PartContext } from '../part';
-import { dayPlay } from './dayPlay';
+import type { PartContext, StoryClock, Timeline } from '../part';
+import { dayPlay, type DayPlay } from './dayPlay';
 import { launchMoments } from './launchList';
 import { departures } from './launchPace';
 import { launchesProgram, missionProgram, today, type Program } from './programs';
@@ -41,7 +42,18 @@ export interface LaunchesPart {
   readonly render: (state: ViewState) => void;
   /** The moment Earth's face is turned to at `jd` (UT JD), whole days while it plays fast. */
   readonly earthFace: (jd: number) => number;
+  readonly spacecraftStory: NonNullable<Timeline['spacecraftStory']>;
 }
+
+interface Story extends StoryClock {
+  pace(): number;
+  end(): number;
+  ended(): void;
+  moved(): void;
+}
+
+/** Each gap takes the same time, even a day between two gaps of years. */
+const CHAPTER_SECONDS = 5;
 
 /** How far the camera is from the body in focus, Earth radii. */
 function sight(state: ViewState): number {
@@ -119,23 +131,159 @@ function launchTrack(handlers: Parameters<typeof createDayTrack>[1]) {
   );
 }
 
+/** Clamp each leg to the chapter's minute before starting the next one. */
+function storyControls(
+  days: readonly number[],
+  changed: (index: number, playing: boolean) => void,
+  clock: {
+    readonly play: DayPlay;
+    readonly at: () => number;
+    readonly setMoment: (jd: number) => void;
+    readonly active: () => boolean;
+    readonly release: (resume: boolean) => void;
+  },
+): Story {
+  const { play, at, setMoment, active, release } = clock;
+  const chapter = () => {
+    const jd = at();
+    return days.findLastIndex((day) => day <= jd);
+  };
+  let index = Math.max(0, chapter());
+  const current: Story = {
+    pace: () => (current.end() - elementAt(days, index)) / CHAPTER_SECONDS,
+    end: () => elementAt(days, index + 1),
+    ended() {
+      index += 1;
+      if (index < days.length - 1) play.start();
+      changed(index, play.playing);
+    },
+    moved() {
+      const next = Math.max(0, chapter());
+      const stopped = play.stop();
+      if (next === index && !stopped) return;
+      index = next;
+      changed(index, false);
+    },
+    seek(to) {
+      if (!active()) return;
+      const jd = elementAt(days, to);
+      play.stop();
+      index = to;
+      setMoment(jd);
+      if (active()) changed(index, false);
+    },
+    play() {
+      if (!active() || play.playing) return;
+      if (chapter() < 0 || index === days.length - 1) {
+        index = 0;
+        setMoment(elementAt(days, 0));
+      }
+      if (!active()) return;
+      play.start();
+      changed(index, true);
+    },
+    pause() {
+      if (active() && play.stop()) changed(index, false);
+    },
+    close(resume = false) {
+      if (!active()) return;
+      release(resume);
+    },
+  };
+
+  return current;
+}
+
+/** One player for the bar and any story borrowing it. */
+function launchesClock(
+  store: LaunchesContext['store'],
+  pace: (jd: number) => number,
+  end: () => number,
+  redraw: () => void,
+) {
+  let story: Story | null = null;
+  let shown: ViewState['time'] | null = null;
+  const at = () => momentJulianDay(store.get().time);
+  const play = dayPlay({
+    pace: (jd) => story?.pace() ?? pace(jd),
+    at,
+    go: setMoment,
+    end: () => story?.end() ?? end(),
+    ended() {
+      if (story === null) redraw();
+      else story.ended();
+    },
+  });
+
+  function setMoment(jd: number): void {
+    const time = momentAt(julianDayNumber(jd));
+    shown = time;
+    store.set((state) => ({ ...state, time, selection: null }));
+  }
+
+  const spacecraftStory: LaunchesPart['spacecraftStory'] = (dates, changed) => {
+    if (!spacecraftPlays(store.get()) || dates.length < 2) return;
+    // The shared clock resolves minutes. Never start a leg whose endpoints coincide.
+    const days = dates.map((jd) => momentJulianDay(momentAt(julianDayNumber(jd))));
+    if (days.some((day, i) => i > 0 && day <= elementAt(days, i - 1))) return;
+
+    const wasPlaying = play.stop();
+    shown = store.get().time;
+
+    const current = storyControls(days, changed, {
+      play,
+      at,
+      setMoment,
+      active: () => story === current,
+      release(resume) {
+        story = null;
+        play.stop();
+        shown = store.get().time;
+        if (resume && wasPlaying) play.start();
+        redraw();
+      },
+    });
+    story = current;
+    redraw();
+    return current;
+  };
+
+  return {
+    play,
+    setMoment,
+    spacecraftStory,
+    borrowed: () => story !== null,
+    leave() {
+      story = null;
+      play.stop();
+    },
+    render: (state: ViewState) => {
+      if (state.interior === null && state.time === shown) return;
+      if (story !== null) {
+        shown = state.time;
+        story.moved();
+      } else if (play.stop()) redraw();
+    },
+  };
+}
+
 export function mountLaunches(context: LaunchesContext): LaunchesPart {
   const { store } = context;
   // What plays, and at how many hours a second: a new program starts at its own pace.
   let program: Program | null = null;
   let speed = 0;
-  let shown: ViewState['time'] | null = null;
   const redraw = () => {
     show(store.get());
   };
   const programs = programsLoader(context, redraw);
-  const play = dayPlay({
-    pace: (jd) => program?.pace(jd, speed, sight(store.get())) ?? 1,
-    at: () => momentJulianDay(store.get().time),
-    go: setMoment,
-    end: () => program?.last() ?? today(),
-    ended: redraw,
-  });
+
+  const clock = launchesClock(
+    store,
+    (jd) => program?.pace(jd, speed, sight(store.get())) ?? 1,
+    () => program?.last() ?? today(),
+    redraw,
+  );
+  const { play, setMoment } = clock;
   const track = launchTrack({
     onDay(jd) {
       stop();
@@ -158,13 +306,18 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
 
   function show(state: ViewState): void {
     if (!spacecraftPlays(state)) {
-      stop();
+      clock.leave();
       track.render(null);
       return;
     }
     context.history.root.setAttribute('data-lent', '');
     context.history.extras.hidden = true;
     context.history.stop();
+    if (clock.borrowed()) {
+      // The story card carries the controls while it borrows this player.
+      track.render(null);
+      return;
+    }
     const next = programs.for(state);
     if (next === null) programs.load();
     if (next !== program) {
@@ -173,12 +326,6 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
       stop();
     }
     track.render(next === null ? null : programView(state, next, play.playing, speed));
-  }
-
-  function setMoment(jd: number): void {
-    const time = momentAt(julianDayNumber(jd));
-    shown = time;
-    store.set((state) => ({ ...state, time, selection: null }));
   }
 
   function start(): void {
@@ -200,9 +347,8 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
     root: track.root,
     extras: track.extras,
     show,
-    render(state) {
-      if (play.playing && (state.interior !== null || state.time !== shown)) stop();
-    },
+    spacecraftStory: clock.spacecraftStory,
+    render: clock.render,
     earthFace: (jd) => play.face(jd),
   };
 }

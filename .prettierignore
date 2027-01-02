@@ -36,6 +36,7 @@ e2e/fixtures/mines/*.json
 e2e/fixtures/mine-outlines/*.json
 e2e/fixtures/moon-impact/*.json
 e2e/fixtures/closeup/*.json
+e2e/fixtures/apollo/*.json
 
 guide-report.local.md
 

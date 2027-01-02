@@ -115,6 +115,17 @@ export function lateEphemerides(): {
   };
 }
 
+/** A sequence of dated chapters using the launches' clock. */
+export interface StoryClock {
+  /** Pause and jump to this chapter, counting from zero. */
+  seek(index: number): void;
+  /** Continue from the moment shown, or replay from the beginning after the last chapter. */
+  play(): void;
+  pause(): void;
+  /** Return the clock. On Back, resume a launch that was already playing. */
+  close(resume?: boolean): void;
+}
+
 /** What parts ask of time's playing: answered by the years and deep time once mounted (#606). */
 export interface Timeline {
   /** Whether the reader is travelling through the years: today's maps rest then. */
@@ -128,13 +139,18 @@ export interface Timeline {
   /** The moment (UT JD) Earth's face is shown turned to at `jd`: while the launches play fast,
    * a whole day from where they started, so the globe holds still as the planets go on (#770). */
   earthFace(jd: number): number;
+  /** Lend the clock to a story, its chapters in increasing UT Julian days. */
+  spacecraftStory?(
+    dates: readonly number[],
+    changed: (index: number, playing: boolean) => void,
+  ): StoryClock | undefined;
 }
 
 /** The parts that keep time's playing. */
 interface TimeKeepers {
   readonly years: { travelling(): boolean };
   readonly deepTime: { playing(): boolean; paused(): boolean; oldest(): number };
-  readonly launches: { earthFace(jd: number): number };
+  readonly launches: Pick<Timeline, 'earthFace' | 'spacecraftStory'>;
 }
 
 /**
@@ -153,6 +169,7 @@ export function lateTimeline(defaultOldest: number): {
       paused: () => keepers?.deepTime.paused() ?? false,
       oldest: () => keepers?.deepTime.oldest() ?? defaultOldest,
       earthFace: (jd) => keepers?.launches.earthFace(jd) ?? jd,
+      spacecraftStory: (dates, changed) => keepers?.launches.spacecraftStory?.(dates, changed),
     },
     bind: (bound) => {
       keepers = bound;

@@ -5,7 +5,7 @@
 
 import type { ViewState } from '../../state/viewState';
 
-export const NEEDS = ['cards', 'camera', 'anchors', 'ephemerides', 'zoomRail'] as const;
+export const NEEDS = ['cards', 'camera', 'anchors', 'ephemerides', 'zoomRail', 'timeline'] as const;
 export type SpacecraftNeeds = (typeof NEEDS)[number];
 
 /** From further off than this, in Earth's radii, a craft in Earth orbit sits on Earth. */

@@ -49,6 +49,12 @@
     "manifestSha256": "ecd53dbe8678ab0f8d303845d36498d872ea87634e2b514d7ce0a4c706f76696",
     "sources": ["gaiaDr4Catalogue", "gaiaDr4ParallaxBias", "prusti2016Gaia"]
   },
+  "apollo": {
+    "root": "https://serroba.github.io/histeclipse-universe/",
+    "release": "apollo-1.0.0",
+    "manifestSha256": "ac9567586e82dabbadcc795176f1e9b6935ebf4b68866373cf126079c63139f5",
+    "sources": ["lrocSites", "apolloSurveyorPhoto"]
+  },
   "clusters": {
     "root": "https://serroba.github.io/histeclipse-universe/",
     "release": "clusters-1.0.0",

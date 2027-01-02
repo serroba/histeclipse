@@ -30,6 +30,8 @@ export interface MarkerCardContent {
   readonly note?: string;
   /** Something to do with it, such as playing an impact: the card closes first, to show it. */
   readonly action?: { readonly label: string; readonly run: () => void };
+  /** Number of actions kept in the first row. Two unless a story has three short labels. */
+  readonly primaryWays?: 2 | 3;
   /** A few next views (#731), each saying where it goes. */
   readonly related?: readonly RelatedStep[];
 }

@@ -1,0 +1,23 @@
+.lunar-ranging {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lunar-ranging > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+
+.lunar-ranging select {
+  min-width: 0;
+}
+
+.lunar-ranging span,
+.lunar-ranging output {
+  color: var(--accent);
+  text-align: center;
+}

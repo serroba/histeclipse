@@ -367,3 +367,105 @@ describe('the launches played (#702)', () => {
     expect(part.root.getAttribute('aria-label')).toMatch(/^Every launch/);
   });
 });
+
+describe('the launches lent to a spacecraft story (#2857)', () => {
+  const dates = [LUNA_1, LUNA_1 + 943, LUNA_1 + 944, LUNA_1 + 15_000];
+
+  it('uses the same player, reaches every chapter, stops and replays', async () => {
+    const { part, button, day } = await setUp();
+    button()?.click();
+    const reached: [number, boolean, number][] = [];
+    const clock = part.spacecraftStory(dates, (index, playing) => {
+      reached.push([index, playing, day()]);
+    });
+    if (!clock) throw new Error('Missing clock');
+    expect(part.root.hidden).toBe(true);
+    expect(frames).toHaveLength(0);
+    expect(reached).toEqual([]);
+    clock.seek(0);
+    clock.play();
+    clock.play();
+    expect(frames).toHaveLength(1);
+    for (let i = 0; i < 100; i++) frame(250);
+    expect(reached).toEqual([
+      [0, false, dates[0]],
+      [0, true, dates[0]],
+      [1, true, dates[1]],
+      [2, true, dates[2]],
+      [3, false, dates[3]],
+    ]);
+    expect(frames).toHaveLength(0);
+    clock.play();
+    expect(day()).toBe(dates[0]);
+    frame(250);
+    expect(day()).toBeGreaterThan(LUNA_1);
+    clock.close();
+    expect(frames).toHaveLength(0);
+    expect(part.root.hidden).toBe(false);
+    expect(button()?.getAttribute('aria-label')).toBe('Play the launches');
+  });
+
+  it('pauses in place, resumes, and pauses again when stepping or editing the time', async () => {
+    const { part, store, day } = await setUp();
+    const changed = vi.fn();
+    const clock = part.spacecraftStory(dates, changed);
+    if (!clock) throw new Error('Missing clock');
+    clock.seek(1);
+    clock.play();
+    frame(250);
+    clock.pause();
+    const held = day();
+    expect(held).toBeGreaterThan(LUNA_1 + 943);
+    expect(changed).toHaveBeenLastCalledWith(1, false);
+    frame(250);
+    expect(day()).toBe(held);
+    clock.play();
+    expect(day()).toBe(held);
+    frame(250);
+    expect(day()).toBeGreaterThan(held);
+    clock.seek(2);
+    expect(frames).toHaveLength(0);
+    expect(day()).toBe(dates[2]);
+    clock.play();
+    store.set((state) => ({ ...state, time: momentAt(julianDayNumber(LUNA_1)) }));
+    expect(frames).toHaveLength(0);
+    expect(changed).toHaveBeenLastCalledWith(0, false);
+    clock.play();
+    store.set((state) => ({ ...state, layers: new Set() }));
+    expect(frames).toHaveLength(0);
+    clock.seek(2);
+    clock.play();
+    expect(day()).toBe(dates[0]);
+    expect(frames).toHaveLength(0);
+  });
+
+  it('resumes only a previously playing launch on return to the starting time', async () => {
+    const { part, store, button } = await setUp();
+    for (const playing of [false, true]) {
+      if (playing) button()?.click();
+      const before = store.get();
+      const clock = part.spacecraftStory(dates, vi.fn());
+      clock?.seek(1);
+      expect(frames).toHaveLength(0);
+      store.set(() => before);
+      clock?.close(true);
+      expect(frames).toHaveLength(playing ? 1 : 0);
+      expect(store.get().time).toBe(before.time);
+    }
+  });
+
+  it('declines duplicate minutes and ignores controls from a previous story', async () => {
+    const { part, day } = await setUp();
+    expect(part.spacecraftStory([LUNA_1, LUNA_1 + 1 / 86400], vi.fn())).toBeUndefined();
+    const old = part.spacecraftStory(dates, vi.fn());
+    const next = part.spacecraftStory(dates, vi.fn());
+    next?.seek(2);
+    next?.play();
+    old?.seek(0);
+    old?.close();
+    expect(day()).toBe(dates[2]);
+    expect(frames).toHaveLength(1);
+    next?.close();
+    expect(frames).toHaveLength(0);
+  });
+});
