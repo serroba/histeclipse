@@ -1,11 +1,11 @@
 /**
  * Ancient genomes (AADR) on the feature contract (#380): their file loads the first time the
- * layer is on; in historical time, the regions with genomes dated near the year, each a count to
- * tap for its places and the people found there (#2210).
+ * layer is on; in historical time, the regions with genomes dated near the year, each a count. A
+ * tap flies to a region, and its places and the people found there (#2210) are told of in the corner
+ * of the view (`told.ts`).
  */
 
 import {
-  cellRows,
   genomesNear,
   genomesNote,
   loadAncientGenomes,
@@ -14,21 +14,32 @@ import {
 import { loadOnce } from '../../state/loadOnce';
 import type { MethodId } from '../../sources/datingMethods';
 import type { ViewState } from '../../state/viewState';
+import type { Spot } from '../../ui/told/markers';
+import { movesOverEarth } from '../../ui/told/onEarth';
 import { everyAgain, showOnly } from '../datedOnly';
 import { feature, travelPace } from '../feature';
 import { keepDated, onlyGenomesText } from './datedOnly';
 import { genomeLayer } from './genomeLayer';
 import { genomesKey } from './key';
-import { regionOpener } from './openRegion';
-import { storyPicked, storyTeller } from './openStory';
+import { genomesTold, TOLD_NEEDS } from './told';
 import './genomes.css';
+
+const shownIn = (state: ViewState): boolean => state.layers.has('genomes') && state.ma === null;
 
 export const genomesFeature = feature({
   id: 'genomes',
-  needs: ['cards', 'timeline', 'radiocarbon', 'datingCard', 'overPage', 'camera'],
+  needs: [...TOLD_NEEDS, 'overPage'],
   picks: 'genome',
-  // On or off with its layer, in historical time; one dating method's alone (#1485).
-  watches: (state) => [state.layers, state.ma, state.dated, state.mode, state.focus],
+  // On or off with its layer, in historical time; one dating method's alone (#1485). While on, where
+  // the view is: a region come near to is told of.
+  watches: (state) => [
+    state.layers,
+    state.ma,
+    state.dated,
+    state.mode,
+    state.focus,
+    shownIn(state) ? movesOverEarth(state) : null,
+  ],
   mount(context) {
     const cellsOnGlobe = context.globe.addLayer(genomeLayer);
     const genomesLoad = loadOnce<AncientGenomes>({
@@ -49,15 +60,12 @@ export const genomesFeature = feature({
     const pace = travelPace(() => {
       context.refresh();
     });
-    const tell = storyTeller(
-      context,
-      () => opener,
-      () => ({ data: genomesLoad.value(), year, dated }),
-    );
-    const opener = regionOpener(context, only, tell);
+    // The regions counted now, none while the layer is off.
+    let marked: readonly Spot[] | null = null;
+    const told = genomesTold(context, () => ({ data: genomesLoad.value(), year, dated }));
 
     function draw(state: ViewState): void {
-      const on = state.layers.has('genomes') && state.ma === null;
+      const on = shownIn(state);
       loadOn = on;
       const travelling = context.timeline.travelling();
       year = state.time.date.year;
@@ -67,12 +75,14 @@ export const genomesFeature = feature({
       if (!on) {
         drawnFor = drawing;
         said = null;
+        marked = null;
         key.clear();
         cellsOnGlobe.update(null);
         return;
       }
       const genomes = genomesLoad.value();
       if (genomes === null) {
+        marked = [];
         genomesLoad.want();
         said =
           genomesLoad.status() === 'failed'
@@ -87,27 +97,16 @@ export const genomesFeature = feature({
       said = genomesNote(near);
       if (dated !== null) said = `${said} ${onlyGenomesText(genomes, dated)}`;
       cellsOnGlobe.update(near.cells);
+      marked = near.cells.map((cell) => ({ id: String(cell.cell), point: cell }));
     }
 
     return {
       show(state) {
         draw(state);
         key.show(state);
+        told.keep(state, marked);
       },
-      pick(cell) {
-        const story = storyPicked(cell);
-        if (story !== undefined) tell(story);
-        const data = genomesLoad.value();
-        if (story !== undefined || data === null) return;
-        const keep = keepDated(data, dated);
-        const rows = cellRows(data, Number(cell), year, keep);
-        if (rows.length === 0) return;
-        const south = (data.cells[Number(cell)]?.[0] ?? 0) < 0;
-        opener.open(data, { rows, south, year, keep });
-      },
-      unpick() {
-        opener.cancel();
-      },
+      pick: told.pick,
       said: () => said,
       // Every genome again, from the Layers panel, while one method's alone show; else the century
       // with the most, where this one has few (#2212).

@@ -14,7 +14,6 @@ import {
 } from '../../data/ancientGenomes';
 import { PRESENT_YEAR } from '../../time/present';
 import { astronomicalYear, formatYear } from '../../time/year';
-import { elementAt } from '../../util/arrays';
 import type { RelatedStep } from '../../ui/markerCard';
 
 /** How far from the year shown the people counted may be dated. */
@@ -79,9 +78,4 @@ export function beforeAfterSteps(
     ];
   };
   return [...step('Who was here earlier?', earlier), ...step('Who was here later?', later)];
-}
-
-/** The region a card's rows are in: they are all of one. */
-export function cellOf(data: AncientGenomes, rows: readonly number[]): number {
-  return elementAt(data.genomes, elementAt(rows, 0))[0];
 }

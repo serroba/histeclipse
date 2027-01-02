@@ -1,12 +1,11 @@
 /**
- * A place's story (#2213): one step to a card, with the way on and back, and at its end the people
- * themselves. Its place's card offers it, and so does Explore.
+ * A place's story (#2213): a step at a time, with the way on and back, and at its end the people
+ * themselves. What is told of its place offers it, and so does Explore.
  */
 
 import { element } from '../../ui/dom';
 import type { MarkerCardContent } from '../../ui/markerCard';
-import { backButton } from './card';
-import type { Back } from './lineCards';
+import { wayBack, type Back } from './card';
 
 interface StoryStep {
   readonly title: string;
@@ -49,7 +48,7 @@ function button(label: string, run: () => void, name = 'genome-story-go'): HTMLE
   return go;
 }
 
-/** The way into a story, at the top of its place's card. */
+/** The way into a story, at the top of what is told of its place. */
 export function storyOffer({ title, question }: SiteStory, run: () => void): HTMLElement {
   return element(
     'div',
@@ -96,18 +95,21 @@ export function storyCard(
   meets: readonly Back[],
   /** The story to read after it, and how to go there. */
   next: Back | null,
-  /** The card it was opened from, if any. */
+  /** What it was opened from, if anything. */
   from?: Back,
 ): MarkerCardContent {
   const { steps } = story;
   const step = steps[at];
   return {
-    title: story.title,
+    // Each step under a name of its own: the corner then starts it at its top.
+    title: step?.title ?? story.title,
     guide: [
-      ...(at === 0 && from !== undefined ? [backButton(from)] : []),
-      element('p', { class: 'genome-story-at' }, `${String(at + 1)} of ${String(steps.length)}`),
+      element(
+        'p',
+        { class: 'genome-story-at' },
+        `${story.title} · ${String(at + 1)} of ${String(steps.length)}`,
+      ),
       ...(at === 0 ? [element('p', { class: 'genome-story-question' }, story.question)] : []),
-      element('h3', { class: 'genome-story-title' }, step?.title ?? ''),
       element('p', { class: 'genome-lead' }, step?.text ?? ''),
       ...asidesOf(step),
       element('div', { class: 'genome-story-ways' }, ...waysOn(story, at, go, meets, next)),
@@ -115,5 +117,6 @@ export function storyCard(
     facts: [],
     links: story.sources,
     note: story.note,
+    related: from === undefined ? [] : [wayBack(from)],
   };
 }

@@ -1,5 +1,5 @@
 /**
- * The cards of Ancient genomes, for someone new to the subject (#2210): a region's places to
+ * What is told of Ancient genomes, for someone new to the subject (#2210): a region's places to
  * choose from, and a place's people (#2211), each in a line of plain words with their relatives first.
  * What a specialist wants, the lab's labels, lines of descent and coverage, is folded below.
  */
@@ -7,7 +7,7 @@
 import { peopleCount, type AncientGenomes } from '../../data/ancientGenomes';
 import { peopleFacts, personLine, type Person, type PersonAt } from '../../data/genomePeople';
 import { element } from '../../ui/dom';
-import { cardFacts, type MarkerCardContent } from '../../ui/markerCard';
+import { cardFacts, type MarkerCardContent, type RelatedStep } from '../../ui/markerCard';
 import { elementAt } from '../../util/arrays';
 import type { GenomePlace } from './places';
 import { ageText, peopleSpan, relativesOf, spanOf, spanText, whoText, whoTheyWere } from './words';
@@ -16,6 +16,29 @@ import { ageText, peopleSpan, relativesOf, spanOf, spanText, whoText, whoTheyWer
 const PEOPLE_SHOWN = 6;
 /** Lab labels listed before saying how many more. */
 const LABELS_LISTED = 8;
+
+/** A way back to what a step came from. */
+export interface Back {
+  readonly label: string;
+  readonly run: () => void;
+}
+
+export const wayBack = ({ label, run }: Back): RelatedStep => ({
+  label: `Back to ${label}`,
+  explain: 'Where this came from.',
+  back: true,
+  run,
+});
+
+/** While who a region's people were is being read. */
+export function waitingCard(people: number): MarkerCardContent {
+  return {
+    title: `${peopleCount(people)} whose DNA has been read`,
+    guide: [element('p', { role: 'status' }, 'Looking up who they were…')],
+    facts: [],
+    links: [],
+  };
+}
 
 /** A region's places to choose from, most people first. */
 export function regionCard(
@@ -58,9 +81,9 @@ function byRelatives(people: readonly Person[]): readonly Person[] {
 
 const entryId = (id: string) => `genome-person-${encodeURIComponent(id)}`;
 
-/** Show the entry of someone on this card, unfolding the list it is in. */
+/** Show the entry of someone told of here, unfolding the list it is in. */
 function goToPerson(from: HTMLElement, id: string): void {
-  const entry = from.closest('.marker-card-body')?.querySelector(`[id="${entryId(id)}"]`);
+  const entry = from.closest('.heart-body')?.querySelector(`[id="${entryId(id)}"]`);
   if (!(entry instanceof HTMLElement)) return;
   const folded = entry.closest('details');
   if (folded !== null) folded.open = true;
@@ -77,7 +100,7 @@ function relativeName(id: string, here: ReadonlyMap<string, Person>): HTMLElemen
   return go;
 }
 
-/** One line for each way of being related: "Brother of I1, I2", those on this card to go to. */
+/** One line for each way of being related: "Brother of I1, I2", those told of here to go to. */
 function relatives(person: Person, here: ReadonlyMap<string, Person>): HTMLElement[] {
   const { close, more } = relativesOf(person);
   const lines = [...new Set(close.map(({ how }) => how))].map((how) => {
@@ -107,7 +130,7 @@ function personEntry(person: Person, here: ReadonlyMap<string, Person>): HTMLEle
   );
 }
 
-/** Some of a card, folded under a line that says what it is. */
+/** Some of what is told, folded under a line that says what it is. */
 export function folded(summary: string, ...content: readonly HTMLElement[]): HTMLElement {
   return element('details', { class: 'genome-more' }, element('summary', {}, summary), ...content);
 }
@@ -152,15 +175,8 @@ function forResearchers(
       ...tallies,
       ...people.map((person) => [person[0], personLine(person)] as const),
     ]),
-    element('p', { class: 'marker-card-note' }, 'Labels are the lab’s, not peoples.'),
+    element('p', { class: 'heart-credit' }, 'Labels are the lab’s, not peoples.'),
   );
-}
-
-/** The way back to the card this one came from. */
-export function backButton({ label, run }: { label: string; run: () => void }): HTMLElement {
-  const button = element('button', { type: 'button', class: 'genome-back' }, `← ${label}`);
-  button.addEventListener('click', run);
-  return button;
 }
 
 /** A place's people, or what is known of them while their file cannot be had. */
@@ -168,7 +184,6 @@ export function placeCard(
   data: AncientGenomes,
   place: GenomePlace,
   personAt: PersonAt,
-  back?: { readonly label: string; readonly run: () => void },
   /** The way into its story, if it has one. */
   story?: HTMLElement,
 ): MarkerCardContent {
@@ -183,7 +198,6 @@ export function placeCard(
   return {
     title: place.name,
     guide: [
-      ...(back === undefined ? [] : [backButton(back)]),
       element(
         'p',
         { class: 'genome-lead' },
@@ -195,7 +209,7 @@ export function placeCard(
             element(
               'p',
               {},
-              'More about them could not be loaded. Close this and tap the count to try again.',
+              'More about them could not be loaded. Tap their count on the globe to try again.',
             ),
           ]
         : [

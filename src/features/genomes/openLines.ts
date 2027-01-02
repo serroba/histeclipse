@@ -11,38 +11,15 @@ import {
   type KeepDating,
 } from '../../data/ancientGenomes';
 import type { Person, PersonAt } from '../../data/genomePeople';
-import type { GlobeCamera } from '../../state/viewState';
 import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import { elementAt } from '../../util/arrays';
-import { lineCard, linesCard, lineTitle, lineWaitCard, type Back } from './lineCards';
+import type { Back } from './card';
+import { lineCard, linesCard, lineTitle, lineWaitCard } from './lineCards';
 import { linesOf, placesSharing, type Line, type LinePlace } from './lines';
 
 /** How far either side of the year people are counted. */
 const WINDOW = 250;
-/** As near as a line's place is flown to, in Earth radii. */
-const NEAR = 2;
-/** On a phone the card covers the globe's lower half: how far south of the place to look. */
-const UNDER_SHEET = 12;
-
-/** The view of a region: over it, no further out than before; clear of a sheet over the globe. */
-export function regionView(
-  data: AncientGenomes,
-  cell: number,
-  camera: GlobeCamera,
-  sheet: boolean,
-): GlobeCamera {
-  const [south, west] = elementAt(data.cells, cell);
-  const half = data.cellDegrees / 2;
-  return {
-    target: {
-      latitude: Math.max(-89, south + half - (sheet ? UNDER_SHEET : 0)),
-      longitude: west + half,
-    },
-    distance: Math.min(camera.distance, NEAR),
-  };
-}
-
-/** What following a line needs of the cards. */
+/** What following a line needs of the corner. */
 export interface LineHost {
   readonly data: AncientGenomes;
   readonly year: number;
@@ -54,7 +31,7 @@ export interface LineHost {
   go(place: LinePlace, back: Back): void;
 }
 
-/** The step from a place's card to its people's lines; none where no line can be compared. */
+/** The step from a place to its people's lines; none where no line can be compared. */
 export function linesStep(
   host: LineHost,
   place: string,
@@ -66,7 +43,7 @@ export function linesStep(
   const { data, year, keep } = host;
 
   function follow(line: Line): void {
-    const toLines: Back = { label: 'All their lines', run: choose };
+    const toLines: Back = { label: 'their lines', run: choose };
     const rows = rowsNear(data, year, keep);
     host.show(lineWaitCard(line, toLines, false));
     host.people(rows, (personAt) => {
