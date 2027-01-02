@@ -1,0 +1,30 @@
+/* A thing told of in deep time stands at the foot of the view, and the bar beside it (layout.ts):
+   above the bar, which a story's chart makes most of the view tall, it would have no room. */
+.bottom {
+  transition: translate 0.5s;
+}
+
+/* The bar is 760 px wide, in the middle. It makes way only where the corner would be under it. */
+[data-told-beside] > .bottom {
+  translate: max(0px, (1456px - 100vw) / 2);
+}
+
+/* Under that it narrows too: its chart scrolls and its track shrinks as on a phone. */
+@media (width < 1120px) {
+  [data-told-beside] > .bottom {
+    left: 336px;
+    translate: none;
+  }
+}
+
+/* As tall as the date panel leaves it, with the Globe and Map switch's place between them. */
+[data-told-beside] .sky-notes.thing-notes {
+  bottom: 14px;
+  max-height: min(620px, 100dvh - var(--hud-bottom, 0px) - 88px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom {
+    transition: none;
+  }
+}

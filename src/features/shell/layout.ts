@@ -8,10 +8,14 @@
 import { foldBar, foldHud } from './hudFold';
 import './pageClip.css';
 import './sheetStrip.css';
+import './toldBeside.css';
 import './touch.css';
 
 /** Pixels the zoom rail needs between the panels: its buttons, a short track and its reading. */
 const ZOOM_RAIL_ROOM = 180;
+
+/** As wide as the corner and deep time's bar stand side by side, px (toldBeside.css). */
+const TOLD_BESIDE = 900;
 
 export interface Layout {
   readonly root: HTMLElement;
@@ -84,6 +88,15 @@ function atFoot(root: HTMLElement): DOMRect | undefined {
   return story !== undefined && story.width > window.innerWidth * 0.55 ? story : undefined;
 }
 
+/** Whether a thing is told of in deep time, with room for its corner beside the bar. */
+function toldBeside(root: HTMLElement, bottom: HTMLElement): boolean {
+  return (
+    window.innerWidth >= TOLD_BESIDE &&
+    bottom.dataset['deep'] === 'on' &&
+    root.querySelector('.thing-notes[data-open]') !== null
+  );
+}
+
 function clockHeight(root: HTMLElement, bottom: HTMLElement) {
   const journey = root.querySelector('.wave-stage[data-chapter="journey"]:not([hidden])');
   const clock = journey
@@ -97,6 +110,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
   const why = root.querySelector('.why-dialog');
   const update = (): void => {
     keepNameClear(top);
+    root.toggleAttribute('data-told-beside', toldBeside(root, bottom));
     const box = top.getBoundingClientRect();
     const spans = box.width > window.innerWidth * 0.55;
     // Mobile science panels sit above the clock. Anchor them to the clock alone so

@@ -386,3 +386,23 @@ it('keeps a pin above its full-width questions and releases the space on close',
   observed?.();
   expect(onInsets).toHaveBeenLastCalledWith(116, 0, 0);
 });
+
+it('Given a thing told of in deep time, Then it stands beside the bar where both have room', () => {
+  const { root, bottom } = page({ hud: HUD, natural: 700, cards: [{ box: CARD, deep: true }] });
+  const beside = () => {
+    root.dispatchEvent(new Event('science-resize'));
+    return root.hasAttribute('data-told-beside');
+  };
+  bottom.dataset['deep'] = 'on';
+  expect(beside()).toBe(false);
+  const corner = document.createElement('section');
+  corner.className = 'thing-notes';
+  corner.toggleAttribute('data-open', true);
+  root.append(corner);
+  expect(beside()).toBe(true);
+  Object.defineProperty(window, 'innerWidth', { value: 820, configurable: true });
+  expect(beside()).toBe(false);
+  Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
+  bottom.dataset['deep'] = 'off';
+  expect(beside()).toBe(false);
+});

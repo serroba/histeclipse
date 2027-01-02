@@ -59,6 +59,7 @@ export function rememberedFind(state: unknown): Remembered | null {
 /** A find told where another was, on a view just the same, still gets an entry of its own. */
 function remember(history: History, find: Remembered, url: string): void {
   const before = rememberedFind(history.state);
+  if (before?.pick === find.pick && before.title === find.title) return;
   const now: unknown = history.state;
   const state = { ...(now as object | null), storyFind: find.pick, storyTitle: find.title };
   if (before !== null && before.pick !== find.pick) history.pushState(state, '', url);

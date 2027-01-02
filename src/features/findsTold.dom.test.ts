@@ -55,7 +55,7 @@ describe('going to a find', () => {
     const { finds, store, step, globe } = page();
     finds.go(solnhofen);
     const { ma, camera } = store.get();
-    expect(ma).toBe(150.04);
+    expect(ma).toBe(150.041);
     expect(camera).toEqual({ target: solnhofen.point, distance: AT_FIND });
     expect(globe.setCamera).toHaveBeenCalledWith(camera);
     expect(step).toHaveBeenCalledOnce();

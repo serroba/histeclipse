@@ -84,10 +84,10 @@ export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardC
     title: find.taxon,
     ...(find.id === 'archaeopteryx-berlin' ? { model: BERLIN_SPECIMEN } : {}),
     facts: [
+      ['Feathers', `${STAGES[find.stage]}. ${find.feathers.text}`],
       ['Branch', find.branch],
       ['Specimen', find.specimen],
       ['When', find.when.text],
-      ['Feathers', `${STAGES[find.stage]}. ${find.feathers.text}`],
       ...claimFact('Context', find.context),
       ...claimFact('Collection', find.collection),
       ...(find.colour === undefined ? [] : [['Colour', find.colour.text] as const]),
