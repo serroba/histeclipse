@@ -1,6 +1,6 @@
 /**
  * Feature: Mass extinctions (#1189). The great extinctions marked in deep time where their
- * causes and records lay; a place's card, and the end-Permian watched in its own time, the
+ * causes and records lay; a place flown to and told of, and the end-Permian watched in its own time, the
  * Siberian Traps fuming.
  */
 
@@ -11,7 +11,7 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   const clock = page.getByRole('dialog', { name: 'The end-Permian, in its own time' });
   await test.step('Given deep time 252 million years ago, with the extinctions on', async () => {
@@ -22,10 +22,13 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await expect(globe).toHaveAttribute('data-extinctions', '5');
     await expect(page.locator('[data-pick="extinction:meishan"]')).toBeAttached();
   });
-  await test.step('When they open the Siberian Traps’ card, Then it says what was lost and what caused it', async () => {
+  await test.step('When they tap the Siberian Traps, Then the view goes there, and its story says what was lost and what caused it', async () => {
     await page.locator('[data-pick="extinction:norilsk"]').click();
     await expect(card).toBeVisible();
     await expect(card).toContainText('End-Permian mass extinction');
+    await expect(page).toHaveURL(/cam=[-\d.]+,[-\d.]+,1\.6/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await card.getByText('More about it').click();
     await expect
       .poll(() =>
         card

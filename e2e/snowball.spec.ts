@@ -11,7 +11,7 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   await test.step('Given deep time 700 million years ago, with the snowballs on, facing the Franklin province', async () => {
     await page.goto('./?ma=700&scale=eons&layers=snowball&cam=5,140,3');
@@ -21,10 +21,13 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(globe).toHaveAttribute('data-snowball', '3');
     await expect(page.locator('[data-pick="snowball:otavi"]')).toBeAttached();
   });
-  await test.step('When they open the Franklin province’s card, Then it says how the Sturtian began and ended, and what is argued', async () => {
+  await test.step('When they tap the Franklin province, Then the view goes there, and its story says how the Sturtian began and ended, and what is argued', async () => {
     await page.locator('[data-pick="snowball:franklin"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('Sturtian glaciation');
+    await expect(page).toHaveURL(/cam=[-\d.]+,[-\d.]+,1\.4/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await card.getByText('More about it').click();
     await expect(card).toContainText('716.33 ± 0.54');
     await expect(card).toContainText('nearly as long as the entire Cenozoic era');
     await expect(card).toContainText('slushball');
@@ -93,12 +96,12 @@ test('the first snowball marks the Makganyene rocks where they are today and has
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the first snowball, 2.43 billion years ago', async () => {
     await page.goto('./?ma=2430&scale=eons&layers=snowball&cam=-28,23,3');
     await globeRendered(page);
   });
-  await test.step('Then the Griqualand West card explains the location and offers no clock', async () => {
+  await test.step('Then the story of Griqualand West explains the location and offers no clock', async () => {
     await page.locator('[data-pick="snowball:griqualand-west"]').click({ force: true });
     await expect(card).toContainText('Makganyene glaciation');
     await expect(card).toContainText('no plate model drawn here reaches back');
