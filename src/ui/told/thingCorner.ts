@@ -1,10 +1,12 @@
 /**
  * The corner where a thing is told of (`things.ts`): at the lower left of the view, and on a phone
- * across its foot, in the place of the year's bar until it is put away.
+ * across its foot, in the place of the year's bar until it is put away. Deep time waits while a
+ * thing is read, and plays on from there when asked to.
  */
 
 import { element } from '../dom';
-import { thingStory } from './thingStory';
+import { thingName } from './thingName';
+import { thingStory, type DrawnModel } from './thingStory';
 import type { Thing } from './things';
 // The corner looks and lies as it does in the Galaxy and beyond it.
 import './corner.css';
@@ -12,10 +14,24 @@ import './story.css';
 import './told.css';
 import './things.css';
 
-/** `put` is told of a thing put away for good. */
+const titleOf = (thing: Thing | null): string | null =>
+  thing === null ? null : 'card' in thing ? thing.card.title : thing.title;
+
+/** What the corner keeps of the story it held, when the same one is told again. */
+function left(corner: HTMLElement, again: boolean) {
+  return {
+    scrolled: again ? corner.scrollTop : 0,
+    open: again && corner.querySelector('.thing-more[open]') !== null,
+    // What is told replaces the button that asked for it: the reader's place moves to its name.
+    within: corner.contains(document.activeElement),
+  };
+}
+
+/** `put` is told of a thing put away for good. `hold`: see `mountThings`. */
 export function thingCorner(
   container: HTMLElement,
   put: (thing: Thing) => void,
+  hold?: () => (() => void) | undefined,
 ): (thing: Thing | null) => void {
   const corner = element('section', {
     class: 'sky-notes place-notes thing-notes',
@@ -23,7 +39,9 @@ export function thingCorner(
     'data-testid': 'thing',
   });
   let now: Thing | null = null;
-  let stop: (() => void) | null = null;
+  let drawn: DrawnModel | null = null;
+  /** Plays on from where deep time was held for the thing told of. */
+  let playOn: (() => void) | undefined;
 
   /** The room it takes is the layout's to give (`shell/layout.ts`). */
   function resized(): void {
@@ -33,62 +51,70 @@ export function thingCorner(
   // More opened in it takes more room.
   corner.addEventListener('toggle', resized, true);
 
-  function open(wanted: boolean): void {
-    corner.toggleAttribute('data-open', wanted);
+  function gone(): void {
+    if (now === null) return;
+    now = null;
+    playOn = undefined;
+    drawn?.stop();
+    drawn = null;
+    corner.remove();
     resized();
   }
 
-  function header(thing: Thing, title: string): HTMLElement {
-    const name = element('h3', {}, title);
-    const button = element('button', { type: 'button', class: 'thing-put' });
-    const say = (): void => {
-      const shown = corner.hasAttribute('data-open');
-      button.textContent = thing.stays === true ? (shown ? '–' : '+') : '×';
-      button.setAttribute('aria-label', shown ? 'Put away' : `About ${title}`);
-      if (thing.stays === true) button.setAttribute('aria-expanded', String(shown));
-    };
-    button.addEventListener('click', () => {
-      if (thing.stays !== true) {
+  function named(thing: Thing, title: string): HTMLElement {
+    // Kept here: putting the thing away forgets it before it is played.
+    const play = playOn;
+    const playing =
+      play &&
+      ((): void => {
+        playOn = undefined;
+        play();
+      });
+    return thingName({
+      corner,
+      thing,
+      title,
+      playOn: playing,
+      put: () => {
         put(thing);
-        return;
-      }
-      open(!corner.hasAttribute('data-open'));
-      say();
+      },
+      open: (wanted) => {
+        corner.toggleAttribute('data-open', wanted);
+        resized();
+      },
     });
-    say();
-    return element('header', { class: 'thing-name' }, name, button);
   }
 
   return (thing) => {
     if (thing === null) {
-      if (now === null) return;
-      now = null;
-      stop?.();
-      stop = null;
-      corner.remove();
-      resized();
+      gone();
       return;
     }
     if (thing === now) return;
+    const title = titleOf(thing) ?? '';
+    // A step within its story keeps the corner as it is, and starts at its own top.
     const same = now?.key === thing.key;
-    const scrolled = same ? corner.scrollTop : 0;
-    const more = same && corner.querySelector('.thing-more[open]') !== null;
+    const { scrolled, open, within } = left(corner, same && titleOf(now) === title);
+    if (!same) {
+      playOn = hold?.();
+      corner.toggleAttribute('data-open', true);
+    }
     now = thing;
-    stop?.();
-    const title = 'card' in thing ? thing.card.title : thing.title;
-    const told = 'card' in thing ? thingStory(thing.card, more) : { body: thing.body, stop: null };
-    stop = told.stop;
-    if (!same) corner.toggleAttribute('data-open', true);
+    const told =
+      'card' in thing ? thingStory(thing.card, { open, drawn }) : { body: thing.body, drawn: null };
+    if (told.drawn !== drawn) drawn?.stop();
+    drawn = told.drawn;
     corner.replaceChildren(
       element(
         'section',
         { class: 'heart-story thing-story', 'aria-label': title },
-        header(thing, title),
+        named(thing, title),
         element('div', { class: 'heart-body' }, ...told.body),
       ),
     );
     if (!corner.isConnected) container.append(corner);
     corner.scrollTop = scrolled;
+    if (within) corner.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
     resized();
   };
 }
