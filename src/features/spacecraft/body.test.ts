@@ -366,7 +366,7 @@ describe('the spacecraft as a feature', () => {
   });
 
   it('Given the Moon in view after Apollo 11 landed, Then Eagle is marked on it, and no craft is drawn at its centre (#716)', async () => {
-    const { context, drawn, sites, refresh } = fakeContext({ planetsLoaded: true });
+    const { context, cards, drawn, sites, refresh } = fakeContext({ planetsLoaded: true });
     const craft = mountSpacecraft(context);
     const onMoon: ViewState = { ...on, focus: 'moon' };
     const afterLanding = 2440424; // 21 July 1969, 12:00 UT
@@ -381,6 +381,15 @@ describe('the spacecraft as a feature', () => {
     const marked = sites.at(-1) as { body: string; sites: readonly { id: string }[] };
     expect(marked.body).toBe('moon');
     expect(marked.sites.some(({ id }) => id === 'D00274')).toBe(true);
+    craft.pick?.('D00274');
+    const eagle = cards.at(-1);
+    eagle?.related?.find(({ label }) => label === 'See landing evidence')?.run();
+    expect(cards.at(-1)?.title).toBe('Apollo 11 from orbit');
+    cards
+      .at(-1)
+      ?.related?.find(({ back }) => back)
+      ?.run();
+    expect(cards.at(-1)?.title).toBe(eagle?.title);
     // From afar, craft at the Moon are drawn there again.
     craft.show?.(on, afterLanding);
     expect((drawn.at(-1) as readonly { at: string | null }[]).some(({ at }) => at === 'Luna')).toBe(
