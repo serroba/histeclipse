@@ -7,7 +7,10 @@
 import type { MarkerCardContent } from '../markerCard';
 
 interface Told {
-  /** The same thing told of again keeps what is open in its story. */
+  /**
+   * The same thing told of again keeps what is open in its story. Another title under the same key
+   * is a step within it (how it was dated): it starts at its top.
+   */
   readonly key: string;
   /** The camera is on it: put away, its name stays, to open it again. Else it goes. */
   readonly stays?: boolean;
@@ -25,7 +28,8 @@ export type Thing = Told &
 /** Tells of `by`'s thing, or of none. The latest told of is the one shown. */
 export type Tell = (by: string, thing: Thing | null) => void;
 
-export function mountThings(container: HTMLElement): Tell {
+/** `hold` has deep time wait while a thing is read, and gives back how to play on. */
+export function mountThings(container: HTMLElement, hold?: () => (() => void) | undefined): Tell {
   const told = new Map<string, Thing>();
   let show: ((thing: Thing | null) => void) | null = null;
   let asked = false;
@@ -55,11 +59,12 @@ export function mountThings(container: HTMLElement): Tell {
     asked = true;
     void import('./thingCorner').then(
       ({ thingCorner }) => {
-        show = thingCorner(container, (gone) => {
+        const put = (gone: Thing): void => {
           for (const [each, { key }] of told) if (key === gone.key) told.delete(each);
           gone.away?.();
           show?.(latest());
-        });
+        };
+        show = thingCorner(container, put, hold);
         show(latest());
       },
       () => {

@@ -1,10 +1,12 @@
 /**
- * A thing's story: what it is, in one short text, then the pictures it took and where to go next.
- * The rest of what is known of it, with the sources, is folded under that and opens in place.
+ * A thing's story: what it is, in one short text, then its pictures and where to go next. What its
+ * card is led by (a journey's step, what a number counts) comes before that. The rest of what is
+ * known of it, with the sources, is folded under it and opens in place.
  */
 
 import { citedText } from '../citedText';
 import { element } from '../dom';
+import { eventVignette } from '../eventVignette';
 import {
   cardFacts,
   cardLinks,
@@ -16,14 +18,28 @@ import {
 import { firstWays, waysOn } from './waysOn';
 import { thingPictures } from './thingPictures';
 
-interface Story {
-  readonly body: readonly HTMLElement[];
-  /** Stops what its model draws. */
-  readonly stop: (() => void) | null;
+/** A model or a chart of its own, as it stands in the page. */
+export interface DrawnModel {
+  readonly model: CardModel;
+  readonly figure: HTMLElement;
+  readonly stop: () => void;
 }
 
-/** A model or a chart of its own, drawn once it is in the page and has a width. */
-function drawn(model: CardModel): { figure: HTMLElement; stop: () => void } {
+interface Story {
+  readonly body: readonly HTMLElement[];
+  readonly drawn: DrawnModel | null;
+}
+
+/** What the corner had when the same thing was last told of. */
+interface Before {
+  /** What is folded was open. */
+  readonly open: boolean;
+  /** Its model: told again with the same one, it keeps the view it has. */
+  readonly drawn: DrawnModel | null;
+}
+
+/** The model, drawn once it is in the page and has a width. */
+function drawing(model: CardModel): DrawnModel {
   const host = element('div', {
     class: 'marker-card-model-view',
     role: model.controls === true ? 'group' : 'img',
@@ -35,6 +51,7 @@ function drawn(model: CardModel): { figure: HTMLElement; stop: () => void } {
     if (!gone) stop = model.mount(host);
   });
   return {
+    model,
     figure: element(
       'figure',
       { class: 'marker-card-model' },
@@ -48,43 +65,55 @@ function drawn(model: CardModel): { figure: HTMLElement; stop: () => void } {
   };
 }
 
-/** `open`: what is folded was open when the same thing was last told of. */
-export function thingStory(card: MarkerCardContent, open: boolean): Story {
+/** What is told first: what the thing is needs no label, anything else does. */
+function leading(lead: MarkerCardContent['facts'][number] | undefined): HTMLElement[] {
+  if (lead === undefined) return [];
+  const [label, text] = lead;
+  const named = label === 'What' ? [] : [element('strong', {}, `${label} `)];
+  return [element('p', {}, ...named, ...citedText(text))];
+}
+
+/** The rest of what is known, folded; nothing where there is no more. */
+function folded(
+  { note, links }: MarkerCardContent,
+  rest: MarkerCardContent['facts'],
+  open: boolean,
+): HTMLElement[] {
+  const more = [
+    ...(rest.length === 0 ? [] : [cardFacts(rest)]),
+    ...(note === undefined ? [] : [element('p', { class: 'heart-credit' }, ...citedText(note))]),
+    ...cardLinks(links),
+  ];
+  if (more.length === 0) return [];
+  return [
+    element(
+      'details',
+      { class: 'told-more thing-more', ...(open ? { open: '' } : {}) },
+      element('summary', {}, 'More about it'),
+      ...more,
+    ),
+  ];
+}
+
+export function thingStory(card: MarkerCardContent, before: Before): Story {
   const [lead, ...rest] = card.facts;
   const steps: readonly RelatedStep[] = [
     ...(card.action === undefined ? [] : [{ ...card.action, explain: '' }]),
     ...(card.related ?? []),
   ];
-  const model = card.model === undefined ? null : drawn(card.model);
-  // What a thing is needs no label. Anything else told first does.
-  const named = lead === undefined || lead[0] === 'What' ? '' : `${lead[0]} `;
+  const kept = before.drawn !== null && before.drawn.model === card.model ? before.drawn : null;
+  const drawn = kept ?? (card.model === undefined ? null : drawing(card.model));
   return {
-    stop: model?.stop ?? null,
+    drawn,
     body: [
-      ...(lead === undefined
-        ? []
-        : [
-            element(
-              'p',
-              {},
-              ...(named === '' ? [] : [element('strong', {}, named)]),
-              ...citedText(lead[1]),
-            ),
-          ]),
+      ...(card.guide ?? []),
+      ...leading(lead),
+      ...(card.vignette === undefined ? [] : [eventVignette(card.vignette)]),
       ...cardPicture(card.image),
-      ...(model === null ? [] : [model.figure]),
+      ...(drawn === null ? [] : [drawn.figure]),
       ...(card.pictures === undefined ? [] : [thingPictures(card.pictures)]),
       ...firstWays(steps.slice(0, 2)),
-      element(
-        'details',
-        { class: 'told-more thing-more', ...(open ? { open: '' } : {}) },
-        element('summary', {}, 'More about it'),
-        cardFacts(rest),
-        ...(card.note === undefined
-          ? []
-          : [element('p', { class: 'heart-credit' }, ...citedText(card.note))]),
-        ...cardLinks(card.links),
-      ),
+      ...folded(card, rest, before.open),
       ...waysOn(steps.slice(2)),
     ],
   };
