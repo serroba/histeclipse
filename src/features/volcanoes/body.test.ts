@@ -7,6 +7,7 @@ import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { RESTING, type Capability, type FeatureContext } from '../feature';
+import type { Thing } from '../../ui/told/things';
 import { mountVolcanoes } from './body';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
@@ -22,8 +23,9 @@ function fakeContext(options: { readonly failing?: boolean; readonly travelling?
   const refresh = vi.fn();
   const notify = vi.fn();
   const calibrated = vi.fn();
-  const change = vi.fn();
-  let cardOpen = false;
+  const changes: ((state: ViewState) => ViewState)[] = [];
+  const setCamera = vi.fn();
+  let told = false;
   const context = {
     base: '/',
     fetchJson: (url: string) =>
@@ -35,21 +37,34 @@ function fakeContext(options: { readonly failing?: boolean; readonly travelling?
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify,
     cards: {
-      show: (card: MarkerCardContent) => {
-        cardOpen = true;
-        cards.push(card);
+      tell: (_by: string, thing: Thing | null) => {
+        told = thing !== null;
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
       },
-      open: () => cardOpen,
     },
+    camera: { setCamera },
     timeline: { travelling: () => options.travelling === true },
     radiocarbon: {
       curves: () => Promise.resolve({ curves: { intcal20: 'north', shcal20: 'south' } }),
     },
     datingCard: { open: calibrated },
-    change,
+    change: (update: (state: ViewState) => ViewState) => {
+      changes.push(update);
+      update(in1815);
+    },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify, calibrated, change };
+  return {
+    context,
+    drawn,
+    cards,
+    refresh,
+    notify,
+    calibrated,
+    changes,
+    setCamera,
+    told: () => told,
+  };
 }
 
 /** A volcano's card, by its eruptions near the year: picked, and its summary in. */
@@ -57,7 +72,7 @@ async function cardFor(
   year: number,
   which: (marks: readonly { volcano: { number: number; name: string } }[]) => number | undefined,
 ) {
-  const { context, drawn, cards, refresh, calibrated, change } = fakeContext();
+  const { context, drawn, cards, refresh, calibrated, changes, setCamera, told } = fakeContext();
   const shown = mountVolcanoes(context);
   const state: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(year)) };
   shown.show?.(state, JD);
@@ -69,7 +84,7 @@ async function cardFor(
   const number = which(marks);
   if (number === undefined) throw new Error('no such volcano that year');
   shown.pick?.(String(number));
-  return { cards, calibrated, change };
+  return { cards, calibrated, changes, setCamera, told };
 }
 
 /** Shown once the eruptions have loaded. */
@@ -117,14 +132,18 @@ describe('the volcanoes, the feature’s body', () => {
     expect(drawn).toHaveLength(1);
   });
 
-  it('opens a volcano’s card, then again with its summary once that loads', async () => {
-    const { context, drawn, cards, refresh } = fakeContext();
+  it('flies to a volcano and tells of it in the corner, then again with its summary once that loads', async () => {
+    const { context, drawn, cards, refresh, setCamera } = fakeContext();
     const shown = await loaded(context, refresh);
     const marks = drawn[0] as readonly { volcano: { number: number; name: string } }[];
     const tambora = marks.find(({ volcano }) => volcano.name === 'Tambora');
     if (tambora === undefined) throw new Error('no Tambora');
     shown.pick?.(String(tambora.volcano.number));
     expect(cards).toHaveLength(1);
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith({
+      target: { latitude: -8.25, longitude: 118 },
+      distance: 1.06,
+    });
     await vi.waitFor(() => {
       expect(cards).toHaveLength(2);
     });
@@ -132,14 +151,15 @@ describe('the volcanoes, the feature’s body', () => {
     expect(cards).toHaveLength(2);
   });
 
-  it('leaves another marker’s card alone when its summary arrives late', async () => {
-    const { context, drawn, cards, refresh } = fakeContext();
+  it('Given the view gone from it, Then its summary arriving late does not tell of it again', async () => {
+    const { context, drawn, cards, refresh, told } = fakeContext();
     const shown = await loaded(context, refresh);
     const marks = drawn[0] as readonly { volcano: { number: number } }[];
     const first = marks[0];
     if (first === undefined) throw new Error('no eruption');
     shown.pick?.(String(first.volcano.number));
-    shown.unpick?.();
+    shown.show?.({ ...in1815, focus: 'mars' }, JD);
+    expect(told()).toBe(false);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(cards).toHaveLength(1);
   });
@@ -188,7 +208,7 @@ describe('the volcanoes, the feature’s body', () => {
   });
 
   it('Given Tatun in 648, When the reader asks for only what U–Th dated, Then the view says so (#1485)', async () => {
-    const { cards, change } = await cardFor(
+    const { cards, changes, setCamera, told } = await cardFor(
       648,
       (marks) =>
         marks.find(({ volcano }) => volcano.name === 'Tatun Volcanic Group')?.volcano.number,
@@ -197,12 +217,14 @@ describe('the volcanoes, the feature’s body', () => {
     const only = cards.at(-1)?.related?.[0];
     expect(only?.label).toBe('Show only what Uranium-series (U–Th) dated');
     only?.run();
-    const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
-    expect(update(on).dated).toBe('u-th');
+    expect(changes.some((update) => update(on).dated === 'u-th')).toBe(true);
+    // The view rises from it, to where the others that U–Th dated are seen.
+    expect(told()).toBe(false);
+    expect((setCamera.mock.lastCall?.[0] as ViewState['camera']).distance).toBeGreaterThan(3);
   });
 
   it('Given only what U–Th dated, Then only its eruptions are marked, it says so, and offers them all again (#1485)', async () => {
-    const { context, drawn, refresh, change } = fakeContext();
+    const { context, drawn, refresh, changes } = fakeContext();
     const shown = mountVolcanoes(context);
     expect(shown.action?.()).toBeNull();
     const in648: ViewState = {
@@ -227,8 +249,7 @@ describe('the volcanoes, the feature’s body', () => {
     const every = shown.action?.();
     expect(every?.label).toBe('Show every eruption again');
     every?.run();
-    const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
-    expect(update(in648).dated).toBeNull();
+    expect(changes[0]?.(in648).dated).toBeNull();
   });
 
   it('says so when the eruptions cannot be loaded, waits on its chip, and tries again from there (#762)', async () => {

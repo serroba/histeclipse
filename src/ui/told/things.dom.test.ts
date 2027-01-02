@@ -270,4 +270,47 @@ describe('a thing told of beside the view', () => {
       expect(mount).toHaveBeenCalledTimes(2);
     });
   });
+
+  it('Given a step within a story, Then the way back stands over its name, and not among the ways on', async () => {
+    const { tell, corner, button, shown } = mounted();
+    const run = vi.fn();
+    tell(
+      'a',
+      thing('How was this dated?', {
+        related: [
+          { label: 'Back to Webb', explain: 'The card this came from.', run, back: true },
+          { label: 'The time ladder', explain: 'Every clock’s reach.', run: vi.fn() },
+        ],
+      }),
+    );
+    await shown('How was this dated?');
+    expect(corner()?.querySelector('.thing-name')?.textContent).toContain('Back to Webb');
+    expect(corner()?.querySelector('.heart-body')?.textContent).not.toContain('Back to Webb');
+    button('Back to Webb')?.click();
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('Given the corner folded, When the reader comes upon another, Then it stays folded; one asked for opens it', async () => {
+    const { tell, corner, button, shown } = mounted();
+    tell('a', thing('Webb'));
+    await shown('Webb');
+    button('Put away')?.click();
+    tell('a', { ...thing('Hubble'), quiet: true });
+    await shown('Hubble');
+    expect(corner()?.hasAttribute('data-open')).toBe(false);
+    tell('a', thing('Kepler'));
+    await shown('Kepler');
+    expect(corner()?.hasAttribute('data-open')).toBe(true);
+  });
+
+  it('keeps as many facts in sight as it is asked to, the rest under More about it', async () => {
+    const { tell, corner, shown } = mounted();
+    tell('a', { ...thing('Webb', { note: 'From its record.' }), inSight: 2 });
+    await shown('Webb');
+    const inSight = [...(corner()?.querySelectorAll('.heart-body > p') ?? [])];
+    expect(inSight.map((each) => each.textContent)).toEqual([
+      'The largest in space.',
+      'Size 6.5 m',
+    ]);
+  });
 });

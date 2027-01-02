@@ -74,6 +74,7 @@ function ladderStep(
             {
               label: 'Back to the time ladder',
               explain: 'Which clock reaches which years.',
+              back: true,
               run: () => {
                 show(ladder());
               },
@@ -103,6 +104,7 @@ export function withDating(
   const back: RelatedStep = {
     label: `Back to ${card.title}`,
     explain: 'The card this came from.',
+    back: true,
     run: () => {
       show(dating.again?.() ?? withDating(card, dating, show));
     },
@@ -114,6 +116,7 @@ export function withDating(
       const toMethod: RelatedStep = {
         label: `Back to ${methodsCard.title}`,
         explain: 'The card this came from.',
+        back: true,
         run: () => {
           show(content());
         },

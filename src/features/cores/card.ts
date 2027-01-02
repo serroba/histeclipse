@@ -18,12 +18,12 @@ import type { Dating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
 
 const SETTING_WORDS: Readonly<Record<Setting, string>> = {
-  lake: 'A lake or reservoir',
-  coast: 'A coast, bay or estuary',
-  sea: 'The sea floor',
-  river: 'A river or its floodplain',
-  marsh: 'A marsh, wetland or peat bog',
-  lagoon: 'A lagoon',
+  lake: 'a lake or reservoir',
+  coast: 'a coast, bay or estuary',
+  sea: 'the sea floor',
+  river: 'a river or its floodplain',
+  marsh: 'a marsh, wetland or peat bog',
+  lagoon: 'a lagoon',
 };
 
 /**
@@ -75,6 +75,12 @@ export function studyLink(paper: CorePaper): { readonly label: string; readonly 
   return [{ label: `${paper.authors}${journal} (doi:${doi})`, href: `https://doi.org/${doi}` }];
 }
 
+/** "A core of mud from a lake or reservoir, taken in 2012.": what it is, as far as it is given. */
+function whatItIs({ setting, cored }: Core): string {
+  const from = setting === null ? '' : ` from ${SETTING_WORDS[setting]}`;
+  return `A core of mud${from}${cored === null ? '' : `, taken in ${String(cored)}`}.`;
+}
+
 export function coreCard(data: Cores, core: Core): MarkerCardContent {
   const paper = data.papers[core.paper];
   const markers = MARKER_YEARS.flatMap((year): [string, string][] => {
@@ -85,14 +91,7 @@ export function coreCard(data: Cores, core: Core): MarkerCardContent {
   return {
     title: core.name,
     facts: [
-      ['Where', core.setting === null ? 'Not given' : SETTING_WORDS[core.setting]],
-      ['Cored', core.cored === null ? 'Not given' : String(core.cored)],
-      [
-        'Place',
-        core.estimated
-          ? 'Estimated by the compilers from the study’s map or names'
-          : 'As the study gives it',
-      ],
+      ['What', whatItIs(core)],
       ...markers,
       ...(found.length === 0
         ? []
@@ -118,6 +117,13 @@ export function coreCard(data: Cores, core: Core): MarkerCardContent {
               `${core.rate.toLocaleString('en', { maximumFractionDigits: 3 })} cm a year on average, by lead-210`,
             ] as [string, string],
           ]),
+      ...(core.cored === null ? [['Cored', 'Not given'] as [string, string]] : []),
+      [
+        'Place',
+        core.estimated
+          ? 'Estimated by the compilers from the study’s map or names'
+          : 'As the study gives it',
+      ],
       ['Study', paper === undefined ? 'Not given' : `${paper.authors} (${String(paper.year)})`],
     ],
     links: [...(paper === undefined ? [] : studyLink(paper)), FOUCHER_PAPER, FOUCHER_DATA],

@@ -1,7 +1,7 @@
 /**
  * Feature: Volcanic eruptions. Eruptions dated near the year shown, from the Smithsonian's
- * Global Volcanism Program, sized by explosivity; each opens a card with its photo, summary,
- * eruptions and a link to its page.
+ * Global Volcanism Program, sized by explosivity. A tap flies to one, and it is told of in the
+ * corner of the view, with its photo, summary, eruptions and a link to its page.
  */
 
 import {
@@ -20,11 +20,11 @@ const PIXEL = Buffer.from(
   'base64',
 );
 
-test('the eruptions of 1815 include Tambora, and a volcano opens its card @acceptance', async ({
+test('the eruptions of 1815 include Tambora, and a tap flies to a volcano and tells of it @acceptance @mobile', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const story = page.getByTestId('thing');
   await page.route('https://volcano.si.edu/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
@@ -46,32 +46,53 @@ test('the eruptions of 1815 include Tambora, and a volcano opens its card @accep
       'The largest: Tambora, VEI 7.',
     );
   });
+  const before = page.url();
   await test.step('When they tap a volcano', async () => {
     await page.getByRole('button', { name: 'Close' }).first().click();
     await page.locator('.volcano-mark:visible').first().click();
   });
-  await test.step('Then its card lists its eruptions, its summary and its page', async () => {
-    await expect(card).toBeVisible();
-    await expect(card).toContainText('Eruption');
-    await expect(card.locator('.marker-card-note')).not.toHaveText('Loading its summary…');
-    await expect(card.getByRole('link', { name: 'Global Volcanism Program' })).toHaveAttribute(
+  await test.step('Then the view flies to it, nothing opens over it, and it stands clear of its story', async () => {
+    await expect(story).toBeVisible();
+    await expect(page).toHaveURL(/cam=-?[\d.]+,-?[\d.]+,1\.06/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    const volcano = (await story.getByRole('heading').textContent()) ?? '';
+    const marked = page.locator('.volcano-mark', { hasText: volcano });
+    await expect(marked).toBeInViewport();
+    const [mark, corner] = [await marked.boundingBox(), await story.boundingBox()];
+    const clear =
+      mark === null ||
+      corner === null ||
+      mark.y + mark.height <= corner.y ||
+      mark.x >= corner.x + corner.width;
+    expect(clear).toBe(true);
+  });
+  await test.step('And its story gives its eruptions, its summary and its page', async () => {
+    await expect(story).toContainText('Eruption');
+    await story.getByText('More about it').click();
+    await expect(story.locator('.heart-credit')).not.toHaveText('Loading its summary…');
+    await expect(story.getByRole('link', { name: 'Global Volcanism Program' })).toHaveAttribute(
       'href',
       /^https:\/\/volcano\.si\.edu\/volcano\.cfm\?vn=\d+$/,
     );
   });
-  const volcano = (await card.getByRole('heading').textContent()) ?? '';
+  const volcano = (await story.getByRole('heading').textContent()) ?? '';
   await test.step('When they ask how its eruptions were dated (#1485)', async () => {
-    await card
+    await story
       .getByRole('button', { name: /^How was this dated\?/ })
       .first()
       .click();
   });
-  await test.step('Then the method’s card says what it dated, as the GVP put it, and leads back', async () => {
-    await expect(card.getByRole('heading')).toHaveText(/^How was this dated\? /);
-    await expect(card).toContainText('As the source puts it');
-    await expect(card).toContainText('Smithsonian Global Volcanism Program');
-    await card.getByRole('button', { name: `Back to ${volcano}` }).click();
-    await expect(card.getByRole('heading')).toHaveText(volcano);
+  await test.step('Then the method’s story says what it dated, as the GVP put it, and leads back', async () => {
+    await expect(story.getByRole('heading')).toHaveText(/^How was this dated\? /);
+    await expect(story).toContainText('As the source puts it');
+    await expect(story).toContainText('Smithsonian Global Volcanism Program');
+    await story.getByRole('button', { name: `Back to ${volcano}` }).click();
+    await expect(story.getByRole('heading')).toHaveText(volcano);
+  });
+  await test.step('When they go Back, Then they are where they were, and its story has gone', async () => {
+    await page.goBack();
+    await expect(page).toHaveURL(before);
+    await expect(story).toBeHidden();
   });
   expect(problems).toEqual([]);
 });

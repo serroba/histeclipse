@@ -7,6 +7,7 @@ import { defaultViewState, withLayer, type ViewState } from '../../state/viewSta
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { coresDated, coresFeature } from '.';
 
@@ -21,6 +22,8 @@ function fakeContext(options: { readonly failing?: boolean; readonly noProfiles?
   const drawn: (readonly CoreMark[] | null)[] = [];
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
+  const setCamera = vi.fn();
+  let told = false;
   let view: ViewState = bombs;
   const change = vi.fn((next: (state: ViewState) => ViewState) => {
     view = next(view);
@@ -38,12 +41,18 @@ function fakeContext(options: { readonly failing?: boolean; readonly noProfiles?
       addLayer: () => ({ update: (marks: readonly CoreMark[] | null) => drawn.push(marks) }),
     },
     notify: vi.fn(),
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+    cards: {
+      tell: (_by: string, thing: Thing | null) => {
+        told = thing !== null;
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+    },
+    camera: { setCamera },
     timeline: { travelling: () => false },
     refresh,
     change,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, view: () => view };
+  return { context, drawn, cards, refresh, setCamera, view: () => view, told: () => told };
 }
 
 async function loaded(state: ViewState, options: { readonly noProfiles?: boolean } = {}) {
@@ -58,8 +67,10 @@ async function loaded(state: ViewState, options: { readonly noProfiles?: boolean
 }
 
 describe('the sediment cores as a feature (#1502)', () => {
-  it('is shown again when the layers, deep time or the dating method change', () => {
-    expect(coresFeature.watches(on)).toEqual([on.layers, on.ma, on.dated]);
+  it('is shown again when the layers, deep time or the dating method change and, while on, as the view moves', () => {
+    const near = { ...on, camera: { ...on.camera, distance: 1.1 } };
+    expect(coresFeature.watches(near)).toEqual([on.layers, on.ma, on.dated, near.camera]);
+    expect(coresFeature.watches({ ...near, ma: 66 }).at(-1)).toBeNull();
     expect(coresFeature.picks).toBe('core');
   });
 
@@ -92,15 +103,16 @@ describe('the sediment cores as a feature (#1502)', () => {
     expect(fake.drawn.filter((each) => each !== null)).toHaveLength(1);
   });
 
-  it('Given a core tapped, Then its card with its drawing, how it was dated, and only what that dated', async () => {
-    const { shown, drawn, cards, view } = await loaded(bombs);
+  it('Given a core tapped, Then the view flies to it and tells of it, with its drawing, how it was dated, and only what that dated', async () => {
+    const { shown, drawn, cards, view, setCamera, told } = await loaded(bombs);
     const butrint = (drawn.at(-1) ?? []).find(
       (mark) => mark.core.peaks['1963'] !== undefined && mark.core.rate !== null,
     );
     if (butrint === undefined) throw new Error('no core with a marker and a rate');
     shown.pick?.(String(butrint.index));
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith({ target: butrint.point, distance: 1.05 });
     await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
+      expect(cards).toHaveLength(2);
     });
     const card = cards.at(-1);
     expect(card?.title).toBe(butrint.core.name);
@@ -113,8 +125,10 @@ describe('the sediment cores as a feature (#1502)', () => {
     expect(method?.title).toBe('How was this dated? Lead-210 and caesium-137');
     method?.related?.[0]?.run();
     expect(view().dated).toBe('pb210-cs137');
+    // From above, where the others it dated are seen.
+    expect(told()).toBe(false);
+    expect(view().camera.distance).toBeGreaterThan(3);
     shown.pick?.('99999');
-    await Promise.resolve();
     expect(cards.at(-1)).toBe(method);
   });
 
@@ -123,7 +137,7 @@ describe('the sediment cores as a feature (#1502)', () => {
     const index = served.cores.findIndex((core) => core.name === 'Trondheimsfjord');
     shown.pick?.(String(index));
     await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
+      expect(cards).toHaveLength(2);
     });
     const card = cards.at(-1);
     expect(card?.facts.find(([name]) => name === 'Measured')?.[1]).toMatch(
@@ -134,14 +148,14 @@ describe('the sediment cores as a feature (#1502)', () => {
     expect(card?.model?.caption).not.toMatch(/not the measured profile/);
   });
 
-  it('Given the profiles cannot be loaded, Then the core’s card opens without them', async () => {
+  it('Given the profiles cannot be loaded, Then the core is told of without them', async () => {
     const { shown, cards } = await loaded(bombs, { noProfiles: true });
     const index = served.cores.findIndex((core) => core.name === 'Trondheimsfjord');
     shown.pick?.(String(index));
     await vi.waitFor(() => {
-      expect(cards).toHaveLength(1);
+      expect(cards).toHaveLength(2);
     });
-    expect(cards[0]?.facts.some(([name]) => name === 'Measured')).toBe(false);
+    for (const { facts } of cards) expect(facts.some(([name]) => name === 'Measured')).toBe(false);
   });
 
   it('Given a dating method picked, Then by lead-210 and caesium-137 every core, by another none, said so, and every core again', async () => {

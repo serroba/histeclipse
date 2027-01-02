@@ -27,6 +27,13 @@ function left(corner: HTMLElement, again: boolean) {
   };
 }
 
+/** What is told of it: a card's story, or a list of its own. */
+function storyOf(thing: Thing, before: { open: boolean; drawn: DrawnModel | null }) {
+  return 'card' in thing
+    ? thingStory(thing.card, { ...before, inSight: thing.inSight ?? 1 })
+    : { body: thing.body, drawn: null };
+}
+
 /** `put` is told of a thing put away for good. `hold`: see `mountThings`. */
 export function thingCorner(
   container: HTMLElement,
@@ -37,6 +44,7 @@ export function thingCorner(
     class: 'sky-notes place-notes thing-notes',
     'aria-label': 'This thing',
     'data-testid': 'thing',
+    'data-open': '',
   });
   let now: Thing | null = null;
   let drawn: DrawnModel | null = null;
@@ -97,11 +105,10 @@ export function thingCorner(
     const { scrolled, open, within } = left(corner, same && titleOf(now) === title);
     if (!same) {
       playOn = hold?.();
-      corner.toggleAttribute('data-open', true);
+      if (thing.quiet !== true) corner.toggleAttribute('data-open', true);
     }
     now = thing;
-    const told =
-      'card' in thing ? thingStory(thing.card, { open, drawn }) : { body: thing.body, drawn: null };
+    const told = storyOf(thing, { open, drawn });
     if (told.drawn !== drawn) drawn?.stop();
     drawn = told.drawn;
     corner.replaceChildren(

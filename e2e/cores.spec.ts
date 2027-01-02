@@ -1,7 +1,7 @@
 /**
  * Feature: Sediment cores (#1502). Cores of lake, river and sea mud dated by lead-210 and
  * caesium-137, from Foucher et al.'s compilation (doi:10.1594/PANGAEA.931493); in historical time,
- * those whose mud holds the year shown, each opening its card and a drawing of the core.
+ * those whose mud holds the year shown, each flown to and told of with a drawing of the core.
  */
 
 import { collectProblems, expect, globeRendered, openLayers, test } from './support';
@@ -30,26 +30,32 @@ test('in 1963, the sediment cores holding that year are marked, those with its b
   expect(problems).toEqual([]);
 });
 
-test('a sediment core opens its card: its markers, the core drawn, its study and how it was dated @acceptance', async ({
+test('a sediment core is flown to and told of: its markers, the core drawn, its study and how it was dated @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Trondheimsfjord in 1980, with Sediment cores on', async () => {
     await page.goto('./?t=1980-06-01T12:00&cam=63.5,10.1,2.2&layers=cores');
     await globeRendered(page);
     await expect(page.getByTestId('globe')).toHaveAttribute('data-cores', /^[1-9]\d*$/);
   });
   await test.step('When they tap its core', async () => {
+    await expect(page.locator('[data-pick="core:572"]')).toBeVisible();
     await page.locator('[data-pick="core:572"]').click({ force: true });
   });
-  await test.step('Then its card gives its caesium-137 markers, the core drawn, and its study by DOI', async () => {
+  await test.step('Then the view is at it, with nothing over it', async () => {
     await expect(card.getByRole('heading')).toHaveText('Trondheimsfjord');
+    await expect(page).toHaveURL(/cam=63\.\d+,10\.\d+,1\.05/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  });
+  await test.step('And its story gives its caesium-137 markers, the core drawn, and its study by DOI', async () => {
     await expect(card).toContainText('1963: the peak of the bomb tests');
     await expect(card).toContainText('23.5 cm down');
     await expect(
       card.getByRole('img', { name: /^The core, .* the 1963 marker 23\.5 cm down/ }),
     ).toBeVisible();
+    await card.getByText('More about it').click();
     // Its study's table gives what was measured down it (#1657): drawn, and said where it is from.
     await expect(card).toContainText(/17 depths: excess lead-210 as the table gives it/);
     await expect(card).toContainText('The dots are measured');
