@@ -4,14 +4,26 @@
  * ice is drawn under the years' slider (`features/years/leadStrip.ts`).
  */
 
+import type { ViewState } from '../../state/viewState';
+import { movesOverEarth } from '../../ui/told/onEarth';
 import { lazyFeature } from '../lazyFeature';
+
+const wanted = (state: ViewState): boolean =>
+  state.layers.has('ancientMining') && state.mode === 'globe' && state.ma === null;
 
 export const ancientMiningFeature = lazyFeature({
   id: 'ancientMining',
-  needs: ['cards', 'timeline'],
+  needs: ['cards', 'camera', 'timeline'],
   picks: 'mine',
-  watches: (state) => [state.layers, state.mode, state.ma, state.focus, state.location],
-  wanted: (state) =>
-    state.layers.has('ancientMining') && state.mode === 'globe' && state.ma === null,
+  // While on, where the view is: a mine come near to is told of.
+  watches: (state) => [
+    state.layers,
+    state.mode,
+    state.ma,
+    state.focus,
+    state.location,
+    wanted(state) ? movesOverEarth(state) : null,
+  ],
+  wanted,
   body: () => import('./body').then(({ mountAncientMining }) => mountAncientMining),
 });

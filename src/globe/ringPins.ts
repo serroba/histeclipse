@@ -1,5 +1,5 @@
 /**
- * Names on the globe that open a card, each beside a ring round its place: the well-known Roman
+ * Names on the globe to fly to, each beside a ring round its place: the well-known Roman
  * mines (#2079) and the largest dams (#2081). `kind:<index>` when picked. A layer on the globe's
  * host (#379): `globe.addLayer(ringPins({ … }))`.
  */
@@ -17,6 +17,15 @@ export interface RingPin {
   /** Latitude and longitude. */
   readonly at: readonly [number, number];
 }
+
+/** Where those named are, each by what its pick is called. */
+export const pinSpots = (
+  named: readonly RingPin[],
+): { readonly id: string; readonly point: { latitude: number; longitude: number } }[] =>
+  named.map(({ index, at: [latitude, longitude] }) => ({
+    id: String(index),
+    point: { latitude, longitude },
+  }));
 
 export interface RingPinsOptions {
   /** What a pick of one is called, and its class: `mine` for `mine:7` and `.mine-pin`. */

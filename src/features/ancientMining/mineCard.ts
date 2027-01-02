@@ -1,4 +1,4 @@
-/** A Roman mine's card (#2079): what it dug, when, as Oxford's database has it, and whose it is. */
+/** What is told of a Roman mine (#2079): what it dug, when, as Oxford's database has it, and whose it is. */
 
 import type { RomanMine, RomanMines } from '../../data/romanMines';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -18,7 +18,7 @@ export function mineCard(file: RomanMines, mine: RomanMine): MarkerCardContent {
   return {
     title: name,
     facts: [
-      ['What it is', `A Roman mine in today’s ${country}`],
+      ['What', `A Roman mine in today’s ${country}.`],
       ['Dug for', dug === '' ? 'not said' : dug],
       ...(openedFrom !== null
         ? ([
