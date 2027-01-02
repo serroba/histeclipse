@@ -50,6 +50,12 @@
   width: 100%;
   background: linear-gradient(90deg, #ffdf9acd 1px, transparent 1px) 0 0 / var(--step) 100%;
 }
+/* Clear of the corner that tells of what was observed, folded or open. */
+@media (width <= 740px) and (height > 510px) {
+  .cosmic-pair {
+    top: 45%;
+  }
+}
 @media (max-aspect-ratio: 43/100) {
   .cosmic-pair {
     transform: translateX(-50%) rotate(-34deg);
